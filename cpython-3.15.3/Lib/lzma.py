@@ -124,7 +124,7 @@ class LZMAFile(_streams.BaseStream):
         if jest_instancją(filename, (tekst, bajty, os.PathLike)):
             if "b" not in mode:
                 mode += "b"
-            self._fp = builtins.open(filename, mode)
+            self._fp = builtins.otwórz(filename, mode)
             self._closefp = True
             self._mode = mode_code
         elif ma_atrybut(filename, "read") or ma_atrybut(filename, "write"):

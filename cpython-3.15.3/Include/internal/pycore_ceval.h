@@ -32,6 +32,7 @@ extern int _PyEval_SetOpcodeTrace(PyFrameObject *f, bool enable);
 // Helper to look up a builtin object
 // Export for 'array' shared extension
 PyAPI_FUNC(PyObject*) _PyEval_GetBuiltin(PyObject *);
+PyAPI_FUNC(PyObject*) _PyEval_GetBuiltinString(const char *);
 
 extern void _PyEval_SetSwitchInterval(unsigned long microseconds);
 extern unsigned long _PyEval_GetSwitchInterval(void);

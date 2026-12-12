@@ -252,13 +252,13 @@ class InteractiveConsole(InteractiveInterpreter):
         _quit = None
 
         if self.local_exit:
-            if ma_atrybut(builtins, "exit"):
-                _exit = builtins.exit
-                builtins.exit = Quitter("exit")
+            if ma_atrybut(builtins, "wyjdź"):
+                _exit = builtins.wyjdź
+                builtins.wyjdź = Quitter("wyjdź")
 
-            if ma_atrybut(builtins, "quit"):
-                _quit = builtins.quit
-                builtins.quit = Quitter("quit")
+            if ma_atrybut(builtins, "zakończ"):
+                _quit = builtins.zakończ
+                builtins.zakończ = Quitter("zakończ")
 
         try:
             while True:
@@ -287,10 +287,10 @@ class InteractiveConsole(InteractiveInterpreter):
         finally:
             # restore exit and quit in builtins if they were modified
             if _exit is not None:
-                builtins.exit = _exit
+                builtins.wyjdź = _exit
 
             if _quit is not None:
-                builtins.quit = _quit
+                builtins.zakończ = _quit
 
             if delete_ps1_after:
                 del sys.ps1

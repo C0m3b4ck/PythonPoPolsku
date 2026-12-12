@@ -903,7 +903,7 @@ range_iterator___reduce___impl(_PyRangeIterObject *r)
     if (range == NULL)
         goto err;
     /* return the result */
-    return Py_BuildValue("N(N)O", _PyEval_GetBuiltin(&_Py_ID(iter)),
+    return Py_BuildValue("N(N)O", _PyEval_GetBuiltinString("iterator"),
                          range, Py_None);
 err:
     Py_XDECREF(start);
@@ -1082,7 +1082,7 @@ longrange_iterator___reduce___impl(longrangeiterobject *r)
     }
 
     /* return the result */
-    return Py_BuildValue("N(N)O", _PyEval_GetBuiltin(&_Py_ID(iter)),
+    return Py_BuildValue("N(N)O", _PyEval_GetBuiltinString("iterator"),
                          range, Py_None);
 }
 

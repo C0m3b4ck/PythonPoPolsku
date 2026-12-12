@@ -3996,23 +3996,28 @@ maybe_optimize_function_call(compiler *c, expr_ty e, jump_target_label end)
     int const_oparg = -1;
     PyObject *initial_res = NULL;
     int continue_jump_opcode = -1;
-    if (_PyUnicode_EqualToASCIIString(func->v.Name.id, "all")) {
+    if (_PyUnicode_EqualToASCIIString(func->v.Name.id, "all") ||
+        _PyUnicode_EqualToASCIIString(func->v.Name.id, "wszystkie")) {
         const_oparg = CONSTANT_BUILTIN_ALL;
         initial_res = Py_True;
         continue_jump_opcode = POP_JUMP_IF_TRUE;
     }
-    else if (_PyUnicode_EqualToASCIIString(func->v.Name.id, "any")) {
+    else if (_PyUnicode_EqualToASCIIString(func->v.Name.id, "any") ||
+             _PyUnicode_EqualToASCIIString(func->v.Name.id, "którakolwiek")) {
         const_oparg = CONSTANT_BUILTIN_ANY;
         initial_res = Py_False;
         continue_jump_opcode = POP_JUMP_IF_FALSE;
     }
-    else if (_PyUnicode_EqualToASCIIString(func->v.Name.id, "tuple")) {
+    else if (_PyUnicode_EqualToASCIIString(func->v.Name.id, "tuple") ||
+             _PyUnicode_EqualToASCIIString(func->v.Name.id, "krotka")) {
         const_oparg = CONSTANT_BUILTIN_TUPLE;
     }
-    else if (_PyUnicode_EqualToASCIIString(func->v.Name.id, "list")) {
+    else if (_PyUnicode_EqualToASCIIString(func->v.Name.id, "list") ||
+             _PyUnicode_EqualToASCIIString(func->v.Name.id, "lista")) {
         const_oparg = CONSTANT_BUILTIN_LIST;
     }
-    else if (_PyUnicode_EqualToASCIIString(func->v.Name.id, "set")) {
+    else if (_PyUnicode_EqualToASCIIString(func->v.Name.id, "set") ||
+             _PyUnicode_EqualToASCIIString(func->v.Name.id, "zbiór")) {
         const_oparg = CONSTANT_BUILTIN_SET;
     }
     if (const_oparg != -1) {

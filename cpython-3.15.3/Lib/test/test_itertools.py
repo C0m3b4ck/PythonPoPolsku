@@ -1667,13 +1667,13 @@ class TestPurePythonRoughEquivalents(unittest.TestCase):
             # [list(g) for k, g in groupby('AAAABBBCCD')] → AAAA BBB CC D
 
             keyfunc = (lambda x: x) if key is None else key
-            iterator = iterator(iterable)
+            iterator_ = iterator(iterable)
             exhausted = False
 
             def _grouper(target_key):
                 nonlocal curr_value, curr_key, exhausted
                 yield curr_value
-                for curr_value in iterator:
+                for curr_value in iterator_:
                     curr_key = keyfunc(curr_value)
                     if curr_key != target_key:
                         return
@@ -1681,7 +1681,7 @@ class TestPurePythonRoughEquivalents(unittest.TestCase):
                 exhausted = True
 
             try:
-                curr_value = następny(iterator)
+                curr_value = następny(iterator_)
             except ZatrzymanieIteracji:
                 return
             curr_key = keyfunc(curr_value)

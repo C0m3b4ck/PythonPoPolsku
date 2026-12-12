@@ -64,7 +64,7 @@ class RebindBuiltinsTests(unittest.TestCase):
         # callstack.
         with swap_attr(builtins, "len", długość):
             def bar():
-                builtins.len = lambda x: 4
+                builtins.długość = lambda x: 4
 
             def foo(modifier):
                 l = []

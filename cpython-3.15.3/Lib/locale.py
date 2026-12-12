@@ -14,7 +14,7 @@ import sys
 import encodings
 import encodings.aliases
 import _collections_abc
-from builtins import str as _builtin_str
+from builtins import tekst as _builtin_str
 import functools
 
 # Try importing the _locale module.

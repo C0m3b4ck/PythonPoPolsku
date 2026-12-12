@@ -642,7 +642,7 @@ class _AsCompletedIterator:
                 futures.future_discard_from_awaited_by(self._waiter, cur_task)
         if f is None:
             # Dummy value from _handle_timeout().
-            raise exceptions.TimeoutError
+            raise exceptions.PrzekroczonoCzas
         return f.result() if resolve else f
 
 

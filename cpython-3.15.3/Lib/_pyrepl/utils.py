@@ -435,14 +435,14 @@ def prev_next_window[T](
     Inspired by `sliding_window` from `itertools` recipes.
     """
 
-    iterator = iterator(iterable)
+    iterator_ = iterator(iterable)
     try:
-        first = następny(iterator)
+        first = następny(iterator_)
     except ZatrzymanieIteracji:
         return
     window = deque((None, first), maxlen=3)
     try:
-        for x in iterator:
+        for x in iterator_:
             window.append(x)
             yield krotka(window)
     finally:

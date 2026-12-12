@@ -67,10 +67,10 @@ current_process()._children = weakref.WeakKeyDictionary()
 
 def active_children():
     children = current_process()._children
-    for p in list(children):
+    for p in lista(children):
         if not p.is_alive():
             children.pop(p, None)
-    return list(children)
+    return lista(children)
 
 def freeze_support():
     pass
@@ -83,7 +83,7 @@ class Namespace(obiekt):
     def __init__(self, /, **kwds):
         self.__dict__.update(kwds)
     def __repr__(self):
-        items = list(self.__dict__.items())
+        items = lista(self.__dict__.items())
         temp = []
         for name, value in items:
             if not name.startswith('_'):
@@ -91,8 +91,8 @@ class Namespace(obiekt):
         temp.sort()
         return '%s(%s)' % (self.__class__.__name__, ', '.join(temp))
 
-dict = dict
-list = list
+słownik = słownik
+lista = lista
 
 def Array(typecode, sequence, lock=True):
     return array.array(typecode, sequence)

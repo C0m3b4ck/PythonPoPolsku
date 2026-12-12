@@ -7847,8 +7847,8 @@ class CollectionsAbcTests(BaseTestCase):
         class MyOrdDict(typing.OrderedDict[str, int]):
             pass
 
-        od = MyOrdDict()
-        self.assertIsInstance(od, MyOrdDict)
+        uporządkowany = MyOrdDict()
+        self.assertIsInstance(uporządkowany, MyOrdDict)
 
         self.assertIsSubclass(MyOrdDict, collections.OrderedDict)
         self.assertNotIsSubclass(collections.OrderedDict, MyOrdDict)

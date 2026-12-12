@@ -69,11 +69,11 @@ def _clear_screen():
 
 
 REPL_COMMANDS = {
-    "exit": _sitebuiltins.Quitter('exit', ''),
-    "quit": _sitebuiltins.Quitter('quit' ,''),
-    "copyright": _sitebuiltins._Printer('copyright', sys.copyright),
-    "help": _sitebuiltins._Helper(),
-    "clear": _clear_screen,
+    "wyjdź": _sitebuiltins.Quitter('wyjdź', ''),
+    "zakończ": _sitebuiltins.Quitter('zakończ', ''),
+    "prawa_autorskie": _sitebuiltins._Printer('prawa_autorskie', sys.copyright),
+    "pomoc": _sitebuiltins._Helper(),
+    "wyczyść": _clear_screen,
     "\x1a": _sitebuiltins.Quitter('\x1a', ''),
 }
 

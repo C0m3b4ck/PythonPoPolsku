@@ -1327,8 +1327,8 @@ class TestGetAnnotations(unittest.TestCase):
             x: builtins.undef,
             y: lista[liczba_całkowita],
             z: 1 + liczba_całkowita,
-            a: builtins.int,
-            b: [builtins.undef, builtins.int],
+            a: builtins.liczba_całkowita,
+            b: [builtins.undef, builtins.liczba_całkowita],
         ):
             pass
 

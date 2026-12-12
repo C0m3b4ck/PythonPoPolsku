@@ -3443,6 +3443,83 @@ PyTypeObject PyZip_Type = {
 };
 
 
+/* Tłumaczenie: polskie nazwy funkcji wbudowanych. */
+static const struct { const char *english; const char *polish; } polish_builtin_names[] = {
+    {"abs", "bezwzględna"},
+    {"aiter", "asynchroniczny_iterator"},
+    {"all", "wszystkie"},
+    {"anext", "następny_asynchroniczny"},
+    {"any", "którakolwiek"},
+    {"bin", "dwójkowo"},
+    {"breakpoint", "punkt_wstrzymania"},
+    {"callable", "wywoływalny"},
+    {"chr", "znak"},
+    {"compile", "skompiluj"},
+    {"delattr", "usuń_atrybut"},
+    {"dir", "spis_atrybutów"},
+    {"divmod", "dziel_i_reszta"},
+    {"eval", "oblicz"},
+    {"exec", "wykonaj"},
+    {"format", "formatuj"},
+    {"getattr", "pobierz_atrybut"},
+    {"globals", "zmienne_globalne"},
+    {"hasattr", "ma_atrybut"},
+    {"hash", "skrót"},
+    {"hex", "szesnastkowo"},
+    {"id", "identyfikator"},
+    {"input", "wprowadź"},
+    {"isinstance", "jest_instancją"},
+    {"issubclass", "jest_podklasą"},
+    {"iter", "iterator"},
+    {"len", "długość"},
+    {"locals", "zmienne_lokalne"},
+    {"max", "maksimum"},
+    {"min", "minimum"},
+    {"next", "następny"},
+    {"oct", "ósemkowo"},
+    {"ord", "kod_znaku"},
+    {"pow", "potęga"},
+    {"print", "wyświetl"},
+    {"repr", "reprezentacja"},
+    {"round", "zaokrąglij"},
+    {"setattr", "ustaw_atrybut"},
+    {"sorted", "posortuj"},
+    {"sum", "suma"},
+    {"vars", "zmienne"},
+};
+
+/* Tłumaczenie: polskie nazwy typów wbudowanych. */
+static const struct { PyTypeObject *type; const char *polish; } polish_builtin_types[] = {
+    {&PyBool_Type, "logiczna"},
+    {&PyByteArray_Type, "tablica_bajtów"},
+    {&PyBytes_Type, "bajty"},
+    {&PyClassMethod_Type, "metoda_klasowa"},
+    {&PyComplex_Type, "liczba_zespolona"},
+    {&PyDict_Type, "słownik"},
+    {&PyEnum_Type, "wylicz"},
+    {&PyFilter_Type, "filtruj"},
+    {&PyFloat_Type, "liczba_zmiennoprzecinkowa"},
+    {&PyFrozenDict_Type, "słownik_stały"},
+    {&PyFrozenSet_Type, "zbiór_stały"},
+    {&PyLong_Type, "liczba_całkowita"},
+    {&PyList_Type, "lista"},
+    {&PyMap_Type, "przekształć"},
+    {&PyMemoryView_Type, "widok_pamięci"},
+    {&PyBaseObject_Type, "obiekt"},
+    {&PyProperty_Type, "właściwość"},
+    {&PyRange_Type, "zakres"},
+    {&PyReversed_Type, "odwróć"},
+    {&PySentinel_Type, "wartownik"},
+    {&PySet_Type, "zbiór"},
+    {&PySlice_Type, "wycinek"},
+    {&PyStaticMethod_Type, "metoda_statyczna"},
+    {&PyUnicode_Type, "tekst"},
+    {&PySuper_Type, "nadklasa"},
+    {&PyTuple_Type, "krotka"},
+    {&PyType_Type, "rodzaj"},
+    {&PyZip_Type, "spakuj"},
+};
+
 static PyMethodDef builtin_methods[] = {
     {"__build_class__", _PyCFunction_CAST(builtin___build_class__),
      METH_FASTCALL | METH_KEYWORDS, build_class_doc},
@@ -3493,81 +3570,6 @@ static PyMethodDef builtin_methods[] = {
     {NULL,              NULL},
 };
 
-/* Tłumaczenie: polskie aliasy wbudowanych funkcji i typów (etap przejściowy). */
-static const struct { const char *english; const char *polish; } polish_builtin_aliases[] = {
-    {"Ellipsis", "Wielokropek"},
-    {"NotImplemented", "Niezaimplementowane"},
-    {"abs", "bezwzględna"},
-    {"aiter", "asynchroniczny_iterator"},
-    {"all", "wszystkie"},
-    {"anext", "następny_asynchroniczny"},
-    {"any", "którakolwiek"},
-    {"bin", "dwójkowo"},
-    {"bool", "logiczna"},
-    {"breakpoint", "punkt_wstrzymania"},
-    {"bytearray", "tablica_bajtów"},
-    {"bytes", "bajty"},
-    {"callable", "wywoływalny"},
-    {"chr", "znak"},
-    {"classmethod", "metoda_klasowa"},
-    {"compile", "skompiluj"},
-    {"complex", "liczba_zespolona"},
-    {"delattr", "usuń_atrybut"},
-    {"dict", "słownik"},
-    {"dir", "spis_atrybutów"},
-    {"divmod", "dziel_i_reszta"},
-    {"enumerate", "wylicz"},
-    {"eval", "oblicz"},
-    {"exec", "wykonaj"},
-    {"filter", "filtruj"},
-    {"float", "liczba_zmiennoprzecinkowa"},
-    {"format", "formatuj"},
-    {"frozendict", "słownik_stały"},
-    {"frozenset", "zbiór_stały"},
-    {"getattr", "pobierz_atrybut"},
-    {"globals", "zmienne_globalne"},
-    {"hasattr", "ma_atrybut"},
-    {"hash", "skrót"},
-    {"hex", "szesnastkowo"},
-    {"id", "identyfikator"},
-    {"input", "wprowadź"},
-    {"int", "liczba_całkowita"},
-    {"isinstance", "jest_instancją"},
-    {"issubclass", "jest_podklasą"},
-    {"iter", "iterator"},
-    {"len", "długość"},
-    {"list", "lista"},
-    {"locals", "zmienne_lokalne"},
-    {"map", "przekształć"},
-    {"max", "maksimum"},
-    {"memoryview", "widok_pamięci"},
-    {"min", "minimum"},
-    {"next", "następny"},
-    {"object", "obiekt"},
-    {"oct", "ósemkowo"},
-    {"ord", "kod_znaku"},
-    {"pow", "potęga"},
-    {"print", "wyświetl"},
-    {"property", "właściwość"},
-    {"range", "zakres"},
-    {"repr", "reprezentacja"},
-    {"reversed", "odwróć"},
-    {"round", "zaokrąglij"},
-    {"sentinel", "wartownik"},
-    {"set", "zbiór"},
-    {"setattr", "ustaw_atrybut"},
-    {"slice", "wycinek"},
-    {"sorted", "posortuj"},
-    {"staticmethod", "metoda_statyczna"},
-    {"str", "tekst"},
-    {"sum", "suma"},
-    {"super", "nadklasa"},
-    {"tuple", "krotka"},
-    {"type", "rodzaj"},
-    {"vars", "zmienne"},
-    {"zip", "spakuj"},
-};
-
 PyDoc_STRVAR(builtin_doc,
 "Built-in functions, types, exceptions, and other objects.\n\
 \n\
@@ -3600,6 +3602,21 @@ _PyBuiltin_Init(PyInterpreterState *interp)
 
     const PyConfig *config = _PyInterpreterState_GetConfig(interp);
 
+    /* Tłumaczenie: polskie nazwy typów wbudowanych. */
+    for (size_t i = 0; i < Py_ARRAY_LENGTH(polish_builtin_types); i++) {
+        polish_builtin_types[i].type->tp_name = polish_builtin_types[i].polish;
+    }
+
+    /* Tłumaczenie: polskie nazwy funkcji wbudowanych. */
+    for (PyMethodDef *m = builtin_methods; m->ml_name != NULL; m++) {
+        for (size_t i = 0; i < Py_ARRAY_LENGTH(polish_builtin_names); i++) {
+            if (strcmp(m->ml_name, polish_builtin_names[i].english) == 0) {
+                m->ml_name = polish_builtin_names[i].polish;
+                break;
+            }
+        }
+    }
+
     mod = _PyModule_CreateInitialized(&builtinsmodule, PYTHON_API_VERSION);
     if (mod == NULL)
         return NULL;
@@ -3626,48 +3643,38 @@ _PyBuiltin_Init(PyInterpreterState *interp)
     ADD_TO_ALL(OBJECT)
 
     SETBUILTIN("None",                  Py_None);
-    SETBUILTIN("Ellipsis",              Py_Ellipsis);
-    SETBUILTIN("NotImplemented",        Py_NotImplemented);
+    SETBUILTIN("Wielokropek",              Py_Ellipsis);
+    SETBUILTIN("Niezaimplementowane",        Py_NotImplemented);
     SETBUILTIN("False",                 Py_False);
     SETBUILTIN("True",                  Py_True);
-    SETBUILTIN("bool",                  &PyBool_Type);
-    SETBUILTIN("memoryview",            &PyMemoryView_Type);
-    SETBUILTIN("bytearray",             &PyByteArray_Type);
-    SETBUILTIN("bytes",                 &PyBytes_Type);
-    SETBUILTIN("classmethod",           &PyClassMethod_Type);
-    SETBUILTIN("complex",               &PyComplex_Type);
-    SETBUILTIN("dict",                  &PyDict_Type);
-    SETBUILTIN("enumerate",             &PyEnum_Type);
-    SETBUILTIN("filter",                &PyFilter_Type);
-    SETBUILTIN("float",                 &PyFloat_Type);
-    SETBUILTIN("frozendict",            &PyFrozenDict_Type);
-    SETBUILTIN("frozenset",             &PyFrozenSet_Type);
-    SETBUILTIN("property",              &PyProperty_Type);
-    SETBUILTIN("int",                   &PyLong_Type);
-    SETBUILTIN("list",                  &PyList_Type);
-    SETBUILTIN("map",                   &PyMap_Type);
-    SETBUILTIN("object",                &PyBaseObject_Type);
-    SETBUILTIN("range",                 &PyRange_Type);
-    SETBUILTIN("reversed",              &PyReversed_Type);
-    SETBUILTIN("sentinel",              &PySentinel_Type);
-    SETBUILTIN("set",                   &PySet_Type);
-    SETBUILTIN("slice",                 &PySlice_Type);
-    SETBUILTIN("staticmethod",          &PyStaticMethod_Type);
-    SETBUILTIN("str",                   &PyUnicode_Type);
-    SETBUILTIN("super",                 &PySuper_Type);
-    SETBUILTIN("tuple",                 &PyTuple_Type);
-    SETBUILTIN("type",                  &PyType_Type);
-    SETBUILTIN("zip",                   &PyZip_Type);
-
-    /* Tłumaczenie: tymczasowe polskie aliasy (etap przejściowy). */
-    for (size_t i = 0; i < Py_ARRAY_LENGTH(polish_builtin_aliases); i++) {
-        PyObject *value = PyDict_GetItemString(dict, polish_builtin_aliases[i].english);
-        if (value != NULL) {
-            if (PyDict_SetItemString(dict, polish_builtin_aliases[i].polish, value) < 0) {
-                return NULL;
-            }
-        }
-    }
+    SETBUILTIN("logiczna",                  &PyBool_Type);
+    SETBUILTIN("widok_pamięci",            &PyMemoryView_Type);
+    SETBUILTIN("tablica_bajtów",             &PyByteArray_Type);
+    SETBUILTIN("bajty",                 &PyBytes_Type);
+    SETBUILTIN("metoda_klasowa",           &PyClassMethod_Type);
+    SETBUILTIN("liczba_zespolona",               &PyComplex_Type);
+    SETBUILTIN("słownik",                  &PyDict_Type);
+    SETBUILTIN("wylicz",             &PyEnum_Type);
+    SETBUILTIN("filtruj",                &PyFilter_Type);
+    SETBUILTIN("liczba_zmiennoprzecinkowa",                 &PyFloat_Type);
+    SETBUILTIN("słownik_stały",            &PyFrozenDict_Type);
+    SETBUILTIN("zbiór_stały",             &PyFrozenSet_Type);
+    SETBUILTIN("właściwość",              &PyProperty_Type);
+    SETBUILTIN("liczba_całkowita",                   &PyLong_Type);
+    SETBUILTIN("lista",                  &PyList_Type);
+    SETBUILTIN("przekształć",                   &PyMap_Type);
+    SETBUILTIN("obiekt",                &PyBaseObject_Type);
+    SETBUILTIN("zakres",                 &PyRange_Type);
+    SETBUILTIN("odwróć",              &PyReversed_Type);
+    SETBUILTIN("wartownik",              &PySentinel_Type);
+    SETBUILTIN("zbiór",                   &PySet_Type);
+    SETBUILTIN("wycinek",                 &PySlice_Type);
+    SETBUILTIN("metoda_statyczna",          &PyStaticMethod_Type);
+    SETBUILTIN("tekst",                   &PyUnicode_Type);
+    SETBUILTIN("nadklasa",                 &PySuper_Type);
+    SETBUILTIN("krotka",                 &PyTuple_Type);
+    SETBUILTIN("rodzaj",                  &PyType_Type);
+    SETBUILTIN("spakuj",                   &PyZip_Type);
 
     debug = PyBool_FromLong(config->optimization_level == 0);
     if (PyDict_SetItemString(dict, "__debug__", debug) < 0) {

@@ -142,9 +142,9 @@ def bin(num, max_bits=None):
     num = num.__index__()
     ceiling = 2 ** (num).bit_length()
     if num >= 0:
-        s = bltns.bin(num + ceiling).replace('1', '0', 1)
+        s = bltns.dwójkowo(num + ceiling).replace('1', '0', 1)
     else:
-        s = bltns.bin(~num ^ (ceiling - 1) + ceiling)
+        s = bltns.dwójkowo(~num ^ (ceiling - 1) + ceiling)
     sign = s[:3]
     digits = s[3:]
     if max_bits is not None:
@@ -815,7 +815,7 @@ class EnumType(rodzaj):
         """
         return długość(cls._member_names_)
 
-    @bltns.property
+    @bltns.właściwość
     def __members__(cls):
         """
         Returns a mapping of member name->value.
@@ -2089,7 +2089,7 @@ def _test_simple_enum(checked_enum, simple_enum):
             else:
                 checked_value = checked_dict[key]
                 simple_value = simple_dict[key]
-                if wywoływalny(checked_value) or jest_instancją(checked_value, bltns.property):
+                if wywoływalny(checked_value) or jest_instancją(checked_value, bltns.właściwość):
                     continue
                 if key == '__doc__':
                     # remove all spaces/tabs

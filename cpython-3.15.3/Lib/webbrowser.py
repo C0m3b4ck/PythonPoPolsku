@@ -635,7 +635,7 @@ if sys.platform == 'darwin':
             'com.apple.launchservices.secure.plist'
         )
         try:
-            with builtins.open(plist, 'rb') as f:
+            with builtins.otwórz(plist, 'rb') as f:
                 data = plistlib.load(f)
             for handler in data.get('LSHandlers', []):
                 if handler.get('LSHandlerURLScheme') == 'https':

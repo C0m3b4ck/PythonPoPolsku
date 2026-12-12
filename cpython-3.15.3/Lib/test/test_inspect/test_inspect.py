@@ -5907,8 +5907,8 @@ class TestSignatureBind(unittest.TestCase):
         gencomp_code = make_set.__code__.co_consts[0]
         gencomp_func = types.FunctionType(gencomp_code, {})
 
-        iterator = iterator(zakres(5))
-        self.assertEqual(zbiór(self.call(gencomp_func, iterator)), {0, 1, 4, 9, 16})
+        iterator_ = iterator(zakres(5))
+        self.assertEqual(zbiór(self.call(gencomp_func, iterator_)), {0, 1, 4, 9, 16})
 
     def test_signature_bind_posonly_kwargs(self):
         def foo(bar, /, **kwargs):

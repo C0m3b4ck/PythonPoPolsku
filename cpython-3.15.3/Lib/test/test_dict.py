@@ -1479,11 +1479,11 @@ class DictTest(unittest.TestCase):
 
     def test_dict_copy_order(self):
         # bpo-34320
-        od = collections.OrderedDict([('a', 1), ('b', 2)])
-        od.move_to_end('a')
-        expected = list(od.items())
+        uporządkowany = collections.OrderedDict([('a', 1), ('b', 2)])
+        uporządkowany.move_to_end('a')
+        expected = list(uporządkowany.items())
 
-        copy = dict(od)
+        copy = dict(uporządkowany)
         self.assertEqual(list(copy.items()), expected)
 
         # dict subclass doesn't override __iter__

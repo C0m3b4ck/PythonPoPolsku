@@ -1559,16 +1559,16 @@ class EnvironTests(mapping_tests.BasicTestMappingProtocol):
         self.assertTrue(cm.exception.__suppress_context__)
 
     def _test_environ_iteration(self, collection):
-        iterator = iterator(collection)
+        iterator_ = iterator(collection)
         new_key = "__new_key__"
 
-        następny(iterator)  # start iteration over os.environ.items
+        następny(iterator_)  # start iteration over os.environ.items
 
         # add a new key in os.environ mapping
         os.environ[new_key] = "test_environ_iteration"
 
         try:
-            następny(iterator)  # force iteration over modified mapping
+            następny(iterator_)  # force iteration over modified mapping
             self.assertEqual(os.environ[new_key], "test_environ_iteration")
         finally:
             del os.environ[new_key]

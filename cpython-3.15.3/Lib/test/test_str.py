@@ -223,9 +223,9 @@ class StrTest(string_tests.StringLikeTest,
         cases = ['abc', '🚀🚀🚀', "\u1111\u2222\u3333"]
         for case in cases:
             with self.subTest(case=case):
-                iterator = iterator(case)
-                krotka(iterator)
-                self.assertRaises(ZatrzymanieIteracji, następny, iterator)
+                iterator_ = iterator(case)
+                krotka(iterator_)
+                self.assertRaises(ZatrzymanieIteracji, następny, iterator_)
 
     def test_pickle_iterator(self):
         cases = ['abc', '🚀🚀🚀', "\u1111\u2222\u3333"]

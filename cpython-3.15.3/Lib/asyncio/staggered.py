@@ -97,7 +97,7 @@ async def staggered_race(coro_fns, delay, *, loop=None):
         await ok_to_start.wait()
         # Wait for the previous task to finish, or for delay seconds
         if previous_failed is not None:
-            with contextlib.suppress(exceptions_mod.TimeoutError):
+            with contextlib.suppress(exceptions_mod.PrzekroczonoCzas):
                 # Use asyncio.wait_for() instead of asyncio.wait() here, so
                 # that if we get cancelled at this point, Event.wait() is also
                 # cancelled, otherwise there will be a "Task destroyed but it is

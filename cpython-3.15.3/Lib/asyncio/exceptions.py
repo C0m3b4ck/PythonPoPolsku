@@ -2,7 +2,7 @@
 
 
 __all__ = ('BrokenBarrierError',
-           'CancelledError', 'InvalidStateError', 'TimeoutError',
+           'CancelledError', 'InvalidStateError', 'PrzekroczonoCzas',
            'IncompleteReadError', 'LimitOverrunError',
            'SendfileNotAvailableError')
 
@@ -11,7 +11,7 @@ class CancelledError(BłądPodstawowy):
     """The Future or Task was cancelled."""
 
 
-TimeoutError = TimeoutError  # make local alias for the standard exception
+PrzekroczonoCzas = PrzekroczonoCzas  # make local alias for the standard exception
 
 
 class InvalidStateError(Wyjątek):

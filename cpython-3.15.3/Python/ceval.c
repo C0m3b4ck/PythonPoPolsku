@@ -2694,6 +2694,22 @@ _PyEval_GetBuiltin(PyObject *name)
     return attr;
 }
 
+/* Convenience function to get a builtin from its UTF-8 name. */
+PyObject *
+_PyEval_GetBuiltinString(const char *name)
+{
+    PyObject *nameobj = PyUnicode_InternFromString(name);
+    if (nameobj == NULL) {
+        return NULL;
+    }
+    PyObject *attr;
+    if (PyMapping_GetOptionalItem(PyEval_GetBuiltins(), nameobj, &attr) == 0) {
+        PyErr_SetObject(PyExc_AttributeError, nameobj);
+    }
+    Py_DECREF(nameobj);
+    return attr;
+}
+
 PyObject *
 PyEval_GetLocals(void)
 {

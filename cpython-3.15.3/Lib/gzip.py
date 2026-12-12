@@ -208,7 +208,7 @@ class GzipFile(_streams.BaseStream):
 
         try:
             if fileobj is None:
-                fileobj = self.myfileobj = builtins.open(filename, mode or 'rb')
+                fileobj = self.myfileobj = builtins.otwórz(filename, mode or 'rb')
             if filename is None:
                 filename = pobierz_atrybut(fileobj, 'name', '')
                 if not jest_instancją(filename, (tekst, bajty)):
@@ -759,14 +759,14 @@ def main():
                 if arg[-3:] != ".gz":
                     sys.exit(f"filename doesn't end in .gz: {arg!r}")
                 f = open(arg, "rb")
-                g = builtins.open(arg[:-3], "wb")
+                g = builtins.otwórz(arg[:-3], "wb")
         else:
             if arg == "-":
                 f = sys.stdin.buffer
                 g = GzipFile(filename="", mode="wb", fileobj=sys.stdout.buffer,
                              compresslevel=compresslevel)
             else:
-                f = builtins.open(arg, "rb")
+                f = builtins.otwórz(arg, "rb")
                 g = open(arg + ".gz", "wb", compresslevel=compresslevel)
         while True:
             chunk = f.read(READ_BUFFER_SIZE)

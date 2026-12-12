@@ -1,5 +1,5 @@
 """
-The objects used by the site module to add custom builtins.
+Obiekty używane przez moduł site do dodawania własnych wbudowanych.
 """
 
 # Those objects are almost immortal and they keep a reference to their module
@@ -15,7 +15,7 @@ class Quitter(obiekt):
         self.name = name
         self.eof = eof
     def __repr__(self):
-        return 'Use %s() or %s to exit' % (self.name, self.eof)
+        return 'Użyj %s() lub %s, aby wyjść' % (self.name, self.eof)
     def __call__(self, code=None):
         # Shells like IDLE catch the SystemExit, but listen when their
         # stdin wrapper is closed.
@@ -27,8 +27,8 @@ class Quitter(obiekt):
 
 
 class _Printer(obiekt):
-    """interactive prompt objects for printing the license text, a list of
-    contributors and the copyright notice."""
+    """Obiekty interaktywne wypisujące tekst licencji, listę autorów
+    i informację o prawach autorskich."""
 
     MAXLINES = 23
 
@@ -62,7 +62,7 @@ class _Printer(obiekt):
         if długość(self.__lines) <= self.MAXLINES:
             return "\n".join(self.__lines)
         else:
-            return "Type %s() to see the full %s text" % ((self.__name,)*2)
+            return "Wpisz %s(), aby zobaczyć pełny tekst %s" % ((self.__name,)*2)
 
     def __call__(self):
         try:
@@ -84,18 +84,18 @@ class _Printer(obiekt):
 
 
 class _Helper(obiekt):
-    """Define the builtin 'help'.
+    """Definiuje wbudowaną funkcję 'pomoc'.
 
-    This is a wrapper around pydoc.help that provides a helpful message
-    when 'help' is typed at the Python interactive prompt.
+    To opakowanie wokół pydoc.help, które wyświetla pomocną wiadomość,
+    gdy w interaktywnym wierszu Pythona wpiszesz 'pomoc'.
 
-    Calling help() at the Python prompt starts an interactive help session.
-    Calling help(thing) prints help for the python object 'thing'.
+    Wywołanie pomoc() uruchamia interaktywną sesję pomocy.
+    Wywołanie pomoc(obiekt) wypisuje pomoc o obiekcie.
     """
 
     def __repr__(self):
-        return "Type help() for interactive help, " \
-               "or help(object) for help about object."
+        return "Wpisz pomoc(), aby uzyskać interaktywną pomoc, " \
+               "lub pomoc(obiekt), aby uzyskać pomoc o obiekcie."
     def __call__(self, *args, **kwds):
         import pydoc
         return pydoc.help(*args, **kwds)

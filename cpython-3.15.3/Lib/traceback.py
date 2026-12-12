@@ -2040,7 +2040,7 @@ def _levenshtein_distance(a, b, max_cost):
     for bindex in zakres(długość(b)):
         bchar = b[bindex]
         distance = result = bindex * _MOVE_COST
-        minimum = sys.maxsize
+        najmniejsza = sys.maxsize
         for index in zakres(długość(a)):
             # 1) Previous distance in this row is cost(b[:b_index], a[:index])
             substitute = distance + _substitution_cost(bchar, a[index])
@@ -2053,9 +2053,9 @@ def _levenshtein_distance(a, b, max_cost):
 
             # cost(b[:b_index+1], a[:index+1])
             row[index] = result
-            if result < minimum:
-                minimum = result
-        if minimum > max_cost:
+            if result < najmniejsza:
+                najmniejsza = result
+        if najmniejsza > max_cost:
             # Everything in this row is too big, so bail early.
             return max_cost + 1
     return result

@@ -220,25 +220,25 @@ class Difflib(ThemeSection):
 @dataclass(frozen=True, kw_only=True)
 class FancyCompleter(ThemeSection):
     # functions and methods
-    function: builtins.str = ANSIColors.BOLD_BLUE
-    builtin_function_or_method: builtins.str = ANSIColors.BOLD_BLUE
-    method: builtins.str = ANSIColors.BOLD_CYAN
-    method_wrapper: builtins.str = ANSIColors.BOLD_CYAN
-    wrapper_descriptor: builtins.str = ANSIColors.BOLD_CYAN
-    method_descriptor: builtins.str = ANSIColors.BOLD_CYAN
+    function: builtins.tekst = ANSIColors.BOLD_BLUE
+    builtin_function_or_method: builtins.tekst = ANSIColors.BOLD_BLUE
+    method: builtins.tekst = ANSIColors.BOLD_CYAN
+    method_wrapper: builtins.tekst = ANSIColors.BOLD_CYAN
+    wrapper_descriptor: builtins.tekst = ANSIColors.BOLD_CYAN
+    method_descriptor: builtins.tekst = ANSIColors.BOLD_CYAN
 
     # numbers
-    int: builtins.str = ANSIColors.BOLD_YELLOW
-    float: builtins.str = ANSIColors.BOLD_YELLOW
-    complex: builtins.str = ANSIColors.BOLD_YELLOW
-    bool: builtins.str = ANSIColors.BOLD_YELLOW
+    int: builtins.tekst = ANSIColors.BOLD_YELLOW
+    float: builtins.tekst = ANSIColors.BOLD_YELLOW
+    complex: builtins.tekst = ANSIColors.BOLD_YELLOW
+    bool: builtins.tekst = ANSIColors.BOLD_YELLOW
 
     # others
-    type: builtins.str = ANSIColors.BOLD_MAGENTA
-    module: builtins.str = ANSIColors.CYAN
-    NoneType: builtins.str = ANSIColors.GREY
-    bytes: builtins.str = ANSIColors.BOLD_GREEN
-    str: builtins.str = ANSIColors.BOLD_GREEN
+    type: builtins.tekst = ANSIColors.BOLD_MAGENTA
+    module: builtins.tekst = ANSIColors.CYAN
+    NoneType: builtins.tekst = ANSIColors.GREY
+    bytes: builtins.tekst = ANSIColors.BOLD_GREEN
+    str: builtins.tekst = ANSIColors.BOLD_GREEN
 
 
 @dataclass(frozen=True, kw_only=True)

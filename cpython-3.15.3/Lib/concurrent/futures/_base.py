@@ -44,7 +44,7 @@ class CancelledError(Error):
     """The Future was cancelled."""
     pass
 
-TimeoutError = TimeoutError  # make local alias for the standard exception
+PrzekroczonoCzas = PrzekroczonoCzas  # make local alias for the standard exception
 
 class InvalidStateError(Error):
     """The operation is not allowed in this state."""
@@ -230,7 +230,7 @@ def as_completed(fs, timeout=None):
             else:
                 wait_timeout = end_time - time.monotonic()
                 if wait_timeout < 0:
-                    raise TimeoutError(
+                    raise PrzekroczonoCzas(
                             '%d (of %d) futures unfinished' % (
                             długość(pending), total_futures))
 
@@ -453,7 +453,7 @@ class Future(obiekt):
                 elif self._state == FINISHED:
                     return self.__get_result()
                 else:
-                    raise TimeoutError()
+                    raise PrzekroczonoCzas()
         finally:
             # Break a reference cycle with the exception in self._exception
             self = None
@@ -489,7 +489,7 @@ class Future(obiekt):
             elif self._state == FINISHED:
                 return self._exception
             else:
-                raise TimeoutError()
+                raise PrzekroczonoCzas()
 
     # The following methods should only be used by Executors and in tests.
     def set_running_or_notify_cancel(self):

@@ -643,8 +643,8 @@ def _setup(namespace: Mapping[tekst, Any]) -> None:
 
     # this is not really what readline.c does.  Better than nothing I guess
     import builtins
-    raw_input = builtins.input
-    builtins.input = _wrapper.input
+    raw_input = builtins.wprowadź
+    builtins.wprowadź = _wrapper.input
 
 
 raw_input: Callable[[obiekt], tekst] | None = None

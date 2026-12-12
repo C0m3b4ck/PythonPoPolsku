@@ -789,32 +789,29 @@ def addsitepackages(known_paths, prefixes=None):
 
 
 def setquit():
-    """Define new builtins 'quit' and 'exit'.
+    """Definiuje wbudowane obiekty 'zakończ' i 'wyjdź'.
 
-    These are objects which make the interpreter exit when called.
-    The repr of each object contains a hint at how it works.
+    Wywołane kończą działanie interpretera. `repr` każdego z nich zawiera
+    podpowiedź, jak go użyć.
 
     """
     if os.sep == '\\':
         eof = 'Ctrl-Z plus Return'
     else:
-        eof = 'Ctrl-D (i.e. EOF)'
+        eof = 'Ctrl-D (czyli EOF)'
 
-    builtins.quit = _sitebuiltins.Quitter('quit', eof)
-    builtins.exit = _sitebuiltins.Quitter('exit', eof)
     builtins.zakończ = _sitebuiltins.Quitter('zakończ', eof)
     builtins.wyjdź = _sitebuiltins.Quitter('wyjdź', eof)
 
 
 def setcopyright():
-    """Set 'copyright' and 'credits' in builtins"""
-    builtins.copyright = _sitebuiltins._Printer("copyright", sys.copyright)
-    builtins.prawa_autorskie = _sitebuiltins._Printer("prawa_autorskie", sys.copyright)
-    builtins.credits = _sitebuiltins._Printer("credits", """\
-Thanks to CWI, CNRI, BeOpen, Zope Corporation, the Python Software
-Foundation, and a cast of thousands for supporting Python
-development.  See www.python.org for more information.""")
-    builtins.autorzy = builtins.credits
+    """Ustawia 'prawa_autorskie', 'autorzy' i 'licencja' w builtins."""
+    builtins.prawa_autorskie = _sitebuiltins._Printer(
+        "prawa_autorskie", sys.copyright)
+    builtins.autorzy = _sitebuiltins._Printer("autorzy", """\
+Podziękowania dla CWI, CNRI, BeOpen, Zope Corporation, Python Software
+Foundation oraz tysięcy osób wspierających rozwój Pythona.
+Więcej informacji: www.python.org.""")
     files, dirs = [], []
     # Not all modules are required to have a __file__ attribute.  See
     # PEP 420 for more details.
@@ -824,16 +821,14 @@ development.  See www.python.org for more information.""")
     if here:
         files.extend(["LICENSE.txt", "LICENSE"])
         dirs.extend([os.path.join(here, os.pardir), here, os.curdir])
-    builtins.license = _sitebuiltins._Printer(
-        "license",
-        "See https://www.python.org/psf/license/",
+    builtins.licencja = _sitebuiltins._Printer(
+        "licencja",
+        "Zobacz https://www.python.org/psf/license/",
         files, dirs)
-    builtins.licencja = builtins.license
 
 
 def sethelper():
-    builtins.help = _sitebuiltins._Helper()
-    builtins.pomoc = builtins.help
+    builtins.pomoc = _sitebuiltins._Helper()
 
 
 def gethistoryfile():

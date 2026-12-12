@@ -3261,11 +3261,11 @@ class TestType(unittest.TestCase):
 
     def test_namespace_order(self):
         # bpo-34320: namespace should preserve order
-        od = collections.OrderedDict([('a', 1), ('b', 2)])
-        od.move_to_end('a')
-        expected = list(od.items())
+        uporządkowany = collections.OrderedDict([('a', 1), ('b', 2)])
+        uporządkowany.move_to_end('a')
+        expected = list(uporządkowany.items())
 
-        C = type('C', (), od)
+        C = type('C', (), uporządkowany)
         self.assertEqual(list(C.__dict__.items())[:2], [('b', 2), ('a', 1)])
 
 

@@ -6441,7 +6441,7 @@ dictiter_reduce(PyObject *self, PyObject *Py_UNUSED(ignored))
     if (list == NULL) {
         return NULL;
     }
-    return Py_BuildValue("N(N)", _PyEval_GetBuiltin(&_Py_ID(iter)), list);
+    return Py_BuildValue("N(N)", _PyEval_GetBuiltinString("iterator"), list);
 }
 
 PyTypeObject PyDictRevIterItem_Type = {

@@ -4417,12 +4417,11 @@ SimpleExtendsException(PyExc_Warning, ResourceWarning,
 
 struct static_exception {
     PyTypeObject *exc;
-    const char *name;
     const char *polish;
 };
 
 static struct static_exception static_exceptions[] = {
-#define ITEM(NAME, POLISH) {&_PyExc_##NAME, #NAME, POLISH}
+#define ITEM(NAME, POLISH) {&_PyExc_##NAME, POLISH}
     // Level 1
     ITEM(BaseException, "BłądPodstawowy"),
 
@@ -4625,9 +4624,6 @@ _PyBuiltins_AddExceptions(PyObject *bltinmod)
     for (size_t i=0; i < Py_ARRAY_LENGTH(static_exceptions); i++) {
         struct static_exception item = static_exceptions[i];
 
-        if (PyDict_SetItemString(mod_dict, item.name, (PyObject*)item.exc)) {
-            return -1;
-        }
         if (PyDict_SetItemString(mod_dict, item.polish, (PyObject*)item.exc)) {
             return -1;
         }
@@ -4637,23 +4633,9 @@ _PyBuiltins_AddExceptions(PyObject *bltinmod)
     if (!PyExc_ExceptionGroup) {
         return -1;
     }
-    if (PyDict_SetItemString(mod_dict, "ExceptionGroup", PyExc_ExceptionGroup)) {
-        return -1;
-    }
     if (PyDict_SetItemString(mod_dict, "GrupaWyjątków", PyExc_ExceptionGroup)) {
         return -1;
     }
-    if (PyDict_SetItemString(mod_dict, "EnvironmentError", PyExc_OSError)) {
-        return -1;
-    }
-    if (PyDict_SetItemString(mod_dict, "IOError", PyExc_OSError)) {
-        return -1;
-    }
-#ifdef MS_WINDOWS
-    if (PyDict_SetItemString(mod_dict, "WindowsError", PyExc_OSError)) {
-        return -1;
-    }
-#endif
     return 0;
 }
 

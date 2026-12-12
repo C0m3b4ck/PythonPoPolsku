@@ -630,7 +630,7 @@ static PyObject *
 descr_reduce(PyObject *self, PyObject *Py_UNUSED(ignored))
 {
     PyDescrObject *descr = (PyDescrObject *)self;
-    return Py_BuildValue("N(OO)", _PyEval_GetBuiltin(&_Py_ID(getattr)),
+    return Py_BuildValue("N(OO)", _PyEval_GetBuiltinString("pobierz_atrybut"),
                          PyDescr_TYPE(descr), PyDescr_NAME(descr));
 }
 
@@ -1393,7 +1393,7 @@ static PyObject *
 wrapper_reduce(PyObject *self, PyObject *Py_UNUSED(ignored))
 {
     wrapperobject *wp = (wrapperobject *)self;
-    return Py_BuildValue("N(OO)", _PyEval_GetBuiltin(&_Py_ID(getattr)),
+    return Py_BuildValue("N(OO)", _PyEval_GetBuiltinString("pobierz_atrybut"),
                          wp->self, PyDescr_NAME(wp->descr));
 }
 

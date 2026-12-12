@@ -2206,12 +2206,12 @@ class TestProxyFileBase(TestBase):
         # Iterate by line
         linesep = os.linesep.encode()
         proxy.seek(0)
-        iterator = iterator(proxy)
-        self.assertEqual(następny(iterator), b'foo' + linesep)
-        self.assertEqual(następny(iterator), b'bar' + linesep)
-        self.assertEqual(następny(iterator), b'fred' + linesep)
-        self.assertEqual(następny(iterator), b'bob')
-        self.assertRaises(ZatrzymanieIteracji, następny, iterator)
+        iterator_ = iterator(proxy)
+        self.assertEqual(następny(iterator_), b'foo' + linesep)
+        self.assertEqual(następny(iterator_), b'bar' + linesep)
+        self.assertEqual(następny(iterator_), b'fred' + linesep)
+        self.assertEqual(następny(iterator_), b'bob')
+        self.assertRaises(ZatrzymanieIteracji, następny, iterator_)
 
     def _test_seek_and_tell(self, proxy):
         # Seek and use tell to check position

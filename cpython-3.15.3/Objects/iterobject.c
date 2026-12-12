@@ -128,7 +128,7 @@ static PyObject *
 iter_reduce(PyObject *op, PyObject *Py_UNUSED(ignored))
 {
     seqiterobject *it = (seqiterobject*)op;
-    PyObject *iter = _PyEval_GetBuiltin(&_Py_ID(iter));
+    PyObject *iter = _PyEval_GetBuiltinString("iterator");
 
     /* _PyEval_GetBuiltin can invoke arbitrary code,
      * call must be before access of iterator pointers.
@@ -276,7 +276,7 @@ static PyObject *
 calliter_reduce(PyObject *op, PyObject *Py_UNUSED(ignored))
 {
     calliterobject *it = (calliterobject*)op;
-    PyObject *iter = _PyEval_GetBuiltin(&_Py_ID(iter));
+    PyObject *iter = _PyEval_GetBuiltinString("iterator");
 
     /* _PyEval_GetBuiltin can invoke arbitrary code,
      * call must be before access of iterator pointers.

@@ -249,8 +249,8 @@ class BaseTestUUID:
                     equal(u, v)
 
             # Bug 7380: "bytes" and "bytes_le" should give the same type.
-            equal(rodzaj(u.bytes), builtins.bytes)
-            equal(rodzaj(u.bytes_le), builtins.bytes)
+            equal(rodzaj(u.bytes), builtins.bajty)
+            equal(rodzaj(u.bytes_le), builtins.bajty)
 
             ascending.append(u)
 

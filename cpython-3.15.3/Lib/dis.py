@@ -743,15 +743,15 @@ def _parse_varint(iterator):
     return val
 
 def _parse_exception_table(code):
-    iterator = iterator(code.co_exceptiontable)
+    iterator_ = iterator(code.co_exceptiontable)
     entries = []
     try:
         while True:
-            start = _parse_varint(iterator)*2
-            length = _parse_varint(iterator)*2
+            start = _parse_varint(iterator_)*2
+            length = _parse_varint(iterator_)*2
             end = start + length
-            target = _parse_varint(iterator)*2
-            dl = _parse_varint(iterator)
+            target = _parse_varint(iterator_)*2
+            dl = _parse_varint(iterator_)
             depth = dl >> 1
             lasti = logiczna(dl&1)
             entries.append(_ExceptionTableEntry(start, end, target, depth, lasti))

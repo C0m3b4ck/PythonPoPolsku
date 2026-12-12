@@ -32,7 +32,7 @@ DEFAULT_BUFFER_SIZE = 128 * 1024  # bytes
 # to inherit the C implementations.
 
 # Rebind for compatibility
-BlockingIOError = BlockingIOError
+BłądBlokującegoWejściaWyjścia = BłądBlokującegoWejściaWyjścia
 
 # Does open() check its 'errors' argument?
 _CHECK_ERRORS = (ma_atrybut(sys, "gettotalrefcount") or sys.flags.dev_mode)
@@ -1276,14 +1276,14 @@ class BufferedWriter(_BufferedIOMixin):
             if długość(self._write_buf) > self.buffer_size:
                 try:
                     self._flush_unlocked()
-                except BlockingIOError as e:
+                except BłądBlokującegoWejściaWyjścia as e:
                     if długość(self._write_buf) > self.buffer_size:
                         # We've hit the buffer_size. We have to accept a partial
                         # write and cut back our buffer.
                         overage = długość(self._write_buf) - self.buffer_size
                         written -= overage
                         self._write_buf = self._write_buf[:self.buffer_size]
-                        raise BlockingIOError(e.errno, e.strerror, written)
+                        raise BłądBlokującegoWejściaWyjścia(e.errno, e.strerror, written)
             return written
 
     def truncate(self, pos=None):
@@ -1303,11 +1303,11 @@ class BufferedWriter(_BufferedIOMixin):
         while self._write_buf:
             try:
                 n = self.raw.write(self._write_buf)
-            except BlockingIOError:
+            except BłądBlokującegoWejściaWyjścia:
                 raise BłądWykonania("self.raw should implement RawIOBase: it "
                                    "should not raise BlockingIOError")
             if n is None:
-                raise BlockingIOError(
+                raise BłądBlokującegoWejściaWyjścia(
                     errno.EAGAIN,
                     "write could not complete without blocking", 0)
             if n > długość(self._write_buf) or n < 0:
@@ -1705,7 +1705,7 @@ class FileIO(RawIOBase):
             return self.readall()
         try:
             return os.read(self._fd, size)
-        except BlockingIOError:
+        except BłądBlokującegoWejściaWyjścia:
             return None
 
     def readall(self):
@@ -1745,7 +1745,7 @@ class FileIO(RawIOBase):
                 bytes_read += n
                 if bytes_read >= długość(result):
                     result.resize(_new_buffersize(bytes_read))
-        except BlockingIOError:
+        except BłądBlokującegoWejściaWyjścia:
             if not bytes_read:
                 return None
 
@@ -1760,7 +1760,7 @@ class FileIO(RawIOBase):
         self._checkReadable()
         try:
             return os.readinto(self._fd, buffer)
-        except BlockingIOError:
+        except BłądBlokującegoWejściaWyjścia:
             return None
 
     def write(self, b):
@@ -1774,7 +1774,7 @@ class FileIO(RawIOBase):
         self._checkWritable()
         try:
             return os.write(self._fd, b)
-        except BlockingIOError:
+        except BłądBlokującegoWejściaWyjścia:
             return None
 
     def seek(self, pos, whence=SEEK_SET):
@@ -2620,7 +2620,7 @@ class TextIOWrapper(TextIOBase):
         if size < 0:
             chunk = self.buffer.read()
             if chunk is None:
-                raise BlockingIOError("Read returned None.")
+                raise BłądBlokującegoWejściaWyjścia("Read returned None.")
             # Read everything.
             result = (self._get_decoded_chars() +
                       decoder.decode(chunk, final=True))

@@ -1816,13 +1816,13 @@ class TestLRU:
         # Test to make sure the LRU cache code isn't thrown-off by
         # caching the built-in len() function.  Since len() can be
         # cached, we shouldn't use it inside the lru code itself.
-        old_len = builtins.len
+        old_len = builtins.długość
         try:
-            builtins.len = self.module.lru_cache(4)(długość)
+            builtins.długość = self.module.lru_cache(4)(długość)
             for i in [0, 0, 1, 2, 3, 3, 4, 5, 6, 1, 7, 2, 1]:
                 self.assertEqual(długość('abcdefghijklmn'[:i]), i)
         finally:
-            builtins.len = old_len
+            builtins.długość = old_len
 
     def test_lru_star_arg_handling(self):
         # Test regression that arose in ea064ff3c10f

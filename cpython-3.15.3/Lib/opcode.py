@@ -39,9 +39,9 @@ hasexc = [op for op in opmap.values() if _opcode.has_exc(op)]
 _intrinsic_1_descs = _opcode.get_intrinsic1_descs()
 _intrinsic_2_descs = _opcode.get_intrinsic2_descs()
 _special_method_names = _opcode.get_special_method_names()
-_common_constants = [builtins.AssertionError, builtins.NotImplementedError,
-                     builtins.tuple, builtins.all, builtins.any, builtins.list,
-                     builtins.set,
+_common_constants = [builtins.BłądWarunku, builtins.BłądNiezaimplementowania,
+                     builtins.krotka, builtins.wszystkie, builtins.którakolwiek, builtins.lista,
+                     builtins.zbiór,
                      # Append-only — must match CONSTANT_* in
                      # Include/internal/pycore_opcode_utils.h.
                      None, "", True, False, -1]

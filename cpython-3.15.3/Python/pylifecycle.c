@@ -857,24 +857,24 @@ pycore_init_builtins(PyThreadState *tstate)
     }
     interp->builtins = Py_NewRef(builtins_dict);
 
-    PyObject *isinstance = PyDict_GetItemWithError(builtins_dict, &_Py_ID(isinstance));
+    PyObject *isinstance = PyDict_GetItemString(builtins_dict, "jest_instancją");
     if (!isinstance) {
         goto error;
     }
     interp->callable_cache.isinstance = isinstance;
 
-    PyObject *len = PyDict_GetItemWithError(builtins_dict, &_Py_ID(len));
+    PyObject *len = PyDict_GetItemString(builtins_dict, "długość");
     if (!len) {
         goto error;
     }
     interp->callable_cache.len = len;
 
-    PyObject *all = PyDict_GetItemWithError(builtins_dict, &_Py_ID(all));
+    PyObject *all = PyDict_GetItemString(builtins_dict, "wszystkie");
     if (!all) {
         goto error;
     }
 
-    PyObject *any = PyDict_GetItemWithError(builtins_dict, &_Py_ID(any));
+    PyObject *any = PyDict_GetItemString(builtins_dict, "którakolwiek");
     if (!any) {
         goto error;
     }
@@ -3127,11 +3127,7 @@ init_set_builtins_open(void)
         goto error;
     }
 
-    /* Set builtins.open */
-    if (PyObject_SetAttrString(bimod, "open", wrapper) == -1) {
-        Py_DECREF(wrapper);
-        goto error;
-    }
+    /* Set builtins.otwórz */
     if (PyObject_SetAttrString(bimod, "otwórz", wrapper) == -1) {
         Py_DECREF(wrapper);
         goto error;

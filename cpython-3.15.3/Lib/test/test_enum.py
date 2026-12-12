@@ -2091,7 +2091,7 @@ class TestSpecial(unittest.TestCase):
                 return self
             def __getnewargs__(self):
                 return self._args
-            @bltns.property
+            @bltns.właściwość
             def __name__(self):
                 return self._intname
             def __repr__(self):
@@ -2151,7 +2151,7 @@ class TestSpecial(unittest.TestCase):
                 return self
             def __getnewargs_ex__(self):
                 return self._args, {}
-            @bltns.property
+            @bltns.właściwość
             def __name__(self):
                 return self._intname
             def __repr__(self):
@@ -2211,7 +2211,7 @@ class TestSpecial(unittest.TestCase):
                 return self
             def __reduce__(self):
                 return self.__class__, self._args
-            @bltns.property
+            @bltns.właściwość
             def __name__(self):
                 return self._intname
             def __repr__(self):
@@ -2271,7 +2271,7 @@ class TestSpecial(unittest.TestCase):
                 return self
             def __reduce_ex__(self, proto):
                 return self.__class__, self._args
-            @bltns.property
+            @bltns.właściwość
             def __name__(self):
                 return self._intname
             def __repr__(self):
@@ -2328,7 +2328,7 @@ class TestSpecial(unittest.TestCase):
                 self._intname = name
                 self._args = _args
                 return self
-            @bltns.property
+            @bltns.właściwość
             def __name__(self):
                 return self._intname
             def __repr__(self):
@@ -2386,7 +2386,7 @@ class TestSpecial(unittest.TestCase):
                 self._intname = name
                 self._args = _args
                 return self
-            @bltns.property
+            @bltns.właściwość
             def __name__(self):
                 return self._intname
             def __repr__(self):
@@ -5213,14 +5213,14 @@ class TestStdLib(unittest.TestCase):
             CYAN = 1
             MAGENTA = 2
             YELLOW = 3
-            @bltns.property
+            @bltns.właściwość
             def zeroth(self):
                 return 'zeroed %s' % self.name
         class CheckedColor(Enum):
             CYAN = 1
             MAGENTA = 2
             YELLOW = 3
-            @bltns.property
+            @bltns.właściwość
             def zeroth(self):
                 return 'zeroed %s' % self.name
         _test_simple_enum(CheckedColor, SimpleColor)

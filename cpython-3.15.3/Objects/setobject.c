@@ -1081,7 +1081,7 @@ setiter_reduce(PyObject *op, PyObject *Py_UNUSED(ignored))
     if (list == NULL) {
         return NULL;
     }
-    return Py_BuildValue("N(N)", _PyEval_GetBuiltin(&_Py_ID(iter)), list);
+    return Py_BuildValue("N(N)", _PyEval_GetBuiltinString("iterator"), list);
 }
 
 PyDoc_STRVAR(reduce_doc, "Return state information for pickling.");

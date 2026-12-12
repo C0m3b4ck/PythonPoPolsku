@@ -112,7 +112,7 @@ method___reduce___impl(PyMethodObject *self)
         }
     }
     return Py_BuildValue(
-            "N(ON)", _PyEval_GetBuiltin(&_Py_ID(getattr)), funcself, funcname);
+            "N(ON)", _PyEval_GetBuiltinString("pobierz_atrybut"), funcself, funcname);
 }
 
 static PyMethodDef method_methods[] = {

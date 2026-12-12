@@ -25,12 +25,12 @@ PATCHLEVEL_H = os.path.join(
 RELEASE_LEVELS = {0xA: 'alpha', 0xB: 'beta', 0xC: 'candidate', 0xF: 'final'}
 
 
-def version_info_to_dict(obj: sys._version_info) -> dict[str, Any]:
+def version_info_to_dict(obj: sys._version_info) -> słownik[tekst, Any]:
     field_names = ('major', 'minor', 'micro', 'releaselevel', 'serial')
-    return {field: getattr(obj, field) for field in field_names}
+    return {field: pobierz_atrybut(obj, field) for field in field_names}
 
 
-def get_version_info() -> dict[str, Any]:
+def get_version_info() -> słownik[tekst, Any]:
     """Return the target's version as a version_info dict.
 
     sys.version_info describes the running interpreter, which under
@@ -38,25 +38,25 @@ def get_version_info() -> dict[str, Any]:
     release level. Read Include/patchlevel.h instead when it is available.
     """
     try:
-        with open(PATCHLEVEL_H, encoding='utf-8') as f:
+        with otwórz(PATCHLEVEL_H, encoding='utf-8') as f:
             patchlevel = f.read()
-    except FileNotFoundError:
+    except NieZnalezionoPliku:
         return version_info_to_dict(sys.version_info)
-    defines = dict(re.findall(r'^#define\s+(PY_\w+)\s+(\S+)', patchlevel, re.M))
+    defines = słownik(re.findall(r'^#define\s+(PY_\w+)\s+(\S+)', patchlevel, re.M))
     # PY_RELEASE_LEVEL is defined as another macro, e.g. PY_RELEASE_LEVEL_ALPHA.
-    level = int(defines[defines['PY_RELEASE_LEVEL']], 16)
+    level = liczba_całkowita(defines[defines['PY_RELEASE_LEVEL']], 16)
     return {
-        'major': int(defines['PY_MAJOR_VERSION']),
-        'minor': int(defines['PY_MINOR_VERSION']),
-        'micro': int(defines['PY_MICRO_VERSION']),
+        'major': liczba_całkowita(defines['PY_MAJOR_VERSION']),
+        'minor': liczba_całkowita(defines['PY_MINOR_VERSION']),
+        'micro': liczba_całkowita(defines['PY_MICRO_VERSION']),
         'releaselevel': RELEASE_LEVELS[level],
-        'serial': int(defines['PY_RELEASE_SERIAL']),
+        'serial': liczba_całkowita(defines['PY_RELEASE_SERIAL']),
     }
 
 
-def hexversion(version_info: dict[str, Any]) -> int:
+def hexversion(version_info: słownik[tekst, Any]) -> liczba_całkowita:
     level = {name: value for value, name in RELEASE_LEVELS.items()}
-    return int(
+    return liczba_całkowita(
         version_info['major'] << 24
         | version_info['minor'] << 16
         | version_info['micro'] << 8
@@ -65,13 +65,13 @@ def hexversion(version_info: dict[str, Any]) -> int:
     )
 
 
-def get_dict_key(container: dict[str, Any], key: str) -> dict[str, Any]:
+def get_dict_key(container: słownik[tekst, Any], key: tekst) -> słownik[tekst, Any]:
     for part in key.split('.'):
         container = container[part]
     return container
 
 
-def get_extension_suffixes() -> list[str]:
+def get_extension_suffixes() -> lista[tekst]:
     """Return the extension module suffixes of the target interpreter.
 
     importlib.machinery.EXTENSION_SUFFIXES describes the running interpreter,
@@ -89,7 +89,7 @@ def get_extension_suffixes() -> list[str]:
     if dynloadfile == 'dynload_hpux.o':
         return [sysconfig.get_config_var('EXT_SUFFIX'), '.sl']
     if dynloadfile != 'dynload_shlib.o':
-        raise ValueError(f'Unsupported DYNLOADFILE: {dynloadfile!r}')
+        raise BłądWartości(f'Unsupported DYNLOADFILE: {dynloadfile!r}')
 
     soabi = sysconfig.get_config_var('SOABI')
     if sysconfig.get_config_var('MACHDEP') == 'cygwin':
@@ -111,17 +111,17 @@ def get_extension_suffixes() -> list[str]:
     return suffixes
 
 
-def generate_data(schema_version: str) -> collections.defaultdict[str, Any]:
+def generate_data(schema_version: tekst) -> collections.defaultdict[tekst, Any]:
     """Generate the build-details.json data (PEP 739).
 
     :param schema_version: The schema version of the data we want to generate.
     """
 
     if schema_version != '1.0':
-        raise ValueError(f'Unsupported schema_version: {schema_version}')
+        raise BłądWartości(f'Unsupported schema_version: {schema_version}')
 
-    data: collections.defaultdict[str, Any] = collections.defaultdict(
-        lambda: collections.defaultdict(dict),
+    data: collections.defaultdict[tekst, Any] = collections.defaultdict(
+        lambda: collections.defaultdict(słownik),
     )
 
     data['schema_version'] = schema_version
@@ -140,7 +140,7 @@ def generate_data(schema_version: str) -> collections.defaultdict[str, Any]:
     data['language']['version'] = sysconfig.get_python_version()
     data['language']['version_info'] = version_info
 
-    data['implementation'] = vars(sys.implementation).copy()
+    data['implementation'] = zmienne(sys.implementation).copy()
     data['implementation']['version'] = version_info
     data['implementation']['hexversion'] = hexversion(version_info)
     # Fix cross-compilation
@@ -152,7 +152,7 @@ def generate_data(schema_version: str) -> collections.defaultdict[str, Any]:
             sysconfig.get_config_var('MACHDEP') not in ('wasi', 'emscripten')
         )
 
-    data['abi']['flags'] = list(sysconfig.get_config_var('ABIFLAGS'))
+    data['abi']['flags'] = lista(sysconfig.get_config_var('ABIFLAGS'))
 
     data['suffixes']['source'] = importlib.machinery.SOURCE_SUFFIXES
     data['suffixes']['bytecode'] = importlib.machinery.BYTECODE_SUFFIXES
@@ -195,12 +195,12 @@ def generate_data(schema_version: str) -> collections.defaultdict[str, Any]:
         # If it's using a dynamic library, sys.dllhandle will be set.
         # Static builds on Windows are not really well supported, though.
         # More context: https://github.com/python/cpython/issues/110234
-        has_dynamic_library = hasattr(sys, 'dllhandle')
+        has_dynamic_library = ma_atrybut(sys, 'dllhandle')
         has_static_library = not has_dynamic_library
         static_library_dir = LIBDIR
         dynamic_library_dir = LIBDIR
     else:
-        raise NotADirectoryError(f'Unknown platform: {os.name}')
+        raise ToNieJestKatalog(f'Unknown platform: {os.name}')
 
     # On POSIX, EXT_SUFFIX is set regardless if extension modules are supported
     # or not, and on Windows older versions of CPython only set EXT_SUFFIX when
@@ -226,7 +226,7 @@ def generate_data(schema_version: str) -> collections.defaultdict[str, Any]:
 
         # Os POSIX, this is defined by the LIBPYTHON Makefile variable not being
         # empty. On Windows, don't link extensions — LIBPYTHON won't be defined,
-        data['libpython']['link_extensions'] = bool(LIBPYTHON)
+        data['libpython']['link_extensions'] = logiczna(LIBPYTHON)
 
     if has_static_library:
         data['libpython']['static'] = os.path.join(static_library_dir, LIBRARY)
@@ -238,7 +238,7 @@ def generate_data(schema_version: str) -> collections.defaultdict[str, Any]:
     return data
 
 
-def make_paths_relative(data: dict[str, Any], config_path: str | None = None) -> None:
+def make_paths_relative(data: słownik[tekst, Any], config_path: tekst | None = None) -> None:
     base_prefix = data['base_prefix']
     # Make base_prefix relative to the config_path directory.  The other paths
     # are still made relative to the absolute base_prefix below.
@@ -263,9 +263,9 @@ def make_paths_relative(data: dict[str, Any], config_path: str | None = None) ->
             for part in parents:
                 container = container[part]
             if child not in container:
-                raise KeyError(child)
+                raise BłądKlucza(child)
             current_path = container[child]
-        except KeyError:
+        except BłądKlucza:
             continue
         # Get the relative path
         new_path = relative_path(current_path, base_prefix)
@@ -274,7 +274,7 @@ def make_paths_relative(data: dict[str, Any], config_path: str | None = None) ->
         container[child] = new_path
 
 
-def relative_path(path: str, base: str) -> str:
+def relative_path(path: tekst, base: tekst) -> tekst:
     if os.name != 'nt':
         return os.path.relpath(path, base)
 
@@ -313,7 +313,7 @@ def main() -> None:
         make_paths_relative(data, args.config_file_path)
 
     json_output = json.dumps(data, indent=2)
-    with open(args.location, 'w', encoding='utf-8') as f:
+    with otwórz(args.location, 'w', encoding='utf-8') as f:
         f.write(json_output)
         f.write('\n')
 

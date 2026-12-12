@@ -922,7 +922,7 @@ def open(filename, mode='r', encoding=None, errors='strict', buffering=-1):
        'b' not in mode:
         # Force opening of the file in binary mode
         mode = mode + 'b'
-    file = builtins.open(filename, mode, buffering)
+    file = builtins.otwórz(filename, mode, buffering)
     if encoding is None:
         return file
 

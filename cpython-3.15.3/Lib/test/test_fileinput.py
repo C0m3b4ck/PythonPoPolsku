@@ -932,8 +932,8 @@ class Test_hook_compressed(unittest.TestCase):
 
     @metoda_statyczna
     def replace_builtin_open(new_open_func):
-        original_open = builtins.open
-        builtins.open = new_open_func
+        original_open = builtins.otwórz
+        builtins.otwórz = new_open_func
         return original_open
 
 class Test_hook_encoded(unittest.TestCase):
@@ -945,14 +945,14 @@ class Test_hook_encoded(unittest.TestCase):
         result = fileinput.hook_encoded(encoding, errors=errors)
 
         fake_open = InvocationRecorder()
-        original_open = builtins.open
-        builtins.open = fake_open
+        original_open = builtins.otwórz
+        builtins.otwórz = fake_open
         try:
             filename = obiekt()
             mode = obiekt()
             open_result = result(filename, mode)
         finally:
-            builtins.open = original_open
+            builtins.otwórz = original_open
 
         self.assertEqual(fake_open.invocation_count, 1)
 

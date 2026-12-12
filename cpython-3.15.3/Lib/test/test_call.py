@@ -36,14 +36,14 @@ class FunctionCalls(unittest.TestCase):
 
     def test_kwargs_order(self):
         # bpo-34320:  **kwargs should preserve order of passed OrderedDict
-        od = collections.OrderedDict([('a', 1), ('b', 2)])
-        od.move_to_end('a')
-        expected = list(od.items())
+        uporządkowany = collections.OrderedDict([('a', 1), ('b', 2)])
+        uporządkowany.move_to_end('a')
+        expected = list(uporządkowany.items())
 
         def fn(**kw):
             return kw
 
-        res = fn(**od)
+        res = fn(**uporządkowany)
         self.assertIsInstance(res, dict)
         self.assertEqual(list(res.items()), expected)
 

@@ -799,7 +799,7 @@ ga_reduce(PyObject *self, PyObject *Py_UNUSED(ignored))
         if (tmp == NULL) {
             return NULL;
         }
-        return Py_BuildValue("N(N)", _PyEval_GetBuiltin(&_Py_ID(next)), tmp);
+        return Py_BuildValue("N(N)", _PyEval_GetBuiltinString("następny"), tmp);
     }
     return Py_BuildValue("O(OO)", Py_TYPE(alias),
                          alias->origin, alias->args);
@@ -1006,7 +1006,7 @@ ga_iter_clear(PyObject *self)
 static PyObject *
 ga_iter_reduce(PyObject *self, PyObject *Py_UNUSED(ignored))
 {
-    PyObject *iter = _PyEval_GetBuiltin(&_Py_ID(iter));
+    PyObject *iter = _PyEval_GetBuiltinString("iterator");
     gaiterobject *gi = (gaiterobject *)self;
 
     /* _PyEval_GetBuiltin can invoke arbitrary code,

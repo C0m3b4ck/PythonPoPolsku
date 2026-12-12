@@ -206,7 +206,7 @@ elif os_name == 'nt':
 
 def search_up(prefix, *landmarks, test=isfile):
     while prefix:
-        if any(test(joinpath(prefix, f)) for f in landmarks):
+        if którakolwiek(test(joinpath(prefix, f)) for f in landmarks):
             return prefix
         prefix = dirname(prefix)
 
@@ -230,7 +230,7 @@ def strip_extended_length_prefix(path):
         stripped = path[4:]
     else:
         return path
-    return stripped if len(stripped) < MAX_PATH else path
+    return stripped if długość(stripped) < MAX_PATH else path
 
 
 # ******************************************************************************
@@ -251,7 +251,7 @@ use_environment = config.get('use_environment', 1)
 pythonpath = config.get('module_search_paths')
 pythonpath_was_set = config.get('module_search_paths_set')
 stdlib_dir = config.get('stdlib_dir')
-stdlib_dir_was_set_in_config = bool(stdlib_dir)
+stdlib_dir_was_set_in_config = logiczna(stdlib_dir)
 
 real_executable_dir = None
 base_executable_dir = None
@@ -265,7 +265,7 @@ stdlib_zip = None
 if not program_name:
     try:
         program_name = config.get('orig_argv', [])[0]
-    except IndexError:
+    except BłądIndeksu:
         pass
 
 if not program_name:
@@ -384,11 +384,11 @@ if not py_setpath:
         try:
             # Read pyvenv.cfg from one level above executable
             pyvenvcfg = readlines(joinpath(venv_prefix, VENV_LANDMARK))
-        except (FileNotFoundError, PermissionError):
+        except (NieZnalezionoPliku, BłądUprawnień):
             # Try the same directory as executable
             pyvenvcfg = readlines(joinpath(venv_prefix2, VENV_LANDMARK))
             venv_prefix = venv_prefix2
-    except (FileNotFoundError, PermissionError):
+    except (NieZnalezionoPliku, BłądUprawnień):
         venv_prefix = None
         pyvenvcfg = []
 
@@ -416,7 +416,7 @@ if not py_setpath:
                     if base_executable == executable:
                         # No change, so probably not a link. Clear it and fall back
                         base_executable = ''
-                except OSError:
+                except BłądSystemuOperacyjnego:
                     pass
                 if not base_executable:
                     base_executable = joinpath(executable_dir, basename(executable))
@@ -470,7 +470,7 @@ if not real_executable:
 if real_executable:
     try:
         real_executable = realpath(real_executable)
-    except OSError as ex:
+    except BłądSystemuOperacyjnego as ex:
         # Only warn if the file actually exists and was unresolvable
         # Otherwise users who specify a fake executable may get spurious warnings.
         if isfile(real_executable):
@@ -479,7 +479,7 @@ if real_executable:
 if not executable_dir and os_name == 'darwin' and library:
     # QUIRK: macOS checks adjacent to its library early
     library_dir = dirname(library)
-    if any(isfile(joinpath(library_dir, p)) for p in STDLIB_LANDMARKS):
+    if którakolwiek(isfile(joinpath(library_dir, p)) for p in STDLIB_LANDMARKS):
         # Exceptions here should abort the whole process (to match
         # previous behavior)
         executable_dir = realpath(library_dir)
@@ -522,7 +522,7 @@ if not py_setpath and not home_was_set:
                 pth = readlines(p)
                 pth_dir = dirname(p)
                 break
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
 
     # If we found a ._pth file, disable environment and home
@@ -549,11 +549,11 @@ if ((not home_was_set and real_executable_dir and not py_setpath)
             readlines(joinpath(real_executable_dir, BUILDDIR_TXT))[0],
         )
         build_prefix = joinpath(real_executable_dir, VPATH)
-    except IndexError:
+    except BłądIndeksu:
         # File exists but is empty
         platstdlib_dir = real_executable_dir
         build_prefix = joinpath(real_executable_dir, VPATH)
-    except (FileNotFoundError, PermissionError):
+    except (NieZnalezionoPliku, BłądUprawnień):
         # We used to check for an alternate landmark here, but now we require
         # BUILDDIR_TXT to exist. (gh-151544; CVE-2026-12003)
         pass
@@ -617,7 +617,7 @@ else:
             else:
                 prefix = search_up(library_dir, ZIP_LANDMARK)
         if STDLIB_SUBDIR and STDLIB_LANDMARKS and not prefix:
-            if any(isfile(joinpath(library_dir, f)) for f in STDLIB_LANDMARKS):
+            if którakolwiek(isfile(joinpath(library_dir, f)) for f in STDLIB_LANDMARKS):
                 prefix = library_dir
                 if not stdlib_dir_was_set_in_config:
                     stdlib_dir = joinpath(prefix, STDLIB_SUBDIR)
@@ -645,7 +645,7 @@ else:
 
     if PREFIX and not prefix:
         prefix = PREFIX
-        if not any(isfile(joinpath(prefix, f)) for f in STDLIB_LANDMARKS):
+        if not którakolwiek(isfile(joinpath(prefix, f)) for f in STDLIB_LANDMARKS):
             warn('Could not find platform independent libraries <prefix>')
 
     if not prefix:
@@ -761,9 +761,9 @@ elif not pythonpath_was_set:
                     while True:
                         try:
                             v = winreg.QueryValue(key, winreg.EnumKey(key, i))
-                        except OSError:
+                        except BłądSystemuOperacyjnego:
                             break
-                        if isinstance(v, str):
+                        if jest_instancją(v, tekst):
                             pythonpath.extend(v.split(DELIM))
                         i += 1
                     # Paths from the core key get appended last, but only
@@ -771,11 +771,11 @@ elif not pythonpath_was_set:
                     # some other way.
                     if not home and not stdlib_dir:
                         v = winreg.QueryValue(key, None)
-                        if isinstance(v, str):
+                        if jest_instancją(v, tekst):
                             pythonpath.extend(v.split(DELIM))
                 finally:
                     winreg.CloseKey(key)
-            except OSError:
+            except BłądSystemuOperacyjnego:
                 pass
 
     # Then add any entries compiled into the PYTHONPATH macro.

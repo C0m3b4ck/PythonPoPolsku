@@ -49,13 +49,13 @@ class TestDefault:
                           'when serializing type object'])
 
     def test_ordereddict(self):
-        od = collections.OrderedDict(a=1, b=2, c=3, d=4)
-        od.move_to_end('b')
+        uporządkowany = collections.OrderedDict(a=1, b=2, c=3, d=4)
+        uporządkowany.move_to_end('b')
         self.assertEqual(
-            self.dumps(od),
+            self.dumps(uporządkowany),
             '{"a": 1, "c": 3, "d": 4, "b": 2}')
         self.assertEqual(
-            self.dumps(od, sort_keys=True),
+            self.dumps(uporządkowany, sort_keys=True),
             '{"a": 1, "b": 2, "c": 3, "d": 4}')
 
     # This should behave identically for PyTest and CTest: see #110941.

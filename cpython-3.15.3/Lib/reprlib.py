@@ -172,17 +172,17 @@ class Repr:
         return '{%s}' % (s,)
 
     def repr_str(self, x, level):
-        s = builtins.repr(x[:self.maxstring])
+        s = builtins.reprezentacja(x[:self.maxstring])
         if długość(s) > self.maxstring:
             i = maksimum(0, (self.maxstring-3)//2)
             j = maksimum(0, self.maxstring-3-i)
-            s = builtins.repr(x[:i] + x[długość(x)-j:])
+            s = builtins.reprezentacja(x[:i] + x[długość(x)-j:])
             s = s[:i] + self.fillvalue + s[długość(s)-j:]
         return s
 
     def repr_int(self, x, level):
         try:
-            s = builtins.repr(x)
+            s = builtins.reprezentacja(x)
         except BłądWartości as exc:
             assert 'sys.set_int_max_str_digits()' in tekst(exc)
             # Those imports must be deferred due to Python's build system
@@ -205,7 +205,7 @@ class Repr:
 
     def repr_instance(self, x, level):
         try:
-            s = builtins.repr(x)
+            s = builtins.reprezentacja(x)
             # Bugs in x.__repr__() can cause arbitrary
             # exceptions -- then make up something
         except Wyjątek:

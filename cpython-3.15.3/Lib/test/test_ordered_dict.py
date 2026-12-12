@@ -70,33 +70,33 @@ class OrderedDictTests:
         with self.assertRaises(TypeError):
             OrderedDict().update([('a', 1), ('b', 2)], None)                        # too many args
         pairs = [('a', 1), ('b', 2), ('c', 3), ('d', 4), ('e', 5)]
-        od = OrderedDict()
-        od.update(dict(pairs))
-        self.assertEqual(sorted(od.items()), pairs)                                 # dict input
-        od = OrderedDict()
-        od.update(frozendict(pairs))
-        self.assertEqual(sorted(od.items()), pairs)                                 # frozendict input
-        od = OrderedDict()
-        od.update(**dict(pairs))
-        self.assertEqual(sorted(od.items()), pairs)                                 # kwds input
-        od = OrderedDict()
-        od.update(pairs)
-        self.assertEqual(list(od.items()), pairs)                                   # pairs input
-        od = OrderedDict()
-        od.update([('a', 1), ('b', 2), ('c', 9), ('d', 4)], c=3, e=5)
-        self.assertEqual(list(od.items()), pairs)                                   # mixed input
+        uporządkowany = OrderedDict()
+        uporządkowany.update(dict(pairs))
+        self.assertEqual(sorted(uporządkowany.items()), pairs)                                 # dict input
+        uporządkowany = OrderedDict()
+        uporządkowany.update(frozendict(pairs))
+        self.assertEqual(sorted(uporządkowany.items()), pairs)                                 # frozendict input
+        uporządkowany = OrderedDict()
+        uporządkowany.update(**dict(pairs))
+        self.assertEqual(sorted(uporządkowany.items()), pairs)                                 # kwds input
+        uporządkowany = OrderedDict()
+        uporządkowany.update(pairs)
+        self.assertEqual(list(uporządkowany.items()), pairs)                                   # pairs input
+        uporządkowany = OrderedDict()
+        uporządkowany.update([('a', 1), ('b', 2), ('c', 9), ('d', 4)], c=3, e=5)
+        self.assertEqual(list(uporządkowany.items()), pairs)                                   # mixed input
 
         # Issue 9137: Named argument called 'other' or 'self'
         # shouldn't be treated specially.
-        od = OrderedDict()
-        od.update(self=23)
-        self.assertEqual(list(od.items()), [('self', 23)])
-        od = OrderedDict()
-        od.update(other={})
-        self.assertEqual(list(od.items()), [('other', {})])
-        od = OrderedDict()
-        od.update(red=5, blue=6, other=7, self=8)
-        self.assertEqual(sorted(list(od.items())),
+        uporządkowany = OrderedDict()
+        uporządkowany.update(self=23)
+        self.assertEqual(list(uporządkowany.items()), [('self', 23)])
+        uporządkowany = OrderedDict()
+        uporządkowany.update(other={})
+        self.assertEqual(list(uporządkowany.items()), [('other', {})])
+        uporządkowany = OrderedDict()
+        uporządkowany.update(red=5, blue=6, other=7, self=8)
+        self.assertEqual(sorted(list(uporządkowany.items())),
                          [('blue', 6), ('other', 7), ('red', 5), ('self', 8)])
 
         # Make sure that direct calls to update do not clear previous contents
@@ -135,17 +135,17 @@ class OrderedDictTests:
         class ODNI(OrderedDict):
             def __init__(*args, **kwargs):
                 pass
-        od = ODNI()
-        od['a'] = 1  # This used to fail because __init__ was bypassed
+        uporządkowany = ODNI()
+        uporządkowany['a'] = 1  # This used to fail because __init__ was bypassed
 
     def test_fromkeys(self):
         OrderedDict = self.OrderedDict
-        od = OrderedDict.fromkeys('abc')
-        self.assertEqual(list(od.items()), [(c, None) for c in 'abc'])
-        od = OrderedDict.fromkeys('abc', value=None)
-        self.assertEqual(list(od.items()), [(c, None) for c in 'abc'])
-        od = OrderedDict.fromkeys('abc', value=0)
-        self.assertEqual(list(od.items()), [(c, 0) for c in 'abc'])
+        uporządkowany = OrderedDict.fromkeys('abc')
+        self.assertEqual(list(uporządkowany.items()), [(c, None) for c in 'abc'])
+        uporządkowany = OrderedDict.fromkeys('abc', value=None)
+        self.assertEqual(list(uporządkowany.items()), [(c, None) for c in 'abc'])
+        uporządkowany = OrderedDict.fromkeys('abc', value=0)
+        self.assertEqual(list(uporządkowany.items()), [(c, 0) for c in 'abc'])
 
     def test_abc(self):
         OrderedDict = self.OrderedDict
@@ -156,52 +156,52 @@ class OrderedDictTests:
         OrderedDict = self.OrderedDict
         pairs = [('c', 1), ('b', 2), ('a', 3), ('d', 4), ('e', 5), ('f', 6)]
         shuffle(pairs)
-        od = OrderedDict(pairs)
-        self.assertEqual(len(od), len(pairs))
-        od.clear()
-        self.assertEqual(len(od), 0)
+        uporządkowany = OrderedDict(pairs)
+        self.assertEqual(len(uporządkowany), len(pairs))
+        uporządkowany.clear()
+        self.assertEqual(len(uporządkowany), 0)
 
     def test_delitem(self):
         OrderedDict = self.OrderedDict
         pairs = [('c', 1), ('b', 2), ('a', 3), ('d', 4), ('e', 5), ('f', 6)]
-        od = OrderedDict(pairs)
-        del od['a']
-        self.assertNotIn('a', od)
+        uporządkowany = OrderedDict(pairs)
+        del uporządkowany['a']
+        self.assertNotIn('a', uporządkowany)
         with self.assertRaises(KeyError):
-            del od['a']
-        self.assertEqual(list(od.items()), pairs[:2] + pairs[3:])
+            del uporządkowany['a']
+        self.assertEqual(list(uporządkowany.items()), pairs[:2] + pairs[3:])
 
     def test_setitem(self):
         OrderedDict = self.OrderedDict
-        od = OrderedDict([('d', 1), ('b', 2), ('c', 3), ('a', 4), ('e', 5)])
-        od['c'] = 10           # existing element
-        od['f'] = 20           # new element
-        self.assertEqual(list(od.items()),
+        uporządkowany = OrderedDict([('d', 1), ('b', 2), ('c', 3), ('a', 4), ('e', 5)])
+        uporządkowany['c'] = 10           # existing element
+        uporządkowany['f'] = 20           # new element
+        self.assertEqual(list(uporządkowany.items()),
                          [('d', 1), ('b', 2), ('c', 10), ('a', 4), ('e', 5), ('f', 20)])
 
     def test_iterators(self):
         OrderedDict = self.OrderedDict
         pairs = [('c', 1), ('b', 2), ('a', 3), ('d', 4), ('e', 5), ('f', 6)]
         shuffle(pairs)
-        od = OrderedDict(pairs)
-        self.assertEqual(list(od), [t[0] for t in pairs])
-        self.assertEqual(list(od.keys()), [t[0] for t in pairs])
-        self.assertEqual(list(od.values()), [t[1] for t in pairs])
-        self.assertEqual(list(od.items()), pairs)
-        self.assertEqual(list(reversed(od)),
+        uporządkowany = OrderedDict(pairs)
+        self.assertEqual(list(uporządkowany), [t[0] for t in pairs])
+        self.assertEqual(list(uporządkowany.keys()), [t[0] for t in pairs])
+        self.assertEqual(list(uporządkowany.values()), [t[1] for t in pairs])
+        self.assertEqual(list(uporządkowany.items()), pairs)
+        self.assertEqual(list(reversed(uporządkowany)),
                          [t[0] for t in reversed(pairs)])
-        self.assertEqual(list(reversed(od.keys())),
+        self.assertEqual(list(reversed(uporządkowany.keys())),
                          [t[0] for t in reversed(pairs)])
-        self.assertEqual(list(reversed(od.values())),
+        self.assertEqual(list(reversed(uporządkowany.values())),
                          [t[1] for t in reversed(pairs)])
-        self.assertEqual(list(reversed(od.items())), list(reversed(pairs)))
+        self.assertEqual(list(reversed(uporządkowany.items())), list(reversed(pairs)))
 
     def test_detect_deletion_during_iteration(self):
         OrderedDict = self.OrderedDict
-        od = OrderedDict.fromkeys('abc')
-        it = iter(od)
+        uporządkowany = OrderedDict.fromkeys('abc')
+        it = iter(uporządkowany)
         key = next(it)
-        del od[key]
+        del uporządkowany[key]
         with self.assertRaises(Exception):
             # Note, the exact exception raised is not guaranteed
             # The only guarantee that the next() will not succeed
@@ -212,37 +212,37 @@ class OrderedDictTests:
         with self.assertRaises(TypeError):
             OrderedDict([('a', 1), ('b', 2)], None)
         pairs = [('a', 1), ('b', 2), ('c', 3), ('d', 4), ('e', 5)]
-        od = OrderedDict(pairs)
-        self.assertEqual(sorted(od), [t[0] for t in pairs])
-        self.assertEqual(sorted(od.keys()), [t[0] for t in pairs])
-        self.assertEqual(sorted(od.values()), [t[1] for t in pairs])
-        self.assertEqual(sorted(od.items()), pairs)
-        self.assertEqual(sorted(reversed(od)),
+        uporządkowany = OrderedDict(pairs)
+        self.assertEqual(sorted(uporządkowany), [t[0] for t in pairs])
+        self.assertEqual(sorted(uporządkowany.keys()), [t[0] for t in pairs])
+        self.assertEqual(sorted(uporządkowany.values()), [t[1] for t in pairs])
+        self.assertEqual(sorted(uporządkowany.items()), pairs)
+        self.assertEqual(sorted(reversed(uporządkowany)),
                          sorted([t[0] for t in reversed(pairs)]))
 
     def test_iterators_empty(self):
         OrderedDict = self.OrderedDict
-        od = OrderedDict()
+        uporządkowany = OrderedDict()
         empty = []
-        self.assertEqual(list(od), empty)
-        self.assertEqual(list(od.keys()), empty)
-        self.assertEqual(list(od.values()), empty)
-        self.assertEqual(list(od.items()), empty)
-        self.assertEqual(list(reversed(od)), empty)
-        self.assertEqual(list(reversed(od.keys())), empty)
-        self.assertEqual(list(reversed(od.values())), empty)
-        self.assertEqual(list(reversed(od.items())), empty)
+        self.assertEqual(list(uporządkowany), empty)
+        self.assertEqual(list(uporządkowany.keys()), empty)
+        self.assertEqual(list(uporządkowany.values()), empty)
+        self.assertEqual(list(uporządkowany.items()), empty)
+        self.assertEqual(list(reversed(uporządkowany)), empty)
+        self.assertEqual(list(reversed(uporządkowany.keys())), empty)
+        self.assertEqual(list(reversed(uporządkowany.values())), empty)
+        self.assertEqual(list(reversed(uporządkowany.items())), empty)
 
     def test_popitem(self):
         OrderedDict = self.OrderedDict
         pairs = [('c', 1), ('b', 2), ('a', 3), ('d', 4), ('e', 5), ('f', 6)]
         shuffle(pairs)
-        od = OrderedDict(pairs)
+        uporządkowany = OrderedDict(pairs)
         while pairs:
-            self.assertEqual(od.popitem(), pairs.pop())
+            self.assertEqual(uporządkowany.popitem(), pairs.pop())
         with self.assertRaises(KeyError):
-            od.popitem()
-        self.assertEqual(len(od), 0)
+            uporządkowany.popitem()
+        self.assertEqual(len(uporządkowany), 0)
 
     def test_popitem_last(self):
         OrderedDict = self.OrderedDict
@@ -259,15 +259,15 @@ class OrderedDictTests:
         OrderedDict = self.OrderedDict
         pairs = [('c', 1), ('b', 2), ('a', 3), ('d', 4), ('e', 5), ('f', 6)]
         shuffle(pairs)
-        od = OrderedDict(pairs)
+        uporządkowany = OrderedDict(pairs)
         shuffle(pairs)
         while pairs:
             k, v = pairs.pop()
-            self.assertEqual(od.pop(k), v)
+            self.assertEqual(uporządkowany.pop(k), v)
         with self.assertRaises(KeyError):
-            od.pop('xyz')
-        self.assertEqual(len(od), 0)
-        self.assertEqual(od.pop(k, 12345), 12345)
+            uporządkowany.pop('xyz')
+        self.assertEqual(len(uporządkowany), 0)
+        self.assertEqual(uporządkowany.pop(k, 12345), 12345)
 
         # make sure pop still works when __missing__ is defined
         class Missing(OrderedDict):
@@ -304,105 +304,105 @@ class OrderedDictTests:
         # Check that ordered dicts are copyable, deepcopyable, picklable,
         # and have a repr/eval round-trip
         pairs = [('c', 1), ('b', 2), ('a', 3), ('d', 4), ('e', 5), ('f', 6)]
-        od = OrderedDict(pairs)
-        od.x = ['x']
-        od.z = ['z']
+        uporządkowany = OrderedDict(pairs)
+        uporządkowany.x = ['x']
+        uporządkowany.z = ['z']
         def check(dup):
-            msg = "\ncopy: %s\nod: %s" % (dup, od)
-            self.assertIsNot(dup, od, msg)
-            self.assertEqual(dup, od)
-            self.assertEqual(list(dup.items()), list(od.items()))
-            self.assertEqual(len(dup), len(od))
-            self.assertEqual(type(dup), type(od))
-        check(od.copy())
-        dup = copy.copy(od)
+            msg = "\ncopy: %s\nod: %s" % (dup, uporządkowany)
+            self.assertIsNot(dup, uporządkowany, msg)
+            self.assertEqual(dup, uporządkowany)
+            self.assertEqual(list(dup.items()), list(uporządkowany.items()))
+            self.assertEqual(len(dup), len(uporządkowany))
+            self.assertEqual(type(dup), type(uporządkowany))
+        check(uporządkowany.copy())
+        dup = copy.copy(uporządkowany)
         check(dup)
-        self.assertIs(dup.x, od.x)
-        self.assertIs(dup.z, od.z)
+        self.assertIs(dup.x, uporządkowany.x)
+        self.assertIs(dup.z, uporządkowany.z)
         self.assertNotHasAttr(dup, 'y')
-        dup = copy.deepcopy(od)
+        dup = copy.deepcopy(uporządkowany)
         check(dup)
-        self.assertEqual(dup.x, od.x)
-        self.assertIsNot(dup.x, od.x)
-        self.assertEqual(dup.z, od.z)
-        self.assertIsNot(dup.z, od.z)
+        self.assertEqual(dup.x, uporządkowany.x)
+        self.assertIsNot(dup.x, uporządkowany.x)
+        self.assertEqual(dup.z, uporządkowany.z)
+        self.assertIsNot(dup.z, uporządkowany.z)
         self.assertNotHasAttr(dup, 'y')
         # pickle directly pulls the module, so we have to fake it
         with replaced_module('collections', self.module):
             for proto in range(pickle.HIGHEST_PROTOCOL + 1):
                 with self.subTest(proto=proto):
-                    dup = pickle.loads(pickle.dumps(od, proto))
+                    dup = pickle.loads(pickle.dumps(uporządkowany, proto))
                     check(dup)
-                    self.assertEqual(dup.x, od.x)
-                    self.assertEqual(dup.z, od.z)
+                    self.assertEqual(dup.x, uporządkowany.x)
+                    self.assertEqual(dup.z, uporządkowany.z)
                     self.assertNotHasAttr(dup, 'y')
-        check(eval(repr(od)))
+        check(eval(repr(uporządkowany)))
         update_test = OrderedDict()
-        update_test.update(od)
+        update_test.update(uporządkowany)
         check(update_test)
-        check(OrderedDict(od))
+        check(OrderedDict(uporządkowany))
 
     def test_yaml_linkage(self):
         OrderedDict = self.OrderedDict
         # Verify that __reduce__ is setup in a way that supports PyYAML's dump() feature.
         # In yaml, lists are native but tuples are not.
         pairs = [('c', 1), ('b', 2), ('a', 3), ('d', 4), ('e', 5), ('f', 6)]
-        od = OrderedDict(pairs)
+        uporządkowany = OrderedDict(pairs)
         # yaml.dump(od) -->
         # '!!python/object/apply:__main__.OrderedDict\n- - [a, 1]\n  - [b, 2]\n'
-        self.assertTrue(all(type(pair)==list for pair in od.__reduce__()[1]))
+        self.assertTrue(all(type(pair)==list for pair in uporządkowany.__reduce__()[1]))
 
     def test_reduce_not_too_fat(self):
         OrderedDict = self.OrderedDict
         # do not save instance dictionary if not needed
         pairs = [('c', 1), ('b', 2), ('a', 3), ('d', 4), ('e', 5), ('f', 6)]
-        od = OrderedDict(pairs)
-        self.assertIsInstance(od.__dict__, dict)
-        self.assertIsNone(od.__reduce__()[2])
-        od.x = 10
-        self.assertEqual(od.__dict__['x'], 10)
-        self.assertEqual(od.__reduce__()[2], {'x': 10})
+        uporządkowany = OrderedDict(pairs)
+        self.assertIsInstance(uporządkowany.__dict__, dict)
+        self.assertIsNone(uporządkowany.__reduce__()[2])
+        uporządkowany.x = 10
+        self.assertEqual(uporządkowany.__dict__['x'], 10)
+        self.assertEqual(uporządkowany.__reduce__()[2], {'x': 10})
 
     def test_pickle_recursive(self):
         OrderedDict = self.OrderedDict
-        od = OrderedDict()
-        od[1] = od
+        uporządkowany = OrderedDict()
+        uporządkowany[1] = uporządkowany
 
         # pickle directly pulls the module, so we have to fake it
         with replaced_module('collections', self.module):
             for proto in range(-1, pickle.HIGHEST_PROTOCOL + 1):
-                dup = pickle.loads(pickle.dumps(od, proto))
-                self.assertIsNot(dup, od)
+                dup = pickle.loads(pickle.dumps(uporządkowany, proto))
+                self.assertIsNot(dup, uporządkowany)
                 self.assertEqual(list(dup.keys()), [1])
                 self.assertIs(dup[1], dup)
 
     def test_repr(self):
         OrderedDict = self.OrderedDict
-        od = OrderedDict([('c', 1), ('b', 2), ('a', 3), ('d', 4), ('e', 5), ('f', 6)])
-        self.assertEqual(repr(od),
+        uporządkowany = OrderedDict([('c', 1), ('b', 2), ('a', 3), ('d', 4), ('e', 5), ('f', 6)])
+        self.assertEqual(repr(uporządkowany),
             "OrderedDict({'c': 1, 'b': 2, 'a': 3, 'd': 4, 'e': 5, 'f': 6})")
-        self.assertEqual(eval(repr(od)), od)
+        self.assertEqual(eval(repr(uporządkowany)), uporządkowany)
         self.assertEqual(repr(OrderedDict()), "OrderedDict()")
 
     def test_repr_recursive(self):
         OrderedDict = self.OrderedDict
         # See issue #9826
-        od = OrderedDict.fromkeys('abc')
-        od['x'] = od
-        self.assertEqual(repr(od),
+        uporządkowany = OrderedDict.fromkeys('abc')
+        uporządkowany['x'] = uporządkowany
+        self.assertEqual(repr(uporządkowany),
             "OrderedDict({'a': None, 'b': None, 'c': None, 'x': ...})")
 
     def test_repr_recursive_values(self):
         OrderedDict = self.OrderedDict
-        od = OrderedDict()
-        od[42] = od.values()
-        r = repr(od)
+        uporządkowany = OrderedDict()
+        uporządkowany[42] = uporządkowany.values()
+        r = repr(uporządkowany)
         # Cannot perform a stronger test, as the contents of the repr
         # are implementation-dependent.  All we can say is that we
         # want a str result, not an exception of any sort.
         self.assertIsInstance(r, str)
-        od[42] = od.items()
-        r = repr(od)
+        uporządkowany[42] = uporządkowany.items()
+        r = repr(uporządkowany)
         # Again.
         self.assertIsInstance(r, str)
 
@@ -410,15 +410,15 @@ class OrderedDictTests:
         OrderedDict = self.OrderedDict
         pairs = [('c', 1), ('b', 2), ('a', 3), ('d', 4), ('e', 5), ('f', 6)]
         shuffle(pairs)
-        od = OrderedDict(pairs)
-        pair_order = list(od.items())
-        self.assertEqual(od.setdefault('a', 10), 3)
+        uporządkowany = OrderedDict(pairs)
+        pair_order = list(uporządkowany.items())
+        self.assertEqual(uporządkowany.setdefault('a', 10), 3)
         # make sure order didn't change
-        self.assertEqual(list(od.items()), pair_order)
-        self.assertEqual(od.setdefault('x', 10), 10)
+        self.assertEqual(list(uporządkowany.items()), pair_order)
+        self.assertEqual(uporządkowany.setdefault('x', 10), 10)
         # make sure 'x' is added to the end
-        self.assertEqual(list(od.items())[-1], ('x', 10))
-        self.assertEqual(od.setdefault('g', default=9), 9)
+        self.assertEqual(list(uporządkowany.items())[-1], ('x', 10))
+        self.assertEqual(uporządkowany.setdefault('g', default=9), 9)
 
         # make sure setdefault still works when __missing__ is defined
         class Missing(OrderedDict):
@@ -430,61 +430,61 @@ class OrderedDictTests:
         OrderedDict = self.OrderedDict
         # Given insert a, insert b, delete a, re-insert a,
         # verify that a is now later than b.
-        od = OrderedDict()
-        od['a'] = 1
-        od['b'] = 2
-        del od['a']
-        self.assertEqual(list(od.items()), [('b', 2)])
-        od['a'] = 1
-        self.assertEqual(list(od.items()), [('b', 2), ('a', 1)])
+        uporządkowany = OrderedDict()
+        uporządkowany['a'] = 1
+        uporządkowany['b'] = 2
+        del uporządkowany['a']
+        self.assertEqual(list(uporządkowany.items()), [('b', 2)])
+        uporządkowany['a'] = 1
+        self.assertEqual(list(uporządkowany.items()), [('b', 2), ('a', 1)])
 
     def test_move_to_end(self):
         OrderedDict = self.OrderedDict
-        od = OrderedDict.fromkeys('abcde')
-        self.assertEqual(list(od), list('abcde'))
-        od.move_to_end('c')
-        self.assertEqual(list(od), list('abdec'))
-        od.move_to_end('c', False)
-        self.assertEqual(list(od), list('cabde'))
-        od.move_to_end('c', False)
-        self.assertEqual(list(od), list('cabde'))
-        od.move_to_end('e')
-        self.assertEqual(list(od), list('cabde'))
-        od.move_to_end('b', last=False)
-        self.assertEqual(list(od), list('bcade'))
+        uporządkowany = OrderedDict.fromkeys('abcde')
+        self.assertEqual(list(uporządkowany), list('abcde'))
+        uporządkowany.move_to_end('c')
+        self.assertEqual(list(uporządkowany), list('abdec'))
+        uporządkowany.move_to_end('c', False)
+        self.assertEqual(list(uporządkowany), list('cabde'))
+        uporządkowany.move_to_end('c', False)
+        self.assertEqual(list(uporządkowany), list('cabde'))
+        uporządkowany.move_to_end('e')
+        self.assertEqual(list(uporządkowany), list('cabde'))
+        uporządkowany.move_to_end('b', last=False)
+        self.assertEqual(list(uporządkowany), list('bcade'))
         with self.assertRaises(KeyError):
-            od.move_to_end('x')
+            uporządkowany.move_to_end('x')
         with self.assertRaises(KeyError):
-            od.move_to_end('x', False)
+            uporządkowany.move_to_end('x', False)
 
     def test_move_to_end_issue25406(self):
         OrderedDict = self.OrderedDict
-        od = OrderedDict.fromkeys('abc')
-        od.move_to_end('c', last=False)
-        self.assertEqual(list(od), list('cab'))
-        od.move_to_end('a', last=False)
-        self.assertEqual(list(od), list('acb'))
+        uporządkowany = OrderedDict.fromkeys('abc')
+        uporządkowany.move_to_end('c', last=False)
+        self.assertEqual(list(uporządkowany), list('cab'))
+        uporządkowany.move_to_end('a', last=False)
+        self.assertEqual(list(uporządkowany), list('acb'))
 
-        od = OrderedDict.fromkeys('abc')
-        od.move_to_end('a')
-        self.assertEqual(list(od), list('bca'))
-        od.move_to_end('c')
-        self.assertEqual(list(od), list('bac'))
+        uporządkowany = OrderedDict.fromkeys('abc')
+        uporządkowany.move_to_end('a')
+        self.assertEqual(list(uporządkowany), list('bca'))
+        uporządkowany.move_to_end('c')
+        self.assertEqual(list(uporządkowany), list('bac'))
 
     def test_sizeof(self):
         OrderedDict = self.OrderedDict
         # Wimpy test: Just verify the reported size is larger than a regular dict
         d = dict(a=1)
-        od = OrderedDict(**d)
-        self.assertGreater(sys.getsizeof(od), sys.getsizeof(d))
+        uporządkowany = OrderedDict(**d)
+        self.assertGreater(sys.getsizeof(uporządkowany), sys.getsizeof(d))
 
     def test_views(self):
         OrderedDict = self.OrderedDict
         # See http://bugs.python.org/issue24286
         s = 'the quick brown fox jumped over a lazy dog yesterday before dawn'.split()
-        od = OrderedDict.fromkeys(s)
-        self.assertEqual(od.keys(), dict(od).keys())
-        self.assertEqual(od.items(), dict(od).items())
+        uporządkowany = OrderedDict.fromkeys(s)
+        self.assertEqual(uporządkowany.keys(), dict(uporządkowany).keys())
+        self.assertEqual(uporządkowany.items(), dict(uporządkowany).items())
 
     def test_override_update(self):
         OrderedDict = self.OrderedDict
@@ -552,15 +552,15 @@ class OrderedDictTests:
         colliding = Key(COLLIDING)
         blocking = Key(blocking_hash(COLLIDING))
 
-        od = OrderedDict()
-        od[key] = ...
-        od[blocking] = ...
-        od[colliding] = ...
-        od['after'] = ...
+        uporządkowany = OrderedDict()
+        uporządkowany[key] = ...
+        uporządkowany[blocking] = ...
+        uporządkowany[colliding] = ...
+        uporządkowany['after'] = ...
 
-        del od[blocking]
-        del od[colliding]
-        self.assertEqual(list(od.items()), [(key, ...), ('after', ...)])
+        del uporządkowany[blocking]
+        del uporządkowany[colliding]
+        self.assertEqual(list(uporządkowany.items()), [(key, ...), ('after', ...)])
 
     def test_issue24347(self):
         OrderedDict = self.OrderedDict
@@ -569,20 +569,20 @@ class OrderedDictTests:
             def __hash__(self):
                 return randrange(100000)
 
-        od = OrderedDict()
+        uporządkowany = OrderedDict()
         for i in range(100):
             key = Key()
-            od[key] = i
+            uporządkowany[key] = i
 
         # These should not crash.
         with self.assertRaises(KeyError):
-            list(od.values())
+            list(uporządkowany.values())
         with self.assertRaises(KeyError):
-            list(od.items())
+            list(uporządkowany.items())
         with self.assertRaises(KeyError):
-            repr(od)
+            repr(uporządkowany)
         with self.assertRaises(KeyError):
-            od.copy()
+            uporządkowany.copy()
 
     def test_issue24348(self):
         OrderedDict = self.OrderedDict
@@ -591,10 +591,10 @@ class OrderedDictTests:
             def __hash__(self):
                 return 1
 
-        od = OrderedDict()
-        od[Key()] = 0
+        uporządkowany = OrderedDict()
+        uporządkowany[Key()] = 0
         # This should not crash.
-        od.popitem()
+        uporządkowany.popitem()
 
     def test_issue24667(self):
         """
@@ -610,76 +610,76 @@ class OrderedDictTests:
         """
         OrderedDict = self.OrderedDict
 
-        od = OrderedDict()
+        uporządkowany = OrderedDict()
         for c0 in '0123456789ABCDEF':
             for c1 in '0123456789ABCDEF':
-                if len(od) == 4:
+                if len(uporządkowany) == 4:
                     # This should not raise a KeyError.
-                    od.popitem(last=False)
+                    uporządkowany.popitem(last=False)
                 key = c0 + c1
-                od[key] = key
+                uporządkowany[key] = key
 
     # Direct use of dict methods
 
     def test_dict_setitem(self):
         OrderedDict = self.OrderedDict
-        od = OrderedDict()
-        dict.__setitem__(od, 'spam', 1)
-        self.assertNotIn('NULL', repr(od))
+        uporządkowany = OrderedDict()
+        dict.__setitem__(uporządkowany, 'spam', 1)
+        self.assertNotIn('NULL', repr(uporządkowany))
 
     def test_dict_delitem(self):
         OrderedDict = self.OrderedDict
-        od = OrderedDict()
-        od['spam'] = 1
-        od['ham'] = 2
-        dict.__delitem__(od, 'spam')
+        uporządkowany = OrderedDict()
+        uporządkowany['spam'] = 1
+        uporządkowany['ham'] = 2
+        dict.__delitem__(uporządkowany, 'spam')
         with self.assertRaises(KeyError):
-            repr(od)
+            repr(uporządkowany)
 
     def test_dict_clear(self):
         OrderedDict = self.OrderedDict
-        od = OrderedDict()
-        od['spam'] = 1
-        od['ham'] = 2
-        dict.clear(od)
-        self.assertNotIn('NULL', repr(od))
+        uporządkowany = OrderedDict()
+        uporządkowany['spam'] = 1
+        uporządkowany['ham'] = 2
+        dict.clear(uporządkowany)
+        self.assertNotIn('NULL', repr(uporządkowany))
 
     def test_dict_pop(self):
         OrderedDict = self.OrderedDict
-        od = OrderedDict()
-        od['spam'] = 1
-        od['ham'] = 2
-        dict.pop(od, 'spam')
+        uporządkowany = OrderedDict()
+        uporządkowany['spam'] = 1
+        uporządkowany['ham'] = 2
+        dict.pop(uporządkowany, 'spam')
         with self.assertRaises(KeyError):
-            repr(od)
+            repr(uporządkowany)
 
     def test_dict_popitem(self):
         OrderedDict = self.OrderedDict
-        od = OrderedDict()
-        od['spam'] = 1
-        od['ham'] = 2
-        dict.popitem(od)
+        uporządkowany = OrderedDict()
+        uporządkowany['spam'] = 1
+        uporządkowany['ham'] = 2
+        dict.popitem(uporządkowany)
         with self.assertRaises(KeyError):
-            repr(od)
+            repr(uporządkowany)
 
     def test_dict_setdefault(self):
         OrderedDict = self.OrderedDict
-        od = OrderedDict()
-        dict.setdefault(od, 'spam', 1)
-        self.assertNotIn('NULL', repr(od))
+        uporządkowany = OrderedDict()
+        dict.setdefault(uporządkowany, 'spam', 1)
+        self.assertNotIn('NULL', repr(uporządkowany))
 
     def test_dict_update(self):
         OrderedDict = self.OrderedDict
-        od = OrderedDict()
-        dict.update(od, [('spam', 1)])
-        self.assertNotIn('NULL', repr(od))
+        uporządkowany = OrderedDict()
+        dict.update(uporządkowany, [('spam', 1)])
+        self.assertNotIn('NULL', repr(uporządkowany))
 
     def test_reference_loop(self):
         # Issue 25935
         OrderedDict = self.OrderedDict
         class A:
-            od = OrderedDict()
-        A.od[A] = None
+            uporządkowany = OrderedDict()
+        A.uporządkowany[A] = None
         r = weakref.ref(A)
         del A
         gc.collect()
@@ -897,25 +897,25 @@ class CPythonOrderedDictSideEffects:
                 if armed:
                     calls += 1
                     if calls == 2:
-                        od.clear()
+                        uporządkowany.clear()
                 return self is other
-        od = self.OrderedDict()
-        od[Key()] = "v1"
-        od[Key()] = "v2"
+        uporządkowany = self.OrderedDict()
+        uporządkowany[Key()] = "v1"
+        uporządkowany[Key()] = "v2"
         armed = True
         msg = "OrderedDict mutated during iteration"
-        self.assertRaisesRegex(RuntimeError, msg, od.copy)
+        self.assertRaisesRegex(RuntimeError, msg, uporządkowany.copy)
 
     def test_issue148660_copy_clear_in_subclass_getitem(self):
         # gh-148660: od.copy() must not crash when a subclass __getitem__
         # clears od.
         class OD(self.OrderedDict):
             def __getitem__(self, key):
-                od.clear()
+                uporządkowany.clear()
                 return "v"
-        od = OD([(1, "v1"), (2, "v2")])
+        uporządkowany = OD([(1, "v1"), (2, "v2")])
         msg = "OrderedDict mutated during iteration"
-        self.assertRaisesRegex(RuntimeError, msg, od.copy)
+        self.assertRaisesRegex(RuntimeError, msg, uporządkowany.copy)
 
 
 @unittest.skipUnless(c_coll, 'requires the C version of the collections module')
@@ -941,49 +941,49 @@ class CPythonOrderedDictTests(OrderedDictTests,
         p = calcsize('P')
         nodesize = calcsize('Pn2P')
 
-        od = OrderedDict()
-        check(od, basicsize)  # 8byte indices + 8*2//3 * entry table
-        od.x = 1
-        check(od, basicsize)
-        od.update([(i, i) for i in range(3)])
-        check(od, basicsize + keysize + 8*p + 8 + 5*entrysize + 3*nodesize)
-        od.update([(i, i) for i in range(3, 10)])
-        check(od, basicsize + keysize + 16*p + 16 + 10*entrysize + 10*nodesize)
+        uporządkowany = OrderedDict()
+        check(uporządkowany, basicsize)  # 8byte indices + 8*2//3 * entry table
+        uporządkowany.x = 1
+        check(uporządkowany, basicsize)
+        uporządkowany.update([(i, i) for i in range(3)])
+        check(uporządkowany, basicsize + keysize + 8*p + 8 + 5*entrysize + 3*nodesize)
+        uporządkowany.update([(i, i) for i in range(3, 10)])
+        check(uporządkowany, basicsize + keysize + 16*p + 16 + 10*entrysize + 10*nodesize)
 
-        check(od.keys(), size('P'))
-        check(od.items(), size('P'))
-        check(od.values(), size('P'))
+        check(uporządkowany.keys(), size('P'))
+        check(uporządkowany.items(), size('P'))
+        check(uporządkowany.values(), size('P'))
 
         itersize = size('iP2n2P')
-        check(iter(od), itersize)
-        check(iter(od.keys()), itersize)
-        check(iter(od.items()), itersize)
-        check(iter(od.values()), itersize)
+        check(iter(uporządkowany), itersize)
+        check(iter(uporządkowany.keys()), itersize)
+        check(iter(uporządkowany.items()), itersize)
+        check(iter(uporządkowany.values()), itersize)
 
     def test_key_change_during_iteration(self):
         OrderedDict = self.OrderedDict
 
-        od = OrderedDict.fromkeys('abcde')
-        self.assertEqual(list(od), list('abcde'))
+        uporządkowany = OrderedDict.fromkeys('abcde')
+        self.assertEqual(list(uporządkowany), list('abcde'))
         with self.assertRaises(RuntimeError):
-            for i, k in enumerate(od):
-                od.move_to_end(k)
+            for i, k in enumerate(uporządkowany):
+                uporządkowany.move_to_end(k)
                 self.assertLess(i, 5)
         with self.assertRaises(RuntimeError):
-            for k in od:
-                od['f'] = None
+            for k in uporządkowany:
+                uporządkowany['f'] = None
         with self.assertRaises(RuntimeError):
-            for k in od:
-                del od['c']
-        self.assertEqual(list(od), list('bdeaf'))
+            for k in uporządkowany:
+                del uporządkowany['c']
+        self.assertEqual(list(uporządkowany), list('bdeaf'))
 
     def test_iterators_pickling(self):
         OrderedDict = self.OrderedDict
         pairs = [('c', 1), ('b', 2), ('a', 3), ('d', 4), ('e', 5), ('f', 6)]
-        od = OrderedDict(pairs)
+        uporządkowany = OrderedDict(pairs)
 
         for method_name in ('keys', 'values', 'items'):
-            meth = getattr(od, method_name)
+            meth = getattr(uporządkowany, method_name)
             expected = list(meth())[1:]
             for i in range(pickle.HIGHEST_PROTOCOL + 1):
                 with self.subTest(method_name=method_name, protocol=i):

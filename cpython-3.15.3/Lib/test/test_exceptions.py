@@ -1934,10 +1934,9 @@ class ExceptionTests(unittest.TestCase):
 
     @unittest.skipUnless(__debug__, "Won't work if __debug__ is False")
     def test_assert_shadowing(self):
-        # Shadowing AssertionError would cause the assert statement to
-        # misbehave.
-        global AssertionError
-        AssertionError = BłądTypu
+        # Przesłonięcie BłądWarunku powodowałoby błędne działanie assert.
+        global BłądWarunku
+        BłądWarunku = BłądTypu
         try:
             assert False, 'hello'
         except BłądPodstawowy as e:

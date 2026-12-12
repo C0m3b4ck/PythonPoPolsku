@@ -195,7 +195,7 @@ meth_reduce(PyObject *self, PyObject *Py_UNUSED(ignored))
     if (m->m_self == NULL || PyModule_Check(m->m_self))
         return PyUnicode_FromString(m->m_ml->ml_name);
 
-    return Py_BuildValue("N(Os)", _PyEval_GetBuiltin(&_Py_ID(getattr)),
+    return Py_BuildValue("N(Os)", _PyEval_GetBuiltinString("pobierz_atrybut"),
                          m->m_self, m->m_ml->ml_name);
 }
 

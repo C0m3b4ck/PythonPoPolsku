@@ -274,7 +274,7 @@ _Pickle_InitState(PickleState *st)
     PyObject *copyreg = NULL;
     PyObject *compat_pickle = NULL;
 
-    st->getattr = _PyEval_GetBuiltin(&_Py_ID(getattr));
+    st->getattr = _PyEval_GetBuiltinString("pobierz_atrybut");
     if (st->getattr == NULL)
         goto error;
 

@@ -4312,14 +4312,14 @@ listiter_reduce_general(void *_it, int forward)
      * see issue #101765 */
 
     if (forward) {
-        iter = _PyEval_GetBuiltin(&_Py_ID(iter));
+        iter = _PyEval_GetBuiltinString("iterator");
         _PyListIterObject *it = (_PyListIterObject *)_it;
         Py_ssize_t idx = FT_ATOMIC_LOAD_SSIZE_RELAXED(it->it_index);
         if (idx >= 0) {
             return Py_BuildValue("N(O)n", iter, it->it_seq, idx);
         }
     } else {
-        iter = _PyEval_GetBuiltin(&_Py_ID(reversed));
+        iter = _PyEval_GetBuiltinString("odwróć");
         listreviterobject *it = (listreviterobject *)_it;
         Py_ssize_t idx = FT_ATOMIC_LOAD_SSIZE_RELAXED(it->it_index);
         if (idx >= 0) {

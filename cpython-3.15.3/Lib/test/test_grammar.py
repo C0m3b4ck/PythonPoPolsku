@@ -420,7 +420,7 @@ class GrammarTests(unittest.TestCase):
     def test_var_annot_simple_exec(self):
         gns = {}; lns = {}
         wykonaj("'docstring'\n"
-             "x: int = 5\n", gns, lns)
+             "x: liczba_całkowita = 5\n", gns, lns)
         self.assertNotIn('__annotate__', gns)
 
         gns.update(lns)  # __annotate__ looks at globals
@@ -611,9 +611,9 @@ class GrammarTests(unittest.TestCase):
         self.assertEqual(f.__annotations__, {'x': liczba_całkowita})
         def f(x: liczba_całkowita = 34, /): pass
         self.assertEqual(f.__annotations__, {'x': liczba_całkowita})
-        def f(*x: str): pass
+        def f(*x: tekst): pass
         self.assertEqual(f.__annotations__, {'x': tekst})
-        def f(**x: float): pass
+        def f(**x: liczba_zmiennoprzecinkowa): pass
         self.assertEqual(f.__annotations__, {'x': liczba_zmiennoprzecinkowa})
         def f(x, y: 1+2): pass
         self.assertEqual(f.__annotations__, {'y': 3})
@@ -1496,19 +1496,19 @@ class GrammarTests(unittest.TestCase):
         def check(test, msg):
             self.check_syntax_warning(test, msg)
 
-        check('x is 1', '"is" with \'int\' literal')
-        check('x is "thing"', '"is" with \'str\' literal')
-        check('1 is x', '"is" with \'int\' literal')
-        check('x is y is 1', '"is" with \'int\' literal')
-        check('x is not 1', '"is not" with \'int\' literal')
-        check('x is not (1, 2)', '"is not" with \'tuple\' literal')
-        check('(1, 2) is not x', '"is not" with \'tuple\' literal')
+        check('x is 1', '"is" with \'liczba_całkowita\' literal')
+        check('x is "thing"', '"is" with \'tekst\' literal')
+        check('1 is x', '"is" with \'liczba_całkowita\' literal')
+        check('x is y is 1', '"is" with \'liczba_całkowita\' literal')
+        check('x is not 1', '"is not" with \'liczba_całkowita\' literal')
+        check('x is not (1, 2)', '"is not" with \'krotka\' literal')
+        check('(1, 2) is not x', '"is not" with \'krotka\' literal')
 
-        check('None is 1', '"is" with \'int\' literal')
-        check('1 is None', '"is" with \'int\' literal')
+        check('None is 1', '"is" with \'liczba_całkowita\' literal')
+        check('1 is None', '"is" with \'liczba_całkowita\' literal')
 
-        check('x == 3 is y', '"is" with \'int\' literal')
-        check('x == "thing" is y', '"is" with \'str\' literal')
+        check('x == 3 is y', '"is" with \'liczba_całkowita\' literal')
+        check('x == "thing" is y', '"is" with \'tekst\' literal')
 
         with warnings.catch_warnings():
             warnings.simplefilter('error', OstrzeżenieSkładni)
@@ -1562,7 +1562,7 @@ class GrammarTests(unittest.TestCase):
         check('[t"{x}" [i, j]]')
         check('[t"x={x}" [i, j]]')
 
-        msg=r'indices must be integers or slices, not tuple; perhaps you missed a comma\?'
+        msg=r'indices must be integers or slices, not krotka; perhaps you missed a comma\?'
         check('[(1, 2) [i, j]]')
         check('[(x, y) [i, j]]')
         check('[[1, 2] [i, j]]')
@@ -1572,22 +1572,22 @@ class GrammarTests(unittest.TestCase):
         check('["abc" [i, j]]')
         check('[b"abc" [i, j]]')
 
-        msg=r'indices must be integers or slices, not tuple;'
+        msg=r'indices must be integers or slices, not krotka;'
         check('[[1, 2] [3, 4]]')
-        msg=r'indices must be integers or slices, not list;'
+        msg=r'indices must be integers or slices, not lista;'
         check('[[1, 2] [[3, 4]]]')
         check('[[1, 2] [[i for i in range(5)]]]')
-        msg=r'indices must be integers or slices, not set;'
+        msg=r'indices must be integers or slices, not zbiór;'
         check('[[1, 2] [{3, 4}]]')
         check('[[1, 2] [{i for i in range(5)}]]')
-        msg=r'indices must be integers or slices, not dict;'
+        msg=r'indices must be integers or slices, not słownik;'
         check('[[1, 2] [{3: 4}]]')
         check('[[1, 2] [{i: i for i in range(5)}]]')
         msg=r'indices must be integers or slices, not generator;'
         check('[[1, 2] [(i for i in range(5))]]')
         msg=r'indices must be integers or slices, not function;'
         check('[[1, 2] [(lambda x, y: x)]]')
-        msg=r'indices must be integers or slices, not str;'
+        msg=r'indices must be integers or slices, not tekst;'
         check('[[1, 2] [f"{x}"]]')
         check('[[1, 2] [f"x={x}"]]')
         check('[[1, 2] ["abc"]]')
@@ -1667,7 +1667,7 @@ class GrammarTests(unittest.TestCase):
         d[1,2,3] = 4
         L = lista(d)
         L.sort(key=lambda x: (rodzaj(x).__name__, x))
-        self.assertEqual(tekst(L), '[1, (1,), (1, 2), (1, 2, 3)]')
+        self.assertEqual(tekst(L), '[(1,), (1, 2), (1, 2, 3), 1]')
 
     def test_atoms(self):
         ### atom: '(' [testlist] ')' | '[' [testlist] ']' | '{' [dictsetmaker] '}' | NAME | NUMBER | STRING

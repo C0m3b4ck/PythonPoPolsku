@@ -34,7 +34,7 @@ __credits__ = "Gustavo Niemeyer, Niels Gust\u00e4bel, Richard Townsend."
 #---------
 # Imports
 #---------
-from builtins import open as bltn_open
+from builtins import otwórz as bltn_open
 import sys
 import os
 import io
