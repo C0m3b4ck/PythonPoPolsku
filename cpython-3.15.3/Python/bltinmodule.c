@@ -3493,6 +3493,81 @@ static PyMethodDef builtin_methods[] = {
     {NULL,              NULL},
 };
 
+/* Tłumaczenie: polskie aliasy wbudowanych funkcji i typów (etap przejściowy). */
+static const struct { const char *english; const char *polish; } polish_builtin_aliases[] = {
+    {"Ellipsis", "Wielokropek"},
+    {"NotImplemented", "Niezaimplementowane"},
+    {"abs", "bezwzględna"},
+    {"aiter", "asynchroniczny_iterator"},
+    {"all", "wszystkie"},
+    {"anext", "następny_asynchroniczny"},
+    {"any", "którakolwiek"},
+    {"bin", "dwójkowo"},
+    {"bool", "logiczna"},
+    {"breakpoint", "punkt_wstrzymania"},
+    {"bytearray", "tablica_bajtów"},
+    {"bytes", "bajty"},
+    {"callable", "wywoływalny"},
+    {"chr", "znak"},
+    {"classmethod", "metoda_klasowa"},
+    {"compile", "skompiluj"},
+    {"complex", "liczba_zespolona"},
+    {"delattr", "usuń_atrybut"},
+    {"dict", "słownik"},
+    {"dir", "spis_atrybutów"},
+    {"divmod", "dziel_i_reszta"},
+    {"enumerate", "wylicz"},
+    {"eval", "oblicz"},
+    {"exec", "wykonaj"},
+    {"filter", "filtruj"},
+    {"float", "liczba_zmiennoprzecinkowa"},
+    {"format", "formatuj"},
+    {"frozendict", "słownik_stały"},
+    {"frozenset", "zbiór_stały"},
+    {"getattr", "pobierz_atrybut"},
+    {"globals", "zmienne_globalne"},
+    {"hasattr", "ma_atrybut"},
+    {"hash", "skrót"},
+    {"hex", "szesnastkowo"},
+    {"id", "identyfikator"},
+    {"input", "wprowadź"},
+    {"int", "liczba_całkowita"},
+    {"isinstance", "jest_instancją"},
+    {"issubclass", "jest_podklasą"},
+    {"iter", "iterator"},
+    {"len", "długość"},
+    {"list", "lista"},
+    {"locals", "zmienne_lokalne"},
+    {"map", "przekształć"},
+    {"max", "maksimum"},
+    {"memoryview", "widok_pamięci"},
+    {"min", "minimum"},
+    {"next", "następny"},
+    {"object", "obiekt"},
+    {"oct", "ósemkowo"},
+    {"ord", "kod_znaku"},
+    {"pow", "potęga"},
+    {"print", "wyświetl"},
+    {"property", "właściwość"},
+    {"range", "zakres"},
+    {"repr", "reprezentacja"},
+    {"reversed", "odwróć"},
+    {"round", "zaokrąglij"},
+    {"sentinel", "wartownik"},
+    {"set", "zbiór"},
+    {"setattr", "ustaw_atrybut"},
+    {"slice", "wycinek"},
+    {"sorted", "posortuj"},
+    {"staticmethod", "metoda_statyczna"},
+    {"str", "tekst"},
+    {"sum", "suma"},
+    {"super", "nadklasa"},
+    {"tuple", "krotka"},
+    {"type", "rodzaj"},
+    {"vars", "zmienne"},
+    {"zip", "spakuj"},
+};
+
 PyDoc_STRVAR(builtin_doc,
 "Built-in functions, types, exceptions, and other objects.\n\
 \n\
@@ -3583,6 +3658,17 @@ _PyBuiltin_Init(PyInterpreterState *interp)
     SETBUILTIN("tuple",                 &PyTuple_Type);
     SETBUILTIN("type",                  &PyType_Type);
     SETBUILTIN("zip",                   &PyZip_Type);
+
+    /* Tłumaczenie: tymczasowe polskie aliasy (etap przejściowy). */
+    for (size_t i = 0; i < Py_ARRAY_LENGTH(polish_builtin_aliases); i++) {
+        PyObject *value = PyDict_GetItemString(dict, polish_builtin_aliases[i].english);
+        if (value != NULL) {
+            if (PyDict_SetItemString(dict, polish_builtin_aliases[i].polish, value) < 0) {
+                return NULL;
+            }
+        }
+    }
+
     debug = PyBool_FromLong(config->optimization_level == 0);
     if (PyDict_SetItemString(dict, "__debug__", debug) < 0) {
         Py_DECREF(debug);

@@ -504,33 +504,38 @@ _PyPegen_new_identifier(Parser *p, const char *n)
     {
         if (!init_normalization(p))
         {
+            /* Tłumaczenie: interpretery bootstrapowe (_freeze_module,
+               _bootstrap_python) nie mają modułu unicodedata. Polskie
+               identyfikatory są już w postaci NFKC, więc w tym wypadku
+               używamy ich bez normalizacji. */
+            PyErr_Clear();
+        }
+        else {
+            PyObject *form = PyUnicode_InternFromString("NFKC");
+            if (form == NULL)
+            {
+                Py_DECREF(id);
+                goto error;
+            }
+            PyObject *args[2] = {form, id};
+            PyObject *id2 = PyObject_Vectorcall(p->normalize, args, 2, NULL);
             Py_DECREF(id);
-            goto error;
-        }
-        PyObject *form = PyUnicode_InternFromString("NFKC");
-        if (form == NULL)
-        {
-            Py_DECREF(id);
-            goto error;
-        }
-        PyObject *args[2] = {form, id};
-        PyObject *id2 = PyObject_Vectorcall(p->normalize, args, 2, NULL);
-        Py_DECREF(id);
-        Py_DECREF(form);
-        if (!id2) {
-            goto error;
-        }
+            Py_DECREF(form);
+            if (!id2) {
+                goto error;
+            }
 
-        if (!PyUnicode_Check(id2))
-        {
-            PyErr_Format(PyExc_TypeError,
-                         "unicodedata.normalize() must return a string, not "
-                         "%.200s",
-                         _PyType_Name(Py_TYPE(id2)));
-            Py_DECREF(id2);
-            goto error;
+            if (!PyUnicode_Check(id2))
+            {
+                PyErr_Format(PyExc_TypeError,
+                             "unicodedata.normalize() must return a string, not "
+                             "%.200s",
+                             _PyType_Name(Py_TYPE(id2)));
+                Py_DECREF(id2);
+                goto error;
+            }
+            id = id2;
         }
-        id = id2;
     }
     static const char * const forbidden[] = {
         "None",

@@ -1776,7 +1776,7 @@ create_exception_group_class(void) {
 
     assert(!state->PyExc_ExceptionGroup);
     state->PyExc_ExceptionGroup = PyErr_NewException(
-        "builtins.ExceptionGroup", bases, NULL);
+        "builtins.GrupaWyjątków", bases, NULL);
 
     Py_DECREF(bases);
     return state->PyExc_ExceptionGroup;
@@ -4418,99 +4418,100 @@ SimpleExtendsException(PyExc_Warning, ResourceWarning,
 struct static_exception {
     PyTypeObject *exc;
     const char *name;
+    const char *polish;
 };
 
 static struct static_exception static_exceptions[] = {
-#define ITEM(NAME) {&_PyExc_##NAME, #NAME}
+#define ITEM(NAME, POLISH) {&_PyExc_##NAME, #NAME, POLISH}
     // Level 1
-    ITEM(BaseException),
+    ITEM(BaseException, "BłądPodstawowy"),
 
     // Level 2: BaseException subclasses
-    ITEM(BaseExceptionGroup),
-    ITEM(Exception),
-    ITEM(GeneratorExit),
-    ITEM(KeyboardInterrupt),
-    ITEM(SystemExit),
+    ITEM(BaseExceptionGroup, "GrupaBłędówPodstawowych"),
+    ITEM(Exception, "Wyjątek"),
+    ITEM(GeneratorExit, "WyjścieGeneratora"),
+    ITEM(KeyboardInterrupt, "PrzerwanieKlawiatury"),
+    ITEM(SystemExit, "WyjścieSystemowe"),
 
     // Level 3: Exception(BaseException) subclasses
-    ITEM(ArithmeticError),
-    ITEM(AssertionError),
-    ITEM(AttributeError),
-    ITEM(BufferError),
-    ITEM(EOFError),
+    ITEM(ArithmeticError, "BłądArytmetyczny"),
+    ITEM(AssertionError, "BłądWarunku"),
+    ITEM(AttributeError, "BłądAtrybutu"),
+    ITEM(BufferError, "BłądBufora"),
+    ITEM(EOFError, "BłądKońcaPliku"),
     //ITEM(ExceptionGroup),
-    ITEM(ImportError),
-    ITEM(LookupError),
-    ITEM(MemoryError),
-    ITEM(NameError),
-    ITEM(OSError),
-    ITEM(ReferenceError),
-    ITEM(RuntimeError),
-    ITEM(StopAsyncIteration),
-    ITEM(StopIteration),
-    ITEM(SyntaxError),
-    ITEM(SystemError),
-    ITEM(TypeError),
-    ITEM(ValueError),
-    ITEM(Warning),
+    ITEM(ImportError, "BłądImportu"),
+    ITEM(LookupError, "BłądWyszukiwania"),
+    ITEM(MemoryError, "BłądPamięci"),
+    ITEM(NameError, "BłądNazwy"),
+    ITEM(OSError, "BłądSystemuOperacyjnego"),
+    ITEM(ReferenceError, "BłądReferencji"),
+    ITEM(RuntimeError, "BłądWykonania"),
+    ITEM(StopAsyncIteration, "ZatrzymanieAsynchronicznejIteracji"),
+    ITEM(StopIteration, "ZatrzymanieIteracji"),
+    ITEM(SyntaxError, "BłądSkładni"),
+    ITEM(SystemError, "BłądSystemowy"),
+    ITEM(TypeError, "BłądTypu"),
+    ITEM(ValueError, "BłądWartości"),
+    ITEM(Warning, "Ostrzeżenie"),
 
     // Level 4: ArithmeticError(Exception) subclasses
-    ITEM(FloatingPointError),
-    ITEM(OverflowError),
-    ITEM(ZeroDivisionError),
+    ITEM(FloatingPointError, "BłądZmiennoprzecinkowy"),
+    ITEM(OverflowError, "BłądPrzepełnienia"),
+    ITEM(ZeroDivisionError, "BłądDzieleniaPrzezZero"),
 
     // Level 4: Warning(Exception) subclasses
-    ITEM(BytesWarning),
-    ITEM(DeprecationWarning),
-    ITEM(EncodingWarning),
-    ITEM(FutureWarning),
-    ITEM(ImportWarning),
-    ITEM(PendingDeprecationWarning),
-    ITEM(ResourceWarning),
-    ITEM(RuntimeWarning),
-    ITEM(SyntaxWarning),
-    ITEM(UnicodeWarning),
-    ITEM(UserWarning),
+    ITEM(BytesWarning, "OstrzeżenieBajtów"),
+    ITEM(DeprecationWarning, "OstrzeżeniePrzestarzenia"),
+    ITEM(EncodingWarning, "OstrzeżenieKodowania"),
+    ITEM(FutureWarning, "OstrzeżenieOPrzyszłości"),
+    ITEM(ImportWarning, "OstrzeżenieImportu"),
+    ITEM(PendingDeprecationWarning, "OstrzeżenieOPrzyszłymPrzestarzeniu"),
+    ITEM(ResourceWarning, "OstrzeżenieZasobów"),
+    ITEM(RuntimeWarning, "OstrzeżenieWykonania"),
+    ITEM(SyntaxWarning, "OstrzeżenieSkładni"),
+    ITEM(UnicodeWarning, "OstrzeżenieUnicode"),
+    ITEM(UserWarning, "OstrzeżenieUżytkownika"),
 
     // Level 4: OSError(Exception) subclasses
-    ITEM(BlockingIOError),
-    ITEM(ChildProcessError),
-    ITEM(ConnectionError),
-    ITEM(FileExistsError),
-    ITEM(FileNotFoundError),
-    ITEM(InterruptedError),
-    ITEM(IsADirectoryError),
-    ITEM(NotADirectoryError),
-    ITEM(PermissionError),
-    ITEM(ProcessLookupError),
-    ITEM(TimeoutError),
+    ITEM(BlockingIOError, "BłądBlokującegoWejściaWyjścia"),
+    ITEM(ChildProcessError, "BłądProcesuPotomnego"),
+    ITEM(ConnectionError, "BłądPołączenia"),
+    ITEM(FileExistsError, "PlikIstnieje"),
+    ITEM(FileNotFoundError, "NieZnalezionoPliku"),
+    ITEM(InterruptedError, "BłądPrzerwania"),
+    ITEM(IsADirectoryError, "ToJestKatalog"),
+    ITEM(NotADirectoryError, "ToNieJestKatalog"),
+    ITEM(PermissionError, "BłądUprawnień"),
+    ITEM(ProcessLookupError, "NieZnalezionoProcesu"),
+    ITEM(TimeoutError, "PrzekroczonoCzas"),
 
     // Level 4: Other subclasses
-    ITEM(IndentationError), // base: SyntaxError(Exception)
-    {&_PyExc_IncompleteInputError, "_IncompleteInputError"}, // base: SyntaxError(Exception)
-    ITEM(IndexError),  // base: LookupError(Exception)
-    ITEM(KeyError),  // base: LookupError(Exception)
-    ITEM(ImportCycleError), // base: ImportError(Exception)
-    ITEM(ModuleNotFoundError), // base: ImportError(Exception)
-    ITEM(NotImplementedError),  // base: RuntimeError(Exception)
-    ITEM(PythonFinalizationError),  // base: RuntimeError(Exception)
-    ITEM(RecursionError),  // base: RuntimeError(Exception)
-    ITEM(UnboundLocalError), // base: NameError(Exception)
-    ITEM(UnicodeError),  // base: ValueError(Exception)
+    ITEM(IndentationError, "BłądWcięcia"), // base: SyntaxError(Exception)
+    {&_PyExc_IncompleteInputError, "_IncompleteInputError", "BłądNiekompletnegoWejścia"}, // base: SyntaxError(Exception)
+    ITEM(IndexError, "BłądIndeksu"),  // base: LookupError(Exception)
+    ITEM(KeyError, "BłądKlucza"),  // base: LookupError(Exception)
+    ITEM(ImportCycleError, "BłądCyklicznegoImportu"), // base: ImportError(Exception)
+    ITEM(ModuleNotFoundError, "NieZnalezionoModułu"), // base: ImportError(Exception)
+    ITEM(NotImplementedError, "BłądNiezaimplementowania"),  // base: RuntimeError(Exception)
+    ITEM(PythonFinalizationError, "BłądFinalizacjiPythona"),  // base: RuntimeError(Exception)
+    ITEM(RecursionError, "BłądRekurencji"),  // base: RuntimeError(Exception)
+    ITEM(UnboundLocalError, "BłądNieprzypisanejZmiennejLokalnej"), // base: NameError(Exception)
+    ITEM(UnicodeError, "BłądUnicode"),  // base: ValueError(Exception)
 
     // Level 5: ConnectionError(OSError) subclasses
-    ITEM(BrokenPipeError),
-    ITEM(ConnectionAbortedError),
-    ITEM(ConnectionRefusedError),
-    ITEM(ConnectionResetError),
+    ITEM(BrokenPipeError, "BłądPrzerwanegoPotoku"),
+    ITEM(ConnectionAbortedError, "BłądPrzerwanegoPołączenia"),
+    ITEM(ConnectionRefusedError, "BłądOdrzuconegoPołączenia"),
+    ITEM(ConnectionResetError, "BłądZerwanegoPołączenia"),
 
     // Level 5: IndentationError(SyntaxError) subclasses
-    ITEM(TabError),  // base: IndentationError
+    ITEM(TabError, "BłądTabulacji"),  // base: IndentationError
 
     // Level 5: UnicodeError(ValueError) subclasses
-    ITEM(UnicodeDecodeError),
-    ITEM(UnicodeEncodeError),
-    ITEM(UnicodeTranslateError),
+    ITEM(UnicodeDecodeError, "BłądDekodowaniaUnicode"),
+    ITEM(UnicodeEncodeError, "BłądKodowaniaUnicode"),
+    ITEM(UnicodeTranslateError, "BłądTłumaczeniaUnicode"),
 #undef ITEM
 };
 
@@ -4523,6 +4524,7 @@ _PyExc_InitTypes(PyInterpreterState *interp)
         if (_PyStaticType_InitBuiltin(interp, exc) < 0) {
             return -1;
         }
+        exc->tp_name = static_exceptions[i].polish;
         if (exc->tp_new == BaseException_new
             && exc->tp_init == BaseException_init)
         {
@@ -4626,6 +4628,9 @@ _PyBuiltins_AddExceptions(PyObject *bltinmod)
         if (PyDict_SetItemString(mod_dict, item.name, (PyObject*)item.exc)) {
             return -1;
         }
+        if (PyDict_SetItemString(mod_dict, item.polish, (PyObject*)item.exc)) {
+            return -1;
+        }
     }
 
     PyObject *PyExc_ExceptionGroup = create_exception_group_class();
@@ -4633,6 +4638,9 @@ _PyBuiltins_AddExceptions(PyObject *bltinmod)
         return -1;
     }
     if (PyDict_SetItemString(mod_dict, "ExceptionGroup", PyExc_ExceptionGroup)) {
+        return -1;
+    }
+    if (PyDict_SetItemString(mod_dict, "GrupaWyjątków", PyExc_ExceptionGroup)) {
         return -1;
     }
     if (PyDict_SetItemString(mod_dict, "EnvironmentError", PyExc_OSError)) {

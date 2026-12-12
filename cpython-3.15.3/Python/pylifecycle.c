@@ -3132,6 +3132,10 @@ init_set_builtins_open(void)
         Py_DECREF(wrapper);
         goto error;
     }
+    if (PyObject_SetAttrString(bimod, "otwórz", wrapper) == -1) {
+        Py_DECREF(wrapper);
+        goto error;
+    }
     Py_DECREF(wrapper);
     goto done;
 

@@ -802,15 +802,19 @@ def setquit():
 
     builtins.quit = _sitebuiltins.Quitter('quit', eof)
     builtins.exit = _sitebuiltins.Quitter('exit', eof)
+    builtins.zakończ = _sitebuiltins.Quitter('zakończ', eof)
+    builtins.wyjdź = _sitebuiltins.Quitter('wyjdź', eof)
 
 
 def setcopyright():
     """Set 'copyright' and 'credits' in builtins"""
     builtins.copyright = _sitebuiltins._Printer("copyright", sys.copyright)
+    builtins.prawa_autorskie = _sitebuiltins._Printer("prawa_autorskie", sys.copyright)
     builtins.credits = _sitebuiltins._Printer("credits", """\
 Thanks to CWI, CNRI, BeOpen, Zope Corporation, the Python Software
 Foundation, and a cast of thousands for supporting Python
 development.  See www.python.org for more information.""")
+    builtins.autorzy = builtins.credits
     files, dirs = [], []
     # Not all modules are required to have a __file__ attribute.  See
     # PEP 420 for more details.
@@ -824,10 +828,12 @@ development.  See www.python.org for more information.""")
         "license",
         "See https://www.python.org/psf/license/",
         files, dirs)
+    builtins.licencja = builtins.license
 
 
 def sethelper():
     builtins.help = _sitebuiltins._Helper()
+    builtins.pomoc = builtins.help
 
 
 def gethistoryfile():
