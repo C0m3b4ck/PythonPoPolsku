@@ -521,7 +521,7 @@ PyFunction_SetClosure(PyObject *op, PyObject *closure)
     }
     else {
         PyErr_Format(PyExc_SystemError,
-                     "expected tuple for closure, got '%.100s'",
+                     "oczekiwano krotki dla domknięcia, otrzymano '%.100s'",
                      Py_TYPE(closure)->tp_name);
         return -1;
     }
@@ -577,7 +577,7 @@ func_get_annotation_dict(PyFunctionObject *op)
         }
         if (!PyDict_Check(ann_dict)) {
             PyErr_Format(PyExc_TypeError,
-                         "__annotate__() must return a dict, not %T",
+                         "__annotate__() musi zwrócić słownik, nie %T",
                          ann_dict);
             Py_DECREF(ann_dict);
             return NULL;
@@ -697,7 +697,7 @@ func_set_code(PyObject *self, PyObject *value, void *Py_UNUSED(ignored))
      * other than a code object. */
     if (value == NULL || !PyCode_Check(value)) {
         PyErr_SetString(PyExc_TypeError,
-                        "__code__ must be set to a code object");
+                        "__code__ musi być ustawiony na obiekt typu code");
         return -1;
     }
 
@@ -758,7 +758,7 @@ func_set_name(PyObject *self, PyObject *value, void *Py_UNUSED(ignored))
      * other than a string object. */
     if (value == NULL || !PyUnicode_Check(value)) {
         PyErr_SetString(PyExc_TypeError,
-                        "__name__ must be set to a string object");
+                        "__name__ musi być ustawiony na obiekt typu tekst");
         return -1;
     }
     Py_BEGIN_CRITICAL_SECTION(op);
@@ -783,7 +783,7 @@ func_set_qualname(PyObject *self, PyObject *value, void *Py_UNUSED(ignored))
      * other than a string object. */
     if (value == NULL || !PyUnicode_Check(value)) {
         PyErr_SetString(PyExc_TypeError,
-                        "__qualname__ must be set to a string object");
+                        "__qualname__ musi być ustawiony na obiekt typu tekst");
         return -1;
     }
     handle_func_event(PyFunction_EVENT_MODIFY_QUALNAME, (PyFunctionObject *) op, value);
@@ -860,7 +860,7 @@ func_set_defaults(PyObject *self, PyObject *value, void *Py_UNUSED(ignored))
         value = NULL;
     if (value != NULL && !PyTuple_Check(value)) {
         PyErr_SetString(PyExc_TypeError,
-                        "__defaults__ must be set to a tuple object");
+                        "__defaults__ musi być ustawiony na obiekt typu krotka");
         return -1;
     }
     if (value) {
@@ -908,7 +908,7 @@ func_set_kwdefaults(PyObject *self, PyObject *value, void *Py_UNUSED(ignored))
      * Can only set func_kwdefaults to NULL or a dict. */
     if (value != NULL && !PyDict_Check(value)) {
         PyErr_SetString(PyExc_TypeError,
-            "__kwdefaults__ must be set to a dict object");
+            "__kwdefaults__ musi być ustawiony na obiekt typu słownik");
         return -1;
     }
     if (value) {
@@ -963,7 +963,7 @@ function___annotate___set_impl(PyFunctionObject *self, PyObject *value)
 {
     if (value == NULL) {
         PyErr_SetString(PyExc_TypeError,
-            "__annotate__ cannot be deleted");
+            "nie można usunąć __annotate__");
         return -1;
     }
     if (Py_IsNone(value)) {
@@ -976,7 +976,7 @@ function___annotate___set_impl(PyFunctionObject *self, PyObject *value)
     }
     else {
         PyErr_SetString(PyExc_TypeError,
-            "__annotate__ must be callable or None");
+            "__annotate__ musi być wywoływalny lub None");
         return -1;
     }
 }
@@ -1023,7 +1023,7 @@ function___annotations___set_impl(PyFunctionObject *self, PyObject *value)
      * or a dict. */
     if (value != NULL && !PyDict_Check(value)) {
         PyErr_SetString(PyExc_TypeError,
-            "__annotations__ must be set to a dict object");
+            "__annotations__ musi być ustawiony na obiekt typu słownik");
         return -1;
     }
     func_set_annotations_and_annotate(self, Py_XNewRef(value), NULL);
@@ -1065,7 +1065,7 @@ function___type_params___set_impl(PyFunctionObject *self, PyObject *value)
      * other than a tuple object. */
     if (value == NULL || !PyTuple_Check(value)) {
         PyErr_SetString(PyExc_TypeError,
-                        "__type_params__ must be set to a tuple");
+                        "__type_params__ musi być ustawiony na krotkę");
         return -1;
     }
     Py_XSETREF(self->func_typeparams, Py_NewRef(value));

@@ -1325,7 +1325,6 @@ extern "C" {
     INIT_STR(generic_base, ".generic_base"), \
     INIT_STR(json_decoder, "json.decoder"), \
     INIT_STR(kwdefaults, ".kwdefaults"), \
-    INIT_STR(list_err, "list index out of range"), \
     INIT_STR(native, "<native>"), \
     INIT_STR(str_replace_inf, "1e309"), \
     INIT_STR(type_params, ".type_params"), \
@@ -1580,12 +1579,10 @@ extern "C" {
     INIT_ID(after_in_parent), \
     INIT_ID(alias), \
     INIT_ID(align), \
-    INIT_ID(all), \
     INIT_ID(all_interpreters), \
     INIT_ID(all_threads), \
     INIT_ID(allow_code), \
     INIT_ID(alphabet), \
-    INIT_ID(any), \
     INIT_ID(append), \
     INIT_ID(arg), \
     INIT_ID(argdefs), \
@@ -1798,7 +1795,6 @@ extern "C" {
     INIT_ID(get_event_loop), \
     INIT_ID(get_loop), \
     INIT_ID(get_source), \
-    INIT_ID(getattr), \
     INIT_ID(getstate), \
     INIT_ID(gid), \
     INIT_ID(globals), \
@@ -1851,13 +1847,11 @@ extern "C" {
     INIT_ID(is_running), \
     INIT_ID(is_struct), \
     INIT_ID(isatty), \
-    INIT_ID(isinstance), \
     INIT_ID(isoformat), \
     INIT_ID(isolation_level), \
     INIT_ID(istext), \
     INIT_ID(item), \
     INIT_ID(items), \
-    INIT_ID(iter), \
     INIT_ID(iterable), \
     INIT_ID(iterations), \
     INIT_ID(join), \
@@ -1882,7 +1876,6 @@ extern "C" {
     INIT_ID(latin1), \
     INIT_ID(leaf_size), \
     INIT_ID(legacy), \
-    INIT_ID(len), \
     INIT_ID(length), \
     INIT_ID(level), \
     INIT_ID(limit), \
@@ -1945,7 +1938,6 @@ extern "C" {
     INIT_ID(new_limit), \
     INIT_ID(newline), \
     INIT_ID(newlines), \
-    INIT_ID(next), \
     INIT_ID(nlocals), \
     INIT_ID(node_depth), \
     INIT_ID(node_offset), \
@@ -2043,7 +2035,6 @@ extern "C" {
     INIT_ID(restrict), \
     INIT_ID(return), \
     INIT_ID(reverse), \
-    INIT_ID(reversed), \
     INIT_ID(rounding), \
     INIT_ID(salt), \
     INIT_ID(sample_interval_us), \

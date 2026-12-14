@@ -100,7 +100,7 @@ _PyBytes_FromSize(Py_ssize_t size, int use_calloc)
 
     if ((size_t)size > (size_t)PY_SSIZE_T_MAX - PyBytesObject_SIZE) {
         PyErr_SetString(PyExc_OverflowError,
-                        "byte string is too large");
+                        "ciąg bajtów jest zbyt duży");
         return NULL;
     }
 
@@ -158,7 +158,7 @@ PyBytes_FromString(const char *str)
     size = strlen(str);
     if (size > PY_SSIZE_T_MAX - PyBytesObject_SIZE) {
         PyErr_SetString(PyExc_OverflowError,
-            "byte string is too long");
+            "ciąg bajtów jest zbyt długi");
         return NULL;
     }
 
@@ -394,15 +394,15 @@ PyBytes_FromFormat(const char *format, ...)
 
 #define FORMAT_ERROR(EXC, FMT, ...) do {                                    \
     if (key != NULL) {                                                      \
-        PyErr_Format((EXC), "format argument %R: " FMT,                     \
+        PyErr_Format((EXC), "argument formatu %R: " FMT,                     \
                      key, __VA_ARGS__);                                     \
     }                                                                       \
     else if (argidx >= 0) {                                                 \
-        PyErr_Format((EXC), "format argument %zd: " FMT,                    \
+        PyErr_Format((EXC), "argument formatu %zd: " FMT,                    \
                      argidx, __VA_ARGS__);                                  \
     }                                                                       \
     else {                                                                  \
-        PyErr_Format((EXC), "format argument: " FMT, __VA_ARGS__);          \
+        PyErr_Format((EXC), "argument formatu: " FMT, __VA_ARGS__);          \
     }                                                                       \
 } while (0)
 
@@ -420,7 +420,7 @@ getnextarg(PyObject *args, Py_ssize_t arglen, Py_ssize_t *p_argidx, int allowone
         }
     }
     PyErr_Format(PyExc_TypeError,
-                 "not enough arguments for format string (got %zd)",
+                 "za mało argumentów dla ciągu formatu (otrzymano %zd)",
                  arglen < 0 ? 1 : arglen);
     return NULL;
 }
@@ -442,7 +442,7 @@ formatfloat(PyObject *v, Py_ssize_t argidx, PyObject *key,
     if (x == -1.0 && PyErr_Occurred()) {
         if (PyErr_ExceptionMatches(PyExc_TypeError)) {
             FORMAT_ERROR(PyExc_TypeError,
-                         "%%%c requires a real number, not %T",
+                         "%%%c wymaga liczby zmiennoprzecinkowej, nie %T",
                          type, v);
         }
         return NULL;
@@ -501,10 +501,10 @@ formatlong(PyObject *v, Py_ssize_t argidx, PyObject *key,
             return NULL;
     }
     FORMAT_ERROR(PyExc_TypeError,
-                 "%%%c requires %s, not %T",
+                 "%%%c wymaga %s, nie %T",
                  type,
-                 (type == 'o' || type == 'x' || type == 'X') ? "an integer"
-                                                             : "a real number",
+                 (type == 'o' || type == 'x' || type == 'X') ? "liczby całkowitej"
+                                                             : "liczby zmiennoprzecinkowej",
                  v);
     return NULL;
 }
@@ -515,8 +515,8 @@ byte_converter(PyObject *arg, Py_ssize_t argidx, PyObject *key, char *p)
     if (PyBytes_Check(arg)) {
         if (PyBytes_GET_SIZE(arg) != 1) {
             FORMAT_ERROR(PyExc_TypeError,
-                         "%%c requires an integer in range(256) or "
-                         "a single byte, not a bytes object of length %zd",
+                         "%%c wymaga liczby całkowitej z zakresu(256) lub "
+                         "pojedynczy bajt, nie obiekt bajtów o długości %zd",
                          PyBytes_GET_SIZE(arg));
             return 0;
         }
@@ -526,8 +526,8 @@ byte_converter(PyObject *arg, Py_ssize_t argidx, PyObject *key, char *p)
     else if (PyByteArray_Check(arg)) {
         if (PyByteArray_GET_SIZE(arg) != 1) {
             FORMAT_ERROR(PyExc_TypeError,
-                         "%%c requires an integer in range(256) or "
-                         "a single byte, not a bytearray object of length %zd",
+                         "%%c wymaga liczby całkowitej z zakresu(256) lub "
+                         "pojedynczy bajt, nie obiekt tablicy bajtów o długości %zd",
                          PyByteArray_GET_SIZE(arg));
             return 0;
         }
@@ -543,15 +543,15 @@ byte_converter(PyObject *arg, Py_ssize_t argidx, PyObject *key, char *p)
         if (!(0 <= ival && ival <= 255)) {
             /* this includes an overflow in converting to C long */
             FORMAT_ERROR(PyExc_OverflowError,
-                         "%%c argument not in range(256)%s", "");
+                         "argument %%c poza zakresem(256)%s", "");
             return 0;
         }
         *p = (char)ival;
         return 1;
     }
     FORMAT_ERROR(PyExc_TypeError,
-                 "%%c requires an integer in range(256) or "
-                 "a single byte, not %T",
+                 "%%c wymaga liczby całkowitej z zakresu(256) lub "
+                 "pojedynczy bajt, nie %T",
                  arg);
     return 0;
 }
@@ -583,7 +583,7 @@ format_obj(PyObject *v, Py_ssize_t argidx, PyObject *key,
             return NULL;
         if (!PyBytes_Check(result)) {
             PyErr_Format(PyExc_TypeError,
-                         "%T.__bytes__() must return a bytes, not %T",
+                         "%T.__bytes__() musi zwrócić bajty, nie %T",
                          v, result);
             Py_DECREF(result);
             return NULL;
@@ -706,7 +706,7 @@ _PyBytes_FormatEx(const char *format, Py_ssize_t format_len,
 
                 if (dict == NULL) {
                     PyErr_Format(PyExc_TypeError,
-                                 "format requires a mapping, not %T",
+                                 "format wymaga mapowania, nie %T",
                                  args);
                     goto error;
                 }
@@ -780,20 +780,20 @@ _PyBytes_FormatEx(const char *format, Py_ssize_t format_len,
                 if (v == NULL)
                     goto error;
                 if (!PyLong_Check(v)) {
-                    FORMAT_ERROR(PyExc_TypeError, "* requires int, not %T", v);
+                    FORMAT_ERROR(PyExc_TypeError, "* wymaga liczby całkowitej, nie %T", v);
                     goto error;
                 }
                 width = PyLong_AsSsize_t(v);
                 if (width == -1 && PyErr_Occurred()) {
                     if (PyErr_ExceptionMatches(PyExc_OverflowError)) {
                         FORMAT_ERROR(PyExc_OverflowError,
-                                     "too big for width%s", "");
+                                     "zbyt duży dla szerokości%s", "");
                     }
                     goto error;
                 }
                 if (width < 0) {
                     if (width == PY_SSIZE_T_MIN) {
-                        FORMAT_ERROR(PyExc_OverflowError, "too big for width%s", "");
+                        FORMAT_ERROR(PyExc_OverflowError, "zbyt duży dla szerokości%s", "");
                         goto error;
                     }
                     flags |= F_LJUST;
@@ -810,7 +810,7 @@ _PyBytes_FormatEx(const char *format, Py_ssize_t format_len,
                         break;
                     if (width > (PY_SSIZE_T_MAX - ((int)c - '0')) / 10) {
                         PyErr_Format(PyExc_ValueError,
-                                     "width too big at position %zd",
+                                     "szerokość zbyt duża na pozycji %zd",
                                      (Py_ssize_t)(fmtstart - format - 1));
                         goto error;
                     }
@@ -836,14 +836,14 @@ _PyBytes_FormatEx(const char *format, Py_ssize_t format_len,
                         goto error;
                     if (!PyLong_Check(v)) {
                         FORMAT_ERROR(PyExc_TypeError,
-                                     "* requires int, not %T", v);
+                                     "* wymaga liczby całkowitej, nie %T", v);
                         goto error;
                     }
                     prec = PyLong_AsInt(v);
                     if (prec == -1 && PyErr_Occurred()) {
                         if (PyErr_ExceptionMatches(PyExc_OverflowError)) {
                             FORMAT_ERROR(PyExc_OverflowError,
-                                         "too big for precision%s", "");
+                                         "zbyt duży dla precyzji%s", "");
                         }
                         goto error;
                     }
@@ -860,7 +860,7 @@ _PyBytes_FormatEx(const char *format, Py_ssize_t format_len,
                             break;
                         if (prec > (INT_MAX - ((int)c - '0')) / 10) {
                             PyErr_Format(PyExc_ValueError,
-                                "precision too big at position %zd",
+                                "precyzja zbyt duża na pozycji %zd",
                                 (Py_ssize_t)(fmtstart - format - 1));
                             goto error;
                         }
@@ -1007,7 +1007,7 @@ _PyBytes_FormatEx(const char *format, Py_ssize_t format_len,
             default:
                 if (Py_ISALPHA(c)) {
                     PyErr_Format(PyExc_ValueError,
-                                 "unsupported format %%%c at position %zd",
+                                 "nieobsługiwany format %%%c na pozycji %zd",
                                  c, (Py_ssize_t)(fmtstart - format - 1));
                 }
                 else if (c == '\'') {
@@ -1125,7 +1125,7 @@ _PyBytes_FormatEx(const char *format, Py_ssize_t format_len,
             if (dict && (argidx < arglen)) {
                 // XXX: Never happens?
                 PyErr_SetString(PyExc_TypeError,
-                           "not all arguments converted during bytes formatting");
+                           "nie wszystkie argumenty skonwertowano podczas formatowania bajtów");
                 Py_XDECREF(temp);
                 goto error;
             }
@@ -1192,7 +1192,7 @@ PyObject *_PyBytes_DecodeEscape2(const char *s,
         s++;
         if (s == end) {
             PyErr_SetString(PyExc_ValueError,
-                            "Trailing \\ in string");
+                            "niezamknięty \\ na końcu ciągu");
             goto failed;
         }
 
@@ -1243,7 +1243,7 @@ PyObject *_PyBytes_DecodeEscape2(const char *s,
 
             if (!errors || strcmp(errors, "strict") == 0) {
                 PyErr_Format(PyExc_ValueError,
-                             "invalid \\x escape at position %zd",
+                             "nieprawidłowa sekwencja \\x na pozycji %zd",
                              s - 2 - (end - len));
                 goto failed;
             }
@@ -1253,8 +1253,8 @@ PyObject *_PyBytes_DecodeEscape2(const char *s,
                 /* do nothing */;
             else {
                 PyErr_Format(PyExc_ValueError,
-                             "decoding error; unknown "
-                             "error handling code: %.400s",
+                             "błąd dekodowania; nieznany "
+                             "kod obsługi błędów: %.400s",
                              errors);
                 goto failed;
             }
@@ -1326,7 +1326,7 @@ PyBytes_Size(PyObject *op)
 {
     if (!PyBytes_Check(op)) {
         PyErr_Format(PyExc_TypeError,
-             "expected bytes, %.200s found", Py_TYPE(op)->tp_name);
+             "oczekiwano bajtów, znaleziono %.200s", Py_TYPE(op)->tp_name);
         return -1;
     }
     return Py_SIZE(op);
@@ -1337,7 +1337,7 @@ PyBytes_AsString(PyObject *op)
 {
     if (!PyBytes_Check(op)) {
         PyErr_Format(PyExc_TypeError,
-             "expected bytes, %.200s found", Py_TYPE(op)->tp_name);
+             "oczekiwano bajtów, znaleziono %.200s", Py_TYPE(op)->tp_name);
         return NULL;
     }
     return ((PyBytesObject *)op)->ob_sval;
@@ -1355,7 +1355,7 @@ PyBytes_AsStringAndSize(PyObject *obj,
 
     if (!PyBytes_Check(obj)) {
         PyErr_Format(PyExc_TypeError,
-             "expected bytes, %.200s found", Py_TYPE(obj)->tp_name);
+             "oczekiwano bajtów, znaleziono %.200s", Py_TYPE(obj)->tp_name);
         return -1;
     }
 
@@ -1364,7 +1364,7 @@ PyBytes_AsStringAndSize(PyObject *obj,
         *len = PyBytes_GET_SIZE(obj);
     else if (strlen(*s) != (size_t)PyBytes_GET_SIZE(obj)) {
         PyErr_SetString(PyExc_ValueError,
-                        "embedded null byte");
+                        "wbudowany bajt null");
         return -1;
     }
     return 0;
@@ -1502,7 +1502,7 @@ _Py_bytes_repr(const char *data, Py_ssize_t length, int smartquotes,
 
   overflow:
     PyErr_Format(PyExc_OverflowError,
-                 "%s object is too large to make repr", classname);
+                 "obiekt %s jest zbyt duży, żeby utworzyć reprezentację", classname);
     return NULL;
 }
 
@@ -1542,7 +1542,7 @@ _PyBytes_Concat(PyObject *a, PyObject *b)
     vb.len = -1;
     if (PyObject_GetBuffer(a, &va, PyBUF_SIMPLE) != 0 ||
         PyObject_GetBuffer(b, &vb, PyBUF_SIMPLE) != 0) {
-        PyErr_Format(PyExc_TypeError, "can't concat %.100s to %.100s",
+        PyErr_Format(PyExc_TypeError, "nie można dołączyć %.100s do %.100s",
                      Py_TYPE(b)->tp_name, Py_TYPE(a)->tp_name);
         goto done;
     }
@@ -1587,7 +1587,7 @@ bytes_repeat(PyObject *self, Py_ssize_t n)
      */
     if (n > 0 && Py_SIZE(a) > PY_SSIZE_T_MAX / n) {
         PyErr_SetString(PyExc_OverflowError,
-            "repeated bytes are too long");
+            "powtórzone bajty są zbyt długie");
         return NULL;
     }
     Py_ssize_t size = Py_SIZE(a) * n;
@@ -1597,7 +1597,7 @@ bytes_repeat(PyObject *self, Py_ssize_t n)
     size_t nbytes = (size_t)size;
     if (nbytes + PyBytesObject_SIZE <= nbytes) {
         PyErr_SetString(PyExc_OverflowError,
-            "repeated bytes are too long");
+            "powtórzone bajty są zbyt długie");
         return NULL;
     }
     PyBytesObject *op = PyObject_Malloc(PyBytesObject_SIZE + nbytes);
@@ -1624,7 +1624,7 @@ bytes_item(PyObject *self, Py_ssize_t i)
 {
     PyBytesObject *a = _PyBytes_CAST(self);
     if (i < 0 || i >= Py_SIZE(a)) {
-        PyErr_SetString(PyExc_IndexError, "index out of range");
+        PyErr_SetString(PyExc_IndexError, "indeks poza zakresem");
         return NULL;
     }
     return _PyLong_FromUnsignedChar((unsigned char)a->ob_sval[i]);
@@ -1735,7 +1735,7 @@ bytes_subscript(PyObject *op, PyObject* item)
             i += PyBytes_GET_SIZE(self);
         if (i < 0 || i >= PyBytes_GET_SIZE(self)) {
             PyErr_SetString(PyExc_IndexError,
-                            "index out of range");
+                            "indeks poza zakresem");
             return NULL;
         }
         return _PyLong_FromUnsignedChar((unsigned char)self->ob_sval[i]);
@@ -1783,7 +1783,7 @@ bytes_subscript(PyObject *op, PyObject* item)
     }
     else {
         PyErr_Format(PyExc_TypeError,
-                     "byte indices must be integers or slices, not %.200s",
+                     "indeksy bajtów muszą być liczbami całkowitymi lub wycinkami, nie %.200s",
                      Py_TYPE(item)->tp_name);
         return NULL;
     }
@@ -2000,7 +2000,7 @@ PyBytes_Join(PyObject *sep, PyObject *iterable)
     }
     if (!PyBytes_Check(sep)) {
         PyErr_Format(PyExc_TypeError,
-                     "sep: expected bytes, got %T", sep);
+                     "sep: oczekiwano bajtów, otrzymano %T", sep);
         return NULL;
     }
 
@@ -2289,7 +2289,7 @@ bytes_translate_impl(PyBytesObject *self, PyObject *table,
 
     if (tablen != 256) {
         PyErr_SetString(PyExc_ValueError,
-          "translation table must be 256 characters long");
+          "tabela tłumaczenia musi mieć 256 znaków");
         PyBuffer_Release(&table_view);
         return NULL;
     }
@@ -2664,7 +2664,7 @@ _PyBytes_FromHex(PyObject *string, int use_bytearray)
     }
     else {
         PyErr_Format(PyExc_TypeError,
-                     "fromhex() argument must be str or bytes-like, not %T",
+                     "argument fromhex() musi być tekstem lub obiektem bajtowym, nie %T",
                      string);
         return NULL;
     }
@@ -2725,7 +2725,7 @@ _PyBytes_FromHex(PyObject *string, int use_bytearray)
   error:
     if (invalid_char == -1) {
         PyErr_SetString(PyExc_ValueError,
-                        "fromhex() arg must contain an even number of hexadecimal digits");
+                        "argument fromhex() musi zawierać parzystą liczbę cyfr szesnastkowych");
     } else {
         PyErr_Format(PyExc_ValueError,
                      "non-hexadecimal number found in "
@@ -2914,7 +2914,7 @@ bytes_new_impl(PyTypeObject *type, PyObject *x, const char *encoding,
             return NULL;
         if (!PyBytes_Check(bytes)) {
             PyErr_Format(PyExc_TypeError,
-                         "%T.__bytes__() must return a bytes, not %T",
+                         "%T.__bytes__() musi zwrócić bajty, nie %T",
                          x, bytes);
             Py_DECREF(bytes);
             return NULL;
@@ -3288,7 +3288,7 @@ PyBytes_Concat(PyObject **pv, PyObject *w)
         Py_buffer wb;
 
         if (PyObject_GetBuffer(w, &wb, PyBUF_SIMPLE) != 0) {
-            PyErr_Format(PyExc_TypeError, "can't concat %.100s to %.100s",
+            PyErr_Format(PyExc_TypeError, "nie można dołączyć %.100s do %.100s",
                          Py_TYPE(w)->tp_name, Py_TYPE(*pv)->tp_name);
             Py_CLEAR(*pv);
             return;
@@ -3370,7 +3370,7 @@ bytes_resize_inplace(PyObject **pv, Py_ssize_t newsize)
 
     if ((size_t)newsize > (size_t)PY_SSIZE_T_MAX - PyBytesObject_SIZE) {
         PyErr_SetString(PyExc_OverflowError,
-                        "byte string is too large");
+                        "ciąg bajtów jest zbyt duży");
         return -1;
     }
 

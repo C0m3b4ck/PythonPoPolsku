@@ -1594,8 +1594,8 @@ PyNumber_Long(PyObject *o)
         return result;
     }
 
-    return type_error("int() argument must be a string, a bytes-like object "
-                      "or a real number, not '%.200s'", o);
+    return type_error("argument liczba_całkowita() musi być tekstem, obiektem bajtowym "
+                      "lub liczbą zmiennoprzecinkową, nie '%.200s'", o);
 }
 
 PyObject *
@@ -1619,7 +1619,7 @@ PyNumber_Float(PyObject *o)
 
         if (!PyFloat_Check(res)) {
             PyErr_Format(PyExc_TypeError,
-                         "%T.__float__() must return a float, not %T", o, res);
+                         "%T.__float__() musi zwrócić liczbę zmiennoprzecinkową, nie %T", o, res);
             Py_DECREF(res);
             return NULL;
         }
@@ -2819,7 +2819,7 @@ PyObject_GetIter(PyObject *o)
     if (f == NULL) {
         if (PySequence_Check(o))
             return PySeqIter_New(o);
-        return type_error("'%.200s' object is not iterable", o);
+        return type_error("obiekt '%.200s' nie jest iterowalny", o);
     }
     else {
         PyObject *res = (*f)(o);

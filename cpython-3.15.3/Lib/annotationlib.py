@@ -28,7 +28,7 @@ class Format(enum.IntEnum):
 
 _sentinel = obiekt()
 # Following `NAME_ERROR_MSG` in `ceval_macros.h`:
-_NAME_ERROR_MSG = "name '{name:.200}' is not defined"
+_NAME_ERROR_MSG = "nazwa '{name:.200}' nie jest zdefiniowana"
 
 
 # Slots shared by ForwardRef and _Stringifier. The __forward__ names must be

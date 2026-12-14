@@ -1018,8 +1018,8 @@ handle_callback(PyWeakReference *ref, PyObject *callback)
     PyObject *cbresult = PyObject_CallOneArg(callback, (PyObject *)ref);
 
     if (cbresult == NULL) {
-        PyErr_FormatUnraisable("Exception ignored while "
-                               "calling weakref callback %R", callback);
+        PyErr_FormatUnraisable("Ignorowano wyjątek podczas "
+                               "wywoływania callbacku weakref %R", callback);
     }
     else {
         Py_DECREF(cbresult);
@@ -1075,8 +1075,8 @@ PyObject_ClearWeakRefs(PyObject *object)
     PyObject *tuple = PyTuple_New(num_weakrefs * 2);
     if (tuple == NULL) {
         _PyWeakref_ClearWeakRefsNoCallbacks(object);
-        PyErr_FormatUnraisable("Exception ignored while "
-                               "clearing object weakrefs");
+        PyErr_FormatUnraisable("Ignorowano wyjątek podczas "
+                               "czyszczenia weakrefów obiektu");
         PyErr_SetRaisedException(exc);
         return;
     }

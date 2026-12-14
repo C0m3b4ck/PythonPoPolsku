@@ -1189,30 +1189,30 @@ class TracebackException:
             suggestion = _compute_suggestion_error(exc_value, exc_traceback, wrong_name)
             if suggestion:
                 if suggestion.isascii():
-                    self._str += f". Did you mean: '{suggestion}'?"
+                    self._str += f". Czy chodziło o '{suggestion}'?"
                 else:
-                    self._str += f". Did you mean: '{suggestion}' ({suggestion!a})?"
+                    self._str += f". Czy chodziło o '{suggestion}' ({suggestion!a})?"
         elif exc_type and jest_podklasą(exc_type, NieZnalezionoModułu):
             module_name = pobierz_atrybut(exc_value, "name", None)
             if module_name in sys.stdlib_module_names:
                 message = _MISSING_STDLIB_MODULE_MESSAGES.get(
                     module_name,
-                    f"Standard library module {module_name!r} was not found"
+                    f"Nie znaleziono modułu biblioteki standardowej {module_name!r}"
                 )
                 self._str = message
             elif sys.flags.no_site:
-                self._str += (". Site initialization is disabled, did you forget to "
-                    + "add the site-packages directory to sys.path "
-                    + "or to enable your virtual environment?")
+                self._str += (". Inicjalizacja site jest wyłączona, może zapomniano "
+                    + "dodać katalog site-packages do sys.path "
+                    + "lub włączyć środowisko wirtualne?")
             elif abi_tag := _find_incompatible_extension_module(module_name):
                 self._str += (
-                    ". Although a module with this name was found for a "
-                    f"different Python version ({abi_tag})."
+                    ". Chociaż znaleziono moduł o tej nazwie dla "
+                    f"innej wersji Pythona ({abi_tag})."
                 )
             else:
                 suggestion = _compute_suggestion_error(exc_value, exc_traceback, module_name)
                 if suggestion:
-                    self._str += f". Did you mean: '{suggestion}'?"
+                    self._str += f". Czy chodziło o '{suggestion}'?"
         elif exc_type and jest_podklasą(exc_type, BłądAtrybutu) and \
                 pobierz_atrybut(exc_value, "name", None) is not None:
             wrong_name = pobierz_atrybut(exc_value, "name", None)
@@ -1227,23 +1227,23 @@ class TracebackException:
                 suggestion = _compute_suggestion_error(exc_value, exc_traceback, wrong_name)
                 if suggestion:
                     if suggestion.isascii():
-                        self._str += f". Did you mean '.{suggestion}' instead of '.{wrong_name}'?"
+                        self._str += f". Czy chodziło o '.{suggestion}' zamiast '.{wrong_name}'?"
                     else:
-                        self._str += f". Did you mean '.{suggestion}' ({suggestion!a}) instead of '.{wrong_name}' ({wrong_name!a})?"
+                        self._str += f". Czy chodziło o '.{suggestion}' ({suggestion!a}) zamiast '.{wrong_name}' ({wrong_name!a})?"
         elif exc_type and jest_podklasą(exc_type, BłądNazwy) and \
                 pobierz_atrybut(exc_value, "name", None) is not None:
             wrong_name = pobierz_atrybut(exc_value, "name", None)
             suggestion = _compute_suggestion_error(exc_value, exc_traceback, wrong_name)
             if suggestion:
                 if suggestion.isascii():
-                    self._str += f". Did you mean: '{suggestion}'?"
+                    self._str += f". Czy chodziło o '{suggestion}'?"
                 else:
-                    self._str += f". Did you mean: '{suggestion}' ({suggestion!a})?"
+                    self._str += f". Czy chodziło o '{suggestion}' ({suggestion!a})?"
             if wrong_name is not None and wrong_name in sys.stdlib_module_names:
                 if suggestion:
-                    self._str += f" Or did you forget to import '{wrong_name}'?"
+                    self._str += f" Może zapomniano zaimportować '{wrong_name}'?"
                 else:
-                    self._str += f". Did you forget to import '{wrong_name}'?"
+                    self._str += f". Może zapomniano zaimportować '{wrong_name}'?"
         if lookup_lines:
             self._load_lines()
         self.__suppress_context__ = \

@@ -1226,27 +1226,27 @@ func_type_comment[Token*]:
 # From here on, there are rules for invalid syntax with specialised error messages
 invalid_arguments:
     | ((','.(starred_expression | ( assignment_expression | expression !':=') !'=')+ ',' kwargs) | kwargs) a=',' ','.(starred_expression !'=')+ {
-        RAISE_SYNTAX_ERROR_STARTING_FROM(a, "iterable argument unpacking follows keyword argument unpacking") }
+        RAISE_SYNTAX_ERROR_STARTING_FROM(a, "rozpakowanie argumentu iterowalnego występuje po rozpakowaniu argumentów nazwanych") }
     | a=expression b=for_if_clauses ',' [args | expression for_if_clauses] {
-        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, _PyPegen_get_last_comprehension_item(PyPegen_last_item(b, comprehension_ty)), "Generator expression must be parenthesized") }
+        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, _PyPegen_get_last_comprehension_item(PyPegen_last_item(b, comprehension_ty)), "wyrażenie generatora musi być ujęte w nawiasy") }
     | a=NAME b='=' expression for_if_clauses {
-        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "invalid syntax. Maybe you meant '==' or ':=' instead of '='?")}
+        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "nieprawidłowa składnia. Może chodziło o '==' lub ':=' zamiast '='?")}
     | (args ',')? a=NAME b='=' &(',' | ')') {
-        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "expected argument value expression")}
+        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "oczekiwano wyrażenia wartości argumentu")}
     | a=args b=for_if_clauses { _PyPegen_nonparen_genexp_in_call(p, a, b) }
     | args ',' a=expression b=for_if_clauses {
-        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, _PyPegen_get_last_comprehension_item(PyPegen_last_item(b, comprehension_ty)), "Generator expression must be parenthesized") }
+        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, _PyPegen_get_last_comprehension_item(PyPegen_last_item(b, comprehension_ty)), "wyrażenie generatora musi być ujęte w nawiasy") }
     | a=args ',' args { _PyPegen_arguments_parsing_error(p, a) }
 invalid_kwarg:
     | a[Token*]=(('True' | 'Prawda')|('False' | 'Fałsz')|('None' | 'Nic')) b='=' {
-        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "cannot assign to %s", PyBytes_AS_STRING(a->bytes)) }
+        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "nie można przypisać do %s", PyBytes_AS_STRING(a->bytes)) }
     | a=NAME b='=' expression for_if_clauses {
-        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "invalid syntax. Maybe you meant '==' or ':=' instead of '='?")}
+        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "nieprawidłowa składnia. Może chodziło o '==' lub ':=' zamiast '='?")}
     | !(NAME '=') a=expression b='=' {
         RAISE_SYNTAX_ERROR_KNOWN_RANGE(
-            a, b, "expression cannot contain assignment, perhaps you meant \"==\"?") }
+            a, b, "wyrażenie nie może zawierać przypisania, może chodziło o \"==\"?") }
     | a='**' expression '=' b=expression {
-        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "cannot assign to keyword argument unpacking") }
+        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "nie można przypisać do rozpakowania argumentów nazwanych") }
 
 # IMPORTANT: Note that the "_without_invalid" suffix causes the rule to not call invalid rules under it
 expression_without_invalid[expr_ty]:
@@ -1256,72 +1256,72 @@ expression_without_invalid[expr_ty]:
 invalid_legacy_expression:
     | a=NAME !'(' b=star_expressions {
         _PyPegen_check_legacy_stmt(p, a) ? RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b,
-            "Missing parentheses in call to '%U'. Did you mean %U(...)?", a->v.Name.id, a->v.Name.id) : NULL}
+            "brakuje nawiasów w wywołaniu '%U'. Czy chodziło o %U(...)?", a->v.Name.id, a->v.Name.id) : NULL}
 
 invalid_type_param:
     | '*' a=NAME colon=':' e=expression {
             RAISE_SYNTAX_ERROR_STARTING_FROM(colon, e->kind == Tuple_kind
-                ? "cannot use constraints with TypeVarTuple"
-                : "cannot use bound with TypeVarTuple")
+                ? "nie można użyć ograniczeń z TypeVarTuple"
+                : "nie można użyć bound z TypeVarTuple")
         }
     | '**' a=NAME colon=':' e=expression {
             RAISE_SYNTAX_ERROR_STARTING_FROM(colon, e->kind == Tuple_kind
-                ? "cannot use constraints with ParamSpec"
-                : "cannot use bound with ParamSpec")
+                ? "nie można użyć ograniczeń z ParamSpec"
+                : "nie można użyć bound z ParamSpec")
         }
 
 invalid_expression:
    |  STRING a=(!STRING expression_without_invalid)+ STRING {
         RAISE_SYNTAX_ERROR_KNOWN_RANGE( PyPegen_first_item(a, expr_ty), PyPegen_last_item(a, expr_ty),
-        "invalid syntax. Is this intended to be part of the string?") }
+        "nieprawidłowa składnia. Czy miało to być część tekstu?") }
     # !(NAME STRING) is not matched so we don't show this error with some invalid string prefixes like: kf"dsfsdf"
     # Soft keywords need to also be ignored because they can be parsed as NAME NAME
    | !(NAME STRING | SOFT_KEYWORD) a=disjunction b=expression_without_invalid {
         _PyPegen_raise_error_for_missing_comma(p, a, b) }
-   | a=disjunction ('if' | 'jeśli') b=disjunction !(('else' | 'inaczej')|':') { RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "expected 'else' after 'if' expression") }
+   | a=disjunction ('if' | 'jeśli') b=disjunction !(('else' | 'inaczej')|':') { RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "oczekiwano 'inaczej' po wyrażeniu 'jeśli'") }
    | a=disjunction ('if' | 'jeśli') b=disjunction ('else' | 'inaczej') !expression {
-        RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("expected expression after 'else', but statement is given") }
+        RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("oczekiwano wyrażenia po 'inaczej', ale podano instrukcję") }
    | a[stmt_ty]=(pass_stmt|break_stmt|continue_stmt) ('if' | 'jeśli') b=disjunction ('else' | 'inaczej') c=simple_stmt {
-        RAISE_SYNTAX_ERROR_KNOWN_LOCATION (a, "expected expression before 'if', but statement is given") }
+        RAISE_SYNTAX_ERROR_KNOWN_LOCATION (a, "oczekiwano wyrażenia przed 'jeśli', ale podano instrukcję") }
    | a='lambda' [lambda_params] b=':' &FSTRING_MIDDLE  {
-        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "f-string: lambda expressions are not allowed without parentheses") }
+        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "f-string: wyrażenia lambda niedozwolone bez nawiasów") }
    | a='lambda' [lambda_params] b=':' &TSTRING_MIDDLE  {
-        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "t-string: lambda expressions are not allowed without parentheses") }
+        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "t-string: wyrażenia lambda niedozwolone bez nawiasów") }
 
 invalid_if_expression:
    | disjunction ('if' | 'jeśli') b=disjunction ('else' | 'inaczej') a='*' {
-        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "cannot unpack only part of a conditional expression") }
+        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "nie można rozpakować tylko części wyrażenia warunkowego") }
    | disjunction ('if' | 'jeśli') b=disjunction ('else' | 'inaczej') a='**' {
-        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "cannot use dict unpacking on only part of a conditional expression") }
+        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "nie można użyć rozpakowania słownika tylko na części wyrażenia warunkowego") }
 
 invalid_named_expression(memo):
     | a=expression ':=' expression {
         RAISE_SYNTAX_ERROR_KNOWN_LOCATION(
-            a, "cannot use assignment expressions with %s", _PyPegen_get_expr_name(a)) }
+            a, "nie można użyć wyrażeń z przypisaniem z %s", _PyPegen_get_expr_name(a)) }
     | a=NAME '=' b=bitwise_or !('='|':=') {
-        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "invalid syntax. Maybe you meant '==' or ':=' instead of '='?") }
+        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "nieprawidłowa składnia. Może chodziło o '==' lub ':=' zamiast '='?") }
     | !(list|tuple|genexp|('True' | 'Prawda')|('None' | 'Nic')|('False' | 'Fałsz')) a=bitwise_or b='=' bitwise_or !('='|':=') {
-        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "cannot assign to %s here. Maybe you meant '==' instead of '='?",
+        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "nie można przypisać do %s tutaj. Może chodziło o '==' zamiast '='?",
                                           _PyPegen_get_expr_name(a)) }
 
 invalid_assignment:
     | a=invalid_ann_assign_target ':' expression {
         RAISE_SYNTAX_ERROR_KNOWN_LOCATION(
             a,
-            "only single target (not %s) can be annotated",
+            "tylko pojedynczy cel (nie %s) może mieć adnotację",
             _PyPegen_get_expr_name(a)
         )}
     | a=star_named_expression ',' star_named_expressions* ':' expression {
-        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "only single target (not tuple) can be annotated") }
+        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "tylko pojedynczy cel (nie krotka) może mieć adnotację") }
     | a=expression ':' expression {
-        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "illegal target for annotation") }
+        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "niedozwolony cel dla adnotacji") }
     | (star_targets '=')* a=star_expressions '=' {
         RAISE_SYNTAX_ERROR_INVALID_TARGET(STAR_TARGETS, a) }
-    | (star_targets '=')* a=yield_expr '=' { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "assignment to yield expression not possible") }
+    | (star_targets '=')* a=yield_expr '=' { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "nie można przypisać do wyrażenia 'wydaj'") }
     | a=star_expressions augassign annotated_rhs {
         RAISE_SYNTAX_ERROR_KNOWN_LOCATION(
             a,
-            "'%s' is an illegal expression for augmented assignment",
+            "'%s' jest niedozwolonym wyrażeniem dla przypisania złożonego",
             _PyPegen_get_expr_name(a)
         )}
 invalid_ann_assign_target[expr_ty]:
@@ -1330,9 +1330,9 @@ invalid_ann_assign_target[expr_ty]:
     | '(' a=invalid_ann_assign_target ')' { a }
 invalid_raise_stmt:
     | a=('raise' | 'podnieś') b=('from' | 'od') {
-        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "did you forget an expression between 'raise' and 'from'?") }
+        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "czy zapomniano wyrażenia między 'podnieś' a 'od'?") }
     | ('raise' | 'podnieś') expression a=('from' | 'od') {
-        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "did you forget an expression after 'from'?") }
+        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "czy zapomniano wyrażenia po 'od'?") }
 invalid_del_stmt:
     | ('del' | 'usuń') a=star_expressions {
         RAISE_SYNTAX_ERROR_INVALID_TARGET(DEL_TARGETS, a) }
@@ -1340,96 +1340,96 @@ invalid_assert_stmt:
     | ('assert' | 'zapewnij') a=expression '=' b=expression {
         RAISE_SYNTAX_ERROR_KNOWN_RANGE(
             a, b,
-            "cannot assign to %s here. Maybe you meant '==' instead of '='?",
+            "nie można przypisać do %s tutaj. Może chodziło o '==' zamiast '='?",
             _PyPegen_get_expr_name(a)) }
     | ('assert' | 'zapewnij') expression ',' a=expression '=' b=expression {
         RAISE_SYNTAX_ERROR_KNOWN_RANGE(
             a, b,
-            "cannot assign to %s here. Maybe you meant '==' instead of '='?",
+            "nie można przypisać do %s tutaj. Może chodziło o '==' zamiast '='?",
             _PyPegen_get_expr_name(a)) }
     | ('assert' | 'zapewnij') a=expression ':=' b=expression {
         RAISE_SYNTAX_ERROR_KNOWN_RANGE(
             a, b,
-            "cannot use named expression without parentheses here") }
+            "tutaj nie można użyć wyrażenia nazwanego bez nawiasów") }
     | ('assert' | 'zapewnij') expression ',' a=expression ':=' b=expression {
         RAISE_SYNTAX_ERROR_KNOWN_RANGE(
             a, b,
-            "cannot use named expression without parentheses here") }
+            "tutaj nie można użyć wyrażenia nazwanego bez nawiasów") }
 invalid_block:
-    | NEWLINE !INDENT { RAISE_INDENTATION_ERROR("expected an indented block") }
+    | NEWLINE !INDENT { RAISE_INDENTATION_ERROR("oczekiwano wciętego bloku") }
 invalid_comprehension:
     | '[' a='**' b=expression for_if_clauses {
-        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "cannot use dict unpacking in list comprehension") }
+        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "nie można użyć rozpakowania słownika w wyrażeniu składowym listy") }
     | '(' a='**' b=expression for_if_clauses {
-        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "cannot use dict unpacking in generator expression") }
+        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "nie można użyć rozpakowania słownika w wyrażeniu generatora") }
     | ('[' | '{') a=star_named_expression ',' b=star_named_expressions for_if_clauses {
         RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, PyPegen_last_item(b, expr_ty),
-        "did you forget parentheses around the comprehension target?") }
+        "czy zapomniano nawiasów wokół celu wyrażenia składowego?") }
     | ('[' | '{') a=star_named_expression b=',' for_if_clauses {
-        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "did you forget parentheses around the comprehension target?") }
+        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "czy zapomniano nawiasów wokół celu wyrażenia składowego?") }
 invalid_parameters:
     | a="/" ',' {
-        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "at least one parameter must precede /") }
+        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "co najmniej jeden parametr musi występować przed /") }
     | (slash_no_default | slash_with_default) param_maybe_default* a='/' {
-        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "/ may appear only once") }
+        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "/ może pojawić się tylko raz") }
     | slash_no_default? param_no_default* invalid_parameters_helper a=param_no_default {
-        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "parameter without a default follows parameter with a default") }
+        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "parametr bez wartości domyślnej występuje po parametrze z wartością domyślną") }
     | param_no_default* a='(' param_no_default+ ','? b=')' {
-        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "Function parameters cannot be parenthesized") }
+        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "parametry funkcji nie mogą być ujęte w nawiasy") }
     | (slash_no_default | slash_with_default)? param_maybe_default* '*' (',' | param_no_default) param_maybe_default* a='/' {
-        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "/ must be ahead of *") }
+        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "/ musi występować przed *") }
     | param_maybe_default+ '/' a='*' {
-        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "expected comma between / and *") }
+        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "oczekiwano przecinka między / a *") }
 invalid_default:
-    | a='=' &(')'|',') { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "expected default value expression") }
+    | a='=' &(')'|',') { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "oczekiwano wyrażenia wartości domyślnej") }
 invalid_star_etc:
-    | a='*' (')' | ',' (')' | '**')) { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "named parameters must follow bare *") }
-    | '*' ',' TYPE_COMMENT { RAISE_SYNTAX_ERROR("bare * has associated type comment") }
-    | '*' param a='=' { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "var-positional parameter cannot have default value") }
+    | a='*' (')' | ',' (')' | '**')) { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "parametry nazwane muszą występować po gołej *") }
+    | '*' ',' TYPE_COMMENT { RAISE_SYNTAX_ERROR("goła * ma powiązany komentarz typu") }
+    | '*' param a='=' { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "parametr var-positional nie może mieć wartości domyślnej") }
     | '*' (param_no_default | ',') param_maybe_default* a='*' (param_no_default | ',') {
-        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "* may appear only once") }
+        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "* może pojawić się tylko raz") }
 invalid_kwds:
-    | '**' param a='=' { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "var-keyword parameter cannot have default value") }
-    | '**' param ',' a=param { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "parameters cannot follow var-keyword parameter") }
-    | '**' param ',' a[Token*]=('*'|'**'|'/') { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "parameters cannot follow var-keyword parameter") }
+    | '**' param a='=' { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "parametr var-keyword nie może mieć wartości domyślnej") }
+    | '**' param ',' a=param { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "parametry nie mogą występować po parametrze var-keyword") }
+    | '**' param ',' a[Token*]=('*'|'**'|'/') { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "parametry nie mogą występować po parametrze var-keyword") }
 invalid_parameters_helper: # This is only there to avoid type errors
     | a=slash_with_default { _PyPegen_singleton_seq(p, a) }
     | param_with_default+
 invalid_lambda_parameters:
     | a="/" ',' {
-        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "at least one parameter must precede /") }
+        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "co najmniej jeden parametr musi występować przed /") }
     | (lambda_slash_no_default | lambda_slash_with_default) lambda_param_maybe_default* a='/' {
-        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "/ may appear only once") }
+        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "/ może pojawić się tylko raz") }
     | lambda_slash_no_default? lambda_param_no_default* invalid_lambda_parameters_helper a=lambda_param_no_default {
-        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "parameter without a default follows parameter with a default") }
+        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "parametr bez wartości domyślnej występuje po parametrze z wartością domyślną") }
     | lambda_param_no_default* a='(' ','.lambda_param+ ','? b=')' {
-        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "Lambda expression parameters cannot be parenthesized") }
+        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "parametry wyrażenia lambda nie mogą być ujęte w nawiasy") }
     | (lambda_slash_no_default | lambda_slash_with_default)? lambda_param_maybe_default* '*' (',' | lambda_param_no_default) lambda_param_maybe_default* a='/' {
-        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "/ must be ahead of *") }
+        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "/ musi występować przed *") }
     | lambda_param_maybe_default+ '/' a='*' {
-        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "expected comma between / and *") }
+        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "oczekiwano przecinka między / a *") }
 invalid_lambda_parameters_helper:
     | a=lambda_slash_with_default { _PyPegen_singleton_seq(p, a) }
     | lambda_param_with_default+
 invalid_lambda_star_etc:
-    | '*' (':' | ',' (':' | '**')) { RAISE_SYNTAX_ERROR("named parameters must follow bare *") }
-    | '*' lambda_param a='=' { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "var-positional parameter cannot have default value") }
+    | '*' (':' | ',' (':' | '**')) { RAISE_SYNTAX_ERROR("parametry nazwane muszą występować po gołej *") }
+    | '*' lambda_param a='=' { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "parametr var-positional nie może mieć wartości domyślnej") }
     | '*' (lambda_param_no_default | ',') lambda_param_maybe_default* a='*' (lambda_param_no_default | ',') {
-        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "* may appear only once") }
+        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "* może pojawić się tylko raz") }
 invalid_lambda_kwds:
-    | '**' lambda_param a='=' { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "var-keyword parameter cannot have default value") }
-    | '**' lambda_param ',' a=lambda_param { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "parameters cannot follow var-keyword parameter") }
-    | '**' lambda_param ',' a[Token*]=('*'|'**'|'/') { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "parameters cannot follow var-keyword parameter") }
+    | '**' lambda_param a='=' { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "parametr var-keyword nie może mieć wartości domyślnej") }
+    | '**' lambda_param ',' a=lambda_param { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "parametry nie mogą występować po parametrze var-keyword") }
+    | '**' lambda_param ',' a[Token*]=('*'|'**'|'/') { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "parametry nie mogą występować po parametrze var-keyword") }
 invalid_double_type_comments:
     | TYPE_COMMENT NEWLINE TYPE_COMMENT NEWLINE INDENT {
-        RAISE_SYNTAX_ERROR("Cannot have two type comments on def") }
+        RAISE_SYNTAX_ERROR("nie można mieć dwóch komentarzy typu przy 'definiuj'") }
 invalid_with_item:
     | expression ('as' | 'jako') a=expression &(',' | ')' | ':') {
         RAISE_SYNTAX_ERROR_INVALID_TARGET(STAR_TARGETS, a) }
 
 invalid_for_if_clause:
     | ('async' | 'asynchronicznie')? ('for' | 'dla') (bitwise_or (',' bitwise_or)* [',']) !('in' | 'wewnątrz') {
-        RAISE_SYNTAX_ERROR("'in' expected after for-loop variables") }
+        RAISE_SYNTAX_ERROR("oczekiwano 'wewnątrz' po zmiennych pętli 'dla'") }
 
 invalid_for_target:
     | ('async' | 'asynchronicznie')? ('for' | 'dla') a=star_expressions {
@@ -1437,227 +1437,227 @@ invalid_for_target:
 
 invalid_group:
     | '(' a=starred_expression ')' {
-        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "cannot use starred expression here") }
+        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "tutaj nie można użyć wyrażenia z gwiazdką") }
     | '(' a='**' expression ')' {
-        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "cannot use double starred expression here") }
+        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "tutaj nie można użyć wyrażenia z podwójną gwiazdką") }
 invalid_import:
     | a=('import' | 'importuj') ','.dotted_name+ ('from' | 'od') dotted_name {
-        RAISE_SYNTAX_ERROR_STARTING_FROM(a, "Did you mean to use 'from ... import ...' instead?") }
+        RAISE_SYNTAX_ERROR_STARTING_FROM(a, "czy chodziło o użycie 'od ... importuj ...'?") }
     | ('import' | 'importuj') token=NEWLINE {
-        RAISE_SYNTAX_ERROR_STARTING_FROM(token, "Expected one or more names after 'import'") }
+        RAISE_SYNTAX_ERROR_STARTING_FROM(token, "oczekiwano jednej lub więcej nazw po 'importuj'") }
 invalid_dotted_as_name:
     | dotted_name ('as' | 'jako') !(NAME (',' | ')' | ';' | NEWLINE)) a=expression {
         RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a,
-            "cannot use %s as import target", _PyPegen_get_expr_name(a)) }
+            "nie można użyć %s jako celu importu", _PyPegen_get_expr_name(a)) }
 invalid_import_from_as_name:
     | NAME ('as' | 'jako') !(NAME (',' | ')' | ';' | NEWLINE)) a=expression {
         RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a,
-            "cannot use %s as import target", _PyPegen_get_expr_name(a)) }
+            "nie można użyć %s jako celu importu", _PyPegen_get_expr_name(a)) }
 
 invalid_import_from:
     | ('from' | 'od') ('.' | '...')* dotted_name a=("lazy" | "leniwy") ('import' | 'importuj') import_from_targets {
         RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a,
-            "use 'lazy from ... ' instead of 'from ... lazy import'") }
+            "użyj 'leniwy od ... importuj ...' zamiast 'od ... leniwy importuj'") }
 
 invalid_import_from_targets:
     | import_from_as_names ',' NEWLINE {
-        RAISE_SYNTAX_ERROR("trailing comma not allowed without surrounding parentheses") }
+        RAISE_SYNTAX_ERROR("przecinek na końcu niedozwolony bez otaczających nawiasów") }
     | token=NEWLINE {
-        RAISE_SYNTAX_ERROR_STARTING_FROM(token, "Expected one or more names after 'import'") }
+        RAISE_SYNTAX_ERROR_STARTING_FROM(token, "oczekiwano jednej lub więcej nazw po 'importuj'") }
 
 invalid_with_stmt:
     | [('async' | 'asynchronicznie')] ('with' | 'przy') ','.(expression [('as' | 'jako') star_target])+ trailing=',' ':' {
-        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(trailing, "the last 'with' item has a trailing comma") }
-    | [('async' | 'asynchronicznie')] ('with' | 'przy') ','.(expression [('as' | 'jako') star_target])+ NEWLINE { RAISE_SYNTAX_ERROR("expected ':'") }
-    | [('async' | 'asynchronicznie')] ('with' | 'przy') '(' ','.(expressions [('as' | 'jako') star_target])+ ','? ')' NEWLINE { RAISE_SYNTAX_ERROR("expected ':'") }
+        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(trailing, "ostatni element 'przy' ma przecinek na końcu") }
+    | [('async' | 'asynchronicznie')] ('with' | 'przy') ','.(expression [('as' | 'jako') star_target])+ NEWLINE { RAISE_SYNTAX_ERROR("oczekiwano ':'") }
+    | [('async' | 'asynchronicznie')] ('with' | 'przy') '(' ','.(expressions [('as' | 'jako') star_target])+ ','? ')' NEWLINE { RAISE_SYNTAX_ERROR("oczekiwano ':'") }
 invalid_with_stmt_indent:
     | [('async' | 'asynchronicznie')] a=('with' | 'przy') ','.(expression [('as' | 'jako') star_target])+ ':' NEWLINE !INDENT {
-        RAISE_INDENTATION_ERROR("expected an indented block after 'with' statement on line %d", a->lineno) }
+        RAISE_INDENTATION_ERROR("oczekiwano wciętego bloku po instrukcji 'przy' w linii %d", a->lineno) }
     | [('async' | 'asynchronicznie')] a=('with' | 'przy') '(' ','.(expressions [('as' | 'jako') star_target])+ ','? ')' ':' NEWLINE !INDENT {
-        RAISE_INDENTATION_ERROR("expected an indented block after 'with' statement on line %d", a->lineno) }
+        RAISE_INDENTATION_ERROR("oczekiwano wciętego bloku po instrukcji 'przy' w linii %d", a->lineno) }
 
 invalid_try_stmt:
     | a=('try' | 'spróbuj') ':' NEWLINE !INDENT {
-        RAISE_INDENTATION_ERROR("expected an indented block after 'try' statement on line %d", a->lineno) }
-    | ('try' | 'spróbuj') ':' block !(('except' | 'wyjąwszy') | ('finally' | 'w_końcu')) { RAISE_SYNTAX_ERROR("expected 'except' or 'finally' block") }
+        RAISE_INDENTATION_ERROR("oczekiwano wciętego bloku po instrukcji 'spróbuj' w linii %d", a->lineno) }
+    | ('try' | 'spróbuj') ':' block !(('except' | 'wyjąwszy') | ('finally' | 'w_końcu')) { RAISE_SYNTAX_ERROR("oczekiwano bloku 'wyjąwszy' lub 'w_końcu'") }
     | ('try' | 'spróbuj') ':' block* except_block+ a=('except' | 'wyjąwszy') b='*' expression [('as' | 'jako') NAME] ':' {
-        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "cannot have both 'except' and 'except*' on the same 'try'") }
+        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "nie można mieć jednocześnie 'wyjąwszy' i 'wyjąwszy*' w tym samym 'spróbuj'") }
     | ('try' | 'spróbuj') ':' block* except_star_block+ a=('except' | 'wyjąwszy') [expression [('as' | 'jako') NAME]] ':' {
-        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "cannot have both 'except' and 'except*' on the same 'try'") }
+        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "nie można mieć jednocześnie 'wyjąwszy' i 'wyjąwszy*' w tym samym 'spróbuj'") }
 invalid_except_stmt:
     | ('except' | 'wyjąwszy') a=expression ',' expressions ('as' | 'jako') NAME  ':' {
-        RAISE_SYNTAX_ERROR_STARTING_FROM(a, "multiple exception types must be parenthesized when using 'as'") }
-    | a=('except' | 'wyjąwszy') expression [('as' | 'jako') NAME ] NEWLINE { RAISE_SYNTAX_ERROR("expected ':'") }
-    | a=('except' | 'wyjąwszy') NEWLINE { RAISE_SYNTAX_ERROR("expected ':'") }
+        RAISE_SYNTAX_ERROR_STARTING_FROM(a, "wiele typów wyjątków musi być ujętych w nawiasy przy użyciu 'jako'") }
+    | a=('except' | 'wyjąwszy') expression [('as' | 'jako') NAME ] NEWLINE { RAISE_SYNTAX_ERROR("oczekiwano ':'") }
+    | a=('except' | 'wyjąwszy') NEWLINE { RAISE_SYNTAX_ERROR("oczekiwano ':'") }
     | ('except' | 'wyjąwszy') expression ('as' | 'jako') a=expression ':' block {
         RAISE_SYNTAX_ERROR_KNOWN_LOCATION(
-            a, "cannot use except statement with %s", _PyPegen_get_expr_name(a)) }
+            a, "nie można użyć instrukcji 'wyjąwszy' z %s", _PyPegen_get_expr_name(a)) }
 invalid_except_star_stmt:
     | ('except' | 'wyjąwszy') '*' a=expression ',' expressions ('as' | 'jako') NAME  ':' {
-        RAISE_SYNTAX_ERROR_STARTING_FROM(a, "multiple exception types must be parenthesized when using 'as'") }
-    | a=('except' | 'wyjąwszy') '*' expression [('as' | 'jako') NAME ] NEWLINE { RAISE_SYNTAX_ERROR("expected ':'") }
-    | a=('except' | 'wyjąwszy') '*' (NEWLINE | ':') { RAISE_SYNTAX_ERROR("expected one or more exception types") }
+        RAISE_SYNTAX_ERROR_STARTING_FROM(a, "wiele typów wyjątków musi być ujętych w nawiasy przy użyciu 'jako'") }
+    | a=('except' | 'wyjąwszy') '*' expression [('as' | 'jako') NAME ] NEWLINE { RAISE_SYNTAX_ERROR("oczekiwano ':'") }
+    | a=('except' | 'wyjąwszy') '*' (NEWLINE | ':') { RAISE_SYNTAX_ERROR("oczekiwano jednego lub więcej typów wyjątków") }
     | ('except' | 'wyjąwszy') '*' expression ('as' | 'jako') a=expression ':' block {
         RAISE_SYNTAX_ERROR_KNOWN_LOCATION(
-            a, "cannot use except* statement with %s", _PyPegen_get_expr_name(a)) }
+            a, "nie można użyć instrukcji 'wyjąwszy*' z %s", _PyPegen_get_expr_name(a)) }
 invalid_finally_stmt:
     | a=('finally' | 'w_końcu') ':' NEWLINE !INDENT {
-        RAISE_INDENTATION_ERROR("expected an indented block after 'finally' statement on line %d", a->lineno) }
+        RAISE_INDENTATION_ERROR("oczekiwano wciętego bloku po instrukcji 'w_końcu' w linii %d", a->lineno) }
 invalid_except_stmt_indent:
     | a=('except' | 'wyjąwszy') expression [('as' | 'jako') NAME ] ':' NEWLINE !INDENT {
-        RAISE_INDENTATION_ERROR("expected an indented block after 'except' statement on line %d", a->lineno) }
-    | a=('except' | 'wyjąwszy') ':' NEWLINE !INDENT { RAISE_INDENTATION_ERROR("expected an indented block after 'except' statement on line %d", a->lineno) }
+        RAISE_INDENTATION_ERROR("oczekiwano wciętego bloku po instrukcji 'wyjąwszy' w linii %d", a->lineno) }
+    | a=('except' | 'wyjąwszy') ':' NEWLINE !INDENT { RAISE_INDENTATION_ERROR("oczekiwano wciętego bloku po instrukcji 'wyjąwszy' w linii %d", a->lineno) }
 invalid_except_star_stmt_indent:
     | a=('except' | 'wyjąwszy') '*' expression [('as' | 'jako') NAME ] ':' NEWLINE !INDENT {
-        RAISE_INDENTATION_ERROR("expected an indented block after 'except*' statement on line %d", a->lineno) }
+        RAISE_INDENTATION_ERROR("oczekiwano wciętego bloku po instrukcji 'wyjąwszy*' w linii %d", a->lineno) }
 invalid_match_stmt:
-    | ("match" | "dopasuj") subject_expr NEWLINE { CHECK_VERSION(void*, 10, "Pattern matching is", RAISE_SYNTAX_ERROR("expected ':'") ) }
+    | ("match" | "dopasuj") subject_expr NEWLINE { CHECK_VERSION(void*, 10, "Pattern matching is", RAISE_SYNTAX_ERROR("oczekiwano ':'") ) }
     | a=("match" | "dopasuj") subject=subject_expr ':' NEWLINE !INDENT {
-        RAISE_INDENTATION_ERROR("expected an indented block after 'match' statement on line %d", a->lineno) }
+        RAISE_INDENTATION_ERROR("oczekiwano wciętego bloku po instrukcji 'dopasuj' w linii %d", a->lineno) }
     | a=("case" | "przypadek") patterns guard? b=':' block {
         RAISE_SYNTAX_ERROR_KNOWN_RANGE(
             a, b,
-            "case statement must be inside match statement") }
+            "instrukcja 'przypadek' musi znajdować się wewnątrz instrukcji 'dopasuj'") }
 invalid_case_block:
-    | ("case" | "przypadek") patterns guard? NEWLINE { RAISE_SYNTAX_ERROR("expected ':'") }
+    | ("case" | "przypadek") patterns guard? NEWLINE { RAISE_SYNTAX_ERROR("oczekiwano ':'") }
     | a=("case" | "przypadek") patterns guard? ':' NEWLINE !INDENT {
-        RAISE_INDENTATION_ERROR("expected an indented block after 'case' statement on line %d", a->lineno) }
+        RAISE_INDENTATION_ERROR("oczekiwano wciętego bloku po instrukcji 'przypadek' w linii %d", a->lineno) }
 invalid_as_pattern:
-    | or_pattern ('as' | 'jako') a="_" { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "cannot use '_' as a target") }
+    | or_pattern ('as' | 'jako') a="_" { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "nie można użyć '_' jako celu") }
     | or_pattern ('as' | 'jako') a=expression {
         RAISE_SYNTAX_ERROR_KNOWN_LOCATION(
-            a, "cannot use %s as pattern target", _PyPegen_get_expr_name(a)) }
+            a, "nie można użyć %s jako celu wzorca", _PyPegen_get_expr_name(a)) }
 invalid_class_pattern:
     | name_or_attr '(' a=invalid_class_argument_pattern  { RAISE_SYNTAX_ERROR_KNOWN_RANGE(
         PyPegen_first_item(a, pattern_ty),
         PyPegen_last_item(a, pattern_ty),
-        "positional patterns follow keyword patterns") }
+        "wzorce pozycyjne występują po wzorcach nazwanych") }
 invalid_mapping_pattern:
     | '{' (items_pattern ',')? rest=double_star_pattern ',' items_pattern ','? '}' { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(
         rest,
-        "double star pattern must be the last (right-most) subpattern in the mapping pattern") }
+        "wzorzec z podwójną gwiazdką musi być ostatnim (najbardziej prawym) podwzorcem we wzorcu mapowania") }
 invalid_class_argument_pattern[asdl_pattern_seq*]:
     | [positional_patterns ','] keyword_patterns ',' a=positional_patterns { a }
 invalid_if_stmt:
-    | ('if' | 'jeśli') named_expression NEWLINE { RAISE_SYNTAX_ERROR("expected ':'") }
+    | ('if' | 'jeśli') named_expression NEWLINE { RAISE_SYNTAX_ERROR("oczekiwano ':'") }
     | a=('if' | 'jeśli') a=named_expression ':' NEWLINE !INDENT {
-        RAISE_INDENTATION_ERROR("expected an indented block after 'if' statement on line %d", a->lineno) }
+        RAISE_INDENTATION_ERROR("oczekiwano wciętego bloku po instrukcji 'jeśli' w linii %d", a->lineno) }
 invalid_elif_stmt:
-    | ('elif' | 'albo_jeśli') named_expression NEWLINE { RAISE_SYNTAX_ERROR("expected ':'") }
+    | ('elif' | 'albo_jeśli') named_expression NEWLINE { RAISE_SYNTAX_ERROR("oczekiwano ':'") }
     | a=('elif' | 'albo_jeśli') named_expression ':' NEWLINE !INDENT {
-        RAISE_INDENTATION_ERROR("expected an indented block after 'elif' statement on line %d", a->lineno) }
+        RAISE_INDENTATION_ERROR("oczekiwano wciętego bloku po instrukcji 'albo_jeśli' w linii %d", a->lineno) }
 invalid_else_stmt:
     | a=('else' | 'inaczej') ':' NEWLINE !INDENT {
-        RAISE_INDENTATION_ERROR("expected an indented block after 'else' statement on line %d", a->lineno) }
-    | ('else' | 'inaczej') ':' block ('elif' | 'albo_jeśli') { RAISE_SYNTAX_ERROR("'elif' block follows an 'else' block")}
+        RAISE_INDENTATION_ERROR("oczekiwano wciętego bloku po instrukcji 'inaczej' w linii %d", a->lineno) }
+    | ('else' | 'inaczej') ':' block ('elif' | 'albo_jeśli') { RAISE_SYNTAX_ERROR("blok 'albo_jeśli' występuje po bloku 'inaczej'")}
 invalid_while_stmt:
-    | ('while' | 'dopóki') named_expression NEWLINE { RAISE_SYNTAX_ERROR("expected ':'") }
+    | ('while' | 'dopóki') named_expression NEWLINE { RAISE_SYNTAX_ERROR("oczekiwano ':'") }
     | a=('while' | 'dopóki') named_expression ':' NEWLINE !INDENT {
-        RAISE_INDENTATION_ERROR("expected an indented block after 'while' statement on line %d", a->lineno) }
+        RAISE_INDENTATION_ERROR("oczekiwano wciętego bloku po instrukcji 'dopóki' w linii %d", a->lineno) }
 invalid_for_stmt:
-    | [('async' | 'asynchronicznie')] ('for' | 'dla') star_targets ('in' | 'wewnątrz') star_expressions NEWLINE { RAISE_SYNTAX_ERROR("expected ':'") }
+    | [('async' | 'asynchronicznie')] ('for' | 'dla') star_targets ('in' | 'wewnątrz') star_expressions NEWLINE { RAISE_SYNTAX_ERROR("oczekiwano ':'") }
     | [('async' | 'asynchronicznie')] a=('for' | 'dla') star_targets ('in' | 'wewnątrz') star_expressions ':' NEWLINE !INDENT {
-        RAISE_INDENTATION_ERROR("expected an indented block after 'for' statement on line %d", a->lineno) }
+        RAISE_INDENTATION_ERROR("oczekiwano wciętego bloku po instrukcji 'dla' w linii %d", a->lineno) }
 invalid_def_raw:
     | [('async' | 'asynchronicznie')] a=('def' | 'definiuj') NAME [type_params] '(' [params] ')' ['->' expression] ':' NEWLINE !INDENT {
-        RAISE_INDENTATION_ERROR("expected an indented block after function definition on line %d", a->lineno) }
+        RAISE_INDENTATION_ERROR("oczekiwano wciętego bloku po definicji funkcji w linii %d", a->lineno) }
     | [('async' | 'asynchronicznie')] ('def' | 'definiuj') NAME [type_params] &&'(' [params] ')' ['->' expression] &&':' [func_type_comment] block
 invalid_class_def_raw:
-    | ('class' | 'klasa') NAME [type_params] ['(' [arguments] ')'] NEWLINE { RAISE_SYNTAX_ERROR("expected ':'") }
+    | ('class' | 'klasa') NAME [type_params] ['(' [arguments] ')'] NEWLINE { RAISE_SYNTAX_ERROR("oczekiwano ':'") }
     | a=('class' | 'klasa') NAME [type_params] ['(' [arguments] ')'] ':' NEWLINE !INDENT {
-        RAISE_INDENTATION_ERROR("expected an indented block after class definition on line %d", a->lineno) }
+        RAISE_INDENTATION_ERROR("oczekiwano wciętego bloku po definicji klasy w linii %d", a->lineno) }
 
 invalid_double_starred_kvpairs:
     | invalid_kvpair_unpacking [',']
     | ','.double_starred_kvpair+ ',' (invalid_kvpair | invalid_kvpair_unpacking)
-    | expression a=':' &('}'|',') { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "expression expected after dictionary key and ':'") }
+    | expression a=':' &('}'|',') { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "oczekiwano wyrażenia po kluczu słownika i ':'") }
 invalid_kvpair_unpacking:
     | a='**' b=if_expression {
-        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "invalid double starred expression. Did you forget to wrap the conditional expression in parentheses?") }
-    | a='*' b=bitwise_or ':' expression { RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "cannot use a starred expression in a dictionary key") }
-    | a='**' b=bitwise_or ':' expression { RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "cannot use dict unpacking in a dictionary key") }
-    | expression ':' a='*' b=bitwise_or { RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "cannot use a starred expression in a dictionary value") }
-    | expression ':' a='**' b=bitwise_or { RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "cannot use dict unpacking in a dictionary value") }
+        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "nieprawidłowe wyrażenie z podwójną gwiazdką. Czy zapomniano ująć wyrażenia warunkowego w nawiasy?") }
+    | a='*' b=bitwise_or ':' expression { RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "nie można użyć wyrażenia z gwiazdką w kluczu słownika") }
+    | a='**' b=bitwise_or ':' expression { RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "nie można użyć rozpakowania słownika w kluczu słownika") }
+    | expression ':' a='*' b=bitwise_or { RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "nie można użyć wyrażenia z gwiazdką w wartości słownika") }
+    | expression ':' a='**' b=bitwise_or { RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "nie można użyć rozpakowania słownika w wartości słownika") }
 invalid_kvpair:
     | a=expression !(':') {
-        RAISE_ERROR_KNOWN_LOCATION(p, PyExc_SyntaxError, a->lineno, a->end_col_offset - 1, a->end_lineno, -1, "':' expected after dictionary key") }
-    | expression ':' a='*' bitwise_or { RAISE_SYNTAX_ERROR_STARTING_FROM(a, "cannot use a starred expression in a dictionary value") }
-    | expression ':' a='**' bitwise_or { RAISE_SYNTAX_ERROR_STARTING_FROM(a, "cannot use dict unpacking in a dictionary value") }
-    | expression a=':' &('}'|',') {RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "expression expected after dictionary key and ':'") }
+        RAISE_ERROR_KNOWN_LOCATION(p, PyExc_SyntaxError, a->lineno, a->end_col_offset - 1, a->end_lineno, -1, "oczekiwano ':' po kluczu słownika") }
+    | expression ':' a='*' bitwise_or { RAISE_SYNTAX_ERROR_STARTING_FROM(a, "nie można użyć wyrażenia z gwiazdką w wartości słownika") }
+    | expression ':' a='**' bitwise_or { RAISE_SYNTAX_ERROR_STARTING_FROM(a, "nie można użyć rozpakowania słownika w wartości słownika") }
+    | expression a=':' &('}'|',') {RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "oczekiwano wyrażenia po kluczu słownika i ':'") }
 invalid_starred_expression_unpacking:
     | a='*' b=if_expression {
-        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "invalid starred expression. Did you forget to wrap the conditional expression in parentheses?") }
-    | a='*' expression '=' b=expression { RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "cannot assign to iterable argument unpacking") }
+        RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "nieprawidłowe wyrażenie z gwiazdką. Czy zapomniano ująć wyrażenia warunkowego w nawiasy?") }
+    | a='*' expression '=' b=expression { RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "nie można przypisać do rozpakowania argumentu iterowalnego") }
 invalid_starred_expression_unpacking_sequence:
     | a='**' bitwise_or {
-        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "cannot use dict unpacking here") }
+        RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "tutaj nie można użyć rozpakowania słownika") }
     | invalid_starred_expression_unpacking
 invalid_starred_expression:
-    | '*' { RAISE_SYNTAX_ERROR("Invalid star expression") }
+    | '*' { RAISE_SYNTAX_ERROR("nieprawidłowe wyrażenie z gwiazdką") }
 invalid_fstring_replacement_field:
-    | '{' a='=' { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "f-string: valid expression required before '='") }
-    | '{' a='!' { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "f-string: valid expression required before '!'") }
-    | '{' a=':' { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "f-string: valid expression required before ':'") }
-    | '{' a='}' { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "f-string: valid expression required before '}'") }
-    | '{' !annotated_rhs { RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("f-string: expecting a valid expression after '{'") }
+    | '{' a='=' { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "f-string: wymagane prawidłowe wyrażenie przed '='") }
+    | '{' a='!' { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "f-string: wymagane prawidłowe wyrażenie przed '!'") }
+    | '{' a=':' { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "f-string: wymagane prawidłowe wyrażenie przed ':'") }
+    | '{' a='}' { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "f-string: wymagane prawidłowe wyrażenie przed '}'") }
+    | '{' !annotated_rhs { RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("f-string: oczekiwano prawidłowego wyrażenia po '{'") }
     | '{' annotated_rhs !('=' | '!' | ':' | '}') {
-        PyErr_Occurred() ? NULL : RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("f-string: expecting '=', or '!', or ':', or '}'") }
+        PyErr_Occurred() ? NULL : RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("f-string: oczekiwano '=', '!', ':' lub '}'") }
     | '{' annotated_rhs '=' !('!' | ':' | '}') {
-        PyErr_Occurred() ? NULL : RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("f-string: expecting '!', or ':', or '}'") }
+        PyErr_Occurred() ? NULL : RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("f-string: oczekiwano '!', ':' lub '}'") }
     | '{' annotated_rhs '='? invalid_fstring_conversion_character
     | '{' annotated_rhs '='? ['!' NAME] !(':' | '}') {
-        PyErr_Occurred() ? NULL : RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("f-string: expecting ':' or '}'") }
+        PyErr_Occurred() ? NULL : RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("f-string: oczekiwano ':' lub '}'") }
     | '{' annotated_rhs '='? ['!' NAME] ':' fstring_format_spec* !'}' {
-        PyErr_Occurred() ? NULL : RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("f-string: expecting '}', or format specs") }
+        PyErr_Occurred() ? NULL : RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("f-string: oczekiwano '}' lub specyfikacji formatu") }
     | '{' annotated_rhs '='? ['!' NAME] !'}' {
-        PyErr_Occurred() ? NULL : RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("f-string: expecting '}'") }
+        PyErr_Occurred() ? NULL : RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("f-string: oczekiwano '}'") }
 
 invalid_fstring_conversion_character:
-    | '!' &(':' | '}') { RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("f-string: missing conversion character") }
-    | '!' !NAME { RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("f-string: invalid conversion character") }
+    | '!' &(':' | '}') { RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("f-string: brakuje znaku konwersji") }
+    | '!' !NAME { RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("f-string: nieprawidłowy znak konwersji") }
 
 invalid_tstring_replacement_field:
-    | '{' a='=' { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "t-string: valid expression required before '='") }
-    | '{' a='!' { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "t-string: valid expression required before '!'") }
-    | '{' a=':' { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "t-string: valid expression required before ':'") }
-    | '{' a='}' { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "t-string: valid expression required before '}'") }
-    | '{' !annotated_rhs { RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("t-string: expecting a valid expression after '{'") }
+    | '{' a='=' { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "t-string: wymagane prawidłowe wyrażenie przed '='") }
+    | '{' a='!' { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "t-string: wymagane prawidłowe wyrażenie przed '!'") }
+    | '{' a=':' { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "t-string: wymagane prawidłowe wyrażenie przed ':'") }
+    | '{' a='}' { RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "t-string: wymagane prawidłowe wyrażenie przed '}'") }
+    | '{' !annotated_rhs { RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("t-string: oczekiwano prawidłowego wyrażenia po '{'") }
     | '{' annotated_rhs !('=' | '!' | ':' | '}') {
-        PyErr_Occurred() ? NULL : RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("t-string: expecting '=', or '!', or ':', or '}'") }
+        PyErr_Occurred() ? NULL : RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("t-string: oczekiwano '=', '!', ':' lub '}'") }
     | '{' annotated_rhs '=' !('!' | ':' | '}') {
-        PyErr_Occurred() ? NULL : RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("t-string: expecting '!', or ':', or '}'") }
+        PyErr_Occurred() ? NULL : RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("t-string: oczekiwano '!', ':' lub '}'") }
     | '{' annotated_rhs '='? invalid_tstring_conversion_character
     | '{' annotated_rhs '='? ['!' NAME] !(':' | '}') {
-        PyErr_Occurred() ? NULL : RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("t-string: expecting ':' or '}'") }
+        PyErr_Occurred() ? NULL : RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("t-string: oczekiwano ':' lub '}'") }
     | '{' annotated_rhs '='? ['!' NAME] ':' fstring_format_spec* !'}' {
-        PyErr_Occurred() ? NULL : RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("t-string: expecting '}', or format specs") }
+        PyErr_Occurred() ? NULL : RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("t-string: oczekiwano '}' lub specyfikacji formatu") }
     | '{' annotated_rhs '='? ['!' NAME] !'}' {
-        PyErr_Occurred() ? NULL : RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("t-string: expecting '}'") }
+        PyErr_Occurred() ? NULL : RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("t-string: oczekiwano '}'") }
 
 invalid_tstring_conversion_character:
-    | '!' &(':' | '}') { RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("t-string: missing conversion character") }
-    | '!' !NAME { RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("t-string: invalid conversion character") }
+    | '!' &(':' | '}') { RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("t-string: brakuje znaku konwersji") }
+    | '!' !NAME { RAISE_SYNTAX_ERROR_ON_NEXT_TOKEN("t-string: nieprawidłowy znak konwersji") }
 
 invalid_string_tstring_concat:
     | a=(fstring|string)+ b[expr_ty]=tstring {
-        RAISE_SYNTAX_ERROR_KNOWN_RANGE(PyPegen_last_item(a, expr_ty), b, "cannot mix t-string literals with string or bytes literals") }
+        RAISE_SYNTAX_ERROR_KNOWN_RANGE(PyPegen_last_item(a, expr_ty), b, "nie można mieszać literałów t-string z literałami tekstu lub bajtów") }
     | a=tstring+ b[expr_ty]=(fstring|string) {
-        RAISE_SYNTAX_ERROR_KNOWN_RANGE(PyPegen_last_item(a, expr_ty), b, "cannot mix t-string literals with string or bytes literals") }
+        RAISE_SYNTAX_ERROR_KNOWN_RANGE(PyPegen_last_item(a, expr_ty), b, "nie można mieszać literałów t-string z literałami tekstu lub bajtów") }
 
 invalid_arithmetic:
     | sum ('+'|'-'|'*'|'/'|'%'|'//'|'@') a=('not' | 'nie') b=inversion { RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "'not' after an operator must be parenthesized") }
 invalid_factor:
-    | ('+' | '-' | '~') a=('not' | 'nie') b=factor { RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "'not' after an operator must be parenthesized") }
+    | ('+' | '-' | '~') a=('not' | 'nie') b=factor { RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "'nie' po operatorze musi być ujęte w nawiasy") }
 
 invalid_type_params:
     | '[' token=']' {
         RAISE_SYNTAX_ERROR_STARTING_FROM(
             token,
-            "Type parameter list cannot be empty")}
+            "lista parametrów typu nie może być pusta")}
 
 invalid_noteq:
     | a='<' b='>' {
         _PyPegen_tokens_are_adjacent(a, b)
-        ? RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "invalid syntax.  Maybe you meant '!=' instead of '<>'?")
+        ? RAISE_SYNTAX_ERROR_KNOWN_RANGE(a, b, "nieprawidłowa składnia. Może chodziło o '!=' zamiast '<>'?")
         : NULL
     }

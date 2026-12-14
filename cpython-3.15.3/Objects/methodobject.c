@@ -74,7 +74,7 @@ PyCMethod_New(PyMethodDef *ml, PyObject *self, PyObject *module, PyTypeObject *c
             break;
         default:
             PyErr_Format(PyExc_SystemError,
-                         "%s() method: bad call flags", ml->ml_name);
+                         "%s() metoda: nieprawidłowe flagi wywołania", ml->ml_name);
             return NULL;
     }
 
@@ -412,7 +412,7 @@ cfunction_check_kwargs(PyThreadState *tstate, PyObject *func, PyObject *kwnames)
         PyObject *funcstr = _PyObject_FunctionStr(func);
         if (funcstr != NULL) {
             _PyErr_Format(tstate, PyExc_TypeError,
-                         "%U takes no keyword arguments", funcstr);
+                         "%U nie przyjmuje argumentów nazwanych", funcstr);
             Py_DECREF(funcstr);
         }
         return -1;
@@ -496,7 +496,7 @@ cfunction_vectorcall_NOARGS(
         PyObject *funcstr = _PyObject_FunctionStr(func);
         if (funcstr != NULL) {
             _PyErr_Format(tstate, PyExc_TypeError,
-                "%U takes no arguments (%zd given)", funcstr, nargs);
+                "%U nie przyjmuje argumentów (podano %zd)", funcstr, nargs);
             Py_DECREF(funcstr);
         }
         return NULL;
@@ -524,7 +524,7 @@ cfunction_vectorcall_O(
         PyObject *funcstr = _PyObject_FunctionStr(func);
         if (funcstr != NULL) {
             _PyErr_Format(tstate, PyExc_TypeError,
-                "%U takes exactly one argument (%zd given)", funcstr, nargs);
+                "%U przyjmuje dokładnie jeden argument (podano %zd)", funcstr, nargs);
             Py_DECREF(funcstr);
         }
         return NULL;
@@ -568,7 +568,7 @@ cfunction_call(PyObject *func, PyObject *args, PyObject *kwargs)
     else {
         if (kwargs != NULL && PyDict_GET_SIZE(kwargs) != 0) {
             _PyErr_Format(tstate, PyExc_TypeError,
-                          "%.200s() takes no keyword arguments",
+                          "%.200s() nie przyjmuje argumentów nazwanych",
                           ((PyCFunctionObject*)func)->m_ml->ml_name);
             return NULL;
         }

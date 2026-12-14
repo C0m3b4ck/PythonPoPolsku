@@ -240,7 +240,7 @@ BaseException___setstate___impl(PyBaseExceptionObject *self, PyObject *state)
 
     if (state != Py_None) {
         if (!PyDict_Check(state)) {
-            PyErr_SetString(PyExc_TypeError, "state is not a dictionary");
+            PyErr_SetString(PyExc_TypeError, "stan nie jest słownikiem");
             return NULL;
         }
         while (PyDict_Next(state, &i, &d_key, &d_value)) {
@@ -306,7 +306,7 @@ BaseException_add_note_impl(PyBaseExceptionObject *self, PyObject *note)
     }
     else if (!PyList_Check(notes)) {
         Py_DECREF(notes);
-        PyErr_SetString(PyExc_TypeError, "Cannot add note: __notes__ is not a list");
+        PyErr_SetString(PyExc_TypeError, "nie można dodać notatki: __notes__ nie jest listą");
         return NULL;
     }
     if (PyList_Append(notes, note) < 0) {
@@ -354,7 +354,7 @@ BaseException_args_set_impl(PyBaseExceptionObject *self, PyObject *value)
 {
     PyObject *seq;
     if (value == NULL) {
-        PyErr_SetString(PyExc_TypeError, "args may not be deleted");
+        PyErr_SetString(PyExc_TypeError, "nie można usunąć args");
         return -1;
     }
     seq = PySequence_Tuple(value);
@@ -394,7 +394,7 @@ BaseException___traceback___set_impl(PyBaseExceptionObject *self,
 /*[clinic end generated code: output=a82c86d9f29f48f0 input=53a1df586023d786]*/
 {
     if (value == NULL) {
-        PyErr_SetString(PyExc_TypeError, "__traceback__ may not be deleted");
+        PyErr_SetString(PyExc_TypeError, "nie można usunąć __traceback__");
         return -1;
     }
     if (PyTraceBack_Check(value)) {
@@ -405,7 +405,7 @@ BaseException___traceback___set_impl(PyBaseExceptionObject *self,
     }
     else {
         PyErr_SetString(PyExc_TypeError,
-                        "__traceback__ must be a traceback or None");
+                        "__traceback__ musi być śladem stosu lub None");
         return -1;
     }
     return 0;
@@ -440,7 +440,7 @@ BaseException___context___set_impl(PyBaseExceptionObject *self,
 /*[clinic end generated code: output=b4cb52dcca1da3bd input=fe79e7c0a0854004]*/
 {
     if (value == NULL) {
-        PyErr_SetString(PyExc_TypeError, "__context__ may not be deleted");
+        PyErr_SetString(PyExc_TypeError, "nie można usunąć __context__");
         return -1;
     } else if (value == Py_None) {
         value = NULL;
@@ -484,7 +484,7 @@ BaseException___cause___set_impl(PyBaseExceptionObject *self,
 /*[clinic end generated code: output=6161315398aaf541 input=3fdd9a0d1674abc9]*/
 {
     if (value == NULL) {
-        PyErr_SetString(PyExc_TypeError, "__cause__ may not be deleted");
+        PyErr_SetString(PyExc_TypeError, "nie można usunąć __cause__");
         return -1;
     } else if (value == Py_None) {
         value = NULL;
@@ -899,7 +899,7 @@ BaseExceptionGroup_new(PyTypeObject *type, PyObject *args, PyObject *kwds)
     if (!PySequence_Check(exceptions)) {
         PyErr_SetString(
             PyExc_TypeError,
-            "second argument (exceptions) must be a sequence");
+            "drugi argument (wyjątki) musi być sekwencją");
         return NULL;
     }
 
@@ -926,7 +926,7 @@ BaseExceptionGroup_new(PyTypeObject *type, PyObject *args, PyObject *kwds)
     if (numexcs == 0) {
         PyErr_SetString(
             PyExc_ValueError,
-            "second argument (exceptions) must be a non-empty sequence");
+            "drugi argument (wyjątki) musi być niepustą sekwencją");
         goto error;
     }
 
@@ -939,7 +939,7 @@ BaseExceptionGroup_new(PyTypeObject *type, PyObject *args, PyObject *kwds)
         if (!PyExceptionInstance_Check(exc)) {
             PyErr_Format(
                 PyExc_ValueError,
-                "Item %zd of second argument (exceptions) is not an exception",
+                "element %zd drugiego argumentu (wyjątki) nie jest wyjątkiem",
                 i);
             goto error;
         }
@@ -956,7 +956,7 @@ BaseExceptionGroup_new(PyTypeObject *type, PyObject *args, PyObject *kwds)
     if (cls == PyExc_ExceptionGroup) {
         if (nested_base_exceptions) {
             PyErr_SetString(PyExc_TypeError,
-                "Cannot nest BaseExceptions in an ExceptionGroup");
+                "nie można zagnieżdżać BłędówPodstawowych w GrupieWyjątków");
             goto error;
         }
     }
@@ -977,7 +977,7 @@ BaseExceptionGroup_new(PyTypeObject *type, PyObject *args, PyObject *kwds)
             }
             else if (nonbase == 1) {
                 PyErr_Format(PyExc_TypeError,
-                    "Cannot nest BaseExceptions in '%.200s'",
+                    "nie można zagnieżdżać BłędówPodstawowych w '%.200s'",
                     cls->tp_name);
                 goto error;
             }
@@ -1178,7 +1178,7 @@ exceptiongroup_subset(
 
     if (!_PyBaseExceptionGroup_Check(eg)) {
         PyErr_SetString(PyExc_TypeError,
-            "derive must return an instance of BaseExceptionGroup");
+            "derive musi zwrócić wystąpienie GrupyWyjątków");
         goto error;
     }
 
@@ -1271,7 +1271,7 @@ get_matcher_type(PyObject *value,
 error:
     PyErr_SetString(
         PyExc_TypeError,
-        "expected an exception type, a tuple of exception types, or a callable (other than a class)");
+        "oczekiwano typu wyjątku, krotki typów wyjątków lub wywoływalnego (innego niż klasa)");
     return -1;
 }
 
@@ -1705,12 +1705,12 @@ PyObject *
 PyUnstable_Exc_PrepReraiseStar(PyObject *orig, PyObject *excs)
 {
     if (orig == NULL || !PyExceptionInstance_Check(orig)) {
-        PyErr_SetString(PyExc_TypeError, "orig must be an exception instance");
+        PyErr_SetString(PyExc_TypeError, "orig musi być wystąpieniem wyjątku");
         return NULL;
     }
     if (excs == NULL || !PyList_Check(excs)) {
         PyErr_SetString(PyExc_TypeError,
-                        "excs must be a list of exception instances");
+                        "excs musi być listą wystąpień wyjątków");
         return NULL;
     }
     Py_ssize_t numexcs = PyList_GET_SIZE(excs);
@@ -1718,7 +1718,7 @@ PyUnstable_Exc_PrepReraiseStar(PyObject *orig, PyObject *excs)
         PyObject *exc = PyList_GET_ITEM(excs, i);
         if (exc == NULL || !(PyExceptionInstance_Check(exc) || Py_IsNone(exc))) {
             PyErr_Format(PyExc_TypeError,
-                         "item %zd of excs is not an exception", i);
+                         "element %zd listy excs nie jest wyjątkiem", i);
             return NULL;
         }
     }
@@ -1729,7 +1729,7 @@ PyUnstable_Exc_PrepReraiseStar(PyObject *orig, PyObject *excs)
     PyObject *tb = PyException_GetTraceback(orig);
 
     if (tb == NULL) {
-        PyErr_Format(PyExc_ValueError, "orig must be a raised exception");
+        PyErr_Format(PyExc_ValueError, "orig musi być podniesionym wyjątkiem");
         return NULL;
     }
     Py_DECREF(tb);
@@ -2853,7 +2853,7 @@ SyntaxError_init(PyObject *op, PyObject *args, PyObject *kwds)
         Py_DECREF(info);
 
         if (self->end_lineno != NULL && self->end_offset == NULL) {
-            PyErr_SetString(PyExc_TypeError, "end_offset must be provided when end_lineno is provided");
+            PyErr_SetString(PyExc_TypeError, "end_offset musi być podany, gdy podano end_lineno");
             return -1;
         }
     }
@@ -3091,13 +3091,13 @@ check_unicode_error_attribute(PyObject *attr, const char *name, int as_bytes)
     assert(as_bytes == 0 || as_bytes == 1);
     if (attr == NULL) {
         PyErr_Format(PyExc_TypeError,
-                     "UnicodeError '%s' attribute is not set",
+                     "atrybut '%s' wyjątku UnicodeError nie jest ustawiony",
                      name);
         return -1;
     }
     if (!(as_bytes ? PyBytes_Check(attr) : PyUnicode_Check(attr))) {
         PyErr_Format(PyExc_TypeError,
-                     "UnicodeError '%s' attribute must be a %s",
+                     "atrybut '%s' wyjątku UnicodeError musi być %s",
                      name, as_bytes ? "bytes" : "string");
         return -1;
     }
@@ -3154,7 +3154,7 @@ check_unicode_error_type(PyObject *self, const char *expect_type)
     assert(self != NULL);
     if (!PyUnicodeError_Check(self)) {
         PyErr_Format(PyExc_TypeError,
-                     "expecting a %s object, got %T", expect_type, self);
+                     "oczekiwano obiektu %s, otrzymano %T", expect_type, self);
         return -1;
     }
     return 0;
@@ -4661,7 +4661,7 @@ _PyException_AddNote(PyObject *exc, PyObject *note)
 {
     if (!PyExceptionInstance_Check(exc)) {
         PyErr_Format(PyExc_TypeError,
-                     "exc must be an exception, not '%s'",
+                     "exc musi być wyjątkiem, nie '%s'",
                      Py_TYPE(exc)->tp_name);
         return -1;
     }

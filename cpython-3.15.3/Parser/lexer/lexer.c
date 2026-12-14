@@ -87,7 +87,7 @@ tok_nextc(struct tok_state *tok)
         tok->line_start = tok->cur;
 
         if (contains_null_bytes(tok->line_start, tok->inp - tok->line_start)) {
-            _PyTokenizer_syntaxerror(tok, "source code cannot contain null bytes");
+            _PyTokenizer_syntaxerror(tok, "kod źródłowy nie może zawierać bajtów null");
             tok->cur = tok->inp;
             return EOF;
         }
@@ -302,7 +302,7 @@ verify_end_of_number(struct tok_state *tok, int c, const char *kind) {
     if (r) {
         tok_backup(tok, c);
         if (_PyTokenizer_parser_warn(tok, PyExc_SyntaxWarning,
-                "invalid %s literal", kind))
+                "nieprawidłowy literał %s", kind))
         {
             return 0;
         }
@@ -311,7 +311,7 @@ verify_end_of_number(struct tok_state *tok, int c, const char *kind) {
     else /* In future releases, only error will remain. */
     if (c < 128 && is_potential_identifier_char(c)) {
         tok_backup(tok, c);
-        _PyTokenizer_syntaxerror(tok, "invalid %s literal", kind);
+        _PyTokenizer_syntaxerror(tok, "nieprawidłowy literał %s", kind);
         return 0;
     }
     return 1;
@@ -356,10 +356,10 @@ verify_identifier(struct tok_state *tok)
         }
         Py_DECREF(s);
         if (Py_UNICODE_ISPRINTABLE(ch)) {
-            _PyTokenizer_syntaxerror(tok, "invalid character '%c' (U+%04X)", ch, ch);
+            _PyTokenizer_syntaxerror(tok, "nieprawidłowy znak '%c' (U+%04X)", ch, ch);
         }
         else {
-            _PyTokenizer_syntaxerror(tok, "invalid non-printable character U+%04X", ch);
+            _PyTokenizer_syntaxerror(tok, "nieprawidłowy niedrukowalny znak U+%04X", ch);
         }
         return 0;
     }
@@ -382,7 +382,7 @@ tok_decimal_tail(struct tok_state *tok)
         c = tok_nextc(tok);
         if (!Py_ISDIGIT(c)) {
             tok_backup(tok, c);
-            _PyTokenizer_syntaxerror(tok, "invalid decimal literal");
+            _PyTokenizer_syntaxerror(tok, "nieprawidłowy literał dziesiętny");
             return 0;
         }
     }
@@ -825,7 +825,7 @@ tok_get_normal_mode(struct tok_state *tok, tokenizer_mode* current_tok, struct t
                     }
                     if (!Py_ISXDIGIT(c)) {
                         tok_backup(tok, c);
-                        return MAKE_TOKEN(_PyTokenizer_syntaxerror(tok, "invalid hexadecimal literal"));
+                        return MAKE_TOKEN(_PyTokenizer_syntaxerror(tok, "nieprawidłowy literał szesnastkowy"));
                     }
                     do {
                         c = tok_nextc(tok);
@@ -845,11 +845,11 @@ tok_get_normal_mode(struct tok_state *tok, tokenizer_mode* current_tok, struct t
                     if (c < '0' || c >= '8') {
                         if (Py_ISDIGIT(c)) {
                             return MAKE_TOKEN(_PyTokenizer_syntaxerror(tok,
-                                    "invalid digit '%c' in octal literal", c));
+                                    "nieprawidłowa cyfra '%c' w literale ósemkowym", c));
                         }
                         else {
                             tok_backup(tok, c);
-                            return MAKE_TOKEN(_PyTokenizer_syntaxerror(tok, "invalid octal literal"));
+                            return MAKE_TOKEN(_PyTokenizer_syntaxerror(tok, "nieprawidłowy literał ósemkowy"));
                         }
                     }
                     do {
@@ -858,7 +858,7 @@ tok_get_normal_mode(struct tok_state *tok, tokenizer_mode* current_tok, struct t
                 } while (c == '_');
                 if (Py_ISDIGIT(c)) {
                     return MAKE_TOKEN(_PyTokenizer_syntaxerror(tok,
-                            "invalid digit '%c' in octal literal", c));
+                            "nieprawidłowa cyfra '%c' w literale ósemkowym", c));
                 }
                 if (!verify_end_of_number(tok, c, "octal")) {
                     return MAKE_TOKEN(ERRORTOKEN);
@@ -873,11 +873,11 @@ tok_get_normal_mode(struct tok_state *tok, tokenizer_mode* current_tok, struct t
                     }
                     if (c != '0' && c != '1') {
                         if (Py_ISDIGIT(c)) {
-                            return MAKE_TOKEN(_PyTokenizer_syntaxerror(tok, "invalid digit '%c' in binary literal", c));
+                            return MAKE_TOKEN(_PyTokenizer_syntaxerror(tok, "nieprawidłowa cyfra '%c' w literale binarnym", c));
                         }
                         else {
                             tok_backup(tok, c);
-                            return MAKE_TOKEN(_PyTokenizer_syntaxerror(tok, "invalid binary literal"));
+                            return MAKE_TOKEN(_PyTokenizer_syntaxerror(tok, "nieprawidłowy literał binarny"));
                         }
                     }
                     do {
@@ -885,7 +885,7 @@ tok_get_normal_mode(struct tok_state *tok, tokenizer_mode* current_tok, struct t
                     } while (c == '0' || c == '1');
                 } while (c == '_');
                 if (Py_ISDIGIT(c)) {
-                    return MAKE_TOKEN(_PyTokenizer_syntaxerror(tok, "invalid digit '%c' in binary literal", c));
+                    return MAKE_TOKEN(_PyTokenizer_syntaxerror(tok, "nieprawidłowa cyfra '%c' w literale binarnym", c));
                 }
                 if (!verify_end_of_number(tok, c, "binary")) {
                     return MAKE_TOKEN(ERRORTOKEN);
@@ -900,7 +900,7 @@ tok_get_normal_mode(struct tok_state *tok, tokenizer_mode* current_tok, struct t
                         c = tok_nextc(tok);
                         if (!Py_ISDIGIT(c)) {
                             tok_backup(tok, c);
-                            return MAKE_TOKEN(_PyTokenizer_syntaxerror(tok, "invalid decimal literal"));
+                            return MAKE_TOKEN(_PyTokenizer_syntaxerror(tok, "nieprawidłowy literał dziesiętny"));
                         }
                     }
                     if (c != '0') {
@@ -970,7 +970,7 @@ tok_get_normal_mode(struct tok_state *tok, tokenizer_mode* current_tok, struct t
                         c = tok_nextc(tok);
                         if (!Py_ISDIGIT(c)) {
                             tok_backup(tok, c);
-                            return MAKE_TOKEN(_PyTokenizer_syntaxerror(tok, "invalid decimal literal"));
+                            return MAKE_TOKEN(_PyTokenizer_syntaxerror(tok, "nieprawidłowy literał dziesiętny"));
                         }
                     } else if (!Py_ISDIGIT(c)) {
                         tok_backup(tok, c);
@@ -1041,7 +1041,7 @@ tok_get_normal_mode(struct tok_state *tok, tokenizer_mode* current_tok, struct t
         p_start = tok->start;
         p_end = tok->cur;
         if (tok->tok_mode_stack_index + 1 >= MAXFSTRINGLEVEL) {
-            return MAKE_TOKEN(_PyTokenizer_syntaxerror(tok, "too many nested f-strings or t-strings"));
+            return MAKE_TOKEN(_PyTokenizer_syntaxerror(tok, "za dużo zagnieżdżonych f-stringów lub t-stringów"));
         }
         tokenizer_mode *the_current_tok = TOK_NEXT_MODE(tok);
         the_current_tok->kind = TOK_FSTRING_MODE;
@@ -1155,13 +1155,13 @@ tok_get_normal_mode(struct tok_state *tok, tokenizer_mode* current_tok, struct t
                                 TOK_GET_STRING_PREFIX(tok), lineno));
                         }
                         return MAKE_TOKEN(_PyTokenizer_syntaxerror(tok,
-                            "%c-string: expecting '}'", TOK_GET_STRING_PREFIX(tok)));
+                            "%c-string: oczekiwano '}'", TOK_GET_STRING_PREFIX(tok)));
                     }
                 }
 
                 if (quote_size == 3) {
-                    _PyTokenizer_syntaxerror(tok, "unterminated triple-quoted string literal"
-                                     " (detected at line %d)", start);
+                    _PyTokenizer_syntaxerror(tok, "niezamknięty potrojony literał tekstu"
+                                     " (wykryto w linii %d)", start);
                     if (c != '\n') {
                         tok->done = E_EOFS;
                     }
@@ -1171,13 +1171,13 @@ tok_get_normal_mode(struct tok_state *tok, tokenizer_mode* current_tok, struct t
                     if (has_escaped_quote) {
                         _PyTokenizer_syntaxerror(
                             tok,
-                            "unterminated string literal (detected at line %d); "
-                            "perhaps you escaped the end quote?",
+                            "niezamknięty literał tekstu (wykryto w linii %d); "
+                            "może ucieczką objęto końcowy cudzysłów?",
                             start
                         );
                     } else {
                         _PyTokenizer_syntaxerror(
-                            tok, "unterminated string literal (detected at line %d)", start
+                            tok, "niezamknięty literał tekstu (wykryto w linii %d)", start
                         );
                     }
                     if (c != '\n') {
@@ -1270,7 +1270,7 @@ tok_get_normal_mode(struct tok_state *tok, tokenizer_mode* current_tok, struct t
     case '[':
     case '{':
         if (tok->level >= MAXLEVEL) {
-            return MAKE_TOKEN(_PyTokenizer_syntaxerror(tok, "too many nested parentheses"));
+            return MAKE_TOKEN(_PyTokenizer_syntaxerror(tok, "za dużo zagnieżdżonych nawiasów"));
         }
         tok->parenstack[tok->level] = c;
         tok->parenlinenostack[tok->level] = tok->lineno;
@@ -1285,10 +1285,10 @@ tok_get_normal_mode(struct tok_state *tok, tokenizer_mode* current_tok, struct t
     case '}':
         if (INSIDE_FSTRING(tok) && !current_tok->curly_bracket_depth && c == '}') {
             return MAKE_TOKEN(_PyTokenizer_syntaxerror(tok,
-                "%c-string: single '}' is not allowed", TOK_GET_STRING_PREFIX(tok)));
+                "%c-string: pojedynczy '}' niedozwolony", TOK_GET_STRING_PREFIX(tok)));
         }
         if (!tok->tok_extra_tokens && !tok->level) {
-            return MAKE_TOKEN(_PyTokenizer_syntaxerror(tok, "unmatched '%c'", c));
+            return MAKE_TOKEN(_PyTokenizer_syntaxerror(tok, "niedopasowany '%c'", c));
         }
         if (tok->level > 0) {
             tok->level--;
@@ -1306,7 +1306,7 @@ tok_get_normal_mode(struct tok_state *tok, tokenizer_mode* current_tok, struct t
                     int previous_bracket = current_tok->curly_bracket_depth - 1;
                     if (previous_bracket == current_tok->curly_bracket_expr_start_depth) {
                         return MAKE_TOKEN(_PyTokenizer_syntaxerror(tok,
-                            "%c-string: unmatched '%c'", TOK_GET_STRING_PREFIX(tok), c));
+                            "%c-string: niedopasowany '%c'", TOK_GET_STRING_PREFIX(tok), c));
                     }
                 }
                 if (tok->tok_extra_tokens) {
@@ -1330,7 +1330,7 @@ tok_get_normal_mode(struct tok_state *tok, tokenizer_mode* current_tok, struct t
         if (INSIDE_FSTRING(tok)) {
             current_tok->curly_bracket_depth--;
             if (current_tok->curly_bracket_depth < 0) {
-                return MAKE_TOKEN(_PyTokenizer_syntaxerror(tok, "%c-string: unmatched '%c'",
+                return MAKE_TOKEN(_PyTokenizer_syntaxerror(tok, "%c-string: niedopasowany '%c'",
                     TOK_GET_STRING_PREFIX(tok), c));
             }
             if (c == '}' && current_tok->curly_bracket_depth == current_tok->curly_bracket_expr_start_depth) {
@@ -1346,7 +1346,7 @@ tok_get_normal_mode(struct tok_state *tok, tokenizer_mode* current_tok, struct t
     }
 
     if (!Py_UNICODE_ISPRINTABLE(c)) {
-        return MAKE_TOKEN(_PyTokenizer_syntaxerror(tok, "invalid non-printable character U+%04X", c));
+        return MAKE_TOKEN(_PyTokenizer_syntaxerror(tok, "nieprawidłowy niedrukowalny znak U+%04X", c));
     }
 
     if( c == '=' && INSIDE_FSTRING_EXPR_AT_TOP(current_tok)) {
@@ -1385,7 +1385,7 @@ tok_get_fstring_mode(struct tok_state *tok, tokenizer_mode* current_tok, struct 
             current_tok->curly_bracket_expr_start_depth++;
             if (current_tok->curly_bracket_expr_start_depth >= MAX_EXPR_NESTING) {
                 return MAKE_TOKEN(_PyTokenizer_syntaxerror(tok,
-                    "%c-string: expressions nested too deeply", TOK_GET_STRING_PREFIX(tok)));
+                    "%c-string: wyrażenia zbyt głęboko zagnieżdżone", TOK_GET_STRING_PREFIX(tok)));
             }
             TOK_GET_MODE(tok)->kind = TOK_REGULAR_MODE;
             return tok_get_normal_mode(tok, current_tok, token);
@@ -1438,7 +1438,7 @@ f_string_middle:
                     return MAKE_TOKEN(
                         _PyTokenizer_syntaxerror(
                             tok,
-                            "%c-string: newlines are not allowed in format specifiers for single quoted %c-strings",
+                            "%c-string: nowe linie niedozwolone w specyfikacjach formatu dla %c-stringów pojedynczego cytatu",
                             TOK_GET_STRING_PREFIX(tok), TOK_GET_STRING_PREFIX(tok)
                         )
                     );
@@ -1465,8 +1465,8 @@ f_string_middle:
 
             if (current_tok->quote_size == 3) {
                 _PyTokenizer_syntaxerror(tok,
-                                    "unterminated triple-quoted %c-string literal"
-                                    " (detected at line %d)",
+                                    "niezamknięty potrojony literał %c-string"
+                                    " (wykryto w linii %d)",
                                     TOK_GET_STRING_PREFIX(tok), start);
                 if (c != '\n') {
                     tok->done = E_EOFS;
@@ -1496,7 +1496,7 @@ f_string_middle:
                 current_tok->curly_bracket_expr_start_depth++;
                 if (current_tok->curly_bracket_expr_start_depth >= MAX_EXPR_NESTING) {
                     return MAKE_TOKEN(_PyTokenizer_syntaxerror(tok,
-                        "%c-string: expressions nested too deeply", TOK_GET_STRING_PREFIX(tok)));
+                        "%c-string: wyrażenia zbyt głęboko zagnieżdżone", TOK_GET_STRING_PREFIX(tok)));
                 }
                 TOK_GET_MODE(tok)->kind = TOK_REGULAR_MODE;
                 current_tok->in_format_spec = 0;

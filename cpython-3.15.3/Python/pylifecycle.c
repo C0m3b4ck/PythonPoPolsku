@@ -1706,14 +1706,14 @@ finalize_modules_delete_special(PyThreadState *tstate, int verbose)
         PySys_WriteStderr("# clear builtins._\n");
     }
     if (PyDict_SetItemString(interp->builtins, "_", Py_None) < 0) {
-        PyErr_FormatUnraisable("Exception ignored while "
+        PyErr_FormatUnraisable("Ignorowano wyjątek podczas "
                                "setting builtin variable _");
     }
 
     const char * const *p;
     for (p = sys_deletes; *p != NULL; p++) {
         if (_PySys_ClearAttrString(interp, *p, verbose) < 0) {
-            PyErr_FormatUnraisable("Exception ignored while "
+            PyErr_FormatUnraisable("Ignorowano wyjątek podczas "
                                    "clearing sys.%s", *p);
         }
     }
@@ -1725,14 +1725,14 @@ finalize_modules_delete_special(PyThreadState *tstate, int verbose)
         }
         PyObject *value;
         if (PyDict_GetItemStringRef(interp->sysdict, orig_name, &value) < 0) {
-            PyErr_FormatUnraisable("Exception ignored while "
+            PyErr_FormatUnraisable("Ignorowano wyjątek podczas "
                                    "restoring sys.%s", name);
         }
         if (value == NULL) {
             value = Py_NewRef(Py_None);
         }
         if (PyDict_SetItemString(interp->sysdict, name, value) < 0) {
-            PyErr_FormatUnraisable("Exception ignored while "
+            PyErr_FormatUnraisable("Ignorowano wyjątek podczas "
                                    "restoring sys.%s", name);
         }
         Py_DECREF(value);
@@ -3456,7 +3456,7 @@ fatal_output_debug(const char *msg)
     size_t buflen = Py_ARRAY_LENGTH(buffer) - 1;
     size_t msglen;
 
-    OutputDebugStringW(L"Fatal Python error: ");
+    OutputDebugStringW(L"Krytyczny błąd Pythona: ");
 
     msglen = strlen(msg);
     while (msglen) {
@@ -3688,7 +3688,7 @@ fatal_error(int fd, int header, const char *prefix, const char *msg,
     reentrant = 1;
 
     if (header) {
-        PUTS(fd, "Fatal Python error: ");
+        PUTS(fd, "Krytyczny błąd Pythona: ");
         if (prefix) {
             PUTS(fd, prefix);
             PUTS(fd, ": ");
@@ -3787,7 +3787,7 @@ _Py_FatalErrorFormat(const char *func, const char *format, ...)
 
     FILE *stream = stderr;
     const int fd = fileno(stream);
-    PUTS(fd, "Fatal Python error: ");
+    PUTS(fd, "Krytyczny błąd Pythona: ");
     if (func) {
         PUTS(fd, func);
         PUTS(fd, ": ");

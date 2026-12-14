@@ -108,7 +108,7 @@ PyTuple_GetItem(PyObject *op, Py_ssize_t i)
         return NULL;
     }
     if (i < 0 || i >= Py_SIZE(op)) {
-        PyErr_SetString(PyExc_IndexError, "tuple index out of range");
+        PyErr_SetString(PyExc_IndexError, "indeks krotki poza zakresem");
         return NULL;
     }
     return ((PyTupleObject *)op) -> ob_item[i];
@@ -126,7 +126,7 @@ PyTuple_SetItem(PyObject *op, Py_ssize_t i, PyObject *newitem)
     if (i < 0 || i >= Py_SIZE(op)) {
         Py_XDECREF(newitem);
         PyErr_SetString(PyExc_IndexError,
-                        "tuple assignment index out of range");
+                        "indeks przy przypisaniu do krotki poza zakresem");
         return -1;
     }
     p = ((PyTupleObject *)op) -> ob_item + i;
@@ -436,7 +436,7 @@ tuple_item(PyObject *op, Py_ssize_t i)
 {
     PyTupleObject *a = _PyTuple_CAST(op);
     if (i < 0 || i >= Py_SIZE(a)) {
-        PyErr_SetString(PyExc_IndexError, "tuple index out of range");
+        PyErr_SetString(PyExc_IndexError, "indeks krotki poza zakresem");
         return NULL;
     }
     return Py_NewRef(a->ob_item[i]);
@@ -569,7 +569,7 @@ _PyTuple_Concat(PyObject *aa, PyObject *bb)
     }
     if (!PyTuple_Check(bb)) {
         PyErr_Format(PyExc_TypeError,
-             "can only concatenate tuple (not \"%.200s\") to tuple",
+             "do krotki można dołączyć tylko krotkę (a nie \"%.200s\")",
                  Py_TYPE(bb)->tp_name);
         return NULL;
     }
@@ -694,7 +694,7 @@ tuple_index_impl(PyTupleObject *self, PyObject *value, Py_ssize_t start,
         else if (cmp < 0)
             return NULL;
     }
-    PyErr_SetString(PyExc_ValueError, "tuple.index(x): x not in tuple");
+    PyErr_SetString(PyExc_ValueError, "tuple.index(x): element x nie występuje w krotce");
     return NULL;
 }
 
@@ -947,7 +947,7 @@ tuple_subscript(PyObject *op, PyObject* item)
     }
     else {
         PyErr_Format(PyExc_TypeError,
-                     "tuple indices must be integers or slices, not %.200s",
+                     "indeksy krotki muszą być liczbami całkowitymi lub wycinkami, nie %.200s",
                      Py_TYPE(item)->tp_name);
         return NULL;
     }

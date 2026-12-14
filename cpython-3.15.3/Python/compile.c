@@ -148,7 +148,7 @@ compiler_setup(compiler *c, mod_ty mod, PyObject *filename,
     c->c_st = _PySymtable_Build(mod, filename, &c->c_future);
     if (c->c_st == NULL) {
         if (!PyErr_Occurred()) {
-            PyErr_SetString(PyExc_SystemError, "no symtable");
+            PyErr_SetString(PyExc_SystemError, "brak tablicy symboli");
         }
         return ERROR;
     }
@@ -780,7 +780,7 @@ _PyCompile_PushFBlock(compiler *c, location loc,
 {
     fblockinfo *f;
     if (c->u->u_nfblocks >= CO_MAXBLOCKS) {
-        return _PyCompile_Error(c, loc, "too many statically nested blocks");
+        return _PyCompile_Error(c, loc, "za dużo statycznie zagnieżdżonych bloków");
     }
     f = &c->u->u_fblock[c->u->u_nfblocks++];
     f->fb_type = t;

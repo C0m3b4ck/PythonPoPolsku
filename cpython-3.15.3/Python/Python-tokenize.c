@@ -98,15 +98,15 @@ _tokenizer_error(tokenizeriterobject *it)
     struct tok_state *tok = it->tok;
     switch (tok->done) {
         case E_TOKEN:
-            msg = "invalid token";
+            msg = "nieprawidłowy token";
             break;
         case E_EOF:
-            PyErr_SetString(PyExc_SyntaxError, "unexpected EOF in multi-line statement");
+            PyErr_SetString(PyExc_SyntaxError, "nieoczekiwany koniec pliku w wieloliniowej instrukcji");
             PyErr_SyntaxLocationObject(tok->filename, tok->lineno,
                                        tok->inp - tok->buf < 0 ? 0 : (int)(tok->inp - tok->buf));
             return -1;
         case E_DEDENT:
-            msg = "unindent does not match any outer indentation level";
+            msg = "wcięcie nie odpowiada żadnemu zewnętrznemu poziomowi wcięcia";
             errtype = PyExc_IndentationError;
             break;
         case E_INTR:
@@ -119,14 +119,14 @@ _tokenizer_error(tokenizeriterobject *it)
             return -1;
         case E_TABSPACE:
             errtype = PyExc_TabError;
-            msg = "inconsistent use of tabs and spaces in indentation";
+            msg = "niekonsekwentne używanie tabulatorów i spacji w wcięciu";
             break;
         case E_TOODEEP:
             errtype = PyExc_IndentationError;
-            msg = "too many levels of indentation";
+            msg = "za dużo poziomów wcięcia";
             break;
         case E_LINECONT: {
-            msg = "unexpected character after line continuation character";
+            msg = "nieoczekiwany znak po znaku kontynuacji wiersza";
             break;
         }
         default:

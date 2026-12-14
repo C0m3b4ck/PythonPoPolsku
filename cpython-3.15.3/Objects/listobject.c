@@ -25,7 +25,6 @@ class list "PyListObject *" "&PyList_Type"
 
 #include "clinic/listobject.c.h"
 
-_Py_DECLARE_STR(list_err, "list index out of range");
 
 #ifdef Py_GIL_DISABLED
 typedef struct {
@@ -417,8 +416,7 @@ PyList_GetItem(PyObject *op, Py_ssize_t i)
         return NULL;
     }
     if (!valid_index(i, Py_SIZE(op))) {
-        _Py_DECLARE_STR(list_err, "list index out of range");
-        PyErr_SetObject(PyExc_IndexError, &_Py_STR(list_err));
+        PyErr_SetString(PyExc_IndexError, "indeks listy poza zakresem");
         return NULL;
     }
     return ((PyListObject *)op) -> ob_item[i];
@@ -428,13 +426,12 @@ PyObject *
 PyList_GetItemRef(PyObject *op, Py_ssize_t i)
 {
     if (!PyList_Check(op)) {
-        PyErr_SetString(PyExc_TypeError, "expected a list");
+        PyErr_SetString(PyExc_TypeError, "oczekiwano listy");
         return NULL;
     }
     PyObject *item = list_get_item_ref((PyListObject *)op, i);
     if (item == NULL) {
-        _Py_DECLARE_STR(list_err, "list index out of range");
-        PyErr_SetObject(PyExc_IndexError, &_Py_STR(list_err));
+        PyErr_SetString(PyExc_IndexError, "indeks listy poza zakresem");
         return NULL;
     }
     return item;
@@ -487,7 +484,7 @@ PyList_SetItem(PyObject *op, Py_ssize_t i,
     if (!valid_index(i, Py_SIZE(self))) {
         Py_XDECREF(newitem);
         PyErr_SetString(PyExc_IndexError,
-                        "list assignment index out of range");
+                        "indeks przy przypisaniu do listy poza zakresem");
         ret = -1;
         goto end;
     }
@@ -698,14 +695,14 @@ list_item(PyObject *aa, Py_ssize_t i)
 {
     PyListObject *a = (PyListObject *)aa;
     if (!valid_index(i, PyList_GET_SIZE(a))) {
-        PyErr_SetObject(PyExc_IndexError, &_Py_STR(list_err));
+        PyErr_SetString(PyExc_IndexError, "indeks listy poza zakresem");
         return NULL;
     }
     PyObject *item;
 #ifdef Py_GIL_DISABLED
     item = list_get_item_ref(a, i);
     if (item == NULL) {
-        PyErr_SetObject(PyExc_IndexError, &_Py_STR(list_err));
+        PyErr_SetString(PyExc_IndexError, "indeks listy poza zakresem");
         return NULL;
     }
 #else
@@ -825,7 +822,7 @@ _PyList_Concat(PyObject *aa, PyObject *bb)
 {
     if (!PyList_Check(bb)) {
         PyErr_Format(PyExc_TypeError,
-                  "can only concatenate list (not \"%.200s\") to list",
+                  "do listy można dołączyć tylko listę (a nie \"%.200s\")",
                   Py_TYPE(bb)->tp_name);
         return NULL;
     }
@@ -1161,7 +1158,7 @@ list_ass_item_lock_held(PyListObject *a, Py_ssize_t i, PyObject *v)
 {
     if (!valid_index(i, Py_SIZE(a))) {
         PyErr_SetString(PyExc_IndexError,
-                        "list assignment index out of range");
+                        "indeks przy przypisaniu do listy poza zakresem");
         return -1;
     }
     PyObject *tmp = a->ob_item[i];
@@ -1376,7 +1373,7 @@ list_extend_iter_lock_held(PyListObject *self, PyObject *iterable)
 static int
 list_extend_lock_held(PyListObject *self, PyObject *iterable)
 {
-    PyObject *seq = PySequence_Fast(iterable, "argument must be iterable");
+    PyObject *seq = PySequence_Fast(iterable, "argument musi być iterowalny");
     if (!seq) {
         return -1;
     }
@@ -1612,13 +1609,13 @@ list_pop_impl(PyListObject *self, Py_ssize_t index)
 
     if (Py_SIZE(self) == 0) {
         /* Special-case most common failure cause */
-        PyErr_SetString(PyExc_IndexError, "pop from empty list");
+        PyErr_SetString(PyExc_IndexError, "pop z pustej listy");
         return NULL;
     }
     if (index < 0)
         index += Py_SIZE(self);
     if (!valid_index(index, Py_SIZE(self))) {
-        PyErr_SetString(PyExc_IndexError, "pop index out of range");
+        PyErr_SetString(PyExc_IndexError, "indeks podany do pop poza zakresem");
         return NULL;
     }
 
@@ -3195,7 +3192,7 @@ fail:
         /* The user mucked with the list during the sort,
          * and we don't already have another error to report.
          */
-        PyErr_SetString(PyExc_ValueError, "list modified during sort");
+        PyErr_SetString(PyExc_ValueError, "lista zmodyfikowana podczas sortowania");
         result = NULL;
     }
 
@@ -3371,7 +3368,7 @@ list_index_impl(PyListObject *self, PyObject *value, Py_ssize_t start,
         else if (cmp < 0)
             return NULL;
     }
-    PyErr_SetString(PyExc_ValueError, "list.index(x): x not in list");
+    PyErr_SetString(PyExc_ValueError, "list.index(x): element x nie występuje w liście");
     return NULL;
 }
 
@@ -3441,7 +3438,7 @@ list_remove_impl(PyListObject *self, PyObject *value)
         else if (cmp < 0)
             return NULL;
     }
-    PyErr_SetString(PyExc_ValueError, "list.remove(x): x not in list");
+    PyErr_SetString(PyExc_ValueError, "list.remove(x): element x nie występuje w liście");
     return NULL;
 }
 
@@ -3727,7 +3724,7 @@ list_subscript(PyObject* _self, PyObject* item)
     }
     else {
         PyErr_Format(PyExc_TypeError,
-                     "list indices must be integers or slices, not %.200s",
+                     "indeksy listy muszą być liczbami całkowitymi lub wycinkami, nie %.200s",
                      Py_TYPE(item)->tp_name);
         return NULL;
     }
@@ -3910,7 +3907,7 @@ list_ass_subscript_lock_held(PyObject *_self, PyObject *item, PyObject *value)
     }
     else {
         PyErr_Format(PyExc_TypeError,
-                     "list indices must be integers or slices, not %.200s",
+                     "indeksy listy muszą być liczbami całkowitymi lub wycinkami, nie %.200s",
                      Py_TYPE(item)->tp_name);
         return -1;
     }

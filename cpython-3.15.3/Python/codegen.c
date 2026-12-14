@@ -660,7 +660,7 @@ codegen_unwind_fblock_stack(compiler *c, location *ploc,
     }
     if (top->fb_type == COMPILE_FBLOCK_EXCEPTION_GROUP_HANDLER) {
         return _PyCompile_Error(
-            c, *ploc, "'break', 'continue' and 'return' cannot appear in an except* block");
+            c, *ploc, "'przerwij', 'kontynuuj' i 'zwróć' nie mogą występować w bloku 'wyjąwszy*'");
     }
     if (loop != NULL && (top->fb_type == COMPILE_FBLOCK_WHILE_LOOP ||
                          top->fb_type == COMPILE_FBLOCK_FOR_LOOP ||
@@ -1891,8 +1891,8 @@ codegen_check_compare(compiler *c, expr_ty e)
         if (op == Is || op == IsNot) {
             if (!right || !left) {
                 const char *msg = (op == Is)
-                        ? "\"is\" with '%.200s' literal. Did you mean \"==\"?"
-                        : "\"is not\" with '%.200s' literal. Did you mean \"!=\"?";
+                        ? "\"is\" z literałem '%.200s'. Może chodziło o \"==\"?"
+                        : "\"is not\" z literałem '%.200s'. Może chodziło o \"!=\"?";
                 expr_ty literal = !left ? left_expr : right_expr;
                 return _PyCompile_Warn(
                     c, LOC(e), msg, infer_type(literal)->tp_name
@@ -2267,10 +2267,10 @@ codegen_return(compiler *c, stmt_ty s)
 
     PySTEntryObject *ste = SYMTABLE_ENTRY(c);
     if (!_PyST_IsFunctionLike(ste)) {
-        return _PyCompile_Error(c, loc, "'return' outside function");
+        return _PyCompile_Error(c, loc, "'zwróć' poza funkcją");
     }
     if (s->v.Return.value != NULL && ste->ste_coroutine && ste->ste_generator) {
-        return _PyCompile_Error(c, loc, "'return' with value in async generator");
+        return _PyCompile_Error(c, loc, "'zwróć' z wartością w asynchronicznym generatorze");
     }
 
     if (preserve_tos) {
@@ -2308,7 +2308,7 @@ codegen_break(compiler *c, location loc)
     ADDOP(c, loc, NOP);
     RETURN_IF_ERROR(codegen_unwind_fblock_stack(c, &loc, 0, &loop));
     if (loop == NULL) {
-        return _PyCompile_Error(c, origin_loc, "'break' outside loop");
+        return _PyCompile_Error(c, origin_loc, "'przerwij' poza pętlą");
     }
     RETURN_IF_ERROR(codegen_unwind_fblock(c, &loc, loop, 0));
     ADDOP_JUMP(c, loc, JUMP, loop->fb_exit);
@@ -2324,7 +2324,7 @@ codegen_continue(compiler *c, location loc)
     ADDOP(c, loc, NOP);
     RETURN_IF_ERROR(codegen_unwind_fblock_stack(c, &loc, 0, &loop));
     if (loop == NULL) {
-        return _PyCompile_Error(c, origin_loc, "'continue' not properly in loop");
+        return _PyCompile_Error(c, origin_loc, "'kontynuuj' nie jest poprawnie umieszczony w pętli");
     }
     ADDOP_JUMP(c, loc, JUMP, loop->fb_block);
     return SUCCESS;
@@ -2531,7 +2531,7 @@ codegen_try_except(compiler *c, stmt_ty s)
             s->v.Try.handlers, i);
         location loc = LOC(handler);
         if (!handler->v.ExceptHandler.type && i < n-1) {
-            return _PyCompile_Error(c, loc, "default 'except:' must be last");
+            return _PyCompile_Error(c, loc, "goły 'wyjąwszy:' musi być ostatni");
         }
         NEW_JUMP_TARGET_LABEL(c, next_except);
         except = next_except;
@@ -2907,7 +2907,7 @@ codegen_validate_lazy_import(compiler *c, location loc)
 {
     if (_PyCompile_ScopeType(c) != COMPILE_SCOPE_MODULE) {
         return _PyCompile_Error(
-            c, loc, "lazy imports only allowed in module scope");
+            c, loc, "leniwe importy dozwolone tylko w zakresie modułu");
     }
 
     return SUCCESS;
@@ -2997,7 +2997,7 @@ codegen_from_import(compiler *c, stmt_ty s)
     if (s->v.ImportFrom.is_lazy) {
         alias_ty alias = (alias_ty)asdl_seq_GET(s->v.ImportFrom.names, 0);
         if (PyUnicode_READ_CHAR(alias->name, 0) == '*') {
-            return _PyCompile_Error(c, LOC(s), "cannot lazy import *");
+            return _PyCompile_Error(c, LOC(s), "nie można leniwie importować *");
         }
         RETURN_IF_ERROR(codegen_validate_lazy_import(c, LOC(s)));
         ADDOP_NAME_CUSTOM(c, LOC(s), IMPORT_NAME, from, names, 2, 1);
@@ -3518,7 +3518,7 @@ unpack_helper(compiler *c, location loc, asdl_expr_seq *elts)
         }
         else if (elt->kind == Starred_kind) {
             return _PyCompile_Error(c, loc,
-                "multiple starred expressions in assignment");
+                "wiele wyrażeń z gwiazdką w przypisaniu");
         }
     }
     if (!seen_star) {
@@ -4169,7 +4169,7 @@ codegen_validate_keywords(compiler *c, asdl_keyword_seq *keywords)
         for (Py_ssize_t j = i + 1; j < nkeywords; j++) {
             keyword_ty other = ((keyword_ty)asdl_seq_GET(keywords, j));
             if (other->arg && !PyUnicode_Compare(key->arg, other->arg)) {
-                return _PyCompile_Error(c, LOC(other), "keyword argument repeated: %U", key->arg);
+                return _PyCompile_Error(c, LOC(other), "argument nazwany powtórzony: %U", key->arg);
             }
         }
     }
@@ -4295,7 +4295,7 @@ codegen_interpolation(compiler *c, expr_ty e)
         case 'a': oparg |= FVC_ASCII << 2; break;
         default:
             PyErr_Format(PyExc_SystemError,
-                     "Unrecognized conversion character %d", conversion);
+                     "Nierozpoznany znak konwersji %d", conversion);
             return ERROR;
         }
     }
@@ -4322,7 +4322,7 @@ codegen_formatted_value(compiler *c, expr_ty e)
         case 'a': oparg = FVC_ASCII; break;
         default:
             PyErr_Format(PyExc_SystemError,
-                     "Unrecognized conversion character %d", conversion);
+                     "Nierozpoznany znak konwersji %d", conversion);
             return ERROR;
         }
         ADDOP_I(c, loc, CONVERT_VALUE, oparg);
@@ -5467,7 +5467,7 @@ codegen_visit_expr(compiler *c, expr_ty e)
         return codegen_dictcomp(c, e);
     case Yield_kind:
         if (!_PyST_IsFunctionLike(SYMTABLE_ENTRY(c))) {
-            return _PyCompile_Error(c, loc, "'yield' outside function");
+            return _PyCompile_Error(c, loc, "'wydaj' poza funkcją");
         }
         if (e->v.Yield.value) {
             VISIT(c, expr, e->v.Yield.value);
@@ -5479,10 +5479,10 @@ codegen_visit_expr(compiler *c, expr_ty e)
         break;
     case YieldFrom_kind:
         if (!_PyST_IsFunctionLike(SYMTABLE_ENTRY(c))) {
-            return _PyCompile_Error(c, loc, "'yield from' outside function");
+            return _PyCompile_Error(c, loc, "'wydaj z' poza funkcją");
         }
         if (SCOPE_TYPE(c) == COMPILE_SCOPE_ASYNC_FUNCTION) {
-            return _PyCompile_Error(c, loc, "'yield from' inside async function");
+            return _PyCompile_Error(c, loc, "'wydaj z' wewnątrz funkcji asynchronicznej");
         }
         VISIT(c, expr, e->v.YieldFrom.value);
         ADDOP_I(c, loc, GET_ITER, GET_ITER_YIELD_FROM);
@@ -5550,7 +5550,7 @@ codegen_visit_expr(compiler *c, expr_ty e)
             /* In all legitimate cases, the Starred node was already replaced
              * by codegen_list/codegen_tuple. XXX: is that okay? */
             return _PyCompile_Error(c, loc,
-                "starred assignment target must be in a list or tuple");
+                "cel przypisania z gwiazdką musi być w liście lub krotce");
         default:
             return _PyCompile_Error(c, loc,
                 "can't use starred expression here");
@@ -5626,7 +5626,7 @@ codegen_augassign(compiler *c, stmt_ty s)
         break;
     default:
         PyErr_Format(PyExc_SystemError,
-            "invalid node type (%d) for augmented assignment",
+            "nieprawidłowy typ węzła (%d) dla przypisania złożonego",
             e->kind);
         return ERROR;
     }
@@ -5764,7 +5764,7 @@ codegen_annassign(compiler *c, stmt_ty s)
         break;
     default:
         PyErr_Format(PyExc_SystemError,
-                     "invalid node type (%d) for annotated assignment",
+                     "nieprawidłowy typ węzła (%d) dla przypisania z adnotacją",
                      targ->kind);
         return ERROR;
     }
@@ -5956,7 +5956,7 @@ static int
 codegen_error_duplicate_store(compiler *c, location loc, identifier n)
 {
     return _PyCompile_Error(c, loc,
-        "multiple assignments to name %R in pattern", n);
+        "wiele przypisań do nazwy %R we wzorcu", n);
 }
 
 // Duplicate the effect of 3.10's ROT_* instructions using SWAPs.
@@ -6011,7 +6011,7 @@ codegen_pattern_unpack_helper(compiler *c, location loc,
         }
         else if (elt->kind == MatchStar_kind) {
             return _PyCompile_Error(c, loc,
-                "multiple starred expressions in sequence pattern");
+                "wiele wyrażeń z gwiazdką we wzorcu sekwencji");
         }
     }
     if (!seen_star) {
@@ -6163,7 +6163,7 @@ codegen_pattern_class(compiler *c, pattern_ty p, pattern_context *pc)
         return _PyCompile_Error(c, LOC(p), e, nattrs, nkwd_patterns);
     }
     if (INT_MAX < nargs || INT_MAX < nargs + nattrs - 1) {
-        const char *e = "too many sub-patterns in class pattern %R";
+        const char *e = "za dużo podwzorców we wzorcu klasy %R";
         return _PyCompile_Error(c, LOC(p), e, p->v.MatchClass.cls);
     }
     if (nattrs) {
@@ -6227,7 +6227,7 @@ codegen_pattern_mapping_key(compiler *c, PyObject *seen, pattern_ty p, Py_ssize_
         int in_seen = PySet_Contains(seen, key->v.Constant.value);
         RETURN_IF_ERROR(in_seen);
         if (in_seen) {
-            const char *e = "mapping pattern checks duplicate key (%R)";
+            const char *e = "wzorzec mapowania sprawdza zduplikowany klucz (%R)";
             return _PyCompile_Error(c, LOC(p), e, key->v.Constant.value);
         }
         RETURN_IF_ERROR(PySet_Add(seen, key->v.Constant.value));
@@ -6275,7 +6275,7 @@ codegen_pattern_mapping(compiler *c, pattern_ty p,
         RETURN_IF_ERROR(jump_to_fail_pop(c, LOC(p), pc, POP_JUMP_IF_FALSE));
     }
     if (INT_MAX < size - 1) {
-        return _PyCompile_Error(c, LOC(p), "too many sub-patterns in mapping pattern");
+        return _PyCompile_Error(c, LOC(p), "za dużo podwzorców we wzorcu mapowania");
     }
     // Collect all of the keys into a tuple for MATCH_KEYS and
     // **rest. They can either be dotted names or literals:
@@ -6484,7 +6484,7 @@ codegen_pattern_or(compiler *c, pattern_ty p, pattern_context *pc)
     ADDOP(c, LOC(p), POP_TOP);
     return SUCCESS;
 diff:
-    _PyCompile_Error(c, LOC(p), "alternative patterns bind different names");
+    _PyCompile_Error(c, LOC(p), "alternatywne wzorce wiążą różne nazwy");
 error:
     PyMem_Free(old_pc.fail_pop);
     Py_DECREF(old_pc.stores);
@@ -6600,7 +6600,7 @@ codegen_pattern(compiler *c, pattern_ty p, pattern_context *pc)
     }
     // AST validator shouldn't let this happen, but if it does,
     // just fail, don't crash out of the interpreter
-    const char *e = "invalid match pattern node in AST (kind=%d)";
+    const char *e = "nieprawidłowy węzeł wzorca dopasowania w AST (kind=%d)";
     return _PyCompile_Error(c, LOC(p), e, p->kind);
 }
 

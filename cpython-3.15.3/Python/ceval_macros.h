@@ -402,11 +402,11 @@ static void dtrace_function_return(_PyInterpreterFrame *);
 #endif
 
 #define UNBOUNDLOCAL_ERROR_MSG \
-    "cannot access local variable '%s' where it is not associated with a value"
+    "nie można uzyskać dostępu do zmiennej lokalnej '%s', ponieważ nie jest ona powiązana z żadną wartością"
 #define UNBOUNDFREE_ERROR_MSG \
-    "cannot access free variable '%s' where it is not associated with a value" \
-    " in enclosing scope"
-#define NAME_ERROR_MSG "name '%.200s' is not defined"
+    "nie można uzyskać dostępu do zmiennej swobodnej '%s', ponieważ nie jest ona powiązana z żadną wartością" \
+    " w otaczającym zakresie"
+#define NAME_ERROR_MSG "nazwa '%.200s' nie jest zdefiniowana"
 
 // If a trace function sets a new f_lineno and
 // *then* raises, we use the destination when searching
@@ -632,7 +632,7 @@ gen_try_set_executing(PyGenObject *gen)
         double _divisor = ((PyFloatObject *)right_o)->ob_fval;           \
         if (_divisor == 0.0) {                                           \
             PyErr_SetString(PyExc_ZeroDivisionError,                     \
-                            "float division by zero");                   \
+                            "zmiennoprzecinkowe dzielenie przez zero");                   \
             _divop_err = 1;                                              \
             break;                                                       \
         }                                                                \

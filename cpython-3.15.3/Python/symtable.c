@@ -14,22 +14,22 @@
 
 /* error strings used for warnings */
 #define GLOBAL_PARAM \
-"name '%U' is parameter and global"
+"nazwa '%U' jest parametrem oraz zadeklarowana 'globalnie'"
 
 #define NONLOCAL_PARAM \
-"name '%U' is parameter and nonlocal"
+"nazwa '%U' jest parametrem oraz zadeklarowana 'nielokalnie'"
 
 #define GLOBAL_AFTER_ASSIGN \
-"name '%U' is assigned to before global declaration"
+"nazwa '%U' jest przypisana przed deklaracją 'globalnie'"
 
 #define NONLOCAL_AFTER_ASSIGN \
-"name '%U' is assigned to before nonlocal declaration"
+"nazwa '%U' jest przypisana przed deklaracją 'nielokalnie'"
 
 #define GLOBAL_AFTER_USE \
-"name '%U' is used prior to global declaration"
+"nazwa '%U' jest użyta przed deklaracją 'globalnie'"
 
 #define NONLOCAL_AFTER_USE \
-"name '%U' is used prior to nonlocal declaration"
+"nazwa '%U' jest użyta przed deklaracją 'nielokalnie'"
 
 #define GLOBAL_ANNOT \
 "annotated name '%U' can't be global"
@@ -40,37 +40,37 @@
 #define IMPORT_STAR_WARNING "import * only allowed at module level"
 
 #define NAMED_EXPR_COMP_IN_CLASS \
-"assignment expression within a comprehension cannot be used in a class body"
+"wyrażenie z przypisaniem wewnątrz wyrażenia składowego nie może być użyte w ciele klasy"
 
 #define NAMED_EXPR_COMP_IN_TYPEVAR_BOUND \
-"assignment expression within a comprehension cannot be used in a TypeVar bound"
+"wyrażenie z przypisaniem wewnątrz wyrażenia składowego nie może być użyte w ograniczeniu TypeVar"
 
 #define NAMED_EXPR_COMP_IN_TYPEALIAS \
-"assignment expression within a comprehension cannot be used in a type alias"
+"wyrażenie z przypisaniem wewnątrz wyrażenia składowego nie może być użyte w aliasie typu"
 
 #define NAMED_EXPR_COMP_IN_TYPEPARAM \
-"assignment expression within a comprehension cannot be used within the definition of a generic"
+"wyrażenie z przypisaniem wewnątrz wyrażenia składowego nie może być użyte w definicji typu generycznego"
 
 #define NAMED_EXPR_COMP_CONFLICT \
-"assignment expression cannot rebind comprehension iteration variable '%U'"
+"wyrażenie z przypisaniem nie może ponownie wiązać zmiennej iteracji wyrażenia składowego '%U'"
 
 #define NAMED_EXPR_COMP_INNER_LOOP_CONFLICT \
-"comprehension inner loop cannot rebind assignment expression target '%U'"
+"wewnętrzna pętla wyrażenia składowego nie może ponownie wiązać celu wyrażenia z przypisaniem '%U'"
 
 #define NAMED_EXPR_COMP_ITER_EXPR \
-"assignment expression cannot be used in a comprehension iterable expression"
+"wyrażenia z przypisaniem nie można użyć w wyrażeniu iterowalnym wyrażenia składowego"
 
 #define ANNOTATION_NOT_ALLOWED \
-"%s cannot be used within an annotation"
+"%s nie może być użyte w adnotacji"
 
 #define EXPR_NOT_ALLOWED_IN_TYPE_VARIABLE \
-"%s cannot be used within %s"
+"%s nie może być użyte w %s"
 
 #define EXPR_NOT_ALLOWED_IN_TYPE_ALIAS \
-"%s cannot be used within a type alias"
+"%s nie może być użyte w aliasie typu"
 
 #define EXPR_NOT_ALLOWED_IN_TYPE_PARAMETERS \
-"%s cannot be used within the definition of a generic"
+"%s nie może być użyte w definicji typu generycznego"
 
 #define DUPLICATE_TYPE_PARAM \
 "duplicate type parameter '%U'"
@@ -511,7 +511,7 @@ _PySymtable_Lookup(struct symtable *st, void *key)
         return NULL;
     if (PyDict_GetItemRef(st->st_blocks, k, &v) == 0) {
         PyErr_SetString(PyExc_KeyError,
-                        "unknown symbol table entry");
+                        "nieznany wpis tablicy symboli");
     }
     Py_DECREF(k);
 
@@ -548,7 +548,7 @@ _PyST_GetSymbol(PySTEntryObject *ste, PyObject *name)
     Py_DECREF(v);
     if (symbol < 0) {
         if (!PyErr_Occurred()) {
-            PyErr_SetString(PyExc_SystemError, "invalid symbol");
+            PyErr_SetString(PyExc_SystemError, "nieprawidłowy symbol");
         }
         return -1;
     }
@@ -596,7 +596,7 @@ error_at_directive(PySTEntryObject *ste, PyObject *name)
         }
     }
     PyErr_SetString(PyExc_RuntimeError,
-                    "BUG: internal directive bookkeeping broken");
+                    "BŁĄD: wewnętrzna evidencja dyrektyw uszkodzona");
     return 0;
 }
 
@@ -674,7 +674,7 @@ analyze_name(PySTEntryObject *ste, PyObject *scopes, PyObject *name, long flags,
     if (flags & DEF_GLOBAL) {
         if (flags & DEF_NONLOCAL) {
             PyErr_Format(PyExc_SyntaxError,
-                         "name '%U' is nonlocal and global",
+                         "nazwa '%U' jest jednocześnie 'nielokalnie' i 'globalnie'",
                          name);
             return error_at_directive(ste, name);
         }
@@ -688,7 +688,7 @@ analyze_name(PySTEntryObject *ste, PyObject *scopes, PyObject *name, long flags,
     if (flags & DEF_NONLOCAL) {
         if (!bound) {
             PyErr_Format(PyExc_SyntaxError,
-                         "nonlocal declaration not allowed at module level");
+                         "deklaracja 'nielokalnie' niedozwolona na poziomie modułu");
             return error_at_directive(ste, name);
         }
         contains = PySet_Contains(bound, name);
@@ -697,7 +697,7 @@ analyze_name(PySTEntryObject *ste, PyObject *scopes, PyObject *name, long flags,
         }
         if (!contains) {
             PyErr_Format(PyExc_SyntaxError,
-                         "no binding for nonlocal '%U' found",
+                         "nie znaleziono powiązania dla 'nielokalnie %U'",
                          name);
 
             return error_at_directive(ste, name);
@@ -708,7 +708,7 @@ analyze_name(PySTEntryObject *ste, PyObject *scopes, PyObject *name, long flags,
         }
         if (contains) {
             PyErr_Format(PyExc_SyntaxError,
-                         "nonlocal binding not allowed for type parameter '%U'",
+                         "powiązanie 'nielokalnie' niedozwolone dla parametru typu '%U'",
                          name);
             return error_at_directive(ste, name);
         }
@@ -1624,12 +1624,12 @@ check_name(struct symtable *st, PyObject *name, _Py_SourceLocation loc,
            expr_context_ty ctx)
 {
     if (ctx == Store && _PyUnicode_EqualToASCIIString(name, "__debug__")) {
-        PyErr_SetString(PyExc_SyntaxError, "cannot assign to __debug__");
+        PyErr_SetString(PyExc_SyntaxError, "nie można przypisać do __debug__");
         SET_ERROR_LOCATION(st->st_filename, loc);
         return 0;
     }
     if (ctx == Del && _PyUnicode_EqualToASCIIString(name, "__debug__")) {
-        PyErr_SetString(PyExc_SyntaxError, "cannot delete __debug__");
+        PyErr_SetString(PyExc_SyntaxError, "nie można usunąć __debug__");
         SET_ERROR_LOCATION(st->st_filename, loc);
         return 0;
     }
@@ -1861,8 +1861,8 @@ check_import_from(struct symtable *st, stmt_ty s)
          ((s->lineno == fut.end_lineno) && (s->col_offset > fut.end_col_offset))))
     {
         PyErr_SetString(PyExc_SyntaxError,
-                        "from __future__ imports must occur "
-                        "at the beginning of the file");
+                        "importy z __future__ muszą występować "
+                        "na początku pliku");
         SET_ERROR_LOCATION(st->st_filename, LOCATION(s));
         return 0;
     }
@@ -1876,7 +1876,7 @@ check_lazy_import_context(struct symtable *st, stmt_ty s,
     // Check if inside try/except block.
     if (st->st_cur->ste_in_try_block) {
         PyErr_Format(PyExc_SyntaxError,
-                     "lazy %s not allowed inside try/except blocks",
+                     "leniwe %s niedozwolone wewnątrz bloków spróbuj/wyjąwszy",
                      import_type);
         SET_ERROR_LOCATION(st->st_filename, LOCATION(s));
         return 0;
@@ -1885,7 +1885,7 @@ check_lazy_import_context(struct symtable *st, stmt_ty s,
     // Check if inside function scope.
     if (st->st_cur->ste_type == FunctionBlock) {
         PyErr_Format(PyExc_SyntaxError,
-                     "lazy %s not allowed inside functions", import_type);
+                     "leniwe %s niedozwolone wewnątrz funkcji", import_type);
         SET_ERROR_LOCATION(st->st_filename, LOCATION(s));
         return 0;
     }
@@ -1893,7 +1893,7 @@ check_lazy_import_context(struct symtable *st, stmt_ty s,
     // Check if inside class scope.
     if (st->st_cur->ste_type == ClassBlock) {
         PyErr_Format(PyExc_SyntaxError,
-                     "lazy %s not allowed inside classes", import_type);
+                     "leniwe %s niedozwolone wewnątrz klas", import_type);
         SET_ERROR_LOCATION(st->st_filename, LOCATION(s));
         return 0;
     }
@@ -2216,7 +2216,7 @@ symtable_visit_stmt(struct symtable *st, stmt_ty s)
                 if (alias->name &&
                         _PyUnicode_EqualToASCIIString(alias->name, "*")) {
                     PyErr_SetString(PyExc_SyntaxError,
-                                    "lazy from ... import * is not allowed");
+                                    "leniwe od ... importuj * niedozwolone");
                     SET_ERROR_LOCATION(st->st_filename, LOCATION(s));
                     return 0;
                 }
@@ -2600,13 +2600,13 @@ symtable_visit_expr(struct symtable *st, expr_ty e)
         if (!allows_top_level_await(st)) {
             if (!_PyST_IsFunctionLike(st->st_cur)) {
                 PyErr_SetString(PyExc_SyntaxError,
-                                "'await' outside function");
+                                "'czekaj' poza funkcją");
                 SET_ERROR_LOCATION(st->st_filename, LOCATION(e));
                 return 0;
             }
             if (!IS_ASYNC_DEF(st) && st->st_cur->ste_comprehension == NoComprehension) {
                 PyErr_SetString(PyExc_SyntaxError,
-                                "'await' outside async function");
+                                "'czekaj' poza funkcją asynchroniczną");
                 SET_ERROR_LOCATION(st->st_filename, LOCATION(e));
                 return 0;
             }
@@ -3244,7 +3244,7 @@ static int
 symtable_raise_if_comprehension_block(struct symtable *st, expr_ty e) {
     _Py_comprehension_ty type = st->st_cur->ste_comprehension;
     PyErr_SetString(PyExc_SyntaxError,
-            (type == ListComprehension) ? "'yield' inside list comprehension" :
+            (type == ListComprehension) ? "'wydaj' wewnątrz wyrażenia składowego listy" :
             (type == SetComprehension) ? "'yield' inside set comprehension" :
             (type == DictComprehension) ? "'yield' inside dict comprehension" :
             "'yield' inside generator expression");
@@ -3368,7 +3368,7 @@ _Py_Mangle(PyObject *privateobj, PyObject *ident)
 
     if (nlen + (plen - ipriv) >= PY_SSIZE_T_MAX - 1) {
         PyErr_SetString(PyExc_OverflowError,
-                        "private identifier too large to be mangled");
+                        "prywatny identyfikator za duży, aby podlegać maskowaniu");
         return NULL;
     }
 

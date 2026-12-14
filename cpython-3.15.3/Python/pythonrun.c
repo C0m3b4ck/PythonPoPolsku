@@ -306,7 +306,7 @@ static int
 _PyRun_InteractiveOne(FILE *fp, PyObject *filename, PyCompilerFlags *flags)
 {
     if (!PyUnicode_Check(filename)) {
-        PyErr_Format(PyExc_TypeError, "expect str for filename, got %T",
+        PyErr_Format(PyExc_TypeError, "oczekiwano tekstu dla filename, otrzymano %T",
                      filename);
         return -1;
     }
@@ -756,7 +756,7 @@ _PyErr_PrintEx(PyThreadState *tstate, int set_sys_last_vars)
         }
     }
     else {
-        PySys_WriteStderr("sys.excepthook is missing\n");
+        PySys_WriteStderr("brakuje sys.excepthook\n");
         PyErr_DisplayException(exc);
     }
 
@@ -1247,7 +1247,7 @@ check_start(int start)
     {
         return 0;
     }
-    PyErr_SetString(PyExc_ValueError, "invalid start argument");
+    PyErr_SetString(PyExc_ValueError, "nieprawidłowy argument start");
     return -1;
 }
 
@@ -1387,7 +1387,7 @@ run_eval_code_obj(PyThreadState *tstate, PyCodeObject *co, PyObject *globals, Py
     /* Set globals['__builtins__'] if it doesn't exist */
     if (!globals || !PyAnyDict_Check(globals)) {
         PyErr_SetString(PyExc_SystemError,
-                        "globals must be a real dict or a real frozendict");
+                        "globals musi być prawdziwym słownikiem lub prawdziwym frozendict");
         return NULL;
     }
     int has_builtins = PyDict_ContainsString(globals, "__builtins__");
@@ -1479,7 +1479,7 @@ run_mod(mod_ty mod, PyObject *filename, PyObject *globals, PyObject *locals,
             Py_DECREF(co);
             Py_DECREF(interactive_filename);
             Py_DECREF(print_tb_func);
-            PyErr_SetString(PyExc_ValueError, "linecache._register_code is not callable");
+            PyErr_SetString(PyExc_ValueError, "linecache._register_code nie jest wywoływalny");
             return NULL;
         }
 
@@ -1524,7 +1524,7 @@ run_pyc_file(FILE *fp, PyObject *globals, PyObject *locals,
     if (magic != PyImport_GetMagicNumber()) {
         if (!PyErr_Occurred())
             PyErr_SetString(PyExc_RuntimeError,
-                       "Bad magic number in .pyc file");
+                       "nieprawidłowa liczba magiczna w pliku .pyc");
         goto error;
     }
     /* Skip the rest of the header. */
@@ -1538,7 +1538,7 @@ run_pyc_file(FILE *fp, PyObject *globals, PyObject *locals,
     if (v == NULL || !PyCode_Check(v)) {
         Py_XDECREF(v);
         PyErr_SetString(PyExc_RuntimeError,
-                   "Bad code object in .pyc file");
+                   "nieprawidłowy obiekt kodu w pliku .pyc");
         goto error;
     }
     fclose(fp);
@@ -1664,14 +1664,14 @@ _Py_SourceAsString(PyObject *cmd, const char *funcname, const char *what, PyComp
     }
     else {
         PyErr_Format(PyExc_TypeError,
-            "%s() arg 1 must be a %s object",
+            "%s() argument 1 musi być obiektem %s",
             funcname, what);
         return NULL;
     }
 
     if (strlen(str) != (size_t)size) {
         PyErr_SetString(PyExc_SyntaxError,
-            "source code string cannot contain null bytes");
+            "tekst kodu źródłowego nie może zawierać bajtów null");
         Py_CLEAR(*cmd_copy);
         return NULL;
     }

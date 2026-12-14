@@ -293,7 +293,7 @@ PyUnstable_ThreadState_SetStackProtection(PyThreadState *tstate,
 {
     if (stack_size < _PyOS_MIN_STACK_SIZE) {
         PyErr_Format(PyExc_ValueError,
-                     "stack_size must be at least %zu bytes",
+                     "stack_size musi wynosić co najmniej %zu bajtów",
                      _PyOS_MIN_STACK_SIZE);
         return -1;
     }
@@ -355,7 +355,7 @@ _Py_CheckRecursiveCall(PyThreadState *tstate, const char *where)
 #endif
         tstate->recursion_headroom++;
         _PyErr_Format(tstate, PyExc_RecursionError,
-                    "Stack overflow (used %d kB)%s",
+                    "przepełnienie stosu (użyto %d kB)%s",
                     kbytes_used,
                     where);
         tstate->recursion_headroom--;
@@ -508,7 +508,7 @@ _PyEval_MatchKeys(PyThreadState *tstate, PyObject *map, PyObject *keys)
             if (!_PyErr_Occurred(tstate)) {
                 // Seen it before!
                 _PyErr_Format(tstate, PyExc_ValueError,
-                              "mapping pattern checks duplicate key (%R)", key);
+                              "wzorzec mapowania sprawdza zduplikowany klucz (%R)", key);
             }
             goto fail;
         }
@@ -583,7 +583,7 @@ _PyEval_MatchClass(PyThreadState *tstate, PyObject *subject, PyObject *type,
                    Py_ssize_t nargs, PyObject *kwargs)
 {
     if (!PyType_Check(type)) {
-        const char *e = "class pattern must refer to a class";
+        const char *e = "wzorzec klasy musi odnosić się do klasy";
         _PyErr_Format(tstate, PyExc_TypeError, e);
         return NULL;
     }
@@ -624,7 +624,7 @@ _PyEval_MatchClass(PyThreadState *tstate, PyObject *subject, PyObject *type,
         }
         if (match_args) {
             if (!PyTuple_CheckExact(match_args)) {
-                const char *e = "%s.__match_args__ must be a tuple (got %s)";
+                const char *e = "%s.__match_args__ musi być krotką (otrzymano %s)";
                 _PyErr_Format(tstate, PyExc_TypeError, e,
                               ((PyTypeObject *)type)->tp_name,
                               Py_TYPE(match_args)->tp_name);
@@ -1044,7 +1044,7 @@ _Py_assert_within_stack_bounds(
     }
     int size = _PyFrame_GetCode(frame)->co_stacksize;
     if (level > size) {
-        printf("Stack overflow (depth = %d) at %s:%d\n", level, filename, lineno);
+        printf("Przepełnienie stosu (głębokość = %d) w %s:%d\n", level, filename, lineno);
         fflush(stdout);
         abort();
     }
@@ -1064,7 +1064,7 @@ int _Py_CheckRecursiveCallPy(
         if (tstate->py_recursion_remaining <= 0) {
             tstate->recursion_headroom++;
             _PyErr_Format(tstate, PyExc_RecursionError,
-                        "maximum recursion depth exceeded");
+                        "przekroczono maksymalną głębokość rekurencji");
             tstate->recursion_headroom--;
             return -1;
         }
@@ -1598,11 +1598,10 @@ format_missing(PyThreadState *tstate, const char *kind,
     if (name_str == NULL)
         return;
     _PyErr_Format(tstate, PyExc_TypeError,
-                  "%U() missing %zd required %s argument%s: %U",
+                  "%U() brakuje %zd wymaganych argumentów %s: %U",
                   qualname,
                   len,
                   kind,
-                  len == 1 ? "" : "s",
                   name_str);
     Py_DECREF(name_str);
 }
@@ -1615,7 +1614,7 @@ missing_arguments(PyThreadState *tstate, PyCodeObject *co,
     Py_ssize_t i, j = 0;
     Py_ssize_t start, end;
     int positional = (defcount != -1);
-    const char *kind = positional ? "positional" : "keyword-only";
+    const char *kind = positional ? "pozycyjnych" : "tylko-nazwanych";
     PyObject *missing_names;
 
     /* Compute the names of the arguments that are missing. */
@@ -1651,7 +1650,6 @@ too_many_positional(PyThreadState *tstate, PyCodeObject *co,
                     Py_ssize_t given, PyObject *defaults,
                     _PyStackRef *localsplus, PyObject *qualname)
 {
-    int plural;
     Py_ssize_t kwonly_given = 0;
     Py_ssize_t i;
     PyObject *sig, *kwonly_sig;
@@ -1667,21 +1665,16 @@ too_many_positional(PyThreadState *tstate, PyCodeObject *co,
     Py_ssize_t defcount = defaults == NULL ? 0 : PyTuple_GET_SIZE(defaults);
     if (defcount) {
         Py_ssize_t atleast = co_argcount - defcount;
-        plural = 1;
-        sig = PyUnicode_FromFormat("from %zd to %zd", atleast, co_argcount);
+        sig = PyUnicode_FromFormat("od %zd do %zd", atleast, co_argcount);
     }
     else {
-        plural = (co_argcount != 1);
         sig = PyUnicode_FromFormat("%zd", co_argcount);
     }
     if (sig == NULL)
         return;
     if (kwonly_given) {
-        const char *format = " positional argument%s (and %zd keyword-only argument%s)";
-        kwonly_sig = PyUnicode_FromFormat(format,
-                                          given != 1 ? "s" : "",
-                                          kwonly_given,
-                                          kwonly_given != 1 ? "s" : "");
+        const char *format = " argumentów pozycyjnych (i %zd argumentów tylko-nazwanych)";
+        kwonly_sig = PyUnicode_FromFormat(format, kwonly_given);
         if (kwonly_sig == NULL) {
             Py_DECREF(sig);
             return;
@@ -1693,13 +1686,11 @@ too_many_positional(PyThreadState *tstate, PyCodeObject *co,
         assert(kwonly_sig != NULL);
     }
     _PyErr_Format(tstate, PyExc_TypeError,
-                  "%U() takes %U positional argument%s but %zd%U %s given",
+                  "%U() przyjmuje %U argumentów pozycyjnych, ale podano %zd%U",
                   qualname,
                   sig,
-                  plural ? "s" : "",
                   given,
-                  kwonly_sig,
-                  given == 1 && !kwonly_given ? "was" : "were");
+                  kwonly_sig);
     Py_DECREF(sig);
     Py_DECREF(kwonly_sig);
 }
@@ -1846,7 +1837,7 @@ initialize_locals(PyThreadState *tstate, PyFunctionObject *func,
 
             if (keyword == NULL || !PyUnicode_Check(keyword)) {
                 _PyErr_Format(tstate, PyExc_TypeError,
-                              "%U() keywords must be strings",
+                              "argumenty nazwane funkcji %U muszą być tekstami",
                               FT_ATOMIC_LOAD_PTR_ACQUIRE(func->func_qualname));
                 goto kw_fail;
             }
@@ -1903,12 +1894,12 @@ initialize_locals(PyThreadState *tstate, PyFunctionObject *func,
                 PyObject *qualname = FT_ATOMIC_LOAD_PTR_ACQUIRE(func->func_qualname);
                 if (suggestion_keyword) {
                     _PyErr_Format(tstate, PyExc_TypeError,
-                                "%U() got an unexpected keyword argument '%S'. Did you mean '%S'?",
+                                "%U() otrzymał nieoczekiwany argument nazwany '%S'. Czy chodziło o '%S'?",
                                 qualname, keyword, suggestion_keyword);
                     Py_DECREF(suggestion_keyword);
                 } else {
                     _PyErr_Format(tstate, PyExc_TypeError,
-                                "%U() got an unexpected keyword argument '%S'",
+                                "%U() otrzymał nieoczekiwany argument nazwany '%S'",
                                 qualname, keyword);
                 }
 
@@ -1930,7 +1921,7 @@ initialize_locals(PyThreadState *tstate, PyFunctionObject *func,
         kw_found:
             if (PyStackRef_AsPyObjectBorrow(localsplus[j]) != NULL) {
                 _PyErr_Format(tstate, PyExc_TypeError,
-                              "%U() got multiple values for argument '%S'",
+                              "%U() otrzymał wiele wartości dla argumentu '%S'",
                               FT_ATOMIC_LOAD_PTR_ACQUIRE(func->func_qualname),
                               keyword);
                 goto kw_fail;
@@ -2408,7 +2399,7 @@ _PyEval_UnpackIterableStackRef(PyThreadState *tstate, PyObject *v,
             Py_TYPE(v)->tp_iter == NULL && !PySequence_Check(v))
         {
             _PyErr_Format(tstate, PyExc_TypeError,
-                          "cannot unpack non-iterable %.200s object",
+                          "nie można rozpakować obiektu %.200s, który nie jest iterowalny",
                           Py_TYPE(v)->tp_name);
         }
         return 0;
@@ -2453,13 +2444,13 @@ _PyEval_UnpackIterableStackRef(PyThreadState *tstate, PyObject *v,
             ll = PyDict_CheckExact(v) ? PyDict_Size(v) : Py_SIZE(v);
             if (ll > argcnt) {
                 _PyErr_Format(tstate, PyExc_ValueError,
-                              "too many values to unpack (expected %d, got %zd)",
+                              "za dużo wartości do rozpakowania (oczekiwano %d, otrzymano %zd)",
                               argcnt, ll);
                 goto Error;
             }
         }
         _PyErr_Format(tstate, PyExc_ValueError,
-                      "too many values to unpack (expected %d)",
+                      "za dużo wartości do rozpakowania (oczekiwano %d)",
                       argcnt);
         goto Error;
     }
@@ -2473,7 +2464,7 @@ _PyEval_UnpackIterableStackRef(PyThreadState *tstate, PyObject *v,
     ll = PyList_GET_SIZE(l);
     if (ll < argcntafter) {
         _PyErr_Format(tstate, PyExc_ValueError,
-            "not enough values to unpack (expected at least %d, got %zd)",
+            "za mało wartości do rozpakowania (oczekiwano co najmniej %d, otrzymano %zd)",
             argcnt + argcntafter, argcnt + ll);
         goto Error;
     }
@@ -2590,7 +2581,7 @@ _PyEval_SetCoroutineOriginTrackingDepth(int depth)
 {
     PyThreadState *tstate = _PyThreadState_GET();
     if (depth < 0) {
-        _PyErr_SetString(tstate, PyExc_ValueError, "depth must be >= 0");
+        _PyErr_SetString(tstate, PyExc_ValueError, "depth musi być >= 0");
         return -1;
     }
     tstate->coroutine_origin_tracking_depth = depth;
@@ -2717,7 +2708,7 @@ PyEval_GetLocals(void)
     PyThreadState *tstate = _PyThreadState_GET();
      _PyInterpreterFrame *current_frame = _PyThreadState_GetFrame(tstate);
     if (current_frame == NULL) {
-        _PyErr_SetString(tstate, PyExc_SystemError, "frame does not exist");
+        _PyErr_SetString(tstate, PyExc_SystemError, "ramka nie istnieje");
         return NULL;
     }
 
@@ -2766,7 +2757,7 @@ _PyEval_GetFrameLocals(void)
     PyThreadState *tstate = _PyThreadState_GET();
      _PyInterpreterFrame *current_frame = _PyThreadState_GetFrame(tstate);
     if (current_frame == NULL) {
-        _PyErr_SetString(tstate, PyExc_SystemError, "frame does not exist");
+        _PyErr_SetString(tstate, PyExc_SystemError, "ramka nie istnieje");
         return NULL;
     }
 
@@ -2858,7 +2849,7 @@ set_globals_builtins(PyObject *globals, PyObject *builtins)
         if (PyObject_SetItem(globals, &_Py_ID(__builtins__), builtins) < 0) {
             if (PyFrozenDict_Check(globals)) {
                 PyErr_SetString(PyExc_TypeError,
-                                "cannot assign __builtins__ to frozendict globals");
+                                "nie można przypisać __builtins__ do globals typu frozendict");
             }
             return -1;
         }
@@ -3049,8 +3040,8 @@ _PyEval_SliceIndexNotNone(PyObject *v, Py_ssize_t *pi)
     }
     else {
         _PyErr_SetString(tstate, PyExc_TypeError,
-                         "slice indices must be integers or "
-                         "have an __index__ method");
+                         "indeksy wycinka muszą być liczbami całkowitymi lub "
+                         "posiadać metodę __index__");
         return 0;
     }
     *pi = x;
@@ -3088,7 +3079,7 @@ _PyEval_ImportName(PyThreadState *tstate, PyObject *builtins,
         return NULL;
     }
     if (import_func == NULL) {
-        _PyErr_SetString(tstate, PyExc_ImportError, "__import__ not found");
+        _PyErr_SetString(tstate, PyExc_ImportError, "nie znaleziono __import__");
         return NULL;
     }
 
@@ -3215,7 +3206,7 @@ _PyEval_LazyImportName(PyThreadState *tstate, PyObject *builtins,
     if (lazy_import_func == NULL) {
         assert(!PyErr_Occurred());
         _PyErr_SetString(tstate, PyExc_ImportError,
-                         "__lazy_import__ not found");
+                         "nie znaleziono __lazy_import__");
         goto error;
     }
 
@@ -3294,7 +3285,7 @@ _PyEval_ImportFrom(PyThreadState *tstate, PyObject *v, PyObject *name)
     }
     if (spec == NULL) {
         errmsg = PyUnicode_FromFormat(
-            "cannot import name %R from %R (unknown location)",
+            "nie można zaimportować nazwy %R z %R (nieznana lokalizacja)",
             name, mod_name_or_unknown
         );
         goto done_with_errmsg;
@@ -3389,7 +3380,7 @@ _PyEval_ImportFrom(PyThreadState *tstate, PyObject *v, PyObject *name)
             }
             else {
                 errmsg = PyUnicode_FromFormat(
-                    "cannot import name %R from %R (unknown location)",
+                    "nie można zaimportować nazwy %R z %R (nieznana lokalizacja)",
                     name, mod_name_or_unknown
                 );
             }
@@ -3483,7 +3474,7 @@ _Py_Check_ArgsIterable(PyThreadState *tstate, PyObject *func, PyObject *args)
 {
     if (Py_TYPE(args)->tp_iter == NULL && !PySequence_Check(args)) {
         _PyErr_Format(tstate, PyExc_TypeError,
-                      "Value after * must be an iterable, not %.200s",
+                      "wartość po * musi być iterowalna, nie %.200s",
                       Py_TYPE(args)->tp_name);
         return -1;
     }
@@ -3497,7 +3488,7 @@ _PyEval_FormatKwargsError(PyThreadState *tstate, PyObject *func, PyObject *kwarg
         PyObject *funcstr = _PyObject_FunctionStr(func);
         _PyErr_Format(
             tstate, PyExc_TypeError,
-            "%V got multiple values for keyword argument '%S'",
+            "%V otrzymał wiele wartości dla argumentu nazwanego '%S'",
             funcstr, "function", dupkey);
         Py_XDECREF(funcstr);
         return;
@@ -3514,7 +3505,7 @@ _PyEval_FormatKwargsError(PyThreadState *tstate, PyObject *func, PyObject *kwarg
         if (has_keys == 0) {
             _PyErr_Format(
                 tstate, PyExc_TypeError,
-                "Value after ** must be a mapping, not %T",
+                "wartość po ** musi być mapowaniem, nie %T",
                 kwargs);
             Py_DECREF(exc);
         }
@@ -3739,7 +3730,7 @@ _PyEval_GetAwaitable(PyObject *iterable, int oparg)
             /* `iter` is a coroutine object that is being awaited. */
             Py_CLEAR(iter);
             _PyErr_SetString(PyThreadState_GET(), PyExc_RuntimeError,
-                             "coroutine is being awaited already");
+                             "ta korutyna jest już oczekiwana");
         }
     }
     return iter;
@@ -3752,7 +3743,7 @@ _PyEval_LoadName(PyThreadState *tstate, _PyInterpreterFrame *frame, PyObject *na
     PyObject *namespace = frame->f_locals;
     if (namespace == NULL) {
         _PyErr_SetString(tstate, PyExc_SystemError,
-                            "no locals found");
+                            "nie znaleziono zmiennych lokalnych");
         return NULL;
     }
     if (PyMapping_GetOptionalItem(namespace, name, &value) < 0) {
@@ -3843,6 +3834,6 @@ _PyEval_SpecialMethodCanSuggest(PyObject *self, int oparg)
                    && type_has_special_method(type, &_Py_ID(__exit__));
         }
         default:
-            Py_FatalError("unsupported special method");
+            Py_FatalError("nieobsługiwana metoda specjalna");
     }
 }

@@ -62,7 +62,7 @@ update_bases(PyObject *bases, PyObject *const *args, Py_ssize_t nargs)
         }
         if (!PyTuple_Check(new_base)) {
             PyErr_SetString(PyExc_TypeError,
-                            "__mro_entries__ must return a tuple");
+                            "__mro_entries__ musi zwrócić krotkę");
             Py_DECREF(new_base);
             goto error;
         }
@@ -109,19 +109,19 @@ builtin___build_class__(PyObject *self, PyObject *const *args, Py_ssize_t nargs,
 
     if (nargs < 2) {
         PyErr_SetString(PyExc_TypeError,
-                        "__build_class__: not enough arguments");
+                        "__build_class__: za mało argumentów");
         return NULL;
     }
     func = args[0];   /* Better be callable */
     if (!PyFunction_Check(func)) {
         PyErr_SetString(PyExc_TypeError,
-                        "__build_class__: func must be a function");
+                        "__build_class__: func musi być funkcją");
         return NULL;
     }
     name = args[1];
     if (!PyUnicode_Check(name)) {
         PyErr_SetString(PyExc_TypeError,
-                        "__build_class__: name is not a string");
+                        "__build_class__: nazwa nie jest tekstem");
         return NULL;
     }
     orig_bases = PyTuple_FromArray(args + 2, nargs - 2);
@@ -196,7 +196,7 @@ builtin___build_class__(PyObject *self, PyObject *const *args, Py_ssize_t nargs,
     }
     if (!PyMapping_Check(ns)) {
         PyErr_Format(PyExc_TypeError,
-                     "%.200s.__prepare__() must return a mapping, not %.200s",
+                     "%.200s.__prepare__() musi zwrócić mapowanie, nie %.200s",
                      isclass ? ((PyTypeObject *)meta)->tp_name : "<metaclass>",
                      Py_TYPE(ns)->tp_name);
         goto error;
@@ -326,7 +326,7 @@ builtin___lazy_import___impl(PyObject *module, PyObject *name,
 
     if (!PyDict_Check(globals)) {
         PyErr_Format(PyExc_TypeError,
-                     "expect dict for globals, got %T", globals);
+                     "oczekiwano słownika dla globals, otrzymano %T", globals);
         return NULL;
     }
 
@@ -343,7 +343,7 @@ builtin___lazy_import___impl(PyObject *module, PyObject *name,
         if (builtins_dict == NULL) {
             Py_DECREF(builtins);
             PyErr_SetString(PyExc_AttributeError,
-                            "builtins module has no dict");
+                            "moduł builtins nie ma słownika");
             return NULL;
         }
         Py_SETREF(builtins, builtins_dict);
@@ -863,14 +863,14 @@ builtin_compile_impl(PyObject *module, PyObject *source, PyObject *filename,
         ~(PyCF_MASK | PyCF_MASK_OBSOLETE | PyCF_COMPILE_MASK))
     {
         PyErr_SetString(PyExc_ValueError,
-                        "compile(): unrecognised flags");
+                        "compile(): nierozpoznane flagi");
         goto error;
     }
     /* XXX Warn if (supplied_flags & PyCF_MASK_OBSOLETE) != 0? */
 
     if (optimize < -1 || optimize > 2) {
         PyErr_SetString(PyExc_ValueError,
-                        "compile(): invalid optimize value");
+                        "compile(): nieprawidłowa wartość optimize");
         goto error;
     }
     if (modname == Py_None) {
@@ -878,7 +878,7 @@ builtin_compile_impl(PyObject *module, PyObject *source, PyObject *filename,
     }
     else if (!PyUnicode_Check(modname)) {
         PyErr_Format(PyExc_TypeError,
-                     "compile() argument 'module' must be str or None, not %T",
+                     "argument 'module' funkcji compile() musi być tekstem lub None, nie %T",
                      modname);
         goto error;
     }
@@ -896,7 +896,7 @@ builtin_compile_impl(PyObject *module, PyObject *source, PyObject *filename,
     else if (strcmp(mode, "func_type") == 0) {
         if (!(flags & PyCF_ONLY_AST)) {
             PyErr_SetString(PyExc_ValueError,
-                            "compile() mode 'func_type' requires flag PyCF_ONLY_AST");
+                            "tryb 'func_type' funkcji compile() wymaga flagi PyCF_ONLY_AST");
             goto error;
         }
         compile_mode = 3;
@@ -904,9 +904,9 @@ builtin_compile_impl(PyObject *module, PyObject *source, PyObject *filename,
     else {
         const char *msg;
         if (flags & PyCF_ONLY_AST)
-            msg = "compile() mode must be 'exec', 'eval', 'single' or 'func_type'";
+            msg = "tryb compile() musi mieć wartość 'exec', 'eval', 'single' lub 'func_type'";
         else
-            msg = "compile() mode must be 'exec', 'eval' or 'single'";
+            msg = "tryb compile() musi mieć wartość 'exec', 'eval' lub 'single'";
         PyErr_SetString(PyExc_ValueError, msg);
         goto error;
     }
@@ -1047,14 +1047,14 @@ builtin_eval_impl(PyObject *module, PyObject *source, PyObject *globals,
     const char *str;
 
     if (locals != Py_None && !PyMapping_Check(locals)) {
-        PyErr_SetString(PyExc_TypeError, "locals must be a mapping");
+        PyErr_SetString(PyExc_TypeError, "locals musi być mapowaniem");
         return NULL;
     }
     if (globals != Py_None && !PyAnyDict_Check(globals)) {
         PyErr_SetString(PyExc_TypeError, PyMapping_Check(globals) ?
             "globals must be a real dict or a frozendict; "
             "try eval(expr, {}, mapping)"
-            : "globals must be a dict or a frozendict");
+            : "globals musi być słownikiem lub frozendict");
         return NULL;
     }
 
@@ -1107,7 +1107,7 @@ builtin_eval_impl(PyObject *module, PyObject *source, PyObject *globals,
 
         if (PyCode_GetNumFree((PyCodeObject *)source) > 0) {
             PyErr_SetString(PyExc_TypeError,
-                "code object passed to eval() may not contain free variables");
+                "obiekt kodu przekazany do eval() nie może zawierać zmiennych swobodnych");
             goto error;
         }
         result = PyEval_EvalCode(source, globals, locals);
@@ -1186,7 +1186,7 @@ builtin_exec_impl(PyObject *module, PyObject *source, PyObject *globals,
         if (globals == NULL) {
             if (!_PyErr_Occurred(tstate)) {
                 PyErr_SetString(PyExc_SystemError,
-                                "globals and locals cannot be NULL");
+                                "globals i locals nie mogą być NULL");
             }
             goto error;
         }
@@ -1210,13 +1210,13 @@ builtin_exec_impl(PyObject *module, PyObject *source, PyObject *globals,
 
     if (!PyAnyDict_Check(globals)) {
         PyErr_Format(PyExc_TypeError,
-                     "exec() globals must be a dict or a frozendict, not %T",
+                     "exec() globals musi być słownikiem lub frozendict, nie %T",
                      globals);
         goto error;
     }
     if (!PyMapping_Check(locals)) {
         PyErr_Format(PyExc_TypeError,
-            "locals must be a mapping or None, not %.100s",
+            "locals musi być mapowaniem lub None, nie %.100s",
             Py_TYPE(locals)->tp_name);
         goto error;
     }
@@ -1234,7 +1234,7 @@ builtin_exec_impl(PyObject *module, PyObject *source, PyObject *globals,
         if (num_free == 0) {
             if (closure) {
                 PyErr_SetString(PyExc_TypeError,
-                    "cannot use a closure with this code object");
+                    "nie można użyć domknięcia z tym obiektem kodu");
                 goto error;
             }
         } else {
@@ -1253,7 +1253,7 @@ builtin_exec_impl(PyObject *module, PyObject *source, PyObject *globals,
             }
             if (!closure_is_ok) {
                 PyErr_Format(PyExc_TypeError,
-                    "code object requires a closure of exactly length %zd",
+                    "obiekt kodu wymaga domknięcia dokładnie długości %zd",
                     num_free);
                 goto error;
             }
@@ -1277,7 +1277,7 @@ builtin_exec_impl(PyObject *module, PyObject *source, PyObject *globals,
     else {
         if (closure != NULL) {
             PyErr_SetString(PyExc_TypeError,
-                "closure can only be used when source is a code object");
+                "domknięcie można użyć tylko wtedy, gdy źródłem jest obiekt kodu");
             goto error;
         }
         PyObject *source_copy;
@@ -1471,7 +1471,7 @@ map_new(PyTypeObject *type, PyObject *args, PyObject *kwds)
     numargs = PyTuple_Size(args);
     if (numargs < 2) {
         PyErr_SetString(PyExc_TypeError,
-           "map() must have at least two arguments.");
+           "map() musi mieć co najmniej dwa argumenty.");
         return NULL;
     }
 
@@ -1518,7 +1518,7 @@ map_vectorcall(PyObject *type, PyObject * const*args,
 
     if (nargs < 2) {
         PyErr_SetString(PyExc_TypeError,
-           "map() must have at least two arguments.");
+           "map() musi mieć co najmniej dwa argumenty.");
         return NULL;
     }
 
@@ -1619,7 +1619,7 @@ check:
         // ValueError: map() argument 3 is shorter than arguments 1-2
         const char* plural = i == 1 ? " " : "s 1-";
         PyErr_Format(PyExc_ValueError,
-                     "map() argument %zd is shorter than argument%s%zd",
+                     "argument %zd funkcji map() jest krótszy niż argument%s%zd",
                      i + 1, plural, i);
         goto exit_no_result;
     }
@@ -1630,7 +1630,7 @@ check:
             Py_DECREF(val);
             const char* plural = i == 1 ? " " : "s 1-";
             PyErr_Format(PyExc_ValueError,
-                         "map() argument %zd is longer than argument%s%zd",
+                         "argument %zd funkcji map() jest dłuższy niż argument%s%zd",
                          i + 1, plural, i);
             goto exit_no_result;
         }
@@ -1768,7 +1768,7 @@ builtin_next(PyObject *self, PyObject *const *args, Py_ssize_t nargs)
     it = args[0];
     if (!PyIter_Check(it)) {
         PyErr_Format(PyExc_TypeError,
-            "'%.200s' object is not an iterator",
+            "obiekt '%.200s' nie jest iteratorem",
             Py_TYPE(it)->tp_name);
         return NULL;
     }
@@ -1906,7 +1906,7 @@ builtin_iter(PyObject *self, PyObject *const *args, Py_ssize_t nargs)
         return PyObject_GetIter(v);
     if (!PyCallable_Check(v)) {
         PyErr_SetString(PyExc_TypeError,
-                        "iter(v, w): v must be callable");
+                        "iter(v, w): v musi być wywoływalny");
         return NULL;
     }
     PyObject *sentinel = args[1];
@@ -1965,7 +1965,7 @@ builtin_anext_impl(PyObject *module, PyObject *aiterator,
     t = Py_TYPE(aiterator);
     if (t->tp_as_async == NULL || t->tp_as_async->am_anext == NULL) {
         PyErr_Format(PyExc_TypeError,
-            "'%.200s' object is not an async iterator",
+            "obiekt '%.200s' nie jest asynchronicznym iteratorem",
             t->tp_name);
         return NULL;
     }
@@ -2054,7 +2054,7 @@ min_max(PyObject *const *args, Py_ssize_t nargs, PyObject *kwnames, int op)
     _PyArg_Parser *_parser = (op == Py_LT) ? &_parser_min : &_parser_max;
 
     if (nargs == 0) {
-        PyErr_Format(PyExc_TypeError, "%s expected at least 1 argument, got 0", name);
+        PyErr_Format(PyExc_TypeError, "%s oczekiwano co najmniej 1 argumentu, otrzymano 0", name);
         return NULL;
     }
 
@@ -2141,7 +2141,7 @@ min_max(PyObject *const *args, Py_ssize_t nargs, PyObject *kwnames, int op)
             maxitem = Py_NewRef(defaultval);
         } else {
             PyErr_Format(PyExc_ValueError,
-                         "%s() iterable argument is empty", name);
+                         "iteracyjny argument funkcji %s() jest pusty", name);
         }
     }
     else
@@ -2341,7 +2341,7 @@ builtin_print_impl(PyObject *module, PyObject * const *objects,
     }
     else if (sep && !PyUnicode_Check(sep)) {
         PyErr_Format(PyExc_TypeError,
-                     "sep must be None or a string, not %.200s",
+                     "sep musi być None lub tekstem, nie %.200s",
                      Py_TYPE(sep)->tp_name);
         Py_DECREF(file);
         return NULL;
@@ -2351,7 +2351,7 @@ builtin_print_impl(PyObject *module, PyObject * const *objects,
     }
     else if (end && !PyUnicode_Check(end)) {
         PyErr_Format(PyExc_TypeError,
-                     "end must be None or a string, not %.200s",
+                     "end musi być None lub tekstem, nie %.200s",
                      Py_TYPE(end)->tp_name);
         Py_DECREF(file);
         return NULL;
@@ -2433,7 +2433,7 @@ builtin_input_impl(PyObject *module, PyObject *prompt)
         goto error;
     }
     if (fin == Py_None) {
-        PyErr_SetString(PyExc_RuntimeError, "lost sys.stdin");
+        PyErr_SetString(PyExc_RuntimeError, "utracono sys.stdin");
         goto error;
     }
     fout = PySys_GetAttr(&_Py_ID(stdout));
@@ -2441,7 +2441,7 @@ builtin_input_impl(PyObject *module, PyObject *prompt)
         goto error;
     }
     if (fout == Py_None) {
-        PyErr_SetString(PyExc_RuntimeError, "lost sys.stdout");
+        PyErr_SetString(PyExc_RuntimeError, "utracono sys.stdout");
         goto error;
     }
     ferr = PySys_GetAttr(&_Py_ID(stderr));
@@ -2449,7 +2449,7 @@ builtin_input_impl(PyObject *module, PyObject *prompt)
         goto error;
     }
     if (ferr == Py_None) {
-        PyErr_SetString(PyExc_RuntimeError, "lost sys.stderr");
+        PyErr_SetString(PyExc_RuntimeError, "utracono sys.stderr");
         goto error;
     }
 
@@ -2574,7 +2574,7 @@ builtin_input_impl(PyObject *module, PyObject *prompt)
             promptstr = PyBytes_AS_STRING(po);
             if ((Py_ssize_t)strlen(promptstr) != PyBytes_GET_SIZE(po)) {
                 PyErr_SetString(PyExc_ValueError,
-                        "input: prompt string cannot contain null characters");
+                        "wprowadź: tekst zachęty nie może zawierać znaków null");
                 goto _readline_errors;
             }
         }
@@ -2598,7 +2598,7 @@ builtin_input_impl(PyObject *module, PyObject *prompt)
         else {
             if (len > PY_SSIZE_T_MAX) {
                 PyErr_SetString(PyExc_OverflowError,
-                                "input: input too long");
+                                "wprowadź: wejście za długie");
                 result = NULL;
             }
             else {
@@ -2705,7 +2705,7 @@ builtin_round_impl(PyObject *module, PyObject *number, PyObject *ndigits)
     }
     if (result == NULL && !PyErr_Occurred()) {
         PyErr_Format(PyExc_TypeError,
-                     "type %.100s doesn't define __round__ method",
+                     "typ %.100s nie definiuje metody __round__",
                      Py_TYPE(number)->tp_name);
     }
     return result;
@@ -2803,7 +2803,7 @@ builtin_vars(PyObject *self, PyObject *args)
     else {
         if (PyObject_GetOptionalAttr(v, &_Py_ID(__dict__), &d) == 0) {
             PyErr_SetString(PyExc_TypeError,
-                "vars() argument must have __dict__ attribute");
+                "argument vars() musi mieć atrybut __dict__");
         }
     }
     return d;
@@ -2895,19 +2895,19 @@ builtin_sum_impl(PyObject *module, PyObject *iterable, PyObject *start)
         /* reject string values for 'start' parameter */
         if (PyUnicode_Check(result)) {
             PyErr_SetString(PyExc_TypeError,
-                "sum() can't sum strings [use ''.join(seq) instead]");
+                "sum() nie może sumować tekstów [użyj zamiast tego ''.join(seq)]");
             Py_DECREF(iter);
             return NULL;
         }
         if (PyBytes_Check(result)) {
             PyErr_SetString(PyExc_TypeError,
-                "sum() can't sum bytes [use b''.join(seq) instead]");
+                "sum() nie może sumować bajtów [użyj zamiast tego b''.join(seq)]");
             Py_DECREF(iter);
             return NULL;
         }
         if (PyByteArray_Check(result)) {
             PyErr_SetString(PyExc_TypeError,
-                "sum() can't sum bytearray [use b''.join(seq) instead]");
+                "sum() nie może sumować tablic bajtów [użyj zamiast tego b''.join(seq)]");
             Py_DECREF(iter);
             return NULL;
         }
@@ -3328,7 +3328,7 @@ check:
         // ValueError: zip() argument 3 is shorter than arguments 1-2
         const char* plural = i == 1 ? " " : "s 1-";
         return PyErr_Format(PyExc_ValueError,
-                            "zip() argument %zd is shorter than argument%s%zd",
+                            "argument %zd funkcji zip() jest krótszy niż argument%s%zd",
                             i + 1, plural, i);
     }
     for (i = 1; i < tuplesize; i++) {
@@ -3338,7 +3338,7 @@ check:
             Py_DECREF(item);
             const char* plural = i == 1 ? " " : "s 1-";
             return PyErr_Format(PyExc_ValueError,
-                                "zip() argument %zd is longer than argument%s%zd",
+                                "argument %zd funkcji zip() jest dłuższy niż argument%s%zd",
                                 i + 1, plural, i);
         }
         if (PyErr_Occurred()) {

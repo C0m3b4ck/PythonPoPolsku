@@ -93,7 +93,7 @@ static int check_keyword(PyObject *kwnames, int index,
     PyObject *kw = PyTuple_GET_ITEM(kwnames, index);
     if (!_PyUnicode_EqualToASCIIString(kw, name)) {
         PyErr_Format(PyExc_TypeError,
-            "'%S' is an invalid keyword argument for enumerate()", kw);
+            "'%S' jest nieprawidłowym argumentem nazwanym dla enumerate()", kw);
         return 0;
     }
     return 1;
@@ -143,12 +143,12 @@ enumerate_vectorcall(PyObject *type, PyObject *const *args,
 
     if (nargs == 0) {
         PyErr_SetString(PyExc_TypeError,
-            "enumerate() missing required argument 'iterable'");
+            "enumerate() brakuje wymaganego argumentu 'iterable'");
         return NULL;
     }
 
     PyErr_Format(PyExc_TypeError,
-        "enumerate() takes at most 2 arguments (%zd given)", nargs + nkwargs);
+        "enumerate() przyjmuje co najwyżej 2 argumenty (podano %zd)", nargs + nkwargs);
     return NULL;
 }
 
@@ -374,7 +374,7 @@ reversed_new_impl(PyTypeObject *type, PyObject *seq)
     if (reversed_meth == Py_None) {
         Py_DECREF(reversed_meth);
         PyErr_Format(PyExc_TypeError,
-                     "'%.200s' object is not reversible",
+                     "obiekt '%.200s' nie jest odwracalny",
                      Py_TYPE(seq)->tp_name);
         return NULL;
     }
@@ -388,7 +388,7 @@ reversed_new_impl(PyTypeObject *type, PyObject *seq)
 
     if (!PySequence_Check(seq)) {
         PyErr_Format(PyExc_TypeError,
-                     "'%.200s' object is not reversible",
+                     "obiekt '%.200s' nie jest odwracalny",
                      Py_TYPE(seq)->tp_name);
         return NULL;
     }

@@ -162,7 +162,7 @@ long_alloc(Py_ssize_t size)
     PyLongObject *result = NULL;
     if (size > (Py_ssize_t)MAX_LONG_DIGITS) {
         PyErr_SetString(PyExc_OverflowError,
-                        "too many digits in integer");
+                        "za dużo cyfr w liczbie całkowitej");
         return NULL;
     }
     /* Fast operations for single digit integers (including zero)
@@ -489,12 +489,12 @@ PyLong_FromDouble(double dval)
     neg = 0;
     if (isinf(dval)) {
         PyErr_SetString(PyExc_OverflowError,
-                        "cannot convert float infinity to integer");
+                        "nie można skonwertować zmiennoprzecinkowej nieskończoności na liczbę całkowitą");
         return NULL;
     }
     if (isnan(dval)) {
         PyErr_SetString(PyExc_ValueError,
-                        "cannot convert float NaN to integer");
+                        "nie można skonwertować zmiennoprzecinkowego NaN na liczbę całkowitą");
         return NULL;
     }
     if (dval < 0.0) {
@@ -678,7 +678,7 @@ PyLong_AsLong(PyObject *obj)
         /* XXX: could be cute and give a different
            message for overflow == -1 */
         PyErr_SetString(PyExc_OverflowError,
-                        "Python int too large to convert to C long");
+                        "liczba całkowita Pythona za duża, aby skonwertować do C long");
     }
     return result;
 }
@@ -695,7 +695,7 @@ PyLong_AsInt(PyObject *obj)
         /* XXX: could be cute and give a different
            message for overflow == -1 */
         PyErr_SetString(PyExc_OverflowError,
-                        "Python int too large to convert to C int");
+                        "liczba całkowita Pythona za duża, aby skonwertować do C int");
         return -1;
     }
     return (int)result;
@@ -715,7 +715,7 @@ PyLong_AsSsize_t(PyObject *vv) {
         return -1;
     }
     if (!PyLong_Check(vv)) {
-        PyErr_SetString(PyExc_TypeError, "an integer is required");
+        PyErr_SetString(PyExc_TypeError, "wymagana jest liczba całkowita");
         return -1;
     }
 
@@ -746,7 +746,7 @@ PyLong_AsSsize_t(PyObject *vv) {
 
   overflow:
     PyErr_SetString(PyExc_OverflowError,
-                    "Python int too large to convert to C ssize_t");
+                    "liczba całkowita Pythona za duża, aby skonwertować do C ssize_t");
     return -1;
 }
 
@@ -764,7 +764,7 @@ PyLong_AsUnsignedLong(PyObject *vv)
         return (unsigned long)-1;
     }
     if (!PyLong_Check(vv)) {
-        PyErr_SetString(PyExc_TypeError, "an integer is required");
+        PyErr_SetString(PyExc_TypeError, "wymagana jest liczba całkowita");
         return (unsigned long)-1;
     }
 
@@ -783,7 +783,7 @@ PyLong_AsUnsignedLong(PyObject *vv)
     }
     if (_PyLong_IsNegative(v)) {
         PyErr_SetString(PyExc_OverflowError,
-                        "can't convert negative value to unsigned int");
+                        "nie można skonwertować ujemnej wartości na bezznakiową liczbę całkowitą");
         return (unsigned long) -1;
     }
     i = _PyLong_DigitCount(v);
@@ -817,7 +817,7 @@ PyLong_AsSize_t(PyObject *vv)
         return (size_t) -1;
     }
     if (!PyLong_Check(vv)) {
-        PyErr_SetString(PyExc_TypeError, "an integer is required");
+        PyErr_SetString(PyExc_TypeError, "wymagana jest liczba całkowita");
         return (size_t)-1;
     }
 
@@ -827,7 +827,7 @@ PyLong_AsSize_t(PyObject *vv)
     }
     if (_PyLong_IsNegative(v)) {
         PyErr_SetString(PyExc_OverflowError,
-                   "can't convert negative value to size_t");
+                   "nie można skonwertować ujemnej wartości na size_t");
         return (size_t) -1;
     }
     i = _PyLong_DigitCount(v);
@@ -836,7 +836,7 @@ PyLong_AsSize_t(PyObject *vv)
     while (--i >= 0) {
             if (x > (SIZE_MAX >> PyLong_SHIFT)) {
                 PyErr_SetString(PyExc_OverflowError,
-                    "Python int too large to convert to C size_t");
+                    "liczba całkowita Pythona za duża, aby skonwertować do C size_t");
                 return (size_t) -1;
             }
             x = (x << PyLong_SHIFT) | v->long_value.ob_digit[i];
@@ -903,7 +903,7 @@ PyLong_IsPositive(PyObject *obj)
 {
     assert(obj != NULL);
     if (!PyLong_Check(obj)) {
-        PyErr_Format(PyExc_TypeError, "expected int, got %T", obj);
+        PyErr_Format(PyExc_TypeError, "oczekiwano liczby całkowitej, otrzymano %T", obj);
         return -1;
     }
     return _PyLong_IsPositive((PyLongObject *)obj);
@@ -914,7 +914,7 @@ PyLong_IsNegative(PyObject *obj)
 {
     assert(obj != NULL);
     if (!PyLong_Check(obj)) {
-        PyErr_Format(PyExc_TypeError, "expected int, got %T", obj);
+        PyErr_Format(PyExc_TypeError, "oczekiwano liczby całkowitej, otrzymano %T", obj);
         return -1;
     }
     return _PyLong_IsNegative((PyLongObject *)obj);
@@ -925,7 +925,7 @@ PyLong_IsZero(PyObject *obj)
 {
     assert(obj != NULL);
     if (!PyLong_Check(obj)) {
-        PyErr_Format(PyExc_TypeError, "expected int, got %T", obj);
+        PyErr_Format(PyExc_TypeError, "oczekiwano liczby całkowitej, otrzymano %T", obj);
         return -1;
     }
     return _PyLong_IsZero((PyLongObject *)obj);
@@ -954,7 +954,7 @@ int
 PyLong_GetSign(PyObject *vv, int *sign)
 {
     if (!PyLong_Check(vv)) {
-        PyErr_Format(PyExc_TypeError, "expect int, got %T", vv);
+        PyErr_Format(PyExc_TypeError, "oczekiwano liczby całkowitej, otrzymano %T", vv);
         return -1;
     }
 
@@ -1128,7 +1128,7 @@ _PyLong_AsByteArray(PyLongObject* v,
         if (!is_signed) {
             if (with_exceptions) {
                 PyErr_SetString(PyExc_OverflowError,
-                                "can't convert negative int to unsigned");
+                                "nie można skonwertować ujemnej liczby całkowitej na bezznakową");
             }
             return -1;
         }
@@ -1247,7 +1247,7 @@ _PyLong_AsByteArray(PyLongObject* v,
 
   Overflow:
     if (with_exceptions) {
-        PyErr_SetString(PyExc_OverflowError, "int too big to convert");
+        PyErr_SetString(PyExc_OverflowError, "liczba całkowita za duża do skonwertowania");
     }
     return -1;
 
@@ -1310,13 +1310,13 @@ PyLong_AsNativeBytes(PyObject* vv, void* buffer, Py_ssize_t n, int flags)
         do_decref = 1;
     }
     else {
-        PyErr_Format(PyExc_TypeError, "expect int, got %T", vv);
+        PyErr_Format(PyExc_TypeError, "oczekiwano liczby całkowitej, otrzymano %T", vv);
         return -1;
     }
 
     if ((flags != -1 && (flags & Py_ASNATIVEBYTES_REJECT_NEGATIVE))
         && _PyLong_IsNegative(v)) {
-        PyErr_SetString(PyExc_ValueError, "Cannot convert negative int");
+        PyErr_SetString(PyExc_ValueError, "nie można skonwertować ujemnej liczby całkowitej");
         if (do_decref) {
             Py_DECREF(v);
         }
@@ -1636,7 +1636,7 @@ PyLong_AsUnsignedLongLong(PyObject *vv)
         return (unsigned long long)-1;
     }
     if (!PyLong_Check(vv)) {
-        PyErr_SetString(PyExc_TypeError, "an integer is required");
+        PyErr_SetString(PyExc_TypeError, "wymagana jest liczba całkowita");
         return (unsigned long long)-1;
     }
 
@@ -2377,7 +2377,7 @@ long_format_binary(PyObject *aa, int base, int alternate,
         /* Ensure overflow doesn't occur during computation of sz. */
         if (size_a > (PY_SSIZE_T_MAX - 3) / PyLong_SHIFT) {
             PyErr_SetString(PyExc_OverflowError,
-                            "int too large to format");
+                            "liczba całkowita za duża do sformatowania");
             return -1;
         }
         size_a_in_bits = (size_a - 1) * PyLong_SHIFT +
@@ -2606,7 +2606,7 @@ long_from_binary_base(const char *start, const char *end, Py_ssize_t digits, int
             = ceiling((digits * bits_per_char) / PyLong_SHIFT). */
     if (digits > (PY_SSIZE_T_MAX - (PyLong_SHIFT - 1)) / bits_per_char) {
         PyErr_SetString(PyExc_ValueError,
-                        "int string too large to convert");
+                        "tekst liczby całkowitej za duży do skonwertowania");
         *res = NULL;
         return 0;
     }
@@ -2848,7 +2848,7 @@ long_from_non_binary_base(const char *start, const char *end, Py_ssize_t digits,
     if (fsize_z > (double)MAX_LONG_DIGITS) {
         /* The same exception as in long_alloc(). */
         PyErr_SetString(PyExc_OverflowError,
-                        "too many digits in integer");
+                        "za dużo cyfr w liczbie całkowitej");
         *res = NULL;
         return 0;
     }
@@ -3062,7 +3062,7 @@ PyLong_FromString(const char *str, char **pend, int base)
 
     if ((base != 0 && base < 2) || base > 36) {
         PyErr_SetString(PyExc_ValueError,
-                        "int() arg 2 must be >= 2 and <= 36");
+                        "liczba_całkowita() argument 2 musi być >= 2 i <= 36");
         return NULL;
     }
     while (*str != '\0' && Py_ISSPACE(*str)) {
@@ -3151,7 +3151,7 @@ PyLong_FromString(const char *str, char **pend, int base)
         return NULL;
     }
     PyErr_Format(PyExc_ValueError,
-                 "invalid literal for int() with base %d: %.200R",
+                 "nieprawidłowy literał dla liczba_całkowita() z podstawą %d: %.200R",
                  base, strobj);
     Py_DECREF(strobj);
     return NULL;
@@ -3175,7 +3175,7 @@ _PyLong_FromBytes(const char *s, Py_ssize_t len, int base)
     strobj = PyBytes_FromStringAndSize(s, Py_MIN(len, 200));
     if (strobj != NULL) {
         PyErr_Format(PyExc_ValueError,
-                     "invalid literal for int() with base %d: %.200R",
+                     "nieprawidłowy literał dla liczba_całkowita() z podstawą %d: %.200R",
                      base, strobj);
         Py_DECREF(strobj);
     }
@@ -3206,7 +3206,7 @@ PyLong_FromUnicodeObject(PyObject *u, int base)
     Py_DECREF(asciidig);
     Py_XDECREF(result);
     PyErr_Format(PyExc_ValueError,
-                 "invalid literal for int() with base %d: %.200R",
+                 "nieprawidłowy literał dla liczba_całkowita() z podstawą %d: %.200R",
                  base, u);
     return NULL;
 }
@@ -3221,7 +3221,7 @@ long_divrem(PyLongObject *a, PyLongObject *b,
     PyLongObject *z;
 
     if (size_b == 0) {
-        PyErr_SetString(PyExc_ZeroDivisionError, "division by zero");
+        PyErr_SetString(PyExc_ZeroDivisionError, "dzielenie przez zero");
         return -1;
     }
     if (size_a < size_b ||
@@ -3284,7 +3284,7 @@ long_rem(PyLongObject *a, PyLongObject *b, PyLongObject **prem)
 
     if (size_b == 0) {
         PyErr_SetString(PyExc_ZeroDivisionError,
-                        "division by zero");
+                        "dzielenie przez zero");
         return -1;
     }
     if (size_a < size_b ||
@@ -3574,7 +3574,7 @@ PyLong_AsDouble(PyObject *v)
         return -1.0;
     }
     if (!PyLong_Check(v)) {
-        PyErr_SetString(PyExc_TypeError, "an integer is required");
+        PyErr_SetString(PyExc_TypeError, "wymagana jest liczba całkowita");
         return -1.0;
     }
     if (_PyLong_IsCompact((PyLongObject *)v)) {
@@ -3589,7 +3589,7 @@ PyLong_AsDouble(PyObject *v)
     assert(!PyErr_Occurred());
     if (exponent > DBL_MAX_EXP) {
         PyErr_SetString(PyExc_OverflowError,
-                        "int too large to convert to float");
+                        "liczba całkowita za duża do konwersji na liczbę zmiennoprzecinkową");
         return -1.0;
     }
     return ldexp(x, (int)exponent);
@@ -4709,7 +4709,7 @@ long_true_divide(PyObject *v, PyObject *w)
     negate = (_PyLong_IsNegative(a)) != (_PyLong_IsNegative(b));
     if (b_size == 0) {
         PyErr_SetString(PyExc_ZeroDivisionError,
-                        "division by zero");
+                        "dzielenie przez zero");
         goto error;
     }
     if (a_size == 0)
@@ -4769,7 +4769,7 @@ long_true_divide(PyObject *v, PyObject *w)
                here.  Both a and b would have to be enormous,
                using close to SIZE_T_MAX bytes of memory each. */
             PyErr_SetString(PyExc_OverflowError,
-                            "intermediate overflow during division");
+                            "przepełnienie pośrednie podczas dzielenia");
             goto error;
         }
         x = long_alloc(a_size + shift_digits + 1);
@@ -4855,7 +4855,7 @@ long_true_divide(PyObject *v, PyObject *w)
 
   overflow:
     PyErr_SetString(PyExc_OverflowError,
-                    "integer division result too large for a float");
+                    "wynik dzielenia całkowitego za duży dla liczby zmiennoprzecinkowej");
   error:
     return NULL;
 }
@@ -4947,7 +4947,7 @@ long_invmod(PyLongObject *a, PyLongObject *n)
         Py_DECREF(a);
         Py_DECREF(b);
         PyErr_SetString(PyExc_ValueError,
-                        "base is not invertible for the given modulus");
+                        "podstawa nie jest odwracalna dla danej moduły");
         return NULL;
     }
     else {
@@ -5018,7 +5018,7 @@ long_pow(PyObject *v, PyObject *w, PyObject *x)
                raise ValueError() */
         if (_PyLong_IsZero(c)) {
             PyErr_SetString(PyExc_ValueError,
-                            "pow() 3rd argument cannot be 0");
+                            "trzeci argument pow() nie może wynosić 0");
             goto Error;
         }
 
@@ -5404,7 +5404,7 @@ long_rshift(PyObject *a, PyObject *b)
     CHECK_BINOP(a, b);
 
     if (_PyLong_IsNegative((PyLongObject *)b)) {
-        PyErr_SetString(PyExc_ValueError, "negative shift count");
+        PyErr_SetString(PyExc_ValueError, "negatywna liczba przesunięć");
         return NULL;
     }
     if (_PyLong_IsZero((PyLongObject *)a)) {
@@ -5502,7 +5502,7 @@ long_lshift_method(PyObject *aa, PyObject *bb)
     PyLongObject *b = (PyLongObject*)bb;
 
     if (_PyLong_IsNegative(b)) {
-        PyErr_SetString(PyExc_ValueError, "negative shift count");
+        PyErr_SetString(PyExc_ValueError, "negatywna liczba przesunięć");
         return NULL;
     }
     if (_PyLong_IsZero(a)) {
@@ -5513,7 +5513,7 @@ long_lshift_method(PyObject *aa, PyObject *bb)
     if (PyLong_AsInt64(bb, &shiftby) < 0) {
         if (PyErr_ExceptionMatches(PyExc_OverflowError)) {
             PyErr_SetString(PyExc_OverflowError,
-                            "too many digits in integer");
+                            "za dużo cyfr w liczbie całkowitej");
         }
         return NULL;
     }
@@ -5534,7 +5534,7 @@ long_lshift_int64(PyLongObject *a, int64_t shiftby)
        cannot overflow Py_ssize_t in long_lshift1(). */
     if (shiftby > (int64_t)MAX_LONG_DIGITS * PyLong_SHIFT) {
         PyErr_SetString(PyExc_OverflowError,
-                        "too many digits in integer");
+                        "za dużo cyfr w liczbie całkowitej");
         return NULL;
     }
 #endif
@@ -5982,7 +5982,7 @@ long_new_impl(PyTypeObject *type, PyObject *x, PyObject *obase)
     if (x == NULL) {
         if (obase != NULL) {
             PyErr_SetString(PyExc_TypeError,
-                            "int() missing string argument");
+                            "liczba_całkowita() brakuje argumentu tekstowego");
             return NULL;
         }
         return PyLong_FromLong(0L);
@@ -5996,7 +5996,7 @@ long_new_impl(PyTypeObject *type, PyObject *x, PyObject *obase)
         return NULL;
     if ((base != 0 && base < 2) || base > 36) {
         PyErr_SetString(PyExc_ValueError,
-                        "int() base must be >= 2 and <= 36, or 0");
+                        "liczba_całkowita() podstawa musi być >= 2 i <= 36, lub 0");
         return NULL;
     }
 
@@ -6012,7 +6012,7 @@ long_new_impl(PyTypeObject *type, PyObject *x, PyObject *obase)
     }
     else {
         PyErr_SetString(PyExc_TypeError,
-                        "int() can't convert non-string with explicit base");
+                        "liczba_całkowita() nie może konwertować wartości niebędącej tekstem przy jawnej podstawie");
         return NULL;
     }
 }
@@ -6139,7 +6139,7 @@ _PyLong_DivmodNear(PyObject *a, PyObject *b)
     */
     if (!PyLong_Check(a) || !PyLong_Check(b)) {
         PyErr_SetString(PyExc_TypeError,
-                        "non-integer arguments in division");
+                        "niecałkowite argumenty w dzieleniu");
         return NULL;
     }
 
@@ -6405,7 +6405,7 @@ int_to_bytes_impl(PyObject *self, Py_ssize_t length, PyObject *byteorder,
         little_endian = 0;
     else {
         PyErr_SetString(PyExc_ValueError,
-            "byteorder must be either 'little' or 'big'");
+            "byteorder musi wynosić 'little' lub 'big'");
         return NULL;
     }
 
@@ -6464,7 +6464,7 @@ int_from_bytes_impl(PyTypeObject *type, PyObject *bytes_obj,
         little_endian = 0;
     else {
         PyErr_SetString(PyExc_ValueError,
-            "byteorder must be either 'little' or 'big'");
+            "byteorder musi wynosić 'little' lub 'big'");
         return NULL;
     }
 
@@ -6547,7 +6547,7 @@ long_vectorcall(PyObject *type, PyObject * const*args,
             return long_new_impl(_PyType_CAST(type), args[0], args[1]);
         default:
             return PyErr_Format(PyExc_TypeError,
-                                "int expected at most 2 arguments, got %zd",
+                               "liczba_całkowita() oczekiwano co najwyżej 2 argumentów, otrzymano %zd",
                                 nargs);
     }
 }
@@ -6884,7 +6884,7 @@ PyLong_Export(PyObject *obj, PyLongExport *export_long)
 {
     if (!PyLong_Check(obj)) {
         memset(export_long, 0, sizeof(*export_long));
-        PyErr_Format(PyExc_TypeError, "expect int, got %T", obj);
+        PyErr_Format(PyExc_TypeError, "oczekiwano liczby całkowitej, otrzymano %T", obj);
         return -1;
     }
 
@@ -6939,7 +6939,7 @@ PyLongWriter*
 PyLongWriter_Create(int negative, Py_ssize_t ndigits, void **digits)
 {
     if (ndigits <= 0) {
-        PyErr_SetString(PyExc_ValueError, "ndigits must be positive");
+        PyErr_SetString(PyExc_ValueError, "ndigits musi być dodatnie");
         goto error;
     }
     assert(digits != NULL);

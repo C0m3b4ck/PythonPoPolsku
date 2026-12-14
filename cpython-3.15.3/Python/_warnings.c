@@ -1328,8 +1328,8 @@ warnings_warn_explicit_impl(PyObject *module, PyObject *message,
     if (module_globals && module_globals != Py_None) {
         if (!PyAnyDict_Check(module_globals)) {
             PyErr_Format(PyExc_TypeError,
-                         "module_globals must be a dict or a frozendict, "
-                         "not %T",
+                         "module_globals musi być słownikiem lub frozendict, "
+                         "nie %T",
                          module_globals);
             return NULL;
         }
@@ -1584,8 +1584,8 @@ _PyErr_WarnUnawaitedAgenMethod(PyAsyncGenObject *agen, PyObject *method)
                           "coroutine method %R of %R was never awaited",
                           method, agen->ag_qualname) < 0)
     {
-        PyErr_FormatUnraisable("Exception ignored while "
-                               "finalizing async generator %R", agen);
+        PyErr_FormatUnraisable("Ignorowano wyjątek podczas "
+                               "finalizowania generatora asynchronicznego %R", agen);
     }
     PyErr_SetRaisedException(exc);
 }
@@ -1627,8 +1627,8 @@ _PyErr_WarnUnawaitedCoroutine(PyObject *coro)
     }
 
     if (PyErr_Occurred()) {
-        PyErr_FormatUnraisable("Exception ignored while "
-                               "finalizing coroutine %R", coro);
+        PyErr_FormatUnraisable("Ignorowano wyjątek podczas "
+                               "finalizowania korutyny %R", coro);
     }
 
     if (!warned) {
@@ -1636,8 +1636,8 @@ _PyErr_WarnUnawaitedCoroutine(PyObject *coro)
                               "coroutine '%S' was never awaited",
                               ((PyCoroObject *)coro)->cr_qualname) < 0)
         {
-            PyErr_FormatUnraisable("Exception ignored while "
-                                   "finalizing coroutine %R", coro);
+            PyErr_FormatUnraisable("Ignorowano wyjątek podczas "
+                                   "finalizowania korutyny %R", coro);
         }
     }
 }

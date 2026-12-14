@@ -795,7 +795,7 @@ PyObject_Repr(PyObject *v)
     }
     if (!PyUnicode_Check(res)) {
         _PyErr_Format(tstate, PyExc_TypeError,
-                      "%T.__repr__() must return a str, not %T", v, res);
+                      "%T.__repr__() musi zwrócić tekst, nie %T", v, res);
         Py_DECREF(res);
         return NULL;
     }
@@ -837,7 +837,7 @@ PyObject_Str(PyObject *v)
     }
     if (!PyUnicode_Check(res)) {
         _PyErr_Format(tstate, PyExc_TypeError,
-                      "%T.__str__() must return a str, not %T", v, res);
+                      "%T.__str__() musi zwrócić tekst, nie %T", v, res);
         Py_DECREF(res);
         return NULL;
     }
@@ -892,7 +892,7 @@ PyObject_Bytes(PyObject *v)
             return NULL;
         if (!PyBytes_Check(result)) {
             PyErr_Format(PyExc_TypeError,
-                         "%T.__bytes__() must return a bytes, not %T",
+                         "%T.__bytes__() musi zwrócić bajty, nie %T",
                          v, result);
             Py_DECREF(result);
             return NULL;
@@ -1089,7 +1089,7 @@ do_richcompare(PyThreadState *tstate, PyObject *v, PyObject *w, int op)
         break;
     default:
         _PyErr_Format(tstate, PyExc_TypeError,
-                      "'%s' not supported between instances of '%.100s' and '%.100s'",
+                      "'%s' nie jest obsługiwane między '%.100s' a '%.100s'",
                       opstrings[op],
                       Py_TYPE(v)->tp_name,
                       Py_TYPE(w)->tp_name);
@@ -1155,7 +1155,7 @@ PyObject_RichCompareBool(PyObject *v, PyObject *w, int op)
 Py_hash_t
 PyObject_HashNotImplemented(PyObject *v)
 {
-    PyErr_Format(PyExc_TypeError, "unhashable type: '%.200s'",
+    PyErr_Format(PyExc_TypeError, "typ niepodlegający haszowaniu: '%.200s'",
                  Py_TYPE(v)->tp_name);
     return -1;
 }
@@ -1318,7 +1318,7 @@ PyObject_GetAttr(PyObject *v, PyObject *name)
     PyTypeObject *tp = Py_TYPE(v);
     if (!PyUnicode_Check(name)) {
         PyErr_Format(PyExc_TypeError,
-                     "attribute name must be string, not '%.200s'",
+                     "nazwa atrybutu musi być tekstem, nie '%.200s'",
                      Py_TYPE(name)->tp_name);
         return NULL;
     }
@@ -1336,7 +1336,7 @@ PyObject_GetAttr(PyObject *v, PyObject *name)
     }
     else {
         PyErr_Format(PyExc_AttributeError,
-                    "'%.100s' object has no attribute '%U'",
+                    "obiekt '%.100s' nie ma atrybutu '%U'",
                     tp->tp_name, name);
     }
 
@@ -1355,7 +1355,7 @@ _PyObject_GetAttrStackRef(PyObject *v, PyObject *name)
     PyTypeObject *tp = Py_TYPE(v);
     if (!PyUnicode_Check(name)) {
         PyErr_Format(PyExc_TypeError,
-                     "attribute name must be string, not '%.200s'",
+                     "nazwa atrybutu musi być tekstem, nie '%.200s'",
                      Py_TYPE(name)->tp_name);
         return PyStackRef_NULL;
     }
@@ -1383,7 +1383,7 @@ _PyObject_GetAttrStackRef(PyObject *v, PyObject *name)
     }
     else {
         PyErr_Format(PyExc_AttributeError,
-                    "'%.100s' object has no attribute '%U'",
+                    "obiekt '%.100s' nie ma atrybutu '%U'",
                     tp->tp_name, name);
     }
 
@@ -1401,7 +1401,7 @@ PyObject_GetOptionalAttr(PyObject *v, PyObject *name, PyObject **result)
 
     if (!PyUnicode_Check(name)) {
         PyErr_Format(PyExc_TypeError,
-                     "attribute name must be string, not '%.200s'",
+                     "nazwa atrybutu musi być tekstem, nie '%.200s'",
                      Py_TYPE(name)->tp_name);
         *result = NULL;
         return -1;
@@ -1528,7 +1528,7 @@ PyObject_SetAttr(PyObject *v, PyObject *name, PyObject *value)
 
     if (!PyUnicode_Check(name)) {
         PyErr_Format(PyExc_TypeError,
-                     "attribute name must be string, not '%.200s'",
+                     "nazwa atrybutu musi być tekstem, nie '%.200s'",
                      Py_TYPE(name)->tp_name);
         return -1;
     }
@@ -1554,7 +1554,7 @@ PyObject_SetAttr(PyObject *v, PyObject *name, PyObject *value)
     _PyObject_ASSERT(name, Py_REFCNT(name) >= 1);
     if (tp->tp_getattr == NULL && tp->tp_getattro == NULL)
         PyErr_Format(PyExc_TypeError,
-                     "'%.100s' object has no attributes "
+                     "obiekt '%.100s' nie ma atrybutów "
                      "(%s .%U)",
                      tp->tp_name,
                      value==NULL ? "del" : "assign to",
@@ -1642,7 +1642,7 @@ PyObject *
 _PyObject_NextNotImplemented(PyObject *self)
 {
     PyErr_Format(PyExc_TypeError,
-                 "'%.200s' object is not iterable",
+                 "obiekt '%.200s' nie jest iterowalny",
                  Py_TYPE(self)->tp_name);
     return NULL;
 }
@@ -1743,7 +1743,7 @@ _PyObject_GetMethod(PyObject *obj, PyObject *name, PyObject **method)
     }
 
     PyErr_Format(PyExc_AttributeError,
-                 "'%.100s' object has no attribute '%U'",
+                 "obiekt '%.100s' nie ma atrybutu '%U'",
                  tp->tp_name, name);
 
     _PyObject_SetAttributeErrorContext(obj, name);
@@ -1877,7 +1877,7 @@ _PyObject_GetMethodStackRef(PyThreadState *ts, _PyStackRef *self,
     }
 
     PyErr_Format(PyExc_AttributeError,
-                 "'%.100s' object has no attribute '%U'",
+                 "obiekt '%.100s' nie ma atrybutu '%U'",
                  tp->tp_name, name);
 
     _PyObject_SetAttributeErrorContext(obj, name);
@@ -1906,7 +1906,7 @@ _PyObject_GenericGetAttrWithDict(PyObject *obj, PyObject *name,
 
     if (!PyUnicode_Check(name)){
         PyErr_Format(PyExc_TypeError,
-                     "attribute name must be string, not '%.200s'",
+                     "nazwa atrybutu musi być tekstem, nie '%.200s'",
                      Py_TYPE(name)->tp_name);
         return NULL;
     }
@@ -2001,7 +2001,7 @@ _PyObject_GenericGetAttrWithDict(PyObject *obj, PyObject *name,
 
     if (!suppress) {
         PyErr_Format(PyExc_AttributeError,
-                     "'%.100s' object has no attribute '%U'",
+                     "obiekt '%.100s' nie ma atrybutu '%U'",
                      tp->tp_name, name);
 
         _PyObject_SetAttributeErrorContext(obj, name);
@@ -2030,7 +2030,7 @@ _PyObject_GenericSetAttrWithDict(PyObject *obj, PyObject *name,
     assert(!PyType_IsSubtype(tp, &PyType_Type));
     if (!PyUnicode_Check(name)){
         PyErr_Format(PyExc_TypeError,
-                     "attribute name must be string, not '%.200s'",
+                     "nazwa atrybutu musi być tekstem, nie '%.200s'",
                      Py_TYPE(name)->tp_name);
         return -1;
     }
@@ -2076,20 +2076,20 @@ _PyObject_GenericSetAttrWithDict(PyObject *obj, PyObject *name,
             if (descr == NULL) {
                 if (tp->tp_setattro == PyObject_GenericSetAttr) {
                     PyErr_Format(PyExc_AttributeError,
-                                "'%.100s' object has no attribute '%U' and no "
-                                "__dict__ for setting new attributes",
+                                "obiekt '%.100s' nie ma atrybutu '%U' i nie ma "
+                                "__dict__ do ustawiania nowych atrybutów",
                                 tp->tp_name, name);
                 }
                 else {
                     PyErr_Format(PyExc_AttributeError,
-                                "'%.100s' object has no attribute '%U'",
+                                "obiekt '%.100s' nie ma atrybutu '%U'",
                                 tp->tp_name, name);
                 }
                 _PyObject_SetAttributeErrorContext(obj, name);
             }
             else {
                 PyErr_Format(PyExc_AttributeError,
-                            "'%.100s' object attribute '%U' is read-only",
+                            "obiekt '%.100s' ma atrybut '%U' tylko do odczytu",
                             tp->tp_name, name);
             }
             goto done;
@@ -2109,7 +2109,7 @@ _PyObject_GenericSetAttrWithDict(PyObject *obj, PyObject *name,
   error_check:
     if (res < 0 && PyErr_ExceptionMatches(PyExc_KeyError)) {
         PyErr_Format(PyExc_AttributeError,
-                        "'%.100s' object has no attribute '%U'",
+                        "obiekt '%.100s' nie ma atrybutu '%U'",
                         tp->tp_name, name);
         _PyObject_SetAttributeErrorContext(obj, name);
     }
@@ -2130,7 +2130,7 @@ int
 PyObject_GenericSetDict(PyObject *obj, PyObject *value, void *context)
 {
     if (value == NULL) {
-        PyErr_SetString(PyExc_TypeError, "cannot delete __dict__");
+        PyErr_SetString(PyExc_TypeError, "nie można usunąć __dict__");
         return -1;
     }
     return _PyObject_SetDict(obj, value);
@@ -2245,7 +2245,7 @@ _dir_object(PyObject *obj)
     assert(obj != NULL);
     if (dirfunc == NULL) {
         if (!PyErr_Occurred())
-            PyErr_SetString(PyExc_TypeError, "object does not provide __dir__");
+            PyErr_SetString(PyExc_TypeError, "obiekt nie udostępnia __dir__");
         return NULL;
     }
     /* use __dir__ */
@@ -2302,7 +2302,7 @@ static PyObject *
 none_new(PyTypeObject *type, PyObject *args, PyObject *kwargs)
 {
     if (PyTuple_GET_SIZE(args) || (kwargs && PyDict_GET_SIZE(kwargs))) {
-        PyErr_SetString(PyExc_TypeError, "NoneType takes no arguments");
+        PyErr_SetString(PyExc_TypeError, "NoneType nie przyjmuje argumentów");
         return NULL;
     }
     Py_RETURN_NONE;
@@ -2428,7 +2428,7 @@ static PyObject *
 notimplemented_new(PyTypeObject *type, PyObject *args, PyObject *kwargs)
 {
     if (PyTuple_GET_SIZE(args) || (kwargs && PyDict_GET_SIZE(kwargs))) {
-        PyErr_SetString(PyExc_TypeError, "NotImplementedType takes no arguments");
+        PyErr_SetString(PyExc_TypeError, "NotImplementedType nie przyjmuje argumentów");
         return NULL;
     }
     Py_RETURN_NOTIMPLEMENTED;
@@ -2448,7 +2448,7 @@ static int
 notimplemented_bool(PyObject *v)
 {
     PyErr_SetString(PyExc_TypeError,
-                    "NotImplemented should not be used in a boolean context");
+                    "NotImplemented nie powinna być używana w kontekście logicznym");
     return -1;
 }
 

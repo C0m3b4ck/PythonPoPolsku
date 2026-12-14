@@ -16,7 +16,7 @@ raise_unclosed_parentheses_error(Parser *p) {
        int error_col = p->tok->parencolstack[p->tok->level-1];
        RAISE_ERROR_KNOWN_LOCATION(p, PyExc_SyntaxError,
                                   error_lineno, error_col, error_lineno, -1,
-                                  "'%c' was never closed",
+                                  "'%c' nigdy nie został zamknięty",
                                   p->tok->parenstack[p->tok->level-1]);
 }
 
@@ -33,17 +33,17 @@ _Pypegen_tokenizer_error(Parser *p)
     p->error_indicator = 1;
     switch (p->tok->done) {
         case E_TOKEN:
-            msg = "invalid token";
+            msg = "nieprawidłowy token";
             break;
         case E_EOF:
             if (p->tok->level) {
                 raise_unclosed_parentheses_error(p);
             } else {
-                RAISE_SYNTAX_ERROR("unexpected EOF while parsing");
+                RAISE_SYNTAX_ERROR("nieoczekiwany koniec pliku podczas analizowania");
             }
             return -1;
         case E_DEDENT:
-            RAISE_INDENTATION_ERROR("unindent does not match any outer indentation level");
+            RAISE_INDENTATION_ERROR("wcięcie nie odpowiada żadnemu zewnętrznemu poziomowi wcięcia");
             return -1;
         case E_INTR:
             if (!PyErr_Occurred()) {
@@ -55,23 +55,23 @@ _Pypegen_tokenizer_error(Parser *p)
             return -1;
         case E_TABSPACE:
             errtype = PyExc_TabError;
-            msg = "inconsistent use of tabs and spaces in indentation";
+            msg = "niekonsekwentne używanie tabulatorów i spacji w wcięciu";
             break;
         case E_TOODEEP:
             errtype = PyExc_IndentationError;
-            msg = "too many levels of indentation";
+            msg = "za dużo poziomów wcięcia";
             break;
         case E_LINECONT: {
             col_offset = p->tok->cur - p->tok->buf - 1;
-            msg = "unexpected character after line continuation character";
+            msg = "nieoczekiwany znak po znaku kontynuacji wiersza";
             break;
         }
         case E_COLUMNOVERFLOW:
             PyErr_SetString(PyExc_OverflowError,
-                    "Parser column offset overflow - source line is too big");
+                    "przepełnienie offsetu kolumny parsera - linia źródłowa jest za duża");
             return -1;
         default:
-            msg = "unknown parsing error";
+            msg = "nieznany błąd analizowania";
     }
 
     RAISE_ERROR_KNOWN_LOCATION(p, errtype, p->tok->lineno,
@@ -92,10 +92,10 @@ _Pypegen_raise_decode_error_known_location(Parser *p, expr_ty a)
     assert(PyErr_Occurred());
     const char *errtype = NULL;
     if (PyErr_ExceptionMatches(PyExc_UnicodeError)) {
-        errtype = "unicode error";
+        errtype = "błąd Unicode";
     }
     else if (PyErr_ExceptionMatches(PyExc_ValueError)) {
-        errtype = "value error";
+        errtype = "błąd wartości";
     }
     if (errtype) {
         PyObject *type;
@@ -116,10 +116,10 @@ _Pypegen_raise_decode_error_known_location(Parser *p, expr_ty a)
         else {
             PyErr_Clear();
             if (a != NULL) {
-                RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "(%s) unknown error", errtype);
+                RAISE_SYNTAX_ERROR_KNOWN_LOCATION(a, "nieznany błąd (%s)", errtype);
             }
             else {
-                RAISE_SYNTAX_ERROR("(%s) unknown error", errtype);
+                RAISE_SYNTAX_ERROR("nieznany błąd (%s)", errtype);
             }
         }
         Py_XDECREF(type);
@@ -395,20 +395,20 @@ _Pypegen_set_syntax_error(Parser* p, Token* last_token) {
     }
     // Initialization error
     if (p->fill == 0) {
-        RAISE_SYNTAX_ERROR("error at start before reading any input");
+        RAISE_SYNTAX_ERROR("błąd na starcie przed odczytaniem jakiegokolwiek wejścia");
     }
     // Parser encountered EOF (End of File) unexpectedtly
     if (last_token->type == ERRORTOKEN && p->tok->done == E_EOF) {
         if (p->tok->level) {
             raise_unclosed_parentheses_error(p);
         } else {
-            RAISE_SYNTAX_ERROR("unexpected EOF while parsing");
+            RAISE_SYNTAX_ERROR("nieoczekiwany koniec pliku podczas analizowania");
         }
         return;
     }
     // Indentation error in the tokenizer
     if (last_token->type == INDENT || last_token->type == DEDENT) {
-        RAISE_INDENTATION_ERROR(last_token->type == INDENT ? "unexpected indent" : "unexpected unindent");
+        RAISE_INDENTATION_ERROR(last_token->type == INDENT ? "nieoczekiwane wcięcie" : "nieoczekiwane odwcięcie");
         return;
     }
     // Unknown error (generic case)
@@ -417,7 +417,7 @@ _Pypegen_set_syntax_error(Parser* p, Token* last_token) {
     // incorrect locations for generic syntax errors just because we reached
     // further away when trying to find specific syntax errors in the second
     // pass.
-    RAISE_SYNTAX_ERROR_KNOWN_LOCATION(last_token, "invalid syntax");
+    RAISE_SYNTAX_ERROR_KNOWN_LOCATION(last_token, "nieprawidłowa składnia");
     // _PyPegen_tokenize_full_source_to_check_for_errors will override the existing
     // generic SyntaxError we just raised if errors are found.
     _PyPegen_tokenize_full_source_to_check_for_errors(p);
@@ -428,5 +428,5 @@ _Pypegen_stack_overflow(Parser *p)
 {
     p->error_indicator = 1;
     PyErr_SetString(PyExc_MemoryError,
-        "Parser stack overflowed - Python source too complex to parse");
+        "przepełnienie stosu parsera - kod źródłowy Pythona zbyt złożony, aby go sparsować");
 }

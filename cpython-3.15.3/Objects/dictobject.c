@@ -2450,10 +2450,10 @@ dict_unhashable_type(PyObject *op, PyObject *key)
 
     const char *errmsg;
     if (PyFrozenDict_Check(op)) {
-        errmsg = "cannot use '%T' as a frozendict key (%S)";
+        errmsg = "nie można użyć '%T' jako klucza frozendict (%S)";
     }
     else {
-        errmsg = "cannot use '%T' as a dict key (%S)";
+        errmsg = "nie można użyć '%T' jako klucza słownika (%S)";
     }
     PyErr_Format(PyExc_TypeError, errmsg, key, exc);
     Py_DECREF(exc);
@@ -4320,7 +4320,7 @@ dict_dict_merge(PyDictObject *mp, PyDictObject *other, int override, PyObject **
 
         if (orig_size != other->ma_used) {
             PyErr_SetString(PyExc_RuntimeError,
-                    "dict mutated during update");
+                    "słownik zmodyfikowany podczas aktualizacji");
             return -1;
         }
     }
@@ -5055,7 +5055,7 @@ dict_popitem_impl(PyDictObject *self)
         return NULL;
     if (self->ma_used == 0) {
         Py_DECREF(res);
-        PyErr_SetString(PyExc_KeyError, "popitem(): dictionary is empty");
+        PyErr_SetString(PyExc_KeyError, "popitem(): słownik jest pusty");
         return NULL;
     }
     /* Convert split table to combined table */
@@ -5752,7 +5752,7 @@ dictiter_iternextkey_lock_held(PyDictObject *d, PyObject *self)
 
     if (di->di_used != d->ma_used) {
         PyErr_SetString(PyExc_RuntimeError,
-                        "dictionary changed size during iteration");
+                        "słownik zmieniał rozmiar podczas iteracji");
         di->di_used = -1; /* Make this state sticky */
         return NULL;
     }
@@ -5793,7 +5793,7 @@ dictiter_iternextkey_lock_held(PyDictObject *d, PyObject *self)
     // We found an element (key), but did not expect it
     if (di->len == 0) {
         PyErr_SetString(PyExc_RuntimeError,
-                        "dictionary keys changed during iteration");
+                        "klucze słownika zmieniały się podczas iteracji");
         goto fail;
     }
     di->di_pos = i+1;
@@ -5876,7 +5876,7 @@ dictiter_iternextvalue_lock_held(PyDictObject *d, PyObject *self)
 
     if (di->di_used != d->ma_used) {
         PyErr_SetString(PyExc_RuntimeError,
-                        "dictionary changed size during iteration");
+                        "słownik zmieniał rozmiar podczas iteracji");
         di->di_used = -1; /* Make this state sticky */
         return NULL;
     }
@@ -5916,7 +5916,7 @@ dictiter_iternextvalue_lock_held(PyDictObject *d, PyObject *self)
     // We found an element, but did not expect it
     if (di->len == 0) {
         PyErr_SetString(PyExc_RuntimeError,
-                        "dictionary keys changed during iteration");
+                        "klucze słownika zmieniały się podczas iteracji");
         goto fail;
     }
     di->di_pos = i+1;
@@ -5998,7 +5998,7 @@ dictiter_iternextitem_lock_held(PyDictObject *d, PyObject *self,
 
     if (di->di_used != d->ma_used) {
         PyErr_SetString(PyExc_RuntimeError,
-                        "dictionary changed size during iteration");
+                        "słownik zmieniał rozmiar podczas iteracji");
         di->di_used = -1; /* Make this state sticky */
         return -1;
     }
@@ -6042,7 +6042,7 @@ dictiter_iternextitem_lock_held(PyDictObject *d, PyObject *self,
     // We found an element, but did not expect it
     if (di->len == 0) {
         PyErr_SetString(PyExc_RuntimeError,
-                        "dictionary keys changed during iteration");
+                        "klucze słownika zmieniały się podczas iteracji");
         goto fail;
     }
     di->di_pos = i+1;
@@ -6103,7 +6103,7 @@ dictiter_iternext_threadsafe(PyDictObject *d, PyObject *self,
 
     if (di->di_used != _Py_atomic_load_ssize_relaxed(&d->ma_used)) {
         PyErr_SetString(PyExc_RuntimeError,
-                        "dictionary changed size during iteration");
+                        "słownik zmieniał rozmiar podczas iteracji");
         di->di_used = -1; /* Make this state sticky */
         return -1;
     }
@@ -6188,7 +6188,7 @@ dictiter_iternext_threadsafe(PyDictObject *d, PyObject *self,
 
 concurrent_modification:
     PyErr_SetString(PyExc_RuntimeError,
-                    "dictionary keys changed during iteration");
+                    "klucze słownika zmieniały się podczas iteracji");
 
 fail:
     di->di_dict = NULL;
@@ -6296,7 +6296,7 @@ dictreviter_iter_lock_held(PyDictObject *d, PyObject *self)
 
     if (di->di_used != d->ma_used) {
         PyErr_SetString(PyExc_RuntimeError,
-                         "dictionary changed size during iteration");
+                         "słownik zmieniał rozmiar podczas iteracji");
         di->di_used = -1; /* Make this state sticky */
         return NULL;
     }
@@ -6344,7 +6344,7 @@ dictreviter_iter_lock_held(PyDictObject *d, PyObject *self)
     // We found an element, but did not expect it
     if (di->len == 0) {
         PyErr_SetString(PyExc_RuntimeError,
-                        "dictionary keys changed during iteration");
+                        "klucze słownika zmieniały się podczas iteracji");
         goto fail;
     }
     di->di_pos = i-1;
@@ -6513,7 +6513,7 @@ _PyDictView_New(PyObject *dict, PyTypeObject *type)
     if (!PyAnyDict_Check(dict)) {
         /* XXX Get rid of this restriction later */
         PyErr_Format(PyExc_TypeError,
-                     "%s() requires a dict argument, not '%s'",
+                     "%s() wymaga argumentu słownika, nie '%s'",
                      type->tp_name, Py_TYPE(dict)->tp_name);
         return NULL;
     }
@@ -7525,7 +7525,7 @@ store_instance_attr_lock_held(PyObject *obj, PyDictValues *values,
     PyObject *old_value = values->values[ix];
     if (old_value == NULL && value == NULL) {
         PyErr_Format(PyExc_AttributeError,
-                        "'%.100s' object has no attribute '%U'",
+                        "obiekt '%.100s' nie ma atrybutu '%U'",
                         Py_TYPE(obj)->tp_name, name);
         (void)_PyObject_SetAttributeErrorContext(obj, name);
         return -1;
@@ -8042,8 +8042,8 @@ PyObject_ClearManagedDict(PyObject *obj)
             if (err) {
                 /* Must be out of memory */
                 assert(PyErr_Occurred() == PyExc_MemoryError);
-                PyErr_FormatUnraisable("Exception ignored while "
-                                       "clearing an object managed dict");
+                PyErr_FormatUnraisable("Ignorowano wyjątek podczas "
+                                       "czyszczenia sterowanego słownika obiektu");
                 /* Clear the dict */
                 Py_BEGIN_CRITICAL_SECTION(dict);
                 PyDictKeysObject *oldkeys = dict->ma_keys;
@@ -8142,7 +8142,7 @@ PyObject_GenericGetDict(PyObject *obj, void *context)
         PyObject **dictptr = _PyObject_ComputedDictPointer(obj);
         if (dictptr == NULL) {
             PyErr_SetString(PyExc_AttributeError,
-                            "This object has no __dict__");
+                            "ten obiekt nie ma __dict__");
             return NULL;
         }
 

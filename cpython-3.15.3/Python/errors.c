@@ -158,7 +158,7 @@ _PyErr_SetObject(PyThreadState *tstate, PyObject *exception, PyObject *value)
         !PyExceptionClass_Check(exception)) {
         _PyErr_Format(tstate, PyExc_SystemError,
                       "_PyErr_SetObject: "
-                      "exception %R is not a BaseException subclass",
+                      "wyjątek %R nie jest podklasą BaseException",
                       exception);
         return;
     }
@@ -340,10 +340,10 @@ PyErr_GivenExceptionMatches(PyObject *err, PyObject *exc)
         if (_Py_ReachedRecursionLimitWithMargin(tstate, 2)) {
             PyObject *exc_value = _PyErr_GetRaisedException(tstate);
             _PyErr_SetString(tstate, PyExc_RecursionError,
-                             "maximum recursion depth exceeded while "
-                             "checking exception tuple");
-            PyErr_FormatUnraisable("Exception ignored while "
-                                   "checking exception tuple");
+                             "przekroczono maksymalną głębokość rekurencji podczas "
+                             "sprawdzania krotki wyjątków");
+            PyErr_FormatUnraisable("Ignorowano wyjątek podczas "
+                                   "sprawdzania krotki wyjątków");
             _PyErr_SetRaisedException(tstate, exc_value);
             return 0;
         }
@@ -687,7 +687,7 @@ _PyErr_ChainExceptions(PyObject *typ, PyObject *val, PyObject *tb)
     if (!PyExceptionClass_Check(typ)) {
         _PyErr_Format(tstate, PyExc_SystemError,
                       "_PyErr_ChainExceptions: "
-                      "exception %R is not a BaseException subclass",
+                      "wyjątek %R nie jest podklasą BaseException",
                       typ);
         return;
     }
@@ -805,7 +805,7 @@ PyErr_BadArgument(void)
 {
     PyThreadState *tstate = _PyThreadState_GET();
     _PyErr_SetString(tstate, PyExc_TypeError,
-                     "bad argument type for built-in operation");
+                     "nieprawidłowy typ argumentu dla operacji wbudowanej");
     return 0;
 }
 
@@ -1094,13 +1094,13 @@ new_importerror(
     }
     else if (!issubclass) {
         _PyErr_SetString(tstate, PyExc_TypeError,
-                         "expected a subclass of ImportError");
+                         "oczekiwano podklasy ImportError");
         return NULL;
     }
 
     if (msg == NULL) {
         _PyErr_SetString(tstate, PyExc_TypeError,
-                         "expected a message argument");
+                         "oczekiwano argumentu komunikatu");
         return NULL;
     }
 
@@ -1174,7 +1174,7 @@ _PyErr_SetModuleNotFoundError(PyObject *name)
 {
     PyThreadState *tstate = _PyThreadState_GET();
     if (name == NULL) {
-        _PyErr_SetString(tstate, PyExc_TypeError, "expected a name argument");
+        _PyErr_SetString(tstate, PyExc_TypeError, "oczekiwano argumentu nazwy");
         return -1;
     }
     PyObject *msg = PyUnicode_FromFormat("%S module not found", name);
@@ -1197,7 +1197,7 @@ _PyErr_BadInternalCall(const char *filename, int lineno)
 {
     PyThreadState *tstate = _PyThreadState_GET();
     _PyErr_Format(tstate, PyExc_SystemError,
-                  "%s:%d: bad argument to internal function",
+                  "%s:%d: nieprawidłowy argument funkcji wewnętrznej",
                   filename, lineno);
 }
 
@@ -1207,10 +1207,10 @@ _PyErr_BadInternalCall(const char *filename, int lineno)
 void
 PyErr_BadInternalCall(void)
 {
-    assert(0 && "bad argument to internal function");
+    assert(0 && "nieprawidłowy argument funkcji wewnętrznej");
     PyThreadState *tstate = _PyThreadState_GET();
     _PyErr_SetString(tstate, PyExc_SystemError,
-                     "bad argument to internal function");
+                     "nieprawidłowy argument funkcji wewnętrznej");
 }
 #define PyErr_BadInternalCall() _PyErr_BadInternalCall(__FILE__, __LINE__)
 
@@ -1305,7 +1305,7 @@ PyErr_NewException(const char *name, PyObject *base, PyObject *dict)
     const char *dot = strrchr(name, '.');
     if (dot == NULL) {
         _PyErr_SetString(tstate, PyExc_SystemError,
-                         "PyErr_NewException: name must be module.class");
+                         "PyErr_NewException: nazwa musi mieć postać moduł.klasa");
         return NULL;
     }
     if (base == NULL) {

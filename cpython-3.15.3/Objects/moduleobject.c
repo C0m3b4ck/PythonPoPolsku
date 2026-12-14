@@ -1075,8 +1075,8 @@ _PyModule_ClearDict(PyObject *d)
                         PyErr_Clear();
                 }
                 if (PyDict_SetItem(d, key, Py_None) != 0) {
-                    PyErr_FormatUnraisable("Exception ignored while "
-                                           "clearing module dict");
+                    PyErr_FormatUnraisable("Ignorowano wyjątek podczas "
+                                           "czyszczenia słownika modułu");
                 }
             }
         }
@@ -1097,8 +1097,8 @@ _PyModule_ClearDict(PyObject *d)
                         PyErr_Clear();
                 }
                 if (PyDict_SetItem(d, key, Py_None) != 0) {
-                    PyErr_FormatUnraisable("Exception ignored while "
-                                           "clearing module dict");
+                    PyErr_FormatUnraisable("Ignorowano wyjątek podczas "
+                                           "czyszczenia słownika modułu");
                 }
             }
         }
@@ -1648,7 +1648,7 @@ module_set_annotate(PyObject *self, PyObject *value, void *Py_UNUSED(ignored))
 {
     PyModuleObject *m = _PyModule_CAST(self);
     if (value == NULL) {
-        PyErr_SetString(PyExc_TypeError, "cannot delete __annotate__ attribute");
+        PyErr_SetString(PyExc_TypeError, "nie można usunąć atrybutu __annotate__");
         return -1;
     }
 
@@ -1658,7 +1658,7 @@ module_set_annotate(PyObject *self, PyObject *value, void *Py_UNUSED(ignored))
     }
 
     if (!Py_IsNone(value) && !PyCallable_Check(value)) {
-        PyErr_SetString(PyExc_TypeError, "__annotate__ must be callable or None");
+        PyErr_SetString(PyExc_TypeError, "__annotate__ musi być wywoływalny lub None");
         Py_DECREF(dict);
         return -1;
     }
@@ -1724,7 +1724,7 @@ module_get_annotations(PyObject *self, void *Py_UNUSED(ignored))
             }
             if (!PyDict_Check(annotations)) {
                 PyErr_Format(PyExc_TypeError,
-                             "__annotate__() must return a dict, not %T",
+                             "__annotate__() musi zwrócić słownik, nie %T",
                              annotations);
                 Py_DECREF(annotate);
                 Py_DECREF(annotations);

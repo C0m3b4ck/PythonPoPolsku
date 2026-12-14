@@ -184,28 +184,28 @@ PyTypeObject _PyManagedBuffer_Type = {
 #define CHECK_RELEASED(mv) \
     if (BASE_INACCESSIBLE(mv)) {                                  \
         PyErr_SetString(PyExc_ValueError,                         \
-            "operation forbidden on released memoryview object"); \
+            "operacja zabroniona na zwolnionym obiekcie widoku pamięci"); \
         return NULL;                                              \
     }
 
 #define CHECK_RELEASED_INT(mv) \
     if (BASE_INACCESSIBLE(mv)) {                                  \
         PyErr_SetString(PyExc_ValueError,                         \
-            "operation forbidden on released memoryview object"); \
+            "operacja zabroniona na zwolnionym obiekcie widoku pamięci"); \
         return -1;                                                \
     }
 
 #define CHECK_RESTRICTED(mv) \
     if (((PyMemoryViewObject *)(mv))->flags & _Py_MEMORYVIEW_RESTRICTED) { \
         PyErr_SetString(PyExc_ValueError,                                  \
-            "cannot create new view on restricted memoryview");            \
+            "nie można utworzyć nowego widoku na ograniczonym widoku pamięci");            \
         return NULL;                                                       \
     }
 
 #define CHECK_RESTRICTED_INT(mv) \
     if (((PyMemoryViewObject *)(mv))->flags & _Py_MEMORYVIEW_RESTRICTED) { \
         PyErr_SetString(PyExc_ValueError,                                  \
-            "cannot create new view on restricted memoryview");            \
+            "nie można utworzyć nowego widoku na ograniczonym widoku pamięci");            \
         return -1;                                                       \
     }
 
@@ -819,7 +819,7 @@ PyMemoryView_FromObjectAndFlags(PyObject *v, int flags)
     }
 
     PyErr_Format(PyExc_TypeError,
-        "memoryview: a bytes-like object is required, not '%.200s'",
+        "widok pamięci: wymagany jest obiekt bajtowy, nie '%.200s'",
         Py_TYPE(v)->tp_name);
     return NULL;
 }
@@ -979,7 +979,7 @@ PyMemoryView_GetContiguous(PyObject *obj, int buffertype, char order)
     view = &mv->view;
     if (buffertype == PyBUF_WRITE && view->readonly) {
         PyErr_SetString(PyExc_BufferError,
-            "underlying buffer is not writable");
+            "bufor bazowy nie jest zapisywalny");
         Py_DECREF(mv);
         return NULL;
     }
@@ -1336,7 +1336,7 @@ cast_to_1D(PyMemoryViewObject *mv, PyObject *format)
     }
     if (view->len % itemsize) {
         PyErr_SetString(PyExc_TypeError,
-            "memoryview: length is not a multiple of itemsize");
+            "widok pamięci: długość nie jest wielokrotnością rozmiaru elementu");
         goto out;
     }
 
@@ -1570,7 +1570,7 @@ memory_getbuf(PyObject *_self, Py_buffer *view, int flags)
 
     if (REQ_WRITABLE(flags) && base->readonly) {
         PyErr_SetString(PyExc_BufferError,
-            "memoryview: underlying buffer is not writable");
+            "widok pamięci: bufor bazowy nie jest zapisywalny");
         return -1;
     }
     if (!REQ_FORMAT(flags)) {
@@ -1907,7 +1907,7 @@ convert_pointer:
     return PyLong_FromVoidPtr(p);
 err_format:
     PyErr_Format(PyExc_NotImplementedError,
-        "memoryview: format %s not supported", fmt);
+        "widok pamięci: format %s nie jest obsługiwany", fmt);
     return NULL;
 }
 
@@ -2097,7 +2097,7 @@ err_range:
     return value_error_int(fmt);
 err_format:
     PyErr_Format(PyExc_NotImplementedError,
-        "memoryview: format %s not supported", fmt);
+        "widok pamięci: format %s nie jest obsługiwany", fmt);
     return -1;
 }
 
@@ -2371,7 +2371,7 @@ memoryview_tobytes_impl(PyMemoryViewObject *self, const char *order)
         }
         else if (strcmp(order, "C") != 0) {
             PyErr_SetString(PyExc_ValueError,
-                "order must be 'C', 'F' or 'A'");
+                "kolejność musi być 'C', 'F' lub 'A'");
             return NULL;
         }
     }
@@ -2481,7 +2481,7 @@ lookup_dimension(const Py_buffer *view, char *ptr, int dim, Py_ssize_t index)
     }
     if (index < 0 || index >= nitems) {
         PyErr_Format(PyExc_IndexError,
-                     "index out of bounds on dimension %d", dim + 1);
+                     "indeks poza zakresem na wymiarze %d", dim + 1);
         return NULL;
     }
 

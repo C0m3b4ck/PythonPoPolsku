@@ -353,7 +353,7 @@ set_unhashable_type(PyObject *key)
     }
 
     PyErr_Format(PyExc_TypeError,
-                 "cannot use '%T' as a set element (%S)",
+                 "nie można użyć '%T' jako elementu zbioru (%S)",
                  key, exc);
     Py_DECREF(exc);
 }
@@ -917,7 +917,7 @@ set_pop_impl(PySetObject *so)
     PyObject *key;
 
     if (so->used == 0) {
-        PyErr_SetString(PyExc_KeyError, "pop from an empty set");
+        PyErr_SetString(PyExc_KeyError, "pop z pustego zbioru");
         return NULL;
     }
     while (entry->key == NULL || entry->key==dummy) {
@@ -1108,7 +1108,7 @@ static PyObject *setiter_iternext(PyObject *self)
     Py_ssize_t si_used = FT_ATOMIC_LOAD_SSIZE_RELAXED(si->si_used);
     if (si_used != so_used) {
         PyErr_SetString(PyExc_RuntimeError,
-                        "Set changed size during iteration");
+                        "zbiór zmieniał rozmiar podczas iteracji");
         si->si_used = -1; /* Make this state sticky */
         return NULL;
     }

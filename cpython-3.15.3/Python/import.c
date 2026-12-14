@@ -224,7 +224,7 @@ get_modules_dict(PyThreadState *tstate, bool fatal)
             Py_FatalError("interpreter has no modules dictionary");
         }
         _PyErr_SetString(tstate, PyExc_RuntimeError,
-                         "unable to get sys.modules");
+                         "nie można pobrać sys.modules");
         return NULL;
     }
     return modules;
@@ -738,7 +738,7 @@ _PyImport_ClearModulesByIndex(PyInterpreterState *interp)
     if (PyList_SetSlice(MODULES_BY_INDEX(interp),
                         0, PyList_GET_SIZE(MODULES_BY_INDEX(interp)),
                         NULL)) {
-        PyErr_FormatUnraisable("Exception ignored while "
+        PyErr_FormatUnraisable("Ignorowano wyjątek podczas "
                                "clearing interpreters module list");
     }
 }
@@ -1648,7 +1648,7 @@ _PyImport_CheckSubinterpIncompatibleExtensionAllowed(const char *name)
     if (check_multi_interp_extensions(interp)) {
         assert(!_Py_IsMainInterpreter(interp));
         PyErr_Format(PyExc_ImportError,
-                     "module %s does not support loading in subinterpreters",
+                     "moduł %s nie obsługuje ładowania w subinterpreterach",
                      name);
         return -1;
     }
@@ -2630,7 +2630,7 @@ PyImport_CreateModuleFromInitfunc(
 
     if (!PyUnicode_Check(name)) {
         PyErr_Format(PyExc_TypeError,
-                     "spec name must be string, not %T", name);
+                     "nazwa specyfikacji musi być tekstem, nie %T", name);
         Py_DECREF(name);
         return NULL;
     }
@@ -2911,7 +2911,7 @@ exec_code_in_module(PyThreadState *tstate, PyObject *name,
     m = import_get_module(tstate, name);
     if (m == NULL && !_PyErr_Occurred(tstate)) {
         _PyErr_Format(tstate, PyExc_ImportError,
-                      "Loaded module %R not found in sys.modules",
+                      "załadowany moduł %R nie został znaleziony w sys.modules",
                       name);
     }
 
@@ -3273,7 +3273,7 @@ unmarshal_frozen_code(PyInterpreterState *interp, struct frozen_info *info)
     if (!PyCode_Check(co)) {
         // We stick with TypeError for backward compatibility.
         PyErr_Format(PyExc_TypeError,
-                     "frozen object %R is not a code object",
+                     "zamrożony obiekt %R nie jest obiektem kodu",
                      info->nameobj);
         Py_DECREF(co);
         return NULL;
@@ -3563,11 +3563,11 @@ get_path_importer(PyThreadState *tstate, PyObject *path_importer_cache,
     Py_ssize_t j, nhooks;
 
     if (!PyList_Check(path_hooks)) {
-        PyErr_SetString(PyExc_RuntimeError, "sys.path_hooks is not a list");
+        PyErr_SetString(PyExc_RuntimeError, "sys.path_hooks nie jest listą");
         return NULL;
     }
     if (!PyDict_Check(path_importer_cache)) {
-        PyErr_SetString(PyExc_RuntimeError, "sys.path_importer_cache is not a dict");
+        PyErr_SetString(PyExc_RuntimeError, "sys.path_importer_cache nie jest słownikiem");
         return NULL;
     }
 
@@ -3784,12 +3784,12 @@ resolve_name(PyThreadState *tstate, PyObject *name, PyObject *globals, int level
     int level_up;
 
     if (globals == NULL) {
-        _PyErr_SetString(tstate, PyExc_KeyError, "'__name__' not in globals");
+        _PyErr_SetString(tstate, PyExc_KeyError, "brak '__name__' w globals");
         goto error;
     }
     if (!PyAnyDict_Check(globals)) {
         _PyErr_SetString(tstate, PyExc_TypeError,
-                         "globals must be a dict or a frozendict");
+                         "globals musi być słownikiem lub frozendict");
         goto error;
     }
     if (PyDict_GetItemRef(globals, &_Py_ID(__package__), &package) < 0) {
@@ -3806,7 +3806,7 @@ resolve_name(PyThreadState *tstate, PyObject *name, PyObject *globals, int level
     if (package != NULL) {
         if (!PyUnicode_Check(package)) {
             _PyErr_SetString(tstate, PyExc_TypeError,
-                             "package must be a string");
+                             "pakiet musi być tekstem");
             goto error;
         }
         else if (spec != NULL && spec != Py_None) {
@@ -3836,7 +3836,7 @@ resolve_name(PyThreadState *tstate, PyObject *name, PyObject *globals, int level
         }
         else if (!PyUnicode_Check(package)) {
             _PyErr_SetString(tstate, PyExc_TypeError,
-                             "__spec__.parent must be a string");
+                             "__spec__.parent musi być tekstem");
             goto error;
         }
     }
@@ -3852,13 +3852,13 @@ resolve_name(PyThreadState *tstate, PyObject *name, PyObject *globals, int level
         }
         if (package == NULL) {
             _PyErr_SetString(tstate, PyExc_KeyError,
-                             "'__name__' not in globals");
+                             "brak '__name__' w globals");
             goto error;
         }
 
         if (!PyUnicode_Check(package)) {
             _PyErr_SetString(tstate, PyExc_TypeError,
-                             "__name__ must be a string");
+                             "__name__ musi być tekstem");
             goto error;
         }
 
@@ -3897,8 +3897,8 @@ resolve_name(PyThreadState *tstate, PyObject *name, PyObject *globals, int level
         }
         else if (last_dot == -1) {
             _PyErr_SetString(tstate, PyExc_ImportError,
-                             "attempted relative import beyond top-level "
-                             "package");
+                             "próbowano wykonania względnego importu poza "
+                             "najwyższym poziomem pakietu");
             goto error;
         }
     }
@@ -3916,8 +3916,8 @@ resolve_name(PyThreadState *tstate, PyObject *name, PyObject *globals, int level
 
   no_parent_error:
     _PyErr_SetString(tstate, PyExc_ImportError,
-                     "attempted relative import "
-                     "with no known parent package");
+                     "próbowano wykonania względnego importu "
+                     "bez znanego pakietu macierzystego");
 
   error:
     Py_XDECREF(spec);
@@ -4001,7 +4001,7 @@ _PyImport_GetAbsName(PyThreadState *tstate, PyObject *name, PyObject *globals,
         return resolve_name(tstate, name, globals, level);
     }
     if (PyUnicode_GET_LENGTH(name) == 0) {
-        _PyErr_SetString(tstate, PyExc_ValueError, "Empty module name");
+        _PyErr_SetString(tstate, PyExc_ValueError, "pusta nazwa modułu");
         return NULL;
     }
     return Py_NewRef(name);
@@ -4021,7 +4021,7 @@ PyImport_ImportModuleLevelObject(PyObject *name, PyObject *globals,
     int has_from;
 
     if (name == NULL) {
-        _PyErr_SetString(tstate, PyExc_ValueError, "Empty module name");
+        _PyErr_SetString(tstate, PyExc_ValueError, "pusta nazwa modułu");
         goto error;
     }
 
@@ -4030,11 +4030,11 @@ PyImport_ImportModuleLevelObject(PyObject *name, PyObject *globals,
 
     if (!PyUnicode_Check(name)) {
         _PyErr_SetString(tstate, PyExc_TypeError,
-                         "module name must be a string");
+                         "nazwa modułu musi być tekstem");
         goto error;
     }
     if (level < 0) {
-        _PyErr_SetString(tstate, PyExc_ValueError, "level must be >= 0");
+        _PyErr_SetString(tstate, PyExc_ValueError, "poziom musi być >= 0");
         goto error;
     }
 
@@ -4483,11 +4483,11 @@ _PyImport_LazyImportModuleLevelObject(PyThreadState *tstate,
     assert(name != NULL);
     if (!PyUnicode_Check(name)) {
         _PyErr_Format(tstate, PyExc_TypeError,
-                      "module name must be a string, got %T", name);
+                      "nazwa modułu musi być tekstem, otrzymano %T", name);
         return NULL;
     }
     if (level < 0) {
-        _PyErr_SetString(tstate, PyExc_ValueError, "level must be >= 0");
+        _PyErr_SetString(tstate, PyExc_ValueError, "poziom musi być >= 0");
         return NULL;
     }
 
@@ -4500,7 +4500,7 @@ _PyImport_LazyImportModuleLevelObject(PyThreadState *tstate,
     if (frame == NULL || frame->f_globals != frame->f_locals) {
         Py_DECREF(abs_name);
         PyErr_SetString(PyExc_SyntaxError,
-                        "'lazy import' is only allowed at module level");
+                        "'lazy import' dozwolony tylko na poziomie modułu");
         return NULL;
     }
 
@@ -4560,7 +4560,7 @@ _PyImport_LazyImportModuleLevelObject(PyThreadState *tstate,
             PyObject *item = PyTuple_GET_ITEM(fromlist, i);
             if (!PyUnicode_Check(item)) {
                 _PyErr_Format(tstate, PyExc_TypeError,
-                              "Item in ``from list'' must be str, not %.200s",
+                              "element ``from list'' musi być tekstem, nie %.200s",
                               Py_TYPE(item)->tp_name);
                 goto done;
             }
@@ -4816,14 +4816,14 @@ _PyImport_FiniCore(PyInterpreterState *interp)
     int verbose = _PyInterpreterState_GetConfig(interp)->verbose;
 
     if (_PySys_ClearAttrString(interp, "meta_path", verbose) < 0) {
-        PyErr_FormatUnraisable("Exception ignored while "
+        PyErr_FormatUnraisable("Ignorowano wyjątek podczas "
                                "clearing sys.meta_path");
     }
 
     // XXX Pull in most of finalize_modules() in pylifecycle.c.
 
     if (_PySys_ClearAttrString(interp, "modules", verbose) < 0) {
-        PyErr_FormatUnraisable("Exception ignored while "
+        PyErr_FormatUnraisable("Ignorowano wyjątek podczas "
                                "clearing sys.modules");
     }
 
@@ -4899,11 +4899,11 @@ _PyImport_FiniExternal(PyInterpreterState *interp)
     // XXX Uninstall importlib metapath importers here?
 
     if (_PySys_ClearAttrString(interp, "path_importer_cache", verbose) < 0) {
-        PyErr_FormatUnraisable("Exception ignored while "
+        PyErr_FormatUnraisable("Ignorowano wyjątek podczas "
                                "clearing sys.path_importer_cache");
     }
     if (_PySys_ClearAttrString(interp, "path_hooks", verbose) < 0) {
-        PyErr_FormatUnraisable("Exception ignored while "
+        PyErr_FormatUnraisable("Ignorowano wyjątek podczas "
                                "clearing sys.path_hooks");
     }
 }
@@ -4951,7 +4951,7 @@ PyImport_SetLazyImportsFilter(PyObject *filter)
     }
     if (filter != NULL && !PyCallable_Check(filter)) {
         PyErr_SetString(PyExc_ValueError,
-                        "filter provided but is not callable");
+                        "podano filtr, ale nie jest wywoływalny");
         return -1;
     }
 
@@ -5034,8 +5034,8 @@ _imp_acquire_lock_impl(PyObject *module)
     // Leave enough stack for importlib to release the lock.
     if (_Py_ReachedRecursionLimitWithMargin(tstate, 2)) {
         _PyErr_SetString(tstate, PyExc_RecursionError,
-                         "maximum recursion depth exceeded while "
-                         "acquiring the import lock");
+                         "przekroczono maksymalną głębokość rekurencji podczas "
+                         "pozyskiwania blokady importu");
         return NULL;
     }
     _PyImport_AcquireLock(tstate->interp);
@@ -5112,14 +5112,14 @@ _imp_create_builtin(PyObject *module, PyObject *spec)
 
     if (!PyUnicode_Check(name)) {
         PyErr_Format(PyExc_TypeError,
-                     "name must be string, not %.200s",
+                     "nazwa musi być tekstem, nie %.200s",
                      Py_TYPE(name)->tp_name);
         Py_DECREF(name);
         return NULL;
     }
 
     if (PyUnicode_GetLength(name) == 0) {
-        PyErr_Format(PyExc_ValueError, "name must not be empty");
+        PyErr_Format(PyExc_ValueError, "nazwa nie może być pusta");
         Py_DECREF(name);
         return NULL;
     }

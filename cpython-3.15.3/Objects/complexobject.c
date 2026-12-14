@@ -515,7 +515,7 @@ try_complex_special_method(PyObject *op)
         }
         if (!PyComplex_Check(res)) {
             PyErr_Format(PyExc_TypeError,
-                "%T.__complex__() must return a complex, not %T",
+                "%T.__complex__() musi zwrócić liczbę zespoloną, nie %T",
                 op, res);
             Py_DECREF(res);
             return NULL;
@@ -725,7 +725,7 @@ real_to_complex(PyObject **pobj, Py_complex *pc)
         }                                                   \
         if (errno == EDOM) {                                \
             PyErr_SetString(PyExc_ZeroDivisionError,        \
-                            "division by zero");            \
+                            "dzielenie przez zero");            \
             return NULL;                                    \
         }                                                   \
         return PyComplex_FromCComplex(a);                   \
@@ -745,7 +745,7 @@ complex_pow(PyObject *v, PyObject *w, PyObject *z)
     TO_COMPLEX(w, b);
 
     if (z != Py_None) {
-        PyErr_SetString(PyExc_ValueError, "complex modulo");
+        PyErr_SetString(PyExc_ValueError, "modulo liczb zespolonych");
         return NULL;
     }
     errno = 0;
@@ -761,12 +761,12 @@ complex_pow(PyObject *v, PyObject *w, PyObject *z)
 
     if (errno == EDOM) {
         PyErr_SetString(PyExc_ZeroDivisionError,
-                        "zero to a negative or complex power");
+                        "zero do potęgi ujemnej lub zespolonej");
         return NULL;
     }
     else if (errno == ERANGE) {
         PyErr_SetString(PyExc_OverflowError,
-                        "complex exponentiation");
+                        "potęgowanie liczb zespolonych");
         return NULL;
     }
     return PyComplex_FromCComplex(p);
@@ -802,7 +802,7 @@ complex_abs(PyObject *op)
     result = _Py_c_abs(v->cval);
     if (errno == ERANGE) {
         PyErr_SetString(PyExc_OverflowError,
-                        "absolute value too large");
+                        "wartość bezwzględna za duża");
         return NULL;
     }
     return PyFloat_FromDouble(result);
@@ -1066,7 +1066,7 @@ complex_from_string_inner(const char *s, Py_ssize_t len, void *type)
 
   parse_error:
     PyErr_SetString(PyExc_ValueError,
-                    "complex() arg is a malformed string");
+                    "argument funkcji complex() jest nieprawidłowo sformułowanym tekstem");
     return NULL;
 }
 
@@ -1089,7 +1089,7 @@ complex_subtype_from_string(PyTypeObject *type, PyObject *v)
     }
     else {
         PyErr_Format(PyExc_TypeError,
-            "complex() argument must be a string or a number, not %T",
+            "complex() musi otrzymać tekst lub liczbę, nie %T",
             v);
         return NULL;
     }
@@ -1165,7 +1165,7 @@ actual_complex_new(PyTypeObject *type, PyObject *args, PyObject *kwargs)
     }
     else {
         PyErr_Format(PyExc_TypeError,
-                     "complex() argument must be a string or a number, not %T",
+                     "complex() musi otrzymać tekst lub liczbę, nie %T",
                      arg);
     }
     return res;
@@ -1217,7 +1217,7 @@ complex_new_impl(PyTypeObject *type, PyObject *r, PyObject *i)
         (nbr->nb_float == NULL && nbr->nb_index == NULL && !PyComplex_Check(r)))
     {
         PyErr_Format(PyExc_TypeError,
-                     "complex() argument 'real' must be a real number, not %T",
+                     "argument 'real' funkcji complex() musi być liczbą rzeczywistą, nie %T",
                      r);
         if (own_r) {
             Py_DECREF(r);
@@ -1230,7 +1230,7 @@ complex_new_impl(PyTypeObject *type, PyObject *r, PyObject *i)
             (nbi->nb_float == NULL && nbi->nb_index == NULL && !PyComplex_Check(i)))
         {
             PyErr_Format(PyExc_TypeError,
-                         "complex() argument 'imag' must be a real number, not %T",
+                         "argument 'imag' funkcji complex() musi być liczbą rzeczywistą, nie %T",
                          i);
             if (own_r) {
                 Py_DECREF(r);
@@ -1263,7 +1263,7 @@ complex_new_impl(PyTypeObject *type, PyObject *r, PyObject *i)
             (nbr->nb_float == NULL && nbr->nb_index == NULL))
         {
             if (PyErr_WarnFormat(PyExc_DeprecationWarning, 1,
-                    "complex() argument 'real' must be a real number, not %T",
+                    "argument 'real' funkcji complex() musi być liczbą rzeczywistą, nie %T",
                     orig_r)) {
                 return NULL;
             }
@@ -1287,7 +1287,7 @@ complex_new_impl(PyTypeObject *type, PyObject *r, PyObject *i)
     }
     else if (PyComplex_Check(i)) {
         if (PyErr_WarnFormat(PyExc_DeprecationWarning, 1,
-                "complex() argument 'imag' must be a real number, not %T",
+                "argument 'imag' funkcji complex() musi być liczbą rzeczywistą, nie %T",
                 i)) {
             return NULL;
         }

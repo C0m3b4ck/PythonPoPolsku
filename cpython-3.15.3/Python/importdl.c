@@ -105,7 +105,7 @@ _Py_ext_module_loader_info_init(struct _Py_ext_module_loader_info *p_info,
     assert(name != NULL);
     if (!PyUnicode_Check(name)) {
         PyErr_SetString(PyExc_TypeError,
-                        "module name must be a string");
+                        "nazwa modułu musi być tekstem");
         _Py_ext_module_loader_info_clear(&info);
         return -1;
     }
@@ -127,13 +127,13 @@ _Py_ext_module_loader_info_init(struct _Py_ext_module_loader_info *p_info,
     if (filename != NULL) {
         if (!PyUnicode_Check(filename)) {
             PyErr_SetString(PyExc_TypeError,
-                            "module filename must be a string");
+                            "nazwa pliku modułu musi być tekstem");
             _Py_ext_module_loader_info_clear(&info);
             return -1;
         }
         if (PyUnicode_FindChar(filename, 0, 0,
                                PyUnicode_GET_LENGTH(filename), 1) != -1) {
-            PyErr_SetString(PyExc_ValueError, "embedded null character");
+            PyErr_SetString(PyExc_ValueError, "wbudowany znak null");
             _Py_ext_module_loader_info_clear(&info);
             return -1;
         }
@@ -329,19 +329,19 @@ _Py_ext_module_loader_result_apply_error(
         msg = "init function of %s returned uninitialized object";
         break;
     case _Py_ext_module_loader_result_ERR_NONASCII_NOT_MULTIPHASE:
-        msg = "initialization of %s did not return PyModuleDef";
+        msg = "inicjalizacja %s nie zwróciła PyModuleDef";
         break;
     case _Py_ext_module_loader_result_ERR_NOT_MODULE:
-        msg = "initialization of %s did not return an extension module";
+        msg = "inicjalizacja %s nie zwróciła modułu rozszerzonego";
         break;
     case _Py_ext_module_loader_result_ERR_MISSING_DEF:
-        msg = "initialization of %s did not return a valid extension module";
+        msg = "inicjalizacja %s nie zwróciła poprawnego modułu rozszerzonego";
         break;
     default:
         /* We added a new error kind but forgot to add it to this switch. */
         assert(0);
         PyErr_Format(PyExc_SystemError,
-                     "loading %s failed due to init function", name);
+                     "ładowanie %s nie powiodło się z powodu funkcji init", name);
         return;
     }
 

@@ -26,7 +26,7 @@ _Py_convert_optional_to_ssize_t(PyObject *obj, void *result)
     }
     else {
         PyErr_Format(PyExc_TypeError,
-                     "argument should be integer or None, not '%.200s'",
+                     "argument powinien być liczbą całkowitą lub None, nie '%.200s'",
                      Py_TYPE(obj)->tp_name);
         return 0;
     }
@@ -41,7 +41,7 @@ _Py_convert_optional_to_non_negative_ssize_t(PyObject *obj, void *result)
         return 0;
     }
     if (obj != Py_None && *((Py_ssize_t *)result) < 0) {
-        PyErr_SetString(PyExc_ValueError, "argument cannot be negative");
+        PyErr_SetString(PyExc_ValueError, "argument nie może być ujemny");
         return 0;
     }
     return 1;
@@ -60,7 +60,7 @@ countformat(const char *format, char endchar)
         case '\0':
             /* Premature end */
             PyErr_SetString(PyExc_SystemError,
-                            "unmatched paren in format");
+                            "niedopasowany nawias w formacie");
             return -1;
         case '(':
         case '[':
@@ -109,7 +109,7 @@ check_end(const char **p_format, char endchar)
     while (*f != endchar) {
         if (*f != ' ' && *f != '\t' && *f != ',' && *f != ':') {
             PyErr_SetString(PyExc_SystemError,
-                            "Unmatched paren in format");
+                            "Niedopasowany nawias w formacie");
             return 0;
         }
         f++;
@@ -406,7 +406,7 @@ do_mkvalue(const char **p_format, va_list *p_va)
                     size_t m = strlen(str);
                     if (m > PY_SSIZE_T_MAX) {
                         PyErr_SetString(PyExc_OverflowError,
-                            "string too long for Python string");
+                            "tekst za długi dla tekstu Pythona");
                         return NULL;
                     }
                     n = (Py_ssize_t)m;
@@ -435,7 +435,7 @@ do_mkvalue(const char **p_format, va_list *p_va)
                     size_t m = strlen(str);
                     if (m > PY_SSIZE_T_MAX) {
                         PyErr_SetString(PyExc_OverflowError,
-                            "string too long for Python bytes");
+                            "tekst za długi dla bajtów Pythona");
                         return NULL;
                     }
                     n = (Py_ssize_t)m;
@@ -472,7 +472,7 @@ do_mkvalue(const char **p_format, va_list *p_va)
                  * clear that the caller knew
                  * what she was doing. */
                 PyErr_SetString(PyExc_SystemError,
-                    "NULL object passed to Py_BuildValue");
+                    "przekazano obiekt NULL do Py_BuildValue");
             return v;
         }
 
@@ -484,7 +484,7 @@ do_mkvalue(const char **p_format, va_list *p_va)
 
         default:
             PyErr_SetString(PyExc_SystemError,
-                "bad format char passed to Py_BuildValue");
+                "nieprawidłowy znak formatu przekazany do Py_BuildValue");
             return NULL;
 
         }
@@ -619,7 +619,7 @@ PyModule_AddObjectRef(PyObject *mod, const char *name, PyObject *value)
     PyObject *dict = PyModule_GetDict(mod);
     if (dict == NULL) {
         /* Internal error -- modules must have a dict! */
-        PyErr_Format(PyExc_SystemError, "module '%s' has no __dict__",
+        PyErr_Format(PyExc_SystemError, "moduł '%s' nie ma __dict__",
                      PyModule_GetName(mod));
         return -1;
     }

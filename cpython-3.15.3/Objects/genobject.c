@@ -123,8 +123,8 @@ gen_finalize(PyObject *self)
 
             PyObject *res = PyObject_CallOneArg(finalizer, self);
             if (res == NULL) {
-                PyErr_FormatUnraisable("Exception ignored while "
-                                       "finalizing generator %R", self);
+                PyErr_FormatUnraisable("Ignorowano wyjątek podczas "
+                                       "finalizowania generatora %R", self);
             }
             else {
                 Py_DECREF(res);
@@ -150,8 +150,8 @@ gen_finalize(PyObject *self)
         PyObject *res = gen_close((PyObject*)gen, NULL);
         if (res == NULL) {
             if (PyErr_Occurred()) {
-                PyErr_FormatUnraisable("Exception ignored while "
-                                       "closing generator %R", self);
+                PyErr_FormatUnraisable("Ignorowano wyjątek podczas "
+                                       "zamykania generatora %R", self);
             }
         }
         else {
@@ -184,7 +184,7 @@ _PyGen_ClearFrame(PyGenObject *gen)
         }
         else if (frame_state == FRAME_EXECUTING) {
             PyErr_SetString(PyExc_RuntimeError,
-                            "cannot clear an executing frame");
+                            "nie można wyczyścić wykonywanej ramki");
             return -1;
         }
         else if (FRAME_STATE_SUSPENDED(frame_state)) {
@@ -434,8 +434,8 @@ gen_close_iter(PyObject *yf)
     else {
         PyObject *meth;
         if (PyObject_GetOptionalAttr(yf, &_Py_ID(close), &meth) < 0) {
-            PyErr_FormatUnraisable("Exception ignored while "
-                                   "closing generator %R", yf);
+            PyErr_FormatUnraisable("Ignorowano wyjątek podczas "
+                                   "zamykania generatora %R", yf);
         }
         if (meth) {
             retval = _PyObject_CallNoArgs(meth);
@@ -849,7 +849,7 @@ gen_set_name(PyObject *self, PyObject *value, void *Py_UNUSED(ignored))
      * other than a string object. */
     if (value == NULL || !PyUnicode_Check(value)) {
         PyErr_SetString(PyExc_TypeError,
-                        "__name__ must be set to a string object");
+                        "__name__ musi być ustawiony na obiekt typu tekst");
         return -1;
     }
     Py_BEGIN_CRITICAL_SECTION(self);
@@ -876,7 +876,7 @@ gen_set_qualname(PyObject *self, PyObject *value, void *Py_UNUSED(ignored))
      * other than a string object. */
     if (value == NULL || !PyUnicode_Check(value)) {
         PyErr_SetString(PyExc_TypeError,
-                        "__qualname__ must be set to a string object");
+                        "__qualname__ musi być ustawiony na obiekt typu tekst");
         return -1;
     }
     Py_BEGIN_CRITICAL_SECTION(self);
@@ -1266,13 +1266,13 @@ _PyCoro_GetAwaitableIter(PyObject *o)
                 /* __await__ must return an *iterator*, not
                    a coroutine or another awaitable (see PEP 492) */
                 PyErr_Format(PyExc_TypeError,
-                             "%T.__await__() must return an iterator, "
+                             "%T.__await__() musi zwrócić iterator, "
                              "not coroutine", o);
                 Py_CLEAR(res);
             } else if (!PyIter_Check(res)) {
                 PyErr_Format(PyExc_TypeError,
-                             "%T.__await__() must return an iterator, "
-                             "not %T", o, res);
+                             "%T.__await__() musi zwrócić iterator, "
+                             "nie %T", o, res);
                 Py_CLEAR(res);
             }
         }

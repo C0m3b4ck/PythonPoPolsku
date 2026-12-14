@@ -1492,13 +1492,13 @@ check_set_special_type_attr(PyTypeObject *type, PyObject *value, const char *nam
 {
     if (!value) {
         PyErr_Format(PyExc_TypeError,
-                     "cannot delete '%s' attribute of type '%s'",
+                     "nie można usunąć atrybutu '%s' typu '%s'",
                      name, type->tp_name);
         return 0;
     }
     if (_PyType_HasFeature(type, Py_TPFLAGS_IMMUTABLETYPE)) {
         PyErr_Format(PyExc_TypeError,
-                     "cannot set '%s' attribute of immutable type '%s'",
+                     "nie można ustawić atrybutu '%s' niezmienialnego typu '%s'",
                      name, type->tp_name);
         return 0;
     }
@@ -1562,7 +1562,7 @@ type_set_name(PyObject *tp, PyObject *value, void *Py_UNUSED(closure))
         return -1;
     if (!PyUnicode_Check(value)) {
         PyErr_Format(PyExc_TypeError,
-                     "can only assign string to %s.__name__, not '%s'",
+                     "do %s.__name__ można przypisać tylko ciąg znaków, nie '%s'",
                      type->tp_name, Py_TYPE(value)->tp_name);
         return -1;
     }
@@ -1572,7 +1572,7 @@ type_set_name(PyObject *tp, PyObject *value, void *Py_UNUSED(closure))
         return -1;
     if (strlen(tp_name) != (size_t)name_size) {
         PyErr_SetString(PyExc_ValueError,
-                        "type name must not contain null characters");
+                        "nazwa typu nie może zawierać znaków null");
         return -1;
     }
 
@@ -1596,7 +1596,7 @@ type_set_qualname(PyObject *tp, PyObject *value, void *context)
         return -1;
     if (!PyUnicode_Check(value)) {
         PyErr_Format(PyExc_TypeError,
-                     "can only assign string to %s.__qualname__, not '%s'",
+                     "do %s.__qualname__ można przypisać tylko ciąg znaków, nie '%s'",
                      type->tp_name, Py_TYPE(value)->tp_name);
         return -1;
     }
@@ -1892,13 +1892,13 @@ type_check_new_bases(PyTypeObject *type, PyObject *new_bases)
 
     if (!PyTuple_Check(new_bases)) {
         PyErr_Format(PyExc_TypeError,
-             "can only assign tuple to %s.__bases__, not %s",
+             "do %s.__bases__ można przypisać tylko krotkę, nie %s",
                  type->tp_name, Py_TYPE(new_bases)->tp_name);
         return -1;
     }
     if (PyTuple_GET_SIZE(new_bases) == 0) {
         PyErr_Format(PyExc_TypeError,
-             "can only assign non-empty tuple to %s.__bases__, not ()",
+             "do %s.__bases__ można przypisać tylko niepustą krotkę, nie ()",
                  type->tp_name);
         return -1;
     }
@@ -1907,7 +1907,7 @@ type_check_new_bases(PyTypeObject *type, PyObject *new_bases)
         PyObject *ob = PyTuple_GET_ITEM(new_bases, i);
         if (!PyType_Check(ob)) {
             PyErr_Format(PyExc_TypeError,
-                         "%s.__bases__ must be tuple of classes, not '%s'",
+                         "%s.__bases__ musi być krotką klas, nie '%s'",
                          type->tp_name, Py_TYPE(ob)->tp_name);
             return -1;
         }
@@ -1919,7 +1919,7 @@ type_check_new_bases(PyTypeObject *type, PyObject *new_bases)
         }
         if (!_PyType_HasFeature(base, Py_TPFLAGS_BASETYPE)) {
             PyErr_Format(PyExc_TypeError,
-                         "type '%.100s' is not an acceptable base type",
+                         "typ '%.100s' nie jest dopuszczalnym typem bazowym",
                          base->tp_name);
             return -1;
         }
@@ -1992,11 +1992,11 @@ raise_new_bases_error(new_bases_check_t check, PyTypeObject *best_base,
     switch (check) {
     case NEW_BASES_CYCLE:
         PyErr_SetString(PyExc_TypeError,
-                        "a __bases__ item causes an inheritance cycle");
+                        "element __bases__ powoduje cykl dziedziczenia");
         break;
     case NEW_BASES_LAYOUT_CONFLICT:
         PyErr_SetString(PyExc_TypeError,
-                        "multiple bases have instance lay-out conflict");
+                        "wiele baz ma konflikt układu instancji");
         break;
     case NEW_BASES_LAYOUT_DIFFERS:
         raise_layout_differs("__bases__", best_base, old_base);
@@ -2190,7 +2190,7 @@ type_get_annotate(PyObject *tp, void *Py_UNUSED(closure))
 {
     PyTypeObject *type = PyTypeObject_CAST(tp);
     if (!(type->tp_flags & Py_TPFLAGS_HEAPTYPE)) {
-        PyErr_Format(PyExc_AttributeError, "type object '%s' has no attribute '__annotate__'", type->tp_name);
+        PyErr_Format(PyExc_AttributeError, "obiekt typu '%s' nie ma atrybutu '__annotate__'", type->tp_name);
         return NULL;
     }
 
@@ -2230,18 +2230,18 @@ type_set_annotate(PyObject *tp, PyObject *value, void *Py_UNUSED(closure))
 {
     PyTypeObject *type = PyTypeObject_CAST(tp);
     if (value == NULL) {
-        PyErr_SetString(PyExc_TypeError, "cannot delete __annotate__ attribute");
+        PyErr_SetString(PyExc_TypeError, "nie można usunąć atrybutu __annotate__");
         return -1;
     }
     if (_PyType_HasFeature(type, Py_TPFLAGS_IMMUTABLETYPE)) {
         PyErr_Format(PyExc_TypeError,
-                     "cannot set '__annotate__' attribute of immutable type '%s'",
+                     "nie można ustawić atrybutu '__annotate__' niezmienialnego typu '%s'",
                      type->tp_name);
         return -1;
     }
 
     if (!Py_IsNone(value) && !PyCallable_Check(value)) {
-        PyErr_SetString(PyExc_TypeError, "__annotate__ must be callable or None");
+        PyErr_SetString(PyExc_TypeError, "__annotate__ musi być wywoływalny lub None");
         return -1;
     }
 
@@ -2269,7 +2269,7 @@ type_get_annotations(PyObject *tp, void *Py_UNUSED(closure))
 {
     PyTypeObject *type = PyTypeObject_CAST(tp);
     if (!(type->tp_flags & Py_TPFLAGS_HEAPTYPE)) {
-        PyErr_Format(PyExc_AttributeError, "type object '%s' has no attribute '__annotations__'", type->tp_name);
+        PyErr_Format(PyExc_AttributeError, "obiekt typu '%s' nie ma atrybutu '__annotations__'", type->tp_name);
         return NULL;
     }
 
@@ -2309,7 +2309,7 @@ type_get_annotations(PyObject *tp, void *Py_UNUSED(closure))
             }
             if (!PyDict_Check(annotations)) {
                 PyErr_Format(PyExc_TypeError,
-                             "__annotate__() must return a dict, not %T",
+                             "__annotate__() musi zwrócić słownik, nie %T",
                              annotations);
                 Py_DECREF(annotations);
                 Py_DECREF(annotate);
@@ -2341,7 +2341,7 @@ type_set_annotations(PyObject *tp, PyObject *value, void *Py_UNUSED(closure))
     PyTypeObject *type = PyTypeObject_CAST(tp);
     if (_PyType_HasFeature(type, Py_TPFLAGS_IMMUTABLETYPE)) {
         PyErr_Format(PyExc_TypeError,
-                     "cannot set '__annotations__' attribute of immutable type '%s'",
+                     "nie można ustawić atrybutu '__annotations__' niezmienialnego typu '%s'",
                      type->tp_name);
         return -1;
     }
@@ -2558,14 +2558,14 @@ type_call(PyObject *self, PyObject *args, PyObject *kwds)
            a msg saying type() needs exactly 3. */
         if (nargs != 3) {
             PyErr_SetString(PyExc_TypeError,
-                            "type() takes 1 or 3 arguments");
+                            "rodzaj() przyjmuje 1 lub 3 argumenty");
             return NULL;
         }
     }
 
     if (type->tp_new == NULL) {
         _PyErr_Format(tstate, PyExc_TypeError,
-                      "cannot create '%s' instances", type->tp_name);
+                      "nie można utworzyć instancji '%s'", type->tp_name);
         return NULL;
     }
 
@@ -3386,7 +3386,7 @@ check_duplicates(PyObject *tuple)
                 if (o != NULL) {
                     if (PyUnicode_Check(o)) {
                         PyErr_Format(PyExc_TypeError,
-                                     "duplicate base class %U", o);
+                                     "zduplikowana klasa bazowa %U", o);
                     }
                     else {
                         PyErr_SetString(PyExc_TypeError,
@@ -3722,7 +3722,7 @@ mro_invoke(PyTypeObject *type)
 
     if (PyTuple_GET_SIZE(new_mro) == 0) {
         Py_DECREF(new_mro);
-        PyErr_Format(PyExc_TypeError, "type MRO must not be empty");
+        PyErr_Format(PyExc_TypeError, "MRO typu nie może być puste");
         return NULL;
     }
 
@@ -3867,7 +3867,7 @@ find_best_base(PyObject *bases)
         if (!PyType_Check(base_proto)) {
             PyErr_Format(
                 PyExc_TypeError,
-                "bases must be types; got '%T'", base_proto);
+                "bazy muszą być typami; otrzymano '%T'", base_proto);
             return NULL;
         }
         PyTypeObject *base_i = (PyTypeObject *)base_proto;
@@ -3878,7 +3878,7 @@ find_best_base(PyObject *bases)
         }
         if (!_PyType_HasFeature(base_i, Py_TPFLAGS_BASETYPE)) {
             PyErr_Format(PyExc_TypeError,
-                         "type '%.100s' is not an acceptable base type",
+                         "typ '%.100s' nie jest dopuszczalnym typem bazowym",
                          base_i->tp_name);
             return NULL;
         }
@@ -4037,7 +4037,7 @@ _PyObject_SetDict(PyObject *obj, PyObject *value)
     PyObject **dictptr = _PyObject_ComputedDictPointer(obj);
     if (dictptr == NULL) {
         PyErr_SetString(PyExc_AttributeError,
-                        "This object has no __dict__");
+                        "ten obiekt nie ma __dict__");
         return -1;
     }
     Py_BEGIN_CRITICAL_SECTION(obj);
@@ -4080,7 +4080,7 @@ subtype_getweakref(PyObject *obj, void *context)
 
     if (type->tp_weaklistoffset == 0) {
         PyErr_SetString(PyExc_AttributeError,
-                        "This object has no __weakref__");
+                        "ten obiekt nie ma __weakref__");
         return NULL;
     }
     _PyObject_ASSERT((PyObject *)type,
@@ -4125,13 +4125,13 @@ valid_identifier(PyObject *s)
 {
     if (!PyUnicode_Check(s)) {
         PyErr_Format(PyExc_TypeError,
-                     "__slots__ items must be strings, not '%.200s'",
+                     "elementy __slots__ muszą być tekstem, nie '%.200s'",
                      Py_TYPE(s)->tp_name);
         return 0;
     }
     if (!PyUnicode_IsIdentifier(s)) {
         PyErr_SetString(PyExc_TypeError,
-                        "__slots__ must be identifiers");
+                        "__slots__ musi być identyfikatorami");
         return 0;
     }
     return 1;
@@ -4146,13 +4146,13 @@ type_init(PyObject *cls, PyObject *args, PyObject *kwds)
     if (kwds != NULL && PyTuple_GET_SIZE(args) == 1 &&
         PyDict_GET_SIZE(kwds) != 0) {
         PyErr_SetString(PyExc_TypeError,
-                        "type.__init__() takes no keyword arguments");
+                        "type.__init__() nie przyjmuje argumentów nazwanych");
         return -1;
     }
 
     if ((PyTuple_GET_SIZE(args) != 1 && PyTuple_GET_SIZE(args) != 3)) {
         PyErr_SetString(PyExc_TypeError,
-                        "type.__init__() takes 1 or 3 arguments");
+                        "type.__init__() przyjmuje 1 lub 3 argumenty");
         return -1;
     }
 
@@ -4489,7 +4489,7 @@ type_new_set_name(const type_new_ctx *ctx, PyTypeObject *type)
     }
     if (strlen(type->tp_name) != (size_t)name_size) {
         PyErr_SetString(PyExc_ValueError,
-                        "type name must not contain null characters");
+                        "nazwa typu nie może zawierać znaków null");
         return -1;
     }
     return 0;
@@ -4536,7 +4536,7 @@ type_new_set_ht_name(PyTypeObject *type, PyObject *dict)
     if (qualname != NULL) {
         if (!PyUnicode_Check(qualname)) {
             PyErr_Format(PyExc_TypeError,
-                    "type __qualname__ must be a str, not %s",
+                    "type __qualname__ musi być tekstem, nie %s",
                     Py_TYPE(qualname)->tp_name);
             Py_DECREF(qualname);
             return -1;
@@ -5121,7 +5121,7 @@ type_new_get_bases(type_new_ctx *ctx, PyObject **type)
             /* Check if tp_new is NULL (cannot instantiate this type) */
             if (winner->tp_new == NULL) {
                 PyErr_Format(PyExc_TypeError,
-                             "cannot create '%.400s' instances",
+                             "nie można utworzyć instancji '%.400s'",
                              winner->tp_name);
                 return -1;
             }
@@ -6728,7 +6728,7 @@ _Py_type_getattro_stackref(PyTypeObject *type, PyObject *name,
 
     if (!PyUnicode_Check(name)) {
         PyErr_Format(PyExc_TypeError,
-                     "attribute name must be string, not '%.200s'",
+                     "nazwa atrybutu musi być tekstem, nie '%.200s'",
                      Py_TYPE(name)->tp_name);
         return PyStackRef_NULL;
     }
@@ -6826,7 +6826,7 @@ _Py_type_getattro_stackref(PyTypeObject *type, PyObject *name,
     /* Give up */
     if (suppress_missing_attribute == NULL) {
         PyErr_Format(PyExc_AttributeError,
-                     "type object '%.100s' has no attribute '%U'",
+                     "obiekt typu '%.100s' nie ma atrybutu '%U'",
                      type->tp_name, name);
     }
     else {
@@ -6868,7 +6868,7 @@ type_update_dict(PyTypeObject *type, PyDictObject *dict, PyObject *name,
 
     if (_PyDict_SetItem_LockHeld(dict, name, value) < 0) {
         PyErr_Format(PyExc_AttributeError,
-                     "type object '%.50s' has no attribute '%U'",
+                     "obiekt typu '%.50s' nie ma atrybutu '%U'",
                      ((PyTypeObject*)type)->tp_name, name);
         _PyObject_SetAttributeErrorContext((PyObject *)type, name);
         return -1;
@@ -6911,7 +6911,7 @@ type_setattro(PyObject *self, PyObject *name, PyObject *value)
     }
     if (!PyUnicode_Check(name)) {
         PyErr_Format(PyExc_TypeError,
-                     "attribute name must be string, not '%.200s'",
+                     "nazwa atrybutu musi być tekstem, nie '%.200s'",
                      Py_TYPE(name)->tp_name);
         return -1;
     }
@@ -7555,12 +7555,12 @@ object_init(PyObject *self, PyObject *args, PyObject *kwds)
     if (excess_args(args, kwds)) {
         if (type->tp_init != object_init) {
             PyErr_SetString(PyExc_TypeError,
-                            "object.__init__() takes exactly one argument (the instance to initialize)");
+                            "object.__init__() przyjmuje dokładnie jeden argument (instancję do zainicjowania)");
             return -1;
         }
         if (type->tp_new == object_new) {
             PyErr_Format(PyExc_TypeError,
-                         "%.200s.__init__() takes exactly one argument (the instance to initialize)",
+                         "%.200s.__init__() przyjmuje dokładnie jeden argument (instancję do zainicjowania)",
                          type->tp_name);
             return -1;
         }
@@ -7574,11 +7574,11 @@ object_new(PyTypeObject *type, PyObject *args, PyObject *kwds)
     if (excess_args(args, kwds)) {
         if (type->tp_new != object_new) {
             PyErr_SetString(PyExc_TypeError,
-                            "object.__new__() takes exactly one argument (the type to instantiate)");
+                            "object.__new__() przyjmuje dokładnie jeden argument (typ do utworzenia instancji)");
             return NULL;
         }
         if (type->tp_init == object_init) {
-            PyErr_Format(PyExc_TypeError, "%.200s() takes no arguments",
+            PyErr_Format(PyExc_TypeError, "%.200s() nie przyjmuje argumentów",
                          type->tp_name);
             return NULL;
         }
@@ -8005,12 +8005,12 @@ object_set_class(PyObject *self, PyObject *value, void *closure)
 
     if (value == NULL) {
         PyErr_SetString(PyExc_TypeError,
-                        "can't delete __class__ attribute");
+                        "nie można usunąć atrybutu __class__");
         return -1;
     }
     if (!PyType_Check(value)) {
         PyErr_Format(PyExc_TypeError,
-          "__class__ must be set to a class, not '%s' object",
+          "__class__ musi być ustawiony na klasę, nie obiekt '%s'",
           Py_TYPE(value)->tp_name);
         return -1;
     }
@@ -8130,7 +8130,7 @@ object_getstate_default(PyObject *obj, int required)
 
     if (required && Py_TYPE(obj)->tp_itemsize) {
         PyErr_Format(PyExc_TypeError,
-                     "cannot pickle %.200s objects",
+                     "nie można zapisać (pickle) obiektów %.200s",
                      Py_TYPE(obj)->tp_name);
         return NULL;
     }
@@ -8169,7 +8169,7 @@ object_getstate_default(PyObject *obj, int required)
             Py_DECREF(slotnames);
             Py_DECREF(state);
             PyErr_Format(PyExc_TypeError,
-                         "cannot pickle '%.200s' object",
+                         "nie można zapisać (pickle) obiektu '%.200s'",
                          Py_TYPE(obj)->tp_name);
             return NULL;
         }
@@ -8432,7 +8432,7 @@ reduce_newobj(PyObject *obj)
 
     if (Py_TYPE(obj)->tp_new == NULL) {
         PyErr_Format(PyExc_TypeError,
-                     "cannot pickle '%.200s' object",
+                     "nie można zapisać (pickle) obiektu '%.200s'",
                      Py_TYPE(obj)->tp_name);
         return NULL;
     }
@@ -8652,7 +8652,7 @@ object___format___impl(PyObject *self, PyObject *format_spec)
        should reject format specifications */
     if (PyUnicode_GET_LENGTH(format_spec) > 0) {
         PyErr_Format(PyExc_TypeError,
-                     "unsupported format string passed to %.200s.__format__",
+                     "nieobsługiwany ciąg formatu przekazany do %.200s.__format__",
                      Py_TYPE(self)->tp_name);
         return NULL;
     }
@@ -8808,7 +8808,7 @@ type_add_method(PyTypeObject *type, PyMethodDef *meth)
     if (meth->ml_flags & METH_CLASS) {
         if (meth->ml_flags & METH_STATIC) {
             PyErr_SetString(PyExc_ValueError,
-                    "method cannot be both class and static");
+                    "metoda nie może być jednocześnie klasowa i statyczna");
             return -1;
         }
         descr = PyDescr_NewClassMethod(type, meth);
@@ -10080,7 +10080,7 @@ check_num_args(PyObject *ob, int n)
         return 1;
     PyErr_Format(
         PyExc_TypeError,
-        "expected %d argument%s, got %zd", n, n == 1 ? "" : "s", PyTuple_GET_SIZE(ob));
+        "oczekiwano %d argument%s, otrzymano %zd", n, n == 1 ? "" : "s", PyTuple_GET_SIZE(ob));
     return 0;
 }
 
@@ -10101,7 +10101,7 @@ check_pow_args(PyObject *ob)
     }
     PyErr_Format(
         PyExc_TypeError,
-        "expected %d or %d arguments, got %zd", min, max, PyTuple_GET_SIZE(ob));
+        "oczekiwano %d lub %d argumentów, otrzymano %zd", min, max, PyTuple_GET_SIZE(ob));
     return -1;
 }
 
@@ -10417,7 +10417,7 @@ hackcheck_unlocked(PyObject *self, setattrofunc func, const char *what)
             /* 'base' is not a Python class and overrides 'func'.
                Its tp_setattro should be called instead. */
             PyErr_Format(PyExc_TypeError,
-                         "can't apply this %s to %s object",
+                         "nie można zastosować tego %s do obiektu %s",
                          what,
                          type->tp_name);
             return 0;
@@ -10633,7 +10633,7 @@ wrap_releasebuffer(PyObject *self, PyObject *args, void *wrapped)
     }
     if (!PyMemoryView_Check(arg)) {
         PyErr_SetString(PyExc_TypeError,
-                        "expected a memoryview object");
+                        "oczekiwano obiektu widoku pamięci");
         return NULL;
     }
     PyMemoryViewObject *mview = (PyMemoryViewObject *)arg;
@@ -10719,7 +10719,7 @@ tp_new_wrapper(PyObject *self, PyObject *const *args, Py_ssize_t nargs, PyObject
     if (staticbase && staticbase->tp_new != type->tp_new) {
         if (staticbase->tp_new == NULL) {
             PyErr_Format(PyExc_TypeError,
-                         "cannot create '%s' instances", subtype->tp_name);
+                         "nie można utworzyć instancji '%s'", subtype->tp_name);
             return NULL;
         }
         PyErr_Format(PyExc_TypeError,
@@ -10889,7 +10889,7 @@ len_result_as_ssize_t(PyObject *res)
     if (_PyLong_IsNegative((PyLongObject *)res)) {
         Py_DECREF(res);
         PyErr_SetString(PyExc_ValueError,
-                        "__len__() should return >= 0");
+                        "__len__() powinna zwracać wynik >= 0");
         return -1;
     }
 
@@ -10963,7 +10963,7 @@ slot_sq_contains(PyObject *self, PyObject *value)
                                                &attr_is_none);
     if (attr_is_none) {
         PyErr_Format(PyExc_TypeError,
-            "'%.200s' object is not a container",
+            "obiekt '%.200s' nie jest kontenerem",
             Py_TYPE(self)->tp_name);
         return -1;
     }
@@ -11076,7 +11076,7 @@ slot_nb_bool(PyObject *self)
                                                  &attr_is_none);
     if (attr_is_none) {
         PyErr_Format(PyExc_TypeError,
-                     "'%.200s' cannot be interpreted as a boolean",
+                     "nie można interpretować '%.200s' jako wartości logicznej",
                      Py_TYPE(self)->tp_name);
         return -1;
     }
@@ -11179,7 +11179,7 @@ slot_tp_hash(PyObject *self)
     if (!PyLong_Check(res)) {
         Py_DECREF(res);
         PyErr_SetString(PyExc_TypeError,
-                        "__hash__ method should return an integer");
+                        "metoda __hash__ powinna zwracać liczbę całkowitą");
         return -1;
     }
     /* Transform the PyLong `res` to a Py_hash_t `h`.  For an existing
@@ -11371,7 +11371,7 @@ slot_tp_iter(PyObject *self)
     }
     else if (attr_is_none || !has_dunder_getitem(self)) {
         PyErr_Format(PyExc_TypeError,
-            "'%.200s' object is not iterable",
+            "obiekt '%.200s' nie jest iterowalny",
             Py_TYPE(self)->tp_name);
         return NULL;
     }
@@ -11448,7 +11448,7 @@ slot_tp_init(PyObject *self, PyObject *args, PyObject *kwds)
         return -1;
     if (res != Py_None) {
         PyErr_Format(PyExc_TypeError,
-                     "__init__() should return None, not '%.200s'",
+                     "__init__() powinna zwrócić None, nie '%.200s'",
                      Py_TYPE(res)->tp_name);
         Py_DECREF(res);
         return -1;
@@ -11493,8 +11493,8 @@ slot_tp_finalize(PyObject *self)
         PyObject *del = PyStackRef_AsPyObjectBorrow(cref.ref);
         PyObject *res = call_unbound_noarg(unbound, del, self);
         if (res == NULL) {
-            PyErr_FormatUnraisable("Exception ignored while "
-                                   "calling deallocator %R", del);
+            PyErr_FormatUnraisable("Ignorowano wyjątek podczas "
+                                   "wywoływania dealoatora %R", del);
         }
         else {
             Py_DECREF(res);
@@ -11759,7 +11759,7 @@ slot_am_generic(PyObject *self, PyObject *name)
     PyObject *res = _PyObject_MaybeCallSpecialNoArgs(self, name);
     if (res == NULL && !PyErr_Occurred()) {
         PyErr_Format(PyExc_AttributeError,
-            "object %.50s does not have %U method",
+            "obiekt %.50s nie ma metody %U",
             Py_TYPE(self)->tp_name, name);
     }
     return res;

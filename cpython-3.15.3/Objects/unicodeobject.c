@@ -1545,11 +1545,11 @@ PyUnicode_CopyCharacters(PyObject *to, Py_ssize_t to_start,
     }
 
     if ((size_t)from_start > (size_t)PyUnicode_GET_LENGTH(from)) {
-        PyErr_SetString(PyExc_IndexError, "string index out of range");
+        PyErr_SetString(PyExc_IndexError, "indeks tekstu poza zakresem");
         return -1;
     }
     if ((size_t)to_start > (size_t)PyUnicode_GET_LENGTH(to)) {
-        PyErr_SetString(PyExc_IndexError, "string index out of range");
+        PyErr_SetString(PyExc_IndexError, "indeks tekstu poza zakresem");
         return -1;
     }
     if (how_many < 0) {
@@ -1676,8 +1676,8 @@ unicode_dealloc(PyObject *unicode)
             PyObject *popped;
             int r = PyDict_Pop(interned, unicode, &popped);
             if (r == -1) {
-                PyErr_FormatUnraisable("Exception ignored while "
-                                       "removing an interned string %R",
+                PyErr_FormatUnraisable("Ignorowano wyjątek podczas "
+                                       "usuwania internowanego tekstu %R",
                                        unicode);
                 // We don't know what happened to the string. It's probably
                 // best to leak it:
@@ -3104,7 +3104,7 @@ unicode_fromformat_arg(_PyUnicodeWriter *writer,
 
     default:
     invalid_format:
-        PyErr_Format(PyExc_SystemError, "invalid format string: %s", p);
+        PyErr_Format(PyExc_SystemError, "nieprawidłowy ciąg formatu: %s", p);
         return NULL;
     }
 
@@ -3123,19 +3123,8 @@ unicode_from_format(_PyUnicodeWriter *writer, const char *format, va_list vargs)
     va_list vargs2;
     va_copy(vargs2, vargs);
 
-    // _PyUnicodeWriter_WriteASCIIString() below requires the format string
-    // to be encoded to ASCII.
-    int is_ascii = (ucs1lib_find_max_char((Py_UCS1*)format, (Py_UCS1*)format + len) < 128);
-    if (!is_ascii) {
-        Py_ssize_t i;
-        for (i=0; i < len && (unsigned char)format[i] <= 127; i++);
-        PyErr_Format(PyExc_ValueError,
-            "PyUnicode_FromFormatV() expects an ASCII-encoded format "
-            "string, got a non-ASCII byte: 0x%02x",
-            (unsigned char)format[i]);
-        goto fail;
-    }
-
+    // Tłumaczenie: komunikaty mogą być w UTF-8 (polskie tłumaczenia);
+    // fragmenty formatu spoza ASCII są dekodowane jako UTF-8 poniżej.
     for (const char *f = format; *f; ) {
         if (*f == '%') {
             f = unicode_fromformat_arg(writer, f, &vargs2);
@@ -3152,8 +3141,17 @@ unicode_from_format(_PyUnicodeWriter *writer, const char *format, va_list vargs)
                 writer->overallocate = 0;
             }
 
-            if (_PyUnicodeWriter_WriteASCIIString(writer, f, len) < 0) {
-                goto fail;
+            if (ucs1lib_find_max_char((const Py_UCS1 *)f,
+                                      (const Py_UCS1 *)f + len) < 128) {
+                if (_PyUnicodeWriter_WriteASCIIString(writer, f, len) < 0) {
+                    goto fail;
+                }
+            }
+            else {
+                if (_PyUnicode_DecodeUTF8Writer(writer, f, len,
+                                                _Py_ERROR_STRICT, NULL, NULL) < 0) {
+                    goto fail;
+                }
             }
             f += len;
         }
@@ -3376,7 +3374,7 @@ PyUnicode_AsWideCharString(PyObject *unicode,
     else if (wcslen(buffer) != (size_t)buflen) {
         PyMem_Free(buffer);
         PyErr_SetString(PyExc_ValueError,
-                        "embedded null character");
+                        "wbudowany znak null");
         return NULL;
     }
     return buffer;
@@ -3401,7 +3399,7 @@ _PyUnicode_WideCharString_Converter(PyObject *obj, void *ptr)
         return Py_CLEANUP_SUPPORTED;
     }
     PyErr_Format(PyExc_TypeError,
-                 "argument must be str, not %.50s",
+                 "argument musi być tekstem, nie %.50s",
                  Py_TYPE(obj)->tp_name);
     return 0;
 }
@@ -3427,7 +3425,7 @@ _PyUnicode_WideCharString_Opt_Converter(PyObject *obj, void *ptr)
         return Py_CLEANUP_SUPPORTED;
     }
     PyErr_Format(PyExc_TypeError,
-                 "argument must be str or None, not %.50s",
+                 "argument musi być tekstem lub None, nie %.50s",
                  Py_TYPE(obj)->tp_name);
     return 0;
 }
@@ -3437,7 +3435,7 @@ PyUnicode_FromOrdinal(int ordinal)
 {
     if (ordinal < 0 || ordinal > MAX_UNICODE) {
         PyErr_SetString(PyExc_ValueError,
-                        "chr() arg not in range(0x110000)");
+                        "argument chr() poza zakresem(0x110000)");
         return NULL;
     }
 
@@ -3458,7 +3456,7 @@ PyUnicode_FromObject(PyObject *obj)
         return _PyUnicode_Copy(obj);
     }
     PyErr_Format(PyExc_TypeError,
-                 "Can't convert '%.100s' object to str implicitly",
+                 "nie można niejawnie przekonwertować obiektu '%.100s' na tekst",
                  Py_TYPE(obj)->tp_name);
     return NULL;
 }
@@ -3491,14 +3489,14 @@ PyUnicode_FromEncodedObject(PyObject *obj,
 
     if (PyUnicode_Check(obj)) {
         PyErr_SetString(PyExc_TypeError,
-                        "decoding str is not supported");
+                        "dekodowanie do tekstu nie jest obsługiwane");
         return NULL;
     }
 
     /* Retrieve a bytes buffer view through the PEP 3118 buffer interface */
     if (PyObject_GetBuffer(obj, &buffer, PyBUF_SIMPLE) < 0) {
         PyErr_Format(PyExc_TypeError,
-                     "decoding to str: need a bytes-like object, %.80s found",
+                     "dekodowanie do tekstu: wymagany jest obiekt bajtowy, znaleziono %.80s",
                      Py_TYPE(obj)->tp_name);
         return NULL;
     }
@@ -3744,7 +3742,7 @@ unicode_encode_locale(PyObject *unicode, _Py_error_handler error_handler,
     }
 
     if ((size_t)wlen != wcslen(wstr)) {
-        PyErr_SetString(PyExc_ValueError, "embedded null character");
+        PyErr_SetString(PyExc_ValueError, "wbudowany znak null");
         PyMem_Free(wstr);
         return NULL;
     }
@@ -3963,7 +3961,7 @@ unicode_decode_locale(const char *str, Py_ssize_t len,
                       _Py_error_handler errors, int current_locale)
 {
     if (str[len] != '\0' || (size_t)len != strlen(str))  {
-        PyErr_SetString(PyExc_ValueError, "embedded null byte");
+        PyErr_SetString(PyExc_ValueError, "wbudowany bajt null");
         return NULL;
     }
 
@@ -4089,7 +4087,7 @@ PyUnicode_FSConverter(PyObject* arg, void* addr)
     size = PyBytes_GET_SIZE(output);
     data = PyBytes_AS_STRING(output);
     if ((size_t)size != strlen(data)) {
-        PyErr_SetString(PyExc_ValueError, "embedded null byte");
+        PyErr_SetString(PyExc_ValueError, "wbudowany bajt null");
         Py_DECREF(output);
         return 0;
     }
@@ -4134,7 +4132,7 @@ PyUnicode_FSDecoder(PyObject* arg, void* addr)
 
     if (findchar(PyUnicode_DATA(output), PyUnicode_KIND(output),
                  PyUnicode_GET_LENGTH(output), 0, 1) >= 0) {
-        PyErr_SetString(PyExc_ValueError, "embedded null character");
+        PyErr_SetString(PyExc_ValueError, "wbudowany znak null");
         Py_DECREF(output);
         return 0;
     }
@@ -4196,7 +4194,7 @@ _PyUnicode_AsUTF8NoNUL(PyObject *unicode)
     Py_ssize_t size;
     const char *s = PyUnicode_AsUTF8AndSize(unicode, &size);
     if (s && strlen(s) != (size_t)size) {
-        PyErr_SetString(PyExc_ValueError, "embedded null character");
+        PyErr_SetString(PyExc_ValueError, "wbudowany znak null");
         return NULL;
     }
     return s;
@@ -4239,7 +4237,7 @@ PyUnicode_ReadChar(PyObject *unicode, Py_ssize_t index)
         return (Py_UCS4)-1;
     }
     if (index < 0 || index >= PyUnicode_GET_LENGTH(unicode)) {
-        PyErr_SetString(PyExc_IndexError, "string index out of range");
+        PyErr_SetString(PyExc_IndexError, "indeks tekstu poza zakresem");
         return (Py_UCS4)-1;
     }
     data = PyUnicode_DATA(unicode);
@@ -4255,13 +4253,13 @@ PyUnicode_WriteChar(PyObject *unicode, Py_ssize_t index, Py_UCS4 ch)
         return -1;
     }
     if (index < 0 || index >= PyUnicode_GET_LENGTH(unicode)) {
-        PyErr_SetString(PyExc_IndexError, "string index out of range");
+        PyErr_SetString(PyExc_IndexError, "indeks tekstu poza zakresem");
         return -1;
     }
     if (unicode_check_modifiable(unicode))
         return -1;
     if (ch > PyUnicode_MAX_CHAR_VALUE(unicode)) {
-        PyErr_SetString(PyExc_ValueError, "character out of range");
+        PyErr_SetString(PyExc_ValueError, "znak poza zakresem");
         return -1;
     }
     PyUnicode_WRITE(PyUnicode_KIND(unicode), PyUnicode_DATA(unicode),
@@ -9985,7 +9983,7 @@ case_operation(PyObject *self,
     data = PyUnicode_DATA(self);
     length = PyUnicode_GET_LENGTH(self);
     if ((size_t) length > PY_SSIZE_T_MAX / (3 * sizeof(Py_UCS4))) {
-        PyErr_SetString(PyExc_OverflowError, "string is too long");
+        PyErr_SetString(PyExc_OverflowError, "tekst jest zbyt długi");
         return NULL;
     }
     tmp = PyMem_Malloc(sizeof(Py_UCS4) * 3 * length);
@@ -10128,7 +10126,7 @@ _PyUnicode_JoinArray(PyObject *separator, PyObject *const *items, Py_ssize_t seq
         }
         if (add_sz > (size_t)(PY_SSIZE_T_MAX - sz)) {
             PyErr_SetString(PyExc_OverflowError,
-                            "join() result is too long for a Python string");
+                            "wynik join() jest zbyt długi dla tekstu Pythona");
             goto onError;
         }
         sz += add_sz;
@@ -10235,7 +10233,7 @@ PyUnicode_Fill(PyObject *unicode, Py_ssize_t start, Py_ssize_t length,
         return -1;
 
     if (start < 0) {
-        PyErr_SetString(PyExc_IndexError, "string index out of range");
+        PyErr_SetString(PyExc_IndexError, "indeks tekstu poza zakresem");
         return -1;
     }
     if (fill_char > PyUnicode_MAX_CHAR_VALUE(unicode)) {
@@ -10275,7 +10273,7 @@ pad(PyObject *self,
 
     if (left > PY_SSIZE_T_MAX - _PyUnicode_LENGTH(self) ||
         right > PY_SSIZE_T_MAX - (left + _PyUnicode_LENGTH(self))) {
-        PyErr_SetString(PyExc_OverflowError, "padded string is too long");
+        PyErr_SetString(PyExc_OverflowError, "wypełniony tekst jest zbyt długi");
         return NULL;
     }
     maxchar = PyUnicode_MAX_CHAR_VALUE(self);
@@ -10737,7 +10735,7 @@ replace(PyObject *self, PyObject *str1,
            PyUnicode_GET_LENGTH(str1)); */
         if (len1 < len2 && len2 - len1 > (PY_SSIZE_T_MAX - slen) / n) {
                 PyErr_SetString(PyExc_OverflowError,
-                                "replace string is too long");
+                                "tekst zastępowania jest zbyt długi");
                 goto error;
         }
         new_size = slen + n * (len2 - len1);
@@ -10747,7 +10745,7 @@ replace(PyObject *self, PyObject *str1,
         }
         if (new_size > (PY_SSIZE_T_MAX / rkind)) {
             PyErr_SetString(PyExc_OverflowError,
-                            "replace string is too long");
+                            "tekst zastępowania jest zbyt długi");
             goto error;
         }
         u = PyUnicode_New(new_size, maxchar);
@@ -10919,7 +10917,7 @@ convert_uc(PyObject *obj, void *addr)
     }
     if (PyUnicode_GET_LENGTH(obj) != 1) {
         PyErr_SetString(PyExc_TypeError,
-                        "The fill character must be exactly one character long");
+                        "wypełniacz musi mieć dokładnie jeden znak");
         return 0;
     }
     *fillcharloc = PyUnicode_READ_CHAR(obj, 0);
@@ -11090,12 +11088,12 @@ PyUnicode_Equal(PyObject *str1, PyObject *str2)
 {
     if (!PyUnicode_Check(str1)) {
         PyErr_Format(PyExc_TypeError,
-                     "first argument must be str, not %T", str1);
+                     "pierwszy argument musi być tekstem, nie %T", str1);
         return -1;
     }
     if (!PyUnicode_Check(str2)) {
         PyErr_Format(PyExc_TypeError,
-                     "second argument must be str, not %T", str2);
+                     "drugi argument musi być tekstem, nie %T", str2);
         return -1;
     }
 
@@ -11114,7 +11112,7 @@ PyUnicode_Compare(PyObject *left, PyObject *right)
         return unicode_compare(left, right);
     }
     PyErr_Format(PyExc_TypeError,
-                 "Can't compare %.100s and %.100s",
+                 "nie można porównać %.100s z %.100s",
                  Py_TYPE(left)->tp_name,
                  Py_TYPE(right)->tp_name);
     return -1;
@@ -11304,7 +11302,7 @@ PyUnicode_Contains(PyObject *str, PyObject *substr)
 
     if (!PyUnicode_Check(substr)) {
         PyErr_Format(PyExc_TypeError,
-                     "'in <string>' requires string as left operand, not %.100s",
+                     "'in <string>' wymaga tekstu jako lewy operand, nie %.100s",
                      Py_TYPE(substr)->tp_name);
         return -1;
     }
@@ -11367,7 +11365,7 @@ PyUnicode_Concat(PyObject *left, PyObject *right)
 
     if (!PyUnicode_Check(right)) {
         PyErr_Format(PyExc_TypeError,
-            "can only concatenate str (not \"%.200s\") to str",
+            "do tekstu można dołączyć tylko tekst (a nie \"%.200s\")",
             Py_TYPE(right)->tp_name);
         return NULL;
     }
@@ -11385,7 +11383,7 @@ PyUnicode_Concat(PyObject *left, PyObject *right)
     right_len = PyUnicode_GET_LENGTH(right);
     if (left_len > PY_SSIZE_T_MAX - right_len) {
         PyErr_SetString(PyExc_OverflowError,
-                        "strings are too large to concat");
+                        "teksty są zbyt duże do połączenia");
         return NULL;
     }
     new_len = left_len + right_len;
@@ -11439,7 +11437,7 @@ PyUnicode_Append(PyObject **p_left, PyObject *right)
     right_len = PyUnicode_GET_LENGTH(right);
     if (left_len > PY_SSIZE_T_MAX - right_len) {
         PyErr_SetString(PyExc_OverflowError,
-                        "strings are too large to concat");
+                        "teksty są zbyt duże do połączenia");
         goto error;
     }
     new_len = left_len + right_len;
@@ -11677,7 +11675,7 @@ unicode_expandtabs_impl(PyObject *self, int tabsize)
     return unicode_result(u);
 
   overflow:
-    PyErr_SetString(PyExc_OverflowError, "new string is too long");
+    PyErr_SetString(PyExc_OverflowError, "nowy tekst jest zbyt długi");
     return NULL;
 }
 
@@ -11715,7 +11713,7 @@ unicode_getitem(PyObject *self, Py_ssize_t index)
         return NULL;
     }
     if (index < 0 || index >= PyUnicode_GET_LENGTH(self)) {
-        PyErr_SetString(PyExc_IndexError, "string index out of range");
+        PyErr_SetString(PyExc_IndexError, "indeks tekstu poza zakresem");
         return NULL;
     }
     kind = PyUnicode_KIND(self);
@@ -11762,7 +11760,7 @@ unicode_index_impl(PyObject *str, PyObject *substr, Py_ssize_t start,
 {
     Py_ssize_t result = any_find_slice(str, substr, start, end, 1);
     if (result == -1) {
-        PyErr_SetString(PyExc_ValueError, "substring not found");
+        PyErr_SetString(PyExc_ValueError, "nie znaleziono podłańcucha");
     }
     else if (result < 0) {
         return -1;
@@ -12398,7 +12396,7 @@ PyUnicode_Substring(PyObject *self, Py_ssize_t start, Py_ssize_t end)
         return unicode_result_unchanged(self);
 
     if (start < 0 || end < 0) {
-        PyErr_SetString(PyExc_IndexError, "string index out of range");
+        PyErr_SetString(PyExc_IndexError, "indeks tekstu poza zakresem");
         return NULL;
     }
     if (start >= length || end < start)
@@ -12489,7 +12487,7 @@ do_argstrip(PyObject *self, int striptype, PyObject *sep)
             return _PyUnicode_XStrip(self, striptype, sep);
         else {
             PyErr_Format(PyExc_TypeError,
-                         "%s arg must be None or str",
+                         "argument %s musi być None lub tekstem",
                          STRIPNAME(striptype));
             return NULL;
         }
@@ -12572,7 +12570,7 @@ unicode_repeat(PyObject *str, Py_ssize_t len)
 
     if (PyUnicode_GET_LENGTH(str) > PY_SSIZE_T_MAX / len) {
         PyErr_SetString(PyExc_OverflowError,
-                        "repeated string is too long");
+                        "powtórzony tekst jest zbyt długi");
         return NULL;
     }
     nchars = len * PyUnicode_GET_LENGTH(str);
@@ -12742,7 +12740,7 @@ unicode_repr(PyObject *unicode)
         }
         if (osize > PY_SSIZE_T_MAX - incr) {
             PyErr_SetString(PyExc_OverflowError,
-                            "string is too long to generate repr");
+                            "tekst jest zbyt długi, żeby wygenerować reprezentację");
             return NULL;
         }
         osize += incr;
@@ -12833,7 +12831,7 @@ unicode_rindex_impl(PyObject *str, PyObject *substr, Py_ssize_t start,
 {
     Py_ssize_t result = any_find_slice(str, substr, start, end, -1);
     if (result == -1) {
-        PyErr_SetString(PyExc_ValueError, "substring not found");
+        PyErr_SetString(PyExc_ValueError, "nie znaleziono podłańcucha");
     }
     else if (result < 0) {
         return -1;
@@ -12907,7 +12905,7 @@ unicode_split_impl(PyObject *self, PyObject *sep, Py_ssize_t maxsplit)
         return split(self, sep, maxsplit);
 
     PyErr_Format(PyExc_TypeError,
-                 "must be str or None, not %.100s",
+                 "musi być tekstem lub None, nie %.100s",
                  Py_TYPE(sep)->tp_name);
     return NULL;
 }
@@ -13087,7 +13085,7 @@ unicode_rsplit_impl(PyObject *self, PyObject *sep, Py_ssize_t maxsplit)
         return rsplit(self, sep, maxsplit);
 
     PyErr_Format(PyExc_TypeError,
-                 "must be str or None, not %.100s",
+                 "musi być tekstem lub None, nie %.100s",
                  Py_TYPE(sep)->tp_name);
     return NULL;
 }
@@ -13864,7 +13862,7 @@ unicode_subscript(PyObject* self, PyObject* item)
         assert(_PyUnicode_CheckConsistency(result, 1));
         return result;
     } else {
-        PyErr_Format(PyExc_TypeError, "string indices must be integers, not '%.200s'",
+        PyErr_Format(PyExc_TypeError, "indeksy tekstu muszą być liczbami całkowitymi, nie '%.200s'",
                      Py_TYPE(item)->tp_name);
         return NULL;
     }
@@ -13917,7 +13915,7 @@ arg_as_utf8(PyObject *obj, const char *name)
 {
     if (!PyUnicode_Check(obj)) {
         PyErr_Format(PyExc_TypeError,
-                     "str() argument '%s' must be str, not %T",
+                     "argument tekst() '%s' musi być tekstem, nie %T",
                      name, obj);
         return NULL;
     }
@@ -14809,7 +14807,7 @@ encode_wstr_utf8(wchar_t *wstr, char **str, const char *name)
     int res;
     res = _Py_EncodeUTF8Ex(wstr, str, NULL, NULL, 1, _Py_ERROR_STRICT);
     if (res == -2) {
-        PyErr_Format(PyExc_RuntimeError, "cannot encode %s", name);
+        PyErr_Format(PyExc_RuntimeError, "nie można zakodować %s", name);
         return -1;
     }
     if (res < 0) {

@@ -1551,8 +1551,8 @@ _PyXI_excinfo_Apply(_PyXI_excinfo *info, PyObject *exctype)
         PyObject *exc = PyErr_GetRaisedException();
         if (PyObject_SetAttrString(exc, "_errdisplay", tbexc) < 0) {
 #ifdef Py_DEBUG
-            PyErr_FormatUnraisable("Exception ignored while "
-                                   "setting _errdisplay");
+            PyErr_FormatUnraisable("Ignorowano wyjątek podczas "
+                                   "ustawiania _errdisplay");
 #endif
             PyErr_Clear();
         }

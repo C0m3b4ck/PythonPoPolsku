@@ -28,8 +28,8 @@
 /* End of includes for exit_sigint() */
 
 #define COPYRIGHT \
-    "Type \"help\", \"copyright\", \"credits\" or \"license\" " \
-    "for more information."
+    "Wpisz \"pomoc\", \"prawa_autorskie\", \"autorzy\" lub \"licencja\" " \
+    "aby uzyskać więcej informacji."
 
 /* --- pymain_init() ---------------------------------------------- */
 
@@ -178,7 +178,7 @@ pymain_sys_path_add_path0(PyInterpreterState *interp, PyObject *path0)
         sys_path = NULL;
     }
     if (sys_path == NULL) {
-        PyErr_SetString(PyExc_RuntimeError, "unable to get sys.path");
+        PyErr_SetString(PyExc_RuntimeError, "nie udało się pobrać sys.path");
         return -1;
     }
 
@@ -204,7 +204,7 @@ pymain_header(const PyConfig *config)
         return;
     }
 
-    fprintf(stderr, "Python %s on %s\n", Py_GetVersion(), Py_GetPlatform());
+    fprintf(stderr, "Python %s na %s\n", Py_GetVersion(), Py_GetPlatform());
     if (config->site_import) {
         fprintf(stderr, "%s\n", COPYRIGHT);
     }
@@ -305,13 +305,13 @@ pymain_run_pyrepl(int pythonstartup)
 
     PyObject *pyrepl = PyImport_ImportModule("_pyrepl.main");
     if (pyrepl == NULL) {
-        fprintf(stderr, "Could not import _pyrepl.main\n");
+        fprintf(stderr, "Nie udało się zaimportować _pyrepl.main\n");
         goto error;
     }
 
     console = PyObject_GetAttrString(pyrepl, "interactive_console");
     if (console == NULL) {
-        fprintf(stderr, "Could not access _pyrepl.main.interactive_console\n");
+        fprintf(stderr, "Nie udało się uzyskać dostępu do _pyrepl.main.interactive_console\n");
         goto error;
     }
 
@@ -366,19 +366,19 @@ pymain_run_module(const wchar_t *modname, int set_argv0)
     runmodule = PyImport_ImportModuleAttrString("runpy",
                                                 "_run_module_as_main");
     if (runmodule == NULL) {
-        fprintf(stderr, "Could not import runpy._run_module_as_main\n");
+        fprintf(stderr, "Nie udało się zaimportować runpy._run_module_as_main\n");
         return pymain_exit_err_print();
     }
     module = PyUnicode_FromWideChar(modname, -1);
     if (module == NULL) {
-        fprintf(stderr, "Could not convert module name to unicode\n");
+        fprintf(stderr, "Nie udało się skonwertować nazwy modułu na unicode\n");
         Py_DECREF(runmodule);
         return pymain_exit_err_print();
     }
     runargs = _PyTuple_FromPair(module, set_argv0 ? Py_True : Py_False);
     if (runargs == NULL) {
         fprintf(stderr,
-            "Could not create arguments for runpy._run_module_as_main\n");
+            "Nie udało się utworzyć argumentów dla runpy._run_module_as_main\n");
         Py_DECREF(runmodule);
         Py_DECREF(module);
         return pymain_exit_err_print();
@@ -503,7 +503,7 @@ pymain_run_startup(PyConfig *config, int *exitcode)
     if (fp == NULL) {
         int save_errno = errno;
         PyErr_Clear();
-        PySys_WriteStderr("Could not open PYTHONSTARTUP\n");
+        PySys_WriteStderr("Nie udało się otworzyć PYTHONSTARTUP\n");
 
         errno = save_errno;
         PyErr_SetFromErrnoWithFilenameObjects(PyExc_OSError, startup, NULL);
@@ -566,7 +566,7 @@ pymain_set_inspect(PyConfig *config, int inspect)
 {
     PyObject *value = PyLong_FromLong(inspect);
     if (value == NULL || PyConfig_Set("inspect", value) < 0) {
-        fprintf(stderr, "Could not set the inspect flag\n");
+        fprintf(stderr, "Nie udało się ustawić flagi inspect\n");
         PyErr_Print();
     }
     else {
@@ -596,7 +596,7 @@ _pymain_run_repl(PyConfig *config, int startup)
             return exitcode;
         }
         if (!PyErr_ExceptionMatches(PyExc_ModuleNotFoundError)) {
-            fprintf(stderr, "Could not import _pyrepl.main\n");
+            fprintf(stderr, "Nie udało się zaimportować _pyrepl.main\n");
             return pymain_exit_err_print();
         }
         PyErr_Clear();

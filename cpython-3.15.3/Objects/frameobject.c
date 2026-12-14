@@ -212,7 +212,7 @@ framelocalsproxy_getitem(PyObject *self, PyObject *key)
         }
     }
 
-    PyErr_Format(PyExc_KeyError, "local variable '%R' is not defined", key);
+    PyErr_Format(PyExc_KeyError, "lokalna zmienna '%R' nie jest zdefiniowana", key);
     return NULL;
 }
 
@@ -257,7 +257,7 @@ framelocalsproxy_setitem(PyObject *self, PyObject *key, PyObject *value)
     }
     if (i >= 0) {
         if (value == NULL) {
-            PyErr_SetString(PyExc_ValueError, "cannot remove local variables from FrameLocalsProxy");
+            PyErr_SetString(PyExc_ValueError, "nie można usunąć zmiennych lokalnych z FrameLocalsProxy");
             return -1;
         }
 
@@ -422,21 +422,21 @@ framelocalsproxy_new(PyTypeObject *type, PyObject *args, PyObject *kwds)
 {
     if (PyTuple_GET_SIZE(args) != 1) {
         PyErr_Format(PyExc_TypeError,
-                     "FrameLocalsProxy expected 1 argument, got %zd",
+                     "FrameLocalsProxy oczekiwano 1 argumentu, otrzymano %zd",
                      PyTuple_GET_SIZE(args));
         return NULL;
     }
     PyObject *item = PyTuple_GET_ITEM(args, 0);
 
     if (!PyFrame_Check(item)) {
-        PyErr_Format(PyExc_TypeError, "expect frame, not %T", item);
+        PyErr_Format(PyExc_TypeError, "oczekiwano ramki, nie %T", item);
         return NULL;
     }
     PyFrameObject *frame = (PyFrameObject*)item;
 
     if (kwds != NULL && PyDict_Size(kwds) != 0) {
         PyErr_SetString(PyExc_TypeError,
-                        "FrameLocalsProxy takes no keyword arguments");
+                        "FrameLocalsProxy nie przyjmuje argumentów nazwanych");
         return 0;
     }
 
@@ -724,7 +724,7 @@ static PyObject*
 framelocalsproxy_update(PyObject *self, PyObject *other)
 {
     if (framelocalsproxy_merge(self, other) < 0) {
-        PyErr_SetString(PyExc_TypeError, "update() argument must be dict or another FrameLocalsProxy");
+        PyErr_SetString(PyExc_TypeError, "argument update() musi być słownikiem lub innym FrameLocalsProxy");
         return NULL;
     }
 
@@ -735,7 +735,7 @@ static PyObject*
 framelocalsproxy_get(PyObject* self, PyObject *const *args, Py_ssize_t nargs)
 {
     if (nargs < 1 || nargs > 2) {
-        PyErr_SetString(PyExc_TypeError, "get expected 1 or 2 arguments");
+        PyErr_SetString(PyExc_TypeError, "get oczekiwano 1 lub 2 argumentów");
         return NULL;
     }
 
@@ -763,7 +763,7 @@ static PyObject*
 framelocalsproxy_setdefault(PyObject* self, PyObject *const *args, Py_ssize_t nargs)
 {
     if (nargs < 1 || nargs > 2) {
-        PyErr_SetString(PyExc_TypeError, "setdefault expected 1 or 2 arguments");
+        PyErr_SetString(PyExc_TypeError, "setdefault oczekiwano 1 lub 2 argumentów");
         return NULL;
     }
 
@@ -812,7 +812,7 @@ framelocalsproxy_pop(PyObject* self, PyObject *const *args, Py_ssize_t nargs)
     }
 
     if (i >= 0) {
-        PyErr_SetString(PyExc_ValueError, "cannot remove local variables from FrameLocalsProxy");
+        PyErr_SetString(PyExc_ValueError, "nie można usunąć zmiennych lokalnych z FrameLocalsProxy");
         return NULL;
     }
 
@@ -1656,7 +1656,7 @@ frame_lineno_set_impl(PyFrameObject *self, PyObject *value)
     /* f_lineno must be an integer. */
     if (!PyLong_CheckExact(value)) {
         PyErr_SetString(PyExc_ValueError,
-                        "lineno must be an integer");
+                        "lineno musi być liczbą całkowitą");
         return -1;
     }
 
@@ -1672,7 +1672,7 @@ frame_lineno_set_impl(PyFrameObject *self, PyObject *value)
     int what_event = PyThreadState_GET()->what_event;
     if (what_event < 0) {
         PyErr_Format(PyExc_ValueError,
-                    "f_lineno can only be set in a trace function");
+                    "f_lineno można ustawiać tylko w funkcji śledzenia");
         return -1;
     }
     switch (what_event) {
@@ -1687,12 +1687,12 @@ frame_lineno_set_impl(PyFrameObject *self, PyObject *value)
             break;
         case PY_MONITORING_EVENT_PY_START:
             PyErr_Format(PyExc_ValueError,
-                     "can't jump from the 'call' trace event of a new frame");
+                     "nie można przeskakiwać ze zdarzenia śledzenia 'call' nowej ramki");
             return -1;
         case PY_MONITORING_EVENT_CALL:
         case PY_MONITORING_EVENT_C_RETURN:
             PyErr_SetString(PyExc_ValueError,
-                "can't jump during a call");
+                "nie można przeskakiwać podczas wywołania");
             return -1;
         case PY_MONITORING_EVENT_PY_RETURN:
         case PY_MONITORING_EVENT_PY_UNWIND:
@@ -1702,11 +1702,11 @@ frame_lineno_set_impl(PyFrameObject *self, PyObject *value)
         case PY_MONITORING_EVENT_INSTRUCTION:
         case PY_MONITORING_EVENT_EXCEPTION_HANDLED:
             PyErr_Format(PyExc_ValueError,
-                "can only jump from a 'line' trace event");
+                "można przeskakiwać tylko ze zdarzenia śledzenia 'line'");
             return -1;
         default:
             PyErr_SetString(PyExc_SystemError,
-                "unexpected event type");
+                "nieoczekiwany typ zdarzenia");
             return -1;
     }
 
@@ -1723,14 +1723,14 @@ frame_lineno_set_impl(PyFrameObject *self, PyObject *value)
 #endif
     ) {
         PyErr_SetString(PyExc_ValueError,
-                        "lineno out of range");
+                        "lineno poza zakresem");
         return -1;
     }
     new_lineno = (int)l_new_lineno;
 
     if (new_lineno < code->co_firstlineno) {
         PyErr_Format(PyExc_ValueError,
-                    "line %d comes before the current code block",
+                    "linia %d występuje przed bieżącym blokiem kodu",
                     new_lineno);
         return -1;
     }
@@ -1746,7 +1746,7 @@ frame_lineno_set_impl(PyFrameObject *self, PyObject *value)
     new_lineno = first_line_not_before(lines, len, new_lineno);
     if (new_lineno < 0) {
         PyErr_Format(PyExc_ValueError,
-                    "line %d comes after the current code block",
+                    "linia %d występuje po bieżącym bloku kodu",
                     (int)l_new_lineno);
         PyMem_Free(lines);
         return -1;
@@ -2014,7 +2014,7 @@ frame_clear_impl(PyFrameObject *self)
     }
     else if (self->f_frame->owner == FRAME_OWNED_BY_THREAD) {
         PyErr_SetString(PyExc_RuntimeError,
-                        "cannot clear an executing frame");
+                        "nie można wyczyścić wykonywanej ramki");
         return NULL;
     }
     else {
@@ -2302,7 +2302,7 @@ PyObject *
 PyFrame_GetVar(PyFrameObject *frame_obj, PyObject *name)
 {
     if (!PyUnicode_Check(name)) {
-        PyErr_Format(PyExc_TypeError, "name must be str, not %s",
+        PyErr_Format(PyExc_TypeError, "nazwa musi być tekstem, nie %s",
                      Py_TYPE(name)->tp_name);
         return NULL;
     }
@@ -2327,7 +2327,7 @@ PyFrame_GetVar(PyFrameObject *frame_obj, PyObject *name)
         return value;
     }
 
-    PyErr_Format(PyExc_NameError, "variable %R does not exist", name);
+    PyErr_Format(PyExc_NameError, "zmienna %R nie istnieje", name);
     return NULL;
 }
 

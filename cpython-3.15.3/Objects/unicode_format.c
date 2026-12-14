@@ -80,15 +80,15 @@ struct unicode_format_arg_t {
 // Use FORMAT_ERROR("...%s", "") when there is no arguments.
 #define FORMAT_ERROR(EXC, FMT, ...) do {                                    \
     if (arg->key != NULL) {                                                 \
-        PyErr_Format((EXC), "format argument %R: " FMT,                     \
+        PyErr_Format((EXC), "argument formatu %R: " FMT,                     \
                      arg->key, __VA_ARGS__);                                \
     }                                                                       \
     else if (ctx->argidx >= 0) {                                            \
-        PyErr_Format((EXC), "format argument %zd: " FMT,                    \
+        PyErr_Format((EXC), "argument formatu %zd: " FMT,                    \
                      ctx->argidx, __VA_ARGS__);                             \
     }                                                                       \
     else {                                                                  \
-        PyErr_Format((EXC), "format argument: " FMT, __VA_ARGS__);          \
+        PyErr_Format((EXC), "argument formatu: " FMT, __VA_ARGS__);          \
     }                                                                       \
 } while (0)
 
@@ -108,7 +108,7 @@ unicode_format_getnextarg(struct unicode_formatter_t *ctx, int allowone)
         }
     }
     PyErr_Format(PyExc_TypeError,
-                 "not enough arguments for format string (got %zd)",
+                 "za mało argumentów dla ciągu formatu (otrzymano %zd)",
                  ctx->arglen < 0 ? 1 : ctx->arglen);
     return NULL;
 }
@@ -137,7 +137,7 @@ formatfloat(PyObject *v,
     if (x == -1.0 && PyErr_Occurred()) {
         if (PyErr_ExceptionMatches(PyExc_TypeError)) {
             FORMAT_ERROR(PyExc_TypeError,
-                         "%%%c requires a real number, not %T",
+                         "%%%c wymaga liczby zmiennoprzecinkowej, nie %T",
                          arg->ch, v);
         }
         return -1;
@@ -405,7 +405,7 @@ wrongtype:
             break;
         default:
             FORMAT_ERROR(PyExc_TypeError,
-                         "%%%c requires a real number, not %T",
+                         "%%%c wymaga liczby zmiennoprzecinkowej, nie %T",
                          arg->ch, v);
             break;
     }
@@ -424,7 +424,7 @@ formatchar(PyObject *v,
             return PyUnicode_READ_CHAR(v, 0);
         }
         FORMAT_ERROR(PyExc_TypeError,
-                     "%%c requires an integer or a unicode character, "
+                     "%%c wymaga liczby całkowitej lub znaku Unicode, "
                      "not a string of length %zd",
                      PyUnicode_GET_LENGTH(v));
         return (Py_UCS4) -1;
@@ -435,8 +435,8 @@ formatchar(PyObject *v,
         if (x == -1 && PyErr_Occurred()) {
             if (PyErr_ExceptionMatches(PyExc_TypeError)) {
                 FORMAT_ERROR(PyExc_TypeError,
-                             "%%c requires an integer or a unicode character, "
-                             "not %T",
+                             "%%c wymaga liczby całkowitej lub znaku Unicode, "
+                             "nie %T",
                              v);
             }
             return (Py_UCS4) -1;
@@ -477,7 +477,7 @@ unicode_format_arg_parse(struct unicode_formatter_t *ctx,
 
         if (ctx->dict == NULL) {
             PyErr_Format(PyExc_TypeError,
-                         "format requires a mapping, not %T",
+                         "format wymaga mapowania, nie %T",
                          ctx->args);
             return -1;
         }
@@ -552,20 +552,20 @@ unicode_format_arg_parse(struct unicode_formatter_t *ctx,
         if (v == NULL)
             return -1;
         if (!PyLong_Check(v)) {
-            FORMAT_ERROR(PyExc_TypeError, "* requires int, not %T", v);
+            FORMAT_ERROR(PyExc_TypeError, "* wymaga liczby całkowitej, nie %T", v);
             return -1;
         }
         arg->width = PyLong_AsSsize_t(v);
         if (arg->width == -1 && PyErr_Occurred()) {
             if (PyErr_ExceptionMatches(PyExc_OverflowError)) {
                 FORMAT_ERROR(PyExc_OverflowError,
-                             "too big for width%s", "");
+                             "zbyt duży dla szerokości%s", "");
             }
             return -1;
         }
         if (arg->width < 0) {
             if (arg->width == PY_SSIZE_T_MIN) {
-                FORMAT_ERROR(PyExc_OverflowError, "too big for width%s", "");
+                FORMAT_ERROR(PyExc_OverflowError, "zbyt duży dla szerokości%s", "");
                 return -1;
             }
             arg->flags |= F_LJUST;
@@ -588,7 +588,7 @@ unicode_format_arg_parse(struct unicode_formatter_t *ctx,
                '0' and '9', casting to int is safe. */
             if (arg->width > (PY_SSIZE_T_MAX - ((int)arg->ch - '0')) / 10) {
                 PyErr_Format(PyExc_ValueError,
-                             "width too big at position %zd",
+                             "szerokość zbyt duża na pozycji %zd",
                              arg->fmtstart);
                 return -1;
             }
@@ -615,14 +615,14 @@ unicode_format_arg_parse(struct unicode_formatter_t *ctx,
             if (v == NULL)
                 return -1;
             if (!PyLong_Check(v)) {
-                FORMAT_ERROR(PyExc_TypeError, "* requires int, not %T", v);
+                FORMAT_ERROR(PyExc_TypeError, "* wymaga liczby całkowitej, nie %T", v);
                 return -1;
             }
             arg->prec = PyLong_AsInt(v);
             if (arg->prec == -1 && PyErr_Occurred()) {
                 if (PyErr_ExceptionMatches(PyExc_OverflowError)) {
                     FORMAT_ERROR(PyExc_OverflowError,
-                                 "too big for precision%s", "");
+                                 "zbyt duży dla precyzji%s", "");
                 }
                 return -1;
             }
@@ -642,7 +642,7 @@ unicode_format_arg_parse(struct unicode_formatter_t *ctx,
                     break;
                 if (arg->prec > (INT_MAX - ((int)arg->ch - '0')) / 10) {
                     PyErr_Format(PyExc_ValueError,
-                                 "precision too big at position %zd",
+                                 "precyzja zbyt duża na pozycji %zd",
                                  arg->fmtstart);
                     return -1;
                 }
@@ -777,7 +777,7 @@ unicode_format_arg_format(struct unicode_formatter_t *ctx,
     default:
         if (arg->ch < 128 && Py_ISALPHA(arg->ch)) {
             PyErr_Format(PyExc_ValueError,
-                         "unsupported format %%%c at position %zd",
+                         "nieobsługiwany format %%%c na pozycji %zd",
                          (int)arg->ch, arg->fmtstart);
         }
         else if (arg->ch == '\'') {

@@ -148,7 +148,7 @@ float_from_string_inner(const char *s, Py_ssize_t len, void *obj)
     }
     if (s == last) {
         PyErr_Format(PyExc_ValueError,
-                     "could not convert string to float: "
+                     "nie udało się skonwertować tekstu na liczbę zmiennoprzecinkową: "
                      "%R", obj);
         return NULL;
     }
@@ -164,7 +164,7 @@ float_from_string_inner(const char *s, Py_ssize_t len, void *obj)
     x = PyOS_string_to_double(s, (char **)&end, NULL);
     if (end != last) {
         PyErr_Format(PyExc_ValueError,
-                     "could not convert string to float: "
+                     "nie udało się skonwertować tekstu na liczbę zmiennoprzecinkową: "
                      "%R", obj);
         return NULL;
     }
@@ -215,7 +215,7 @@ PyFloat_FromString(PyObject *v)
     }
     else {
         PyErr_Format(PyExc_TypeError,
-            "float() argument must be a string or a real number, not '%.200s'",
+            "float() musi otrzymać tekst lub liczbę rzeczywistą, nie '%.200s'",
             Py_TYPE(v)->tp_name);
         return NULL;
     }
@@ -270,7 +270,7 @@ PyFloat_AsDouble(PyObject *op)
             Py_DECREF(res);
             return val;
         }
-        PyErr_Format(PyExc_TypeError, "must be real number, not %.50s",
+        PyErr_Format(PyExc_TypeError, "musi być liczbą rzeczywistą, nie %.50s",
                      Py_TYPE(op)->tp_name);
         return -1;
     }
@@ -282,7 +282,7 @@ PyFloat_AsDouble(PyObject *op)
     if (!PyFloat_CheckExact(res)) {
         if (!PyFloat_Check(res)) {
             PyErr_Format(PyExc_TypeError,
-                         "%T.__float__() must return a float, not %T",
+                         "%T.__float__() musi zwrócić liczbę zmiennoprzecinkową, nie %T",
                          op, res);
             Py_DECREF(res);
             return -1;
@@ -576,7 +576,7 @@ float_div(PyObject *v, PyObject *w)
     CONVERT_TO_DOUBLE(w, b);
     if (b == 0.0) {
         PyErr_SetString(PyExc_ZeroDivisionError,
-                        "division by zero");
+                        "dzielenie przez zero");
         return NULL;
     }
     a = a / b;
@@ -592,7 +592,7 @@ float_rem(PyObject *v, PyObject *w)
     CONVERT_TO_DOUBLE(w, wx);
     if (wx == 0.0) {
         PyErr_SetString(PyExc_ZeroDivisionError,
-                        "division by zero");
+                        "dzielenie przez zero");
         return NULL;
     }
     mod = fmod(vx, wx);
@@ -657,7 +657,7 @@ float_divmod(PyObject *v, PyObject *w)
     CONVERT_TO_DOUBLE(v, vx);
     CONVERT_TO_DOUBLE(w, wx);
     if (wx == 0.0) {
-        PyErr_SetString(PyExc_ZeroDivisionError, "division by zero");
+        PyErr_SetString(PyExc_ZeroDivisionError, "dzielenie przez zero");
         return NULL;
     }
     _float_div_mod(vx, wx, &floordiv, &mod);
@@ -672,7 +672,7 @@ float_floor_div(PyObject *v, PyObject *w)
     CONVERT_TO_DOUBLE(v, vx);
     CONVERT_TO_DOUBLE(w, wx);
     if (wx == 0.0) {
-        PyErr_SetString(PyExc_ZeroDivisionError, "division by zero");
+        PyErr_SetString(PyExc_ZeroDivisionError, "dzielenie przez zero");
         return NULL;
     }
     _float_div_mod(vx, wx, &floordiv, &mod);
@@ -741,7 +741,7 @@ float_pow(PyObject *v, PyObject *w, PyObject *z)
         int iw_is_odd = DOUBLE_IS_ODD_INTEGER(iw);
         if (iw < 0.0) {
             PyErr_SetString(PyExc_ZeroDivisionError,
-                            "zero to a negative power");
+                            "zero do potęgi ujemnej");
             return NULL;
         }
         /* use correct sign if iw is odd */
@@ -943,7 +943,7 @@ double_round(double x, int ndigits) {
     _Py_SET_53BIT_PRECISION_END;
     if (errno == ERANGE && fabs(rounded) >= 1.)
         PyErr_SetString(PyExc_OverflowError,
-                        "rounded value too large to represent");
+                        "wartość po zaokrągleniu za duża do przedstawienia");
     else
         result = PyFloat_FromDouble(rounded);
 
@@ -998,7 +998,7 @@ double_round(double x, int ndigits) {
     /* if computation resulted in overflow, raise OverflowError */
     if (!isfinite(z)) {
         PyErr_SetString(PyExc_OverflowError,
-                        "overflow occurred during round");
+                        "przepełnienie podczas zaokrąglania");
         return NULL;
     }
 
@@ -1448,17 +1448,17 @@ float_fromhex_impl(PyTypeObject *type, PyObject *string)
 
   overflow_error:
     PyErr_SetString(PyExc_OverflowError,
-                    "hexadecimal value too large to represent as a float");
+                    "wartość szesnastkowa za duża, aby przedstawić ją jako liczbę zmiennoprzecinkową");
     return NULL;
 
   parse_error:
     PyErr_SetString(PyExc_ValueError,
-                    "invalid hexadecimal floating-point string");
+                    "nieprawidłowy szesnastkowy tekst zmiennoprzecinkowy");
     return NULL;
 
   insane_length_error:
     PyErr_SetString(PyExc_ValueError,
-                    "hexadecimal string too long to convert");
+                    "tekst szesnastkowy za długi do skonwertowania");
     return NULL;
 }
 
@@ -1498,12 +1498,12 @@ float_as_integer_ratio_impl(PyObject *self)
 
     if (isinf(self_double)) {
         PyErr_SetString(PyExc_OverflowError,
-                        "cannot convert Infinity to integer ratio");
+                        "nie można skonwertować nieskończoności na ratio liczb całkowitych");
         return NULL;
     }
     if (isnan(self_double)) {
         PyErr_SetString(PyExc_ValueError,
-                        "cannot convert NaN to integer ratio");
+                        "nie można skonwertować NaN na ratio liczb całkowitych");
         return NULL;
     }
 
@@ -1933,7 +1933,7 @@ PyFloat_Pack2(double x, char *data, int le)
         f = frexp(x, &e);
         if (f < 0.5 || f >= 1.0) {
             PyErr_SetString(PyExc_SystemError,
-                            "frexp() result out of range");
+                            "wynik frexp() poza zakresem");
             return -1;
         }
 
@@ -1995,7 +1995,7 @@ PyFloat_Pack2(double x, char *data, int le)
 
   Overflow:
     PyErr_SetString(PyExc_OverflowError,
-                    "float too large to pack with e format");
+                    "liczba zmiennoprzecinkowa za duża do spakowania w formacie e");
     return -1;
 }
 
@@ -2008,7 +2008,7 @@ PyFloat_Pack4(double x, char *data, int le)
 
     if (isinf(y) && !isinf(x)) {
         PyErr_SetString(PyExc_OverflowError,
-                        "float too large to pack with f format");
+                        "liczba zmiennoprzecinkowa za duża do spakowania w formacie f");
         return -1;
     }
 
