@@ -923,6 +923,48 @@ C_KOMUNIKATY = {
         "nieznany błąd (%s)",
     "cannot import name %R from %R (unknown location)":
         "nie można zaimportować nazwy %R z %R (nieznana lokalizacja)",
+    "cannot import name %R from %R ":
+        "nie można zaimportować nazwy %R z %R ",
+    "cannot import name %R from %R (%S)":
+        "nie można zaimportować nazwy %R z %R (%S)",
+    "cannot import name %R from partially initialized module %R ":
+        "nie można zaimportować nazwy %R z częściowo zainicjowanego modułu %R ",
+    "cannot import name %R (most likely due to a circular import)":
+        "nie można zaimportować nazwy %R (najprawdopodobniej z powodu importu cyklicznego)",
+    "(consider renaming %R since it has the same ":
+        "(rozważ zmianę nazwy %R, ponieważ nosi ona taką samą ",
+    "name as the standard library module named %R ":
+        "nazwę jak moduł biblioteki standardowej o nazwie %R ",
+    "and prevents importing that standard library module)":
+        "i uniemożliwia importowanie tego modułu biblioteki standardowej)",
+    "(consider renaming %R if it has the same name ":
+        "(rozważ zmianę nazwy %R, jeśli nosi ona taką samą nazwę ",
+    "as a library you intended to import)":
+        "jak biblioteka, którą zamierzałeś zaimportować)",
+    "(most likely due to a circular import) (%S)":
+        "(najprawdopodobniej z powodu importu cyklicznego) (%S)",
+    "(most likely due to a circular import)":
+        "(najprawdopodobniej z powodu importu cyklicznego)",
+    "cannot release un-acquired lock":
+        "nie można zwolnić blokady, która nie została zdobyta",
+    "release unlocked lock":
+        "nie można zwolnić blokady, która nie została zdobyta",
+    "module '%U' has no attribute '%U' ":
+        "moduł '%U' nie ma atrybutu '%U' ",
+    "module '%U' has no attribute '%U'":
+        "moduł '%U' nie ma atrybutu '%U'",
+    "(consider renaming '%U' since it has the same ":
+        "(rozważ zmianę nazwy '%U', ponieważ nosi ona taką samą ",
+    "name as the standard library module named '%U' ":
+        "nazwę jak moduł biblioteki standardowej o nazwie '%U' ",
+    "(consider renaming '%U' if it has the same name ":
+        "(rozważ zmianę nazwy '%U', jeśli nosi ona taką samą nazwę ",
+    "partially initialized ":
+        "częściowo zainicjowany ",
+    "module '%U' from '%U' has no attribute '%U' ":
+        "moduł '%U' z '%U' nie ma atrybutu '%U' ",
+    "cannot access submodule '%U' of module '%U' ":
+        "nie można uzyskać dostępu do podmodułu '%U' modułu '%U' ",
     "from __future__ imports must occur ":
         "importy z __future__ muszą występować ",
     "at the beginning of the file":
@@ -1410,6 +1452,8 @@ PLIKI_C = [
     "Objects/weakrefobject.c",
     "Python/_warnings.c",
     "Python/crossinterp.c",
+    "Modules/_threadmodule.c",
+    "Objects/lazyimportobject.c",
 ]
 
 

@@ -117,7 +117,7 @@ class CompatibilityFiles:
 
         def __init__(self, *path_parts):
             if długość(path_parts) < 1:
-                raise BłądWartości('Need at least one path part to construct a path')
+                raise BłądWartości('Potrzeba co najmniej jednego elementu ścieżki, aby skonstruować ścieżkę')
             self._path = path_parts
 
         def iterdir(self):
@@ -136,7 +136,7 @@ class CompatibilityFiles:
             return self._path[-1]
 
         def open(self, mode='r', *args, **kwargs):
-            raise NieZnalezionoPliku("Can't open orphan path")
+            raise NieZnalezionoPliku("Nie można otworzyć osieroconej ścieżki")
 
     def __init__(self, spec):
         self.spec = spec

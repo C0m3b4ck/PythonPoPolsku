@@ -92,7 +92,7 @@ class ResourceHandle(Traversable):
         return stream
 
     def joinpath(self, name):
-        raise BłądWykonania("Cannot traverse into a resource")
+        raise BłądWykonania("Nie można przeszukiwać w głąb zasobu")
 
 
 class TraversableReader(TraversableResources, SimpleReader):

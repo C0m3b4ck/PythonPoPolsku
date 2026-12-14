@@ -390,7 +390,7 @@ lazy_import_resolve_impl(PyThreadState *tstate, PyObject *lazy_import,
             return NULL;
         }
         PyObject *errmsg = PyUnicode_FromFormat(
-            "cannot import name %R (most likely due to a circular import)",
+            "nie można zaimportować nazwy %R (najprawdopodobniej z powodu importu cyklicznego)",
             name);
         Py_DECREF(name);
         if (errmsg != NULL) {
@@ -438,7 +438,7 @@ lazy_import_resolve_impl(PyThreadState *tstate, PyObject *lazy_import,
         goto done;
     }
     if (import_func == NULL) {
-        PyErr_SetString(PyExc_ImportError, "__import__ not found");
+        PyErr_SetString(PyExc_ImportError, "nie znaleziono __import__");
         goto done;
     }
     PyObject *name = Py_NewRef(root->lz_from);

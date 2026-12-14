@@ -103,7 +103,7 @@ def reload(module):
         try:
             name = module.__name__
         except BłądAtrybutu:
-            raise BłądTypu("reload() argument must be a module") from None
+            raise BłądTypu("argument reload() musi być modułem") from None
 
     if sys.modules.get(name) is not module:
         raise BłądImportu(f"module {name} not in sys.modules", name=name)

@@ -1424,7 +1424,7 @@ _Py_module_getattro_impl(PyModuleObject *m, PyObject *name, int suppress)
     }
     if (spec == NULL) {
         PyErr_Format(PyExc_AttributeError,
-                     "module '%U' has no attribute '%U'",
+                     "moduł '%U' nie ma atrybutu '%U'",
                      mod_name, name);
         Py_DECREF(mod_name);
         return NULL;
@@ -1458,10 +1458,10 @@ _Py_module_getattro_impl(PyModuleObject *m, PyObject *name, int suppress)
     if (is_possibly_shadowing_stdlib) {
         assert(origin);
         PyErr_Format(PyExc_AttributeError,
-                    "module '%U' has no attribute '%U' "
-                    "(consider renaming '%U' since it has the same "
-                    "name as the standard library module named '%U' "
-                    "and prevents importing that standard library module)",
+                    "moduł '%U' nie ma atrybutu '%U' "
+                    "(rozważ zmianę nazwy '%U', ponieważ nosi ona taką samą "
+                    "nazwę jak moduł biblioteki standardowej o nazwie '%U' "
+                    "i uniemożliwia importowanie tego modułu biblioteki standardowej)",
                     mod_name, name, origin, mod_name);
     }
     else {
@@ -1475,23 +1475,23 @@ _Py_module_getattro_impl(PyModuleObject *m, PyObject *name, int suppress)
                 // For non-stdlib modules, only mention the possibility of
                 // shadowing if the module is being initialized.
                 PyErr_Format(PyExc_AttributeError,
-                            "module '%U' has no attribute '%U' "
-                            "(consider renaming '%U' if it has the same name "
-                            "as a library you intended to import)",
+                            "moduł '%U' nie ma atrybutu '%U' "
+                            "(rozważ zmianę nazwy '%U', jeśli nosi ona taką samą nazwę "
+                            "jak biblioteka, którą zamierzałeś zaimportować)",
                             mod_name, name, origin);
             }
             else if (origin) {
                 PyErr_Format(PyExc_AttributeError,
-                            "partially initialized "
-                            "module '%U' from '%U' has no attribute '%U' "
-                            "(most likely due to a circular import)",
+                            "częściowo zainicjowany "
+                            "moduł '%U' z '%U' nie ma atrybutu '%U' "
+                            "(najprawdopodobniej z powodu importu cyklicznego)",
                             mod_name, origin, name);
             }
             else {
                 PyErr_Format(PyExc_AttributeError,
-                            "partially initialized "
-                            "module '%U' has no attribute '%U' "
-                            "(most likely due to a circular import)",
+                            "częściowo zainicjowany "
+                            "moduł '%U' nie ma atrybutu '%U' "
+                            "(najprawdopodobniej z powodu importu cyklicznego)",
                             mod_name, name);
             }
         }
@@ -1500,13 +1500,13 @@ _Py_module_getattro_impl(PyModuleObject *m, PyObject *name, int suppress)
             rc = _PyModuleSpec_IsUninitializedSubmodule(spec, name);
             if (rc > 0) {
                 PyErr_Format(PyExc_AttributeError,
-                            "cannot access submodule '%U' of module '%U' "
-                            "(most likely due to a circular import)",
+                            "nie można uzyskać dostępu do podmodułu '%U' modułu '%U' "
+                            "(najprawdopodobniej z powodu importu cyklicznego)",
                             name, mod_name);
             }
             else if (rc == 0) {
                 PyErr_Format(PyExc_AttributeError,
-                            "module '%U' has no attribute '%U'",
+                            "moduł '%U' nie ma atrybutu '%U'",
                             mod_name, name);
             }
         }

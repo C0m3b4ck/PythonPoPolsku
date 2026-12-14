@@ -884,7 +884,7 @@ _thread_lock_release_impl(lockobject *self)
 {
     /* Sanity check: the lock must be locked */
     if (_PyMutex_TryUnlock(&self->lock) < 0) {
-        PyErr_SetString(ThreadError, "release unlocked lock");
+        PyErr_SetString(ThreadError, "nie można zwolnić blokady, która nie została zdobyta");
         return NULL;
     }
 
@@ -1148,7 +1148,7 @@ _thread_RLock_release_impl(rlockobject *self)
 {
     if (_PyRecursiveMutex_TryUnlock(&self->lock) < 0) {
         PyErr_SetString(PyExc_RuntimeError,
-                        "cannot release un-acquired lock");
+                        "nie można zwolnić blokady, która nie została zdobyta");
         return NULL;
     }
     Py_RETURN_NONE;
@@ -1225,7 +1225,7 @@ _thread_RLock__release_save_impl(rlockobject *self)
 {
     if (!_PyRecursiveMutex_IsLockedByCurrentThread(&self->lock)) {
         PyErr_SetString(PyExc_RuntimeError,
-                        "cannot release un-acquired lock");
+                        "nie można zwolnić blokady, która nie została zdobyta");
         return NULL;
     }
 

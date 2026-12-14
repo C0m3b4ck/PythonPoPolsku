@@ -227,7 +227,7 @@ class _RLock:
 
         """
         if self._owner != get_ident():
-            raise BłądWykonania("cannot release un-acquired lock")
+            raise BłądWykonania("nie można zwolnić blokady, która nie została zdobyta")
         self._count = count = self._count - 1
         if not count:
             self._owner = None
@@ -248,7 +248,7 @@ class _RLock:
 
     def _release_save(self):
         if self._count == 0:
-            raise BłądWykonania("cannot release un-acquired lock")
+            raise BłądWykonania("nie można zwolnić blokady, która nie została zdobyta")
         count = self._count
         self._count = 0
         owner = self._owner

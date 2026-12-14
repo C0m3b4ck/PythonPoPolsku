@@ -255,7 +255,7 @@ def cache_from_source(path, *, optimization=None):
     base, sep, rest = tail.rpartition('.')
     tag = sys.implementation.cache_tag
     if tag is None:
-        raise BłądNiezaimplementowania('sys.implementation.cache_tag is None')
+        raise BłądNiezaimplementowania('sys.implementation.cache_tag wynosi None')
     almost_filename = ''.join([(base if base else rest), sep, tag])
     if optimization is None:
         if sys.flags.optimize == 0:
@@ -306,7 +306,7 @@ def source_from_cache(path):
 
     """
     if sys.implementation.cache_tag is None:
-        raise BłądNiezaimplementowania('sys.implementation.cache_tag is None')
+        raise BłądNiezaimplementowania('sys.implementation.cache_tag wynosi None')
     path = _os.fspath(path)
     head, pycache_filename = _path_split(path)
     found_in_pycache_prefix = False
@@ -644,16 +644,16 @@ def _bless_my_loader(module_globals):
             # raise AttributeError('Module globals is missing a __spec__')
             return None
         elif spec is None:
-            raise BłądWartości('Module globals is missing a __spec__.loader')
+            raise BłądWartości('W zmiennych globalnych modułu brakuje __spec__.loader')
 
     spec_loader = pobierz_atrybut(spec, 'loader', missing)
 
     if spec_loader in (missing, None):
         if loader is None:
             exc = BłądAtrybutu if spec_loader is missing else BłądWartości
-            raise exc('Module globals is missing a __spec__.loader')
+            raise exc('W zmiennych globalnych modułu brakuje __spec__.loader')
         _warnings.warn(
-            'Module globals is missing a __spec__.loader',
+            'W zmiennych globalnych modułu brakuje __spec__.loader',
             OstrzeżeniePrzestarzenia)
         spec_loader = loader
 
@@ -798,7 +798,7 @@ class SourceLoader(_LoaderBasics):
         try:
             source_bytes = self.get_data(path)
         except BłądSystemuOperacyjnego as exc:
-            raise BłądImportu('source not available through get_data()',
+            raise BłądImportu('źródło niedostępne przez get_data()',
                               name=fullname) from exc
         return decode_source(source_bytes)
 
@@ -1252,7 +1252,7 @@ class PathFinder:
                     return spec
                 portions = spec.submodule_search_locations
                 if portions is None:
-                    raise BłądImportu('spec missing loader')
+                    raise BłądImportu('brak loadera w spec')
                 # This is possibly part of a namespace package.
                 #  Remember these path entries (if any) for when we
                 #  create a namespace package, and continue iterating
@@ -1448,7 +1448,7 @@ class FileFinder:
         def path_hook_for_FileFinder(path):
             """Path hook for importlib.machinery.FileFinder."""
             if not _path_isdir(path):
-                raise BłądImportu('only directories are supported', path=path)
+                raise BłądImportu('obsługiwane są tylko katalogi', path=path)
             return cls(path, *loader_details)
 
         return path_hook_for_FileFinder

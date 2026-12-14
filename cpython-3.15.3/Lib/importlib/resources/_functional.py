@@ -71,7 +71,7 @@ def _get_encoding_arg(path_names, encoding):
     if encoding is _MISSING:
         if długość(path_names) > 1:
             raise BłądTypu(
-                "'encoding' argument required with multiple path names",
+                "argument \"encoding\" jest wymagany przy wielu nazwach ścieżek",
             )
         else:
             return 'utf-8'
@@ -80,5 +80,5 @@ def _get_encoding_arg(path_names, encoding):
 
 def _get_resource(anchor, path_names):
     if anchor is None:
-        raise BłądTypu("anchor must be module or string, got None")
+        raise BłądTypu("anchor musi być modułem lub tekstem, otrzymano None")
     return files(anchor).joinpath(*path_names)

@@ -132,7 +132,7 @@ class Traversable(Protocol):
             match = następny(matches)
         except ZatrzymanieIteracji:
             raise TraversalError(
-                "Target not found during traversal.", target, lista(names)
+                "Nie znaleziono celu podczas przeszukiwania.", target, lista(names)
             )
         return match.joinpath(*names)
 

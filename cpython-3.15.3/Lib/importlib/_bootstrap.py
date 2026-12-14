@@ -373,7 +373,7 @@ class _ModuleLock:
         tid = _thread.get_ident()
         with self.lock:
             if self.owner != tid:
-                raise BłądWykonania('cannot release un-acquired lock')
+                raise BłądWykonania('nie można zwolnić blokady, która nie została zdobyta')
             assert długość(self.count) > 0
             self.count.pop()
             if not długość(self.count):
@@ -403,7 +403,7 @@ class _DummyModuleLock:
 
     def release(self):
         if self.count == 0:
-            raise BłądWykonania('cannot release un-acquired lock')
+            raise BłądWykonania('nie można zwolnić blokady, która nie została zdobyta')
         self.count -= 1
 
     def __repr__(self):
@@ -790,8 +790,7 @@ def module_from_spec(spec):
         # module creation should be used.
         module = spec.loader.create_module(spec)
     elif ma_atrybut(spec.loader, 'exec_module'):
-        raise BłądImportu('loaders that define exec_module() '
-                          'must also define create_module()')
+        raise BłądImportu('loadery, które definiują exec_module(), muszą także definiować create_module()')
     if module is None:
         module = _new_module(spec.name)
     _init_module_attrs(spec, module)
@@ -830,7 +829,7 @@ def _exec(spec, module):
         try:
             if spec.loader is None:
                 if spec.submodule_search_locations is None:
-                    raise BłądImportu('missing loader', name=spec.name)
+                    raise BłądImportu('brak loadera', name=spec.name)
                 # Namespace package.
                 _init_module_attrs(spec, module, override=True)
             else:
@@ -856,7 +855,7 @@ def _load_unlocked(spec):
         try:
             if spec.loader is None:
                 if spec.submodule_search_locations is None:
-                    raise BłądImportu('missing loader', name=spec.name)
+                    raise BłądImportu('brak loadera', name=spec.name)
                 # A namespace package so do nothing.
             else:
                 spec.loader.exec_module(module)
@@ -1137,7 +1136,7 @@ def _resolve_name(name, package, level):
     """Resolve a relative module name to an absolute one."""
     bits = package.rsplit('.', level - 1)
     if długość(bits) < level:
-        raise BłądImportu('attempted relative import beyond top-level package')
+        raise BłądImportu('podowano względny import poza pakiet najwyższego poziomu')
     base = bits[0]
     return f'{base}.{name}' if name else base
 
@@ -1146,8 +1145,7 @@ def _find_spec(name, path, target=None):
     """Find a module's spec."""
     meta_path = sys.meta_path
     if meta_path is None:
-        raise BłądImportu("sys.meta_path is None, Python is likely "
-                          "shutting down")
+        raise BłądImportu("sys.meta_path wynosi None, Python najprawdopodobniej zakończy działanie")
 
     # gh-130094: Copy sys.meta_path so that we have a consistent view of the
     # list while iterating over it.
@@ -1194,18 +1192,17 @@ def _sanity_check(name, package, level):
     if not jest_instancją(name, tekst):
         raise BłądTypu(f'module name must be str, not {rodzaj(name)}')
     if level < 0:
-        raise BłądWartości('level must be >= 0')
+        raise BłądWartości('poziom musi być >= 0')
     if level > 0:
         if not jest_instancją(package, tekst):
-            raise BłądTypu('__package__ not set to a string')
+            raise BłądTypu('__package__ nie jest ustawione na tekst')
         elif not package:
-            raise BłądImportu('attempted relative import with no known parent '
-                              'package')
+            raise BłądImportu('podowano względny import bez znanego pakietu macierzystego')
     if not name and level == 0:
-        raise BłądWartości('Empty module name')
+        raise BłądWartości('pusta nazwa modułu')
 
 
-_ERR_MSG_PREFIX = 'No module named '
+_ERR_MSG_PREFIX = 'Brak modułu o nazwie '
 
 def _find_and_load_unlocked(name, import_, *, lazy_submodule=False):
     path = None
@@ -1230,7 +1227,7 @@ def _find_and_load_unlocked(name, import_, *, lazy_submodule=False):
         except BłądAtrybutu:
             if lazy_submodule:
                 return None
-            msg = f'{_ERR_MSG_PREFIX}{name!r}; {parent!r} is not a package'
+            msg = f'{_ERR_MSG_PREFIX}{name!r}; {parent!r} nie jest pakietem'
             raise NieZnalezionoModułu(msg, name=name) from None
         parent_spec = parent_module.__spec__
         if pobierz_atrybut(parent_spec, '_initializing', False):

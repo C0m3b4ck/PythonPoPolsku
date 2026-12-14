@@ -309,7 +309,7 @@ def _bless_my_loader(module_globals):
     if spec_loader is None:
         import warnings
         warnings.warn(
-            'Module globals is missing a __spec__.loader',
+            'W zmiennych globalnych modułu brakuje __spec__.loader',
             OstrzeżeniePrzestarzenia)
         return loader
 

@@ -241,9 +241,7 @@ class EntryPoint:
         match = self.pattern.match(self.value)
         if not match:
             raise BłądWartości(
-                'Invalid object reference. '
-                'See https://packaging.python.org'
-                '/en/latest/specifications/entry-points/#data-model',
+                'Nieprawidłowe odwołanie do obiektu. Zobacz https://packaging.python.org/en/latest/specifications/entry-points/#data-model',
                 self.value,
             )
         return _EntryPointMatch(**match.groupdict())
@@ -287,9 +285,7 @@ class EntryPoint:
         """
         if "dist" in params:
             raise BłądWartości(
-                '"dist" is not suitable for matching. '
-                "Instead, use Distribution.entry_points.select() on a "
-                "located distribution."
+                '"dist" nie nadaje się do dopasowywania. Zamiast tego użyj Distribution.entry_points.select() na zlokalizowanej dystrybucji.'
             )
 
     def _key(self):
@@ -302,7 +298,7 @@ class EntryPoint:
         return self._key() == other._key()
 
     def __setattr__(self, name, value):
-        raise BłądAtrybutu("EntryPoint objects are immutable.")
+        raise BłądAtrybutu("Obiekty EntryPoint są niezmienne.")
 
     def __repr__(self):
         return (
@@ -460,7 +456,7 @@ class Distribution(metaclass=abc.ABCMeta):
         :raises ValueError: When an invalid value is supplied for name.
         """
         if not name:
-            raise BłądWartości("A distribution name is required.")
+            raise BłądWartości("Wymagana jest nazwa dystrybucji.")
         try:
             return następny(iterator(cls._prefer_valid(cls.discover(name=name))))
         except ZatrzymanieIteracji:
@@ -480,7 +476,7 @@ class Distribution(metaclass=abc.ABCMeta):
           the context.
         """
         if context and kwargs:
-            raise BłądWartości("cannot accept context and kwargs")
+            raise BłądWartości("nie można przyjmować kontekstu ani kwargs")
         context = context or DistributionFinder.Context(**kwargs)
         return itertools.chain.from_iterable(
             resolver(context) for resolver in cls._discover_resolvers()
@@ -553,7 +549,7 @@ class Distribution(metaclass=abc.ABCMeta):
         if text is not None:
             return text
 
-        raise MetadataNotFound('No package metadata was found.')
+        raise MetadataNotFound('Nie znaleziono metadanych pakietu.')
 
     @właściwość
     def name(self) -> tekst:

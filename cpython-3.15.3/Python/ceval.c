@@ -3331,10 +3331,10 @@ _PyEval_ImportFrom(PyThreadState *tstate, PyObject *v, PyObject *name)
     if (is_possibly_shadowing_stdlib) {
         assert(origin);
         errmsg = PyUnicode_FromFormat(
-            "cannot import name %R from %R "
-            "(consider renaming %R since it has the same "
-            "name as the standard library module named %R "
-            "and prevents importing that standard library module)",
+            "nie można zaimportować nazwy %R z %R "
+            "(rozważ zmianę nazwy %R, ponieważ nosi ona taką samą "
+            "nazwę jak moduł biblioteki standardowej o nazwie %R "
+            "i uniemożliwia importowanie tego modułu biblioteki standardowej)",
             name, mod_name_or_unknown, origin, mod_name_or_unknown
         );
     }
@@ -3349,23 +3349,23 @@ _PyEval_ImportFrom(PyThreadState *tstate, PyObject *v, PyObject *name)
                 // For non-stdlib modules, only mention the possibility of
                 // shadowing if the module is being initialized.
                 errmsg = PyUnicode_FromFormat(
-                    "cannot import name %R from %R "
-                    "(consider renaming %R if it has the same name "
-                    "as a library you intended to import)",
+                    "nie można zaimportować nazwy %R z %R "
+                    "(rozważ zmianę nazwy %R, jeśli nosi ona taką samą nazwę "
+                    "jak biblioteka, którą zamierzałeś zaimportować)",
                     name, mod_name_or_unknown, origin
                 );
             }
             else if (origin) {
                 errmsg = PyUnicode_FromFormat(
-                    "cannot import name %R from partially initialized module %R "
-                    "(most likely due to a circular import) (%S)",
+                    "nie można zaimportować nazwy %R z częściowo zainicjowanego modułu %R "
+                    "(najprawdopodobniej z powodu importu cyklicznego) (%S)",
                     name, mod_name_or_unknown, origin
                 );
             }
             else {
                 errmsg = PyUnicode_FromFormat(
-                    "cannot import name %R from partially initialized module %R "
-                    "(most likely due to a circular import)",
+                    "nie można zaimportować nazwy %R z częściowo zainicjowanego modułu %R "
+                    "(najprawdopodobniej z powodu importu cyklicznego)",
                     name, mod_name_or_unknown
                 );
             }
@@ -3374,7 +3374,7 @@ _PyEval_ImportFrom(PyThreadState *tstate, PyObject *v, PyObject *name)
             assert(rc == 0);
             if (origin) {
                 errmsg = PyUnicode_FromFormat(
-                    "cannot import name %R from %R (%S)",
+                    "nie można zaimportować nazwy %R z %R (%S)",
                     name, mod_name_or_unknown, origin
                 );
             }

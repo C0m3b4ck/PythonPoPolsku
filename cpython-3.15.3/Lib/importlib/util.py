@@ -238,7 +238,7 @@ class LazyLoader(Loader):
     @metoda_statyczna
     def __check_eager_loader(loader):
         if not ma_atrybut(loader, 'exec_module'):
-            raise BłądTypu('loader must define exec_module()')
+            raise BłądTypu('loader musi definiować exec_module()')
 
     @metoda_klasowa
     def factory(cls, loader):

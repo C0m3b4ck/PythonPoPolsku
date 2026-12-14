@@ -74,7 +74,7 @@ class MultiplexedPath(abc.Traversable):
             message = 'MultiplexedPath must contain at least one path'
             raise NieZnalezionoPliku(message)
         if not wszystkie(path.is_dir() for path in self._paths):
-            raise ToNieJestKatalog('MultiplexedPath only supports directories')
+            raise ToNieJestKatalog('MultiplexedPath obsługuje tylko katalogi')
 
     def iterdir(self):
         children = (child for path in self._paths for child in path.iterdir())
@@ -136,7 +136,7 @@ class MultiplexedPath(abc.Traversable):
 class NamespaceReader(abc.TraversableResources):
     def __init__(self, namespace_path):
         if 'NamespacePath' not in tekst(namespace_path):
-            raise BłądWartości('Invalid path')
+            raise BłądWartości('Nieprawidłowa ścieżka')
         self.path = MultiplexedPath(*filtruj(logiczna, przekształć(self._resolve, namespace_path)))
 
     @metoda_klasowa

@@ -240,7 +240,7 @@ class ModuleFinder:
                 self.msgout(4, "find_head_package ->", (q, tail))
                 return q, tail
         self.msgout(4, "raise ImportError: No module named", qname)
-        raise BłądImportu("No module named " + qname)
+        raise BłądImportu("Brak modułu o nazwie " + qname)
 
     def load_tail(self, q, tail):
         self.msgin(4, "load_tail", q, tail)
@@ -253,7 +253,7 @@ class ModuleFinder:
             m = self.import_module(head, mname, m)
             if not m:
                 self.msgout(4, "raise ImportError: No module named", mname)
-                raise BłądImportu("No module named " + mname)
+                raise BłądImportu("Brak modułu o nazwie " + mname)
         self.msgout(4, "load_tail ->", m)
         return m
 
@@ -269,7 +269,7 @@ class ModuleFinder:
                 subname = "%s.%s" % (m.__name__, sub)
                 submod = self.import_module(sub, subname, m)
                 if not submod:
-                    raise BłądImportu("No module named " + subname)
+                    raise BłądImportu("Brak modułu o nazwie " + subname)
 
     def find_all_submodules(self, m):
         if not m.__path__:

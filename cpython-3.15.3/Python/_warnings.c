@@ -392,7 +392,7 @@ warnings_release_lock_impl(PyObject *module)
         return NULL;
     }
     if (warnings_unlock(interp) < 0) {
-        PyErr_SetString(PyExc_RuntimeError, "cannot release un-acquired lock");
+        PyErr_SetString(PyExc_RuntimeError, "nie można zwolnić blokady, która nie została zdobyta");
         return NULL;
     }
     Py_RETURN_NONE;
