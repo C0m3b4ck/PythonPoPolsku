@@ -202,13 +202,13 @@ class Pool(obiekt):
         if processes is None:
             processes = os.process_cpu_count() or 1
         if processes < 1:
-            raise BłądWartości("Number of processes must be at least 1")
+            raise BłądWartości("liczba procesów musi wynosić co najmniej 1")
         if maxtasksperchild is not None:
             if not jest_instancją(maxtasksperchild, liczba_całkowita) or maxtasksperchild <= 0:
-                raise BłądWartości("maxtasksperchild must be a positive int or None")
+                raise BłądWartości("maxtasksperchild musi być dodatnią liczbą całkowitą lub None")
 
         if initializer is not None and not wywoływalny(initializer):
-            raise BłądTypu('initializer must be a callable')
+            raise BłądTypu('initializer musi być wywoływalny')
 
         self._processes = processes
         try:
@@ -350,7 +350,7 @@ class Pool(obiekt):
 
     def _check_running(self):
         if self._state != RUN:
-            raise BłądWartości("Pool not running")
+            raise BłądWartości("Pool nie działa")
 
     def apply(self, func, args=(), kwds={}):
         '''
@@ -641,7 +641,7 @@ class Pool(obiekt):
 
     def __reduce__(self):
         raise BłądNiezaimplementowania(
-              'pool objects cannot be passed between processes or pickled'
+              'obiekty pool nie mogą być przekazywane między procesami ani picklowane'
               )
 
     def close(self):
@@ -659,9 +659,9 @@ class Pool(obiekt):
     def join(self):
         util.debug('joining pool')
         if self._state == RUN:
-            raise BłądWartości("Pool is still running")
+            raise BłądWartości("Pool nadal działa")
         elif self._state not in (CLOSE, TERMINATE):
-            raise BłądWartości("In unknown state")
+            raise BłądWartości("nieznany stan")
         self._worker_handler.join()
         self._task_handler.join()
         self._result_handler.join()
@@ -696,7 +696,7 @@ class Pool(obiekt):
 
         if (not result_handler.is_alive()) and (długość(cache) != 0):
             raise BłądWarunku(
-                "Cannot have cache with result_handler not alive")
+                "nie można mieć pamięci podręcznej z nieaktywnym result_handler")
 
         result_handler._state = TERMINATE
         change_notifier.put(None)

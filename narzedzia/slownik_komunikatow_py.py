@@ -832,6 +832,142 @@ KOMUNIKATY = {
     'Locale support not implemented': 'obsługa ustawień regionalnych nie jest zaimplementowana',
     'This method must be implemented!': 'ta metoda musi być zaimplementowana!',
     'prepareParser must be overridden!': 'prepareParser musi zostać nadpisany!',
+
+    # =========================== FALA 5 ===========================
+    # multiprocessing — connection, context, forkserver, heap,
+    # managers, pool, popen_forkserver, process, reduction,
+    # resource_tracker, shared_memory, sharedctypes, spawn,
+    # synchronize, util. (Queues: 'task_done() ...' już polski
+    # z fali 3.)
+    # Wykluczone (nie są komunikatami): stały stanów pool
+    # (INIT, RUN, CLOSE, TERMINATE), prefiksy nazw pamięci
+    # współdzielonej ('/psm_', 'wnsm_') oraz stałe util.py
+    # (format logowania '[%(levelname)s/...', nazwa trackera
+    # 'multiprocessing', prefiksy 'pymp-', 'sock-').
+    # Celowo POMINIĘTE: 'unexpected EOF' (forkserver) — identyczny
+    # łańcuch w _pyrepl/_module_completer.py:399 porównywany jest
+    # z komunikatem tokenizera C (po angielsku); tłumaczenie
+    # zepsułoby to porównanie.
+
+    # --- Lib/multiprocessing/connection.py ---
+    'Should not get here': 'nie powinno tu dochodzić',
+    'at least one of `readable` and `writable` must be True':
+        'co najmniej jedno z `readable` i `writable` musi wynosić True',
+    'authkey should be a byte string': 'authkey powinien być łańcuchem bajtów',
+    'bad message length': 'nieprawidłowa długość wiadomości',
+    'buffer length < offset': 'długość bufora < przesunięcie',
+    'buffer length < offset + size': 'długość bufora < przesunięcie + rozmiar',
+    'concurrent send_bytes() calls are not supported':
+        'współbieżne wywołania send_bytes() nie są obsługiwane',
+    'connection is read-only': 'połączenie jest tylko do odczytu',
+    'connection is write-only': 'połączenie jest tylko do zapisu',
+    'digest received was wrong': 'odebrany skrót był nieprawidłowy',
+    'digest sent was rejected': 'wysłany skrót został odrzucony',
+    'got end of file during message': 'napotkano koniec pliku podczas wiadomości',
+    'handle is closed': 'uchwyt jest zamknięty',
+    'invalid handle': 'nieprawidłowy uchwyt',
+    'listener is closed': 'listener jest zamknięty',
+    'negative maxlength': 'ujemny maxlength',
+    'negative offset': 'ujemne przesunięcie',
+    'offset is negative': 'przesunięcie jest ujemne',
+    'offset too large': 'przesunięcie jest zbyt duże',
+    "shouldn't get here; expected KeyboardInterrupt":
+        'nie powinno tu dochodzić; oczekiwano KeyboardInterrupt',
+    'size is negative': 'rozmiar jest ujemny',
+    'unrecognized family': 'nierozpoznana rodzina',
+
+    # --- Lib/multiprocessing/context.py ---
+    'cannot determine number of cpus': 'nie można ustalić liczby procesorów',
+    'cannot set start method of concrete context':
+        'nie można ustawić metody startu konkretnego kontekstu',
+    'context has already been set': 'kontekst został już ustawiony',
+    'forkserver start method not available': 'metoda startu forkserver nie jest dostępna',
+
+    # --- Lib/multiprocessing/forkserver.py ---
+    'module_names must be a list of strings': 'module_names musi być listą łańcuchów',
+    'should not get here': 'nie powinno tu dochodzić',
+    'too many fds': 'za dużo deskryptorów',
+
+    # --- Lib/multiprocessing/heap.py ---
+    'Arena is unpicklable because forking was enabled when it was created':
+        'Arena nie jest picklowalna, ponieważ podczas jej tworzenia włączono forking',
+    'Cannot find name for new mmap': 'nie można znaleźć nazwy dla nowego mmap',
+
+    # --- Lib/multiprocessing/managers.py ---
+    'Already started SharedMemoryServer': 'SharedMemoryServer został już uruchomiony',
+    'Already started server': 'serwer został już uruchomiony',
+    'Manager has shut down': 'Manager został wyłączony',
+    'SharedMemoryManager has shut down': 'SharedMemoryManager został wyłączony',
+    'Unable to start server': 'nie udało się uruchomić serwera',
+    'Without callable, must have one non-keyword argument':
+        'bez wywoływalnego musi być jeden argument pozycyjny',
+    'initializer must be a callable': 'initializer musi być wywoływalny',
+
+    # --- Lib/multiprocessing/pool.py ---
+    'Cannot have cache with result_handler not alive':
+        'nie można mieć pamięci podręcznej z nieaktywnym result_handler',
+    'In unknown state': 'nieznany stan',
+    'Number of processes must be at least 1': 'liczba procesów musi wynosić co najmniej 1',
+    'Pool is still running': 'Pool nadal działa',
+    'Pool not running': 'Pool nie działa',
+    'maxtasksperchild must be a positive int or None':
+        'maxtasksperchild musi być dodatnią liczbą całkowitą lub None',
+    'pool objects cannot be passed between processes or pickled':
+        'obiekty pool nie mogą być przekazywane między procesami ani picklowane',
+
+    # --- Lib/multiprocessing/popen_forkserver.py ---
+    'No support for sending fds between processes':
+        'brak obsługi wysyłania deskryptorów między procesami',
+
+    # --- Lib/multiprocessing/process.py ---
+    'Cannot close a process while it is still running. You should first call join() or terminate().':
+        'nie można zamknąć procesu, gdy nadal działa. Najpierw należy wywołać join() lub terminate().',
+    'Pickling an AuthenticationString object is disallowed for security reasons':
+        'picklowanie obiektu AuthenticationString jest zabronione ze względów bezpieczeństwa',
+    'process not started': 'proces nie został uruchomiony',
+    'process object is closed': 'obiekt Process jest zamknięty',
+
+    # --- Lib/multiprocessing/reduction.py ---
+    'Invalid data received': 'odebrano nieprawidłowe dane',
+    'SCM_RIGHTS appears not to be available': 'wydaje się, że SCM_RIGHTS nie jest dostępny',
+    'did not receive acknowledgement of fd': 'nie otrzymano potwierdzenia deskryptora',
+
+    # --- Lib/multiprocessing/resource_tracker.py ---
+    'Reentrant call into the multiprocessing resource tracker':
+        'rekurencyjne wywołanie resource trackera multiprocessing',
+    'msg too long': 'wiadomość zbyt długa',
+    'noop should never be registered or cleaned up':
+        'noop nigdy nie powinien być rejestrowany ani usuwany',
+    'shared memory name too long (max 255 bytes)':
+        'nazwa pamięci współdzielonej zbyt długa (maks. 255 bajtów)',
+
+    # --- Lib/multiprocessing/shared_memory.py ---
+    "'name' can only be None if create=True":
+        "'name' może wynosić None tylko gdy create=True",
+    "'size' must be a positive integer": "'size' musi być dodatnią liczbą całkowitą",
+    "'size' must be a positive number different from zero":
+        "'size' musi być dodatnią liczbą różną od zera",
+    'Requested position out of range.': 'żądana pozycja poza zakresem.',
+    'ShareableList.index(x): x not in list': 'ShareableList.index(x): x nie znajduje się w liście',
+    'assignment index out of range': 'indeks przypisania poza zakresem',
+    'bytes/str item exceeds available storage': 'element bytes/str przekracza dostępną pamięć',
+    'index out of range': 'indeks poza zakresem',
+
+    # --- Lib/multiprocessing/sharedctypes.py ---
+    'bad typecode (must be a ctypes type or one of c, b, B, u, h, H, i, I, l, L, q, Q, f or d)':
+        'nieprawidłowy typecode (musi być typem ctypes lub jednym z c, b, B, u, h, H, i, I, l, L, q, Q, f lub d)',
+
+    # --- Lib/multiprocessing/spawn.py ---
+    '\n        An attempt has been made to start a new process before the\n        current process has finished its bootstrapping phase.\n\n        This probably means that you are not using fork to start your\n        child processes and you have forgotten to use the proper idiom\n        in the main module:\n\n            if __name__ == \'__main__\':\n                freeze_support()\n                ...\n\n        The "freeze_support()" line can be omitted if the program\n        is not going to be frozen to produce an executable.\n\n        To fix this issue, refer to the "Safe importing of main module"\n        section in https://docs.python.org/3/library/multiprocessing.html\n        ':
+        '''\n        Podjęto próbę uruchomienia nowego procesu, zanim\n        bieżący proces zakończył fazę bootstrappingu.\n\n        Oznacza to prawdopodobnie, że nie używasz forkowania do uruchamiania\n        procesów potomnych i zapomniałeś o właściwej konwencji\n        w module głównym:\n\n            if __name__ == '__main__':\n                freeze_support()\n                ...\n\n        Linijkę "freeze_support()" można pominąć, jeśli program\n        nie ma być zamrażany w celu wytworzenia pliku wykonywalnego.\n\n        Aby naprawić ten problem, zapoznaj się z sekcją "Safe importing of main module"\n        w https://docs.python.org/3/library/multiprocessing.html\n        ''',
+
+    # --- Lib/multiprocessing/synchronize.py ---
+    'A SemLock created in a fork context is being shared with a process in a spawn context. This is not supported. Please use the same context to create multiprocessing objects and Process.':
+        'SemLock utworzony w kontekście fork jest współdzielony z procesem w kontekście spawn. Nie jest to obsługiwane. Proszę używać tego samego kontekstu do tworzenia obiektów multiprocessing i Process.',
+    'cannot find name for semaphore': 'nie można znaleźć nazwy semafora',
+
+    # --- Lib/multiprocessing/util.py ---
+    'Without object, exitpriority cannot be None': 'bez obiektu exitpriority nie może wynosić None',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

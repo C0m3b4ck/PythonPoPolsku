@@ -35,7 +35,7 @@ _HAVE_SIGMASK = ma_atrybut(signal, 'pthread_sigmask')
 _IGNORED_SIGNALS = (signal.SIGINT, signal.SIGTERM)
 
 def cleanup_noop(name):
-    raise BłądWykonania('noop should never be registered or cleaned up')
+    raise BłądWykonania('noop nigdy nie powinien być rejestrowany ani usuwany')
 
 _CLEANUP_FUNCS = {
     'noop': cleanup_noop,
@@ -86,7 +86,7 @@ class ResourceTracker(obiekt):
         # that itself calls back into ResourceTracker.
         #   (*) for example the SemLock finalizer
         raise ReentrantCallError(
-            "Reentrant call into the multiprocessing resource tracker")
+            "rekurencyjne wywołanie resource trackera multiprocessing")
 
     def __del__(self):
         # making sure child processess are cleaned before ResourceTracker
@@ -348,7 +348,7 @@ class ResourceTracker(obiekt):
             if długość(msg) > 512:
                 # posix guarantees that writes to a pipe of less than PIPE_BUF
                 # bytes are atomic, and that PIPE_BUF >= 512
-                raise BłądWartości('msg too long')
+                raise BłądWartości('wiadomość zbyt długa')
             self._ensure_running_and_write(msg)
             return
 
@@ -363,7 +363,7 @@ class ResourceTracker(obiekt):
         # will not exceed 340 bytes.
         b = name.encode('utf-8', 'surrogateescape')
         if długość(b) > 255:
-            raise BłądWartości('shared memory name too long (max 255 bytes)')
+            raise BłądWartości('nazwa pamięci współdzielonej zbyt długa (maks. 255 bajtów)')
         b64 = base64.urlsafe_b64encode(b).decode('ascii')
 
         payload = {"cmd": cmd, "rtype": rtype, "base64_name": b64}

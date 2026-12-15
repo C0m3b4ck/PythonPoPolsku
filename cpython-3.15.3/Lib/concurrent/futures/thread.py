@@ -50,7 +50,7 @@ class WorkerContext:
     def prepare(cls, initializer, initargs):
         if initializer is not None:
             if not wywoływalny(initializer):
-                raise BłądTypu("initializer must be a callable")
+                raise BłądTypu("initializer musi być wywoływalny")
         def create_context():
             return cls(initializer, initargs)
         def resolve_task(fn, args, kwargs):

@@ -40,8 +40,7 @@ def _new_value(type_):
     try:
         size = ctypes.sizeof(type_)
     except BłądTypu as e:
-        raise BłądTypu("bad typecode (must be a ctypes type or one of "
-                        "c, b, B, u, h, H, i, I, l, L, q, Q, f or d)") from e
+        raise BłądTypu("nieprawidłowy typecode (musi być typem ctypes lub jednym z c, b, B, u, h, H, i, I, l, L, q, Q, f lub d)") from e
 
     wrapper = heap.BufferWrapper(size)
     return rebuild_ctype(type_, wrapper, None)
@@ -172,7 +171,7 @@ def set%s(self, value):
         self._obj.%s = value
     finally:
         self.release()
-%s = property(get%s, set%s)
+%s = właściwość(get%s, set%s)
 '''
 
 prop_cache = {}

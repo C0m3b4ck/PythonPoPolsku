@@ -75,13 +75,13 @@ class SharedMemory:
 
     def __init__(self, name=None, create=False, size=0, *, track=True):
         if not size >= 0:
-            raise BłądWartości("'size' must be a positive integer")
+            raise BłądWartości("'size' musi być dodatnią liczbą całkowitą")
         if create:
             self._flags = _O_CREX | os.O_RDWR
             if size == 0:
-                raise BłądWartości("'size' must be a positive number different from zero")
+                raise BłądWartości("'size' musi być dodatnią liczbą różną od zera")
         if name is None and not self._flags & os.O_EXCL:
-            raise BłądWartości("'name' can only be None if create=True")
+            raise BłądWartości("'name' może wynosić None tylko gdy create=True")
 
         self._track = track
         if _USE_POSIX:
@@ -401,7 +401,7 @@ class ShareableList:
         "Gets the packing format for a single value stored in the list."
         position = position if position >= 0 else position + self._list_len
         if (position >= self._list_len) or (self._list_len < 0):
-            raise BłądIndeksu("Requested position out of range.")
+            raise BłądIndeksu("żądana pozycja poza zakresem.")
 
         v = struct.unpack_from(
             "8s",
@@ -417,7 +417,7 @@ class ShareableList:
         "Gets the back transformation function for a single value."
 
         if (position >= self._list_len) or (self._list_len < 0):
-            raise BłądIndeksu("Requested position out of range.")
+            raise BłądIndeksu("żądana pozycja poza zakresem.")
 
         transform_code = struct.unpack_from(
             "b",
@@ -433,7 +433,7 @@ class ShareableList:
         single value in the list at the specified position."""
 
         if (position >= self._list_len) or (self._list_len < 0):
-            raise BłądIndeksu("Requested position out of range.")
+            raise BłądIndeksu("żądana pozycja poza zakresem.")
 
         struct.pack_into(
             "8s",
@@ -460,7 +460,7 @@ class ShareableList:
                 offset
             )
         except BłądIndeksu:
-            raise BłądIndeksu("index out of range")
+            raise BłądIndeksu("indeks poza zakresem")
 
         back_transform = self._get_back_transform(position)
         v = back_transform(v)
@@ -474,7 +474,7 @@ class ShareableList:
             offset = self._offset_data_start + item_offset
             current_format = self._get_packing_format(position)
         except BłądIndeksu:
-            raise BłądIndeksu("assignment index out of range")
+            raise BłądIndeksu("indeks przypisania poza zakresem")
 
         if not jest_instancją(value, (tekst, bajty)):
             new_format = self._types_mapping[rodzaj(value)]
@@ -484,7 +484,7 @@ class ShareableList:
 
             encoded_value = self._encode_value(value)
             if długość(encoded_value) > allocated_length:
-                raise BłądWartości("bytes/str item exceeds available storage")
+                raise BłądWartości("element bytes/str przekracza dostępną pamięć")
             if current_format[-1] == "s":
                 new_format = current_format
             else:
@@ -557,6 +557,6 @@ class ShareableList:
             if value == entry:
                 return position
         else:
-            raise BłądWartości("ShareableList.index(x): x not in list")
+            raise BłądWartości("ShareableList.index(x): x nie znajduje się w liście")
 
     __class_getitem__ = metoda_klasowa(types.GenericAlias)

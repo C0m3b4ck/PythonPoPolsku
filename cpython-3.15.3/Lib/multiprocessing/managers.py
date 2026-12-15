@@ -385,7 +385,7 @@ class Server(obiekt):
             if callable is None:
                 if kwds or (długość(args) != 1):
                     raise BłądWartości(
-                        "Without callable, must have one non-keyword argument")
+                        "bez wywoływalnego musi być jeden argument pozycyjny")
                 obj = args[0]
             else:
                 obj = callable(*args, **kwds)
@@ -518,9 +518,9 @@ class BaseManager(obiekt):
         '''
         if self._state.value != State.INITIAL:
             if self._state.value == State.STARTED:
-                raise ProcessError("Already started server")
+                raise ProcessError("serwer został już uruchomiony")
             elif self._state.value == State.SHUTDOWN:
-                raise ProcessError("Manager has shut down")
+                raise ProcessError("Manager został wyłączony")
             else:
                 raise ProcessError(
                     "Unknown state {!r}".format(self._state.value))
@@ -542,15 +542,15 @@ class BaseManager(obiekt):
         '''
         if self._state.value != State.INITIAL:
             if self._state.value == State.STARTED:
-                raise ProcessError("Already started server")
+                raise ProcessError("serwer został już uruchomiony")
             elif self._state.value == State.SHUTDOWN:
-                raise ProcessError("Manager has shut down")
+                raise ProcessError("Manager został wyłączony")
             else:
                 raise ProcessError(
                     "Unknown state {!r}".format(self._state.value))
 
         if initializer is not None and not wywoływalny(initializer):
-            raise BłądTypu('initializer must be a callable')
+            raise BłądTypu('initializer musi być wywoływalny')
 
         # pipe over which we will retrieve address of server
         reader, writer = connection.Pipe(duplex=False)
@@ -648,9 +648,9 @@ class BaseManager(obiekt):
             self.start()
         if self._state.value != State.STARTED:
             if self._state.value == State.INITIAL:
-                raise ProcessError("Unable to start server")
+                raise ProcessError("nie udało się uruchomić serwera")
             elif self._state.value == State.SHUTDOWN:
-                raise ProcessError("Manager has shut down")
+                raise ProcessError("Manager został wyłączony")
             else:
                 raise ProcessError(
                     "Unknown state {!r}".format(self._state.value))
@@ -1404,9 +1404,9 @@ if HAS_SHMEM:
             'Better than monkeypatching for now; merge into Server ultimately'
             if self._state.value != State.INITIAL:
                 if self._state.value == State.STARTED:
-                    raise ProcessError("Already started SharedMemoryServer")
+                    raise ProcessError("SharedMemoryServer został już uruchomiony")
                 elif self._state.value == State.SHUTDOWN:
-                    raise ProcessError("SharedMemoryManager has shut down")
+                    raise ProcessError("SharedMemoryManager został wyłączony")
                 else:
                     raise ProcessError(
                         "Unknown state {!r}".format(self._state.value))

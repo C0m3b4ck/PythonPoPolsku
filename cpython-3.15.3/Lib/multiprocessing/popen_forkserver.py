@@ -3,7 +3,7 @@ import os
 
 from .context import reduction, set_spawning_popen
 if not reduction.HAVE_SEND_HANDLE:
-    raise BłądImportu('No support for sending fds between processes')
+    raise BłądImportu('brak obsługi wysyłania deskryptorów między procesami')
 from . import forkserver
 from . import popen_fork
 from . import spawn

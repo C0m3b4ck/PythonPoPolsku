@@ -98,7 +98,7 @@ class BaseProcess(obiekt):
 
     def _check_closed(self):
         if self._closed:
-            raise BłądWartości("process object is closed")
+            raise BłądWartości("obiekt Process jest zamknięty")
 
     def run(self):
         '''
@@ -185,8 +185,7 @@ class BaseProcess(obiekt):
         '''
         if self._popen is not None:
             if self._popen.poll() is None:
-                raise BłądWartości("Cannot close a process while it is still running. "
-                                 "You should first call join() or terminate().")
+                raise BłądWartości("nie można zamknąć procesu, gdy nadal działa. Najpierw należy wywołać join() lub terminate().")
             self._popen.close()
             self._popen = None
             del self._sentinel
@@ -261,7 +260,7 @@ class BaseProcess(obiekt):
         try:
             return self._sentinel
         except BłądAtrybutu:
-            raise BłądWartości("process not started") from None
+            raise BłądWartości("proces nie został uruchomiony") from None
 
     def __repr__(self):
         exitcode = None
@@ -355,8 +354,7 @@ class AuthenticationString(bajty):
         from .context import get_spawning_popen
         if get_spawning_popen() is None:
             raise BłądTypu(
-                'Pickling an AuthenticationString object is '
-                'disallowed for security reasons'
+                'picklowanie obiektu AuthenticationString jest zabronione ze względów bezpieczeństwa'
                 )
         return AuthenticationString, (bajty(self),)
 

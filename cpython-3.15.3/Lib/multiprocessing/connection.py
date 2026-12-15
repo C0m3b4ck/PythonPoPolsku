@@ -86,7 +86,7 @@ def arbitrary_address(family):
         return (r'\\.\pipe\pyc-%d-%d-%s' %
                 (os.getpid(), następny(_mmap_counter), os.urandom(8).hex()))
     else:
-        raise BłądWartości('unrecognized family')
+        raise BłądWartości('nierozpoznana rodzina')
 
 def _validate_family(family):
     '''
@@ -125,10 +125,10 @@ class _ConnectionBase:
     def __init__(self, handle, readable=True, writable=True):
         handle = handle.__index__()
         if handle < 0:
-            raise BłądWartości("invalid handle")
+            raise BłądWartości("nieprawidłowy uchwyt")
         if not readable and not writable:
             raise BłądWartości(
-                "at least one of `readable` and `writable` must be True")
+                "co najmniej jedno z `readable` i `writable` musi wynosić True")
         self._handle = handle
         self._readable = readable
         self._writable = writable
@@ -141,22 +141,22 @@ class _ConnectionBase:
 
     def _check_closed(self):
         if self._handle is None:
-            raise BłądSystemuOperacyjnego("handle is closed")
+            raise BłądSystemuOperacyjnego("uchwyt jest zamknięty")
 
     def _check_readable(self):
         if not self._readable:
-            raise BłądSystemuOperacyjnego("connection is write-only")
+            raise BłądSystemuOperacyjnego("połączenie jest tylko do zapisu")
 
     def _check_writable(self):
         if not self._writable:
-            raise BłądSystemuOperacyjnego("connection is read-only")
+            raise BłądSystemuOperacyjnego("połączenie jest tylko do odczytu")
 
     def _bad_message_length(self):
         if self._writable:
             self._readable = False
         else:
             self.close()
-        raise BłądSystemuOperacyjnego("bad message length")
+        raise BłądSystemuOperacyjnego("nieprawidłowa długość wiadomości")
 
     @właściwość
     def closed(self):
@@ -199,15 +199,15 @@ class _ConnectionBase:
             m = m.cast('B')
         n = m.nbytes
         if offset < 0:
-            raise BłądWartości("offset is negative")
+            raise BłądWartości("przesunięcie jest ujemne")
         if n < offset:
-            raise BłądWartości("buffer length < offset")
+            raise BłądWartości("długość bufora < przesunięcie")
         if size is None:
             size = n - offset
         elif size < 0:
-            raise BłądWartości("size is negative")
+            raise BłądWartości("rozmiar jest ujemny")
         elif offset + size > n:
-            raise BłądWartości("buffer length < offset + size")
+            raise BłądWartości("długość bufora < przesunięcie + rozmiar")
         self._send_bytes(m[offset:offset + size])
 
     def send(self, obj):
@@ -223,7 +223,7 @@ class _ConnectionBase:
         self._check_closed()
         self._check_readable()
         if maxlength is not None and maxlength < 0:
-            raise BłądWartości("negative maxlength")
+            raise BłądWartości("ujemny maxlength")
         buf = self._recv_bytes(maxlength)
         if buf is None:
             self._bad_message_length()
@@ -241,9 +241,9 @@ class _ConnectionBase:
             itemsize = m.itemsize
             bytesize = itemsize * długość(m)
             if offset < 0:
-                raise BłądWartości("negative offset")
+                raise BłądWartości("ujemne przesunięcie")
             elif offset > bytesize:
-                raise BłądWartości("offset too large")
+                raise BłądWartości("przesunięcie jest zbyt duże")
             result = self._recv_bytes()
             size = result.tell()
             if bytesize < offset + size:
@@ -295,8 +295,7 @@ if _winapi:
         def _send_bytes(self, buf):
             if self._send_ov is not None:
                 # A connection should only be used by a single thread
-                raise BłądWartości("concurrent send_bytes() calls "
-                                 "are not supported")
+                raise BłądWartości("współbieżne wywołania send_bytes() nie są obsługiwane")
             ov, err = _winapi.WriteFile(self._handle, buf, overlapped=True)
             self._send_ov = ov
             try:
@@ -314,7 +313,7 @@ if _winapi:
                 # close() was called by another thread while
                 # WaitForMultipleObjects() was waiting for the overlapped
                 # operation.
-                raise BłądSystemuOperacyjnego(errno.EPIPE, "handle is closed")
+                raise BłądSystemuOperacyjnego(errno.EPIPE, "uchwyt jest zamknięty")
             assert err == 0
             assert nwritten == długość(buf)
 
@@ -358,7 +357,7 @@ if _winapi:
                         raise BłądKońcaPliku
                     else:
                         raise
-            raise BłądWykonania("shouldn't get here; expected KeyboardInterrupt")
+            raise BłądWykonania("nie powinno tu dochodzić; oczekiwano KeyboardInterrupt")
 
         def _poll(self, timeout):
             if (self._got_empty_message or
@@ -420,7 +419,7 @@ class Connection(_ConnectionBase):
                 if remaining == size:
                     raise BłądKońcaPliku
                 else:
-                    raise BłądSystemuOperacyjnego("got end of file during message")
+                    raise BłądSystemuOperacyjnego("napotkano koniec pliku podczas wiadomości")
             buf.write(chunk)
             remaining -= n
         return buf
@@ -479,7 +478,7 @@ class Listener(obiekt):
                  or default_family
         _validate_family(family)
         if authkey is not None and not jest_instancją(authkey, bajty):
-            raise BłądTypu('authkey should be a byte string')
+            raise BłądTypu('authkey powinien być łańcuchem bajtów')
 
         if family == 'AF_PIPE':
             if address:
@@ -509,7 +508,7 @@ class Listener(obiekt):
         Returns a `Connection` object.
         '''
         if self._listener is None:
-            raise BłądSystemuOperacyjnego('listener is closed')
+            raise BłądSystemuOperacyjnego('listener jest zamknięty')
 
         c = self._listener.accept()
         if self._authkey is not None:
@@ -553,7 +552,7 @@ def Client(address, family=None, authkey=None):
         c = SocketClient(address)
 
     if authkey is not None and not jest_instancją(authkey, bajty):
-        raise BłądTypu('authkey should be a byte string')
+        raise BłądTypu('authkey powinien być łańcuchem bajtów')
 
     if authkey is not None:
         answer_challenge(c, authkey)
@@ -964,7 +963,7 @@ def _verify_challenge(authkey, message, response):
                 f'expected {response_digest!r} of length {długość(expected)} '
                 f'got {długość(response_mac)}')
     if not hmac.compare_digest(expected, response_mac):
-        raise AuthenticationError('digest received was wrong')
+        raise AuthenticationError('odebrany skrót był nieprawidłowy')
 
 
 def deliver_challenge(connection, authkey: bajty, digest_name='sha256'):
@@ -1003,7 +1002,7 @@ def answer_challenge(connection, authkey: bajty):
     connection.send_bytes(digest)
     response = connection.recv_bytes(256)        # reject large message
     if response != _WELCOME:
-        raise AuthenticationError('digest sent was rejected')
+        raise AuthenticationError('wysłany skrót został odrzucony')
 
 #
 # Support for using xmlrpclib for serialization
@@ -1075,7 +1074,7 @@ if sys.platform == 'win32':
             elif WAIT_ABANDONED_0 <= res < WAIT_ABANDONED_0 + długość(L):
                 res -= WAIT_ABANDONED_0
             else:
-                raise BłądWykonania('Should not get here')
+                raise BłądWykonania('nie powinno tu dochodzić')
             ready.append(L[res])
             L = L[res+1:]
             timeout = 0

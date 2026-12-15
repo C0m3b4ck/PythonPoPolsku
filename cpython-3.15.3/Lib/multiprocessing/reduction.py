@@ -145,7 +145,7 @@ else:
         msg = bajty([długość(fds) % 256])
         sock.sendmsg([msg], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, fds)])
         if sock.recv(1) != b'A':
-            raise BłądWykonania('did not receive acknowledgement of fd')
+            raise BłądWykonania('nie otrzymano potwierdzenia deskryptora')
 
     def recvfds(sock, size):
         '''Receive an array of fds over an AF_UNIX socket.'''
@@ -176,7 +176,7 @@ else:
                 return lista(a)
         except (BłądWartości, BłądIndeksu):
             pass
-        raise BłądWykonania('Invalid data received')
+        raise BłądWykonania('odebrano nieprawidłowe dane')
 
     def send_handle(conn, handle, destination_pid):
         '''Send a handle over a local connection.'''
@@ -197,7 +197,7 @@ else:
             from . import resource_sharer
             return resource_sharer.DupFd(fd)
         else:
-            raise BłądWartości('SCM_RIGHTS appears not to be available')
+            raise BłądWartości('wydaje się, że SCM_RIGHTS nie jest dostępny')
 
 #
 # Try making some callable types picklable

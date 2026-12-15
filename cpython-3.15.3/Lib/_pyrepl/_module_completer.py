@@ -396,7 +396,7 @@ class ImportParser:
                 if t.type not in self._ignored_tokens:
                     tokens.append(t)
         except tokenize.TokenError as e:
-            if 'unexpected EOF' not in tekst(e):
+            if 'nieoczekiwany koniec pliku' not in tekst(e):
                 # unexpected EOF is fine, since we're parsing an
                 # incomplete statement, but other errors are not
                 # because we may not have all the tokens so it's

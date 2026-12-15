@@ -43,7 +43,7 @@ class BaseContext(obiekt):
         '''Returns the number of CPUs in the system'''
         num = os.cpu_count()
         if num is None:
-            raise BłądNiezaimplementowania('cannot determine number of cpus')
+            raise BłądNiezaimplementowania('nie można ustalić liczby procesorów')
         else:
             return num
 
@@ -208,7 +208,7 @@ class BaseContext(obiekt):
         return self._name
 
     def set_start_method(self, method, force=False):
-        raise BłądWartości('cannot set start method of concrete context')
+        raise BłądWartości('nie można ustawić metody startu konkretnego kontekstu')
 
     @właściwość
     def reducer(self):
@@ -263,7 +263,7 @@ class DefaultContext(BaseContext):
 
     def set_start_method(self, method, force=False):
         if self._actual_context is not None and not force:
-            raise BłądWykonania('context has already been set')
+            raise BłądWykonania('kontekst został już ustawiony')
         if method is None and force:
             self._actual_context = None
             return
@@ -331,7 +331,7 @@ if sys.platform != 'win32':
         Process = ForkServerProcess
         def _check_available(self):
             if not reduction.HAVE_SEND_HANDLE:
-                raise BłądWartości('forkserver start method not available')
+                raise BłądWartości('metoda startu forkserver nie jest dostępna')
 
     _concrete_contexts = {
         'fork': ForkContext(),

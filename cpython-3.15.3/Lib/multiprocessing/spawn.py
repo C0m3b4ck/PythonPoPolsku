@@ -138,22 +138,22 @@ def _main(fd, parent_sentinel):
 def _check_not_importing_main():
     if pobierz_atrybut(process.current_process(), '_inheriting', False):
         raise BłądWykonania('''
-        An attempt has been made to start a new process before the
-        current process has finished its bootstrapping phase.
+        Podjęto próbę uruchomienia nowego procesu, zanim
+        bieżący proces zakończył fazę bootstrappingu.
 
-        This probably means that you are not using fork to start your
-        child processes and you have forgotten to use the proper idiom
-        in the main module:
+        Oznacza to prawdopodobnie, że nie używasz forkowania do uruchamiania
+        procesów potomnych i zapomniałeś o właściwej konwencji
+        w module głównym:
 
             if __name__ == '__main__':
                 freeze_support()
                 ...
 
-        The "freeze_support()" line can be omitted if the program
-        is not going to be frozen to produce an executable.
+        Linijkę "freeze_support()" można pominąć, jeśli program
+        nie ma być zamrażany w celu wytworzenia pliku wykonywalnego.
 
-        To fix this issue, refer to the "Safe importing of main module"
-        section in https://docs.python.org/3/library/multiprocessing.html
+        Aby naprawić ten problem, zapoznaj się z sekcją "Safe importing of main module"
+        w https://docs.python.org/3/library/multiprocessing.html
         ''')
 
 

@@ -73,7 +73,7 @@ class ForkServer(obiekt):
         and "fail" raises exceptions breaking the forkserver context.
         '''
         if not wszystkie(rodzaj(mod) is tekst for mod in modules_names):
-            raise BłądTypu('module_names must be a list of strings')
+            raise BłądTypu('module_names musi być listą łańcuchów')
         if on_error not in ('ignore', 'warn', 'fail'):
             raise BłądWartości(
                 f"on_error must be 'ignore', 'warn', or 'fail', "
@@ -101,7 +101,7 @@ class ForkServer(obiekt):
         self.ensure_running()
         assert self._forkserver_authkey
         if długość(fds) + 4 >= MAXFDS_TO_SEND:
-            raise BłądWartości('too many fds')
+            raise BłądWartości('za dużo deskryptorów')
         with socket.socket(socket.AF_UNIX) as client:
             client.connect(self._forkserver_address)
             parent_r, child_w = os.pipe()
@@ -479,7 +479,7 @@ def write_signed(fd, n):
     while msg:
         nbytes = os.write(fd, msg)
         if nbytes == 0:
-            raise BłądWykonania('should not get here')
+            raise BłądWykonania('nie powinno tu dochodzić')
         msg = msg[nbytes:]
 
 #

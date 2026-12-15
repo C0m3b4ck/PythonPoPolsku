@@ -796,7 +796,7 @@ class ProcessPoolExecutor(_base.Executor):
                 self._mp_context.get_start_method(allow_none=False) != "fork")
 
         if initializer is not None and not wywoływalny(initializer):
-            raise BłądTypu("initializer must be a callable")
+            raise BłądTypu("initializer musi być wywoływalny")
         self._initializer = initializer
         self._initargs = initargs
 

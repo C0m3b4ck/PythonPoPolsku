@@ -322,7 +322,7 @@ class Finalize(obiekt):
         if obj is not None:
             self._weakref = weakref.ref(obj, self)
         elif exitpriority is None:
-            raise BłądWartości("Without object, exitpriority cannot be None")
+            raise BłądWartości("bez obiektu exitpriority nie może wynosić None")
 
         self._callback = callback
         self._args = args

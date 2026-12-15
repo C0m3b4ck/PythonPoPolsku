@@ -45,7 +45,7 @@ if sys.platform == 'win32':
                 # We have reopened a preexisting mmap.
                 buf.close()
             else:
-                raise PlikIstnieje('Cannot find name for new mmap')
+                raise PlikIstnieje('nie można znaleźć nazwy dla nowego mmap')
             self.name = name
             self.buffer = buf
             self._state = (self.size, self.name)
@@ -99,8 +99,7 @@ else:
 
     def reduce_arena(a):
         if a.fd == -1:
-            raise BłądWartości('Arena is unpicklable because '
-                             'forking was enabled when it was created')
+            raise BłądWartości('Arena nie jest picklowalna, ponieważ podczas jej tworzenia włączono forking')
         return rebuild_arena, (a.size, reduction.DupFd(a.fd))
 
     def rebuild_arena(size, dupfd):

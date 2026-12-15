@@ -61,7 +61,7 @@ class SemLock(obiekt):
             else:
                 break
         else:
-            raise PlikIstnieje('cannot find name for semaphore')
+            raise PlikIstnieje('nie można znaleźć nazwy semafora')
 
         util.debug('created semlock with handle %s' % sl.handle)
         self._make_methods()
@@ -106,10 +106,7 @@ class SemLock(obiekt):
             h = context.get_spawning_popen().duplicate_for_child(sl.handle)
         else:
             if self._is_fork_ctx:
-                raise BłądWykonania('A SemLock created in a fork context is being '
-                                   'shared with a process in a spawn context. This is '
-                                   'not supported. Please use the same context to create '
-                                   'multiprocessing objects and Process.')
+                raise BłądWykonania('SemLock utworzony w kontekście fork jest współdzielony z procesem w kontekście spawn. Nie jest to obsługiwane. Proszę używać tego samego kontekstu do tworzenia obiektów multiprocessing i Process.')
             h = sl.handle
         return (h, sl.kind, sl.maxvalue, sl.name)
 
