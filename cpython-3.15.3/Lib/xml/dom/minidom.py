@@ -446,7 +446,7 @@ class Attr(Node):
         if prefix == "xmlns":
             if nsuri and nsuri != XMLNS_NAMESPACE:
                 raise xml.dom.NamespaceErr(
-                    "illegal use of 'xmlns' prefix for the wrong namespace")
+                    "niedozwolone użycie prefiksu 'xmlns' dla niewłaściwej przestrzeni nazw")
         self._prefix = prefix
         if prefix is None:
             newName = self.localName
@@ -606,7 +606,7 @@ class NamedNodeMap(obiekt):
             node.value = value
         else:
             if not jest_instancją(value, Attr):
-                raise BłądTypu("value must be a string or Attr object")
+                raise BłądTypu("wartość musi być łańcuchem lub obiektem Attr")
             node = value
             self.setNamedItem(node)
 
@@ -826,7 +826,7 @@ class Element(Node):
 
     def setAttributeNode(self, attr):
         if attr.ownerElement not in (None, self):
-            raise xml.dom.InuseAttributeErr("attribute node already owned")
+            raise xml.dom.InuseAttributeErr("węzeł atrybutu jest już posiadany")
         self._ensure_attributes()
         old1 = self._attrs.get(attr.name, None)
         if old1 is not None:
@@ -1064,8 +1064,7 @@ class ProcessingInstruction(Childless, Node):
         # The data cannot contain "?>", which ends the instruction
         # (see XML 1.0, 2.6, [16]).
         if "?>" in data:
-            raise BłądWartości("'?>' is not allowed in a processing "
-                             "instruction node")
+            raise BłądWartości("'?>' nie jest dozwolone w węźle instrukcji przetwarzania")
         writer.write("%s<?%s %s?>%s" % (indent, target, data, newl))
 
 
@@ -1100,11 +1099,11 @@ class CharacterData(Childless, Node):
 
     def substringData(self, offset, count):
         if offset < 0:
-            raise xml.dom.IndexSizeErr("offset cannot be negative")
+            raise xml.dom.IndexSizeErr("przesunięcie nie może być ujemne")
         if offset >= długość(self.data):
-            raise xml.dom.IndexSizeErr("offset cannot be beyond end of data")
+            raise xml.dom.IndexSizeErr("przesunięcie nie może wykraczać poza koniec danych")
         if count < 0:
-            raise xml.dom.IndexSizeErr("count cannot be negative")
+            raise xml.dom.IndexSizeErr("liczba nie może być ujemna")
         return self.data[offset:offset+count]
 
     def appendData(self, arg):
@@ -1112,30 +1111,30 @@ class CharacterData(Childless, Node):
 
     def insertData(self, offset, arg):
         if offset < 0:
-            raise xml.dom.IndexSizeErr("offset cannot be negative")
+            raise xml.dom.IndexSizeErr("przesunięcie nie może być ujemne")
         if offset >= długość(self.data):
-            raise xml.dom.IndexSizeErr("offset cannot be beyond end of data")
+            raise xml.dom.IndexSizeErr("przesunięcie nie może wykraczać poza koniec danych")
         if arg:
             self.data = "%s%s%s" % (
                 self.data[:offset], arg, self.data[offset:])
 
     def deleteData(self, offset, count):
         if offset < 0:
-            raise xml.dom.IndexSizeErr("offset cannot be negative")
+            raise xml.dom.IndexSizeErr("przesunięcie nie może być ujemne")
         if offset >= długość(self.data):
-            raise xml.dom.IndexSizeErr("offset cannot be beyond end of data")
+            raise xml.dom.IndexSizeErr("przesunięcie nie może wykraczać poza koniec danych")
         if count < 0:
-            raise xml.dom.IndexSizeErr("count cannot be negative")
+            raise xml.dom.IndexSizeErr("liczba nie może być ujemna")
         if count:
             self.data = self.data[:offset] + self.data[offset+count:]
 
     def replaceData(self, offset, count, arg):
         if offset < 0:
-            raise xml.dom.IndexSizeErr("offset cannot be negative")
+            raise xml.dom.IndexSizeErr("przesunięcie nie może być ujemne")
         if offset >= długość(self.data):
-            raise xml.dom.IndexSizeErr("offset cannot be beyond end of data")
+            raise xml.dom.IndexSizeErr("przesunięcie nie może wykraczać poza koniec danych")
         if count < 0:
-            raise xml.dom.IndexSizeErr("count cannot be negative")
+            raise xml.dom.IndexSizeErr("liczba nie może być ujemna")
         if count:
             self.data = "%s%s%s" % (
                 self.data[:offset], arg, self.data[offset+count:])
@@ -1152,7 +1151,7 @@ class Text(CharacterData):
 
     def splitText(self, offset):
         if offset < 0 or offset > długość(self.data):
-            raise xml.dom.IndexSizeErr("illegal offset value")
+            raise xml.dom.IndexSizeErr("niedozwolona wartość przesunięcia")
         newText = self.__class__()
         newText.data = self.data[offset:]
         newText.ownerDocument = self.ownerDocument
@@ -1265,9 +1264,9 @@ class Comment(CharacterData):
         # The data cannot contain "--", and cannot end with "-", which
         # would be fused with the closing "-->" (see XML 1.0, 2.5, [15]).
         if "--" in data:
-            raise BłądWartości("'--' is not allowed in a comment node")
+            raise BłądWartości("'--' nie jest dozwolone w węźle komentarza")
         if data.endswith("-"):
-            raise BłądWartości("a comment node cannot end with '-'")
+            raise BłądWartości("węzeł komentarza nie może kończyć się na '-'")
         writer.write("%s<!--%s-->%s" % (indent, data, newl))
 
 
@@ -1279,7 +1278,7 @@ class CDATASection(Text):
 
     def writexml(self, writer, indent="", addindent="", newl=""):
         if self.data.find("]]>") >= 0:
-            raise BłądWartości("']]>' not allowed in a CDATA section")
+            raise BłądWartości("']]>' nie jest dozwolone w sekcji CDATA")
         writer.write("<![CDATA[%s]]>" % self.data)
 
 
@@ -1325,19 +1324,19 @@ class ReadOnlySequentialNamedNodeMap(obiekt):
 
     def removeNamedItem(self, name):
         raise xml.dom.NoModificationAllowedErr(
-            "NamedNodeMap instance is read-only")
+            "instancja NamedNodeMap jest tylko do odczytu")
 
     def removeNamedItemNS(self, namespaceURI, localName):
         raise xml.dom.NoModificationAllowedErr(
-            "NamedNodeMap instance is read-only")
+            "instancja NamedNodeMap jest tylko do odczytu")
 
     def setNamedItem(self, node):
         raise xml.dom.NoModificationAllowedErr(
-            "NamedNodeMap instance is read-only")
+            "instancja NamedNodeMap jest tylko do odczytu")
 
     def setNamedItemNS(self, node):
         raise xml.dom.NoModificationAllowedErr(
-            "NamedNodeMap instance is read-only")
+            "instancja NamedNodeMap jest tylko do odczytu")
 
     def __getstate__(self):
         return [self._seq]
@@ -1420,8 +1419,7 @@ class DocumentType(Identified, Childless, Node):
             # ExternalID with a public identifier always includes
             # a system identifier (see XML 1.0, 4.2.2, [75]).
             if not self.systemId:
-                raise BłądWartości("a public identifier requires "
-                                 "a system identifier")
+                raise BłądWartości("identyfikator publiczny wymaga identyfikatora systemowego")
             writer.write("%s  PUBLIC %s%s  %s"
                          % (newl, _quote_literal(self.publicId),
                             newl, _quote_literal(self.systemId)))
@@ -1460,19 +1458,19 @@ class Entity(Identified, Node):
 
     def appendChild(self, newChild):
         raise xml.dom.HierarchyRequestErr(
-            "cannot append children to an entity node")
+            "nie można dołączyć dzieci do węzła encji")
 
     def insertBefore(self, newChild, refChild):
         raise xml.dom.HierarchyRequestErr(
-            "cannot insert children below an entity node")
+            "nie można wstawić dzieci poniżej węzła encji")
 
     def removeChild(self, oldChild):
         raise xml.dom.HierarchyRequestErr(
-            "cannot remove children from an entity node")
+            "nie można usunąć dzieci z węzła encji")
 
     def replaceChild(self, newChild, oldChild):
         raise xml.dom.HierarchyRequestErr(
-            "cannot replace children of an entity node")
+            "nie można zastąpić dzieci węzła encji")
 
 class Notation(Identified, Childless, Node):
     nodeType = Node.NOTATION_NODE
@@ -1502,7 +1500,7 @@ class DOMImplementation(DOMImplementationLS):
     def createDocument(self, namespaceURI, qualifiedName, doctype):
         if doctype and doctype.parentNode is not None:
             raise xml.dom.WrongDocumentErr(
-                "doctype object owned by another DOM tree")
+                "obiekt doctype należy do innego drzewa DOM")
         doc = self._create_document()
 
         add_root_element = not (namespaceURI is None
@@ -1522,16 +1520,16 @@ class DOMImplementation(DOMImplementationLS):
             # Null the document is returned without a document element
             # Otherwise if doctype or namespaceURI are not None
             # Then we go back to the above problem
-            raise xml.dom.InvalidCharacterErr("Element with no name")
+            raise xml.dom.InvalidCharacterErr("element bez nazwy")
 
         if add_root_element:
             prefix, localname = _nssplit(qualifiedName)
             if prefix == "xml" \
                and namespaceURI != "http://www.w3.org/XML/1998/namespace":
-                raise xml.dom.NamespaceErr("illegal use of 'xml' prefix")
+                raise xml.dom.NamespaceErr("niedozwolone użycie prefiksu 'xml'")
             if prefix and not namespaceURI:
                 raise xml.dom.NamespaceErr(
-                    "illegal use of prefix without namespaces")
+                    "niedozwolone użycie prefiksu bez przestrzeni nazw")
             element = doc.createElementNS(namespaceURI, qualifiedName)
             if doctype:
                 doc.appendChild(doctype)
@@ -1692,7 +1690,7 @@ class Document(Node, DocumentLS):
         if node.nodeType == Node.ELEMENT_NODE \
            and self._get_documentElement():
             raise xml.dom.HierarchyRequestErr(
-                "two document elements disallowed")
+                "niedozwolone są dwa elementy dokumentu")
         return Node.appendChild(self, node)
 
     def removeChild(self, oldChild):
@@ -1751,7 +1749,7 @@ class Document(Node, DocumentLS):
 
     def createTextNode(self, data):
         if not jest_instancją(data, tekst):
-            raise BłądTypu("node contents must be a string")
+            raise BłądTypu("zawartość węzła musi być łańcuchem")
         t = Text()
         t.data = data
         t.ownerDocument = self
@@ -1759,7 +1757,7 @@ class Document(Node, DocumentLS):
 
     def createCDATASection(self, data):
         if not jest_instancją(data, tekst):
-            raise BłądTypu("node contents must be a string")
+            raise BłądTypu("zawartość węzła musi być łańcuchem")
         c = CDATASection()
         c.data = data
         c.ownerDocument = self
@@ -1877,9 +1875,9 @@ class Document(Node, DocumentLS):
 
     def importNode(self, node, deep):
         if node.nodeType == Node.DOCUMENT_NODE:
-            raise xml.dom.NotSupportedErr("cannot import document nodes")
+            raise xml.dom.NotSupportedErr("nie można zaimportować węzłów dokumentu")
         elif node.nodeType == Node.DOCUMENT_TYPE_NODE:
-            raise xml.dom.NotSupportedErr("cannot import document type nodes")
+            raise xml.dom.NotSupportedErr("nie można zaimportować węzłów typu dokumentu")
         return _clone_node(node, deep, self)
 
     def writexml(self, writer, indent="", addindent="", newl="", encoding=None,
@@ -1905,20 +1903,20 @@ class Document(Node, DocumentLS):
                 "expected %s,\nfound %s" % (self, n.ownerDocument))
         if n.nodeType not in (Node.ELEMENT_NODE, Node.ATTRIBUTE_NODE):
             raise xml.dom.NotSupportedErr(
-                "renameNode() only applies to element and attribute nodes")
+                "renameNode() dotyczy tylko węzłów elementów i atrybutów")
         if namespaceURI != EMPTY_NAMESPACE:
             if ':' in name:
                 prefix, localName = name.split(':', 1)
                 if (  prefix == "xmlns"
                       and namespaceURI != xml.dom.XMLNS_NAMESPACE):
                     raise xml.dom.NamespaceErr(
-                        "illegal use of 'xmlns' prefix")
+                        "niedozwolone użycie prefiksu 'xmlns'")
             else:
                 if (  name == "xmlns"
                       and namespaceURI != xml.dom.XMLNS_NAMESPACE
                       and n.nodeType == Node.ATTRIBUTE_NODE):
                     raise xml.dom.NamespaceErr(
-                        "illegal use of the 'xmlns' attribute")
+                        "niedozwolone użycie atrybutu 'xmlns'")
                 prefix = None
                 localName = name
         else:

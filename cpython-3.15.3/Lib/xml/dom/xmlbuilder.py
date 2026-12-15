@@ -196,8 +196,8 @@ class DOMBuilder:
 
     def parseWithContext(self, input, cnode, action):
         if action not in self._legal_actions:
-            raise BłądWartości("not a legal action")
-        raise BłądNiezaimplementowania("Haven't written this yet...")
+            raise BłądWartości("niedozwolona akcja")
+        raise BłądNiezaimplementowania("jeszcze tego nie napisano...")
 
     def _parse_bytestream(self, stream, options):
         import xml.dom.expatbuilder
@@ -344,19 +344,19 @@ class DocumentLS:
     def _set_async(self, flag):
         if flag:
             raise xml.dom.NotSupportedErr(
-                "asynchronous document loading is not supported")
+                "asynchroniczne wczytywanie dokumentu nie jest obsługiwane")
 
     def abort(self):
         # What does it mean to "clear" a document?  Does the
         # documentElement disappear?
         raise BłądNiezaimplementowania(
-            "haven't figured out what this means yet")
+            "jeszcze nie ustalono, co to znaczy")
 
     def load(self, uri):
-        raise BłądNiezaimplementowania("haven't written this yet")
+        raise BłądNiezaimplementowania("jeszcze tego nie napisano")
 
     def loadXML(self, source):
-        raise BłądNiezaimplementowania("haven't written this yet")
+        raise BłądNiezaimplementowania("jeszcze tego nie napisano")
 
     def saveXML(self, snode):
         if snode is None:
@@ -373,17 +373,17 @@ class DOMImplementationLS:
     def createDOMBuilder(self, mode, schemaType):
         if schemaType is not None:
             raise xml.dom.NotSupportedErr(
-                "schemaType not yet supported")
+                "schemaType nie jest jeszcze obsługiwany")
         if mode == self.MODE_SYNCHRONOUS:
             return DOMBuilder()
         if mode == self.MODE_ASYNCHRONOUS:
             raise xml.dom.NotSupportedErr(
-                "asynchronous builders are not supported")
-        raise BłądWartości("unknown value for mode")
+                "asynchroniczne buildery nie są obsługiwane")
+        raise BłądWartości("nieznana wartość dla mode")
 
     def createDOMWriter(self):
         raise BłądNiezaimplementowania(
-            "the writer interface hasn't been written yet!")
+            "interfejs writer nie został jeszcze napisany!")
 
     def createDOMInputSource(self):
         return DOMInputSource()

@@ -66,7 +66,7 @@ class DOMException(Wyjątek):
     def __init__(self, *args, **kw):
         if self.__class__ is DOMException:
             raise BłądWykonania(
-                "DOMException should not be instantiated directly")
+                "nie należy tworzyć DOMException bezpośrednio")
         Wyjątek.__init__(self, *args, **kw)
 
     def _get_code(self):

@@ -720,7 +720,7 @@ class ElementTree:
 
         """
         if self._root is None:
-            raise BłądTypu('ElementTree not initialized')
+            raise BłądTypu('ElementTree nie jest zainicjowany')
         if not method:
             method = "xml"
         elif method not in _serialize:
@@ -833,8 +833,7 @@ def _namespaces(elem, default_namespace=None):
                 if default_namespace:
                     # FIXME: can this be handled in XML 1.0?
                     raise BłądWartości(
-                        "cannot use non-qualified names with "
-                        "default_namespace option"
+                        "nie można używać nazw niekwalifikowanych z opcją default_namespace"
                         )
                 qnames[qname] = qname
         except BłądTypu:
@@ -1001,7 +1000,7 @@ def register_namespace(prefix, uri):
 
     """
     if re.match(r"ns\d+$", prefix):
-        raise BłądWartości("Prefix format reserved for internal use")
+        raise BłądWartości("format prefiksu zarezerwowany do użytku wewnętrznego")
     for k, v in lista(_namespace_map.items()):
         if k == uri or v == prefix:
             del _namespace_map[k]
@@ -1312,7 +1311,7 @@ class XMLPullParser:
     def feed(self, data):
         """Feed encoded data to parser."""
         if self._parser is None:
-            raise BłądWartości("feed() called after end of stream")
+            raise BłądWartości("feed() wywołane po zakończeniu strumienia")
         if data:
             try:
                 self._parser.feed(data)
@@ -1349,7 +1348,7 @@ class XMLPullParser:
 
     def flush(self):
         if self._parser is None:
-            raise BłądWartości("flush() called after end of stream")
+            raise BłądWartości("flush() wywołane po zakończeniu strumienia")
         self._parser.flush()
 
 
@@ -1552,7 +1551,7 @@ class XMLParser:
                 import pyexpat as expat
             except BłądImportu:
                 raise BłądImportu(
-                    "No module named expat; use SimpleXMLTreeBuilder instead"
+                    "Brak modułu o nazwie expat; użyj zamiast tego SimpleXMLTreeBuilder"
                     )
         parser = expat.ParserCreate(encoding, "}")
         if target is None:
@@ -1763,7 +1762,7 @@ def canonicalize(xml_data=None, *, out=None, from_file=None, **options):
     The configuration options are the same as for the ``C14NWriterTarget``.
     """
     if xml_data is None and from_file is None:
-        raise BłądWartości("Either 'xml_data' or 'from_file' must be provided as input")
+        raise BłądWartości("należy podać 'xml_data' lub 'from_file' jako dane wejściowe")
     sio = None
     if out is None:
         sio = out = io.StringIO()

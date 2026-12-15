@@ -59,7 +59,7 @@ class NodeList(lista):
 
     def _set_length(self, value):
         raise xml.dom.NoModificationAllowedErr(
-            "attempt to modify read-only attribute 'length'")
+            "próba modyfikacji atrybutu 'length' tylko do odczytu")
 
     length = właściwość(_get_length, _set_length,
                       doc="The number of nodes in the NodeList.")
@@ -92,7 +92,7 @@ class EmptyNodeList(krotka):
 
     def _set_length(self, value):
         raise xml.dom.NoModificationAllowedErr(
-            "attempt to modify read-only attribute 'length'")
+            "próba modyfikacji atrybutu 'length' tylko do odczytu")
 
     length = właściwość(_get_length, _set_length,
                       doc="The number of nodes in the NodeList.")

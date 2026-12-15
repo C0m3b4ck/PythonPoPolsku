@@ -77,7 +77,7 @@ def getDOMImplementation(name=None, features=()):
         if _good_enough(dom, features):
             return dom
 
-    raise BłądImportu("no suitable DOM implementation found")
+    raise BłądImportu("nie znaleziono odpowiedniej implementacji DOM")
 
 def _parse_feature_string(s):
     features = []

@@ -185,7 +185,7 @@ class PullDOM(xml.sax.ContentHandler):
                 n = self.document.createComment(e[0][1])
                 e[0] = (COMMENT, n)
             else:
-                raise BłądWarunku("Unknown pending event ",e[0][0])
+                raise BłądWarunku("nieznane oczekujące zdarzenie ",e[0][0])
             self.lastEvent[1] = e
             self.lastEvent = e
         self.pending_events = None

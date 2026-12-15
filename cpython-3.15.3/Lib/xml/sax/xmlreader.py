@@ -29,7 +29,7 @@ class XMLReader:
 
     def parse(self, source):
         "Parse an XML document from a system identifier or an InputSource."
-        raise BłądNiezaimplementowania("This method must be implemented!")
+        raise BłądNiezaimplementowania("ta metoda musi być zaimplementowana!")
 
     def getContentHandler(self):
         "Returns the current ContentHandler."
@@ -70,7 +70,7 @@ class XMLReader:
         and warnings; if they cannot support the requested locale,
         however, they must raise a SAX exception. Applications may
         request a locale change in the middle of a parse."""
-        raise SAXNotSupportedException("Locale support not implemented")
+        raise SAXNotSupportedException("obsługa ustawień regionalnych nie jest zaimplementowana")
 
     def getFeature(self, name):
         "Looks up and returns the state of a SAX2 feature."
@@ -131,12 +131,12 @@ class IncrementalParser(XMLReader):
         split across several calls to feed.
 
         feed may raise SAXException."""
-        raise BłądNiezaimplementowania("This method must be implemented!")
+        raise BłądNiezaimplementowania("ta metoda musi być zaimplementowana!")
 
     def prepareParser(self, source):
         """This method is called by the parse implementation to allow
         the SAX 2.0 driver to prepare itself for parsing."""
-        raise BłądNiezaimplementowania("prepareParser must be overridden!")
+        raise BłądNiezaimplementowania("prepareParser musi zostać nadpisany!")
 
     def close(self):
         """This method is called when the entire XML document has been
@@ -149,14 +149,14 @@ class IncrementalParser(XMLReader):
         the reset method has been called.
 
         close may raise SAXException."""
-        raise BłądNiezaimplementowania("This method must be implemented!")
+        raise BłądNiezaimplementowania("ta metoda musi być zaimplementowana!")
 
     def reset(self):
         """This method is called after close has been called to reset
         the parser so that it is ready to parse new documents. The
         results of calling parse or feed after close without calling
         reset are undefined."""
-        raise BłądNiezaimplementowania("This method must be implemented!")
+        raise BłądNiezaimplementowania("ta metoda musi być zaimplementowana!")
 
 # ===== LOCATOR =====
 

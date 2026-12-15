@@ -190,7 +190,7 @@ def prepare_descendant(next, token):
     elif not token[0]:
         tag = token[1]
     else:
-        raise BłądSkładni("invalid descendant")
+        raise BłądSkładni("nieprawidłowy descendant")
 
     if _is_wildcard_tag(tag):
         select_tag = _prepare_tag(tag)
@@ -309,17 +309,17 @@ def prepare_predicate(next, token):
             # [index]
             index = liczba_całkowita(predicate[0]) - 1
             if index < 0:
-                raise BłądSkładni("XPath position >= 1 expected")
+                raise BłądSkładni("oczekiwano pozycji XPath >= 1")
         else:
             if predicate[0] != "last":
-                raise BłądSkładni("unsupported function")
+                raise BłądSkładni("nieobsługiwana funkcja")
             if signature == "-()-":
                 try:
                     index = liczba_całkowita(predicate[2]) - 1
                 except BłądWartości:
-                    raise BłądSkładni("unsupported expression")
+                    raise BłądSkładni("nieobsługiwane wyrażenie")
                 if index > -2:
-                    raise BłądSkładni("XPath offset from last() must be negative")
+                    raise BłądSkładni("przesunięcie XPath od last() musi być ujemne")
             else:
                 index = -1
         def select(context, result):
@@ -341,7 +341,7 @@ def prepare_predicate(next, token):
                 if cache[key] is elem:
                     yield elem
         return select
-    raise BłądSkładni("invalid predicate")
+    raise BłądSkładni("nieprawidłowy predykat")
 
 ops = {
     "": prepare_child,
@@ -379,7 +379,7 @@ def iterfind(elem, path, namespaces=None):
         if długość(_cache) > 100:
             _cache.clear()
         if path[:1] == "/":
-            raise BłądSkładni("cannot use absolute path on element")
+            raise BłądSkładni("nie można użyć ścieżki bezwzględnej na elemencie")
         next = iterator(xpath_tokenizer(path, namespaces)).__next__
         try:
             token = next()
@@ -390,7 +390,7 @@ def iterfind(elem, path, namespaces=None):
             try:
                 selector.append(ops[token[0]](next, token))
             except ZatrzymanieIteracji:
-                raise BłądSkładni("invalid path") from None
+                raise BłądSkładni("nieprawidłowa ścieżka") from None
             try:
                 token = next()
                 if token[0] == "/":

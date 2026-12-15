@@ -705,6 +705,133 @@ KOMUNIKATY = {
     'timeout too big': 'zbyt duży czas oczekiwania',
     'win32 only': 'tylko win32',
     'I/O operation on closed pipe': 'operacja we/wy na zamkniętym potoku',
+
+    # =========================== FALA 4 ===========================
+    # xml — DOM (minidom, xmlbuilder, pulldom), etree (ElementTree,
+    # ElementPath) oraz sax.
+    # Wykluczone (nie są komunikatami): URL-e/przestrzenie nazw
+    # (xhtml, xmlns, XML namespace, fragment-builder, XInclude),
+    # stałe białe znaki ' \t\r\n' i regex znaków zabronionych
+    # (xml/utils.py), stałe zdarzeń pulldom (CHARACTERS, COMMENT,
+    # END_DOCUMENT, END_ELEMENT, IGNORABLE_WHITESPACE,
+    # PROCESSING_INSTRUCTION, START_DOCUMENT, START_ELEMENT)
+    # oraz '__getitem__' (nazwa metody).
+
+    # --- Lib/xml/dom/__init__.py ---
+    'DOMException should not be instantiated directly':
+        'nie należy tworzyć DOMException bezpośrednio',
+
+    # --- Lib/xml/dom/domreg.py ---
+    'no suitable DOM implementation found': 'nie znaleziono odpowiedniej implementacji DOM',
+
+    # --- Lib/xml/dom/minicompat.py ---
+    "attempt to modify read-only attribute 'length'":
+        "próba modyfikacji atrybutu 'length' tylko do odczytu",
+
+    # --- Lib/xml/dom/minidom.py ---
+    "'--' is not allowed in a comment node":
+        "'--' nie jest dozwolone w węźle komentarza",
+    "'?>' is not allowed in a processing instruction node":
+        "'?>' nie jest dozwolone w węźle instrukcji przetwarzania",
+    "']]>' not allowed in a CDATA section":
+        "']]>' nie jest dozwolone w sekcji CDATA",
+    'Element with no name': 'element bez nazwy',
+    'NamedNodeMap instance is read-only': 'instancja NamedNodeMap jest tylko do odczytu',
+    "a comment node cannot end with '-'":
+        "węzeł komentarza nie może kończyć się na '-'",
+    'a public identifier requires a system identifier':
+        'identyfikator publiczny wymaga identyfikatora systemowego',
+    'attribute node already owned': 'węzeł atrybutu jest już posiadany',
+    'cannot append children to an entity node':
+        'nie można dołączyć dzieci do węzła encji',
+    'cannot import document nodes': 'nie można zaimportować węzłów dokumentu',
+    'cannot import document type nodes': 'nie można zaimportować węzłów typu dokumentu',
+    'cannot insert children below an entity node':
+        'nie można wstawić dzieci poniżej węzła encji',
+    'cannot remove children from an entity node':
+        'nie można usunąć dzieci z węzła encji',
+    'cannot replace children of an entity node':
+        'nie można zastąpić dzieci węzła encji',
+    'count cannot be negative': 'liczba nie może być ujemna',
+    'doctype object owned by another DOM tree':
+        'obiekt doctype należy do innego drzewa DOM',
+    'illegal offset value': 'niedozwolona wartość przesunięcia',
+    "illegal use of 'xml' prefix": "niedozwolone użycie prefiksu 'xml'",
+    "illegal use of 'xmlns' prefix": "niedozwolone użycie prefiksu 'xmlns'",
+    "illegal use of 'xmlns' prefix for the wrong namespace":
+        "niedozwolone użycie prefiksu 'xmlns' dla niewłaściwej przestrzeni nazw",
+    'illegal use of prefix without namespaces':
+        'niedozwolone użycie prefiksu bez przestrzeni nazw',
+    "illegal use of the 'xmlns' attribute": "niedozwolone użycie atrybutu 'xmlns'",
+    'node contents must be a string': 'zawartość węzła musi być łańcuchem',
+    'offset cannot be beyond end of data': 'przesunięcie nie może wykraczać poza koniec danych',
+    'offset cannot be negative': 'przesunięcie nie może być ujemne',
+    'renameNode() only applies to element and attribute nodes':
+        'renameNode() dotyczy tylko węzłów elementów i atrybutów',
+    'two document elements disallowed': 'niedozwolone są dwa elementy dokumentu',
+    'value must be a string or Attr object': 'wartość musi być łańcuchem lub obiektem Attr',
+
+    # --- Lib/xml/dom/pulldom.py ---
+    'Unknown pending event ': 'nieznane oczekujące zdarzenie ',
+
+    # --- Lib/xml/dom/xmlbuilder.py ---
+    "Haven't written this yet...": 'jeszcze tego nie napisano...',
+    'asynchronous builders are not supported': 'asynchroniczne buildery nie są obsługiwane',
+    'asynchronous document loading is not supported':
+        'asynchroniczne wczytywanie dokumentu nie jest obsługiwane',
+    "haven't figured out what this means yet": 'jeszcze nie ustalono, co to znaczy',
+    "haven't written this yet": 'jeszcze tego nie napisano',
+    'not a legal action': 'niedozwolona akcja',
+    'schemaType not yet supported': 'schemaType nie jest jeszcze obsługiwany',
+    "the writer interface hasn't been written yet!":
+        'interfejs writer nie został jeszcze napisany!',
+    'unknown value for mode': 'nieznana wartość dla mode',
+
+    # --- Lib/xml/etree/ElementPath.py ---
+    'XPath offset from last() must be negative':
+        'przesunięcie XPath od last() musi być ujemne',
+    'XPath position >= 1 expected': 'oczekiwano pozycji XPath >= 1',
+    'cannot use absolute path on element':
+        'nie można użyć ścieżki bezwzględnej na elemencie',
+    'invalid descendant': 'nieprawidłowy descendant',
+    'invalid path': 'nieprawidłowa ścieżka',
+    'invalid predicate': 'nieprawidłowy predykat',
+    'unsupported expression': 'nieobsługiwane wyrażenie',
+    'unsupported function': 'nieobsługiwana funkcja',
+
+    # --- Lib/xml/etree/ElementTree.py ---
+    "Either 'xml_data' or 'from_file' must be provided as input":
+        "należy podać 'xml_data' lub 'from_file' jako dane wejściowe",
+    'ElementTree not initialized': 'ElementTree nie jest zainicjowany',
+    'No module named expat; use SimpleXMLTreeBuilder instead':
+        'Brak modułu o nazwie expat; użyj zamiast tego SimpleXMLTreeBuilder',
+    'Prefix format reserved for internal use':
+        'format prefiksu zarezerwowany do użytku wewnętrznego',
+    'cannot use non-qualified names with default_namespace option':
+        'nie można używać nazw niekwalifikowanych z opcją default_namespace',
+    'feed() called after end of stream': 'feed() wywołane po zakończeniu strumienia',
+    'flush() called after end of stream': 'flush() wywołane po zakończeniu strumienia',
+
+    # --- Lib/xml/sax/__init__.py ---
+    'No parsers found': 'nie znaleziono parserów',
+
+    # --- Lib/xml/sax/expatreader.py ---
+    'Cannot set features while parsing': 'nie można ustawiać funkcji podczas parsowania',
+    'This version of expat does not support getting the XML string':
+        'ta wersja expat nie obsługuje pobierania łańcucha XML',
+    'XML string cannot be returned when not parsing':
+        'nie można zwrócić łańcucha XML, gdy nie trwa parsowanie',
+    'expat does not read external parameter entities':
+        'expat nie odczytuje zewnętrznych encji parametrycznych',
+    'expat does not report namespace prefixes':
+        'expat nie zgłasza prefiksów przestrzeni nazw',
+    'expat does not support validation': 'expat nie obsługuje walidacji',
+    'expat not supported': 'expat nie jest obsługiwany',
+
+    # --- Lib/xml/sax/xmlreader.py ---
+    'Locale support not implemented': 'obsługa ustawień regionalnych nie jest zaimplementowana',
+    'This method must be implemented!': 'ta metoda musi być zaimplementowana!',
+    'prepareParser must be overridden!': 'prepareParser musi zostać nadpisany!',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

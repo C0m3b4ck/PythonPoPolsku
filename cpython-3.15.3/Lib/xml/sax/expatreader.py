@@ -13,10 +13,10 @@ from xml.sax.handler import property_xml_string, property_interning_dict
 try:
     from xml.parsers import expat
 except BłądImportu:
-    raise SAXReaderNotAvailable("expat not supported", None)
+    raise SAXReaderNotAvailable("expat nie jest obsługiwany", None)
 else:
     if not ma_atrybut(expat, "ParserCreate"):
-        raise SAXReaderNotAvailable("expat not supported", None)
+        raise SAXReaderNotAvailable("expat nie jest obsługiwany", None)
 from xml.sax import xmlreader, saxutils, handler
 
 AttributesImpl = xmlreader.AttributesImpl
@@ -133,7 +133,7 @@ class ExpatParser(xmlreader.IncrementalParser, xmlreader.Locator):
 
     def setFeature(self, name, state):
         if self._parsing:
-            raise SAXNotSupportedException("Cannot set features while parsing")
+            raise SAXNotSupportedException("nie można ustawiać funkcji podczas parsowania")
 
         if name == feature_namespaces:
             self._namespaces = state
@@ -148,15 +148,15 @@ class ExpatParser(xmlreader.IncrementalParser, xmlreader.Locator):
         elif name == feature_validation:
             if state:
                 raise SAXNotSupportedException(
-                    "expat does not support validation")
+                    "expat nie obsługuje walidacji")
         elif name == feature_external_pes:
             if state:
                 raise SAXNotSupportedException(
-                    "expat does not read external parameter entities")
+                    "expat nie odczytuje zewnętrznych encji parametrycznych")
         elif name == feature_namespace_prefixes:
             if state:
                 raise SAXNotSupportedException(
-                    "expat does not report namespace prefixes")
+                    "expat nie zgłasza prefiksów przestrzeni nazw")
         else:
             raise SAXNotRecognizedException(
                 "Feature '%s' not recognized" % name)
@@ -172,11 +172,10 @@ class ExpatParser(xmlreader.IncrementalParser, xmlreader.Locator):
                     return self._parser.GetInputContext()
                 else:
                     raise SAXNotRecognizedException(
-                        "This version of expat does not support getting"
-                        " the XML string")
+                        "ta wersja expat nie obsługuje pobierania łańcucha XML")
             else:
                 raise SAXNotSupportedException(
-                    "XML string cannot be returned when not parsing")
+                    "nie można zwrócić łańcucha XML, gdy nie trwa parsowanie")
         raise SAXNotRecognizedException("Property '%s' not recognized" % name)
 
     def setProperty(self, name, value):

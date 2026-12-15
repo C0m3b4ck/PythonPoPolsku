@@ -94,7 +94,7 @@ def make_parser(parser_list=()):
             # so try the next one
             pass
 
-    raise SAXReaderNotAvailable("No parsers found", None)
+    raise SAXReaderNotAvailable("nie znaleziono parserów", None)
 
 # --- Internal utility methods used by make_parser
 
