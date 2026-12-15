@@ -944,7 +944,7 @@ class SysLogHandler(logging.Handler):
             host, port = address
             ress = socket.getaddrinfo(host, port, 0, socktype)
             if not ress:
-                raise BłądSystemuOperacyjnego("getaddrinfo returns an empty list")
+                raise BłądSystemuOperacyjnego("getaddrinfo zwróciła pustą listę")
             for res in ress:
                 af, socktype, proto, _, sa = res
                 err = sock = None

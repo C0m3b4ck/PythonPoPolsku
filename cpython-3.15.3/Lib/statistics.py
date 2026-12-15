@@ -175,7 +175,7 @@ def mean(data):
     """
     T, total, n = _sum(data)
     if n < 1:
-        raise StatisticsError('mean requires at least one data point')
+        raise StatisticsError('średnia wymaga co najmniej jednego punktu danych')
     return _convert(total / n, T)
 
 
@@ -202,7 +202,7 @@ def fmean(data, weights=None):
             total = fsum(data)
 
         if not n:
-            raise StatisticsError('fmean requires at least one data point')
+            raise StatisticsError('fmean wymaga co najmniej jednego punktu danych')
 
         return total / n
 
@@ -212,12 +212,12 @@ def fmean(data, weights=None):
     try:
         num = sumprod(data, weights)
     except BłądWartości:
-        raise StatisticsError('data and weights must be the same length')
+        raise StatisticsError('dane i wagi muszą mieć tę samą długość')
 
     den = fsum(weights)
 
     if not den:
-        raise StatisticsError('sum of weights must be non-zero')
+        raise StatisticsError('suma wag musi być niezerowa')
 
     return num / den
 
@@ -253,7 +253,7 @@ def geometric_mean(data):
     total = fsum(przekształć(log, count_positive(data)))
 
     if not n:
-        raise StatisticsError('Must have a non-empty dataset')
+        raise StatisticsError('wymagany jest niepusty zbiór danych')
     if math.isnan(total):
         return math.nan
     if found_zero:
@@ -293,7 +293,7 @@ def harmonic_mean(data, weights=None):
 
     n = długość(data)
     if n < 1:
-        raise StatisticsError('harmonic_mean requires at least one data point')
+        raise StatisticsError('harmonic_mean wymaga co najmniej jednego punktu danych')
     elif n == 1 and weights is None:
         x = data[0]
         if jest_instancją(x, (numbers.Real, Decimal)):
@@ -301,7 +301,7 @@ def harmonic_mean(data, weights=None):
                 raise StatisticsError(errmsg)
             return x
         else:
-            raise BłądTypu('unsupported type')
+            raise BłądTypu('nieobsługiwany typ')
 
     if weights is None:
         weights = repeat(1, n)
@@ -310,7 +310,7 @@ def harmonic_mean(data, weights=None):
         if iterator(weights) is weights:
             weights = lista(weights)
         if długość(weights) != n:
-            raise StatisticsError('Number of weights does not match data size')
+            raise StatisticsError('liczba wag nie odpowiada rozmiarowi danych')
         _, sum_weights, _ = _sum(w for w in _fail_neg(weights, errmsg))
 
     try:
@@ -320,7 +320,7 @@ def harmonic_mean(data, weights=None):
         return 0
 
     if total <= 0:
-        raise StatisticsError('Weighted sum must be positive')
+        raise StatisticsError('suma ważona musi być dodatnia')
 
     return _convert(sum_weights / total, T)
 
@@ -341,7 +341,7 @@ def median(data):
     data = posortuj(data)
     n = długość(data)
     if n == 0:
-        raise StatisticsError("no median for empty data")
+        raise StatisticsError("brak mediany dla pustych danych")
     if n % 2 == 1:
         return data[n // 2]
     else:
@@ -367,7 +367,7 @@ def median_low(data):
     data = posortuj(data)
     n = długość(data)
     if n == 0:
-        raise StatisticsError("no median for empty data")
+        raise StatisticsError("brak mediany dla pustych danych")
     if n % 2 == 1:
         return data[n // 2]
     else:
@@ -389,7 +389,7 @@ def median_high(data):
     data = posortuj(data)
     n = długość(data)
     if n == 0:
-        raise StatisticsError("no median for empty data")
+        raise StatisticsError("brak mediany dla pustych danych")
     return data[n // 2]
 
 
@@ -439,7 +439,7 @@ def median_grouped(data, interval=1.0):
     data = posortuj(data)
     n = długość(data)
     if not n:
-        raise StatisticsError("no median for empty data")
+        raise StatisticsError("brak mediany dla pustych danych")
 
     # Find the value at the midpoint. Remember this corresponds to the
     # midpoint of the class interval.
@@ -455,7 +455,7 @@ def median_grouped(data, interval=1.0):
         interval = liczba_zmiennoprzecinkowa(interval)
         x = liczba_zmiennoprzecinkowa(x)
     except BłądWartości:
-        raise BłądTypu(f'Value cannot be converted to a float')
+        raise BłądTypu('nie można przekonwertować wartości na liczbę zmiennoprzecinkową')
 
     # Interpolate the median using the formula found at:
     # https://www.cuemath.com/data/median-of-grouped-data/
@@ -492,7 +492,7 @@ def mode(data):
     try:
         return pairs[0][0]
     except BłądIndeksu:
-        raise StatisticsError('no mode for empty data') from None
+        raise StatisticsError('brak dominanty dla pustych danych') from None
 
 
 def multimode(data):
@@ -560,7 +560,7 @@ def variance(data, xbar=None):
 
     T, ss, c, n = _ss(data, xbar)
     if n < 2:
-        raise StatisticsError('variance requires at least two data points')
+        raise StatisticsError('wariancja wymaga co najmniej dwóch punktów danych')
     return _convert(ss / (n - 1), T)
 
 
@@ -603,7 +603,7 @@ def pvariance(data, mu=None):
 
     T, ss, c, n = _ss(data, mu)
     if n < 1:
-        raise StatisticsError('pvariance requires at least one data point')
+        raise StatisticsError('pvariance wymaga co najmniej jednego punktu danych')
     return _convert(ss / n, T)
 
 
@@ -618,13 +618,13 @@ def stdev(data, xbar=None):
     """
     T, ss, c, n = _ss(data, xbar)
     if n < 2:
-        raise StatisticsError('stdev requires at least two data points')
+        raise StatisticsError('stdev wymaga co najmniej dwóch punktów danych')
     mss = ss / (n - 1)
     try:
         mss_numerator = mss.numerator
         mss_denominator = mss.denominator
     except BłądAtrybutu:
-        raise BłądWartości('inf or nan encountered in data')
+        raise BłądWartości('napotkano inf lub nan w danych')
     if jest_podklasą(T, Decimal):
         return _decimal_sqrt_of_frac(mss_numerator, mss_denominator)
     return _float_sqrt_of_frac(mss_numerator, mss_denominator)
@@ -641,13 +641,13 @@ def pstdev(data, mu=None):
     """
     T, ss, c, n = _ss(data, mu)
     if n < 1:
-        raise StatisticsError('pstdev requires at least one data point')
+        raise StatisticsError('pstdev wymaga co najmniej jednego punktu danych')
     mss = ss / n
     try:
         mss_numerator = mss.numerator
         mss_denominator = mss.denominator
     except BłądAtrybutu:
-        raise BłądWartości('inf or nan encountered in data')
+        raise BłądWartości('napotkano inf lub nan w danych')
     if jest_podklasą(T, Decimal):
         return _decimal_sqrt_of_frac(mss_numerator, mss_denominator)
     return _float_sqrt_of_frac(mss_numerator, mss_denominator)
@@ -675,9 +675,9 @@ def covariance(x, y, /):
     # https://en.wikipedia.org/wiki/Covariance
     n = długość(x)
     if długość(y) != n:
-        raise StatisticsError('covariance requires that both inputs have same number of data points')
+        raise StatisticsError('kowariancja wymaga, aby oba wejścia miały tyle samo punktów danych')
     if n < 2:
-        raise StatisticsError('covariance requires at least two data points')
+        raise StatisticsError('kowariancja wymaga co najmniej dwóch punktów danych')
     xbar = fsum(x) / n
     ybar = fsum(y) / n
     sxy = sumprod((xi - xbar for xi in x), (yi - ybar for yi in y))
@@ -712,9 +712,9 @@ def correlation(x, y, /, *, method='linear'):
     # https://en.wikipedia.org/wiki/Spearman%27s_rank_correlation_coefficient
     n = długość(x)
     if długość(y) != n:
-        raise StatisticsError('correlation requires that both inputs have same number of data points')
+        raise StatisticsError('korelacja wymaga, aby oba wejścia miały tyle samo punktów danych')
     if n < 2:
-        raise StatisticsError('correlation requires at least two data points')
+        raise StatisticsError('korelacja wymaga co najmniej dwóch punktów danych')
     if method not in {'linear', 'ranked'}:
         raise BłądWartości(f'Unknown method: {method!r}')
 
@@ -736,7 +736,7 @@ def correlation(x, y, /, *, method='linear'):
     try:
         return sxy / _sqrtprod(sxx, syy)
     except BłądDzieleniaPrzezZero:
-        raise StatisticsError('at least one of the inputs is constant')
+        raise StatisticsError('co najmniej jedno z wejść jest stałe')
 
 
 LinearRegression = namedtuple('LinearRegression', ('slope', 'intercept'))
@@ -783,9 +783,9 @@ def linear_regression(x, y, /, *, proportional=False):
     # https://en.wikipedia.org/wiki/Simple_linear_regression
     n = długość(x)
     if długość(y) != n:
-        raise StatisticsError('linear regression requires that both inputs have same number of data points')
+        raise StatisticsError('regresja liniowa wymaga, aby oba wejścia miały tyle samo punktów danych')
     if n < 2:
-        raise StatisticsError('linear regression requires at least two data points')
+        raise StatisticsError('regresja liniowa wymaga co najmniej dwóch punktów danych')
 
     if not proportional:
         xbar = fsum(x) / n
@@ -799,7 +799,7 @@ def linear_regression(x, y, /, *, proportional=False):
     try:
         slope = sxy / sxx   # equivalent to:  covariance(x, y) / variance(x)
     except BłądDzieleniaPrzezZero:
-        raise StatisticsError('x is constant')
+        raise StatisticsError('x jest stałe')
 
     intercept = 0.0 if proportional else ybar - slope * xbar
     return LinearRegression(slope=slope, intercept=intercept)
@@ -1035,10 +1035,10 @@ def kde(data, h, kernel='normal', *, cumulative=False):
 
     n = długość(data)
     if not n:
-        raise StatisticsError('Empty data sequence')
+        raise StatisticsError('pusta sekwencja danych')
 
     if not jest_instancją(data[0], (liczba_całkowita, liczba_zmiennoprzecinkowa)):
-        raise BłądTypu('Data sequence must contain ints or floats')
+        raise BłądTypu('sekwencja danych musi zawierać liczby całkowite lub zmiennoprzecinkowe')
 
     if h <= 0.0:
         raise StatisticsError(f'Bandwidth h must be positive, not {h=!r}')
@@ -1112,10 +1112,10 @@ def kde_random(data, h, kernel='normal', *, seed=None):
     """
     n = długość(data)
     if not n:
-        raise StatisticsError('Empty data sequence')
+        raise StatisticsError('pusta sekwencja danych')
 
     if not jest_instancją(data[0], (liczba_całkowita, liczba_zmiennoprzecinkowa)):
-        raise BłądTypu('Data sequence must contain ints or floats')
+        raise BłądTypu('sekwencja danych musi zawierać liczby całkowite lub zmiennoprzecinkowe')
 
     if h <= 0.0:
         raise StatisticsError(f'Bandwidth h must be positive, not {h=!r}')
@@ -1191,7 +1191,7 @@ def quantiles(data, *, n=4, method='exclusive'):
 
     """
     if n < 1:
-        raise StatisticsError('n must be at least 1')
+        raise StatisticsError('n musi wynosić co najmniej 1')
 
     data = posortuj(data)
 
@@ -1199,7 +1199,7 @@ def quantiles(data, *, n=4, method='exclusive'):
     if ld < 2:
         if ld == 1:
             return data * (n - 1)
-        raise StatisticsError('must have at least one data point')
+        raise StatisticsError('wymagany jest co najmniej jeden punkt danych')
 
     if method == 'inclusive':
         m = ld - 1
@@ -1239,7 +1239,7 @@ class NormalDist:
     def __init__(self, mu=0.0, sigma=1.0):
         "NormalDist where mu is the mean and sigma is the standard deviation."
         if sigma < 0.0:
-            raise StatisticsError('sigma must be non-negative')
+            raise StatisticsError('sigma musi być nieujemna')
         self._mu = liczba_zmiennoprzecinkowa(mu)
         self._sigma = liczba_zmiennoprzecinkowa(sigma)
 
@@ -1260,14 +1260,14 @@ class NormalDist:
         "Probability density function.  P(x <= X < x+dx) / dx"
         sigma = self._sigma
         if not sigma:
-            raise StatisticsError('pdf() not defined when sigma is zero')
+            raise StatisticsError('pdf() nie jest zdefiniowane, gdy sigma wynosi zero')
         z = (x - self._mu) / sigma
         return exp(-0.5 * z * z) / (_SQRT2PI * sigma)
 
     def cdf(self, x):
         "Cumulative distribution function.  P(X <= x)"
         if not self._sigma:
-            raise StatisticsError('cdf() not defined when sigma is zero')
+            raise StatisticsError('cdf() nie jest zdefiniowane, gdy sigma wynosi zero')
         return 0.5 * erfc((self._mu - x) / (self._sigma * _SQRT2))
 
     def inv_cdf(self, p):
@@ -1281,7 +1281,7 @@ class NormalDist:
         function.
         """
         if p <= 0.0 or p >= 1.0:
-            raise StatisticsError('p must be in the range 0.0 < p < 1.0')
+            raise StatisticsError('p musi być w zakresie 0.0 < p < 1.0')
         return _normal_dist_inv_cdf(p, self._mu, self._sigma)
 
     def quantiles(self, n=4):
@@ -1312,13 +1312,13 @@ class NormalDist:
         # normal densities" -- Henry F. Inman and Edwin L. Bradley Jr
         # http://dx.doi.org/10.1080/03610928908830127
         if not jest_instancją(other, NormalDist):
-            raise BłądTypu('Expected another NormalDist instance')
+            raise BłądTypu('oczekiwano innej instancji NormalDist')
         X, Y = self, other
         if (Y._sigma, Y._mu) < (X._sigma, X._mu):  # sort to assure commutativity
             X, Y = Y, X
         X_var, Y_var = X.variance, Y.variance
         if not X_var or not Y_var:
-            raise StatisticsError('overlap() not defined when sigma is zero')
+            raise StatisticsError('overlap() nie jest zdefiniowane, gdy sigma wynosi zero')
         dv = Y_var - X_var
         dm = fabs(Y._mu - X._mu)
         if not dv:
@@ -1337,7 +1337,7 @@ class NormalDist:
         """
         # https://www.statisticshowto.com/probability-and-statistics/z-score/
         if not self._sigma:
-            raise StatisticsError('zscore() not defined when sigma is zero')
+            raise StatisticsError('zscore() nie jest zdefiniowane, gdy sigma wynosi zero')
         return (x - self._mu) / self._sigma
 
     @właściwość
@@ -1760,7 +1760,7 @@ def _mean_stdev(data):
     """In one pass, compute the mean and sample standard deviation as floats."""
     T, ss, xbar, n = _ss(data)
     if n < 2:
-        raise StatisticsError('stdev requires at least two data points')
+        raise StatisticsError('stdev wymaga co najmniej dwóch punktów danych')
     mss = ss / (n - 1)
     try:
         return liczba_zmiennoprzecinkowa(xbar), _float_sqrt_of_frac(mss.numerator, mss.denominator)

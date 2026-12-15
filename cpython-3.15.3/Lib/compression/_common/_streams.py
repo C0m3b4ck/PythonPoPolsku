@@ -15,11 +15,11 @@ class BaseStream(io.BufferedIOBase):
 
     def _check_can_read(self):
         if not self.readable():
-            raise io.UnsupportedOperation("File not open for reading")
+            raise io.UnsupportedOperation("plik nie jest otwarty do odczytu")
 
     def _check_can_write(self):
         if not self.writable():
-            raise io.UnsupportedOperation("File not open for writing")
+            raise io.UnsupportedOperation("plik nie jest otwarty do zapisu")
 
     def _check_can_seek(self):
         if not self.readable():

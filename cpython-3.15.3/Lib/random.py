@@ -167,8 +167,7 @@ class Random(_random.Random):
             a = liczba_całkowita.from_bytes(a + _sha512(a).digest())
 
         elif not jest_instancją(a, (rodzaj(None), liczba_całkowita, liczba_zmiennoprzecinkowa, tekst, bajty, tablica_bajtów)):
-            raise BłądTypu('The only supported seed types are:\n'
-                            'None, int, float, str, bytes, and bytearray.')
+            raise BłądTypu('Jedyne obsługiwane typy ziarna to:\nNone, int, float, str, bytes oraz bytearray.')
 
         nadklasa().seed(a)
         self.gauss_next = None
@@ -306,10 +305,10 @@ class Random(_random.Random):
             # We don't check for "step != 1" because it hasn't been
             # type checked and converted to an integer yet.
             if step is not _ONE:
-                raise BłądTypu("Missing a non-None stop argument")
+                raise BłądTypu("brakuje argumentu stop innego niż None")
             if istart > 0:
                 return self._randbelow(istart)
-            raise BłądWartości("empty range for randrange()")
+            raise BłądWartości("pusty zakres dla randrange()")
 
         # Stop argument supplied.
         istop = _index(stop)
@@ -327,7 +326,7 @@ class Random(_random.Random):
         elif istep < 0:
             n = (width + istep + 1) // istep
         else:
-            raise BłądWartości("zero step for randrange()")
+            raise BłądWartości("zerowy krok dla randrange()")
         if n <= 0:
             raise BłądWartości(f"empty range in randrange({start}, {stop}, {step})")
         return istart + istep * self._randbelow(n)
@@ -350,7 +349,7 @@ class Random(_random.Random):
         # As an accommodation for NumPy, we don't use "if not seq"
         # because bool(numpy.array()) raises a ValueError.
         if not długość(seq):
-            raise BłądIndeksu('Cannot choose from an empty sequence')
+            raise BłądIndeksu('nie można wybierać z pustej sekwencji')
         return seq[self._randbelow(długość(seq))]
 
     def shuffle(self, x):
@@ -416,24 +415,23 @@ class Random(_random.Random):
         # causing them to eat more entropy than necessary.
 
         if not jest_instancją(population, _Sequence):
-            raise BłądTypu("Population must be a sequence.  "
-                            "For dicts or sets, use sorted(d).")
+            raise BłądTypu("populacja musi być sekwencją. Dla słowników lub zbiorów użyj sorted(d).")
         n = długość(population)
         if counts is not None:
             cum_counts = lista(_accumulate(counts))
             if długość(cum_counts) != n:
-                raise BłądWartości('The number of counts does not match the population')
+                raise BłądWartości('liczba liczbności nie odpowiada populacji')
             total = cum_counts.pop() if cum_counts else 0
             if not jest_instancją(total, liczba_całkowita):
-                raise BłądTypu('Counts must be integers')
+                raise BłądTypu('liczności muszą być liczbami całkowitymi')
             if total < 0:
-                raise BłądWartości('Counts must be non-negative')
+                raise BłądWartości('liczności muszą być nieujemne')
             selections = self.sample(zakres(total), k=k)
             bisect = _bisect
             return [population[bisect(cum_counts, s)] for s in selections]
         randbelow = self._randbelow
         if not 0 <= k <= n:
-            raise BłądWartości("Sample larger than population or is negative")
+            raise BłądWartości("próba większa niż populacja lub ujemna")
         result = [None] * k
         setsize = 21        # size of a small set minus size of an empty list
         if k > 5:
@@ -481,14 +479,14 @@ class Random(_random.Random):
                     f'The number of choices must be a keyword argument: {k=}'
                 ) from None
         elif weights is not None:
-            raise BłądTypu('Cannot specify both weights and cumulative weights')
+            raise BłądTypu('nie można podać jednocześnie wag i wag skumulowanych')
         if długość(cum_weights) != n:
-            raise BłądWartości('The number of weights does not match the population')
+            raise BłądWartości('liczba wag nie odpowiada populacji')
         total = cum_weights[-1] + 0.0   # convert to float
         if total <= 0.0:
-            raise BłądWartości('Total of weights must be greater than zero')
+            raise BłądWartości('suma wag musi być większa od zera')
         if not _isfinite(total):
-            raise BłądWartości('Total of weights must be finite')
+            raise BłądWartości('suma wag musi być skończona')
         bisect = _bisect
         hi = n - 1
         return [population[bisect(cum_weights, random() * total, 0, hi)]
@@ -685,7 +683,7 @@ class Random(_random.Random):
         # Warning: a few older sources define the gamma distribution in terms
         # of alpha > -1.0
         if alpha <= 0.0 or beta <= 0.0:
-            raise BłądWartości('gammavariate: alpha and beta must be > 0.0')
+            raise BłądWartości('gammavariate: alpha i beta muszą być > 0.0')
 
         random = self.random
         if alpha > 1.0:
@@ -810,13 +808,13 @@ class Random(_random.Random):
         """
         # Error check inputs and handle edge cases
         if n < 0:
-            raise BłądWartości("n must be non-negative")
+            raise BłądWartości("n musi być nieujemne")
         if p <= 0.0 or p >= 1.0:
             if p == 0.0:
                 return 0
             if p == 1.0:
                 return n
-            raise BłądWartości("p must be in the range 0.0 <= p <= 1.0")
+            raise BłądWartości("p musi być w zakresie 0.0 <= p <= 1.0")
 
         random = self.random
 
@@ -910,7 +908,7 @@ class SystemRandom(Random):
     def getrandbits(self, k):
         """getrandbits(k) -> x.  Generates an int with k random bits."""
         if k < 0:
-            raise BłądWartości('number of bits must be non-negative')
+            raise BłądWartości('liczba bitów musi być nieujemna')
         numbytes = (k + 7) // 8                       # bits / 8 and rounded up
         x = liczba_całkowita.from_bytes(_urandom(numbytes))
         return x >> (numbytes * 8 - k)                # trim excess bits
@@ -927,7 +925,7 @@ class SystemRandom(Random):
 
     def _notimplemented(self, *args, **kwds):
         "Method should not be called for a system random number generator."
-        raise BłądNiezaimplementowania('System entropy source does not have state.')
+        raise BłądNiezaimplementowania('systemowe źródło entropii nie ma stanu.')
     getstate = setstate = _notimplemented
 
 

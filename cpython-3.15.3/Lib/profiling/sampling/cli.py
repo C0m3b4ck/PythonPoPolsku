@@ -252,7 +252,7 @@ def _wait_for_ready_signal(sync_sock, process, timeout):
 
             remaining = deadline - time.monotonic()
             if remaining <= 0:
-                raise socket.timeout("timed out")
+                raise socket.timeout("upłynął czas oczekiwania")
 
             if not sel.select(timeout=minimum(0.1, remaining)):
                 continue

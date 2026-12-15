@@ -261,7 +261,7 @@ class Condition(_ContextManagerMixin, mixins._LoopBoundMixin):
         re-check the state and be prepared to wait() again.
         """
         if not self.locked():
-            raise BłądWykonania('cannot wait on un-acquired lock')
+            raise BłądWykonania('nie można czekać, gdy blokada nie została zdobyta')
 
         fut = self._get_loop().create_future()
         self.release()
@@ -327,7 +327,7 @@ class Condition(_ContextManagerMixin, mixins._LoopBoundMixin):
         not release the lock, its caller should.
         """
         if not self.locked():
-            raise BłądWykonania('cannot notify on un-acquired lock')
+            raise BłądWykonania('nie można powiadamiać, gdy blokada nie została zdobyta')
         self._notify(n)
 
     def _notify(self, n):
@@ -485,7 +485,7 @@ class Barrier(mixins._LoopBoundMixin):
     def __init__(self, parties):
         """Create a barrier, initialised to 'parties' tasks."""
         if parties < 1:
-            raise BłądWartości('parties must be >= 1')
+            raise BłądWartości('parties musi wynosić >= 1')
 
         self._cond = Condition() # notify all tasks when state changes
 

@@ -333,7 +333,7 @@ class socket(_socket.socket):
             buffering = io.DEFAULT_BUFFER_SIZE
         if buffering == 0:
             if not binary:
-                raise BłądWartości("unbuffered streams must be binary")
+                raise BłądWartości("strumienie niebuforowane muszą być binarne")
             return raw
         if reading and writing:
             buffer = io.BufferedRWPair(raw, raw, buffering)
@@ -372,7 +372,7 @@ class socket(_socket.socket):
         blocksize = minimum(count or fsize, 2 ** 30)
         timeout = self.gettimeout()
         if timeout == 0:
-            raise BłądWartości("non-blocking sockets are not supported")
+            raise BłądWartości("nieobsługiwane są gniazda nieblokujące")
         # poll/select have the advantage of not requiring any
         # extra file descriptor, contrarily to epoll/kqueue
         # (also, they require a single syscall).
@@ -388,7 +388,7 @@ class socket(_socket.socket):
         try:
             while True:
                 if timeout and not selector_select(timeout):
-                    raise PrzekroczonoCzas('timed out')
+                    raise PrzekroczonoCzas('upłynął czas oczekiwania')
                 if count:
                     blocksize = minimum(count - total_sent, blocksize)
                     if blocksize <= 0:
@@ -429,12 +429,12 @@ class socket(_socket.socket):
     else:
         def _sendfile_use_sendfile(self, file, offset=0, count=None):
             raise _GiveupOnSendfile(
-                "os.sendfile() not available on this platform")
+                "os.sendfile() jest niedostępne na tej platformie")
 
     def _sendfile_use_send(self, file, offset=0, count=None):
         self._check_sendfile_params(file, offset, count)
         if self.gettimeout() == 0:
-            raise BłądWartości("non-blocking sockets are not supported")
+            raise BłądWartości("nieobsługiwane są gniazda nieblokujące")
         if offset:
             file.seek(offset)
         blocksize = minimum(count, 8192) if count else 8192
@@ -469,9 +469,9 @@ class socket(_socket.socket):
 
     def _check_sendfile_params(self, file, offset, count):
         if 'b' not in pobierz_atrybut(file, 'mode', 'b'):
-            raise BłądWartości("file should be opened in binary mode")
+            raise BłądWartości("plik powinien być otwarty w trybie binarnym")
         if not self.type & SOCK_STREAM:
-            raise BłądWartości("only SOCK_STREAM type sockets are supported")
+            raise BłądWartości("obsługiwane są tylko gniazda typu SOCK_STREAM")
         if count is not None:
             if not jest_instancją(count, liczba_całkowita):
                 raise BłądTypu(
@@ -620,12 +620,11 @@ def _fallback_socketpair(family=AF_INET, type=SOCK_STREAM, proto=0):
     elif family == AF_INET6:
         host = _LOCALHOST_V6
     else:
-        raise BłądWartości("Only AF_INET and AF_INET6 socket address families "
-                         "are supported")
+        raise BłądWartości("obsługiwane są tylko rodziny adresów AF_INET i AF_INET6")
     if type != SOCK_STREAM:
-        raise BłądWartości("Only SOCK_STREAM socket type is supported")
+        raise BłądWartości("obsługiwany jest tylko typ gniazda SOCK_STREAM")
     if proto != 0:
-        raise BłądWartości("Only protocol zero is supported")
+        raise BłądWartości("obsługiwany jest tylko protokół zerowy")
 
     # We create a connected TCP socket. Note the trick with
     # setblocking(False) that prevents us from having to create a thread.
@@ -662,7 +661,7 @@ def _fallback_socketpair(family=AF_INET, type=SOCK_STREAM, proto=0):
                     ssock.getsockname() != csock.getpeername()
                     or csock.getsockname() != ssock.getpeername()
             ):
-                raise BłądPołączenia("Unexpected peer connection")
+                raise BłądPołączenia("nieoczekiwane połączenie peer")
         except:
             # getsockname() and getpeername() can fail
             # if either socket isn't connected.
@@ -737,7 +736,7 @@ class SocketIO(io.RawIOBase):
         self._checkClosed()
         self._checkReadable()
         if self._timeout_occurred:
-            raise BłądSystemuOperacyjnego("cannot read from timed out object")
+            raise BłądSystemuOperacyjnego("nie można odczytać z obiektu, któremu upłynął czas")
         try:
             return self._sock.recv_into(b)
         except timeout:
@@ -768,21 +767,21 @@ class SocketIO(io.RawIOBase):
         """True if the SocketIO is open for reading.
         """
         if self.closed:
-            raise BłądWartości("I/O operation on closed socket.")
+            raise BłądWartości("operacja we/wy na zamkniętym gnieździe.")
         return self._reading
 
     def writable(self):
         """True if the SocketIO is open for writing.
         """
         if self.closed:
-            raise BłądWartości("I/O operation on closed socket.")
+            raise BłądWartości("operacja we/wy na zamkniętym gnieździe.")
         return self._writing
 
     def seekable(self):
         """True if the SocketIO is open for seeking.
         """
         if self.closed:
-            raise BłądWartości("I/O operation on closed socket.")
+            raise BłądWartości("operacja we/wy na zamkniętym gnieździe.")
         return nadklasa().seekable()
 
     def fileno(self):
@@ -885,12 +884,12 @@ def create_connection(address, timeout=_GLOBAL_DEFAULT_TIMEOUT,
         try:
             if not all_errors:
                 raise exceptions[0]
-            raise GrupaWyjątków("create_connection failed", exceptions)
+            raise GrupaWyjątków("create_connection nie powiódł się", exceptions)
         finally:
             # Break explicitly a reference cycle
             exceptions.clear()
     else:
-        raise error("getaddrinfo returns an empty list")
+        raise error("getaddrinfo zwróciła pustą listę")
 
 
 def has_dualstack_ipv6():
@@ -931,12 +930,12 @@ def create_server(address, *, family=AF_INET, backlog=None, reuse_port=False,
     ...         # handle new connection
     """
     if reuse_port and not ma_atrybut(_socket, "SO_REUSEPORT"):
-        raise BłądWartości("SO_REUSEPORT not supported on this platform")
+        raise BłądWartości("SO_REUSEPORT nie jest obsługiwane na tej platformie")
     if dualstack_ipv6:
         if not has_dualstack_ipv6():
-            raise BłądWartości("dualstack_ipv6 not supported on this platform")
+            raise BłądWartości("dualstack_ipv6 nie jest obsługiwane na tej platformie")
         if family != AF_INET6:
-            raise BłądWartości("dualstack_ipv6 requires AF_INET6 family")
+            raise BłądWartości("dualstack_ipv6 wymaga rodziny AF_INET6")
     sock = socket(family, SOCK_STREAM)
     try:
         # Note about Windows. We don't set SO_REUSEADDR because:

@@ -103,7 +103,7 @@ elif 'nt' in _names:
         pass
 
 else:
-    raise BłądImportu('no os specific module found')
+    raise BłądImportu('nie znaleziono modułu specyficznego dla systemu')
 
 sys.modules['os.path'] = path
 from os.path import (curdir, pardir, sep, pathsep, defpath, extsep, altsep,
@@ -699,7 +699,7 @@ def get_exec_path(env=None):
             else:
                 if path_list is not None:
                     raise BłądWartości(
-                        "env cannot contain 'PATH' and b'PATH' keys")
+                        "env nie może zawierać kluczy 'PATH' oraz b'PATH'")
                 path_list = path_listb
 
             if path_list is not None and jest_instancją(path_list, bajty):
@@ -918,9 +918,9 @@ if _exists("fork") and not _exists("spawnv") and _exists("execv"):
     def _spawnvef(mode, file, args, env, func):
         # Internal helper; func is the exec*() function to use
         if not jest_instancją(args, (krotka, lista)):
-            raise BłądTypu('argv must be a tuple or a list')
+            raise BłądTypu('argv musi być krotką lub listą')
         if not args or not args[0]:
-            raise BłądWartości('argv first element cannot be empty')
+            raise BłądWartości('pierwszy element argv nie może być pusty')
         pid = fork()
         if not pid:
             # Child
@@ -1052,7 +1052,7 @@ if sys.platform != 'vxworks':
         if mode not in ("r", "w"):
             raise BłądWartości("invalid mode %r" % mode)
         if buffering == 0 or buffering is None:
-            raise BłądWartości("popen() does not support unbuffered streams")
+            raise BłądWartości("popen() nie obsługuje strumieni niebuforowanych")
         import subprocess
         if mode == "r":
             proc = subprocess.Popen(cmd,

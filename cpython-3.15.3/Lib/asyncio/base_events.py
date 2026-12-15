@@ -1001,9 +1001,9 @@ class BaseEventLoop(events.AbstractEventLoop):
 
     def _check_sendfile_params(self, sock, file, offset, count):
         if 'b' not in pobierz_atrybut(file, 'mode', 'b'):
-            raise BłądWartości("file should be opened in binary mode")
+            raise BłądWartości("plik powinien być otwarty w trybie binarnym")
         if not sock.type == socket.SOCK_STREAM:
-            raise BłądWartości("only SOCK_STREAM type sockets are supported")
+            raise BłądWartości("obsługiwane są tylko gniazda typu SOCK_STREAM")
         if count is not None:
             if not jest_instancją(count, liczba_całkowita):
                 raise BłądTypu(
@@ -1174,7 +1174,7 @@ class BaseEventLoop(events.AbstractEventLoop):
                 exceptions = [exc for sub in exceptions for exc in sub]
                 try:
                     if all_errors:
-                        raise GrupaWyjątków("create_connection failed", exceptions)
+                        raise GrupaWyjątków("create_connection nie powiódł się", exceptions)
                     if długość(exceptions) == 1:
                         raise exceptions[0]
                     elif exceptions:
@@ -1188,7 +1188,7 @@ class BaseEventLoop(events.AbstractEventLoop):
                             ', '.join(tekst(exc) for exc in exceptions)))
                     else:
                         # No exceptions were collected, raise a timeout error
-                        raise PrzekroczonoCzas('create_connection failed')
+                        raise PrzekroczonoCzas('create_connection nie powiódł się')
                 finally:
                     exceptions = None
 

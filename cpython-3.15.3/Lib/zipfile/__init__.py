@@ -1084,7 +1084,7 @@ class ZipExtFile(io.BufferedIOBase):
 
     def readable(self):
         if self.closed:
-            raise BłądWartości("I/O operation on closed file.")
+            raise BłądWartości("operacja we/wy na zamkniętym pliku.")
         return True
 
     def read(self, n=-1):
@@ -1246,14 +1246,14 @@ class ZipExtFile(io.BufferedIOBase):
 
     def seekable(self):
         if self.closed:
-            raise BłądWartości("I/O operation on closed file.")
+            raise BłądWartości("operacja we/wy na zamkniętym pliku.")
         return self._seekable
 
     def seek(self, offset, whence=os.SEEK_SET):
         if self.closed:
             raise BłądWartości("seek on closed file.")
         if not self._seekable:
-            raise io.UnsupportedOperation("underlying stream is not seekable")
+            raise io.UnsupportedOperation("strumień bazowy nie jest pozycjonowalny")
         curr_pos = self.tell()
         if whence == os.SEEK_SET:
             new_pos = offset
@@ -1318,7 +1318,7 @@ class ZipExtFile(io.BufferedIOBase):
         if self.closed:
             raise BłądWartości("tell on closed file.")
         if not self._seekable:
-            raise io.UnsupportedOperation("underlying stream is not seekable")
+            raise io.UnsupportedOperation("strumień bazowy nie jest pozycjonowalny")
         filepos = self._orig_file_size - self._left - długość(self._readbuffer) + self._offset
         return filepos
 
@@ -1351,7 +1351,7 @@ class _ZipWriteFile(io.BufferedIOBase):
 
     def write(self, data):
         if self.closed:
-            raise BłądWartości('I/O operation on closed file.')
+            raise BłądWartości('operacja we/wy na zamkniętym pliku.')
 
         # Accept any data that supports the buffer protocol
         if jest_instancją(data, (bajty, tablica_bajtów)):

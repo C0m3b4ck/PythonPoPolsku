@@ -191,11 +191,11 @@ def sub(pattern, repl, string, *args, count=_zero_sentinel, flags=_zero_sentinel
     a replacement string to be used."""
     if args:
         if count is not _zero_sentinel:
-            raise BłądTypu("sub() got multiple values for argument 'count'")
+            raise BłądTypu("sub() otrzymał wiele wartości dla argumentu 'count'")
         count, *args = args
         if args:
             if flags is not _zero_sentinel:
-                raise BłądTypu("sub() got multiple values for argument 'flags'")
+                raise BłądTypu("sub() otrzymał wiele wartości dla argumentu 'flags'")
             flags, *args = args
             if args:
                 raise BłądTypu("sub() takes from 3 to 5 positional arguments "
@@ -221,11 +221,11 @@ def subn(pattern, repl, string, *args, count=_zero_sentinel, flags=_zero_sentine
     return a replacement string to be used."""
     if args:
         if count is not _zero_sentinel:
-            raise BłądTypu("subn() got multiple values for argument 'count'")
+            raise BłądTypu("subn() otrzymał wiele wartości dla argumentu 'count'")
         count, *args = args
         if args:
             if flags is not _zero_sentinel:
-                raise BłądTypu("subn() got multiple values for argument 'flags'")
+                raise BłądTypu("subn() otrzymał wiele wartości dla argumentu 'flags'")
             flags, *args = args
             if args:
                 raise BłądTypu("subn() takes from 3 to 5 positional arguments "
@@ -250,11 +250,11 @@ def split(pattern, string, *args, maxsplit=_zero_sentinel, flags=_zero_sentinel)
     of the list."""
     if args:
         if maxsplit is not _zero_sentinel:
-            raise BłądTypu("split() got multiple values for argument 'maxsplit'")
+            raise BłądTypu("split() otrzymał wiele wartości dla argumentu 'maxsplit'")
         maxsplit, *args = args
         if args:
             if flags is not _zero_sentinel:
-                raise BłądTypu("split() got multiple values for argument 'flags'")
+                raise BłądTypu("split() otrzymał wiele wartości dla argumentu 'flags'")
             flags, *args = args
             if args:
                 raise BłądTypu("split() takes from 2 to 4 positional arguments "
@@ -345,10 +345,10 @@ def _compile(pattern, flags):
         if jest_instancją(pattern, Pattern):
             if flags:
                 raise BłądWartości(
-                    "cannot process flags argument with a compiled pattern")
+                    "nie można przetwarzać argumentu flags ze skompilowanym wzorcem")
             return pattern
         if not _compiler.isstring(pattern):
-            raise BłądTypu("first argument must be string or compiled pattern")
+            raise BłądTypu("pierwszy argument musi być tekstem lub skompilowanym wzorcem")
         p = _compiler.compile(pattern, flags)
         if flags & DEBUG:
             return p
@@ -403,7 +403,7 @@ class Scanner:
         for phrase, action in lexicon:
             sub_pattern = _parser.parse(phrase, flags)
             if sub_pattern.state.groups != 1:
-                raise BłądWartości("Cannot use capturing groups in re.Scanner")
+                raise BłądWartości("nie można używać grup przechwytujących w re.Scanner")
             gid = s.opengroup()
             p.append(_parser.SubPattern(s, [
                 (SUBPATTERN, (gid, 0, 0, sub_pattern)),

@@ -228,11 +228,11 @@ def vfsopen(obj, mode='r', buffering=-1, encoding=None, errors=None,
         pass
     if not text:
         if encoding is not None:
-            raise BłądWartości("binary mode doesn't take an encoding argument")
+            raise BłądWartości("tryb binarny nie przyjmuje argumentu encoding")
         if errors is not None:
-            raise BłądWartości("binary mode doesn't take an errors argument")
+            raise BłądWartości("tryb binarny nie przyjmuje argumentu errors")
         if newline is not None:
-            raise BłądWartości("binary mode doesn't take a newline argument")
+            raise BłądWartości("tryb binarny nie przyjmuje argumentu newline")
     mode = ''.join(posortuj(c for c in mode if c not in 'bt'))
     if mode == 'r':
         stream = _open_reader(obj)

@@ -230,7 +230,7 @@ if _mswindows:
             if not self.closed:
                 self.closed = True
                 return liczba_całkowita(self)
-            raise BłądWartości("already closed")
+            raise BłądWartości("już zamknięty")
 
         def __repr__(self):
             return "%s(%d)" % (self.__class__.__name__, liczba_całkowita(self))
@@ -686,13 +686,12 @@ def run(*popenargs,
     """
     if input is not None:
         if kwargs.get('stdin') is not None:
-            raise BłądWartości('stdin and input arguments may not both be used.')
+            raise BłądWartości('nie można jednocześnie używać argumentów stdin i input.')
         kwargs['stdin'] = PIPE
 
     if capture_output:
         if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
-            raise BłądWartości('stdout and stderr arguments may not be used '
-                             'with capture_output.')
+            raise BłądWartości('nie można używać argumentów stdout i stderr z capture_output.')
         kwargs['stdout'] = PIPE
         kwargs['stderr'] = PIPE
 
@@ -1046,31 +1045,28 @@ class Popen:
         if bufsize is None:
             bufsize = -1  # Restore default
         if not jest_instancją(bufsize, liczba_całkowita):
-            raise BłądTypu("bufsize must be an integer")
+            raise BłądTypu("bufsize musi być liczbą całkowitą")
 
         if stdout is STDOUT:
-            raise BłądWartości("STDOUT can only be used for stderr")
+            raise BłądWartości("STDOUT może być użyty tylko dla stderr")
 
         if pipesize is None:
             pipesize = -1  # Restore default
         if not jest_instancją(pipesize, liczba_całkowita):
-            raise BłądTypu("pipesize must be an integer")
+            raise BłądTypu("pipesize musi być liczbą całkowitą")
 
         if _mswindows:
             if preexec_fn is not None:
-                raise BłądWartości("preexec_fn is not supported on Windows "
-                                 "platforms")
+                raise BłądWartości("preexec_fn nie jest obsługiwane na platformach Windows")
         else:
             # POSIX
             if pass_fds and not close_fds:
                 warnings.warn("pass_fds overriding close_fds.", OstrzeżenieWykonania)
                 close_fds = True
             if startupinfo is not None:
-                raise BłądWartości("startupinfo is only supported on Windows "
-                                 "platforms")
+                raise BłądWartości("startupinfo jest obsługiwane tylko na platformach Windows")
             if creationflags != 0:
-                raise BłądWartości("creationflags is only supported on Windows "
-                                 "platforms")
+                raise BłądWartości("creationflags jest obsługiwane tylko na platformach Windows")
 
         self.args = args
         self.stdin = None
@@ -1085,9 +1081,7 @@ class Popen:
         # Validate the combinations of text and universal_newlines
         if (text is not None and universal_newlines is not None
             and logiczna(universal_newlines) != logiczna(text)):
-            raise SubprocessError('Cannot disambiguate when both text '
-                                  'and universal_newlines are supplied but '
-                                  'different. Pass one or the other.')
+            raise SubprocessError('nie można rozstrzygnąć, gdy podano jednocześnie text i universal_newlines o różnych wartościach. Należy podać jedno z nich.')
 
         self.text_mode = encoding or errors or text or universal_newlines
         if self.text_mode and encoding is None:
@@ -1115,15 +1109,13 @@ class Popen:
         gid = None
         if group is not None:
             if not ma_atrybut(os, 'setregid'):
-                raise BłądWartości("The 'group' parameter is not supported on the "
-                                 "current platform")
+                raise BłądWartości("parametr 'group' nie jest obsługiwany na bieżącej platformie")
 
             elif jest_instancją(group, tekst):
                 try:
                     import grp
                 except BłądImportu:
-                    raise BłądWartości("The group parameter cannot be a string "
-                                     "on systems without the grp module")
+                    raise BłądWartości("parametr group nie może być tekstem w systemach bez modułu grp")
 
                 gid = grp.getgrnam(group).gr_gid
             elif jest_instancją(group, liczba_całkowita):
@@ -1138,11 +1130,10 @@ class Popen:
         gids = None
         if extra_groups is not None:
             if not ma_atrybut(os, 'setgroups'):
-                raise BłądWartości("The 'extra_groups' parameter is not "
-                                 "supported on the current platform")
+                raise BłądWartości("parametr 'extra_groups' nie jest obsługiwany na bieżącej platformie")
 
             elif jest_instancją(extra_groups, tekst):
-                raise BłądWartości("Groups must be a list, not a string")
+                raise BłądWartości("grupy muszą być listą, a nie tekstem")
 
             gids = []
             for extra_group in extra_groups:
@@ -1150,9 +1141,7 @@ class Popen:
                     try:
                         import grp
                     except BłądImportu:
-                        raise BłądWartości("Items in extra_groups cannot be "
-                                         "strings on systems without the "
-                                         "grp module")
+                        raise BłądWartości("elementy extra_groups nie mogą być tekstami w systemach bez modułu grp")
 
                     gids.append(grp.getgrnam(extra_group).gr_gid)
                 elif jest_instancją(extra_group, liczba_całkowita):
@@ -1171,20 +1160,18 @@ class Popen:
         uid = None
         if user is not None:
             if not ma_atrybut(os, 'setreuid'):
-                raise BłądWartości("The 'user' parameter is not supported on "
-                                 "the current platform")
+                raise BłądWartości("parametr 'user' nie jest obsługiwany na bieżącej platformie")
 
             elif jest_instancją(user, tekst):
                 try:
                     import pwd
                 except BłądImportu:
-                    raise BłądWartości("The user parameter cannot be a string "
-                                     "on systems without the pwd module")
+                    raise BłądWartości("parametr user nie może być tekstem w systemach bez modułu pwd")
                 uid = pwd.getpwnam(user).pw_uid
             elif jest_instancją(user, liczba_całkowita):
                 uid = user
             else:
-                raise BłądTypu("User must be a string or an integer")
+                raise BłądTypu("user musi być tekstem lub liczbą całkowitą")
 
             if uid < 0:
                 raise BłądWartości(f"User ID cannot be negative, got {uid}")
@@ -1397,7 +1384,7 @@ class Popen:
         """
 
         if self._communication_started and input:
-            raise BłądWartości("Cannot send input after starting communication")
+            raise BłądWartości("nie można wysyłać input po rozpoczęciu komunikacji")
 
         # Optimization: If we are not worried about timeouts, we haven't
         # started communicating, and we have one or zero pipes, using select()
@@ -1662,12 +1649,11 @@ class Popen:
                 pass
             elif jest_instancją(args, bajty):
                 if shell:
-                    raise BłądTypu('bytes args is not allowed on Windows')
+                    raise BłądTypu('argumenty bytes nie są dozwolone na Windows')
                 args = list2cmdline([args])
             elif jest_instancją(args, os.PathLike):
                 if shell:
-                    raise BłądTypu('path-like args is not allowed when '
-                                    'shell is true')
+                    raise BłądTypu('nie można używać argumentów podobnych do ścieżek, gdy shell wynosi true')
                 args = list2cmdline([args])
             else:
                 args = list2cmdline(args)
@@ -1731,7 +1717,7 @@ class Popen:
                         system_root = os.environ.get('SystemRoot', '')
                         comspec = os.path.join(system_root, 'System32', 'cmd.exe')
                         if not os.path.isabs(comspec):
-                            raise NieZnalezionoPliku('shell not found: neither %ComSpec% nor %SystemRoot% is set')
+                            raise NieZnalezionoPliku('nie znaleziono shell: nie ustawiono ani %ComSpec%, ani %SystemRoot%')
                     if os.path.isabs(comspec):
                         executable = comspec
                 else:
@@ -2034,8 +2020,7 @@ class Popen:
                 args = [args]
             elif jest_instancją(args, os.PathLike):
                 if shell:
-                    raise BłądTypu('path-like args is not allowed when '
-                                    'shell is true')
+                    raise BłądTypu('nie można używać argumentów podobnych do ścieżek, gdy shell wynosi true')
                 args = [args]
             else:
                 args = lista(args)
@@ -2099,7 +2084,7 @@ class Popen:
                         for k, v in env.items():
                             k = os.fsencode(k)
                             if b'=' in k:
-                                raise BłądWartości("illegal environment variable name")
+                                raise BłądWartości("niedozwolona nazwa zmiennej środowiskowej")
                             env_list.append(k + b'=' + os.fsencode(v))
                     else:
                         env_list = None  # Use execv instead of execve.
@@ -2465,8 +2450,7 @@ class Popen:
                 self._check_timeout(endtime, orig_timeout, stdout, stderr,
                                     skip_check_and_raise=True)
                 raise BłądWykonania(  # Impossible :)
-                    '_check_timeout(..., skip_check_and_raise=True) '
-                    'failed to raise TimeoutExpired.')
+                    '_check_timeout(..., skip_check_and_raise=True) nie zgłosił TimeoutExpired.')
 
             try:
                 self.wait(timeout=_deadline_remaining(endtime))

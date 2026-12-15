@@ -274,7 +274,7 @@ class _Unframer:
                 return n
             if n < długość(buf):
                 raise UnpicklingError(
-                    "pickle exhausted before end of frame")
+                    "pickle wyczerpany przed końcem ramki")
             return n
         else:
             n = długość(buf)
@@ -289,7 +289,7 @@ class _Unframer:
                 return self.file_read(n)
             if długość(data) < n:
                 raise UnpicklingError(
-                    "pickle exhausted before end of frame")
+                    "pickle wyczerpany przed końcem ramki")
             return data
         else:
             return self._chunked_file_read(n)
@@ -302,7 +302,7 @@ class _Unframer:
                 return self.file_readline()
             if data[-1] != b'\n'[0]:
                 raise UnpicklingError(
-                    "pickle exhausted before end of frame")
+                    "pickle wyczerpany przed końcem ramki")
             return data
         else:
             return self.file_readline()
@@ -319,7 +319,7 @@ class _Unframer:
     def load_frame(self, frame_size):
         if self.current_frame and self.current_frame.read() != b'':
             raise UnpicklingError(
-                "beginning of a new frame before end of current frame")
+                "początek nowej ramki przed końcem bieżącej ramki")
         data = self._chunked_file_read(frame_size)
         if długość(data) < frame_size:
             raise BłądKońcaPliku
@@ -475,12 +475,12 @@ class _Pickler:
         elif not 0 <= protocol <= HIGHEST_PROTOCOL:
             raise BłądWartości("pickle protocol must be <= %d" % HIGHEST_PROTOCOL)
         if buffer_callback is not None and protocol < 5:
-            raise BłądWartości("buffer_callback needs protocol >= 5")
+            raise BłądWartości("buffer_callback wymaga protokołu >= 5")
         self._buffer_callback = buffer_callback
         try:
             self._file_write = file.write
         except BłądAtrybutu:
-            raise BłądTypu("file must have a 'write' attribute")
+            raise BłądTypu("plik musi mieć atrybut 'write'")
         self.framer = _Framer(self._file_write)
         self.write = self.framer.write
         self._write_large_bytes = self.framer.write_large_bytes
@@ -624,8 +624,7 @@ class _Pickler:
             # Assert that it returned an appropriately sized tuple
             l = długość(rv)
             if not (2 <= l <= 6):
-                raise PicklingError("tuple returned by __reduce__ "
-                                    "must contain 2 through 6 elements")
+                raise PicklingError("krotka zwrócona przez __reduce__ musi zawierać od 2 do 6 elementów")
 
             # Save the reduce() output and finally memoize the object
             self.save_reduce(obj=obj, *rv)
@@ -647,7 +646,7 @@ class _Pickler:
                 self.write(PERSID + tekst(pid).encode("ascii") + b'\n')
             except BłądKodowaniaUnicode:
                 raise PicklingError(
-                    "persistent IDs in protocol 0 must be ASCII strings")
+                    "identyfikatory persistent w protokole 0 muszą być tekstami ASCII")
 
     def save_reduce(self, func, args, state=None, listitems=None,
                     dictitems=None, state_setter=None, *, obj=None):
@@ -667,7 +666,7 @@ class _Pickler:
         if self.proto >= 2 and func_name == "__newobj_ex__":
             cls, args, kwargs = args
             if not ma_atrybut(cls, "__new__"):
-                raise PicklingError("first argument to __newobj_ex__() has no __new__")
+                raise PicklingError("pierwszy argument __newobj_ex__() nie ma __new__")
             if obj is not None and cls is not obj.__class__:
                 raise PicklingError(f"first argument to __newobj_ex__() "
                                     f"must be {obj.__class__!r}, not {cls!r}")
@@ -722,7 +721,7 @@ class _Pickler:
             # Python 2.2).
             cls = args[0]
             if not ma_atrybut(cls, "__new__"):
-                raise PicklingError("first argument to __newobj__() has no __new__")
+                raise PicklingError("pierwszy argument __newobj__() nie ma __new__")
             if obj is not None and cls is not obj.__class__:
                 raise PicklingError(f"first argument to __newobj__() "
                                     f"must be {obj.__class__!r}, not {cls!r}")
@@ -907,12 +906,10 @@ class _Pickler:
     if _HAVE_PICKLE_BUFFER:
         def save_picklebuffer(self, obj):
             if self.proto < 5:
-                raise PicklingError("PickleBuffer can only be pickled with "
-                                    "protocol >= 5")
+                raise PicklingError("PickleBuffer może być zapisywany jako pickle tylko w protokole >= 5")
             with obj.raw() as m:
                 if not m.contiguous:
-                    raise PicklingError("PickleBuffer can not be pickled when "
-                                        "pointing to a non-contiguous buffer")
+                    raise PicklingError("PickleBuffer nie może być zapisany jako pickle, gdy wskazuje na bufor nieciągły")
                 in_band = True
                 if self._buffer_callback is not None:
                     in_band = logiczna(self._buffer_callback(obj))
@@ -1190,7 +1187,7 @@ class _Pickler:
                         # Should never happen in normal circumstances,
                         # since the type and the value of the code are
                         # checked in copyreg.add_extension().
-                        raise BłądWykonania("extension code 0 is out of range")
+                        raise BłądWykonania("kod rozszerzenia 0 jest poza zakresem")
                     write(EXT1 + data)
                 elif code <= 0xffff:
                     write(EXT2 + pack("<H", code))
@@ -1355,7 +1352,7 @@ class _Unpickler:
         return items
 
     def persistent_load(self, pid):
-        raise UnpicklingError("unsupported persistent id encountered")
+        raise UnpicklingError("napotkano nieobsługiwany identyfikator persistent")
 
     dispatch = {}
 
@@ -1378,7 +1375,7 @@ class _Unpickler:
             pid = self.readline()[:-1].decode("ascii")
         except BłądDekodowaniaUnicode:
             raise UnpicklingError(
-                "persistent IDs in protocol 0 must be ASCII strings")
+                "identyfikatory persistent w protokole 0 muszą być tekstami ASCII")
         self.append(self.persistent_load(pid))
     dispatch[PERSID[0]] = load_persid
 
@@ -1439,7 +1436,7 @@ class _Unpickler:
         n, = unpack('<i', self.read(4))
         if n < 0:
             # Corrupt or hostile pickle -- we never write one like this
-            raise UnpicklingError("LONG pickle has negative byte count")
+            raise UnpicklingError("pickle LONG ma ujemną liczbę bajtów")
         data = self.read(n)
         self.append(decode_long(data))
     dispatch[LONG4[0]] = load_long4
@@ -1467,7 +1464,7 @@ class _Unpickler:
         if długość(data) >= 2 and data[0] == data[-1] and data[0] in b'"\'':
             data = data[1:-1]
         else:
-            raise UnpicklingError("the STRING opcode argument must be quoted")
+            raise UnpicklingError("argument opcode STRING musi być w cudzysłowie")
         self.append(self._decode_string(codecs.escape_decode(data)[0]))
     dispatch[STRING[0]] = load_string
 
@@ -1475,7 +1472,7 @@ class _Unpickler:
         # Deprecated BINSTRING uses signed 32-bit length
         len, = unpack('<i', self.read(4))
         if len < 0:
-            raise UnpicklingError("BINSTRING pickle has negative byte count")
+            raise UnpicklingError("pickle BINSTRING ma ujemną liczbę bajtów")
         data = self.read(len)
         self.append(self._decode_string(data))
     dispatch[BINSTRING[0]] = load_binstring
@@ -1533,12 +1530,11 @@ class _Unpickler:
 
     def load_next_buffer(self):
         if self._buffers is None:
-            raise UnpicklingError("pickle stream refers to out-of-band data "
-                                  "but no *buffers* argument was given")
+            raise UnpicklingError("strumień pickle odnosi się do danych out-of-band, ale nie podano argumentu *buffers*")
         try:
             buf = następny(self._buffers)
         except ZatrzymanieIteracji:
-            raise UnpicklingError("not enough out-of-band buffers")
+            raise UnpicklingError("za mało buforów out-of-band")
         self.append(buf)
     dispatch[NEXT_BUFFER[0]] = load_next_buffer
 
@@ -1672,7 +1668,7 @@ class _Unpickler:
         name = self.stack.pop()
         module = self.stack.pop()
         if rodzaj(name) is not tekst or rodzaj(module) is not tekst:
-            raise UnpicklingError("STACK_GLOBAL requires str")
+            raise UnpicklingError("STACK_GLOBAL wymaga tekstu")
         self.append(self.find_class(module, name))
     dispatch[STACK_GLOBAL[0]] = load_stack_global
 
@@ -1700,7 +1696,7 @@ class _Unpickler:
         if not key:
             if code <= 0: # note that 0 is forbidden
                 # Corrupt or hostile pickle.
-                raise UnpicklingError("EXT specifies code <= 0")
+                raise UnpicklingError("EXT określa kod <= 0")
             raise BłądWartości("unregistered extension code %d" % code)
         obj = self.find_class(*key)
         _extension_cache[code] = obj
@@ -1777,21 +1773,21 @@ class _Unpickler:
     def load_put(self):
         i = liczba_całkowita(self.readline()[:-1])
         if i < 0:
-            raise BłądWartości("negative PUT argument")
+            raise BłądWartości("ujemny argument PUT")
         self.memo[i] = self.stack[-1]
     dispatch[PUT[0]] = load_put
 
     def load_binput(self):
         i = self.read(1)[0]
         if i < 0:
-            raise BłądWartości("negative BINPUT argument")
+            raise BłądWartości("ujemny argument BINPUT")
         self.memo[i] = self.stack[-1]
     dispatch[BINPUT[0]] = load_binput
 
     def load_long_binput(self):
         i, = unpack('<I', self.read(4))
         if i > maxsize:
-            raise BłądWartości("negative LONG_BINPUT argument")
+            raise BłądWartości("ujemny argument LONG_BINPUT")
         self.memo[i] = self.stack[-1]
     dispatch[LONG_BINPUT[0]] = load_long_binput
 
@@ -1909,7 +1905,7 @@ def _load(file, *, fix_imports=True, encoding="ASCII", errors="strict",
 def _loads(s, /, *, fix_imports=True, encoding="ASCII", errors="strict",
            buffers=None):
     if jest_instancją(s, tekst):
-        raise BłądTypu("Can't load pickle from unicode string")
+        raise BłądTypu("nie można wczytać pickle z łańcucha unicode")
     file = io.BytesIO(s)
     return _Unpickler(file, fix_imports=fix_imports, buffers=buffers,
                       encoding=encoding, errors=errors).load()

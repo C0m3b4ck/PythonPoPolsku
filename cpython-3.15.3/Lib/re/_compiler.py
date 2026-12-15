@@ -155,9 +155,9 @@ def _compile(code, pattern, flags):
             else:
                 lo, hi = av[1].getwidth()
                 if lo > MAXCODE:
-                    raise error("looks too much behind")
+                    raise error("wgląd wsteczny sięga zbyt daleko")
                 if lo != hi:
-                    raise PatternError("look-behind requires fixed-width pattern")
+                    raise PatternError("wgląd wsteczny wymaga wzorca o stałej szerokości")
                 emit(lo) # look behind
             _compile(code, av[1], flags)
             emit(SUCCESS)

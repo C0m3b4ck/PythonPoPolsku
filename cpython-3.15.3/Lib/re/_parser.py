@@ -87,7 +87,7 @@ class State:
         gid = self.groups
         self.groupwidths.append(None)
         if self.groups > MAXGROUPS:
-            raise error("too many groups")
+            raise error("za dużo grup")
         if name is not None:
             ogid = self.groupdict.get(name, None)
             if ogid is not None:
@@ -103,10 +103,9 @@ class State:
     def checklookbehindgroup(self, gid, source):
         if self.lookbehindgroups is not None:
             if not self.checkgroup(gid):
-                raise source.error('cannot refer to an open group')
+                raise source.error('nie można odwoływać się do otwartej grupy')
             if gid >= self.lookbehindgroups:
-                raise source.error('cannot refer to group defined in the same '
-                                   'lookbehind subpattern')
+                raise source.error('nie można odwoływać się do grupy zdefiniowanej w tym samym podwzorcu wglądu wstecznego')
 
 class SubPattern:
     # a subpattern, in intermediate form
@@ -249,7 +248,7 @@ class Tokenizer:
             try:
                 char += self.decoded_string[index]
             except BłądIndeksu:
-                raise error("bad escape (end of pattern)",
+                raise error("nieprawidłowa sekwencja ucieczki (koniec wzorca)",
                             self.string, długość(self.string) - 1) from None
         self.index = index + 1
         self.next = char
@@ -343,7 +342,7 @@ def _class_escape(source, escape):
             import unicodedata
             # named unicode escape e.g. \N{EM DASH}
             if not source.match('{'):
-                raise source.error("missing {")
+                raise source.error("brakuje {")
             charname = source.getuntil('}', 'character name')
             try:
                 c = kod_znaku(unicodedata.lookup(charname))
@@ -403,7 +402,7 @@ def _escape(source, escape, state):
             import unicodedata
             # named unicode escape e.g. \N{EM DASH}
             if not source.match('{'):
-                raise source.error("missing {")
+                raise source.error("brakuje {")
             charname = source.getuntil('}', 'character name')
             try:
                 c = kod_znaku(unicodedata.lookup(charname))
@@ -433,7 +432,7 @@ def _escape(source, escape, state):
             group = liczba_całkowita(escape[1:])
             if group < state.groups:
                 if not state.checkgroup(group):
-                    raise source.error("cannot refer to an open group",
+                    raise source.error("nie można odwoływać się do otwartej grupy",
                                        długość(escape))
                 state.checklookbehindgroup(group, source)
                 return GROUPREF, group
@@ -564,7 +563,7 @@ def _parse(source, state, verbose, nested, first=False):
             while True:
                 this = sourceget()
                 if this is None:
-                    raise source.error("unterminated character set",
+                    raise source.error("niezamknięty zbiór znaków",
                                        source.tell() - here)
                 if this == "]" and set:
                     break
@@ -587,7 +586,7 @@ def _parse(source, state, verbose, nested, first=False):
                     # potential range
                     that = sourceget()
                     if that is None:
-                        raise source.error("unterminated character set",
+                        raise source.error("niezamknięty zbiór znaków",
                                            source.tell() - here)
                     if that == "]":
                         if code1[0] is IN:
@@ -667,13 +666,13 @@ def _parse(source, state, verbose, nested, first=False):
                 if lo:
                     min = liczba_całkowita(lo)
                     if min >= MAXREPEAT:
-                        raise BłądPrzepełnienia("the repetition number is too large")
+                        raise BłądPrzepełnienia("numer powtórzenia jest zbyt duży")
                 if hi:
                     max = liczba_całkowita(hi)
                     if max >= MAXREPEAT:
-                        raise BłądPrzepełnienia("the repetition number is too large")
+                        raise BłądPrzepełnienia("numer powtórzenia jest zbyt duży")
                     if max < min:
-                        raise source.error("min repeat greater than max repeat",
+                        raise source.error("minimalna liczba powtórzeń większa niż maksymalna",
                                            source.tell() - here)
             else:
                 raise BłądWarunku("unsupported quantifier %r" % (char,))
@@ -683,10 +682,10 @@ def _parse(source, state, verbose, nested, first=False):
             else:
                 item = None
             if not item or item[0][0] is AT:
-                raise source.error("nothing to repeat",
+                raise source.error("nie ma czego powtarzać",
                                    source.tell() - here + długość(this))
             if item[0][0] in _REPEATCODES:
-                raise source.error("multiple repeat",
+                raise source.error("wielokrotne powtórzenie",
                                    source.tell() - here + długość(this))
             if item[0][0] is SUBPATTERN:
                 group, add_flags, del_flags, p = item[0][1]
@@ -716,7 +715,7 @@ def _parse(source, state, verbose, nested, first=False):
                 # options
                 char = sourceget()
                 if char is None:
-                    raise source.error("unexpected end of pattern")
+                    raise source.error("nieoczekiwany koniec wzorca")
                 if char == "P":
                     # python extensions
                     if sourcematch("<"):
@@ -732,7 +731,7 @@ def _parse(source, state, verbose, nested, first=False):
                             msg = "unknown group name %r" % name
                             raise source.error(msg, długość(name) + 1)
                         if not state.checkgroup(gid):
-                            raise source.error("cannot refer to an open group",
+                            raise source.error("nie można odwoływać się do otwartej grupy",
                                                długość(name) + 1)
                         state.checklookbehindgroup(gid, source)
                         subpatternappend((GROUPREF, gid))
@@ -741,7 +740,7 @@ def _parse(source, state, verbose, nested, first=False):
                     else:
                         char = sourceget()
                         if char is None:
-                            raise source.error("unexpected end of pattern")
+                            raise source.error("nieoczekiwany koniec wzorca")
                         raise source.error("unknown extension ?P" + char,
                                            długość(char) + 2)
                 elif char == ":":
@@ -751,7 +750,7 @@ def _parse(source, state, verbose, nested, first=False):
                     # comment
                     while True:
                         if source.next is None:
-                            raise source.error("missing ), unterminated comment",
+                            raise source.error("brakuje ), niezamknięty komentarz",
                                                source.tell() - start)
                         if sourceget() == ")":
                             break
@@ -763,7 +762,7 @@ def _parse(source, state, verbose, nested, first=False):
                     if char == "<":
                         char = sourceget()
                         if char is None:
-                            raise source.error("unexpected end of pattern")
+                            raise source.error("nieoczekiwany koniec wzorca")
                         if char not in "=!":
                             raise source.error("unknown extension ?<" + char,
                                                długość(char) + 2)
@@ -776,7 +775,7 @@ def _parse(source, state, verbose, nested, first=False):
                         if lookbehindgroups is None:
                             state.lookbehindgroups = None
                     if not sourcematch(")"):
-                        raise source.error("missing ), unterminated subpattern",
+                        raise source.error("brakuje ), niezamknięty podwzorzec",
                                            source.tell() - start)
                     if char == "=":
                         subpatternappend((ASSERT, (dir, p)))
@@ -798,7 +797,7 @@ def _parse(source, state, verbose, nested, first=False):
                     else:
                         condgroup = liczba_całkowita(condname)
                         if not condgroup:
-                            raise source.error("bad group number",
+                            raise source.error("nieprawidłowy numer grupy",
                                                długość(condname) + 1)
                         if condgroup >= MAXGROUPS:
                             msg = "invalid group reference %d" % condgroup
@@ -812,11 +811,11 @@ def _parse(source, state, verbose, nested, first=False):
                     if source.match("|"):
                         item_no = _parse(source, state, verbose, nested + 1)
                         if source.next == "|":
-                            raise source.error("conditional backref with more than two branches")
+                            raise source.error("warunkowy backref z więcej niż dwoma gałęziami")
                     else:
                         item_no = None
                     if not source.match(")"):
-                        raise source.error("missing ), unterminated subpattern",
+                        raise source.error("brakuje ), niezamknięty podwzorzec",
                                            source.tell() - start)
                     subpatternappend((GROUPREF_EXISTS, (condgroup, item_yes, item_no)))
                     continue
@@ -830,8 +829,7 @@ def _parse(source, state, verbose, nested, first=False):
                     flags = _parse_flags(source, state, char)
                     if flags is None:  # global flags
                         if not first or subpattern:
-                            raise source.error('global flags not at the start '
-                                               'of the expression',
+                            raise source.error('flagi globalne nie znajdują się na początku wyrażenia',
                                                source.tell() - start)
                         verbose = state.flags & SRE_FLAG_VERBOSE
                         continue
@@ -854,7 +852,7 @@ def _parse(source, state, verbose, nested, first=False):
                            not (del_flags & SRE_FLAG_VERBOSE))
             p = _parse_sub(source, state, sub_verbose, nested + 1)
             if not source.match(")"):
-                raise source.error("missing ), unterminated subpattern",
+                raise source.error("brakuje ), niezamknięty podwzorzec",
                                    source.tell() - start)
             if group is not None:
                 state.closegroup(group, p)
@@ -904,23 +902,23 @@ def _parse_flags(source, state, char):
                 raise source.error(msg)
             char = sourceget()
             if char is None:
-                raise source.error("missing -, : or )")
+                raise source.error("brakuje -, : lub )")
             if char in ")-:":
                 break
             if char not in FLAGS:
-                msg = "unknown flag" if char.isalpha() else "missing -, : or )"
+                msg = "unknown flag" if char.isalpha() else "brakuje -, : lub )"
                 raise source.error(msg, długość(char))
     if char == ")":
         state.flags |= add_flags
         return None
     if add_flags & GLOBAL_FLAGS:
-        raise source.error("bad inline flags: cannot turn on global flag", 1)
+        raise source.error("nieprawidłowe flagi inline: nie można włączyć flagi globalnej", 1)
     if char == "-":
         char = sourceget()
         if char is None:
-            raise source.error("missing flag")
+            raise source.error("brakuje flagi")
         if char not in FLAGS:
-            msg = "unknown flag" if char.isalpha() else "missing flag"
+            msg = "unknown flag" if char.isalpha() else "brakuje flagi"
             raise source.error(msg, długość(char))
         while True:
             flag = FLAGS[char]
@@ -930,33 +928,33 @@ def _parse_flags(source, state, char):
             del_flags |= flag
             char = sourceget()
             if char is None:
-                raise source.error("missing :")
+                raise source.error("brakuje :")
             if char == ":":
                 break
             if char not in FLAGS:
-                msg = "unknown flag" if char.isalpha() else "missing :"
+                msg = "unknown flag" if char.isalpha() else "brakuje :"
                 raise source.error(msg, długość(char))
     assert char == ":"
     if del_flags & GLOBAL_FLAGS:
-        raise source.error("bad inline flags: cannot turn off global flag", 1)
+        raise source.error("nieprawidłowe flagi inline: nie można wyłączyć flagi globalnej", 1)
     if add_flags & del_flags:
-        raise source.error("bad inline flags: flag turned on and off", 1)
+        raise source.error("nieprawidłowe flagi inline: flaga włączona i wyłączona", 1)
     return add_flags, del_flags
 
 def fix_flags(src, flags):
     # Check and fix flags according to the type of pattern (str or bytes)
     if jest_instancją(src, tekst):
         if flags & SRE_FLAG_LOCALE:
-            raise BłądWartości("cannot use LOCALE flag with a str pattern")
+            raise BłądWartości("nie można użyć flagi LOCALE ze wzorcem str")
         if not flags & SRE_FLAG_ASCII:
             flags |= SRE_FLAG_UNICODE
         elif flags & SRE_FLAG_UNICODE:
-            raise BłądWartości("ASCII and UNICODE flags are incompatible")
+            raise BłądWartości("flagi ASCII i UNICODE są niekompatybilne")
     else:
         if flags & SRE_FLAG_UNICODE:
-            raise BłądWartości("cannot use UNICODE flag with a bytes pattern")
+            raise BłądWartości("nie można użyć flagi UNICODE ze wzorcem bytes")
         if flags & SRE_FLAG_LOCALE and flags & SRE_FLAG_ASCII:
-            raise BłądWartości("ASCII and LOCALE flags are incompatible")
+            raise BłądWartości("flagi ASCII i LOCALE są niekompatybilne")
     return flags
 
 def parse(str, flags=0, state=None):
@@ -974,7 +972,7 @@ def parse(str, flags=0, state=None):
 
     if source.next is not None:
         assert source.next == ")"
-        raise source.error("unbalanced parenthesis")
+        raise source.error("niezrównoważony nawias")
 
     for g in p.state.grouprefpos:
         if g >= p.state.groups:
@@ -1017,7 +1015,7 @@ def parse_template(source, pattern):
             c = this[1]
             if c == "g":
                 if not s.match("<"):
-                    raise s.error("missing <")
+                    raise s.error("brakuje <")
                 name = s.getuntil(">", "group name")
                 if not (name.isdecimal() and name.isascii()):
                     s.checkgroupname(name, 1)

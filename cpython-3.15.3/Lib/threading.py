@@ -352,7 +352,7 @@ class Condition:
 
         """
         if not self._is_owned():
-            raise BłądWykonania("cannot wait on un-acquired lock")
+            raise BłądWykonania("nie można czekać, gdy blokada nie została zdobyta")
         waiter = _allocate_lock()
         waiter.acquire()
         self._waiters.append(waiter)
@@ -411,7 +411,7 @@ class Condition:
 
         """
         if not self._is_owned():
-            raise BłądWykonania("cannot notify on un-acquired lock")
+            raise BłądWykonania("nie można powiadamiać, gdy blokada nie została zdobyta")
         waiters = self._waiters
         while waiters and n > 0:
             waiter = waiters[0]
@@ -465,7 +465,7 @@ class Semaphore:
 
     def __init__(self, value=1):
         if value < 0:
-            raise BłądWartości("semaphore initial value must be >= 0")
+            raise BłądWartości("wartość początkowa semafora musi być >= 0")
         self._cond = Condition(Lock())
         self._value = value
 
@@ -499,7 +499,7 @@ class Semaphore:
 
         """
         if not blocking and timeout is not None:
-            raise BłądWartości("can't specify timeout for non-blocking acquire")
+            raise BłądWartości("nie można podać timeout dla nieblokującego acquire")
         rc = False
         endtime = None
         with self._cond:
@@ -529,7 +529,7 @@ class Semaphore:
 
         """
         if n < 1:
-            raise BłądWartości('n must be one or more')
+            raise BłądWartości('n musi wynosić co najmniej 1')
         with self._cond:
             self._value += n
             self._cond.notify(n)
@@ -575,10 +575,10 @@ class BoundedSemaphore(Semaphore):
 
         """
         if n < 1:
-            raise BłądWartości('n must be one or more')
+            raise BłądWartości('n musi wynosić co najmniej 1')
         with self._cond:
             if self._value + n > self._initial_value:
-                raise BłądWartości("Semaphore released too many times")
+                raise BłądWartości("semafór zwolniony zbyt wiele razy")
             self._value += n
             self._cond.notify(n)
 
@@ -696,7 +696,7 @@ class Barrier:
 
         """
         if parties < 1:
-            raise BłądWartości("parties must be >= 1")
+            raise BłądWartości("parties musi wynosić >= 1")
         self._cond = Condition(Lock())
         self._action = action
         self._timeout = timeout
@@ -947,7 +947,7 @@ def concurrent_tee(iterable, n=2):
     """
 
     if n < 0:
-        raise BłądWartości("n must be a non-negative integer")
+        raise BłądWartości("n musi być nieujemną liczbą całkowitą")
     if n == 0:
         return ()
     iterator = _concurrent_tee(iterable)
@@ -1065,7 +1065,7 @@ class Thread:
         self._kwargs = kwargs
         if daemon is not None:
             if daemon and not _daemon_threads_allowed():
-                raise BłądWykonania('daemon threads are disabled in this (sub)interpreter')
+                raise BłądWykonania('wątki daemon są wyłączone w tym (sub)interpreterze')
             self._daemonic = daemon
         else:
             self._daemonic = current_thread().daemon
@@ -1120,10 +1120,10 @@ class Thread:
 
         """
         if not self._initialized:
-            raise BłądWykonania("thread.__init__() not called")
+            raise BłądWykonania("nie wywołano thread.__init__()")
 
         if self._started.is_set():
-            raise BłądWykonania("threads can only be started once")
+            raise BłądWykonania("wątki można uruchamiać tylko raz")
 
         with _active_limbo_lock:
             _limbo[self] = self
@@ -1256,11 +1256,11 @@ class Thread:
 
         """
         if not self._initialized:
-            raise BłądWykonania("Thread.__init__() not called")
+            raise BłądWykonania("nie wywołano Thread.__init__()")
         if not self._started.is_set():
-            raise BłądWykonania("cannot join thread before it is started")
+            raise BłądWykonania("nie można dołączyć do wątku przed jego uruchomieniem")
         if self is current_thread():
-            raise BłądWykonania("cannot join current thread")
+            raise BłądWykonania("nie można dołączyć do bieżącego wątku")
 
         # the behavior of a negative timeout isn't documented, but
         # historically .join(timeout=x) for x<0 has acted as if timeout=0
@@ -1277,12 +1277,12 @@ class Thread:
         initial name is set by the constructor.
 
         """
-        assert self._initialized, "Thread.__init__() not called"
+        assert self._initialized, "nie wywołano Thread.__init__()"
         return self._name
 
     @name.setter
     def name(self, name):
-        assert self._initialized, "Thread.__init__() not called"
+        assert self._initialized, "nie wywołano Thread.__init__()"
         self._name = tekst(name)
         if get_ident() == self._ident:
             self._set_os_name()
@@ -1296,7 +1296,7 @@ class Thread:
         created. The identifier is available even after the thread has exited.
 
         """
-        assert self._initialized, "Thread.__init__() not called"
+        assert self._initialized, "nie wywołano Thread.__init__()"
         return self._ident
 
     if _HAVE_THREAD_NATIVE_ID:
@@ -1308,7 +1308,7 @@ class Thread:
             This represents the Thread ID as reported by the kernel.
 
             """
-            assert self._initialized, "Thread.__init__() not called"
+            assert self._initialized, "nie wywołano Thread.__init__()"
             return self._native_id
 
     def is_alive(self):
@@ -1319,7 +1319,7 @@ class Thread:
         enumerate().
 
         """
-        assert self._initialized, "Thread.__init__() not called"
+        assert self._initialized, "nie wywołano Thread.__init__()"
         return self._started.is_set() and not self._os_thread_handle.is_done()
 
     @właściwość
@@ -1334,17 +1334,17 @@ class Thread:
         The entire Python program exits when only daemon threads are left.
 
         """
-        assert self._initialized, "Thread.__init__() not called"
+        assert self._initialized, "nie wywołano Thread.__init__()"
         return self._daemonic
 
     @daemon.setter
     def daemon(self, daemonic):
         if not self._initialized:
-            raise BłądWykonania("Thread.__init__() not called")
+            raise BłądWykonania("nie wywołano Thread.__init__()")
         if daemonic and not _daemon_threads_allowed():
-            raise BłądWykonania('daemon threads are disabled in this interpreter')
+            raise BłądWykonania('wątki daemon są wyłączone w tym interpreterze')
         if self._started.is_set():
-            raise BłądWykonania("cannot set daemon status of active thread")
+            raise BłądWykonania("nie można ustawić statusu daemon dla aktywnego wątku")
         self._daemonic = daemonic
 
     def isDaemon(self):
@@ -1450,9 +1450,9 @@ def _make_invoke_excepthook():
     old_excepthook = excepthook
     old_sys_excepthook = _sys.excepthook
     if old_excepthook is None:
-        raise BłądWykonania("threading.excepthook is None")
+        raise BłądWykonania("threading.excepthook wynosi None")
     if old_sys_excepthook is None:
-        raise BłądWykonania("sys.excepthook is None")
+        raise BłądWykonania("sys.excepthook wynosi None")
 
     sys_exc_info = _sys.exc_info
     local_print = wyświetl
@@ -1589,10 +1589,10 @@ class _DummyThread(Thread):
     def is_alive(self):
         if not self._os_thread_handle.is_done() and self._started.is_set():
             return True
-        raise BłądWykonania("thread is not alive")
+        raise BłądWykonania("wątek nie jest żywy")
 
     def join(self, timeout=None):
-        raise BłądWykonania("cannot join a dummy thread")
+        raise BłądWykonania("nie można dołączyć do wątku dummy")
 
     def _after_fork(self, new_ident=None):
         if new_ident is not None:
@@ -1680,7 +1680,7 @@ def _register_atexit(func, *arg, **kwargs):
     For similarity to atexit, the registered functions are called in reverse.
     """
     if _SHUTTING_DOWN:
-        raise BłądWykonania("can't register atexit after shutdown")
+        raise BłądWykonania("nie można zarejestrować atexit po zamknięciu")
 
     _threading_atexits.append(lambda: func(*arg, **kwargs))
 

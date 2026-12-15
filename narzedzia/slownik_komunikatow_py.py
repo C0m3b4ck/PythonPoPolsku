@@ -90,6 +90,424 @@ KOMUNIKATY = {
     # --- Lib/importlib/resources/abc.py ----------------------------
     'Target not found during traversal.':
         'Nie znaleziono celu podczas przeszukiwania.',
+
+    # =========================== FALA 2 ===========================
+    # Komunikaty rdzeniowych modułów biblioteki standardowej.
+
+    # --- Lib/_pyio.py ------------------------------------------------
+    '"raw" argument must be readable.':
+        '"raw" musi być strumieniem czytelnym',
+    '"raw" argument must be writable.':
+        '"raw" musi być strumieniem zapisywalnym',
+    '"reader" argument must be readable.':
+        '"reader" musi być strumieniem czytelnym',
+    '"writer" argument must be writable.':
+        '"writer" musi być strumieniem zapisywalnym',
+    'Cannot use closefd=False with file name':
+        'nie można użyć closefd=False z nazwą pliku',
+    'File not open for reading': 'plik nie jest otwarty do odczytu',
+    'File not open for writing': 'plik nie jest otwarty do zapisu',
+    'I/O operation on closed file.': 'operacja we/wy na zamkniętym pliku.',
+    'It is not possible to set the encoding or newline of stream after the first read':
+        'po pierwszym odczycie nie można ustawić kodowania ani newline strumienia',
+    'Must have exactly one of create/read/write/append mode and at most one plus':
+        'wymagany jest dokładnie jeden tryb create/read/write/append oraz co najwyżej jeden plus',
+    'Read returned None.': 'odczyt zwrócił None.',
+    '__getstate__ on closed file': '__getstate__ na zamkniętym pliku',
+    'an integer is required': 'wymagana jest liczba całkowita',
+    "binary mode doesn't take a newline argument":
+        'tryb binarny nie przyjmuje argumentu newline',
+    "binary mode doesn't take an encoding argument":
+        'tryb binarny nie przyjmuje argumentu encoding',
+    "binary mode doesn't take an errors argument":
+        'tryb binarny nie przyjmuje argumentu errors',
+    'buffer is already detached': 'bufor jest już odłączony',
+    "can't do nonzero cur-relative seeks":
+        'nie można wykonywać niezerowych pozycjonowań względem bieżącej pozycji',
+    "can't do nonzero end-relative seeks":
+        'nie można wykonywać niezerowych pozycjonowań względem końca',
+    "can't have read/write/append mode at once":
+        'nie można mieć jednocześnie trybu odczytu/zapisu/dopisywania',
+    "can't have text and binary mode at once":
+        'nie można mieć jednocześnie trybu tekstowego i binarnego',
+    "can't have unbuffered text I/O":
+        'nie można mieć niebuforowanego we/wy tekstowego',
+    "can't reconstruct logical file position":
+        'nie można odtworzyć logicznej pozycji pliku',
+    "can't restore logical file position":
+        'nie można przywrócić logicznej pozycji pliku',
+    "can't write str to binary stream":
+        'nie można zapisać tekstu do strumienia binarnego',
+    'expected integer from opener': 'oczekiwano liczby całkowitej z opener',
+    'flush on closed file': 'flush na zamkniętym pliku',
+    'getbuffer on closed file': 'getbuffer na zamkniętym pliku',
+    'getvalue on closed file': 'getvalue na zamkniętym pliku',
+    'integer argument expected, got float':
+        'oczekiwano argumentu całkowitego, otrzymano liczbę zmiennoprzecinkową',
+    'invalid buffer size': 'nieprawidłowy rozmiar bufora',
+    'invalid buffering size': 'nieprawidłowy rozmiar buforowania',
+    'invalid number of bytes to read': 'nieprawidłowa liczba bajtów do odczytu',
+    'invalid whence value': 'nieprawidłowa wartość whence',
+    'must have exactly one of read/write/append mode':
+        'wymagany jest dokładnie jeden tryb read/write/append',
+    'negative file descriptor': 'ujemny deskryptor pliku',
+    'no decoder': 'brak dekodera',
+    'pending decoded text': 'jest oczekujący zdekodowany tekst',
+    'raw stream already detached': 'strumień raw jest już odłączony',
+    'read from closed file': 'odczyt z zamkniętego pliku',
+    'rewind decoded_chars out of bounds': 'przewinięcie decoded_chars poza granice',
+    'seek on closed file': 'seek na zamkniętym pliku',
+    'seek() returned an invalid position': 'seek() zwróciła nieprawidłową pozycję',
+    'seek() returned invalid position': 'seek() zwróciła nieprawidłową pozycję',
+    'self.raw should implement RawIOBase: it should not raise BlockingIOError':
+        'self.raw powinna realizować RawIOBase: nie powinna zgłaszać BlockingIOError',
+    'tell on closed file': 'tell na zamkniętym pliku',
+    'tell() returned an invalid position': 'tell() zwróciła nieprawidłową pozycję',
+    'telling position disabled by next() call':
+        'określanie pozycji wyłączone przez wywołanie next()',
+    'truncate on closed file': 'truncate na zamkniętym pliku',
+    'underlying stream is not seekable': 'strumień bazowy nie jest pozycjonowalny',
+    'unsupported whence value': 'nieobsługiwana wartość whence',
+    'write to closed file': 'zapis do zamkniętego pliku',
+    'write() returned incorrect number of bytes':
+        'write() zwróciła nieprawidłową liczbę bajtów',
+
+    # --- Lib/os.py ---------------------------------------------------
+    'argv first element cannot be empty':
+        'pierwszy element argv nie może być pusty',
+    'argv must be a tuple or a list': 'argv musi być krotką lub listą',
+    "env cannot contain 'PATH' and b'PATH' keys":
+        "env nie może zawierać kluczy 'PATH' oraz b'PATH'",
+    'no os specific module found': 'nie znaleziono modułu specyficznego dla systemu',
+    'popen() does not support unbuffered streams':
+        'popen() nie obsługuje strumieni niebuforowanych',
+
+    # --- Lib/pickle.py ------------------------------------------------
+    'BINSTRING pickle has negative byte count':
+        'pickle BINSTRING ma ujemną liczbę bajtów',
+    "Can't load pickle from unicode string":
+        'nie można wczytać pickle z łańcucha unicode',
+    'EXT specifies code <= 0': 'EXT określa kod <= 0',
+    'LONG pickle has negative byte count': 'pickle LONG ma ujemną liczbę bajtów',
+    'PickleBuffer can not be pickled when pointing to a non-contiguous buffer':
+        'PickleBuffer nie może być zapisany jako pickle, gdy wskazuje na bufor nieciągły',
+    'PickleBuffer can only be pickled with protocol >= 5':
+        'PickleBuffer może być zapisywany jako pickle tylko w protokole >= 5',
+    'STACK_GLOBAL requires str': 'STACK_GLOBAL wymaga tekstu',
+    'beginning of a new frame before end of current frame':
+        'początek nowej ramki przed końcem bieżącej ramki',
+    'buffer_callback needs protocol >= 5': 'buffer_callback wymaga protokołu >= 5',
+    'extension code 0 is out of range': 'kod rozszerzenia 0 jest poza zakresem',
+    "file must have a 'write' attribute": "plik musi mieć atrybut 'write'",
+    'first argument to __newobj__() has no __new__':
+        'pierwszy argument __newobj__() nie ma __new__',
+    'first argument to __newobj_ex__() has no __new__':
+        'pierwszy argument __newobj_ex__() nie ma __new__',
+    'negative BINPUT argument': 'ujemny argument BINPUT',
+    'negative LONG_BINPUT argument': 'ujemny argument LONG_BINPUT',
+    'negative PUT argument': 'ujemny argument PUT',
+    'not enough out-of-band buffers': 'za mało buforów out-of-band',
+    'persistent IDs in protocol 0 must be ASCII strings':
+        'identyfikatory persistent w protokole 0 muszą być tekstami ASCII',
+    'pickle exhausted before end of frame': 'pickle wyczerpany przed końcem ramki',
+    'pickle stream refers to out-of-band data but no *buffers* argument was given':
+        'strumień pickle odnosi się do danych out-of-band, ale nie podano argumentu *buffers*',
+    'the STRING opcode argument must be quoted':
+        'argument opcode STRING musi być w cudzysłowie',
+    'tuple returned by __reduce__ must contain 2 through 6 elements':
+        'krotka zwrócona przez __reduce__ musi zawierać od 2 do 6 elementów',
+    'unsupported persistent id encountered':
+        'napotkano nieobsługiwany identyfikator persistent',
+
+    # --- Lib/random.py -------------------------------------------------
+    'Cannot choose from an empty sequence':
+        'nie można wybierać z pustej sekwencji',
+    'Cannot specify both weights and cumulative weights':
+        'nie można podać jednocześnie wag i wag skumulowanych',
+    'Counts must be integers': 'liczności muszą być liczbami całkowitymi',
+    'Counts must be non-negative': 'liczności muszą być nieujemne',
+    'Missing a non-None stop argument': 'brakuje argumentu stop innego niż None',
+    'Population must be a sequence.  For dicts or sets, use sorted(d).':
+        'populacja musi być sekwencją. Dla słowników lub zbiorów użyj sorted(d).',
+    'Sample larger than population or is negative':
+        'próba większa niż populacja lub ujemna',
+    'System entropy source does not have state.':
+        'systemowe źródło entropii nie ma stanu.',
+    'The number of counts does not match the population':
+        'liczba liczbności nie odpowiada populacji',
+    'The number of weights does not match the population':
+        'liczba wag nie odpowiada populacji',
+    'The only supported seed types are:\nNone, int, float, str, bytes, and bytearray.':
+        'Jedyne obsługiwane typy ziarna to:\nNone, int, float, str, bytes oraz bytearray.',
+    'Total of weights must be finite': 'suma wag musi być skończona',
+    'Total of weights must be greater than zero':
+        'suma wag musi być większa od zera',
+    'empty range for randrange()': 'pusty zakres dla randrange()',
+    'gammavariate: alpha and beta must be > 0.0':
+        'gammavariate: alpha i beta muszą być > 0.0',
+    'n must be non-negative': 'n musi być nieujemne',
+    'number of bits must be non-negative': 'liczba bitów musi być nieujemna',
+    'p must be in the range 0.0 <= p <= 1.0':
+        'p musi być w zakresie 0.0 <= p <= 1.0',
+    'zero step for randrange()': 'zerowy krok dla randrange()',
+
+    # --- Lib/re/__init__.py ---------------------------------------------
+    'Cannot use capturing groups in re.Scanner':
+        'nie można używać grup przechwytujących w re.Scanner',
+    'cannot process flags argument with a compiled pattern':
+        'nie można przetwarzać argumentu flags ze skompilowanym wzorcem',
+    'first argument must be string or compiled pattern':
+        'pierwszy argument musi być tekstem lub skompilowanym wzorcem',
+    "split() got multiple values for argument 'flags'":
+        "split() otrzymał wiele wartości dla argumentu 'flags'",
+    "split() got multiple values for argument 'maxsplit'":
+        "split() otrzymał wiele wartości dla argumentu 'maxsplit'",
+    "sub() got multiple values for argument 'count'":
+        "sub() otrzymał wiele wartości dla argumentu 'count'",
+    "sub() got multiple values for argument 'flags'":
+        "sub() otrzymał wiele wartości dla argumentu 'flags'",
+    "subn() got multiple values for argument 'count'":
+        "subn() otrzymał wiele wartości dla argumentu 'count'",
+    "subn() got multiple values for argument 'flags'":
+        "subn() otrzymał wiele wartości dla argumentu 'flags'",
+
+    # --- Lib/re/_compiler.py --------------------------------------------
+    'look-behind requires fixed-width pattern':
+        'wgląd wsteczny wymaga wzorca o stałej szerokości',
+    'looks too much behind': 'wgląd wsteczny sięga zbyt daleko',
+
+    # --- Lib/re/_parser.py ----------------------------------------------
+    'ASCII and LOCALE flags are incompatible':
+        'flagi ASCII i LOCALE są niekompatybilne',
+    'ASCII and UNICODE flags are incompatible':
+        'flagi ASCII i UNICODE są niekompatybilne',
+    'bad escape (end of pattern)': 'nieprawidłowa sekwencja ucieczki (koniec wzorca)',
+    'bad group number': 'nieprawidłowy numer grupy',
+    'bad inline flags: cannot turn off global flag':
+        'nieprawidłowe flagi inline: nie można wyłączyć flagi globalnej',
+    'bad inline flags: cannot turn on global flag':
+        'nieprawidłowe flagi inline: nie można włączyć flagi globalnej',
+    'bad inline flags: flag turned on and off':
+        'nieprawidłowe flagi inline: flaga włączona i wyłączona',
+    'cannot refer to an open group': 'nie można odwoływać się do otwartej grupy',
+    'cannot refer to group defined in the same lookbehind subpattern':
+        'nie można odwoływać się do grupy zdefiniowanej w tym samym podwzorcu wglądu wstecznego',
+    'cannot use LOCALE flag with a str pattern':
+        'nie można użyć flagi LOCALE ze wzorcem str',
+    'cannot use UNICODE flag with a bytes pattern':
+        'nie można użyć flagi UNICODE ze wzorcem bytes',
+    'conditional backref with more than two branches':
+        'warunkowy backref z więcej niż dwoma gałęziami',
+    'global flags not at the start of the expression':
+        'flagi globalne nie znajdują się na początku wyrażenia',
+    'min repeat greater than max repeat':
+        'minimalna liczba powtórzeń większa niż maksymalna',
+    'missing ), unterminated comment': 'brakuje ), niezamknięty komentarz',
+    'missing ), unterminated subpattern': 'brakuje ), niezamknięty podwzorzec',
+    'missing -, : or )': 'brakuje -, : lub )',
+    'missing :': 'brakuje :',
+    'missing <': 'brakuje <',
+    'missing flag': 'brakuje flagi',
+    'missing {': 'brakuje {',
+    'multiple repeat': 'wielokrotne powtórzenie',
+    'nothing to repeat': 'nie ma czego powtarzać',
+    'the repetition number is too large': 'numer powtórzenia jest zbyt duży',
+    'too many groups': 'za dużo grup',
+    'unbalanced parenthesis': 'niezrównoważony nawias',
+    'unexpected end of pattern': 'nieoczekiwany koniec wzorca',
+    'unterminated character set': 'niezamknięty zbiór znaków',
+
+    # --- Lib/socket.py ---------------------------------------------------
+    'I/O operation on closed socket.': 'operacja we/wy na zamkniętym gnieździe.',
+    'Only AF_INET and AF_INET6 socket address families are supported':
+        'obsługiwane są tylko rodziny adresów AF_INET i AF_INET6',
+    'Only SOCK_STREAM socket type is supported':
+        'obsługiwany jest tylko typ gniazda SOCK_STREAM',
+    'Only protocol zero is supported': 'obsługiwany jest tylko protokół zerowy',
+    'SO_REUSEPORT not supported on this platform':
+        'SO_REUSEPORT nie jest obsługiwane na tej platformie',
+    'Unexpected peer connection': 'nieoczekiwane połączenie peer',
+    'cannot read from timed out object':
+        'nie można odczytać z obiektu, któremu upłynął czas',
+    'create_connection failed': 'create_connection nie powiódł się',
+    'dualstack_ipv6 not supported on this platform':
+        'dualstack_ipv6 nie jest obsługiwane na tej platformie',
+    'dualstack_ipv6 requires AF_INET6 family':
+        'dualstack_ipv6 wymaga rodziny AF_INET6',
+    'file should be opened in binary mode':
+        'plik powinien być otwarty w trybie binarnym',
+    'getaddrinfo returns an empty list': 'getaddrinfo zwróciła pustą listę',
+    'non-blocking sockets are not supported':
+        'nieobsługiwane są gniazda nieblokujące',
+    'only SOCK_STREAM type sockets are supported':
+        'obsługiwane są tylko gniazda typu SOCK_STREAM',
+    'os.sendfile() not available on this platform':
+        'os.sendfile() jest niedostępne na tej platformie',
+    'timed out': 'upłynął czas oczekiwania',
+    'unbuffered streams must be binary': 'strumienie niebuforowane muszą być binarne',
+
+    # --- Lib/statistics.py ------------------------------------------------
+    'Data sequence must contain ints or floats':
+        'sekwencja danych musi zawierać liczby całkowite lub zmiennoprzecinkowe',
+    'Empty data sequence': 'pusta sekwencja danych',
+    'Expected another NormalDist instance': 'oczekiwano innej instancji NormalDist',
+    'Must have a non-empty dataset': 'wymagany jest niepusty zbiór danych',
+    'Number of weights does not match data size':
+        'liczba wag nie odpowiada rozmiarowi danych',
+    'Value cannot be converted to a float':
+        'nie można przekonwertować wartości na liczbę zmiennoprzecinkową',
+    'Weighted sum must be positive': 'suma ważona musi być dodatnia',
+    'at least one of the inputs is constant':
+        'co najmniej jedno z wejść jest stałe',
+    'cdf() not defined when sigma is zero':
+        'cdf() nie jest zdefiniowane, gdy sigma wynosi zero',
+    'correlation requires at least two data points':
+        'korelacja wymaga co najmniej dwóch punktów danych',
+    'correlation requires that both inputs have same number of data points':
+        'korelacja wymaga, aby oba wejścia miały tyle samo punktów danych',
+    'covariance requires at least two data points':
+        'kowariancja wymaga co najmniej dwóch punktów danych',
+    'covariance requires that both inputs have same number of data points':
+        'kowariancja wymaga, aby oba wejścia miały tyle samo punktów danych',
+    'data and weights must be the same length':
+        'dane i wagi muszą mieć tę samą długość',
+    'fmean requires at least one data point':
+        'fmean wymaga co najmniej jednego punktu danych',
+    'harmonic_mean requires at least one data point':
+        'harmonic_mean wymaga co najmniej jednego punktu danych',
+    'inf or nan encountered in data': 'napotkano inf lub nan w danych',
+    'linear regression requires at least two data points':
+        'regresja liniowa wymaga co najmniej dwóch punktów danych',
+    'linear regression requires that both inputs have same number of data points':
+        'regresja liniowa wymaga, aby oba wejścia miały tyle samo punktów danych',
+    'mean requires at least one data point':
+        'średnia wymaga co najmniej jednego punktu danych',
+    'must have at least one data point':
+        'wymagany jest co najmniej jeden punkt danych',
+    'n must be at least 1': 'n musi wynosić co najmniej 1',
+    'no median for empty data': 'brak mediany dla pustych danych',
+    'no mode for empty data': 'brak dominanty dla pustych danych',
+    'overlap() not defined when sigma is zero':
+        'overlap() nie jest zdefiniowane, gdy sigma wynosi zero',
+    'p must be in the range 0.0 < p < 1.0': 'p musi być w zakresie 0.0 < p < 1.0',
+    'pdf() not defined when sigma is zero':
+        'pdf() nie jest zdefiniowane, gdy sigma wynosi zero',
+    'pstdev requires at least one data point':
+        'pstdev wymaga co najmniej jednego punktu danych',
+    'pvariance requires at least one data point':
+        'pvariance wymaga co najmniej jednego punktu danych',
+    'sigma must be non-negative': 'sigma musi być nieujemna',
+    'stdev requires at least two data points':
+        'stdev wymaga co najmniej dwóch punktów danych',
+    'sum of weights must be non-zero': 'suma wag musi być niezerowa',
+    'unsupported type': 'nieobsługiwany typ',
+    'variance requires at least two data points':
+        'wariancja wymaga co najmniej dwóch punktów danych',
+    'x is constant': 'x jest stałe',
+    'zscore() not defined when sigma is zero':
+        'zscore() nie jest zdefiniowane, gdy sigma wynosi zero',
+
+    # --- Lib/subprocess.py --------------------------------------------------
+    'Cannot disambiguate when both text and universal_newlines are supplied but different. Pass one or the other.':
+        'nie można rozstrzygnąć, gdy podano jednocześnie text i universal_newlines o różnych wartościach. Należy podać jedno z nich.',
+    'Cannot send input after starting communication':
+        'nie można wysyłać input po rozpoczęciu komunikacji',
+    'Groups must be a list, not a string': 'grupy muszą być listą, a nie tekstem',
+    'Items in extra_groups cannot be strings on systems without the grp module':
+        'elementy extra_groups nie mogą być tekstami w systemach bez modułu grp',
+    'STDOUT can only be used for stderr': 'STDOUT może być użyty tylko dla stderr',
+    "The 'extra_groups' parameter is not supported on the current platform":
+        "parametr 'extra_groups' nie jest obsługiwany na bieżącej platformie",
+    "The 'group' parameter is not supported on the current platform":
+        "parametr 'group' nie jest obsługiwany na bieżącej platformie",
+    "The 'user' parameter is not supported on the current platform":
+        "parametr 'user' nie jest obsługiwany na bieżącej platformie",
+    'The group parameter cannot be a string on systems without the grp module':
+        'parametr group nie może być tekstem w systemach bez modułu grp',
+    'The user parameter cannot be a string on systems without the pwd module':
+        'parametr user nie może być tekstem w systemach bez modułu pwd',
+    'User must be a string or an integer': 'user musi być tekstem lub liczbą całkowitą',
+    '_check_timeout(..., skip_check_and_raise=True) failed to raise TimeoutExpired.':
+        '_check_timeout(..., skip_check_and_raise=True) nie zgłosił TimeoutExpired.',
+    'already closed': 'już zamknięty',
+    'bufsize must be an integer': 'bufsize musi być liczbą całkowitą',
+    'bytes args is not allowed on Windows': 'argumenty bytes nie są dozwolone na Windows',
+    'creationflags is only supported on Windows platforms':
+        'creationflags jest obsługiwane tylko na platformach Windows',
+    'illegal environment variable name': 'niedozwolona nazwa zmiennej środowiskowej',
+    'path-like args is not allowed when shell is true':
+        'nie można używać argumentów podobnych do ścieżek, gdy shell wynosi true',
+    'pipesize must be an integer': 'pipesize musi być liczbą całkowitą',
+    'preexec_fn is not supported on Windows platforms':
+        'preexec_fn nie jest obsługiwane na platformach Windows',
+    'shell not found: neither %ComSpec% nor %SystemRoot% is set':
+        'nie znaleziono shell: nie ustawiono ani %ComSpec%, ani %SystemRoot%',
+    'startupinfo is only supported on Windows platforms':
+        'startupinfo jest obsługiwane tylko na platformach Windows',
+    'stdin and input arguments may not both be used.':
+        'nie można jednocześnie używać argumentów stdin i input.',
+    'stdout and stderr arguments may not be used with capture_output.':
+        'nie można używać argumentów stdout i stderr z capture_output.',
+
+    # --- Lib/threading.py ----------------------------------------------------
+    'Semaphore released too many times': 'semafór zwolniony zbyt wiele razy',
+    'Thread.__init__() not called': 'nie wywołano Thread.__init__()',
+    "can't register atexit after shutdown": 'nie można zarejestrować atexit po zamknięciu',
+    "can't specify timeout for non-blocking acquire":
+        'nie można podać timeout dla nieblokującego acquire',
+    'cannot join a dummy thread': 'nie można dołączyć do wątku dummy',
+    'cannot join current thread': 'nie można dołączyć do bieżącego wątku',
+    'cannot join thread before it is started':
+        'nie można dołączyć do wątku przed jego uruchomieniem',
+    'cannot notify on un-acquired lock':
+        'nie można powiadamiać, gdy blokada nie została zdobyta',
+    'cannot set daemon status of active thread':
+        'nie można ustawić statusu daemon dla aktywnego wątku',
+    'cannot wait on un-acquired lock':
+        'nie można czekać, gdy blokada nie została zdobyta',
+    'daemon threads are disabled in this (sub)interpreter':
+        'wątki daemon są wyłączone w tym (sub)interpreterze',
+    'daemon threads are disabled in this interpreter':
+        'wątki daemon są wyłączone w tym interpreterze',
+    'n must be a non-negative integer': 'n musi być nieujemną liczbą całkowitą',
+    'n must be one or more': 'n musi wynosić co najmniej 1',
+    'parties must be >= 1': 'parties musi wynosić >= 1',
+    'semaphore initial value must be >= 0': 'wartość początkowa semafora musi być >= 0',
+    'sys.excepthook is None': 'sys.excepthook wynosi None',
+    'thread is not alive': 'wątek nie jest żywy',
+    'thread.__init__() not called': 'nie wywołano thread.__init__()',
+    'threading.excepthook is None': 'threading.excepthook wynosi None',
+    'threads can only be started once': 'wątki można uruchamiać tylko raz',
+
+    # --- Lib/tomllib/_parser.py -----------------------------------------------
+    'An object other than list found behind this key':
+        'za tym kluczem znaleziono obiekt inny niż lista',
+    'Cannot overwrite a value': 'nie można nadpisać wartości',
+    'Escaped character is not a Unicode scalar value':
+        'znak ucieczki nie jest skalarną wartością Unicode',
+    "Expected '=' after a key in a key/value pair":
+        "oczekiwano '=' po kluczu w parze klucz/wartość",
+    "Expected ']' at the end of a table declaration":
+        "oczekiwano ']' na końcu deklaracji tabeli",
+    "Expected ']]' at the end of an array declaration":
+        "oczekiwano ']]' na końcu deklaracji tablicy",
+    'Expected newline or end of document after a statement':
+        'oczekiwano nowego wiersza lub końca dokumentu po instrukcji',
+    "File must be opened in binary mode, e.g. use `open('foo.toml', 'rb')`":
+        "plik musi zostać otwarty w trybie binarnym, np. `open('foo.toml', 'rb')`",
+    'Invalid date or datetime': 'nieprawidłowa data lub datetime',
+    'Invalid hex value': 'nieprawidłowa wartość heksadecymalna',
+    'Invalid initial character for a key part':
+        'nieprawidłowy znak początkowy części klucza',
+    'Invalid statement': 'nieprawidłowa instrukcja',
+    'Invalid value': 'nieprawidłowa wartość',
+    'There is no nest behind this key': 'za tym kluczem nie ma zagnieżdżenia',
+    'Unclosed array': 'niezamknięta tablica',
+    'Unclosed inline table': 'niezamknięta tabela inline',
+    "Unescaped '\\' in a string": "nieuciekły '\\' w łańcuchu",
+    'Unterminated string': 'niezamknięty łańcuch',
+    'parse_float must not return dicts or lists':
+        'parse_float nie może zwracać słowników ani list',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).
