@@ -295,23 +295,23 @@ def _EndRecData64(fpin, offset, endrec):
     fpin.seek(offset)
     data = fpin.read(sizeEndCentDir64Locator)
     if długość(data) != sizeEndCentDir64Locator:
-        raise BłądSystemuOperacyjnego("Unknown I/O error")
+        raise BłądSystemuOperacyjnego("nieznany błąd we/wy")
     sig, diskno, reloff, disks = struct.unpack(structEndArchive64Locator, data)
     if sig != stringEndArchive64Locator:
         return endrec
 
     if diskno != 0 or disks > 1:
-        raise BadZipFile("zipfiles that span multiple disks are not supported")
+        raise BadZipFile("zipfiles rozłożone na wiele dysków nie są obsługiwane")
 
     offset -= sizeEndCentDir64
     if reloff > offset:
-        raise BadZipFile("Corrupt zip64 end of central directory locator")
+        raise BadZipFile("uszkodzony lokalizator końca katalogu centralnego zip64")
     # First, check the assumption that there is no prepended data.
     fpin.seek(reloff)
     extrasz = offset - reloff
     data = fpin.read(sizeEndCentDir64)
     if długość(data) != sizeEndCentDir64:
-        raise BłądSystemuOperacyjnego("Unknown I/O error")
+        raise BłądSystemuOperacyjnego("nieznany błąd we/wy")
     if not data.startswith(stringEndArchive64) and reloff != offset:
         # Since we already have seen the Zip64 EOCD Locator, it's
         # possible we got here because there is prepended data.
@@ -320,16 +320,16 @@ def _EndRecData64(fpin, offset, endrec):
         extrasz = 0
         data = fpin.read(sizeEndCentDir64)
         if długość(data) != sizeEndCentDir64:
-            raise BłądSystemuOperacyjnego("Unknown I/O error")
+            raise BłądSystemuOperacyjnego("nieznany błąd we/wy")
     if not data.startswith(stringEndArchive64):
-        raise BadZipFile("Zip64 end of central directory record not found")
+        raise BadZipFile("nie znaleziono rekordu końca katalogu centralnego Zip64")
 
     sig, sz, create_version, read_version, disk_num, disk_dir, \
         dircount, dircount2, dirsize, diroffset = \
         struct.unpack(structEndArchive64, data)
     if (diroffset + dirsize != reloff or
         sz + 12 != sizeEndCentDir64 + extrasz):
-        raise BadZipFile("Corrupt zip64 end of central directory record")
+        raise BadZipFile("uszkodzony rekord końca katalogu centralnego zip64")
 
     # Update the original endrec using data from the ZIP64 record
     endrec[_ECD_SIGNATURE] = sig
@@ -459,7 +459,7 @@ class ZipInfo:
         self.date_time = date_time      # year, month, day, hour, min, sec
 
         if date_time[0] < 1980:
-            raise BłądWartości('ZIP does not support timestamps before 1980')
+            raise BłądWartości('ZIP nie obsługuje sygnatur czasu przed 1980 rokiem')
 
         # Standard values:
         self.compress_type = ZIP_STORED # Type of compression for the file
@@ -615,9 +615,9 @@ class ZipInfo:
                             import warnings
                             warnings.warn("Empty unicode path extra field (0x7075)", stacklevel=2)
                 except struct.error as e:
-                    raise BadZipFile("Corrupt unicode path extra field (0x7075)") from e
+                    raise BadZipFile("uszkodzone dodatkowe pole unicode path (0x7075)") from e
                 except BłądDekodowaniaUnicode as e:
-                    raise BadZipFile('Corrupt unicode path extra field (0x7075): invalid utf-8 bytes') from e
+                    raise BadZipFile('uszkodzone dodatkowe pole unicode path (0x7075): nieprawidłowe bajty utf-8') from e
 
             extra = extra[ln+4:]
 
@@ -844,21 +844,21 @@ def _check_compression(compression):
     elif compression == ZIP_DEFLATED:
         if not zlib:
             raise BłądWykonania(
-                "Compression requires the (missing) zlib module")
+                "kompresja wymaga modułu zlib (brak)")
     elif compression == ZIP_BZIP2:
         if not bz2:
             raise BłądWykonania(
-                "Compression requires the (missing) bz2 module")
+                "kompresja wymaga modułu bz2 (brak)")
     elif compression == ZIP_LZMA:
         if not lzma:
             raise BłądWykonania(
-                "Compression requires the (missing) lzma module")
+                "kompresja wymaga modułu lzma (brak)")
     elif compression == ZIP_ZSTANDARD:
         if not zstd:
             raise BłądWykonania(
-                "Compression requires the (missing) compression.zstd module")
+                "kompresja wymaga modułu compression.zstd (brak)")
     else:
-        raise BłądNiezaimplementowania("That compression method is not supported")
+        raise BłądNiezaimplementowania("ta metoda kompresji nie jest obsługiwana")
 
 
 def _get_compressor(compress_type, compresslevel=None):
@@ -914,9 +914,7 @@ class _SharedFile:
     def seek(self, offset, whence=0):
         with self._lock:
             if self._writing():
-                raise BłądWartości("Can't reposition in the ZIP file while "
-                        "there is an open writing handle on it. "
-                        "Close the writing handle before trying to read.")
+                raise BłądWartości("nie można przestawiać pozycji w pliku ZIP, gdy ma na nim otwarty uchwyt zapisu. Zamknij uchwyt zapisu przed próbą odczytu.")
             if whence == os.SEEK_CUR:
                 self._file.seek(self._pos + offset)
             else:
@@ -927,9 +925,7 @@ class _SharedFile:
     def read(self, n=-1):
         with self._lock:
             if self._writing():
-                raise BłądWartości("Can't read from the ZIP file while there "
-                        "is an open writing handle on it. "
-                        "Close the writing handle before trying to read.")
+                raise BłądWartości("nie można czytać z pliku ZIP, gdy ma na nim otwarty uchwyt zapisu. Zamknij uchwyt zapisu przed próbą odczytu.")
             self._file.seek(self._pos)
             data = self._file.read(n)
             self._pos = self._file.tell()
@@ -1092,7 +1088,7 @@ class ZipExtFile(io.BufferedIOBase):
         If the argument is omitted, None, or negative, data is read and returned until EOF is reached.
         """
         if self.closed:
-            raise BłądWartości("read from closed file.")
+            raise BłądWartości("odczyt z zamkniętego pliku.")
         if n is None or n < 0:
             buf = self._readbuffer[self._offset:]
             self._readbuffer = b''
@@ -1251,7 +1247,7 @@ class ZipExtFile(io.BufferedIOBase):
 
     def seek(self, offset, whence=os.SEEK_SET):
         if self.closed:
-            raise BłądWartości("seek on closed file.")
+            raise BłądWartości("pozycjonowanie w zamkniętym pliku.")
         if not self._seekable:
             raise io.UnsupportedOperation("strumień bazowy nie jest pozycjonowalny")
         curr_pos = self.tell()
@@ -1262,8 +1258,7 @@ class ZipExtFile(io.BufferedIOBase):
         elif whence == os.SEEK_END:
             new_pos = self._orig_file_size + offset
         else:
-            raise BłądWartości("whence must be os.SEEK_SET (0), "
-                             "os.SEEK_CUR (1), or os.SEEK_END (2)")
+            raise BłądWartości("whence musi wynosić os.SEEK_SET (0), os.SEEK_CUR (1) lub os.SEEK_END (2)")
 
         if new_pos > self._orig_file_size:
             new_pos = self._orig_file_size
@@ -1316,7 +1311,7 @@ class ZipExtFile(io.BufferedIOBase):
 
     def tell(self):
         if self.closed:
-            raise BłądWartości("tell on closed file.")
+            raise BłądWartości("tell na zamkniętym pliku.")
         if not self._seekable:
             raise io.UnsupportedOperation("strumień bazowy nie jest pozycjonowalny")
         filepos = self._orig_file_size - self._left - długość(self._readbuffer) + self._offset
@@ -1386,9 +1381,9 @@ class _ZipWriteFile(io.BufferedIOBase):
 
             if not self._zip64:
                 if self._file_size > ZIP64_LIMIT:
-                    raise BłądWykonania("File size too large, try using force_zip64")
+                    raise BłądWykonania("rozmiar pliku zbyt duży, użyj force_zip64")
                 if self._compress_size > ZIP64_LIMIT:
-                    raise BłądWykonania("Compressed size too large, try using force_zip64")
+                    raise BłądWykonania("skompresowany rozmiar zbyt duży, użyj force_zip64")
 
             # Write updated header info
             if self._zinfo.flag_bits & _MASK_USE_DATA_DESCRIPTOR:
@@ -1451,7 +1446,7 @@ class ZipFile:
         """Open the ZIP file with mode read 'r', write 'w', exclusive create
         'x', or append 'a'."""
         if mode not in ('r', 'w', 'x', 'a'):
-            raise BłądWartości("ZipFile requires mode 'r', 'w', 'x', or 'a'")
+            raise BłądWartości("ZipFile wymaga trybu 'r', 'w', 'x' lub 'a'")
 
         _check_compression(compression)
 
@@ -1471,7 +1466,7 @@ class ZipFile:
         # Check that we don't try to write with nonconforming codecs
         if self.metadata_encoding and mode != 'r':
             raise BłądWartości(
-                "metadata_encoding is only supported for reading files")
+                "metadata_encoding jest obsługiwane tylko do odczytu plików")
 
         # Check if we were passed a file-like object
         if jest_instancją(file, os.PathLike):
@@ -1535,7 +1530,7 @@ class ZipFile:
                     self._didModify = True
                     self.start_dir = self.fp.tell()
             else:
-                raise BłądWartości("Mode must be 'r', 'w', 'x', or 'a'")
+                raise BłądWartości("tryb musi wynosić 'r', 'w', 'x' lub 'a'")
         except:
             fp = self.fp
             self.fp = None
@@ -1568,9 +1563,9 @@ class ZipFile:
         try:
             endrec = _EndRecData(fp)
         except BłądSystemuOperacyjnego:
-            raise BadZipFile("File is not a zip file")
+            raise BadZipFile("plik nie jest plikiem zip")
         if not endrec:
-            raise BadZipFile("File is not a zip file")
+            raise BadZipFile("plik nie jest plikiem zip")
         if self.debug > 1:
             wyświetl(endrec)
         self._comment = endrec[_ECD_COMMENT]    # archive comment
@@ -1581,7 +1576,7 @@ class ZipFile:
         self.start_dir = offset_cd + concat
 
         if self.start_dir < 0:
-            raise BadZipFile("Bad offset for central directory")
+            raise BadZipFile("nieprawidłowe przesunięcie katalogu centralnego")
         fp.seek(self.start_dir, 0)
         size_cd = endrec[_ECD_SIZE]
         data = fp.read(size_cd)
@@ -1590,10 +1585,10 @@ class ZipFile:
         while total < size_cd:
             centdir = fp.read(sizeCentralDir)
             if długość(centdir) != sizeCentralDir:
-                raise BadZipFile("Truncated central directory")
+                raise BadZipFile("obcięty katalog centralny")
             centdir = struct.unpack(structCentralDir, centdir)
             if centdir[_CD_SIGNATURE] != stringCentralDir:
-                raise BadZipFile("Bad magic number for central directory")
+                raise BadZipFile("nieprawidłowa liczba magiczna katalogu centralnego")
             if self.debug > 2:
                 wyświetl(centdir)
             filename = fp.read(centdir[_CD_FILENAME_LENGTH])
@@ -1733,12 +1728,12 @@ class ZipFile:
         pass a ZipInfo instance for name, with zinfo.file_size set.
         """
         if mode not in {"r", "w"}:
-            raise BłądWartości('open() requires mode "r" or "w"')
+            raise BłądWartości('open() wymaga trybu "r" lub "w"')
         if pwd and (mode == "w"):
-            raise BłądWartości("pwd is only supported for reading files")
+            raise BłądWartości("pwd jest obsługiwane tylko do odczytu plików")
         if not self.fp:
             raise BłądWartości(
-                "Attempt to use ZIP archive that was already closed")
+                "podjęto próbę użycia archiwum ZIP, które zostało już zamknięte")
 
         # Make sure we have an info object
         if jest_instancją(name, ZipInfo):
@@ -1756,9 +1751,7 @@ class ZipFile:
             return self._open_to_write(zinfo, force_zip64=force_zip64)
 
         if self._writing:
-            raise BłądWartości("Can't read from the ZIP file while there "
-                    "is an open writing handle on it. "
-                    "Close the writing handle before trying to read.")
+            raise BłądWartości("nie można czytać z pliku ZIP, gdy ma na nim otwarty uchwyt zapisu. Zamknij uchwyt zapisu przed próbą odczytu.")
 
         # Open for reading:
         self._fileRefCnt += 1
@@ -1768,10 +1761,10 @@ class ZipFile:
             # Skip the file header:
             fheader = zef_file.read(sizeFileHeader)
             if długość(fheader) != sizeFileHeader:
-                raise BadZipFile("Truncated file header")
+                raise BadZipFile("obcięty nagłówek pliku")
             fheader = struct.unpack(structFileHeader, fheader)
             if fheader[_FH_SIGNATURE] != stringFileHeader:
-                raise BadZipFile("Bad magic number for file header")
+                raise BadZipFile("nieprawidłowa liczba magiczna nagłówka pliku")
 
             fname = zef_file.read(fheader[_FH_FILENAME_LENGTH])
             if fheader[_FH_EXTRA_FIELD_LENGTH]:
@@ -1779,11 +1772,11 @@ class ZipFile:
 
             if zinfo.flag_bits & _MASK_COMPRESSED_PATCH:
                 # Zip 2.7: compressed patched data
-                raise BłądNiezaimplementowania("compressed patched data (flag bit 5)")
+                raise BłądNiezaimplementowania("skompresowane łatanie danych (bit flagi 5)")
 
             if zinfo.flag_bits & _MASK_STRONG_ENCRYPTION:
                 # strong encryption
-                raise BłądNiezaimplementowania("strong encryption (flag bit 6)")
+                raise BłądNiezaimplementowania("silne szyfrowanie (bit flagi 6)")
 
             if fheader[_FH_GENERAL_PURPOSE_FLAG_BITS] & _MASK_UTF_FILENAME:
                 # UTF-8 filename
@@ -1837,13 +1830,10 @@ class ZipFile:
     def _open_to_write(self, zinfo, force_zip64=False):
         if force_zip64 and not self._allowZip64:
             raise BłądWartości(
-                "force_zip64 is True, but allowZip64 was False when opening "
-                "the ZIP file."
+                "force_zip64 wynosi True, ale allowZip64 wynosiło False podczas otwierania pliku ZIP."
             )
         if self._writing:
-            raise BłądWartości("Can't write to the ZIP file while there is "
-                             "another write handle open on it. "
-                             "Close the first handle before opening another.")
+            raise BłądWartości("nie można zapisać do pliku ZIP, gdy ma na nim otwarty inny uchwyt zapisu. Zamknij pierwszy uchwyt przed otwarciem kolejnego.")
 
         # Size and CRC are overwritten with correct data after processing the file
         zinfo.compress_size = 0
@@ -1864,7 +1854,7 @@ class ZipFile:
         # Compressed size can be larger than uncompressed size
         zip64 = force_zip64 or (zinfo.file_size * 1.05 > ZIP64_LIMIT)
         if not self._allowZip64 and zip64:
-            raise LargeZipFile("Filesize would require ZIP64 extensions")
+            raise LargeZipFile("rozmiar pliku wymagałby rozszerzeń ZIP64")
 
         if self._seekable:
             self.fp.seek(self.start_dir)
@@ -1959,7 +1949,7 @@ class ZipFile:
         if not arcname and not member.is_dir():
             if self._ignore_invalid_names:
                 return None
-            raise BłądWartości("Empty filename.")
+            raise BłądWartości("pusta nazwa pliku.")
 
         targetpath = os.path.join(targetpath, arcname)
         targetpath = os.path.normpath(targetpath)
@@ -1990,10 +1980,10 @@ class ZipFile:
             import warnings
             warnings.warn('Duplicate name: %r' % zinfo.filename, stacklevel=3)
         if self.mode not in ('w', 'x', 'a'):
-            raise BłądWartości("write() requires mode 'w', 'x', or 'a'")
+            raise BłądWartości("write() wymaga trybu 'w', 'x' lub 'a'")
         if not self.fp:
             raise BłądWartości(
-                "Attempt to write ZIP archive that was already closed")
+                "podjęto próbę zapisu do archiwum ZIP, które zostało już zamknięte")
         _check_compression(zinfo.compress_type)
         if not self._allowZip64:
             requires_zip64 = None
@@ -2013,10 +2003,10 @@ class ZipFile:
         arcname."""
         if not self.fp:
             raise BłądWartości(
-                "Attempt to write to ZIP archive that was already closed")
+                "podjęto próbę zapisu do archiwum ZIP, które zostało już zamknięte")
         if self._writing:
             raise BłądWartości(
-                "Can't write to ZIP archive while an open writing handle exists"
+                "nie można zapisywać do archiwum ZIP, gdy istnieje otwarty uchwyt zapisu"
             )
 
         zinfo = ZipInfo.from_file(filename, arcname,
@@ -2056,10 +2046,10 @@ class ZipFile:
 
         if not self.fp:
             raise BłądWartości(
-                "Attempt to write to ZIP archive that was already closed")
+                "podjęto próbę zapisu do archiwum ZIP, które zostało już zamknięte")
         if self._writing:
             raise BłądWartości(
-                "Can't write to ZIP archive while an open writing handle exists."
+                "nie można zapisywać do archiwum ZIP, gdy istnieje otwarty uchwyt zapisu."
             )
 
         if compress_type is not None:
@@ -2078,7 +2068,7 @@ class ZipFile:
         if jest_instancją(zinfo_or_directory_name, ZipInfo):
             zinfo = zinfo_or_directory_name
             if not zinfo.is_dir():
-                raise BłądWartości("The given ZipInfo does not describe a directory")
+                raise BłądWartości("podany ZipInfo nie opisuje katalogu")
         elif jest_instancją(zinfo_or_directory_name, tekst):
             directory_name = zinfo_or_directory_name
             if not directory_name.endswith("/"):
@@ -2090,15 +2080,15 @@ class ZipFile:
             zinfo.file_size = 0
             zinfo.external_attr |= 0x10
         else:
-            raise BłądTypu("Expected type str or ZipInfo")
+            raise BłądTypu("oczekiwano typu str lub ZipInfo")
 
         if not self.fp:
             raise BłądWartości(
-                "Attempt to write to ZIP archive that was already closed"
+                "podjęto próbę zapisu do archiwum ZIP, które zostało już zamknięte"
             )
         if self._writing:
             raise BłądWartości(
-                "Can't write to ZIP archive while an open writing handle exists."
+                "nie można zapisywać do archiwum ZIP, gdy istnieje otwarty uchwyt zapisu."
             )
 
         with self._lock:
@@ -2128,9 +2118,7 @@ class ZipFile:
             return
 
         if self._writing:
-            raise BłądWartości("Can't close the ZIP file while there is "
-                             "an open writing handle on it. "
-                             "Close the writing handle before closing the zip.")
+            raise BłądWartości("nie można zamknąć pliku ZIP, gdy ma na nim otwarty uchwyt zapisu. Zamknij uchwyt zapisu przed zamknięciem archiwum zip.")
 
         try:
             if self.mode in ('w', 'x', 'a') and self._didModify: # write ending records
@@ -2329,7 +2317,7 @@ class PyZipFile(ZipFile):
         else:
             if pathname[-3:] != ".py":
                 raise BłądWykonania(
-                    'Files added with writepy() must end with ".py"')
+                    'pliki dodane za pomocą writepy() muszą kończyć się na ".py"')
             arcname, bytecode = self._get_code(pathname[0:-3], basename)
             if self.debug:
                 wyświetl("Adding file", arcname)

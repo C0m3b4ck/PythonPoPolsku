@@ -86,7 +86,7 @@ class Translator:
         seps_pattern = rf'[{re.escape(self.seps)}]+'
         segments = re.split(seps_pattern, pattern)
         if którakolwiek('**' in segment and segment != '**' for segment in segments):
-            raise BłądWartości("** must appear alone in a path segment")
+            raise BłądWartości("** musi występować samodzielnie w segmencie ścieżki")
 
     def star_not_empty(self, pattern):
         """

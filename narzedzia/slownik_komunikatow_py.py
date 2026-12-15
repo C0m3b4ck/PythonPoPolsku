@@ -968,6 +968,135 @@ KOMUNIKATY = {
 
     # --- Lib/multiprocessing/util.py ---
     'Without object, exitpriority cannot be None': 'bez obiektu exitpriority nie może wynosić None',
+
+    # ============================================================
+    # FALA 6: zipfile + tarfile (Lib/zipfile/**, Lib/tarfile.py)
+    # Celowo POMINIĘTE (już polskie, fala 2 — wspólne matchingi):
+    # 'operacja we/wy na zamkniętym pliku.',
+    # 'strumień bazowy nie jest pozycjonowalny'.
+    # Celowo POMINIĘTE (stałe, nie komunikaty): tarfile.ENCODING =
+    # "utf-8".
+    # ============================================================
+
+    # --- Lib/zipfile/__init__.py ---
+    'Attempt to use ZIP archive that was already closed':
+        'podjęto próbę użycia archiwum ZIP, które zostało już zamknięte',
+    'Attempt to write ZIP archive that was already closed':
+        'podjęto próbę zapisu do archiwum ZIP, które zostało już zamknięte',
+    'Attempt to write to ZIP archive that was already closed':
+        'podjęto próbę zapisu do archiwum ZIP, które zostało już zamknięte',
+    'Bad magic number for central directory': 'nieprawidłowa liczba magiczna katalogu centralnego',
+    'Bad magic number for file header': 'nieprawidłowa liczba magiczna nagłówka pliku',
+    'Bad offset for central directory': 'nieprawidłowe przesunięcie katalogu centralnego',
+    "Can't close the ZIP file while there is an open writing handle on it. Close the writing handle before closing the zip.":
+        'nie można zamknąć pliku ZIP, gdy ma na nim otwarty uchwyt zapisu. Zamknij uchwyt zapisu przed zamknięciem archiwum zip.',
+    "Can't read from the ZIP file while there is an open writing handle on it. Close the writing handle before trying to read.":
+        'nie można czytać z pliku ZIP, gdy ma na nim otwarty uchwyt zapisu. Zamknij uchwyt zapisu przed próbą odczytu.',
+    "Can't reposition in the ZIP file while there is an open writing handle on it. Close the writing handle before trying to read.":
+        'nie można przestawiać pozycji w pliku ZIP, gdy ma na nim otwarty uchwyt zapisu. Zamknij uchwyt zapisu przed próbą odczytu.',
+    "Can't write to ZIP archive while an open writing handle exists":
+        'nie można zapisywać do archiwum ZIP, gdy istnieje otwarty uchwyt zapisu',
+    "Can't write to ZIP archive while an open writing handle exists.":
+        'nie można zapisywać do archiwum ZIP, gdy istnieje otwarty uchwyt zapisu.',
+    "Can't write to the ZIP file while there is another write handle open on it. Close the first handle before opening another.":
+        'nie można zapisać do pliku ZIP, gdy ma na nim otwarty inny uchwyt zapisu. Zamknij pierwszy uchwyt przed otwarciem kolejnego.',
+    'Compressed size too large, try using force_zip64': 'skompresowany rozmiar zbyt duży, użyj force_zip64',
+    'Compression requires the (missing) bz2 module': 'kompresja wymaga modułu bz2 (brak)',
+    'Compression requires the (missing) compression.zstd module':
+        'kompresja wymaga modułu compression.zstd (brak)',
+    'Compression requires the (missing) lzma module': 'kompresja wymaga modułu lzma (brak)',
+    'Compression requires the (missing) zlib module': 'kompresja wymaga modułu zlib (brak)',
+    'Corrupt unicode path extra field (0x7075)': 'uszkodzone dodatkowe pole unicode path (0x7075)',
+    'Corrupt unicode path extra field (0x7075): invalid utf-8 bytes':
+        'uszkodzone dodatkowe pole unicode path (0x7075): nieprawidłowe bajty utf-8',
+    'Corrupt zip64 end of central directory locator': 'uszkodzony lokalizator końca katalogu centralnego zip64',
+    'Corrupt zip64 end of central directory record': 'uszkodzony rekord końca katalogu centralnego zip64',
+    'Empty filename.': 'pusta nazwa pliku.',
+    'Expected type str or ZipInfo': 'oczekiwano typu str lub ZipInfo',
+    'File is not a zip file': 'plik nie jest plikiem zip',
+    'File size too large, try using force_zip64': 'rozmiar pliku zbyt duży, użyj force_zip64',
+    'Files added with writepy() must end with ".py"':
+        'pliki dodane za pomocą writepy() muszą kończyć się na ".py"',
+    'Filesize would require ZIP64 extensions': 'rozmiar pliku wymagałby rozszerzeń ZIP64',
+    "Mode must be 'r', 'w', 'x', or 'a'": "tryb musi wynosić 'r', 'w', 'x' lub 'a'",
+    'That compression method is not supported': 'ta metoda kompresji nie jest obsługiwana',
+    'The given ZipInfo does not describe a directory': 'podany ZipInfo nie opisuje katalogu',
+    'Truncated central directory': 'obcięty katalog centralny',
+    'Truncated file header': 'obcięty nagłówek pliku',
+    'Unknown I/O error': 'nieznany błąd we/wy',
+    'ZIP does not support timestamps before 1980': 'ZIP nie obsługuje sygnatur czasu przed 1980 rokiem',
+    'Zip64 end of central directory record not found':
+        'nie znaleziono rekordu końca katalogu centralnego Zip64',
+    "ZipFile requires mode 'r', 'w', 'x', or 'a'": "ZipFile wymaga trybu 'r', 'w', 'x' lub 'a'",
+    'compressed patched data (flag bit 5)': 'skompresowane łatanie danych (bit flagi 5)',
+    'force_zip64 is True, but allowZip64 was False when opening the ZIP file.':
+        'force_zip64 wynosi True, ale allowZip64 wynosiło False podczas otwierania pliku ZIP.',
+    'metadata_encoding is only supported for reading files':
+        'metadata_encoding jest obsługiwane tylko do odczytu plików',
+    'open() requires mode "r" or "w"': 'open() wymaga trybu "r" lub "w"',
+    'pwd is only supported for reading files': 'pwd jest obsługiwane tylko do odczytu plików',
+    'read from closed file.': 'odczyt z zamkniętego pliku.',
+    'seek on closed file.': 'pozycjonowanie w zamkniętym pliku.',
+    'strong encryption (flag bit 6)': 'silne szyfrowanie (bit flagi 6)',
+    'tell on closed file.': 'tell na zamkniętym pliku.',
+    'whence must be os.SEEK_SET (0), os.SEEK_CUR (1), or os.SEEK_END (2)':
+        'whence musi wynosić os.SEEK_SET (0), os.SEEK_CUR (1) lub os.SEEK_END (2)',
+    "write() requires mode 'w', 'x', or 'a'": "write() wymaga trybu 'w', 'x' lub 'a'",
+    'zipfiles that span multiple disks are not supported':
+        'zipfiles rozłożone na wiele dysków nie są obsługiwane',
+
+    # --- Lib/zipfile/_path/__init__.py ---
+    "Can't listdir a file": 'nie można wykonać listdir na pliku',
+    'encoding args invalid for binary operation': 'argumenty encoding nieprawidłowe dla operacji binarnej',
+
+    # --- Lib/zipfile/_path/glob.py ---
+    '** must appear alone in a path segment': '** musi występować samodzielnie w segmencie ścieżki',
+
+    # --- Lib/tarfile.py ---
+    'Invalid argument': 'nieprawidłowy argument',
+    'TarInfo.type must not be None': 'TarInfo.type nie może wynosić None',
+    'bad checksum': 'nieprawidłowa suma kontrolna',
+    'bz2 module is not available': 'moduł bz2 nie jest dostępny',
+    'cannot extract (sym)link as file object': 'nie można wypakować (sym)linku jako obiektu pliku',
+    'compression.zstd module is not available': 'moduł compression.zstd nie jest dostępny',
+    'compresslevel is only valid for w|gz and w|bz2 modes':
+        'compresslevel jest prawidłowe tylko w trybach w|gz i w|bz2',
+    'could not change mode': 'nie udało się zmienić trybu',
+    'could not change modification time': 'nie udało się zmienić czasu modyfikacji',
+    'could not change owner': 'nie udało się zmienić właściciela',
+    'empty file': 'pusty plik',
+    'empty header': 'pusty nagłówek',
+    'end of file header': 'nagłówek końca pliku',
+    'fifo not supported by system': 'fifo nie jest obsługiwany przez system',
+    'fileobj not provided for non zero-size regular file':
+        'nie podano fileobj dla zwykłego pliku o niezerowym rozmiarze',
+    'gzip module is not available': 'moduł gzip nie jest dostępny',
+    'invalid compressed data': 'nieprawidłowe skompresowane dane',
+    'invalid format': 'nieprawidłowy format',
+    'invalid header': 'nieprawidłowy nagłówek',
+    'invalid offset': 'nieprawidłowe przesunięcie',
+    'linkname is too long': 'nazwa linku zbyt długa',
+    'lzma module is not available': 'moduł lzma nie jest dostępny',
+    'metadata cannot contain None': 'metadata nie może zawierać None',
+    "mode must be 'r' or 'w'": "tryb musi wynosić 'r' lub 'w'",
+    "mode must be 'r', 'a', 'w' or 'x'": "tryb musi wynosić 'r', 'a', 'w' lub 'x'",
+    "mode must be 'r', 'w' or 'x'": "tryb musi wynosić 'r', 'w' lub 'x'",
+    'name is too long': 'nazwa zbyt długa',
+    'not a bzip2 file': 'to nie jest plik bzip2',
+    'not a gzip file': 'to nie jest plik gzip',
+    'not a zstd file': 'to nie jest plik zstd',
+    'not an lzma file': 'to nie jest plik lzma',
+    'nothing to open': 'nie ma nic do otwarcia',
+    'overflow in number field': 'przepełnienie w polu liczbowym',
+    'preset is only valid for w|xz mode': 'preset jest prawidłowe tylko w trybie w|xz',
+    'seeking backwards is not allowed': 'pozycjonowanie w tył nie jest dozwolone',
+    'special devices not supported by system': 'urządzenia specjalne nie są obsługiwane przez system',
+    'truncated header': 'obcięty nagłówek',
+    'unable to resolve link inside archive': 'nie można rozwiązać linku wewnątrz archiwum',
+    'undiscernible mode': 'nieczytelny tryb',
+    'unexpected end of data': 'nieoczekiwany koniec danych',
+    'unsupported compression method': 'nieobsługiwana metoda kompresji',
+    'zlib module is not available': 'moduł zlib nie jest dostępny',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

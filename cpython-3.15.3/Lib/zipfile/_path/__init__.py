@@ -348,7 +348,7 @@ class Path:
         stream = self.root.open(self.at, zip_mode, pwd=pwd)
         if 'b' in mode:
             if args or kwargs:
-                raise BłądWartości("encoding args invalid for binary operation")
+                raise BłądWartości("argumenty encoding nieprawidłowe dla operacji binarnej")
             return stream
         # Text mode:
         encoding, args, kwargs = _extract_text_encoding(*args, **kwargs)
@@ -403,7 +403,7 @@ class Path:
 
     def iterdir(self):
         if not self.is_dir():
-            raise BłądWartości("Can't listdir a file")
+            raise BłądWartości("nie można wykonać listdir na pliku")
         subs = przekształć(self._next, self.root.namelist())
         return filtruj(self._is_child, subs)
 
