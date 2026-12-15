@@ -163,7 +163,7 @@ class FlowControlMixin(protocols.Protocol):
 
     async def _drain_helper(self):
         if self._connection_lost:
-            raise BłądZerwanegoPołączenia('Connection lost')
+            raise BłądZerwanegoPołączenia('połączenie utracone')
         if not self._paused:
             return
         waiter = self._loop.create_future()
@@ -429,7 +429,7 @@ class StreamReader:
         # it also doubles as half the buffer limit.
 
         if limit <= 0:
-            raise BłądWartości('Limit cannot be <= 0')
+            raise BłądWartości('limit nie może wynosić <= 0')
 
         self._limit = limit
         if loop is None:
@@ -618,11 +618,11 @@ class StreamReader:
         else:
             separator = [separator]
         if not separator:
-            raise BłądWartości('Separator should contain at least one element')
+            raise BłądWartości('separator powinien zawierać co najmniej jeden element')
         min_seplen = długość(separator[0])
         max_seplen = długość(separator[-1])
         if min_seplen == 0:
-            raise BłądWartości('Separator should be at least one-byte string')
+            raise BłądWartości('separator powinien być co najmniej jedno-bajtowym łańcuchem')
 
         if self._exception is not None:
             raise self._exception
@@ -676,7 +676,7 @@ class StreamReader:
                 offset = maksimum(0, buflen + 1 - max_seplen)
                 if offset > self._limit:
                     raise exceptions.LimitOverrunError(
-                        'Separator is not found, and chunk exceed the limit',
+                        'nie znaleziono separatora, a fragment przekracza limit',
                         offset)
 
             # Complete message (with full separator) may be present in buffer
@@ -692,7 +692,7 @@ class StreamReader:
 
         if match_start > self._limit:
             raise exceptions.LimitOverrunError(
-                'Separator is found, but chunk is longer than limit', match_start)
+                'znaleziono separator, ale fragment jest dłuższy niż limit', match_start)
 
         chunk = self._buffer.take_bytes(match_end)
         self._maybe_resume_transport()
@@ -761,7 +761,7 @@ class StreamReader:
         needed.
         """
         if n < 0:
-            raise BłądWartości('readexactly size can not be less than zero')
+            raise BłądWartości('rozmiar readexactly nie może być mniejszy niż zero')
 
         if self._exception is not None:
             raise self._exception

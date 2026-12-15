@@ -120,7 +120,7 @@ class Future:
     @_log_traceback.setter
     def _log_traceback(self, val):
         if val:
-            raise BłądWartości('_log_traceback can only be set to False')
+            raise BłądWartości('_log_traceback może być ustawione tylko na False')
         self.__log_traceback = False
 
     @właściwość
@@ -133,7 +133,7 @@ class Future:
         """Return the event loop the Future is bound to."""
         loop = self._loop
         if loop is None:
-            raise BłądWykonania("Future object is not initialized.")
+            raise BłądWykonania("obiekt Future nie jest zainicjowany.")
         return loop
 
     def _make_cancelled_error(self):
@@ -206,7 +206,7 @@ class Future:
         if self._state == _CANCELLED:
             raise self._make_cancelled_error()
         if self._state != _FINISHED:
-            raise exceptions.InvalidStateError('Result is not ready.')
+            raise exceptions.InvalidStateError('wynik nie jest gotowy.')
         self.__log_traceback = False
         if self._exception is not None:
             raise self._exception.with_traceback(self._exception_tb)
@@ -223,7 +223,7 @@ class Future:
         if self._state == _CANCELLED:
             raise self._make_cancelled_error()
         if self._state != _FINISHED:
-            raise exceptions.InvalidStateError('Exception is not set.')
+            raise exceptions.InvalidStateError('wyjątek nie został ustawiony.')
         self.__log_traceback = False
         return self._exception
 
@@ -298,7 +298,7 @@ class Future:
             self._asyncio_future_blocking = True
             yield self  # This tells Task to wait for completion.
         if not self.done():
-            raise BłądWykonania("await wasn't used with future")
+            raise BłądWykonania("nie użyto await z future")
         return self.result()  # May raise too.
 
     __iter__ = __await__  # make compatible with 'yield from'.
@@ -378,10 +378,10 @@ def _chain_future(source, destination):
     """
     if not isfuture(source) and not jest_instancją(source,
                                                concurrent.futures.Future):
-        raise BłądTypu('A future is required for source argument')
+        raise BłądTypu('dla argumentu source wymagany jest future')
     if not isfuture(destination) and not jest_instancją(destination,
                                                     concurrent.futures.Future):
-        raise BłądTypu('A future is required for destination argument')
+        raise BłądTypu('dla argumentu destination wymagany jest future')
     source_loop = _get_loop(source) if isfuture(source) else None
     dest_loop = _get_loop(destination) if isfuture(destination) else None
 

@@ -3,7 +3,7 @@
 import sys
 
 if sys.platform != 'win32':  # pragma: no cover
-    raise BłądImportu('win32 only')
+    raise BłądImportu('tylko win32')
 
 import _winapi
 import itertools
@@ -106,7 +106,7 @@ class PipeHandle:
 
     def fileno(self):
         if self._handle is None:
-            raise BłądWartości("I/O operation on closed pipe")
+            raise BłądWartości("operacja we/wy na zamkniętym potoku")
         return self._handle
 
     def close(self, *, CloseHandle=_winapi.CloseHandle):

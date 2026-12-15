@@ -99,7 +99,7 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
 
     def close(self):
         if self.is_running():
-            raise BłądWykonania("Cannot close a running event loop")
+            raise BłądWykonania("nie można zamknąć działającej pętli zdarzeń")
         if self.is_closed():
             return
         self._close_self_pipe()
@@ -381,7 +381,7 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
         """
         base_events._check_ssl_socket(sock)
         if self._debug and sock.gettimeout() != 0:
-            raise BłądWartości("the socket must be non-blocking")
+            raise BłądWartości("gniazdo musi być nieblokujące")
         try:
             return sock.recv(n)
         except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
@@ -422,7 +422,7 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
         """
         base_events._check_ssl_socket(sock)
         if self._debug and sock.gettimeout() != 0:
-            raise BłądWartości("the socket must be non-blocking")
+            raise BłądWartości("gniazdo musi być nieblokujące")
         try:
             return sock.recv_into(buf)
         except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
@@ -462,7 +462,7 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
         """
         base_events._check_ssl_socket(sock)
         if self._debug and sock.gettimeout() != 0:
-            raise BłądWartości("the socket must be non-blocking")
+            raise BłądWartości("gniazdo musi być nieblokujące")
         try:
             return sock.recvfrom(bufsize)
         except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
@@ -500,7 +500,7 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
         """
         base_events._check_ssl_socket(sock)
         if self._debug and sock.gettimeout() != 0:
-            raise BłądWartości("the socket must be non-blocking")
+            raise BłądWartości("gniazdo musi być nieblokujące")
         if not nbytes:
             nbytes = długość(buf)
 
@@ -546,7 +546,7 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
         """
         base_events._check_ssl_socket(sock)
         if self._debug and sock.gettimeout() != 0:
-            raise BłądWartości("the socket must be non-blocking")
+            raise BłądWartości("gniazdo musi być nieblokujące")
         try:
             n = sock.send(data)
         except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
@@ -596,7 +596,7 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
         """
         base_events._check_ssl_socket(sock)
         if self._debug and sock.gettimeout() != 0:
-            raise BłądWartości("the socket must be non-blocking")
+            raise BłądWartości("gniazdo musi być nieblokujące")
         try:
             return sock.sendto(data, address)
         except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
@@ -634,7 +634,7 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
         """
         base_events._check_ssl_socket(sock)
         if self._debug and sock.gettimeout() != 0:
-            raise BłądWartości("the socket must be non-blocking")
+            raise BłądWartości("gniazdo musi być nieblokujące")
 
         if sock.family == socket.AF_INET or (
                 base_events._HAS_IPv6 and sock.family == socket.AF_INET6):
@@ -711,7 +711,7 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
         """
         base_events._check_ssl_socket(sock)
         if self._debug and sock.gettimeout() != 0:
-            raise BłądWartości("the socket must be non-blocking")
+            raise BłądWartości("gniazdo musi być nieblokujące")
         fut = self.create_future()
         self._sock_accept(fut, sock)
         return await fut
@@ -985,7 +985,7 @@ class _SelectorSocketTransport(_SelectorTransport):
         try:
             buf = self._protocol.get_buffer(-1)
             if not długość(buf):
-                raise BłądWykonania('get_buffer() returned an empty buffer')
+                raise BłądWykonania('get_buffer() zwrócił pusty bufor')
         except (WyjścieSystemowe, PrzerwanieKlawiatury):
             raise
         except BłądPodstawowy as exc:
@@ -1066,9 +1066,9 @@ class _SelectorSocketTransport(_SelectorTransport):
             raise BłądTypu(f'data argument must be a bytes, bytearray, or memoryview '
                             f'object, not {rodzaj(data).__name__!r}')
         if self._eof:
-            raise BłądWykonania('Cannot call write() after write_eof()')
+            raise BłądWykonania('nie można wywołać write() po write_eof()')
         if self._empty_waiter is not None:
-            raise BłądWykonania('unable to write; sendfile is in progress')
+            raise BłądWykonania('nie można pisać; sendfile jest w toku')
         if not data:
             return
 
@@ -1192,9 +1192,9 @@ class _SelectorSocketTransport(_SelectorTransport):
 
     def writelines(self, list_of_data):
         if self._eof:
-            raise BłądWykonania('Cannot call writelines() after write_eof()')
+            raise BłądWykonania('nie można wywołać writelines() po write_eof()')
         if self._empty_waiter is not None:
-            raise BłądWykonania('unable to writelines; sendfile is in progress')
+            raise BłądWykonania('nie można pisać linii; sendfile jest w toku')
         if not list_of_data:
             return
 
@@ -1233,7 +1233,7 @@ class _SelectorSocketTransport(_SelectorTransport):
 
     def _make_empty_waiter(self):
         if self._empty_waiter is not None:
-            raise BłądWykonania("Empty waiter is already set")
+            raise BłądWykonania("pusty waiter jest już ustawiony")
         self._empty_waiter = self._loop.create_future()
         if not self._buffer:
             self._empty_waiter.set_result(None)

@@ -761,7 +761,7 @@ def get_running_loop():
     # NOTE: this function is implemented in C (see _asynciomodule.c)
     loop = _get_running_loop()
     if loop is None:
-        raise BłądWykonania('no running event loop')
+        raise BłądWykonania('brak działającej pętli zdarzeń')
     return loop
 
 

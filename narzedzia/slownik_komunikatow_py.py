@@ -508,6 +508,203 @@ KOMUNIKATY = {
     'Unterminated string': 'niezamknięty łańcuch',
     'parse_float must not return dicts or lists':
         'parse_float nie może zwracać słowników ani list',
+
+    # =========================== FALA 3 ===========================
+    # asyncio — komunikaty pętli zdarzeń, transportów i synchronizacji.
+    # Wykluczone (nie są komunikatami — to wartości stanów maszyn):
+    #   base_futures: 'PENDING'/'CANCELLED'/'FINISHED',
+    #   locks: 'filling'/'draining'/'resetting'/'broken',
+    #   runners: 'created'/'initialized'/'closed',
+    #   timeouts: 'created'/'active'/'expiring'/'expired'/'finished',
+    #   sslproto: 'STATE_*'/'DO_HANDSHAKE'/'FLUSHING'/'SHUTDOWN'/
+    #             'WRAPPED'/'UNWRAPPED'.
+
+    # --- Lib/asyncio/base_events.py ---
+    '2-tuple is expected': 'oczekiwano 2-elementowej krotki',
+    'Cannot close a running event loop': 'nie można zamknąć działającej pętli zdarzeń',
+    'Cannot run the event loop while another loop is running':
+        'nie można uruchomić pętli zdarzeń, gdy inna pętla już działa',
+    'Connection closed by peer': 'połączenie zamknięte przez drugą stronę',
+    'Event loop is closed': 'pętla zdarzeń jest zamknięta',
+    'Event loop stopped before Future completed.':
+        'pętla zdarzeń zatrzymała się przed ukończeniem Future.',
+    'Executor shutdown has been called': 'wywołano shutdown executora',
+    'Invalid state: connection should have been established already.':
+        'nieprawidłowy stan: połączenie powinno zostać już nawiązane.',
+    'Invalid state: reading should be paused': 'nieprawidłowy stan: odczyt powinien być wstrzymany',
+    'Neither host/port nor sock were specified': 'nie określono ani host/port, ani sock',
+    'Non-thread-safe operation invoked on an event loop other than the current one':
+        'wywołano operację niebezpieczną wątkowo na innej pętli zdarzeń niż bieżąca',
+    'Python ssl module is not available': 'moduł ssl Pythona nie jest dostępny',
+    'Socket cannot be of type SSLSocket': 'gniazdo nie może być typu SSLSocket',
+    'This event loop is already running': 'ta pętla zdarzeń już działa',
+    'Transport is closing': 'transport jest zamykany',
+    'You must set server_hostname when using ssl without a host':
+        'należy ustawić server_hostname przy używaniu ssl bez hosta',
+    'bufsize must be 0': 'bufsize musi wynosić 0',
+    'can not get address information': 'nie można uzyskać informacji o adresie',
+    'cmd must be a string': 'cmd musi być łańcuchem',
+    'delay must not be None': 'delay nie może być None',
+    'encoding must be None': 'encoding musi być None',
+    'errors must be None': 'errors musi być None',
+    'executor must be ThreadPoolExecutor instance':
+        'executor musi być instancją ThreadPoolExecutor',
+    'getaddrinfo() returned empty list': 'getaddrinfo() zwróciła pustą listę',
+    'host and port was not specified and no sock specified':
+        'nie określono host i port oraz nie podano sock',
+    'host/port and sock can not be specified at the same time':
+        'nie można określić host/port i sock jednocześnie',
+    'reuse_port not supported by socket module':
+        'reuse_port nie jest obsługiwany przez moduł socket',
+    'reuse_port not supported by socket module, SO_REUSEPORT defined but not implemented.':
+        'reuse_port nie jest obsługiwany przez moduł socket, SO_REUSEPORT jest zdefiniowany, ale niezaimplementowany.',
+    'sendfile syscall is not supported': 'wywołanie systemowe sendfile nie jest obsługiwane',
+    'server_hostname is only meaningful with ssl': 'server_hostname ma znaczenie tylko z ssl',
+    'shell must be False': 'shell musi być False',
+    'shell must be True': 'shell musi być True',
+    'ssl argument must be an SSLContext or None': 'argument ssl musi być SSLContext lub None',
+    'ssl_handshake_timeout is only meaningful with ssl':
+        'ssl_handshake_timeout ma znaczenie tylko z ssl',
+    'ssl_shutdown_timeout is only meaningful with ssl':
+        'ssl_shutdown_timeout ma znaczenie tylko z ssl',
+    'string is expected': 'oczekiwano łańcucha',
+    'task factory must be a callable or None': 'task factory musi być wywoływalna lub None',
+    'text must be False': 'text musi być False',
+    'the socket must be non-blocking': 'gniazdo musi być nieblokujące',
+    'transport should be _FlowControlMixin instance':
+        'transport powinien być instancją _FlowControlMixin',
+    'unexpected address family': 'nieoczekiwana rodzina adresów',
+    'universal_newlines must be False': 'universal_newlines musi być False',
+    'when cannot be None': 'when nie może być None',
+
+    # --- Lib/asyncio/events.py ---
+    'no running event loop': 'brak działającej pętli zdarzeń',
+
+    # --- Lib/asyncio/futures.py ---
+    'A future is required for destination argument':
+        'dla argumentu destination wymagany jest future',
+    'A future is required for source argument': 'dla argumentu source wymagany jest future',
+    'Exception is not set.': 'wyjątek nie został ustawiony.',
+    'Future object is not initialized.': 'obiekt Future nie jest zainicjowany.',
+    'Result is not ready.': 'wynik nie jest gotowy.',
+    '_log_traceback can only be set to False': '_log_traceback może być ustawione tylko na False',
+    "await wasn't used with future": 'nie użyto await z future',
+
+    # --- Lib/asyncio/graph.py ---
+    'capture_call_graph() is called outside of a running event loop and no *future* to introspect was provided':
+        'capture_call_graph() wywołano poza działającą pętlą zdarzeń i nie podano *future* do zbadania',
+
+    # --- Lib/asyncio/locks.py ---
+    'Abort or reset of barrier': 'bariera przerwana lub zresetowana',
+    'Barrier aborted': 'bariera przerwana',
+    'BoundedSemaphore released too many times': 'BoundedSemaphore zwolniony zbyt wiele razy',
+    'Lock is not acquired.': 'blokada nie została zdobyta.',
+    'Semaphore initial value must be >= 0': 'wartość początkowa Semaphore musi wynosić >= 0',
+
+    # --- Lib/asyncio/proactor_events.py / selector_events.py ---
+    'Empty waiter is already set': 'pusty waiter jest już ustawiony',
+    'not a regular file': 'nie jest zwykłym plikiem',
+    'unable to write; sendfile is in progress': 'nie można pisać; sendfile jest w toku',
+    'write_eof() already called': 'write_eof() już wywołane',
+
+    # --- Lib/asyncio/protocols.py / selector_events.py ---
+    'get_buffer() returned an empty buffer': 'get_buffer() zwrócił pusty bufor',
+
+    # --- Lib/asyncio/queues.py ---
+    'task_done() called too many times': 'task_done() wywołane zbyt wiele razy',
+
+    # --- Lib/asyncio/runners.py / tasks.py ---
+    'An asyncio.Future, a coroutine or an awaitable is required':
+        'wymagany jest asyncio.Future, korutyna lub awaitable',
+    'Runner is closed': 'Runner jest zamknięty',
+    'Runner.run() cannot be called from a running event loop':
+        'nie można wywołać Runner.run() z działającej pętli zdarzeń',
+    'asyncio.run() cannot be called from a running event loop':
+        'nie można wywołać asyncio.run() z działającej pętli zdarzeń',
+
+    # --- Lib/asyncio/selector_events.py ---
+    'Cannot call write() after write_eof()': 'nie można wywołać write() po write_eof()',
+    'Cannot call writelines() after write_eof()': 'nie można wywołać writelines() po write_eof()',
+    'unable to writelines; sendfile is in progress':
+        'nie można pisać linii; sendfile jest w toku',
+
+    # --- Lib/asyncio/sslproto.py ---
+    'Creating _SSLProtocolTransport twice': 'dwukrotne tworzenie _SSLProtocolTransport',
+    'Server side SSL needs a valid SSLContext':
+        'SSL po stronie serwera wymaga prawidłowego SSLContext',
+    'stdlib ssl module not available': 'moduł ssl biblioteki standardowej nie jest dostępny',
+
+    # --- Lib/asyncio/staggered.py ---
+    'staggered race failed': 'staggered race nie powiódł się',
+
+    # --- Lib/asyncio/streams.py ---
+    'Connection lost': 'połączenie utracone',
+    'Limit cannot be <= 0': 'limit nie może wynosić <= 0',
+    'Separator is found, but chunk is longer than limit':
+        'znaleziono separator, ale fragment jest dłuższy niż limit',
+    'Separator is not found, and chunk exceed the limit':
+        'nie znaleziono separatora, a fragment przekracza limit',
+    'Separator should be at least one-byte string':
+        'separator powinien być co najmniej jedno-bajtowym łańcuchem',
+    'Separator should contain at least one element':
+        'separator powinien zawierać co najmniej jeden element',
+    'readexactly size can not be less than zero':
+        'rozmiar readexactly nie może być mniejszy niż zero',
+
+    # --- Lib/asyncio/taskgroups.py ---
+    'unhandled errors in a TaskGroup': 'nieobsłużone błędy w TaskGroup',
+
+    # --- Lib/asyncio/tasks.py ---
+    'A coroutine object is required': 'wymagany jest obiekt korutyny',
+    'Invalid delay: NaN (not a number)': 'nieprawidłowe opóźnienie: NaN (nie liczba)',
+    'Passing coroutines is forbidden, use tasks explicitly.':
+        'przekazywanie korutyn jest zabronione, użyj jawnie obiektów Task',
+    'Set of Tasks/Futures is empty.': 'zbiór Tasków/Futures jest pusty.',
+    'Task does not support set_exception operation':
+        'Task nie obsługuje operacji set_exception',
+    'Task does not support set_result operation':
+        'Task nie obsługuje operacji set_result',
+    'The future belongs to a different loop than the one specified as the loop argument':
+        'future należy do innej pętli niż ta określona jako argument loop',
+
+    # --- Lib/asyncio/timeouts.py ---
+    'Timeout has already been entered': 'Timeout został już otwarty',
+    'Timeout has not been entered': 'Timeout nie został otwarty',
+    'Timeout should be used inside a task': 'Timeout powinien być używany wewnątrz Taska',
+
+    # --- Lib/asyncio/trsock.py ---
+    'Cannot serialize asyncio.TransportSocket object':
+        'nie można serializować obiektu asyncio.TransportSocket',
+    'setblocking(): transport sockets cannot be blocking':
+        'setblocking(): gniazda transportowe nie mogą być blokujące',
+    'settimeout(): only 0 timeout is allowed on transport sockets':
+        'settimeout(): na gniazdach transportowych dozwolony jest tylko timeout 0',
+
+    # --- Lib/asyncio/unix_events.py ---
+    'Pipe transport is for pipes/sockets only.':
+        'transport potokowy jest wyłącznie dla potoków/gniazd.',
+    'Pipe transport is only for pipes, sockets and character devices':
+        'transport potokowy jest tylko dla potoków, gniazd i urządzeń znakowych',
+    'Signals are not really supported on Windows':
+        'sygnały nie są w pełni obsługiwane na Windows',
+    'coroutines cannot be used with add_signal_handler()':
+        'korutyny nie można używać z add_signal_handler()',
+    'no path and sock were specified': 'nie określono path ani sock',
+    'os.sendfile() is not available': 'os.sendfile() nie jest dostępny',
+    'path and sock can not be specified at the same time':
+        'nie można określić path i sock jednocześnie',
+    'path was not specified, and no sock specified':
+        'nie określono path oraz nie podano sock',
+    'you have to pass server_hostname when using ssl':
+        'należy przekazać server_hostname przy używaniu ssl',
+
+    # --- Lib/asyncio/windows_events.py / windows_utils.py ---
+    'IocpProactor is closed': 'IocpProactor jest zamknięty',
+    '_WaitCancelFuture must not be cancelled': '_WaitCancelFuture nie może zostać anulowany',
+    'negative timeout': 'ujemny czas oczekiwania',
+    'timeout too big': 'zbyt duży czas oczekiwania',
+    'win32 only': 'tylko win32',
+    'I/O operation on closed pipe': 'operacja we/wy na zamkniętym potoku',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

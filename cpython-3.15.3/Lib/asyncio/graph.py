@@ -135,8 +135,7 @@ def capture_call_graph(
     else:
         if loop is None:
             raise BłądWykonania(
-                'capture_call_graph() is called outside of a running '
-                'event loop and no *future* to introspect was provided')
+                'capture_call_graph() wywołano poza działającą pętlą zdarzeń i nie podano *future* do zbadania')
         future = tasks.current_task(loop=loop)
 
     if future is None:

@@ -170,7 +170,7 @@ async def staggered_race(coro_fns, delay, *, loop=None):
         if __debug__ and unhandled_exceptions:
             # If run_one_coro raises an unhandled exception, it's probably a
             # programming error, and I want to see it.
-            raise GrupaWyjątków("staggered race failed", unhandled_exceptions)
+            raise GrupaWyjątków("staggered race nie powiódł się", unhandled_exceptions)
         if propagate_cancellation_error is not None:
             raise propagate_cancellation_error
         return winner_result, winner_index, exceptions

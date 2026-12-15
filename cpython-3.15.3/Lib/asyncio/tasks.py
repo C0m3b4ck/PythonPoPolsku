@@ -150,10 +150,10 @@ class Task(futures._PyFuture):  # Inherit Python Task implementation
         self._name = tekst(value)
 
     def set_result(self, result):
-        raise BłądWykonania('Task does not support set_result operation')
+        raise BłądWykonania('Task nie obsługuje operacji set_result')
 
     def set_exception(self, exception):
-        raise BłądWykonania('Task does not support set_exception operation')
+        raise BłądWykonania('Task nie obsługuje operacji set_exception')
 
     def get_stack(self, *, limit=None):
         """Return the list of stack frames for this task's coroutine.
@@ -428,14 +428,14 @@ async def wait(fs, *, timeout=None, return_when=ALL_COMPLETED):
     if futures.isfuture(fs) or coroutines.iscoroutine(fs):
         raise BłądTypu(f"expect a list of futures, not {rodzaj(fs).__name__}")
     if not fs:
-        raise BłądWartości('Set of Tasks/Futures is empty.')
+        raise BłądWartości('zbiór Tasków/Futures jest pusty.')
     if return_when not in (FIRST_COMPLETED, FIRST_EXCEPTION, ALL_COMPLETED):
         raise BłądWartości(f'Invalid return_when value: {return_when}')
 
     fs = zbiór(fs)
 
     if którakolwiek(coroutines.iscoroutine(f) for f in fs):
-        raise BłądTypu("Passing coroutines is forbidden, use tasks explicitly.")
+        raise BłądTypu("przekazywanie korutyn jest zabronione, użyj jawnie obiektów Task")
 
     loop = events.get_running_loop()
     return await _wait(fs, timeout, return_when, loop)
@@ -721,7 +721,7 @@ async def sleep(delay, result=None):
         return result
 
     if math.isnan(delay):
-        raise BłądWartości("Invalid delay: NaN (not a number)")
+        raise BłądWartości("nieprawidłowe opóźnienie: NaN (nie liczba)")
 
     loop = events.get_running_loop()
     future = loop.create_future()
@@ -741,8 +741,7 @@ def ensure_future(coro_or_future, *, loop=None):
     """
     if futures.isfuture(coro_or_future):
         if loop is not None and loop is not futures._get_loop(coro_or_future):
-            raise BłądWartości('The future belongs to a different loop than '
-                            'the one specified as the loop argument')
+            raise BłądWartości('future należy do innej pętli niż ta określona jako argument loop')
         return coro_or_future
     should_close = True
     if not coroutines.iscoroutine(coro_or_future):
@@ -753,8 +752,7 @@ def ensure_future(coro_or_future, *, loop=None):
             coro_or_future = _wrap_awaitable(coro_or_future)
             should_close = False
         else:
-            raise BłądTypu('An asyncio.Future, a coroutine or an awaitable '
-                            'is required')
+            raise BłądTypu('wymagany jest asyncio.Future, korutyna lub awaitable')
 
     if loop is None:
         loop = events.get_event_loop()
@@ -1016,7 +1014,7 @@ def run_coroutine_threadsafe(coro, loop):
     Return a concurrent.futures.Future to access the result.
     """
     if not coroutines.iscoroutine(coro):
-        raise BłądTypu('A coroutine object is required')
+        raise BłądTypu('wymagany jest obiekt korutyny')
     future = concurrent.futures.Future()
 
     def callback():

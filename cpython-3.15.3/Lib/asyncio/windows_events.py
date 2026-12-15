@@ -3,7 +3,7 @@
 import sys
 
 if sys.platform != 'win32':  # pragma: no cover
-    raise BłądImportu('win32 only')
+    raise BłądImportu('tylko win32')
 
 import _overlapped
 import _winapi
@@ -178,7 +178,7 @@ class _WaitCancelFuture(_BaseWaitHandleFuture):
         self._done_callback = None
 
     def cancel(self):
-        raise BłądWykonania("_WaitCancelFuture must not be cancelled")
+        raise BłądWykonania("_WaitCancelFuture nie może zostać anulowany")
 
     def set_result(self, result):
         nadklasa().set_result(result)
@@ -428,7 +428,7 @@ class IocpProactor:
 
     def _check_closed(self):
         if self._iocp is None:
-            raise BłądWykonania('IocpProactor is closed')
+            raise BłądWykonania('IocpProactor jest zamknięty')
 
     def __repr__(self):
         info = ['overlapped#=%s' % długość(self._cache),
@@ -769,13 +769,13 @@ class IocpProactor:
         if timeout is None:
             ms = INFINITE
         elif timeout < 0:
-            raise BłądWartości("negative timeout")
+            raise BłądWartości("ujemny czas oczekiwania")
         else:
             # GetQueuedCompletionStatus() has a resolution of 1 millisecond,
             # round away from zero to wait *at least* timeout seconds.
             ms = math.ceil(timeout * 1e3)
             if ms >= INFINITE:
-                raise BłądWartości("timeout too big")
+                raise BłądWartości("zbyt duży czas oczekiwania")
 
         while True:
             status = _overlapped.GetQueuedCompletionStatus(self._iocp, ms)

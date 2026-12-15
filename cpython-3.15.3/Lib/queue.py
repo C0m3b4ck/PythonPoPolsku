@@ -87,7 +87,7 @@ class Queue:
             unfinished = self.unfinished_tasks - 1
             if unfinished <= 0:
                 if unfinished < 0:
-                    raise BłądWartości('task_done() called too many times')
+                    raise BłądWartości('task_done() wywołane zbyt wiele razy')
                 self.all_tasks_done.notify_all()
             self.unfinished_tasks = unfinished
 

@@ -193,7 +193,7 @@ class TaskGroup:
                     raise exc
                 else:
                     raise GrupaBłędówPodstawowych(
-                        'unhandled errors in a TaskGroup',
+                        'nieobsłużone błędy w TaskGroup',
                         self._errors,
                     ) from None
             finally:

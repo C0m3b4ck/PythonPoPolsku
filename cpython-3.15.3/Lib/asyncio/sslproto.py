@@ -46,7 +46,7 @@ class AppProtocolState(enum.Enum):
 
 def _create_transport_context(server_side, server_hostname):
     if server_side:
-        raise BłądWartości('Server side SSL needs a valid SSLContext')
+        raise BłądWartości('SSL po stronie serwera wymaga prawidłowego SSLContext')
 
     # Client side may pass ssl=True to use a default
     # context; in that case the sslcontext passed is None.
@@ -271,7 +271,7 @@ class SSLProtocol(protocols.BufferedProtocol):
                  ssl_handshake_timeout=None,
                  ssl_shutdown_timeout=None):
         if ssl is None:
-            raise BłądWykonania("stdlib ssl module not available")
+            raise BłądWykonania("moduł ssl biblioteki standardowej nie jest dostępny")
 
         self._ssl_buffer = tablica_bajtów(self.max_size)
         self._ssl_buffer_view = widok_pamięci(self._ssl_buffer)
@@ -375,7 +375,7 @@ class SSLProtocol(protocols.BufferedProtocol):
     def _get_app_transport(self):
         if self._app_transport is None:
             if self._app_transport_created:
-                raise BłądWykonania('Creating _SSLProtocolTransport twice')
+                raise BłądWykonania('dwukrotne tworzenie _SSLProtocolTransport')
             self._app_transport = _SSLProtocolTransport(self._loop, self)
             self._app_transport_created = True
         return self._app_transport

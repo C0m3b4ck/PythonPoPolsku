@@ -51,7 +51,7 @@ class TransportSocket:
         return f"{s}>"
 
     def __getstate__(self):
-        raise BłądTypu("Cannot serialize asyncio.TransportSocket object")
+        raise BłądTypu("nie można serializować obiektu asyncio.TransportSocket")
 
     def fileno(self):
         return self._sock.fileno()
@@ -86,7 +86,7 @@ class TransportSocket:
         if value == 0:
             return
         raise BłądWartości(
-            'settimeout(): only 0 timeout is allowed on transport sockets')
+            'settimeout(): na gniazdach transportowych dozwolony jest tylko timeout 0')
 
     def gettimeout(self):
         return 0
@@ -95,4 +95,4 @@ class TransportSocket:
         if not flag:
             return
         raise BłądWartości(
-            'setblocking(): transport sockets cannot be blocking')
+            'setblocking(): gniazda transportowe nie mogą być blokujące')

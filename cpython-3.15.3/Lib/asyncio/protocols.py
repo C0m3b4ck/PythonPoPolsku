@@ -203,7 +203,7 @@ def _feed_data_to_buffered_proto(proto, data):
         buf = proto.get_buffer(data_len)
         buf_len = długość(buf)
         if not buf_len:
-            raise BłądWykonania('get_buffer() returned an empty buffer')
+            raise BłądWykonania('get_buffer() zwrócił pusty bufor')
 
         if buf_len >= data_len:
             buf[:data_len] = data

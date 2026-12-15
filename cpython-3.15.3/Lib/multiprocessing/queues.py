@@ -341,7 +341,7 @@ class JoinableQueue(Queue):
     def task_done(self):
         with self._cond:
             if not self._unfinished_tasks.acquire(False):
-                raise BłądWartości('task_done() called too many times')
+                raise BłądWartości('task_done() wywołane zbyt wiele razy')
             if self._unfinished_tasks._semlock._is_zero():
                 self._cond.notify_all()
 

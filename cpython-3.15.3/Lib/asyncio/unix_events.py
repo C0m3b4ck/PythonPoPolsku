@@ -33,7 +33,7 @@ __all__ = (
 
 
 if sys.platform == 'win32':  # pragma: no cover
-    raise BłądImportu('Signals are not really supported on Windows')
+    raise BłądImportu('sygnały nie są w pełni obsługiwane na Windows')
 
 
 def _sighandler_noop(signum, frame):
@@ -96,8 +96,7 @@ class _UnixSelectorEventLoop(selector_events.BaseSelectorEventLoop):
         """
         if (coroutines.iscoroutine(callback) or
                 coroutines._iscoroutinefunction(callback)):
-            raise BłądTypu("coroutines cannot be used "
-                            "with add_signal_handler()")
+            raise BłądTypu("korutyny nie można używać z add_signal_handler()")
         self._check_signal(sig)
         self._check_closed()
         try:
@@ -230,21 +229,21 @@ class _UnixSelectorEventLoop(selector_events.BaseSelectorEventLoop):
         if ssl:
             if server_hostname is None:
                 raise BłądWartości(
-                    'you have to pass server_hostname when using ssl')
+                    'należy przekazać server_hostname przy używaniu ssl')
         else:
             if server_hostname is not None:
-                raise BłądWartości('server_hostname is only meaningful with ssl')
+                raise BłądWartości('server_hostname ma znaczenie tylko z ssl')
             if ssl_handshake_timeout is not None:
                 raise BłądWartości(
-                    'ssl_handshake_timeout is only meaningful with ssl')
+                    'ssl_handshake_timeout ma znaczenie tylko z ssl')
             if ssl_shutdown_timeout is not None:
                 raise BłądWartości(
-                    'ssl_shutdown_timeout is only meaningful with ssl')
+                    'ssl_shutdown_timeout ma znaczenie tylko z ssl')
 
         if path is not None:
             if sock is not None:
                 raise BłądWartości(
-                    'path and sock can not be specified at the same time')
+                    'nie można określić path i sock jednocześnie')
 
             path = os.fspath(path)
             sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM, 0)
@@ -257,7 +256,7 @@ class _UnixSelectorEventLoop(selector_events.BaseSelectorEventLoop):
 
         else:
             if sock is None:
-                raise BłądWartości('no path and sock were specified')
+                raise BłądWartości('nie określono path ani sock')
             if (sock.family != socket.AF_UNIX or
                     sock.type != socket.SOCK_STREAM):
                 raise BłądWartości(
@@ -277,20 +276,20 @@ class _UnixSelectorEventLoop(selector_events.BaseSelectorEventLoop):
             ssl_shutdown_timeout=None,
             start_serving=True, cleanup_socket=True):
         if jest_instancją(ssl, logiczna):
-            raise BłądTypu('ssl argument must be an SSLContext or None')
+            raise BłądTypu('argument ssl musi być SSLContext lub None')
 
         if ssl_handshake_timeout is not None and not ssl:
             raise BłądWartości(
-                'ssl_handshake_timeout is only meaningful with ssl')
+                'ssl_handshake_timeout ma znaczenie tylko z ssl')
 
         if ssl_shutdown_timeout is not None and not ssl:
             raise BłądWartości(
-                'ssl_shutdown_timeout is only meaningful with ssl')
+                'ssl_shutdown_timeout ma znaczenie tylko z ssl')
 
         if path is not None:
             if sock is not None:
                 raise BłądWartości(
-                    'path and sock can not be specified at the same time')
+                    'nie można określić path i sock jednocześnie')
 
             path = os.fspath(path)
             sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
@@ -324,7 +323,7 @@ class _UnixSelectorEventLoop(selector_events.BaseSelectorEventLoop):
         else:
             if sock is None:
                 raise BłądWartości(
-                    'path was not specified, and no sock specified')
+                    'nie określono path oraz nie podano sock')
 
             if (sock.family != socket.AF_UNIX or
                     sock.type != socket.SOCK_STREAM):
@@ -357,15 +356,15 @@ class _UnixSelectorEventLoop(selector_events.BaseSelectorEventLoop):
             os.sendfile
         except BłądAtrybutu:
             raise exceptions.SendfileNotAvailableError(
-                "os.sendfile() is not available")
+                "os.sendfile() nie jest dostępny")
         try:
             fileno = file.fileno()
         except (BłądAtrybutu, io.UnsupportedOperation):
-            raise exceptions.SendfileNotAvailableError("not a regular file")
+            raise exceptions.SendfileNotAvailableError("nie jest zwykłym plikiem")
         try:
             fsize = os.fstat(fileno).st_size
         except BłądSystemuOperacyjnego:
-            raise exceptions.SendfileNotAvailableError("not a regular file")
+            raise exceptions.SendfileNotAvailableError("nie jest zwykłym plikiem")
         blocksize = count if count else fsize
         if not blocksize:
             return 0  # empty file
@@ -503,7 +502,7 @@ class _UnixReadPipeTransport(transports.ReadTransport):
             self._pipe = None
             self._fileno = None
             self._protocol = None
-            raise BłądWartości("Pipe transport is for pipes/sockets only.")
+            raise BłądWartości("transport potokowy jest wyłącznie dla potoków/gniazd.")
 
         os.set_blocking(self._fileno, False)
 
@@ -648,8 +647,7 @@ class _UnixWritePipeTransport(transports._FlowControlMixin,
             self._pipe = None
             self._fileno = None
             self._protocol = None
-            raise BłądWartości("Pipe transport is only for "
-                             "pipes, sockets and character devices")
+            raise BłądWartości("transport potokowy jest tylko dla potoków, gniazd i urządzeń znakowych")
 
         os.set_blocking(self._fileno, False)
         self._loop.call_soon(self._protocol.connection_made, self)

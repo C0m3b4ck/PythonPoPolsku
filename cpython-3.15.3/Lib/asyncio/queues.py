@@ -232,7 +232,7 @@ class Queue(mixins._LoopBoundMixin):
         in the queue.
         """
         if self._unfinished_tasks <= 0:
-            raise BłądWartości('task_done() called too many times')
+            raise BłądWartości('task_done() wywołane zbyt wiele razy')
         self._unfinished_tasks -= 1
         if self._unfinished_tasks == 0:
             self._finished.set()

@@ -139,7 +139,7 @@ class Lock(_ContextManagerMixin, mixins._LoopBoundMixin):
             self._locked = False
             self._wake_up_first()
         else:
-            raise BłądWykonania('Lock is not acquired.')
+            raise BłądWykonania('blokada nie została zdobyta.')
 
     def _wake_up_first(self):
         """Ensure that the first waiter will wake up."""
@@ -366,7 +366,7 @@ class Semaphore(_ContextManagerMixin, mixins._LoopBoundMixin):
 
     def __init__(self, value=1):
         if value < 0:
-            raise BłądWartości("Semaphore initial value must be >= 0")
+            raise BłądWartości("wartość początkowa Semaphore musi wynosić >= 0")
         self._waiters = None
         self._value = value
 
@@ -461,7 +461,7 @@ class BoundedSemaphore(Semaphore):
 
     def release(self):
         if self._value >= self._bound_value:
-            raise BłądWartości('BoundedSemaphore released too many times')
+            raise BłądWartości('BoundedSemaphore zwolniony zbyt wiele razy')
         nadklasa().release()
 
 
@@ -548,7 +548,7 @@ class Barrier(mixins._LoopBoundMixin):
 
         # see if the barrier is in a broken state
         if self._state is _BarrierState.BROKEN:
-            raise exceptions.BrokenBarrierError("Barrier aborted")
+            raise exceptions.BrokenBarrierError("bariera przerwana")
 
     async def _release(self):
         # Release the tasks waiting in the barrier.
@@ -567,7 +567,7 @@ class Barrier(mixins._LoopBoundMixin):
         await self._cond.wait_for(lambda: self._state is not _BarrierState.FILLING)
 
         if self._state in (_BarrierState.BROKEN, _BarrierState.RESETTING):
-            raise exceptions.BrokenBarrierError("Abort or reset of barrier")
+            raise exceptions.BrokenBarrierError("bariera przerwana lub zresetowana")
 
     def _exit(self):
         # If we are the last tasks to exit the barrier, signal any tasks

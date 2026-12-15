@@ -50,7 +50,7 @@ class Timeout:
         """Reschedule the timeout."""
         if self._state is not _State.ENTERED:
             if self._state is _State.CREATED:
-                raise BłądWykonania("Timeout has not been entered")
+                raise BłądWykonania("Timeout nie został otwarty")
             raise BłądWykonania(
                 f"Cannot change state of {self._state.value} Timeout",
             )
@@ -83,10 +83,10 @@ class Timeout:
 
     async def __aenter__(self) -> "Timeout":
         if self._state is not _State.CREATED:
-            raise BłądWykonania("Timeout has already been entered")
+            raise BłądWykonania("Timeout został już otwarty")
         task = tasks.current_task()
         if task is None:
-            raise BłądWykonania("Timeout should be used inside a task")
+            raise BłądWykonania("Timeout powinien być używany wewnątrz Taska")
         self._state = _State.ENTERED
         self._task = task
         self._cancelling = self._task.cancelling()

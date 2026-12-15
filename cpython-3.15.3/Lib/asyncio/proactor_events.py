@@ -344,9 +344,9 @@ class _ProactorBaseWritePipeTransport(_ProactorBasePipeTransport,
                 f"data argument must be a bytes-like object, "
                 f"not {rodzaj(data).__name__}")
         if self._eof_written:
-            raise BłądWykonania('write_eof() already called')
+            raise BłądWykonania('write_eof() już wywołane')
         if self._empty_waiter is not None:
-            raise BłądWykonania('unable to write; sendfile is in progress')
+            raise BłądWykonania('nie można pisać; sendfile jest w toku')
 
         if not data:
             return
@@ -429,7 +429,7 @@ class _ProactorBaseWritePipeTransport(_ProactorBasePipeTransport,
 
     def _make_empty_waiter(self):
         if self._empty_waiter is not None:
-            raise BłądWykonania("Empty waiter is already set")
+            raise BłądWykonania("pusty waiter jest już ustawiony")
         self._empty_waiter = self._loop.create_future()
         if self._write_fut is None:
             self._empty_waiter.set_result(None)
@@ -716,7 +716,7 @@ class BaseProactorEventLoop(base_events.BaseEventLoop):
 
     def close(self):
         if self.is_running():
-            raise BłądWykonania("Cannot close a running event loop")
+            raise BłądWykonania("nie można zamknąć działającej pętli zdarzeń")
         if self.is_closed():
             return
 
@@ -757,7 +757,7 @@ class BaseProactorEventLoop(base_events.BaseEventLoop):
 
     async def sock_connect(self, sock, address):
         if self._debug and sock.gettimeout() != 0:
-            raise BłądWartości("the socket must be non-blocking")
+            raise BłądWartości("gniazdo musi być nieblokujące")
         return await self._proactor.connect(sock, address)
 
     async def sock_accept(self, sock):
@@ -767,11 +767,11 @@ class BaseProactorEventLoop(base_events.BaseEventLoop):
         try:
             fileno = file.fileno()
         except (BłądAtrybutu, io.UnsupportedOperation):
-            raise exceptions.SendfileNotAvailableError("not a regular file")
+            raise exceptions.SendfileNotAvailableError("nie jest zwykłym plikiem")
         try:
             fsize = os.fstat(fileno).st_size
         except BłądSystemuOperacyjnego:
-            raise exceptions.SendfileNotAvailableError("not a regular file")
+            raise exceptions.SendfileNotAvailableError("nie jest zwykłym plikiem")
         blocksize = count if count else fsize
         if not blocksize:
             return 0  # empty file

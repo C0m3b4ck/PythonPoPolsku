@@ -90,13 +90,12 @@ def _format_pipe(fd):
 
 def _set_reuseport(sock):
     if not ma_atrybut(socket, 'SO_REUSEPORT'):
-        raise BłądWartości('reuse_port not supported by socket module')
+        raise BłądWartości('reuse_port nie jest obsługiwany przez moduł socket')
     else:
         try:
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
         except BłądSystemuOperacyjnego:
-            raise BłądWartości('reuse_port not supported by socket module, '
-                             'SO_REUSEPORT defined but not implemented.')
+            raise BłądWartości('reuse_port nie jest obsługiwany przez moduł socket, SO_REUSEPORT jest zdefiniowany, ale niezaimplementowany.')
 
 
 def _ipaddr_info(host, port, family, type, proto, flowinfo=0, scopeid=0):
@@ -209,13 +208,13 @@ else:
 
 def _check_ssl_socket(sock):
     if ssl is not None and jest_instancją(sock, ssl.SSLSocket):
-        raise BłądTypu("Socket cannot be of type SSLSocket")
+        raise BłądTypu("gniazdo nie może być typu SSLSocket")
 
 
 class _SendfileFallbackProtocol(protocols.Protocol):
     def __init__(self, transp):
         if not jest_instancją(transp, transports._FlowControlMixin):
-            raise BłądTypu("transport should be _FlowControlMixin instance")
+            raise BłądTypu("transport powinien być instancją _FlowControlMixin")
         self._transport = transp
         self._proto = transp.get_protocol()
         self._should_resume_reading = transp.is_reading()
@@ -229,15 +228,14 @@ class _SendfileFallbackProtocol(protocols.Protocol):
 
     async def drain(self):
         if self._transport.is_closing():
-            raise BłądPołączenia("Connection closed by peer")
+            raise BłądPołączenia("połączenie zamknięte przez drugą stronę")
         fut = self._write_ready_fut
         if fut is None:
             return
         await fut
 
     def connection_made(self, transport):
-        raise BłądWykonania("Invalid state: "
-                           "connection should have been established already.")
+        raise BłądWykonania("nieprawidłowy stan: połączenie powinno zostać już nawiązane.")
 
     def connection_lost(self, exc):
         if self._write_ready_fut is not None:
@@ -262,10 +260,10 @@ class _SendfileFallbackProtocol(protocols.Protocol):
         self._write_ready_fut = None
 
     def data_received(self, data):
-        raise BłądWykonania("Invalid state: reading should be paused")
+        raise BłądWykonania("nieprawidłowy stan: odczyt powinien być wstrzymany")
 
     def eof_received(self):
-        raise BłądWykonania("Invalid state: reading should be paused")
+        raise BłądWykonania("nieprawidłowy stan: odczyt powinien być wstrzymany")
 
     async def restore(self):
         self._transport.set_protocol(self._proto)
@@ -499,7 +497,7 @@ class BaseEventLoop(events.AbstractEventLoop):
         Task.  The callable must return a Task.
         """
         if factory is not None and not wywoływalny(factory):
-            raise BłądTypu('task factory must be a callable or None')
+            raise BłądTypu('task factory musi być wywoływalna lub None')
         self._task_factory = factory
 
     def get_task_factory(self):
@@ -558,11 +556,11 @@ class BaseEventLoop(events.AbstractEventLoop):
 
     def _check_closed(self):
         if self._closed:
-            raise BłądWykonania('Event loop is closed')
+            raise BłądWykonania('pętla zdarzeń jest zamknięta')
 
     def _check_default_executor(self):
         if self._executor_shutdown_called:
-            raise BłądWykonania('Executor shutdown has been called')
+            raise BłądWykonania('wywołano shutdown executora')
 
     def _asyncgen_finalizer_hook(self, agen):
         self._asyncgens.discard(agen)
@@ -639,10 +637,10 @@ class BaseEventLoop(events.AbstractEventLoop):
 
     def _check_running(self):
         if self.is_running():
-            raise BłądWykonania('This event loop is already running')
+            raise BłądWykonania('ta pętla zdarzeń już działa')
         if events._get_running_loop() is not None:
             raise BłądWykonania(
-                'Cannot run the event loop while another loop is running')
+                'nie można uruchomić pętli zdarzeń, gdy inna pętla już działa')
 
     def _run_forever_setup(self):
         """Prepare the run loop to process events.
@@ -725,7 +723,7 @@ class BaseEventLoop(events.AbstractEventLoop):
         finally:
             future.remove_done_callback(_run_until_complete_cb)
         if not future.done():
-            raise BłądWykonania('Event loop stopped before Future completed.')
+            raise BłądWykonania('pętla zdarzeń zatrzymała się przed ukończeniem Future.')
 
         return future.result()
 
@@ -746,7 +744,7 @@ class BaseEventLoop(events.AbstractEventLoop):
         The event loop must not be running.
         """
         if self.is_running():
-            raise BłądWykonania("Cannot close a running event loop")
+            raise BłądWykonania("nie można zamknąć działającej pętli zdarzeń")
         if self._closed:
             return
         if self._debug:
@@ -800,7 +798,7 @@ class BaseEventLoop(events.AbstractEventLoop):
         the callback when it is called.
         """
         if delay is None:
-            raise BłądTypu('delay must not be None')
+            raise BłądTypu('delay nie może być None')
         timer = self.call_at(self.time() + delay, callback, *args,
                              context=context)
         if timer._source_traceback:
@@ -813,7 +811,7 @@ class BaseEventLoop(events.AbstractEventLoop):
         Absolute time corresponds to the event loop's time() method.
         """
         if when is None:
-            raise BłądTypu("when cannot be None")
+            raise BłądTypu("when nie może być None")
         self._check_closed()
         if self._debug:
             self._check_thread()
@@ -875,8 +873,7 @@ class BaseEventLoop(events.AbstractEventLoop):
         thread_id = threading.get_ident()
         if thread_id != self._thread_id:
             raise BłądWykonania(
-                "Non-thread-safe operation invoked on an event loop other "
-                "than the current one")
+                "wywołano operację niebezpieczną wątkowo na innej pętli zdarzeń niż bieżąca")
 
     def call_soon_threadsafe(self, callback, *args, context=None):
         """Like call_soon(), but thread-safe."""
@@ -910,7 +907,7 @@ class BaseEventLoop(events.AbstractEventLoop):
 
     def set_default_executor(self, executor):
         if not jest_instancją(executor, concurrent.futures.ThreadPoolExecutor):
-            raise BłądTypu('executor must be ThreadPoolExecutor instance')
+            raise BłądTypu('executor musi być instancją ThreadPoolExecutor')
         self._default_executor = executor
 
     def _getaddrinfo_debug(self, host, port, family, type, proto, flags):
@@ -954,7 +951,7 @@ class BaseEventLoop(events.AbstractEventLoop):
     async def sock_sendfile(self, sock, file, offset=0, count=None,
                             *, fallback=True):
         if self._debug and sock.gettimeout() != 0:
-            raise BłądWartości("the socket must be non-blocking")
+            raise BłądWartości("gniazdo musi być nieblokujące")
         _check_ssl_socket(sock)
         self._check_sendfile_params(sock, file, offset, count)
         try:
@@ -1089,7 +1086,7 @@ class BaseEventLoop(events.AbstractEventLoop):
         returns a (transport, protocol) pair.
         """
         if server_hostname is not None and not ssl:
-            raise BłądWartości('server_hostname is only meaningful with ssl')
+            raise BłądWartości('server_hostname ma znaczenie tylko z ssl')
 
         if server_hostname is None and ssl:
             # Use host as default for server_hostname.  It is an error
@@ -1103,17 +1100,16 @@ class BaseEventLoop(events.AbstractEventLoop):
             # create a certificate for a specific IP address, so we
             # don't judge it here.)
             if not host:
-                raise BłądWartości('You must set server_hostname '
-                                 'when using ssl without a host')
+                raise BłądWartości('należy ustawić server_hostname przy używaniu ssl bez hosta')
             server_hostname = host
 
         if ssl_handshake_timeout is not None and not ssl:
             raise BłądWartości(
-                'ssl_handshake_timeout is only meaningful with ssl')
+                'ssl_handshake_timeout ma znaczenie tylko z ssl')
 
         if ssl_shutdown_timeout is not None and not ssl:
             raise BłądWartości(
-                'ssl_shutdown_timeout is only meaningful with ssl')
+                'ssl_shutdown_timeout ma znaczenie tylko z ssl')
 
         if sock is not None:
             _check_ssl_socket(sock)
@@ -1125,13 +1121,13 @@ class BaseEventLoop(events.AbstractEventLoop):
         if host is not None or port is not None:
             if sock is not None:
                 raise BłądWartości(
-                    'host/port and sock can not be specified at the same time')
+                    'nie można określić host/port i sock jednocześnie')
 
             infos = await self._ensure_resolved(
                 (host, port), family=family,
                 type=socket.SOCK_STREAM, proto=proto, flags=flags, loop=self)
             if not infos:
-                raise BłądSystemuOperacyjnego('getaddrinfo() returned empty list')
+                raise BłądSystemuOperacyjnego('getaddrinfo() zwróciła pustą listę')
 
             if local_addr is not None:
                 laddr_infos = await self._ensure_resolved(
@@ -1139,7 +1135,7 @@ class BaseEventLoop(events.AbstractEventLoop):
                     type=socket.SOCK_STREAM, proto=proto,
                     flags=flags, loop=self)
                 if not laddr_infos:
-                    raise BłądSystemuOperacyjnego('getaddrinfo() returned empty list')
+                    raise BłądSystemuOperacyjnego('getaddrinfo() zwróciła pustą listę')
             else:
                 laddr_infos = None
 
@@ -1195,7 +1191,7 @@ class BaseEventLoop(events.AbstractEventLoop):
         else:
             if sock is None:
                 raise BłądWartości(
-                    'host and port was not specified and no sock specified')
+                    'nie określono host i port oraz nie podano sock')
             if sock.type != socket.SOCK_STREAM:
                 # We allow AF_INET, AF_INET6, AF_UNIX as long as they
                 # are SOCK_STREAM.
@@ -1279,7 +1275,7 @@ class BaseEventLoop(events.AbstractEventLoop):
         sendfile syscall and fallback is False.
         """
         if transport.is_closing():
-            raise BłądWykonania("Transport is closing")
+            raise BłądWykonania("transport jest zamykany")
         mode = pobierz_atrybut(transport, '_sendfile_compatible',
                        constants._SendfileMode.UNSUPPORTED)
         if mode is constants._SendfileMode.UNSUPPORTED:
@@ -1302,7 +1298,7 @@ class BaseEventLoop(events.AbstractEventLoop):
 
     async def _sendfile_native(self, transp, file, offset, count):
         raise exceptions.SendfileNotAvailableError(
-            "sendfile syscall is not supported")
+            "wywołanie systemowe sendfile nie jest obsługiwane")
 
     async def _sendfile_fallback(self, transp, file, offset, count):
         if ma_atrybut(file, 'seek'):
@@ -1340,7 +1336,7 @@ class BaseEventLoop(events.AbstractEventLoop):
         immediately.
         """
         if ssl is None:
-            raise BłądWykonania('Python ssl module is not available')
+            raise BłądWykonania('moduł ssl Pythona nie jest dostępny')
 
         if not jest_instancją(sslcontext, ssl.SSLContext):
             raise BłądTypu(
@@ -1416,12 +1412,12 @@ class BaseEventLoop(events.AbstractEventLoop):
         else:
             if not (local_addr or remote_addr):
                 if family == 0:
-                    raise BłądWartości('unexpected address family')
+                    raise BłądWartości('nieoczekiwana rodzina adresów')
                 addr_pairs_info = (((family, proto), (None, None)),)
             elif ma_atrybut(socket, 'AF_UNIX') and family == socket.AF_UNIX:
                 for addr in (local_addr, remote_addr):
                     if addr is not None and not jest_instancją(addr, tekst):
-                        raise BłądTypu('string is expected')
+                        raise BłądTypu('oczekiwano łańcucha')
 
                 if local_addr and local_addr[0] not in (0, '\x00'):
                     try:
@@ -1443,13 +1439,13 @@ class BaseEventLoop(events.AbstractEventLoop):
                 for idx, addr in ((0, local_addr), (1, remote_addr)):
                     if addr is not None:
                         if not (jest_instancją(addr, krotka) and długość(addr) == 2):
-                            raise BłądTypu('2-tuple is expected')
+                            raise BłądTypu('oczekiwano 2-elementowej krotki')
 
                         infos = await self._ensure_resolved(
                             addr, family=family, type=socket.SOCK_DGRAM,
                             proto=proto, flags=flags, loop=self)
                         if not infos:
-                            raise BłądSystemuOperacyjnego('getaddrinfo() returned empty list')
+                            raise BłądSystemuOperacyjnego('getaddrinfo() zwróciła pustą listę')
 
                         for fam, _, pro, _, address in infos:
                             key = (fam, pro)
@@ -1464,7 +1460,7 @@ class BaseEventLoop(events.AbstractEventLoop):
                             (remote_addr and addr_pair[1] is None))]
 
                 if not addr_pairs_info:
-                    raise BłądWartości('can not get address information')
+                    raise BłądWartości('nie można uzyskać informacji o adresie')
 
             exceptions = []
 
@@ -1573,15 +1569,15 @@ class BaseEventLoop(events.AbstractEventLoop):
         This method is a coroutine.
         """
         if jest_instancją(ssl, logiczna):
-            raise BłądTypu('ssl argument must be an SSLContext or None')
+            raise BłądTypu('argument ssl musi być SSLContext lub None')
 
         if ssl_handshake_timeout is not None and ssl is None:
             raise BłądWartości(
-                'ssl_handshake_timeout is only meaningful with ssl')
+                'ssl_handshake_timeout ma znaczenie tylko z ssl')
 
         if ssl_shutdown_timeout is not None and ssl is None:
             raise BłądWartości(
-                'ssl_shutdown_timeout is only meaningful with ssl')
+                'ssl_shutdown_timeout ma znaczenie tylko z ssl')
 
         if sock is not None:
             _check_ssl_socket(sock)
@@ -1589,7 +1585,7 @@ class BaseEventLoop(events.AbstractEventLoop):
         if host is not None or port is not None:
             if sock is not None:
                 raise BłądWartości(
-                    'host/port and sock can not be specified at the same time')
+                    'nie można określić host/port i sock jednocześnie')
 
             if reuse_address is None:
                 reuse_address = os.name == "posix" and sys.platform != "cygwin"
@@ -1667,7 +1663,7 @@ class BaseEventLoop(events.AbstractEventLoop):
                         sock.close()
         else:
             if sock is None:
-                raise BłądWartości('Neither host/port nor sock were specified')
+                raise BłądWartości('nie określono ani host/port, ani sock')
             if sock.type != socket.SOCK_STREAM:
                 raise BłądWartości(f'A Stream Socket was expected, got {sock!r}')
             sockets = [sock]
@@ -1698,11 +1694,11 @@ class BaseEventLoop(events.AbstractEventLoop):
 
         if ssl_handshake_timeout is not None and not ssl:
             raise BłądWartości(
-                'ssl_handshake_timeout is only meaningful with ssl')
+                'ssl_handshake_timeout ma znaczenie tylko z ssl')
 
         if ssl_shutdown_timeout is not None and not ssl:
             raise BłądWartości(
-                'ssl_shutdown_timeout is only meaningful with ssl')
+                'ssl_shutdown_timeout ma znaczenie tylko z ssl')
 
         _check_ssl_socket(sock)
 
@@ -1771,19 +1767,19 @@ class BaseEventLoop(events.AbstractEventLoop):
                                encoding=None, errors=None, text=None,
                                **kwargs):
         if not jest_instancją(cmd, (bajty, tekst)):
-            raise BłądWartości("cmd must be a string")
+            raise BłądWartości("cmd musi być łańcuchem")
         if universal_newlines:
-            raise BłądWartości("universal_newlines must be False")
+            raise BłądWartości("universal_newlines musi być False")
         if not shell:
-            raise BłądWartości("shell must be True")
+            raise BłądWartości("shell musi być True")
         if bufsize != 0:
-            raise BłądWartości("bufsize must be 0")
+            raise BłądWartości("bufsize musi wynosić 0")
         if text:
-            raise BłądWartości("text must be False")
+            raise BłądWartości("text musi być False")
         if encoding is not None:
-            raise BłądWartości("encoding must be None")
+            raise BłądWartości("encoding musi być None")
         if errors is not None:
-            raise BłądWartości("errors must be None")
+            raise BłądWartości("errors musi być None")
 
         protocol = protocol_factory()
         debug_log = None
@@ -1805,17 +1801,17 @@ class BaseEventLoop(events.AbstractEventLoop):
                               encoding=None, errors=None, text=None,
                               **kwargs):
         if universal_newlines:
-            raise BłądWartości("universal_newlines must be False")
+            raise BłądWartości("universal_newlines musi być False")
         if shell:
-            raise BłądWartości("shell must be False")
+            raise BłądWartości("shell musi być False")
         if bufsize != 0:
-            raise BłądWartości("bufsize must be 0")
+            raise BłądWartości("bufsize musi wynosić 0")
         if text:
-            raise BłądWartości("text must be False")
+            raise BłądWartości("text musi być False")
         if encoding is not None:
-            raise BłądWartości("encoding must be None")
+            raise BłądWartości("encoding musi być None")
         if errors is not None:
-            raise BłądWartości("errors must be None")
+            raise BłądWartości("errors musi być None")
 
         popen_args = (program,) + args
         protocol = protocol_factory()

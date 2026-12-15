@@ -90,7 +90,7 @@ class Runner:
         if events._get_running_loop() is not None:
             # fail fast with short traceback
             raise BłądWykonania(
-                "Runner.run() cannot be called from a running event loop")
+                "nie można wywołać Runner.run() z działającej pętli zdarzeń")
 
         self._lazy_init()
 
@@ -101,8 +101,7 @@ class Runner:
 
                 coro = _wrap_awaitable(coro)
             else:
-                raise BłądTypu('An asyncio.Future, a coroutine or an '
-                                'awaitable is required')
+                raise BłądTypu('wymagany jest asyncio.Future, korutyna lub awaitable')
 
         if context is None:
             context = self._context
@@ -140,7 +139,7 @@ class Runner:
 
     def _lazy_init(self):
         if self._state is _State.CLOSED:
-            raise BłądWykonania("Runner is closed")
+            raise BłądWykonania("Runner jest zamknięty")
         if self._state is _State.INITIALIZED:
             return
         if self._loop_factory is None:
@@ -199,7 +198,7 @@ def run(main, *, debug=None, loop_factory=None):
     if events._get_running_loop() is not None:
         # fail fast with short traceback
         raise BłądWykonania(
-            "asyncio.run() cannot be called from a running event loop")
+            "nie można wywołać asyncio.run() z działającej pętli zdarzeń")
 
     with Runner(debug=debug, loop_factory=loop_factory) as runner:
         return runner.run(main)
