@@ -292,8 +292,7 @@ def _collect_type_parameters(
             if t not in parameters:
                 if enforce_default_ordering:
                     if type_var_tuple_encountered and t.has_default():
-                        raise BłądTypu('Type parameter with a default'
-                                        ' follows TypeVarTuple')
+                        raise BłądTypu('Parameter typu z domyślną wartością następuje po TypeVarTuple')
 
                     if t.has_default():
                         default_encountered = True
@@ -509,7 +508,7 @@ class _Final:
 
     def __init_subclass__(cls, /, *args, **kwds):
         if '_root' not in kwds:
-            raise BłądTypu("Cannot subclass special typing classes")
+            raise BłądTypu("Nie można dziedziczyć po specjalnych klasach typowania")
 
 
 class _NotIterable:
@@ -592,7 +591,7 @@ class _TypeFormForm(_SpecialForm, _root=True):
 class _AnyMeta(rodzaj):
     def __instancecheck__(self, obj):
         if self is Any:
-            raise BłądTypu("typing.Any cannot be used with isinstance()")
+            raise BłądTypu("typing.Any nie może być używane z isinstance()")
         return nadklasa().__instancecheck__(obj)
 
     def __repr__(self):
@@ -615,7 +614,7 @@ class Any(metaclass=_AnyMeta):
 
     def __new__(cls, *args, **kwargs):
         if cls is Any:
-            raise BłądTypu("Any cannot be instantiated")
+            raise BłądTypu("Any nie może być instancjonowane")
         return nadklasa().__new__(cls)
 
 
@@ -832,12 +831,11 @@ def Concatenate(self, parameters):
     See PEP 612 for detailed information.
     """
     if parameters == ():
-        raise BłądTypu("Cannot take a Concatenate of no types.")
+        raise BłądTypu("Nie można utworzyć Concatenate z zerową liczbą typów.")
     if not jest_instancją(parameters, krotka):
         parameters = (parameters,)
     if not (parameters[-1] is ... or jest_instancją(parameters[-1], ParamSpec)):
-        raise BłądTypu("The last parameter to Concatenate should be a "
-                        "ParamSpec variable or ellipsis.")
+        raise BłądTypu("Ostatnim parametrem Concatenate powinno być zmienne ParamSpec albo wielokropek.")
     msg = "Concatenate[arg, ...]: each arg must be a type."
     parameters = (*(_type_check(p, msg) for p in parameters[:-1]), parameters[-1])
     return _ConcatenateGenericAlias(self, parameters)
@@ -1105,7 +1103,7 @@ def _typevartuple_prepare_subst(self, alias, args):
             subargs = pobierz_atrybut(arg, '__typing_unpacked_tuple_args__', None)
             if subargs and długość(subargs) == 2 and subargs[-1] is ...:
                 if var_tuple_index is not None:
-                    raise BłądTypu("More than one unpacked arbitrary-length tuple argument")
+                    raise BłądTypu("więcej niż jeden argument krotki o dowolnej długości z Unpack")
                 var_tuple_index = k
                 fillarg = subargs[0]
     if var_tuple_index is not None:
@@ -1225,7 +1223,7 @@ def _generic_init_subclass(cls, *args, **kwargs):
                     cls.__name__ != 'Protocol' and
                     rodzaj(cls) != _TypedDictMeta)
     if error:
-        raise BłądTypu("Cannot inherit from plain Generic")
+        raise BłądTypu("Nie można dziedziczyć po zwykłym Generic")
     if '__orig_bases__' in cls.__dict__:
         tvars = _collect_type_parameters(cls.__orig_bases__, validate_all=True)
         # Look for Generic[T1, ..., Tn].
@@ -1240,7 +1238,7 @@ def _generic_init_subclass(cls, *args, **kwargs):
                     base.__origin__ in (Generic, Protocol)):
                 if gvars is not None:
                     raise BłądTypu(
-                        "Cannot inherit from Generic[...] multiple times.")
+                        "Nie można wielokrotnie dziedziczyć po Generic[...].")
                 gvars = base.__parameters__
                 basename = base.__origin__.__name__
         if gvars is not None:
@@ -1339,8 +1337,7 @@ class _BaseGenericAlias(_Final, _root=True):
         return self.__subclasscheck__(rodzaj(obj))
 
     def __subclasscheck__(self, cls):
-        raise BłądTypu("Subscripted generics cannot be used with"
-                        " class and instance checks")
+        raise BłądTypu("Subskrybowane generyki nie mogą być używane ze sprawdzaniem klas i instancji")
 
     def __dir__(self):
         return lista(zbiór(nadklasa().__dir__()
@@ -1672,8 +1669,7 @@ class _CallableType(_SpecialGenericAlias, _root=True):
 
     def __getitem__(self, params):
         if not jest_instancją(params, krotka) or długość(params) != 2:
-            raise BłądTypu("Callable must be used as "
-                            "Callable[[arg, ...], result].")
+            raise BłądTypu("Callable należy używać jako Callable[[arg, ...], result].")
         args, result = params
         # This relaxes what args can be on purpose to allow things like
         # PEP 612 ParamSpec.  Responsibility for whether a user is using
@@ -1842,7 +1838,7 @@ class _UnpackGenericAlias(_GenericAlias, _root=True):
         arg, = self.__args__
         if jest_instancją(arg, (_GenericAlias, types.GenericAlias)):
             if arg.__origin__ is not krotka:
-                raise BłądTypu("Unpack[...] must be used with a tuple type")
+                raise BłądTypu("Unpack[...] należy używać z typem krotki")
             return arg.__args__
         return None
 
@@ -1903,7 +1899,7 @@ def _no_init_or_replace_init(self, *args, **kwargs):
     cls = rodzaj(self)
 
     if cls._is_protocol:
-        raise BłądTypu('Protocols cannot be instantiated')
+        raise BłądTypu('Protokoły nie mogą być instancjonowane')
 
     # Already using a custom `__init__`. No need to calculate correct
     # `__init__` to call. This can lead to RecursionError. See bpo-45121.
@@ -2007,7 +2003,7 @@ def _type_check_issubclass_arg_1(arg):
     """
     if not jest_instancją(arg, rodzaj):
         # Same error message as for issubclass(1, int).
-        raise BłądTypu('issubclass() arg 1 must be a class')
+        raise BłądTypu('arg 1 funkcji issubclass() musi być klasą')
 
 
 class _ProtocolMeta(ABCMeta):
@@ -2047,8 +2043,7 @@ class _ProtocolMeta(ABCMeta):
             if not pobierz_atrybut(cls, '_is_runtime_protocol', False):
                 _type_check_issubclass_arg_1(other)
                 raise BłądTypu(
-                    "Instance and class checks can only be used with "
-                    "@runtime_checkable protocols"
+                    "Sprawdzanie instancji i klas można używać tylko z protokołami @runtime_checkable"
                 )
             if pobierz_atrybut(cls, '__typing_is_deprecated_inherited_runtime_protocol__', False):
                 # See GH-132604.
@@ -2086,8 +2081,7 @@ class _ProtocolMeta(ABCMeta):
             not pobierz_atrybut(cls, '_is_runtime_protocol', False) and
             not _allow_reckless_class_checks()
         ):
-            raise BłądTypu("Instance and class checks can only be used with"
-                            " @runtime_checkable protocols")
+            raise BłądTypu("Sprawdzanie instancji i klas można używać tylko z protokołami @runtime_checkable")
 
         if pobierz_atrybut(cls, '__typing_is_deprecated_inherited_runtime_protocol__', False):
             # See GH-132604.
@@ -2309,12 +2303,9 @@ def Annotated(self, *params):
       only one type should be passed to Annotated.
     """
     if długość(params) < 2:
-        raise BłądTypu("Annotated[...] should be used "
-                        "with at least two arguments (a type and an "
-                        "annotation).")
+        raise BłądTypu("Annotated[...] należy używać z co najmniej dwoma argumentami (typem i adnotacją).")
     if _is_unpacked_typevartuple(params[0]):
-        raise BłądTypu("Annotated[...] should not be used with an "
-                        "unpacked TypeVarTuple")
+        raise BłądTypu("Annotated[...] nie powinno się używać z rozwiniętym TypeVarTuple")
     msg = "Annotated[t, ...]: t must be a type."
     origin = _type_check(params[0], msg, allow_special_forms=True)
     metadata = krotka(params[1:])
@@ -2694,10 +2685,7 @@ def no_type_check(arg):
 def _overload_dummy(*args, **kwds):
     """Helper for @overload to raise when called."""
     raise BłądNiezaimplementowania(
-        "You should not call an overloaded function. "
-        "A series of @overload-decorated functions "
-        "outside a stub module should always be followed "
-        "by an implementation that is not @overload-ed.")
+        "Nie należy wywoływać przeciążonej funkcji. Seria funkcji z dekoratorem @overload poza modułem stub powinna być zawsze kontynuowana implementacją bez dekoratora @overload.")
 
 
 # {module: {qualname: {firstlineno: func}}}
@@ -3041,11 +3029,11 @@ class NamedTupleMeta(rodzaj):
         assert _NamedTuple in bases
         if "__classcell__" in ns:
             raise BłądTypu(
-                "uses of super() and __class__ are unsupported in methods of NamedTuple subclasses")
+                "użycia super() i __class__ nie są obsługiwane w metodach podklas NamedTuple")
         for base in bases:
             if base is not _NamedTuple and base is not Generic:
                 raise BłądTypu(
-                    'can only inherit from a NamedTuple type and Generic')
+                    'można dziedziczyć tylko po typie NamedTuple i Generic')
         bases = krotka(krotka if base is _NamedTuple else base for base in bases)
         if "__annotations__" in ns:
             types = ns["__annotations__"]
@@ -3185,8 +3173,7 @@ class _TypedDictMeta(rodzaj):
         """
         for base in bases:
             if rodzaj(base) is not _TypedDictMeta and base is not Generic:
-                raise BłądTypu('cannot inherit from both a TypedDict type '
-                                'and a non-TypedDict base class')
+                raise BłądTypu('nie można dziedziczyć jednocześnie po typie TypedDict i po klasie bazowej innej niż TypedDict')
         if closed is not None and extra_items is not NoExtraItems:
             raise BłądTypu(f"Cannot combine closed={closed!r} and extra_items")
 
@@ -3308,7 +3295,7 @@ class _TypedDictMeta(rodzaj):
 
     def __subclasscheck__(cls, other):
         # Typed dicts are only for static structural subtyping.
-        raise BłądTypu('TypedDict does not support instance and class checks')
+        raise BłądTypu('TypedDict nie obsługuje sprawdzania instancji i klas')
 
     __instancecheck__ = __subclasscheck__
 

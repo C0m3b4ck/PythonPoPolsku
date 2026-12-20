@@ -1985,6 +1985,84 @@ KOMUNIKATY = {
     'unsupported sample width for IEEE float format':
         'nieobsługiwana szerokość próbki dla formatu zmiennoprzecinkowego IEEE',
     'unsupported wave format': 'nieobsługiwany format wave',
+
+    # ============================================================
+    # FALA 15: argumenty CLI i typowanie (Lib/argparse.py, typing.py)
+    # Celowo POMINIĘTE: tokeny nargs/metavar argparse ('*', '+', '...',
+    # '?', 'A...', '==SUPPRESS==', '_unrecognized_args') oraz 24 stany
+    # maszyn asyncio (base_futures PENDING/FINISHED/CANCELLED, locks
+    # FILLING/DRAINING/RESETTING/BROKEN, runners CREATED/INITIALIZED/
+    # CLOSED, sslproto DO_HANDSHAKE/.../WRAPPED, timeouts
+    # ENTERED/EXPIRING/EXPIRED/EXITED).
+    # ============================================================
+
+    # --- Lib/argparse.py ---
+    '.__call__() not defined': '.__call__() nie jest zdefiniowany',
+    'argument groups cannot be nested': 'grupy argumentów nie mogą być zagnieżdżane',
+    'badly formed help string': 'nieprawidłowo sformułowany łańcuch pomocy',
+    'cannot have multiple subparser arguments':
+        'nie można mieć wielu argumentów subparserów',
+    'dest supplied twice for positional argument, did you mean metavar?':
+        'dest podany dwukrotnie dla argumentu pozycyjnego; czy chodziło o metavar?',
+    'invalid nargs value': 'nieprawidłowa wartość nargs',
+    'length of metavar tuple does not match nargs':
+        'długość krotki metavar nie odpowiada nargs',
+    'mutually exclusive groups cannot be nested':
+        'grupy wzajemnie wyłączne nie mogą być zagnieżdżane',
+    'nargs for append actions must be != 0; if arg strings are not supplying the value to append, the append const action may be more appropriate':
+        'nargs dla akcji append musi być != 0; jeśli łańcuchy argumentów nie dostarczają wartości do dodania, bardziej odpowiednia może być akcja append const',
+    'nargs for positionals must be != 0': 'nargs dla argumentów pozycyjnych musi być != 0',
+    'nargs for store actions must be != 0; if you have nothing to store, actions such as store true or store const may be more appropriate':
+        'nargs dla akcji store musi być != 0; jeśli nie masz nic do zapamiętania, bardziej odpowiednie mogą być akcje store true albo store const',
+    'parents must be a list of ArgumentParser':
+        'parents musi być listą obiektów ArgumentParser',
+
+    # --- Lib/typing.py ---
+    'Annotated[...] should be used with at least two arguments (a type and an annotation).':
+        'Annotated[...] należy używać z co najmniej dwoma argumentami (typem i adnotacją).',
+    'Annotated[...] should not be used with an unpacked TypeVarTuple':
+        'Annotated[...] nie powinno się używać z rozwiniętym TypeVarTuple',
+    'Any cannot be instantiated': 'Any nie może być instancjonowane',
+    'Callable must be used as Callable[[arg, ...], result].':
+        'Callable należy używać jako Callable[[arg, ...], result].',
+    'Cannot inherit from Generic[...] multiple times.':
+        'Nie można wielokrotnie dziedziczyć po Generic[...].',
+    'Cannot inherit from plain Generic': 'Nie można dziedziczyć po zwykłym Generic',
+    'Cannot subclass special typing classes':
+        'Nie można dziedziczyć po specjalnych klasach typowania',
+    'Cannot take a Concatenate of no types.':
+        'Nie można utworzyć Concatenate z zerową liczbą typów.',
+    'Instance and class checks can only be used with @runtime_checkable protocols':
+        'Sprawdzanie instancji i klas można używać tylko z protokołami @runtime_checkable',
+    'More than one unpacked arbitrary-length tuple argument':
+        'więcej niż jeden argument krotki o dowolnej długości z Unpack',
+    'Protocols cannot be instantiated': 'Protokoły nie mogą być instancjonowane',
+    'Subscripted generics cannot be used with class and instance checks':
+        'Subskrybowane generyki nie mogą być używane ze sprawdzaniem klas i instancji',
+    'The last parameter to Concatenate should be a ParamSpec variable or ellipsis.':
+        'Ostatnim parametrem Concatenate powinno być zmienne ParamSpec albo wielokropek.',
+    'Type parameter with a default follows TypeVarTuple':
+        'Parameter typu z domyślną wartością następuje po TypeVarTuple',
+    'TypedDict does not support instance and class checks':
+        'TypedDict nie obsługuje sprawdzania instancji i klas',
+    'Unpack[...] must be used with a tuple type':
+        'Unpack[...] należy używać z typem krotki',
+    'You should not call an overloaded function. '
+    'A series of @overload-decorated functions '
+    'outside a stub module should always be followed '
+    'by an implementation that is not @overload-ed.':
+        'Nie należy wywoływać przeciążonej funkcji. Seria funkcji z dekoratorem '
+        '@overload poza modułem stub powinna być zawsze kontynuowana '
+        'implementacją bez dekoratora @overload.',
+    'can only inherit from a NamedTuple type and Generic':
+        'można dziedziczyć tylko po typie NamedTuple i Generic',
+    'cannot inherit from both a TypedDict type and a non-TypedDict base class':
+        'nie można dziedziczyć jednocześnie po typie TypedDict i po klasie bazowej innej niż TypedDict',
+    'issubclass() arg 1 must be a class': 'arg 1 funkcji issubclass() musi być klasą',
+    'typing.Any cannot be used with isinstance()':
+        'typing.Any nie może być używane z isinstance()',
+    'uses of super() and __class__ are unsupported in methods of NamedTuple subclasses':
+        'użycia super() i __class__ nie są obsługiwane w metodach podklas NamedTuple',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

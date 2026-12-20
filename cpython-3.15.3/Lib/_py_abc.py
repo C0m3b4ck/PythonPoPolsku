@@ -113,7 +113,7 @@ class ABCMeta(rodzaj):
     def __subclasscheck__(cls, subclass):
         """Override for issubclass(subclass, cls)."""
         if not jest_instancją(subclass, rodzaj):
-            raise BłądTypu('issubclass() arg 1 must be a class')
+            raise BłądTypu('arg 1 funkcji issubclass() musi być klasą')
         # Check cache
         if subclass in cls._abc_cache:
             return True

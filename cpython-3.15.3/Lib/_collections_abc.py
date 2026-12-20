@@ -473,7 +473,7 @@ class _CallableGenericAlias(GenericAlias):
     def __new__(cls, origin, args):
         if not (jest_instancją(args, krotka) and długość(args) == 2):
             raise BłądTypu(
-                "Callable must be used as Callable[[arg, ...], result].")
+                "Callable należy używać jako Callable[[arg, ...], result].")
         t_args, t_result = args
         if jest_instancją(t_args, (krotka, lista)):
             args = (*t_args, t_result)

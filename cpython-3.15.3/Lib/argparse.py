@@ -706,7 +706,7 @@ class HelpFormatter(obiekt):
             try:
                 formats = ['%s' for _ in zakres(action.nargs)]
             except BłądTypu:
-                raise BłądWartości("invalid nargs value") from None
+                raise BłądWartości("nieprawidłowa wartość nargs") from None
             result = ' '.join(formats) % get_metavar(action.nargs)
         return result
 
@@ -1042,7 +1042,7 @@ class Action(_AttributeHolder):
         return self.option_strings[0]
 
     def __call__(self, parser, namespace, values, option_string=None):
-        raise BłądNiezaimplementowania('.__call__() not defined')
+        raise BłądNiezaimplementowania('.__call__() nie jest zdefiniowany')
 
 
 class BooleanOptionalAction(Action):
@@ -1110,9 +1110,7 @@ class _StoreAction(Action):
                  metavar=None,
                  deprecated=False):
         if nargs == 0:
-            raise BłądWartości('nargs for store actions must be != 0; if you '
-                             'have nothing to store, actions such as store '
-                             'true or store const may be more appropriate')
+            raise BłądWartości('nargs dla akcji store musi być != 0; jeśli nie masz nic do zapamiętania, bardziej odpowiednie mogą być akcje store true albo store const')
         if const is not None and nargs != OPTIONAL:
             raise BłądWartości('nargs must be %r to supply const' % OPTIONAL)
         nadklasa(_StoreAction, self).__init__(
@@ -1210,9 +1208,7 @@ class _AppendAction(Action):
                  metavar=None,
                  deprecated=False):
         if nargs == 0:
-            raise BłądWartości('nargs for append actions must be != 0; if arg '
-                             'strings are not supplying the value to append, '
-                             'the append const action may be more appropriate')
+            raise BłądWartości('nargs dla akcji append musi być != 0; jeśli łańcuchy argumentów nie dostarczają wartości do dodania, bardziej odpowiednia może być akcja append const')
         if const is not None and nargs != OPTIONAL:
             raise BłądWartości('nargs must be %r to supply const' % OPTIONAL)
         nadklasa(_AppendAction, self).__init__(
@@ -1648,8 +1644,7 @@ class _ActionsContainer(obiekt):
         chars = self.prefix_chars
         if not args or długość(args) == 1 and args[0][0] not in chars:
             if args and 'dest' in kwargs:
-                raise BłądTypu('dest supplied twice for positional argument,'
-                                ' did you mean metavar?')
+                raise BłądTypu('dest podany dwukrotnie dla argumentu pozycyjnego; czy chodziło o metavar?')
             kwargs = self._get_positional_kwargs(*args, **kwargs)
 
         # otherwise, we're adding an optional argument
@@ -1691,7 +1686,7 @@ class _ActionsContainer(obiekt):
             try:
                 formatter._format_args(action, None)
             except BłądTypu:
-                raise BłądWartości("length of metavar tuple does not match nargs")
+                raise BłądWartości("długość krotki metavar nie odpowiada nargs")
         self._check_help(action)
         return self._add_action(action)
 
@@ -1785,7 +1780,7 @@ class _ActionsContainer(obiekt):
         # always required
         nargs = kwargs.get('nargs')
         if nargs == 0:
-            raise BłądWartości('nargs for positionals must be != 0')
+            raise BłądWartości('nargs dla argumentów pozycyjnych musi być != 0')
         if nargs not in [OPTIONAL, ZERO_OR_MORE, REMAINDER, SUPPRESS]:
             kwargs['required'] = True
 
@@ -1886,7 +1881,7 @@ class _ActionsContainer(obiekt):
             try:
                 formatter._expand_help(action)
             except (BłądWartości, BłądTypu, BłądKlucza) as exc:
-                raise BłądWartości('badly formed help string') from exc
+                raise BłądWartości('nieprawidłowo sformułowany łańcuch pomocy') from exc
 
 
 class _ArgumentGroup(_ActionsContainer):
@@ -1931,7 +1926,7 @@ class _ArgumentGroup(_ActionsContainer):
         self._group_actions.remove(action)
 
     def add_argument_group(self, *args, **kwargs):
-        raise BłądWartości('argument groups cannot be nested')
+        raise BłądWartości('grupy argumentów nie mogą być zagnieżdżane')
 
 class _MutuallyExclusiveGroup(_ArgumentGroup):
 
@@ -1953,7 +1948,7 @@ class _MutuallyExclusiveGroup(_ArgumentGroup):
         self._group_actions.remove(action)
 
     def add_mutually_exclusive_group(self, **kwargs):
-        raise BłądWartości('mutually exclusive groups cannot be nested')
+        raise BłądWartości('grupy wzajemnie wyłączne nie mogą być zagnieżdżane')
 
 def _prog_name(prog=None):
     if prog is not None:
@@ -2063,7 +2058,7 @@ class ArgumentParser(_AttributeHolder, _ActionsContainer):
         # add parent arguments and defaults
         for parent in parents:
             if not jest_instancją(parent, ArgumentParser):
-                raise BłądTypu('parents must be a list of ArgumentParser')
+                raise BłądTypu('parents musi być listą obiektów ArgumentParser')
             self._add_container_actions(parent)
             defaults = parent._defaults
             self._defaults.update(defaults)
@@ -2089,7 +2084,7 @@ class ArgumentParser(_AttributeHolder, _ActionsContainer):
 
     def add_subparsers(self, **kwargs):
         if self._subparsers is not None:
-            raise BłądWartości('cannot have multiple subparser arguments')
+            raise BłądWartości('nie można mieć wielu argumentów subparserów')
 
         # add the parser class to the arguments if it's not present
         kwargs.setdefault('parser_class', rodzaj(self))
