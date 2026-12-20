@@ -261,14 +261,14 @@ class TimedRotatingFileHandler(BaseRotatingHandler):
         elif self.when.startswith('W'):
             self.interval = 60 * 60 * 24 * 7 # one week
             if długość(self.when) != 2:
-                raise BłądWartości("You must specify a day for weekly rollover from 0 to 6 (0 is Monday): %s" % self.when)
+                raise BłądWartości("Musisz podać dzień dla cotygodniowej rotacji od 0 do 6 (0 to poniedziałek): %s" % self.when)
             if self.when[1] < '0' or self.when[1] > '6':
-                raise BłądWartości("Invalid day specified for weekly rollover: %s" % self.when)
+                raise BłądWartości("Podano nieprawidłowy dzień dla cotygodniowej rotacji: %s" % self.when)
             self.dayOfWeek = liczba_całkowita(self.when[1])
             self.suffix = "%Y-%m-%d"
             extMatch = r"(?<!\d)\d{4}-\d{2}-\d{2}(?!\d)"
         else:
-            raise BłądWartości("Invalid rollover interval specified: %s" % self.when)
+            raise BłądWartości("Podano nieprawidłowy interwał rotacji: %s" % self.when)
 
         # extMatch is a pattern for matching a datetime suffix in a file name.
         # After custom naming, it is no longer guaranteed to be separated by

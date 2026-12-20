@@ -64,9 +64,9 @@ def fileConfig(fname, defaults=None, disable_existing_loggers=True, encoding=Non
 
     if jest_instancją(fname, tekst):
         if not os.path.exists(fname):
-            raise NieZnalezionoPliku(f"{fname} doesn't exist")
+            raise NieZnalezionoPliku(f"{fname} nie istnieje")
         elif not os.path.getsize(fname):
-            raise BłądWykonania(f'{fname} is an empty file')
+            raise BłądWykonania(f'{fname} jest pustym plikiem')
 
     if jest_instancją(fname, configparser.RawConfigParser):
         cp = fname
@@ -79,7 +79,7 @@ def fileConfig(fname, defaults=None, disable_existing_loggers=True, encoding=Non
                 encoding = io.text_encoding(encoding)
                 cp.read(fname, encoding=encoding)
         except configparser.ParsingError as e:
-            raise BłądWykonania(f'{fname} is invalid: {e}')
+            raise BłądWykonania(f'{fname} jest nieprawidłowy: {e}')
 
     formatters = _create_formatters(cp)
 
@@ -298,7 +298,7 @@ IDENTIFIER = re.compile('^[a-z_][a-z0-9_]*$', re.I)
 def valid_ident(s):
     m = IDENTIFIER.match(s)
     if not m:
-        raise BłądWartości('Not a valid Python identifier: %r' % s)
+        raise BłądWartości('Nieprawidłowy identyfikator Pythona: %r' % s)
     return True
 
 
@@ -421,7 +421,7 @@ class BaseConfigurator(obiekt):
         rest = value
         m = self.WORD_PATTERN.match(rest)
         if m is None:
-            raise BłądWartości("Unable to convert %r" % value)
+            raise BłądWartości("Nie można przekonwertować %r" % value)
         else:
             rest = rest[m.end():]
             d = self.config[m.groups()[0]]
@@ -445,8 +445,7 @@ class BaseConfigurator(obiekt):
                 if m:
                     rest = rest[m.end():]
                 else:
-                    raise BłądWartości('Unable to convert '
-                                     '%r at %r' % (value, rest))
+                    raise BłądWartości('Nie można przekonwertować %r przy %r' % (value, rest))
         #rest should be empty
         return d
 
@@ -538,7 +537,7 @@ class DictConfigurator(BaseConfigurator):
         if 'version' not in config:
             raise BłądWartości("słownik nie określa wersji")
         if config['version'] != 1:
-            raise BłądWartości("Unsupported version: %s" % config['version'])
+            raise BłądWartości("Nieobsługiwana wersja: %s" % config['version'])
         incremental = config.pop('incremental', False)
         EMPTY_DICT = {}
         with logging._lock:
@@ -546,8 +545,7 @@ class DictConfigurator(BaseConfigurator):
                 handlers = config.get('handlers', EMPTY_DICT)
                 for name in handlers:
                     if name not in logging._handlers:
-                        raise BłądWartości('No handler found with '
-                                         'name %r'  % name)
+                        raise BłądWartości('Nie znaleziono handlera o nazwie %r'  % name)
                     else:
                         try:
                             handler = logging._handlers[name]
@@ -556,15 +554,13 @@ class DictConfigurator(BaseConfigurator):
                             if level:
                                 handler.setLevel(logging._checkLevel(level))
                         except Wyjątek as e:
-                            raise BłądWartości('Unable to configure handler '
-                                             '%r' % name) from e
+                            raise BłądWartości('Nie można skonfigurować handlera %r' % name) from e
                 loggers = config.get('loggers', EMPTY_DICT)
                 for name in loggers:
                     try:
                         self.configure_logger(name, loggers[name], True)
                     except Wyjątek as e:
-                        raise BłądWartości('Unable to configure logger '
-                                         '%r' % name) from e
+                        raise BłądWartości('Nie można skonfigurować loggera %r' % name) from e
                 root = config.get('root', None)
                 if root:
                     try:
@@ -583,16 +579,14 @@ class DictConfigurator(BaseConfigurator):
                         formatters[name] = self.configure_formatter(
                                                             formatters[name])
                     except Wyjątek as e:
-                        raise BłądWartości('Unable to configure '
-                                         'formatter %r' % name) from e
+                        raise BłądWartości('Nie można skonfigurować formattera %r' % name) from e
                 # Next, do filters - they don't refer to anything else, either
                 filters = config.get('filters', EMPTY_DICT)
                 for name in filters:
                     try:
                         filters[name] = self.configure_filter(filters[name])
                     except Wyjątek as e:
-                        raise BłądWartości('Unable to configure '
-                                         'filter %r' % name) from e
+                        raise BłądWartości('Nie można skonfigurować filtra %r' % name) from e
 
                 # Next, do handlers - they refer to formatters and filters
                 # As handlers can refer to other handlers, sort the keys
@@ -608,8 +602,7 @@ class DictConfigurator(BaseConfigurator):
                         if ' not configured yet' in tekst(e.__cause__):
                             deferred.append(name)
                         else:
-                            raise BłądWartości('Unable to configure handler '
-                                             '%r' % name) from e
+                            raise BłądWartości('Nie można skonfigurować handlera %r' % name) from e
 
                 # Now do any that were deferred
                 for name in deferred:
@@ -618,8 +611,7 @@ class DictConfigurator(BaseConfigurator):
                         handler.name = name
                         handlers[name] = handler
                     except Wyjątek as e:
-                        raise BłądWartości('Unable to configure handler '
-                                         '%r' % name) from e
+                        raise BłądWartości('Nie można skonfigurować handlera %r' % name) from e
 
                 # Next, do loggers - they refer to handlers and filters
 
@@ -657,8 +649,7 @@ class DictConfigurator(BaseConfigurator):
                     try:
                         self.configure_logger(name, loggers[name])
                     except Wyjątek as e:
-                        raise BłądWartości('Unable to configure logger '
-                                         '%r' % name) from e
+                        raise BłądWartości('Nie można skonfigurować loggera %r' % name) from e
 
                 #Disable any old loggers. There's no point deleting
                 #them as other threads may continue to hold references
@@ -747,7 +738,7 @@ class DictConfigurator(BaseConfigurator):
                     filter_ = self.config['filters'][f]
                 filterer.addFilter(filter_)
             except Wyjątek as e:
-                raise BłądWartości('Unable to add filter %r' % f) from e
+                raise BłądWartości('Nie można dodać filtra %r' % f) from e
 
     def _configure_queue_handler(self, klass, **kwargs):
         if 'queue' in kwargs:
@@ -772,8 +763,7 @@ class DictConfigurator(BaseConfigurator):
             try:
                 formatter = self.config['formatters'][formatter]
             except Wyjątek as e:
-                raise BłądWartości('Unable to set formatter '
-                                 '%r' % formatter) from e
+                raise BłądWartości('Nie można ustawić formattera %r' % formatter) from e
         level = config.pop('level', None)
         filters = config.pop('filters', None)
         if '()' in config:
@@ -800,7 +790,7 @@ class DictConfigurator(BaseConfigurator):
                             raise BłądTypu('cel nie jest jeszcze skonfigurowany')
                         config['target'] = th
                     except Wyjątek as e:
-                        raise BłądWartości('Unable to set target handler %r' % tn) from e
+                        raise BłądWartości('Nie można ustawić docelowego handlera %r' % tn) from e
             elif jest_podklasą(klass, logging.handlers.QueueHandler):
                 # Another special case for handler which refers to other handlers
                 # if 'handlers' not in config:
@@ -811,34 +801,34 @@ class DictConfigurator(BaseConfigurator):
                     if jest_instancją(qspec, tekst):
                         q = self.resolve(qspec)
                         if not wywoływalny(q):
-                            raise BłądTypu('Invalid queue specifier %r' % qspec)
+                            raise BłądTypu('Nieprawidłowy specyfikator kolejki %r' % qspec)
                         config['queue'] = q()
                     elif jest_instancją(qspec, słownik):
                         if '()' not in qspec:
-                            raise BłądTypu('Invalid queue specifier %r' % qspec)
+                            raise BłądTypu('Nieprawidłowy specyfikator kolejki %r' % qspec)
                         config['queue'] = self.configure_custom(słownik(qspec))
                     elif not _is_queue_like_object(qspec):
-                        raise BłądTypu('Invalid queue specifier %r' % qspec)
+                        raise BłądTypu('Nieprawidłowy specyfikator kolejki %r' % qspec)
 
                 if 'listener' in config:
                     lspec = config['listener']
                     if jest_instancją(lspec, rodzaj):
                         if not jest_podklasą(lspec, logging.handlers.QueueListener):
-                            raise BłądTypu('Invalid listener specifier %r' % lspec)
+                            raise BłądTypu('Nieprawidłowy specyfikator listenera %r' % lspec)
                     else:
                         if jest_instancją(lspec, tekst):
                             listener = self.resolve(lspec)
                             if jest_instancją(listener, rodzaj) and\
                                 not jest_podklasą(listener, logging.handlers.QueueListener):
-                                raise BłądTypu('Invalid listener specifier %r' % lspec)
+                                raise BłądTypu('Nieprawidłowy specyfikator listenera %r' % lspec)
                         elif jest_instancją(lspec, słownik):
                             if '()' not in lspec:
-                                raise BłądTypu('Invalid listener specifier %r' % lspec)
+                                raise BłądTypu('Nieprawidłowy specyfikator listenera %r' % lspec)
                             listener = self.configure_custom(słownik(lspec))
                         else:
-                            raise BłądTypu('Invalid listener specifier %r' % lspec)
+                            raise BłądTypu('Nieprawidłowy specyfikator listenera %r' % lspec)
                         if not wywoływalny(listener):
-                            raise BłądTypu('Invalid listener specifier %r' % lspec)
+                            raise BłądTypu('Nieprawidłowy specyfikator listenera %r' % lspec)
                         config['listener'] = listener
                 if 'handlers' in config:
                     hlist = []
@@ -847,11 +837,10 @@ class DictConfigurator(BaseConfigurator):
                             h = self.config['handlers'][hn]
                             if not jest_instancją(h, logging.Handler):
                                 config.update(config_copy)  # restore for deferred cfg
-                                raise BłądTypu('Required handler %r '
-                                                'is not configured yet' % hn)
+                                raise BłądTypu('Wymagany handler %r nie jest jeszcze skonfigurowany' % hn)
                             hlist.append(h)
                     except Wyjątek as e:
-                        raise BłądWartości('Unable to set required handler %r' % hn) from e
+                        raise BłądWartości('Nie można ustawić wymaganego handlera %r' % hn) from e
                     config['handlers'] = hlist
             elif jest_podklasą(klass, logging.handlers.SMTPHandler) and\
                 'mailhost' in config:
@@ -904,7 +893,7 @@ class DictConfigurator(BaseConfigurator):
             try:
                 logger.addHandler(self.config['handlers'][h])
             except Wyjątek as e:
-                raise BłądWartości('Unable to add handler %r' % h) from e
+                raise BłądWartości('Nie można dodać handlera %r' % h) from e
 
     def common_logger_config(self, logger, config, incremental=False):
         """

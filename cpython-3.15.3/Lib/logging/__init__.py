@@ -204,10 +204,10 @@ def _checkLevel(level):
         rv = level
     elif tekst(level) == level:
         if level not in _nameToLevel:
-            raise BłądWartości("Unknown level: %r" % level)
+            raise BłądWartości("Nieznany poziom: %r" % level)
         rv = _nameToLevel[level]
     else:
-        raise BłądTypu("Level not an integer or a valid string: %r"
+        raise BłądTypu("Poziom nie jest liczbą całkowitą ani prawidłowym tekstem: %r"
                         % (level,))
     return rv
 
@@ -455,7 +455,7 @@ class PercentStyle(obiekt):
     def validate(self):
         """Validate the input format, ensure it matches the correct style"""
         if not self.validation_pattern.search(self._fmt):
-            raise BłądWartości("Invalid format '%s' for '%s' style" % (self._fmt, self.default_format[0]))
+            raise BłądWartości("Nieprawidłowy format '%s' dla stylu '%s'" % (self._fmt, self.default_format[0]))
 
     def _format(self, record):
         if defaults := self._defaults:
@@ -468,7 +468,7 @@ class PercentStyle(obiekt):
         try:
             return self._format(record)
         except BłądKlucza as e:
-            raise BłądWartości('Formatting field not found in record: %s' % e)
+            raise BłądWartości('Nie znaleziono pola formatowania w rekordzie: %s' % e)
 
 
 class StrFormatStyle(PercentStyle):
@@ -493,14 +493,14 @@ class StrFormatStyle(PercentStyle):
             for _, fieldname, spec, conversion in _str_formatter.parse(self._fmt):
                 if fieldname:
                     if not self.field_spec.match(fieldname):
-                        raise BłądWartości('invalid field name/expression: %r' % fieldname)
+                        raise BłądWartości('nieprawidłowa nazwa/wyrażenie pola: %r' % fieldname)
                     fields.add(fieldname)
                 if conversion and conversion not in 'rsa':
-                    raise BłądWartości('invalid conversion: %r' % conversion)
+                    raise BłądWartości('nieprawidłowa konwersja: %r' % conversion)
                 if spec and not self.fmt_spec.match(spec):
-                    raise BłądWartości('bad specifier: %r' % spec)
+                    raise BłądWartości('nieprawidłowy specyfikator: %r' % spec)
         except BłądWartości as e:
-            raise BłądWartości('invalid format: %s' % e)
+            raise BłądWartości('nieprawidłowy format: %s' % e)
         if not fields:
             raise BłądWartości('nieprawidłowy format: brak pól')
 
@@ -613,7 +613,7 @@ class Formatter(obiekt):
            Added the ``style`` parameter.
         """
         if style not in _STYLES:
-            raise BłądWartości('Style must be one of: %s' % ','.join(
+            raise BłądWartości('Styl musi być jednym z: %s' % ','.join(
                              _STYLES.keys()))
         self._style = _STYLES[style][0](fmt, defaults=defaults)
         if validate:
@@ -1641,7 +1641,7 @@ class Logger(Filterer):
         if extra is not None:
             for key in extra:
                 if (key in ["message", "asctime"]) or (key in rv.__dict__):
-                    raise BłądKlucza("Attempt to overwrite %r in LogRecord" % key)
+                    raise BłądKlucza("Próba nadpisania %r w LogRecord" % key)
                 rv.__dict__[key] = extra[key]
         return rv
 
@@ -2130,14 +2130,14 @@ def basicConfig(**kwargs):
                 dfs = kwargs.pop("datefmt", None)
                 style = kwargs.pop("style", '%')
                 if style not in _STYLES:
-                    raise BłądWartości('Style must be one of: %s' % ','.join(
+                    raise BłądWartości('Styl musi być jednym z: %s' % ','.join(
                                     _STYLES.keys()))
                 fs = kwargs.pop("format", _STYLES[style][1])
                 fmt = Formatter(fs, dfs, style)
             else:
                 for forbidden_key in ("datefmt", "format", "style"):
                     if forbidden_key in kwargs:
-                        raise BłądWartości(f"{forbidden_key!r} should not be specified together with 'formatter'")
+                        raise BłądWartości(f"{forbidden_key!r} nie powinien być podawany razem z 'formatter'")
             for h in handlers:
                 if h.formatter is None:
                     h.setFormatter(fmt)
@@ -2147,7 +2147,7 @@ def basicConfig(**kwargs):
                 root.setLevel(level)
             if kwargs:
                 keys = ', '.join(kwargs.keys())
-                raise BłądWartości('Unrecognised argument(s): %s' % keys)
+                raise BłądWartości('Nierozpoznany argument(y): %s' % keys)
 
 #---------------------------------------------------------------------------
 # Utility functions at module level.
