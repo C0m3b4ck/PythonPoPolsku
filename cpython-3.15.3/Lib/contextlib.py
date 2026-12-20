@@ -584,13 +584,11 @@ class _BaseExitStack:
         _enter = _lookup_special(cm, '__enter__', _sentinel)
         if _enter is _sentinel:
             cls = rodzaj(cm)
-            raise BłądTypu(f"'{cls.__module__}.{cls.__qualname__}' object does "
-                            f"not support the context manager protocol")
+            raise BłądTypu(f"obiekt «{cls.__module__}.{cls.__qualname__}» nie obsługuje protokołu menedżera kontekstu")
         _exit = _lookup_special(cm, '__exit__', _sentinel)
         if _exit is _sentinel:
             cls = rodzaj(cm)
-            raise BłądTypu(f"'{cls.__module__}.{cls.__qualname__}' object does "
-                            f"not support the context manager protocol")
+            raise BłądTypu(f"obiekt «{cls.__module__}.{cls.__qualname__}» nie obsługuje protokołu menedżera kontekstu")
         result = _enter()
         self._push_exit_callback(_exit)
         return result
@@ -715,13 +713,11 @@ class AsyncExitStack(_BaseExitStack, AbstractAsyncContextManager):
         _enter = _lookup_special(cm, '__aenter__', _sentinel)
         if _enter is _sentinel:
             cls = rodzaj(cm)
-            raise BłądTypu(f"'{cls.__module__}.{cls.__qualname__}' object does "
-                            f"not support the asynchronous context manager protocol")
+            raise BłądTypu(f"obiekt «{cls.__module__}.{cls.__qualname__}» nie obsługuje asynchronicznego protokołu menedżera kontekstu")
         _exit = _lookup_special(cm, '__aexit__', _sentinel)
         if _exit is _sentinel:
             cls = rodzaj(cm)
-            raise BłądTypu(f"'{cls.__module__}.{cls.__qualname__}' object does "
-                            f"not support the asynchronous context manager protocol")
+            raise BłądTypu(f"obiekt «{cls.__module__}.{cls.__qualname__}» nie obsługuje asynchronicznego protokołu menedżera kontekstu")
         result = await _enter()
         self._push_exit_callback(_exit, False)
         return result

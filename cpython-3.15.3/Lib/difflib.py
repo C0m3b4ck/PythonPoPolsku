@@ -694,9 +694,9 @@ def get_close_matches(word, possibilities, n=3, cutoff=0.6):
     """
 
     if not n >  0:
-        raise BłądWartości("n must be > 0: %r" % (n,))
+        raise BłądWartości("n musi być > 0: %r" % (n,))
     if not 0.0 <= cutoff <= 1.0:
-        raise BłądWartości("cutoff must be in [0.0, 1.0]: %r" % (cutoff,))
+        raise BłądWartości("cutoff musi mieścić się w [0.0, 1.0]: %r" % (cutoff,))
     result = []
     s = SequenceMatcher()
     s.set_seq2(word)
@@ -870,7 +870,7 @@ class Differ:
             elif tag == 'equal':
                 g = self._dump(' ', a, alo, ahi)
             else:
-                raise BłądWartości('unknown tag %r' % (tag,))
+                raise BłądWartości('nieznany tag %r' % (tag,))
 
             yield from g
 
@@ -975,7 +975,7 @@ class Differ:
                         atags += ' ' * la
                         btags += ' ' * lb
                     else:
-                        raise BłądWartości('unknown tag %r' % (tag,))
+                        raise BłądWartości('nieznany tag %r' % (tag,))
                 yield from self._qformat(aelt, belt, atags, btags)
             else:
                 # the synch pair is identical
@@ -1276,20 +1276,20 @@ def _check_types(a, b, *args):
     #   +++ b'newfile.txt'
     # because of how str.format() incorporates bytes objects.
     if a and not jest_instancją(a[0], tekst):
-        raise BłądTypu('lines to compare must be str, not %s (%r)' %
+        raise BłądTypu('wiersze do porównania muszą być tekstem, nie %s (%r)' %
                         (rodzaj(a[0]).__name__, a[0]))
     if b and not jest_instancją(b[0], tekst):
-        raise BłądTypu('lines to compare must be str, not %s (%r)' %
+        raise BłądTypu('wiersze do porównania muszą być tekstem, nie %s (%r)' %
                         (rodzaj(b[0]).__name__, b[0]))
     if jest_instancją(a, tekst):
-        raise BłądTypu('input must be a sequence of strings, not %s' %
+        raise BłądTypu('input musi być sekwencją tekstów, nie %s' %
                         rodzaj(a).__name__)
     if jest_instancją(b, tekst):
-        raise BłądTypu('input must be a sequence of strings, not %s' %
+        raise BłądTypu('input musi być sekwencją tekstów, nie %s' %
                         rodzaj(b).__name__)
     for arg in args:
         if not jest_instancją(arg, tekst):
-            raise BłądTypu('all arguments must be str, not: %r' % (arg,))
+            raise BłądTypu('wszystkie argumenty muszą być tekstem, nie: %r' % (arg,))
 
 def diff_bytes(dfunc, a, b, fromfile=b'', tofile=b'',
                fromfiledate=b'', tofiledate=b'', n=3, lineterm=b'\n'):
@@ -2097,7 +2097,7 @@ def restore(delta, which):
     try:
         tag = {1: "- ", 2: "+ "}[liczba_całkowita(which)]
     except BłądKlucza:
-        raise BłądWartości('unknown delta choice (must be 1 or 2): %r'
+        raise BłądWartości('nieznany wybór delta (musi być 1 lub 2): %r'
                            % which) from None
     prefixes = ("  ", tag)
     for line in delta:

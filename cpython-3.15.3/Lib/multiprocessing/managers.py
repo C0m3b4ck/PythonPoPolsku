@@ -717,8 +717,8 @@ class BaseManager(obiekt):
 
         if method_to_typeid:
             for key, value in lista(method_to_typeid.items()): # isinstance?
-                assert rodzaj(key) is tekst, '%r is not a string' % key
-                assert rodzaj(value) is tekst, '%r is not a string' % value
+                assert rodzaj(key) is tekst, '%r nie jest tekstem' % key
+                assert rodzaj(value) is tekst, '%r nie jest tekstem' % value
 
         cls._registry[typeid] = (
             callable, exposed, method_to_typeid, proxytype

@@ -104,7 +104,7 @@ def _make_class_unpicklable(obj):
     obj should be either a dictionary, or an Enum
     """
     def _break_on_call_reduce(self, proto):
-        raise BłądTypu('%r cannot be pickled' % self)
+        raise BłądTypu('%r nie może być zapisany jako pickle' % self)
     if jest_instancją(obj, słownik):
         obj['__reduce_ex__'] = _break_on_call_reduce
         obj['__module__'] = '<unknown>'
@@ -118,7 +118,7 @@ def _iter_bits_lsb(num):
     if jest_instancją(num, Enum):
         num = num.value
     if num < 0:
-        raise BłądWartości('%r is not a positive integer' % original)
+        raise BłądWartości('%r nie jest dodatnią liczbą całkowitą' % original)
     while num:
         b = num & (~num + 1)
         yield b
@@ -191,7 +191,7 @@ class property(DynamicClassAttribute):
                 return self.member
             else:
                 raise BłądAtrybutu(
-                        '%r has no attribute %r' % (ownerclass, self.name)
+                        '%r nie ma atrybutu %r' % (ownerclass, self.name)
                         )
         if self.fget is not None:
             # use previous enum.property
@@ -207,21 +207,21 @@ class property(DynamicClassAttribute):
             return ownerclass._member_map_[self.name]
         except BłądKlucza:
             raise BłądAtrybutu(
-                    '%r has no attribute %r' % (ownerclass, self.name)
+                    '%r nie ma atrybutu %r' % (ownerclass, self.name)
                     ) from None
 
     def __set__(self, instance, value):
         if self.fset is not None:
             return self.fset(instance, value)
         raise BłądAtrybutu(
-                "<enum %r> cannot set attribute %r" % (self.clsname, self.name)
+                "<enum %r> nie może ustawić atrybutu %r" % (self.clsname, self.name)
                 )
 
     def __delete__(self, instance):
         if self.fdel is not None:
             return self.fdel(instance)
         raise BłądAtrybutu(
-                "<enum %r> cannot delete attribute %r" % (self.clsname, self.name)
+                "<enum %r> nie może usunąć atrybutu %r" % (self.clsname, self.name)
                 )
 
     def __set_name__(self, ownerclass, name):
@@ -363,7 +363,7 @@ class EnumDict(słownik):
                     # _sunder_ names
                     ) and not key.startswith('_repr_'):
                 raise BłądWartości(
-                        '_sunder_ names, such as %r, are reserved for future Enum use'
+                        'Nazwy _sunder_, takie jak %r, są zarezerwowane na przyszłe użycie Enum'
                         % (key, )
                         )
             if key == '_generate_next_value_':
@@ -381,7 +381,7 @@ class EnumDict(słownik):
                 already = zbiór(value) & zbiór(self._member_names)
                 if already:
                     raise BłądWartości(
-                            '_ignore_ cannot specify already set names: %r'
+                            '_ignore_ nie może określać już ustawionych nazw: %r'
                             % (already, )
                             )
         elif _is_dunder(key):
@@ -389,7 +389,7 @@ class EnumDict(słownik):
                 key = '_order_'
         elif key in self._member_names:
             # descriptor overwriting an enum?
-            raise BłądTypu('%r already defined as %r' % (key, self[key]))
+            raise BłądTypu('%r już zdefiniowany jako %r' % (key, self[key]))
         elif key in self._ignore:
             pass
         elif jest_instancją(value, nonmember):
@@ -403,7 +403,7 @@ class EnumDict(słownik):
         else:
             if key in self:
                 # enum overwriting a descriptor?
-                raise BłądTypu('%r already defined as %r' % (key, self[key]))
+                raise BłądTypu('%r już zdefiniowany jako %r' % (key, self[key]))
             elif jest_instancją(value, member):
                 # unwrap value here -- it will become a member
                 value = value.value
@@ -499,7 +499,7 @@ class EnumType(rodzaj):
         # check for illegal enum names (any others?)
         invalid_names = zbiór(member_names) & {'mro', ''}
         if invalid_names:
-            raise BłądWartości('invalid enum member name(s) %s'  % (
+            raise BłądWartości('nieprawidłowe nazwy członków enum %s'  % (
                     ','.join(reprezentacja(n) for n in invalid_names)
                     ))
         #
@@ -685,7 +685,7 @@ class EnumType(rodzaj):
             # _order_ step 4: verify that _order_ and _member_names_ match
             if _order_ != enum_class._member_names_:
                 raise BłądTypu(
-                        'member order does not match _order_:\n  %r\n  %r'
+                        'kolejność członków nie pasuje do _order_:\n  %r\n  %r'
                         % (enum_class._member_names_, _order_)
                         )
         #
@@ -734,7 +734,7 @@ class EnumType(rodzaj):
         if names is _not_given and type is None:
             # no body? no data-type? possibly wrong usage
             raise BłądTypu(
-                    f"{cls} has no members; specify `names=()` if you meant to create a new, empty, enum"
+                    f"{cls} nie ma członków; podaj `names=()`, jeśli chodziło o utworzenie nowego, pustego enum"
                     )
         return cls._create_(
                 class_name=value,
@@ -771,7 +771,7 @@ class EnumType(rodzaj):
         # nicer error message when someone tries to delete an attribute
         # (see issue19025).
         if attr in cls._member_map_:
-            raise BłądAtrybutu("%r cannot delete member %r." % (cls.__name__, attr))
+            raise BłądAtrybutu("%r nie może usunąć członka %r." % (cls.__name__, attr))
         nadklasa().__delattr__(attr)
 
     def __dir__(cls):
@@ -846,7 +846,7 @@ class EnumType(rodzaj):
         """
         member_map = cls.__dict__.get('_member_map_', {})
         if name in member_map:
-            raise BłądAtrybutu('cannot reassign member %r' % (name, ))
+            raise BłądAtrybutu('nie można ponownie przypisać członka %r' % (name, ))
         nadklasa().__setattr__(name, value)
 
     def _create_(cls, class_name, names, *, module=None, qualname=None, type=None, start=1, boundary=None):
@@ -949,7 +949,7 @@ class EnumType(rodzaj):
             for base in chain.__mro__:
                 if jest_instancją(base, EnumType) and base._member_names_:
                     raise BłądTypu(
-                            "<enum %r> cannot extend %r"
+                            "<enum %r> nie może rozszerzyć %r"
                             % (class_name, base)
                             )
 
@@ -1014,7 +1014,7 @@ class EnumType(rodzaj):
                 else:
                     candidate = candidate or base
         if długość(data_types) > 1:
-            raise BłądTypu('too many data types for %r: %r' % (class_name, data_types))
+            raise BłądTypu('za dużo typów danych dla %r: %r' % (class_name, data_types))
         elif data_types:
             return data_types.pop()
         else:
@@ -1069,7 +1069,7 @@ class EnumType(rodzaj):
         # _value_ structures are not updated
         if name in cls._member_map_:
             if cls._member_map_[name] is not member:
-                raise BłądNazwy('%r is already bound: %r' % (name, cls._member_map_[name]))
+                raise BłądNazwy('%r jest już przypisany: %r' % (name, cls._member_map_[name]))
             return
         #
         # if necessary, get redirect in place and then add it to _member_map_
@@ -1197,7 +1197,7 @@ class Enum(metaclass=EnumType):
         if not cls._member_map_:
             if pobierz_atrybut(cls, '_%s__in_progress' % cls.__name__, False):
                 raise BłądTypu('nie używaj `super().__new__`; wywołuj odpowiedni __new__ bezpośrednio') from None
-            raise BłądTypu("%r has no members defined" % cls)
+            raise BłądTypu("%r nie ma zdefiniowanych członków" % cls)
         #
         # still not found -- try _missing_ hook
         try:
@@ -1215,7 +1215,7 @@ class Enum(metaclass=EnumType):
                 ):
                 return result
             else:
-                ve_exc = BłądWartości("%r is not a valid %s" % (value, cls.__qualname__))
+                ve_exc = BłądWartości("%r nie jest prawidłową wartością %s" % (value, cls.__qualname__))
                 if result is None and exc is None:
                     raise ve_exc
                 elif exc is None:
@@ -1239,14 +1239,14 @@ class Enum(metaclass=EnumType):
         try:
             if value in cls._value2member_map_:
                 if cls._value2member_map_[value] is not self:
-                    raise BłądWartości('%r is already bound: %r' % (value, cls._value2member_map_[value]))
+                    raise BłądWartości('%r jest już przypisany: %r' % (value, cls._value2member_map_[value]))
                 return
         except BłądTypu:
             # unhashable value, do long search
             for m in cls._member_map_.values():
                 if m._value_ == value:
                     if m is not self:
-                        raise BłądWartości('%r is already bound: %r' % (value, cls._value2member_map_[value]))
+                        raise BłądWartości('%r jest już przypisany: %r' % (value, cls._value2member_map_[value]))
                     return
         try:
             # This may fail if value is not hashable. We can't add the value
@@ -1278,7 +1278,7 @@ class Enum(metaclass=EnumType):
         try:
             return last_value + 1
         except BłądTypu:
-            raise BłądTypu('unable to increment %r' % (last_value, )) from None
+            raise BłądTypu('nie można zwiększyć %r' % (last_value, )) from None
 
     @metoda_klasowa
     def _missing_(cls, value):
@@ -1374,19 +1374,19 @@ class StrEnum(tekst, ReprEnum):
     def __new__(cls, *values):
         "values must already be of type `str`"
         if długość(values) > 3:
-            raise BłądTypu('too many arguments for str(): %r' % (values, ))
+            raise BłądTypu('za dużo argumentów dla str(): %r' % (values, ))
         if długość(values) == 1:
             # it must be a string
             if not jest_instancją(values[0], tekst):
-                raise BłądTypu('%r is not a string' % (values[0], ))
+                raise BłądTypu('%r nie jest tekstem' % (values[0], ))
         if długość(values) >= 2:
             # check that encoding argument is a string
             if not jest_instancją(values[1], tekst):
-                raise BłądTypu('encoding must be a string, not %r' % (values[1], ))
+                raise BłądTypu('encoding musi być tekstem, nie %r' % (values[1], ))
         if długość(values) == 3:
             # check that errors argument is a string
             if not jest_instancją(values[2], tekst):
-                raise BłądTypu('errors must be a string, not %r' % (values[2]))
+                raise BłądTypu('errors musi być tekstem, nie %r' % (values[2]))
         value = tekst(*values)
         member = tekst.__new__(cls, value)
         member._value_ = value
@@ -1447,7 +1447,7 @@ class Flag(Enum, boundary=STRICT):
         try:
             high_bit = _high_bit(last_value)
         except Wyjątek:
-            raise BłądTypu('invalid flag value %r' % last_value) from None
+            raise BłądTypu('nieprawidłowa wartość flagi %r' % last_value) from None
         return 2 ** (high_bit+1)
 
     @metoda_klasowa
@@ -1479,7 +1479,7 @@ class Flag(Enum, boundary=STRICT):
         """
         if not jest_instancją(value, liczba_całkowita):
             raise BłądWartości(
-                    "%r is not a valid %s" % (value, cls.__qualname__)
+                    "%r nie jest prawidłową wartością %s" % (value, cls.__qualname__)
                     )
         # check boundaries
         # - value must be in range (e.g. -16 <-> +15, i.e. ~15 <-> 15)
@@ -1496,7 +1496,7 @@ class Flag(Enum, boundary=STRICT):
             if cls._boundary_ is STRICT:
                 max_bits = maksimum(value.bit_length(), flag_mask.bit_length())
                 raise BłądWartości(
-                        "%r invalid value %r\n    given %s\n  allowed %s" % (
+                        "%r nieprawidłowa wartość %r\n    podano %s\n  dozwolone %s" % (
                             cls, value, bin(value, max_bits), bin(flag_mask, max_bits),
                             ))
             elif cls._boundary_ is CONFORM:
@@ -1511,7 +1511,7 @@ class Flag(Enum, boundary=STRICT):
                             )
             else:
                 raise BłądWartości(
-                        '%r unknown flag boundary %r' % (cls, cls._boundary_, )
+                        '%r nieznana granica flagi %r' % (cls, cls._boundary_, )
                         )
         if value < 0:
             neg_value = value
@@ -1525,7 +1525,7 @@ class Flag(Enum, boundary=STRICT):
         member_value = value & singles_mask
         if unknown and cls._boundary_ is not KEEP:
             raise BłądWartości(
-                    '%s(%r) -->  unknown values %r [%s]'
+                    '%s(%r) -->  nieznane wartości %r [%s]'
                     % (cls.__name__, value, unknown, bin(unknown))
                     )
         # normal Flag?
@@ -1553,7 +1553,7 @@ class Flag(Enum, boundary=STRICT):
             if not combined_value:
                 pseudo_member._name_ = None
             elif unknown and cls._boundary_ is STRICT:
-                raise BłądWartości('%r: no members with value %r' % (cls, unknown))
+                raise BłądWartości('%r: brak członków o wartości %r' % (cls, unknown))
             elif unknown:
                 pseudo_member._name_ += '|%s' % cls._numeric_repr_(unknown)
         else:
@@ -1572,7 +1572,7 @@ class Flag(Enum, boundary=STRICT):
         """
         if not jest_instancją(other, self.__class__):
             raise BłądTypu(
-                "unsupported operand type(s) for 'in': %r and %r" % (
+                "nieobsługiwany typ operandu dla 'in': %r i %r" % (
                     rodzaj(other).__qualname__, self.__class__.__qualname__))
         return other._value_ & self._value_ == other._value_
 
@@ -1617,7 +1617,7 @@ class Flag(Enum, boundary=STRICT):
 
         for flag in self, other:
             if self._get_value(flag) is None:
-                raise BłądTypu(f"'{flag}' cannot be combined with other flags with |")
+                raise BłądTypu(f"'{flag}' nie można łączyć z innymi flagami za pomocą |")
         value = self._value_
         return self.__class__(value | other_value)
 
@@ -1628,7 +1628,7 @@ class Flag(Enum, boundary=STRICT):
 
         for flag in self, other:
             if self._get_value(flag) is None:
-                raise BłądTypu(f"'{flag}' cannot be combined with other flags with &")
+                raise BłądTypu(f"'{flag}' nie można łączyć z innymi flagami za pomocą &")
         value = self._value_
         return self.__class__(value & other_value)
 
@@ -1639,13 +1639,13 @@ class Flag(Enum, boundary=STRICT):
 
         for flag in self, other:
             if self._get_value(flag) is None:
-                raise BłądTypu(f"'{flag}' cannot be combined with other flags with ^")
+                raise BłądTypu(f"'{flag}' nie można łączyć z innymi flagami za pomocą ^")
         value = self._value_
         return self.__class__(value ^ other_value)
 
     def __invert__(self):
         if self._get_value(self) is None:
-            raise BłądTypu(f"'{self}' cannot be inverted")
+            raise BłądTypu(f"'{self}' nie można odwrócić")
 
         if self._inverted_ is None:
             if self._boundary_ in (EJECT, KEEP):
@@ -1682,7 +1682,7 @@ def unique(enumeration):
     if duplicates:
         alias_details = ', '.join(
                 ["%s -> %s" % (alias, name) for (alias, name) in duplicates])
-        raise BłądWartości('duplicate values found in %r: %s' %
+        raise BłądWartości('znaleziono zduplikowane wartości w %r: %s' %
                 (enumeration, alias_details))
     return enumeration
 
@@ -1982,7 +1982,7 @@ class verify:
                 if duplicates:
                     alias_details = ', '.join(
                             ["%s -> %s" % (alias, name) for (alias, name) in duplicates])
-                    raise BłądWartości('aliases found in %r: %s' %
+                    raise BłądWartości('znaleziono aliasy w %r: %s' %
                             (enumeration, alias_details))
             elif check is CONTINUOUS:
                 values = zbiór(e.value for e in enumeration)
@@ -2001,9 +2001,9 @@ class verify:
                         if i not in values:
                             missing.append(i)
                 else:
-                    raise Wyjątek('verify: unknown type %r' % enum_type)
+                    raise Wyjątek('verify: nieznany typ %r' % enum_type)
                 if missing:
-                    raise BłądWartości(('invalid %s %r: missing values %s' % (
+                    raise BłądWartości(('nieprawidłowe %s %r: brakuje wartości %s' % (
                             enum_type, cls_name, ', '.join((tekst(m) for m in missing)))
                             )[:256])
                             # limit max length to protect against DOS attacks
@@ -2038,7 +2038,7 @@ class verify:
                     else:
                         value = 'combined values of 0x%x' % missing_value
                     raise BłądWartości(
-                            'invalid Flag %r: %s %s [use enum.show_flag_values(value) for details]'
+                            'nieprawidłowa flaga %r: %s %s [użyj enum.show_flag_values(value), aby uzyskać szczegóły]'
                             % (cls_name, alias, value)
                             )
         return enumeration
@@ -2163,7 +2163,7 @@ def _test_simple_enum(checked_enum, simple_enum):
                 # in the first checks above
                 pass
     if failed:
-        raise BłądTypu('enum mismatch:\n   %s' % '\n   '.join(failed))
+        raise BłądTypu('niezgodność enum:\n   %s' % '\n   '.join(failed))
 
 def _old_convert_(etype, name, module, filter, source=None, *, boundary=None):
     """

@@ -437,8 +437,7 @@ class BasicInterpolation(Interpolation):
         tmp_value = value.replace('%%', '') # escaped percent signs
         tmp_value = self._KEYCRE.sub('', tmp_value) # valid syntax
         if '%' in tmp_value:
-            raise BłądWartości("invalid interpolation syntax in %r at "
-                             "position %d" % (value, tmp_value.find('%')))
+            raise BłądWartości("nieprawidłowa składnia interpolacji w %r na pozycji %d" % (value, tmp_value.find('%')))
         return value
 
     def _interpolate_some(self, parser, option, accum, rest, section, map,
@@ -463,7 +462,7 @@ class BasicInterpolation(Interpolation):
                 m = self._KEYCRE.match(rest)
                 if m is None:
                     raise InterpolationSyntaxError(option, section,
-                        "bad interpolation variable reference %r" % rest)
+                        "nieprawidłowe odwołanie do zmiennej interpolacji %r" % rest)
                 var = parser.optionxform(m.group(1))
                 rest = rest[m.end():]
                 try:
@@ -479,8 +478,7 @@ class BasicInterpolation(Interpolation):
             else:
                 raise InterpolationSyntaxError(
                     option, section,
-                    "'%%' must be followed by '%%' or '(', "
-                    "found: %r" % (rest,))
+                    "'%%' musi mieć po sobie '%%' lub '(', znaleziono: %r" % (rest,))
 
 
 class ExtendedInterpolation(Interpolation):
@@ -498,8 +496,7 @@ class ExtendedInterpolation(Interpolation):
         tmp_value = value.replace('$$', '') # escaped dollar signs
         tmp_value = self._KEYCRE.sub('', tmp_value) # valid syntax
         if '$' in tmp_value:
-            raise BłądWartości("invalid interpolation syntax in %r at "
-                             "position %d" % (value, tmp_value.find('$')))
+            raise BłądWartości("nieprawidłowa składnia interpolacji w %r na pozycji %d" % (value, tmp_value.find('$')))
         return value
 
     def _interpolate_some(self, parser, option, accum, rest, section, map,
@@ -524,7 +521,7 @@ class ExtendedInterpolation(Interpolation):
                 m = self._KEYCRE.match(rest)
                 if m is None:
                     raise InterpolationSyntaxError(option, section,
-                        "bad interpolation variable reference %r" % rest)
+                        "nieprawidłowe odwołanie do zmiennej interpolacji %r" % rest)
                 path = m.group(1).split(':')
                 rest = rest[m.end():]
                 sect = section
@@ -540,7 +537,7 @@ class ExtendedInterpolation(Interpolation):
                     else:
                         raise InterpolationSyntaxError(
                             option, section,
-                            "More than one ':' found: %r" % (rest,))
+                            "Znaleziono więcej niż jeden «:»: %r" % (rest,))
                 except (BłądKlucza, NoSectionError, NoOptionError):
                     raise InterpolationMissingOptionError(
                         option, section, rawval, ":".join(path)) from None
@@ -555,8 +552,7 @@ class ExtendedInterpolation(Interpolation):
             else:
                 raise InterpolationSyntaxError(
                     option, section,
-                    "'$' must be followed by '$' or '{', "
-                    "found: %r" % (rest,))
+                    "'$' musi mieć po sobie '$' lub '{', znaleziono: %r" % (rest,))
 
 
 class _ReadState:
@@ -690,8 +686,7 @@ class RawConfigParser(MutableMapping):
             self._interpolation = Interpolation()
         if not jest_instancją(self._interpolation, Interpolation):
             raise BłądTypu(
-                f"interpolation= must be None or an instance of Interpolation;"
-                f" got an object of type {rodzaj(self._interpolation)}"
+                f"interpolation= musi być wartością None lub instancją Interpolation; otrzymano obiekt typu {rodzaj(self._interpolation)}"
             )
         if converters is not _UNSET:
             self._converters.update(converters)
@@ -714,7 +709,7 @@ class RawConfigParser(MutableMapping):
         already exists. Raise ValueError if name is DEFAULT.
         """
         if section == self.default_section:
-            raise BłądWartości('Invalid section name: %r' % section)
+            raise BłądWartości('Nieprawidłowa nazwa sekcji: %r' % section)
 
         if section is UNNAMED_SECTION:
             if not self._allow_unnamed_section:
@@ -1233,7 +1228,7 @@ class RawConfigParser(MutableMapping):
         """Return a boolean value translating from other types if necessary.
         """
         if value.lower() not in self.BOOLEAN_STATES:
-            raise BłądWartości('Not a boolean: %s' % value)
+            raise BłądWartości('To nie wartość logiczna: %s' % value)
         return self.BOOLEAN_STATES[value.lower()]
 
     def _validate_key_contents(self, key):
@@ -1241,11 +1236,11 @@ class RawConfigParser(MutableMapping):
         delimiters or that begins with the section header pattern"""
         if re.match(self.SECTCRE, key):
             raise InvalidWriteError(
-                f"Cannot write key {key}; begins with section pattern")
+                f"Nie można zapisać klucza {key}; zaczyna się od wzorca sekcji")
         for delim in self._delimiters:
             if delim in key:
                 raise InvalidWriteError(
-                    f"Cannot write key {key}; contains delimiter {delim}")
+                    f"Nie można zapisać klucza {key}; zawiera delimiter {delim}")
 
     def _validate_value_types(self, *, section="", option="", value=""):
         """Raises a TypeError for illegal non-string values.
@@ -1434,8 +1429,7 @@ class ConverterMapping(MutableMapping):
         try:
             k = 'get' + key
         except BłądTypu:
-            raise BłądWartości('Incompatible key: {} (type: {})'
-                             ''.format(key, rodzaj(key)))
+            raise BłądWartości('Niezgodny klucz: {} (typ: {})'.format(key, rodzaj(key)))
         if k == 'get':
             raise BłądWartości('Niezgodny klucz: nie można użyć "" jako nazwy')
         self._data[key] = value

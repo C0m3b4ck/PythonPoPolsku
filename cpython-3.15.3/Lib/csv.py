@@ -202,7 +202,7 @@ class DictWriter:
         self.restval = restval          # for writing short dicts
         extrasaction = extrasaction.lower()
         if extrasaction not in ("raise", "ignore"):
-            raise BłądWartości("extrasaction (%s) must be 'raise' or 'ignore'"
+            raise BłądWartości("extrasaction (%s) musi być 'raise' lub 'ignore'"
                              % extrasaction)
         self.extrasaction = extrasaction
         self.writer = writer(f, dialect, *args, **kwds)

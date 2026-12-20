@@ -72,17 +72,14 @@ def _reduce_ex(self, proto):
         state = None
     else:
         if base is cls:
-            raise BłądTypu(f"cannot pickle {cls.__name__!r} object")
+            raise BłądTypu(f"nie można zapisać obiektu {cls.__name__!r} jako pickle")
         state = base(self)
     args = (cls, base, state)
     try:
         getstate = self.__getstate__
     except BłądAtrybutu:
         if pobierz_atrybut(self, "__slots__", None):
-            raise BłądTypu(f"cannot pickle {cls.__name__!r} object: "
-                            f"a class that defines __slots__ without "
-                            f"defining __getstate__ cannot be pickled "
-                            f"with protocol {proto}") from None
+            raise BłądTypu(f"nie można zapisać obiektu {cls.__name__!r} jako pickle: klasa definiująca __slots__ bez zdefiniowania __getstate__ nie może być zapisana jako pickle w protokole {proto}") from None
         try:
             dict = self.__dict__
         except BłądAtrybutu:
@@ -184,10 +181,10 @@ def add_extension(module, name, code):
         _inverted_registry.get(code) == key):
         return # Redundant registrations are benign
     if key in _extension_registry:
-        raise BłądWartości("key %s is already registered with code %s" %
+        raise BłądWartości("klucz %s jest już zarejestrowany z kodem %s" %
                          (key, _extension_registry[key]))
     if code in _inverted_registry:
-        raise BłądWartości("code %s is already in use for key %s" %
+        raise BłądWartości("kod %s jest już używany dla klucza %s" %
                          (code, _inverted_registry[code]))
     _extension_registry[key] = code
     _inverted_registry[code] = key
@@ -197,7 +194,7 @@ def remove_extension(module, name, code):
     key = (module, name)
     if (_extension_registry.get(key) != code or
         _inverted_registry.get(code) != key):
-        raise BłądWartości("key %s is not registered with code %s" %
+        raise BłądWartości("klucz %s nie jest zarejestrowany z kodem %s" %
                          (key, code))
     del _extension_registry[key]
     del _inverted_registry[code]

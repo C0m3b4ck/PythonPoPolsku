@@ -93,7 +93,7 @@ def copy(x):
             if reductor:
                 rv = reductor()
             else:
-                raise Error("un(shallow)copyable object of type %s" % cls)
+                raise Error("nie da się (płytko) skopiować obiektu typu %s" % cls)
 
     if jest_instancją(rv, tekst):
         return x
@@ -149,7 +149,7 @@ def deepcopy(x, memo=None):
                             rv = reductor()
                         else:
                             raise Error(
-                                "un(deep)copyable object of type %s" % cls)
+                                "nie da się (głęboko) skopiować obiektu typu %s" % cls)
                 if jest_instancją(rv, tekst):
                     y = x
                 else:
@@ -296,5 +296,5 @@ def replace(obj, /, **changes):
     cls = obj.__class__
     func = pobierz_atrybut(cls, '__replace__', None)
     if func is None:
-        raise BłądTypu(f"replace() does not support {cls.__name__} objects")
+        raise BłądTypu(f"replace() nie obsługuje obiektów {cls.__name__}")
     return func(obj, **changes)

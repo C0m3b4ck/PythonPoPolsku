@@ -15,7 +15,7 @@ import sys
 try:
     from _codecs import *
 except BłądImportu as why:
-    raise BłądSystemowy('Failed to load the builtin codecs: %s' % why)
+    raise BłądSystemowy('Nie można wczytać wbudowanych kodeków: %s' % why)
 
 __all__ = ["register", "lookup", "open", "EncodedFile", "BOM", "BOM_BE",
            "BOM_LE", "BOM32_BE", "BOM32_LE", "BOM64_BE", "BOM64_LE",
@@ -419,7 +419,7 @@ class StreamWriter(Codec):
         self.stream.close()
 
     def __reduce_ex__(self, proto):
-        raise BłądTypu("can't serialize %s" % self.__class__.__name__)
+        raise BłądTypu("nie można serializować %s" % self.__class__.__name__)
 
 ###
 
@@ -671,7 +671,7 @@ class StreamReader(Codec):
         self.stream.close()
 
     def __reduce_ex__(self, proto):
-        raise BłądTypu("can't serialize %s" % self.__class__.__name__)
+        raise BłądTypu("nie można serializować %s" % self.__class__.__name__)
 
 ###
 
@@ -762,7 +762,7 @@ class StreamReaderWriter:
         self.stream.close()
 
     def __reduce_ex__(self, proto):
-        raise BłądTypu("can't serialize %s" % self.__class__.__name__)
+        raise BłądTypu("nie można serializować %s" % self.__class__.__name__)
 
 ###
 
@@ -881,7 +881,7 @@ class StreamRecoder:
         self.stream.close()
 
     def __reduce_ex__(self, proto):
-        raise BłądTypu("can't serialize %s" % self.__class__.__name__)
+        raise BłądTypu("nie można serializować %s" % self.__class__.__name__)
 
 ### Shortcuts
 

@@ -38,7 +38,10 @@ _FIELD_RE = re.compile(r"\{([^{}]*)\}")
 
 
 def _jest_fstring(tekst):
-    return tekst[:1] in ("f", "F") or tekst[:2].lower() in ("rf", "fr")
+    # Źródłowy f-string zaczyna się od prefiksu f/F (opcjonalnie z r) bezpośrednio
+    # przed cudzysłowem lub apostrofem; samo f/F na początku (np. "Failed ...")
+    # to zwykły komunikat %/format, nie f-string.
+    return bool(re.match("^(?:[rR][fF]|[fF][rR]?)['\"]", tekst))
 
 
 def _parsuj_fstring(tekst):

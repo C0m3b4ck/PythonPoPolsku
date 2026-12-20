@@ -3092,6 +3092,110 @@ SZABLONY = {
     'f"module \'{__name__}\' has no attribute \'{name}\'"': 'f"Moduł \'{__name__}\' nie ma atrybutu \'{name}\'"',
     # %: cmd.py
     'list[i] not a string for i in %s': 'list[i] nie jest tekstem dla i w %s',
+
+    # --- Fala 5: enum, dataclasses, configparser, difflib, copyreg, copy, csv, contextlib, codecs, dis ---
+    # POMINIĘTE: csv.py f"moduł {__name__!r} nie ma atrybutu {name!r}" (już PL z fali 2).
+    # %: enum.py
+    '%r already defined as %r': '%r już zdefiniowany jako %r',
+    '%r cannot be pickled': '%r nie może być zapisany jako pickle',
+    '%r cannot delete member %r.': '%r nie może usunąć członka %r.',
+    '%r has no attribute %r': '%r nie ma atrybutu %r',
+    '%r has no members defined': '%r nie ma zdefiniowanych członków',
+    '%r invalid value %r\n    given %s\n  allowed %s': '%r nieprawidłowa wartość %r\n    podano %s\n  dozwolone %s',
+    '%r is already bound: %r': '%r jest już przypisany: %r',
+    '%r is not a positive integer': '%r nie jest dodatnią liczbą całkowitą',
+    '%r is not a string': '%r nie jest tekstem',
+    '%r is not a valid %s': '%r nie jest prawidłową wartością %s',
+    '%r unknown flag boundary %r': '%r nieznana granica flagi %r',
+    '%r: no members with value %r': '%r: brak członków o wartości %r',
+    '%s(%r) -->  unknown values %r [%s]': '%s(%r) -->  nieznane wartości %r [%s]',
+    '<enum %r> cannot delete attribute %r': '<enum %r> nie może usunąć atrybutu %r',
+    '<enum %r> cannot extend %r': '<enum %r> nie może rozszerzyć %r',
+    '<enum %r> cannot set attribute %r': '<enum %r> nie może ustawić atrybutu %r',
+    '_ignore_ cannot specify already set names: %r': '_ignore_ nie może określać już ustawionych nazw: %r',
+    '_sunder_ names, such as %r, are reserved for future Enum use': 'Nazwy _sunder_, takie jak %r, są zarezerwowane na przyszłe użycie Enum',
+    'aliases found in %r: %s': 'znaleziono aliasy w %r: %s',
+    'cannot reassign member %r': 'nie można ponownie przypisać członka %r',
+    'duplicate values found in %r: %s': 'znaleziono zduplikowane wartości w %r: %s',
+    'encoding must be a string, not %r': 'encoding musi być tekstem, nie %r',
+    'enum mismatch:\n   %s': 'niezgodność enum:\n   %s',
+    'errors must be a string, not %r': 'errors musi być tekstem, nie %r',
+    'invalid %s %r: missing values %s': 'nieprawidłowe %s %r: brakuje wartości %s',
+    'invalid Flag %r: %s %s [use enum.show_flag_values(value) for details]': 'nieprawidłowa flaga %r: %s %s [użyj enum.show_flag_values(value), aby uzyskać szczegóły]',
+    'invalid enum member name(s) %s': 'nieprawidłowe nazwy członków enum %s',
+    'invalid flag value %r': 'nieprawidłowa wartość flagi %r',
+    'member order does not match _order_:\n  %r\n  %r': 'kolejność członków nie pasuje do _order_:\n  %r\n  %r',
+    'too many arguments for str(): %r': 'za dużo argumentów dla str(): %r',
+    'too many data types for %r: %r': 'za dużo typów danych dla %r: %r',
+    'unable to increment %r': 'nie można zwiększyć %r',
+    "unsupported operand type(s) for 'in': %r and %r": "nieobsługiwany typ operandu dla 'in': %r i %r",
+    'verify: unknown type %r': 'verify: nieznany typ %r',
+    # f-string: enum.py
+    'f"\'{flag}\' cannot be combined with other flags with &"': 'f"\'{flag}\' nie można łączyć z innymi flagami za pomocą &"',
+    'f"\'{flag}\' cannot be combined with other flags with ^"': 'f"\'{flag}\' nie można łączyć z innymi flagami za pomocą ^"',
+    'f"\'{flag}\' cannot be combined with other flags with |"': 'f"\'{flag}\' nie można łączyć z innymi flagami za pomocą |"',
+    'f"\'{self}\' cannot be inverted"': 'f"\'{self}\' nie można odwrócić"',
+    'f"{cls} has no members; specify `names=()` if you meant to create a new, empty, enum"': 'f"{cls} nie ma członków; podaj `names=()`, jeśli chodziło o utworzenie nowego, pustego enum"',
+    # %: codecs.py
+    'Failed to load the builtin codecs: %s': 'Nie można wczytać wbudowanych kodeków: %s',
+    "can't serialize %s": "nie można serializować %s",
+    # %: configparser.py
+    "'$' must be followed by '$' or '{', found: %r": "'$' musi mieć po sobie '$' lub '{', znaleziono: %r",
+    "'%%' must be followed by '%%' or '(', found: %r": "'%%' musi mieć po sobie '%%' lub '(', znaleziono: %r",
+    'Invalid section name: %r': 'Nieprawidłowa nazwa sekcji: %r',
+    "More than one ':' found: %r": "Znaleziono więcej niż jeden «:»: %r",
+    'Not a boolean: %s': 'To nie wartość logiczna: %s',
+    'bad interpolation variable reference %r': 'nieprawidłowe odwołanie do zmiennej interpolacji %r',
+    'invalid interpolation syntax in %r at position %d': 'nieprawidłowa składnia interpolacji w %r na pozycji %d',
+    # .format: configparser.py
+    'Incompatible key: {} (type: {})': 'Niezgodny klucz: {} (typ: {})',
+    # f-string: configparser.py
+    'f"Cannot write key {key}; begins with section pattern"': 'f"Nie można zapisać klucza {key}; zaczyna się od wzorca sekcji"',
+    'f"Cannot write key {key}; contains delimiter {delim}"': 'f"Nie można zapisać klucza {key}; zawiera delimiter {delim}"',
+    'f"interpolation= must be None or an instance of Interpolation;"\n                f" got an object of type {rodzaj(self._interpolation)}"': 'f"interpolation= musi być wartością None lub instancją Interpolation; otrzymano obiekt typu {rodzaj(self._interpolation)}"',
+    # f-string: contextlib.py
+    'f"\'{cls.__module__}.{cls.__qualname__}\' object does "\n                            f"not support the asynchronous context manager protocol"': 'f"obiekt «{cls.__module__}.{cls.__qualname__}» nie obsługuje asynchronicznego protokołu menedżera kontekstu"',
+    'f"\'{cls.__module__}.{cls.__qualname__}\' object does "\n                            f"not support the context manager protocol"': 'f"obiekt «{cls.__module__}.{cls.__qualname__}» nie obsługuje protokołu menedżera kontekstu"',
+    # %: copy.py
+    'un(deep)copyable object of type %s': 'nie da się (głęboko) skopiować obiektu typu %s',
+    'un(shallow)copyable object of type %s': 'nie da się (płytko) skopiować obiektu typu %s',
+    # f-string: copy.py
+    'f"replace() does not support {cls.__name__} objects"': 'f"replace() nie obsługuje obiektów {cls.__name__}"',
+    # %: copyreg.py
+    'code %s is already in use for key %s': 'kod %s jest już używany dla klucza %s',
+    'key %s is already registered with code %s': 'klucz %s jest już zarejestrowany z kodem %s',
+    'key %s is not registered with code %s': 'klucz %s nie jest zarejestrowany z kodem %s',
+    # f-string: copyreg.py
+    'f"cannot pickle {cls.__name__!r} object"': 'f"nie można zapisać obiektu {cls.__name__!r} jako pickle"',
+    'f"cannot pickle {cls.__name__!r} object: "\n                            f"a class that defines __slots__ without "\n                            f"defining __getstate__ cannot be pickled "\n                            f"with protocol {proto}"': 'f"nie można zapisać obiektu {cls.__name__!r} jako pickle: klasa definiująca __slots__ bez zdefiniowania __getstate__ nie może być zapisana jako pickle w protokole {proto}"',
+    # %: csv.py
+    "extrasaction (%s) must be 'raise' or 'ignore'": "extrasaction (%s) musi być 'raise' lub 'ignore'",
+    # f-string: dataclasses.py
+    'f"InitVar {f.name!r} "\n                                f\'must be specified with replace()\'': 'f"InitVar {f.name!r} musi zostać określony za pomocą replace()"',
+    'f"Slots of \'{cls.__name__}\' cannot be determined"': 'f"Nie można określić slotów «{cls.__name__}»"',
+    "f'Cannot overwrite attribute __hash__ '\n                    f'in class {cls.__name__}'": 'f"Nie można nadpisać atrybutu __hash__ w klasie {cls.__name__}"',
+    "f'Field name duplicated: {name!r}'": 'f"Zduplikowana nazwa pola: {name!r}"',
+    "f'Field names must be valid identifiers: {name!r}'": 'f"Nazwy pól muszą być prawidłowymi identyfikatorami: {name!r}"',
+    "f'Field names must not be keywords: {name!r}'": 'f"Nazwy pól nie mogą być słowami kluczowymi: {name!r}"',
+    "f'Invalid field: {item!r}'": 'f"Nieprawidłowe pole: {item!r}"',
+    "f'field {f.name} cannot have a '\n                            'default factory'": 'f"pole {f.name} nie może mieć «default factory»"',
+    "f'field {f.name} is a ClassVar but specifies '\n                            'kw_only'": 'f"pole {f.name} jest ClassVar, ale określa «kw_only»"',
+    "f'field {f.name} is declared with '\n                                f'init=False, it cannot be specified with '\n                                f'replace()'": 'f"pole {f.name} jest zadeklarowane z init=False, nie można go określić za pomocą replace()"',
+    "f'mutable default {rodzaj(f.default)} for field '\n                         f'{f.name} is not allowed: use default_factory'": 'f"zmienna domyślna wartość {rodzaj(f.default)} dla pola {f.name} jest niedozwolona: użyj default_factory"',
+    "f'non-default argument {f.name!r} '\n                                f'follows default argument {seen_default.name!r}'": 'f"argument bez wartości domyślnej {f.name!r} następuje po argumencie z wartością domyślną {seen_default.name!r}"',
+    "f'{cls.__name__} already specifies __slots__'": 'f"{cls.__name__} już określa __slots__"',
+    "f'{name!r} is KW_ONLY, but KW_ONLY '\n                                'has already been specified'": 'f"{name!r} jest KW_ONLY, ale KW_ONLY zostało już określone"',
+    "f'{name!r} is a field but has no type annotation'": 'f"{name!r} jest polem, ale nie ma adnotacji typu"',
+    # %: difflib.py
+    'all arguments must be str, not: %r': 'wszystkie argumenty muszą być tekstem, nie: %r',
+    'cutoff must be in [0.0, 1.0]: %r': 'cutoff musi mieścić się w [0.0, 1.0]: %r',
+    'input must be a sequence of strings, not %s': 'input musi być sekwencją tekstów, nie %s',
+    'lines to compare must be str, not %s (%r)': 'wiersze do porównania muszą być tekstem, nie %s (%r)',
+    'n must be > 0: %r': 'n musi być > 0: %r',
+    'unknown delta choice (must be 1 or 2): %r': 'nieznany wybór delta (musi być 1 lub 2): %r',
+    'unknown tag %r': 'nieznany tag %r',
+    # %: dis.py
+    "don't know how to disassemble %s objects": "nie wiem, jak rozłożyć obiekty %s na instrukcje",
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

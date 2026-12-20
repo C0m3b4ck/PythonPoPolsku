@@ -134,7 +134,7 @@ def dis(x=None, *, file=None, depth=None, show_caches=False, adaptive=False,
     elif jest_instancją(x, tekst):    # Source code
         _disassemble_str(x, file=file, depth=depth, show_caches=show_caches, adaptive=adaptive, show_offsets=show_offsets, show_positions=show_positions)
     else:
-        raise BłądTypu("don't know how to disassemble %s objects" %
+        raise BłądTypu("nie wiem, jak rozłożyć obiekty %s na instrukcje" %
                         rodzaj(x).__name__)
 
 def distb(tb=None, *, file=None, show_caches=False, adaptive=False, show_offsets=False, show_positions=False):
@@ -209,7 +209,7 @@ def _get_code_object(x):
     # By now, if we don't have a code object, we can't disassemble x.
     if ma_atrybut(x, 'co_code'):
         return x
-    raise BłądTypu("don't know how to disassemble %s objects" %
+    raise BłądTypu("nie wiem, jak rozłożyć obiekty %s na instrukcje" %
                     rodzaj(x).__name__)
 
 def _deoptop(op):

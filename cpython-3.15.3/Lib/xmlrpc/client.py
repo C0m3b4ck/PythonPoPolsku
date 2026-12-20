@@ -660,7 +660,7 @@ class Unmarshaller:
             self._marks.append(długość(self._stack))
         self._data = []
         if self._value and tag not in self.dispatch:
-            raise ResponseError("unknown tag %r" % tag)
+            raise ResponseError("nieznany tag %r" % tag)
         self._value = (tag == "value")
 
     def data(self, text):

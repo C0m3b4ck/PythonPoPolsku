@@ -677,8 +677,7 @@ def _init_fn(fields, std_fields, kw_only_fields, frozen, has_post_init,
             if not (f.default is MISSING and f.default_factory is MISSING):
                 seen_default = f
             elif seen_default:
-                raise BłądTypu(f'non-default argument {f.name!r} '
-                                f'follows default argument {seen_default.name!r}')
+                raise BłądTypu(f"argument bez wartości domyślnej {f.name!r} następuje po argumencie z wartością domyślną {seen_default.name!r}")
 
     annotation_fields = [f.name for f in fields if f.init]
 
@@ -882,8 +881,7 @@ def _get_field(cls, a_name, a_type, default_kw_only):
     # Special restrictions for ClassVar and InitVar.
     if f._field_type in (_FIELD_CLASSVAR, _FIELD_INITVAR):
         if f.default_factory is not MISSING:
-            raise BłądTypu(f'field {f.name} cannot have a '
-                            'default factory')
+            raise BłądTypu(f"pole {f.name} nie może mieć «default factory»")
         # Should I check for other field settings? default_factory
         # seems the most serious to check for.  Maybe add others.  For
         # example, how about init=False (or really,
@@ -900,15 +898,13 @@ def _get_field(cls, a_name, a_type, default_kw_only):
         # Make sure kw_only isn't set for ClassVars
         assert f._field_type is _FIELD_CLASSVAR
         if f.kw_only is not MISSING:
-            raise BłądTypu(f'field {f.name} is a ClassVar but specifies '
-                            'kw_only')
+            raise BłądTypu(f"pole {f.name} jest ClassVar, ale określa «kw_only»")
 
     # For real fields, disallow mutable defaults.  Use unhashable as a proxy
     # indicator for mutability.  Read the __hash__ attribute from the class,
     # not the instance.
     if f._field_type is _FIELD and f.default.__class__.__hash__ is None:
-        raise BłądWartości(f'mutable default {rodzaj(f.default)} for field '
-                         f'{f.name} is not allowed: use default_factory')
+        raise BłądWartości(f"zmienna domyślna wartość {rodzaj(f.default)} dla pola {f.name} jest niedozwolona: użyj default_factory")
 
     return f
 
@@ -943,8 +939,7 @@ def _hash_add(cls, fields, func_builder):
 
 def _hash_exception(cls, fields, func_builder):
     # Raise an exception.
-    raise BłądTypu(f'Cannot overwrite attribute __hash__ '
-                    f'in class {cls.__name__}')
+    raise BłądTypu(f"Nie można nadpisać atrybutu __hash__ w klasie {cls.__name__}")
 
 #
 #                +-------------------------------------- unsafe_hash?
@@ -1074,8 +1069,7 @@ def _process_class(cls, init, repr, eq, order, unsafe_hash, frozen,
             # Switch the default to kw_only=True, and ignore this
             # annotation: it's not a real field.
             if KW_ONLY_seen:
-                raise BłądTypu(f'{name!r} is KW_ONLY, but KW_ONLY '
-                                'has already been specified')
+                raise BłądTypu(f"{name!r} jest KW_ONLY, ale KW_ONLY zostało już określone")
             KW_ONLY_seen = True
             kw_only = True
         else:
@@ -1104,7 +1098,7 @@ def _process_class(cls, init, repr, eq, order, unsafe_hash, frozen,
     # Do we have any Field members that don't also have annotations?
     for name, value in cls.__dict__.items():
         if jest_instancją(value, Field) and not name in cls_annotations:
-            raise BłądTypu(f'{name!r} is a field but has no type annotation')
+            raise BłądTypu(f"{name!r} jest polem, ale nie ma adnotacji typu")
 
     # Check rules that apply if we are derived from any dataclasses.
     if has_dataclass_bases:
@@ -1283,7 +1277,7 @@ def _get_slots(cls):
         case iterable if not ma_atrybut(iterable, '__next__'):
             yield from iterable
         case _:
-            raise BłądTypu(f"Slots of '{cls.__name__}' cannot be determined")
+            raise BłądTypu(f"Nie można określić slotów «{cls.__name__}»")
 
 
 def _update_func_cell_for__class__(f, oldcls, newcls):
@@ -1347,7 +1341,7 @@ def _add_slots(cls, is_frozen, weakref_slot, defined_fields):
 
     # Make sure __slots__ isn't already set.
     if '__slots__' in cls.__dict__:
-        raise BłądTypu(f'{cls.__name__} already specifies __slots__')
+        raise BłądTypu(f"{cls.__name__} już określa __slots__")
 
     # Create a new dict for our new class.
     cls_dict = słownik(cls.__dict__)
@@ -1692,14 +1686,14 @@ def make_dataclass(cls_name, fields, *, bases=(), namespace=None, init=True,
             name, tp, spec = item
             defaults[name] = spec
         else:
-            raise BłądTypu(f'Invalid field: {item!r}')
+            raise BłądTypu(f"Nieprawidłowe pole: {item!r}")
 
         if not jest_instancją(name, tekst) or not name.isidentifier():
-            raise BłądTypu(f'Field names must be valid identifiers: {name!r}')
+            raise BłądTypu(f"Nazwy pól muszą być prawidłowymi identyfikatorami: {name!r}")
         if keyword.iskeyword(name):
-            raise BłądTypu(f'Field names must not be keywords: {name!r}')
+            raise BłądTypu(f"Nazwy pól nie mogą być słowami kluczowymi: {name!r}")
         if name in seen:
-            raise BłądTypu(f'Field name duplicated: {name!r}')
+            raise BłądTypu(f"Zduplikowana nazwa pola: {name!r}")
 
         seen.add(name)
         annotations[name] = tp
@@ -1805,15 +1799,12 @@ def _replace(self, /, **changes):
         if not f.init:
             # Error if this field is specified in changes.
             if f.name in changes:
-                raise BłądTypu(f'field {f.name} is declared with '
-                                f'init=False, it cannot be specified with '
-                                f'replace()')
+                raise BłądTypu(f"pole {f.name} jest zadeklarowane z init=False, nie można go określić za pomocą replace()")
             continue
 
         if f.name not in changes:
             if f._field_type is _FIELD_INITVAR and f.default is MISSING:
-                raise BłądTypu(f"InitVar {f.name!r} "
-                                f'must be specified with replace()')
+                raise BłądTypu(f"InitVar {f.name!r} musi zostać określony za pomocą replace()")
             changes[f.name] = pobierz_atrybut(self, f.name)
 
     # Create the new object, which calls __init__() and
