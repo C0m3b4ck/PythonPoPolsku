@@ -262,7 +262,7 @@ class RuleLine:
         self.fullmatch = path.endswith('$')
         path = path.rstrip('$')
         if '$' in path:
-            raise BłądWartości('$ not at the end of path')
+            raise BłądWartości('$ nie na końcu ścieżki')
         self.matcher = None
         if '*' in path:
             pattern = re.compile(translate_pattern(path), re.DOTALL)

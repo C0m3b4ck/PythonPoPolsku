@@ -1555,6 +1555,160 @@ KOMUNIKATY = {
     'source code not available': 'kod źródłowy niedostępny',
     'too many positional arguments': 'za dużo argumentów pozycyjnych',
     'unsupported callable': 'nieobsługiwany wywoływalny',
+
+    # ============================================================
+    # FALA 12: sieć (Lib/http/**, urllib/**, wsgiref/**, xmlrpc/**)
+    # Celowo POMINIĘTE: stany HTTPConnection ('Idle', 'Request-sent',
+    # 'Request-started', 'UNKNOWN'), tokeny protokołu ('#HttpOnly_',
+    # 'HTTPOnly', "%/;:@&=+$,!~*'()", 'text/html;charset=utf-8'),
+    # zbiór znaków niedozwolonych i '#' (urllib/parse.py). Szablon
+    # strony błędu http/server.py: przetłumaczony tylko tekst widoczny;
+    # atrybut lang="en" i specyfikatory %(code)d/%(message)s/%(code)s/
+    # %(explain)s bez zmian.
+    # ============================================================
+
+    # --- Lib/http/client.py ---
+    "Can't set up tunnel for established connection":
+        'nie można nawiązać tunelu dla już nawiązanego połączenia',
+    'Remote end closed connection without response':
+        'Końiec zdalny zamknął połączenie bez odpowiedzi',
+    'chunk size': 'rozmiar fragmentu',
+    'header line': 'wiersz nagłówka',
+    'invalid chunk size': 'nieprawidłowy rozmiar fragmentu',
+    'status line': 'wiersz statusu',
+    'trailer line': 'wiersz dopełnienia',
+
+    # --- Lib/http/cookiejar.py ---
+    '# Netscape HTTP Cookie File\n'
+    '# http://curl.haxx.se/rfc/cookie_spec.html\n'
+    '# This is a generated file!  Do not edit.\n\n':
+        '# Netscape HTTP Cookie File\n'
+        '# http://curl.haxx.se/rfc/cookie_spec.html\n'
+        '# Ten plik jest wygenerowany!  Nie edytuj.\n\n',
+    'a filename was not supplied (nor was the CookieJar instance initialised with one)':
+        'nie podano nazwy pliku (instancja CookieJar nie została też zainicjalizowana z nazwą)',
+    'domain and path must be given to remove a cookie by name':
+        'do usunięcia ciasteczka po nazwie muszą być podane domena i ścieżka',
+    'domain must be given to remove cookies by path':
+        'do usunięcia ciasteczek po ścieżce musi być podana domena',
+    'if port is None, port_specified must be false':
+        'jeśli port to None, port_specified musi być ustawione na False',
+
+    # --- Lib/http/cookies.py ---
+    'Control characters are not allowed in cookies':
+        'znaki sterujące nie są dozwolone w ciasteczkach',
+
+    # --- Lib/http/server.py ---
+    '<!DOCTYPE HTML>\n'
+    '<html lang="en">\n'
+    '    <head>\n'
+    '        <meta charset="utf-8">\n'
+    '        <style type="text/css">\n'
+    '            :root {\n'
+    '                color-scheme: light dark;\n'
+    '            }\n'
+    '        </style>\n'
+    '        <title>Error response</title>\n'
+    '    </head>\n'
+    '    <body>\n'
+    '        <h1>Error response</h1>\n'
+    '        <p>Error code: %(code)d</p>\n'
+    '        <p>Message: %(message)s.</p>\n'
+    '        <p>Error code explanation: %(code)s - %(explain)s.</p>\n'
+    '    </body>\n'
+    '</html>\n':
+        '<!DOCTYPE HTML>\n'
+        '<html lang="en">\n'
+        '    <head>\n'
+        '        <meta charset="utf-8">\n'
+        '        <style type="text/css">\n'
+        '            :root {\n'
+        '                color-scheme: light dark;\n'
+        '            }\n'
+        '        </style>\n'
+        '        <title>Odpowiedź błędu</title>\n'
+        '    </head>\n'
+        '    <body>\n'
+        '        <h1>Odpowiedź błędu</h1>\n'
+        '        <p>Kod błędu: %(code)d</p>\n'
+        '        <p>Komunikat: %(message)s.</p>\n'
+        '        <p>Wyjaśnienie kodu błędu: %(code)s - %(explain)s.</p>\n'
+        '    </body>\n'
+        '</html>\n',
+    'SSL module is missing; HTTPS support is unavailable':
+        'Brak modułu SSL; obsługa HTTPS jest niedostępna',
+    'non digit in http version': 'niecyfra w wersji http',
+    'unreasonable length http version': 'nierozsądna długość wersji http',
+
+    # --- Lib/urllib/parse.py ---
+    'An IPv4 address cannot be in brackets': 'Adres IPv4 nie może być w nawiasach',
+    'Cannot distinguish between empty and not defined URI components in the result of parsing URL with missing_as_none=False':
+        'Nie można odróżnić pustych od niezdefiniowanych komponentów URI w wyniku parsowania URL z missing_as_none=False',
+    'Cannot mix str and non-str arguments': 'nie można mieszać argumentów str i nie-str',
+    'IPvFuture address is invalid': 'adres IPvFuture jest nieprawidłowy',
+    'Invalid IPv6 URL': 'Nieprawidłowy URL IPv6',
+    'Max number of fields exceeded': 'przekroczono maksymalną liczbę pól',
+    'Port out of range 0-65535': 'Port poza zakresem 0-65535',
+    'Separator must be of type string or bytes.':
+        'Separator musi być typu string lub bytes.',
+    'not a valid non-string sequence or mapping object':
+        'nie jest prawidłową sekwencją inną niż tekst ani obiektem mapowania',
+    "quote() doesn't support 'encoding' for bytes":
+        "quote() nie obsługuje 'encoding' dla bytes",
+    "quote() doesn't support 'errors' for bytes":
+        "quote() nie obsługuje 'errors' dla bytes",
+    'quote_from_bytes() expected bytes': 'quote_from_bytes() oczekiwał bytes',
+
+    # --- Lib/urllib/request.py ---
+    'Control characters not allowed in data: mediatype':
+        'znaki sterujące niedozwolone w data: mediatype',
+    "URL is missing a 'file:' scheme": 'URL nie ma schematu \'file:\'',
+    'file:// scheme is supported only on localhost':
+        'schemat file:// jest obsługiwany tylko na localhost',
+    'ftp error: no host given': 'błąd ftp: nie podano hosta',
+    'no host given': 'nie podano hosta',
+
+    # --- Lib/urllib/response.py ---
+    'I/O operation on closed file': 'operacja We/Wy na zamkniętym pliku',
+
+    # --- Lib/urllib/robotparser.py ---
+    '$ not at the end of path': '$ nie na końcu ścieżki',
+
+    # --- Lib/wsgiref/handlers.py ---
+    'Control characters are not allowed in status':
+        'znaki sterujące nie są dozwolone w statusie',
+    'Headers already set!': 'Nagłówki są już ustawione!',
+    'Status message must begin w/3-digit code':
+        'Komunikat statusu musi zaczynać się od 3-cyfrowego kodu',
+    'Status message must have a space after code':
+        'Komunikat statusu musi mieć spację po kodzie',
+    'Status must be at least 4 characters':
+        'Status musi mieć co najmniej 4 znaki',
+    'write() before start_response()': 'write() przed start_response()',
+
+    # --- Lib/wsgiref/headers.py ---
+    'Control characters not allowed in headers':
+        'znaki sterujące niedozwolone w nagłówkach',
+    'Headers must be a list of name/value tuples':
+        'Nagłówki muszą być listą krotek nazwa/wartość',
+
+    # --- Lib/xmlrpc/client.py ---
+    'bad boolean value': 'nieprawidłowa wartość logiczna',
+    'cannot marshal None unless allow_none is enabled':
+        'nie można serializować None, jeśli allow_none nie jest włączone',
+    'cannot marshal recursive dictionaries':
+        'nie można serializować rekurencyjnych słowników',
+    'cannot marshal recursive sequences':
+        'nie można serializować rekurencyjnych sekwencji',
+    'dictionary key must be string': 'klucz słownika musi być tekstem',
+    'int exceeds XML-RPC limits': 'int przekracza limity XML-RPC',
+    'invalid data': 'nieprawidłowe dane',
+    'max gzipped payload length exceeded':
+        'przekroczono maksymalną długość payloadu w formacie gzip',
+    'unexpected type in multicall result': 'nieoczekiwany typ w wyniku multicall',
+    'unsupported XML-RPC protocol': 'nieobsługiwany protokół XML-RPC',
+    "your version of http.client doesn't support HTTPS":
+        'Twoja wersja http.client nie obsługuje HTTPS',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

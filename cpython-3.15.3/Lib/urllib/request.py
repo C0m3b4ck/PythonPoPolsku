@@ -1335,7 +1335,7 @@ class AbstractHTTPHandler(BaseHandler):
     def do_request_(self, request):
         host = request.host
         if not host:
-            raise URLError('no host given')
+            raise URLError('nie podano hosta')
 
         if request.data is not None:  # POST
             data = request.data
@@ -1377,7 +1377,7 @@ class AbstractHTTPHandler(BaseHandler):
         """
         host = req.host
         if not host:
-            raise URLError('no host given')
+            raise URLError('nie podano hosta')
 
         # will parse host:port
         h = http_class(host, timeout=req.timeout, **http_conn_args)
@@ -1600,7 +1600,7 @@ class FTPHandler(BaseHandler):
         import mimetypes
         host = req.host
         if not host:
-            raise URLError('ftp error: no host given')
+            raise URLError('błąd ftp: nie podano hosta')
         host, port = _splitport(host)
         if port is None:
             port = ftplib.FTP_PORT
@@ -1729,7 +1729,7 @@ class DataHandler(BaseHandler):
         # Disallow control characters within mediatype.
         if re.search(r"[\x00-\x1F\x7F]", mediatype):
             raise BłądWartości(
-                "Control characters not allowed in data: mediatype")
+                "znaki sterujące niedozwolone w data: mediatype")
 
         # even base64 encoded data URLs might be quoted so unquote in any case:
         data = unquote_to_bytes(data)
@@ -1761,7 +1761,7 @@ def url2pathname(url, *, require_scheme=False, resolve_host=False):
         url = 'file:' + url
     scheme, authority, url = urlsplit(url)[:3]  # Discard query and fragment.
     if scheme != 'file':
-        raise URLError("URL is missing a 'file:' scheme")
+        raise URLError("URL nie ma schematu 'file:'")
     if os.name == 'nt':
         if authority[1:2] == ':':
             # e.g. file://c:/file.txt
@@ -1781,7 +1781,7 @@ def url2pathname(url, *, require_scheme=False, resolve_host=False):
                 url = url[:1] + ':' + url[2:]
         url = url.replace('/', '\\')
     elif not _is_local_authority(authority, resolve_host):
-        raise URLError("file:// scheme is supported only on localhost")
+        raise URLError("schemat file:// jest obsługiwany tylko na localhost")
     encoding = sys.getfilesystemencoding()
     errors = sys.getfilesystemencodeerrors()
     return unquote(url, encoding=encoding, errors=errors)

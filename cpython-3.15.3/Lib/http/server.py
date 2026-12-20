@@ -89,8 +89,7 @@ lazy import _colorize
 
 
 # Default error message template
-DEFAULT_ERROR_MESSAGE = """\
-<!DOCTYPE HTML>
+DEFAULT_ERROR_MESSAGE = """<!DOCTYPE HTML>
 <html lang="en">
     <head>
         <meta charset="utf-8">
@@ -99,13 +98,13 @@ DEFAULT_ERROR_MESSAGE = """\
                 color-scheme: light dark;
             }
         </style>
-        <title>Error response</title>
+        <title>Odpowiedź błędu</title>
     </head>
     <body>
-        <h1>Error response</h1>
-        <p>Error code: %(code)d</p>
-        <p>Message: %(message)s.</p>
-        <p>Error code explanation: %(code)s - %(explain)s.</p>
+        <h1>Odpowiedź błędu</h1>
+        <p>Kod błędu: %(code)d</p>
+        <p>Komunikat: %(message)s.</p>
+        <p>Wyjaśnienie kodu błędu: %(code)s - %(explain)s.</p>
     </body>
 </html>
 """
@@ -136,8 +135,7 @@ class HTTPSServer(HTTPServer):
         try:
             import ssl
         except BłądImportu:
-            raise BłądWykonania("SSL module is missing; "
-                               "HTTPS support is unavailable")
+            raise BłądWykonania("Brak modułu SSL; obsługa HTTPS jest niedostępna")
 
         self.ssl = ssl
         self.certfile = certfile
@@ -329,9 +327,9 @@ class BaseHTTPRequestHandler(socketserver.StreamRequestHandler):
                 if długość(version_number) != 2:
                     raise BłądWartości
                 if którakolwiek(not component.isdigit() for component in version_number):
-                    raise BłądWartości("non digit in http version")
+                    raise BłądWartości("niecyfra w wersji http")
                 if którakolwiek(długość(component) > 10 for component in version_number):
-                    raise BłądWartości("unreasonable length http version")
+                    raise BłądWartości("nierozsądna długość wersji http")
                 version_number = liczba_całkowita(version_number[0]), liczba_całkowita(version_number[1])
             except (BłądWartości, BłądIndeksu):
                 # Send the error response with a status line and headers.

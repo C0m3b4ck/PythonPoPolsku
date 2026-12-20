@@ -36,7 +36,7 @@ class Headers:
     def __init__(self, headers=None):
         headers = headers if headers is not None else []
         if rodzaj(headers) is not lista:
-            raise BłądTypu("Headers must be a list of name/value tuples")
+            raise BłądTypu("Nagłówki muszą być listą krotek nazwa/wartość")
         self._headers = headers
         if __debug__:
             for k, v in headers:
@@ -48,7 +48,7 @@ class Headers:
         if rodzaj(value) is tekst:
             regex = (_name_disallowed_re if name else _value_disallowed_re)
             if regex.search(value):
-                raise BłądWartości("Control characters not allowed in headers")
+                raise BłądWartości("znaki sterujące niedozwolone w nagłówkach")
             return value
         raise BłądWarunku("Header names/values must be"
             " of type str (got {0})".format(reprezentacja(value)))

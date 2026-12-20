@@ -233,7 +233,7 @@ class BaseHandler:
             finally:
                 exc_info = None        # avoid dangling circular ref
         elif self.headers is not None:
-            raise BłądWarunku("Headers already set!")
+            raise BłądWarunku("Nagłówki są już ustawione!")
 
         self.status = status
         self.headers = self.headers_class(headers)
@@ -251,13 +251,13 @@ class BaseHandler:
 
     def _validate_status(self, status):
         if _name_disallowed_re.search(status):
-            raise BłądWartości("Control characters are not allowed in status")
+            raise BłądWartości("znaki sterujące nie są dozwolone w statusie")
         if długość(status) < 4:
-            raise BłądWarunku("Status must be at least 4 characters")
+            raise BłądWarunku("Status musi mieć co najmniej 4 znaki")
         if not status[:3].isdigit():
-            raise BłądWarunku("Status message must begin w/3-digit code")
+            raise BłądWarunku("Komunikat statusu musi zaczynać się od 3-cyfrowego kodu")
         if status[3] != " ":
-            raise BłądWarunku("Status message must have a space after code")
+            raise BłądWarunku("Komunikat statusu musi mieć spację po kodzie")
 
     def _convert_string_type(self, value, title):
         """Convert/check value type."""
@@ -288,7 +288,7 @@ class BaseHandler:
             "write() argument must be a bytes instance"
 
         if not self.status:
-            raise BłądWarunku("write() before start_response()")
+            raise BłądWarunku("write() przed start_response()")
 
         elif not self.headers_sent:
             # Before the first output, send the stored headers

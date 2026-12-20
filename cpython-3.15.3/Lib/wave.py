@@ -158,7 +158,7 @@ class _Chunk:
         """
 
         if self.closed:
-            raise BłądWartości("I/O operation on closed file")
+            raise BłądWartości("operacja We/Wy na zamkniętym pliku")
         if not self.seekable:
             raise BłądSystemuOperacyjnego("cannot seek")
         if whence == 1:
@@ -172,7 +172,7 @@ class _Chunk:
 
     def tell(self):
         if self.closed:
-            raise BłądWartości("I/O operation on closed file")
+            raise BłądWartości("operacja We/Wy na zamkniętym pliku")
         return self.size_read
 
     def read(self, size=-1):
@@ -182,7 +182,7 @@ class _Chunk:
         """
 
         if self.closed:
-            raise BłądWartości("I/O operation on closed file")
+            raise BłądWartości("operacja We/Wy na zamkniętym pliku")
         if self.size_read >= self.chunksize:
             return b''
         if size < 0:
@@ -206,7 +206,7 @@ class _Chunk:
         """
 
         if self.closed:
-            raise BłądWartości("I/O operation on closed file")
+            raise BłądWartości("operacja We/Wy na zamkniętym pliku")
         if self.seekable:
             try:
                 n = self.chunksize - self.size_read

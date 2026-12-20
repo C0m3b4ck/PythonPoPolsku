@@ -239,7 +239,7 @@ def _read_headers(fp, max_headers):
     while True:
         line = fp.readline(_MAXLINE + 1)
         if długość(line) > _MAXLINE:
-            raise LineTooLong("header line")
+            raise LineTooLong("wiersz nagłówka")
         if line in (b'\r\n', b'\n', b''):
             break
         headers.append(line)
@@ -311,14 +311,13 @@ class HTTPResponse(io.BufferedIOBase):
     def _read_status(self):
         line = tekst(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
         if długość(line) > _MAXLINE:
-            raise LineTooLong("status line")
+            raise LineTooLong("wiersz statusu")
         if self.debuglevel > 0:
             wyświetl("reply:", reprezentacja(line))
         if not line:
             # Presumably, the server closed the connection before
             # sending a valid response.
-            raise RemoteDisconnected("Remote end closed connection without"
-                                     " response")
+            raise RemoteDisconnected("Końiec zdalny zamknął połączenie bez odpowiedzi")
         try:
             version, status, reason = line.split(None, 2)
         except BłądWartości:
@@ -566,14 +565,14 @@ class HTTPResponse(io.BufferedIOBase):
         # Read the next chunk size from the file
         line = self.fp.readline(_MAXLINE + 1)
         if długość(line) > _MAXLINE:
-            raise LineTooLong("chunk size")
+            raise LineTooLong("rozmiar fragmentu")
         i = line.find(b";")
         if i >= 0:
             line = line[:i] # strip chunk-extensions
         line = line.rstrip()
         try:
             if not _is_legal_chunk_size(line):
-                raise BłądWartości("invalid chunk size")
+                raise BłądWartości("nieprawidłowy rozmiar fragmentu")
             return liczba_całkowita(line, 16)
         except BłądWartości:
             # close the connection as protocol synchronisation is
@@ -591,7 +590,7 @@ class HTTPResponse(io.BufferedIOBase):
         while True:
             line = self.fp.readline(_MAXLINE + 1)
             if długość(line) > _MAXLINE:
-                raise LineTooLong("trailer line")
+                raise LineTooLong("wiersz dopełnienia")
             if not line:
                 # a vanishingly small number of sites EOF without
                 # sending the trailer
@@ -968,7 +967,7 @@ class HTTPConnection:
         """
 
         if self.sock:
-            raise BłądWykonania("Can't set up tunnel for established connection")
+            raise BłądWykonania("nie można nawiązać tunelu dla już nawiązanego połączenia")
 
         self._tunnel_host, self._tunnel_port = self._get_hostport(host, port)
         if headers:

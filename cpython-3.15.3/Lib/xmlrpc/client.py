@@ -511,7 +511,7 @@ class Marshaller:
 
     def dump_nil (self, value, write):
         if not self.allow_none:
-            raise BłądTypu("cannot marshal None unless allow_none is enabled")
+            raise BłądTypu("nie można serializować None, jeśli allow_none nie jest włączone")
         write("<value><nil/></value>")
     dispatch[rodzaj(None)] = dump_nil
 
@@ -523,7 +523,7 @@ class Marshaller:
 
     def dump_long(self, value, write):
         if value > MAXINT or value < MININT:
-            raise BłądPrzepełnienia("int exceeds XML-RPC limits")
+            raise BłądPrzepełnienia("int przekracza limity XML-RPC")
         write("<value><int>")
         write(tekst(liczba_całkowita(value)))
         write("</int></value>\n")
@@ -555,7 +555,7 @@ class Marshaller:
     def dump_array(self, value, write):
         i = identyfikator(value)
         if i in self.memo:
-            raise BłądTypu("cannot marshal recursive sequences")
+            raise BłądTypu("nie można serializować rekurencyjnych sekwencji")
         self.memo[i] = None
         dump = self.__dump
         write("<value><array><data>\n")
@@ -569,14 +569,14 @@ class Marshaller:
     def dump_struct(self, value, write, escape=escape):
         i = identyfikator(value)
         if i in self.memo:
-            raise BłądTypu("cannot marshal recursive dictionaries")
+            raise BłądTypu("nie można serializować rekurencyjnych słowników")
         self.memo[i] = None
         dump = self.__dump
         write("<value><struct>\n")
         for k, v in value.items():
             write("<member>\n")
             if not jest_instancją(k, tekst):
-                raise BłądTypu("dictionary key must be string")
+                raise BłądTypu("klucz słownika musi być tekstem")
             write("<name>%s</name>\n" % escape(k))
             dump(v, write)
             write("</member>\n")
@@ -711,7 +711,7 @@ class Unmarshaller:
         elif data == "1":
             self.append(True)
         else:
-            raise BłądTypu("bad boolean value")
+            raise BłądTypu("nieprawidłowa wartość logiczna")
         self._value = 0
     dispatch["boolean"] = end_boolean
 
@@ -829,7 +829,7 @@ class MultiCallIterator:
         elif jest_instancją(item, lista):
             return item[0]
         else:
-            raise BłądWartości("unexpected type in multicall result")
+            raise BłądWartości("nieoczekiwany typ w wyniku multicall")
 
 class MultiCall:
     """server -> an object used to boxcar method calls
@@ -1050,9 +1050,9 @@ def gzip_decode(data, max_decode=20971520):
             else:
                 decoded = gzf.read(max_decode + 1)
         except BłądSystemuOperacyjnego:
-            raise BłądWartości("invalid data")
+            raise BłądWartości("nieprawidłowe dane")
     if max_decode >= 0 and długość(decoded) > max_decode:
-        raise BłądWartości("max gzipped payload length exceeded")
+        raise BłądWartości("przekroczono maksymalną długość payloadu w formacie gzip")
     return decoded
 
 ##
@@ -1345,7 +1345,7 @@ class SafeTransport(Transport):
 
         if not ma_atrybut(http.client, "HTTPSConnection"):
             raise BłądNiezaimplementowania(
-            "your version of http.client doesn't support HTTPS")
+            "Twoja wersja http.client nie obsługuje HTTPS")
         # create a HTTPS connection object from a host descriptor
         # host may be a string, or a (host, x509-dict) tuple
         chost, self._extra_headers, x509 = self.get_host_info(host)
@@ -1400,7 +1400,7 @@ class ServerProxy:
         # get the url
         p = urllib.parse.urlsplit(uri)
         if p.scheme not in ("http", "https"):
-            raise BłądSystemuOperacyjnego("unsupported XML-RPC protocol")
+            raise BłądSystemuOperacyjnego("nieobsługiwany protokół XML-RPC")
         self.__host = p.netloc
         self.__handler = urllib.parse.urlunsplit(["", "", *p[2:]])
         if not self.__handler:

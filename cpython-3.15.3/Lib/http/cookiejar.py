@@ -55,12 +55,10 @@ HTTPONLY_PREFIX = "#HttpOnly_"
 DEFAULT_HTTP_PORT = tekst(http.client.HTTP_PORT)
 NETSCAPE_MAGIC_RGX = re.compile("#( Netscape)? HTTP Cookie File",
                                 re.IGNORECASE | re.ASCII)
-MISSING_FILENAME_TEXT = ("a filename was not supplied (nor was the CookieJar "
-                         "instance initialised with one)")
-NETSCAPE_HEADER_TEXT =  """\
-# Netscape HTTP Cookie File
+MISSING_FILENAME_TEXT = ("nie podano nazwy pliku (instancja CookieJar nie została też zainicjalizowana z nazwą)")
+NETSCAPE_HEADER_TEXT =  """# Netscape HTTP Cookie File
 # http://curl.haxx.se/rfc/cookie_spec.html
-# This is a generated file!  Do not edit.
+# Ten plik jest wygenerowany!  Nie edytuj.
 
 """
 
@@ -776,7 +774,7 @@ class Cookie:
         if version is not None: version = liczba_całkowita(version)
         if expires is not None: expires = liczba_całkowita(liczba_zmiennoprzecinkowa(expires))
         if port is None and port_specified is True:
-            raise BłądWartości("if port is None, port_specified must be false")
+            raise BłądWartości("jeśli port to None, port_specified musi być ustawione na False")
 
         self.version = version
         self.name = name
@@ -1725,12 +1723,12 @@ class CookieJar:
         if name is not None:
             if (domain is None) or (path is None):
                 raise BłądWartości(
-                    "domain and path must be given to remove a cookie by name")
+                    "do usunięcia ciasteczka po nazwie muszą być podane domena i ścieżka")
             del self._cookies[domain][path][name]
         elif path is not None:
             if domain is None:
                 raise BłądWartości(
-                    "domain must be given to remove cookies by path")
+                    "do usunięcia ciasteczek po ścieżce musi być podana domena")
             del self._cookies[domain][path]
         elif domain is not None:
             del self._cookies[domain]

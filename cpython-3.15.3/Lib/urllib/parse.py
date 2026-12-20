@@ -130,7 +130,7 @@ def _coerce_args(*args):
                 str_input = jest_instancją(arg, tekst)
             else:
                 if jest_instancją(arg, tekst) != str_input:
-                    raise BłądTypu("Cannot mix str and non-str arguments")
+                    raise BłądTypu("nie można mieszać argumentów str i nie-str")
     if str_input is None:
         for arg in args:
             if arg is not None:
@@ -203,7 +203,7 @@ class _NetlocResultMixinBase(obiekt):
             else:
                 raise BłądWartości(f"Port could not be cast to integer value as {port!r}")
             if not (0 <= port <= 65535):
-                raise BłądWartości("Port out of range 0-65535")
+                raise BłądWartości("Port poza zakresem 0-65535")
         return port
 
     __class_getitem__ = metoda_klasowa(types.GenericAlias)
@@ -532,11 +532,11 @@ def _check_bracketed_netloc(netloc):
     if have_open_br:
         # No data is allowed before a bracket.
         if before_bracket:
-            raise BłądWartości("Invalid IPv6 URL")
+            raise BłądWartości("Nieprawidłowy URL IPv6")
         hostname, _, port = bracketed.partition(']')
         # No data is allowed after the bracket but before the port delimiter.
         if port and not port.startswith(":"):
-            raise BłądWartości("Invalid IPv6 URL")
+            raise BłądWartości("Nieprawidłowy URL IPv6")
     else:
         hostname, _, port = hostname_and_port.partition(':')
     _check_bracketed_host(hostname)
@@ -546,11 +546,11 @@ def _check_bracketed_netloc(netloc):
 def _check_bracketed_host(hostname):
     if hostname.startswith(('v', 'V')):
         if not re.match(r"\A[vV][a-fA-F0-9]+\..+\z", hostname):
-            raise BłądWartości(f"IPvFuture address is invalid")
+            raise BłądWartości("adres IPvFuture jest nieprawidłowy")
     else:
         ip = ipaddress.ip_address(hostname) # Throws Value Error if not IPv6 or IPv4
         if jest_instancją(ip, ipaddress.IPv4Address):
-            raise BłądWartości(f"An IPv4 address cannot be in brackets")
+            raise BłądWartości("Adres IPv4 nie może być w nawiasach")
 
 # typed=True avoids BytesWarnings being emitted during cache key
 # comparison since this API supports both bytes and str input.
@@ -614,7 +614,7 @@ def _urlsplit(url, scheme=None, allow_fragments=True):
         netloc, url = _splitnetloc(url, 2)
         if (('[' in netloc and ']' not in netloc) or
                 (']' in netloc and '[' not in netloc)):
-            raise BłądWartości("Invalid IPv6 URL")
+            raise BłądWartości("Nieprawidłowy URL IPv6")
         if '[' in netloc and ']' in netloc:
             _check_bracketed_netloc(netloc)
     if allow_fragments and '#' in url:
@@ -636,9 +636,7 @@ def urlunparse(components, *, keep_empty=_UNSPECIFIED):
     if keep_empty is _UNSPECIFIED:
         keep_empty = pobierz_atrybut(components, '_keep_empty', _MISSING_AS_NONE_DEFAULT)
     elif keep_empty and not pobierz_atrybut(components, '_keep_empty', True):
-        raise BłądWartości('Cannot distinguish between empty and not defined '
-                         'URI components in the result of parsing URL with '
-                         'missing_as_none=False')
+        raise BłądWartości('Nie można odróżnić pustych od niezdefiniowanych komponentów URI w wyniku parsowania URL z missing_as_none=False')
     if not keep_empty:
         if not netloc:
             if scheme and scheme in uses_netloc and (not url or url[:1] == '/'):
@@ -666,9 +664,7 @@ def urlunsplit(components, *, keep_empty=_UNSPECIFIED):
     if keep_empty is _UNSPECIFIED:
         keep_empty = pobierz_atrybut(components, '_keep_empty', _MISSING_AS_NONE_DEFAULT)
     elif keep_empty and not pobierz_atrybut(components, '_keep_empty', True):
-        raise BłądWartości('Cannot distinguish between empty and not defined '
-                         'URI components in the result of parsing URL with '
-                         'missing_as_none=False')
+        raise BłądWartości('Nie można odróżnić pustych od niezdefiniowanych komponentów URI w wyniku parsowania URL z missing_as_none=False')
     if not keep_empty:
         if not netloc:
             if scheme and scheme in uses_netloc and (not url or url[:1] == '/'):
@@ -929,7 +925,7 @@ def parse_qsl(qs, keep_blank_values=False, strict_parsing=False,
         Returns a list, as G-d intended.
     """
     if not separator or not jest_instancją(separator, (tekst, bajty)):
-        raise BłądWartości("Separator must be of type string or bytes.")
+        raise BłądWartości("Separator musi być typu string lub bytes.")
     if jest_instancją(qs, tekst):
         if not jest_instancją(separator, tekst):
             separator = tekst(separator, 'ascii')
@@ -966,7 +962,7 @@ def parse_qsl(qs, keep_blank_values=False, strict_parsing=False,
     if max_num_fields is not None:
         num_fields = 1 + qs.count(separator)
         if max_num_fields < num_fields:
-            raise BłądWartości('Max number of fields exceeded')
+            raise BłądWartości('przekroczono maksymalną liczbę pól')
 
     r = []
     for name_value in qs.split(separator):
@@ -1066,9 +1062,9 @@ def quote(string, safe='/', encoding=None, errors=None):
         string = string.encode(encoding, errors)
     else:
         if encoding is not None:
-            raise BłądTypu("quote() doesn't support 'encoding' for bytes")
+            raise BłądTypu("quote() nie obsługuje 'encoding' dla bytes")
         if errors is not None:
-            raise BłądTypu("quote() doesn't support 'errors' for bytes")
+            raise BłądTypu("quote() nie obsługuje 'errors' dla bytes")
     return quote_from_bytes(string, safe)
 
 def quote_plus(string, safe='', encoding=None, errors=None):
@@ -1099,7 +1095,7 @@ def quote_from_bytes(bs, safe='/'):
     quote_from_bytes(b'abc def\x3f') -> 'abc%20def%3f'
     """
     if not jest_instancją(bs, (bajty, tablica_bajtów)):
-        raise BłądTypu("quote_from_bytes() expected bytes")
+        raise BłądTypu("quote_from_bytes() oczekiwał bytes")
     if not bs:
         return ''
     if jest_instancją(safe, tekst):
@@ -1152,8 +1148,7 @@ def urlencode(query, doseq=False, safe='', encoding=None, errors=None,
             # allowed empty dicts that type of behavior probably should be
             # preserved for consistency
         except BłądTypu as err:
-            raise BłądTypu("not a valid non-string sequence "
-                            "or mapping object") from err
+            raise BłądTypu("nie jest prawidłową sekwencją inną niż tekst ani obiektem mapowania") from err
 
     l = []
     if not doseq:

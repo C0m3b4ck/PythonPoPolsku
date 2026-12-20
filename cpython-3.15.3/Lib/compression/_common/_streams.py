@@ -11,7 +11,7 @@ class BaseStream(io.BufferedIOBase):
 
     def _check_not_closed(self):
         if self.closed:
-            raise BłądWartości("I/O operation on closed file")
+            raise BłądWartości("operacja We/Wy na zamkniętym pliku")
 
     def _check_can_read(self):
         if not self.readable():

@@ -403,7 +403,7 @@ class Morsel(słownik):
         # Print javascript
         output_string = self.OutputString(attrs)
         if _has_control_character(output_string):
-            raise CookieError("Control characters are not allowed in cookies")
+            raise CookieError("znaki sterujące nie są dozwolone w ciasteczkach")
         # Base64-encode value to avoid template
         # injection in cookie values.
         output_encoded = urllib.parse.quote(output_string, safe='', encoding='utf-8')
@@ -542,7 +542,7 @@ class BaseCookie(słownik):
         for key, value in items:
             value_output = value.output(attrs, header)
             if _has_control_character(value_output):
-                raise CookieError("Control characters are not allowed in cookies")
+                raise CookieError("znaki sterujące nie są dozwolone w ciasteczkach")
             result.append(value_output)
         return sep.join(result)
 

@@ -27,7 +27,7 @@ class addbase(tempfile._TemporaryFileWrapper):
 
     def __enter__(self):
         if self.fp.closed:
-            raise BłądWartości("I/O operation on closed file")
+            raise BłądWartości("operacja We/Wy na zamkniętym pliku")
         return self
 
     def __exit__(self, type, value, traceback):
