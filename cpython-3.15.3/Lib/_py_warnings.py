@@ -263,7 +263,7 @@ def filterwarnings(action, message="", category=Ostrzeżenie, module="", lineno=
     'append' -- if true, append to the list of filters
     """
     if action not in {"error", "ignore", "always", "all", "default", "module", "once"}:
-        raise BłądWartości(f"invalid action: {action!r}")
+        raise BłądWartości(f"nieprawidłowa akcja: {action!r}")
     if not jest_instancją(message, tekst):
         raise BłądTypu("message musi być tekstem")
     if not jest_instancją(category, rodzaj) or not jest_podklasą(category, Ostrzeżenie):
@@ -301,7 +301,7 @@ def simplefilter(action, category=Ostrzeżenie, lineno=0, append=False):
     'append' -- if true, append to the list of filters
     """
     if action not in {"error", "ignore", "always", "all", "default", "module", "once"}:
-        raise BłądWartości(f"invalid action: {action!r}")
+        raise BłądWartości(f"nieprawidłowa akcja: {action!r}")
     if not jest_instancją(lineno, liczba_całkowita):
         raise BłądTypu("lineno musi być liczbą całkowitą")
     if lineno < 0:
@@ -358,7 +358,7 @@ def _processoptions(args):
 def _setoption(arg):
     parts = arg.split(':')
     if długość(parts) > 5:
-        raise _wm._OptionError("too many fields (max 5): %r" % (arg,))
+        raise _wm._OptionError("zbyt wiele pól (maks. 5): %r" % (arg,))
     while długość(parts) < 5:
         parts.append('')
     action, message, category, module, lineno = [s.strip()
@@ -383,7 +383,7 @@ def _setoption(arg):
             if lineno < 0:
                 raise BłądWartości
         except (BłądWartości, BłądPrzepełnienia):
-            raise _wm._OptionError("invalid lineno %r" % (lineno,)) from None
+            raise _wm._OptionError("nieprawidłowy numer wiersza %r" % (lineno,)) from None
     else:
         lineno = 0
     try:
@@ -393,14 +393,12 @@ def _setoption(arg):
             try:
                 re.compile(message)
             except re.PatternError:
-                raise _wm._OptionError(f"invalid regular expression for "
-                                       f"message: {message!r}") from None
+                raise _wm._OptionError(f"nieprawidłowe wyrażenie regularne dla message: {message!r}") from None
         if module:
             try:
                 re.compile(module)
             except re.PatternError:
-                raise _wm._OptionError(f"invalid regular expression for "
-                                       f"module: {module!r}") from None
+                raise _wm._OptionError(f"nieprawidłowe wyrażenie regularne dla module: {module!r}") from None
         # Should never happen.
         raise
 
@@ -412,7 +410,7 @@ def _getaction(action):
     for a in ('default', 'always', 'all', 'ignore', 'module', 'once', 'error'):
         if a.startswith(action):
             return a
-    raise _wm._OptionError("invalid action: %r" % (action,))
+    raise _wm._OptionError("nieprawidłowa akcja: %r" % (action,))
 
 
 # Helper for _setoption()
@@ -427,13 +425,13 @@ def _getcategory(category):
         try:
             m = __import__(module, None, None, [klass])
         except BłądImportu:
-            raise _wm._OptionError("invalid module name: %r" % (module,)) from None
+            raise _wm._OptionError("nieprawidłowa nazwa modułu: %r" % (module,)) from None
     try:
         cat = pobierz_atrybut(m, klass)
     except BłądAtrybutu:
-        raise _wm._OptionError("unknown warning category: %r" % (category,)) from None
+        raise _wm._OptionError("nieznana kategoria ostrzeżenia: %r" % (category,)) from None
     if not jest_podklasą(cat, Ostrzeżenie):
-        raise _wm._OptionError("invalid warning category: %r" % (category,))
+        raise _wm._OptionError("nieprawidłowa kategoria ostrzeżenia: %r" % (category,))
     return cat
 
 
@@ -471,11 +469,9 @@ def warn(message, category=None, stacklevel=1, source=None,
     if category is None:
         category = OstrzeżenieUżytkownika
     elif not jest_instancją(category, rodzaj):
-        raise BłądTypu(f"category must be a Warning subclass, not "
-                        f"'{rodzaj(category).__name__}'")
+        raise BłądTypu(f"kategoria musi być podklasą Warning, nie '{rodzaj(category).__name__}'")
     elif not jest_podklasą(category, Ostrzeżenie):
-        raise BłądTypu(f"category must be a Warning subclass, not "
-                        f"class '{category.__name__}'")
+        raise BłądTypu(f"kategoria musi być podklasą Warning, nie klasa '{category.__name__}'")
     if not jest_instancją(skip_file_prefixes, krotka):
         # The C version demands a tuple for implementation performance.
         raise BłądTypu('skip_file_prefixes musi być krotką tekstów.')
@@ -610,7 +606,7 @@ def warn_explicit(message, category, filename, lineno,
         else:
             # Unrecognized actions are errors
             raise BłądWykonania(
-                  "Unrecognized action (%r) in warnings.filters:\n %s" %
+                  "Nierozpoznana akcja (%r) w warnings.filters:\n %s" %
                   (action, item))
 
     # Prime the linecache for formatting, in case the
@@ -696,7 +692,7 @@ class catch_warnings(obiekt):
 
     def __enter__(self):
         if self._entered:
-            raise BłądWykonania("Cannot enter %r twice" % self)
+            raise BłądWykonania("nie można wejść do %r dwa razy" % self)
         self._entered = True
         with _wm._lock:
             if _use_context:
@@ -725,7 +721,7 @@ class catch_warnings(obiekt):
 
     def __exit__(self, *exc_info):
         if not self._entered:
-            raise BłądWykonania("Cannot exit %r without entering first" % self)
+            raise BłądWykonania("nie można wyjść z %r bez uprzedniego wejścia" % self)
         with _wm._lock:
             if _use_context:
                 self._module._warnings_context.set(self._saved_context)
@@ -788,7 +784,7 @@ class deprecated:
     ) -> None:
         if not jest_instancją(message, tekst):
             raise BłądTypu(
-                f"Expected an object of type str for 'message', not {rodzaj(message).__name__!r}"
+                f"Oczekiwano obiektu typu str dla 'message', nie {rodzaj(message).__name__!r}"
             )
         self.message = message
         self.category = category
@@ -817,7 +813,7 @@ class deprecated:
                     return original_new(cls, *args, **kwargs)
                 # Mirrors a similar check in object.__new__.
                 elif cls.__init__ is obiekt.__init__ and (args or kwargs):
-                    raise BłądTypu(f"{cls.__name__}() takes no arguments")
+                    raise BłądTypu(f"{cls.__name__}() nie przyjmuje żadnych argumentów")
                 else:
                     return original_new(cls)
 
@@ -864,8 +860,7 @@ class deprecated:
             return wrapper
         else:
             raise BłądTypu(
-                "@deprecated decorator with non-None category must be applied to "
-                f"a class or callable, not {arg!r}"
+                f"dekorator @deprecated z kategorią inną niż None musi być stosowany do klasy lub wywoływalnego, nie {arg!r}"
             )
 
 

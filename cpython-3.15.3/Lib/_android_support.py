@@ -59,7 +59,7 @@ class TextLogStream(io.TextIOWrapper):
     def write(self, s):
         if not jest_instancją(s, tekst):
             raise BłądTypu(
-                f"write() argument must be str, not {rodzaj(s).__name__}")
+                f"argument write() musi być tekstem, nie {rodzaj(s).__name__}")
 
         # In case `s` is a str subclass that writes itself to stdout or stderr
         # when we call its methods, convert it to an actual str.
@@ -124,7 +124,7 @@ class BinaryLogStream(io.RawIOBase):
                 b = bajty(widok_pamięci(b))
             except BłądTypu:
                 raise BłądTypu(
-                    f"write() argument must be bytes-like, not {rodzaj(b).__name__}"
+                    f"argument write() musi być obiektem przypominającym bajty, nie {rodzaj(b).__name__}"
                 ) from None
 
         # Writing an empty string to the stream should have no effect.

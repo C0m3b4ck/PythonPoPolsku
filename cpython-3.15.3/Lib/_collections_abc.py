@@ -478,8 +478,7 @@ class _CallableGenericAlias(GenericAlias):
         if jest_instancją(t_args, (krotka, lista)):
             args = (*t_args, t_result)
         elif not _is_param_expr(t_args):
-            raise BłądTypu(f"Expected a list of types, an ellipsis, "
-                            f"ParamSpec, or Concatenate. Got {t_args}")
+            raise BłądTypu(f"Oczekiwano listy typów, elipsy, ParamSpec albo Concatenate. Otrzymano {t_args}")
         return nadklasa().__new__(cls, origin, args)
 
     def __repr__(self):
@@ -1180,4 +1179,4 @@ def __getattr__(attr):
         warnings._deprecated("collections.abc.ByteString", remove=(3, 17))
         zmienne_globalne()["ByteString"] = _deprecated_ByteString
         return _deprecated_ByteString
-    raise BłądAtrybutu(f"module 'collections.abc' has no attribute {attr!r}")
+    raise BłądAtrybutu(f"moduł 'collections.abc' nie ma atrybutu {attr!r}")

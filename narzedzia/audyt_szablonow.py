@@ -41,37 +41,41 @@ def _jest_fstring(tekst):
     return tekst[:1] in ("f", "F") or tekst[:2].lower() in ("rf", "fr")
 
 
+def _parsuj_fstring(tekst):
+    """Parsuje źródło f-stringa; zawinięcie w nawiasy obsługuje wielolinijkowe
+    literały składane (nowa linia + wcięcie między fragmentami)."""
+    return ast.parse("(" + tekst + ")", mode="eval").body
+
+
 def _audit_fstring(klucz, tlumaczenie):
-    """Porównanie struktury JoinedStr klucz vs tłumaczenie."""
+    """Porównanie sekwencji FormattedValue klucz vs tłumaczenie.
+
+    Części literałowe (Constant) mogą się różnić (tłumaczenie) i łączyć się
+    inaczej, więc liczy się tylko liczba i treść wstawek: wyrażenie,
+    konwersja (!r/!s/!a) i spec formatu.
+    """
     try:
-        k_drzewo = ast.parse(klucz, mode="eval").body
-        t_drzewo = ast.parse(tlumaczenie, mode="eval").body
+        k_drzewo = _parsuj_fstring(klucz)
+        t_drzewo = _parsuj_fstring(tlumaczenie)
     except SyntaxError as exc:
         return [f"składnia f-stringa: {exc}"]
     if not (isinstance(k_drzewo, ast.JoinedStr) and isinstance(t_drzewo, ast.JoinedStr)):
         return ["klucz lub tłumaczenie nie jest JoinedStr"]
+    k_wst = [v for v in k_drzewo.values if isinstance(v, ast.FormattedValue)]
+    t_wst = [v for v in t_drzewo.values if isinstance(v, ast.FormattedValue)]
     problemy = []
-    if len(k_drzewo.values) != len(t_drzewo.values):
-        problemy.append(f"inna liczba części: {len(k_drzewo.values)} vs {len(t_drzewo.values)}")
+    if len(k_wst) != len(t_wst):
+        problemy.append(f"inna liczba wstawek: {len(k_wst)} vs {len(t_wst)}")
         return problemy
-    for i, (kv, tv) in enumerate(zip(k_drzewo.values, t_drzewo.values)):
-        k_fv = isinstance(kv, ast.FormattedValue)
-        t_fv = isinstance(tv, ast.FormattedValue)
-        if k_fv != t_fv:
-            problemy.append(f"część {i}: typ {type(kv).__name__} vs {type(tv).__name__}")
-            continue
-        if k_fv:
-            # Źródła wyrażeń — porównaj przez ast.dump (bez zależności od tekstu).
-            kd = ast.dump(kv.value)
-            td = ast.dump(tv.value)
-            if kd != td:
-                problemy.append(f"część {i}: inne wyrażenie wstawki")
-            if kv.conversion != tv.conversion:
-                problemy.append(f"część {i}: inna konwersja ({kv.conversion} vs {tv.conversion})")
-            kspec = ast.dump(kv.format_spec) if kv.format_spec else None
-            tspec = ast.dump(tv.format_spec) if tv.format_spec else None
-            if kspec != tspec:
-                problemy.append(f"część {i}: inny spec formatu")
+    for i, (kv, tv) in enumerate(zip(k_wst, t_wst)):
+        if ast.dump(kv.value) != ast.dump(tv.value):
+            problemy.append(f"wstawka {i}: inne wyrażenie")
+        if kv.conversion != tv.conversion:
+            problemy.append(f"wstawka {i}: inna konwersja ({kv.conversion} vs {tv.conversion})")
+        kspec = ast.dump(kv.format_spec) if kv.format_spec else None
+        tspec = ast.dump(tv.format_spec) if tv.format_spec else None
+        if kspec != tspec:
+            problemy.append(f"wstawka {i}: inny spec formatu")
     return problemy
 
 

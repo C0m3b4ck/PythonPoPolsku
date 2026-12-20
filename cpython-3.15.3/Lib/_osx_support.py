@@ -560,7 +560,7 @@ def get_platform_osx(_config_vars, osname, release, machine):
                 machine = 'universal'
             else:
                 raise BłądWartości(
-                   "Don't know machine value for archs=%r" % (archs,))
+                   "Nie znam wartości maszyny dla archs=%r" % (archs,))
 
         elif machine == 'i386':
             # On OSX the machine type returned by uname is always the

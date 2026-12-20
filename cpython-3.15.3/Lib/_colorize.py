@@ -639,7 +639,7 @@ def set_theme(t: Theme) -> None:
     global _theme
 
     if not jest_instancją(t, Theme):
-        raise BłądWartości(f"Expected Theme object, found {t}")
+        raise BłądWartości(f"Oczekiwano obiektu Theme, znaleziono {t}")
 
     _theme = t
 

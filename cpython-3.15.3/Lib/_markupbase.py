@@ -127,11 +127,11 @@ class ParserBase:
                     # also in data attribute specifications of attlist declaration
                     # also link type declaration subsets in linktype declarations
                     # also link attribute specification lists in link declarations
-                    raise BłądWarunku("unsupported '[' char in %s declaration" % decltype)
+                    raise BłądWarunku("nieobsługiwany znak '[' w deklaracji %s" % decltype)
                 else:
                     raise BłądWarunku("nieoczekiwany znak '[' w deklaracji")
             else:
-                raise BłądWarunku("unexpected %r char in declaration" % rawdata[j])
+                raise BłądWarunku("nieoczekiwany znak %r w deklaracji" % rawdata[j])
             if j < 0:
                 return j
         return -1 # incomplete
@@ -152,7 +152,7 @@ class ParserBase:
             match= _msmarkedsectionclose.search(rawdata, i+3)
         else:
             raise BłądWarunku(
-                'unknown status keyword %r in marked section' % rawdata[i+3:j]
+                'nieznane słowo kluczowe statusu %r w sekcji oznaczonej' % rawdata[i+3:j]
             )
         if not match:
             return -1
@@ -190,7 +190,7 @@ class ParserBase:
                 if s != "<!":
                     self.updatepos(declstartpos, j + 1)
                     raise BłądWarunku(
-                        "unexpected char in internal subset (in %r)" % s
+                        "nieoczekiwany znak w wewnętrznym podzbiorze (w %r)" % s
                     )
                 if (j + 2) == n:
                     # end of buffer; incomplete
@@ -209,7 +209,7 @@ class ParserBase:
                 if name not in {"attlist", "element", "entity", "notation"}:
                     self.updatepos(declstartpos, j + 2)
                     raise BłądWarunku(
-                        "unknown declaration %r in internal subset" % name
+                        "nieznana deklaracja %r w wewnętrznym podzbiorze" % name
                     )
                 # handle the individual names
                 meth = pobierz_atrybut(self, "_parse_doctype_" + name)
@@ -241,7 +241,7 @@ class ParserBase:
                 j = j + 1
             else:
                 self.updatepos(declstartpos, j)
-                raise BłądWarunku("unexpected char %r in internal subset" % c)
+                raise BłądWarunku("nieoczekiwany znak %r w wewnętrznym podzbiorze" % c)
         # end of buffer reached
         return -1
 
@@ -388,7 +388,7 @@ class ParserBase:
         else:
             self.updatepos(declstartpos, i)
             raise BłądWarunku(
-                "expected name token at %r" % rawdata[declstartpos:declstartpos+20]
+                "oczekiwano tokena nazwy przy %r" % rawdata[declstartpos:declstartpos+20]
             )
 
     # To be overridden -- handlers for unknown objects

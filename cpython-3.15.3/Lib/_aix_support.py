@@ -103,6 +103,5 @@ def aix_buildtag():
     try:
         build_date = liczba_całkowita(build_date)
     except (BłądWartości, BłądTypu):
-        raise BłądWartości(f"AIX_BUILDDATE is not defined or invalid: "
-                         f"{build_date!r}")
+        raise BłądWartości(f"AIX_BUILDDATE nie jest zdefiniowany lub jest nieprawidłowy: {build_date!r}")
     return _aix_tag(_aix_bgt(), build_date)

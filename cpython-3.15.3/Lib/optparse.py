@@ -616,7 +616,7 @@ class Option:
         if self.action is None:
             self.action = "store"
         elif self.action not in self.ACTIONS:
-            raise OptionError("invalid action: %r" % self.action, self)
+            raise OptionError("nieprawidłowa akcja: %r" % self.action, self)
 
     def _check_type(self):
         if self.type is None:

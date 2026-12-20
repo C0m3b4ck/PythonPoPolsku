@@ -2769,6 +2769,56 @@ KOMUNIKATY = {
 #   - literały składane (fragmenty) bezsensowne jako pełne komunikaty.
 # ---------------------------------------------------------------------------
 SZABLONY = {
+    # --- Fala 1: _py_warnings, _markupbase, platform, _collections_abc, _colorize ---
+    # f-string: _py_warnings.py
+    '"@deprecated decorator with non-None category must be applied to "\n                f"a class or callable, not {arg!r}"':
+        'f"dekorator @deprecated z kategorią inną niż None musi być stosowany do klasy lub wywoływalnego, nie {arg!r}"',
+    'f"Expected an object of type str for \'message\', not {rodzaj(message).__name__!r}"':
+        'f"Oczekiwano obiektu typu str dla \'message\', nie {rodzaj(message).__name__!r}"',
+    'f"category must be a Warning subclass, not "\n                        f"\'{rodzaj(category).__name__}\'"':
+        'f"kategoria musi być podklasą Warning, nie \'{rodzaj(category).__name__}\'"',
+    'f"category must be a Warning subclass, not "\n                        f"class \'{category.__name__}\'"':
+        'f"kategoria musi być podklasą Warning, nie klasa \'{category.__name__}\'"',
+    'f"invalid action: {action!r}"': 'f"nieprawidłowa akcja: {action!r}"',
+    'f"invalid regular expression for "\n                                       f"message: {message!r}"':
+        'f"nieprawidłowe wyrażenie regularne dla message: {message!r}"',
+    'f"invalid regular expression for "\n                                       f"module: {module!r}"':
+        'f"nieprawidłowe wyrażenie regularne dla module: {module!r}"',
+    'f"{cls.__name__}() takes no arguments"': 'f"{cls.__name__}() nie przyjmuje żadnych argumentów"',
+    # %: _py_warnings.py
+    'Cannot enter %r twice': 'nie można wejść do %r dwa razy',
+    'Cannot exit %r without entering first': 'nie można wyjść z %r bez uprzedniego wejścia',
+    'Unrecognized action (%r) in warnings.filters:\n %s': 'Nierozpoznana akcja (%r) w warnings.filters:\n %s',
+    'invalid action: %r': 'nieprawidłowa akcja: %r',
+    'invalid lineno %r': 'nieprawidłowy numer wiersza %r',
+    'invalid module name: %r': 'nieprawidłowa nazwa modułu: %r',
+    'invalid warning category: %r': 'nieprawidłowa kategoria ostrzeżenia: %r',
+    'too many fields (max 5): %r': 'zbyt wiele pól (maks. 5): %r',
+    'unknown warning category: %r': 'nieznana kategoria ostrzeżenia: %r',
+    # %: _markupbase.py
+    'expected name token at %r': 'oczekiwano tokena nazwy przy %r',
+    'unexpected %r char in declaration': 'nieoczekiwany znak %r w deklaracji',
+    'unexpected char %r in internal subset': 'nieoczekiwany znak %r w wewnętrznym podzbiorze',
+    'unexpected char in internal subset (in %r)': 'nieoczekiwany znak w wewnętrznym podzbiorze (w %r)',
+    'unknown declaration %r in internal subset': 'nieznana deklaracja %r w wewnętrznym podzbiorze',
+    'unknown status keyword %r in marked section': 'nieznane słowo kluczowe statusu %r w sekcji oznaczonej',
+    "unsupported '[' char in %s declaration": "nieobsługiwany znak '[' w deklaracji %s",
+    # %: _osx_support.py
+    "Don't know machine value for archs=%r": 'Nie znam wartości maszyny dla archs=%r',
+    # f-string: wsparcie platformy
+    'f"AIX_BUILDDATE is not defined or invalid: "\n                         f"{build_date!r}"':
+        'f"AIX_BUILDDATE nie jest zdefiniowany lub jest nieprawidłowy: {build_date!r}"',
+    'f"write() argument must be bytes-like, not {rodzaj(b).__name__}"':
+        'f"argument write() musi być obiektem przypominającym bajty, nie {rodzaj(b).__name__}"',
+    'f"write() argument must be str, not {rodzaj(s).__name__}"':
+        'f"argument write() musi być tekstem, nie {rodzaj(s).__name__}"',
+    # f-string: _collections_abc.py
+    'f"Expected a list of types, an ellipsis, "\n                            f"ParamSpec, or Concatenate. Got {t_args}"':
+        'f"Oczekiwano listy typów, elipsy, ParamSpec albo Concatenate. Otrzymano {t_args}"',
+    'f"module \'collections.abc\' has no attribute {attr!r}"':
+        'f"moduł \'collections.abc\' nie ma atrybutu {attr!r}"',
+    # f-string: _colorize.py
+    'f"Expected Theme object, found {t}"': 'f"Oczekiwano obiektu Theme, znaleziono {t}"',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).
