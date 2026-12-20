@@ -19,7 +19,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from slownik_komunikatow_py import KOMUNIKATY, KATALOG_Lib, POMIŃ
+from slownik_komunikatow_py import KOMUNIKATY, SZABLONY, KATALOG_Lib, POMIŃ
 
 # Zgodność z interpretrem z polskimi wbudowanymi: aliasy angielskich nazw
 # użytych w tym skrypcie. Na systemowym python3 pierwszy alias rzuci
@@ -83,9 +83,9 @@ def render(value, quote):
     return quote + body + quote
 
 
-def collect_edits(data, tree, kom):
+def collect_edits(data, tree, kom, szablony):
     """Zwraca listę (start, end, nowy_tekst) w domenie bajtów."""
-    src = data.decode("utf-8", "replace")  # tylko do odczytu cudzysłowów
+    src = data.decode("utf-8", "replace")  # odczyt cudzysłowów + wycinki
     offs = byte_offsets(data)
     edits = []
     # Stałe będące częściami JoinedStr obsługujemy w gałęzi JoinedStr.
@@ -101,6 +101,8 @@ def collect_edits(data, tree, kom):
             if id(node) in inner:
                 continue
             new = kom.get(node.value)
+            if new is None:
+                new = szablony.get(node.value)
             if new is None:
                 continue
             s = to_off(offs, node.lineno, node.col_offset)
@@ -120,7 +122,16 @@ def collect_edits(data, tree, kom):
                 e = to_off(offs, node.end_lineno, node.end_col_offset)
                 edits.append((s, e, render(new, quote_of(data[s:e].decode("utf-8", "replace")))))
             else:
-                # f-string ze wstawkami: podmieniaj tylko części literałowe
+                # f-string ze wstawkami: najpierw próba podmiany CAŁEGO węzła
+                # po wycinku źródła (klucz = pełne źródło JoinedStr z prefiksem
+                # f); w razie braku — zastąp tylko części literałowe.
+                seg = ast.get_source_segment(src, node)
+                new = szablony.get(seg) if seg is not None else None
+                if new is not None:
+                    s = to_off(offs, node.lineno, node.col_offset)
+                    e = to_off(offs, node.end_lineno, node.end_col_offset)
+                    edits.append((s, e, new))
+                    continue
                 for v in parts:
                     new = kom.get(v.value)
                     if new is None:
@@ -144,7 +155,7 @@ def process_file(path, kom, dry):
     except SyntaxError as exc:
         print(f"POMIŃ {path}: składnia: {exc}")
         return 0
-    edits = collect_edits(data, tree, kom)
+    edits = collect_edits(data, tree, kom, SZABLONY)
     if not edits:
         return 0
     # brak nakładania się

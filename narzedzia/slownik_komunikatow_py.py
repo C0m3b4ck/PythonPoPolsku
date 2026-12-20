@@ -2745,6 +2745,32 @@ KOMUNIKATY = {
         'path musi być None albo listą ścieżek, w których szukać modułów',
 }
 
+# ---------------------------------------------------------------------------
+# SZABLONY — komunikaty budowane z placeholderów (fale „szablony”).
+#
+# Uzupełniają KOMUNIKATY o komunikaty, których ekstraktor nie łapał, bo są
+# budowane z placeholderów. Dwa rodzaje kluczy:
+#
+#   1. `%` i `.format` — klucz to ZDEKODOWANA WARTOŚĆ literału (tak jak w
+#      KOMUNIKATY), np. 'Invalid mode: %r'. Tłumaczenie musi zachować
+#      specyfikatory (%r, %s, %d, %(name)s, %%, {}, {0}, {!r}, …) 1:1
+#      (liczba i kolejność). Stosuje je gałąź Constant appliera.
+#
+#   2. `f-string` — klucz to PEŁNY WYCINEK ŹRÓDŁA węzła JoinedStr (z
+#      prefiksem `f`, cudzysłowami i zagnieżdżonymi wstawkami), np.
+#      'f"invalid action: {action!r}"'. Wartość to przetłumaczone źródło
+#      f-stringa z DOKŁADNIE TEJ SAMĄ wstawką (te same wyrażenia, te same
+#      specyfikatory formatu) — podmienia się cały węzeł. Stosuje gałąź
+#      JoinedStr-z-wstawkami appliera.
+#
+# Celowo POMINIĘTE (odnotować tutaj przy fazie):
+#   - invarianty wewnętrzne ('should not be possible', 'Unexpected node…'),
+#   - szablony poza raise/warn (shelowe, specyfikatory, repr-y),
+#   - literały składane (fragmenty) bezsensowne jako pełne komunikaty.
+# ---------------------------------------------------------------------------
+SZABLONY = {
+}
+
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).
 # Pominiete: test (asercje angielskie — osobny projekt), idlelib,
 # __pycache__, lib2to3 ( przestarzały).
