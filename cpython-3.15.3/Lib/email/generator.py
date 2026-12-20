@@ -230,10 +230,10 @@ class Generator:
                 linesep = self.policy.linesep
                 if not folded.endswith(linesep):
                     raise HeaderWriteError(
-                        f'folded header does not end with {linesep!r}: {folded!r}')
+                        f'złożony nagłówek nie kończy się na {linesep!r}: {folded!r}')
                 if NEWLINE_WITHOUT_FWSP.search(folded.removesuffix(linesep)):
                     raise HeaderWriteError(
-                        f'folded header contains newline: {folded!r}')
+                        f'złożony nagłówek zawiera znak nowej linii: {folded!r}')
             self.write(folded)
         # A blank line always separates headers from body
         self.write(self._NL)
@@ -247,7 +247,7 @@ class Generator:
         if payload is None:
             return
         if not jest_instancją(payload, tekst):
-            raise BłądTypu('string payload expected: %s' % rodzaj(payload))
+            raise BłądTypu('oczekiwano ładunku tekstowego: %s' % rodzaj(payload))
         if _has_surrogates(msg._payload):
             charset = msg.get_param('charset')
             if charset is not None:
@@ -435,10 +435,10 @@ class BytesGenerator(Generator):
                 linesep = self.policy.linesep.encode()
                 if not folded.endswith(linesep):
                     raise HeaderWriteError(
-                        f'folded header does not end with {linesep!r}: {folded!r}')
+                        f'złożony nagłówek nie kończy się na {linesep!r}: {folded!r}')
                 if NEWLINE_WITHOUT_FWSP_BYTES.search(folded.removesuffix(linesep)):
                     raise HeaderWriteError(
-                        f'folded header contains newline: {folded!r}')
+                        f'złożony nagłówek zawiera znak nowej linii: {folded!r}')
             self._fp.write(folded)
         # A blank line always separates headers from body
         self.write(self._NL)

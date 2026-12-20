@@ -108,7 +108,7 @@ def _prepare_set(msg, maintype, subtype, headers):
                     raise header.defects[0]
                 msg[header.name] = header
         except email.errors.HeaderDefect as exc:
-            raise BłądWartości("Invalid header: {}".format(
+            raise BłądWartości("Nieprawidłowy nagłówek: {}".format(
                                 header.fold(policy=msg.policy))) from exc
 
 
@@ -165,7 +165,7 @@ def _encode_text(string, charset, cte, policy):
     elif cte == 'base64':
         data = binascii.b2a_base64(embedded_body(lines), wrapcol=maxlen).decode('ascii')
     else:
-        raise BłądWartości("Unknown content transfer encoding {}".format(cte))
+        raise BłądWartości("Nieznane kodowanie transferu treści {}".format(cte))
     return cte, data
 
 
@@ -193,7 +193,7 @@ def set_message_content(msg, message, subtype="rfc822", cte=None,
         if cte not in (None, '7bit', '8bit', 'binary'):
             # http://tools.ietf.org/html/rfc2046#section-5.2.1 mandate.
             raise BłądWartości(
-                "message/rfc822 parts do not support cte={}".format(cte))
+                "części message/rfc822 nie obsługują cte={}".format(cte))
         # 8bit will get coerced on serialization if policy.cte_type='7bit'.  We
         # may end up claiming 8bit when it isn't needed, but the only negative
         # result of that should be a gateway that needs to coerce to 7bit
@@ -204,7 +204,7 @@ def set_message_content(msg, message, subtype="rfc822", cte=None,
         if cte not in (None, '7bit'):
             # http://tools.ietf.org/html/rfc2046#section-5.2.3 mandate.
             raise BłądWartości(
-                "message/external-body parts do not support cte={}".format(cte))
+                "części message/external-body nie obsługują cte={}".format(cte))
         cte = '7bit'
     elif cte is None:
         # http://tools.ietf.org/html/rfc2046#section-5.2.4 says all future

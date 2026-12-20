@@ -1084,11 +1084,11 @@ def get_encoded_word(value, terminal_type='vtext'):
     ew = EncodedWord()
     if not value.startswith('=?'):
         raise errors.HeaderParseError(
-            "expected encoded word but found {}".format(value))
+            "oczekiwano encoded word, ale znaleziono {}".format(value))
     tok, *remainder = value[2:].split('?=', 1)
     if tok == value[2:]:
         raise errors.HeaderParseError(
-            "expected encoded word but found {}".format(value))
+            "oczekiwano encoded word, ale znaleziono {}".format(value))
     remstr = ''.join(remainder)
     if (długość(remstr) > 1 and
         remstr[0] in hexdigits and
@@ -1106,7 +1106,7 @@ def get_encoded_word(value, terminal_type='vtext'):
         text, charset, lang, defects = _ew.decode('=?' + tok + '?=')
     except (BłądWartości, BłądKlucza):
         raise _InvalidEwError(
-            "encoded word format invalid: '{}'".format(ew.cte))
+            "nieprawidłowy format encoded word: '{}'".format(ew.cte))
     ew.charset = charset
     ew.lang = lang
     ew.defects.extend(defects)
@@ -1234,7 +1234,7 @@ def get_atext(value):
     m = _non_atom_end_matcher(value)
     if not m:
         raise errors.HeaderParseError(
-            "expected atext but found '{}'".format(value))
+            "oczekiwano atext, ale znaleziono '{}'".format(value))
     atext = m.group()
     value = value[długość(atext):]
     atext = ValueTerminal(atext, 'atext')
@@ -1250,7 +1250,7 @@ def get_bare_quoted_string(value):
     """
     if not value or value[0] != '"':
         raise errors.HeaderParseError(
-            "expected '\"' but found '{}'".format(value))
+            "oczekiwano '\"', ale znaleziono '{}'".format(value))
     bare_quoted_string = BareQuotedString()
     value = value[1:]
     if value and value[0] == '"':
@@ -1291,7 +1291,7 @@ def get_comment(value):
     """
     if value and value[0] != '(':
         raise errors.HeaderParseError(
-            "expected '(' but found '{}'".format(value))
+            "oczekiwano '(', ale znaleziono '{}'".format(value))
     comment = Comment()
     value = value[1:]
     while value and value[0] != ")":
@@ -1350,7 +1350,7 @@ def get_atom(value):
         atom.append(token)
     if value and value[0] in ATOM_ENDS:
         raise errors.HeaderParseError(
-            "expected atom but found '{}'".format(value))
+            "oczekiwano atom, ale znaleziono '{}'".format(value))
     if value.startswith('=?'):
         try:
             token, value = get_encoded_word(value)
@@ -1372,8 +1372,7 @@ def get_dot_atom_text(value):
     """
     dot_atom_text = DotAtomText()
     if not value or value[0] in ATOM_ENDS:
-        raise errors.HeaderParseError("expected atom at a start of "
-            "dot-atom-text but found '{}'".format(value))
+        raise errors.HeaderParseError("oczekiwano atom na początku dot-atom-text, ale znaleziono '{}'".format(value))
     while value and value[0] not in ATOM_ENDS:
         token, value = get_atext(value)
         dot_atom_text.append(token)
@@ -1381,8 +1380,7 @@ def get_dot_atom_text(value):
             dot_atom_text.append(DOT)
             value = value[1:]
     if dot_atom_text[-1] is DOT:
-        raise errors.HeaderParseError("expected atom at end of dot-atom-text "
-            "but found '{}'".format('.'+value))
+        raise errors.HeaderParseError("oczekiwano atom na końcu dot-atom-text, ale znaleziono '{}'".format('.'+value))
     return dot_atom_text, value
 
 def get_dot_atom(value):
@@ -1436,8 +1434,7 @@ def get_word(value):
     if value[0]=='"':
         token, value = get_quoted_string(value)
     elif value[0] in SPECIALS:
-        raise errors.HeaderParseError("Expected 'atom' or 'quoted-string' "
-                                      "but found '{}'".format(value))
+        raise errors.HeaderParseError("Oczekiwano 'atom' lub 'quoted-string', ale znaleziono '{}'".format(value))
     else:
         token, value = get_atom(value)
     if leader is not None:
@@ -1502,7 +1499,7 @@ def get_local_part(value):
         leader, value = get_cfws(value)
     if not value:
         raise errors.HeaderParseError(
-            "expected local-part but found '{}'".format(value))
+            "oczekiwano local-part, ale znaleziono '{}'".format(value))
     try:
         token, value = get_dot_atom(value)
     except errors.HeaderParseError:
@@ -1561,7 +1558,7 @@ def get_obs_local_part(value):
         obs_local_part.append(token)
     if not obs_local_part:
         raise errors.HeaderParseError(
-            "expected obs-local-part but found '{}'".format(value))
+            "oczekiwano obs-local-part, ale znaleziono '{}'".format(value))
     if (obs_local_part[0].token_type == 'dot' or
             obs_local_part[0].token_type=='cfws' and
             długość(obs_local_part) > 1 and
@@ -1617,8 +1614,7 @@ def get_domain_literal(value):
     if not value:
         raise errors.HeaderParseError("oczekiwano domain-literal")
     if value[0] != '[':
-        raise errors.HeaderParseError("expected '[' at start of domain-literal "
-                "but found '{}'".format(value))
+        raise errors.HeaderParseError("oczekiwano '[' na początku domain-literal, ale znaleziono '{}'".format(value))
     value = value[1:]
     domain_literal.append(ValueTerminal('[', 'domain-literal-start'))
     if _check_for_early_dl_end(value, domain_literal):
@@ -1636,8 +1632,7 @@ def get_domain_literal(value):
     if _check_for_early_dl_end(value, domain_literal):
         return domain_literal, value
     if value[0] != ']':
-        raise errors.HeaderParseError("expected ']' at end of domain-literal "
-                "but found '{}'".format(value))
+        raise errors.HeaderParseError("oczekiwano ']' na końcu domain-literal, ale znaleziono '{}'".format(value))
     domain_literal.append(ValueTerminal(']', 'domain-literal-end'))
     value = value[1:]
     if value and value[0] in CFWS_LEADER:
@@ -1656,7 +1651,7 @@ def get_domain(value):
         leader, value = get_cfws(value)
     if not value:
         raise errors.HeaderParseError(
-            "expected domain but found '{}'".format(value))
+            "oczekiwano domain, ale znaleziono '{}'".format(value))
     if value[0] == '[':
         token, value = get_domain_literal(value)
         if leader is not None:
@@ -1716,7 +1711,7 @@ def get_obs_route(value):
             value = value[1:]
     if not value or value[0] != '@':
         raise errors.HeaderParseError(
-            "expected obs-route domain but found '{}'".format(value))
+            "oczekiwano obs-route domain, ale znaleziono '{}'".format(value))
     obs_route.append(RouteComponentMarker)
     token, value = get_domain(value[1:])
     obs_route.append(token)
@@ -1737,8 +1732,7 @@ def get_obs_route(value):
     if not value:
         raise errors.HeaderParseError("koniec nagłówka podczas parsowania obs-route")
     if value[0] != ':':
-        raise errors.HeaderParseError( "expected ':' marking end of "
-            "obs-route but found '{}'".format(value))
+        raise errors.HeaderParseError( "oczekiwano ':' oznaczającego koniec obs-route, ale znaleziono '{}'".format(value))
     obs_route.append(ValueTerminal(':', 'end-of-obs-route-marker'))
     return obs_route, value[1:]
 
@@ -1753,7 +1747,7 @@ def get_angle_addr(value):
         angle_addr.append(token)
     if not value or value[0] != '<':
         raise errors.HeaderParseError(
-            "expected angle-addr but found '{}'".format(value))
+            "oczekiwano angle-addr, ale znaleziono '{}'".format(value))
     angle_addr.append(ValueTerminal('<', 'angle-addr-start'))
     value = value[1:]
     # Although it is not legal per RFC5322, SMTP uses '<>' in certain
@@ -1773,7 +1767,7 @@ def get_angle_addr(value):
                 "obsolete route specification in angle-addr"))
         except errors.HeaderParseError:
             raise errors.HeaderParseError(
-                "expected addr-spec or obs-route but found '{}'".format(value))
+                "oczekiwano addr-spec lub obs-route, ale znaleziono '{}'".format(value))
         angle_addr.append(token)
         token, value = get_addr_spec(value)
     angle_addr.append(token)
@@ -1812,20 +1806,20 @@ def get_name_addr(value):
     leader = None
     if not value:
         raise errors.HeaderParseError(
-            "expected name-addr but found '{}'".format(value))
+            "oczekiwano name-addr, ale znaleziono '{}'".format(value))
     if value[0] in CFWS_LEADER:
         leader, value = get_cfws(value)
         if not value:
             raise errors.HeaderParseError(
-                "expected name-addr but found '{}'".format(leader))
+                "oczekiwano name-addr, ale znaleziono '{}'".format(leader))
     if value[0] != '<':
         if value[0] in PHRASE_ENDS:
             raise errors.HeaderParseError(
-                "expected name-addr but found '{}'".format(value))
+                "oczekiwano name-addr, ale znaleziono '{}'".format(value))
         token, value = get_display_name(value)
         if not value:
             raise errors.HeaderParseError(
-                "expected name-addr but found '{}'".format(token))
+                "oczekiwano name-addr, ale znaleziono '{}'".format(token))
         if leader is not None:
             if jest_instancją(token[0], TokenList):
                 token[0][:0] = [leader]
@@ -1853,7 +1847,7 @@ def get_mailbox(value):
             token, value = get_addr_spec(value)
         except errors.HeaderParseError:
             raise errors.HeaderParseError(
-                "expected mailbox but found '{}'".format(value))
+                "oczekiwano mailbox, ale znaleziono '{}'".format(value))
     if którakolwiek(jest_instancją(x, errors.InvalidHeaderDefect)
                        for x in token.all_defects):
         mailbox.token_type = 'invalid-mailbox'
@@ -1979,8 +1973,7 @@ def get_group(value):
     group = Group()
     token, value = get_display_name(value)
     if not value or value[0] != ':':
-        raise errors.HeaderParseError("expected ':' at end of group "
-            "display name but found '{}'".format(value))
+        raise errors.HeaderParseError("oczekiwano ':' na końcu nazwy wyświetlanej grupy, ale znaleziono '{}'".format(value))
     group.append(token)
     group.append(ValueTerminal(':', 'group-display-name-terminator'))
     value = value[1:]
@@ -1994,7 +1987,7 @@ def get_group(value):
             "end of header in group"))
     elif value[0] != ';':
         raise errors.HeaderParseError(
-            "expected ';' at end of group but found {}".format(value))
+            "oczekiwano ';' na końcu grupy, ale znaleziono {}".format(value))
     group.append(ValueTerminal(';', 'group-terminator'))
     value = value[1:]
     if value and value[0] in CFWS_LEADER:
@@ -2027,7 +2020,7 @@ def get_address(value):
             token, value = get_mailbox(value)
         except errors.HeaderParseError:
             raise errors.HeaderParseError(
-                "expected address but found '{}'".format(value))
+                "oczekiwano address, ale znaleziono '{}'".format(value))
     address.append(token)
     return address, value
 
@@ -2090,19 +2083,17 @@ def get_no_fold_literal(value):
     no_fold_literal = NoFoldLiteral()
     if not value:
         raise errors.HeaderParseError(
-            "expected no-fold-literal but found '{}'".format(value))
+            "oczekiwano no-fold-literal, ale znaleziono '{}'".format(value))
     if value[0] != '[':
         raise errors.HeaderParseError(
-            "expected '[' at the start of no-fold-literal "
-            "but found '{}'".format(value))
+            "oczekiwano '[' na początku no-fold-literal, ale znaleziono '{}'".format(value))
     no_fold_literal.append(ValueTerminal('[', 'no-fold-literal-start'))
     value = value[1:]
     token, value = get_dtext(value)
     no_fold_literal.append(token)
     if not value or value[0] != ']':
         raise errors.HeaderParseError(
-            "expected ']' at the end of no-fold-literal "
-            "but found '{}'".format(value))
+            "oczekiwano ']' na końcu no-fold-literal, ale znaleziono '{}'".format(value))
     no_fold_literal.append(ValueTerminal(']', 'no-fold-literal-end'))
     return no_fold_literal, value[1:]
 
@@ -2118,7 +2109,7 @@ def get_msg_id(value):
         msg_id.append(token)
     if not value or value[0] != '<':
         raise errors.HeaderParseError(
-            "expected msg-id but found '{}'".format(value))
+            "oczekiwano msg-id, ale znaleziono '{}'".format(value))
     msg_id.append(ValueTerminal('<', 'msg-id-start'))
     value = value[1:]
     # Parse id-left.
@@ -2132,8 +2123,7 @@ def get_msg_id(value):
                 "obsolete id-left in msg-id"))
         except errors.HeaderParseError:
             raise errors.HeaderParseError(
-                "expected dot-atom-text or obs-id-left"
-                " but found '{}'".format(value))
+                "oczekiwano dot-atom-text lub obs-id-left, ale znaleziono '{}'".format(value))
     msg_id.append(token)
     if not value or value[0] != '@':
         msg_id.defects.append(errors.InvalidHeaderDefect(
@@ -2160,8 +2150,7 @@ def get_msg_id(value):
                     "obsolete id-right in msg-id"))
             except errors.HeaderParseError:
                 raise errors.HeaderParseError(
-                    "expected dot-atom-text, no-fold-literal or obs-id-right"
-                    " but found '{}'".format(value))
+                    "oczekiwano dot-atom-text, no-fold-literal lub obs-id-right, ale znaleziono '{}'".format(value))
     msg_id.append(token)
     if value and value[0] == '>':
         value = value[1:]
@@ -2327,7 +2316,7 @@ def get_ttext(value):
     m = _non_token_end_matcher(value)
     if not m:
         raise errors.HeaderParseError(
-            "expected ttext but found '{}'".format(value))
+            "oczekiwano ttext, ale znaleziono '{}'".format(value))
     ttext = m.group()
     value = value[długość(ttext):]
     ttext = ValueTerminal(ttext, 'ttext')
@@ -2349,7 +2338,7 @@ def get_token(value):
         mtoken.append(token)
     if value and value[0] in TOKEN_ENDS:
         raise errors.HeaderParseError(
-            "expected token but found '{}'".format(value))
+            "oczekiwano token, ale znaleziono '{}'".format(value))
     token, value = get_ttext(value)
     mtoken.append(token)
     if value and value[0] in CFWS_LEADER:
@@ -2369,7 +2358,7 @@ def get_attrtext(value):
     m = _non_attribute_end_matcher(value)
     if not m:
         raise errors.HeaderParseError(
-            "expected attrtext but found {!r}".format(value))
+            "oczekiwano attrtext, ale znaleziono {!r}".format(value))
     attrtext = m.group()
     value = value[długość(attrtext):]
     attrtext = ValueTerminal(attrtext, 'attrtext')
@@ -2391,7 +2380,7 @@ def get_attribute(value):
         attribute.append(token)
     if value and value[0] in ATTRIBUTE_ENDS:
         raise errors.HeaderParseError(
-            "expected token but found '{}'".format(value))
+            "oczekiwano token, ale znaleziono '{}'".format(value))
     token, value = get_attrtext(value)
     attribute.append(token)
     if value and value[0] in CFWS_LEADER:
@@ -2410,7 +2399,7 @@ def get_extended_attrtext(value):
     m = _non_extended_attribute_end_matcher(value)
     if not m:
         raise errors.HeaderParseError(
-            "expected extended attrtext but found {!r}".format(value))
+            "oczekiwano extended attrtext, ale znaleziono {!r}".format(value))
     attrtext = m.group()
     value = value[długość(attrtext):]
     attrtext = ValueTerminal(attrtext, 'extended-attrtext')
@@ -2431,7 +2420,7 @@ def get_extended_attribute(value):
         attribute.append(token)
     if value and value[0] in EXTENDED_ATTRIBUTE_ENDS:
         raise errors.HeaderParseError(
-            "expected token but found '{}'".format(value))
+            "oczekiwano token, ale znaleziono '{}'".format(value))
     token, value = get_extended_attrtext(value)
     attribute.append(token)
     if value and value[0] in CFWS_LEADER:
@@ -2450,13 +2439,12 @@ def get_section(value):
     """
     section = Section()
     if not value or value[0] != '*':
-        raise errors.HeaderParseError("Expected section but found {}".format(
+        raise errors.HeaderParseError("Oczekiwano sekcji, ale znaleziono {}".format(
                                         value))
     section.append(ValueTerminal('*', 'section-marker'))
     value = value[1:]
     if not value or not value[0].isdigit():
-        raise errors.HeaderParseError("Expected section number but "
-                                      "found {}".format(value))
+        raise errors.HeaderParseError("Oczekiwano numeru sekcji, ale znaleziono {}".format(value))
     digits = ''
     while value and value[0].isdigit():
         digits += value[0]
@@ -2480,8 +2468,7 @@ def get_value(value):
     if value[0] in CFWS_LEADER:
         leader, value = get_cfws(value)
     if not value:
-        raise errors.HeaderParseError("Expected value but found "
-                                      "only {}".format(leader))
+        raise errors.HeaderParseError("Oczekiwano wartości, ale znaleziono tylko {}".format(leader))
     if value[0] == '"':
         token, value = get_quoted_string(value)
     else:
@@ -2598,8 +2585,7 @@ def get_parameter(value):
             appendto.append(t)
             param.charset = t.value
         if value[0] != "'":
-            raise errors.HeaderParseError("Expected RFC2231 char/lang encoding "
-                                          "delimiter, but found {!r}".format(value))
+            raise errors.HeaderParseError("Oczekiwano delimitera kodowania RFC2231 char/lang, ale znaleziono {!r}".format(value))
         appendto.append(ValueTerminal("'", 'RFC2231-delimiter'))
         value = value[1:]
         if value and value[0] != "'":
@@ -2607,8 +2593,7 @@ def get_parameter(value):
             appendto.append(token)
             param.lang = token.value
             if not value or value[0] != "'":
-                raise errors.HeaderParseError("Expected RFC2231 char/lang encoding "
-                                  "delimiter, but found {}".format(value))
+                raise errors.HeaderParseError("Oczekiwano delimitera kodowania RFC2231 char/lang, ale znaleziono {}".format(value))
         appendto.append(ValueTerminal("'", 'RFC2231-delimiter'))
         value = value[1:]
     if remainder is not None:
@@ -2873,8 +2858,7 @@ def _refold_without_ew(parse_tree, lines, maxlen, encoding, *, policy):
                 raise
             else:
                 raise errors.HeaderWriteError(
-                    f"Non-ASCII {part.token_type} '{part}' is invalid"
-                    " under current policy setting (utf8=False)"
+                    f"{part.token_type} '{part}' spoza ASCII jest nieprawidłowy w bieżących ustawieniach polityki (utf8=False)"
                 )
         if długość(tstr) <= maxlen - długość(lines[-1]):
             lines[-1] += tstr

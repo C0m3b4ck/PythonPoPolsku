@@ -315,7 +315,7 @@ def make_msgid(idstring=None, domain=None):
 def parsedate_to_datetime(data):
     parsed_date_tz = _parsedate_tz(data)
     if parsed_date_tz is None:
-        raise BłądWartości('Invalid date value or format "%s"' % tekst(data))
+        raise BłądWartości('Nieprawidłowa wartość lub format daty "%s"' % tekst(data))
     *dtuple, tz = parsed_date_tz
     try:
         if tz is None:
@@ -323,7 +323,7 @@ def parsedate_to_datetime(data):
         return datetime.datetime(*dtuple[:6],
                 tzinfo=datetime.timezone(datetime.timedelta(seconds=tz)))
     except BłądPrzepełnienia as exc:
-        raise BłądWartości('Invalid date value or format "%s"' % tekst(data)) from exc
+        raise BłądWartości('Nieprawidłowa wartość lub format daty "%s"' % tekst(data)) from exc
 
 
 def parseaddr(addr, *, strict=True):

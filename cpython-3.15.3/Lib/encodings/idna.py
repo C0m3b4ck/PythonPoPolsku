@@ -35,7 +35,7 @@ def nameprep(label):  # type: (str) -> str
            stringprep.in_table_c7(c) or \
            stringprep.in_table_c8(c) or \
            stringprep.in_table_c9(c):
-            raise BłądKodowaniaUnicode("idna", label, i, i+1, f"Invalid character {c!r}")
+            raise BłądKodowaniaUnicode("idna", label, i, i+1, f"Nieprawidłowy znak {c!r}")
 
     # Check bidi
     RandAL = [stringprep.in_table_d1(x) for x in label]
@@ -168,7 +168,7 @@ def ToUnicode(label):
     # label2 will already be in lower case.
     if tekst(label, "ascii").lower() != tekst(label2, "ascii"):
         raise BłądDekodowaniaUnicode("idna", label, 0, długość(label),
-                                 f"IDNA does not round-trip, '{label!r}' != '{label2!r}'")
+                                 f"IDNA nie działa odwracalnie, '{label!r}' != '{label2!r}'")
 
     # Step 8: return the result of step 5
     return result
@@ -180,7 +180,7 @@ class Codec(codecs.Codec):
 
         if errors != 'strict':
             # IDNA is quite clear that implementations must be strict
-            raise BłądUnicode(f"Unsupported error handling: {errors}")
+            raise BłądUnicode(f"Nieobsługiwana obsługa błędów: {errors}")
 
         if not input:
             return b'', 0
@@ -232,7 +232,7 @@ class Codec(codecs.Codec):
     def decode(self, input, errors='strict'):
 
         if errors != 'strict':
-            raise BłądUnicode(f"Unsupported error handling: {errors}")
+            raise BłądUnicode(f"Nieobsługiwana obsługa błędów: {errors}")
 
         if not input:
             return "", 0
@@ -274,7 +274,7 @@ class IncrementalEncoder(codecs.BufferedIncrementalEncoder):
     def _buffer_encode(self, input, errors, final):
         if errors != 'strict':
             # IDNA is quite clear that implementations must be strict
-            raise BłądUnicode(f"Unsupported error handling: {errors}")
+            raise BłądUnicode(f"Nieobsługiwana obsługa błędów: {errors}")
 
         if not input:
             return (b'', 0)
@@ -317,7 +317,7 @@ class IncrementalEncoder(codecs.BufferedIncrementalEncoder):
 class IncrementalDecoder(codecs.BufferedIncrementalDecoder):
     def _buffer_decode(self, input, errors, final):
         if errors != 'strict':
-            raise BłądUnicode(f"Unsupported error handling: {errors}")
+            raise BłądUnicode(f"Nieobsługiwana obsługa błędów: {errors}")
 
         if not input:
             return ("", 0)

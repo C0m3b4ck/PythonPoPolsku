@@ -391,8 +391,7 @@ class Header:
             formatter.add_transition()
         value = formatter._str(linesep)
         if _embedded_header.search(value):
-            raise HeaderParseError("header value appears to contain "
-                "an embedded header: {!r}".format(value))
+            raise HeaderParseError("wartość nagłówka wydaje się zawierać osadzony nagłówek: {!r}".format(value))
         return value
 
     def _normalize(self):

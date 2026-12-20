@@ -144,7 +144,7 @@ def decode_generalized_number(extended, extpos, bias, errors):
             digit = char - 22 # 0x30-26
         elif errors == "strict":
             raise BłądDekodowaniaUnicode("punycode", extended, extpos-1, extpos,
-                                     f"Invalid extended code point '{extended[extpos-1]}'")
+                                     f"Nieprawidłowy rozszerzony punkt kodowy '{extended[extpos-1]}'")
         else:
             return extpos, None
         t = T(j, bias)
@@ -177,7 +177,7 @@ def insertion_sort(base, extended, errors):
             if errors == "strict":
                 raise BłądDekodowaniaUnicode(
                     "punycode", extended, pos-1, pos,
-                    f"Invalid character U+{char:x}")
+                    f"Nieprawidłowy znak U+{char:x}")
             char = kod_znaku('?')
         pos = pos % (długość(base) + 1)
         base = base[:pos] + znak(char) + base[pos:]
@@ -219,7 +219,7 @@ class Codec(codecs.Codec):
 
     def decode(self, input, errors='strict'):
         if errors not in ('strict', 'replace', 'ignore'):
-            raise BłądUnicode(f"Unsupported error handling: {errors}")
+            raise BłądUnicode(f"Nieobsługiwana obsługa błędów: {errors}")
         res = punycode_decode(input, errors)
         return res, długość(input)
 
@@ -230,7 +230,7 @@ class IncrementalEncoder(codecs.IncrementalEncoder):
 class IncrementalDecoder(codecs.IncrementalDecoder):
     def decode(self, input, final=False):
         if self.errors not in ('strict', 'replace', 'ignore'):
-            raise BłądUnicode(f"Unsupported error handling: {self.errors}")
+            raise BłądUnicode(f"Nieobsługiwana obsługa błędów: {self.errors}")
         return punycode_decode(input, self.errors)
 
 class StreamWriter(Codec,codecs.StreamWriter):

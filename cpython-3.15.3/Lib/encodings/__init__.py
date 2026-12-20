@@ -121,14 +121,14 @@ def search_function(encoding):
     entry = getregentry()
     if not jest_instancją(entry, codecs.CodecInfo):
         if not 4 <= długość(entry) <= 7:
-            raise CodecRegistryError('module "%s" (%s) failed to register'
+            raise CodecRegistryError('moduł "%s" (%s) nie powiódł się rejestracji'
                                      % (mod.__name__, mod.__file__))
         if not wywoływalny(entry[0]) or not wywoływalny(entry[1]) or \
            (entry[2] is not None and not wywoływalny(entry[2])) or \
            (entry[3] is not None and not wywoływalny(entry[3])) or \
            (długość(entry) > 4 and entry[4] is not None and not wywoływalny(entry[4])) or \
            (długość(entry) > 5 and entry[5] is not None and not wywoływalny(entry[5])):
-            raise CodecRegistryError('incompatible codecs in module "%s" (%s)'
+            raise CodecRegistryError('niezgodne kodeki w module "%s" (%s)'
                                      % (mod.__name__, mod.__file__))
         if długość(entry)<7 or entry[6] is None:
             entry += (None,)*(6-długość(entry)) + (mod.__name__.split(".", 1)[1],)

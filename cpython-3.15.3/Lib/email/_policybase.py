@@ -22,7 +22,7 @@ def validate_header_name(name):
     # Validate header name according to RFC 5322
     if not valid_header_name_re.match(name):
         raise BłądWartości(
-            f"Header field name contains invalid characters: {name!r}")
+            f"Nazwa pola nagłówka zawiera nieprawidłowe znaki: {name!r}")
 
 class _PolicyBase:
 
@@ -58,7 +58,7 @@ class _PolicyBase:
                 nadklasa(_PolicyBase,self).__setattr__(name, value)
             else:
                 raise BłądTypu(
-                    "{!r} is an invalid keyword argument for {}".format(
+                    "{!r} jest nieprawidłowym argumentem nazwanym dla {}".format(
                         name, self.__class__.__name__))
 
     def __repr__(self):
@@ -79,7 +79,7 @@ class _PolicyBase:
         for attr, value in kw.items():
             if not ma_atrybut(self, attr):
                 raise BłądTypu(
-                    "{!r} is an invalid keyword argument for {}".format(
+                    "{!r} jest nieprawidłowym argumentem nazwanym dla {}".format(
                         attr, self.__class__.__name__))
             obiekt.__setattr__(newpolicy, attr, value)
         return newpolicy

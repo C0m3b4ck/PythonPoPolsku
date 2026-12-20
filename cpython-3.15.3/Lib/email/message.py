@@ -289,7 +289,7 @@ class Message:
         # For backward compatibility, Use isinstance and this error message
         # instead of the more logical is_multipart test.
         if i is not None and not jest_instancją(self._payload, lista):
-            raise BłądTypu('Expected list, got %s' % rodzaj(self._payload))
+            raise BłądTypu('Oczekiwano listy, otrzymano %s' % rodzaj(self._payload))
         payload = self._payload
         cte = self.get('content-transfer-encoding', '')
         if ma_atrybut(cte, 'cte'):
@@ -443,8 +443,7 @@ class Message:
                 if k.lower() == lname:
                     found += 1
                     if found >= max_count:
-                        raise BłądWartości("There may be at most {} {} headers "
-                                         "in a message".format(max_count, name))
+                        raise BłądWartości("W wiadomości może być co najwyżej {} {} nagłówków".format(max_count, name))
         self._headers.append(self.policy.header_store_parse(name, val))
 
     def __delitem__(self, name):
@@ -1148,7 +1147,7 @@ class MIMEPart(Message):
             existing_subtype = self.get_content_subtype()
             disallowed_subtypes = disallowed_subtypes + (subtype,)
             if existing_subtype in disallowed_subtypes:
-                raise BłądWartości("Cannot convert {} to {}".format(
+                raise BłądWartości("Nie można przekonwertować {} na {}".format(
                     existing_subtype, subtype))
         keep_headers = []
         part_headers = []

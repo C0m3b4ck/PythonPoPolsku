@@ -3266,6 +3266,83 @@ SZABLONY = {
     '%s.from_float() only takes floats, not %r (%s)': '%s.from_float() przyjmuje tylko liczby zmiennoprzecinkowe, a nie %r (%s)',
     'Invalid literal for Fraction: %r': 'Nieprawidłowy literal dla Fraction: %r',
     'f"Invalid format specifier {format_spec!r} "\n            f"for object of type {rodzaj(self).__name__!r}"': 'f"Nieprawidłowy specyfikator formatu {format_spec!r} dla obiektu typu {rodzaj(self).__name__!r}"',
+    # FALA 7 — email/** i encodings/**.
+    # Komunikaty parsera RFC 5322 (_header_value_parser): nazwy tokenów
+    # (atom, atext, addr-spec, …) zostają angielskie jako nazwy gramatyki RFC.
+    # email/_header_value_parser.py
+    "Expected 'atom' or 'quoted-string' but found '{}'": "Oczekiwano 'atom' lub 'quoted-string', ale znaleziono '{}'",
+    'Expected RFC2231 char/lang encoding delimiter, but found {!r}': 'Oczekiwano delimitera kodowania RFC2231 char/lang, ale znaleziono {!r}',
+    'Expected RFC2231 char/lang encoding delimiter, but found {}': 'Oczekiwano delimitera kodowania RFC2231 char/lang, ale znaleziono {}',
+    'Expected section but found {}': 'Oczekiwano sekcji, ale znaleziono {}',
+    'Expected section number but found {}': 'Oczekiwano numeru sekcji, ale znaleziono {}',
+    'Expected value but found only {}': 'Oczekiwano wartości, ale znaleziono tylko {}',
+    "encoded word format invalid: '{}'": "nieprawidłowy format encoded word: '{}'",
+    'expected \'"\' but found \'{}\'': 'oczekiwano \'"\', ale znaleziono \'{}\'',
+    "expected '(' but found '{}'": "oczekiwano '(', ale znaleziono '{}'",
+    "expected ':' at end of group display name but found '{}'": "oczekiwano ':' na końcu nazwy wyświetlanej grupy, ale znaleziono '{}'",
+    "expected ':' marking end of obs-route but found '{}'": "oczekiwano ':' oznaczającego koniec obs-route, ale znaleziono '{}'",
+    "expected ';' at end of group but found {}": "oczekiwano ';' na końcu grupy, ale znaleziono {}",
+    "expected '[' at start of domain-literal but found '{}'": "oczekiwano '[' na początku domain-literal, ale znaleziono '{}'",
+    "expected '[' at the start of no-fold-literal but found '{}'": "oczekiwano '[' na początku no-fold-literal, ale znaleziono '{}'",
+    "expected ']' at end of domain-literal but found '{}'": "oczekiwano ']' na końcu domain-literal, ale znaleziono '{}'",
+    "expected ']' at the end of no-fold-literal but found '{}'": "oczekiwano ']' na końcu no-fold-literal, ale znaleziono '{}'",
+    "expected addr-spec or obs-route but found '{}'": "oczekiwano addr-spec lub obs-route, ale znaleziono '{}'",
+    "expected address but found '{}'": "oczekiwano address, ale znaleziono '{}'",
+    "expected angle-addr but found '{}'": "oczekiwano angle-addr, ale znaleziono '{}'",
+    "expected atext but found '{}'": "oczekiwano atext, ale znaleziono '{}'",
+    "expected atom at a start of dot-atom-text but found '{}'": "oczekiwano atom na początku dot-atom-text, ale znaleziono '{}'",
+    "expected atom at end of dot-atom-text but found '{}'": "oczekiwano atom na końcu dot-atom-text, ale znaleziono '{}'",
+    "expected atom but found '{}'": "oczekiwano atom, ale znaleziono '{}'",
+    'expected attrtext but found {!r}': 'oczekiwano attrtext, ale znaleziono {!r}',
+    "expected domain but found '{}'": "oczekiwano domain, ale znaleziono '{}'",
+    "expected dot-atom-text or obs-id-left but found '{}'": "oczekiwano dot-atom-text lub obs-id-left, ale znaleziono '{}'",
+    "expected dot-atom-text, no-fold-literal or obs-id-right but found '{}'": "oczekiwano dot-atom-text, no-fold-literal lub obs-id-right, ale znaleziono '{}'",
+    'expected encoded word but found {}': 'oczekiwano encoded word, ale znaleziono {}',
+    'expected extended attrtext but found {!r}': 'oczekiwano extended attrtext, ale znaleziono {!r}',
+    "expected local-part but found '{}'": "oczekiwano local-part, ale znaleziono '{}'",
+    "expected mailbox but found '{}'": "oczekiwano mailbox, ale znaleziono '{}'",
+    "expected msg-id but found '{}'": "oczekiwano msg-id, ale znaleziono '{}'",
+    "expected name-addr but found '{}'": "oczekiwano name-addr, ale znaleziono '{}'",
+    "expected no-fold-literal but found '{}'": "oczekiwano no-fold-literal, ale znaleziono '{}'",
+    "expected obs-local-part but found '{}'": "oczekiwano obs-local-part, ale znaleziono '{}'",
+    "expected obs-route domain but found '{}'": "oczekiwano obs-route domain, ale znaleziono '{}'",
+    "expected token but found '{}'": "oczekiwano token, ale znaleziono '{}'",
+    "expected ttext but found '{}'": "oczekiwano ttext, ale znaleziono '{}'",
+    'f"Non-ASCII {part.token_type} \'{part}\' is invalid"\n                    " under current policy setting (utf8=False)"': 'f"{part.token_type} \'{part}\' spoza ASCII jest nieprawidłowy w bieżących ustawieniach polityki (utf8=False)"',
+    # email/_policybase.py
+    'f"Header field name contains invalid characters: {name!r}"': 'f"Nazwa pola nagłówka zawiera nieprawidłowe znaki: {name!r}"',
+    '{!r} is an invalid keyword argument for {}': '{!r} jest nieprawidłowym argumentem nazwanym dla {}',
+    # email/contentmanager.py
+    'Invalid header: {}': 'Nieprawidłowy nagłówek: {}',
+    'Unknown content transfer encoding {}': 'Nieznane kodowanie transferu treści {}',
+    'message/external-body parts do not support cte={}': 'części message/external-body nie obsługują cte={}',
+    'message/rfc822 parts do not support cte={}': 'części message/rfc822 nie obsługują cte={}',
+    # email/generator.py
+    "f'folded header contains newline: {folded!r}'": "f'złożony nagłówek zawiera znak nowej linii: {folded!r}'",
+    "f'folded header does not end with {linesep!r}: {folded!r}'": "f'złożony nagłówek nie kończy się na {linesep!r}: {folded!r}'",
+    'string payload expected: %s': 'oczekiwano ładunku tekstowego: %s',
+    # email/header.py
+    'header value appears to contain an embedded header: {!r}': 'wartość nagłówka wydaje się zawierać osadzony nagłówek: {!r}',
+    # email/headerregistry.py
+    "Invalid addr_spec; only '{}' could be parsed from '{}'": "Nieprawidłowy addr_spec; tylko '{}' można sparsować z '{}'",
+    'value of single address header {} is not a single address': 'wartość nagłówka z pojedynczym adresem {} nie jest pojedynczym adresem',
+    # email/message.py
+    'Cannot convert {} to {}': 'Nie można przekonwertować {} na {}',
+    'Expected list, got %s': 'Oczekiwano listy, otrzymano %s',
+    'There may be at most {} {} headers in a message': 'W wiadomości może być co najwyżej {} {} nagłówków',
+    # email/utils.py
+    'Invalid date value or format "%s"': 'Nieprawidłowa wartość lub format daty "%s"',
+    # encodings/__init__.py
+    'incompatible codecs in module "%s" (%s)': 'niezgodne kodeki w module "%s" (%s)',
+    'module "%s" (%s) failed to register': 'moduł "%s" (%s) nie powiódł się rejestracji',
+    # encodings/idna.py
+    'f"IDNA does not round-trip, \'{label!r}\' != \'{label2!r}\'"': 'f"IDNA nie działa odwracalnie, \'{label!r}\' != \'{label2!r}\'"',
+    'f"Invalid character {c!r}"': 'f"Nieprawidłowy znak {c!r}"',
+    'f"Unsupported error handling: {errors}"': 'f"Nieobsługiwana obsługa błędów: {errors}"',
+    # encodings/punycode.py
+    'f"Invalid character U+{char:x}"': 'f"Nieprawidłowy znak U+{char:x}"',
+    'f"Invalid extended code point \'{extended[extpos-1]}\'"': 'f"Nieprawidłowy rozszerzony punkt kodowy \'{extended[extpos-1]}\'"',
+    'f"Unsupported error handling: {self.errors}"': 'f"Nieobsługiwana obsługa błędów: {self.errors}"',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

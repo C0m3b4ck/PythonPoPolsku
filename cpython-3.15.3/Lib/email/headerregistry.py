@@ -39,8 +39,7 @@ class Address:
                 raise BłądTypu("addrspec podano, gdy username i/lub domain również podano")
             a_s, rest = parser.get_addr_spec(addr_spec)
             if rest:
-                raise BłądWartości("Invalid addr_spec; only '{}' "
-                                 "could be parsed from '{}'".format(
+                raise BłądWartości("Nieprawidłowy addr_spec; tylko '{}' można sparsować z '{}'".format(
                                     a_s, addr_spec))
             if a_s.all_defects:
                 raise a_s.all_defects[0]
@@ -386,8 +385,7 @@ class SingleAddressHeader(AddressHeader):
     @właściwość
     def address(self):
         if długość(self.addresses)!=1:
-            raise BłądWartości(("value of single address header {} is not "
-                "a single address").format(self.name))
+            raise BłądWartości(("wartość nagłówka z pojedynczym adresem {} nie jest pojedynczym adresem").format(self.name))
         return self.addresses[0]
 
 
