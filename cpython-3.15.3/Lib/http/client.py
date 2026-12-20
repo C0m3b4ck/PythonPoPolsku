@@ -186,8 +186,7 @@ def _encode(data, name='data'):
             err.object,
             err.start,
             err.end,
-            "%s (%.20r) is not valid Latin-1. Use %s.encode('utf-8') "
-            "if you want to send it encoded in UTF-8." %
+            "%s (%.20r) nie jest poprawne w Latin-1. Użyj %s.encode('utf-8'), jeśli chcesz wysłać to zakodowane w UTF-8." %
             (name.title(), data[err.start:err.end], name)) from None
 
 def _strip_ipv6_iface(enc_name: bajty) -> bajty:
@@ -244,7 +243,7 @@ def _read_headers(fp, max_headers):
             break
         headers.append(line)
         if długość(headers) > max_headers:
-            raise HTTPException(f"got more than {max_headers} headers")
+            raise HTTPException(f"otrzymano więcej niż {max_headers} nagłówków")
     return headers
 
 def _parse_header_lines(header_lines, _class=HTTPMessage):
@@ -362,7 +361,7 @@ class HTTPResponse(io.BufferedIOBase):
             del skipped_headers
         else:
             raise HTTPException(
-                f"got more than {_MAXINTERIMRESPONSES} interim responses")
+                f"otrzymano więcej niż {_MAXINTERIMRESPONSES} odpowiedzi pośrednich")
 
         self.code = self.status = status
         self.reason = reason.strip()
@@ -603,7 +602,7 @@ class HTTPResponse(io.BufferedIOBase):
             # arriving within every timeout window.
             trailers_read += 1
             if trailers_read > max_trailers:
-                raise HTTPException(f"got more than {max_trailers} trailers")
+                raise HTTPException(f"otrzymano więcej niż {max_trailers} dopełnień")
 
     def _get_chunk_left(self):
         # return self.chunk_left, reading a new chunk if necessary.
@@ -991,7 +990,7 @@ class HTTPConnection:
                     if host[i+1:] == "": # http://foo.com:/ == http://foo.com/
                         port = self.default_port
                     else:
-                        raise InvalidURL("nonnumeric port: '%s'" % host[i+1:])
+                        raise InvalidURL("port nieliczbowy: '%s'" % host[i+1:])
                 host = host[:i]
             else:
                 port = self.default_port
@@ -1014,7 +1013,7 @@ class HTTPConnection:
         # e.g. U+00A0 (NO-BREAK SPACE) to a space.
         tunnel_host = self._tunnel_host.encode("idna")
         if _contains_disallowed_url_pchar_re.search(tunnel_host.decode("ascii")):
-            raise BłądWartości('Tunnel host can\'t contain control characters %r'
+            raise BłądWartości('Host tunelu nie może zawierać znaków sterujących %r'
                              % (self._tunnel_host,))
         connect = b"CONNECT %s:%d %s\r\n" % (
             self._wrap_ipv6(tunnel_host),
@@ -1025,9 +1024,9 @@ class HTTPConnection:
             header_bytes = header.encode("latin-1")
             value_bytes = tekst(value).encode("latin-1")
             if not _is_legal_header_name(header_bytes):
-                raise BłądWartości('Invalid header name %r' % (header_bytes,))
+                raise BłądWartości('Nieprawidłowa nazwa nagłówka %r' % (header_bytes,))
             if _is_illegal_header_value(value_bytes):
-                raise BłądWartości('Invalid header value %r' % (value_bytes,))
+                raise BłądWartości('Nieprawidłowa wartość nagłówka %r' % (value_bytes,))
             headers.append(b"%s: %s\r\n" % (header_bytes, value_bytes))
         headers.append(b"\r\n")
         # Making a single send() call instead of one per line encourages
@@ -1048,7 +1047,7 @@ class HTTPConnection:
 
             if code != http.HTTPStatus.OK:
                 self.close()
-                raise BłądSystemuOperacyjnego(f"Tunnel connection failed: {code} {message.strip()}")
+                raise BłądSystemuOperacyjnego(f"Połączenie tunelowe nie powiodło się: {code} {message.strip()}")
 
         finally:
             response.close()
@@ -1130,8 +1129,7 @@ class HTTPConnection:
                 for d in data:
                     self.sock.sendall(d)
             else:
-                raise BłądTypu("data should be a bytes-like object "
-                                "or an iterable, got %r" % rodzaj(data))
+                raise BłądTypu("dane powinny być obiektem bajtowym lub iterowalnym, otrzymano %r" % rodzaj(data))
 
     def _output(self, s):
         """Add a line of output to the current request buffer.
@@ -1181,8 +1179,7 @@ class HTTPConnection:
                     try:
                         chunks = iterator(message_body)
                     except BłądTypu:
-                        raise BłądTypu("message_body should be a bytes-like "
-                                        "object or an iterable, got %r"
+                        raise BłądTypu("message_body powinien być obiektem bajtowym lub iterowalnym, otrzymano %r"
                                         % rodzaj(message_body))
                 else:
                     # the object implements the buffer interface and
@@ -1342,24 +1339,21 @@ class HTTPConnection:
         match = _contains_disallowed_method_pchar_re.search(method)
         if match:
             raise BłądWartości(
-                    f"method can't contain control characters. {method!r} "
-                    f"(found at least {match.group()!r})")
+                    f"metoda nie może zawierać znaków sterujących. {method!r} (znaleziono co najmniej {match.group()!r})")
 
     def _validate_path(self, url):
         """Validate a url for putrequest."""
         # Prevent CVE-2019-9740.
         match = _contains_disallowed_url_pchar_re.search(url)
         if match:
-            raise InvalidURL(f"URL can't contain control characters. {url!r} "
-                             f"(found at least {match.group()!r})")
+            raise InvalidURL(f"URL nie może zawierać znaków sterujących. {url!r} (znaleziono co najmniej {match.group()!r})")
 
     def _validate_host(self, host):
         """Validate a host so it doesn't contain control characters."""
         # Prevent CVE-2019-18348.
         match = _contains_disallowed_url_pchar_re.search(host)
         if match:
-            raise InvalidURL(f"URL can't contain control characters. {host!r} "
-                             f"(found at least {match.group()!r})")
+            raise InvalidURL(f"URL nie może zawierać znaków sterujących. {host!r} (znaleziono co najmniej {match.group()!r})")
 
     def putheader(self, header, *values):
         """Send a request header line to the server.
@@ -1373,7 +1367,7 @@ class HTTPConnection:
             header = header.encode('ascii')
 
         if not _is_legal_header_name(header):
-            raise BłądWartości('Invalid header name %r' % (header,))
+            raise BłądWartości('Nieprawidłowa nazwa nagłówka %r' % (header,))
 
         values = lista(values)
         for i, one_value in wylicz(values):
@@ -1383,7 +1377,7 @@ class HTTPConnection:
                 values[i] = tekst(one_value).encode('ascii')
 
             if _is_illegal_header_value(values[i]):
-                raise BłądWartości('Invalid header value %r' % (values[i],))
+                raise BłądWartości('Nieprawidłowa wartość nagłówka %r' % (values[i],))
 
         value = b'\r\n\t'.join(values)
         header = header + b': ' + value

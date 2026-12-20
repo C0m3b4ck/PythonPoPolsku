@@ -3478,6 +3478,52 @@ SZABLONY = {
     # multiprocessing/util.py
     'Exitpriority ({0!r}) must be None or int, not {1!s}': 'Exitpriority ({0!r}) musi być None albo int, a nie {1!s}',
     "f'address type of {address!r} unrecognized'": "f'nerozpoznany typ adresu {address!r}'",
+    # http/client.py
+    "%s (%.20r) is not valid Latin-1. Use %s.encode('utf-8') if you want to send it encoded in UTF-8.": "%s (%.20r) nie jest poprawne w Latin-1. Użyj %s.encode('utf-8'), jeśli chcesz wysłać to zakodowane w UTF-8.",
+    'Invalid header name %r': 'Nieprawidłowa nazwa nagłówka %r',
+    'Invalid header value %r': 'Nieprawidłowa wartość nagłówka %r',
+    "Tunnel host can't contain control characters %r": 'Host tunelu nie może zawierać znaków sterujących %r',
+    'data should be a bytes-like object or an iterable, got %r': 'dane powinny być obiektem bajtowym lub iterowalnym, otrzymano %r',
+    'f"Tunnel connection failed: {code} {message.strip()}"': 'f"Połączenie tunelowe nie powiodło się: {code} {message.strip()}"',
+    'f"URL can\'t contain control characters. {host!r} "\n                             f"(found at least {match.group()!r})"': 'f"URL nie może zawierać znaków sterujących. {host!r} (znaleziono co najmniej {match.group()!r})"',
+    'f"URL can\'t contain control characters. {url!r} "\n                             f"(found at least {match.group()!r})"': 'f"URL nie może zawierać znaków sterujących. {url!r} (znaleziono co najmniej {match.group()!r})"',
+    'f"got more than {_MAXINTERIMRESPONSES} interim responses"': 'f"otrzymano więcej niż {_MAXINTERIMRESPONSES} odpowiedzi pośrednich"',
+    'f"got more than {max_headers} headers"': 'f"otrzymano więcej niż {max_headers} nagłówków"',
+    'f"got more than {max_trailers} trailers"': 'f"otrzymano więcej niż {max_trailers} dopełnień"',
+    'f"method can\'t contain control characters. {method!r} "\n                    f"(found at least {match.group()!r})"': 'f"metoda nie może zawierać znaków sterujących. {method!r} (znaleziono co najmniej {match.group()!r})"',
+    'message_body should be a bytes-like object or an iterable, got %r': 'message_body powinien być obiektem bajtowym lub iterowalnym, otrzymano %r',
+    "nonnumeric port: '%s'": "port nieliczbowy: '%s'",
+    # http/cookiejar.py
+    '%r does not look like a Netscape format cookies file': '%r nie wygląda jak plik ciasteczek w formacie Netscape',
+    'http.cookiejar bug!\n%s': 'błąd http.cookiejar!\n%s',
+    'invalid Netscape format cookies file %r: %r': 'nieprawidłowy plik ciasteczek w formacie Netscape %r: %r',
+    'invalid Set-Cookie3 format file %r: %r': 'nieprawidłowy plik w formacie Set-Cookie3 %r: %r',
+    # http/cookies.py
+    '"Control characters are not allowed in cookies "\n                              f"{key!r} {value!r} {coded_value!r}"': 'f"znaki sterujące nie są dozwolone w ciasteczkach {key!r} {value!r} {coded_value!r}"',
+    'Attempt to set a reserved key %r': 'Próba ustawienia zarezerwowanego klucza %r',
+    'Control characters are not allowed in cookies %r %r %r': 'znaki sterujące nie są dozwolone w ciasteczkach %r %r %r',
+    'Illegal key %r': 'Niedozwolony klucz %r',
+    'f"Control characters are not allowed in cookies {key!r} {val!r}"': 'f"znaki sterujące nie są dozwolone w ciasteczkach {key!r} {val!r}"',
+    'f"Invalid attribute {key!r}"': 'f"Nieprawidłowy atrybut {key!r}"',
+    'f"Reserved character \';\' is not allowed in cookie attribute value {key!r} {val!r}"': 'f"Zastrzeżony znak \';\' nie jest dozwolony w wartości atrybutu cookie {key!r} {val!r}"',
+    # urllib/parse.py
+    'bad query field: %r': 'nieprawidłowe pole zapytania: %r',
+    'f"Accepting {rodzaj(qs).__name__} objects with "\n                              f"false value in urllib.parse.parse_qsl() is "\n                              f"deprecated as of 3.14"': 'f"Akceptowanie obiektów {rodzaj(qs).__name__} o fałszywej wartości w urllib.parse.parse_qsl() jest przestarzałe od 3.14"',
+    'f"Port could not be cast to integer value as {port!r}"': 'f"Nie można przekonwertować portu na liczbę całkowitą: {port!r}"',
+    # urllib/request.py
+    "%s - Redirection to url '%s' is not allowed": "%s - Przekierowanie do url '%s' nie jest dozwolone",
+    'AbstractBasicAuthHandler does not support the following scheme: %r': 'AbstractBasicAuthHandler nie obsługuje następującego schematu: %r',
+    "AbstractDigestAuthHandler does not support the following scheme: '%s'": "AbstractDigestAuthHandler nie obsługuje następującego schematu: '%s'",
+    'Unsupported digest authentication algorithm %r': 'Nieobsługiwany algorytm uwierzytelniania digest %r',
+    'expected BaseHandler instance, got %r': 'oczekiwano instancji BaseHandler, otrzymano %r',
+    'f"ftp error: {exp}"': 'f"błąd ftp: {exp}"',
+    "f'ftp error: {reason}'": "f'błąd ftp: {reason}'",
+    'ftp error: %r': 'błąd ftp: %r',
+    'proxy URL with no authority: %r': 'URL proxy bez autorytetu: %r',
+    "qop '%s' is not supported.": "qop '%s' nie jest obsługiwany.",
+    'retrieval incomplete: got only %i out of %i bytes': 'pobieranie niekompletne: otrzymano tylko %i z %i bajtów',
+    'unknown url type: %r': 'nieznany typ url: %r',
+    'unknown url type: %s': 'nieznany typ url: %s',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

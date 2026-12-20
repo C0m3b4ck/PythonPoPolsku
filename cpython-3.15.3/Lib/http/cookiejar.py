@@ -70,7 +70,7 @@ def _warn_unhandled_exception():
     f = io.StringIO()
     traceback.print_exc(None, f)
     msg = f.getvalue()
-    warnings.warn("http.cookiejar bug!\n%s" % msg, stacklevel=2)
+    warnings.warn("błąd http.cookiejar!\n%s" % msg, stacklevel=2)
 
 
 # Date/time conversion
@@ -662,7 +662,7 @@ def request_port(request):
         try:
             liczba_całkowita(port)
         except BłądWartości:
-            _debug("nonnumeric port: '%s'", port)
+            _debug("port nieliczbowy: '%s'", port)
             return None
     else:
         port = DEFAULT_HTTP_PORT
@@ -1992,7 +1992,7 @@ class LWPCookieJar(FileCookieJar):
             raise
         except Wyjątek:
             _warn_unhandled_exception()
-            raise LoadError("invalid Set-Cookie3 format file %r: %r" %
+            raise LoadError("nieprawidłowy plik w formacie Set-Cookie3 %r: %r" %
                             (filename, line))
 
 
@@ -2033,7 +2033,7 @@ class MozillaCookieJar(FileCookieJar):
 
         if not NETSCAPE_MAGIC_RGX.match(f.readline()):
             raise LoadError(
-                "%r does not look like a Netscape format cookies file" %
+                "%r nie wygląda jak plik ciasteczek w formacie Netscape" %
                 filename)
 
         try:
@@ -2096,7 +2096,7 @@ class MozillaCookieJar(FileCookieJar):
             raise
         except Wyjątek:
             _warn_unhandled_exception()
-            raise LoadError("invalid Netscape format cookies file %r: %r" %
+            raise LoadError("nieprawidłowy plik ciasteczek w formacie Netscape %r: %r" %
                             (filename, line))
 
     def save(self, filename=None, ignore_discard=False, ignore_expires=False):

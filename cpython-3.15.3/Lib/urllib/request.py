@@ -246,7 +246,7 @@ def urlretrieve(url, filename=None, reporthook=None, data=None):
 
     if size >= 0 and read < size:
         raise ContentTooShortError(
-            "retrieval incomplete: got only %i out of %i bytes"
+            "pobieranie niekompletne: otrzymano tylko %i z %i bajtów"
             % (read, size), result)
 
     return result
@@ -342,7 +342,7 @@ class Request:
     def _parse(self):
         self.type, rest = _splittype(self._full_url)
         if self.type is None:
-            raise BłądWartości("unknown url type: %r" % self.full_url)
+            raise BłądWartości("nieznany typ url: %r" % self.full_url)
         self.host, self.selector = _splithost(rest)
         if self.host:
             self.host = unquote(self.host)
@@ -405,7 +405,7 @@ class OpenerDirector:
 
     def add_handler(self, handler):
         if not ma_atrybut(handler, "add_parent"):
-            raise BłądTypu("expected BaseHandler instance, got %r" %
+            raise BłądTypu("oczekiwano instancji BaseHandler, otrzymano %r" %
                             rodzaj(handler))
 
         added = False
@@ -678,7 +678,7 @@ class HTTPRedirectHandler(BaseHandler):
         if urlparts.scheme not in ('http', 'https', 'ftp', ''):
             raise HTTPError(
                 newurl, code,
-                "%s - Redirection to url '%s' is not allowed" % (msg, newurl),
+                "%s - Przekierowanie do url '%s' nie jest dozwolone" % (msg, newurl),
                 headers, fp)
 
         if not urlparts.path and urlparts.netloc:
@@ -741,7 +741,7 @@ def _parse_proxy(proxy):
     else:
         # URL
         if not r_scheme.startswith("//"):
-            raise BłądWartości("proxy URL with no authority: %r" % proxy)
+            raise BłądWartości("URL proxy bez autorytetu: %r" % proxy)
         # We have an authority, so for RFC 3986-compliant URLs (by ss 3.
         # and 3.3.), path is empty or starts with '/'
         if '@' in r_scheme:
@@ -990,8 +990,7 @@ class AbstractBasicAuthHandler:
                     return self.retry_http_basic_auth(host, req, realm)
 
         if unsupported is not None:
-            raise BłądWartości("AbstractBasicAuthHandler does not "
-                             "support the following scheme: %r"
+            raise BłądWartości("AbstractBasicAuthHandler nie obsługuje następującego schematu: %r"
                              % (scheme,))
 
     def retry_http_basic_auth(self, host, req, realm):
@@ -1167,8 +1166,7 @@ class AbstractDigestAuthHandler:
                 elif unsupported is None:
                     unsupported = scheme
         if unsupported is not None and not basic_found:
-            raise BłądWartości("AbstractDigestAuthHandler does not support"
-                             " the following scheme: '%s'" % unsupported)
+            raise BłądWartości("AbstractDigestAuthHandler nie obsługuje następującego schematu: '%s'" % unsupported)
 
     def retry_http_digest_auth(self, req, auth):
         token, challenge = auth.split(' ', 1)
@@ -1250,7 +1248,7 @@ class AbstractDigestAuthHandler:
             respdig = KD(H(A1), noncebit)
         else:
             # XXX handle auth-int.
-            raise URLError("qop '%s' is not supported." % qop)
+            raise URLError("qop '%s' nie jest obsługiwany." % qop)
 
         # XXX should the partial digests be encoded too?
 
@@ -1276,8 +1274,7 @@ class AbstractDigestAuthHandler:
             H = lambda x: hashlib.sha256(x.encode("ascii")).hexdigest()
         # XXX MD5-sess
         else:
-            raise BłądWartości("Unsupported digest authentication "
-                             "algorithm %r" % algorithm)
+            raise BłądWartości("Nieobsługiwany algorytm uwierzytelniania digest %r" % algorithm)
         KD = lambda s, d: H("%s:%s" % (s, d))
         return H, KD
 
@@ -1486,7 +1483,7 @@ class HTTPCookieProcessor(BaseHandler):
 class UnknownHandler(BaseHandler):
     def unknown_open(self, req):
         type = req.type
-        raise URLError('unknown url type: %s' % type)
+        raise URLError('nieznany typ url: %s' % type)
 
 def parse_keqv_list(l):
     """Parse list of key=value strings where keys are not duplicated."""
@@ -1649,7 +1646,7 @@ class FTPHandler(BaseHandler):
             if fw is not None and not fw.keepalive:
                 fw.close()
             if jest_instancją(exp, ftplib.all_errors):
-                raise URLError(f"ftp error: {exp}") from exp
+                raise URLError(f"błąd ftp: {exp}") from exp
             raise
 
     def connect_ftp(self, user, passwd, host, port, dirs, timeout):
@@ -1909,7 +1906,7 @@ class ftpwrapper:
                 conn, retrlen = self.ftp.ntransfercmd(cmd)
             except ftplib.error_perm as reason:
                 if tekst(reason)[:3] != '550':
-                    raise URLError(f'ftp error: {reason}') from reason
+                    raise URLError(f'błąd ftp: {reason}') from reason
         if not conn:
             # Set transfer mode to ASCII!
             self.ftp.voidcmd('TYPE A')
@@ -1920,7 +1917,7 @@ class ftpwrapper:
                     try:
                         self.ftp.cwd(file)
                     except ftplib.error_perm as reason:
-                        raise URLError('ftp error: %r' % reason) from reason
+                        raise URLError('błąd ftp: %r' % reason) from reason
                 finally:
                     self.ftp.cwd(pwd)
                 cmd = 'LIST ' + file

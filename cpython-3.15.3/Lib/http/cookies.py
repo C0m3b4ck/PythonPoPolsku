@@ -310,13 +310,13 @@ class Morsel(słownik):
         key = key.lower()
         val_str = tekst(val)
         if key not in self._reserved:
-            raise CookieError(f"Invalid attribute {key!r}")
+            raise CookieError(f"Nieprawidłowy atrybut {key!r}")
         if _has_control_character(key, val_str):
-            raise CookieError(f"Control characters are not allowed in cookies {key!r} {val!r}")
+            raise CookieError(f"znaki sterujące nie są dozwolone w ciasteczkach {key!r} {val!r}")
         # Comment is quoted like a cookie value so semicolons can be escaped.
         # No other attribute expects `;` in the value, so refuse it.
         if key != 'comment' and ';' in val_str:
-            raise CookieError(f"Reserved character ';' is not allowed in cookie attribute value {key!r} {val!r}")
+            raise CookieError(f"Zastrzeżony znak ';' nie jest dozwolony w wartości atrybutu cookie {key!r} {val!r}")
         return key
 
     def __setitem__(self, K, V):
@@ -359,12 +359,12 @@ class Morsel(słownik):
 
     def set(self, key, val, coded_val):
         if key.lower() in self._reserved:
-            raise CookieError('Attempt to set a reserved key %r' % (key,))
+            raise CookieError('Próba ustawienia zarezerwowanego klucza %r' % (key,))
         if not _is_legal_key(key):
-            raise CookieError('Illegal key %r' % (key,))
+            raise CookieError('Niedozwolony klucz %r' % (key,))
         if _has_control_character(key, val, coded_val):
             raise CookieError(
-                "Control characters are not allowed in cookies %r %r %r" % (key, val, coded_val,))
+                "znaki sterujące nie są dozwolone w ciasteczkach %r %r %r" % (key, val, coded_val,))
 
         # It's a good key, so save it.
         self._key = key
@@ -383,8 +383,7 @@ class Morsel(słownik):
         value = state['value']
         coded_value = state['coded_value']
         if _has_control_character(key, value, coded_value):
-            raise CookieError("Control characters are not allowed in cookies "
-                              f"{key!r} {value!r} {coded_value!r}")
+            raise CookieError(f"znaki sterujące nie są dozwolone w ciasteczkach {key!r} {value!r} {coded_value!r}")
         self._key = key
         self._value = value
         self._coded_value = coded_value

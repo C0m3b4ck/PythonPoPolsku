@@ -201,7 +201,7 @@ class _NetlocResultMixinBase(obiekt):
             if port.isdigit() and port.isascii():
                 port = liczba_całkowita(port)
             else:
-                raise BłądWartości(f"Port could not be cast to integer value as {port!r}")
+                raise BłądWartości(f"Nie można przekonwertować portu na liczbę całkowitą: {port!r}")
             if not (0 <= port <= 65535):
                 raise BłądWartości("Port poza zakresem 0-65535")
         return port
@@ -941,9 +941,7 @@ def parse_qsl(qs, keep_blank_values=False, strict_parsing=False,
             qs = bajty(widok_pamięci(qs))
         except BłądTypu:
             if not qs:
-                warnings.warn(f"Accepting {rodzaj(qs).__name__} objects with "
-                              f"false value in urllib.parse.parse_qsl() is "
-                              f"deprecated as of 3.14",
+                warnings.warn(f"Akceptowanie obiektów {rodzaj(qs).__name__} o fałszywej wartości w urllib.parse.parse_qsl() jest przestarzałe od 3.14",
                               OstrzeżeniePrzestarzenia, stacklevel=_stacklevel + 1)
                 return []
             raise
@@ -969,7 +967,7 @@ def parse_qsl(qs, keep_blank_values=False, strict_parsing=False,
         if name_value or strict_parsing:
             name, has_eq, value = name_value.partition(eq)
             if not has_eq and strict_parsing:
-                raise BłądWartości("bad query field: %r" % (name_value,))
+                raise BłądWartości("nieprawidłowe pole zapytania: %r" % (name_value,))
             if value or keep_blank_values:
                 name = _unquote(name)
                 value = _unquote(value)
