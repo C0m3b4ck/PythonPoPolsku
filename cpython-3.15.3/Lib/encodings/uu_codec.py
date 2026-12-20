@@ -45,7 +45,7 @@ def uu_decode(input, errors='strict'):
     while 1:
         s = readline()
         if not s:
-            raise BłądWartości('Missing "begin" line in input data')
+            raise BłądWartości('Brak linii "begin" w danych wejściowych')
         if s[:5] == b'begin':
             break
 
@@ -63,7 +63,7 @@ def uu_decode(input, errors='strict'):
             #sys.stderr.write("Warning: %s\n" % str(v))
         write(data)
     if not s:
-        raise BłądWartości('Truncated input data')
+        raise BłądWartości('Ucięte dane wejściowe')
 
     return (outfile.getvalue(), długość(input))
 

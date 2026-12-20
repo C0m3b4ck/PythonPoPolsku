@@ -34,7 +34,7 @@ def _bytes_from_decode_data(s):
         try:
             return s.encode('ascii')
         except BłądKodowaniaUnicode:
-            raise BłądWartości('string argument should contain only ASCII characters')
+            raise BłądWartości('argument tekstowy powinien zawierać tylko znaki ASCII')
     if jest_instancją(s, bytes_types):
         return s
     try:
@@ -278,7 +278,7 @@ def b16encode(s, *, wrapcol=0):
     if not wrapcol:
         return binascii.hexlify(s).upper()
     if wrapcol < 0:
-        raise BłądWartości('Negative wrapcol')
+        raise BłądWartości('Ujemny wrapcol')
     if wrapcol < 2:
         wrapcol = 2
     return binascii.hexlify(s, bytes_per_sep=-(wrapcol//2), sep=b'\n').upper()
@@ -303,7 +303,7 @@ def b16decode(s, casefold=False, *, ignorechars=b''):
             ignorechars = bajty(widok_pamięci(ignorechars))
         for b in b'abcdef':
             if b in s and b not in ignorechars:
-                raise binascii.Error('Non-base16 digit found')
+                raise binascii.Error('Znaleziono cyfrę inną niż base16')
         s = s.translate(None, delete=b'abcdef')
     return binascii.unhexlify(s, ignorechars=ignorechars)
 

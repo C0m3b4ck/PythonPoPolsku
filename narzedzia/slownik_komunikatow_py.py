@@ -2343,6 +2343,223 @@ KOMUNIKATY = {
     'd must be in [0, 6]': 'd musi być w zakresie [0, 6]',
     'm must be in [1, 12]': 'm musi być w zakresie [1, 12]',
     'w must be in [1, 5]': 'w musi być w zakresie [1, 5]',
+
+    # ============================================================
+    # FALA 18: ogon (_markupbase.py, _py_warnings.py, annotationlib.py,
+    # base64.py, collections/, configparser.py, contextlib.py, copyreg.py,
+    # ctypes/, encodings/, fileinput.py, ftplib.py, gettext.py, graphlib.py,
+    # importlib/, locale.py, mailbox.py, ntpath.py/genericpath.py,
+    # optparse.py, pathlib/,
+    # pprint.py, pstats.py, shutil.py, string/, types.py, zipapp.py)
+    # Celowo POMINIĘTE: szablony f-string/format z placeholderami
+    # (_py_warnings '{name!r} is deprecated...', annotationlib
+    # 'nazwa \'{name:.200}\' nie jest zdefiniowana' (już po polsku, szablon),
+    # base64 '\nDecode/Encode the {encoding}...', zipapp '# -*- coding...',
+    # gettext '%s\x04%s', importlib 'Software\\Python\\...' + 'built-in'/
+    # 'frozen'/'__pycache__'/'opt-', optparse sentinel NO_DEFAULT_VALUE
+    # 'none', pstats nazwy kolumn ('line'/'name'/'nfl'/'pcalls'/'stdname'),
+    # shutil lista rozszerzeń '.COM;.EXE;...', configparser regexy +
+    # 'DEFAULT', ctypes '__ctype_be__'/'__ctype_le__', encodings nazwy
+    # kodowań, ftplib '\r\n'.
+    # ============================================================
+
+    # --- Lib/_markupbase.py ---
+    '_markupbase.ParserBase must be subclassed':
+        '_markupbase.ParserBase musi być dziedziczony',
+    "unexpected '[' char in declaration": "nieoczekiwany znak '[' w deklaracji",
+    'unexpected call to parse_comment()': 'nieoczekiwane wywołanie parse_comment()',
+    'unexpected char after internal subset': 'nieoczekiwany znak po wewnętrznym podzbiorze',
+
+    # --- Lib/_py_warnings.py ---
+    'category must be a Warning subclass': 'category musi być podklasą Warning',
+    'lineno must be an int': 'lineno musi być liczbą całkowitą',
+    'lineno must be an int >= 0': 'lineno musi być liczbą całkowitą >= 0',
+    'message must be a string': 'message musi być tekstem',
+    'module must be a string': 'module musi być tekstem',
+    'skip_file_prefixes must be a tuple of strs.':
+        'skip_file_prefixes musi być krotką tekstów.',
+    'warnings.showwarning() must be set to a function or method':
+        'warnings.showwarning() musi być ustawione na funkcję albo metodę',
+
+    # --- Lib/annotationlib.py ---
+    "Attempted to access '__forward_arg__' on an uninitialized ForwardRef":
+        "Próba dostępu do '__forward_arg__' na niezainicjalizowanym ForwardRef",
+    'Cannot stringify annotation containing string formatting':
+        'Nie można utworzyć tekstu z adnotacji zawierającej formatowanie tekstu',
+    'Cannot subclass ForwardRef': 'Nie można dziedziczyć po ForwardRef',
+    'The VALUE_WITH_FAKE_GLOBALS format is for internal use only':
+        'Format VALUE_WITH_FAKE_GLOBALS jest tylko do użytku wewnętrznego',
+    'annotate function does not support VALUE format':
+        'Funkcja annotate nie obsługuje formatu VALUE',
+    'eval_str=True is only supported with format=Format.VALUE':
+        'eval_str=True jest obsługiwane tylko z format=Format.VALUE',
+
+    # --- Lib/base64.py ---
+    'Negative wrapcol': 'Ujemny wrapcol',
+    'Non-base16 digit found': 'Znaleziono cyfrę inną niż base16',
+    'string argument should contain only ASCII characters':
+        'argument tekstowy powinien zawierać tylko znaki ASCII',
+
+    # --- Lib/collections/__init__.py ---
+    'Counter.fromkeys() is undefined.  Use Counter(iterable) instead.':
+        'Counter.fromkeys() jest niezdefiniowany.  Użyj zamiast tego Counter(iterable).',
+    'Got more default values than field names': 'Więcej wartości domyślnych niż nazw pól',
+    'No keys found in the first mapping.': 'Nie znaleziono kluczy w pierwszym mapowaniu.',
+    'Type names and field names must be strings':
+        'Nazwy typów i nazwy pól muszą być tekstami',
+    'dictionary is empty': 'słownik jest pusty',
+
+    # --- Lib/contextlib.py ---
+    "generator didn't stop": 'generator nie zatrzymał się',
+    "generator didn't stop after athrow()": 'generator nie zatrzymał się po athrow()',
+    "generator didn't stop after throw()": 'generator nie zatrzymał się po throw()',
+    "generator didn't yield": 'generator nie zwrócił wartości',
+
+    # --- Lib/copyreg.py ---
+    'a class that defines __slots__ without defining __getstate__ cannot be pickled':
+        'klasa definiująca __slots__ bez definiowania __getstate__ nie może być zapiklowana',
+    'code out of range': 'kod poza zakresem',
+    'constructors must be callable': 'konstruktory muszą być wywoływalne',
+    'reduction functions must be callable': 'funkcje redukcji muszą być wywoływalne',
+
+    # --- Lib/ctypes/** ---
+    'Invalid byteorder': 'nieprawidłowa kolejność bajtów',
+    '_align_ must be a non-negative integer': '_align_ musi być nieujemną liczbą całkowitą',
+    '_pack_ is not compatible with gcc-sysv layout': '_pack_ nie jest zgodne z układem gcc-sysv',
+    '_pack_ must be a non-negative integer': '_pack_ musi być nieujemną liczbą całkowitą',
+    '_pack_ must be an integer': '_pack_ musi być liczbą całkowitą',
+    '_pack_ too big': '_pack_ zbyt duże',
+
+    # --- Lib/encodings/uu_codec.py ---
+    'Missing "begin" line in input data': 'Brak linii "begin" w danych wejściowych',
+    'Truncated input data': 'Ucięte dane wejściowe',
+
+    # --- Lib/fileinput.py ---
+    'FileInput cannot use an opening hook in inplace mode':
+        'FileInput nie może używać haka otwierania w trybie inplace',
+    'FileInput openhook must be callable': 'openhook FileInput musi być wywoływalny',
+    "FileInput opening mode must be 'r' or 'rb'":
+        "Tryb otwierania FileInput musi być 'r' albo 'rb'",
+    'input() already active': 'input() jest już aktywny',
+    'no active input()': 'brak aktywnego input()',
+
+    # --- Lib/ftplib.py ---
+    'Already using TLS': 'TLS jest już używany',
+    'an illegal newline character should not be contained':
+        'niedozwolony znak nowej linii nie powinien być zawarty',
+    'not using TLS': 'nie używa TLS',
+    'unsupported address family': 'nieobsługiwana rodzina adresów',
+
+    # --- Lib/gettext.py ---
+    'plural form expression is too complex': 'Wyrażenie formy mnogiej jest zbyt złożone',
+    'plural form expression is too long': 'Wyrażenie formy mnogiej jest zbyt długie',
+    'unbalanced parenthesis in plural form': 'niezrównoważony nawias w formie mnogiej',
+
+    # --- Lib/graphlib.py ---
+    'Nodes cannot be added after a call to prepare()':
+        'Węzłów nie można dodawać po wywołaniu prepare()',
+    'cannot prepare() after starting sort':
+        'nie można wywołać prepare() po rozpoczęciu sortowania',
+    'nodes are in a cycle': 'węzły tworzą cykl',
+    'prepare() must be called first': 'Najpierw należy wywołać prepare()',
+
+    # --- Lib/locale.py ---
+    "Currency formatting is not possible using the 'C' locale.":
+        "Formatowanie walut nie jest możliwe przy użyciu locale 'C'.",
+    'Locale must be None, a string, or an iterable of two strings -- language code, encoding.':
+        'Locale musi być None, tekstem albo iterowalną dwóch tekstów -- kod języka, kodowanie.',
+    '_locale emulation only supports "C" locale':
+        'emulacja _locale obsługuje tylko locale "C"',
+    'category LC_ALL is not supported': 'kategoria LC_ALL nie jest obsługiwana',
+    'invalid grouping': 'nieprawidłowe grupowanie',
+
+    # --- Lib/mailbox.py ---
+    'Cannot convert to specified type': 'Nie można przekonwertować do żądanego typu',
+    'Method must be implemented by subclass': 'Metoda musi być zaimplementowana przez podklasę',
+    'No message with key(s)': 'Brak wiadomości z kluczami',
+    'No messages in mailbox': 'Brak wiadomości w skrzynce',
+    'String input must be ASCII-only; use bytes or a Message instead':
+        'Wejście tekstowe musi zawierać tylko ASCII; użyj zamiast tego bytes albo Message',
+
+    # --- Lib/ntpath.py ---
+    "Can't mix absolute and relative paths":
+        'nie można mieszać ścieżek bezwzględnych i względnych',
+    "Can't mix rooted and not-rooted paths":
+        'nie można mieszać ścieżek zakorzenionych i niezakorzenionych',
+    "Paths don't have the same drive": 'ścieżki nie mają tego samego dysku',
+    'commonpath() arg is an empty iterable': 'argument commonpath() jest pustą iterowalną',
+    'commonpath() arg is an empty sequence': 'argument commonpath() jest pustą sekwencją',
+    'no path specified': 'nie podano ścieżki',
+    "Can't mix strings and bytes in path components":
+        'nie można mieszać tekstów i bajtów w komponentach ścieżki',
+
+    # --- Lib/optparse.py ---
+    'at least one option string must be supplied':
+        'Należy podać co najmniej jeden łańcuch opcji',
+    'callback_args supplied for non-callback option':
+        'podano callback_args dla opcji bez callbacku',
+    'callback_kwargs supplied for non-callback option':
+        'podano callback_kwargs dla opcji bez callbacku',
+    'invalid OptionGroup (wrong parser)': 'nieprawidłowy OptionGroup (nieprawidłowy parser)',
+    'invalid arguments': 'nieprawidłowe argumenty',
+    "must supply a list of choices for type 'choice'":
+        'Należy podać listę wyborów dla typu \'choice\'',
+    'subclasses must implement': 'Podklasy muszą zaimplementować',
+
+    # --- Lib/pathlib/** ---
+    'Could not determine home directory.': 'Nie udało się ustalić katalogu domowego.',
+    'Non-relative patterns are unsupported': 'Nieobsługiwane są wzorce inne niż względne',
+    'empty pattern': 'pusty wzorzec',
+    "relative path can't be expressed as a file URI":
+        'ścieżki względnej nie można przedstawić jako URI pliku',
+    "relative paths can't be expressed as file URIs":
+        'ścieżek względnych nie można przedstawić jako URI plików',
+    "buffer size can't be customized": 'rozmiaru bufora nie można dostosować',
+    'recurse_symlinks=False is unsupported': 'recurse_symlinks=False nie jest obsługiwane',
+
+    # --- Lib/pprint.py ---
+    'compact and expand are incompatible': 'compact i expand są niezgodne',
+    'depth must be > 0': 'depth musi być > 0',
+    'indent must be >= 0': 'indent musi być >= 0',
+    'width must be != 0': 'width musi być != 0',
+
+    # --- Lib/shutil.py ---
+    'Cannot call rmtree on a symbolic link': 'Nie można wywołać rmtree na linku symbolicznym',
+    'The registered function must be a callable': 'Zarejestrowana funkcja musi być wywoływalna',
+    'dir_fd unavailable on this platform': 'dir_fd niedostępne na tej platformie',
+    'extra_args elements are : (arg_name, value)': 'Elementy extra_args to: (arg_name, value)',
+    'extra_args needs to be a sequence': 'extra_args musi być sekwencją',
+    'user and/or group must be set': 'user i/lub group muszą być ustawione',
+
+    # --- Lib/string/** ---
+    'Max string recursion exceeded': 'Przekroczono maksymalną głębokość rekursji łańcuchów',
+    'Unrecognized named group in pattern': 'Nierozpoznana nazwana grupa we wzorcu',
+    'cannot switch from automatic field numbering to manual field specification':
+        'nie można przejść z automatycznej numeracji pól do ręcznej specyfikacji pól',
+    'cannot switch from manual field specification to automatic field numbering':
+        'nie można przejść z ręcznej specyfikacji pól do automatycznej numeracji pól',
+    'Template expects tuple of length 2 to unpickle':
+        'Template oczekuje krotki długości 2 do odwiklowania',
+
+    # --- Lib/types.py ---
+    '__mro_entries__ must return a tuple': '__mro_entries__ musi zwrócić krotkę',
+    "can't delete attribute": 'nie można usunąć atrybutu',
+    "can't set attribute": 'nie można ustawić atrybutu',
+    'metaclass conflict: the metaclass of a derived class must be a (non-strict) subclass of the metaclasses of all its bases':
+        'kolizja metaklas: metaklasa klasy pochodnej musi być (w sensie nie-strict) podklasą metaklas wszystkich jej baz',
+    'types.coroutine() expects a callable': 'types.coroutine() oczekuje wywoływalnego',
+    'unreadable attribute': 'atrybut nieczytelny',
+
+    # --- Lib/zipapp.py ---
+    'Archive has no entry point': 'Archiwum nie ma punktu wejścia',
+    'Can only get info for an archive file': 'Info można uzyskać tylko dla pliku archiwum',
+    'Cannot change the main function when copying':
+        'Nie można zmienić funkcji głównej przy kopiowaniu',
+    'Cannot specify entry point if the source has __main__.py':
+        'Nie można określić punktu wejścia, jeśli źródło ma __main__.py',
+    'In-place editing of archives is not supported':
+        'Edycja archiwów na miejscu nie jest obsługiwana',
+    'Source does not exist': 'Źródło nie istnieje',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

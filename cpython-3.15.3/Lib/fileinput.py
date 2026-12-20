@@ -85,7 +85,7 @@ def input(files=None, inplace=False, backup="", *, mode="r", openhook=None,
     """
     global _state
     if _state and _state._file:
-        raise BłądWykonania("input() already active")
+        raise BłądWykonania("input() jest już aktywny")
     _state = FileInput(files, inplace, backup, mode=mode, openhook=openhook,
                        encoding=encoding, errors=errors)
     return _state
@@ -109,7 +109,7 @@ def nextfile():
     last file has been read, this function has no effect.
     """
     if not _state:
-        raise BłądWykonania("no active input()")
+        raise BłądWykonania("brak aktywnego input()")
     return _state.nextfile()
 
 def filename():
@@ -118,7 +118,7 @@ def filename():
     Before the first line has been read, returns None.
     """
     if not _state:
-        raise BłądWykonania("no active input()")
+        raise BłądWykonania("brak aktywnego input()")
     return _state.filename()
 
 def lineno():
@@ -128,7 +128,7 @@ def lineno():
     of the last file has been read, returns the line number of that line.
     """
     if not _state:
-        raise BłądWykonania("no active input()")
+        raise BłądWykonania("brak aktywnego input()")
     return _state.lineno()
 
 def filelineno():
@@ -138,7 +138,7 @@ def filelineno():
     been read, returns the line number of that line within the file.
     """
     if not _state:
-        raise BłądWykonania("no active input()")
+        raise BłądWykonania("brak aktywnego input()")
     return _state.filelineno()
 
 def fileno():
@@ -147,7 +147,7 @@ def fileno():
     opened, returns -1.
     """
     if not _state:
-        raise BłądWykonania("no active input()")
+        raise BłądWykonania("brak aktywnego input()")
     return _state.fileno()
 
 def isfirstline():
@@ -156,7 +156,7 @@ def isfirstline():
     otherwise returns false.
     """
     if not _state:
-        raise BłądWykonania("no active input()")
+        raise BłądWykonania("brak aktywnego input()")
     return _state.isfirstline()
 
 def isstdin():
@@ -165,7 +165,7 @@ def isstdin():
     otherwise returns false.
     """
     if not _state:
-        raise BłądWykonania("no active input()")
+        raise BłądWykonania("brak aktywnego input()")
     return _state.isstdin()
 
 class FileInput:
@@ -218,14 +218,14 @@ class FileInput:
 
         # restrict mode argument to reading modes
         if mode not in ('r', 'rb'):
-            raise BłądWartości("FileInput opening mode must be 'r' or 'rb'")
+            raise BłądWartości("Tryb otwierania FileInput musi być 'r' albo 'rb'")
         self._mode = mode
         self._write_mode = mode.replace('r', 'w')
         if openhook:
             if inplace:
-                raise BłądWartości("FileInput cannot use an opening hook in inplace mode")
+                raise BłądWartości("FileInput nie może używać haka otwierania w trybie inplace")
             if not wywoływalny(openhook):
-                raise BłądWartości("FileInput openhook must be callable")
+                raise BłądWartości("openhook FileInput musi być wywoływalny")
         self._openhook = openhook
 
     def __del__(self):

@@ -98,7 +98,7 @@ class ForwardRef:
         self.__resolved_str_cache__ = None
 
     def __init_subclass__(cls, /, *args, **kwds):
-        raise BłądTypu("Cannot subclass ForwardRef")
+        raise BłądTypu("Nie można dziedziczyć po ForwardRef")
 
     def evaluate(
         self,
@@ -272,7 +272,7 @@ class ForwardRef:
             self.__arg__ = ast.unparse(self.__ast_node__)
             return self.__arg__
         raise BłądWarunku(
-            "Attempted to access '__forward_arg__' on an uninitialized ForwardRef"
+            "Próba dostępu do '__forward_arg__' na niezainicjalizowanym ForwardRef"
         )
 
     @właściwość
@@ -532,7 +532,7 @@ class _Stringifier:
         return ast.unparse(self.__ast_node__)
 
     def __format__(self, format_spec):
-        raise BłądTypu("Cannot stringify annotation containing string formatting")
+        raise BłądTypu("Nie można utworzyć tekstu z adnotacji zawierającej formatowanie tekstu")
 
     def _make_binop(op: ast.AST):
         def binop(self, other):
@@ -751,7 +751,7 @@ def call_annotate_function(annotate, format, *, owner=None, _is_evaluate=False):
 
     """
     if format == Format.VALUE_WITH_FAKE_GLOBALS:
-        raise BłądWartości("The VALUE_WITH_FAKE_GLOBALS format is for internal use only")
+        raise BłądWartości("Format VALUE_WITH_FAKE_GLOBALS jest tylko do użytku wewnętrznego")
     try:
         return annotate(format)
     except BłądNiezaimplementowania:
@@ -881,7 +881,7 @@ def call_annotate_function(annotate, format, *, owner=None, _is_evaluate=False):
     elif format == Format.VALUE:
         # Should be impossible because __annotate__ functions must not raise
         # NotImplementedError for this format.
-        raise BłądWykonania("annotate function does not support VALUE format")
+        raise BłądWykonania("Funkcja annotate nie obsługuje formatu VALUE")
     else:
         raise BłądWartości(f"Invalid format: {format!r}")
 
@@ -994,7 +994,7 @@ def get_annotations(
         functools.update_wrapper()) it is first unwrapped.
     """
     if eval_str and format != Format.VALUE:
-        raise BłądWartości("eval_str=True is only supported with format=Format.VALUE")
+        raise BłądWartości("eval_str=True jest obsługiwane tylko z format=Format.VALUE")
 
     match format:
         case Format.VALUE:
@@ -1031,7 +1031,7 @@ def get_annotations(
             if ann is not None:
                 return annotations_to_string(ann)
         case Format.VALUE_WITH_FAKE_GLOBALS:
-            raise BłądWartości("The VALUE_WITH_FAKE_GLOBALS format is for internal use only")
+            raise BłądWartości("Format VALUE_WITH_FAKE_GLOBALS jest tylko do użytku wewnętrznego")
         case _:
             raise BłądWartości(f"Unsupported format {format!r}")
 

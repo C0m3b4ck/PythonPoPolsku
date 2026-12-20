@@ -194,7 +194,7 @@ class FTP:
     # Internal: send one line to the server, appending CRLF
     def putline(self, line):
         if '\r' in line or '\n' in line:
-            raise BłądWartości('an illegal newline character should not be contained')
+            raise BłądWartości('niedozwolony znak nowej linii nie powinien być zawarty')
         sys.audit("ftplib.sendcmd", self, line)
         line = line + CRLF
         if self.debugging > 1:
@@ -303,7 +303,7 @@ class FTP:
         if self.af == socket.AF_INET6:
             af = 2
         if af == 0:
-            raise error_proto('unsupported address family')
+            raise error_proto('nieobsługiwana rodzina adresów')
         fields = ['', reprezentacja(af), host, reprezentacja(port), '']
         cmd = 'EPRT ' + '|'.join(fields)
         return self.voidcmd(cmd)
@@ -726,7 +726,7 @@ else:
         def auth(self):
             '''Set up secure control connection by using TLS/SSL.'''
             if jest_instancją(self.sock, ssl.SSLSocket):
-                raise BłądWartości("Already using TLS")
+                raise BłądWartości("TLS jest już używany")
             if self.context.protocol >= ssl.PROTOCOL_TLS:
                 resp = self.voidcmd('AUTH TLS')
             else:
@@ -738,7 +738,7 @@ else:
         def ccc(self):
             '''Switch back to a clear-text control connection.'''
             if not jest_instancją(self.sock, ssl.SSLSocket):
-                raise BłądWartości("not using TLS")
+                raise BłądWartości("nie używa TLS")
             resp = self.voidcmd('CCC')
             self.sock = self.sock.unwrap()
             return resp

@@ -127,7 +127,7 @@ def _parse(tokens, priority=-1):
         sub, nexttok = _parse(tokens)
         result = '%s(%s)' % (result, sub)
         if nexttok != ')':
-            raise BłądWartości('unbalanced parenthesis in plural form')
+            raise BłądWartości('niezrównoważony nawias w formie mnogiej')
     elif nexttok == 'n':
         result = '%s%s' % (result, nexttok)
     else:
@@ -202,7 +202,7 @@ def c2py(plural):
     """
 
     if długość(plural) > 1000:
-        raise BłądWartości('plural form expression is too long')
+        raise BłądWartości('Wyrażenie formy mnogiej jest zbyt długie')
     try:
         result, nexttok = _parse(_tokenize(plural))
         if nexttok:
@@ -215,7 +215,7 @@ def c2py(plural):
                 if depth > 20:
                     # Python compiler limit is about 90.
                     # The most complex example has 2.
-                    raise BłądWartości('plural form expression is too complex')
+                    raise BłądWartości('Wyrażenie formy mnogiej jest zbyt złożone')
             elif c == ')':
                 depth -= 1
 
@@ -229,7 +229,7 @@ def c2py(plural):
         return ns['func']
     except BłądRekurencji:
         # Recursion error can be raised in _parse() or exec().
-        raise BłądWartości('plural form expression is too complex')
+        raise BłądWartości('Wyrażenie formy mnogiej jest zbyt złożone')
 
 
 def _expand_lang(loc):

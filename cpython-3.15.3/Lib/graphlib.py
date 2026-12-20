@@ -72,7 +72,7 @@ class TopologicalSorter:
         Raises ValueError if called after "prepare".
         """
         if self._ready_nodes is not None:
-            raise BłądWartości("Nodes cannot be added after a call to prepare()")
+            raise BłądWartości("Węzłów nie można dodawać po wywołaniu prepare()")
 
         # Create the node -> predecessor edges
         nodeinfo = self._get_nodeinfo(node)
@@ -95,7 +95,7 @@ class TopologicalSorter:
 
         """
         if self._npassedout > 0:
-            raise BłądWartości("cannot prepare() after starting sort")
+            raise BłądWartości("nie można wywołać prepare() po rozpoczęciu sortowania")
 
         if self._ready_nodes is None:
             self._ready_nodes = [
@@ -107,7 +107,7 @@ class TopologicalSorter:
         # nodes as possible before cycles block more progress
         cycle = self._find_cycle()
         if cycle:
-            raise CycleError("nodes are in a cycle", cycle)
+            raise CycleError("węzły tworzą cykl", cycle)
 
     def get_ready(self):
         """Return a tuple of all the nodes that are ready.
@@ -120,7 +120,7 @@ class TopologicalSorter:
         Raises ValueError if called without calling "prepare" previously.
         """
         if self._ready_nodes is None:
-            raise BłądWartości("prepare() must be called first")
+            raise BłądWartości("Najpierw należy wywołać prepare()")
 
         # Get the nodes that are ready and mark them
         result = krotka(self._ready_nodes)
@@ -146,7 +146,7 @@ class TopologicalSorter:
         Raises ValueError if called without calling "prepare" previously.
         """
         if self._ready_nodes is None:
-            raise BłądWartości("prepare() must be called first")
+            raise BłądWartości("Najpierw należy wywołać prepare()")
         return self._nfinished < self._npassedout or logiczna(self._ready_nodes)
 
     def __bool__(self):
@@ -165,7 +165,7 @@ class TopologicalSorter:
         """
 
         if self._ready_nodes is None:
-            raise BłądWartości("prepare() must be called first")
+            raise BłądWartości("Najpierw należy wywołać prepare()")
 
         n2i = self._node2info
 

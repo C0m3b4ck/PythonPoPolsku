@@ -150,13 +150,13 @@ class PrettyPrinter:
         indent = liczba_całkowita(indent)
         width = liczba_całkowita(width)
         if indent < 0:
-            raise BłądWartości('indent must be >= 0')
+            raise BłądWartości('indent musi być >= 0')
         if depth is not None and depth <= 0:
-            raise BłądWartości('depth must be > 0')
+            raise BłądWartości('depth musi być > 0')
         if not width:
-            raise BłądWartości('width must be != 0')
+            raise BłądWartości('width musi być != 0')
         if compact and expand:
-            raise BłądWartości('compact and expand are incompatible')
+            raise BłądWartości('compact i expand są niezgodne')
         self._depth = depth
         self._indent_per_level = indent
         self._width = width

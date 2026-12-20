@@ -88,7 +88,7 @@ except BłądImportu:
             Activates/queries locale processing.
         """
         if value not in (None, '', 'C'):
-            raise Error('_locale emulation only supports "C" locale')
+            raise Error('emulacja _locale obsługuje tylko locale "C"')
         return 'C'
 
 # These may or may not exist in _locale, so be sure to set them.
@@ -127,7 +127,7 @@ def _grouping_intervals(grouping):
         # 0: re-use last group ad infinitum
         if interval == 0:
             if last_interval is None:
-                raise BłądWartości("invalid grouping")
+                raise BłądWartości("nieprawidłowe grupowanie")
             while True:
                 yield last_interval
         yield interval
@@ -260,8 +260,7 @@ def currency(val, symbol=True, grouping=False, international=False):
     # check for illegal values
     digits = conv[international and 'int_frac_digits' or 'frac_digits']
     if digits == 127:
-        raise BłądWartości("Currency formatting is not possible using "
-                         "the 'C' locale.")
+        raise BłądWartości("Formatowanie walut nie jest możliwe przy użyciu locale 'C'.")
 
     s = _localize(f'{bezwzględna(val):.{digits}f}', grouping, monetary=True)
     # '<' and '>' are markers if the sign must be inserted between symbol and value
@@ -532,8 +531,7 @@ def _build_localename(localetuple):
                 localename += '@' + modifier
             return localename
     except (BłądTypu, BłądWartości):
-        raise BłądTypu('Locale must be None, a string, or an iterable of '
-                        'two strings -- language code, encoding.') from None
+        raise BłądTypu('Locale musi być None, tekstem albo iterowalną dwóch tekstów -- kod języka, kodowanie.') from None
 
 def getdefaultlocale(envvars=('LC_ALL', 'LC_CTYPE', 'LANG', 'LANGUAGE')):
 
@@ -603,7 +601,7 @@ def getlocale(category=LC_CTYPE):
     """
     localename = _setlocale(category)
     if category == LC_ALL and ';' in localename:
-        raise BłądTypu('category LC_ALL is not supported')
+        raise BłądTypu('kategoria LC_ALL nie jest obsługiwana')
     return _parse_localename(localename)
 
 def setlocale(category, locale=None):

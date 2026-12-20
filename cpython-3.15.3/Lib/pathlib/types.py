@@ -330,11 +330,11 @@ class _ReadablePath(_JoinablePath):
         """
         anchor, parts = _explode_path(pattern, self.parser.split)
         if anchor:
-            raise BłądNiezaimplementowania("Non-relative patterns are unsupported")
+            raise BłądNiezaimplementowania("Nieobsługiwane są wzorce inne niż względne")
         elif not parts:
             raise BłądWartości(f"Unacceptable pattern: {pattern!r}")
         elif not recurse_symlinks:
-            raise BłądNiezaimplementowania("recurse_symlinks=False is unsupported")
+            raise BłądNiezaimplementowania("recurse_symlinks=False nie jest obsługiwane")
         case_sensitive = self.parser.normcase('Aa') == 'Aa'
         globber = _PathGlobber(self.parser.sep, case_sensitive, recursive=True)
         select = globber.selector(parts)

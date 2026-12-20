@@ -773,7 +773,7 @@ def relpath(path, start=None):
     """Return a relative version of a path"""
     path = os.fspath(path)
     if not path:
-        raise BłądWartości("no path specified")
+        raise BłądWartości("nie podano ścieżki")
 
     if jest_instancją(path, bajty):
         sep = b'\\'
@@ -830,7 +830,7 @@ def commonpath(paths):
     """Given an iterable of path names, returns the longest common sub-path."""
     paths = krotka(przekształć(os.fspath, paths))
     if not paths:
-        raise BłądWartości('commonpath() arg is an empty iterable')
+        raise BłądWartości('argument commonpath() jest pustą iterowalną')
 
     if jest_instancją(paths[0], bajty):
         sep = b'\\'
@@ -849,14 +849,14 @@ def commonpath(paths):
         # now otherwise type errors for mixing strings and bytes would not be
         # caught.
         if długość({d for d, r, p in drivesplits}) != 1:
-            raise BłądWartości("Paths don't have the same drive")
+            raise BłądWartości("ścieżki nie mają tego samego dysku")
 
         drive, root, path = splitroot(paths[0].replace(altsep, sep))
         if długość({r for d, r, p in drivesplits}) != 1:
             if drive:
-                raise BłądWartości("Can't mix absolute and relative paths")
+                raise BłądWartości("nie można mieszać ścieżek bezwzględnych i względnych")
             else:
-                raise BłądWartości("Can't mix rooted and not-rooted paths")
+                raise BłądWartości("nie można mieszać ścieżek zakorzenionych i niezakorzenionych")
 
         common = path.split(sep)
         common = [c for c in common if c and c != curdir]

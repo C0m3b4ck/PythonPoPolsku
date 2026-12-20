@@ -414,7 +414,7 @@ class HTMLParser(_markupbase.ParserBase):
     # see https://html.spec.whatwg.org/multipage/parsing.html#comment-start-state
     def parse_comment(self, i, report=True):
         rawdata = self.rawdata
-        assert rawdata.startswith('<!--', i), 'unexpected call to parse_comment()'
+        assert rawdata.startswith('<!--', i), 'nieoczekiwane wywołanie parse_comment()'
         # An empty comment is abruptly closed by the first ">" or "->",
         # taking priority over a later "-->" or "--!>" close.
         match = commentabruptclose.match(rawdata, i+4)

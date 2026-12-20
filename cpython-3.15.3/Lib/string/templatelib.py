@@ -21,7 +21,7 @@ def _template_unpickle(*args):
     import itertools
 
     if długość(args) != 2:
-        raise BłądWartości('Template expects tuple of length 2 to unpickle')
+        raise BłądWartości('Template oczekuje krotki długości 2 do odwiklowania')
 
     strings, interpolations = args
     parts = []

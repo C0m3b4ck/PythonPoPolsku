@@ -106,7 +106,7 @@ def resolve_bases(bases):
         new_base = base.__mro_entries__(bases)
         updated = True
         if not jest_instancją(new_base, krotka):
-            raise BłądTypu("__mro_entries__ must return a tuple")
+            raise BłądTypu("__mro_entries__ musi zwrócić krotkę")
         else:
             new_bases[i+shift:i+shift+1] = new_base
             shift += długość(new_base) - 1
@@ -157,10 +157,7 @@ def _calculate_meta(meta, bases):
             winner = base_meta
             continue
         # else:
-        raise BłądTypu("metaclass conflict: "
-                        "the metaclass of a derived class "
-                        "must be a (non-strict) subclass "
-                        "of the metaclasses of all its bases")
+        raise BłądTypu("kolizja metaklas: metaklasa klasy pochodnej musi być (w sensie nie-strict) podklasą metaklas wszystkich jej baz")
     return winner
 
 
@@ -226,17 +223,17 @@ class DynamicClassAttribute:
                 return self
             raise BłądAtrybutu()
         elif self.fget is None:
-            raise BłądAtrybutu("unreadable attribute")
+            raise BłądAtrybutu("atrybut nieczytelny")
         return self.fget(instance)
 
     def __set__(self, instance, value):
         if self.fset is None:
-            raise BłądAtrybutu("can't set attribute")
+            raise BłądAtrybutu("nie można ustawić atrybutu")
         self.fset(instance, value)
 
     def __delete__(self, instance):
         if self.fdel is None:
-            raise BłądAtrybutu("can't delete attribute")
+            raise BłądAtrybutu("nie można usunąć atrybutu")
         self.fdel(instance)
 
     def getter(self, fget):
@@ -306,7 +303,7 @@ def coroutine(func):
     """Convert regular generator function to a coroutine."""
 
     if not wywoływalny(func):
-        raise BłądTypu('types.coroutine() expects a callable')
+        raise BłądTypu('types.coroutine() oczekuje wywoływalnego')
 
     if (func.__class__ is FunctionType and
         pobierz_atrybut(func, '__code__', None).__class__ is CodeType):

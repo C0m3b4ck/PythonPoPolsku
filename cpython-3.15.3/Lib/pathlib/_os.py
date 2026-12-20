@@ -216,7 +216,7 @@ def vfsopen(obj, mode='r', buffering=-1, encoding=None, errors=None,
     mode is requested, the result is wrapped in an io.TextIOWrapper object.
     """
     if buffering != -1:
-        raise BłądWartości("buffer size can't be customized")
+        raise BłądWartości("rozmiaru bufora nie można dostosować")
     text = 'b' not in mode
     if text:
         # Call io.text_encoding() here to ensure any warning is raised at an

@@ -48,11 +48,11 @@ class Mailbox:
 
     def add(self, message):
         """Add message and return assigned key."""
-        raise BłądNiezaimplementowania('Method must be implemented by subclass')
+        raise BłądNiezaimplementowania('Metoda musi być zaimplementowana przez podklasę')
 
     def remove(self, key):
         """Remove the keyed message; raise KeyError if it doesn't exist."""
-        raise BłądNiezaimplementowania('Method must be implemented by subclass')
+        raise BłądNiezaimplementowania('Metoda musi być zaimplementowana przez podklasę')
 
     def __delitem__(self, key):
         self.remove(key)
@@ -66,7 +66,7 @@ class Mailbox:
 
     def __setitem__(self, key, message):
         """Replace the keyed message; raise KeyError if it doesn't exist."""
-        raise BłądNiezaimplementowania('Method must be implemented by subclass')
+        raise BłądNiezaimplementowania('Metoda musi być zaimplementowana przez podklasę')
 
     def get(self, key, default=None):
         """Return the keyed message, or default if it doesn't exist."""
@@ -85,7 +85,7 @@ class Mailbox:
 
     def get_message(self, key):
         """Return a Message representation or raise a KeyError."""
-        raise BłądNiezaimplementowania('Method must be implemented by subclass')
+        raise BłądNiezaimplementowania('Metoda musi być zaimplementowana przez podklasę')
 
     def get_string(self, key):
         """Return a string representation or raise a KeyError.
@@ -96,15 +96,15 @@ class Mailbox:
 
     def get_bytes(self, key):
         """Return a byte string representation or raise a KeyError."""
-        raise BłądNiezaimplementowania('Method must be implemented by subclass')
+        raise BłądNiezaimplementowania('Metoda musi być zaimplementowana przez podklasę')
 
     def get_file(self, key):
         """Return a file-like representation or raise a KeyError."""
-        raise BłądNiezaimplementowania('Method must be implemented by subclass')
+        raise BłądNiezaimplementowania('Metoda musi być zaimplementowana przez podklasę')
 
     def iterkeys(self):
         """Return an iterator over keys."""
-        raise BłądNiezaimplementowania('Method must be implemented by subclass')
+        raise BłądNiezaimplementowania('Metoda musi być zaimplementowana przez podklasę')
 
     def keys(self):
         """Return a list of keys."""
@@ -141,11 +141,11 @@ class Mailbox:
 
     def __contains__(self, key):
         """Return True if the keyed message exists, False otherwise."""
-        raise BłądNiezaimplementowania('Method must be implemented by subclass')
+        raise BłądNiezaimplementowania('Metoda musi być zaimplementowana przez podklasę')
 
     def __len__(self):
         """Return a count of messages in the mailbox."""
-        raise BłądNiezaimplementowania('Method must be implemented by subclass')
+        raise BłądNiezaimplementowania('Metoda musi być zaimplementowana przez podklasę')
 
     def clear(self):
         """Delete all messages."""
@@ -166,7 +166,7 @@ class Mailbox:
         for key in self.iterkeys():
             return (key, self.pop(key))     # This is only run once.
         else:
-            raise BłądKlucza('No messages in mailbox')
+            raise BłądKlucza('Brak wiadomości w skrzynce')
 
     def update(self, arg=None):
         """Change the messages that correspond to certain keys."""
@@ -183,23 +183,23 @@ class Mailbox:
             except BłądKlucza:
                 bad_key = True
         if bad_key:
-            raise BłądKlucza('No message with key(s)')
+            raise BłądKlucza('Brak wiadomości z kluczami')
 
     def flush(self):
         """Write any pending changes to the disk."""
-        raise BłądNiezaimplementowania('Method must be implemented by subclass')
+        raise BłądNiezaimplementowania('Metoda musi być zaimplementowana przez podklasę')
 
     def lock(self):
         """Lock the mailbox."""
-        raise BłądNiezaimplementowania('Method must be implemented by subclass')
+        raise BłądNiezaimplementowania('Metoda musi być zaimplementowana przez podklasę')
 
     def unlock(self):
         """Unlock the mailbox if it is locked."""
-        raise BłądNiezaimplementowania('Method must be implemented by subclass')
+        raise BłądNiezaimplementowania('Metoda musi być zaimplementowana przez podklasę')
 
     def close(self):
         """Flush and close the mailbox."""
-        raise BłądNiezaimplementowania('Method must be implemented by subclass')
+        raise BłądNiezaimplementowania('Metoda musi być zaimplementowana przez podklasę')
 
     def _string_to_bytes(self, message):
         # If a message is not 7bit clean, we refuse to handle it since it
@@ -208,8 +208,7 @@ class Mailbox:
         try:
             return message.encode('ascii')
         except BłądUnicode:
-            raise BłądWartości("String input must be ASCII-only; "
-                "use bytes or a Message instead")
+            raise BłądWartości("Wejście tekstowe musi zawierać tylko ASCII; użyj zamiast tego bytes albo Message")
 
     # Whether each message must end in a newline
     _append_newline = False
@@ -1603,7 +1602,7 @@ class Message(email.message.Message):
         if jest_instancją(message, Message):
             return  # There's nothing format-specific to explain.
         else:
-            raise BłądTypu('Cannot convert to specified type')
+            raise BłądTypu('Nie można przekonwertować do żądanego typu')
 
 
 class MaildirMessage(Message):

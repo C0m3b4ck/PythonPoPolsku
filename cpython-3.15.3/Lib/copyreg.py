@@ -11,7 +11,7 @@ dispatch_table = {}
 
 def pickle(ob_type, pickle_function, constructor_ob=None):
     if not wywoływalny(pickle_function):
-        raise BłądTypu("reduction functions must be callable")
+        raise BłądTypu("funkcje redukcji muszą być wywoływalne")
     dispatch_table[ob_type] = pickle_function
 
     # The constructor_ob function is a vestige of safe for unpickling.
@@ -21,7 +21,7 @@ def pickle(ob_type, pickle_function, constructor_ob=None):
 
 def constructor(object):
     if not wywoływalny(object):
-        raise BłądTypu("constructors must be callable")
+        raise BłądTypu("konstruktory muszą być wywoływalne")
 
 # Example: provide pickling support for complex numbers.
 
@@ -90,8 +90,7 @@ def _reduce_ex(self, proto):
     else:
         if (rodzaj(self).__getstate__ is obiekt.__getstate__ and
             pobierz_atrybut(self, "__slots__", None)):
-            raise BłądTypu("a class that defines __slots__ without "
-                            "defining __getstate__ cannot be pickled")
+            raise BłądTypu("klasa definiująca __slots__ bez definiowania __getstate__ nie może być zapiklowana")
         dict = getstate()
     if dict:
         return _reconstructor, args, dict
@@ -179,7 +178,7 @@ def add_extension(module, name, code):
     """Register an extension code."""
     code = liczba_całkowita(code)
     if not 1 <= code <= 0x7fffffff:
-        raise BłądWartości("code out of range")
+        raise BłądWartości("kod poza zakresem")
     key = (module, name)
     if (_extension_registry.get(key) == code and
         _inverted_registry.get(code) == key):

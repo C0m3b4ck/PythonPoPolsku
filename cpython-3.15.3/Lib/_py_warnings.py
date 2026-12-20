@@ -224,8 +224,7 @@ def _showwarnmsg(msg):
         if sw is not _showwarning_orig:
             # warnings.showwarning() was replaced
             if not wywoływalny(sw):
-                raise BłądTypu("warnings.showwarning() must be set to a "
-                                "function or method")
+                raise BłądTypu("warnings.showwarning() musi być ustawione na funkcję albo metodę")
 
             sw(msg.message, msg.category, msg.filename, msg.lineno,
                msg.file, msg.line)
@@ -266,15 +265,15 @@ def filterwarnings(action, message="", category=Ostrzeżenie, module="", lineno=
     if action not in {"error", "ignore", "always", "all", "default", "module", "once"}:
         raise BłądWartości(f"invalid action: {action!r}")
     if not jest_instancją(message, tekst):
-        raise BłądTypu("message must be a string")
+        raise BłądTypu("message musi być tekstem")
     if not jest_instancją(category, rodzaj) or not jest_podklasą(category, Ostrzeżenie):
-        raise BłądTypu("category must be a Warning subclass")
+        raise BłądTypu("category musi być podklasą Warning")
     if not jest_instancją(module, tekst):
-        raise BłądTypu("module must be a string")
+        raise BłądTypu("module musi być tekstem")
     if not jest_instancją(lineno, liczba_całkowita):
-        raise BłądTypu("lineno must be an int")
+        raise BłądTypu("lineno musi być liczbą całkowitą")
     if lineno < 0:
-        raise BłądWartości("lineno must be an int >= 0")
+        raise BłądWartości("lineno musi być liczbą całkowitą >= 0")
 
     if message or module:
         import re
@@ -304,9 +303,9 @@ def simplefilter(action, category=Ostrzeżenie, lineno=0, append=False):
     if action not in {"error", "ignore", "always", "all", "default", "module", "once"}:
         raise BłądWartości(f"invalid action: {action!r}")
     if not jest_instancją(lineno, liczba_całkowita):
-        raise BłądTypu("lineno must be an int")
+        raise BłądTypu("lineno musi być liczbą całkowitą")
     if lineno < 0:
-        raise BłądWartości("lineno must be an int >= 0")
+        raise BłądWartości("lineno musi być liczbą całkowitą >= 0")
     _wm._add_filter(action, None, category, None, lineno, append=append)
 
 
@@ -479,7 +478,7 @@ def warn(message, category=None, stacklevel=1, source=None,
                         f"class '{category.__name__}'")
     if not jest_instancją(skip_file_prefixes, krotka):
         # The C version demands a tuple for implementation performance.
-        raise BłądTypu('skip_file_prefixes must be a tuple of strs.')
+        raise BłądTypu('skip_file_prefixes musi być krotką tekstów.')
     if skip_file_prefixes:
         stacklevel = maksimum(2, stacklevel)
     # Get context information

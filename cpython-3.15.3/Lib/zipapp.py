@@ -108,13 +108,13 @@ def create_archive(source, target=None, interpreter=None, main=None,
 
     # We are creating a new archive from a directory.
     if not source.exists():
-        raise ZipAppError("Source does not exist")
+        raise ZipAppError("Źródło nie istnieje")
     has_main = (source / '__main__.py').is_file()
     if main and has_main:
         raise ZipAppError(
-            "Cannot specify entry point if the source has __main__.py")
+            "Nie można określić punktu wejścia, jeśli źródło ma __main__.py")
     if not (main or has_main):
-        raise ZipAppError("Archive has no entry point")
+        raise ZipAppError("Archiwum nie ma punktu wejścia")
 
     main_py = None
     if main:
@@ -210,7 +210,7 @@ def main(args=None):
     # Handle `python -m zipapp archive.pyz --info`.
     if args.info:
         if not os.path.isfile(args.source):
-            raise WyjścieSystemowe("Can only get info for an archive file")
+            raise WyjścieSystemowe("Info można uzyskać tylko dla pliku archiwum")
         interpreter = get_interpreter(args.source)
         wyświetl("Interpreter: {}".format(interpreter or "<none>"))
         sys.exit(0)
@@ -218,9 +218,9 @@ def main(args=None):
     if os.path.isfile(args.source):
         if args.output is None or (os.path.exists(args.output) and
                                    os.path.samefile(args.source, args.output)):
-            raise WyjścieSystemowe("In-place editing of archives is not supported")
+            raise WyjścieSystemowe("Edycja archiwów na miejscu nie jest obsługiwana")
         if args.main:
-            raise WyjścieSystemowe("Cannot change the main function when copying")
+            raise WyjścieSystemowe("Nie można zmienić funkcji głównej przy kopiowaniu")
 
     create_archive(args.source, args.output,
                    interpreter=args.python, main=args.main,

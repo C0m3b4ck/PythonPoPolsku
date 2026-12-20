@@ -75,4 +75,4 @@ elif sys.byteorder == "big":
         _swappedbytes_ = None
 
 else:
-    raise BłądWykonania("Invalid byteorder")
+    raise BłądWykonania("nieprawidłowa kolejność bajtów")

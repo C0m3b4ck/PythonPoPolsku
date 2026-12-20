@@ -100,7 +100,7 @@ def get_layout(cls, input_fields, is_struct, base):
 
     align = pobierz_atrybut(cls, '_align_', 1)
     if align < 0:
-        raise BłądWartości('_align_ must be a non-negative integer')
+        raise BłądWartości('_align_ musi być nieujemną liczbą całkowitą')
     elif align == 0:
         # Setting `_align_ = 0` amounts to using the default alignment
         align = 1
@@ -118,13 +118,13 @@ def get_layout(cls, input_fields, is_struct, base):
         try:
             pack = liczba_całkowita(pack)
         except (BłądTypu, BłądWartości):
-            raise BłądWartości("_pack_ must be an integer")
+            raise BłądWartości("_pack_ musi być liczbą całkowitą")
         if pack < 0:
-            raise BłądWartości("_pack_ must be a non-negative integer")
+            raise BłądWartości("_pack_ musi być nieujemną liczbą całkowitą")
         if pack > _INT_MAX:
-            raise BłądWartości("_pack_ too big")
+            raise BłądWartości("_pack_ zbyt duże")
         if gcc_layout:
-            raise BłądWartości('_pack_ is not compatible with gcc-sysv layout')
+            raise BłądWartości('_pack_ nie jest zgodne z układem gcc-sysv')
 
     result_fields = []
 

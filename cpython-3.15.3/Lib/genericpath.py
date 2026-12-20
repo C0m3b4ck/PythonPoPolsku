@@ -198,7 +198,7 @@ def _check_arg_types(funcname, *args):
             raise BłądTypu(f'{funcname}() argument must be str, bytes, or '
                             f'os.PathLike object, not {s.__class__.__name__!r}') from None
     if hasstr and hasbytes:
-        raise BłądTypu("Can't mix strings and bytes in path components") from None
+        raise BłądTypu("nie można mieszać tekstów i bajtów w komponentach ścieżki") from None
 
 
 # Singletons with a true boolean value.

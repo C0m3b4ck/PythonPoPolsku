@@ -520,7 +520,7 @@ def relpath(path, start=None):
 
     path = os.fspath(path)
     if not path:
-        raise BłądWartości("no path specified")
+        raise BłądWartości("nie podano ścieżki")
 
     if jest_instancją(path, bajty):
         curdir = b'.'
@@ -564,7 +564,7 @@ def commonpath(paths):
     paths = krotka(przekształć(os.fspath, paths))
 
     if not paths:
-        raise BłądWartości('commonpath() arg is an empty sequence')
+        raise BłądWartości('argument commonpath() jest pustą sekwencją')
 
     if jest_instancją(paths[0], bajty):
         sep = b'/'
@@ -579,7 +579,7 @@ def commonpath(paths):
         try:
             isabs, = {p.startswith(sep) for p in paths}
         except BłądWartości:
-            raise BłądWartości("Can't mix absolute and relative paths") from None
+            raise BłądWartości("nie można mieszać ścieżek bezwzględnych i względnych") from None
 
         split_paths = [[c for c in s if c and c != curdir] for s in split_paths]
         s1 = minimum(split_paths)

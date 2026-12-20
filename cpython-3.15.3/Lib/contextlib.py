@@ -202,7 +202,7 @@ class _GeneratorContextManager(
         try:
             return następny(self.gen)
         except ZatrzymanieIteracji:
-            raise BłądWykonania("generator didn't yield") from None
+            raise BłądWykonania("generator nie zwrócił wartości") from None
 
     def __exit__(self, typ, value, traceback):
         if typ is None:
@@ -212,7 +212,7 @@ class _GeneratorContextManager(
                 return False
             else:
                 try:
-                    raise BłądWykonania("generator didn't stop")
+                    raise BłądWykonania("generator nie zatrzymał się")
                 finally:
                     self.gen.close()
         else:
@@ -257,7 +257,7 @@ class _GeneratorContextManager(
                 exc.__traceback__ = traceback
                 return False
             try:
-                raise BłądWykonania("generator didn't stop after throw()")
+                raise BłądWykonania("generator nie zatrzymał się po throw()")
             finally:
                 self.gen.close()
 
@@ -275,7 +275,7 @@ class _AsyncGeneratorContextManager(
         try:
             return await następny_asynchroniczny(self.gen)
         except ZatrzymanieAsynchronicznejIteracji:
-            raise BłądWykonania("generator didn't yield") from None
+            raise BłądWykonania("generator nie zwrócił wartości") from None
 
     async def __aexit__(self, typ, value, traceback):
         if typ is None:
@@ -285,7 +285,7 @@ class _AsyncGeneratorContextManager(
                 return False
             else:
                 try:
-                    raise BłądWykonania("generator didn't stop")
+                    raise BłądWykonania("generator nie zatrzymał się")
                 finally:
                     await self.gen.aclose()
         else:
@@ -330,7 +330,7 @@ class _AsyncGeneratorContextManager(
                 exc.__traceback__ = traceback
                 return False
             try:
-                raise BłądWykonania("generator didn't stop after athrow()")
+                raise BłądWykonania("generator nie zatrzymał się po athrow()")
             finally:
                 await self.gen.aclose()
 

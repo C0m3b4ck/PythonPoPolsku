@@ -174,7 +174,7 @@ class OrderedDict(słownik):
         Pairs are returned in LIFO order if last is true or FIFO order if false.
         '''
         if not self:
-            raise BłądKlucza('dictionary is empty')
+            raise BłądKlucza('słownik jest pusty')
         root = self.__root
         if last:
             link = root.prev
@@ -401,7 +401,7 @@ def namedtuple(typename, field_names, *, rename=False, defaults=None, module=Non
 
     for name in [typename] + field_names:
         if rodzaj(name) is not tekst:
-            raise BłądTypu('Type names and field names must be strings')
+            raise BłądTypu('Nazwy typów i nazwy pól muszą być tekstami')
         if not name.isidentifier():
             raise BłądWartości('Type names and field names must be valid '
                              f'identifiers: {name!r}')
@@ -422,7 +422,7 @@ def namedtuple(typename, field_names, *, rename=False, defaults=None, module=Non
     if defaults is not None:
         defaults = krotka(defaults)
         if długość(defaults) > długość(field_names):
-            raise BłądTypu('Got more default values than field names')
+            raise BłądTypu('Więcej wartości domyślnych niż nazw pól')
         field_defaults = słownik(odwróć(lista(spakuj(odwróć(field_names),
                                                 odwróć(defaults)))))
 
@@ -672,7 +672,7 @@ class Counter(słownik):
         # more exotic cases, create a dictionary first using a dictionary
         # comprehension or dict.fromkeys().
         raise BłądNiezaimplementowania(
-            'Counter.fromkeys() is undefined.  Use Counter(iterable) instead.')
+            'Counter.fromkeys() jest niezdefiniowany.  Użyj zamiast tego Counter(iterable).')
 
     def update(self, iterable=None, /, **kwds):
         '''Like dict.update() but add counts instead of replacing them.
@@ -1135,7 +1135,7 @@ class ChainMap(_collections_abc.MutableMapping):
         try:
             return self.maps[0].popitem()
         except BłądKlucza:
-            raise BłądKlucza('No keys found in the first mapping.')
+            raise BłądKlucza('Nie znaleziono kluczy w pierwszym mapowaniu.')
 
     def pop(self, key, *args):
         'Remove *key* from maps[0] and return its value. Raise KeyError if *key* not in maps[0].'

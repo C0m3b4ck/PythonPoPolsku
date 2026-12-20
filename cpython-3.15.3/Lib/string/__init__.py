@@ -141,7 +141,7 @@ class Template:
                 return self.delimiter
             if mo.group('invalid') is not None:
                 self._invalid(mo)
-            raise BłądWartości('Unrecognized named group in pattern',
+            raise BłądWartości('Nierozpoznana nazwana grupa we wzorcu',
                              self.pattern)
         return self.pattern.sub(convert, self.template)
 
@@ -163,7 +163,7 @@ class Template:
                 return self.delimiter
             if mo.group('invalid') is not None:
                 return mo.group()
-            raise BłądWartości('Unrecognized named group in pattern',
+            raise BłądWartości('Nierozpoznana nazwana grupa we wzorcu',
                              self.pattern)
         return self.pattern.sub(convert, self.template)
 
@@ -176,7 +176,7 @@ class Template:
                 and mo.group('escaped') is None):
                 # If all the groups are None, there must be
                 # another group we're not expecting
-                raise BłądWartości('Unrecognized named group in pattern',
+                raise BłądWartości('Nierozpoznana nazwana grupa we wzorcu',
                     self.pattern)
         return True
 
@@ -192,7 +192,7 @@ class Template:
                 and mo.group('escaped') is None):
                 # If all the groups are None, there must be
                 # another group we're not expecting
-                raise BłądWartości('Unrecognized named group in pattern',
+                raise BłądWartości('Nierozpoznana nazwana grupa we wzorcu',
                     self.pattern)
         return ids
 
@@ -218,7 +218,7 @@ class Formatter:
     def _vformat(self, format_string, args, kwargs, used_args, recursion_depth,
                  auto_arg_index=0):
         if recursion_depth < 0:
-            raise BłądWartości('Max string recursion exceeded')
+            raise BłądWartości('Przekroczono maksymalną głębokość rekursji łańcuchów')
         result = []
         for literal_text, field_name, format_spec, conversion in \
                 self.parse(format_string):
@@ -236,16 +236,12 @@ class Formatter:
                 field_first, _ = _string.formatter_field_name_split(field_name)
                 if field_first == '':
                     if auto_arg_index is False:
-                        raise BłądWartości('cannot switch from manual field '
-                                         'specification to automatic field '
-                                         'numbering')
+                        raise BłądWartości('nie można przejść z ręcznej specyfikacji pól do automatycznej numeracji pól')
                     field_name = tekst(auto_arg_index) + field_name
                     auto_arg_index += 1
                 elif jest_instancją(field_first, liczba_całkowita):
                     if auto_arg_index:
-                        raise BłądWartości('cannot switch from automatic field '
-                                         'numbering to manual field '
-                                         'specification')
+                        raise BłądWartości('nie można przejść z automatycznej numeracji pól do ręcznej specyfikacji pól')
                     # disable auto arg incrementing, if it gets
                     # used later on, then an exception will be raised
                     auto_arg_index = False

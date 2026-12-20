@@ -232,10 +232,10 @@ class HelpFormatter:
         self.level -= 1
 
     def format_usage(self, usage):
-        raise BłądNiezaimplementowania("subclasses must implement")
+        raise BłądNiezaimplementowania("Podklasy muszą zaimplementować")
 
     def format_heading(self, heading):
-        raise BłądNiezaimplementowania("subclasses must implement")
+        raise BłądNiezaimplementowania("Podklasy muszą zaimplementować")
 
     def _format_text(self, text):
         """
@@ -569,7 +569,7 @@ class Option:
         # could be None.
         opts = [opt for opt in opts if opt]
         if not opts:
-            raise BłądTypu("at least one option string must be supplied")
+            raise BłądTypu("Należy podać co najmniej jeden łańcuch opcji")
         return opts
 
     def _set_opt_strings(self, opts):
@@ -646,7 +646,7 @@ class Option:
         if self.type == "choice":
             if self.choices is None:
                 raise OptionError(
-                    "must supply a list of choices for type 'choice'", self)
+                    "Należy podać listę wyborów dla typu 'choice'", self)
             elif not jest_instancją(self.choices, (krotka, lista)):
                 raise OptionError(
                     "choices must be a list of strings ('%s' supplied)"
@@ -707,10 +707,10 @@ class Option:
                     % self.callback, self)
             if self.callback_args is not None:
                 raise OptionError(
-                    "callback_args supplied for non-callback option", self)
+                    "podano callback_args dla opcji bez callbacku", self)
             if self.callback_kwargs is not None:
                 raise OptionError(
-                    "callback_kwargs supplied for non-callback option", self)
+                    "podano callback_kwargs dla opcji bez callbacku", self)
 
 
     CHECK_METHODS = [_check_action,
@@ -986,7 +986,7 @@ class OptionContainer:
             if not jest_instancją(option, Option):
                 raise BłądTypu("not an Option instance: %r" % option)
         else:
-            raise BłądTypu("invalid arguments")
+            raise BłądTypu("nieprawidłowe argumenty")
 
         self._check_conflict(option)
 
@@ -1312,9 +1312,9 @@ class OptionParser (OptionContainer):
             if not jest_instancją(group, OptionGroup):
                 raise BłądTypu("not an OptionGroup instance: %r" % group)
             if group.parser is not self:
-                raise BłądWartości("invalid OptionGroup (wrong parser)")
+                raise BłądWartości("nieprawidłowy OptionGroup (nieprawidłowy parser)")
         else:
-            raise BłądTypu("invalid arguments")
+            raise BłądTypu("nieprawidłowe argumenty")
 
         self.option_groups.append(group)
         return group

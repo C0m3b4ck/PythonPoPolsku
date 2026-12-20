@@ -27,7 +27,7 @@ class ParserBase:
     def __init__(self):
         if self.__class__ is ParserBase:
             raise BłądWykonania(
-                "_markupbase.ParserBase must be subclassed")
+                "_markupbase.ParserBase musi być dziedziczony")
 
     def reset(self):
         self.lineno = 1
@@ -129,7 +129,7 @@ class ParserBase:
                     # also link attribute specification lists in link declarations
                     raise BłądWarunku("unsupported '[' char in %s declaration" % decltype)
                 else:
-                    raise BłądWarunku("unexpected '[' char in declaration")
+                    raise BłądWarunku("nieoczekiwany znak '[' w deklaracji")
             else:
                 raise BłądWarunku("unexpected %r char in declaration" % rawdata[j])
             if j < 0:
@@ -165,7 +165,7 @@ class ParserBase:
     def parse_comment(self, i, report=1):
         rawdata = self.rawdata
         if rawdata[i:i+4] != '<!--':
-            raise BłądWarunku('unexpected call to parse_comment()')
+            raise BłądWarunku('nieoczekiwane wywołanie parse_comment()')
         match = _commentclose.search(rawdata, i+4)
         if not match:
             return -1
@@ -234,7 +234,7 @@ class ParserBase:
                     if rawdata[j] == ">":
                         return j
                     self.updatepos(declstartpos, j)
-                    raise BłądWarunku("unexpected char after internal subset")
+                    raise BłądWarunku("nieoczekiwany znak po wewnętrznym podzbiorze")
                 else:
                     return -1
             elif c.isspace():

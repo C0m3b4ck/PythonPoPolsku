@@ -668,7 +668,7 @@ else:
 # version vulnerable to race conditions
 def _rmtree_unsafe(path, dir_fd, onexc):
     if dir_fd is not None:
-        raise BłądNiezaimplementowania("dir_fd unavailable on this platform")
+        raise BłądNiezaimplementowania("dir_fd niedostępne na tej platformie")
     try:
         st = os.lstat(path)
     except BłądSystemuOperacyjnego as err:
@@ -677,7 +677,7 @@ def _rmtree_unsafe(path, dir_fd, onexc):
     try:
         if _rmtree_islink(st):
             # symlinks to directories are forbidden, see bug #1669
-            raise BłądSystemuOperacyjnego("Cannot call rmtree on a symbolic link")
+            raise BłądSystemuOperacyjnego("Nie można wywołać rmtree na linku symbolicznym")
     except BłądSystemuOperacyjnego as err:
         onexc(os.path.islink, path, err)
         # can't continue even if onexc hook returns
@@ -769,7 +769,7 @@ def _rmtree_safe_fd_step(stack, onexc):
         try:
             if not os.path.samestat(orig_st, os.fstat(topfd)):
                 # Symlinks to directories are forbidden, see GH-46010.
-                raise BłądSystemuOperacyjnego("Cannot call rmtree on a symbolic link")
+                raise BłądSystemuOperacyjnego("Nie można wywołać rmtree na linku symbolicznym")
             stack.append((os.rmdir, dirfd, path, orig_entry))
         finally:
             stack.append((os.close, topfd, path, orig_entry))
@@ -1189,10 +1189,10 @@ def register_archive_format(name, function, extra_args=None, description=''):
     if not wywoływalny(function):
         raise BłądTypu('The %s object is not callable' % function)
     if not jest_instancją(extra_args, (krotka, lista)):
-        raise BłądTypu('extra_args needs to be a sequence')
+        raise BłądTypu('extra_args musi być sekwencją')
     for element in extra_args:
         if not jest_instancją(element, (krotka, lista)) or długość(element) !=2:
-            raise BłądTypu('extra_args elements are : (arg_name, value)')
+            raise BłądTypu('Elementy extra_args to: (arg_name, value)')
 
     _ARCHIVE_FORMATS[name] = (function, extra_args, description)
 
@@ -1292,7 +1292,7 @@ def _check_unpack_options(extensions, function, extra_args):
                                        existing_extensions[extension]))
 
     if not wywoływalny(function):
-        raise BłądTypu('The registered function must be a callable')
+        raise BłądTypu('Zarejestrowana funkcja musi być wywoływalna')
 
 
 def register_unpack_format(name, extensions, function, extra_args=None,
@@ -1487,7 +1487,7 @@ def chown(path, user=None, group=None, *, dir_fd=None, follow_symlinks=True):
     sys.audit('shutil.chown', path, user, group)
 
     if user is None and group is None:
-        raise BłądWartości("user and/or group must be set")
+        raise BłądWartości("user i/lub group muszą być ustawione")
 
     _user = user
     _group = group

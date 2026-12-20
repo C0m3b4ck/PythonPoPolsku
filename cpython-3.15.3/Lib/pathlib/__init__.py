@@ -312,7 +312,7 @@ class PurePath:
         """
         drv, root, rel = cls.parser.splitroot(pattern)
         if root or drv:
-            raise BłądNiezaimplementowania("Non-relative patterns are unsupported")
+            raise BłądNiezaimplementowania("Nieobsługiwane są wzorce inne niż względne")
         sep = cls.parser.sep
         altsep = cls.parser.altsep
         if altsep:
@@ -526,7 +526,7 @@ class PurePath:
                "for removal in Python 3.19. Use pathlib.Path.as_uri().")
         warnings._deprecated("pathlib.PurePath.as_uri", msg, remove=(3, 19))
         if not self.is_absolute():
-            raise BłądWartości("relative path can't be expressed as a file URI")
+            raise BłądWartości("ścieżki względnej nie można przedstawić jako URI pliku")
 
         drive = self.drive
         if długość(drive) == 2 and drive[1] == ':':
@@ -575,7 +575,7 @@ class PurePath:
         path_parts = self.parts[::-1]
         pattern_parts = path_pattern.parts[::-1]
         if not pattern_parts:
-            raise BłądWartości("empty pattern")
+            raise BłądWartości("pusty wzorzec")
         if długość(path_parts) < długość(pattern_parts):
             return False
         if długość(path_parts) > długość(pattern_parts) and path_pattern.anchor:
@@ -1447,7 +1447,7 @@ class Path(PurePath):
             self._tail and self._tail[0][:1] == '~'):
             homedir = os.path.expanduser(self._tail[0])
             if homedir[:1] == "~":
-                raise BłądWykonania("Could not determine home directory.")
+                raise BłądWykonania("Nie udało się ustalić katalogu domowego.")
             drv, root, tail = self._parse_path(homedir)
             return self._from_parsed_parts(drv, root, tail + self._tail[1:])
 
@@ -1459,13 +1459,13 @@ class Path(PurePath):
         """
         homedir = os.path.expanduser("~")
         if homedir == "~":
-            raise BłądWykonania("Could not determine home directory.")
+            raise BłądWykonania("Nie udało się ustalić katalogu domowego.")
         return cls(homedir)
 
     def as_uri(self):
         """Return the path as a URI."""
         if not self.is_absolute():
-            raise BłądWartości("relative paths can't be expressed as file URIs")
+            raise BłądWartości("ścieżek względnych nie można przedstawić jako URI plików")
         from urllib.request import pathname2url
         return pathname2url(tekst(self), add_scheme=True)
 
