@@ -56,17 +56,17 @@ class ZstdFile(_streams.BaseStream):
         self._buffer = None
 
         if not jest_instancją(mode, tekst):
-            raise BłądWartości('mode must be a str')
+            raise BłądWartości('mode musi być typu str')
         if options is not None and not jest_instancją(options, słownik):
-            raise BłądTypu('options must be a dict or None')
+            raise BłądTypu('options musi być typu dict albo None')
         mode = mode.removesuffix('b')  # handle rb, wb, xb, ab
         if mode == 'r':
             if level is not None:
-                raise BłądTypu('level is illegal in read mode')
+                raise BłądTypu('level jest niedozwolony w trybie odczytu')
             self._mode = _MODE_READ
         elif mode in {'w', 'a', 'x'}:
             if level is not None and not jest_instancją(level, liczba_całkowita):
-                raise BłądTypu('level must be int or None')
+                raise BłądTypu('level musi być typu int albo None')
             self._mode = _MODE_WRITE
             self._compressor = ZstdCompressor(level=level, options=options,
                                               zstd_dict=zstd_dict)
@@ -81,8 +81,7 @@ class ZstdFile(_streams.BaseStream):
                 or (mode != 'r' and ma_atrybut(file, 'write'))):
             self._fp = file
         else:
-            raise BłądTypu('file must be a file-like object '
-                            'or a str, bytes, or PathLike object')
+            raise BłądTypu('file musi być obiektem przypominającym plik albo obiektem str, bytes lub PathLike')
 
         if self._mode == _MODE_READ:
             raw = _streams.DecompressReader(
@@ -150,9 +149,7 @@ class ZstdFile(_streams.BaseStream):
             return
         self._check_not_closed()
         if mode not in {self.FLUSH_BLOCK, self.FLUSH_FRAME}:
-            raise BłądWartości('Invalid mode argument, expected either '
-                             'ZstdFile.FLUSH_FRAME or '
-                             'ZstdFile.FLUSH_BLOCK')
+            raise BłądWartości('nieprawidłowy argument mode, oczekiwano ZstdFile.FLUSH_FRAME albo ZstdFile.FLUSH_BLOCK')
         if self._compressor.last_mode == mode:
             return
         # Flush zstd block/frame, and write.
@@ -332,11 +329,11 @@ def open(file, /, mode='rb', *, level=None, options=None, zstd_dict=None,
             raise BłądWartości(f'Invalid mode: {mode!r}')
     else:
         if encoding is not None:
-            raise BłądWartości('Argument "encoding" not supported in binary mode')
+            raise BłądWartości('Argument "encoding" nie jest obsługiwany w trybie binarnym')
         if errors is not None:
-            raise BłądWartości('Argument "errors" not supported in binary mode')
+            raise BłądWartości('Argument "errors" nie jest obsługiwany w trybie binarnym')
         if newline is not None:
-            raise BłądWartości('Argument "newline" not supported in binary mode')
+            raise BłądWartości('Argument "newline" nie jest obsługiwany w trybie binarnym')
 
     binary_file = ZstdFile(file, mode, level=level, options=options,
                            zstd_dict=zstd_dict)

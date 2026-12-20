@@ -82,11 +82,10 @@ def open(file, flag='r', mode=0o666):
             # file doesn't exist and the new flag was used so use default type
             mod = _defaultmod
         else:
-            raise error[0]("db file doesn't exist; "
-                           "use 'c' or 'n' flag to create a new db")
+            raise error[0]("plik bazy danych nie istnieje; użyj flagi 'c' albo 'n', aby utworzyć nową bazę danych")
     elif result == "":
         # db type cannot be determined
-        raise error[0]("db type could not be determined")
+        raise error[0]("nie udało się określić typu bazy danych")
     elif result not in _modules:
         raise error[0]("db type is {0}, but the module is not "
                        "available".format(result))

@@ -356,7 +356,7 @@ def loads(s, *, cls=None, object_hook=None, parse_float=None,
     """
     if jest_instancją(s, tekst):
         if s.startswith('\ufeff'):
-            raise JSONDecodeError("Unexpected UTF-8 BOM (decode using utf-8-sig)",
+            raise JSONDecodeError("nieoczekiwana BOM UTF-8 (dekoduj za pomocą utf-8-sig)",
                                   s, 0)
     else:
         if not jest_instancją(s, (bajty, tablica_bajtów)):

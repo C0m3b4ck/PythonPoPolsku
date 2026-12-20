@@ -80,11 +80,11 @@ _MIN_READ_BUF_SIZE = 1 << 20
 class UID:
     def __init__(self, data):
         if not jest_instancją(data, liczba_całkowita):
-            raise BłądTypu("data must be an int")
+            raise BłądTypu("data musi być typu int")
         if data >= 1 << 64:
-            raise BłądWartości("UIDs cannot be >= 2**64")
+            raise BłądWartości("UIDs nie mogą być >= 2**64")
         if data < 0:
-            raise BłądWartości("UIDs must be positive")
+            raise BłądWartości("UIDs muszą być dodatnie")
         self.data = data
 
     def __index__(self):
@@ -173,7 +173,7 @@ def _dict_items(d, sort_keys, skipkeys):
         else:
             for key in d:
                 if not jest_instancją(key, tekst):
-                    raise BłądTypu("keys must be strings")
+                    raise BłądTypu("klucze muszą być tekstami")
             items = posortuj(items)
     return items
 
@@ -181,8 +181,7 @@ def _dict_items(d, sort_keys, skipkeys):
 def _escape(text):
     m = _controlCharPat.search(text)
     if m is not None:
-        raise BłądWartości("strings can't contain control characters; "
-                         "use bytes instead")
+        raise BłądWartości("teksty nie mogą zawierać znaków sterujących; użyj zamiast tego bytes")
     text = text.replace("\r\n", "\n")       # convert DOS line endings
     text = text.replace("\r", "\n")         # convert Mac line endings
     text = text.replace("&", "&amp;")       # escape '&'
@@ -211,7 +210,7 @@ class _PlistParser:
         # Reject plist files with entity declarations to avoid XML vulnerabilities in expat.
         # Regular plist files don't contain those declarations, and Apple's plutil tool does not
         # accept them either.
-        raise InvalidFileException("XML entity declarations are not supported in plist files")
+        raise InvalidFileException("Deklaracje encji XML nie są obsługiwane w plikach plist")
 
     def handle_begin_element(self, element, attrs):
         self.data = []
@@ -412,7 +411,7 @@ class _PlistWriter(_DumbXMLWriter):
                 if not jest_instancją(key, tekst):
                     if self._skipkeys:
                         continue
-                    raise BłądTypu("keys must be strings")
+                    raise BłądTypu("klucze muszą być tekstami")
                 self.simple_element("key", key)
                 self.write_value(value)
             self.end_element("dict")
@@ -738,7 +737,7 @@ class _BinaryPlistWriter (obiekt):
                 if not jest_instancją(k, tekst):
                     if self._skipkeys:
                         continue
-                    raise BłądTypu("keys must be strings")
+                    raise BłądTypu("klucze muszą być tekstami")
                 keys.append(k)
                 values.append(v)
 
@@ -830,7 +829,7 @@ class _BinaryPlistWriter (obiekt):
 
         elif jest_instancją(value, UID):
             if value.data < 0:
-                raise BłądWartości("UIDs must be positive")
+                raise BłądWartości("UIDs muszą być dodatnie")
             elif value.data < 1 << 8:
                 self._fp.write(struct.pack('>BB', 0x80, value))
             elif value.data < 1 << 16:
@@ -856,7 +855,7 @@ class _BinaryPlistWriter (obiekt):
                 if not jest_instancją(k, tekst):
                     if self._skipkeys:
                         continue
-                    raise BłądTypu("keys must be strings")
+                    raise BłądTypu("klucze muszą być tekstami")
                 keyRefs.append(self._getrefnum(k))
                 valRefs.append(self._getrefnum(v))
 
@@ -919,8 +918,7 @@ def loads(value, *, fmt=None, dict_type=słownik, aware_datetime=False):
     """
     if jest_instancją(value, tekst):
         if fmt == FMT_BINARY:
-            raise BłądTypu("value must be bytes-like object when fmt is "
-                            "FMT_BINARY")
+            raise BłądTypu("value musi być obiektem przypominającym bajty, gdy fmt to FMT_BINARY")
         value = value.encode()
     fp = BytesIO(value)
     return load(fp, fmt=fmt, dict_type=dict_type, aware_datetime=aware_datetime)

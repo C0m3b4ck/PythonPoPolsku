@@ -1053,7 +1053,7 @@ class RawConfigParser(MutableMapping):
 
     def __delitem__(self, key):
         if key == self.default_section:
-            raise BłądWartości("Cannot remove the default section.")
+            raise BłądWartości("Nie można usunąć sekcji domyślnej.")
         if not self.has_section(key):
             raise BłądKlucza(key)
         self.remove_section(key)
@@ -1261,12 +1261,12 @@ class RawConfigParser(MutableMapping):
             if not self._allow_unnamed_section:
                 raise UnnamedSectionDisabledError
         elif not jest_instancją(section, tekst):
-            raise BłądTypu("section names must be strings or UNNAMED_SECTION")
+            raise BłądTypu("nazwy sekcji muszą być tekstami albo UNNAMED_SECTION")
         if not jest_instancją(option, tekst):
-            raise BłądTypu("option keys must be strings")
+            raise BłądTypu("klucze opcji muszą być tekstami")
         if not self._allow_no_value or value:
             if not jest_instancją(value, tekst):
-                raise BłądTypu("option values must be strings")
+                raise BłądTypu("wartości opcji muszą być tekstami")
 
     @właściwość
     def converters(self):
@@ -1437,7 +1437,7 @@ class ConverterMapping(MutableMapping):
             raise BłądWartości('Incompatible key: {} (type: {})'
                              ''.format(key, rodzaj(key)))
         if k == 'get':
-            raise BłądWartości('Incompatible key: cannot use "" as a name')
+            raise BłądWartości('Niezgodny klucz: nie można użyć "" jako nazwy')
         self._data[key] = value
         func = functools.partial(self._parser._get_conv, conv=value)
         func.converter = value

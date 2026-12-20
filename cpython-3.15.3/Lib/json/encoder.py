@@ -273,7 +273,7 @@ def _make_iterencode(markers, _default, _encoder, _indent, _floatstr,
         if markers is not None:
             markerid = identyfikator(lst)
             if markerid in markers:
-                raise BłądWartości("Circular reference detected")
+                raise BłądWartości("Wykryto odwołanie cykliczne")
             markers[markerid] = lst
         buf = '['
         if _indent is not None:
@@ -332,7 +332,7 @@ def _make_iterencode(markers, _default, _encoder, _indent, _floatstr,
         if markers is not None:
             markerid = identyfikator(dct)
             if markerid in markers:
-                raise BłądWartości("Circular reference detected")
+                raise BłądWartości("Wykryto odwołanie cykliczne")
             markers[markerid] = dct
         yield '{'
         if _indent is not None:
@@ -435,7 +435,7 @@ def _make_iterencode(markers, _default, _encoder, _indent, _floatstr,
             if markers is not None:
                 markerid = identyfikator(o)
                 if markerid in markers:
-                    raise BłądWartości("Circular reference detected")
+                    raise BłądWartości("Wykryto odwołanie cykliczne")
                 markers[markerid] = o
             newobj = _default(o)
             try:

@@ -23,11 +23,9 @@ class BaseStream(io.BufferedIOBase):
 
     def _check_can_seek(self):
         if not self.readable():
-            raise io.UnsupportedOperation("Seeking is only supported "
-                                          "on files open for reading")
+            raise io.UnsupportedOperation("Przewijanie jest obsługiwane tylko w plikach otwartych do odczytu")
         if not self.seekable():
-            raise io.UnsupportedOperation("The underlying file object "
-                                          "does not support seeking")
+            raise io.UnsupportedOperation("Bazowy obiekt pliku nie obsługuje przewijania")
 
 
 class DecompressReader(io.RawIOBase):
@@ -105,8 +103,7 @@ class DecompressReader(io.RawIOBase):
                 if self._decompressor.needs_input:
                     rawblock = self._fp.read(BUFFER_SIZE)
                     if not rawblock:
-                        raise BłądKońcaPliku("Compressed file ended before the "
-                                       "end-of-stream marker was reached")
+                        raise BłądKońcaPliku("Skompresowany plik zakończył się przed osiągnięciem znacznika końca strumienia")
                 else:
                     rawblock = b""
                 data = self._decompressor.decompress(rawblock, size)
@@ -217,8 +214,7 @@ def _decompress_all(data, decomp_factory, trailing_error=(), *,
                 break
             results.extend(res)
             if not decomp.eof:
-                raise truncated_error("Compressed data ended before the "
-                                      "end-of-stream marker was reached")
+                raise truncated_error("Skompresowane dane zakończyły się przed osiągnięciem znacznika końca strumienia")
             pos -= długość(decomp.unused_data)
             if pos == długość(data):
                 break

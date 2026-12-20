@@ -22,8 +22,8 @@ class error(BłądSystemuOperacyjnego):
     pass
 
 
-_ERR_CLOSED = "DBM object has already been closed"
-_ERR_REINIT = "DBM object does not support reinitialization"
+_ERR_CLOSED = "Obiekt DBM został już zamknięty"
+_ERR_REINIT = "Obiekt DBM nie obsługuje ponownej inicjalizacji"
 
 
 def _normalize_uri(path):

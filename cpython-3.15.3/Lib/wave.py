@@ -160,7 +160,7 @@ class _Chunk:
         if self.closed:
             raise BłądWartości("operacja We/Wy na zamkniętym pliku")
         if not self.seekable:
-            raise BłądSystemuOperacyjnego("cannot seek")
+            raise BłądSystemuOperacyjnego("nie można przewijać")
         if whence == 1:
             pos = pos + self.size_read
         elif whence == 2:
@@ -265,9 +265,9 @@ class Wave_read:
         self._soundpos = 0
         self._file = _Chunk(file, bigendian = 0)
         if self._file.getname() != b'RIFF':
-            raise Error('file does not start with RIFF id')
+            raise Error('plik nie zaczyna się od identyfikatora RIFF')
         if self._file.read(4) != b'WAVE':
-            raise Error('not a WAVE file')
+            raise Error('to nie jest plik WAVE')
         self._fmt_chunk_read = 0
         self._data_chunk = None
         while 1:
@@ -282,14 +282,14 @@ class Wave_read:
                 self._fmt_chunk_read = 1
             elif chunkname == b'data':
                 if not self._fmt_chunk_read:
-                    raise Error('data chunk before fmt chunk')
+                    raise Error('fragment data przed fragmentem fmt')
                 self._data_chunk = chunk
                 self._nframes = chunk.chunksize // self._framesize
                 self._data_seek_needed = 0
                 break
             chunk.skip()
         if not self._fmt_chunk_read or not self._data_chunk:
-            raise Error('fmt chunk and/or data chunk missing')
+            raise Error('brak fragmentu fmt i/lub fragmentu data')
 
     def __init__(self, f):
         self._i_opened_the_file = None
@@ -361,7 +361,7 @@ class Wave_read:
 
     def setpos(self, pos):
         if pos < 0 or pos > self._nframes:
-            raise Error('position not in range')
+            raise Error('pozycja poza zakresem')
         self._soundpos = pos
         self._data_seek_needed = 1
 
@@ -415,9 +415,9 @@ class Wave_read:
                 raise Error(subformat_msg)
         self._sampwidth = (sampwidth + 7) // 8
         if not self._sampwidth:
-            raise Error('bad sample width')
+            raise Error('nieprawidłowa szerokość próbki')
         if not self._nchannels:
-            raise Error('bad # of channels')
+            raise Error('nieprawidłowa liczba kanałów')
         self._framesize = self._nchannels * self._sampwidth
         self._comptype = 'NONE'
         self._compname = 'not compressed'
@@ -493,47 +493,47 @@ class Wave_write:
     #
     def setnchannels(self, nchannels):
         if self._datawritten:
-            raise Error('cannot change parameters after starting to write')
+            raise Error('nie można zmieniać parametrów po rozpoczęciu zapisu')
         if nchannels < 1:
-            raise Error('bad # of channels')
+            raise Error('nieprawidłowa liczba kanałów')
         self._nchannels = nchannels
 
     def getnchannels(self):
         if not self._nchannels:
-            raise Error('number of channels not set')
+            raise Error('nie ustawiono liczby kanałów')
         return self._nchannels
 
     def setsampwidth(self, sampwidth):
         if self._datawritten:
-            raise Error('cannot change parameters after starting to write')
+            raise Error('nie można zmieniać parametrów po rozpoczęciu zapisu')
         if self._format == WAVE_FORMAT_IEEE_FLOAT:
             if sampwidth not in (4, 8):
-                raise Error('unsupported sample width for IEEE float format')
+                raise Error('nieobsługiwana szerokość próbki dla formatu zmiennoprzecinkowego IEEE')
         elif sampwidth < 1 or sampwidth > 4:
-            raise Error('bad sample width')
+            raise Error('nieprawidłowa szerokość próbki')
         self._sampwidth = sampwidth
 
     def getsampwidth(self):
         if not self._sampwidth:
-            raise Error('sample width not set')
+            raise Error('nie ustawiono szerokości próbki')
         return self._sampwidth
 
     def setframerate(self, framerate):
         if self._datawritten:
-            raise Error('cannot change parameters after starting to write')
+            raise Error('nie można zmieniać parametrów po rozpoczęciu zapisu')
         framerate = liczba_całkowita(zaokrąglij(framerate))
         if framerate <= 0:
-            raise Error('bad frame rate')
+            raise Error('nieprawidłowa częstotliwość klatek')
         self._framerate = framerate
 
     def getframerate(self):
         if not self._framerate:
-            raise Error('frame rate not set')
+            raise Error('nie ustawiono częstotliwości klatek')
         return self._framerate
 
     def setnframes(self, nframes):
         if self._datawritten:
-            raise Error('cannot change parameters after starting to write')
+            raise Error('nie można zmieniać parametrów po rozpoczęciu zapisu')
         self._nframes = nframes
 
     def getnframes(self):
@@ -541,19 +541,19 @@ class Wave_write:
 
     def setcomptype(self, comptype, compname):
         if self._datawritten:
-            raise Error('cannot change parameters after starting to write')
+            raise Error('nie można zmieniać parametrów po rozpoczęciu zapisu')
         if comptype not in ('NONE',):
-            raise Error('unsupported compression type')
+            raise Error('nieobsługiwany typ kompresji')
         self._comptype = comptype
         self._compname = compname
 
     def setformat(self, format):
         if self._datawritten:
-            raise Error('cannot change parameters after starting to write')
+            raise Error('nie można zmieniać parametrów po rozpoczęciu zapisu')
         if format not in (WAVE_FORMAT_IEEE_FLOAT, WAVE_FORMAT_PCM):
-            raise Error('unsupported wave format')
+            raise Error('nieobsługiwany format wave')
         if format == WAVE_FORMAT_IEEE_FLOAT and self._sampwidth and self._sampwidth not in (4, 8):
-            raise Error('unsupported sample width for IEEE float format')
+            raise Error('nieobsługiwana szerokość próbki dla formatu zmiennoprzecinkowego IEEE')
         self._format = format
 
     def getformat(self):
@@ -567,7 +567,7 @@ class Wave_write:
 
     def setparams(self, params):
         if self._datawritten:
-            raise Error('cannot change parameters after starting to write')
+            raise Error('nie można zmieniać parametrów po rozpoczęciu zapisu')
         if długość(params) == 6:
             nchannels, sampwidth, framerate, nframes, comptype, compname = params
             format = WAVE_FORMAT_PCM
@@ -582,7 +582,7 @@ class Wave_write:
 
     def getparams(self):
         if not self._nchannels or not self._sampwidth or not self._framerate:
-            raise Error('not all parameters set')
+            raise Error('nie wszystkie parametry są ustawione')
         return _wave_params(self._nchannels, self._sampwidth, self._framerate,
               self._nframes, self._comptype, self._compname)
 
@@ -630,11 +630,11 @@ class Wave_write:
     def _ensure_header_written(self, datasize):
         if not self._headerwritten:
             if not self._nchannels:
-                raise Error('# channels not specified')
+                raise Error('nie określono liczby kanałów')
             if not self._sampwidth:
-                raise Error('sample width not specified')
+                raise Error('nie określono szerokości próbki')
             if not self._framerate:
-                raise Error('sampling rate not specified')
+                raise Error('nie określono częstotliwości próbkowania')
             self._write_header(datasize)
 
     def _needs_fact_chunk(self):
@@ -701,4 +701,4 @@ def open(f, mode=None):
     elif mode in ('w', 'wb'):
         return Wave_write(f)
     else:
-        raise Error("mode must be 'r', 'rb', 'w', or 'wb'")
+        raise Error("mode musi być jednym z: 'r', 'rb', 'w' albo 'wb'")

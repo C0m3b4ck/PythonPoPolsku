@@ -1814,6 +1814,177 @@ KOMUNIKATY = {
         'TestCases and TestSuites muszą być zainstantjonowane, zanim zostaną przekazane do addTest()',
     'tests must be an iterable of tests, not a string':
         'tests muszą być iterowalną testów, a nie tekstem',
+
+    # ============================================================
+    # FALA 14: formaty danych (Lib/compression/**, configparser.py,
+    # dbm/**, gzip.py, json/**, pickletools.py, plistlib.py, wave.py,
+    # xml/**)
+    # Celowo POMINIĘTE: wzorce regex z komentarzami (configparser.py —
+    # tekst wzorca nigdy nie jest widoczny dla użytkownika), stała
+    # sekcji 'DEFAULT' (configparser), polecenia SQL (dbm/sqlite3.py),
+    # tryby 'rb'/'wb' (gzip.py), zbiór znaków białych ' \t\n\r'
+    # (json/decoder.py), URI przestrzeni nazw i stałe zdarzeń pulldom
+    # (xml/**).
+    # ============================================================
+
+    # --- Lib/compression/_common/_streams.py ---
+    'Compressed data ended before the end-of-stream marker was reached':
+        'Skompresowane dane zakończyły się przed osiągnięciem znacznika końca strumienia',
+    'Compressed file ended before the end-of-stream marker was reached':
+        'Skompresowany plik zakończył się przed osiągnięciem znacznika końca strumienia',
+    'Seeking is only supported on files open for reading':
+        'Przewijanie jest obsługiwane tylko w plikach otwartych do odczytu',
+    'The underlying file object does not support seeking':
+        'Bazowy obiekt pliku nie obsługuje przewijania',
+
+    # --- Lib/compression/zstd/__init__.py ---
+    'The samples are empty content, can\'t finalize the dictionary.':
+        'Próbki są pustą zawartością; nie można sfinalizować słownika.',
+    'dict_size argument should be an int object.':
+        'argument dict_size powinien być obiektem int.',
+    'level argument should be an int object.':
+        'argument level powinien być obiektem int.',
+    'samples contained no data; can\'t train dictionary.':
+        'próbki nie zawierały danych; nie można trenować słownika.',
+    'zstd_dict argument should be a ZstdDict object.':
+        'argument zstd_dict powinien być obiektem ZstdDict.',
+
+    # --- Lib/compression/zstd/_zstdfile.py ---
+    'Argument "encoding" not supported in binary mode':
+        'Argument "encoding" nie jest obsługiwany w trybie binarnym',
+    'Argument "errors" not supported in binary mode':
+        'Argument "errors" nie jest obsługiwany w trybie binarnym',
+    'Argument "newline" not supported in binary mode':
+        'Argument "newline" nie jest obsługiwany w trybie binarnym',
+    'Invalid mode argument, expected either ZstdFile.FLUSH_FRAME or ZstdFile.FLUSH_BLOCK':
+        'nieprawidłowy argument mode, oczekiwano ZstdFile.FLUSH_FRAME albo ZstdFile.FLUSH_BLOCK',
+    'file must be a file-like object or a str, bytes, or PathLike object':
+        'file musi być obiektem przypominającym plik albo obiektem str, bytes lub PathLike',
+    'level is illegal in read mode': 'level jest niedozwolony w trybie odczytu',
+    'level must be int or None': 'level musi być typu int albo None',
+    'mode must be a str': 'mode musi być typu str',
+    'options must be a dict or None': 'options musi być typu dict albo None',
+
+    # --- Lib/configparser.py ---
+    'Cannot remove the default section.': 'Nie można usunąć sekcji domyślnej.',
+    'Incompatible key: cannot use "" as a name':
+        'Niezgodny klucz: nie można użyć "" jako nazwy',
+    'option keys must be strings': 'klucze opcji muszą być tekstami',
+    'option values must be strings': 'wartości opcji muszą być tekstami',
+    'section names must be strings or UNNAMED_SECTION':
+        'nazwy sekcji muszą być tekstami albo UNNAMED_SECTION',
+
+    # --- Lib/dbm/** ---
+    "db file doesn't exist; use 'c' or 'n' flag to create a new db":
+        "plik bazy danych nie istnieje; użyj flagi 'c' albo 'n', aby utworzyć nową bazę danych",
+    'db type could not be determined': 'nie udało się określić typu bazy danych',
+    'DBM object has already been closed': 'Obiekt DBM został już zamknięty',
+    "Flag must be one of 'r', 'w', 'c', or 'n'":
+        'Flaga musi być jedną z: \'r\', \'w\', \'c\' albo \'n\'',
+    'The database is opened for reading only':
+        'Baza danych jest otwarta tylko do odczytu',
+    'keys must be bytes or strings': 'klucze muszą być bajtami albo tekstami',
+    'values must be bytes or strings': 'wartości muszą być bajtami albo tekstami',
+    'DBM object does not support reinitialization':
+        'Obiekt DBM nie obsługuje ponownej inicjalizacji',
+
+    # --- Lib/gzip.py ---
+    "Argument 'encoding' not supported in binary mode":
+        "Argument 'encoding' nie jest obsługiwany w trybie binarnym",
+    "Argument 'errors' not supported in binary mode":
+        "Argument 'errors' nie jest obsługiwany w trybie binarnym",
+    "Argument 'newline' not supported in binary mode":
+        "Argument 'newline' nie jest obsługiwany w trybie binarnym",
+    'CRC check failed': 'Sprawdzenie CRC nie powiodło się',
+    "Can't rewind in write mode": 'nie można przewijać do początku w trybie zapisu',
+    'Incorrect length of data produced': 'nieprawidłowa długość wytworzonych danych',
+    'Negative seek in write mode': 'ujemne przewijanie w trybie zapisu',
+    'Seek from end not supported': 'przewijanie od końca nie jest obsługiwane',
+    'Unknown compression method': 'nieznana metoda kompresji',
+    'filename must be a str or bytes object, or a file':
+        'filename musi być obiektem str albo bytes, albo plikiem',
+    'lost gzip_file': 'utracono gzip_file',
+    'write() on closed GzipFile object': 'write() na zamkniętym obiekcie GzipFile',
+
+    # --- Lib/json/** ---
+    'Unexpected UTF-8 BOM (decode using utf-8-sig)':
+        'nieoczekiwana BOM UTF-8 (dekoduj za pomocą utf-8-sig)',
+    "Expecting ',' delimiter": "Oczekiwano separatora ','",
+    "Expecting ':' delimiter": "Oczekiwano separatora ':'",
+    'Expecting property name enclosed in double quotes':
+        'Oczekiwano nazwy właściwości ujętej w podwójne cudzysłowy',
+    'Expecting value': 'Oczekiwano wartości',
+    'Extra data': 'Dodatkowe dane',
+    'Illegal trailing comma before end of array':
+        'Niedozwolony przecinek końcowy przed końcem tablicy',
+    'Illegal trailing comma before end of object':
+        'Niedozwolony przecinek końcowy przed końcem obiektu',
+    'Unterminated string starting at': 'Niezamknięty tekst zaczynający się od',
+    'Circular reference detected': 'Wykryto odwołanie cykliczne',
+
+    # --- Lib/pickletools.py ---
+    'no newline found when trying to read stringnl':
+        'nie znaleziono znaku nowej linii przy próbie odczytu stringnl',
+    'no newline found when trying to read unicodestringnl':
+        'nie znaleziono znaku nowej linii przy próbie odczytu unicodestringnl',
+    'not enough data in stream to read float8':
+        'za mało danych w strumieniu, aby odczytać float8',
+    'not enough data in stream to read int4':
+        'za mało danych w strumieniu, aby odczytać int4',
+    'not enough data in stream to read long1':
+        'za mało danych w strumieniu, aby odczytać long1',
+    'not enough data in stream to read long4':
+        'za mało danych w strumieniu, aby odczytać long4',
+    'not enough data in stream to read uint1':
+        'za mało danych w strumieniu, aby odczytać uint1',
+    'not enough data in stream to read uint2':
+        'za mało danych w strumieniu, aby odczytać uint2',
+    'not enough data in stream to read uint4':
+        'za mało danych w strumieniu, aby odczytać uint4',
+    'not enough data in stream to read uint8':
+        'za mało danych w strumieniu, aby odczytać uint8',
+    'pickle exhausted before seeing STOP':
+        'pickle wyczerpany przed napotkaniem STOP',
+
+    # --- Lib/plistlib.py ---
+    'UIDs cannot be >= 2**64': 'UIDs nie mogą być >= 2**64',
+    'UIDs must be positive': 'UIDs muszą być dodatnie',
+    'XML entity declarations are not supported in plist files':
+        'Deklaracje encji XML nie są obsługiwane w plikach plist',
+    'data must be an int': 'data musi być typu int',
+    'keys must be strings': 'klucze muszą być tekstami',
+    "strings can't contain control characters; use bytes instead":
+        'teksty nie mogą zawierać znaków sterujących; użyj zamiast tego bytes',
+    'value must be bytes-like object when fmt is FMT_BINARY':
+        'value musi być obiektem przypominającym bajty, gdy fmt to FMT_BINARY',
+
+    # --- Lib/wave.py ---
+    '# channels not specified': 'nie określono liczby kanałów',
+    'bad # of channels': 'nieprawidłowa liczba kanałów',
+    'bad frame rate': 'nieprawidłowa częstotliwość klatek',
+    'bad sample width': 'nieprawidłowa szerokość próbki',
+    'cannot change parameters after starting to write':
+        'nie można zmieniać parametrów po rozpoczęciu zapisu',
+    'cannot seek': 'nie można przewijać',
+    'data chunk before fmt chunk': 'fragment data przed fragmentem fmt',
+    'file does not start with RIFF id':
+        'plik nie zaczyna się od identyfikatora RIFF',
+    'fmt chunk and/or data chunk missing':
+        'brak fragmentu fmt i/lub fragmentu data',
+    'frame rate not set': 'nie ustawiono częstotliwości klatek',
+    "mode must be 'r', 'rb', 'w', or 'wb'":
+        "mode musi być jednym z: 'r', 'rb', 'w' albo 'wb'",
+    'not a WAVE file': 'to nie jest plik WAVE',
+    'not all parameters set': 'nie wszystkie parametry są ustawione',
+    'number of channels not set': 'nie ustawiono liczby kanałów',
+    'position not in range': 'pozycja poza zakresem',
+    'sample width not set': 'nie ustawiono szerokości próbki',
+    'sample width not specified': 'nie określono szerokości próbki',
+    'sampling rate not specified': 'nie określono częstotliwości próbkowania',
+    'unsupported compression type': 'nieobsługiwany typ kompresji',
+    'unsupported sample width for IEEE float format':
+        'nieobsługiwana szerokość próbki dla formatu zmiennoprzecinkowego IEEE',
+    'unsupported wave format': 'nieobsługiwany format wave',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

@@ -83,7 +83,7 @@ def py_scanstring(s, end, strict=True,
     while 1:
         chunk = _m(s, end)
         if chunk is None:
-            raise JSONDecodeError("Unterminated string starting at", s, begin)
+            raise JSONDecodeError("Niezamknięty tekst zaczynający się od", s, begin)
         end = chunk.end()
         content, terminator = chunk.groups()
         # Content is contains zero or more unescaped string characters
@@ -104,7 +104,7 @@ def py_scanstring(s, end, strict=True,
         try:
             esc = s[end]
         except BłądIndeksu:
-            raise JSONDecodeError("Unterminated string starting at",
+            raise JSONDecodeError("Niezamknięty tekst zaczynający się od",
                                   s, begin) from None
         # If not a unicode escape sequence, must be in the lookup table
         if esc != 'u':
@@ -162,7 +162,7 @@ def JSONObject(s_and_end, strict, scan_once, object_hook, object_pairs_hook,
             return pairs, end + 1
         elif nextchar != '"':
             raise JSONDecodeError(
-                "Expecting property name enclosed in double quotes", s, end)
+                "Oczekiwano nazwy właściwości ujętej w podwójne cudzysłowy", s, end)
     end += 1
     while True:
         key, end = scanstring(s, end, strict)
@@ -172,7 +172,7 @@ def JSONObject(s_and_end, strict, scan_once, object_hook, object_pairs_hook,
         if s[end:end + 1] != ':':
             end = _w(s, end).end()
             if s[end:end + 1] != ':':
-                raise JSONDecodeError("Expecting ':' delimiter", s, end)
+                raise JSONDecodeError("Oczekiwano separatora ':'", s, end)
         end += 1
 
         try:
@@ -186,7 +186,7 @@ def JSONObject(s_and_end, strict, scan_once, object_hook, object_pairs_hook,
         try:
             value, end = scan_once(s, end)
         except ZatrzymanieIteracji as err:
-            raise JSONDecodeError("Expecting value", s, err.value) from None
+            raise JSONDecodeError("Oczekiwano wartości", s, err.value) from None
         pairs_append((key, value))
         try:
             nextchar = s[end]
@@ -200,16 +200,16 @@ def JSONObject(s_and_end, strict, scan_once, object_hook, object_pairs_hook,
         if nextchar == '}':
             break
         elif nextchar != ',':
-            raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
+            raise JSONDecodeError("Oczekiwano separatora ','", s, end - 1)
         comma_idx = end - 1
         end = _w(s, end).end()
         nextchar = s[end:end + 1]
         end += 1
         if nextchar != '"':
             if nextchar == '}':
-                raise JSONDecodeError("Illegal trailing comma before end of object", s, comma_idx)
+                raise JSONDecodeError("Niedozwolony przecinek końcowy przed końcem obiektu", s, comma_idx)
             raise JSONDecodeError(
-                "Expecting property name enclosed in double quotes", s, end - 1)
+                "Oczekiwano nazwy właściwości ujętej w podwójne cudzysłowy", s, end - 1)
     if object_pairs_hook is not None:
         result = object_pairs_hook(pairs)
         return result, end
@@ -235,7 +235,7 @@ def JSONArray(s_and_end, scan_once, array_hook, _w=WHITESPACE.match, _ws=WHITESP
         try:
             value, end = scan_once(s, end)
         except ZatrzymanieIteracji as err:
-            raise JSONDecodeError("Expecting value", s, err.value) from None
+            raise JSONDecodeError("Oczekiwano wartości", s, err.value) from None
         _append(value)
         nextchar = s[end:end + 1]
         if nextchar in _ws:
@@ -245,7 +245,7 @@ def JSONArray(s_and_end, scan_once, array_hook, _w=WHITESPACE.match, _ws=WHITESP
         if nextchar == ']':
             break
         elif nextchar != ',':
-            raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
+            raise JSONDecodeError("Oczekiwano separatora ','", s, end - 1)
         comma_idx = end - 1
         try:
             if s[end] in _ws:
@@ -256,7 +256,7 @@ def JSONArray(s_and_end, scan_once, array_hook, _w=WHITESPACE.match, _ws=WHITESP
         except BłądIndeksu:
             pass
         if nextchar == ']':
-            raise JSONDecodeError("Illegal trailing comma before end of array", s, comma_idx)
+            raise JSONDecodeError("Niedozwolony przecinek końcowy przed końcem tablicy", s, comma_idx)
 
     if array_hook is not None:
         values = array_hook(values)
@@ -358,7 +358,7 @@ class JSONDecoder(obiekt):
         obj, end = self.raw_decode(s, idx=_w(s, 0).end())
         end = _w(s, end).end()
         if end != długość(s):
-            raise JSONDecodeError("Extra data", s, end)
+            raise JSONDecodeError("Dodatkowe dane", s, end)
         return obj
 
     def raw_decode(self, s, idx=0):
@@ -373,5 +373,5 @@ class JSONDecoder(obiekt):
         try:
             obj, end = self.scan_once(s, idx)
         except ZatrzymanieIteracji as err:
-            raise JSONDecodeError("Expecting value", s, err.value) from None
+            raise JSONDecodeError("Oczekiwano wartości", s, err.value) from None
         return obj, end

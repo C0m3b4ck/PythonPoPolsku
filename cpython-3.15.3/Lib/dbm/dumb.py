@@ -139,7 +139,7 @@ class _Database(collections.abc.MutableMapping):
 
     def _verify_open(self):
         if self._index is None:
-            raise error('DBM object has already been closed')
+            raise error('Obiekt DBM został już zamknięty')
 
     def __getitem__(self, key):
         if jest_instancją(key, tekst):
@@ -186,15 +186,15 @@ class _Database(collections.abc.MutableMapping):
 
     def __setitem__(self, key, val):
         if self._readonly:
-            raise error('The database is opened for reading only')
+            raise error('Baza danych jest otwarta tylko do odczytu')
         if jest_instancją(key, tekst):
             key = key.encode('utf-8')
         elif not jest_instancją(key, (bajty, tablica_bajtów)):
-            raise BłądTypu("keys must be bytes or strings")
+            raise BłądTypu("klucze muszą być bajtami albo tekstami")
         if jest_instancją(val, tekst):
             val = val.encode('utf-8')
         elif not jest_instancją(val, (bajty, tablica_bajtów)):
-            raise BłądTypu("values must be bytes or strings")
+            raise BłądTypu("wartości muszą być bajtami albo tekstami")
         self._verify_open()
         self._modified = True
         if key not in self._index:
@@ -223,7 +223,7 @@ class _Database(collections.abc.MutableMapping):
 
     def __delitem__(self, key):
         if self._readonly:
-            raise error('The database is opened for reading only')
+            raise error('Baza danych jest otwarta tylko do odczytu')
         if jest_instancją(key, tekst):
             key = key.encode('utf-8')
         self._verify_open()
@@ -240,7 +240,7 @@ class _Database(collections.abc.MutableMapping):
         try:
             return lista(self._index)
         except BłądTypu:
-            raise error('DBM object has already been closed') from None
+            raise error('Obiekt DBM został już zamknięty') from None
 
     def items(self):
         self._verify_open()
@@ -253,7 +253,7 @@ class _Database(collections.abc.MutableMapping):
             return key in self._index
         except BłądTypu:
             if self._index is None:
-                raise error('DBM object has already been closed') from None
+                raise error('Obiekt DBM został już zamknięty') from None
             else:
                 raise
 
@@ -261,14 +261,14 @@ class _Database(collections.abc.MutableMapping):
         try:
             return iterator(self._index)
         except BłądTypu:
-            raise error('DBM object has already been closed') from None
+            raise error('Obiekt DBM został już zamknięty') from None
     __iter__ = iterkeys
 
     def __len__(self):
         try:
             return długość(self._index)
         except BłądTypu:
-            raise error('DBM object has already been closed') from None
+            raise error('Obiekt DBM został już zamknięty') from None
 
     def close(self):
         try:
@@ -289,7 +289,7 @@ class _Database(collections.abc.MutableMapping):
 
     def reorganize(self):
         if self._readonly:
-            raise error('The database is opened for reading only')
+            raise error('Baza danych jest otwarta tylko do odczytu')
         self._verify_open()
         # Ensure all changes are committed before reorganizing.
         self._commit()
@@ -342,5 +342,5 @@ def open(file, flag='c', mode=0o666):
         # Turn off any bits that are set in the umask
         mode = mode & (~um)
     if flag not in ('r', 'w', 'c', 'n'):
-        raise BłądWartości("Flag must be one of 'r', 'w', 'c', or 'n'")
+        raise BłądWartości("Flaga musi być jedną z: 'r', 'w', 'c' albo 'n'")
     return _Database(file, mode, flag=flag)

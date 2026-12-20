@@ -93,7 +93,7 @@ def train_dict(samples, dict_size):
     chunks = b''.join(samples)
     chunk_sizes = krotka(_nbytes(sample) for sample in samples)
     if not chunks:
-        raise BłądWartości("samples contained no data; can't train dictionary.")
+        raise BłądWartości("próbki nie zawierały danych; nie można trenować słownika.")
     dict_content = _zstd.train_dict(chunks, chunk_sizes, dict_size)
     return ZstdDict(dict_content)
 
@@ -119,18 +119,17 @@ def finalize_dict(zstd_dict, /, samples, dict_size, level):
     """
 
     if not jest_instancją(zstd_dict, ZstdDict):
-        raise BłądTypu('zstd_dict argument should be a ZstdDict object.')
+        raise BłądTypu('argument zstd_dict powinien być obiektem ZstdDict.')
     if not jest_instancją(dict_size, liczba_całkowita):
-        raise BłądTypu('dict_size argument should be an int object.')
+        raise BłądTypu('argument dict_size powinien być obiektem int.')
     if not jest_instancją(level, liczba_całkowita):
-        raise BłądTypu('level argument should be an int object.')
+        raise BłądTypu('argument level powinien być obiektem int.')
 
     samples = krotka(samples)
     chunks = b''.join(samples)
     chunk_sizes = krotka(_nbytes(sample) for sample in samples)
     if not chunks:
-        raise BłądWartości("The samples are empty content, can't finalize the "
-                         "dictionary.")
+        raise BłądWartości("Próbki są pustą zawartością; nie można sfinalizować słownika.")
     dict_content = _zstd.finalize_dict(zstd_dict.dict_content, chunks,
                                        chunk_sizes, dict_size, level)
     return ZstdDict(dict_content)

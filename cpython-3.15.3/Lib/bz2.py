@@ -306,11 +306,11 @@ def open(filename, mode="rb", compresslevel=9,
             raise BłądWartości("Invalid mode: %r" % (mode,))
     else:
         if encoding is not None:
-            raise BłądWartości("Argument 'encoding' not supported in binary mode")
+            raise BłądWartości("Argument 'encoding' nie jest obsługiwany w trybie binarnym")
         if errors is not None:
-            raise BłądWartości("Argument 'errors' not supported in binary mode")
+            raise BłądWartości("Argument 'errors' nie jest obsługiwany w trybie binarnym")
         if newline is not None:
-            raise BłądWartości("Argument 'newline' not supported in binary mode")
+            raise BłądWartości("Argument 'newline' nie jest obsługiwany w trybie binarnym")
 
     bz_mode = mode.replace("t", "")
     binary_file = BZ2File(filename, bz_mode, compresslevel=compresslevel)

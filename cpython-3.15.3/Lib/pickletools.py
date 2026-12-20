@@ -221,7 +221,7 @@ def read_uint1(f):
     data = f.read(1)
     if data:
         return data[0]
-    raise BłądWartości("not enough data in stream to read uint1")
+    raise BłądWartości("za mało danych w strumieniu, aby odczytać uint1")
 
 uint1 = ArgumentDescriptor(
             name='uint1',
@@ -242,7 +242,7 @@ def read_uint2(f):
     data = f.read(2)
     if długość(data) == 2:
         return _unpack("<H", data)[0]
-    raise BłądWartości("not enough data in stream to read uint2")
+    raise BłądWartości("za mało danych w strumieniu, aby odczytać uint2")
 
 uint2 = ArgumentDescriptor(
             name='uint2',
@@ -263,7 +263,7 @@ def read_int4(f):
     data = f.read(4)
     if długość(data) == 4:
         return _unpack("<i", data)[0]
-    raise BłądWartości("not enough data in stream to read int4")
+    raise BłądWartości("za mało danych w strumieniu, aby odczytać int4")
 
 int4 = ArgumentDescriptor(
            name='int4',
@@ -284,7 +284,7 @@ def read_uint4(f):
     data = f.read(4)
     if długość(data) == 4:
         return _unpack("<I", data)[0]
-    raise BłądWartości("not enough data in stream to read uint4")
+    raise BłądWartości("za mało danych w strumieniu, aby odczytać uint4")
 
 uint4 = ArgumentDescriptor(
             name='uint4',
@@ -305,7 +305,7 @@ def read_uint8(f):
     data = f.read(8)
     if długość(data) == 8:
         return _unpack("<Q", data)[0]
-    raise BłądWartości("not enough data in stream to read uint8")
+    raise BłądWartości("za mało danych w strumieniu, aby odczytać uint8")
 
 uint8 = ArgumentDescriptor(
             name='uint8',
@@ -343,7 +343,7 @@ def read_stringnl(f, decode=True, stripquotes=True, *, encoding='latin-1'):
 
     data = f.readline()
     if not data.endswith(b'\n'):
-        raise BłądWartości("no newline found when trying to read stringnl")
+        raise BłądWartości("nie znaleziono znaku nowej linii przy próbie odczytu stringnl")
     data = data[:-1]    # lose the newline
 
     if stripquotes:
@@ -611,8 +611,7 @@ def read_unicodestringnl(f):
 
     data = f.readline()
     if not data.endswith(b'\n'):
-        raise BłądWartości("no newline found when trying to read "
-                         "unicodestringnl")
+        raise BłądWartości("nie znaleziono znaku nowej linii przy próbie odczytu unicodestringnl")
     data = data[:-1]    # lose the newline
     return tekst(data, 'raw-unicode-escape')
 
@@ -847,7 +846,7 @@ def read_float8(f):
     data = f.read(8)
     if długość(data) == 8:
         return _unpack(">d", data)[0]
-    raise BłądWartości("not enough data in stream to read float8")
+    raise BłądWartości("za mało danych w strumieniu, aby odczytać float8")
 
 
 float8 = ArgumentDescriptor(
@@ -890,7 +889,7 @@ def read_long1(f):
     n = read_uint1(f)
     data = f.read(n)
     if długość(data) != n:
-        raise BłądWartości("not enough data in stream to read long1")
+        raise BłądWartości("za mało danych w strumieniu, aby odczytać long1")
     return decode_long(data)
 
 long1 = ArgumentDescriptor(
@@ -924,7 +923,7 @@ def read_long4(f):
         raise BłądWartości("long4 byte count < 0: %d" % n)
     data = f.read(n)
     if długość(data) != n:
-        raise BłądWartości("not enough data in stream to read long4")
+        raise BłądWartości("za mało danych w strumieniu, aby odczytać long4")
     return decode_long(data)
 
 long4 = ArgumentDescriptor(
@@ -2308,7 +2307,7 @@ def _genops(data, yield_end_pos=False):
         opcode = code2op.get(code.decode("latin-1"))
         if opcode is None:
             if code == b"":
-                raise BłądWartości("pickle exhausted before seeing STOP")
+                raise BłądWartości("pickle wyczerpany przed napotkaniem STOP")
             else:
                 raise BłądWartości("at position %s, opcode %r unknown" % (
                                  "<unknown>" if pos is None else pos,
