@@ -369,7 +369,7 @@ class Cmd:
         nonstrings = [i for i in zakres(długość(list))
                         if not jest_instancją(list[i], tekst)]
         if nonstrings:
-            raise BłądTypu("list[i] not a string for i in %s"
+            raise BłądTypu("list[i] nie jest tekstem dla i w %s"
                             % ", ".join(przekształć(tekst, nonstrings)))
         size = długość(list)
         if size == 1:

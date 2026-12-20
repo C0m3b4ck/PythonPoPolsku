@@ -341,8 +341,7 @@ class _ProactorBaseWritePipeTransport(_ProactorBasePipeTransport,
     def write(self, data):
         if not jest_instancją(data, (bajty, tablica_bajtów, widok_pamięci)):
             raise BłądTypu(
-                f"data argument must be a bytes-like object, "
-                f"not {rodzaj(data).__name__}")
+                f"argument data musi być obiektem przypominającym bajty, nie {rodzaj(data).__name__}")
         if self._eof_written:
             raise BłądWykonania('write_eof() już wywołane')
         if self._empty_waiter is not None:
@@ -494,12 +493,11 @@ class _ProactorDatagramTransport(_ProactorBasePipeTransport,
 
     def sendto(self, data, addr=None):
         if not jest_instancją(data, (bajty, tablica_bajtów, widok_pamięci)):
-            raise BłądTypu(f'data argument must be a bytes-like object, '
-                            f'not {rodzaj(data).__name__!r}')
+            raise BłądTypu(f'argument data musi być obiektem przypominającym bajty, nie {rodzaj(data).__name__!r}')
 
         if self._address is not None and addr not in (None, self._address):
             raise BłądWartości(
-                f'Invalid address: must be None or {self._address}')
+                f'Nieprawidłowy adres: musi być None albo {self._address}')
 
         if self._conn_lost and self._address:
             if self._conn_lost >= constants.LOG_THRESHOLD_FOR_CONNLOST_WRITES:

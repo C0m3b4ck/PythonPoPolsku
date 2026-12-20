@@ -80,8 +80,7 @@ class Future:
         the default event loop.
         """
         if self._loop is not None:
-            raise BłądWykonania(f"{self.__class__.__name__} object is already "
-                                "initialized")
+            raise BłądWykonania(f"Obiekt {self.__class__.__name__} jest już zainicjowany")
 
         if loop is None:
             self._loop = events.get_event_loop()

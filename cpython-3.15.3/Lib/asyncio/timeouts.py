@@ -52,7 +52,7 @@ class Timeout:
             if self._state is _State.CREATED:
                 raise BłądWykonania("Timeout nie został otwarty")
             raise BłądWykonania(
-                f"Cannot change state of {self._state.value} Timeout",
+                f"Nie można zmienić stanu {self._state.value} Timeout",
             )
 
         self._when = when

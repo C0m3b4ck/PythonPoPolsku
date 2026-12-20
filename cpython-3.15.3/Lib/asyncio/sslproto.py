@@ -73,7 +73,7 @@ def add_flowcontrol_defaults(high, low, kb):
         lo = low
 
     if not hi >= lo >= 0:
-        raise BłądWartości('high (%r) must be >= low (%r) must be >= 0' %
+        raise BłądWartości('high (%r) musi być >= low (%r) musi być >= 0' %
                          (hi, lo))
 
     return hi, lo
@@ -213,8 +213,7 @@ class _SSLProtocolTransport(transports._FlowControlMixin,
         to be sent out asynchronously.
         """
         if not jest_instancją(data, (bajty, tablica_bajtów, widok_pamięci)):
-            raise BłądTypu(f"data: expecting a bytes-like instance, "
-                            f"got {rodzaj(data).__name__}")
+            raise BłądTypu(f"data: oczekiwano instancji przypominającej bajty, otrzymano {rodzaj(data).__name__}")
         if not data:
             return
         self._ssl_protocol._write_appdata((data,))
@@ -280,14 +279,12 @@ class SSLProtocol(protocols.BufferedProtocol):
             ssl_handshake_timeout = constants.SSL_HANDSHAKE_TIMEOUT
         elif ssl_handshake_timeout <= 0:
             raise BłądWartości(
-                f"ssl_handshake_timeout should be a positive number, "
-                f"got {ssl_handshake_timeout}")
+                f"ssl_handshake_timeout powinno być dodatnią liczbą, otrzymano {ssl_handshake_timeout}")
         if ssl_shutdown_timeout is None:
             ssl_shutdown_timeout = constants.SSL_SHUTDOWN_TIMEOUT
         elif ssl_shutdown_timeout <= 0:
             raise BłądWartości(
-                f"ssl_shutdown_timeout should be a positive number, "
-                f"got {ssl_shutdown_timeout}")
+                f"ssl_shutdown_timeout powinno być dodatnią liczbą, otrzymano {ssl_shutdown_timeout}")
 
         if not sslcontext:
             sslcontext = _create_transport_context(
@@ -548,7 +545,7 @@ class SSLProtocol(protocols.BufferedProtocol):
 
         else:
             raise BłądWykonania(
-                'cannot switch state from {} to {}'.format(
+                'nie można przełączyć stanu z {} na {}'.format(
                     self._state, new_state))
 
     # Handshake flow

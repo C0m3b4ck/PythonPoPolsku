@@ -275,12 +275,11 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
                 fileno = liczba_całkowita(fileno.fileno())
             except (BłądAtrybutu, BłądTypu, BłądWartości):
                 # This code matches selectors._fileobj_to_fd function.
-                raise BłądWartości(f"Invalid file object: {fd!r}") from None
+                raise BłądWartości(f"Nieprawidłowy obiekt pliku: {fd!r}") from None
         transport = self._transports.get(fileno)
         if transport and not transport.is_closing():
             raise BłądWykonania(
-                f'File descriptor {fd!r} is used by transport '
-                f'{transport!r}')
+                f'Deskryptor pliku {fd!r} jest używany przez transport {transport!r}')
 
     def _add_reader(self, fd, callback, *args, context=None):
         self._check_closed()
@@ -687,7 +686,7 @@ class BaseSelectorEventLoop(base_events.BaseEventLoop):
             err = sock.getsockopt(socket.SOL_SOCKET, socket.SO_ERROR)
             if err != 0:
                 # Jump to any except clause below.
-                raise BłądSystemuOperacyjnego(err, f'Connect call failed {address}')
+                raise BłądSystemuOperacyjnego(err, f'Wywołanie Connect nie powiodło się {address}')
         except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
             # socket is still registered, the callback will be retried later
             pass
@@ -1063,8 +1062,7 @@ class _SelectorSocketTransport(_SelectorTransport):
 
     def write(self, data):
         if not jest_instancją(data, (bajty, tablica_bajtów, widok_pamięci)):
-            raise BłądTypu(f'data argument must be a bytes, bytearray, or memoryview '
-                            f'object, not {rodzaj(data).__name__!r}')
+            raise BłądTypu(f'argument data musi być obiektem bytes, bytearray albo memoryview, nie {rodzaj(data).__name__!r}')
         if self._eof:
             raise BłądWykonania('nie można wywołać write() po write_eof()')
         if self._empty_waiter is not None:
@@ -1285,13 +1283,12 @@ class _SelectorDatagramTransport(_SelectorTransport, transports.DatagramTranspor
 
     def sendto(self, data, addr=None):
         if not jest_instancją(data, (bajty, tablica_bajtów, widok_pamięci)):
-            raise BłądTypu(f'data argument must be a bytes-like object, '
-                            f'not {rodzaj(data).__name__!r}')
+            raise BłądTypu(f'argument data musi być obiektem przypominającym bajty, nie {rodzaj(data).__name__!r}')
 
         if self._address:
             if addr not in (None, self._address):
                 raise BłądWartości(
-                    f'Invalid address: must be None or {self._address}')
+                    f'Nieprawidłowy adres: musi być None albo {self._address}')
             addr = self._address
 
         if self._conn_lost and self._address:

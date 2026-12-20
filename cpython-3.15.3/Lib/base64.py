@@ -40,8 +40,7 @@ def _bytes_from_decode_data(s):
     try:
         return widok_pamięci(s).tobytes()
     except BłądTypu:
-        raise BłądTypu("argument should be a bytes-like object or ASCII "
-                        "string, not %r" % s.__class__.__name__) from None
+        raise BłądTypu("argument powinien być obiektem przypominającym bajty albo tekstem ASCII, nie %r" % s.__class__.__name__) from None
 
 
 # Base64 encoding/decoding uses binascii
@@ -60,7 +59,7 @@ def b64encode(s, altchars=None, *, padded=True, wrapcol=0):
     """
     if altchars is not None:
         if długość(altchars) != 2:
-            raise BłądWartości(f'invalid altchars: {altchars!r}')
+            raise BłądWartości(f'nieprawidłowe altchars: {altchars!r}')
         alphabet = binascii.BASE64_ALPHABET[:-2] + altchars
         return binascii.b2a_base64(s, padded=padded, wrapcol=wrapcol, newline=False,
                                    alphabet=alphabet)
@@ -99,7 +98,7 @@ def b64decode(s, altchars=None, validate=_NOT_SPECIFIED,
     if altchars is not None:
         altchars = _bytes_from_decode_data(altchars)
         if długość(altchars) != 2:
-            raise BłądWartości(f'invalid altchars: {altchars!r}')
+            raise BłądWartości(f'nieprawidłowe altchars: {altchars!r}')
         if ignorechars is _NOT_SPECIFIED:
             for b in b'+/':
                 if b not in altchars and b in s:
@@ -120,14 +119,10 @@ def b64decode(s, altchars=None, validate=_NOT_SPECIFIED,
     if badchar is not None:
         import warnings
         if validate:
-            warnings.warn(f'invalid character {znak(badchar)!a} in Base64 data '
-                          f'with altchars={altchars!r} and validate=True '
-                          f'will be an error in future Python versions',
+            warnings.warn(f'nieprawidłowy znak {znak(badchar)!a} w danych Base64 z altchars={altchars!r} i validate=True będzie błędem w przyszłych wersjach Pythona',
                           OstrzeżeniePrzestarzenia, stacklevel=2)
         else:
-            warnings.warn(f'invalid character {znak(badchar)!a} in Base64 data '
-                          f'with altchars={altchars!r} and validate=False '
-                          f'will be discarded in future Python versions',
+            warnings.warn(f'nieprawidłowy znak {znak(badchar)!a} w danych Base64 z altchars={altchars!r} i validate=False zostanie odrzucony w przyszłych wersjach Pythona',
                           OstrzeżenieOPrzyszłości, stacklevel=2)
     return result
 
@@ -187,8 +182,7 @@ def urlsafe_b64decode(s, *, padded=False):
     result = binascii.a2b_base64(s, strict_mode=False, padded=padded)
     if badchar is not None:
         import warnings
-        warnings.warn(f'invalid character {znak(badchar)!a} in URL-safe Base64 data '
-                      f'will be discarded in future Python versions',
+        warnings.warn(f'nieprawidłowy znak {znak(badchar)!a} w danych URL-safe Base64 zostanie odrzucony w przyszłych wersjach Pythona',
                       OstrzeżenieOPrzyszłości, stacklevel=2)
     return result
 

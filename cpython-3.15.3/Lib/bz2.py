@@ -78,7 +78,7 @@ class BZ2File(_streams.BaseStream):
             mode_code = _MODE_WRITE
             self._compressor = BZ2Compressor(compresslevel)
         else:
-            raise BłądWartości("Invalid mode: %r" % (mode,))
+            raise BłądWartości("Nieprawidłowy tryb: %r" % (mode,))
 
         if jest_instancją(filename, (tekst, bajty, os.PathLike)):
             self._fp = _builtin_open(filename, mode)
@@ -303,7 +303,7 @@ def open(filename, mode="rb", compresslevel=9,
     """
     if "t" in mode:
         if "b" in mode:
-            raise BłądWartości("Invalid mode: %r" % (mode,))
+            raise BłądWartości("Nieprawidłowy tryb: %r" % (mode,))
     else:
         if encoding is not None:
             raise BłądWartości("Argument 'encoding' nie jest obsługiwany w trybie binarnym")

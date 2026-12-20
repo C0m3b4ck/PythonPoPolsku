@@ -56,13 +56,13 @@ class TaskGroup:
     async def __aenter__(self):
         if self._entered:
             raise BłądWykonania(
-                f"TaskGroup {self!r} has already been entered")
+                f"TaskGroup {self!r} został już otwarty")
         if self._loop is None:
             self._loop = events.get_running_loop()
         self._parent_task = tasks.current_task(self._loop)
         if self._parent_task is None:
             raise BłądWykonania(
-                f'TaskGroup {self!r} cannot determine the parent task')
+                f'TaskGroup {self!r} nie może określić zadania nadrzędnego')
         self._entered = True
         if self._cancel_on_enter:
             self.cancel()
@@ -210,13 +210,13 @@ class TaskGroup:
         """
         if not self._entered:
             coro.close()
-            raise BłądWykonania(f"TaskGroup {self!r} has not been entered")
+            raise BłądWykonania(f"TaskGroup {self!r} nie został otwarty")
         if self._exiting and not self._tasks:
             coro.close()
-            raise BłądWykonania(f"TaskGroup {self!r} is finished")
+            raise BłądWykonania(f"TaskGroup {self!r} jest zakończony")
         if self._aborting:
             coro.close()
-            raise BłądWykonania(f"TaskGroup {self!r} is shutting down")
+            raise BłądWykonania(f"TaskGroup {self!r} jest zamykany")
         task = self._loop.create_task(coro, **kwargs)
 
         futures.future_add_to_awaited_by(task, self._parent_task)

@@ -117,7 +117,7 @@ class PipeHandle:
 
     def __del__(self, _warn=warnings.warn):
         if self._handle is not None:
-            _warn(f"unclosed {self!r}", OstrzeżenieZasobów, source=self)
+            _warn(f"niezamknięty {self!r}", OstrzeżenieZasobów, source=self)
             self.close()
 
     def __enter__(self):

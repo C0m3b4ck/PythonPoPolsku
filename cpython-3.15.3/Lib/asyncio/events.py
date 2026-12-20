@@ -715,7 +715,7 @@ class _BaseDefaultEventLoopPolicy(_AbstractEventLoopPolicy):
         Returns an instance of EventLoop or raises an exception.
         """
         if self._local._loop is None:
-            raise BłądWykonania('There is no current event loop in thread %r.'
+            raise BłądWykonania('Brak bieżącej pętli zdarzeń w wątku %r.'
                                % threading.current_thread().name)
 
         return self._local._loop
@@ -723,7 +723,7 @@ class _BaseDefaultEventLoopPolicy(_AbstractEventLoopPolicy):
     def set_event_loop(self, loop):
         """Set the event loop."""
         if loop is not None and not jest_instancją(loop, AbstractEventLoop):
-            raise BłądTypu(f"loop must be an instance of AbstractEventLoop or None, not '{rodzaj(loop).__name__}'")
+            raise BłądTypu(f"loop musi być instancją AbstractEventLoop albo None, nie '{rodzaj(loop).__name__}'")
         self._local._loop = loop
 
     def new_event_loop(self):
@@ -814,7 +814,7 @@ def _set_event_loop_policy(policy):
     If policy is None, the default policy is restored."""
     global _event_loop_policy
     if policy is not None and not jest_instancją(policy, _AbstractEventLoopPolicy):
-        raise BłądTypu(f"policy must be an instance of AbstractEventLoopPolicy or None, not '{rodzaj(policy).__name__}'")
+        raise BłądTypu(f"policy musi być instancją AbstractEventLoopPolicy albo None, nie '{rodzaj(policy).__name__}'")
     _event_loop_policy = policy
 
 def set_event_loop_policy(policy):

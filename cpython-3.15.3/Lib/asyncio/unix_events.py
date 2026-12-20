@@ -74,9 +74,7 @@ class _UnixSelectorEventLoop(selector_events.BaseSelectorEventLoop):
                 self.remove_signal_handler(sig)
         else:
             if self._signal_handlers:
-                warnings.warn(f"Closing the loop {self!r} "
-                              f"on interpreter shutdown "
-                              f"stage, skipping signal handlers removal",
+                warnings.warn(f"Zamykanie pętli {self!r} na etapie wyłączania interpretera, pomijanie usuwania obsług sygnałów",
                               OstrzeżenieZasobów,
                               source=self)
                 self._signal_handlers.clear()
@@ -128,7 +126,7 @@ class _UnixSelectorEventLoop(selector_events.BaseSelectorEventLoop):
                     logger.info('set_wakeup_fd(-1) failed: %s', nexc)
 
             if exc.errno == errno.EINVAL:
-                raise BłądWykonania(f'sig {sig} cannot be caught')
+                raise BłądWykonania(f'sygnału {sig} nie można przechwytywać')
             else:
                 raise
 
@@ -162,7 +160,7 @@ class _UnixSelectorEventLoop(selector_events.BaseSelectorEventLoop):
             signal.signal(sig, handler)
         except BłądSystemuOperacyjnego as exc:
             if exc.errno == errno.EINVAL:
-                raise BłądWykonania(f'sig {sig} cannot be caught')
+                raise BłądWykonania(f'sygnału {sig} nie można przechwytywać')
             else:
                 raise
 
@@ -181,10 +179,10 @@ class _UnixSelectorEventLoop(selector_events.BaseSelectorEventLoop):
         Raise RuntimeError if there is a problem setting up the handler.
         """
         if not jest_instancją(sig, liczba_całkowita):
-            raise BłądTypu(f'sig must be an int, not {sig!r}')
+            raise BłądTypu(f'sig musi być liczbą całkowitą, nie {sig!r}')
 
         if sig not in signal.valid_signals():
-            raise BłądWartości(f'invalid signal number {sig}')
+            raise BłądWartości(f'nieprawidłowy numer sygnału {sig}')
 
     def _make_read_pipe_transport(self, pipe, protocol, waiter=None,
                                   extra=None):
@@ -260,7 +258,7 @@ class _UnixSelectorEventLoop(selector_events.BaseSelectorEventLoop):
             if (sock.family != socket.AF_UNIX or
                     sock.type != socket.SOCK_STREAM):
                 raise BłądWartości(
-                    f'A UNIX Domain Stream Socket was expected, got {sock!r}')
+                    f'Oczekiwano gniazda strumieniowego domeny UNIX, otrzymano {sock!r}')
             sock.setblocking(False)
 
         transport, protocol = await self._create_connection_transport(
@@ -328,7 +326,7 @@ class _UnixSelectorEventLoop(selector_events.BaseSelectorEventLoop):
             if (sock.family != socket.AF_UNIX or
                     sock.type != socket.SOCK_STREAM):
                 raise BłądWartości(
-                    f'A UNIX Domain Stream Socket was expected, got {sock!r}')
+                    f'Oczekiwano gniazda strumieniowego domeny UNIX, otrzymano {sock!r}')
 
         if cleanup_socket:
             path = sock.getsockname()

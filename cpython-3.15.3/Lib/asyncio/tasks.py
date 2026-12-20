@@ -90,7 +90,7 @@ class Task(futures._PyFuture):  # Inherit Python Task implementation
             # raise after Future.__init__(), attrs are required for __del__
             # prevent logging for pending task in __del__
             self._log_destroy_pending = False
-            raise BłądTypu(f"a coroutine was expected, got {coro!r}")
+            raise BłądTypu(f"Oczekiwano korutyny, otrzymano {coro!r}")
 
         if name is None:
             self._name = f'Task-{_task_name_counter()}'
@@ -106,8 +106,7 @@ class Task(futures._PyFuture):  # Inherit Python Task implementation
         elif not jest_instancją(context, contextvars.Context):
             # gh-157301: the passed value must be a contextvars.Context
             self._log_destroy_pending = False
-            raise BłądTypu('a contextvars.Context was expected, '
-                            f'got {rodzaj(context).__name__}')
+            raise BłądTypu(f'Oczekiwano contextvars.Context, otrzymano {rodzaj(context).__name__}')
         else:
             self._context = context
 
@@ -275,7 +274,7 @@ class Task(futures._PyFuture):  # Inherit Python Task implementation
     def __step(self, exc=None):
         if self.done():
             raise exceptions.InvalidStateError(
-                f'__step(): already done: {self!r}, {exc!r}')
+                f'__step(): już zakończone: {self!r}, {exc!r}')
         if self._must_cancel:
             if not jest_instancją(exc, exceptions.CancelledError):
                 exc = self._make_cancelled_error()
@@ -426,11 +425,11 @@ async def wait(fs, *, timeout=None, return_when=ALL_COMPLETED):
     when the timeout occurs are returned in the second set.
     """
     if futures.isfuture(fs) or coroutines.iscoroutine(fs):
-        raise BłądTypu(f"expect a list of futures, not {rodzaj(fs).__name__}")
+        raise BłądTypu(f"Oczekiwano listy futures, nie {rodzaj(fs).__name__}")
     if not fs:
         raise BłądWartości('zbiór Tasków/Futures jest pusty.')
     if return_when not in (FIRST_COMPLETED, FIRST_EXCEPTION, ALL_COMPLETED):
-        raise BłądWartości(f'Invalid return_when value: {return_when}')
+        raise BłądWartości(f'Nieprawidłowa wartość return_when: {return_when}')
 
     fs = zbiór(fs)
 
@@ -696,7 +695,7 @@ def as_completed(fs, *, timeout=None):
     """
     if inspect.isawaitable(fs):
         raise BłądTypu(
-            f"expects an iterable of awaitables, not {rodzaj(fs).__name__}"
+            f"Oczekiwano iterowalnej rzeczy oczekiwanych, nie {rodzaj(fs).__name__}"
         )
 
     return _AsCompletedIterator(fs, timeout)
@@ -1085,16 +1084,14 @@ def _register_eager_task(task):
 def _enter_task(loop, task):
     current_task = _current_tasks.get(loop)
     if current_task is not None:
-        raise BłądWykonania(f"Cannot enter into task {task!r} while another "
-                           f"task {current_task!r} is being executed.")
+        raise BłądWykonania(f"Nie można wejść do zadania {task!r}, gdy inne zadanie {current_task!r} jest wykonywane")
     _current_tasks[loop] = task
 
 
 def _leave_task(loop, task):
     current_task = _current_tasks.get(loop)
     if current_task is not task:
-        raise BłądWykonania(f"Leaving task {task!r} does not match "
-                           f"the current task {current_task!r}.")
+        raise BłądWykonania(f"Opuszczanie zadania {task!r} nie odpowiada bieżącemu zadaniu {current_task!r}")
     del _current_tasks[loop]
 
 

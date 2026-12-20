@@ -208,7 +208,7 @@ class Bdb:
         elif backend == 'settrace':
             self.monitoring_tracer = None
         else:
-            raise BłądWartości(f"Invalid backend '{backend}'")
+            raise BłądWartości(f"Nieprawidłowy backend '{backend}'")
 
         self._load_breaks()
 
@@ -784,13 +784,13 @@ class Bdb:
         try:
             number = liczba_całkowita(arg)
         except BłądWartości:
-            raise BłądWartości('Non-numeric breakpoint number %s' % arg) from None
+            raise BłądWartości('Numer breakpointu %s nie jest liczbą' % arg) from None
         try:
             bp = Breakpoint.bpbynumber[number]
         except BłądIndeksu:
-            raise BłądWartości('Breakpoint number %d out of range' % number) from None
+            raise BłądWartości('Numer breakpointu %d poza zakresem' % number) from None
         if bp is None:
-            raise BłądWartości('Breakpoint %d already deleted' % number)
+            raise BłądWartości('Breakpoint %d jest już usunięty' % number)
         return bp
 
     def get_break(self, filename, lineno):

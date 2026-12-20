@@ -418,7 +418,7 @@ class StreamWriter:
                 warnings.warn("loop is closed", OstrzeżenieZasobów)
             else:
                 self.close()
-                warnings.warn(f"unclosed {self!r}", OstrzeżenieZasobów)
+                warnings.warn(f"niezamknięty {self!r}", OstrzeżenieZasobów)
 
 class StreamReader:
 
@@ -538,8 +538,7 @@ class StreamReader:
         # which coroutine would get the next data.
         if self._waiter is not None:
             raise BłądWykonania(
-                f'{func_name}() called while another coroutine is '
-                f'already waiting for incoming data')
+                f'{func_name}() wywołano, gdy inna korutyna już oczekiwała na przychodzące dane')
 
         assert not self._eof, '_wait_for_data after EOF'
 

@@ -375,9 +375,9 @@ class Server(events.AbstractServer):
     async def serve_forever(self):
         if self._serving_forever_fut is not None:
             raise BłądWykonania(
-                f'server {self!r} is already being awaited on serve_forever()')
+                f'serwer {self!r} jest już oczekiwany przez serve_forever()')
         if self._sockets is None:
-            raise BłądWykonania(f'server {self!r} is closed')
+            raise BłądWykonania(f'serwer {self!r} jest zamknięty')
 
         self._start_serving()
         self._serving_forever_fut = self._loop.create_future()
@@ -570,8 +570,7 @@ class BaseEventLoop(events.AbstractEventLoop):
     def _asyncgen_firstiter_hook(self, agen):
         if self._asyncgens_shutdown_called:
             warnings.warn(
-                f"asynchronous generator {agen!r} was scheduled after "
-                f"loop.shutdown_asyncgens() call",
+                f"generator asynchroniczny {agen!r} został zaplanowany po wywołaniu loop.shutdown_asyncgens()",
                 OstrzeżenieZasobów, source=self)
 
         self._asyncgens.add(agen)
@@ -618,8 +617,7 @@ class BaseEventLoop(events.AbstractEventLoop):
             async with timeouts.timeout(timeout):
                 await future
         except PrzekroczonoCzas:
-            warnings.warn("The executor did not finishing joining "
-                          f"its threads within {timeout} seconds.",
+            warnings.warn(f"Wykonawca nie zakończył dołączania swoich wątków w ciągu {timeout} sekund",
                           OstrzeżenieWykonania, stacklevel=2)
             self._default_executor.shutdown(wait=False)
         else:
@@ -846,11 +844,10 @@ class BaseEventLoop(events.AbstractEventLoop):
         if (coroutines.iscoroutine(callback) or
                 coroutines._iscoroutinefunction(callback)):
             raise BłądTypu(
-                f"coroutines cannot be used with {method}()")
+                f"korutyn nie można używać z {method}()")
         if not wywoływalny(callback):
             raise BłądTypu(
-                f'a callable object was expected by {method}(), '
-                f'got {callback!r}')
+                f'{method}() oczekiwał wywoływalnego obiektu, otrzymano {callback!r}')
 
     def _call_soon(self, callback, args, context):
         handle = events.Handle(callback, args, self, context)
@@ -967,8 +964,7 @@ class BaseEventLoop(events.AbstractEventLoop):
         # NB: sendfile syscall is not supported for SSL sockets and
         # non-mmap files even if sendfile is supported by OS
         raise exceptions.SendfileNotAvailableError(
-            f"syscall sendfile is not available for socket {sock!r} "
-            f"and file {file!r} combination")
+            f"systemowe wywołanie sendfile nie jest dostępne dla kombinacji gniazda {sock!r} i pliku {file!r}")
 
     async def _sock_sendfile_fallback(self, sock, file, offset, count):
         if ma_atrybut(file, 'seek'):
@@ -1004,17 +1000,17 @@ class BaseEventLoop(events.AbstractEventLoop):
         if count is not None:
             if not jest_instancją(count, liczba_całkowita):
                 raise BłądTypu(
-                    "count must be a positive integer (got {!r})".format(count))
+                    "count musi być dodatnią liczbą całkowitą (otrzymano {!r})".format(count))
             if count <= 0:
                 raise BłądWartości(
-                    "count must be a positive integer (got {!r})".format(count))
+                    "count musi być dodatnią liczbą całkowitą (otrzymano {!r})".format(count))
         if not jest_instancją(offset, liczba_całkowita):
             raise BłądTypu(
-                "offset must be a non-negative integer (got {!r})".format(
+                "offset musi być nieujemną liczbą całkowitą (otrzymano {!r})".format(
                     offset))
         if offset < 0:
             raise BłądWartości(
-                "offset must be a non-negative integer (got {!r})".format(
+                "offset musi być nieujemną liczbą całkowitą (otrzymano {!r})".format(
                     offset))
 
     async def _connect_sock(self, exceptions, addr_info, local_addr_infos=None):
@@ -1046,7 +1042,7 @@ class BaseEventLoop(events.AbstractEventLoop):
                         if my_exceptions:
                             raise my_exceptions.pop()
                         else:
-                            raise BłądSystemuOperacyjnego(f"no matching local address with {family=} found")
+                            raise BłądSystemuOperacyjnego(f"nie znaleziono pasującego adresu lokalnego z {family=}")
                 await self.sock_connect(sock, address)
                 return sock
             except BłądSystemuOperacyjnego as exc:
@@ -1180,7 +1176,7 @@ class BaseEventLoop(events.AbstractEventLoop):
                             raise exceptions[0]
                         # Raise a combined exception so the user can see all
                         # the various error messages.
-                        raise BłądSystemuOperacyjnego('Multiple exceptions: {}'.format(
+                        raise BłądSystemuOperacyjnego('Wiele wyjątków: {}'.format(
                             ', '.join(tekst(exc) for exc in exceptions)))
                     else:
                         # No exceptions were collected, raise a timeout error
@@ -1200,7 +1196,7 @@ class BaseEventLoop(events.AbstractEventLoop):
                 # Disallowing AF_UNIX in this method, breaks backwards
                 # compatibility.
                 raise BłądWartości(
-                    f'A Stream Socket was expected, got {sock!r}')
+                    f'Oczekiwano gniazda strumieniowego, otrzymano {sock!r}')
 
         transport, protocol = await self._create_connection_transport(
             sock, protocol_factory, ssl, server_hostname,
@@ -1280,7 +1276,7 @@ class BaseEventLoop(events.AbstractEventLoop):
                        constants._SendfileMode.UNSUPPORTED)
         if mode is constants._SendfileMode.UNSUPPORTED:
             raise BłądWykonania(
-                f"sendfile is not supported for transport {transport!r}")
+                f"sendfile nie jest obsługiwany dla transportu {transport!r}")
         if mode is constants._SendfileMode.TRY_NATIVE:
             try:
                 return await self._sendfile_native(transport, file,
@@ -1291,8 +1287,7 @@ class BaseEventLoop(events.AbstractEventLoop):
 
         if not fallback:
             raise BłądWykonania(
-                f"fallback is disabled and native sendfile is not "
-                f"supported for transport {transport!r}")
+                f"fallback jest wyłączony i natywny sendfile nie jest obsługiwany dla transportu {transport!r}")
         return await self._sendfile_fallback(transport, file,
                                              offset, count)
 
@@ -1340,12 +1335,11 @@ class BaseEventLoop(events.AbstractEventLoop):
 
         if not jest_instancją(sslcontext, ssl.SSLContext):
             raise BłądTypu(
-                f'sslcontext is expected to be an instance of ssl.SSLContext, '
-                f'got {sslcontext!r}')
+                f'Oczekiwano, że sslcontext będzie instancją ssl.SSLContext, otrzymano {sslcontext!r}')
 
         if not pobierz_atrybut(transport, '_start_tls_compatible', False):
             raise BłądTypu(
-                f'transport {transport!r} is not supported by start_tls()')
+                f'transport {transport!r} nie jest obsługiwany przez start_tls()')
 
         waiter = self.create_future()
         ssl_protocol = sslproto.SSLProtocol(
@@ -1394,7 +1388,7 @@ class BaseEventLoop(events.AbstractEventLoop):
         if sock is not None:
             if sock.type == socket.SOCK_STREAM:
                 raise BłądWartości(
-                    f'A datagram socket was expected, got {sock!r}')
+                    f'Oczekiwano gniazda datagramowego, otrzymano {sock!r}')
             if (local_addr or remote_addr or
                     family or proto or flags or
                     reuse_port or allow_broadcast):
@@ -1405,8 +1399,7 @@ class BaseEventLoop(events.AbstractEventLoop):
                             allow_broadcast=allow_broadcast)
                 problems = ', '.join(f'{k}={v}' for k, v in opts.items() if v)
                 raise BłądWartości(
-                    f'socket modifier keyword arguments can not be used '
-                    f'when sock is specified. ({problems})')
+                    f'argumentów nazwanych modyfikatorów gniazda nie można użyć, gdy podano sock. ({problems})')
             sock.setblocking(False)
             r_addr = None
         else:
@@ -1536,7 +1529,7 @@ class BaseEventLoop(events.AbstractEventLoop):
                                             type=socket.SOCK_STREAM,
                                             flags=flags, loop=self)
         if not infos:
-            raise BłądSystemuOperacyjnego(f'getaddrinfo({host!r}) returned empty list')
+            raise BłądSystemuOperacyjnego(f'getaddrinfo({host!r}) zwrócił pustą listę')
         return infos
 
     async def create_server(
@@ -1653,7 +1646,7 @@ class BaseEventLoop(events.AbstractEventLoop):
                         raise BłądSystemuOperacyjnego(err.errno, msg) from None
 
                 if not sockets:
-                    raise BłądSystemuOperacyjnego('could not bind on any address out of %r'
+                    raise BłądSystemuOperacyjnego('nie można podpiąć do żadnego adresu z %r'
                                   % ([info[4] for info in infos],))
 
                 completed = True
@@ -1665,7 +1658,7 @@ class BaseEventLoop(events.AbstractEventLoop):
             if sock is None:
                 raise BłądWartości('nie określono ani host/port, ani sock')
             if sock.type != socket.SOCK_STREAM:
-                raise BłądWartości(f'A Stream Socket was expected, got {sock!r}')
+                raise BłądWartości(f'Oczekiwano gniazda strumieniowego, otrzymano {sock!r}')
             sockets = [sock]
 
         for sock in sockets:
@@ -1690,7 +1683,7 @@ class BaseEventLoop(events.AbstractEventLoop):
             ssl_handshake_timeout=None,
             ssl_shutdown_timeout=None):
         if sock.type != socket.SOCK_STREAM:
-            raise BłądWartości(f'A Stream Socket was expected, got {sock!r}')
+            raise BłądWartości(f'Oczekiwano gniazda strumieniowego, otrzymano {sock!r}')
 
         if ssl_handshake_timeout is not None and not ssl:
             raise BłądWartości(
@@ -1846,8 +1839,7 @@ class BaseEventLoop(events.AbstractEventLoop):
         documentation for details about context).
         """
         if handler is not None and not wywoływalny(handler):
-            raise BłądTypu(f'A callable object or None is expected, '
-                            f'got {handler!r}')
+            raise BłądTypu(f'Oczekiwano wywoływalnego obiektu albo None, otrzymano {handler!r}')
         self._exception_handler = handler
 
     def default_exception_handler(self, context):

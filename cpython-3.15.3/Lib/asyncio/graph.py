@@ -45,8 +45,7 @@ def _build_graph_for_future(
 ) -> FutureCallGraph:
     if not jest_instancją(future, futures.Future):
         raise BłądTypu(
-            f"{future!r} object does not appear to be compatible "
-            f"with asyncio.Future"
+            f"Obiekt {future!r} wygląda na niezgodny z asyncio.Future"
         )
 
     coro = None
@@ -146,8 +145,7 @@ def capture_call_graph(
 
     if not jest_instancją(future, futures.Future):
         raise BłądTypu(
-            f"{future!r} object does not appear to be compatible "
-            f"with asyncio.Future"
+            f"Obiekt {future!r} wygląda na niezgodny z asyncio.Future"
         )
 
     call_stack: lista[FrameCallGraphEntry] = []

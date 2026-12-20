@@ -324,7 +324,7 @@ class _FlowControlMixin(Transport):
 
         if not high >= low >= 0:
             raise BłądWartości(
-                f'high ({high!r}) must be >= low ({low!r}) must be >= 0')
+                f'high ({high!r}) musi być >= low ({low!r}) musi być >= 0')
 
         self._high_water = high
         self._low_water = low

@@ -475,10 +475,10 @@ class socket(_socket.socket):
         if count is not None:
             if not jest_instancją(count, liczba_całkowita):
                 raise BłądTypu(
-                    "count must be a positive integer (got {!r})".format(count))
+                    "count musi być dodatnią liczbą całkowitą (otrzymano {!r})".format(count))
             if count <= 0:
                 raise BłądWartości(
-                    "count must be a positive integer (got {!r})".format(count))
+                    "count musi być dodatnią liczbą całkowitą (otrzymano {!r})".format(count))
 
     def sendfile(self, file, offset=0, count=None):
         """sendfile(file[, offset[, count]]) -> sent

@@ -2962,6 +2962,136 @@ SZABLONY = {
     # %: argparse.py
     'nargs must be %r to supply const': 'nargs musi być równy %r, aby podać const',
     'parse_intermixed_args: positional arg with nargs=%s': 'parse_intermixed_args: argument pozycyjny z nargs=%s',
+
+    # --- Fala 4: asyncio, base64, bdb, bz2, calendar, cmd ---
+    # POMINIĘTE: asyncio/__init__.py __getattr__ (już PL); futures.py f'{self._state}: {self!r}'
+    #            (czyste wstawki, brak przekładalnych słów).
+    # f-string: asyncio/base_events.py
+    '"The executor did not finishing joining "\n                          f"its threads within {timeout} seconds."':
+        'f"Wykonawca nie zakończył dołączania swoich wątków w ciągu {timeout} sekund"',
+    'f"asynchronous generator {agen!r} was scheduled after "\n                f"loop.shutdown_asyncgens() call"':
+        'f"generator asynchroniczny {agen!r} został zaplanowany po wywołaniu loop.shutdown_asyncgens()"',
+    'f"coroutines cannot be used with {method}()"': 'f"korutyn nie można używać z {method}()"',
+    'f"fallback is disabled and native sendfile is not "\n                f"supported for transport {transport!r}"':
+        'f"fallback jest wyłączony i natywny sendfile nie jest obsługiwany dla transportu {transport!r}"',
+    'f"no matching local address with {family=} found"': 'f"nie znaleziono pasującego adresu lokalnego z {family=}"',
+    'f"sendfile is not supported for transport {transport!r}"': 'f"sendfile nie jest obsługiwany dla transportu {transport!r}"',
+    'f"syscall sendfile is not available for socket {sock!r} "\n            f"and file {file!r} combination"':
+        'f"systemowe wywołanie sendfile nie jest dostępne dla kombinacji gniazda {sock!r} i pliku {file!r}"',
+    "f'A Stream Socket was expected, got {sock!r}'": "f'Oczekiwano gniazda strumieniowego, otrzymano {sock!r}'",
+    "f'A datagram socket was expected, got {sock!r}'": "f'Oczekiwano gniazda datagramowego, otrzymano {sock!r}'",
+    "f'A callable object or None is expected, '\n                            f'got {handler!r}'":
+        "f'Oczekiwano wywoływalnego obiektu albo None, otrzymano {handler!r}'",
+    "f'a callable object was expected by {method}(), '\n                f'got {callback!r}'":
+        "f'{method}() oczekiwał wywoływalnego obiektu, otrzymano {callback!r}'",
+    "f'getaddrinfo({host!r}) returned empty list'": "f'getaddrinfo({host!r}) zwrócił pustą listę'",
+    "f'server {self!r} is already being awaited on serve_forever()'": "f'serwer {self!r} jest już oczekiwany przez serve_forever()'",
+    "f'server {self!r} is closed'": "f'serwer {self!r} jest zamknięty'",
+    "f'socket modifier keyword arguments can not be used '\n                    f'when sock is specified. ({problems})'":
+        "f'argumentów nazwanych modyfikatorów gniazda nie można użyć, gdy podano sock. ({problems})'",
+    "f'sslcontext is expected to be an instance of ssl.SSLContext, '\n                f'got {sslcontext!r}'":
+        "f'Oczekiwano, że sslcontext będzie instancją ssl.SSLContext, otrzymano {sslcontext!r}'",
+    "f'transport {transport!r} is not supported by start_tls()'": "f'transport {transport!r} nie jest obsługiwany przez start_tls()'",
+    # % / .format: asyncio/base_events.py
+    'Multiple exceptions: {}': 'Wiele wyjątków: {}',
+    'could not bind on any address out of %r': 'nie można podpiąć do żadnego adresu z %r',
+    'count must be a positive integer (got {!r})': 'count musi być dodatnią liczbą całkowitą (otrzymano {!r})',
+    'offset must be a non-negative integer (got {!r})': 'offset musi być nieujemną liczbą całkowitą (otrzymano {!r})',
+    # f-string: asyncio/events.py
+    'f"loop must be an instance of AbstractEventLoop or None, not \'{rodzaj(loop).__name__}\'"':
+        'f"loop musi być instancją AbstractEventLoop albo None, nie \'{rodzaj(loop).__name__}\'"',
+    'f"policy must be an instance of AbstractEventLoopPolicy or None, not \'{rodzaj(policy).__name__}\'"':
+        'f"policy musi być instancją AbstractEventLoopPolicy albo None, nie \'{rodzaj(policy).__name__}\'"',
+    # %: asyncio/events.py
+    'There is no current event loop in thread %r.': 'Brak bieżącej pętli zdarzeń w wątku %r.',
+    # f-string: asyncio/futures.py
+    'f"{self.__class__.__name__} object is already "\n                                "initialized"':
+        'f"Obiekt {self.__class__.__name__} jest już zainicjowany"',
+    # f-string: asyncio/graph.py
+    'f"{future!r} object does not appear to be compatible "\n            f"with asyncio.Future"':
+        'f"Obiekt {future!r} wygląda na niezgodny z asyncio.Future"',
+    # f-string: asyncio/mixins.py
+    "f'{self!r} is bound to a different event loop'": "f'{self!r} jest przypisane do innej pętli zdarzeń'",
+    # f-string: asyncio/proactor_events.py + selector_events.py (wspólne)
+    "f'Invalid address: must be None or {self._address}'": "f'Nieprawidłowy adres: musi być None albo {self._address}'",
+    "f'data argument must be a bytes-like object, '\n                            f'not {rodzaj(data).__name__!r}'":
+        "f'argument data musi być obiektem przypominającym bajty, nie {rodzaj(data).__name__!r}'",
+    'f"data argument must be a bytes-like object, "\n                f"not {rodzaj(data).__name__}"':
+        'f"argument data musi być obiektem przypominającym bajty, nie {rodzaj(data).__name__}"',
+    # f-string: asyncio/selector_events.py
+    'f"Invalid file object: {fd!r}"': 'f"Nieprawidłowy obiekt pliku: {fd!r}"',
+    "f'Connect call failed {address}'": "f'Wywołanie Connect nie powiodło się {address}'",
+    "f'File descriptor {fd!r} is used by transport '\n                f'{transport!r}'":
+        "f'Deskryptor pliku {fd!r} jest używany przez transport {transport!r}'",
+    "f'data argument must be a bytes, bytearray, or memoryview '\n                            f'object, not {rodzaj(data).__name__!r}'":
+        "f'argument data musi być obiektem bytes, bytearray albo memoryview, nie {rodzaj(data).__name__!r}'",
+    # f-string: asyncio/sslproto.py
+    'f"data: expecting a bytes-like instance, "\n                            f"got {rodzaj(data).__name__}"':
+        'f"data: oczekiwano instancji przypominającej bajty, otrzymano {rodzaj(data).__name__}"',
+    'f"ssl_handshake_timeout should be a positive number, "\n                f"got {ssl_handshake_timeout}"':
+        'f"ssl_handshake_timeout powinno być dodatnią liczbą, otrzymano {ssl_handshake_timeout}"',
+    'f"ssl_shutdown_timeout should be a positive number, "\n                f"got {ssl_shutdown_timeout}"':
+        'f"ssl_shutdown_timeout powinno być dodatnią liczbą, otrzymano {ssl_shutdown_timeout}"',
+    # .format / %: asyncio/sslproto.py
+    'cannot switch state from {} to {}': 'nie można przełączyć stanu z {} na {}',
+    'high (%r) must be >= low (%r) must be >= 0': 'high (%r) musi być >= low (%r) musi być >= 0',
+    # f-string: asyncio/streams.py
+    'f"unclosed {self!r}"': 'f"niezamknięty {self!r}"',
+    "f'{func_name}() called while another coroutine is '\n                f'already waiting for incoming data'":
+        "f'{func_name}() wywołano, gdy inna korutyna już oczekiwała na przychodzące dane'",
+    # f-string: asyncio/taskgroups.py
+    'f"TaskGroup {self!r} has already been entered"': 'f"TaskGroup {self!r} został już otwarty"',
+    'f"TaskGroup {self!r} has not been entered"': 'f"TaskGroup {self!r} nie został otwarty"',
+    'f"TaskGroup {self!r} is finished"': 'f"TaskGroup {self!r} jest zakończony"',
+    'f"TaskGroup {self!r} is shutting down"': 'f"TaskGroup {self!r} jest zamykany"',
+    "f'TaskGroup {self!r} cannot determine the parent task'": "f'TaskGroup {self!r} nie może określić zadania nadrzędnego'",
+    # f-string: asyncio/tasks.py
+    "'a contextvars.Context was expected, '\n                            f'got {rodzaj(context).__name__}'":
+        "f'Oczekiwano contextvars.Context, otrzymano {rodzaj(context).__name__}'",
+    'f"Cannot enter into task {task!r} while another "\n                           f"task {current_task!r} is being executed."':
+        'f"Nie można wejść do zadania {task!r}, gdy inne zadanie {current_task!r} jest wykonywane"',
+    'f"Leaving task {task!r} does not match "\n                           f"the current task {current_task!r}."':
+        'f"Opuszczanie zadania {task!r} nie odpowiada bieżącemu zadaniu {current_task!r}"',
+    'f"a coroutine was expected, got {coro!r}"': 'f"Oczekiwano korutyny, otrzymano {coro!r}"',
+    'f"expect a list of futures, not {rodzaj(fs).__name__}"': 'f"Oczekiwano listy futures, nie {rodzaj(fs).__name__}"',
+    'f"expects an iterable of awaitables, not {rodzaj(fs).__name__}"': 'f"Oczekiwano iterowalnej rzeczy oczekiwanych, nie {rodzaj(fs).__name__}"',
+    "f'Invalid return_when value: {return_when}'": "f'Nieprawidłowa wartość return_when: {return_when}'",
+    "f'__step(): already done: {self!r}, {exc!r}'": "f'__step(): już zakończone: {self!r}, {exc!r}'",
+    # f-string: asyncio/timeouts.py
+    'f"Cannot change state of {self._state.value} Timeout"': 'f"Nie można zmienić stanu {self._state.value} Timeout"',
+    # f-string: asyncio/transports.py
+    "f'high ({high!r}) must be >= low ({low!r}) must be >= 0'": "f'high ({high!r}) musi być >= low ({low!r}) musi być >= 0'",
+    # f-string: asyncio/unix_events.py
+    'f"Closing the loop {self!r} "\n                              f"on interpreter shutdown "\n                              f"stage, skipping signal handlers removal"':
+        'f"Zamykanie pętli {self!r} na etapie wyłączania interpretera, pomijanie usuwania obsług sygnałów"',
+    "f'A UNIX Domain Stream Socket was expected, got {sock!r}'": "f'Oczekiwano gniazda strumieniowego domeny UNIX, otrzymano {sock!r}'",
+    "f'invalid signal number {sig}'": "f'nieprawidłowy numer sygnału {sig}'",
+    "f'sig must be an int, not {sig!r}'": "f'sig musi być liczbą całkowitą, nie {sig!r}'",
+    "f'sig {sig} cannot be caught'": "f'sygnału {sig} nie można przechwytywać'",
+    # f-string: base64.py
+    "f'invalid altchars: {altchars!r}'": "f'nieprawidłowe altchars: {altchars!r}'",
+    "f'invalid character {znak(badchar)!a} in Base64 data '\n                          f'with altchars={altchars!r} and validate=False '\n                          f'will be discarded in future Python versions'":
+        "f'nieprawidłowy znak {znak(badchar)!a} w danych Base64 z altchars={altchars!r} i validate=False zostanie odrzucony w przyszłych wersjach Pythona'",
+    "f'invalid character {znak(badchar)!a} in Base64 data '\n                          f'with altchars={altchars!r} and validate=True '\n                          f'will be an error in future Python versions'":
+        "f'nieprawidłowy znak {znak(badchar)!a} w danych Base64 z altchars={altchars!r} i validate=True będzie błędem w przyszłych wersjach Pythona'",
+    "f'invalid character {znak(badchar)!a} in URL-safe Base64 data '\n                      f'will be discarded in future Python versions'":
+        "f'nieprawidłowy znak {znak(badchar)!a} w danych URL-safe Base64 zostanie odrzucony w przyszłych wersjach Pythona'",
+    # %: base64.py
+    'argument should be a bytes-like object or ASCII string, not %r': 'argument powinien być obiektem przypominającym bajty albo tekstem ASCII, nie %r',
+    # %: bdb.py
+    'Breakpoint %d already deleted': 'Breakpoint %d jest już usunięty',
+    'Breakpoint number %d out of range': 'Numer breakpointu %d poza zakresem',
+    'Non-numeric breakpoint number %s': 'Numer breakpointu %s nie jest liczbą',
+    # f-string: bdb.py
+    'f"Invalid backend \'{backend}\'"': 'f"Nieprawidłowy backend \'{backend}\'"',
+    # %: bz2.py
+    'Invalid mode: %r': 'Nieprawidłowy tryb: %r',
+    # f-string: calendar.py
+    'f"The \'{name}\' attribute is deprecated, use \'{name.upper()}\' instead"':
+        'f"Atrybut \'{name}\' jest przestarzały, użyj zamiast tego \'{name.upper()}\'"',
+    'f"module \'{__name__}\' has no attribute \'{name}\'"': 'f"Moduł \'{__name__}\' nie ma atrybutu \'{name}\'"',
+    # %: cmd.py
+    'list[i] not a string for i in %s': 'list[i] nie jest tekstem dla i w %s',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

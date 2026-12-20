@@ -47,14 +47,14 @@ class IllegalWeekdayError(BłądWartości):
 def __getattr__(name):
     if name in ('January', 'February'):
         import warnings
-        warnings.warn(f"The '{name}' attribute is deprecated, use '{name.upper()}' instead",
+        warnings.warn(f"Atrybut '{name}' jest przestarzały, użyj zamiast tego '{name.upper()}'",
                       OstrzeżeniePrzestarzenia, stacklevel=2)
         if name == 'January':
             return 1
         else:
             return 2
 
-    raise BłądAtrybutu(f"module '{__name__}' has no attribute '{name}'")
+    raise BłądAtrybutu(f"Moduł '{__name__}' nie ma atrybutu '{name}'")
 
 
 # Constants for months
