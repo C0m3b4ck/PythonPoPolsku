@@ -66,7 +66,7 @@ def get(using=None):
                 return command[1]
             elif command[0] is not None:
                 return command[0]()
-    raise Error("could not locate runnable browser")
+    raise Error("nie udało się zlokalizować uruchamialnej przeglądarki")
 
 
 # Please note: the following definition hides a builtin function.

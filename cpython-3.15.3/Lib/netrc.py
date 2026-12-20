@@ -114,7 +114,7 @@ class netrc:
                     line = lexer.instream.readline()
                     if not line:
                         raise NetrcParseError(
-                            "Macro definition missing null line terminator.",
+                            "W definicji makra brakuje terminatora linii NUL.",
                             file, lexer.lineno)
                     if line == '\n':
                         # a macro definition finished with consecutive new-line
@@ -172,9 +172,7 @@ class netrc:
                 f" current user ({user})")
         if (prop.st_mode & (stat.S_IRWXG | stat.S_IRWXO)):
             raise NetrcParseError(
-                "~/.netrc access too permissive: access"
-                " permissions must restrict access to only"
-                " the owner")
+                "Dostęp do ~/.netrc jest zbyt otwarty: uprawnienia dostępu muszą ograniczać dostęp tylko do właściciela")
 
     def authenticators(self, host):
         """Return a (user, account, password) tuple for given host."""

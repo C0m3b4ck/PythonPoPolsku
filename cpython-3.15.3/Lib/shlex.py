@@ -186,7 +186,7 @@ class shlex:
                     if self.debug >= 2:
                         wyświetl("shlex: I see EOF in quotes state")
                     # XXX what error should be raised here?
-                    raise BłądWartości("No closing quotation")
+                    raise BłądWartości("Brak zamykającego cudzysłowu")
                 if nextchar == self.state:
                     if not self.posix:
                         self.token += nextchar
@@ -205,7 +205,7 @@ class shlex:
                     if self.debug >= 2:
                         wyświetl("shlex: I see EOF in escape state")
                     # XXX what error should be raised here?
-                    raise BłądWartości("No escaped character")
+                    raise BłądWartości("Brak znaku ucieczki")
                 # In posix shells, only the quote itself or the escape
                 # character may be escaped within quotes.
                 if (escapedstate in self.quotes and
@@ -304,7 +304,7 @@ class shlex:
 def split(s, comments=False, posix=True):
     """Split the string *s* using shell-like syntax."""
     if s is None:
-        raise BłądWartości("s argument must not be None")
+        raise BłądWartości("argument s nie może być None")
     lex = shlex(s, posix=posix)
     lex.whitespace_split = True
     if not comments:

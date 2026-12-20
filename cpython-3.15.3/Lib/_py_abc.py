@@ -57,14 +57,14 @@ class ABCMeta(rodzaj):
         Returns the subclass, to allow usage as a class decorator.
         """
         if not jest_instancją(subclass, rodzaj):
-            raise BłądTypu("Can only register classes")
+            raise BłądTypu("Można rejestrować tylko klasy")
         if jest_podklasą(subclass, cls):
             return subclass  # Already a subclass
         # Subtle: test for cycles *after* testing for "already a subclass";
         # this means we allow X.register(X) and interpret it as a no-op.
         if jest_podklasą(cls, subclass):
             # This would create a cycle, which is bad for the algorithm below
-            raise BłądWykonania("Refusing to create an inheritance cycle")
+            raise BłądWykonania("Odmowa utworzenia cyklu dziedziczenia")
         cls._abc_registry.add(subclass)
         ABCMeta._abc_invalidation_counter += 1  # Invalidate negative cache
         return subclass

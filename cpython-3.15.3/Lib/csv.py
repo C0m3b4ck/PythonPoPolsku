@@ -256,7 +256,7 @@ class Sniffer:
                                                                 delimiters)
 
         if not delimiter:
-            raise Error("Could not determine delimiter")
+            raise Error("Nie udało się określić separatora")
 
         class dialect(Dialect):
             _name = "sniffed"

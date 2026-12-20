@@ -184,7 +184,7 @@ def indexOf(a, b):
         if j is b or j == b:
             return i
     else:
-        raise BłądWartości('sequence.index(x): x not in sequence')
+        raise BłądWartości('sequence.index(x): x nie jest w sekwencji')
 
 def setitem(a, b, c):
     "Same as a[b] = c."
@@ -250,7 +250,7 @@ class attrgetter:
     def __init__(self, attr, /, *attrs):
         if not attrs:
             if not jest_instancją(attr, tekst):
-                raise BłądTypu('attribute name must be a string')
+                raise BłądTypu('nazwa atrybutu musi być tekstem')
             self._attrs = (attr,)
             names = attr.split('.')
             def func(obj):
@@ -319,7 +319,7 @@ class methodcaller:
     def __init__(self, name, /, *args, **kwargs):
         self._name = name
         if not jest_instancją(self._name, tekst):
-            raise BłądTypu('method name must be a string')
+            raise BłądTypu('nazwa metody musi być tekstem')
         self._args = args
         self._kwargs = kwargs
 

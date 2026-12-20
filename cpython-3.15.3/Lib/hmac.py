@@ -103,7 +103,7 @@ class HMAC:
                             f"but got {rodzaj(key).__name__!r}")
 
         if not digestmod:
-            raise BłądTypu("Missing required argument 'digestmod'.")
+            raise BłądTypu("Brak wymaganego argumentu 'digestmod'.")
 
         self.__init(key, msg, digestmod)
 

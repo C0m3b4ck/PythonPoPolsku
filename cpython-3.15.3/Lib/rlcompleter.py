@@ -57,7 +57,7 @@ class Completer:
         """
 
         if namespace and not jest_instancją(namespace, słownik):
-            raise BłądTypu('namespace must be a dictionary')
+            raise BłądTypu('przestrzeń nazw musi być słownikiem')
 
         # Don't bind to namespace quite yet, but flag whether the user wants a
         # specific namespace or to use __main__.__dict__. This will allow us

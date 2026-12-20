@@ -2915,7 +2915,7 @@ class RawTurtle(TPen, TNavigator):
             stretch_wid, stretch_len = self._stretchfactor
             return stretch_wid, stretch_len, self._outlinewidth
         if stretch_wid == 0 or stretch_len == 0:
-            raise TurtleGraphicsError("stretch_wid/stretch_len must not be zero")
+            raise TurtleGraphicsError("stretch_wid/stretch_len nie mogą być zerowe")
         if stretch_wid is not None:
             if stretch_len is None:
                 stretchfactor = stretch_wid, stretch_wid
@@ -3045,7 +3045,7 @@ class RawTurtle(TPen, TNavigator):
         if t21 is not None: m21 = t21
         if t22 is not None: m22 = t22
         if t11 * t22 - t12 * t21 == 0:
-            raise TurtleGraphicsError("Bad shape transform matrix: must not be singular")
+            raise TurtleGraphicsError("nieprawidłowa macierz transformacji kształtu: nie może być osobliwa")
         self._shapetrafo = (m11, m12, m21, m22)
         alfa = math.atan2(-m21, m11) % math.tau
         sa, ca = math.sin(alfa), math.cos(alfa)
@@ -4039,7 +4039,7 @@ def getmethparlist(ob):
             case inspect.Parameter.VAR_KEYWORD:
                 call_args.append(f'**{param.name}')
             case _:
-                raise BłądWykonania('Unsupported parameter kind', param.kind)
+                raise BłądWykonania('nieobsługiwany rodzaj parametru', param.kind)
     call_text = f'({', '.join(call_args)})'
 
     return tekst(func_sig), call_text

@@ -309,7 +309,7 @@ def demo():
     import getopt
     options, args = getopt.getopt(sys.argv[1:], 'r')
     if długość(args) != 2:
-        raise getopt.GetoptError('need exactly two args', None)
+        raise getopt.GetoptError('potrzeba dokładnie dwóch argumentów', None)
     dd = dircmp(args[0], args[1])
     if ('-r', '') in options:
         dd.report_full_closure()

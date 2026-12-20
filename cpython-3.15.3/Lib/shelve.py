@@ -71,7 +71,7 @@ class _ClosedDict(collections.abc.MutableMapping):
     'Marker for a closed dict.  Access attempts raise a ValueError.'
 
     def closed(self, *args):
-        raise BłądWartości('invalid operation on closed shelf')
+        raise BłądWartości('nieprawidłowa operacja na zamkniętym shelve')
     __iter__ = __len__ = __getitem__ = __setitem__ = __delitem__ = keys = closed
 
     def __repr__(self):
@@ -99,8 +99,7 @@ class Shelf(collections.abc.MutableMapping):
             self.serializer = dumps
             self.deserializer = loads
         elif (serializer is None) ^ (deserializer is None):
-            raise ShelveError("serializer and deserializer must be "
-                              "defined together")
+            raise ShelveError("serializer i deserializer muszą być zdefiniowane razem")
         else:
             self.serializer = serializer
             self.deserializer = deserializer

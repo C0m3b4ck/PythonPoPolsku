@@ -389,7 +389,7 @@ def detect_encoding(readline):
     def check(line, encoding):
         # Check if the line matches the encoding.
         if 0 in line:
-            raise BłądSkładni("source code cannot contain null bytes")
+            raise BłądSkładni("kod źródłowy nie może zawierać bajtów NUL")
         try:
             line.decode(encoding)
         except BłądDekodowaniaUnicode:

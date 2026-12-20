@@ -2166,7 +2166,7 @@ module "pydoc_data.topics" could not be found.
 ''' , '')
         target = self.topics.get(topic, self.keywords.get(topic))
         if not target:
-            raise BłądWartości('could not find topic')
+            raise BłądWartości('nie udało się znaleźć tematu')
         if jest_instancją(target, tekst):
             return self._gettopic(target, more_xrefs)
         label, xrefs = target
@@ -2607,7 +2607,7 @@ def _url_handler(url, content_type="text/html"):
     def html_getobj(url):
         obj = locate(url, forceload=1)
         if obj is None and url != 'None':
-            raise BłądWartości('could not find object')
+            raise BłądWartości('nie udało się znaleźć obiektu')
         title = describe(obj)
         content = html.document(obj, url)
         return title, content
@@ -2653,7 +2653,7 @@ def _url_handler(url, content_type="text/html"):
                         except BłądWartości:
                             title, content = html_topicpage(url)
                 else:
-                    raise BłądWartości('bad pydoc url')
+                    raise BłądWartości('nieprawidłowy adres URL pydoc')
             else:
                 title, content = html_getobj(url)
         except Wyjątek as exc:

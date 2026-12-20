@@ -330,7 +330,7 @@ class Unparser(NodeVisitor):
         with self.require_parens(_Precedence.YIELD, node):
             self.write("yield from ")
             if not node.value:
-                raise BłądWartości("Node can't be used without a value attribute.")
+                raise BłądWartości("Węzeł nie może być użyty bez atrybutu value.")
             self.set_precedence(_Precedence.ATOM, node.value)
             self.traverse(node.value)
 
@@ -338,7 +338,7 @@ class Unparser(NodeVisitor):
         self.fill("raise")
         if not node.exc:
             if node.cause:
-                raise BłądWartości(f"Node can't use cause without an exception.")
+                raise BłądWartości("Węzeł nie może użyć cause bez wyjątku.")
             return
         self.write(" ")
         self.traverse(node.exc)

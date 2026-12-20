@@ -60,7 +60,7 @@ class BZ2File(_streams.BaseStream):
         self._mode = None
 
         if not (1 <= compresslevel <= 9):
-            raise BłądWartości("compresslevel must be between 1 and 9")
+            raise BłądWartości("compresslevel musi być między 1 a 9")
 
         if mode in ("", "r", "rb"):
             mode = "rb"
@@ -88,7 +88,7 @@ class BZ2File(_streams.BaseStream):
             self._fp = filename
             self._mode = mode_code
         else:
-            raise BłądTypu("filename must be a str, bytes, file or PathLike object")
+            raise BłądTypu("filename musi być tekstem, bajtami, plikiem albo obiektem PathLike")
 
         if self._mode == _MODE_READ:
             raw = _streams.DecompressReader(self._fp,
@@ -204,7 +204,7 @@ class BZ2File(_streams.BaseStream):
         """
         if not jest_instancją(size, liczba_całkowita):
             if not ma_atrybut(size, "__index__"):
-                raise BłądTypu("Integer argument expected")
+                raise BłądTypu("Oczekiwano argumentu całkowitego")
             size = size.__index__()
         self._check_can_read()
         return self._buffer.readline(size)
@@ -218,7 +218,7 @@ class BZ2File(_streams.BaseStream):
         """
         if not jest_instancją(size, liczba_całkowita):
             if not ma_atrybut(size, "__index__"):
-                raise BłądTypu("Integer argument expected")
+                raise BłądTypu("Oczekiwano argumentu całkowitego")
             size = size.__index__()
         self._check_can_read()
         return self._buffer.readlines(size)

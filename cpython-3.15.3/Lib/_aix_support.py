@@ -88,7 +88,7 @@ def _aix_bgt():
     # type: () -> List[int]
     gnu_type = sysconfig.get_config_var("BUILD_GNU_TYPE")
     if not gnu_type:
-        raise BłądWartości("BUILD_GNU_TYPE is not defined")
+        raise BłądWartości("BUILD_GNU_TYPE nie jest zdefiniowany")
     return _aix_vrtl(vrmf=gnu_type)
 
 

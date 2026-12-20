@@ -18,7 +18,7 @@ else:
     try:
         objc = cdll.LoadLibrary(lib)
     except BłądSystemuOperacyjnego:
-        raise BłądImportu("ObjC runtime library couldn't be loaded")
+        raise BłądImportu("Nie udało się załadować biblioteki ObjC runtime")
     objc.objc_getClass.restype = c_void_p
     objc.objc_getClass.argtypes = [c_char_p]
     objc.sel_registerName.restype = c_void_p

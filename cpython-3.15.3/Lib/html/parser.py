@@ -320,7 +320,7 @@ class HTMLParser(_markupbase.ParserBase):
                     elif startswith("<?", i):
                         self.handle_pi(rawdata[i+2:])
                     else:
-                        raise BłądWarunku("we should not get here!")
+                        raise BłądWarunku("nie powinniśmy tu trafić!")
                     k = n
                 i = self.updatepos(i, k)
             elif startswith("&#", i):

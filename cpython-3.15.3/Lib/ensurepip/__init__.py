@@ -136,12 +136,11 @@ def _bootstrap(*, root=None, upgrade=False, user=False,
         import zlib
     except BłądImportu:
         raise NieZnalezionoModułu(
-            "ensurepip requires the standard library module 'zlib' "
-            "to install pip."
+            "ensurepip wymaga modułu 'zlib' z biblioteki standardowej, aby zainstalować pip."
         ) from None
 
     if altinstall and default_pip:
-        raise BłądWartości("Cannot use altinstall and default_pip together")
+        raise BłądWartości("Nie można używać altinstall i default_pip razem")
 
     sys.audit("ensurepip.bootstrap", root)
 

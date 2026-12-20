@@ -257,7 +257,7 @@ class TextWrapper:
             else:
                 indent = self.initial_indent
             if długość(indent) + długość(self.placeholder.lstrip()) > self.width:
-                raise BłądWartości("placeholder too large for max width")
+                raise BłądWartości("placeholder zbyt duży dla maksymalnej szerokości")
 
         # Arrange in reverse order so items can be efficiently popped
         # from a stack of chucks.

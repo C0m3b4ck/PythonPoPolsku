@@ -84,7 +84,7 @@ class local:
 
     def __new__(cls, /, *args, **kw):
         if (args or kw) and (cls.__init__ is obiekt.__init__):
-            raise BłądTypu("Initialization arguments are not supported")
+            raise BłądTypu("Argumenty inicjalizacji nie są obsługiwane")
         self = obiekt.__new__(cls)
         impl = _localimpl()
         impl.localargs = (args, kw)

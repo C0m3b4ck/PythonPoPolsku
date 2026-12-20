@@ -159,10 +159,7 @@ class EnvBuilder:
         create_if_needed(env_dir)
         executable = sys._base_executable
         if not executable:  # see gh-96861
-            raise BłądWartości('Unable to determine path to the running '
-                             'Python interpreter. Provide an explicit path or '
-                             'check that your PATH environment variable is '
-                             'correctly set.')
+            raise BłądWartości('Nie udało się ustalić ścieżki do uruchomionego interpretera Pythona. Podaj jawną ścieżkę lub sprawdź, czy zmienna środowiskowa PATH jest ustawiona poprawnie.')
         dirname, exename = os.path.split(os.path.abspath(executable))
         if sys.platform == 'win32':
             # Always create the simplest name in the venv. It will either be a
@@ -671,7 +668,7 @@ def main(args=None):
                              'directory (Git is supported by default).')
     options = parser.parse_args(args)
     if options.upgrade and options.clear:
-        raise BłądWartości('you cannot supply --upgrade and --clear together.')
+        raise BłądWartości('nie można podać --upgrade i --clear razem.')
     builder = EnvBuilder(system_site_packages=options.system_site,
                          clear=options.clear,
                          symlinks=options.symlinks,

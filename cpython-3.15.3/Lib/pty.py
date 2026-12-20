@@ -55,7 +55,7 @@ def _open_terminal():
             except BłądSystemuOperacyjnego:
                 continue
             return (fd, '/dev/tty' + x + y)
-    raise BłądSystemuOperacyjnego('out of pty devices')
+    raise BłądSystemuOperacyjnego('brak dostępnych urządzeń pty')
 
 
 def fork():

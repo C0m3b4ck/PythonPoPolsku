@@ -2560,6 +2560,181 @@ KOMUNIKATY = {
     'In-place editing of archives is not supported':
         'Edycja archiwów na miejscu nie jest obsługiwana',
     'Source does not exist': 'Źródło nie istnieje',
+
+    # ============================================================
+    # FALA 19: finał ogona (_aix_support.py, _android_support.py,
+    # _ast_unparse.py, _collections_abc.py, _ios_support.py,
+    # _osx_support.py, _py_abc.py, _threading_local.py, _weakrefset.py,
+    # bisect.py, bz2.py, compileall.py, csv.py, ensurepip/, filecmp.py,
+    # getpass.py, hashlib.py, hmac.py, html/parser.py, lzma.py,
+    # modulefinder.py, netrc.py, operator.py, pty.py, pydoc.py, queue.py,
+    # rlcompleter.py, runpy.py, secrets.py, selectors.py, shelve.py,
+    # shlex.py, sysconfig/, tarfile.py, tempfile.py, textwrap.py,
+    # tokenize.py, trace.py, turtle.py, venv/, webbrowser.py)
+    # Celowo POMINIĘTE: placeholder '_NO_LINENO' '  --' (dis.py),
+    # 'fileno' (_android_support.py — nazwa zmiennej), tryb 'standard'
+    # (turtle.py — wartość domyślna), pusty tekst i '_OSX_SUPPORT_INITIAL_'
+    # (_osx_support.py), '#pragma NO COVER' (trace.py), 'utf-8'
+    # (tarfile.py — nazwa kodowania), '26.3' (ensurepip — wersja).
+    # ============================================================
+
+    # --- Lib/_aix_support.py ---
+    'BUILD_GNU_TYPE is not defined': 'BUILD_GNU_TYPE nie jest zdefiniowany',
+
+    # --- Lib/_ast_unparse.py ---
+    "Node can't be used without a value attribute.":
+        'Węzeł nie może być użyty bez atrybutu value.',
+    "Node can't use cause without an exception.":
+        'Węzeł nie może użyć cause bez wyjątku.',
+
+    # --- Lib/_collections_abc.py ---
+    'asynchronous generator ignored GeneratorExit':
+        'generator asynchronny zignorował GeneratorExit',
+    'coroutine ignored GeneratorExit': 'korutyna zignorowała GeneratorExit',
+    'generator ignored GeneratorExit': 'generator zignorował GeneratorExit',
+
+    # --- Lib/_ios_support.py ---
+    "ObjC runtime library couldn't be loaded":
+        'Nie udało się załadować biblioteki ObjC runtime',
+
+    # --- Lib/_osx_support.py ---
+    'Cannot locate working compiler': 'Nie można zlokalizować działającego kompilatora',
+
+    # --- Lib/_py_abc.py ---
+    'Can only register classes': 'Można rejestrować tylko klasy',
+    'Refusing to create an inheritance cycle': 'Odmowa utworzenia cyklu dziedziczenia',
+
+    # --- Lib/_threading_local.py ---
+    'Initialization arguments are not supported': 'Argumenty inicjalizacji nie są obsługiwane',
+
+    # --- Lib/_weakrefset.py ---
+    'pop from empty WeakSet': 'pop z pustego WeakSet',
+
+    # --- Lib/bisect.py ---
+    'lo must be non-negative': 'lo musi być nieujemne',
+
+    # --- Lib/bz2.py, Lib/lzma.py ---
+    'Integer argument expected': 'Oczekiwano argumentu całkowitego',
+    'compresslevel must be between 1 and 9': 'compresslevel musi być między 1 a 9',
+    'filename must be a str, bytes, file or PathLike object':
+        'filename musi być tekstem, bajtami, plikiem albo obiektem PathLike',
+
+    # --- Lib/compileall.py ---
+    'Destination dir (ddir) cannot be used in combination with stripdir or prependdir':
+        'Katalog docelowy (ddir) nie może być używany w połączeniu z stripdir lub prependdir',
+    'Hardlinking of duplicated bytecode makes sense only for more than one optimization level':
+        'Hardlinkowanie zduplikowanego bajtkodu ma sens tylko dla więcej niż jednego poziomu optymalizacji',
+    'workers must be greater or equal to 0': 'workers musi być większe albo równe 0',
+
+    # --- Lib/csv.py ---
+    'Could not determine delimiter': 'Nie udało się określić separatora',
+
+    # --- Lib/ensurepip/__init__.py ---
+    'Cannot use altinstall and default_pip together':
+        'Nie można używać altinstall i default_pip razem',
+    "ensurepip requires the standard library module 'zlib' to install pip.":
+        'ensurepip wymaga modułu \'zlib\' z biblioteki standardowej, aby zainstalować pip.',
+
+    # --- Lib/filecmp.py ---
+    'need exactly two args': 'potrzeba dokładnie dwóch argumentów',
+
+    # --- Lib/getpass.py ---
+    'No username set in the environment': 'Nie ustawiono nazwy użytkownika w środowisku',
+
+    # --- Lib/hashlib.py ---
+    'I/O operation would block.': 'operacja We/Wy zablokowałaby się.',
+
+    # --- Lib/hmac.py ---
+    "Missing required argument 'digestmod'.": 'Brak wymaganego argumentu \'digestmod\'.',
+
+    # --- Lib/html/parser.py ---
+    'we should not get here!': 'nie powinniśmy tu trafić!',
+
+    # --- Lib/lzma.py ---
+    'Cannot specify a preset compression level when opening a file for reading':
+        'Nie można określić wstępnie ustawionego poziomu kompresji przy otwieraniu pliku do odczytu',
+    'Cannot specify an integrity check when opening a file for reading':
+        'Nie można określić kontroli integralności przy otwieraniu pliku do odczytu',
+
+    # --- Lib/modulefinder.py ---
+    'relative importpath too deep': 'względna ścieżka importu zbyt głęboka',
+
+    # --- Lib/netrc.py ---
+    'Macro definition missing null line terminator.':
+        'W definicji makra brakuje terminatora linii NUL.',
+    '~/.netrc access too permissive: access permissions must restrict access to only the owner':
+        'Dostęp do ~/.netrc jest zbyt otwarty: uprawnienia dostępu muszą ograniczać dostęp tylko do właściciela',
+
+    # --- Lib/operator.py ---
+    'attribute name must be a string': 'nazwa atrybutu musi być tekstem',
+    'method name must be a string': 'nazwa metody musi być tekstem',
+    'sequence.index(x): x not in sequence': 'sequence.index(x): x nie jest w sekwencji',
+
+    # --- Lib/pty.py ---
+    'out of pty devices': 'brak dostępnych urządzeń pty',
+
+    # --- Lib/pydoc.py ---
+    'bad pydoc url': 'nieprawidłowy adres URL pydoc',
+    'could not find object': 'nie udało się znaleźć obiektu',
+    'could not find topic': 'nie udało się znaleźć tematu',
+
+    # --- Lib/queue.py ---
+    "'timeout' must be a non-negative number":
+        "'timeout' musi być nieujemną liczbą",
+
+    # --- Lib/rlcompleter.py ---
+    'namespace must be a dictionary': 'przestrzeń nazw musi być słownikiem',
+
+    # --- Lib/runpy.py ---
+    'Already preserving saved value': 'zapisana wartość jest już zachowywana',
+    'Cannot use package as __main__ module': 'Nie można użyć pakietu jako modułu __main__',
+    'Relative module names not supported': 'względne nazwy modułów nie są obsługiwane',
+
+    # --- Lib/secrets.py ---
+    'Upper bound must be positive.': 'Górna granica musi być dodatnia.',
+
+    # --- Lib/selectors.py ---
+    'Selector is closed': 'Selektor jest zamknięty',
+
+    # --- Lib/shelve.py ---
+    'invalid operation on closed shelf': 'nieprawidłowa operacja na zamkniętym shelve',
+    'serializer and deserializer must be defined together':
+        'serializer i deserializer muszą być zdefiniowane razem',
+
+    # --- Lib/shlex.py ---
+    'No closing quotation': 'Brak zamykającego cudzysłowu',
+    'No escaped character': 'Brak znaku ucieczki',
+    's argument must not be None': 'argument s nie może być None',
+
+    # --- Lib/sysconfig/__init__.py ---
+    'sysconfig._installation_is_relocated() is currently only supported on POSIX':
+        'sysconfig._installation_is_relocated() jest obecnie obsługiwane tylko na POSIX',
+
+    # --- Lib/tempfile.py ---
+    "Can't mix bytes and non-bytes in path components.":
+        'nie można mieszać bajtów i nie-bajtów w komponentach ścieżki.',
+    'Cannot enter context with closed file': 'Nie można wejść w kontekst z zamkniętym plikiem',
+
+    # --- Lib/textwrap.py ---
+    'placeholder too large for max width': 'placeholder zbyt duży dla maksymalnej szerokości',
+
+    # --- Lib/tokenize.py ---
+    'source code cannot contain null bytes': 'kod źródłowy nie może zawierać bajtów NUL',
+
+    # --- Lib/turtle.py ---
+    'Bad shape transform matrix: must not be singular':
+        'nieprawidłowa macierz transformacji kształtu: nie może być osobliwa',
+    'Unsupported parameter kind': 'nieobsługiwany rodzaj parametru',
+    'stretch_wid/stretch_len must not be zero': 'stretch_wid/stretch_len nie mogą być zerowe',
+
+    # --- Lib/venv/__init__.py ---
+    'Unable to determine path to the running Python interpreter. Provide an explicit path or check that your PATH environment variable is correctly set.':
+        'Nie udało się ustalić ścieżki do uruchomionego interpretera Pythona. Podaj jawną ścieżkę lub sprawdź, czy zmienna środowiskowa PATH jest ustawiona poprawnie.',
+    'you cannot supply --upgrade and --clear together.':
+        'nie można podać --upgrade i --clear razem.',
+
+    # --- Lib/webbrowser.py ---
+    'could not locate runnable browser': 'nie udało się zlokalizować uruchamialnej przeglądarki',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

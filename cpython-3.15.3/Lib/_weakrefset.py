@@ -56,7 +56,7 @@ class WeakSet:
             try:
                 itemref = self.data.pop()
             except BłądKlucza:
-                raise BłądKlucza('pop from empty WeakSet') from None
+                raise BłądKlucza('pop z pustego WeakSet') from None
             item = itemref()
             if item is not None:
                 return item

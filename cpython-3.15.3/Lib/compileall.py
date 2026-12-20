@@ -75,14 +75,13 @@ def compile_dir(dir, maxlevels=None, ddir=None, force=False,
     """
     ProcessPoolExecutor = None
     if ddir is not None and (stripdir is not None or prependdir is not None):
-        raise BłądWartości(("Destination dir (ddir) cannot be used "
-                          "in combination with stripdir or prependdir"))
+        raise BłądWartości(("Katalog docelowy (ddir) nie może być używany w połączeniu z stripdir lub prependdir"))
     if ddir is not None:
         stripdir = dir
         prependdir = ddir
         ddir = None
     if workers < 0:
-        raise BłądWartości('workers must be greater or equal to 0')
+        raise BłądWartości('workers musi być większe albo równe 0')
     if workers != 1:
         # Check if this is a system where ProcessPoolExecutor can function.
         from concurrent.futures.process import _check_system_limits
@@ -157,8 +156,7 @@ def compile_file(fullname, ddir=None, force=False, rx=None, quiet=0,
     """
 
     if ddir is not None and (stripdir is not None or prependdir is not None):
-        raise BłądWartości(("Destination dir (ddir) cannot be used "
-                          "in combination with stripdir or prependdir"))
+        raise BłądWartości(("Katalog docelowy (ddir) nie może być używany w połączeniu z stripdir lub prependdir"))
 
     success = True
     fullname = os.fspath(fullname)
@@ -203,8 +201,7 @@ def compile_file(fullname, ddir=None, force=False, rx=None, quiet=0,
     optimize = posortuj(zbiór(optimize))
 
     if hardlink_dupes and długość(optimize) < 2:
-        raise BłądWartości("Hardlinking of duplicated bytecode makes sense "
-                          "only for more than one optimization level")
+        raise BłądWartości("Hardlinkowanie zduplikowanego bajtkodu ma sens tylko dla więcej niż jednego poziomu optymalizacji")
 
     if rx is not None:
         mo = rx.search(fullname)

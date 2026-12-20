@@ -243,7 +243,7 @@ def _find_appropriate_compiler(_config_vars):
 
     if not cc:
         raise BłądSystemowy(
-               "Cannot locate working compiler")
+               "Nie można zlokalizować działającego kompilatora")
 
     if cc != oldcc:
         # Found a replacement compiler.

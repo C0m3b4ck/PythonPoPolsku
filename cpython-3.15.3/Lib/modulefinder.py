@@ -195,7 +195,7 @@ class ModuleFinder:
                 self.msgout(4, "determine_parent ->", parent)
                 return parent
             if pname.count(".") < level:
-                raise BłądImportu("relative importpath too deep")
+                raise BłądImportu("względna ścieżka importu zbyt głęboka")
             pname = ".".join(pname.split(".")[:-level])
             parent = self.modules[pname]
             self.msgout(4, "determine_parent ->", parent)

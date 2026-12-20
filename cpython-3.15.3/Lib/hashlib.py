@@ -256,7 +256,7 @@ def file_digest(fileobj, digest, /, *, _bufsize=2**18):
     while True:
         size = fileobj.readinto(buf)
         if size is None:
-            raise BłądBlokującegoWejściaWyjścia("I/O operation would block.")
+            raise BłądBlokującegoWejściaWyjścia("operacja We/Wy zablokowałaby się.")
         if size == 0:
             break  # EOF
         digestobj.update(view[:size])

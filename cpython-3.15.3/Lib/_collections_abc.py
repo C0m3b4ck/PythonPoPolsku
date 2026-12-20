@@ -181,7 +181,7 @@ class Coroutine(Awaitable):
         except (WyjścieGeneratora, ZatrzymanieIteracji):
             pass
         else:
-            raise BłądWykonania("coroutine ignored GeneratorExit")
+            raise BłądWykonania("korutyna zignorowała GeneratorExit")
 
     @metoda_klasowa
     def __subclasshook__(cls, C):
@@ -267,7 +267,7 @@ class AsyncGenerator(AsyncIterator):
         except (WyjścieGeneratora, ZatrzymanieAsynchronicznejIteracji):
             pass
         else:
-            raise BłądWykonania("asynchronous generator ignored GeneratorExit")
+            raise BłądWykonania("generator asynchronny zignorował GeneratorExit")
 
     @metoda_klasowa
     def __subclasshook__(cls, C):
@@ -387,7 +387,7 @@ class Generator(Iterator):
         except (WyjścieGeneratora, ZatrzymanieIteracji):
             pass
         else:
-            raise BłądWykonania("generator ignored GeneratorExit")
+            raise BłądWykonania("generator zignorował GeneratorExit")
 
     @metoda_klasowa
     def __subclasshook__(cls, C):

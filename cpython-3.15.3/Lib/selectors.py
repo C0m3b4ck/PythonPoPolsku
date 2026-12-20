@@ -189,7 +189,7 @@ class BaseSelector(metaclass=ABCMeta):
         """
         mapping = self.get_map()
         if mapping is None:
-            raise BłądWykonania('Selector is closed')
+            raise BłądWykonania('Selektor jest zamknięty')
         try:
             return mapping[fileobj]
         except BłądKlucza:

@@ -103,11 +103,9 @@ class LZMAFile(_streams.BaseStream):
 
         if mode in ("r", "rb"):
             if check != -1:
-                raise BłądWartości("Cannot specify an integrity check "
-                                 "when opening a file for reading")
+                raise BłądWartości("Nie można określić kontroli integralności przy otwieraniu pliku do odczytu")
             if preset is not None:
-                raise BłądWartości("Cannot specify a preset compression "
-                                 "level when opening a file for reading")
+                raise BłądWartości("Nie można określić wstępnie ustawionego poziomu kompresji przy otwieraniu pliku do odczytu")
             if format is None:
                 format = FORMAT_AUTO
             mode_code = _MODE_READ
@@ -131,7 +129,7 @@ class LZMAFile(_streams.BaseStream):
             self._fp = filename
             self._mode = mode_code
         else:
-            raise BłądTypu("filename must be a str, bytes, file or PathLike object")
+            raise BłądTypu("filename musi być tekstem, bajtami, plikiem albo obiektem PathLike")
 
         if self._mode == _MODE_READ:
             raw = _streams.DecompressReader(self._fp, LZMADecompressor,

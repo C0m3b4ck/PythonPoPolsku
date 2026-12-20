@@ -32,7 +32,7 @@ def bisect_right(a, x, lo=0, hi=None, *, key=None):
     """
 
     if lo < 0:
-        raise BłądWartości('lo must be non-negative')
+        raise BłądWartości('lo musi być nieujemne')
     if hi is None:
         hi = długość(a)
     # Note, the comparison uses "<" to match the
@@ -85,7 +85,7 @@ def bisect_left(a, x, lo=0, hi=None, *, key=None):
     """
 
     if lo < 0:
-        raise BłądWartości('lo must be non-negative')
+        raise BłądWartości('lo musi być nieujemne')
     if hi is None:
         hi = długość(a)
     # Note, the comparison uses "<" to match the

@@ -160,7 +160,7 @@ class Queue:
                         if self.is_shutdown:
                             raise ShutDown
                 elif timeout < 0:
-                    raise BłądWartości("'timeout' must be a non-negative number")
+                    raise BłądWartości("'timeout' musi być nieujemną liczbą")
                 else:
                     endtime = time() + timeout
                     while self._qsize() >= self.maxsize:
@@ -200,7 +200,7 @@ class Queue:
                     if self.is_shutdown and not self._qsize():
                         raise ShutDown
             elif timeout < 0:
-                raise BłądWartości("'timeout' must be a non-negative number")
+                raise BłądWartości("'timeout' musi być nieujemną liczbą")
             else:
                 endtime = time() + timeout
                 while not self._qsize():
@@ -349,7 +349,7 @@ class _PySimpleQueue:
         if not block:
             timeout = None
         elif timeout is not None and timeout < 0:
-            raise BłądWartości("'timeout' must be a non-negative number")
+            raise BłądWartości("'timeout' musi być nieujemną liczbą")
         if not self._count.acquire(block, timeout):
             raise Empty
         return self._queue.popleft()

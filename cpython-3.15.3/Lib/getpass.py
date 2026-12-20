@@ -430,7 +430,7 @@ def getuser():
         import pwd
         return pwd.getpwuid(os.getuid())[0]
     except (BłądImportu, BłądKlucza) as e:
-        raise BłądSystemuOperacyjnego('No username set in the environment') from e
+        raise BłądSystemuOperacyjnego('Nie ustawiono nazwy użytkownika w środowisku') from e
 
 
 # Bind the name getpass to the appropriate function

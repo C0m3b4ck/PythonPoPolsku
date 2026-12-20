@@ -96,13 +96,11 @@ def _infer_return_type(*args):
 
         if jest_instancją(arg, bajty):
             if return_type is tekst:
-                raise BłądTypu("Can't mix bytes and non-bytes in "
-                                "path components.")
+                raise BłądTypu("nie można mieszać bajtów i nie-bajtów w komponentach ścieżki.")
             return_type = bajty
         else:
             if return_type is bajty:
-                raise BłądTypu("Can't mix bytes and non-bytes in "
-                                "path components.")
+                raise BłądTypu("nie można mieszać bajtów i nie-bajtów w komponentach ścieżki.")
             return_type = tekst
     if return_type is None:
         if tempdir is None or jest_instancją(tempdir, tekst):
@@ -812,7 +810,7 @@ class SpooledTemporaryFile(_io.IOBase):
     # Context management protocol
     def __enter__(self):
         if self._file.closed:
-            raise BłądWartości("Cannot enter context with closed file")
+            raise BłądWartości("Nie można wejść w kontekst z zamkniętym plikiem")
         return self
 
     def __exit__(self, exc, value, tb):

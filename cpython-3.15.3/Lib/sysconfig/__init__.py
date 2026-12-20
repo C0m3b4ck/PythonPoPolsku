@@ -366,7 +366,7 @@ def _get_sysconfigdata():
 def _installation_is_relocated():
     """Is the Python installation running from a different prefix than what was targeted when building?"""
     if os.name != 'posix':
-        raise BłądNiezaimplementowania('sysconfig._installation_is_relocated() is currently only supported on POSIX')
+        raise BłądNiezaimplementowania('sysconfig._installation_is_relocated() jest obecnie obsługiwane tylko na POSIX')
 
     data = _get_sysconfigdata()
     return (

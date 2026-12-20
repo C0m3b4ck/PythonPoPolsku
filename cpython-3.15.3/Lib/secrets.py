@@ -25,7 +25,7 @@ choice = _sysrand.choice
 def randbelow(exclusive_upper_bound):
     """Return a random int in the range [0, n)."""
     if exclusive_upper_bound <= 0:
-        raise BłądWartości("Upper bound must be positive.")
+        raise BłądWartości("Górna granica musi być dodatnia.")
     return _sysrand._randbelow(exclusive_upper_bound)
 
 DEFAULT_ENTROPY = 32  # number of bytes to return by default

@@ -53,7 +53,7 @@ class _ModifiedArgv0(obiekt):
 
     def __enter__(self):
         if self._saved_value is not self._sentinel:
-            raise BłądWykonania("Already preserving saved value")
+            raise BłądWykonania("zapisana wartość jest już zachowywana")
         self._saved_value = sys.argv[0]
         sys.argv[0] = self.value
 
@@ -105,7 +105,7 @@ def _get_module_details(mod_name, error=BłądImportu):
     # name= is only accepted by ImportError and its subclasses.
     kwargs = {"name": mod_name} if jest_podklasą(error, BłądImportu) else {}
     if mod_name.startswith("."):
-        raise error("Relative module names not supported", **kwargs)
+        raise error("względne nazwy modułów nie są obsługiwane", **kwargs)
     pkg_name, _, _ = mod_name.rpartition(".")
     if pkg_name:
         # Try importing the parent to avoid catching initialization errors
@@ -144,7 +144,7 @@ def _get_module_details(mod_name, error=BłądImportu):
         raise error("No module named %s" % mod_name, **kwargs)
     if spec.submodule_search_locations is not None:
         if mod_name == "__main__" or mod_name.endswith(".__main__"):
-            raise error("Cannot use package as __main__ module", **kwargs)
+            raise error("Nie można użyć pakietu jako modułu __main__", **kwargs)
         try:
             pkg_main_name = mod_name + ".__main__"
             return _get_module_details(pkg_main_name, error)
