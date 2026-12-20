@@ -79,7 +79,7 @@ class DOMBuilder:
                 settings = self._settings[(_name_xform(name), state)]
             except BłądKlucza:
                 raise xml.dom.NotSupportedErr(
-                    "unsupported feature: %r" % (name,)) from None
+                    "nieobsługiwana funkcja: %r" % (name,)) from None
             else:
                 for name, value in settings:
                     ustaw_atrybut(self._options, name, value)
@@ -175,7 +175,7 @@ class DOMBuilder:
                                  or options.create_entity_ref_nodes
                                  or options.entities
                                  or options.cdata_sections))
-            raise xml.dom.NotFoundErr("feature %s not known" % reprezentacja(name))
+            raise xml.dom.NotFoundErr("funkcja %s nieznana" % reprezentacja(name))
 
     def parseURI(self, uri):
         if self.entityResolver:

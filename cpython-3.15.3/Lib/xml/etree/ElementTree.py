@@ -166,7 +166,7 @@ class Element:
 
     def __init__(self, tag, /, attrib={}, **extra):
         if not jest_instancją(attrib, (słownik, słownik_stały)):
-            raise BłądTypu("attrib must be dict or frozendict, not %s" % (
+            raise BłądTypu("attrib musi być słownikiem lub frozendict, a nie %s" % (
                 attrib.__class__.__name__,))
         self.tag = tag
         self.attrib = {**attrib, **extra}
@@ -249,7 +249,7 @@ class Element:
         # Need to refer to the actual Python implementation, not the
         # shadowing C implementation.
         if not jest_instancją(e, _Element_Py):
-            raise BłądTypu('expected an Element, not %s' % rodzaj(e).__name__)
+            raise BłądTypu('oczekiwano Element, a nie %s' % rodzaj(e).__name__)
 
     def remove(self, subelement):
         """Remove matching subelement.
@@ -268,10 +268,10 @@ class Element:
         except BłądWartości:
             # to align the error type with the C implementation
             if jest_instancją(subelement, rodzaj) or not iselement(subelement):
-                raise BłądTypu('expected an Element, not %s' %
+                raise BłądTypu('oczekiwano Element, a nie %s' %
                                 rodzaj(subelement).__name__) from None
             # to align the error message with the C implementation
-            raise BłądWartości(f"{subelement!r} not in {self!r}") from None
+            raise BłądWartości(f"{subelement!r} nie znajduje się w {self!r}") from None
 
     def find(self, path, namespaces=None):
         """Find first matching element by tag name or path.
@@ -528,7 +528,7 @@ class ElementTree:
     """
     def __init__(self, element=None, file=None):
         if element is not None and not iselement(element):
-            raise BłądTypu('expected an Element, not %s' %
+            raise BłądTypu('oczekiwano Element, a nie %s' %
                             rodzaj(element).__name__)
         self._root = element # first node
         if file:
@@ -546,7 +546,7 @@ class ElementTree:
 
         """
         if not iselement(element):
-            raise BłądTypu('expected an Element, not %s'
+            raise BłądTypu('oczekiwano Element, a nie %s'
                             % rodzaj(element).__name__)
         self._root = element
 
@@ -613,9 +613,7 @@ class ElementTree:
         if path[:1] == "/":
             path = "." + path
             warnings.warn(
-                "This search is broken in 1.3 and earlier, and will be "
-                "fixed in a future version.  If you rely on the current "
-                "behaviour, change it to %r" % path,
+                "To wyszukiwanie działa nieprawidłowo w 1.3 i wcześniejszych wersjach i zostanie naprawione w przyszłej wersji.  Jeśli polegasz na bieżącym zachowaniu, zmień je na %r" % path,
                 OstrzeżenieOPrzyszłości, stacklevel=2
                 )
         return self._root.find(path, namespaces)
@@ -636,9 +634,7 @@ class ElementTree:
         if path[:1] == "/":
             path = "." + path
             warnings.warn(
-                "This search is broken in 1.3 and earlier, and will be "
-                "fixed in a future version.  If you rely on the current "
-                "behaviour, change it to %r" % path,
+                "To wyszukiwanie działa nieprawidłowo w 1.3 i wcześniejszych wersjach i zostanie naprawione w przyszłej wersji.  Jeśli polegasz na bieżącym zachowaniu, zmień je na %r" % path,
                 OstrzeżenieOPrzyszłości, stacklevel=2
                 )
         return self._root.findtext(path, default, namespaces)
@@ -659,9 +655,7 @@ class ElementTree:
         if path[:1] == "/":
             path = "." + path
             warnings.warn(
-                "This search is broken in 1.3 and earlier, and will be "
-                "fixed in a future version.  If you rely on the current "
-                "behaviour, change it to %r" % path,
+                "To wyszukiwanie działa nieprawidłowo w 1.3 i wcześniejszych wersjach i zostanie naprawione w przyszłej wersji.  Jeśli polegasz na bieżącym zachowaniu, zmień je na %r" % path,
                 OstrzeżenieOPrzyszłości, stacklevel=2
                 )
         return self._root.findall(path, namespaces)
@@ -681,9 +675,7 @@ class ElementTree:
         if path[:1] == "/":
             path = "." + path
             warnings.warn(
-                "This search is broken in 1.3 and earlier, and will be "
-                "fixed in a future version.  If you rely on the current "
-                "behaviour, change it to %r" % path,
+                "To wyszukiwanie działa nieprawidłowo w 1.3 i wcześniejszych wersjach i zostanie naprawione w przyszłej wersji.  Jeśli polegasz na bieżącym zachowaniu, zmień je na %r" % path,
                 OstrzeżenieOPrzyszłości, stacklevel=2
                 )
         return self._root.iterfind(path, namespaces)
@@ -724,7 +716,7 @@ class ElementTree:
         if not method:
             method = "xml"
         elif method not in _serialize:
-            raise BłądWartości("unknown method %r" % method)
+            raise BłądWartości("nieznana metoda %r" % method)
         if not encoding:
             if method == "c14n":
                 encoding = "utf-8"
@@ -1023,7 +1015,7 @@ register_namespace._namespace_map = _namespace_map
 
 def _raise_serialization_error(text):
     raise BłądTypu(
-        "cannot serialize %r (type %s)" % (text, rodzaj(text).__name__)
+        "nie można serializować %r (typ %s)" % (text, rodzaj(text).__name__)
         )
 
 def _escape_cdata(text):
@@ -1176,7 +1168,7 @@ def indent(tree, space="  ", level=0):
     if jest_instancją(tree, ElementTree):
         tree = tree.getroot()
     if level < 0:
-        raise BłądWartości(f"Initial indentation level must be >= 0, got {level}")
+        raise BłądWartości(f"Początpowy poziom wcięcia musi być >= 0, otrzymano {level}")
     if not długość(tree):
         return
 
@@ -1639,7 +1631,7 @@ class XMLParser:
                     append((event, self.target.pi(pi_target, data)))
                 parser.ProcessingInstructionHandler = handler
             else:
-                raise BłądWartości("unknown event %r" % event_name)
+                raise BłądWartości("nieznane zdarzenie %r" % event_name)
 
     def _raiseerror(self, value):
         err = ParseError(tekst(value))
@@ -1853,7 +1845,7 @@ class C14NWriterTarget:
         for uri, p in self._iter_namespaces(self._ns_stack):
             if p == prefix:
                 return f'{{{uri}}}{name}'
-        raise BłądWartości(f'Prefix {prefix} of QName "{prefixed_name}" is not declared in scope')
+        raise BłądWartości(f'Prefiks {prefix} QName "{prefixed_name}" nie jest zadeklarowany w zakresie')
 
     def _qname(self, qname, uri=None):
         if uri is None:
@@ -1890,7 +1882,7 @@ class C14NWriterTarget:
             # anything that has no namespace (and thus, no prefix) goes there.
             return tag, tag, uri
 
-        raise BłądWartości(f'Namespace "{uri}" is not declared in scope')
+        raise BłądWartości(f'Przestrzeń nazw "{uri}" nie jest zadeklarowana w zakresie')
 
     def data(self, data):
         if not self._ignored_depth:

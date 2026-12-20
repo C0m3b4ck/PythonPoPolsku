@@ -90,7 +90,7 @@ class Node(xml.dom.Node):
             return newChild
         if newChild.nodeType not in self._child_node_types:
             raise xml.dom.HierarchyRequestErr(
-                "%s cannot be child of %s" % (reprezentacja(newChild), reprezentacja(self)))
+                "%s nie może być elementem podrzędnym %s" % (reprezentacja(newChild), reprezentacja(self)))
         if newChild.parentNode is not None:
             newChild.parentNode.removeChild(newChild)
         if refChild is None:
@@ -122,7 +122,7 @@ class Node(xml.dom.Node):
             return node
         if node.nodeType not in self._child_node_types:
             raise xml.dom.HierarchyRequestErr(
-                "%s cannot be child of %s" % (reprezentacja(node), reprezentacja(self)))
+                "%s nie może być elementem podrzędnym %s" % (reprezentacja(node), reprezentacja(self)))
         elif node.nodeType in _nodeTypes_with_children:
             _clear_id_cache(self)
         if node.parentNode is not None:
@@ -138,7 +138,7 @@ class Node(xml.dom.Node):
             return self.insertBefore(newChild, refChild)
         if newChild.nodeType not in self._child_node_types:
             raise xml.dom.HierarchyRequestErr(
-                "%s cannot be child of %s" % (reprezentacja(newChild), reprezentacja(self)))
+                "%s nie może być elementem podrzędnym %s" % (reprezentacja(newChild), reprezentacja(self)))
         if newChild is oldChild:
             return
         if newChild.parentNode is not None:
@@ -303,13 +303,13 @@ def _quote_literal(text):
         return "'%s'" % text
     if '"' not in text:
         return '"%s"' % text
-    raise BłądWartości("a literal cannot contain both quotes: %r" % (text,))
+    raise BłądWartości("literał nie może zawierać obu cudzysłowów: %r" % (text,))
 
 
 def _check_name(name):
     if not xml.is_valid_name(name):
         raise xml.dom.InvalidCharacterErr(
-            "%r is not a valid XML name" % (name,))
+            "%r nie jest prawidłową nazwą XML" % (name,))
 
 
 def _append_child(self, node):
@@ -649,7 +649,7 @@ class NamedNodeMap(obiekt):
     def setNamedItem(self, node):
         if not jest_instancją(node, Attr):
             raise xml.dom.HierarchyRequestErr(
-                "%s cannot be child of %s" % (reprezentacja(node), reprezentacja(self)))
+                "%s nie może być elementem podrzędnym %s" % (reprezentacja(node), reprezentacja(self)))
         old = self._attrs.get(node.name)
         if old:
             old.unlink()
@@ -1058,7 +1058,7 @@ class ProcessingInstruction(Childless, Node):
         # (see XML 1.0, 2.6, [17]).
         _check_name(target)
         if target.lower() == "xml":
-            raise BłądWartości("%r is a reserved processing instruction target"
+            raise BłądWartości("%r jest zarezerwowanym celem instrukcji przetwarzania"
                              % (target,))
         data = self.data
         # The data cannot contain "?>", which ends the instruction
@@ -1414,7 +1414,7 @@ class DocumentType(Identified, Childless, Node):
         writer.write(self.name)
         if self.publicId:
             if not _PUBID_CHARS.issuperset(self.publicId):
-                raise BłądWartości("invalid public identifier: %r"
+                raise BłądWartości("nieprawidłowy identyfikator publiczny: %r"
                                  % (self.publicId,))
             # ExternalID with a public identifier always includes
             # a system identifier (see XML 1.0, 4.2.2, [75]).
@@ -1680,7 +1680,7 @@ class Document(Node, DocumentLS):
     def appendChild(self, node):
         if node.nodeType not in self._child_node_types:
             raise xml.dom.HierarchyRequestErr(
-                "%s cannot be child of %s" % (reprezentacja(node), reprezentacja(self)))
+                "%s nie może być elementem podrzędnym %s" % (reprezentacja(node), reprezentacja(self)))
         if node.parentNode is not None:
             # This needs to be done before the next test since this
             # may *be* the document element, in which case it should
@@ -1899,8 +1899,7 @@ class Document(Node, DocumentLS):
     def renameNode(self, n, namespaceURI, name):
         if n.ownerDocument is not self:
             raise xml.dom.WrongDocumentErr(
-                "cannot rename nodes from other documents;\n"
-                "expected %s,\nfound %s" % (self, n.ownerDocument))
+                "nie można zmieniać nazw węzłów z innych dokumentów;\noczekiwano %s,\notrzymano %s" % (self, n.ownerDocument))
         if n.nodeType not in (Node.ELEMENT_NODE, Node.ATTRIBUTE_NODE):
             raise xml.dom.NotSupportedErr(
                 "renameNode() dotyczy tylko węzłów elementów i atrybutów")
@@ -2025,7 +2024,7 @@ def _clone_node(node, deep, newOwnerDocument):
         # Note the cloning of Document and DocumentType nodes is
         # implementation specific.  minidom handles those cases
         # directly in the cloneNode() methods.
-        raise xml.dom.NotSupportedErr("Cannot clone node %s" % reprezentacja(node))
+        raise xml.dom.NotSupportedErr("nie można zklonować węzła %s" % reprezentacja(node))
 
     # Check for _call_user_data_handler() since this could conceivably
     # used with other DOM implementations (one of the FourThought

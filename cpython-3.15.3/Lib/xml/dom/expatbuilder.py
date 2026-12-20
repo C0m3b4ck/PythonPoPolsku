@@ -127,7 +127,7 @@ def _parse_ns_name(builder, name):
         prefix = EMPTY_PREFIX
         qname = localname = intern(localname, localname)
     else:
-        raise BłądWartości("Unsupported syntax: spaces in URIs not supported: %r" % name)
+        raise BłądWartości("Nieobsługiwana składnia: spacje w URI nie są obsługiwane: %r" % name)
     return intern(uri, uri), localname, prefix, qname
 
 

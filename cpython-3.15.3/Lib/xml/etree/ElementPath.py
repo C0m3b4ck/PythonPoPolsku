@@ -84,7 +84,7 @@ def xpath_tokenizer(pattern, namespaces=None):
                         raise BłądKlucza
                     yield ttype, "{%s}%s" % (namespaces[prefix], uri)
                 except BłądKlucza:
-                    raise BłądSkładni("prefix %r not found in prefix map" % prefix) from None
+                    raise BłądSkładni("nie znaleziono prefiksu %r w mapie prefiksów" % prefix) from None
             elif default_namespace and not parsing_attribute:
                 yield ttype, "{%s}%s" % (default_namespace, tag)
             else:
@@ -146,7 +146,7 @@ def _prepare_tag(tag):
                 if _isinstance(el_tag, _str) and el_tag[ns_only] == ns:
                     yield elem
     else:
-        raise BłądWykonania(f"internal parser error, got {tag}")
+        raise BłądWykonania(f"wewnętrzny błąd parsera, otrzymano {tag}")
     return select
 
 

@@ -74,19 +74,19 @@ class XMLReader:
 
     def getFeature(self, name):
         "Looks up and returns the state of a SAX2 feature."
-        raise SAXNotRecognizedException("Feature '%s' not recognized" % name)
+        raise SAXNotRecognizedException("Funkcja '%s' nie jest rozpoznana" % name)
 
     def setFeature(self, name, state):
         "Sets the state of a SAX2 feature."
-        raise SAXNotRecognizedException("Feature '%s' not recognized" % name)
+        raise SAXNotRecognizedException("Funkcja '%s' nie jest rozpoznana" % name)
 
     def getProperty(self, name):
         "Looks up and returns the value of a SAX2 property."
-        raise SAXNotRecognizedException("Property '%s' not recognized" % name)
+        raise SAXNotRecognizedException("Właściwość '%s' nie jest rozpoznana" % name)
 
     def setProperty(self, name, value):
         "Sets the value of a SAX2 property."
-        raise SAXNotRecognizedException("Property '%s' not recognized" % name)
+        raise SAXNotRecognizedException("Właściwość '%s' nie jest rozpoznana" % name)
 
 class IncrementalParser(XMLReader):
     """This interface adds four extra methods to the XMLReader

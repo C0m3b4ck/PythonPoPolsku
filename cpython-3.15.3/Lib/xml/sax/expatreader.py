@@ -129,7 +129,7 @@ class ExpatParser(xmlreader.IncrementalParser, xmlreader.Locator):
             return 0
         elif name == feature_external_ges:
             return self._external_ges
-        raise SAXNotRecognizedException("Feature '%s' not recognized" % name)
+        raise SAXNotRecognizedException("Funkcja '%s' nie jest rozpoznana" % name)
 
     def setFeature(self, name, state):
         if self._parsing:
@@ -159,7 +159,7 @@ class ExpatParser(xmlreader.IncrementalParser, xmlreader.Locator):
                     "expat nie zgłasza prefiksów przestrzeni nazw")
         else:
             raise SAXNotRecognizedException(
-                "Feature '%s' not recognized" % name)
+                "Funkcja '%s' nie jest rozpoznana" % name)
 
     def getProperty(self, name):
         if name == handler.property_lexical_handler:
@@ -176,7 +176,7 @@ class ExpatParser(xmlreader.IncrementalParser, xmlreader.Locator):
             else:
                 raise SAXNotSupportedException(
                     "nie można zwrócić łańcucha XML, gdy nie trwa parsowanie")
-        raise SAXNotRecognizedException("Property '%s' not recognized" % name)
+        raise SAXNotRecognizedException("Właściwość '%s' nie jest rozpoznana" % name)
 
     def setProperty(self, name, value):
         if name == handler.property_lexical_handler:
@@ -186,10 +186,10 @@ class ExpatParser(xmlreader.IncrementalParser, xmlreader.Locator):
         elif name == property_interning_dict:
             self._interning = value
         elif name == property_xml_string:
-            raise SAXNotSupportedException("Property '%s' cannot be set" %
+            raise SAXNotSupportedException("nie można ustawiać właściwości '%s'" %
                                            name)
         else:
-            raise SAXNotRecognizedException("Property '%s' not recognized" %
+            raise SAXNotRecognizedException("Właściwość '%s' nie jest rozpoznana" %
                                             name)
 
     # IncrementalParser methods

@@ -3524,6 +3524,46 @@ SZABLONY = {
     'retrieval incomplete: got only %i out of %i bytes': 'pobieranie niekompletne: otrzymano tylko %i z %i bajtów',
     'unknown url type: %r': 'nieznany typ url: %r',
     'unknown url type: %s': 'nieznany typ url: %s',
+    # xml/dom/domreg.py
+    'bad feature name: %r': 'nieprawidłowa nazwa funkcji: %r',
+    # xml/dom/expatbuilder.py
+    'Unsupported syntax: spaces in URIs not supported: %r': 'Nieobsługiwana składnia: spacje w URI nie są obsługiwane: %r',
+    # xml/dom/minidom.py
+    '%r is a reserved processing instruction target': '%r jest zarezerwowanym celem instrukcji przetwarzania',
+    '%r is not a valid XML name': '%r nie jest prawidłową nazwą XML',
+    '%s cannot be child of %s': '%s nie może być elementem podrzędnym %s',
+    'Cannot clone node %s': 'nie można zklonować węzła %s',
+    'a literal cannot contain both quotes: %r': 'literał nie może zawierać obu cudzysłowów: %r',
+    'cannot rename nodes from other documents;\nexpected %s,\nfound %s': 'nie można zmieniać nazw węzłów z innych dokumentów;\noczekiwano %s,\notrzymano %s',
+    'invalid public identifier: %r': 'nieprawidłowy identyfikator publiczny: %r',
+    # xml/dom/xmlbuilder.py
+    'feature %s not known': 'funkcja %s nieznana',
+    'unsupported feature: %r': 'nieobsługiwana funkcja: %r',
+    # xml/etree/ElementInclude.py
+    'cannot load %r as %r': 'nie można załadować %r jako %r',
+    "expected non-negative depth or None for 'max_depth', got %r": "oczekiwano nieujemnej głębokości lub None dla 'max_depth', otrzymano %r",
+    'maximum xinclude depth reached when including file %s': 'osiągnięto maksymalną głębokość xinclude podczas dołączania pliku %s',
+    'recursive include of %s': 'rekurencyjne dołączanie %s',
+    'unknown parse type in xi:include tag (%r)': 'nieznany typ parsowania w tagu xi:include (%r)',
+    'xi:fallback tag must be child of xi:include (%r)': 'tag xi:fallback musi być elementem podrzędnym xi:include (%r)',
+    # xml/etree/ElementPath.py
+    'f"internal parser error, got {tag}"': 'f"wewnętrzny błąd parsera, otrzymano {tag}"',
+    'prefix %r not found in prefix map': 'nie znaleziono prefiksu %r w mapie prefiksów',
+    # xml/etree/ElementTree.py
+    'This search is broken in 1.3 and earlier, and will be fixed in a future version.  If you rely on the current behaviour, change it to %r': 'To wyszukiwanie działa nieprawidłowo w 1.3 i wcześniejszych wersjach i zostanie naprawione w przyszłej wersji.  Jeśli polegasz na bieżącym zachowaniu, zmień je na %r',
+    'attrib must be dict or frozendict, not %s': 'attrib musi być słownikiem lub frozendict, a nie %s',
+    'cannot serialize %r (type %s)': 'nie można serializować %r (typ %s)',
+    'expected an Element, not %s': 'oczekiwano Element, a nie %s',
+    'f"Initial indentation level must be >= 0, got {level}"': 'f"Początpowy poziom wcięcia musi być >= 0, otrzymano {level}"',
+    'f"{subelement!r} not in {self!r}"': 'f"{subelement!r} nie znajduje się w {self!r}"',
+    'f\'Namespace "{uri}" is not declared in scope\'': 'f\'Przestrzeń nazw "{uri}" nie jest zadeklarowana w zakresie\'',
+    'f\'Prefix {prefix} of QName "{prefixed_name}" is not declared in scope\'': 'f\'Prefiks {prefix} QName "{prefixed_name}" nie jest zadeklarowany w zakresie\'',
+    'unknown event %r': 'nieznane zdarzenie %r',
+    'unknown method %r': 'nieznana metoda %r',
+    # xml/sax/expatreader.py
+    "Feature '%s' not recognized": "Funkcja '%s' nie jest rozpoznana",
+    "Property '%s' cannot be set": "nie można ustawiać właściwości '%s'",
+    "Property '%s' not recognized": "Właściwość '%s' nie jest rozpoznana",
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).
