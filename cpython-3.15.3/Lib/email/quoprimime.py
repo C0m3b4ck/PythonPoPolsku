@@ -170,7 +170,7 @@ def body_encode(body, maxlinelen=76, eol=NL):
     """
 
     if maxlinelen < 4:
-        raise BłądWartości("maxlinelen must be at least 4")
+        raise BłądWartości("maxlinelen musi wynosić co najmniej 4")
     if not body:
         return body
 

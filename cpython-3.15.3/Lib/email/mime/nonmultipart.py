@@ -18,4 +18,4 @@ class MIMENonMultipart(MIMEBase):
         # derived subtypes since none of them are, by definition, of content
         # type multipart/*
         raise errors.MultipartConversionError(
-            'Cannot attach additional subparts to non-multipart/*')
+            'Nie można dołączyć dodatkowych podczęści do non-multipart/*')

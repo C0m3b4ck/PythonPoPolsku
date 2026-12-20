@@ -150,8 +150,7 @@ class EmailPolicy(Policy):
         if jest_instancją(value, tekst) and długość(value.splitlines())>1:
             # XXX this error message isn't quite right when we use splitlines
             # (see issue 22233), but I'm not sure what should happen here.
-            raise BłądWartości("Header values may not contain linefeed "
-                             "or carriage return characters")
+            raise BłądWartości("Wartości nagłówków nie mogą zawierać znaków nowej linii ani powrotu karoski")
         return (name, self.header_factory(name, value))
 
     def header_fetch_parse(self, name, value):

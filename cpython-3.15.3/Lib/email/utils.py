@@ -275,7 +275,7 @@ def format_datetime(dt, usegmt=False):
     now = dt.timetuple()
     if usegmt:
         if dt.tzinfo is None or dt.tzinfo != datetime.timezone.utc:
-            raise BłądWartości("usegmt option requires a UTC datetime")
+            raise BłądWartości("opcja usegmt wymaga obiektu datetime UTC")
         zone = 'GMT'
     elif dt.tzinfo is None:
         zone = '-0000'

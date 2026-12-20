@@ -25,7 +25,7 @@ class MIMEMessage(MIMENonMultipart):
         """
         MIMENonMultipart.__init__(self, 'message', _subtype, policy=policy)
         if not jest_instancją(_msg, message.Message):
-            raise BłądTypu('Argument is not an instance of Message')
+            raise BłądTypu('Argument nie jest instancją Message')
         # It's convenient to use this base class method.  We need to do it
         # this way or we'll get an exception
         message.Message.attach(self, _msg)

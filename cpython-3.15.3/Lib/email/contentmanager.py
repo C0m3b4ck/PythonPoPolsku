@@ -32,7 +32,7 @@ class ContentManager:
         if msg.get_content_maintype() == 'multipart':
             # XXX: is this error a good idea or not?  We can remove it later,
             # but we can't add it later, so do it for now.
-            raise BłądTypu("set_content not valid on multipart")
+            raise BłądTypu("set_content nie jest prawidłowe na multipart")
         handler = self._find_set_handler(msg, obj)
         msg.clear_content()
         handler(msg, obj, *args, **kw)
@@ -188,7 +188,7 @@ def set_message_content(msg, message, subtype="rfc822", cte=None,
                        disposition=None, filename=None, cid=None,
                        params=None, headers=None):
     if subtype == 'partial':
-        raise BłądWartości("message/partial is not supported for Message objects")
+        raise BłądWartości("message/partial nie jest obsługiwany dla obiektów Message")
     if subtype == 'rfc822':
         if cte not in (None, '7bit', '8bit', 'binary'):
             # http://tools.ietf.org/html/rfc2046#section-5.2.1 mandate.

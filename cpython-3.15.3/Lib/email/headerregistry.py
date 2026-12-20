@@ -28,7 +28,7 @@ class Address:
 
         inputs = ''.join(filtruj(None, (display_name, username, domain, addr_spec)))
         if '\r' in inputs or '\n' in inputs:
-            raise BłądWartości("invalid arguments; address parts cannot contain CR or LF")
+            raise BłądWartości("nieprawidłowe argumenty; części adresu nie mogą zawierać CR lub LF")
 
         # This clause with its potential 'raise' may only happen when an
         # application program creates an Address object using an addr_spec
@@ -36,8 +36,7 @@ class Address:
         # and domain.
         if addr_spec is not None:
             if username or domain:
-                raise BłądTypu("addrspec specified when username and/or "
-                                "domain also specified")
+                raise BłądTypu("addrspec podano, gdy username i/lub domain również podano")
             a_s, rest = parser.get_addr_spec(addr_spec)
             if rest:
                 raise BłądWartości("Invalid addr_spec; only '{}' "

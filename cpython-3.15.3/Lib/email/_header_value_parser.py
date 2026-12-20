@@ -1432,7 +1432,7 @@ def get_word(value):
         leader = None
     if not value:
         raise errors.HeaderParseError(
-            "Expected 'atom' or 'quoted-string' but found nothing.")
+            "Oczekiwano 'atom' lub 'quoted-string', ale nie znaleziono niczego.")
     if value[0]=='"':
         token, value = get_quoted_string(value)
     elif value[0] in SPECIALS:
@@ -1615,7 +1615,7 @@ def get_domain_literal(value):
         token, value = get_cfws(value)
         domain_literal.append(token)
     if not value:
-        raise errors.HeaderParseError("expected domain-literal")
+        raise errors.HeaderParseError("oczekiwano domain-literal")
     if value[0] != '[':
         raise errors.HeaderParseError("expected '[' at start of domain-literal "
                 "but found '{}'".format(value))
@@ -1668,7 +1668,7 @@ def get_domain(value):
     except errors.HeaderParseError:
         token, value = get_atom(value)
     if value and value[0] == '@':
-        raise errors.HeaderParseError('Invalid Domain')
+        raise errors.HeaderParseError('nieprawidłowa domena')
     if leader is not None:
         token[:0] = [leader]
     domain.append(token)
@@ -1735,7 +1735,7 @@ def get_obs_route(value):
             token, value = get_domain(value[1:])
             obs_route.append(token)
     if not value:
-        raise errors.HeaderParseError("end of header while parsing obs-route")
+        raise errors.HeaderParseError("koniec nagłówka podczas parsowania obs-route")
     if value[0] != ':':
         raise errors.HeaderParseError( "expected ':' marking end of "
             "obs-route but found '{}'".format(value))
@@ -2475,7 +2475,7 @@ def get_value(value):
     """
     v = Value()
     if not value:
-        raise errors.HeaderParseError("Expected value but found end of string")
+        raise errors.HeaderParseError("oczekiwano wartości, ale znaleziono koniec tekstu")
     leader = None
     if value[0] in CFWS_LEADER:
         leader, value = get_cfws(value)
@@ -2517,13 +2517,13 @@ def get_parameter(value):
         except errors.HeaderParseError:
             pass
         if not value:
-            raise errors.HeaderParseError("Incomplete parameter")
+            raise errors.HeaderParseError("niekompletny parametr")
         if value[0] == '*':
             param.append(ValueTerminal('*', 'extended-parameter-marker'))
             value = value[1:]
             param.extended = True
     if value[0] != '=':
-        raise errors.HeaderParseError("Parameter not followed by '='")
+        raise errors.HeaderParseError("po parametrze nie następuje '='")
     param.append(ValueTerminal('=', 'parameter-separator'))
     value = value[1:]
     if value and value[0] in CFWS_LEADER:
@@ -3111,7 +3111,7 @@ def _fold_as_ew(to_encode, lines, maxlen, last_ew, ew_combine_allowed, charset, 
 
     if (chrome_len + 1) >= maxlen:
         raise errors.HeaderParseError(
-            "max_line_length is too small to fit an encoded word")
+            "max_line_length jest zbyt mały, aby zmieścić zakodowane słowo")
 
     while to_encode:
         remaining_space = maxlen - długość(lines[-1])

@@ -36,7 +36,7 @@ class MIMEImage(MIMENonMultipart):
         """
         _subtype = _what(_imagedata) if _subtype is None else _subtype
         if _subtype is None:
-            raise BłądTypu('Could not guess image MIME subtype')
+            raise BłądTypu('Nie udało się odgadnąć podtypu MIME image')
         MIMENonMultipart.__init__(self, 'image', _subtype, policy=policy,
                                   **_params)
         self.set_payload(_imagedata)

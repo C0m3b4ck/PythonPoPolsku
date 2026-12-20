@@ -1119,6 +1119,76 @@ KOMUNIKATY = {
     'name must be a string': 'name musi być tekstem',
     'wm_attributes() options have been specified as positional and keyword arguments':
         'opcje wm_attributes() podano jednocześnie jako argumenty pozycyjne i nazwane',
+
+    # ============================================================
+    # FALA 8: email (Lib/email/**)
+    # Celowo POMINIĘTE: białe znaki i separatory ('', '\n', '\r\n', ' ',
+    # ' \t', '; ', ', ', '_', "'"), nazwy kodowań ('unknown-8bit',
+    # 'us-ascii') oraz szablony .format() (np. "Expected 'atom' or
+    # 'quoted-string' but found '{}'") — szablony to osobna fala.
+    # ============================================================
+
+    # --- Lib/email/_header_value_parser.py ---
+    "Expected 'atom' or 'quoted-string' but found nothing.":
+        "Oczekiwano 'atom' lub 'quoted-string', ale nie znaleziono niczego.",
+    'Expected value but found end of string':
+        'oczekiwano wartości, ale znaleziono koniec tekstu',
+    'Incomplete parameter': 'niekompletny parametr',
+    'Invalid Domain': 'nieprawidłowa domena',
+    "Parameter not followed by '='": "po parametrze nie następuje '='",
+    'end of header while parsing obs-route':
+        'koniec nagłówka podczas parsowania obs-route',
+    'expected domain-literal': 'oczekiwano domain-literal',
+    'max_line_length is too small to fit an encoded word':
+        'max_line_length jest zbyt mały, aby zmieścić zakodowane słowo',
+
+    # --- Lib/email/charset.py ---
+    'SHORTEST not allowed for body_enc': 'SHORTEST niedozwolony dla body_enc',
+
+    # --- Lib/email/contentmanager.py ---
+    'message/partial is not supported for Message objects':
+        'message/partial nie jest obsługiwany dla obiektów Message',
+    'set_content not valid on multipart':
+        'set_content nie jest prawidłowe na multipart',
+
+    # --- Lib/email/generator.py (template %(type)s/%(filename)s zachowane 1:1) ---
+    '[Non-text (%(type)s) part of message omitted, filename %(filename)s]':
+        '[Pominięto część komunikatu niebędącą tekstem (%(type)s), nazwa pliku %(filename)s]',
+
+    # --- Lib/email/header.py ---
+    'Base64 decoding error': 'Błąd dekodowania Base64',
+
+    # --- Lib/email/headerregistry.py ---
+    'addrspec specified when username and/or domain also specified':
+        'addrspec podano, gdy username i/lub domain również podano',
+    'invalid arguments; address parts cannot contain CR or LF':
+        'nieprawidłowe argumenty; części adresu nie mogą zawierać CR lub LF',
+
+    # --- Lib/email/message.py ---
+    'Attach is not valid on a message with a non-multipart payload':
+        'Attach nie jest prawidłowe na komunikacie z nie-multipart payload',
+    'No Content-Type header found': 'Nie znaleziono nagłówka Content-Type',
+    'Truncated input': 'Obcięte wejście',
+    '`begin` line not found': 'nie znaleziono linii `begin`',
+
+    # --- Lib/email/mime/*.py ---
+    'Invalid application MIME subtype': 'Nieprawidłowy podtyp MIME aplikacji',
+    'Could not find audio MIME subtype': 'Nie udało się znaleźć podtypu MIME audio',
+    'Could not guess image MIME subtype': 'Nie udało się odgadnąć podtypu MIME image',
+    'Argument is not an instance of Message': 'Argument nie jest instancją Message',
+    'Cannot attach additional subparts to non-multipart/*':
+        'Nie można dołączyć dodatkowych podczęści do non-multipart/*',
+
+    # --- Lib/email/policy.py ---
+    'Header values may not contain linefeed or carriage return characters':
+        'Wartości nagłówków nie mogą zawierać znaków nowej linii ani powrotu karoski',
+
+    # --- Lib/email/quoprimime.py ---
+    'maxlinelen must be at least 4': 'maxlinelen musi wynosić co najmniej 4',
+
+    # --- Lib/email/utils.py ---
+    'usegmt option requires a UTC datetime':
+        'opcja usegmt wymaga obiektu datetime UTC',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

@@ -121,10 +121,10 @@ def _decode_uu(encoded):
             else:
                 break
     else:
-        raise BłądWartości("`begin` line not found")
+        raise BłądWartości("nie znaleziono linii `begin`")
     for line in encoded_lines_iter:
         if not line:
-            raise BłądWartości("Truncated input")
+            raise BłądWartości("Obcięte wejście")
         elif line.strip(b' \t\r\n\f') == b'end':
             break
         try:
@@ -243,8 +243,7 @@ class Message:
             try:
                 self._payload.append(payload)
             except BłądAtrybutu:
-                raise BłądTypu("Attach is not valid on a message with a"
-                                " non-multipart payload")
+                raise BłądTypu("Attach nie jest prawidłowe na komunikacie z nie-multipart payload")
 
     def get_payload(self, i=None, decode=False):
         """Return a reference to the payload.
@@ -891,7 +890,7 @@ class Message:
         if params is missing:
             # There was no Content-Type header, and we don't know what type
             # to set it to, so raise an exception.
-            raise errors.HeaderParseError('No Content-Type header found')
+            raise errors.HeaderParseError('Nie znaleziono nagłówka Content-Type')
         newparams = []
         foundp = False
         for pk, pv in params:

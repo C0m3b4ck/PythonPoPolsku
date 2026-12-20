@@ -463,7 +463,7 @@ class BytesGenerator(Generator):
         return re.compile(s.encode('ascii'), flags)
 
 
-_FMT = '[Non-text (%(type)s) part of message omitted, filename %(filename)s]'
+_FMT = '[Pominięto część komunikatu niebędącą tekstem (%(type)s), nazwa pliku %(filename)s]'
 
 class DecodedGenerator(Generator):
     """Generates a text representation of a message.
