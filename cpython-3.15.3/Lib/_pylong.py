@@ -360,7 +360,7 @@ def _dec_str_to_int_inner(s, *, GUARD=8):
     # trillions of bytes (unless they're just trying to "break things").
     if w.bit_length() >= 46:
         # "Only" had < 53 - 46 = 7 bits to spare in IEEE-754 double.
-        raise BłądWartości(f"cannot convert string of len {lenS} to int")
+        raise BłądWartości(f"nie można przekonwertować tekstu o długości {lenS} na int")
     with decimal.localcontext(_unbounded_dec_context) as ctx:
         D256 = D(256)
         pow256 = compute_powers(w, D256, BYTELIM, need_hi=True)

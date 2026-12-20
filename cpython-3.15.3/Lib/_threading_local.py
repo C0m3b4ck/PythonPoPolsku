@@ -103,7 +103,7 @@ class local:
     def __setattr__(self, name, value):
         if name == '__dict__':
             raise BłądAtrybutu(
-                "%r object attribute '__dict__' is read-only"
+                "Atrybut '__dict__' obiektu %r jest tylko do odczytu"
                 % self.__class__.__name__)
         with _patch(self):
             return obiekt.__setattr__(self, name, value)
@@ -111,7 +111,7 @@ class local:
     def __delattr__(self, name):
         if name == '__dict__':
             raise BłądAtrybutu(
-                "%r object attribute '__dict__' is read-only"
+                "Atrybut '__dict__' obiektu %r jest tylko do odczytu"
                 % self.__class__.__name__)
         with _patch(self):
             return obiekt.__delattr__(self, name)

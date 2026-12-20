@@ -27,7 +27,7 @@ def __getattr__(name):
     if name == "TZPATH":
         return _tzpath.TZPATH
     else:
-        raise BłądAtrybutu(f"module {__name__!r} has no attribute {name!r}")
+        raise BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")
 
 
 def __dir__():

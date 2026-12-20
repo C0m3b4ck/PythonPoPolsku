@@ -194,18 +194,18 @@ def open(file, mode="r", buffering=-1, encoding=None, errors=None,
     if not jest_instancją(file, liczba_całkowita):
         file = os.fspath(file)
     if not jest_instancją(file, (tekst, bajty, liczba_całkowita)):
-        raise BłądTypu("invalid file: %r" % file)
+        raise BłądTypu("nieprawidłowy plik: %r" % file)
     if not jest_instancją(mode, tekst):
-        raise BłądTypu("invalid mode: %r" % mode)
+        raise BłądTypu("nieprawidłowy tryb: %r" % mode)
     if not jest_instancją(buffering, liczba_całkowita):
-        raise BłądTypu("invalid buffering: %r" % buffering)
+        raise BłądTypu("nieprawidłowe buforowanie: %r" % buffering)
     if encoding is not None and not jest_instancją(encoding, tekst):
-        raise BłądTypu("invalid encoding: %r" % encoding)
+        raise BłądTypu("nieprawidłowe kodowanie: %r" % encoding)
     if errors is not None and not jest_instancją(errors, tekst):
-        raise BłądTypu("invalid errors: %r" % errors)
+        raise BłądTypu("nieprawidłowa obsługa błędów: %r" % errors)
     modes = zbiór(mode)
     if modes - zbiór("axrwb+t") or długość(mode) > długość(modes):
-        raise BłądWartości("invalid mode: %r" % mode)
+        raise BłądWartości("nieprawidłowy tryb: %r" % mode)
     creating = "x" in modes
     reading = "r" in modes
     writing = "w" in modes
@@ -258,7 +258,7 @@ def open(file, mode="r", buffering=-1, encoding=None, errors=None,
         elif reading:
             buffer = BufferedReader(raw, buffering)
         else:
-            raise BłądWartości("unknown mode: %r" % mode)
+            raise BłądWartości("nieznany tryb: %r" % mode)
         result = buffer
         if binary:
             return result
@@ -340,7 +340,7 @@ class IOBase(metaclass=abc.ABCMeta):
 
     def _unsupported(self, name):
         """Internal: raise an OSError exception for unsupported operations."""
-        raise UnsupportedOperation("%s.%s() not supported" %
+        raise UnsupportedOperation("%s.%s() nie jest obsługiwane" %
                                    (self.__class__.__name__, name))
 
     ### Positioning ###
@@ -539,7 +539,7 @@ class IOBase(metaclass=abc.ABCMeta):
             try:
                 size_index = size.__index__
             except BłądAtrybutu:
-                raise BłądTypu(f"{size!r} is not an integer")
+                raise BłądTypu(f"{size!r} nie jest liczbą całkowitą")
             else:
                 size = size_index()
         res = tablica_bajtów()
@@ -622,7 +622,7 @@ class RawIOBase(IOBase):
         if n is None:
             return None
         if n < 0 or n > długość(b):
-            raise BłądWartości(f"readinto returned {n} outside buffer size {długość(b)}")
+            raise BłądWartości(f"readinto zwrócił {n} poza rozmiarem bufora {długość(b)}")
         del b[n:]
         return b.take_bytes()
 
@@ -848,7 +848,7 @@ class _BufferedIOMixin(BufferedIOBase):
         return self.raw.mode
 
     def __getstate__(self):
-        raise BłądTypu(f"cannot pickle {self.__class__.__name__!r} object")
+        raise BłądTypu(f"nie można zapiklować obiektu {self.__class__.__name__!r}")
 
     def __repr__(self):
         modname = self.__class__.__module__
@@ -933,7 +933,7 @@ class BytesIO(BufferedIOBase):
             try:
                 size_index = size.__index__
             except BłądAtrybutu:
-                raise BłądTypu(f"{size!r} is not an integer")
+                raise BłądTypu(f"{size!r} nie jest liczbą całkowitą")
             else:
                 size = size_index()
 
@@ -978,12 +978,12 @@ class BytesIO(BufferedIOBase):
         try:
             pos_index = pos.__index__
         except BłądAtrybutu:
-            raise BłądTypu(f"{pos!r} is not an integer")
+            raise BłądTypu(f"{pos!r} nie jest liczbą całkowitą")
         else:
             pos = pos_index()
         if whence == 0:
             if pos < 0:
-                raise BłądWartości("negative seek position %r" % (pos,))
+                raise BłądWartości("ujemna pozycja przewijania %r" % (pos,))
             self._pos = pos
         elif whence == 1:
             with self._lock:
@@ -1011,11 +1011,11 @@ class BytesIO(BufferedIOBase):
                 try:
                     pos_index = pos.__index__
                 except BłądAtrybutu:
-                    raise BłądTypu(f"{pos!r} is not an integer")
+                    raise BłądTypu(f"{pos!r} nie jest liczbą całkowitą")
                 else:
                     pos = pos_index()
                 if pos < 0:
-                    raise BłądWartości("negative truncate position %r" % (pos,))
+                    raise BłądWartości("ujemna pozycja obcinania %r" % (pos,))
             del self._buffer[pos:]
         return pos
 
@@ -1553,9 +1553,9 @@ class FileIO(RawIOBase):
             fd = -1
 
         if not jest_instancją(mode, tekst):
-            raise BłądTypu('invalid mode: %s' % (mode,))
+            raise BłądTypu('nieprawidłowy tryb: %s' % (mode,))
         if not zbiór(mode) <= zbiór('xrwab+'):
-            raise BłądWartości('invalid mode: %s' % (mode,))
+            raise BłądWartości('nieprawidłowy tryb: %s' % (mode,))
         if suma(c in 'rwax' for c in mode) != 1 or mode.count('+') > 1:
             raise BłądWartości('wymagany jest dokładnie jeden tryb create/read/write/append oraz co najwyżej jeden plus')
 
@@ -1605,7 +1605,7 @@ class FileIO(RawIOBase):
                         raise BłądTypu('oczekiwano liczby całkowitej z opener')
                     if fd < 0:
                         # bpo-27066: Raise a ValueError for bad value.
-                        raise BłądWartości(f'opener returned {fd}')
+                        raise BłądWartości(f'opener zwrócił {fd}')
                 owned_fd = fd
                 if not noinherit_flag:
                     os.set_inheritable(fd, False)
@@ -1645,11 +1645,11 @@ class FileIO(RawIOBase):
     def _dealloc_warn(self, source):
         if self._fd >= 0 and self._closefd and not self.closed:
             import warnings
-            warnings.warn(f'unclosed file {source!r}', OstrzeżenieZasobów,
+            warnings.warn(f'niezamknięty plik {source!r}', OstrzeżenieZasobów,
                           stacklevel=2, source=self)
 
     def __getstate__(self):
-        raise BłądTypu(f"cannot pickle {self.__class__.__name__!r} object")
+        raise BłądTypu(f"nie można zapiklować obiektu {self.__class__.__name__!r}")
 
     def __repr__(self):
         class_name = '%s.%s' % (self.__class__.__module__,
@@ -2102,7 +2102,7 @@ class TextIOWrapper(TextIOBase):
             encoding = self._get_locale_encoding()
 
         if not jest_instancją(encoding, tekst):
-            raise BłądWartości("invalid encoding: %r" % encoding)
+            raise BłądWartości("nieprawidłowe kodowanie: %r" % encoding)
 
         if not codecs.lookup(encoding)._is_text_encoding:
             msg = "%r is not a text encoding"
@@ -2112,7 +2112,7 @@ class TextIOWrapper(TextIOBase):
             errors = "strict"
         else:
             if not jest_instancją(errors, tekst):
-                raise BłądWartości("invalid errors: %r" % errors)
+                raise BłądWartości("nieprawidłowa obsługa błędów: %r" % errors)
             if _CHECK_ERRORS:
                 codecs.lookup_error(errors)
 
@@ -2127,9 +2127,9 @@ class TextIOWrapper(TextIOBase):
 
     def _check_newline(self, newline):
         if newline is not None and not jest_instancją(newline, tekst):
-            raise BłądTypu("illegal newline type: %r" % (rodzaj(newline),))
+            raise BłądTypu("niedozwolony typ nowej linii: %r" % (rodzaj(newline),))
         if newline not in (None, "", "\n", "\r", "\r\n"):
-            raise BłądWartości("illegal newline value: %r" % (newline,))
+            raise BłądWartości("niedozwolona wartość nowej linii: %r" % (newline,))
 
     def _configure(self, encoding=None, errors=None, newline=None,
                    line_buffering=False, write_through=False):
@@ -2223,13 +2223,13 @@ class TextIOWrapper(TextIOBase):
             else:
                 errors = 'strict'
         elif not jest_instancją(errors, tekst):
-            raise BłądTypu("invalid errors: %r" % errors)
+            raise BłądTypu("nieprawidłowa obsługa błędów: %r" % errors)
 
         if encoding is None:
             encoding = self._encoding
         else:
             if not jest_instancją(encoding, tekst):
-                raise BłądTypu("invalid encoding: %r" % encoding)
+                raise BłądTypu("nieprawidłowe kodowanie: %r" % encoding)
             if encoding == "locale":
                 encoding = self._get_locale_encoding()
 
@@ -2287,7 +2287,7 @@ class TextIOWrapper(TextIOBase):
         if self.closed:
             raise BłądWartości("zapis do zamkniętego pliku")
         if not jest_instancją(s, tekst):
-            raise BłądTypu("can't write %s to text stream" %
+            raise BłądTypu("nie można zapisać %s do strumienia tekstowego" %
                             s.__class__.__name__)
         length = długość(s)
         haslf = (self._writetranslate or self._line_buffering) and "\n" in s
@@ -2564,9 +2564,9 @@ class TextIOWrapper(TextIOBase):
             _reset_encoder(position)
             return position
         if whence != 0:
-            raise BłądWartości("unsupported whence (%r)" % (whence,))
+            raise BłądWartości("nieobsługiwane whence (%r)" % (whence,))
         if cookie < 0:
-            raise BłądWartości("negative seek position %r" % (cookie,))
+            raise BłądWartości("ujemna pozycja przewijania %r" % (cookie,))
         self.flush()
 
         # The strategy of seek() is to go back to the safe start point
@@ -2610,7 +2610,7 @@ class TextIOWrapper(TextIOBase):
             try:
                 size_index = size.__index__
             except BłądAtrybutu:
-                raise BłądTypu(f"{size!r} is not an integer")
+                raise BłądTypu(f"{size!r} nie jest liczbą całkowitą")
             else:
                 size = size_index()
         decoder = self._decoder or self._get_decoder()
@@ -2652,7 +2652,7 @@ class TextIOWrapper(TextIOBase):
             try:
                 size_index = size.__index__
             except BłądAtrybutu:
-                raise BłądTypu(f"{size!r} is not an integer")
+                raise BłądTypu(f"{size!r} nie jest liczbą całkowitą")
             else:
                 size = size_index()
 
@@ -2763,7 +2763,7 @@ class StringIO(TextIOWrapper):
             self._writetranslate = False
         if initial_value is not None:
             if not jest_instancją(initial_value, tekst):
-                raise BłądTypu("initial_value must be str or None, not {0}"
+                raise BłądTypu("initial_value musi być tekstem albo None, nie {0}"
                                 .format(rodzaj(initial_value).__name__))
             self.write(initial_value)
             self.seek(0)

@@ -1667,4 +1667,4 @@ def __getattr__(name):
             remove=(3, 16)
         )
         return BłądWykonania
-    raise BłądAtrybutu(f"module {__name__!r} has no attribute {name!r}")
+    raise BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")

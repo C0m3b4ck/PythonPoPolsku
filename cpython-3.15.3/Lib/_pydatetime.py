@@ -55,19 +55,19 @@ def _days_before_year(year):
 
 def _days_in_month(year, month):
     "year, month -> number of days in that month in that year."
-    assert 1 <= month <= 12, f"month must be in 1..12, not {month}"
+    assert 1 <= month <= 12, f"miesiąc musi być w 1..12, nie {month}"
     if month == 2 and _is_leap(year):
         return 29
     return _DAYS_IN_MONTH[month]
 
 def _days_before_month(year, month):
     "year, month -> number of days in year preceding first day of month."
-    assert 1 <= month <= 12, f"month must be in 1..12, not {month}"
+    assert 1 <= month <= 12, f"miesiąc musi być w 1..12, nie {month}"
     return _DAYS_BEFORE_MONTH[month] + (month > 2 and _is_leap(year))
 
 def _ymd2ord(year, month, day):
     "year, month, day -> ordinal, considering 01-Jan-0001 as day 1."
-    assert 1 <= month <= 12, f"month must be in 1..12, not {month}"
+    assert 1 <= month <= 12, f"miesiąc musi być w 1..12, nie {month}"
     dim = _days_in_month(year, month)
     assert 1 <= day <= dim, f"day must be in 1..{dim}, not {day}"
     return (_days_before_year(year) +
@@ -433,7 +433,7 @@ def _parse_hh_mm_ss_ff(tstr):
             break
 
         if has_sep and next_char != ':':
-            raise BłądWartości("Invalid time separator: %c" % next_char)
+            raise BłądWartości("Nieprawidłowy separator czasu: %c" % next_char)
 
         pos += has_sep
 
@@ -530,7 +530,7 @@ def _parse_isoformat_time(tstr):
 def _isoweek_to_gregorian(year, week, day):
     # Year is bounded this way because 9999-12-31 is (9999, 52, 5)
     if not MINYEAR <= year <= MAXYEAR:
-        raise BłądWartości(f"year must be in {MINYEAR}..{MAXYEAR}, not {year}")
+        raise BłądWartości(f"rok musi być w {MINYEAR}..{MAXYEAR}, nie {year}")
 
     if not 0 < week < 53:
         out_of_range = True
@@ -544,10 +544,10 @@ def _isoweek_to_gregorian(year, week, day):
                 out_of_range = False
 
         if out_of_range:
-            raise BłądWartości(f"Invalid week: {week}")
+            raise BłądWartości(f"Nieprawidłowy tydzień: {week}")
 
     if not 0 < day < 8:
-        raise BłądWartości(f"Invalid weekday: {day} (range is [1, 7])")
+        raise BłądWartości(f"Nieprawidłowy dzień tygodnia: {day} (zakres to [1, 7])")
 
     # Now compute the offset from (Y, 1, 1) in days:
     day_offset = (week - 1) * 7 + (day - 1)
@@ -562,8 +562,7 @@ def _isoweek_to_gregorian(year, week, day):
 # Just raise TypeError if the arg isn't None or a string.
 def _check_tzname(name):
     if name is not None and not jest_instancją(name, tekst):
-        raise BłądTypu("tzinfo.tzname() must return None or string, "
-                        f"not {rodzaj(name).__name__!r}")
+        raise BłądTypu(f"tzinfo.tzname() musi zwrócić None albo tekst, nie {rodzaj(name).__name__!r}")
 
 # name is the offset-producing method, "utcoffset" or "dst".
 # offset is what it returned.
@@ -576,24 +575,21 @@ def _check_utc_offset(name, offset):
     if offset is None:
         return
     if not jest_instancją(offset, timedelta):
-        raise BłądTypu(f"tzinfo.{name}() must return None "
-                        f"or timedelta, not {rodzaj(offset).__name__!r}")
+        raise BłądTypu(f"tzinfo.{name}() musi zwrócić None albo timedelta, nie {rodzaj(offset).__name__!r}")
     if not -timedelta(1) < offset < timedelta(1):
-        raise BłądWartości("offset must be a timedelta "
-                         "strictly between -timedelta(hours=24) and "
-                         f"timedelta(hours=24), not {offset!r}")
+        raise BłądWartości(f"przesunięcie musi być timedelta ściśle między -timedelta(hours=24) a timedelta(hours=24), nie {offset!r}")
 
 def _check_date_fields(year, month, day):
     year = _index(year)
     month = _index(month)
     day = _index(day)
     if not MINYEAR <= year <= MAXYEAR:
-        raise BłądWartości(f"year must be in {MINYEAR}..{MAXYEAR}, not {year}")
+        raise BłądWartości(f"rok musi być w {MINYEAR}..{MAXYEAR}, nie {year}")
     if not 1 <= month <= 12:
-        raise BłądWartości(f"month must be in 1..12, not {month}")
+        raise BłądWartości(f"miesiąc musi być w 1..12, nie {month}")
     dim = _days_in_month(year, month)
     if not 1 <= day <= dim:
-        raise BłądWartości(f"day {day} must be in range 1..{dim} for month {month} in year {year}")
+        raise BłądWartości(f"dzień {day} musi być w zakresie 1..{dim} dla miesiąca {month} w roku {year}")
     return year, month, day
 
 def _check_time_fields(hour, minute, second, microsecond, fold):
@@ -602,22 +598,21 @@ def _check_time_fields(hour, minute, second, microsecond, fold):
     second = _index(second)
     microsecond = _index(microsecond)
     if not 0 <= hour <= 23:
-        raise BłądWartości(f"hour must be in 0..23, not {hour}")
+        raise BłądWartości(f"godzina musi być w 0..23, nie {hour}")
     if not 0 <= minute <= 59:
-        raise BłądWartości(f"minute must be in 0..59, not {minute}")
+        raise BłądWartości(f"minuta musi być w 0..59, nie {minute}")
     if not 0 <= second <= 59:
-        raise BłądWartości(f"second must be in 0..59, not {second}")
+        raise BłądWartości(f"sekunda musi być w 0..59, nie {second}")
     if not 0 <= microsecond <= 999999:
-        raise BłądWartości(f"microsecond must be in 0..999999, not {microsecond}")
+        raise BłądWartości(f"mikrosekunda musi być w 0..999999, nie {microsecond}")
     if fold not in (0, 1):
-        raise BłądWartości(f"fold must be either 0 or 1, not {fold}")
+        raise BłądWartości(f"fold musi być równy 0 albo 1, nie {fold}")
     return hour, minute, second, microsecond, fold
 
 def _check_tzinfo_arg(tz):
     if tz is not None and not jest_instancją(tz, tzinfo):
         raise BłądTypu(
-            "tzinfo argument must be None or of a tzinfo subclass, "
-            f"not {rodzaj(tz).__name__!r}"
+            f"argument tzinfo musi być None albo podklasą tzinfo, nie {rodzaj(tz).__name__!r}"
         )
 
 def _divide_and_round(a, b):
@@ -675,7 +670,7 @@ class timedelta:
         ):
             if not jest_instancją(value, (liczba_całkowita, liczba_zmiennoprzecinkowa)):
                 raise BłądTypu(
-                    f"unsupported type for timedelta {name} component: {rodzaj(value).__name__}"
+                    f"nieobsługiwany typ dla składowej {name} timedelta: {rodzaj(value).__name__}"
                 )
 
         # Sum the exact number of microseconds, like the C implementation:
@@ -713,7 +708,7 @@ class timedelta:
         assert jest_instancją(us, liczba_całkowita) and 0 <= us < 1000000
 
         if bezwzględna(d) > 999999999:
-            raise BłądPrzepełnienia("timedelta # of days is too large: %d" % d)
+            raise BłądPrzepełnienia("Liczba dni timedelta jest zbyt duża: %d" % d)
 
         self = obiekt.__new__(cls)
         self._days = d
@@ -1020,12 +1015,12 @@ class date:
             raise BłądWartości('Argument musi być tekstem ASCII')
 
         if długość(date_string) not in (7, 8, 10):
-            raise BłądWartości(f'Invalid isoformat string: {date_string!r}')
+            raise BłądWartości(f'Nieprawidłowy tekst isoformat: {date_string!r}')
 
         try:
             return cls(*_parse_isoformat_date(date_string))
         except Wyjątek:
-            raise BłądWartości(f'Invalid isoformat string: {date_string!r}')
+            raise BłądWartości(f'Nieprawidłowy tekst isoformat: {date_string!r}')
 
     @metoda_klasowa
     def fromisocalendar(cls, year, week, day):
@@ -1084,7 +1079,7 @@ class date:
 
     def __format__(self, fmt):
         if not jest_instancją(fmt, tekst):
-            raise BłądTypu("must be str, not %s" % rodzaj(fmt).__name__)
+            raise BłądTypu("musi być tekstem, nie %s" % rodzaj(fmt).__name__)
         if długość(fmt) != 0:
             return self.strftime(fmt)
         return tekst(self)
@@ -1607,7 +1602,7 @@ class time:
             )
         except BłądWartości:
             raise BłądWartości(
-                f'Invalid isoformat string: {time_string!r}') from None
+                f'Nieprawidłowy tekst isoformat: {time_string!r}') from None
         else:
             if error_from_tz:
                 raise error_from_tz
@@ -1634,7 +1629,7 @@ class time:
 
     def __format__(self, fmt):
         if not jest_instancją(fmt, tekst):
-            raise BłądTypu("must be str, not %s" % rodzaj(fmt).__name__)
+            raise BłądTypu("musi być tekstem, nie %s" % rodzaj(fmt).__name__)
         if długość(fmt) != 0:
             return self.strftime(fmt)
         return tekst(self)
@@ -1914,7 +1909,7 @@ class datetime(date):
             raise BłądTypu('fromisoformat: argument musi być tekstem')
 
         if długość(date_string) < 7:
-            raise BłądWartości(f'Invalid isoformat string: {date_string!r}')
+            raise BłądWartości(f'Nieprawidłowy tekst isoformat: {date_string!r}')
 
         # Split this at the separator
         try:
@@ -1925,7 +1920,7 @@ class datetime(date):
             date_components = _parse_isoformat_date(dstr)
         except BłądWartości:
             raise BłądWartości(
-                f'Invalid isoformat string: {date_string!r}') from None
+                f'Nieprawidłowy tekst isoformat: {date_string!r}') from None
 
         if separator_location < długość(date_string):
             try:
@@ -1935,7 +1930,7 @@ class datetime(date):
                  error_from_tz) = _parse_isoformat_time(tstr)
             except BłądWartości:
                 raise BłądWartości(
-                    f'Invalid isoformat string: {date_string!r}') from None
+                    f'Nieprawidłowy tekst isoformat: {date_string!r}') from None
             else:
                 if error_from_tz:
                     raise error_from_tz
@@ -2416,9 +2411,7 @@ class timezone(tzinfo):
         elif not jest_instancją(name, tekst):
             raise BłądTypu("name musi być tekstem")
         if not cls._minoffset <= offset <= cls._maxoffset:
-            raise BłądWartości("offset must be a timedelta "
-                             "strictly between -timedelta(hours=24) and "
-                             f"timedelta(hours=24), not {offset!r}")
+            raise BłądWartości(f"przesunięcie musi być timedelta ściśle między -timedelta(hours=24) a timedelta(hours=24), nie {offset!r}")
         return cls._create(offset, name)
 
     def __init_subclass__(cls):

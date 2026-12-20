@@ -2819,6 +2819,93 @@ SZABLONY = {
         'f"moduł \'collections.abc\' nie ma atrybutu {attr!r}"',
     # f-string: _colorize.py
     'f"Expected Theme object, found {t}"': 'f"Oczekiwano obiektu Theme, znaleziono {t}"',
+
+    # --- Fala 2: _pydatetime, _pydecimal, _pyio, _pylong, _strptime, _threading_local ---
+    # f-string: _pydecimal.py
+    '"argument must be a multiple of 32, "\n                         f"with a maximum of {IEEE_CONTEXT_MAX_BITS}"':
+        'f"argument musi być wielokrotnością 32, z maksimum {IEEE_CONTEXT_MAX_BITS}"',
+    'f"\'{key}\' is an invalid keyword argument for this function"':
+        'f"\'{key}\' jest nieprawidłowym argumentem nazwanym dla tej funkcji"',
+    'f"module {__name__!r} has no attribute {name!r}"':
+        'f"moduł {__name__!r} nie ma atrybutu {name!r}"',
+    # %: _pydecimal.py
+    '%s cannot be deleted': 'nie można usunąć %s',
+    '%s is not a valid signal dict': '%s nie jest prawidłowym słownikiem sygnałów',
+    '%s must be a signal dict': '%s musi być słownikiem sygnałów',
+    '%s must be an integer': '%s musi być liczbą całkowitą',
+    '%s must be in [%d, %d]. got %s': '%s musi być w [%d, %d]. otrzymano %s',
+    '%s must be in [%d, %s]. got: %s': '%s musi być w [%d, %s]. otrzymano: %s',
+    '%s must be in [%s, %d]. got: %s': '%s musi być w [%s, %d]. otrzymano: %s',
+    '%s: invalid rounding mode': '%s: nieprawidłowy tryb zaokrągleń',
+    "'decimal.Context' object has no attribute '%s'": "obiekt 'decimal.Context' nie ma atrybutu '%s'",
+    'Cannot convert %r to Decimal': 'Nie można przekonwertować %r na Decimal',
+    'Unable to convert %s to Decimal': 'Nie można przekonwertować %s na Decimal',
+    # f-string: _pydatetime.py
+    '"offset must be a timedelta "\n                             "strictly between -timedelta(hours=24) and "\n                             f"timedelta(hours=24), not {offset!r}"':
+        'f"przesunięcie musi być timedelta ściśle między -timedelta(hours=24) a timedelta(hours=24), nie {offset!r}"',
+    '"offset must be a timedelta "\n                         "strictly between -timedelta(hours=24) and "\n                         f"timedelta(hours=24), not {offset!r}"':
+        'f"przesunięcie musi być timedelta ściśle między -timedelta(hours=24) a timedelta(hours=24), nie {offset!r}"',
+    '"tzinfo argument must be None or of a tzinfo subclass, "\n            f"not {rodzaj(tz).__name__!r}"':
+        'f"argument tzinfo musi być None albo podklasą tzinfo, nie {rodzaj(tz).__name__!r}"',
+    '"tzinfo.tzname() must return None or string, "\n                        f"not {rodzaj(name).__name__!r}"':
+        'f"tzinfo.tzname() musi zwrócić None albo tekst, nie {rodzaj(name).__name__!r}"',
+    'f"Invalid week: {week}"': 'f"Nieprawidłowy tydzień: {week}"',
+    'f"Invalid weekday: {day} (range is [1, 7])"': 'f"Nieprawidłowy dzień tygodnia: {day} (zakres to [1, 7])"',
+    'f"day {day} must be in range 1..{dim} for month {month} in year {year}"':
+        'f"dzień {day} musi być w zakresie 1..{dim} dla miesiąca {month} w roku {year}"',
+    'f"fold must be either 0 or 1, not {fold}"': 'f"fold musi być równy 0 albo 1, nie {fold}"',
+    'f"hour must be in 0..23, not {hour}"': 'f"godzina musi być w 0..23, nie {hour}"',
+    'f"microsecond must be in 0..999999, not {microsecond}"': 'f"mikrosekunda musi być w 0..999999, nie {microsecond}"',
+    'f"minute must be in 0..59, not {minute}"': 'f"minuta musi być w 0..59, nie {minute}"',
+    'f"month must be in 1..12, not {month}"': 'f"miesiąc musi być w 1..12, nie {month}"',
+    'f"second must be in 0..59, not {second}"': 'f"sekunda musi być w 0..59, nie {second}"',
+    'f"tzinfo.{name}() must return None "\n                        f"or timedelta, not {rodzaj(offset).__name__!r}"':
+        'f"tzinfo.{name}() musi zwrócić None albo timedelta, nie {rodzaj(offset).__name__!r}"',
+    'f"unsupported type for timedelta {name} component: {rodzaj(value).__name__}"':
+        'f"nieobsługiwany typ dla składowej {name} timedelta: {rodzaj(value).__name__}"',
+    'f"year must be in {MINYEAR}..{MAXYEAR}, not {year}"': 'f"rok musi być w {MINYEAR}..{MAXYEAR}, nie {year}"',
+    "f'Invalid isoformat string: {date_string!r}'": "f'Nieprawidłowy tekst isoformat: {date_string!r}'",
+    "f'Invalid isoformat string: {time_string!r}'": "f'Nieprawidłowy tekst isoformat: {time_string!r}'",
+    # %: _pydatetime.py
+    'Invalid time separator: %c': 'Nieprawidłowy separator czasu: %c',
+    'must be str, not %s': 'musi być tekstem, nie %s',
+    'timedelta # of days is too large: %d': 'Liczba dni timedelta jest zbyt duża: %d',
+    # f-string: _pyio.py
+    'f"cannot pickle {self.__class__.__name__!r} object"': 'f"nie można zapiklować obiektu {self.__class__.__name__!r}"',
+    'f"readinto returned {n} outside buffer size {długość(b)}"': 'f"readinto zwrócił {n} poza rozmiarem bufora {długość(b)}"',
+    'f"{pos!r} is not an integer"': 'f"{pos!r} nie jest liczbą całkowitą"',
+    'f"{size!r} is not an integer"': 'f"{size!r} nie jest liczbą całkowitą"',
+    "f'opener returned {fd}'": "f'opener zwrócił {fd}'",
+    "f'unclosed file {source!r}'": "f'niezamknięty plik {source!r}'",
+    # %: _pyio.py
+    '%s.%s() not supported': '%s.%s() nie jest obsługiwane',
+    "can't write %s to text stream": 'nie można zapisać %s do strumienia tekstowego',
+    'illegal newline type: %r': 'niedozwolony typ nowej linii: %r',
+    'illegal newline value: %r': 'niedozwolona wartość nowej linii: %r',
+    'invalid buffering: %r': 'nieprawidłowe buforowanie: %r',
+    'invalid encoding: %r': 'nieprawidłowe kodowanie: %r',
+    'invalid errors: %r': 'nieprawidłowa obsługa błędów: %r',
+    'invalid file: %r': 'nieprawidłowy plik: %r',
+    'invalid mode: %r': 'nieprawidłowy tryb: %r',
+    'invalid mode: %s': 'nieprawidłowy tryb: %s',
+    'negative seek position %r': 'ujemna pozycja przewijania %r',
+    'negative truncate position %r': 'ujemna pozycja obcinania %r',
+    'unknown mode: %r': 'nieznany tryb: %r',
+    'unsupported whence (%r)': 'nieobsługiwane whence (%r)',
+    # .format: _pyio.py
+    'initial_value must be str or None, not {0}': 'initial_value musi być tekstem albo None, nie {0}',
+    # f-string: _pylong.py
+    'f"cannot convert string of len {lenS} to int"': 'f"nie można przekonwertować tekstu o długości {lenS} na int"',
+    # f-string: _strptime.py
+    'f"Missing colon in %:z before \'{rest}\', got \'{data_string}\'"':
+        'f"Brak dwukropka w %:z przed \'{rest}\', otrzymano \'{data_string}\'"',
+    # %: _strptime.py
+    "'%s' is a bad directive in format '%s'": "'%s' to nieprawidłowa dyrektywa w formacie '%s'",
+    "stray %% in format '%s'": "zbędny %% w formacie '%s'",
+    'time data %r does not match format %r': 'dane czasu %r nie odpowiadają formatowi %r',
+    'unconverted data remains: %s': 'pozostały nieprzekonwertowane dane: %s',
+    # %: _threading_local.py
+    "%r object attribute '__dict__' is read-only": "Atrybut '__dict__' obiektu %r jest tylko do odczytu",
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

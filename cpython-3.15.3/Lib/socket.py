@@ -276,7 +276,7 @@ class socket(_socket.socket):
         return s
 
     def __getstate__(self):
-        raise BłądTypu(f"cannot pickle {self.__class__.__name__!r} object")
+        raise BłądTypu(f"nie można zapiklować obiektu {self.__class__.__name__!r}")
 
     def dup(self):
         """dup() -> socket object
@@ -715,7 +715,7 @@ class SocketIO(io.RawIOBase):
 
     def __init__(self, sock, mode):
         if mode not in ("r", "w", "rw", "rb", "wb", "rwb"):
-            raise BłądWartości("invalid mode: %r" % mode)
+            raise BłądWartości("nieprawidłowy tryb: %r" % mode)
         io.RawIOBase.__init__(self)
         self._sock = sock
         if "b" not in mode:

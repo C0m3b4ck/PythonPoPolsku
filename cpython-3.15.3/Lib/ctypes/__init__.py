@@ -681,4 +681,4 @@ def __getattr__(name):
 
         _deprecated("__version__", remove=(3, 20))
         return "1.1.0"  # Do not change
-    raise BłądAtrybutu(f"module {__name__!r} has no attribute {name!r}")
+    raise BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")

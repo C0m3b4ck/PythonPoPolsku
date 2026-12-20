@@ -71,4 +71,4 @@ def __getattr__(name: tekst):
                 return windows_events._WindowsProactorEventLoopPolicy
             # Else fall through to the AttributeError below.
 
-    raise BłądAtrybutu(f"module {__name__!r} has no attribute {name!r}")
+    raise BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")

@@ -419,7 +419,7 @@ def localcontext(ctx=None, **kwargs):
     ctx_manager = _ContextManager(ctx)
     for key, value in kwargs.items():
         if key not in _context_attributes:
-            raise BłądTypu(f"'{key}' is an invalid keyword argument for this function")
+            raise BłądTypu(f"'{key}' jest nieprawidłowym argumentem nazwanym dla tej funkcji")
         ustaw_atrybut(ctx_manager.new_context, key, value)
     return ctx_manager
 
@@ -431,8 +431,7 @@ def IEEEContext(bits, /):
     than IEEE_CONTEXT_MAX_BITS.
     """
     if bits <= 0 or bits > IEEE_CONTEXT_MAX_BITS or bits % 32:
-        raise BłądWartości("argument must be a multiple of 32, "
-                         f"with a maximum of {IEEE_CONTEXT_MAX_BITS}")
+        raise BłądWartości(f"argument musi być wielokrotnością 32, z maksimum {IEEE_CONTEXT_MAX_BITS}")
 
     ctx = Context()
     ctx.prec = 9 * (bits//32) - 2
@@ -689,7 +688,7 @@ class Decimal(obiekt):
             self._is_special  = value._is_special
             return self
 
-        raise BłądTypu("Cannot convert %r to Decimal" % value)
+        raise BłądTypu("Nie można przekonwertować %r na Decimal" % value)
 
     @metoda_klasowa
     def from_number(cls, number):
@@ -704,7 +703,7 @@ class Decimal(obiekt):
         """
         if jest_instancją(number, (liczba_całkowita, Decimal, liczba_zmiennoprzecinkowa)):
             return cls(number)
-        raise BłądTypu("Cannot convert %r to Decimal" % number)
+        raise BłądTypu("Nie można przekonwertować %r na Decimal" % number)
 
     @metoda_klasowa
     def from_float(cls, f):
@@ -3996,27 +3995,27 @@ class Context(obiekt):
 
     def _set_integer_check(self, name, value, vmin, vmax):
         if not jest_instancją(value, liczba_całkowita):
-            raise BłądTypu("%s must be an integer" % name)
+            raise BłądTypu("%s musi być liczbą całkowitą" % name)
         if vmin == '-inf':
             if value > vmax:
-                raise BłądWartości("%s must be in [%s, %d]. got: %s" % (name, vmin, vmax, value))
+                raise BłądWartości("%s musi być w [%s, %d]. otrzymano: %s" % (name, vmin, vmax, value))
         elif vmax == 'inf':
             if value < vmin:
-                raise BłądWartości("%s must be in [%d, %s]. got: %s" % (name, vmin, vmax, value))
+                raise BłądWartości("%s musi być w [%d, %s]. otrzymano: %s" % (name, vmin, vmax, value))
         else:
             if value < vmin or value > vmax:
-                raise BłądWartości("%s must be in [%d, %d]. got %s" % (name, vmin, vmax, value))
+                raise BłądWartości("%s musi być w [%d, %d]. otrzymano %s" % (name, vmin, vmax, value))
         return obiekt.__setattr__(self, name, value)
 
     def _set_signal_dict(self, name, d):
         if not jest_instancją(d, słownik):
-            raise BłądTypu("%s must be a signal dict" % d)
+            raise BłądTypu("%s musi być słownikiem sygnałów" % d)
         for key in d:
             if not key in _signals:
-                raise BłądKlucza("%s is not a valid signal dict" % d)
+                raise BłądKlucza("%s nie jest prawidłowym słownikiem sygnałów" % d)
         for key in _signals:
             if not key in d:
-                raise BłądKlucza("%s is not a valid signal dict" % d)
+                raise BłądKlucza("%s nie jest prawidłowym słownikiem sygnałów" % d)
         return obiekt.__setattr__(self, name, d)
 
     def __setattr__(self, name, value):
@@ -4034,7 +4033,7 @@ class Context(obiekt):
             if not value in _rounding_modes:
                 # raise TypeError even for strings to have consistency
                 # among various implementations.
-                raise BłądTypu("%s: invalid rounding mode" % value)
+                raise BłądTypu("%s: nieprawidłowy tryb zaokrągleń" % value)
             return obiekt.__setattr__(self, name, value)
         elif name == 'flags' or name == 'traps':
             return self._set_signal_dict(name, value)
@@ -4042,10 +4041,10 @@ class Context(obiekt):
             return obiekt.__setattr__(self, name, value)
         else:
             raise BłądAtrybutu(
-                "'decimal.Context' object has no attribute '%s'" % name)
+                "obiekt 'decimal.Context' nie ma atrybutu '%s'" % name)
 
     def __delattr__(self, name):
-        raise BłądAtrybutu("%s cannot be deleted" % name)
+        raise BłądAtrybutu("nie można usunąć %s" % name)
 
     # Support for pickling, copy, and deepcopy
     def __reduce__(self):
@@ -4237,7 +4236,7 @@ class Context(obiekt):
         a = _convert_other(a, raiseit=True)
         r = a.__add__(b, context=self)
         if r is Niezaimplementowane:
-            raise BłądTypu("Unable to convert %s to Decimal" % b)
+            raise BłądTypu("Nie można przekonwertować %s na Decimal" % b)
         else:
             return r
 
@@ -4463,7 +4462,7 @@ class Context(obiekt):
         a = _convert_other(a, raiseit=True)
         r = a.__truediv__(b, context=self)
         if r is Niezaimplementowane:
-            raise BłądTypu("Unable to convert %s to Decimal" % b)
+            raise BłądTypu("Nie można przekonwertować %s na Decimal" % b)
         else:
             return r
 
@@ -4486,7 +4485,7 @@ class Context(obiekt):
         a = _convert_other(a, raiseit=True)
         r = a.__floordiv__(b, context=self)
         if r is Niezaimplementowane:
-            raise BłądTypu("Unable to convert %s to Decimal" % b)
+            raise BłądTypu("Nie można przekonwertować %s na Decimal" % b)
         else:
             return r
 
@@ -4507,7 +4506,7 @@ class Context(obiekt):
         a = _convert_other(a, raiseit=True)
         r = a.__divmod__(b, context=self)
         if r is Niezaimplementowane:
-            raise BłądTypu("Unable to convert %s to Decimal" % b)
+            raise BłądTypu("Nie można przekonwertować %s na Decimal" % b)
         else:
             return r
 
@@ -5043,7 +5042,7 @@ class Context(obiekt):
         a = _convert_other(a, raiseit=True)
         r = a.__mul__(b, context=self)
         if r is Niezaimplementowane:
-            raise BłądTypu("Unable to convert %s to Decimal" % b)
+            raise BłądTypu("Nie można przekonwertować %s na Decimal" % b)
         else:
             return r
 
@@ -5289,7 +5288,7 @@ class Context(obiekt):
         a = _convert_other(a, raiseit=True)
         r = a.__pow__(b, modulo, context=self)
         if r is Niezaimplementowane:
-            raise BłądTypu("Unable to convert %s to Decimal" % b)
+            raise BłądTypu("Nie można przekonwertować %s na Decimal" % b)
         else:
             return r
 
@@ -5393,7 +5392,7 @@ class Context(obiekt):
         a = _convert_other(a, raiseit=True)
         r = a.__mod__(b, context=self)
         if r is Niezaimplementowane:
-            raise BłądTypu("Unable to convert %s to Decimal" % b)
+            raise BłądTypu("Nie można przekonwertować %s na Decimal" % b)
         else:
             return r
 
@@ -5584,7 +5583,7 @@ class Context(obiekt):
         a = _convert_other(a, raiseit=True)
         r = a.__sub__(b, context=self)
         if r is Niezaimplementowane:
-            raise BłądTypu("Unable to convert %s to Decimal" % b)
+            raise BłądTypu("Nie można przekonwertować %s na Decimal" % b)
         else:
             return r
 
@@ -6102,7 +6101,7 @@ def _convert_other(other, raiseit=False, allow_float=False):
         return Decimal.from_float(other)
 
     if raiseit:
-        raise BłądTypu("Unable to convert %s to Decimal" % other)
+        raise BłądTypu("Nie można przekonwertować %s na Decimal" % other)
     return Niezaimplementowane
 
 def _convert_for_comparison(self, other, equality_op=False):
@@ -6504,4 +6503,4 @@ def __getattr__(name):
 
         _deprecated("__version__", remove=(3, 20))
         return SPEC_VERSION
-    raise BłądAtrybutu(f"module {__name__!r} has no attribute {name!r}")
+    raise BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")

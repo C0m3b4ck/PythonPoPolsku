@@ -2363,4 +2363,4 @@ def __getattr__(name):
             "__date__": "07 February 2010",
         }[name]
 
-    raise BłądAtrybutu(f"module {__name__!r} has no attribute {name!r}")
+    raise BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")

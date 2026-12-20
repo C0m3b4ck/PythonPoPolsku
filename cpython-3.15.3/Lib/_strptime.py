@@ -560,14 +560,14 @@ def _strptime(data_string, format="%a %b %d %H:%M:%S %Y"):
                 del err
                 bad_directive = bad_directive.replace('\\s', '')
                 if not bad_directive:
-                    raise BłądWartości("stray %% in format '%s'" % format) from None
+                    raise BłądWartości("zbędny %% w formacie '%s'" % format) from None
                 bad_directive = bad_directive.replace('\\', '', 1)
-                raise BłądWartości("'%s' is a bad directive in format '%s'" %
+                raise BłądWartości("'%s' to nieprawidłowa dyrektywa w formacie '%s'" %
                                     (bad_directive, format)) from None
             _regex_cache[format] = format_regex
     found = format_regex.match(data_string)
     if not found:
-        raise BłądWartości("time data %r does not match format %r" %
+        raise BłądWartości("dane czasu %r nie odpowiadają formatowi %r" %
                          (data_string, format))
     if długość(data_string) != found.end():
         rest = data_string[found.end():]
@@ -578,9 +578,9 @@ def _strptime(data_string, format="%a %b %d %H:%M:%S %Y"):
             and rest[0] != ":"
         ):
             raise BłądWartości(
-                f"Missing colon in %:z before '{rest}', got '{data_string}'"
+                f"Brak dwukropka w %:z przed '{rest}', otrzymano '{data_string}'"
             )
-        raise BłądWartości("unconverted data remains: %s" % rest)
+        raise BłądWartości("pozostały nieprzekonwertowane dane: %s" % rest)
 
     iso_year = year = None
     month = day = 1
