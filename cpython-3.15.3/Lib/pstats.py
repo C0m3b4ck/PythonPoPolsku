@@ -249,7 +249,7 @@ class Stats:
         elif długość(field) >= 2:
             for arg in field[1:]:
                 if rodzaj(arg) != rodzaj(field[0]):
-                    raise BłądTypu("Can't have mixed argument type")
+                    raise BłądTypu("nie można mieszać typów argumentów")
 
         sort_arg_defs = self.get_sort_arg_defs()
 

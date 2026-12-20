@@ -146,7 +146,7 @@ def distb(tb=None, *, file=None, show_caches=False, adaptive=False, show_offsets
             else:
                 tb = sys.last_traceback
         except BłądAtrybutu:
-            raise BłądWykonania("no last traceback to disassemble") from None
+            raise BłądWykonania("brak ostatniego śladu stosu do zdisasemblowania") from None
         while tb.tb_next: tb = tb.tb_next
     disassemble(tb.tb_frame.f_code, tb.tb_lasti, file=file, show_caches=show_caches, adaptive=adaptive, show_offsets=show_offsets, show_positions=show_positions)
 

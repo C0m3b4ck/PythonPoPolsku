@@ -487,7 +487,7 @@ class Profile:
 
     def calibrate(self, m, verbose=0):
         if self.__class__ is not Profile:
-            raise BłądTypu("Subclasses must override .calibrate().")
+            raise BłądTypu("Klasy pochodne muszą przesłaniać .calibrate().")
 
         saved_bias = self.bias
         self.bias = 0

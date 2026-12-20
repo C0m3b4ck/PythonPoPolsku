@@ -553,8 +553,7 @@ def take_snapshot():
     Take a snapshot of traces of memory blocks allocated by Python.
     """
     if not is_tracing():
-        raise BłądWykonania("the tracemalloc module must be tracing memory "
-                           "allocations to take a snapshot")
+        raise BłądWykonania("moduł tracemalloc musi śledzić alokacje pamięci, aby wykonać snapshot")
     traces = _get_traces()
     traceback_limit = get_traceback_limit()
     return Snapshot(traces, traceback_limit)

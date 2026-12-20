@@ -614,7 +614,7 @@ class DiffFlamegraphCollector(FlamegraphCollector):
                 and baseline_mode != self.mode
             ):
                 raise BłądWartości(
-                    "Baseline profiling mode does not match current mode"
+                    "Tryb profilowania bazowego nie odpowiada bieżącemu trybowi"
                 )
 
             baseline_config = info.get("capture_config")

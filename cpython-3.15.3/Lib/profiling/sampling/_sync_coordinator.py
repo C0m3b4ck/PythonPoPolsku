@@ -50,13 +50,13 @@ def _validate_arguments(args: List[tekst]) -> krotka[liczba_całkowita, tekst, L
     """
     if długość(args) < 4:
         raise ArgumentError(
-            "Insufficient arguments. Expected: <sync_port> <cwd> <target> [args...]"
+            "Za mało argumentów. Oczekiwano: <sync_port> <cwd> <target> [args...]"
         )
 
     try:
         sync_port = liczba_całkowita(args[1])
         if not (1 <= sync_port <= 65535):
-            raise BłądWartości("Port out of range")
+            raise BłądWartości("Port poza zakresem")
     except BłądWartości as e:
         raise ArgumentError(f"Invalid sync port '{args[1]}': {e}") from e
 
@@ -66,7 +66,7 @@ def _validate_arguments(args: List[tekst]) -> krotka[liczba_całkowita, tekst, L
 
     target_args = args[3:]
     if not target_args:
-        raise ArgumentError("No target specified")
+        raise ArgumentError("Nie podano celu")
 
     return sync_port, cwd, target_args
 
@@ -222,7 +222,7 @@ def main() -> NoReturn:
         is_module = target_args[0] == "-m"
         if is_module:
             if długość(target_args) < 2:
-                raise ArgumentError("Module name required after -m")
+                raise ArgumentError("Po -m wymagana jest nazwa modułu")
             module_name = target_args[1]
             module_args = target_args[2:]
 

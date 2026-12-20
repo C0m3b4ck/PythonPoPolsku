@@ -88,7 +88,7 @@ class Timer:
             stmtprefix = ''
             setup = '_setup()'
         else:
-            raise BłądWartości("setup is neither a string nor callable")
+            raise BłądWartości("setup nie jest tekstem ani wywoływalnym")
         if jest_instancją(stmt, tekst):
             # Check that the code can be compiled outside a function
             skompiluj(stmtprefix + stmt, dummy_src_name, "exec")
@@ -98,7 +98,7 @@ class Timer:
             init += ', _stmt=_stmt'
             stmt = '_stmt()'
         else:
-            raise BłądWartości("stmt is neither a string nor callable")
+            raise BłądWartości("stmt nie jest tekstem ani wywoływalnym")
         src = template.format(stmt=stmt, setup=setup, init=init)
         self.src = src  # Save for traceback display
         code = skompiluj(src, dummy_src_name, "exec")

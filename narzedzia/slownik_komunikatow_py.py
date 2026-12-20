@@ -1189,6 +1189,154 @@ KOMUNIKATY = {
     # --- Lib/email/utils.py ---
     'usegmt option requires a UTC datetime':
         'opcja usegmt wymaga obiektu datetime UTC',
+
+    # ============================================================
+    # FALA 9: profiling i narzędzia diagnostyczne (Lib/profiling/**,
+    # _colorize.py, pstats.py, profile.py, timeit.py, dis.py, traceback.py,
+    # tracemalloc.py, trace.py)
+    # Celowo POMINIĘTE: 42 kody ANSI z _colorize.py (protokół terminala),
+    # nazwy kolumn ('line', 'name', 'nfl', 'pcalls', 'stdname', 'nsamples'),
+    # szablon nazwy pliku 'file_{:04d}.html', separator '  --' (dis.py),
+    # pragma '#pragma NO COVER' (trace.py).
+    # ============================================================
+
+    # --- Lib/dis.py ---
+    'no last traceback to disassemble':
+        'brak ostatniego śladu stosu do zdisasemblowania',
+
+    # --- Lib/profile.py ---
+    'Subclasses must override .calibrate().':
+        'Klasy pochodne muszą przesłaniać .calibrate().',
+
+    # --- Lib/profiling/sampling/__main__.py ---
+    '🔒 Permission Error: Unable to access process memory on macOS\n\n'
+    'Tachyon needs elevated permissions to profile processes. Try one of these solutions:\n\n'
+    "1. Try running again with elevated permissions by running 'sudo -E !!'.\n\n"
+    '2. If targeting system Python processes:\n'
+    "   Note: Apple's System Integrity Protection (SIP) may block access to system\n"
+    '   Python binaries. Consider using a user-installed Python instead.\n':
+        '🔒 Błąd uprawnień: brak dostępu do pamięci procesu na macOS\n\n'
+        'Tachyon potrzebuje podniesionych uprawnień do profilowania procesów. Spróbuj jednego z tych rozwiązań:\n\n'
+        "1. Spróbuj uruchomić ponownie z podniesionymi uprawnieniami przez 'sudo -E !!'.\n\n"
+        '2. Jeśli celem są systemowe procesy Pythona:\n'
+        '   Uwaga: Apple System Integrity Protection (SIP) może blokować dostęp do\n'
+        '   binariów systemowego Pythona. Rozważ użycie Pythona zainstalowanego przez użytkownika.\n',
+    '\n🔒 Tachyon was unable to access process memory. This could be because tachyon\n'
+    'has insufficient privileges (the required capability is CAP_SYS_PTRACE).\n'
+    'Unprivileged processes cannot trace processes that they cannot send signals\n'
+    'to or those running set-user-ID/set-group-ID programs, for security reasons.\n\n'
+    'If your uid matches the uid of the target process you want to analyze, you\n'
+    "can do one of the following to get 'ptrace' scope permissions:\n\n"
+    "* If you are running inside a Docker container, you need to make sure you\n"
+    "  start the container using the '--cap-add=SYS_PTRACE' or '--privileged'\n"
+    '  command line arguments. Notice that this may not be enough if you are not\n'
+    "  running as 'root' inside the Docker container as you may need to disable\n"
+    '  hardening (see next points).\n\n'
+    "* Try running again with elevated permissions by running 'sudo -E !!'.\n\n"
+    "* You can disable kernel hardening for the current session temporarily (until\n"
+    "  a reboot happens) by running 'echo 0 | sudo tee /proc/sys/kernel/yama/ptrace_scope'.\n":
+        '\n🔒 Tachyon nie mógł uzyskać dostępu do pamięci procesu. Może się tak stać, bo tachyon\n'
+        'ma za mało uprawnień (wymaganym uprawnieniem jest CAP_SYS_PTRACE).\n'
+        'Procesy bez uprawnień nie mogą śledzić procesów, do których nie mogą wysyłać\n'
+        'sygnałów ani tych, które działają jako programy set-user-ID/set-group-ID —\n'
+        'ze względów bezpieczeństwa.\n\n'
+        'Jeśli twoje uid zgadza się z uid procesem docelowym, który chcesz\n'
+        'analizować, możesz zrobić jedno z następujących, aby uzyskać uprawnienia\n'
+        "w zakresie 'ptrace':\n\n"
+        "* Jeśli działasz w kontenerze Docker, upewnij się, że uruchamiasz go\n"
+        "  z argumentami '--cap-add=SYS_PTRACE' lub '--privileged'.\n"
+        '  Pamiętaj, że to może nie wystarczyć, gdy wewnątrz kontenera nie\n'
+        "  działasz jako 'root' — być może będziesz musiał wyłączyć hardening\n"
+        '  (zobacz następne punkty).\n\n'
+        "* Spróbuj uruchomić ponownie z podniesionymi uprawnieniami przez 'sudo -E !!'.\n\n"
+        "* Możesz tymczasowo wyłączyć hardening jądra dla bieżącej sesji (do\n"
+        "  restartu) przez 'echo 0 | sudo tee /proc/sys/kernel/yama/ptrace_scope'.\n",
+    '\n🔒 Tachyon requires administrator rights to access process memory on Windows.\n'
+    'Please run your command prompt as Administrator and try again.\n':
+        '\n🔒 Tachyon wymaga uprawnień administratora, aby uzyskać dostęp do pamięci\n'
+        'procesu na Windows. Uruchom wiersz poleceń jako administrator i spróbuj ponownie.\n',
+    '\n🔒 Tachyon was unable to access the target process due to operating\n'
+    'system restrictions or missing privileges.\n':
+        '\n🔒 Tachyon nie mógł uzyskać dostępu do procesu docelowego z powodu\n'
+        'ograniczeń systemu operacyjnego lub braku uprawnień.\n',
+
+    # --- Lib/profiling/sampling/_sync_coordinator.py ---
+    'Insufficient arguments. Expected: <sync_port> <cwd> <target> [args...]':
+        'Za mało argumentów. Oczekiwano: <sync_port> <cwd> <target> [args...]',
+    'Module name required after -m': 'Po -m wymagana jest nazwa modułu',
+    'No target specified': 'Nie podano celu',
+    'Port out of range': 'Port poza zakresem',
+
+    # --- Lib/profiling/sampling/binary_reader.py ---
+    'Reader not open. Use as context manager.':
+        'Reader nie jest otwarty. Użyj jako menedżera kontekstu.',
+
+    # --- Lib/profiling/sampling/cli.py ---
+    'Binary format requires an output file': 'Format binarny wymaga pliku wyjściowego',
+    'Differential flamegraph requires a baseline file':
+        'Flamegraph różnicowy wymaga pliku bazowego',
+    'Process failed to signal readiness within timeout':
+        'Proces nie sygnalizował gotowości w zadanym czasie',
+    'Sample a process\'s stack frames and generate profiling data.\n\n'
+    'Examples:\n'
+    '  # Run and profile a script\n'
+    '  `python -m profiling.sampling run script.py arg1 arg2`\n\n'
+    '  # Attach to a running process\n'
+    '  `python -m profiling.sampling attach 1234`\n\n'
+    "  # Dump a running process's current stack\n"
+    '  `python -m profiling.sampling dump 1234`\n\n'
+    '  # Live interactive mode for a script\n'
+    '  `python -m profiling.sampling run --live script.py`\n\n'
+    '  # Live interactive mode for a running process\n'
+    '  `python -m profiling.sampling attach --live 1234`\n\n'
+    'Use `python -m profiling.sampling <command> --help` for command-specific help.':
+        'Pobiera ramki stosu procesu i generuje dane profilowania.\n\n'
+        'Przykłady:\n'
+        '  # Uruchom i profiluj skrypt\n'
+        '  `python -m profiling.sampling run script.py arg1 arg2`\n\n'
+        '  # Podłącz do działającego procesu\n'
+        '  `python -m profiling.sampling attach 1234`\n\n'
+        '  # Zrzuć bieżący stos działającego procesu\n'
+        '  `python -m profiling.sampling dump 1234`\n\n'
+        '  # Interaktywny tryb live dla skryptu\n'
+        '  `python -m profiling.sampling run --live script.py`\n\n'
+        '  # Interaktywny tryb live dla działającego procesu\n'
+        '  `python -m profiling.sampling attach --live 1234`\n\n'
+        'Użyj `python -m profiling.sampling <polecenie> --help`, aby zobaczyć\n'
+        'pomoc dotyczącą konkretnego polecenia.',
+
+    # --- Lib/profiling/sampling/gecko_collector.py ---
+    'GeckoCollector has already been exported':
+        'GeckoCollector został już wyeksportowany',
+    'cannot append to GeckoCollector after export':
+        'nie można dodawać do GeckoCollector po eksporcie',
+
+    # --- Lib/profiling/sampling/live_collector/collector.py ---
+    'Export to file is not supported in live mode. Use the live TUI to view statistics in real-time.':
+        'Eksport do pliku nie jest obsługiwany w trybie live. Użyj interaktywnego TUI, aby przeglądać statystyki w czasie rzeczywistym.',
+
+    # --- Lib/profiling/sampling/live_collector/widgets.py ---
+    'Use render_bar method instead': 'Użyj zamiast tego metody render_bar',
+
+    # --- Lib/profiling/sampling/stack_collector.py ---
+    'Baseline profiling mode does not match current mode':
+        'Tryb profilowania bazowego nie odpowiada bieżącemu trybowi',
+
+    # --- Lib/pstats.py ---
+    "Can't have mixed argument type": 'nie można mieszać typów argumentów',
+
+    # --- Lib/timeit.py ---
+    'setup is neither a string nor callable': 'setup nie jest tekstem ani wywoływalnym',
+    'stmt is neither a string nor callable': 'stmt nie jest tekstem ani wywoływalnym',
+
+    # --- Lib/traceback.py ---
+    'Both or neither of value and tb must be given':
+        'Należy podać zarówno value, jak i tb, albo żadne z nich',
+    'no last exception': 'brak ostatniego wyjątku',
+
+    # --- Lib/tracemalloc.py ---
+    'the tracemalloc module must be tracing memory allocations to take a snapshot':
+        'moduł tracemalloc musi śledzić alokacje pamięci, aby wykonać snapshot',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

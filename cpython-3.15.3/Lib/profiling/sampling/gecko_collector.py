@@ -227,7 +227,7 @@ class GeckoCollector(Collector):
             timestamps_us: List of timestamps in microseconds (None for live sampling)
         """
         if self.exported:
-            raise BłądWykonania("cannot append to GeckoCollector after export")
+            raise BłądWykonania("nie można dodawać do GeckoCollector po eksporcie")
 
         # Handle live sampling (no timestamps provided)
         if timestamps_us is None:
@@ -854,7 +854,7 @@ class GeckoCollector(Collector):
 
     def _prepare_for_serialization(self):
         if self.exported:
-            raise BłądWykonania("GeckoCollector has already been exported")
+            raise BłądWykonania("GeckoCollector został już wyeksportowany")
         if self.sample_count > 0 and self.last_sample_time > 0:
             self.interval = self.last_sample_time / self.sample_count
         self._finalize_markers()

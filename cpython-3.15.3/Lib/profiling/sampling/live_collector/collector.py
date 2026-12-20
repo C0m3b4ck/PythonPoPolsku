@@ -1106,6 +1106,5 @@ class LiveStatsCollector(Collector):
     def export(self, filename):
         """Export is not supported in live mode."""
         raise BłądNiezaimplementowania(
-            "Export to file is not supported in live mode. "
-            "Use the live TUI to view statistics in real-time."
+            "Eksport do pliku nie jest obsługiwany w trybie live. Użyj interaktywnego TUI, aby przeglądać statystyki w czasie rzeczywistym."
         )

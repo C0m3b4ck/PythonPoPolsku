@@ -56,7 +56,7 @@ class BinaryReader:
                   recorded
         """
         if self._reader is None:
-            raise BłądWykonania("Reader not open. Use as context manager.")
+            raise BłądWykonania("Reader nie jest otwarty. Użyj jako menedżera kontekstu.")
         info = self._reader.get_info()
         capture_features = info.pop("capture_features")
         info["capture_config"] = (
@@ -82,13 +82,13 @@ class BinaryReader:
             int: Number of samples replayed
         """
         if self._reader is None:
-            raise BłądWykonania("Reader not open. Use as context manager.")
+            raise BłądWykonania("Reader nie jest otwarty. Użyj jako menedżera kontekstu.")
         return self._reader.replay(collector, progress_callback)
 
     @właściwość
     def sample_count(self):
         if self._reader is None:
-            raise BłądWykonania("Reader not open. Use as context manager.")
+            raise BłądWykonania("Reader nie jest otwarty. Użyj jako menedżera kontekstu.")
         return self._reader.get_info()['sample_count']
 
     def get_stats(self):
@@ -99,7 +99,7 @@ class BinaryReader:
                   reconstructed during replay.
         """
         if self._reader is None:
-            raise BłądWykonania("Reader not open. Use as context manager.")
+            raise BłądWykonania("Reader nie jest otwarty. Użyj jako menedżera kontekstu.")
         return self._reader.get_stats()
 
 

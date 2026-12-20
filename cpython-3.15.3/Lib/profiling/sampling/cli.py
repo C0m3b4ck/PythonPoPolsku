@@ -65,25 +65,26 @@ class DiffFlamegraphAction(argparse.Action):
         namespace.diff_baseline = values
 
 
-_HELP_DESCRIPTION = """Sample a process's stack frames and generate profiling data.
+_HELP_DESCRIPTION = """Pobiera ramki stosu procesu i generuje dane profilowania.
 
-Examples:
-  # Run and profile a script
+Przykłady:
+  # Uruchom i profiluj skrypt
   `python -m profiling.sampling run script.py arg1 arg2`
 
-  # Attach to a running process
+  # Podłącz do działającego procesu
   `python -m profiling.sampling attach 1234`
 
-  # Dump a running process's current stack
+  # Zrzuć bieżący stos działającego procesu
   `python -m profiling.sampling dump 1234`
 
-  # Live interactive mode for a script
+  # Interaktywny tryb live dla skryptu
   `python -m profiling.sampling run --live script.py`
 
-  # Live interactive mode for a running process
+  # Interaktywny tryb live dla działającego procesu
   `python -m profiling.sampling attach --live 1234`
 
-Use `python -m profiling.sampling <command> --help` for command-specific help."""
+Użyj `python -m profiling.sampling <polecenie> --help`, aby zobaczyć
+pomoc dotyczącą konkretnego polecenia."""
 
 
 # Constants for socket synchronization
@@ -319,7 +320,7 @@ def _run_with_sync(original_cmd, suppress_output=False):
                     process.kill()
                     process.wait()
             raise BłądWykonania(
-                "Process failed to signal readiness within timeout"
+                "Proces nie sygnalizował gotowości w zadanym czasie"
             )
 
         return process
@@ -676,7 +677,7 @@ def _create_collector(format_type, sample_interval_usec, skip_idle, opcodes=Fals
 
     if format_type == "diff_flamegraph":
         if diff_baseline is None:
-            raise BłądWartości("Differential flamegraph requires a baseline file")
+            raise BłądWartości("Flamegraph różnicowy wymaga pliku bazowego")
         if not os.path.exists(diff_baseline):
             raise BłądWartości(f"Baseline file not found: {diff_baseline}")
         return collector_class(
@@ -690,7 +691,7 @@ def _create_collector(format_type, sample_interval_usec, skip_idle, opcodes=Fals
     # Binary format requires output file and compression
     if format_type == "binary":
         if output_file is None:
-            raise BłądWartości("Binary format requires an output file")
+            raise BłądWartości("Format binarny wymaga pliku wyjściowego")
         return collector_class(output_file, sample_interval_usec, skip_idle=skip_idle,
                               compression=compression, mode=mode,
                               capture_config=capture_config)

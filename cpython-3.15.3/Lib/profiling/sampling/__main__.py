@@ -2,47 +2,48 @@
 
 import sys
 
-MACOS_PERMISSION_ERROR = """\
-🔒 Permission Error: Unable to access process memory on macOS
+MACOS_PERMISSION_ERROR = """🔒 Błąd uprawnień: brak dostępu do pamięci procesu na macOS
 
-Tachyon needs elevated permissions to profile processes. Try one of these solutions:
+Tachyon potrzebuje podniesionych uprawnień do profilowania procesów. Spróbuj jednego z tych rozwiązań:
 
-1. Try running again with elevated permissions by running 'sudo -E !!'.
+1. Spróbuj uruchomić ponownie z podniesionymi uprawnieniami przez 'sudo -E !!'.
 
-2. If targeting system Python processes:
-   Note: Apple's System Integrity Protection (SIP) may block access to system
-   Python binaries. Consider using a user-installed Python instead.
+2. Jeśli celem są systemowe procesy Pythona:
+   Uwaga: Apple System Integrity Protection (SIP) może blokować dostęp do
+   binariów systemowego Pythona. Rozważ użycie Pythona zainstalowanego przez użytkownika.
 """
 
 LINUX_PERMISSION_ERROR = """
-🔒 Tachyon was unable to access process memory. This could be because tachyon
-has insufficient privileges (the required capability is CAP_SYS_PTRACE).
-Unprivileged processes cannot trace processes that they cannot send signals
-to or those running set-user-ID/set-group-ID programs, for security reasons.
+🔒 Tachyon nie mógł uzyskać dostępu do pamięci procesu. Może się tak stać, bo tachyon
+ma za mało uprawnień (wymaganym uprawnieniem jest CAP_SYS_PTRACE).
+Procesy bez uprawnień nie mogą śledzić procesów, do których nie mogą wysyłać
+sygnałów ani tych, które działają jako programy set-user-ID/set-group-ID —
+ze względów bezpieczeństwa.
 
-If your uid matches the uid of the target process you want to analyze, you
-can do one of the following to get 'ptrace' scope permissions:
+Jeśli twoje uid zgadza się z uid procesem docelowym, który chcesz
+analizować, możesz zrobić jedno z następujących, aby uzyskać uprawnienia
+w zakresie 'ptrace':
 
-* If you are running inside a Docker container, you need to make sure you
-  start the container using the '--cap-add=SYS_PTRACE' or '--privileged'
-  command line arguments. Notice that this may not be enough if you are not
-  running as 'root' inside the Docker container as you may need to disable
-  hardening (see next points).
+* Jeśli działasz w kontenerze Docker, upewnij się, że uruchamiasz go
+  z argumentami '--cap-add=SYS_PTRACE' lub '--privileged'.
+  Pamiętaj, że to może nie wystarczyć, gdy wewnątrz kontenera nie
+  działasz jako 'root' — być może będziesz musiał wyłączyć hardening
+  (zobacz następne punkty).
 
-* Try running again with elevated permissions by running 'sudo -E !!'.
+* Spróbuj uruchomić ponownie z podniesionymi uprawnieniami przez 'sudo -E !!'.
 
-* You can disable kernel hardening for the current session temporarily (until
-  a reboot happens) by running 'echo 0 | sudo tee /proc/sys/kernel/yama/ptrace_scope'.
+* Możesz tymczasowo wyłączyć hardening jądra dla bieżącej sesji (do
+  restartu) przez 'echo 0 | sudo tee /proc/sys/kernel/yama/ptrace_scope'.
 """
 
 WINDOWS_PERMISSION_ERROR = """
-🔒 Tachyon requires administrator rights to access process memory on Windows.
-Please run your command prompt as Administrator and try again.
+🔒 Tachyon wymaga uprawnień administratora, aby uzyskać dostęp do pamięci
+procesu na Windows. Uruchom wiersz poleceń jako administrator i spróbuj ponownie.
 """
 
 GENERIC_PERMISSION_ERROR = """
-🔒 Tachyon was unable to access the target process due to operating
-system restrictions or missing privileges.
+🔒 Tachyon nie mógł uzyskać dostępu do procesu docelowego z powodu
+ograniczeń systemu operacyjnego lub braku uprawnień.
 """
 
 from .cli import main

@@ -144,7 +144,7 @@ _sentinel = _Sentinel()
 
 def _parse_value_tb(exc, value, tb):
     if (value is _sentinel) != (tb is _sentinel):
-        raise BłądWartości("Both or neither of value and tb must be given")
+        raise BłądWartości("Należy podać zarówno value, jak i tb, albo żadne z nich")
     if value is tb is _sentinel:
         if exc is not None:
             if jest_instancją(exc, BłądPodstawowy):
@@ -258,7 +258,7 @@ def format_exc(limit=None, chain=True):
 def print_last(limit=None, file=None, chain=True):
     """This is a shorthand for 'print_exception(sys.last_exc, limit=limit, file=file, chain=chain)'."""
     if not ma_atrybut(sys, "last_exc") and not ma_atrybut(sys, "last_type"):
-        raise BłądWartości("no last exception")
+        raise BłądWartości("brak ostatniego wyjątku")
 
     if ma_atrybut(sys, "last_exc"):
         print_exception(sys.last_exc, limit=limit, file=file, chain=chain)

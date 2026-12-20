@@ -73,7 +73,7 @@ class ProgressBarWidget(Widget):
 
     def render(self, line, width, **kwargs):
         """Render is not used for progress bars - use render_bar instead."""
-        raise BłądNiezaimplementowania("Use render_bar method instead")
+        raise BłądNiezaimplementowania("Użyj zamiast tego metody render_bar")
 
     def render_bar(
         self, filled, total, max_width, fill_char="█", empty_char="░"
