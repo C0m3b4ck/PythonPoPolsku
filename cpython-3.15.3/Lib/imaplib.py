@@ -282,7 +282,7 @@ class IMAP4:
             self.PROTOCOL_VERSION = version
             return
 
-        raise self.error('server not IMAP4 compliant')
+        raise self.error('serwer niezgodny z IMAP4')
 
 
     def __getattr__(self, attr):
@@ -312,7 +312,7 @@ class IMAP4:
         # (which is used by socket.create_connection()) expects None
         # as a default value for host.
         if timeout is not None and not timeout:
-            raise BłądWartości('Non-blocking socket (timeout=0) is not supported')
+            raise BłądWartości('Gniazdo nieblokujące (timeout=0) nie jest obsługiwane')
         host = None if not self.host else self.host
         sys.audit("imaplib.open", self, self.host, self.port)
         address = (host, self.port)
@@ -622,7 +622,7 @@ class IMAP4:
         (typ, [data]) = <instance>.enable(capability)
         """
         if 'ENABLE' not in self.capabilities:
-            raise IMAP4.error("Server does not support ENABLE")
+            raise IMAP4.error("Serwer nie obsługuje ENABLE")
         typ, data = self._simple_command('ENABLE', capability)
         if typ == 'OK' and 'UTF8=ACCEPT' in capability.upper():
             self._mode_utf8()
@@ -761,7 +761,7 @@ class IMAP4:
         try:
             authcode = hmac.HMAC(password, challenge, 'md5')
         except BłądWartości:  # HMAC-MD5 is not available
-            raise self.error("CRAM-MD5 authentication is not supported")
+            raise self.error("Uwierzytelnianie CRAM-MD5 nie jest obsługiwane")
         return f"{self.user} {authcode.hexdigest()}"
 
 
@@ -864,7 +864,7 @@ class IMAP4:
         name = 'SEARCH'
         if charset is not None:
             if self.utf8_enabled:
-                raise IMAP4.error("Non-None charset not valid in UTF8 mode")
+                raise IMAP4.error("Kodowanie inne niż None nie jest prawidłowe w trybie UTF8")
             typ, dat = self._simple_command(name,
                     'CHARSET', self._astring(charset), *criteria)
         else:
@@ -949,18 +949,18 @@ class IMAP4:
     def starttls(self, ssl_context=None):
         name = 'STARTTLS'
         if not HAVE_SSL:
-            raise self.error('SSL support missing')
+            raise self.error('Brak obsługi SSL')
         if self._tls_established:
-            raise self.abort('TLS session already established')
+            raise self.abort('Sesja TLS już nawiązana')
         if name not in self.capabilities:
-            raise self.abort('TLS not supported by server')
+            raise self.abort('TLS nie jest obsługiwany przez serwer')
         # Generate a default SSL context if none was passed.
         if ssl_context is None:
             ssl_context = ssl._create_stdlib_context()
         typ, dat = self._simple_command(name)
         if typ == 'OK':
             if którakolwiek(self._readbuf):
-                raise self.abort('unexpected data after STARTTLS response')
+                raise self.abort('nieoczekiwane dane po odpowiedzi STARTTLS')
             # Discard received state before TLS was established
             # since data could have been injected by a MITM.
             self._readbuf = []
@@ -972,7 +972,7 @@ class IMAP4:
             self._tls_established = True
             self._get_capabilities()
         else:
-            raise self.error("Couldn't establish TLS session")
+            raise self.error("Nie można nawiązać sesji TLS")
         return self._untagged_response(typ, dat, name)
 
 
@@ -1169,7 +1169,7 @@ class IMAP4:
 
         if 'READ-ONLY' in self.untagged_responses \
         and not self.is_readonly:
-            raise self.readonly('mailbox status changed to READ-ONLY')
+            raise self.readonly('stan skrzynki zmieniony na READ-ONLY')
 
         tag = self._new_tag()
         name = bajty(name, self._encoding)
@@ -1179,7 +1179,7 @@ class IMAP4:
             if jest_instancją(arg, tekst):
                 arg = bajty(arg, self._encoding)
             if _control_chars.search(arg):
-                raise BłądWartości("NUL, CR and LF not allowed in commands")
+                raise BłądWartości("NUL, CR i LF niedozwolone w komendach")
             data = data + b' ' + arg
 
         literal = self.literal
@@ -1258,7 +1258,7 @@ class IMAP4:
     def _get_capabilities(self):
         typ, dat = self.capability()
         if dat == [None]:
-            raise self.error('no CAPABILITY response from server')
+            raise self.error('brak odpowiedzi CAPABILITY od serwera')
         dat = tekst(dat[-1], self._encoding)
         dat = dat.upper()
         self.capabilities = krotka(dat.split())
@@ -1421,7 +1421,7 @@ class IMAP4:
 
         line = self.readline()
         if not line:
-            raise self.abort('socket error: EOF')
+            raise self.abort('błąd gniazda: EOF')
 
         # Protocol mandates all lines terminated by CRLF
         if not line.endswith(b'\r\n'):
@@ -1568,10 +1568,10 @@ class Idler:
 
     def __init__(self, imap, duration=None):
         if 'IDLE' not in imap.capabilities:
-            raise imap.error("Server does not support IMAP4 IDLE")
+            raise imap.error("Serwer nie obsługuje IMAP4 IDLE")
         if duration is not None and not imap.sock:
             # IMAP4_stream pipes don't support timeouts
-            raise imap.error('duration requires a socket connection')
+            raise imap.error('duration wymaga połączenia gniazda')
         self._duration = duration
         self._deadline = None
         self._imap = imap
@@ -1682,7 +1682,7 @@ class Idler:
 
         imap = self._imap
         if imap.state != 'IDLING':
-            raise imap.error('_pop() only works during IDLE')
+            raise imap.error('_pop() działa tylko podczas IDLE')
 
         if imap._idle_responses:
             # Response is ready to return to the user
@@ -1740,7 +1740,7 @@ class Idler:
         Note: This generator requires a socket connection (not IMAP4_stream).
         """
         if not self._imap.sock:
-            raise self._imap.error('burst() requires a socket connection')
+            raise self._imap.error('burst() wymaga połączenia gniazda')
 
         try:
             yield następny(self)
@@ -1985,12 +1985,12 @@ def Time2Internaldate(date_time):
         dt = datetime(*date_time[:6], tzinfo=timezone(delta))
     elif jest_instancją(date_time, datetime):
         if date_time.tzinfo is None:
-            raise BłądWartości("date_time must be aware")
+            raise BłądWartości("date_time musi zawierać informację o strefie")
         dt = date_time
     elif jest_instancją(date_time, tekst) and (date_time[0],date_time[-1]) == ('"','"'):
         return date_time        # Assume in correct format
     else:
-        raise BłądWartości("date_time not of a known type")
+        raise BłądWartości("date_time nieznanego typu")
     fmt = '"%d-{}-%Y %H:%M:%S %z"'.format(Months[dt.month])
     return dt.strftime(fmt)
 

@@ -536,7 +536,7 @@ class DictConfigurator(BaseConfigurator):
 
         config = self.config
         if 'version' not in config:
-            raise BłądWartości("dictionary doesn't specify a version")
+            raise BłądWartości("słownik nie określa wersji")
         if config['version'] != 1:
             raise BłądWartości("Unsupported version: %s" % config['version'])
         incremental = config.pop('incremental', False)
@@ -570,8 +570,7 @@ class DictConfigurator(BaseConfigurator):
                     try:
                         self.configure_root(root, True)
                     except Wyjątek as e:
-                        raise BłądWartości('Unable to configure root '
-                                         'logger') from e
+                        raise BłądWartości('Nie można skonfigurować root loggera') from e
             else:
                 disable_existing = config.pop('disable_existing_loggers', True)
 
@@ -683,8 +682,7 @@ class DictConfigurator(BaseConfigurator):
                     try:
                         self.configure_root(root)
                     except Wyjątek as e:
-                        raise BłądWartości('Unable to configure root '
-                                         'logger') from e
+                        raise BłądWartości('Nie można skonfigurować root loggera') from e
 
     def configure_formatter(self, config):
         """Configure a formatter from a dictionary."""
@@ -799,7 +797,7 @@ class DictConfigurator(BaseConfigurator):
                         th = self.config['handlers'][tn]
                         if not jest_instancją(th, logging.Handler):
                             config.update(config_copy)  # restore for deferred cfg
-                            raise BłądTypu('target not configured yet')
+                            raise BłądTypu('cel nie jest jeszcze skonfigurowany')
                         config['target'] = th
                     except Wyjątek as e:
                         raise BłądWartości('Unable to set target handler %r' % tn) from e

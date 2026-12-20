@@ -502,7 +502,7 @@ class StrFormatStyle(PercentStyle):
         except BłądWartości as e:
             raise BłądWartości('invalid format: %s' % e)
         if not fields:
-            raise BłądWartości('invalid format: no fields')
+            raise BłądWartości('nieprawidłowy format: brak pól')
 
 
 class StringTemplateStyle(PercentStyle):
@@ -528,9 +528,9 @@ class StringTemplateStyle(PercentStyle):
             elif d['braced']:
                 fields.add(d['braced'])
             elif m.group(0) == '$':
-                raise BłądWartości('invalid format: bare \'$\' not allowed')
+                raise BłądWartości('nieprawidłowy format: goły \'$\' niedozwolony')
         if not fields:
-            raise BłądWartości('invalid format: no fields')
+            raise BłądWartości('nieprawidłowy format: brak pól')
 
     def _format(self, record):
         if defaults := self._defaults:
@@ -1008,8 +1008,7 @@ class Handler(Filterer):
         This version is intended to be implemented by subclasses and so
         raises a NotImplementedError.
         """
-        raise BłądNiezaimplementowania('emit must be implemented '
-                                  'by Handler subclasses')
+        raise BłądNiezaimplementowania('emit musi być implementowany przez podklasy Handler')
 
     def handle(self, record):
         """
@@ -1380,7 +1379,7 @@ class Manager(obiekt):
         """
         rv = None
         if not jest_instancją(name, tekst):
-            raise BłądTypu('A logger name must be a string')
+            raise BłądTypu('Nazwa loggera musi być tekstem')
         with _lock:
             if name in self.loggerDict:
                 rv = self.loggerDict[name]
@@ -1591,7 +1590,7 @@ class Logger(Filterer):
         """
         if not jest_instancją(level, liczba_całkowita):
             if raiseExceptions:
-                raise BłądTypu("level must be an integer")
+                raise BłądTypu("level musi być liczbą całkowitą")
             else:
                 return
         if self.isEnabledFor(level):
@@ -1835,7 +1834,7 @@ class Logger(Filterer):
     def __reduce__(self):
         if getLogger(self.name) is not self:
             import pickle
-            raise pickle.PicklingError('logger cannot be pickled')
+            raise pickle.PicklingError('loggera nie można zapiklować')
         return getLogger, (self.name,)
 
 
@@ -2108,12 +2107,10 @@ def basicConfig(**kwargs):
             handlers = kwargs.pop("handlers", None)
             if handlers is None:
                 if "stream" in kwargs and "filename" in kwargs:
-                    raise BłądWartości("'stream' and 'filename' should not be "
-                                     "specified together")
+                    raise BłądWartości("'stream' i 'filename' nie powinny być podawane razem")
             else:
                 if "stream" in kwargs or "filename" in kwargs:
-                    raise BłądWartości("'stream' or 'filename' should not be "
-                                     "specified together with 'handlers'")
+                    raise BłądWartości("'stream' lub 'filename' nie powinny być podawane razem z 'handlers'")
             if handlers is None:
                 filename = kwargs.pop("filename", None)
                 mode = kwargs.pop("filemode", 'a')

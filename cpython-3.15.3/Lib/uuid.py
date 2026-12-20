@@ -208,53 +208,52 @@ class UUID:
         """
 
         if [hex, bytes, bytes_le, fields, int].count(None) != 4:
-            raise BłądTypu('one of the hex, bytes, bytes_le, fields, '
-                            'or int arguments must be given')
+            raise BłądTypu('należy podać jeden z argumentów hex, bytes, bytes_le, fields albo int')
         if int is not None:
             pass
         elif hex is not None:
             hex = hex.replace('urn:', '').replace('uuid:', '')
             hex = hex.strip('{}').replace('-', '')
             if długość(hex) != 32:
-                raise BłądWartości('badly formed hexadecimal UUID string')
+                raise BłądWartości('nieprawidłowo sformułowany heksadecymalny łańcuch UUID')
             int = int_(hex, 16)
         elif bytes_le is not None:
             if długość(bytes_le) != 16:
-                raise BłądWartości('bytes_le is not a 16-char string')
+                raise BłądWartości('bytes_le nie jest 16-znakowym tekstem')
             assert jest_instancją(bytes_le, bytes_), reprezentacja(bytes_le)
             bytes = (bytes_le[4-1::-1] + bytes_le[6-1:4-1:-1] +
                      bytes_le[8-1:6-1:-1] + bytes_le[8:])
             int = int_.from_bytes(bytes)  # big endian
         elif bytes is not None:
             if długość(bytes) != 16:
-                raise BłądWartości('bytes is not a 16-char string')
+                raise BłądWartości('bytes nie jest 16-znakowym tekstem')
             assert jest_instancją(bytes, bytes_), reprezentacja(bytes)
             int = int_.from_bytes(bytes)  # big endian
         elif fields is not None:
             if długość(fields) != 6:
-                raise BłądWartości('fields is not a 6-tuple')
+                raise BłądWartości('fields nie jest 6-krotką')
             (time_low, time_mid, time_hi_version,
              clock_seq_hi_variant, clock_seq_low, node) = fields
             if not 0 <= time_low < (1 << 32):
-                raise BłądWartości('field 1 out of range (need a 32-bit value)')
+                raise BłądWartości('pole 1 poza zakresem (wymagana wartość 32-bitowa)')
             if not 0 <= time_mid < (1 << 16):
-                raise BłądWartości('field 2 out of range (need a 16-bit value)')
+                raise BłądWartości('pole 2 poza zakresem (wymagana wartość 16-bitowa)')
             if not 0 <= time_hi_version < (1 << 16):
-                raise BłądWartości('field 3 out of range (need a 16-bit value)')
+                raise BłądWartości('pole 3 poza zakresem (wymagana wartość 16-bitowa)')
             if not 0 <= clock_seq_hi_variant < (1 << 8):
-                raise BłądWartości('field 4 out of range (need an 8-bit value)')
+                raise BłądWartości('pole 4 poza zakresem (wymagana wartość 8-bitowa)')
             if not 0 <= clock_seq_low < (1 << 8):
-                raise BłądWartości('field 5 out of range (need an 8-bit value)')
+                raise BłądWartości('pole 5 poza zakresem (wymagana wartość 8-bitowa)')
             if not 0 <= node < (1 << 48):
-                raise BłądWartości('field 6 out of range (need a 48-bit value)')
+                raise BłądWartości('pole 6 poza zakresem (wymagana wartość 48-bitowa)')
             clock_seq = (clock_seq_hi_variant << 8) | clock_seq_low
             int = ((time_low << 96) | (time_mid << 80) |
                    (time_hi_version << 64) | (clock_seq << 48) | node)
         if not 0 <= int <= _UINT_128_MAX:
-            raise BłądWartości('int is out of range (need a 128-bit value)')
+            raise BłądWartości('int poza zakresem (wymagana wartość 128-bitowa)')
         if version is not None:
             if not 1 <= version <= 8:
-                raise BłądWartości('illegal version number')
+                raise BłądWartości('niedozwolony numer wersji')
             # clear the variant and the version number bits
             int &= _RFC_4122_CLEARFLAGS_MASK
             # Set the variant to RFC 4122/9562.
@@ -326,7 +325,7 @@ class UUID:
         return '%s(%r)' % (self.__class__.__name__, tekst(self))
 
     def __setattr__(self, name, value):
-        raise BłądTypu('UUID objects are immutable')
+        raise BłądTypu('Obiekty UUID są niemutowalne')
 
     def __str__(self):
         x = self.hex

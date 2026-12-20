@@ -2063,6 +2063,165 @@ KOMUNIKATY = {
         'typing.Any nie może być używane z isinstance()',
     'uses of super() and __class__ are unsupported in methods of NamedTuple subclasses':
         'użycia super() i __class__ nie są obsługiwane w metodach podklas NamedTuple',
+
+    # ============================================================
+    # FALA 16: poczta i sieć (Lib/imaplib.py, ipaddress.py, logging/**,
+    # poplib.py, smtplib.py, ssl.py, uuid.py)
+    # Celowo POMINIĘTE: domyślny format '%(levelname)s:%(name)s:%(message)s'
+    # (logging/__init__.py), terminator '\r\n' (smtplib.py), '-ERR EOF'
+    # (poplib.py — bez tekstu do tłumaczenia), znaczniki PEM
+    # '-----BEGIN/END CERTIFICATE-----' i OIDs 1.3.6.1.5.5.7.3.1/.2
+    # (ssl.py). Klucz 'Non-blocking socket (timeout=0) is not supported'
+    # wspólny dla imaplib/poplib/smtplib.
+    # ============================================================
+
+    # --- Lib/imaplib.py ---
+    'CRAM-MD5 authentication is not supported':
+        'Uwierzytelnianie CRAM-MD5 nie jest obsługiwane',
+    "Couldn't establish TLS session": 'Nie można nawiązać sesji TLS',
+    'NUL, CR and LF not allowed in commands': 'NUL, CR i LF niedozwolone w komendach',
+    'Non-None charset not valid in UTF8 mode':
+        'Kodowanie inne niż None nie jest prawidłowe w trybie UTF8',
+    'Non-blocking socket (timeout=0) is not supported':
+        'Gniazdo nieblokujące (timeout=0) nie jest obsługiwane',
+    'SSL support missing': 'Brak obsługi SSL',
+    'Server does not support ENABLE': 'Serwer nie obsługuje ENABLE',
+    'Server does not support IMAP4 IDLE': 'Serwer nie obsługuje IMAP4 IDLE',
+    'TLS not supported by server': 'TLS nie jest obsługiwany przez serwer',
+    'TLS session already established': 'Sesja TLS już nawiązana',
+    '_pop() only works during IDLE': '_pop() działa tylko podczas IDLE',
+    'burst() requires a socket connection': 'burst() wymaga połączenia gniazda',
+    'date_time must be aware': 'date_time musi zawierać informację o strefie',
+    'date_time not of a known type': 'date_time nieznanego typu',
+    'duration requires a socket connection': 'duration wymaga połączenia gniazda',
+    'mailbox status changed to READ-ONLY': 'stan skrzynki zmieniony na READ-ONLY',
+    'no CAPABILITY response from server': 'brak odpowiedzi CAPABILITY od serwera',
+    'server not IMAP4 compliant': 'serwer niezgodny z IMAP4',
+    'socket error: EOF': 'błąd gniazda: EOF',
+    'unexpected data after STARTTLS response':
+        'nieoczekiwane dane po odpowiedzi STARTTLS',
+
+    # --- Lib/ipaddress.py ---
+    'Address cannot be empty': 'Adres nie może być pusty',
+    'Address negative or too large for IPv4': 'Adres ujemny lub zbyt duży dla IPv4',
+    'Address negative or too large for IPv6': 'Adres ujemny lub zbyt duży dla IPv6',
+    'Empty octet not permitted': 'Pusty oktet niedozwolony',
+    'IPv6 address is too large': 'Adres IPv6 jest zbyt duży',
+    'address out of range': 'adres poza zakresem',
+    'cannot set prefixlen_diff and new_prefix':
+        'nie można ustawić jednocześnie prefixlen_diff i new_prefix',
+    'first and last must be IP addresses, not networks':
+        'first i last muszą być adresami IP, a nie sieciami',
+    'last IP address must be greater than first':
+        'ostatni adres IP musi być większy niż pierwszy',
+    'new prefix must be longer': 'nowy prefiks musi być dłuższy',
+    'new prefix must be shorter': 'nowy prefiks musi być krótszy',
+    'prefix length diff must be > 0': 'różnica długości prefiksów musi być > 0',
+    'unknown IP version': 'nieznana wersja IP',
+
+    # --- Lib/logging/** ---
+    "'stream' and 'filename' should not be specified together":
+        "'stream' i 'filename' nie powinny być podawane razem",
+    "'stream' or 'filename' should not be specified together with 'handlers'":
+        "'stream' lub 'filename' nie powinny być podawane razem z 'handlers'",
+    'A logger name must be a string': 'Nazwa loggera musi być tekstem',
+    'emit must be implemented by Handler subclasses':
+        'emit musi być implementowany przez podklasy Handler',
+    "invalid format: bare '$' not allowed": "nieprawidłowy format: goły '$' niedozwolony",
+    'invalid format: no fields': 'nieprawidłowy format: brak pól',
+    'level must be an integer': 'level musi być liczbą całkowitą',
+    'logger cannot be pickled': 'loggera nie można zapiklować',
+    'Unable to configure root logger': 'Nie można skonfigurować root loggera',
+    "dictionary doesn't specify a version": 'słownik nie określa wersji',
+    'target not configured yet': 'cel nie jest jeszcze skonfigurowany',
+    'Listener already started': 'Listener jest już uruchomiony',
+    'context parameter only makes sense with secure=True':
+        'parametr context ma sens tylko z secure=True',
+    'method must be GET or POST': 'method musi być GET albo POST',
+
+    # --- Lib/poplib.py ---
+    '-ERR APOP not supported by server': '-ERR APOP nie jest obsługiwany przez serwer',
+    '-ERR CAPA not supported by server': '-ERR CAPA nie jest obsługiwany przez serwer',
+    '-ERR STLS not supported by server': '-ERR STLS nie jest obsługiwany przez serwer',
+    '-ERR TLS session already established': '-ERR sesja TLS już nawiązana',
+    '-ERR TLS support missing': '-ERR Brak obsługi TLS',
+    'Control characters not allowed in commands':
+        'znaki sterujące niedozwolone w komendach',
+    'Invalid STAT response data: non-numeric values':
+        'nieprawidłowe dane odpowiedzi STAT: wartości nieliczbowe',
+    'Invalid STAT response format': 'nieprawidłowy format odpowiedzi STAT',
+    'line too long': 'wiersz za długi',
+
+    # --- Lib/smtplib.py ---
+    'CRAM-MD5 is not supported': 'CRAM-MD5 nie jest obsługiwany',
+    'Connection unexpectedly closed': 'połączenie niespodziewanie zamknięte',
+    'No SSL support included in this Python': 'Brak obsługi SSL w tym Pythonie',
+    'No suitable authentication method found.':
+        'Nie znaleziono odpowiedniej metody uwierzytelniania.',
+    'One or more source or delivery addresses require'
+    ' internationalized email support, but the server'
+    ' does not advertise the required SMTPUTF8 capability':
+        'Jeden lub więcej adresów źródłowych lub dostarczenia wymaga'
+        ' obsługi zinternacjonalizowanej poczty e-mail, ale serwer'
+        ' nie reklamuje wymaganej możliwości SMTPUTF8',
+    'SMTP AUTH extension not supported by server.':
+        'Rozszerzenie SMTP AUTH nie jest obsługiwane przez serwer.',
+    'SMTPUTF8 not supported by server': 'SMTPUTF8 nie jest obsługiwane przez serwer',
+    'STARTTLS extension not supported by server.':
+        'Rozszerzenie STARTTLS nie jest obsługiwane przez serwer.',
+    'Server not connected': 'Serwer nie jest połączony',
+    "message has more than one 'Resent-' header block":
+        'wiadomość ma więcej niż jeden blok nagłówka \'Resent-\'',
+    'nonnumeric port': 'port nieliczbowy',
+    'please run connect() first': 'proszę najpierw uruchomić connect()',
+
+    # --- Lib/ssl.py ---
+    'ALPN protocols must be 1 to 255 in length':
+        'Protokoły ALPN muszą mieć długość od 1 do 255',
+    'NPN protocols must be 1 to 255 in length':
+        'Protokoły NPN muszą mieć długość od 1 do 255',
+    'Read on closed or unwrapped SSL socket.':
+        'Odczyt na zamkniętym lub nieobudowanym gnieździe SSL.',
+    'Write on closed or unwrapped SSL socket.':
+        'Zapis na zamkniętym lub nieobudowanym gnieździe SSL.',
+    'attempt to connect already-connected SSLSocket!':
+        'próba połączenia już połączonego SSLSocket!',
+    "can't connect in server-side mode": 'nie można łączyć w trybie serwerowym',
+    'certfile must be specified': 'certfile musi być podany',
+    'check_hostname requires server_hostname': 'check_hostname wymaga server_hostname',
+    'do_handshake_on_connect should not be specified for non-blocking sockets':
+        'do_handshake_on_connect nie powinno być podawane dla gniazd nieblokujących',
+    'not a callable object': 'nie jest obiektem wywoływalnym',
+    'only stream sockets are supported': 'obsługiwane są tylko gniazda strumieniowe',
+    'server_hostname can only be specified in client mode':
+        'server_hostname można podawać tylko w trybie klienckim',
+    'session can only be specified in client mode':
+        'sesję można podawać tylko w trybie klienckim',
+
+    # --- Lib/uuid.py ---
+    'UUID objects are immutable': 'Obiekty UUID są niemutowalne',
+    'badly formed hexadecimal UUID string':
+        'nieprawidłowo sformułowany heksadecymalny łańcuch UUID',
+    'bytes is not a 16-char string': 'bytes nie jest 16-znakowym tekstem',
+    'bytes_le is not a 16-char string': 'bytes_le nie jest 16-znakowym tekstem',
+    'field 1 out of range (need a 32-bit value)':
+        'pole 1 poza zakresem (wymagana wartość 32-bitowa)',
+    'field 2 out of range (need a 16-bit value)':
+        'pole 2 poza zakresem (wymagana wartość 16-bitowa)',
+    'field 3 out of range (need a 16-bit value)':
+        'pole 3 poza zakresem (wymagana wartość 16-bitowa)',
+    'field 4 out of range (need an 8-bit value)':
+        'pole 4 poza zakresem (wymagana wartość 8-bitowa)',
+    'field 5 out of range (need an 8-bit value)':
+        'pole 5 poza zakresem (wymagana wartość 8-bitowa)',
+    'field 6 out of range (need a 48-bit value)':
+        'pole 6 poza zakresem (wymagana wartość 48-bitowa)',
+    'fields is not a 6-tuple': 'fields nie jest 6-krotką',
+    'illegal version number': 'niedozwolony numer wersji',
+    'int is out of range (need a 128-bit value)':
+        'int poza zakresem (wymagana wartość 128-bitowa)',
+    'one of the hex, bytes, bytes_le, fields, or int arguments must be given':
+        'należy podać jeden z argumentów hex, bytes, bytes_le, fields albo int',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

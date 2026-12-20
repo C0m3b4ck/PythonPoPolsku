@@ -151,7 +151,7 @@ class FTP:
         if timeout != -999:
             self.timeout = timeout
         if self.timeout is not None and not self.timeout:
-            raise BłądWartości('Non-blocking socket (timeout=0) is not supported')
+            raise BłądWartości('Gniazdo nieblokujące (timeout=0) nie jest obsługiwane')
         if source_address is not None:
             self.source_address = source_address
         sys.audit("ftplib.connect", self, self.host, self.port)

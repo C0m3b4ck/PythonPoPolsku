@@ -378,13 +378,11 @@ def _check_sslobject_params(server_side, context=None, server_hostname=None, ses
     """
     if server_side:
         if server_hostname:
-            raise BłądWartości("server_hostname can only be specified "
-                             "in client mode")
+            raise BłądWartości("server_hostname można podawać tylko w trybie klienckim")
         if session is not None:
-            raise BłądWartości("session can only be specified in "
-                             "client mode")
+            raise BłądWartości("sesję można podawać tylko w trybie klienckim")
     if context.check_hostname and not server_hostname:
-        raise BłądWartości("check_hostname requires server_hostname")
+        raise BłądWartości("check_hostname wymaga server_hostname")
 
 
 DefaultVerifyPaths = namedtuple("DefaultVerifyPaths",
@@ -496,7 +494,7 @@ class SSLContext(_SSLContext):
         for protocol in npn_protocols:
             b = bajty(protocol, 'ascii')
             if długość(b) == 0 or długość(b) > 255:
-                raise SSLError('NPN protocols must be 1 to 255 in length')
+                raise SSLError('Protokoły NPN muszą mieć długość od 1 do 255')
             protos.append(długość(b))
             protos.extend(b)
 
@@ -507,7 +505,7 @@ class SSLContext(_SSLContext):
             self.sni_callback = None
         else:
             if not wywoływalny(server_name_callback):
-                raise BłądTypu("not a callable object")
+                raise BłądTypu("nie jest obiektem wywoływalnym")
 
             def shim_cb(sslobj, servername, sslctx):
                 servername = self._encode_hostname(servername)
@@ -520,7 +518,7 @@ class SSLContext(_SSLContext):
         for protocol in alpn_protocols:
             b = bajty(protocol, 'ascii')
             if długość(b) == 0 or długość(b) > 255:
-                raise SSLError('ALPN protocols must be 1 to 255 in length')
+                raise SSLError('Protokoły ALPN muszą mieć długość od 1 do 255')
             protos.append(długość(b))
             protos.extend(b)
 
@@ -778,7 +776,7 @@ def _create_unverified_context(protocol=None, *, cert_reqs=CERT_NONE,
         context.check_hostname = True
 
     if keyfile and not certfile:
-        raise BłądWartości("certfile must be specified")
+        raise BłądWartości("certfile musi być podany")
     if certfile or keyfile:
         context.load_cert_chain(certfile, keyfile)
 
@@ -1026,7 +1024,7 @@ class SSLSocket(socket):
                 suppress_ragged_eofs=True, server_hostname=None,
                 context=None, session=None):
         if sock.getsockopt(SOL_SOCKET, SO_TYPE) != SOCK_STREAM:
-            raise BłądNiezaimplementowania("only stream sockets are supported")
+            raise BłądNiezaimplementowania("obsługiwane są tylko gniazda strumieniowe")
         _check_sslobject_params(server_side=server_side, context=context,
                                 server_hostname=server_hostname, session=session)
 
@@ -1099,7 +1097,7 @@ class SSLSocket(socket):
                     timeout = self.gettimeout()
                     if timeout == 0.0:
                         # non-blocking
-                        raise BłądWartości("do_handshake_on_connect should not be specified for non-blocking sockets")
+                        raise BłądWartości("do_handshake_on_connect nie powinno być podawane dla gniazd nieblokujących")
                     self.do_handshake()
         except:
             try:
@@ -1159,7 +1157,7 @@ class SSLSocket(socket):
 
         self._checkClosed()
         if self._sslobj is None:
-            raise BłądWartości("Read on closed or unwrapped SSL socket.")
+            raise BłądWartości("Odczyt na zamkniętym lub nieobudowanym gnieździe SSL.")
         try:
             if buffer is not None:
                 return self._sslobj.read(len, buffer)
@@ -1180,7 +1178,7 @@ class SSLSocket(socket):
 
         self._checkClosed()
         if self._sslobj is None:
-            raise BłądWartości("Write on closed or unwrapped SSL socket.")
+            raise BłądWartości("Zapis na zamkniętym lub nieobudowanym gnieździe SSL.")
         return self._sslobj.write(data)
 
     @_sslcopydoc
@@ -1437,11 +1435,11 @@ class SSLSocket(socket):
 
     def _real_connect(self, addr, connect_ex):
         if self.server_side:
-            raise BłądWartości("can't connect in server-side mode")
+            raise BłądWartości("nie można łączyć w trybie serwerowym")
         # Here we assume that the socket is client-side, and not
         # connected at the time of the call.  We connect it, then wrap it.
         if self._connected or self._sslobj is not None:
-            raise BłądWartości("attempt to connect already-connected SSLSocket!")
+            raise BłądWartości("próba połączenia już połączonego SSLSocket!")
         self._sslobj = self.context._wrap_socket(
             self, False, self.server_hostname,
             owner=self, session=self._session

@@ -312,7 +312,7 @@ class SMTP:
         # This makes it simpler for SMTP_SSL to use the SMTP connect code
         # and just alter the socket connection bit.
         if timeout is not None and not timeout:
-            raise BłądWartości('Non-blocking socket (timeout=0) is not supported')
+            raise BłądWartości('Gniazdo nieblokujące (timeout=0) nie jest obsługiwane')
         if self.debuglevel > 0:
             self._print_debug('connect: to', (host, port), self.source_address)
         return socket.create_connection((host, port), timeout,
@@ -340,7 +340,7 @@ class SMTP:
                 try:
                     port = liczba_całkowita(port)
                 except BłądWartości:
-                    raise BłądSystemuOperacyjnego("nonnumeric port")
+                    raise BłądSystemuOperacyjnego("port nieliczbowy")
         self._host = host
         if not port:
             port = self.default_port
@@ -367,9 +367,9 @@ class SMTP:
                 self.sock.sendall(s)
             except BłądSystemuOperacyjnego:
                 self.close()
-                raise SMTPServerDisconnected('Server not connected')
+                raise SMTPServerDisconnected('Serwer nie jest połączony')
         else:
-            raise SMTPServerDisconnected('please run connect() first')
+            raise SMTPServerDisconnected('proszę najpierw uruchomić connect()')
 
     def putcmd(self, cmd, args=""):
         """Send a command to the server."""
@@ -409,7 +409,7 @@ class SMTP:
                                              + tekst(e))
             if not line:
                 self.close()
-                raise SMTPServerDisconnected("Connection unexpectedly closed")
+                raise SMTPServerDisconnected("połączenie niespodziewanie zamknięte")
             if self.debuglevel > 0:
                 self._print_debug('reply:', reprezentacja(line))
             if długość(line) > _MAXLINE:
@@ -462,7 +462,7 @@ class SMTP:
         # that happens -ddm
         if code == -1 and długość(msg) == 0:
             self.close()
-            raise SMTPServerDisconnected("Server not connected")
+            raise SMTPServerDisconnected("Serwer nie jest połączony")
         self.ehlo_resp = msg
         if code != 250:
             return (code, msg)
@@ -547,7 +547,7 @@ class SMTP:
                     self.command_encoding = 'utf-8'
                 else:
                     raise SMTPNotSupportedError(
-                        'SMTPUTF8 not supported by server')
+                        'SMTPUTF8 nie jest obsługiwane przez serwer')
             optionlist = ' ' + ' '.join(options)
         self.putcmd("mail", "from:%s%s" % (quoteaddr(sender), optionlist))
         return self.getreply()
@@ -675,7 +675,7 @@ class SMTP:
         if challenge is None:
             return None
         if not _have_cram_md5_support:
-            raise SMTPException("CRAM-MD5 is not supported")
+            raise SMTPException("CRAM-MD5 nie jest obsługiwany")
         password = self.password.encode('ascii')
         authcode = hmac.HMAC(password, challenge, 'md5')
         return f"{self.user} {authcode.hexdigest()}"
@@ -724,7 +724,7 @@ class SMTP:
         self.ehlo_or_helo_if_needed()
         if not self.has_extn("auth"):
             raise SMTPNotSupportedError(
-                "SMTP AUTH extension not supported by server.")
+                "Rozszerzenie SMTP AUTH nie jest obsługiwane przez serwer.")
 
         # Authentication methods the server claims to support
         advertised_authlist = self.esmtp_features["auth"].split()
@@ -739,7 +739,7 @@ class SMTP:
         authlist = [auth for auth in preferred_auths
                     if auth in advertised_authlist]
         if not authlist:
-            raise SMTPException("No suitable authentication method found.")
+            raise SMTPException("Nie znaleziono odpowiedniej metody uwierzytelniania.")
 
         # Some servers advertise authentication methods they don't really
         # support, so if authentication fails, we continue until we've tried
@@ -781,11 +781,11 @@ class SMTP:
         self.ehlo_or_helo_if_needed()
         if not self.has_extn("starttls"):
             raise SMTPNotSupportedError(
-                "STARTTLS extension not supported by server.")
+                "Rozszerzenie STARTTLS nie jest obsługiwane przez serwer.")
         (resp, reply) = self.docmd("STARTTLS")
         if resp == 220:
             if not _have_ssl:
-                raise BłądWykonania("No SSL support included in this Python")
+                raise BłądWykonania("Brak obsługi SSL w tym Pythonie")
             if context is None:
                 context = ssl._create_stdlib_context()
             self.sock = context.wrap_socket(self.sock,
@@ -948,7 +948,7 @@ class SMTP:
         elif długość(resent) == 1:
             header_prefix = 'Resent-'
         else:
-            raise BłądWartości("message has more than one 'Resent-' header block")
+            raise BłądWartości("wiadomość ma więcej niż jeden blok nagłówka 'Resent-'")
         if from_addr is None:
             # Prefer the sender field per RFC 5322 section 3.6.2.
             from_addr = (msg[header_prefix + 'Sender']
@@ -971,9 +971,7 @@ class SMTP:
         except BłądKodowaniaUnicode:
             if not self.has_extn('smtputf8'):
                 raise SMTPNotSupportedError(
-                    "One or more source or delivery addresses require"
-                    " internationalized email support, but the server"
-                    " does not advertise the required SMTPUTF8 capability")
+                    "Jeden lub więcej adresów źródłowych lub dostarczenia wymaga obsługi zinternacjonalizowanej poczty e-mail, ale serwer nie reklamuje wymaganej możliwości SMTPUTF8")
             international = True
         with io.BytesIO() as bytesmsg:
             if international:
@@ -1077,7 +1075,7 @@ class LMTP(SMTP):
             return nadklasa().connect(host, port, source_address=source_address)
 
         if self.timeout is not None and not self.timeout:
-            raise BłądWartości('Non-blocking socket (timeout=0) is not supported')
+            raise BłądWartości('Gniazdo nieblokujące (timeout=0) nie jest obsługiwane')
 
         # Handle Unix-domain sockets.
         try:

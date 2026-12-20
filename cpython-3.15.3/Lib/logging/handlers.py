@@ -1271,10 +1271,9 @@ class HTTPHandler(logging.Handler):
         logging.Handler.__init__(self)
         method = method.upper()
         if method not in ["GET", "POST"]:
-            raise BłądWartości("method must be GET or POST")
+            raise BłądWartości("method musi być GET albo POST")
         if not secure and context is not None:
-            raise BłądWartości("context parameter only makes sense "
-                             "with secure=True")
+            raise BłądWartości("parametr context ma sens tylko z secure=True")
         self.host = host
         self.url = url
         self.method = method
@@ -1591,7 +1590,7 @@ class QueueListener(obiekt):
         LogRecords to process.
         """
         if self._thread is not None:
-            raise BłądWykonania("Listener already started")
+            raise BłądWykonania("Listener jest już uruchomiony")
 
         self._thread = t = threading.Thread(target=self._monitor)
         t.daemon = True

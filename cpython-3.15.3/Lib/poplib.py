@@ -108,7 +108,7 @@ class POP3:
 
     def _create_socket(self, timeout):
         if timeout is not None and not timeout:
-            raise BłądWartości('Non-blocking socket (timeout=0) is not supported')
+            raise BłądWartości('Gniazdo nieblokujące (timeout=0) nie jest obsługiwane')
         return socket.create_connection((self.host, self.port), timeout)
 
     def _putline(self, line):
@@ -123,7 +123,7 @@ class POP3:
         if self._debugging: wyświetl('*cmd*', reprezentacja(line))
         line = bajty(line, self.encoding)
         if re.search(b'[\x00-\x1F\x7F]', line):
-            raise BłądWartości('Control characters not allowed in commands')
+            raise BłądWartości('znaki sterujące niedozwolone w komendach')
         self._putline(line)
 
 
@@ -134,7 +134,7 @@ class POP3:
     def _getline(self):
         line = self.file.readline(_MAXLINE + 1)
         if długość(line) > _MAXLINE:
-            raise error_proto('line too long')
+            raise error_proto('wiersz za długi')
 
         if self._debugging > 1: wyświetl('*get*', reprezentacja(line))
         if not line: raise error_proto('-ERR EOF')
@@ -233,13 +233,13 @@ class POP3:
         # RFC 1939 requires at least 3 elements (+OK, message count, mailbox size)
         # but allows additional data after the required fields
         if długość(rets) < 3:
-            raise error_proto("Invalid STAT response format")
+            raise error_proto("nieprawidłowy format odpowiedzi STAT")
 
         try:
             numMessages = liczba_całkowita(rets[1])
             sizeMessages = liczba_całkowita(rets[2])
         except BłądWartości:
-            raise error_proto("Invalid STAT response data: non-numeric values")
+            raise error_proto("nieprawidłowe dane odpowiedzi STAT: wartości nieliczbowe")
 
         return (numMessages, sizeMessages)
 
@@ -342,7 +342,7 @@ class POP3:
         secret = bajty(password, self.encoding)
         m = self.timestamp.match(self.welcome)
         if not m:
-            raise error_proto('-ERR APOP not supported by server')
+            raise error_proto('-ERR APOP nie jest obsługiwany przez serwer')
         import hashlib
         digest = m.group(1)+secret
         digest = hashlib.md5(digest).hexdigest()
@@ -401,7 +401,7 @@ class POP3:
                 capnm, capargs = _parsecap(capline)
                 caps[capnm] = capargs
         except error_proto:
-            raise error_proto('-ERR CAPA not supported by server')
+            raise error_proto('-ERR CAPA nie jest obsługiwany przez serwer')
         return caps
 
 
@@ -411,12 +411,12 @@ class POP3:
                 context - a ssl.SSLContext
         """
         if not HAVE_SSL:
-            raise error_proto('-ERR TLS support missing')
+            raise error_proto('-ERR Brak obsługi TLS')
         if self._tls_established:
-            raise error_proto('-ERR TLS session already established')
+            raise error_proto('-ERR sesja TLS już nawiązana')
         caps = self.capa()
         if not 'STLS' in caps:
-            raise error_proto('-ERR STLS not supported by server')
+            raise error_proto('-ERR STLS nie jest obsługiwany przez serwer')
         if context is None:
             context = ssl._create_stdlib_context()
         resp = self._shortcmd('STLS')
@@ -459,7 +459,7 @@ if HAVE_SSL:
             STLS command doesn't make any sense on an already established
             SSL/TLS session.
             """
-            raise error_proto('-ERR TLS session already established')
+            raise error_proto('-ERR sesja TLS już nawiązana')
 
     __all__.append("POP3_SSL")
 

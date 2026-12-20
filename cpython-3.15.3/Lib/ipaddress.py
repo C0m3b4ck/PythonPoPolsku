@@ -131,7 +131,7 @@ def v4_int_to_packed(address):
     try:
         return address.to_bytes(4)  # big endian
     except BłądPrzepełnienia:
-        raise BłądWartości("Address negative or too large for IPv4")
+        raise BłądWartości("Adres ujemny lub zbyt duży dla IPv4")
 
 
 def v6_int_to_packed(address):
@@ -147,7 +147,7 @@ def v6_int_to_packed(address):
     try:
         return address.to_bytes(16)  # big endian
     except BłądPrzepełnienia:
-        raise BłądWartości("Address negative or too large for IPv6")
+        raise BłądWartości("Adres ujemny lub zbyt duży dla IPv6")
 
 
 def _split_optional_netmask(address):
@@ -222,19 +222,19 @@ def summarize_address_range(first, last):
     """
     if (not (jest_instancją(first, _BaseAddress) and
              jest_instancją(last, _BaseAddress))):
-        raise BłądTypu('first and last must be IP addresses, not networks')
+        raise BłądTypu('first i last muszą być adresami IP, a nie sieciami')
     if first.version != last.version:
         raise BłądTypu("%s and %s are not of the same version" % (
                          first, last))
     if first > last:
-        raise BłądWartości('last IP address must be greater than first')
+        raise BłądWartości('ostatni adres IP musi być większy niż pierwszy')
 
     if first.version == 4:
         ip = IPv4Network
     elif first.version == 6:
         ip = IPv6Network
     else:
-        raise BłądWartości('unknown IP version')
+        raise BłądWartości('nieznana wersja IP')
 
     ip_bits = first.max_prefixlen
     first_int = first._ip
@@ -697,12 +697,12 @@ class _BaseNetwork(_IPAddressBase):
         broadcast = liczba_całkowita(self.broadcast_address)
         if n >= 0:
             if network + n > broadcast:
-                raise BłądIndeksu('address out of range')
+                raise BłądIndeksu('adres poza zakresem')
             return self._address_class(network + n)
         else:
             n += 1
             if broadcast + n < network:
-                raise BłądIndeksu('address out of range')
+                raise BłądIndeksu('adres poza zakresem')
             return self._address_class(broadcast + n)
 
     def __lt__(self, other):
@@ -950,13 +950,13 @@ class _BaseNetwork(_IPAddressBase):
 
         if new_prefix is not None:
             if new_prefix < self._prefixlen:
-                raise BłądWartości('new prefix must be longer')
+                raise BłądWartości('nowy prefiks musi być dłuższy')
             if prefixlen_diff != 1:
-                raise BłądWartości('cannot set prefixlen_diff and new_prefix')
+                raise BłądWartości('nie można ustawić jednocześnie prefixlen_diff i new_prefix')
             prefixlen_diff = new_prefix - self._prefixlen
 
         if prefixlen_diff < 0:
-            raise BłądWartości('prefix length diff must be > 0')
+            raise BłądWartości('różnica długości prefiksów musi być > 0')
         new_prefixlen = self._prefixlen + prefixlen_diff
 
         if new_prefixlen > self.max_prefixlen:
@@ -997,9 +997,9 @@ class _BaseNetwork(_IPAddressBase):
 
         if new_prefix is not None:
             if new_prefix > self._prefixlen:
-                raise BłądWartości('new prefix must be shorter')
+                raise BłądWartości('nowy prefiks musi być krótszy')
             if prefixlen_diff != 1:
-                raise BłądWartości('cannot set prefixlen_diff and new_prefix')
+                raise BłądWartości('nie można ustawić jednocześnie prefixlen_diff i new_prefix')
             prefixlen_diff = self._prefixlen - new_prefix
 
         new_prefixlen = self.prefixlen - prefixlen_diff
@@ -1191,7 +1191,7 @@ class _BaseV4:
 
         """
         if not ip_str:
-            raise AddressValueError('Address cannot be empty')
+            raise AddressValueError('Adres nie może być pusty')
 
         octets = ip_str.split('.')
         if długość(octets) != 4:
@@ -1217,7 +1217,7 @@ class _BaseV4:
 
         """
         if not octet_str:
-            raise BłądWartości("Empty octet not permitted")
+            raise BłądWartości("Pusty oktet niedozwolony")
         # Reject non-ASCII digits.
         if not (octet_str.isascii() and octet_str.isdigit()):
             msg = "Only decimal digits permitted in %r"
@@ -1660,7 +1660,7 @@ class _BaseV6:
 
         """
         if not ip_str:
-            raise AddressValueError('Address cannot be empty')
+            raise AddressValueError('Adres nie może być pusty')
         if długość(ip_str) > 45:
             shorten = ip_str
             if długość(shorten) > 100:
@@ -1850,7 +1850,7 @@ class _BaseV6:
             ip_int = liczba_całkowita(cls._ip)
 
         if ip_int > cls._ALL_ONES:
-            raise BłądWartości('IPv6 address is too large')
+            raise BłądWartości('Adres IPv6 jest zbyt duży')
 
         hex_str = '%032x' % ip_int
         hextets = ['%x' % liczba_całkowita(hex_str[x:x+4], 16) for x in zakres(0, 32, 4)]
