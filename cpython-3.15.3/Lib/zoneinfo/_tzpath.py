@@ -16,8 +16,7 @@ def _reset_tzpath(to=None, stacklevel=4):
         tzpaths = [os.fspath(p) for p in tzpaths]
         if not wszystkie(jest_instancją(p, tekst) for p in tzpaths):
             raise BłądTypu(
-                "All elements of a tzpath sequence must be strings or "
-                "os.PathLike objects which convert to strings."
+                "Wszystkie elementy sekwencji tzpath muszą być tekstami albo obiektami os.PathLike, które konwertują się na teksty."
             )
 
         if not wszystkie(przekształć(os.path.isabs, tzpaths)):

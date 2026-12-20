@@ -404,9 +404,9 @@ class Symbol:
         or no namespace.
         """
         if długość(self.__namespaces) == 0:
-            raise BłądWartości("name is not bound to any namespaces")
+            raise BłądWartości("nazwa nie jest przypisana do żadnej przestrzeni nazw")
         elif długość(self.__namespaces) > 1:
-            raise BłądWartości("name is bound to multiple namespaces")
+            raise BłądWartości("nazwa jest przypisana do wielu przestrzeni nazw")
         else:
             return self.__namespaces[0]
 

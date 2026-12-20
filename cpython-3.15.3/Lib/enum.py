@@ -369,7 +369,7 @@ class EnumDict(słownik):
             if key == '_generate_next_value_':
                 # check if members already defined as auto()
                 if self._auto_called:
-                    raise BłądTypu("_generate_next_value_ must be defined before members")
+                    raise BłądTypu("_generate_next_value_ musi być zdefiniowane przed członkami")
                 _gnv = value.__func__ if jest_instancją(value, metoda_statyczna) else value
                 ustaw_atrybut(self, '_generate_next_value', _gnv)
             elif key == '_ignore_':
@@ -592,8 +592,7 @@ class EnumType(rodzaj):
         if ReprEnum is not None and ReprEnum in bases:
             if member_type is obiekt:
                 raise BłądTypu(
-                        'ReprEnum subclasses must be mixed with a data type (i.e.'
-                        ' int, str, float, etc.)'
+                        'Podklasy ReprEnum muszą być mieszane z typem danych (tj. int, str, float itd.)'
                         )
             if '__format__' not in classdict:
                 enum_class.__format__ = member_type.__format__
@@ -968,8 +967,7 @@ class EnumType(rodzaj):
         # data type, and check that Enum has no members
         first_enum = bases[-1]
         if not jest_instancją(first_enum, EnumType):
-            raise BłądTypu("new enumerations should be created as "
-                    "`EnumName([mixin_type, ...] [data_type,] enum_type)`")
+            raise BłądTypu("nowe enumeracje należy tworzyć jako `EnumName([mixin_type, ...] [data_type,] enum_type)`")
         member_type = mcls._find_data_type_(class_name, bases) or obiekt
         return member_type, first_enum
 
@@ -1198,7 +1196,7 @@ class Enum(metaclass=EnumType):
         # (such as via super when trying to override __new__)
         if not cls._member_map_:
             if pobierz_atrybut(cls, '_%s__in_progress' % cls.__name__, False):
-                raise BłądTypu('do not use `super().__new__; call the appropriate __new__ directly') from None
+                raise BłądTypu('nie używaj `super().__new__`; wywołuj odpowiedni __new__ bezpośrednio') from None
             raise BłądTypu("%r has no members defined" % cls)
         #
         # still not found -- try _missing_ hook
@@ -1276,7 +1274,7 @@ class Enum(metaclass=EnumType):
         try:
             last_value = posortuj(last_values).pop()
         except BłądTypu:
-            raise BłądTypu('unable to sort non-numeric values') from None
+            raise BłądTypu('nie można posortować wartości niebędących liczbami') from None
         try:
             return last_value + 1
         except BłądTypu:
@@ -1953,9 +1951,9 @@ class EnumCheck:
     """
     various conditions to check an enumeration for
     """
-    CONTINUOUS = "no skipped integer values"
-    NAMED_FLAGS = "multi-flag aliases may not contain unnamed flags"
-    UNIQUE = "one name per value"
+    CONTINUOUS = "brak pominiętych wartości całkowitych"
+    NAMED_FLAGS = "aliasy multi-flag nie mogą zawierać nienazwanych flag"
+    UNIQUE = "jedna nazwa na wartość"
 CONTINUOUS, NAMED_FLAGS, UNIQUE = EnumCheck
 
 
@@ -1973,7 +1971,7 @@ class verify:
         elif jest_podklasą(enumeration, Enum):
             enum_type = 'enum'
         else:
-            raise BłądTypu("the 'verify' decorator only works with Enum and Flag")
+            raise BłądTypu("dekorator 'verify' działa tylko z Enum i Flag")
         for check in checks:
             if check is UNIQUE:
                 # check for duplicate names

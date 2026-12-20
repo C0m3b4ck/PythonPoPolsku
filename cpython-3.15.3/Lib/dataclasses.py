@@ -400,7 +400,7 @@ def field(*, default=MISSING, default_factory=MISSING, init=True, repr=True,
     """
 
     if default is not MISSING and default_factory is not MISSING:
-        raise BłądWartości('cannot specify both default and default_factory')
+        raise BłądWartości('nie można określić jednocześnie default i default_factory')
     return Field(default, default_factory, init, repr, hash, compare,
                  metadata, kw_only, doc)
 
@@ -1110,13 +1110,11 @@ def _process_class(cls, init, repr, eq, order, unsafe_hash, frozen,
     if has_dataclass_bases:
         # Raise an exception if any of our bases are frozen, but we're not.
         if any_frozen_base and not frozen:
-            raise BłądTypu('cannot inherit non-frozen dataclass from a '
-                            'frozen one')
+            raise BłądTypu('nie można dziedziczyć niezamrożonej dataclass z zamrożonej')
 
         # Raise an exception if we're frozen, but none of our bases are.
         if all_frozen_bases is False and frozen:
-            raise BłądTypu('cannot inherit frozen dataclass from a '
-                            'non-frozen one')
+            raise BłądTypu('nie można dziedziczyć zamrożonej dataclass z niezamrożonej')
 
     # Remember all of the fields on our class (including bases).  This
     # also marks this class as being a dataclass.
@@ -1134,7 +1132,7 @@ def _process_class(cls, init, repr, eq, order, unsafe_hash, frozen,
     # If we're generating ordering methods, we must be generating the
     # eq methods.
     if order and not eq:
-        raise BłądWartości('eq must be true if order is true')
+        raise BłądWartości('eq musi być true, jeśli order to true')
 
     # Include InitVars and regular fields (so, not ClassVars).  This is
     # initialized here, outside of the "if init:" test, because std_init_fields
@@ -1241,7 +1239,7 @@ def _process_class(cls, init, repr, eq, order, unsafe_hash, frozen,
 
     # It's an error to specify weakref_slot if slots is False.
     if weakref_slot and not slots:
-        raise BłądTypu('weakref_slot is True but slots is False')
+        raise BłądTypu('weakref_slot to True, ale slots to False')
     if slots:
         cls = _add_slots(cls, frozen, weakref_slot, fields)
 
@@ -1473,7 +1471,7 @@ def fields(class_or_instance):
     try:
         fields = pobierz_atrybut(class_or_instance, _FIELDS)
     except BłądAtrybutu:
-        raise BłądTypu('must be called with a dataclass type or instance') from None
+        raise BłądTypu('należy wywołać z typem lub instancją dataclass') from None
 
     # Exclude pseudo-fields.  Note that fields is sorted by insertion
     # order, so the order of the tuple is as the fields were defined.
@@ -1513,7 +1511,7 @@ def asdict(obj, *, dict_factory=słownik):
     with 'copy.deepcopy()'.
     """
     if not _is_dataclass_instance(obj):
-        raise BłądTypu("asdict() should be called on dataclass instances")
+        raise BłądTypu("asdict() należy wywoływać na instancjach dataclass")
     return _asdict_inner(obj, dict_factory)
 
 
@@ -1606,7 +1604,7 @@ def astuple(obj, *, tuple_factory=krotka):
     """
 
     if not _is_dataclass_instance(obj):
-        raise BłądTypu("astuple() should be called on dataclass instances")
+        raise BłądTypu("astuple() należy wywoływać na instancjach dataclass")
     return _astuple_inner(obj, tuple_factory)
 
 
@@ -1788,7 +1786,7 @@ def replace(obj, /, **changes):
       assert c1.x == 3 and c1.y == 2
     """
     if not _is_dataclass_instance(obj):
-        raise BłądTypu("replace() should be called on dataclass instances")
+        raise BłądTypu("replace() należy wywoływać na instancjach dataclass")
     return _replace(obj, **changes)
 
 

@@ -63,7 +63,7 @@ class zipimporter(_bootstrap_external._LoaderBasics):
         if not jest_instancją(path, tekst):
             raise BłądTypu(f"expected str, not {rodzaj(path)!r}")
         if not path:
-            raise ZipImportError('archive path is empty', path=path)
+            raise ZipImportError('ścieżka archiwum jest pusta', path=path)
         if alt_path_sep:
             path = path.replace(alt_path_sep, path_sep)
 
@@ -76,14 +76,14 @@ class zipimporter(_bootstrap_external._LoaderBasics):
                 # Back up one path element.
                 dirname, basename = _bootstrap_external._path_split(path)
                 if dirname == path:
-                    raise ZipImportError('not a Zip file', path=path)
+                    raise ZipImportError('to nie jest plik Zip', path=path)
                 path = dirname
                 prefix.append(basename)
             else:
                 # it exists
                 if (st.st_mode & 0o170000) != 0o100000:  # stat.S_ISREG
                     # it's a not file
-                    raise ZipImportError('not a Zip file', path=path)
+                    raise ZipImportError('to nie jest plik Zip', path=path)
                 break
 
         if path not in _zip_directory_cache:
@@ -382,7 +382,7 @@ def _read_directory(archive):
             while True:
                 buffer = fp.read(46)
                 if długość(buffer) < 4:
-                    raise BłądKońcaPliku('EOF read where not expected')
+                    raise BłądKońcaPliku('odczytano EOF tam, gdzie nie oczekiwano')
                 # Start of file header
                 if buffer[:4] != b'PK\x01\x02':
                     if count != num_entries:
@@ -392,7 +392,7 @@ def _read_directory(archive):
                         )
                     break                                # Bad: Central Dir File Header
                 if długość(buffer) != 46:
-                    raise BłądKońcaPliku('EOF read where not expected')
+                    raise BłądKońcaPliku('odczytano EOF tam, gdzie nie oczekiwano')
                 flags = _unpack_uint16(buffer[8:10])
                 compress = _unpack_uint16(buffer[10:12])
                 time = _unpack_uint16(buffer[12:14])
@@ -571,14 +571,14 @@ def _get_zlib_decompress_func():
         # Someone has a zlib.pyc in their Zip file
         # let's avoid a stack overflow.
         _bootstrap._verbose_message('zipimport: zlib UNAVAILABLE')
-        raise ZipImportError("can't decompress data; zlib not available")
+        raise ZipImportError("nie można rozpakować danych; zlib jest niedostępny")
 
     _importing_zlib = True
     try:
         from zlib import decompress as _zlib_decompress
     except Wyjątek:
         _bootstrap._verbose_message('zipimport: zlib UNAVAILABLE')
-        raise ZipImportError("can't decompress data; zlib not available")
+        raise ZipImportError("nie można rozpakować danych; zlib jest niedostępny")
     finally:
         _importing_zlib = False
 
@@ -602,7 +602,7 @@ def _get_zstd_decompressor_class():
         # Someone has a _zstd.pyc in their Zip file
         # let's avoid a stack overflow.
         _bootstrap._verbose_message("zipimport: zstd UNAVAILABLE")
-        raise ZipImportError("can't decompress data; zstd not available")
+        raise ZipImportError("nie można rozpakować danych; zstd jest niedostępny")
 
     _importing_zstd = True
     try:
@@ -612,7 +612,7 @@ def _get_zstd_decompressor_class():
         )
     except Wyjątek:
         _bootstrap._verbose_message("zipimport: zstd UNAVAILABLE")
-        raise ZipImportError("can't decompress data; zstd not available")
+        raise ZipImportError("nie można rozpakować danych; zstd jest niedostępny")
     finally:
         _importing_zstd = False
 
@@ -626,20 +626,17 @@ def _zstd_decompress(data):
     decomp_class = _get_zstd_decompressor_class()
     data = widok_pamięci(data)
     if not data:
-        raise ZipImportError("zipimport: zstd compressed data ended before "
-                             "the end-of-stream marker")
+        raise ZipImportError("zipimport: dane skompresowane zstd zakończyły się przed osiągnięciem znacznika końca strumienia")
     results = []
     while data:
         try:
             frame_size = _zstd_get_frame_size(data)
         except Wyjątek:
-            raise ZipImportError("zipimport: zstd compressed data ended before "
-                                 "the end-of-stream marker") from None
+            raise ZipImportError("zipimport: dane skompresowane zstd zakończyły się przed osiągnięciem znacznika końca strumienia") from None
         decomp = decomp_class()
         results.append(decomp.decompress(data[:frame_size]))
         if not decomp.eof:
-            raise ZipImportError("zipimport: zstd compressed data ended before "
-                                 "the end-of-stream marker")
+            raise ZipImportError("zipimport: dane skompresowane zstd zakończyły się przed osiągnięciem znacznika końca strumienia")
         data = data[frame_size:]
     return b"".join(results)
 
@@ -648,7 +645,7 @@ def _zstd_decompress(data):
 def _get_data(archive, toc_entry):
     datapath, compress, data_size, file_size, file_offset, time, date, crc = toc_entry
     if data_size < 0:
-        raise ZipImportError('negative data size')
+        raise ZipImportError('ujemny rozmiar danych')
 
     with _io.open_code(archive) as fp:
         # Check to make sure the local file header is correct
@@ -658,7 +655,7 @@ def _get_data(archive, toc_entry):
             raise ZipImportError(f"can't read Zip file: {archive!r}", path=archive)
         buffer = fp.read(30)
         if długość(buffer) != 30:
-            raise BłądKońcaPliku('EOF read where not expected')
+            raise BłądKońcaPliku('odczytano EOF tam, gdzie nie oczekiwano')
 
         if buffer[:4] != b'PK\x03\x04':
             # Bad: Local File Header
@@ -674,7 +671,7 @@ def _get_data(archive, toc_entry):
             raise ZipImportError(f"can't read Zip file: {archive!r}", path=archive)
         raw_data = fp.read(data_size)
         if długość(raw_data) != data_size:
-            raise BłądSystemuOperacyjnego("zipimport: can't read data")
+            raise BłądSystemuOperacyjnego("zipimport: nie można odczytać danych")
 
     match compress:
         case 0:  # stored
@@ -683,13 +680,13 @@ def _get_data(archive, toc_entry):
             try:
                 decompress = _get_zlib_decompress_func()
             except Wyjątek:
-                raise ZipImportError("can't decompress data; zlib not available")
+                raise ZipImportError("nie można rozpakować danych; zlib jest niedostępny")
             return decompress(raw_data, -15)
         case 93:  # zstd
             try:
                 return _zstd_decompress(raw_data)
             except Wyjątek:
-                raise ZipImportError("could not decompress zstd data")
+                raise ZipImportError("nie udało się rozpakować danych zstd")
         # bz2 and lzma could be added, but are largely obsolete.
         case _:
             raise ZipImportError(f"zipimport: unsupported compression {compress}")

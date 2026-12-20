@@ -112,9 +112,9 @@ class LocaleTime(obiekt):
         self.__calc_timezone()
         self.__calc_date_time()
         if _getlang() != self.lang:
-            raise BłądWartości("locale changed during initialization")
+            raise BłądWartości("locale zmieniony podczas inicjalizacji")
         if time.tzname != self.tzname or time.daylight != self.daylight:
-            raise BłądWartości("timezone changed during initialization")
+            raise BłądWartości("strefa czasowa zmieniona podczas inicjalizacji")
 
     def __calc_weekday(self):
         # Set self.a_weekday and self.f_weekday using the calendar
@@ -483,11 +483,7 @@ class TimeRE(słownik):
         if not year_in_format:
             if day_d_in_format:
                 raise BłądWartości(
-                    "Day of month directive '%d' may not be used without "
-                    "a year directive. Parsing dates involving a day of "
-                    "month without a year is ambiguous and fails to parse "
-                    "leap day. Add a year to the input and format. "
-                    "See https://github.com/python/cpython/issues/70647.")
+                    "Dyrektywa dnia miesiąca '%d' nie może być używana bez dyrektywy roku. Analiza dat zawierających dzień miesiąca bez roku jest niejednoznaczna i kończy się niepowodzeniem przy parsowaniu dnia przestępnego. Dodaj rok do wejścia i formatu. Zobacz https://github.com/python/cpython/issues/70647.")
             if day_e_in_format:
                 import warnings
                 warnings.warn("""\
@@ -734,22 +730,14 @@ def _strptime(data_string, format="%a %b %d %H:%M:%S %Y"):
     # don't assume default values for ISO week/year
     if iso_year is not None:
         if julian is not None:
-            raise BłądWartości("Day of the year directive '%j' is not "
-                             "compatible with ISO year directive '%G'. "
-                             "Use '%Y' instead.")
+            raise BłądWartości("Dyrektywa dnia roku '%j' nie jest zgodna z dyrektywą roku ISO '%G'. Użyj zamiast tego '%Y'.")
         elif iso_week is None or weekday is None:
-            raise BłądWartości("ISO year directive '%G' must be used with "
-                             "the ISO week directive '%V' and a weekday "
-                             "directive ('%A', '%a', '%w', or '%u').")
+            raise BłądWartości("Dyrektywa roku ISO '%G' musi być używana z dyrektywą tygodnia ISO '%V' i dyrektywą dnia tygodnia ('%A', '%a', '%w' albo '%u').")
     elif iso_week is not None:
         if year is None or weekday is None:
-            raise BłądWartości("ISO week directive '%V' must be used with "
-                             "the ISO year directive '%G' and a weekday "
-                             "directive ('%A', '%a', '%w', or '%u').")
+            raise BłądWartości("Dyrektywa tygodnia ISO '%V' musi być używana z dyrektywą roku ISO '%G' i dyrektywą dnia tygodnia ('%A', '%a', '%w' albo '%u').")
         else:
-            raise BłądWartości("ISO week directive '%V' is incompatible with "
-                             "the year directive '%Y'. Use the ISO year '%G' "
-                             "instead.")
+            raise BłądWartości("Dyrektywa tygodnia ISO '%V' nie jest zgodna z dyrektywą roku '%Y'. Użyj zamiast tego roku ISO '%G'.")
 
     leap_year_fix = False
     if year is None:

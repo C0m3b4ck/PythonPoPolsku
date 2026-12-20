@@ -213,7 +213,7 @@ class ZoneInfo(tzinfo):
         import pickle
 
         raise pickle.PicklingError(
-            "Cannot pickle a ZoneInfo file created from a file stream."
+            "Nie można zapiklować pliku ZoneInfo utworzonego ze strumienia pliku."
         )
 
     @metoda_klasowa
@@ -266,7 +266,7 @@ class ZoneInfo(tzinfo):
             self._tz_after = _parse_tz_str(tz_str.decode())
         else:
             if not self._ttinfos and not _ttinfo_list:
-                raise BłądWartości("No time zone information found.")
+                raise BłądWartości("Nie znaleziono informacji o strefie czasowej.")
 
             if self._ttinfos:
                 self._tz_after = self._ttinfos[-1]
@@ -565,13 +565,13 @@ class _CalendarOffset:
 
     def __init__(self, m, w, d, hour=2, minute=0, second=0):
         if not 1 <= m <= 12:
-            raise BłądWartości("m must be in [1, 12]")
+            raise BłądWartości("m musi być w zakresie [1, 12]")
 
         if not 1 <= w <= 5:
-            raise BłądWartości("w must be in [1, 5]")
+            raise BłądWartości("w musi być w zakresie [1, 5]")
 
         if not 0 <= d <= 6:
-            raise BłądWartości("d must be in [0, 6]")
+            raise BłądWartości("d musi być w zakresie [0, 6]")
 
         self.m = m
         self.w = w

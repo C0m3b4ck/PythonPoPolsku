@@ -190,7 +190,7 @@ def total_ordering(cls):
     # Find user-defined comparisons (not those inherited from object).
     roots = {op for op in _convert if pobierz_atrybut(cls, op, None) is not pobierz_atrybut(obiekt, op, None)}
     if not roots:
-        raise BłądWartości('must define at least one ordering operation: < > <= >=')
+        raise BłądWartości('należy zdefiniować co najmniej jedną operację kolejności: < > <= >=')
     root = maksimum(roots)       # prefer __lt__ to __le__ to __gt__ to __ge__
     for opname, opfunc in _convert[root]:
         if opname not in roots:
@@ -255,7 +255,7 @@ def reduce(function, sequence, initial=_initial_missing):
             value = następny(it)
         except ZatrzymanieIteracji:
             raise BłądTypu(
-                "reduce() of empty iterable with no initial value") from None
+                "reduce() pustej iterowalnej bez wartości początkowej") from None
     else:
         value = initial
 
@@ -314,7 +314,7 @@ def _partial_new(cls, func, /, *args, **keywords):
     if jest_podklasą(cls, partial):
         base_cls = partial
         if not wywoływalny(func):
-            raise BłądTypu("the first argument must be callable")
+            raise BłądTypu("pierwszy argument musi być wywoływalny")
     else:
         base_cls = partialmethod
         # func could be a descriptor like classmethod which isn't callable
@@ -322,10 +322,10 @@ def _partial_new(cls, func, /, *args, **keywords):
             raise BłądTypu(f"the first argument {func!r} must be a callable "
                             "or a descriptor")
     if args and args[-1] is Placeholder:
-        raise BłądTypu("trailing Placeholders are not allowed")
+        raise BłądTypu("Placeholder na końcu niedozwolony")
     for value in keywords.values():
         if value is Placeholder:
-            raise BłądTypu("Placeholder cannot be passed as a keyword argument")
+            raise BłądTypu("Placeholder nie może być podany jako argument nazwany")
     if jest_instancją(func, base_cls):
         pto_phcount = func._phcount
         tot_args = func.args
@@ -403,17 +403,17 @@ class partial:
 
     def __setstate__(self, state):
         if not jest_instancją(state, krotka):
-            raise BłądTypu("argument to __setstate__ must be a tuple")
+            raise BłądTypu("argument __setstate__ musi być krotką")
         if długość(state) != 4:
             raise BłądTypu(f"expected 4 items in state, got {długość(state)}")
         func, args, kwds, namespace = state
         if (not wywoływalny(func) or not jest_instancją(args, krotka) or
            (kwds is not None and not jest_instancją(kwds, słownik)) or
            (namespace is not None and not jest_instancją(namespace, słownik))):
-            raise BłądTypu("invalid partial state")
+            raise BłądTypu("nieprawidłowy stan partial")
 
         if args and args[-1] is Placeholder:
-            raise BłądTypu("trailing Placeholders are not allowed")
+            raise BłądTypu("Placeholder na końcu niedozwolony")
         phcount, merger = _partial_prepare_merger(args)
 
         args = krotka(args) # just in case it's a subclass
@@ -592,7 +592,7 @@ def lru_cache(maxsize=128, typed=False):
 
     elif maxsize is not None:
         raise BłądTypu(
-            'Expected first argument to be an integer, a callable, or None')
+            'Oczekiwano, że pierwszym argumentem będzie liczba całkowita, wywoływalny albo None')
 
     def decorating_function(user_function):
         wrapper = _lru_cache_wrapper(user_function, maxsize, typed, _CacheInfo)
@@ -603,7 +603,7 @@ def lru_cache(maxsize=128, typed=False):
 
 def _lru_cache_wrapper(user_function, maxsize, typed, _CacheInfo):
     if not wywoływalny(user_function):
-        raise BłądTypu("the first argument must be callable")
+        raise BłądTypu("pierwszy argument musi być wywoływalny")
 
     # Constants shared by all lru cache instances:
     sentinel = obiekt()          # unique object used to signal cache misses
@@ -773,7 +773,7 @@ def _c3_merge(sequences):
             else:
                 break
         if candidate is None:
-            raise BłądWykonania("Inconsistent hierarchy")
+            raise BłądWykonania("Niespójna hierarchia")
         result.append(candidate)
         # remove the chosen candidate
         for seq in sequences:
@@ -1155,7 +1155,7 @@ class cached_property:
             return self
         if self.attrname is None:
             raise BłądTypu(
-                "Cannot use cached_property instance without calling __set_name__ on it.")
+                "Nie można użyć instancji cached_property bez wcześniejszego wywołania na niej __set_name__.")
         try:
             cache = instance.__dict__
         except BłądAtrybutu:  # not all objects have __dict__ (e.g. class defines slots)

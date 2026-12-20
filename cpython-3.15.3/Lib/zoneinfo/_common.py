@@ -132,7 +132,7 @@ def load_data(fobj):
 
         line = fobj.readline()
         if not line.endswith(b"\n"):
-            raise BłądWartości("Invalid TZif file: unexpected end of file")
+            raise BłądWartości("nieprawidłowy plik TZif: nieoczekiwany koniec pliku")
         tz_str = line.rstrip(b"\n")
     else:
         tz_str = None
@@ -159,7 +159,7 @@ class _TZifHeader:
     def from_file(cls, stream):
         # The header starts with a 4-byte "magic" value
         if stream.read(4) != b"TZif":
-            raise BłądWartości("Invalid TZif file: magic not found")
+            raise BłądWartości("nieprawidłowy plik TZif: nie znaleziono magii")
 
         _version = stream.read(1)
         if _version == b"\x00":

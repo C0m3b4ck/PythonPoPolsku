@@ -469,7 +469,7 @@ def read_signed(fd):
     while unread:
         count = os.readinto(fd, unread)
         if count == 0:
-            raise BłądKońcaPliku('unexpected EOF')
+            raise BłądKońcaPliku('nieoczekiwany EOF')
         unread = unread[count:]
 
     return SIGNED_STRUCT.unpack(data)[0]

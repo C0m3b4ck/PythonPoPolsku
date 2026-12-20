@@ -2222,6 +2222,127 @@ KOMUNIKATY = {
         'int poza zakresem (wymagana wartość 128-bitowa)',
     'one of the hex, bytes, bytes_le, fields, or int arguments must be given':
         'należy podać jeden z argumentów hex, bytes, bytes_le, fields albo int',
+
+    # ============================================================
+    # FALA 17: (_strptime.py, dataclasses.py, enum.py, functools.py,
+    # multiprocessing/**, symtable.py, zipimport.py, zoneinfo/**)
+    # Celowo POMINIĘTE: dyrektywy formatu '%U'/'%W' (_strptime.py),
+    # nazwy atrybutów '__dataclass_fields__'/'__dataclass_params__'/
+    # '__post_init__' (dataclasses.py), stany workerów pool.py
+    # (CLOSE/INIT/RUN/TERMINATE), prefiksy nazw '/psm_'/'wnsm_' i
+    # format/nazwy procesów (multiprocessing/util.py), nazwy rodzajów
+    # symboli MODULE/FUNCTION/... (symtable.py). 'unexpected EOF'
+    # (forkserver.py) to jedyny raise w Lib/ — tłumaczone globalnie.
+    # ============================================================
+
+    # --- Lib/_strptime.py ---
+    "Day of month directive '%d' may not be used without "
+    "a year directive. Parsing dates involving a day of "
+    "month without a year is ambiguous and fails to parse "
+    "leap day. Add a year to the input and format. "
+    "See https://github.com/python/cpython/issues/70647.":
+        "Dyrektywa dnia miesiąca '%d' nie może być używana bez dyrektywy roku. "
+        "Analiza dat zawierających dzień miesiąca bez roku jest niejednoznaczna "
+        "i kończy się niepowodzeniem przy parsowaniu dnia przestępnego. "
+        "Dodaj rok do wejścia i formatu. "
+        "Zobacz https://github.com/python/cpython/issues/70647.",
+    "Day of the year directive '%j' is not compatible with ISO year directive '%G'. Use '%Y' instead.":
+        "Dyrektywa dnia roku '%j' nie jest zgodna z dyrektywą roku ISO '%G'. Użyj zamiast tego '%Y'.",
+    "ISO week directive '%V' is incompatible with the year directive '%Y'. Use the ISO year '%G' instead.":
+        "Dyrektywa tygodnia ISO '%V' nie jest zgodna z dyrektywą roku '%Y'. Użyj zamiast tego roku ISO '%G'.",
+    "ISO week directive '%V' must be used with the ISO year directive '%G' and a weekday directive ('%A', '%a', '%w', or '%u').":
+        "Dyrektywa tygodnia ISO '%V' musi być używana z dyrektywą roku ISO '%G' i dyrektywą dnia tygodnia ('%A', '%a', '%w' albo '%u').",
+    "ISO year directive '%G' must be used with the ISO week directive '%V' and a weekday directive ('%A', '%a', '%w', or '%u').":
+        "Dyrektywa roku ISO '%G' musi być używana z dyrektywą tygodnia ISO '%V' i dyrektywą dnia tygodnia ('%A', '%a', '%w' albo '%u').",
+    'locale changed during initialization': 'locale zmieniony podczas inicjalizacji',
+    'timezone changed during initialization': 'strefa czasowa zmieniona podczas inicjalizacji',
+
+    # --- Lib/dataclasses.py ---
+    'asdict() should be called on dataclass instances':
+        'asdict() należy wywoływać na instancjach dataclass',
+    'astuple() should be called on dataclass instances':
+        'astuple() należy wywoływać na instancjach dataclass',
+    'cannot inherit frozen dataclass from a non-frozen one':
+        'nie można dziedziczyć zamrożonej dataclass z niezamrożonej',
+    'cannot inherit non-frozen dataclass from a frozen one':
+        'nie można dziedziczyć niezamrożonej dataclass z zamrożonej',
+    'cannot specify both default and default_factory':
+        'nie można określić jednocześnie default i default_factory',
+    'eq must be true if order is true': 'eq musi być true, jeśli order to true',
+    'must be called with a dataclass type or instance':
+        'należy wywołać z typem lub instancją dataclass',
+    'replace() should be called on dataclass instances':
+        'replace() należy wywoływać na instancjach dataclass',
+    'weakref_slot is True but slots is False':
+        'weakref_slot to True, ale slots to False',
+
+    # --- Lib/enum.py ---
+    'ReprEnum subclasses must be mixed with a data type (i.e. int, str, float, etc.)':
+        'Podklasy ReprEnum muszą być mieszane z typem danych (tj. int, str, float itd.)',
+    '_generate_next_value_ must be defined before members':
+        '_generate_next_value_ musi być zdefiniowane przed członkami',
+    'do not use `super().__new__; call the appropriate __new__ directly':
+        'nie używaj `super().__new__`; wywołuj odpowiedni __new__ bezpośrednio',
+    'multi-flag aliases may not contain unnamed flags':
+        'aliasy multi-flag nie mogą zawierać nienazwanych flag',
+    'new enumerations should be created as `EnumName([mixin_type, ...] [data_type,] enum_type)`':
+        'nowe enumeracje należy tworzyć jako `EnumName([mixin_type, ...] [data_type,] enum_type)`',
+    'no skipped integer values': 'brak pominiętych wartości całkowitych',
+    'one name per value': 'jedna nazwa na wartość',
+    "the 'verify' decorator only works with Enum and Flag":
+        'dekorator \'verify\' działa tylko z Enum i Flag',
+    'unable to sort non-numeric values': 'nie można posortować wartości niebędących liczbami',
+
+    # --- Lib/functools.py ---
+    'Cannot use cached_property instance without calling __set_name__ on it.':
+        'Nie można użyć instancji cached_property bez wcześniejszego wywołania na niej __set_name__.',
+    'Expected first argument to be an integer, a callable, or None':
+        'Oczekiwano, że pierwszym argumentem będzie liczba całkowita, wywoływalny albo None',
+    'Inconsistent hierarchy': 'Niespójna hierarchia',
+    'Placeholder cannot be passed as a keyword argument':
+        'Placeholder nie może być podany jako argument nazwany',
+    'argument to __setstate__ must be a tuple': 'argument __setstate__ musi być krotką',
+    'invalid partial state': 'nieprawidłowy stan partial',
+    'must define at least one ordering operation: < > <= >=':
+        'należy zdefiniować co najmniej jedną operację kolejności: < > <= >=',
+    'reduce() of empty iterable with no initial value':
+        'reduce() pustej iterowalnej bez wartości początkowej',
+    'the first argument must be callable': 'pierwszy argument musi być wywoływalny',
+    'trailing Placeholders are not allowed': 'Placeholder na końcu niedozwolony',
+
+    # --- Lib/multiprocessing/forkserver.py ---
+    'unexpected EOF': 'nieoczekiwany EOF',
+
+    # --- Lib/symtable.py ---
+    'name is bound to multiple namespaces': 'nazwa jest przypisana do wielu przestrzeni nazw',
+    'name is not bound to any namespaces': 'nazwa nie jest przypisana do żadnej przestrzeni nazw',
+
+    # --- Lib/zipimport.py ---
+    'EOF read where not expected': 'odczytano EOF tam, gdzie nie oczekiwano',
+    'archive path is empty': 'ścieżka archiwum jest pusta',
+    "can't decompress data; zlib not available":
+        'nie można rozpakować danych; zlib jest niedostępny',
+    "can't decompress data; zstd not available":
+        'nie można rozpakować danych; zstd jest niedostępny',
+    'could not decompress zstd data': 'nie udało się rozpakować danych zstd',
+    'negative data size': 'ujemny rozmiar danych',
+    'not a Zip file': 'to nie jest plik Zip',
+    "zipimport: can't read data": 'zipimport: nie można odczytać danych',
+    'zipimport: zstd compressed data ended before the end-of-stream marker':
+        'zipimport: dane skompresowane zstd zakończyły się przed osiągnięciem znacznika końca strumienia',
+
+    # --- Lib/zoneinfo/** ---
+    'Invalid TZif file: magic not found': 'nieprawidłowy plik TZif: nie znaleziono magii',
+    'Invalid TZif file: unexpected end of file':
+        'nieprawidłowy plik TZif: nieoczekiwany koniec pliku',
+    'All elements of a tzpath sequence must be strings or os.PathLike objects which convert to strings.':
+        'Wszystkie elementy sekwencji tzpath muszą być tekstami albo obiektami os.PathLike, które konwertują się na teksty.',
+    'Cannot pickle a ZoneInfo file created from a file stream.':
+        'Nie można zapiklować pliku ZoneInfo utworzonego ze strumienia pliku.',
+    'No time zone information found.': 'Nie znaleziono informacji o strefie czasowej.',
+    'd must be in [0, 6]': 'd musi być w zakresie [0, 6]',
+    'm must be in [1, 12]': 'm musi być w zakresie [1, 12]',
+    'w must be in [1, 5]': 'w musi być w zakresie [1, 5]',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).
