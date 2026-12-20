@@ -20,8 +20,7 @@ __unittest = True
 
 _subtest_msg_sentinel = obiekt()
 
-DIFF_OMITTED = ('\nDiff is %s characters long. '
-                 'Set self.maxDiff to None to see it.')
+DIFF_OMITTED = ('\nDiff ma długość %s znaków. Ustaw self.maxDiff na None, aby go zobaczyć.')
 
 class SkipTest(Wyjątek):
     """
@@ -149,7 +148,7 @@ def doModuleCleanups():
         except Wyjątek as exc:
             exceptions.append(exc)
     if exceptions:
-        raise GrupaWyjątków('module cleanup failed', exceptions)
+        raise GrupaWyjątków('czyszczenie modułu nie powiodło się', exceptions)
 
 
 def skip(reason):
@@ -975,7 +974,7 @@ class TestCase(obiekt):
             # shortcut
             return
         if delta is not None and places is not None:
-            raise BłądTypu("specify delta or places not both")
+            raise BłądTypu("podaj delta albo places, nie oba naraz")
 
         diff = bezwzględna(first - second)
         if delta is not None:
@@ -1015,7 +1014,7 @@ class TestCase(obiekt):
            Objects that are equal automatically fail.
         """
         if delta is not None and places is not None:
-            raise BłądTypu("specify delta or places not both")
+            raise BłądTypu("podaj delta albo places, nie oba naraz")
         diff = bezwzględna(first - second)
         if delta is not None:
             if not (first == second) and diff > delta:
@@ -1626,7 +1625,7 @@ class _SubTest(TestCase):
         self.failureException = test_case.failureException
 
     def runTest(self):
-        raise BłądNiezaimplementowania("subtests cannot be run directly")
+        raise BłądNiezaimplementowania("subtestów nie można uruchamiać bezpośrednio")
 
     def _subDescription(self):
         parts = []

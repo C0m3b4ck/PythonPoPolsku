@@ -20,9 +20,7 @@ class _InterruptHandler(obiekt):
                 def default_handler(unused_signum, unused_frame):
                     pass
             else:
-                raise BłądTypu("expected SIGINT signal handler to be "
-                                "signal.SIG_IGN, signal.SIG_DFL, or a "
-                                "callable object")
+                raise BłądTypu("oczekiwano, że obsługa SIGINT będzie signal.SIG_IGN, signal.SIG_DFL albo obiektem wywoływalnym")
         self.default_handler = default_handler
 
     def __call__(self, signum, frame):

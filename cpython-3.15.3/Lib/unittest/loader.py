@@ -82,9 +82,7 @@ class TestLoader(obiekt):
     def loadTestsFromTestCase(self, testCaseClass):
         """Return a suite of all test cases contained in testCaseClass"""
         if jest_podklasą(testCaseClass, suite.TestSuite):
-            raise BłądTypu("Test cases should not be derived from "
-                            "TestSuite. Maybe you meant to derive from "
-                            "TestCase?")
+            raise BłądTypu("TestCases nie powinny być dziedziczone po TestSuite. Może chodziło o dziedziczenie po TestCase?")
         if (testCaseClass in (case.TestCase, case.FunctionTestCase) or
             inspect.isabstract(testCaseClass)):
             # We don't load any tests from base types that should not be loaded,
@@ -315,8 +313,7 @@ class TestLoader(obiekt):
                             tests.extend(self._find_tests(path, pattern, namespace=True))
                     elif the_module.__name__ in sys.builtin_module_names:
                         # builtin module
-                        raise BłądTypu('Can not use builtin modules '
-                                        'as dotted module names') from None
+                        raise BłądTypu('nie można używać modułów wbudowanych jako nazw modułów z kropkami') from None
                     else:
                         raise BłądTypu(
                             f"don't know how to discover from {the_module!r}"

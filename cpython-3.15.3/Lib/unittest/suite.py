@@ -47,13 +47,12 @@ class BaseTestSuite(obiekt):
             raise BłądTypu("{} is not callable".format(reprezentacja(test)))
         if jest_instancją(test, rodzaj) and jest_podklasą(test,
                                                  (case.TestCase, TestSuite)):
-            raise BłądTypu("TestCases and TestSuites must be instantiated "
-                            "before passing them to addTest()")
+            raise BłądTypu("TestCases and TestSuites muszą być zainstantjonowane, zanim zostaną przekazane do addTest()")
         self._tests.append(test)
 
     def addTests(self, tests):
         if jest_instancją(tests, tekst):
-            raise BłądTypu("tests must be an iterable of tests, not a string")
+            raise BłądTypu("tests muszą być iterowalną testów, a nie tekstem")
         for test in tests:
             self.addTest(test)
 

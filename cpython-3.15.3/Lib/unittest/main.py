@@ -10,21 +10,19 @@ from .signals import installHandler
 __unittest = True
 _NO_TESTS_EXITCODE = 5
 
-MAIN_EXAMPLES = """\
-Examples:
-  %(prog)s test_module               - run tests from test_module
-  %(prog)s module.TestClass          - run tests from module.TestClass
-  %(prog)s module.Class.test_method  - run specified test method
-  %(prog)s path/to/test_file.py      - run tests from test_file.py
+MAIN_EXAMPLES = """Przykłady:
+  %(prog)s test_module               - uruchom testy z test_module
+  %(prog)s module.TestClass          - uruchom testy z module.TestClass
+  %(prog)s module.Class.test_method  - uruchom określoną metodę testową
+  %(prog)s path/to/test_file.py      - uruchom testy z test_file.py
 """
 
-MODULE_EXAMPLES = """\
-Examples:
-  %(prog)s                           - run default set of tests
-  %(prog)s MyTestSuite               - run suite 'MyTestSuite'
-  %(prog)s MyTestCase.testSomething  - run MyTestCase.testSomething
-  %(prog)s MyTestCase                - run all 'test*' test methods
-                                       in MyTestCase
+MODULE_EXAMPLES = """Przykłady:
+  %(prog)s                           - uruchom domyślny zestaw testów
+  %(prog)s MyTestSuite               - uruchom zestaw 'MyTestSuite'
+  %(prog)s MyTestCase.testSomething  - uruchom MyTestCase.testSomething
+  %(prog)s MyTestCase                - uruchom wszystkie metody testowe 'test*'
+                                       w MyTestCase
 """
 
 def _convert_name(name):

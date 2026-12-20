@@ -235,7 +235,7 @@ def _normalize_module(module, depth=2):
         except BłądKlucza:
             pass
     else:
-        raise BłądTypu("Expected a module, string, or None")
+        raise BłądTypu("Oczekiwano modułu, tekstu albo None")
 
 def _load_testfile(filename, package, module_relative, encoding):
     if module_relative:
@@ -414,7 +414,7 @@ def _module_relative_path(module, test_path):
     if not inspect.ismodule(module):
         raise BłądTypu('Expected a module: %r' % module)
     if test_path.startswith('/'):
-        raise BłądWartości('Module-relative files may not have absolute paths')
+        raise BłądWartości('Pliki względem modułu nie mogą mieć ścieżek bezwzględnych')
 
     # Normalize the path. On Windows, replace "/" with "\".
     test_path = os.path.join(*(test_path.split('/')))
@@ -996,7 +996,7 @@ class DocTestFinder:
         elif jest_instancją(object, właściwość):
             return True # [XX] no way not be sure.
         else:
-            raise BłądWartości("object must be a class or function")
+            raise BłądWartości("obiektem musi być klasą albo funkcją")
 
     def _is_routine(self, obj):
         """
@@ -2199,8 +2199,7 @@ def testfile(filename, module_relative=True, name=None, package=None,
     global master
 
     if package and not module_relative:
-        raise BłądWartości("Package may only be specified for module-"
-                         "relative paths.")
+        raise BłądWartości("Package można podawać tylko dla ścieżek względem modułu.")
 
     # Relativize the path
     text, filename = _load_testfile(filename, package, module_relative,
@@ -2299,7 +2298,7 @@ def set_unittest_reportflags(flags):
     global _unittest_reportflags
 
     if (flags & REPORTING_FLAGS) != flags:
-        raise BłądWartości("Only reporting flags allowed", flags)
+        raise BłądWartości("Dozwolone są tylko flagi raportowania", flags)
     old = _unittest_reportflags
     _unittest_reportflags = flags
     return old
@@ -2406,7 +2405,7 @@ class DocTestCase(unittest.TestCase):
                                test_case=self, test_result=result)
         results = runner.run(test, clear_globs=False)
         if results.skipped == results.attempted:
-            raise unittest.SkipTest("all examples were skipped")
+            raise unittest.SkipTest("wszystkie przykłady pominięte")
 
     def format_failure(self, err):
         test = self._dt_test
@@ -2627,8 +2626,7 @@ def DocFileTest(path, module_relative=True, package=None,
         globs = globs.copy()
 
     if package and not module_relative:
-        raise BłądWartości("Package may only be specified for module-"
-                         "relative paths.")
+        raise BłądWartości("Package można podawać tylko dla ścieżek względem modułu.")
 
     # Relativize the path.
     doc, path = _load_testfile(path, package, module_relative,

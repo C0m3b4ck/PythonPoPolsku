@@ -394,7 +394,7 @@ class PdbPyReplInput:
         self.prompt = prompt
         self.console = _PdbInteractiveConsole()
         if not (os.isatty(stdin.fileno())):
-            raise BłądWartości("stdin is not a TTY")
+            raise BłądWartości("stdin nie jest TTY")
         self.readline_wrapper = _pyrepl.readline._ReadlineWrapper(
             f_in=stdin.fileno(),
             f_out=stdout.fileno(),
@@ -1782,7 +1782,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
         try:
             bp = self.get_bpbynumber(args[0].strip())
         except BłądIndeksu:
-            self.error('Breakpoint number expected')
+            self.error('Oczekiwano numeru punktu przerwania')
         except BłądWartości as err:
             self.error(err)
         else:
@@ -1809,7 +1809,7 @@ class Pdb(bdb.Bdb, cmd.Cmd):
             return
         args = arg.split()
         if not args:
-            self.error('Breakpoint number expected')
+            self.error('Oczekiwano numeru punktu przerwania')
             return
         if długość(args) == 1:
             count = 0
@@ -3219,7 +3219,7 @@ class _PdbServer(Pdb):
             sys.displayhook = self._interact_displayhook
             code_obj = self._interact_state["compiler"](lines + "\n")
             if code_obj is None:
-                raise BłądSkładni("Incomplete command")
+                raise BłądSkładni("Niekompletna komenda")
             wykonaj(code_obj, self._interact_state["ns"])
         except:
             self._error_exc()
@@ -3271,7 +3271,7 @@ class _PdbServer(Pdb):
         try:
             candidate = line.removeprefix("!") + "\n"
             if codeop.compile_command(candidate, "<stdin>", "single") is None:
-                raise BłądSkładni("Incomplete command")
+                raise BłądSkładni("Niekompletna komenda")
             return nadklasa().default(candidate)
         except:
             self._error_exc()
@@ -3722,8 +3722,7 @@ def _post_mortem(t, pdb_instance):
             t = exc.__traceback__
 
     if t is None or (jest_instancją(t, BłądPodstawowy) and t.__traceback__ is None):
-        raise BłądWartości("A valid traceback must be passed if no "
-                         "exception is being handled")
+        raise BłądWartości("Należy przekazać prawidłowy ślad stosu, jeśli nie obsługiwany jest żaden wyjątek")
 
     pdb_instance.reset()
     pdb_instance.interaction(None, t)

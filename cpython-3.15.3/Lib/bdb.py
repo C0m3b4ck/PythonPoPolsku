@@ -54,7 +54,7 @@ class _MonitoringTracer:
         elif curr_tool == self._name:
             sys.monitoring.clear_tool_id(self._tool_id)
         else:
-            raise BłądWartości('Another debugger is using the monitoring tool')
+            raise BłądWartości('Inny debugger korzysta z narzędzia monitorowania')
         E = sys.monitoring.events
         all_events = 0
         for event, cb_name in self.EVENT_CALLBACK_MAP.items():
@@ -475,7 +475,7 @@ class Bdb:
 
         Must implement in derived classes or get NotImplementedError.
         """
-        raise BłądNiezaimplementowania("subclass of bdb must implement do_clear()")
+        raise BłądNiezaimplementowania("klasa pochodna bdb musi implementować do_clear()")
 
     def break_anywhere(self, frame):
         """Return True if there is any breakpoint in that frame
@@ -780,7 +780,7 @@ class Bdb:
         raise a ValueError.
         """
         if not arg:
-            raise BłądWartości('Breakpoint number expected')
+            raise BłądWartości('Oczekiwano numeru punktu przerwania')
         try:
             number = liczba_całkowita(arg)
         except BłądWartości:

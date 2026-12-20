@@ -1709,6 +1709,111 @@ KOMUNIKATY = {
     'unsupported XML-RPC protocol': 'nieobsługiwany protokół XML-RPC',
     "your version of http.client doesn't support HTTPS":
         'Twoja wersja http.client nie obsługuje HTTPS',
+
+    # ============================================================
+    # FALA 13: testy i debugery (Lib/unittest/**, doctest.py, pdb.py,
+    # bdb.py, cmd.py)
+    # Celowo POMINIĘTE: znaczniki doctest ('...', '<BLANKLINE>'),
+    # format logowania '%(levelname)s:%(name)s:%(message)s'
+    # (unittest/_log.py), etykiety strumieni '\nStderr:\n%s' i
+    # '\nStdout:\n%s' (unittest/result.py), prompt '(Cmd) ' i alfabet
+    # (cmd.py), przykładowa komenda TESTCMD = 'import x; x.main()'
+    # (pdb.py — to kod, nie komunikat).
+    # ============================================================
+
+    # --- Lib/bdb.py ---
+    'Another debugger is using the monitoring tool':
+        'Inny debugger korzysta z narzędzia monitorowania',
+    'Breakpoint number expected': 'Oczekiwano numeru punktu przerwania',
+    'subclass of bdb must implement do_clear()':
+        'klasa pochodna bdb musi implementować do_clear()',
+
+    # --- Lib/doctest.py ---
+    'Expected a module, string, or None': 'Oczekiwano modułu, tekstu albo None',
+    'Module-relative files may not have absolute paths':
+        'Pliki względem modułu nie mogą mieć ścieżek bezwzględnych',
+    'Only reporting flags allowed': 'Dozwolone są tylko flagi raportowania',
+    'Package may only be specified for module-relative paths.':
+        'Package można podawać tylko dla ścieżek względem modułu.',
+    'all examples were skipped': 'wszystkie przykłady pominięte',
+    'object must be a class or function':
+        'obiektem musi być klasą albo funkcją',
+
+    # --- Lib/pdb.py ---
+    'A valid traceback must be passed if no exception is being handled':
+        'Należy przekazać prawidłowy ślad stosu, jeśli nie obsługiwany jest żaden wyjątek',
+    'Incomplete command': 'Niekompletna komenda',
+    'stdin is not a TTY': 'stdin nie jest TTY',
+
+    # --- Lib/unittest/case.py ---
+    '\nDiff is %s characters long. Set self.maxDiff to None to see it.':
+        '\nDiff ma długość %s znaków. Ustaw self.maxDiff na None, aby go zobaczyć.',
+    'module cleanup failed': 'czyszczenie modułu nie powiodło się',
+    'specify delta or places not both': 'podaj delta albo places, nie oba naraz',
+    'subtests cannot be run directly': 'subtestów nie można uruchamiać bezpośrednio',
+
+    # --- Lib/unittest/loader.py ---
+    'Can not use builtin modules as dotted module names':
+        'nie można używać modułów wbudowanych jako nazw modułów z kropkami',
+    'Test cases should not be derived from TestSuite. Maybe you meant to derive from TestCase?':
+        'TestCases nie powinny być dziedziczone po TestSuite. Może chodziło o dziedziczenie po TestCase?',
+
+    # --- Lib/unittest/main.py (szablony %(prog)s) ---
+    "Examples:\n"
+    "  %(prog)s                           - run default set of tests\n"
+    "  %(prog)s MyTestSuite               - run suite 'MyTestSuite'\n"
+    "  %(prog)s MyTestCase.testSomething  - run MyTestCase.testSomething\n"
+    "  %(prog)s MyTestCase                - run all 'test*' test methods\n"
+    "                                       in MyTestCase\n":
+        "Przykłady:\n"
+        "  %(prog)s                           - uruchom domyślny zestaw testów\n"
+        "  %(prog)s MyTestSuite               - uruchom zestaw 'MyTestSuite'\n"
+        "  %(prog)s MyTestCase.testSomething  - uruchom MyTestCase.testSomething\n"
+        "  %(prog)s MyTestCase                - uruchom wszystkie metody testowe 'test*'\n"
+        "                                       w MyTestCase\n",
+    'Examples:\n'
+    '  %(prog)s test_module               - run tests from test_module\n'
+    '  %(prog)s module.TestClass          - run tests from module.TestClass\n'
+    '  %(prog)s module.Class.test_method  - run specified test method\n'
+    '  %(prog)s path/to/test_file.py      - run tests from test_file.py\n':
+        'Przykłady:\n'
+        '  %(prog)s test_module               - uruchom testy z test_module\n'
+        '  %(prog)s module.TestClass          - uruchom testy z module.TestClass\n'
+        '  %(prog)s module.Class.test_method  - uruchom określoną metodę testową\n'
+        '  %(prog)s path/to/test_file.py      - uruchom testy z test_file.py\n',
+
+    # --- Lib/unittest/mock.py ---
+    "Can't pass kwargs to a mock we aren't creating":
+        "nie można podawać kwargs do mocka, którego nie tworzymy",
+    "Can't provide explicit spec_set *and* spec or autospec":
+        'nie można podać jawnie spec_set *i* spec albo autospec',
+    "Can't specify spec and autospec":
+        'nie można określić jednocześnie spec i autospec',
+    "Can't use 'autospec' with create=True":
+        "nie można użyć 'autospec' z create=True",
+    "Can't use 'spec' with create=True":
+        "nie można użyć 'spec' z create=True",
+    "Cannot use 'autospec' and 'new_callable' together":
+        "nie można użyć 'autospec' i 'new_callable' razem",
+    "Cannot use 'new' and 'new_callable' together":
+        "nie można użyć 'new' i 'new_callable' razem",
+    'Instance can not be True when create_autospec is mocking an async function':
+        'Instance nie może być True, gdy create_autospec mockuje funkcję asynchroniczną',
+    'Must supply at least one keyword argument with patch.multiple':
+        'Należy podać co najmniej jeden argument nazwany z patch.multiple',
+    'Patch is already started': 'Patch jest już uruchomiony',
+    'autospec creates the mock for you. Can\'t specify autospec and new.':
+        'autospec tworzy mocka za ciebie. Nie można określić autospec i new.',
+
+    # --- Lib/unittest/signals.py ---
+    'expected SIGINT signal handler to be signal.SIG_IGN, signal.SIG_DFL, or a callable object':
+        'oczekiwano, że obsługa SIGINT będzie signal.SIG_IGN, signal.SIG_DFL albo obiektem wywoływalnym',
+
+    # --- Lib/unittest/suite.py ---
+    'TestCases and TestSuites must be instantiated before passing them to addTest()':
+        'TestCases and TestSuites muszą być zainstantjonowane, zanim zostaną przekazane do addTest()',
+    'tests must be an iterable of tests, not a string':
+        'tests muszą być iterowalną testów, a nie tekstem',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

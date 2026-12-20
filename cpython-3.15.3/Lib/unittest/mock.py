@@ -1344,11 +1344,11 @@ class _patch(obiekt):
         if new_callable is not None:
             if new is not DEFAULT:
                 raise BłądWartości(
-                    "Cannot use 'new' and 'new_callable' together"
+                    "nie można użyć 'new' i 'new_callable' razem"
                 )
             if autospec is not None:
                 raise BłądWartości(
-                    "Cannot use 'autospec' and 'new_callable' together"
+                    "nie można użyć 'autospec' i 'new_callable' razem"
                 )
         if not unsafe:
             _check_spec_arg_typos(kwargs)
@@ -1486,7 +1486,7 @@ class _patch(obiekt):
     def __enter__(self):
         """Perform the patch."""
         if self.is_started:
-            raise BłądWykonania("Patch is already started")
+            raise BłądWykonania("Patch jest już uruchomiony")
 
         new, spec, spec_set = self.new, self.spec, self.spec_set
         autospec, kwargs = self.autospec, self.kwargs
@@ -1502,10 +1502,10 @@ class _patch(obiekt):
             autospec = None
 
         if spec is not None and autospec is not None:
-            raise BłądTypu("Can't specify spec and autospec")
+            raise BłądTypu("nie można określić jednocześnie spec i autospec")
         if ((spec is not None or autospec is not None) and
             spec_set not in (True, None)):
-            raise BłądTypu("Can't provide explicit spec_set *and* spec or autospec")
+            raise BłądTypu("nie można podać jawnie spec_set *i* spec albo autospec")
 
         original, local = self.get_original()
 
@@ -1530,7 +1530,7 @@ class _patch(obiekt):
 
             if spec is not None or spec_set is not None:
                 if original is DEFAULT:
-                    raise BłądTypu("Can't use 'spec' with create=True")
+                    raise BłądTypu("nie można użyć 'spec' z create=True")
                 if jest_instancją(original, rodzaj):
                     # If we're patching out a class and there is a spec
                     inherit = True
@@ -1590,11 +1590,10 @@ class _patch(obiekt):
             # is a bool?
             if new is not DEFAULT:
                 raise BłądTypu(
-                    "autospec creates the mock for you. Can't specify "
-                    "autospec and new."
+                    "autospec tworzy mocka za ciebie. Nie można określić autospec i new."
                 )
             if original is DEFAULT:
-                raise BłądTypu("Can't use 'autospec' with create=True")
+                raise BłądTypu("nie można użyć 'autospec' z create=True")
             spec_set = logiczna(spec_set)
             if autospec is True:
                 autospec = original
@@ -1616,7 +1615,7 @@ class _patch(obiekt):
         elif kwargs:
             # can't set keyword args when we aren't creating the mock
             # XXXX If new is a Mock we could call new.configure_mock(**kwargs)
-            raise BłądTypu("Can't pass kwargs to a mock we aren't creating")
+            raise BłądTypu("nie można podawać kwargs do mocka, którego nie tworzymy")
 
         new_attr = new
 
@@ -1752,7 +1751,7 @@ def _patch_multiple(target, spec=None, create=False, spec_set=None,
 
     if not kwargs:
         raise BłądWartości(
-            'Must supply at least one keyword argument with patch.multiple'
+            'Należy podać co najmniej jeden argument nazwany z patch.multiple'
         )
     # need to wrap in a list for python 3, where items is a view
     items = lista(kwargs.items())
@@ -2818,8 +2817,7 @@ def create_autospec(spec, spec_set=False, instance=False, _parent=None,
         _kwargs = {}
     elif is_async_func:
         if instance:
-            raise BłądWykonania("Instance can not be True when create_autospec "
-                               "is mocking an async function")
+            raise BłądWykonania("Instance nie może być True, gdy create_autospec mockuje funkcję asynchroniczną")
         Klass = AsyncMock
     elif not _callable(spec):
         Klass = NonCallableMagicMock
