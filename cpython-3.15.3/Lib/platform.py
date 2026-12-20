@@ -335,7 +335,7 @@ def _syscmd_ver(system='', release='', version='',
 def _wmi_query(table, *keys):
     global _wmi
     if not _wmi:
-        raise BłądSystemuOperacyjnego("not supported")
+        raise BłądSystemuOperacyjnego("nie jest obsługiwane")
     table = {
         "OS": "Win32_OperatingSystem",
         "CPU": "Win32_Processor",
@@ -347,7 +347,7 @@ def _wmi_query(table, *keys):
         )).split("\0")
     except BłądSystemuOperacyjnego:
         _wmi = None
-        raise BłądSystemuOperacyjnego("not supported")
+        raise BłądSystemuOperacyjnego("nie jest obsługiwane")
     split_data = (i.partition("=") for i in data)
     dict_data = {i[0]: i[2] for i in split_data}
     return (dict_data[k] for k in keys)

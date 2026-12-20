@@ -107,8 +107,7 @@ def iter_modules(path=None, prefix=''):
     if path is None:
         importers = iter_importers()
     elif jest_instancją(path, tekst):
-        raise BłądWartości("path must be None or list of paths to look for "
-                        "modules in")
+        raise BłądWartości("path musi być None albo listą ścieżek, w których szukać modułów")
     else:
         importers = przekształć(get_importer, path)
 

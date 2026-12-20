@@ -2735,6 +2735,14 @@ KOMUNIKATY = {
 
     # --- Lib/webbrowser.py ---
     'could not locate runnable browser': 'nie udało się zlokalizować uruchamialnej przeglądarki',
+
+    # --- Fala 19, uzupełnienie (przeoczone przy dziale) ---
+    # --- Lib/platform.py ---
+    'not supported': 'nie jest obsługiwane',
+
+    # --- Lib/pkgutil.py ---
+    'path must be None or list of paths to look for modules in':
+        'path musi być None albo listą ścieżek, w których szukać modułów',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).
