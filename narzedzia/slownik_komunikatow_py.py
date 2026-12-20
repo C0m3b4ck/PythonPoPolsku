@@ -1097,6 +1097,28 @@ KOMUNIKATY = {
     'unexpected end of data': 'nieoczekiwany koniec danych',
     'unsupported compression method': 'nieobsługiwana metoda kompresji',
     'zlib module is not available': 'moduł zlib nie jest dostępny',
+
+    # ============================================================
+    # FALA 7: tkinter (Lib/tkinter/**)
+    # Celowo POMINIĘTE (protokół Tcl/Tk — wartości opcji przekazywane
+    # do Tcl, nie komunikaty): 71 stałych z tkinter/constants.py
+    # ('anchor', 'center', 'nsew', ...), tokeny z dialog.py ('questhead'),
+    # font.py ('bold', 'italic', 'normal', 'roman') oraz messagebox.py
+    # ('abort', 'ok', 'yesno', ...) — typy ikon, wagi czcionek i zestawy
+    # przycisków. Zgodnie z zasadą: tylko pełne komunikaty.
+    # ============================================================
+
+    # --- Lib/tkinter/__init__.py ---
+    'No master specified and tkinter is configured to not support default root':
+        'nie podano mastera, a tkinter jest skonfigurowany bez obsługi domyślnego roota',
+    'Tcl list representing a dict is expected to contain an even number of elements':
+        'oczekiwano, że lista Tcl reprezentująca słownik będzie zawierała parzystą liczbę elementów',
+    'id must be a valid identifier returned from after or after_idle':
+        'id musi być prawidłowym identyfikatorem zwróconym przez after lub after_idle',
+    'invalid literal for getboolean()': 'nieprawidłowy literał dla getboolean()',
+    'name must be a string': 'name musi być tekstem',
+    'wm_attributes() options have been specified as positional and keyword arguments':
+        'opcje wm_attributes() podano jednocześnie jako argumenty pozycyjne i nazwane',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

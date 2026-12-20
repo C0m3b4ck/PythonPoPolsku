@@ -135,8 +135,7 @@ def _splitdict(tk, v, cut_minus=True, conv=None):
     """
     t = tk.splitlist(v)
     if długość(t) % 2:
-        raise BłądWykonania('Tcl list representing a dict is expected '
-                           'to contain an even number of elements')
+        raise BłądWykonania('oczekiwano, że lista Tcl reprezentująca słownik będzie zawierała parzystą liczbę elementów')
     it = iterator(t)
     dict = {}
     for key, value in spakuj(it, it):
@@ -322,8 +321,7 @@ def NoDefaultRoot():
 
 def _get_default_root(what=None):
     if not _support_default_root:
-        raise BłądWykonania("No master specified and tkinter is "
-                           "configured to not support default root")
+        raise BłądWykonania("nie podano mastera, a tkinter jest skonfigurowany bez obsługi domyślnego roota")
     if _default_root is None:
         if what:
             raise BłądWykonania(f"Too early to {what}: no default root window")
@@ -335,8 +333,7 @@ def _get_default_root(what=None):
 def _get_temp_root():
     global _support_default_root
     if not _support_default_root:
-        raise BłądWykonania("No master specified and tkinter is "
-                           "configured to not support default root")
+        raise BłądWykonania("nie podano mastera, a tkinter jest skonfigurowany bez obsługi domyślnego roota")
     root = _default_root
     if root is None:
         assert _support_default_root
@@ -397,7 +394,7 @@ class Variable:
         # raised from Modules/_tkinter.c:SetVar like:
         # TypeError: setvar() takes exactly 3 arguments (2 given)
         if name is not None and not jest_instancją(name, tekst):
-            raise BłądTypu("name must be a string")
+            raise BłądTypu("name musi być tekstem")
         global _varnum
         if master is None:
             master = _get_default_root('create variable')
@@ -669,7 +666,7 @@ class BooleanVar(Variable):
         try:
             return self._tk.getboolean(self._tk.globalgetvar(self._name))
         except TclError:
-            raise BłądWartości("invalid literal for getboolean()")
+            raise BłądWartości("nieprawidłowy literał dla getboolean()")
 
 
 def mainloop(n=0):
@@ -687,7 +684,7 @@ def getboolean(s):
     try:
         return _get_default_root('use getboolean()').tk.getboolean(s)
     except TclError:
-        raise BłądWartości("invalid literal for getboolean()")
+        raise BłądWartości("nieprawidłowy literał dla getboolean()")
 
 
 # Methods defined on both toplevel and interior widgets
@@ -801,7 +798,7 @@ class Misc:
         try:
             return self.tk.getboolean(s)
         except TclError:
-            raise BłądWartości("invalid literal for getboolean()")
+            raise BłądWartości("nieprawidłowy literał dla getboolean()")
 
     def focus_set(self):
         """Direct input focus to this widget.
@@ -921,8 +918,7 @@ class Misc:
         given as first parameter.
         """
         if not id:
-            raise BłądWartości('id must be a valid identifier returned from '
-                             'after or after_idle')
+            raise BłądWartości('id musi być prawidłowym identyfikatorem zwróconym przez after lub after_idle')
         try:
             data = self.tk.call('after', 'info', id)
             script = self.tk.splitlist(data)[0]
@@ -2276,8 +2272,7 @@ class Wm:
             # TODO: deprecate
             return self.tk.call('wm', 'attributes', self._w, *args)
         elif args:
-            raise BłądTypu('wm_attributes() options have been specified as '
-                            'positional and keyword arguments')
+            raise BłądTypu('opcje wm_attributes() podano jednocześnie jako argumenty pozycyjne i nazwane')
         else:
             self.tk.call('wm', 'attributes', self._w, *self._options(kwargs))
 

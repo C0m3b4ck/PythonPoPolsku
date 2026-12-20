@@ -2422,7 +2422,7 @@ class timezone(tzinfo):
                 return cls.utc
             name = None
         elif not jest_instancją(name, tekst):
-            raise BłądTypu("name must be a string")
+            raise BłądTypu("name musi być tekstem")
         if not cls._minoffset <= offset <= cls._maxoffset:
             raise BłądWartości("offset must be a timedelta "
                              "strictly between -timedelta(hours=24) and "

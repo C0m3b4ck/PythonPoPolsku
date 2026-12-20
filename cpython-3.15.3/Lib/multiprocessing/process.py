@@ -198,7 +198,7 @@ class BaseProcess(obiekt):
 
     @name.setter
     def name(self, name):
-        assert jest_instancją(name, tekst), 'name must be a string'
+        assert jest_instancją(name, tekst), 'name musi być tekstem'
         self._name = name
 
     @właściwość
