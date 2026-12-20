@@ -15,9 +15,21 @@ Na razie brak.
 * ~~przetłumaczenie składni języka na język polski~~ — DONE: wszystkie 35 twardych
   i 5 miękkich słów kluczowych, wbudowane funkcje, typy, stałe i wyjątki mają polskie
   nazwy; zweryfikowane testem `narzedzia/test_skladni_polskiej.py` (99 asercji)
-* częściowo: przeprowadzenie testów nowej, przetłumaczonej wersji (test składni gotowy,
-  pełna suite testów CPython — do zrobienia)
-* tłumaczenie całej biblioteki standardowej (`Lib/`) na polskie słowa kluczowe
+* ~~przetłumaczenie komunikatów biblioteki standardowej (`Lib/`)~~ — DONE: 19 fal,
+  1671 podmian w 245 plikach, słownik `narzedzia/slownik_komunikatow_py.py`
+  (1339 wpisów); suchy bieg `narzedzia/tlumacz_komunikaty_py.py` = 0, testy
+  99+156 asercji, audyt specyfikatorów = 0. Pozostałe 369 nieprzetłumaczonych
+  literal to udokumentowane wykluczenia (tokeny protokołów, nazwy stanów, formaty,
+  regexy, URLe, nazwy kodowań) — opisane w komentarzach słownika.
+  Odłożone na osobne fale: szablony z placeholderami (`%`-format, `.format()`,
+  f-stringi), komunikaty poziomu C (faza C), przebudowa interpretera dla modułów
+  frozen (`ntpath`, `posixpath`, `genericpath`, `os`, `zipimport`,
+  `_collections_abc`, `runpy`, `linecache`, `stat`, `site`, `io`, `abc`, `codecs`,
+  `importlib.util`/`machinery` — ich tłumaczenia wejdą do runtime po `make`)
+* częściowo: przeprowadzenie testów nowej, przetłumaczonej wersji (testy składni
+  gotowe: 99+156 asercji; pełna suite testów CPython — do zrobienia)
+* tłumaczenie słów kluczowych w ciele biblioteki standardowej (Lib/ ma polskie
+  nazwy wbudowanych funkcji, ale słowa kluczowe w ciele modułów — do zrobienia)
 * usunięcie angielskich aliasów ze składni (faza 4)
 * automatyzacja tłumaczeń, aby ułatwić tłumaczenie innych (przyszłych i przeszłych) wersji Pythona
 # Autor
