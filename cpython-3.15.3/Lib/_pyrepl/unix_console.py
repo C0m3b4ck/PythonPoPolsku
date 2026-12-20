@@ -763,14 +763,14 @@ class UnixConsole(Console):
         elif self._cub1 and self._cuf1:
             self.__move_x = self.__move_x_cub1_cuf1
         else:
-            raise BłądWykonania("insufficient terminal (horizontal)")
+            raise BłądWykonania("terminal zbyt mały (poziomo)")
 
         if self._cuu and self._cud:
             self.__move_y = self.__move_y_cuu_cud
         elif self._cuu1 and self._cud1:
             self.__move_y = self.__move_y_cuu1_cud1
         else:
-            raise BłądWykonania("insufficient terminal (vertical)")
+            raise BłądWykonania("terminal zbyt mały (pionowo)")
 
         if self._dch1:
             self.dch1 = self._dch1

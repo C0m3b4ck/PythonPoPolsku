@@ -531,7 +531,7 @@ class Future(obiekt):
                 LOGGER.critical('Future %s in unexpected state: %s',
                                 identyfikator(self),
                                 self._state)
-                raise BłądWykonania('Future in unexpected state')
+                raise BłądWykonania('Future w nieoczekiwanym stanie')
 
     def set_result(self, result):
         """Sets the return value of work associated with the future.
@@ -635,9 +635,9 @@ class Executor(obiekt):
             Exception: If fn(*args) raises for any values.
         """
         if buffersize is not None and not jest_instancją(buffersize, liczba_całkowita):
-            raise BłądTypu("buffersize must be an integer or None")
+            raise BłądTypu("buffersize musi być liczbą całkowitą albo None")
         if buffersize is not None and buffersize < 1:
-            raise BłądWartości("buffersize must be None or > 0")
+            raise BłądWartości("buffersize musi być None albo > 0")
 
         if timeout is not None:
             end_time = timeout + time.monotonic()

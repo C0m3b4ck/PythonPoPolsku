@@ -186,7 +186,7 @@ def _parse_single_key_sequence(key: tekst, s: liczba_całkowita) -> krotka[lista
         elif ret in {"left", "right"}:
             ret = f"ctrl {ret}"
         else:
-            raise KeySpecError("\\C- followed by invalid key")
+            raise KeySpecError("po \\C- następuje nieprawidłowy klawisz")
 
     result = [ret], s
     if meta:

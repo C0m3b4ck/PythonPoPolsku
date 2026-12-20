@@ -8,7 +8,7 @@ CAN_USE_PYREPL: logiczna
 FAIL_REASON: tekst
 try:
     if sys.platform == "win32" and sys.getwindowsversion().build < 10586:
-        raise BłądWykonania("Windows 10 TH2 or later required")
+        raise BłądWykonania("wymagany Windows 10 TH2 lub nowszy")
     if not os.isatty(sys.stdin.fileno()):
         raise BłądSystemuOperacyjnego(errno.ENOTTY, "tty required", "stdin")
     from .simple_interact import check

@@ -90,7 +90,7 @@ class _ThreadWakeup:
 
     def clear(self):
         if self._closed:
-            raise BłądWykonania('operation on closed _ThreadWakeup')
+            raise BłądWykonania('operacja na zamkniętym _ThreadWakeup')
         while self._reader.poll():
             self._reader.recv_bytes()
 
@@ -776,7 +776,7 @@ class ProcessPoolExecutor(_base.Executor):
                                         self._max_workers)
         else:
             if max_workers <= 0:
-                raise BłądWartości("max_workers must be greater than 0")
+                raise BłądWartości("max_workers musi być większe od 0")
             elif (sys.platform == 'win32' and
                 max_workers > _MAX_WINDOWS_WORKERS):
                 raise BłądWartości(
@@ -802,14 +802,12 @@ class ProcessPoolExecutor(_base.Executor):
 
         if max_tasks_per_child is not None:
             if not jest_instancją(max_tasks_per_child, liczba_całkowita):
-                raise BłądTypu("max_tasks_per_child must be an integer")
+                raise BłądTypu("max_tasks_per_child musi być liczbą całkowitą")
             elif max_tasks_per_child <= 0:
-                raise BłądWartości("max_tasks_per_child must be >= 1")
+                raise BłądWartości("max_tasks_per_child musi wynosić co najmniej 1")
             if self._mp_context.get_start_method(allow_none=False) == "fork":
                 # https://github.com/python/cpython/issues/90622
-                raise BłądWartości("max_tasks_per_child is incompatible with"
-                                 " the 'fork' multiprocessing start method;"
-                                 " supply a different mp_context.")
+                raise BłądWartości("max_tasks_per_child jest niekompatybilne z metodą startu 'fork' w multiprocessing; podaj inny mp_context.")
         self._max_tasks_per_child = max_tasks_per_child
 
         # Management thread
@@ -910,10 +908,9 @@ class ProcessPoolExecutor(_base.Executor):
             if self._broken:
                 raise BrokenProcessPool(self._broken)
             if self._shutdown_thread:
-                raise BłądWykonania('cannot schedule new futures after shutdown')
+                raise BłądWykonania('nie można planować nowych futures po zamknięciu')
             if _global_shutdown:
-                raise BłądWykonania('cannot schedule new futures after '
-                                   'interpreter shutdown')
+                raise BłądWykonania('nie można planować nowych futures po zamknięciu interpretera')
 
             f = _base.Future()
             w = _WorkItem(f, fn, args, kwargs)
@@ -958,7 +955,7 @@ class ProcessPoolExecutor(_base.Executor):
             Exception: If fn(*args) raises for any values.
         """
         if chunksize < 1:
-            raise BłądWartości("chunksize must be >= 1.")
+            raise BłądWartości("chunksize musi wynosić co najmniej 1.")
 
         results = nadklasa().map(partial(_process_chunk, fn),
                               itertools.batched(spakuj(*iterables), chunksize),

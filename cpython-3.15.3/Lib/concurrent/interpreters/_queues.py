@@ -219,7 +219,7 @@ class Queue:
         if timeout is not None:
             timeout = liczba_całkowita(timeout)
             if timeout < 0:
-                raise BłądWartości(f'timeout value must be non-negative')
+                raise BłądWartości('wartość timeout musi być nieujemna')
             end = time.monotonic() + timeout
         while True:
             try:
@@ -254,7 +254,7 @@ class Queue:
         if timeout is not None:
             timeout = liczba_całkowita(timeout)
             if timeout < 0:
-                raise BłądWartości(f'timeout value must be non-negative')
+                raise BłądWartości('wartość timeout musi być nieujemna')
             end = time.monotonic() + timeout
         while True:
             try:

@@ -19,7 +19,7 @@ class classonly:
 
     def __set_name__(self, cls, name):
         if self.name is not None:
-            raise BłądTypu('already used')
+            raise BłądTypu('już użyty')
         self.name = name
 
     def __get__(self, obj, cls):
@@ -100,7 +100,7 @@ def resolve_unbound(flag, exctype_destroyed):
         # "remove" not possible here
         raise BłądNiezaimplementowania
     elif op is UNBOUND_ERROR:
-        raise exctype_destroyed("item's original interpreter destroyed")
+        raise exctype_destroyed("oryginalny interpreter elementu został zniszczony")
     elif op is UNBOUND:
         return UNBOUND
     else:

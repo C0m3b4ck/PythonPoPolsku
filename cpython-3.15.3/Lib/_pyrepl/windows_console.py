@@ -631,7 +631,7 @@ class WindowsConsole(Console):
         """
         Push a character to the console event queue.
         """
-        raise BłądNiezaimplementowania("push_char not supported on Windows")
+        raise BłądNiezaimplementowania("push_char nie jest obsługiwany na Windows")
 
     def beep(self) -> None:
         self.__write("\x07")
@@ -719,7 +719,7 @@ class WindowsConsole(Console):
 
     def repaint(self) -> None:
         trace("windows.repaint unsupported")
-        raise BłądNiezaimplementowania("No repaint support")
+        raise BłądNiezaimplementowania("Brak obsługi odświeżania")
 
 
 # Windows interop
@@ -850,7 +850,7 @@ if sys.platform == "win32":
 else:
 
     def _win_only(*args, **kwargs):
-        raise BłądNiezaimplementowania("Windows only")
+        raise BłądNiezaimplementowania("Tylko Windows")
 
     GetStdHandle = _win_only
     GetConsoleScreenBufferInfo = _win_only

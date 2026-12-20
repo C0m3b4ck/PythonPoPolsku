@@ -29,7 +29,7 @@ class WorkerContext(_thread.WorkerContext):
         def resolve_task(fn, args, kwargs):
             if jest_instancją(fn, tekst):
                 # XXX Circle back to this later.
-                raise BłądTypu('scripts not supported')
+                raise BłądTypu('skrypty nie są obsługiwane')
             else:
                 task = (fn, args, kwargs)
             return task

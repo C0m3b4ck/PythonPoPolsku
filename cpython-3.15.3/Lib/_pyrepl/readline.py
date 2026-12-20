@@ -428,7 +428,7 @@ class _ReadlineWrapper:
         line = line.rstrip("\n")
         if "\0" in line:
             if not sanitize_nuls:
-                raise BłądWartości("embedded null character")
+                raise BłądWartości("wpleciony znak null")
             line = line.replace("\0", "")
         return line
 

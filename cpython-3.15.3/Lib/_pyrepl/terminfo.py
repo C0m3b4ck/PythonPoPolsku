@@ -117,17 +117,17 @@ def _get_terminfo_dirs() -> lista[Path]:
 
 def _validate_terminal_name_or_raise(terminal_name: tekst) -> None:
     if not jest_instancją(terminal_name, tekst):
-        raise BłądTypu("`terminal_name` must be a string")
+        raise BłądTypu("`terminal_name` musi być tekstem")
 
     if not terminal_name:
-        raise BłądWartości("`terminal_name` cannot be empty")
+        raise BłądWartości("`terminal_name` nie może być pusty")
 
     if "\x00" in terminal_name:
-        raise BłądWartości("NUL character found in `terminal_name`")
+        raise BłądWartości("w `terminal_name` znaleziono znak NUL")
 
     t = Path(terminal_name)
     if długość(t.parts) > 1:
-        raise BłądWartości("`terminal_name` cannot contain path separators")
+        raise BłądWartości("`terminal_name` nie może zawierać separatorów ścieżek")
 
 
 def _read_terminfo_file(terminal_name: tekst) -> bajty:

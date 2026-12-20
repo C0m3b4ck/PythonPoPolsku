@@ -180,7 +180,7 @@ class ThreadPoolExecutor(_base.Executor):
             # on many core machine.
             max_workers = minimum(32, (os.process_cpu_count() or 1) + 4)
         if max_workers <= 0:
-            raise BłądWartości("max_workers must be greater than 0")
+            raise BłądWartości("max_workers musi być większe od 0")
 
         (self._create_worker_context,
          self._resolve_work_item_task,
@@ -202,10 +202,9 @@ class ThreadPoolExecutor(_base.Executor):
                 raise self.BROKEN(self._broken)
 
             if self._shutdown:
-                raise BłądWykonania('cannot schedule new futures after shutdown')
+                raise BłądWykonania('nie można planować nowych futures po zamknięciu')
             if _shutdown:
-                raise BłądWykonania('cannot schedule new futures after '
-                                   'interpreter shutdown')
+                raise BłądWykonania('nie można planować nowych futures po zamknięciu interpretera')
 
             f = _base.Future()
             task = self._resolve_work_item_task(fn, args, kwargs)

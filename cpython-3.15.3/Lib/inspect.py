@@ -604,7 +604,7 @@ def classify_class_attrs(cls):
         if name not in processed:
             try:
                 if name == '__dict__':
-                    raise Wyjątek("__dict__ is special, don't want the proxy")
+                    raise Wyjątek("__dict__ jest specjalny, nie chcemy proxy")
                 get_obj = pobierz_atrybut(cls, name)
             except Wyjątek:
                 pass
@@ -858,7 +858,7 @@ def getfile(object):
             if pobierz_atrybut(module, '__file__', None):
                 return module.__file__
             if object.__module__ == '__main__':
-                raise BłądSystemuOperacyjnego('source code not available')
+                raise BłądSystemuOperacyjnego('kod źródłowy niedostępny')
         raise BłądTypu('{!r} is a built-in class'.format(object))
     if ismethod(object):
         object = object.__func__
@@ -996,7 +996,7 @@ def findsource(object):
         # `doctest` monkeypatches `linecache` module to enable
         # inspection, so let `linecache.getlines` to be called.
         if (not (file.startswith('<') and file.endswith('>'))) or file.endswith('.fwork'):
-            raise BłądSystemuOperacyjnego('source code not available')
+            raise BłądSystemuOperacyjnego('kod źródłowy niedostępny')
 
     module = getmodule(object, file)
     if module:
@@ -1006,7 +1006,7 @@ def findsource(object):
     else:
         lines = linecache.getlines(file)
     if not lines:
-        raise BłądSystemuOperacyjnego('could not get source code')
+        raise BłądSystemuOperacyjnego('nie udało się pobrać kodu źródłowego')
 
     if ismodule(object):
         return lines, 0
@@ -1015,9 +1015,9 @@ def findsource(object):
         try:
             lnum = zmienne(object)['__firstlineno__'] - 1
         except (BłądTypu, BłądKlucza):
-            raise BłądSystemuOperacyjnego('source code not available')
+            raise BłądSystemuOperacyjnego('kod źródłowy niedostępny')
         if lnum >= długość(lines):
-            raise BłądSystemuOperacyjnego('lineno is out of bounds')
+            raise BłądSystemuOperacyjnego('lineno poza zakresem')
         return lines, lnum
 
     if ismethod(object):
@@ -1030,12 +1030,12 @@ def findsource(object):
         object = object.f_code
     if iscode(object):
         if not ma_atrybut(object, 'co_firstlineno'):
-            raise BłądSystemuOperacyjnego('could not find function definition')
+            raise BłądSystemuOperacyjnego('nie udało się znaleźć definicji funkcji')
         lnum = object.co_firstlineno - 1
         if lnum >= długość(lines):
-            raise BłądSystemuOperacyjnego('lineno is out of bounds')
+            raise BłądSystemuOperacyjnego('lineno poza zakresem')
         return lines, lnum
-    raise BłądSystemuOperacyjnego('could not find code object')
+    raise BłądSystemuOperacyjnego('nie udało się znaleźć obiektu kodu')
 
 def getcomments(object):
     """Get lines of comments immediately preceding an object's source code.
@@ -1308,7 +1308,7 @@ def getfullargspec(func, *, annotation_format=Format.VALUE):
         # But, it can also raise AttributeError, and, maybe something
         # else. So to be fully backwards compatible, we catch all
         # possible exceptions here, and reraise a TypeError.
-        raise BłądTypu('unsupported callable') from ex
+        raise BłądTypu('nieobsługiwany wywoływalny') from ex
 
     args = []
     varargs = None
@@ -2052,7 +2052,7 @@ def _signature_bound_method(sig):
     params = krotka(sig.parameters.values())
 
     if not params or params[0].kind in (_VAR_KEYWORD, _KEYWORD_ONLY):
-        raise BłądWartości('invalid method signature')
+        raise BłądWartości('nieprawidłowa sygnatura metody')
 
     kind = params[0].kind
     if kind in (_POSITIONAL_OR_KEYWORD, _POSITIONAL_ONLY):
@@ -2063,7 +2063,7 @@ def _signature_bound_method(sig):
         if kind is not _VAR_POSITIONAL:
             # Unless we add a new parameter type we never
             # get here
-            raise BłądWartości('invalid argument type')
+            raise BłądWartości('nieprawidłowy typ argumentu')
         # It's a var-positional parameter.
         # Do nothing. '(*args[, ...])' -> '(*args[, ...])'
 
@@ -2196,7 +2196,7 @@ def _signature_fromstr(cls, obj, s, skip_bound_arg=True):
     def parse_name(node):
         assert jest_instancją(node, ast.arg)
         if node.annotation is not None:
-            raise BłądWartości("Annotations are not currently supported")
+            raise BłądWartości("Adnotacje nie są obecnie obsługiwane")
         return node.arg
 
     def wrap_value(s):
@@ -2708,7 +2708,7 @@ class Parameter:
         self._annotation = annotation
 
         if name is _empty:
-            raise BłądWartości('name is a required attribute for Parameter')
+            raise BłądWartości('name jest wymaganym atrybutem dla Parameter')
 
         if not jest_instancją(name, tekst):
             msg = 'name must be a str, not a {}'.format(rodzaj(name).__name__)
@@ -3172,13 +3172,13 @@ class Signature:
                 try:
                     param = następny(parameters)
                 except ZatrzymanieIteracji:
-                    raise BłądTypu('too many positional arguments') from None
+                    raise BłądTypu('za dużo argumentów pozycyjnych') from None
                 else:
                     if param.kind in (_VAR_KEYWORD, _KEYWORD_ONLY):
                         # Looks like we have no parameter for this positional
                         # argument
                         raise BłądTypu(
-                            'too many positional arguments') from None
+                            'za dużo argumentów pozycyjnych') from None
 
                     if param.kind == _VAR_POSITIONAL:
                         # We have an '*args'-like argument, let's fill it with

@@ -1464,6 +1464,97 @@ KOMUNIKATY = {
         'oba argumenty powinny być instancjami Rational',
     'max_denominator should be at least 1':
         'max_denominator powinno wynosić co najmniej 1',
+
+    # ============================================================
+    # FALA 11: współbieżność i inspekcja (Lib/concurrent/**, Lib/_pyrepl/**,
+    # Lib/inspect.py)
+    # Celowo POMINIĘTE: nazwy stanów i stałe API ('PENDING', 'RUNNING',
+    # 'FINISHED', 'CANCELLED', 'CANCELLED_AND_NOTIFIED', 'ALL_COMPLETED',
+    # 'FIRST_COMPLETED', 'FIRST_EXCEPTION', '_AS_COMPLETED', 'UNBOUND',
+    # 'AGEN_*', 'CORO_*', 'GEN_*', wartości _kind Parameter: 'positional-only',
+    # 'positional or keyword', 'keyword-only', 'variadic positional',
+    # 'variadic keyword'), nazwy metod/funkcji (_module_completer:
+    # 'parse_import', 'parse_from_import', 'parse_dotted_name', 'pop',
+    # 'pop_name', 'pop_string'), tokeny komend ('kill', 'terminate',
+    # 'repaint' = SIGWINCH_EVENT), sekwencje ANSI i kody klawiszy
+    # (windows_console.py, '\\C-'), puste znaki i litery trybów
+    # (historical_reader: '', 'f', 'r'; main: '').
+    # ============================================================
+
+    # --- Lib/_pyrepl/keymap.py ---
+    '\\C- followed by invalid key': 'po \\C- następuje nieprawidłowy klawisz',
+
+    # --- Lib/_pyrepl/main.py ---
+    'Windows 10 TH2 or later required': 'wymagany Windows 10 TH2 lub nowszy',
+
+    # --- Lib/_pyrepl/readline.py ---
+    'embedded null character': 'wpleciony znak null',
+
+    # --- Lib/_pyrepl/terminfo.py ---
+    'NUL character found in `terminal_name`':
+        'w `terminal_name` znaleziono znak NUL',
+    '`terminal_name` cannot be empty': '`terminal_name` nie może być pusty',
+    '`terminal_name` cannot contain path separators':
+        '`terminal_name` nie może zawierać separatorów ścieżek',
+    '`terminal_name` must be a string': '`terminal_name` musi być tekstem',
+
+    # --- Lib/_pyrepl/unix_console.py ---
+    'insufficient terminal (horizontal)': 'terminal zbyt mały (poziomo)',
+    'insufficient terminal (vertical)': 'terminal zbyt mały (pionowo)',
+
+    # --- Lib/_pyrepl/windows_console.py ---
+    'No repaint support': 'Brak obsługi odświeżania',
+    'Windows only': 'Tylko Windows',
+    'push_char not supported on Windows': 'push_char nie jest obsługiwany na Windows',
+
+    # --- Lib/concurrent/futures/_base.py ---
+    'Future in unexpected state': 'Future w nieoczekiwanym stanie',
+    'buffersize must be None or > 0': 'buffersize musi być None albo > 0',
+    'buffersize must be an integer or None':
+        'buffersize musi być liczbą całkowitą albo None',
+
+    # --- Lib/concurrent/futures/interpreter.py ---
+    'scripts not supported': 'skrypty nie są obsługiwane',
+
+    # --- Lib/concurrent/futures/process.py (i thread.py — te same komunikaty) ---
+    'cannot schedule new futures after interpreter shutdown':
+        'nie można planować nowych futures po zamknięciu interpretera',
+    'cannot schedule new futures after shutdown':
+        'nie można planować nowych futures po zamknięciu',
+    'chunksize must be >= 1.': 'chunksize musi wynosić co najmniej 1.',
+    "max_tasks_per_child is incompatible with the 'fork' multiprocessing start method; supply a different mp_context.":
+        "max_tasks_per_child jest niekompatybilne z metodą startu 'fork' w multiprocessing; podaj inny mp_context.",
+    'max_tasks_per_child must be >= 1': 'max_tasks_per_child musi wynosić co najmniej 1',
+    'max_tasks_per_child must be an integer':
+        'max_tasks_per_child musi być liczbą całkowitą',
+    'max_workers must be greater than 0': 'max_workers musi być większe od 0',
+    'operation on closed _ThreadWakeup': 'operacja na zamkniętym _ThreadWakeup',
+
+    # --- Lib/concurrent/interpreters/_crossinterp.py ---
+    'already used': 'już użyty',
+    "item's original interpreter destroyed":
+        'oryginalny interpreter elementu został zniszczony',
+
+    # --- Lib/concurrent/interpreters/_queues.py ---
+    'timeout value must be non-negative': 'wartość timeout musi być nieujemna',
+
+    # --- Lib/inspect.py ---
+    'Annotations are not currently supported':
+        'Adnotacje nie są obecnie obsługiwane',
+    "__dict__ is special, don't want the proxy":
+        '__dict__ jest specjalny, nie chcemy proxy',
+    'could not find code object': 'nie udało się znaleźć obiektu kodu',
+    'could not find function definition':
+        'nie udało się znaleźć definicji funkcji',
+    'could not get source code': 'nie udało się pobrać kodu źródłowego',
+    'invalid argument type': 'nieprawidłowy typ argumentu',
+    'invalid method signature': 'nieprawidłowa sygnatura metody',
+    'lineno is out of bounds': 'lineno poza zakresem',
+    'name is a required attribute for Parameter':
+        'name jest wymaganym atrybutem dla Parameter',
+    'source code not available': 'kod źródłowy niedostępny',
+    'too many positional arguments': 'za dużo argumentów pozycyjnych',
+    'unsupported callable': 'nieobsługiwany wywoływalny',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).
