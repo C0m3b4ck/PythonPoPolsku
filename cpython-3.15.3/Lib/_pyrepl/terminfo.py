@@ -380,7 +380,7 @@ class TermInfo:
             number_size = 4
         else:
             raise BłądWartości(
-                f"TermInfo file for {terminal_name!r} uses unknown magic"
+                f"Plik TermInfo dla {terminal_name!r} używa nieznanej magii"
             )
 
         # Skip data than PyREPL doesn't need:
@@ -433,7 +433,7 @@ class TermInfo:
         """Get terminal capability string by name.
         """
         if not jest_instancją(cap, tekst):
-            raise BłądTypu(f"`cap` must be a string, not {rodzaj(cap)}")
+            raise BłądTypu(f"`cap` musi być tekstem, nie {rodzaj(cap)}")
 
         return self._capabilities.get(cap)
 
@@ -453,7 +453,7 @@ def tparm(cap_bytes: bajty, *params: int) -> bajty:
     - %p[1-9]%{n}%+%d (parameter plus constant)
     """
     if not jest_instancją(cap_bytes, bajty):
-        raise BłądTypu(f"`cap` must be bytes, not {rodzaj(cap_bytes)}")
+        raise BłądTypu(f"`cap` musi być bajtami, nie {rodzaj(cap_bytes)}")
 
     result = cap_bytes
 

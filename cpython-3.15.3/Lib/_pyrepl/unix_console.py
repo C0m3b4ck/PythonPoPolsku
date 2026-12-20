@@ -222,7 +222,7 @@ class UnixConsole(Console):
         try:
             self.__input_fd_set(tcgetattr(self.input_fd), ignore=zbiór_stały())
         except _error as e:
-            raise BłądWykonania(f"termios failure ({e.args[1]})")
+            raise BłądWykonania(f"awaria termios ({e.args[1]})")
 
         @overload
         def _my_getstr(
@@ -236,7 +236,7 @@ class UnixConsole(Console):
             r = self.terminfo.get(cap)
             if not optional and r is None:
                 raise InvalidTerminal(
-                    f"terminal doesn't have the required {cap} capability"
+                    f"terminal nie ma wymaganej możliwości {cap}"
                 )
             return r
 

@@ -128,24 +128,24 @@ def _parse_single_key_sequence(key: tekst, s: liczba_całkowita) -> krotka[lista
             elif c == "c":
                 if key[s + 2] != "-":
                     raise KeySpecError(
-                        "\\C must be followed by `-' (char %d of %s)"
+                        "Po \\C musi wystąpić `-' (znak %d z %s)"
                         % (s + 2, reprezentacja(key))
                     )
                 if ctrl:
                     raise KeySpecError(
-                        "doubled \\C- (char %d of %s)" % (s + 1, reprezentacja(key))
+                        "zduplikowane \\C- (znak %d z %s)" % (s + 1, reprezentacja(key))
                     )
                 ctrl = 1
                 s += 3
             elif c == "m":
                 if key[s + 2] != "-":
                     raise KeySpecError(
-                        "\\M must be followed by `-' (char %d of %s)"
+                        "Po \\M musi wystąpić `-' (znak %d z %s)"
                         % (s + 2, reprezentacja(key))
                     )
                 if meta:
                     raise KeySpecError(
-                        "doubled \\M- (char %d of %s)" % (s + 1, reprezentacja(key))
+                        "zduplikowane \\M- (znak %d z %s)" % (s + 1, reprezentacja(key))
                     )
                 meta = 1
                 s += 3
@@ -161,20 +161,20 @@ def _parse_single_key_sequence(key: tekst, s: liczba_całkowita) -> krotka[lista
                 t = key.find(">", s)
                 if t == -1:
                     raise KeySpecError(
-                        "unterminated \\< starting at char %d of %s"
+                        "niezamknięte \\< począwszy od znaku %d z %s"
                         % (s + 1, reprezentacja(key))
                     )
                 ret = key[s + 2 : t].lower()
                 if ret not in _keynames:
                     raise KeySpecError(
-                        "unrecognised keyname `%s' at char %d of %s"
+                        "nerozpoznana nazwa klawisza `%s' na znaku %d z %s"
                         % (ret, s + 2, reprezentacja(key))
                     )
                 ret = _keynames[ret]
                 s = t + 1
             else:
                 raise KeySpecError(
-                    "unknown backslash escape %s at char %d of %s"
+                    "nieznana sekwencja ucieczki %s na znaku %d z %s"
                     % (reprezentacja(c), s + 2, reprezentacja(key))
                 )
         else:
@@ -205,7 +205,7 @@ def compile_keymap(keymap, empty=b""):
     for key, value in r.items():
         if empty in value:
             if długość(value) != 1:
-                raise KeySpecError("key definitions for %s clash" % (value.values(),))
+                raise KeySpecError("definicje klawiszy dla %s kolidują" % (value.values(),))
             else:
                 r[key] = value[empty]
         else:

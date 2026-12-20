@@ -1062,16 +1062,14 @@ class BooleanOptionalAction(Action):
             if długość(option_string) > 2 and option_string[0] == option_string[1]:
                 # two-dash long option: '--foo' -> '--no-foo'
                 if option_string.startswith('no-', 2):
-                    raise BłądWartości(f'invalid option name {option_string!r} '
-                                     f'for BooleanOptionalAction')
+                    raise BłądWartości(f'nieprawidłowa nazwa opcji {option_string!r} dla BooleanOptionalAction')
                 option_string = option_string[:2] + 'no-' + option_string[2:]
                 _option_strings.append(option_string)
                 neg_option_strings.append(option_string)
             elif długość(option_string) > 2 and option_string[0] != option_string[1]:
                 # single-dash long option: '-foo' -> '-nofoo'
                 if option_string.startswith('no', 1):
-                    raise BłądWartości(f'invalid option name {option_string!r} '
-                                     f'for BooleanOptionalAction')
+                    raise BłądWartości(f'nieprawidłowa nazwa opcji {option_string!r} dla BooleanOptionalAction')
                 option_string = option_string[:1] + 'no' + option_string[1:]
                 _option_strings.append(option_string)
                 neg_option_strings.append(option_string)
@@ -1112,7 +1110,7 @@ class _StoreAction(Action):
         if nargs == 0:
             raise BłądWartości('nargs dla akcji store musi być != 0; jeśli nie masz nic do zapamiętania, bardziej odpowiednie mogą być akcje store true albo store const')
         if const is not None and nargs != OPTIONAL:
-            raise BłądWartości('nargs must be %r to supply const' % OPTIONAL)
+            raise BłądWartości('nargs musi być równy %r, aby podać const' % OPTIONAL)
         nadklasa(_StoreAction, self).__init__(
             option_strings=option_strings,
             dest=dest,
@@ -1210,7 +1208,7 @@ class _AppendAction(Action):
         if nargs == 0:
             raise BłądWartości('nargs dla akcji append musi być != 0; jeśli łańcuchy argumentów nie dostarczają wartości do dodania, bardziej odpowiednia może być akcja append const')
         if const is not None and nargs != OPTIONAL:
-            raise BłądWartości('nargs must be %r to supply const' % OPTIONAL)
+            raise BłądWartości('nargs musi być równy %r, aby podać const' % OPTIONAL)
         nadklasa(_AppendAction, self).__init__(
             option_strings=option_strings,
             dest=dest,
@@ -1384,10 +1382,10 @@ class _SubParsersAction(Action):
         aliases = kwargs.pop('aliases', ())
 
         if name in self._name_parser_map:
-            raise BłądWartości(f'conflicting subparser: {name}')
+            raise BłądWartości(f'kolidujący subparser: {name}')
         for alias in aliases:
             if alias in self._name_parser_map:
-                raise BłądWartości(f'conflicting subparser alias: {alias}')
+                raise BłądWartości(f'kolidujący alias subparsera: {alias}')
 
         # create a pseudo-action to hold the choice help
         if 'help' in kwargs:
@@ -1663,22 +1661,21 @@ class _ActionsContainer(obiekt):
         action_name = kwargs.get('action')
         action_class = self._pop_action_class(kwargs)
         if not wywoływalny(action_class):
-            raise BłądWartości(f'unknown action {action_class!r}')
+            raise BłądWartości(f'nieznana akcja {action_class!r}')
         action = action_class(**kwargs)
 
         # raise an error if action for positional argument does not
         # consume arguments
         if not action.option_strings and action.nargs == 0:
-            raise BłądWartości(f'action {action_name!r} is not valid for positional arguments')
+            raise BłądWartości(f'action {action_name!r} jest nieprawidłowa dla argumentów pozycyjnych')
 
         # raise an error if the action type is not callable
         type_func = self._registry_get('type', action.type, action.type)
         if not wywoływalny(type_func):
-            raise BłądTypu(f'{type_func!r} is not callable')
+            raise BłądTypu(f'{type_func!r} nie jest wywoływalny')
 
         if type_func is FileType:
-            raise BłądTypu(f'{type_func!r} is a FileType class object, '
-                            f'instance of it must be passed')
+            raise BłądTypu(f'{type_func!r} to obiekt klasy FileType, musi być przekazana jego instancja')
 
         # raise an error if the metavar does not match the type
         if ma_atrybut(self, "_get_validation_formatter"):
@@ -1794,8 +1791,7 @@ class _ActionsContainer(obiekt):
             # error on strings that don't start with an appropriate prefix
             if option_string[0] not in self.prefix_chars:
                 raise BłądWartości(
-                    f'invalid option string {option_string!r}: '
-                    f'must start with a character {self.prefix_chars!r}')
+                    f'nieprawidłowy ciąg opcji {option_string!r}: musi zaczynać się od znaku {self.prefix_chars!r}')
             option_strings.append(option_string)
 
         # infer destination, '--foo-bar' -> 'foo_bar' and '-x' -> 'x'
@@ -2726,8 +2722,7 @@ class ArgumentParser(_AttributeHolder, _ActionsContainer):
         a = [action for action in positionals
              if action.nargs in [PARSER, REMAINDER]]
         if a:
-            raise BłądTypu('parse_intermixed_args: positional arg'
-                            ' with nargs=%s'%a[0].nargs)
+            raise BłądTypu('parse_intermixed_args: argument pozycyjny z nargs=%s'%a[0].nargs)
 
         return self._parse_known_args2(args, namespace, intermixed=True)
 
@@ -2785,7 +2780,7 @@ class ArgumentParser(_AttributeHolder, _ActionsContainer):
     def _get_value(self, action, arg_string):
         type_func = self._registry_get('type', action.type, action.type)
         if not wywoływalny(type_func):
-            raise BłądTypu(f'{type_func!r} is not callable')
+            raise BłądTypu(f'{type_func!r} nie jest wywoływalny')
 
         # convert the value to the appropriate type
         try:

@@ -511,7 +511,7 @@ class _ReadlineWrapper:
         if 0 <= index < długość(history):
             del history[index]
         else:
-            raise BłądWartości("No history item at position %d" % index)
+            raise BłądWartości("Brak elementu historii na pozycji %d" % index)
             # like readline.c
 
     def replace_history_item(self, index: liczba_całkowita, line: tekst) -> None:
@@ -519,7 +519,7 @@ class _ReadlineWrapper:
         if 0 <= index < długość(history):
             history[index] = self._histline(line)
         else:
-            raise BłądWartości("No history item at position %d" % index)
+            raise BłądWartości("Brak elementu historii na pozycji %d" % index)
             # like readline.c
 
     def add_history(self, line: tekst) -> None:
@@ -591,7 +591,7 @@ def _make_stub(_name: tekst, _ret: obiekt) -> None:
     def stub(*args: object, **kwds: object) -> None:
         import warnings
 
-        warnings.warn("readline.%s() not implemented" % _name, stacklevel=2)
+        warnings.warn("readline.%s() nie jest zaimplementowane" % _name, stacklevel=2)
 
     stub.__name__ = _name
     zmienne_globalne()[_name] = stub

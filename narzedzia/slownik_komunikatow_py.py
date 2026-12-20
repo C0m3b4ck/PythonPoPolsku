@@ -2906,6 +2906,62 @@ SZABLONY = {
     'unconverted data remains: %s': 'pozostały nieprzekonwertowane dane: %s',
     # %: _threading_local.py
     "%r object attribute '__dict__' is read-only": "Atrybut '__dict__' obiektu %r jest tylko do odczytu",
+
+    # --- Fala 3: _pyrepl, annotationlib, argparse, ast ---
+    # POMINIĘTE: argparse.py __getattr__ (już przetłumaczony w fala 2 globalnie);
+    #            ast.py dump() — treść "malformed node or string" jest w zmiennej `msg`
+    #            ( spoza ekstrakcji), a uchwyt `f': {node!r}'` nie ma przekładalnych słów.
+    # %: ast.py
+    "%r can't have docstrings": "%r nie może mieć docstringów",
+    'expected AST, got %r': 'oczekiwano AST, otrzymano %r',
+    # f-string: ast.py
+    'f"Unsupported major version: {major}"': 'f"Nieobsługiwana wersja główna: {major}"',
+    # %: _pyrepl/readline.py
+    'No history item at position %d': 'Brak elementu historii na pozycji %d',
+    'readline.%s() not implemented': 'readline.%s() nie jest zaimplementowane',
+    # %: _pyrepl/keymap.py
+    "\\C must be followed by `-' (char %d of %s)": "Po \\C musi wystąpić `-' (znak %d z %s)",
+    "\\M must be followed by `-' (char %d of %s)": "Po \\M musi wystąpić `-' (znak %d z %s)",
+    'doubled \\C- (char %d of %s)': 'zduplikowane \\C- (znak %d z %s)',
+    'doubled \\M- (char %d of %s)': 'zduplikowane \\M- (znak %d z %s)',
+    'key definitions for %s clash': 'definicje klawiszy dla %s kolidują',
+    'unknown backslash escape %s at char %d of %s': 'nieznana sekwencja ucieczki %s na znaku %d z %s',
+    "unrecognised keyname `%s' at char %d of %s": "nerozpoznana nazwa klawisza `%s' na znaku %d z %s",
+    'unterminated \\< starting at char %d of %s': 'niezamknięte \\< począwszy od znaku %d z %s',
+    # f-string: _pyrepl/windows_console.py
+    'f"Bad cursor position {x}, {y}"': 'f"Zła pozycja kursora {x}, {y}"',
+    # f-string: _pyrepl/terminfo.py
+    'f"TermInfo file for {terminal_name!r} uses unknown magic"': 'f"Plik TermInfo dla {terminal_name!r} używa nieznanej magii"',
+    'f"`cap` must be a string, not {rodzaj(cap)}"': 'f"`cap` musi być tekstem, nie {rodzaj(cap)}"',
+    'f"`cap` must be bytes, not {rodzaj(cap_bytes)}"': 'f"`cap` musi być bajtami, nie {rodzaj(cap_bytes)}"',
+    # f-string: _pyrepl/simple_interact.py
+    'f"failed to open the history file for writing: {e}"': 'f"nie udało się otworzyć pliku historii do zapisu: {e}"',
+    # f-string: _pyrepl/unix_console.py
+    'f"terminal doesn\'t have the required {cap} capability"': 'f"terminal nie ma wymaganej możliwości {cap}"',
+    'f"termios failure ({e.args[1]})"': 'f"awaria termios ({e.args[1]})"',
+    # f-string: annotationlib.py
+    'f"Forward reference must be a string -- got {arg!r}"': 'f"Odniesienie w przód musi być tekstem -- otrzymano {arg!r}"',
+    'f"Forward reference must be an expression -- got {arg!r}"': 'f"Odniesienie w przód musi być wyrażeniem -- otrzymano {arg!r}"',
+    'f"Invalid format: {format!r}"': 'f"Nieprawidłowy format: {format!r}"',
+    'f"Unsupported format {format!r}"': 'f"Nieobsługiwany format {format!r}"',
+    'f"{obj!r} does not have annotations"': 'f"{obj!r} nie ma adnotacji"',
+    'f"{obj!r}.__annotate__ returned a non-dict"': 'f"{obj!r}.__annotate__ zwrócił obiekt inny niż słownik"',
+    'f"{obj!r}.__annotations__ is neither a dict nor None"': 'f"{obj!r}.__annotations__ nie jest ani słownikiem, ani None"',
+    # f-string: argparse.py
+    "f'action {action_name!r} is not valid for positional arguments'": "f'action {action_name!r} jest nieprawidłowa dla argumentów pozycyjnych'",
+    "f'conflicting subparser alias: {alias}'": "f'kolidujący alias subparsera: {alias}'",
+    "f'conflicting subparser: {name}'": "f'kolidujący subparser: {name}'",
+    "f'invalid option name {option_string!r} '\n                                     f'for BooleanOptionalAction'":
+        "f'nieprawidłowa nazwa opcji {option_string!r} dla BooleanOptionalAction'",
+    "f'invalid option string {option_string!r}: '\n                    f'must start with a character {self.prefix_chars!r}'":
+        "f'nieprawidłowy ciąg opcji {option_string!r}: musi zaczynać się od znaku {self.prefix_chars!r}'",
+    "f'unknown action {action_class!r}'": "f'nieznana akcja {action_class!r}'",
+    "f'{type_func!r} is a FileType class object, '\n                            f'instance of it must be passed'":
+        "f'{type_func!r} to obiekt klasy FileType, musi być przekazana jego instancja'",
+    "f'{type_func!r} is not callable'": "f'{type_func!r} nie jest wywoływalny'",
+    # %: argparse.py
+    'nargs must be %r to supply const': 'nargs musi być równy %r, aby podać const',
+    'parse_intermixed_args: positional arg with nargs=%s': 'parse_intermixed_args: argument pozycyjny z nargs=%s',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

@@ -157,7 +157,7 @@ def run_multiline_interactive_console(
             try:
                 append_history_file()
             except (NieZnalezionoPliku, BłądUprawnień, BłądSystemuOperacyjnego) as e:
-                warnings.warn(f"failed to open the history file for writing: {e}")
+                warnings.warn(f"nie udało się otworzyć pliku historii do zapisu: {e}")
 
             input_n += 1
         except PrzerwanieKlawiatury:

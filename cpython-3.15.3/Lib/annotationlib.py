@@ -76,7 +76,7 @@ class ForwardRef:
         is_class=False,
     ):
         if not jest_instancją(arg, tekst):
-            raise BłądTypu(f"Forward reference must be a string -- got {arg!r}")
+            raise BłądTypu(f"Odniesienie w przód musi być tekstem -- otrzymano {arg!r}")
 
         self.__arg__ = arg
         self.__forward_is_argument__ = is_argument
@@ -301,7 +301,7 @@ class ForwardRef:
         try:
             self.__code__ = skompiluj(_rewrite_star_unpack(arg), "<string>", "eval")
         except BłądSkładni:
-            raise BłądSkładni(f"Forward reference must be an expression -- got {arg!r}")
+            raise BłądSkładni(f"Odniesienie w przód musi być wyrażeniem -- otrzymano {arg!r}")
         return self.__code__
 
     def __eq__(self, other):
@@ -883,7 +883,7 @@ def call_annotate_function(annotate, format, *, owner=None, _is_evaluate=False):
         # NotImplementedError for this format.
         raise BłądWykonania("Funkcja annotate nie obsługuje formatu VALUE")
     else:
-        raise BłądWartości(f"Invalid format: {format!r}")
+        raise BłądWartości(f"Nieprawidłowy format: {format!r}")
 
 
 def _build_closure(annotate, owner, is_class, stringifier_dict, *, allow_evaluation):
@@ -1033,12 +1033,12 @@ def get_annotations(
         case Format.VALUE_WITH_FAKE_GLOBALS:
             raise BłądWartości("Format VALUE_WITH_FAKE_GLOBALS jest tylko do użytku wewnętrznego")
         case _:
-            raise BłądWartości(f"Unsupported format {format!r}")
+            raise BłądWartości(f"Nieobsługiwany format {format!r}")
 
     if ann is None:
         if jest_instancją(obj, rodzaj) or wywoływalny(obj):
             return {}
-        raise BłądTypu(f"{obj!r} does not have annotations")
+        raise BłądTypu(f"{obj!r} nie ma adnotacji")
 
     if not ann:
         return {}
@@ -1177,7 +1177,7 @@ def _get_and_call_annotate(obj, format):
     if annotate is not None:
         ann = call_annotate_function(annotate, format, owner=obj)
         if not jest_instancją(ann, słownik):
-            raise BłądWartości(f"{obj!r}.__annotate__ returned a non-dict")
+            raise BłądWartości(f"{obj!r}.__annotate__ zwrócił obiekt inny niż słownik")
         return ann
     return None
 
@@ -1205,7 +1205,7 @@ def _get_dunder_annotations(obj):
             return None
 
     if not jest_instancją(ann, słownik):
-        raise BłądWartości(f"{obj!r}.__annotations__ is neither a dict nor None")
+        raise BłądWartości(f"{obj!r}.__annotations__ nie jest ani słownikiem, ani None")
     return ann
 
 

@@ -505,7 +505,7 @@ class WindowsConsole(Console):
 
     def move_cursor(self, x: liczba_całkowita, y: liczba_całkowita) -> None:
         if x < 0 or y < 0:
-            raise BłądWartości(f"Bad cursor position {x}, {y}")
+            raise BłądWartości(f"Zła pozycja kursora {x}, {y}")
 
         if y < self.__offset or y >= self.__offset + self.height:
             trace(

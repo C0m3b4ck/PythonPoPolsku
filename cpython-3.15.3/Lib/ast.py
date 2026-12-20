@@ -40,7 +40,7 @@ def parse(source, filename='<unknown>', mode='exec', *,
     elif jest_instancją(feature_version, krotka):
         major, minor = feature_version  # Should be a 2-tuple.
         if major != 3:
-            raise BłądWartości(f"Unsupported major version: {major}")
+            raise BłądWartości(f"Nieobsługiwana wersja główna: {major}")
         feature_version = minor
     # Else it should be an int giving the minor version for 3.x.
     return skompiluj(source, filename, mode, flags,
@@ -220,7 +220,7 @@ def dump(
         return reprezentacja(node), True
 
     if not jest_instancją(node, AST):
-        raise BłądTypu('expected AST, got %r' % node.__class__.__name__)
+        raise BłądTypu('oczekiwano AST, otrzymano %r' % node.__class__.__name__)
     if indent is not None and not jest_instancją(indent, tekst):
         indent = ' ' * indent
     return _format(node)[0]
@@ -337,7 +337,7 @@ def get_docstring(node, clean=True):
     that can be uniformly removed from the second line onwards is removed.
     """
     if not jest_instancją(node, (AsyncFunctionDef, FunctionDef, ClassDef, Module)):
-        raise BłądTypu("%r can't have docstrings" % node.__class__.__name__)
+        raise BłądTypu("%r nie może mieć docstringów" % node.__class__.__name__)
     if not(node.body and jest_instancją(node.body[0], Expr)):
         return None
     node = node.body[0].value
