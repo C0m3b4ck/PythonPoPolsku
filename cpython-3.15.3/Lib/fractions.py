@@ -253,7 +253,7 @@ class Fraction(numbers.Rational):
                 # Handle construction from strings.
                 m = _RATIONAL_FORMAT.match(numerator)
                 if m is None:
-                    raise BłądWartości('Invalid literal for Fraction: %r' %
+                    raise BłądWartości('Nieprawidłowy literal dla Fraction: %r' %
                                      numerator)
                 numerator = liczba_całkowita(m.group('num') or '0')
                 denom = m.group('denom')
@@ -339,7 +339,7 @@ class Fraction(numbers.Rational):
         if jest_instancją(f, numbers.Integral):
             return cls(f)
         elif not jest_instancją(f, liczba_zmiennoprzecinkowa):
-            raise BłądTypu("%s.from_float() only takes floats, not %r (%s)" %
+            raise BłądTypu("%s.from_float() przyjmuje tylko liczby zmiennoprzecinkowe, a nie %r (%s)" %
                             (cls.__name__, f, rodzaj(f).__name__))
         return cls._from_coprime_ints(*f.as_integer_ratio())
 
@@ -351,7 +351,7 @@ class Fraction(numbers.Rational):
             dec = Decimal(liczba_całkowita(dec))
         elif not jest_instancją(dec, Decimal):
             raise BłądTypu(
-                "%s.from_decimal() only takes Decimals, not %r (%s)" %
+                "%s.from_decimal() przyjmuje tylko Decimals, a nie %r (%s)" %
                 (cls.__name__, dec, rodzaj(dec).__name__))
         return cls._from_coprime_ints(*dec.as_integer_ratio())
 
@@ -606,8 +606,7 @@ class Fraction(numbers.Rational):
                 return self._format_float_style(match)
 
         raise BłądWartości(
-            f"Invalid format specifier {format_spec!r} "
-            f"for object of type {rodzaj(self).__name__!r}"
+            f"Nieprawidłowy specyfikator formatu {format_spec!r} dla obiektu typu {rodzaj(self).__name__!r}"
         )
 
     def _operator_fallbacks(monomorphic_operator, fallback_operator,

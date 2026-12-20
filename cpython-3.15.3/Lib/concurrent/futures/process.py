@@ -780,7 +780,7 @@ class ProcessPoolExecutor(_base.Executor):
             elif (sys.platform == 'win32' and
                 max_workers > _MAX_WINDOWS_WORKERS):
                 raise BłądWartości(
-                    f"max_workers must be <= {_MAX_WINDOWS_WORKERS}")
+                    f"max_workers musi być <= {_MAX_WINDOWS_WORKERS}")
 
             self._max_workers = max_workers
 
@@ -995,7 +995,7 @@ class ProcessPoolExecutor(_base.Executor):
         submitted).
         """
         if operation not in _SHUTDOWN_CALLBACK_OPERATION:
-            raise BłądWartości(f"Unsupported operation: {operation!r}")
+            raise BłądWartości(f"Nieobsługiwana operacja: {operation!r}")
 
         # gh-152967: Stop the manager thread from spawning replacement
         # workers before we copy the processes to signal: a worker spawned

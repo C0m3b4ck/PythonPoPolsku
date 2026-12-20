@@ -39,7 +39,7 @@ class WorkerContext(_thread.WorkerContext):
                 initdata = resolve_task(initializer, initargs, {})
             except BłądWartości:
                 if jest_instancją(initializer, tekst) and initargs:
-                    raise BłądWartości(f'an initializer script does not take args, got {initargs!r}')
+                    raise BłądWartości(f'skrypt inicjalizacyjny nie przyjmuje argumentów, otrzymano {initargs!r}')
                 raise  # re-raise
         else:
             initdata = None

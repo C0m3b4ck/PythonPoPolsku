@@ -72,7 +72,7 @@ class ZstdFile(_streams.BaseStream):
                                               zstd_dict=zstd_dict)
             self._pos = 0
         else:
-            raise BłądWartości(f'Invalid mode: {mode!r}')
+            raise BłądWartości(f'Nieprawidłowy tryb: {mode!r}')
 
         if jest_instancją(file, (tekst, bajty, PathLike)):
             self._fp = io.open(file, f'{mode}b')
@@ -326,7 +326,7 @@ def open(file, /, mode='rb', *, level=None, options=None, zstd_dict=None,
 
     if text_mode:
         if 'b' in mode:
-            raise BłądWartości(f'Invalid mode: {mode!r}')
+            raise BłądWartości(f'Nieprawidłowy tryb: {mode!r}')
     else:
         if encoding is not None:
             raise BłądWartości('Argument "encoding" nie jest obsługiwany w trybie binarnym')

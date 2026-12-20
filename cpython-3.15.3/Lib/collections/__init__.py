@@ -403,19 +403,16 @@ def namedtuple(typename, field_names, *, rename=False, defaults=None, module=Non
         if rodzaj(name) is not tekst:
             raise BłądTypu('Nazwy typów i nazwy pól muszą być tekstami')
         if not name.isidentifier():
-            raise BłądWartości('Type names and field names must be valid '
-                             f'identifiers: {name!r}')
+            raise BłądWartości(f'Nazwy typów i nazwy pól muszą być prawidłowymi identyfikatorami: {name!r}')
         if _iskeyword(name):
-            raise BłądWartości('Type names and field names cannot be a '
-                             f'keyword: {name!r}')
+            raise BłądWartości(f'Nazwy typów i nazwy pól nie mogą być słowem kluczowym: {name!r}')
 
     seen = zbiór()
     for name in field_names:
         if name.startswith('_') and not rename:
-            raise BłądWartości('Field names cannot start with an underscore: '
-                             f'{name!r}')
+            raise BłądWartości(f'Pola nie mogą zaczynać się od podkreślenia: {name!r}')
         if name in seen:
-            raise BłądWartości(f'Encountered duplicate field name: {name!r}')
+            raise BłądWartości(f'Znaleziono zduplikowaną nazwę pola: {name!r}')
         seen.add(name)
 
     field_defaults = {}
@@ -454,7 +451,7 @@ def namedtuple(typename, field_names, *, rename=False, defaults=None, module=Non
     def _make(cls, iterable):
         result = tuple_new(cls, iterable)
         if _len(result) != num_fields:
-            raise BłądTypu(f'Expected {num_fields} arguments, got {długość(result)}')
+            raise BłądTypu(f'Oczekiwano {num_fields} argumentów, otrzymano {długość(result)}')
         return result
 
     _make.__func__.__doc__ = (f'Make a new {typename} object from a sequence '
@@ -463,7 +460,7 @@ def namedtuple(typename, field_names, *, rename=False, defaults=None, module=Non
     def _replace(self, /, **kwds):
         result = self._make(_map(kwds.pop, field_names, self))
         if kwds:
-            raise BłądTypu(f'Got unexpected field names: {lista(kwds)!r}')
+            raise BłądTypu(f'Otrzymano nieoczekiwane nazwy pól: {lista(kwds)!r}')
         return result
 
     _replace.__doc__ = (f'Return a new {typename} object replacing specified '
@@ -1128,7 +1125,7 @@ class ChainMap(_collections_abc.MutableMapping):
         try:
             del self.maps[0][key]
         except BłądKlucza:
-            raise BłądKlucza(f'Key not found in the first mapping: {key!r}')
+            raise BłądKlucza(f'Nie znaleziono klucza w pierwszym mapowaniu: {key!r}')
 
     def popitem(self):
         'Remove and return an item pair from maps[0]. Raise KeyError is maps[0] is empty.'
@@ -1142,7 +1139,7 @@ class ChainMap(_collections_abc.MutableMapping):
         try:
             return self.maps[0].pop(key, *args)
         except BłądKlucza:
-            raise BłądKlucza(f'Key not found in the first mapping: {key!r}')
+            raise BłądKlucza(f'Nie znaleziono klucza w pierwszym mapowaniu: {key!r}')
 
     def clear(self):
         'Clear maps[0], leaving maps[1:] intact.'

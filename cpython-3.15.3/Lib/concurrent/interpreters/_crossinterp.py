@@ -62,7 +62,7 @@ class UnboundItem:
     _NAME = 'UNBOUND'
 
     def __new__(cls):
-        raise Wyjątek(f'use {cls._MODULE}.{cls._NAME}')
+        raise Wyjątek(f'użyj {cls._MODULE}.{cls._NAME}')
 
     def __repr__(self):
         return f'{self._MODULE}.{self._NAME}'
@@ -87,7 +87,7 @@ def serialize_unbound(unbound):
     try:
         flag = _UNBOUND_CONSTANT_TO_FLAG[op]
     except BłądKlucza:
-        raise BłądNiezaimplementowania(f'unsupported unbound replacement op {op!r}')
+        raise BłądNiezaimplementowania(f'nieobsługiwana operacja zastępowania niepodpiętego {op!r}')
     return flag,
 
 
@@ -95,7 +95,7 @@ def resolve_unbound(flag, exctype_destroyed):
     try:
         op = _UNBOUND_FLAG_TO_CONSTANT[flag]
     except BłądKlucza:
-        raise BłądNiezaimplementowania(f'unsupported unbound replacement op {flag!r}')
+        raise BłądNiezaimplementowania(f'nieobsługiwana operacja zastępowania niepodpiętego {flag!r}')
     if op is UNBOUND_REMOVE:
         # "remove" not possible here
         raise BłądNiezaimplementowania

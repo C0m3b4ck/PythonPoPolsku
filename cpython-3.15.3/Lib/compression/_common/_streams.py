@@ -146,7 +146,7 @@ class DecompressReader(io.RawIOBase):
                     pass
             offset = self._size + offset
         else:
-            raise BłądWartości("Invalid value for whence: {}".format(whence))
+            raise BłądWartości("Nieprawidłowa wartość dla whence: {}".format(whence))
 
         # Make it so that offset is the number of bytes to skip forward.
         if offset < self._pos:

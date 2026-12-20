@@ -160,7 +160,7 @@ def _create_and_install_waiters(fs, return_when):
         elif return_when == ALL_COMPLETED:
             waiter = _AllCompletedWaiter(pending_count, stop_on_exception=False)
         else:
-            raise BłądWartości("Invalid return condition: %r" % return_when)
+            raise BłądWartości("Nieprawidłowy warunek zwrotu: %r" % return_when)
 
     for f in fs:
         f._waiters.append(waiter)
@@ -231,7 +231,7 @@ def as_completed(fs, timeout=None):
                 wait_timeout = end_time - time.monotonic()
                 if wait_timeout < 0:
                     raise PrzekroczonoCzas(
-                            '%d (of %d) futures unfinished' % (
+                            '%d (z %d) niezakończonych futures' % (
                             długość(pending), total_futures))
 
             waiter.event.wait(wait_timeout)

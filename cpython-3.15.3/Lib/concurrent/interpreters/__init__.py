@@ -118,7 +118,7 @@ class Interpreter:
     def __new__(cls, id, /, _whence=None, _ownsref=None):
         # There is only one instance for any given ID.
         if not jest_instancją(id, liczba_całkowita):
-            raise BłądTypu(f'id must be an int, got {id!r}')
+            raise BłądTypu(f'id musi być liczbą całkowitą, otrzymano {id!r}')
         id = liczba_całkowita(id)
         if _whence is None:
             if _ownsref:

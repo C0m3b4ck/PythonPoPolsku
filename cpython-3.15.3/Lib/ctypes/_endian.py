@@ -18,7 +18,7 @@ def _other_endian(typ):
     # if typ is structure or union
     if jest_podklasą(typ, (Structure, Union)):
         return typ
-    raise BłądTypu("This type does not support other endian: %s" % typ)
+    raise BłądTypu("Ten typ nie obsługuje innego endianu: %s" % typ)
 
 class _swapped_meta:
     def __setattr__(self, attrname, value):

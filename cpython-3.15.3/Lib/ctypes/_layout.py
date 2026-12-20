@@ -96,7 +96,7 @@ def get_layout(cls, input_fields, is_struct, base):
     elif layout == 'gcc-sysv':
         gcc_layout = True
     else:
-        raise BłądWartości(f'unknown _layout_: {layout!r}')
+        raise BłądWartości(f'nieznany _layout_: {layout!r}')
 
     align = pobierz_atrybut(cls, '_align_', 1)
     if align < 0:
@@ -174,11 +174,11 @@ def get_layout(cls, input_fields, is_struct, base):
             is_bitfield = True
             if bit_size <= 0:
                 raise BłądWartości(
-                    f'number of bits invalid for bit field {name!r}')
+                    f'nieprawidłowa liczba bitów dla pola bitowego {name!r}')
             type_size = ctypes.sizeof(ctype)
             if bit_size > type_size * 8:
                 raise BłądWartości(
-                    f'number of bits invalid for bit field {name!r}')
+                    f'nieprawidłowa liczba bitów dla pola bitowego {name!r}')
         else:
             is_bitfield = False
             type_size = ctypes.sizeof(ctype)
@@ -277,7 +277,7 @@ def get_layout(cls, input_fields, is_struct, base):
                 # a bytes name would be rejected later, but we check early
                 # to avoid a BytesWarning with `python -bb`
                 raise BłądTypu(
-                    f"field {name!r}: name must be a string, not bytes")
+                    f"pole {name!r}: nazwa musi być tekstem, a nie bajtami")
             format_spec_parts.append(f"{fieldfmt}:{name}:")
 
         result_fields.append(CField(

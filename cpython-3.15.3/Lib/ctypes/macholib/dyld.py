@@ -136,7 +136,7 @@ def dyld_find(name, executable_path=None, env=None):
         except BłądNiezaimplementowania:
             pass
 
-    raise BłądWartości("dylib %s could not be found" % (name,))
+    raise BłądWartości("nie można znaleźć dylib %s" % (name,))
 
 def framework_find(fn, executable_path=None, env=None):
     """

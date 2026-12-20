@@ -90,7 +90,7 @@ def CFUNCTYPE(restype, *argtypes, **kw):
     if kw.pop("use_last_error", False):
         flags |= _FUNCFLAG_USE_LASTERROR
     if kw:
-        raise BłądWartości("unexpected keyword argument(s) %s" % kw.keys())
+        raise BłądWartości("nieoczekiwane argument(y) nazwane %s" % kw.keys())
 
     try:
         return _c_functype_cache[(restype, argtypes, flags)]
@@ -117,7 +117,7 @@ if _os.name == "nt":
         if kw.pop("use_last_error", False):
             flags |= _FUNCFLAG_USE_LASTERROR
         if kw:
-            raise BłądWartości("unexpected keyword argument(s) %s" % kw.keys())
+            raise BłądWartości("nieoczekiwane argument(y) nazwane %s" % kw.keys())
 
         try:
             return _win_functype_cache[(restype, argtypes, flags)]
@@ -149,7 +149,7 @@ def _check_size(typ, typecode=None):
         typecode = typ._type_
     actual, required = sizeof(typ), calcsize(typecode)
     if actual != required:
-        raise BłądSystemowy("sizeof(%s) wrong: %d instead of %d" % \
+        raise BłądSystemowy("sizeof(%s) nieprawidłowy: %d zamiast %d" % \
                           (typ, actual, required))
 
 class py_object(_SimpleCData):
@@ -670,7 +670,7 @@ if SIZEOF_TIME_T == 8:
 elif SIZEOF_TIME_T == 4:
     c_time_t = c_int32
 else:
-    raise BłądSystemowy(f"Unexpected sizeof(time_t): {SIZEOF_TIME_T=}")
+    raise BłądSystemowy(f"Nieoczekiwany sizeof(time_t): {SIZEOF_TIME_T=}")
 
 _reset_cache()
 

@@ -3196,6 +3196,76 @@ SZABLONY = {
     'unknown tag %r': 'nieznany tag %r',
     # %: dis.py
     "don't know how to disassemble %s objects": "nie wiem, jak rozłożyć obiekty %s na instrukcje",
+    # FALA 6 — ścieżki < ftplib.py (bez email/, encodings/).
+    # Pominięto ast.py, asyncio/futures.py (już polskie, fale 3–4).
+    # Celowo POMINIĘTE (czyste wstawki bez angielszczyzny, nie tłumaczono):
+    #   '{}: {!r}' (concurrent/futures/_base.py), 'Fraction(%s, 0)' (fractions.py).
+    # _ast_unparse.py
+    'f"Unexpected node inside JoinedStr, {node!r}"': 'f"Nieoczekiwany wierzchołek wewnątrz JoinedStr, {node!r}"',
+    # collections/__init__.py
+    "'Field names cannot start with an underscore: '\n                             f'{name!r}'": "f'Pola nie mogą zaczynać się od podkreślenia: {name!r}'",
+    "'Type names and field names cannot be a '\n                             f'keyword: {name!r}'": "f'Nazwy typów i nazwy pól nie mogą być słowem kluczowym: {name!r}'",
+    "'Type names and field names must be valid '\n                             f'identifiers: {name!r}'": "f'Nazwy typów i nazwy pól muszą być prawidłowymi identyfikatorami: {name!r}'",
+    "f'Encountered duplicate field name: {name!r}'": "f'Znaleziono zduplikowaną nazwę pola: {name!r}'",
+    "f'Expected {num_fields} arguments, got {długość(result)}'": "f'Oczekiwano {num_fields} argumentów, otrzymano {długość(result)}'",
+    "f'Got unexpected field names: {lista(kwds)!r}'": "f'Otrzymano nieoczekiwane nazwy pól: {lista(kwds)!r}'",
+    "f'Key not found in the first mapping: {key!r}'": "f'Nie znaleziono klucza w pierwszym mapowaniu: {key!r}'",
+    # compression/_common/_streams.py
+    'Invalid value for whence: {}': 'Nieprawidłowa wartość dla whence: {}',
+    # compression/zstd/__init__.py
+    'f"can\'t set attribute {name!r}"': 'f"nie można ustawić atrybutu {name!r}"',
+    "f'dict_size must be an int object, not {ds_cls!r}.'": "f'dict_size musi być obiektem int, a nie {ds_cls!r}.'",
+    # compression/zstd/_zstdfile.py
+    "f'Invalid mode: {mode!r}'": "f'Nieprawidłowy tryb: {mode!r}'",
+    # concurrent/futures/_base.py
+    '%d (of %d) futures unfinished': '%d (z %d) niezakończonych futures',
+    'Invalid return condition: %r': 'Nieprawidłowy warunek zwrotu: %r',
+    # concurrent/futures/interpreter.py
+    "f'an initializer script does not take args, got {initargs!r}'": "f'skrypt inicjalizacyjny nie przyjmuje argumentów, otrzymano {initargs!r}'",
+    # concurrent/futures/process.py
+    'f"Unsupported operation: {operation!r}"': 'f"Nieobsługiwana operacja: {operation!r}"',
+    'f"max_workers must be <= {_MAX_WINDOWS_WORKERS}"': 'f"max_workers musi być <= {_MAX_WINDOWS_WORKERS}"',
+    # concurrent/interpreters/__init__.py
+    "f'id must be an int, got {id!r}'": "f'id musi być liczbą całkowitą, otrzymano {id!r}'",
+    # concurrent/interpreters/_crossinterp.py
+    "f'unsupported unbound replacement op {flag!r}'": "f'nieobsługiwana operacja zastępowania niepodpiętego {flag!r}'",
+    "f'unsupported unbound replacement op {op!r}'": "f'nieobsługiwana operacja zastępowania niepodpiętego {op!r}'",
+    "f'use {cls._MODULE}.{cls._NAME}'": "f'użyj {cls._MODULE}.{cls._NAME}'",
+    # ctypes/__init__.py
+    'f"Unexpected sizeof(time_t): {SIZEOF_TIME_T=}"': 'f"Nieoczekiwany sizeof(time_t): {SIZEOF_TIME_T=}"',
+    'sizeof(%s) wrong: %d instead of %d': 'sizeof(%s) nieprawidłowy: %d zamiast %d',
+    'unexpected keyword argument(s) %s': 'nieoczekiwane argument(y) nazwane %s',
+    # ctypes/_endian.py
+    'This type does not support other endian: %s': 'Ten typ nie obsługuje innego endianu: %s',
+    # ctypes/_layout.py
+    'f"field {name!r}: name must be a string, not bytes"': 'f"pole {name!r}: nazwa musi być tekstem, a nie bajtami"',
+    "f'number of bits invalid for bit field {name!r}'": "f'nieprawidłowa liczba bitów dla pola bitowego {name!r}'",
+    "f'unknown _layout_: {layout!r}'": "f'nieznany _layout_: {layout!r}'",
+    # ctypes/macholib/dyld.py
+    'dylib %s could not be found': 'nie można znaleźć dylib %s',
+    # ctypes/util.py
+    'f"EnumProcessModules failed: {msg}"': 'f"EnumProcessModules nie powiódł się: {msg}"',
+    # dbm/__init__.py
+    'db type is {0}, but the module is not available': 'typ bazy danych to {0}, ale moduł jest niedostępny',
+    'no dbm clone found; tried %s': 'nie znaleziono klona dbm; próbowano %s',
+    # dbm/sqlite3.py
+    '"Flag must be one of \'r\', \'w\', \'c\', or \'n\', "\n                                 f"not {flag!r}"': 'f"Flaga musi być jedną z: \'r\', \'w\', \'c\' lub \'n\', a nie {flag!r}"',
+    # doctest.py
+    "Can't resolve paths relative to the module %r (it has no __file__)": 'Nie można rozstrzygnąć ścieżek względem modułu %r (nie ma __file__)',
+    'DocTestFinder.find: __test__ keys must be strings: %r': 'DocTestFinder.find: klucze __test__ muszą być tekstami: %r',
+    'DocTestFinder.find: __test__ values must be strings, functions, methods, classes, or modules: %r': 'DocTestFinder.find: wartości __test__ muszą być tekstami, funkcjami, metodami, klasami lub modułami: %r',
+    "DocTestFinder.find: name must be given when obj.__name__ doesn't exist: %r": 'DocTestFinder.find: należy podać name, gdy obj.__name__ nie istnieje: %r',
+    'Expected a module: %r': 'Oczekiwano modułu: %r',
+    'line %r of the docstring for %s has inconsistent leading whitespace: %r': 'wiersz %r docstringa dla %s ma niespójne wiodące białe znaki: %r',
+    'line %r of the docstring for %s lacks blank after %s: %r': 'wiersz %r docstringa dla %s nie ma pustej linii po %s: %r',
+    'line %r of the doctest for %s has an invalid option: %r': 'wiersz %r doctestu dla %s ma nieprawidłową opcję: %r',
+    'line %r of the doctest for %s has an option directive on a line with no example: %r': 'wiersz %r doctestu dla %s ma dyrektywę opcji w wierszu bez przykładu: %r',
+    'testmod: module required; %r': 'testmod: wymagany moduł; %r',
+    # fractions.py
+    '%s.from_decimal() only takes Decimals, not %r (%s)': '%s.from_decimal() przyjmuje tylko Decimals, a nie %r (%s)',
+    '%s.from_float() only takes floats, not %r (%s)': '%s.from_float() przyjmuje tylko liczby zmiennoprzecinkowe, a nie %r (%s)',
+    'Invalid literal for Fraction: %r': 'Nieprawidłowy literal dla Fraction: %r',
+    'f"Invalid format specifier {format_spec!r} "\n            f"for object of type {rodzaj(self).__name__!r}"': 'f"Nieprawidłowy specyfikator formatu {format_spec!r} dla obiektu typu {rodzaj(self).__name__!r}"',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

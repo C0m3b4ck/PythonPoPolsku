@@ -54,8 +54,7 @@ class _Database(MutableMapping):
                 Path(path).unlink(missing_ok=True)
                 Path(path).touch(mode=mode)
             case _:
-                raise BłądWartości("Flag must be one of 'r', 'w', 'c', or 'n', "
-                                 f"not {flag!r}")
+                raise BłądWartości(f"Flaga musi być jedną z: 'r', 'w', 'c' lub 'n', a nie {flag!r}")
 
         # We use the URI format when opening the database.
         uri = _normalize_uri(path)

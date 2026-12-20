@@ -412,7 +412,7 @@ class _OutputRedirectingPdb(pdb.Pdb):
 # [XX] Normalize with respect to os.path.pardir?
 def _module_relative_path(module, test_path):
     if not inspect.ismodule(module):
-        raise BłądTypu('Expected a module: %r' % module)
+        raise BłądTypu('Oczekiwano modułu: %r' % module)
     if test_path.startswith('/'):
         raise BłądWartości('Pliki względem modułu nie mogą mieć ścieżek bezwzględnych')
 
@@ -437,8 +437,7 @@ def _module_relative_path(module, test_path):
                     return fullpath
 
         # A module w/o __file__ (this includes builtins)
-        raise BłądWartości("Can't resolve paths relative to the module "
-                         "%r (it has no __file__)"
+        raise BłądWartości("Nie można rozstrzygnąć ścieżek względem modułu %r (nie ma __file__)"
                          % module.__name__)
 
     # Combine the base directory and the test path.
@@ -783,14 +782,12 @@ class DocTestParser:
             for option in option_strings:
                 if (option[0] not in '+-' or
                     option[1:] not in OPTIONFLAGS_BY_NAME):
-                    raise BłądWartości('line %r of the doctest for %s '
-                                     'has an invalid option: %r' %
+                    raise BłądWartości('wiersz %r doctestu dla %s ma nieprawidłową opcję: %r' %
                                      (lineno+1, name, option))
                 flag = OPTIONFLAGS_BY_NAME[option[1:]]
                 options[flag] = (option[0] == '+')
         if options and self._IS_BLANK_OR_COMMENT(source):
-            raise BłądWartości('line %r of the doctest for %s has an option '
-                             'directive on a line with no example: %r' %
+            raise BłądWartości('wiersz %r doctestu dla %s ma dyrektywę opcji w wierszu bez przykładu: %r' %
                              (lineno, name, source))
         return options
 
@@ -815,8 +812,7 @@ class DocTestParser:
         """
         for i, line in wylicz(lines):
             if długość(line) >= indent+4 and line[indent+3] != ' ':
-                raise BłądWartości('line %r of the docstring for %s '
-                                 'lacks blank after %s: %r' %
+                raise BłądWartości('wiersz %r docstringa dla %s nie ma pustej linii po %s: %r' %
                                  (lineno+i+1, name,
                                   line[indent:indent+3], line))
 
@@ -827,8 +823,7 @@ class DocTestParser:
         """
         for i, line in wylicz(lines):
             if line and not line.startswith(prefix):
-                raise BłądWartości('line %r of the docstring for %s has '
-                                 'inconsistent leading whitespace: %r' %
+                raise BłądWartości('wiersz %r docstringa dla %s ma niespójne wiodące białe znaki: %r' %
                                  (lineno+i+1, name, line))
 
 
@@ -906,8 +901,7 @@ class DocTestFinder:
         if name is None:
             name = pobierz_atrybut(obj, '__name__', None)
             if name is None:
-                raise BłądWartości("DocTestFinder.find: name must be given "
-                        "when obj.__name__ doesn't exist: %r" %
+                raise BłądWartości("DocTestFinder.find: należy podać name, gdy obj.__name__ nie istnieje: %r" %
                                  (rodzaj(obj),))
 
         # Find the module that contains the given object (if obj is
@@ -1042,14 +1036,11 @@ class DocTestFinder:
         if inspect.ismodule(obj) and self._recurse:
             for valname, val in pobierz_atrybut(obj, '__test__', {}).items():
                 if not jest_instancją(valname, tekst):
-                    raise BłądWartości("DocTestFinder.find: __test__ keys "
-                                     "must be strings: %r" %
+                    raise BłądWartości("DocTestFinder.find: klucze __test__ muszą być tekstami: %r" %
                                      (rodzaj(valname),))
                 if not (inspect.isroutine(val) or inspect.isclass(val) or
                         inspect.ismodule(val) or jest_instancją(val, tekst)):
-                    raise BłądWartości("DocTestFinder.find: __test__ values "
-                                     "must be strings, functions, methods, "
-                                     "classes, or modules: %r" %
+                    raise BłądWartości("DocTestFinder.find: wartości __test__ muszą być tekstami, funkcjami, metodami, klasami lub modułami: %r" %
                                      (rodzaj(val),))
                 valname = '%s.__test__.%s' % (name, valname)
                 self._find(tests, val, valname, module, source_lines,
@@ -2088,7 +2079,7 @@ def testmod(m=None, name=None, globs=None, verbose=None,
 
     # Check that we were actually given a module.
     if not inspect.ismodule(m):
-        raise BłądTypu("testmod: module required; %r" % (m,))
+        raise BłądTypu("testmod: wymagany moduł; %r" % (m,))
 
     # If no name was given, then use the module's name.
     if name is None:

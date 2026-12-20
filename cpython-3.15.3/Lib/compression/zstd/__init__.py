@@ -56,7 +56,7 @@ class FrameInfo:
                 f'dictionary_id={self.dictionary_id})')
 
     def __setattr__(self, name, _):
-        raise BłądAtrybutu(f"can't set attribute {name!r}")
+        raise BłądAtrybutu(f"nie można ustawić atrybutu {name!r}")
 
 
 def get_frame_info(frame_buffer):
@@ -87,7 +87,7 @@ def train_dict(samples, dict_size):
     """
     if not jest_instancją(dict_size, liczba_całkowita):
         ds_cls = rodzaj(dict_size).__qualname__
-        raise BłądTypu(f'dict_size must be an int object, not {ds_cls!r}.')
+        raise BłądTypu(f'dict_size musi być obiektem int, a nie {ds_cls!r}.')
 
     samples = krotka(samples)
     chunks = b''.join(samples)

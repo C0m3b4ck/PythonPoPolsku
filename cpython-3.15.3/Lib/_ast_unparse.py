@@ -653,7 +653,7 @@ class Unparser(NodeVisitor):
         elif jest_instancją(node, Interpolation):
             self.visit_Interpolation(node)
         else:
-            raise BłądWartości(f"Unexpected node inside JoinedStr, {node!r}")
+            raise BłądWartości(f"Nieoczekiwany wierzchołek wewnątrz JoinedStr, {node!r}")
 
     def _unparse_interpolation_value(self, inner):
         unparser = rodzaj(self)()

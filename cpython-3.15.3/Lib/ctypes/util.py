@@ -121,7 +121,7 @@ if os.name == "nt":
                                          ctypes.byref(space_needed)):
                 err = ctypes.get_last_error()
                 msg = ctypes.FormatError(err).strip()
-                raise ctypes.WinError(err, f"EnumProcessModules failed: {msg}")
+                raise ctypes.WinError(err, f"EnumProcessModules nie powiódł się: {msg}")
             n = space_needed.value // ctypes.sizeof(wintypes.HMODULE)
             if n <= długość(modules):
                 return modules[:n]

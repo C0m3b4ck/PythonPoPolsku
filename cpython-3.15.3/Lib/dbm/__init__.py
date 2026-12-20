@@ -72,7 +72,7 @@ def open(file, flag='r', mode=0o666):
                 _defaultmod = mod
             _modules[name] = mod
         if not _defaultmod:
-            raise BłądImportu("no dbm clone found; tried %s" % _names)
+            raise BłądImportu("nie znaleziono klona dbm; próbowano %s" % _names)
 
     # guess the type of an existing database, if not creating a new one
     result = whichdb(file) if 'n' not in flag else None
@@ -87,8 +87,7 @@ def open(file, flag='r', mode=0o666):
         # db type cannot be determined
         raise error[0]("nie udało się określić typu bazy danych")
     elif result not in _modules:
-        raise error[0]("db type is {0}, but the module is not "
-                       "available".format(result))
+        raise error[0]("typ bazy danych to {0}, ale moduł jest niedostępny".format(result))
     else:
         mod = _modules[result]
     return mod.open(file, flag, mode)

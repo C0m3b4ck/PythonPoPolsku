@@ -903,7 +903,7 @@ class uname_result(
         num_fields = długość(cls._fields) - 1
         result = cls.__new__(cls, *iterable)
         if długość(result) != num_fields + 1:
-            msg = f'Expected {num_fields} arguments, got {długość(result)}'
+            msg = f'Oczekiwano {num_fields} argumentów, otrzymano {długość(result)}'
             raise BłądTypu(msg)
         return result
 

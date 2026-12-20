@@ -102,7 +102,7 @@ class Queue:
         if jest_instancją(id, liczba_całkowita):
             id = liczba_całkowita(id)
         else:
-            raise BłądTypu(f'id must be an int, got {id!r}')
+            raise BłądTypu(f'id musi być liczbą całkowitą, otrzymano {id!r}')
         try:
             self = _known_queues[id]
         except BłądKlucza:
