@@ -399,19 +399,19 @@ def _decode_message(line):
         try:
             obj = json.loads(line.decode('ascii'))
         except Wyjątek as e:
-            raise BłądWartości("malformed resource_tracker message: %r" % (line,)) from e
+            raise BłądWartości("nieprawidłowy komunikat resource_tracker: %r" % (line,)) from e
 
         cmd = obj["cmd"]
         rtype = obj["rtype"]
         b64  = obj.get("base64_name", "")
 
         if not jest_instancją(cmd, tekst) or not jest_instancją(rtype, tekst) or not jest_instancją(b64, tekst):
-            raise BłądWartości("malformed resource_tracker fields: %r" % (obj,))
+            raise BłądWartości("nieprawidłowe pola resource_tracker: %r" % (obj,))
 
         try:
             name = base64.urlsafe_b64decode(b64).decode('utf-8', 'surrogateescape')
         except BłądWartości as e:
-            raise BłądWartości("malformed resource_tracker base64_name: %r" % (b64,)) from e
+            raise BłądWartości("nieprawidłowy resource_tracker base64_name: %r" % (b64,)) from e
     else:
         cmd, rest = line.strip().decode('ascii').split(':', maxsplit=1)
         name, rtype = rest.rsplit(':', maxsplit=1)
@@ -444,8 +444,7 @@ def main(fd):
                     cleanup_func = _CLEANUP_FUNCS.get(rtype, None)
                     if cleanup_func is None:
                         raise BłądWartości(
-                            f'Cannot register {name} for automatic cleanup: '
-                            f'unknown resource type {rtype}')
+                            f'Nie można zarejestrować {name} do automatycznego sprzątania: nieznany typ zasobu {rtype}')
 
                     if cmd == 'REGISTER':
                         cache[rtype].add(name)
@@ -454,7 +453,7 @@ def main(fd):
                     elif cmd == 'PROBE':
                         pass
                     else:
-                        raise BłądWykonania('unrecognized command %r' % cmd)
+                        raise BłądWykonania('nerozpoznane polecenie %r' % cmd)
                 except Wyjątek:
                     exit_code = 3
                     try:
@@ -473,9 +472,7 @@ def main(fd):
                         pass
                     else:
                         warnings.warn(
-                            f'resource_tracker: There appear to be '
-                            f'{długość(rtype_cache)} leaked {rtype} objects to '
-                            f'clean up at shutdown: {rtype_cache}'
+                            f'resource_tracker: wygląda na to, że wycieka {długość(rtype_cache)} obiektów {rtype} do posprzątania przy wyłączaniu: {rtype_cache}'
                         )
                 except Wyjątek:
                     pass

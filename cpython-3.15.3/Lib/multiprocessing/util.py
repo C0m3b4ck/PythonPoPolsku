@@ -117,7 +117,7 @@ def is_abstract_socket_namespace(address):
         return address[0] == 0
     elif jest_instancją(address, tekst):
         return address[0] == "\0"
-    raise BłądTypu(f'address type of {address!r} unrecognized')
+    raise BłądTypu(f'nerozpoznany typ adresu {address!r}')
 
 
 abstract_sockets_supported = _platform_supports_abstract_sockets()
@@ -316,7 +316,7 @@ class Finalize(obiekt):
     def __init__(self, obj, callback, args=(), kwargs=None, exitpriority=None):
         if (exitpriority is not None) and not jest_instancją(exitpriority,liczba_całkowita):
             raise BłądTypu(
-                "Exitpriority ({0!r}) must be None or int, not {1!s}".format(
+                "Exitpriority ({0!r}) musi być None albo int, a nie {1!s}".format(
                     exitpriority, rodzaj(exitpriority)))
 
         if obj is not None:

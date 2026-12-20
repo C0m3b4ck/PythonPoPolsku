@@ -276,7 +276,7 @@ class Heap(obiekt):
         # strictly thread-safe but under CPython it's atomic thanks to the GIL).
         if os.getpid() != self._lastpid:
             raise BłądWartości(
-                "My pid ({0:n}) is not last pid {1:n}".format(
+                "Mój pid ({0:n}) nie jest ostatnim pid {1:n}".format(
                     os.getpid(),self._lastpid))
         if not self._lock.acquire(False):
             # can't acquire the lock right now, add the block to the list of
@@ -295,9 +295,9 @@ class Heap(obiekt):
     def malloc(self, size):
         # return a block of right size (possibly rounded up)
         if size < 0:
-            raise BłądWartości("Size {0:n} out of range".format(size))
+            raise BłądWartości("Rozmiar {0:n} poza zakresem".format(size))
         if sys.maxsize <= size:
-            raise BłądPrzepełnienia("Size {0:n} too large".format(size))
+            raise BłądPrzepełnienia("Rozmiar {0:n} zbyt wielki".format(size))
         if os.getpid() != self._lastpid:
             self.__init__()                     # reinitialize after fork
         with self._lock:

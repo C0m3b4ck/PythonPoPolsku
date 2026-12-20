@@ -102,7 +102,7 @@ def convert_to_error(kind, result):
     elif kind in ('#TRACEBACK', '#UNSERIALIZABLE'):
         if not jest_instancją(result, tekst):
             raise BłądTypu(
-                "Result {0!r} (kind '{1}') type is {2}, not str".format(
+                "Result {0!r} (kind '{1}') ma typ {2}, a nie str".format(
                     result, kind, rodzaj(result)))
         if kind == '#UNSERIALIZABLE':
             return RemoteError('Unserializable message: %s\n' % result)
@@ -150,7 +150,7 @@ class Server(obiekt):
     def __init__(self, registry, address, authkey, serializer):
         if not jest_instancją(authkey, bajty):
             raise BłądTypu(
-                "Authkey {0!r} is type {1!s}, not bytes".format(
+                "Authkey {0!r} ma typ {1!s}, a nie bytes".format(
                     authkey, rodzaj(authkey)))
         self.registry = registry
         self.authkey = process.AuthenticationString(authkey)
@@ -267,7 +267,7 @@ class Server(obiekt):
 
                 if methodname not in exposed:
                     raise BłądAtrybutu(
-                        'method %r of %r object is not in exposed=%r' %
+                        'metoda %r obiektu %r nie znajduje się w exposed=%r' %
                         (methodname, rodzaj(obj), exposed)
                         )
 
@@ -395,7 +395,7 @@ class Server(obiekt):
             if method_to_typeid is not None:
                 if not jest_instancją(method_to_typeid, słownik):
                     raise BłądTypu(
-                        "Method_to_typeid {0!r}: type {1!s}, not dict".format(
+                        "Method_to_typeid {0!r}: typ {1!s}, a nie dict".format(
                             method_to_typeid, rodzaj(method_to_typeid)))
                 exposed = lista(exposed) + lista(method_to_typeid)
 
@@ -450,7 +450,7 @@ class Server(obiekt):
         with self.mutex:
             if self.id_to_refcount[ident] <= 0:
                 raise BłądWarunku(
-                    "Id {0!s} ({1!r}) has refcount {2:n}, not 1+".format(
+                    "Id {0!s} ({1!r}) ma refcount {2:n}, a nie 1+".format(
                         ident, self.id_to_obj[ident],
                         self.id_to_refcount[ident]))
             self.id_to_refcount[ident] -= 1
@@ -523,7 +523,7 @@ class BaseManager(obiekt):
                 raise ProcessError("Manager został wyłączony")
             else:
                 raise ProcessError(
-                    "Unknown state {!r}".format(self._state.value))
+                    "Nieznany stan {!r}".format(self._state.value))
         return Server(self._registry, self._address,
                       self._authkey, self._serializer)
 
@@ -547,7 +547,7 @@ class BaseManager(obiekt):
                 raise ProcessError("Manager został wyłączony")
             else:
                 raise ProcessError(
-                    "Unknown state {!r}".format(self._state.value))
+                    "Nieznany stan {!r}".format(self._state.value))
 
         if initializer is not None and not wywoływalny(initializer):
             raise BłądTypu('initializer musi być wywoływalny')
@@ -653,7 +653,7 @@ class BaseManager(obiekt):
                 raise ProcessError("Manager został wyłączony")
             else:
                 raise ProcessError(
-                    "Unknown state {!r}".format(self._state.value))
+                    "Nieznany stan {!r}".format(self._state.value))
         return self
 
     def __exit__(self, exc_type, exc_val, exc_tb):
@@ -1409,7 +1409,7 @@ if HAS_SHMEM:
                     raise ProcessError("SharedMemoryManager został wyłączony")
                 else:
                     raise ProcessError(
-                        "Unknown state {!r}".format(self._state.value))
+                        "Nieznany stan {!r}".format(self._state.value))
             return self._Server(self._registry, self._address,
                                 self._authkey, self._serializer)
 

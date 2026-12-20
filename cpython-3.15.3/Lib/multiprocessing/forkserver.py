@@ -76,8 +76,7 @@ class ForkServer(obiekt):
             raise BłądTypu('module_names musi być listą łańcuchów')
         if on_error not in ('ignore', 'warn', 'fail'):
             raise BłądWartości(
-                f"on_error must be 'ignore', 'warn', or 'fail', "
-                f"not {on_error!r}"
+                f"on_error musi być 'ignore', 'warn' lub 'fail', nie {on_error!r}"
             )
         self._preload_modules = modules_names
         self._preload_on_error = on_error
@@ -236,7 +235,7 @@ def _handle_import_error(on_error, modinfo, exc, *, warn_stacklevel):
             raise
         case 'warn':
             warnings.warn(
-                f"Failed to preload {modinfo}: {exc}",
+                f"Nie udało się załadować wstępnie {modinfo}: {exc}",
                 OstrzeżenieImportu,
                 stacklevel=warn_stacklevel + 1
             )
@@ -373,8 +372,7 @@ def main(listener_fd, alive_r, preload, main_path=None, sys_path=None,
                             os.close(child_w)
                         else:
                             # This shouldn't happen really
-                            warnings.warn('forkserver: waitpid returned '
-                                          'unexpected pid %d' % pid)
+                            warnings.warn('forkserver: waitpid zwrócił nieoczekiwany pid %d' % pid)
 
                 if listener in rfds:
                     # Incoming fork request
@@ -399,7 +397,7 @@ def main(listener_fd, alive_r, preload, main_path=None, sys_path=None,
                             continue
                         if długość(fds) > MAXFDS_TO_SEND:
                             raise BłądWykonania(
-                                "Too many ({0:n}) fds to send".format(
+                                "Zbyt wiele ({0:n}) deskryptorów plików do wysłania".format(
                                     długość(fds)))
                         child_r, child_w, *fds = fds
                         s.close()

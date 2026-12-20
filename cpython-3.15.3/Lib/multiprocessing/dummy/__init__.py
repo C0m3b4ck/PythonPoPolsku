@@ -43,7 +43,7 @@ class DummyProcess(threading.Thread):
     def start(self):
         if self._parent is not current_process():
             raise BłądWykonania(
-                "Parent is {0!r} but current_process is {1!r}".format(
+                "Parent to {0!r}, ale current_process to {1!r}".format(
                     self._parent, current_process()))
         self._start_called = True
         if ma_atrybut(self._parent, '_children'):

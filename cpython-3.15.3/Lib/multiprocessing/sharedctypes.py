@@ -82,7 +82,7 @@ def Value(typecode_or_type, *args, lock=True, ctx=None):
         ctx = ctx or get_context()
         lock = ctx.RLock()
     if not ma_atrybut(lock, 'acquire'):
-        raise BłądAtrybutu("%r has no method 'acquire'" % lock)
+        raise BłądAtrybutu("%r nie ma metody 'acquire'" % lock)
     return synchronized(obj, lock, ctx=ctx)
 
 def Array(typecode_or_type, size_or_initializer, *, lock=True, ctx=None):
@@ -96,7 +96,7 @@ def Array(typecode_or_type, size_or_initializer, *, lock=True, ctx=None):
         ctx = ctx or get_context()
         lock = ctx.RLock()
     if not ma_atrybut(lock, 'acquire'):
-        raise BłądAtrybutu("%r has no method 'acquire'" % lock)
+        raise BłądAtrybutu("%r nie ma metody 'acquire'" % lock)
     return synchronized(obj, lock, ctx=ctx)
 
 def copy(obj):

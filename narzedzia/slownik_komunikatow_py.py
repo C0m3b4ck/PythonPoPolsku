@@ -3425,6 +3425,59 @@ SZABLONY = {
     'f"don\'t know how to discover from {the_module!r}"': "f'nie wiem, jak odkrywać od {the_module!r}'",
     # unittest/suite.py
     '{} is not callable': '{} nie jest wywoływalny',
+    # multiprocessing/connection.py
+    "'unsupported message length, missing digest prefix, '\n            f'or unsupported digest: {message=}'": "f'nieobsługiwana długość komunikatu, brak prefiksu digestu lub nieobsługiwany digest: {message=}'",
+    'Authkey must be bytes, not {0!s}': 'Authkey musi być typu bytes, a nie {0!s}',
+    'Family %s is not recognized.': 'Rodzina %s nie jest rozpoznana.',
+    'address type of %r unrecognized': 'nerozpoznany typ adresu %r',
+    "f'Protocol error, expected challenge: {message=}'": "f'Błąd protokołu, oczekiwano challenge: {message=}'",
+    "f'challenge too short: {długość(message)} bytes'": "f'challenge za krótki: {długość(message)} bajtów'",
+    "f'expected {response_digest!r} of length {długość(expected)} '\n                f'got {długość(response_mac)}'": "f'oczekiwano {response_digest!r} o długości {długość(expected)}, otrzymano {długość(response_mac)}'",
+    "f'{response_digest=} unsupported'": "f'{response_digest=} nieobsługiwany'",
+    # multiprocessing/context.py
+    '%s objects should only be shared between processes through inheritance': 'Obiekty %s powinny być współdzielone między procesami wyłącznie przez dziedziczenie',
+    'cannot find context for %r': 'nie można znaleźć kontekstu dla %r',
+    # multiprocessing/dummy/__init__.py
+    'Parent is {0!r} but current_process is {1!r}': 'Parent to {0!r}, ale current_process to {1!r}',
+    # multiprocessing/forkserver.py
+    'Too many ({0:n}) fds to send': 'Zbyt wiele ({0:n}) deskryptorów plików do wysłania',
+    'f"Failed to preload {modinfo}: {exc}"': 'f"Nie udało się załadować wstępnie {modinfo}: {exc}"',
+    'f"on_error must be \'ignore\', \'warn\', or \'fail\', "\n                f"not {on_error!r}"': 'f"on_error musi być \'ignore\', \'warn\' lub \'fail\', nie {on_error!r}"',
+    'forkserver: waitpid returned unexpected pid %d': 'forkserver: waitpid zwrócił nieoczekiwany pid %d',
+    # multiprocessing/heap.py
+    'My pid ({0:n}) is not last pid {1:n}': 'Mój pid ({0:n}) nie jest ostatnim pid {1:n}',
+    'Size {0:n} out of range': 'Rozmiar {0:n} poza zakresem',
+    'Size {0:n} too large': 'Rozmiar {0:n} zbyt wielki',
+    # multiprocessing/managers.py
+    'Authkey {0!r} is type {1!s}, not bytes': 'Authkey {0!r} ma typ {1!s}, a nie bytes',
+    'Id {0!s} ({1!r}) has refcount {2:n}, not 1+': 'Id {0!s} ({1!r}) ma refcount {2:n}, a nie 1+',
+    'Method_to_typeid {0!r}: type {1!s}, not dict': 'Method_to_typeid {0!r}: typ {1!s}, a nie dict',
+    "Result {0!r} (kind '{1}') type is {2}, not str": "Result {0!r} (kind '{1}') ma typ {2}, a nie str",
+    'Unknown state {!r}': 'Nieznany stan {!r}',
+    'method %r of %r object is not in exposed=%r': 'metoda %r obiektu %r nie znajduje się w exposed=%r',
+    # multiprocessing/pool.py
+    'Chunksize must be 1+, not {0!r}': 'Chunksize musi być ≥1, a nie {0!r}',
+    'Chunksize must be 1+, not {0:n}': 'Chunksize musi być ≥1, a nie {0:n}',
+    'Maxtasks {!r} is not valid': 'Maxtasks {!r} jest nieprawidłowe',
+    '{0!r} not ready': '{0!r} nie jest gotowe',
+    # multiprocessing/queues.py
+    'f"Queue {self!r} is closed"': 'f"Kolejka {self!r} jest zamknięta"',
+    # multiprocessing/reduction.py
+    'Len is {0:n} but msg[0] is {1!r}': 'Len to {0:n}, ale msg[0] to {1!r}',
+    'received %d items of ancdata': 'otrzymano %d elementów ancdata',
+    # multiprocessing/resource_tracker.py
+    "f'Cannot register {name} for automatic cleanup: '\n                            f'unknown resource type {rtype}'": "f'Nie można zarejestrować {name} do automatycznego sprzątania: nieznany typ zasobu {rtype}'",
+    "f'resource_tracker: There appear to be '\n                            f'{długość(rtype_cache)} leaked {rtype} objects to '\n                            f'clean up at shutdown: {rtype_cache}'": "f'resource_tracker: wygląda na to, że wycieka {długość(rtype_cache)} obiektów {rtype} do posprzątania przy wyłączaniu: {rtype_cache}'",
+    'malformed resource_tracker base64_name: %r': 'nieprawidłowy resource_tracker base64_name: %r',
+    'malformed resource_tracker fields: %r': 'nieprawidłowe pola resource_tracker: %r',
+    'malformed resource_tracker message: %r': 'nieprawidłowy komunikat resource_tracker: %r',
+    # POMIŃNIĘTE (brak prozy): 'resource_tracker: %r: %s'
+    'unrecognized command %r': 'nerozpoznane polecenie %r',
+    # multiprocessing/sharedctypes.py
+    "%r has no method 'acquire'": "%r nie ma metody 'acquire'",
+    # multiprocessing/util.py
+    'Exitpriority ({0!r}) must be None or int, not {1!s}': 'Exitpriority ({0!r}) musi być None albo int, a nie {1!s}',
+    "f'address type of {address!r} unrecognized'": "f'nerozpoznany typ adresu {address!r}'",
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

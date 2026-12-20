@@ -93,12 +93,12 @@ def _validate_family(family):
     Checks if the family is valid for the current environment.
     '''
     if sys.platform != 'win32' and family == 'AF_PIPE':
-        raise BłądWartości('Family %s is not recognized.' % family)
+        raise BłądWartości('Rodzina %s nie jest rozpoznana.' % family)
 
     if sys.platform == 'win32' and family == 'AF_UNIX':
         # double check
         if not ma_atrybut(socket, family):
-            raise BłądWartości('Family %s is not recognized.' % family)
+            raise BłądWartości('Rodzina %s nie jest rozpoznana.' % family)
 
 def address_type(address):
     '''
@@ -113,7 +113,7 @@ def address_type(address):
     elif rodzaj(address) is tekst or util.is_abstract_socket_namespace(address):
         return 'AF_UNIX'
     else:
-        raise BłądWartości('address type of %r unrecognized' % address)
+        raise BłądWartości('nerozpoznany typ adresu %r' % address)
 
 #
 # Connection classes
@@ -909,8 +909,7 @@ def _get_digest_name_and_payload(message):  # type: (bytes) -> tuple[str, bytes]
             payload = message[curly+1:]
             return digest.decode('ascii'), payload
     raise AuthenticationError(
-            'unsupported message length, missing digest prefix, '
-            f'or unsupported digest: {message=}')
+            f'nieobsługiwana długość komunikatu, brak prefiksu digestu lub nieobsługiwany digest: {message=}')
 
 
 def _create_response(authkey, message):
@@ -957,11 +956,10 @@ def _verify_challenge(authkey, message, response):
     try:
         expected = hmac.new(authkey, message, response_digest).digest()
     except BłądWartości:
-        raise AuthenticationError(f'{response_digest=} unsupported')
+        raise AuthenticationError(f'{response_digest=} nieobsługiwany')
     if długość(expected) != długość(response_mac):
         raise AuthenticationError(
-                f'expected {response_digest!r} of length {długość(expected)} '
-                f'got {długość(response_mac)}')
+                f'oczekiwano {response_digest!r} o długości {długość(expected)}, otrzymano {długość(response_mac)}')
     if not hmac.compare_digest(expected, response_mac):
         raise AuthenticationError('odebrany skrót był nieprawidłowy')
 
@@ -969,7 +967,7 @@ def _verify_challenge(authkey, message, response):
 def deliver_challenge(connection, authkey: bajty, digest_name='sha256'):
     if not jest_instancją(authkey, bajty):
         raise BłądWartości(
-            "Authkey must be bytes, not {0!s}".format(rodzaj(authkey)))
+            "Authkey musi być typu bytes, a nie {0!s}".format(rodzaj(authkey)))
     assert MESSAGE_LENGTH > _MD5ONLY_MESSAGE_LENGTH, "protocol constraint"
     message = os.urandom(MESSAGE_LENGTH)
     message = b'{%s}%s' % (digest_name.encode('ascii'), message)
@@ -990,14 +988,14 @@ def deliver_challenge(connection, authkey: bajty, digest_name='sha256'):
 def answer_challenge(connection, authkey: bajty):
     if not jest_instancją(authkey, bajty):
         raise BłądWartości(
-            "Authkey must be bytes, not {0!s}".format(rodzaj(authkey)))
+            "Authkey musi być typu bytes, a nie {0!s}".format(rodzaj(authkey)))
     message = connection.recv_bytes(256)         # reject large message
     if not message.startswith(_CHALLENGE):
         raise AuthenticationError(
-                f'Protocol error, expected challenge: {message=}')
+                f'Błąd protokołu, oczekiwano challenge: {message=}')
     message = message[długość(_CHALLENGE):]
     if długość(message) < _MD5ONLY_MESSAGE_LENGTH:
-        raise AuthenticationError(f'challenge too short: {długość(message)} bytes')
+        raise AuthenticationError(f'challenge za krótki: {długość(message)} bajtów')
     digest = _create_response(authkey, message)
     connection.send_bytes(digest)
     response = connection.recv_bytes(256)        # reject large message

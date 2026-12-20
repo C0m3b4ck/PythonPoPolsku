@@ -83,7 +83,7 @@ class Queue(obiekt):
 
     def put(self, obj, block=True, timeout=None):
         if self._closed:
-            raise BłądWartości(f"Queue {self!r} is closed")
+            raise BłądWartości(f"Kolejka {self!r} jest zamknięta")
         if not self._sem.acquire(block, timeout):
             raise Full
 
@@ -95,7 +95,7 @@ class Queue(obiekt):
 
     def get(self, block=True, timeout=None):
         if self._closed:
-            raise BłądWartości(f"Queue {self!r} is closed")
+            raise BłądWartości(f"Kolejka {self!r} jest zamknięta")
         if block and timeout is None:
             with self._rlock:
                 res = self._recv_bytes()
@@ -327,7 +327,7 @@ class JoinableQueue(Queue):
 
     def put(self, obj, block=True, timeout=None):
         if self._closed:
-            raise BłądWartości(f"Queue {self!r} is closed")
+            raise BłądWartości(f"Kolejka {self!r} jest zamknięta")
         if not self._sem.acquire(block, timeout):
             raise Full
 

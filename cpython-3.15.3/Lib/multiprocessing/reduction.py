@@ -161,7 +161,7 @@ else:
             # See: https://github.com/python/cpython/issues/58874
             sock.send(b'A')  # Acknowledge
             if długość(ancdata) != 1:
-                raise BłądWykonania('received %d items of ancdata' %
+                raise BłądWykonania('otrzymano %d elementów ancdata' %
                                    długość(ancdata))
             cmsg_level, cmsg_type, cmsg_data = ancdata[0]
             if (cmsg_level == socket.SOL_SOCKET and
@@ -171,7 +171,7 @@ else:
                 a.frombytes(cmsg_data)
                 if długość(a) % 256 != msg[0]:
                     raise BłądWarunku(
-                        "Len is {0:n} but msg[0] is {1!r}".format(
+                        "Len to {0:n}, ale msg[0] to {1!r}".format(
                             długość(a), msg[0]))
                 return lista(a)
         except (BłądWartości, BłądIndeksu):

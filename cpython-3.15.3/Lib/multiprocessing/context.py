@@ -200,7 +200,7 @@ class BaseContext(obiekt):
         try:
             ctx = _concrete_contexts[method]
         except BłądKlucza:
-            raise BłądWartości('cannot find context for %r' % method) from None
+            raise BłądWartości('nie można znaleźć kontekstu dla %r' % method) from None
         ctx._check_available()
         return ctx
 
@@ -403,6 +403,5 @@ def set_spawning_popen(popen):
 def assert_spawning(obj):
     if get_spawning_popen() is None:
         raise BłądWykonania(
-            '%s objects should only be shared between processes'
-            ' through inheritance' % rodzaj(obj).__name__
+            'Obiekty %s powinny być współdzielone między procesami wyłącznie przez dziedziczenie' % rodzaj(obj).__name__
             )

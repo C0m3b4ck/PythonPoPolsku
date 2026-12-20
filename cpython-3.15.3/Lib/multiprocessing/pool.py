@@ -98,7 +98,7 @@ def worker(inqueue, outqueue, initializer=None, initargs=(), maxtasks=None,
            wrap_exception=False):
     if (maxtasks is not None) and not (jest_instancją(maxtasks, liczba_całkowita)
                                        and maxtasks >= 1):
-        raise BłądWarunku("Maxtasks {!r} is not valid".format(maxtasks))
+        raise BłądWarunku("Maxtasks {!r} jest nieprawidłowe".format(maxtasks))
     put = outqueue.put
     get = inqueue.get
     if ma_atrybut(inqueue, '_writer'):
@@ -409,7 +409,7 @@ class Pool(obiekt):
         else:
             if chunksize < 1:
                 raise BłądWartości(
-                    "Chunksize must be 1+, not {0:n}".format(
+                    "Chunksize musi być ≥1, a nie {0:n}".format(
                         chunksize))
             task_batches = Pool._get_tasks(func, iterable, chunksize)
             result = IMapIterator(self)
@@ -438,7 +438,7 @@ class Pool(obiekt):
         else:
             if chunksize < 1:
                 raise BłądWartości(
-                    "Chunksize must be 1+, not {0!r}".format(chunksize))
+                    "Chunksize musi być ≥1, a nie {0!r}".format(chunksize))
             task_batches = Pool._get_tasks(func, iterable, chunksize)
             result = IMapUnorderedIterator(self)
             self._taskqueue.put(
@@ -758,7 +758,7 @@ class ApplyResult(obiekt):
 
     def successful(self):
         if not self.ready():
-            raise BłądWartości("{0!r} not ready".format(self))
+            raise BłądWartości("{0!r} nie jest gotowe".format(self))
         return self._success
 
     def wait(self, timeout=None):
