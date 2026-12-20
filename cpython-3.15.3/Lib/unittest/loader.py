@@ -185,7 +185,7 @@ class TestLoader(obiekt):
               jest_podklasą(parent, case.TestCase)):
             if inspect.isabstract(parent):
                 raise BłądTypu(
-                    "Cannot instantiate abstract test case %s" % parent.__name__)
+                    "Nie można utworzyć instancji abstrakcyjnego przypadku testu %s" % parent.__name__)
             name = parts[-1]
             inst = parent(name)
             # static methods follow a different path
@@ -200,10 +200,10 @@ class TestLoader(obiekt):
             elif jest_instancją(test, case.TestCase):
                 return self.suiteClass([test])
             else:
-                raise BłądTypu("calling %s returned %s, not a test" %
+                raise BłądTypu("wywołanie %s zwróciło %s, nie test" %
                                 (obj, test))
         else:
-            raise BłądTypu("don't know how to make test from: %s" % obj)
+            raise BłądTypu("nie wiem, jak utworzyć test z: %s" % obj)
 
     def loadTestsFromNames(self, names, module=None):
         """Return a suite of all test cases found using the given sequence
@@ -316,7 +316,7 @@ class TestLoader(obiekt):
                         raise BłądTypu('nie można używać modułów wbudowanych jako nazw modułów z kropkami') from None
                     else:
                         raise BłądTypu(
-                            f"don't know how to discover from {the_module!r}"
+                            f'nie wiem, jak odkrywać od {the_module!r}'
                             ) from None
 
                 else:
@@ -335,7 +335,7 @@ class TestLoader(obiekt):
                     sys.path.remove(top_level_dir)
 
         if is_not_importable:
-            raise BłądImportu('Start directory is not importable: %r' % start_dir)
+            raise BłądImportu('Katalog startowy nie jest importowalny: %r' % start_dir)
 
         if not is_namespace:
             tests = lista(self._find_tests(start_dir, pattern))

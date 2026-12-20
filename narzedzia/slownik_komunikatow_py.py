@@ -2743,6 +2743,12 @@ KOMUNIKATY = {
     # --- Lib/pkgutil.py ---
     'path must be None or list of paths to look for modules in':
         'path musi być None albo listą ścieżek, w których szukać modułów',
+
+    # --- Uzupełnienie: literały przeoczone przez ekstraktor (Lib/unittest/case.py) ---
+    'an exception type or tuple of exception types':
+        'typem wyjątku lub krotką typów wyjątków',
+    'a warning type or tuple of warning types':
+        'typem ostrzeżenia lub krotką typów ostrzeżeń',
 }
 
 # ---------------------------------------------------------------------------
@@ -3381,6 +3387,44 @@ SZABLONY = {
     'Invalid day specified for weekly rollover: %s': 'Podano nieprawidłowy dzień dla cotygodniowej rotacji: %s',
     'Invalid rollover interval specified: %s': 'Podano nieprawidłowy interwał rotacji: %s',
     'You must specify a day for weekly rollover from 0 to 6 (0 is Monday): %s': 'Musisz podać dzień dla cotygodniowej rotacji od 0 do 6 (0 to poniedziałek): %s',
+    # unittest/mock.py
+    '%r does not contain all of %r in its call list, found %r instead': '%r nie zawiera wszystkich %r na liście wywołań, znaleziono zamiast tego %r',
+    '%r not all found in await list': '%r nie wszystkie znaleziono na liście oczekiwania',
+    '%s await not found': 'Nie znaleziono oczekiwania %s',
+    '%s call not found': 'Nie znaleziono wywołania %s',
+    '%s does not have the attribute %r': '%s nie ma atrybutu %r',
+    'Mock object has no attribute %r': 'Obiekt Mock nie ma atrybutu %r',
+    "Mock object has no attribute '%s'": "Obiekt Mock nie ma atrybutu '%s'",
+    'f"Need a valid target to patch. You supplied: {target!r}"': 'f"Potrzeba prawidłowego celu do patchowania. Podano: {target!r}"',
+    'f"{name!r} is not a valid assertion. Use a spec "\n                    f"for the mock if {name!r} is meant to be an attribute"': "f'{name!r} nie jest prawidłową asercją. Użyj spec dla mocka, jeśli {name!r} ma być atrybutem'",
+    'f"{target!r} must be the actual object to be patched, not a str"': "f'{target!r} musi być rzeczywistym obiektem do patchowania, a nie tekstem'",
+    'f"{typo!r} might be a typo; use unsafe=True if this is intended"': "f'{typo!r} może być literówką; użyj unsafe=True, jeśli to zamierzone'",
+    "f'Cannot autospec a Mock object. '\n                               f'[object={spec!r}]'": "f'Nie można autospecować obiektu Mock. [object={spec!r}]'",
+    "f'Cannot autospec attr {name!r} from target '\n                        f'{target_name!r} as it has already been mocked out. '\n                        f'[target={self!r}, attr={result.spec!r}]'": "f'Nie można autospecować atrybutu {name!r} z celu {target_name!r}, ponieważ został już zamockowany. [target={self!r}, attr={result.spec!r}]'",
+    "f'Cannot autospec attr {self.attribute!r} as the patch '\n                    f'target has already been mocked out. '\n                    f'[target={self.target!r}, attr={autospec!r}]'": "f'Nie można autospecować atrybutu {self.attribute!r}, ponieważ cel patchowania został już zamockowany. [target={self.target!r}, attr={autospec!r}]'",
+    "f'Cannot autospec attr {self.attribute!r} from target '\n                    f'{target_name!r} as it has already been mocked out. '\n                    f'[target={self.target!r}, attr={autospec!r}]'": "f'Nie można autospecować atrybutu {self.attribute!r} z celu {target_name!r}, ponieważ został już zamockowany. [target={self.target!r}, attr={autospec!r}]'",
+    "f'Cannot set {mock_name}'": "f'Nie można ustawić {mock_name}'",
+    "f'Cannot spec a Mock object. [object={spec!r}]'": "f'Nie można ustawić spec obiektu Mock. [object={spec!r}]'",
+    "f'Cannot spec attr {attribute!r} as the spec '\n                f'has already been mocked out. [spec={spec!r}]'": "f'Nie można ustawić spec atrybutu {attribute!r}, ponieważ spec został już zamockowany. [spec={spec!r}]'",
+    "f'Cannot spec attr {attribute!r} as the spec_set '\n                f'target has already been mocked out. [spec_set={spec_set!r}]'": "f'Nie można ustawić spec atrybutu {attribute!r}, ponieważ cel spec_set został już zamockowany. [spec_set={spec_set!r}]'",
+    "f'Expected await: {expected}\\nNot awaited'": "f'Oczekiwano await: {expected}\\nNie było oczekiwania'",
+    "f'{expected_string} call not found'": "f'Nie znaleziono wywołania {expected_string}'",
+    "f'{problem}\\n'\n                    f'Expected: {_CallList(calls)}\\n'\n                    f'  Actual: {safe_repr(self.mock_calls)}'": "f'{problem}\\nOczekiwano: {_CallList(calls)}\\n  Rzeczywiste: {safe_repr(self.mock_calls)}'",
+    "f'{problem}\\n'\n                    f'Expected: {_CallList(calls)}\\n'\n                    f'Actual: {self.await_args_list}'": "f'{problem}\\nOczekiwano: {_CallList(calls)}\\nRzeczywiste: {self.await_args_list}'",
+    # unittest/case.py
+    '%r is an invalid keyword argument for this function': '%r jest nieprawidłowym argumentem nazwanym dla tej funkcji',
+    '%s() arg 1 must be %s': 'argument 1 dla %s() musi być %s',
+    'First sequence is not a %s: %s': 'Pierwsza sekwencja nie jest %s: %s',
+    'Second sequence is not a %s: %s': 'Druga sekwencja nie jest %s: %s',
+    'no such test method in %s: %s': 'nie ma takiej metody testu w %s: %s',
+    # unittest/loader.py
+    'Cannot instantiate abstract test case %s': 'Nie można utworzyć instancji abstrakcyjnego przypadku testu %s',
+    'Start directory is not importable: %r': 'Katalog startowy nie jest importowalny: %r',
+    'calling %s returned %s, not a test': 'wywołanie %s zwróciło %s, nie test',
+    "don't know how to make test from: %s": 'nie wiem, jak utworzyć test z: %s',
+    'f"don\'t know how to discover from {the_module!r}"': "f'nie wiem, jak odkrywać od {the_module!r}'",
+    # unittest/suite.py
+    '{} is not callable': '{} nie jest wywoływalny',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

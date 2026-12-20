@@ -534,7 +534,7 @@ class NonCallableMock(Base):
     def _mock_add_spec(self, spec, spec_set, _spec_as_instance=False,
                        _eat_self=False):
         if _is_instance_mock(spec):
-            raise InvalidSpecError(f'Cannot spec a Mock object. [object={spec!r}]')
+            raise InvalidSpecError(f'Nie można ustawić spec obiektu Mock. [object={spec!r}]')
 
         _spec_class = None
         _spec_signature = None
@@ -694,14 +694,13 @@ class NonCallableMock(Base):
             raise BłądAtrybutu(name)
         elif self._mock_methods is not None:
             if name not in self._mock_methods or name in _all_magics:
-                raise BłądAtrybutu("Mock object has no attribute %r" % name)
+                raise BłądAtrybutu("Obiekt Mock nie ma atrybutu %r" % name)
         elif _is_magic(name):
             raise BłądAtrybutu(name)
         if not self._mock_unsafe and (not self._mock_methods or name not in self._mock_methods):
             if name.startswith(('assert', 'assret', 'asert', 'aseert', 'assrt')) or name in _ATTRIB_DENY_LIST:
                 raise BłądAtrybutu(
-                    f"{name!r} is not a valid assertion. Use a spec "
-                    f"for the mock if {name!r} is meant to be an attribute")
+                    f'{name!r} nie jest prawidłową asercją. Użyj spec dla mocka, jeśli {name!r} ma być atrybutem')
 
         with NonCallableMock._lock:
             result = self._mock_children.get(name)
@@ -729,9 +728,7 @@ class NonCallableMock(Base):
                 except InvalidSpecError:
                     target_name = self.__dict__['_mock_name'] or self
                     raise InvalidSpecError(
-                        f'Cannot autospec attr {name!r} from target '
-                        f'{target_name!r} as it has already been mocked out. '
-                        f'[target={self!r}, attr={result.spec!r}]')
+                        f'Nie można autospecować atrybutu {name!r} z celu {target_name!r}, ponieważ został już zamockowany. [target={self!r}, attr={result.spec!r}]')
                 self._mock_children[name]  = result
 
         return result
@@ -810,13 +807,13 @@ class NonCallableMock(Base):
         elif (self._spec_set and self._mock_methods is not None and
             name not in self._mock_methods and
             name not in self.__dict__):
-            raise BłądAtrybutu("Mock object has no attribute '%s'" % name)
+            raise BłądAtrybutu("Obiekt Mock nie ma atrybutu '%s'" % name)
         elif name in _unsupported_magics:
             msg = 'Attempting to set unsupported magic method %r.' % name
             raise BłądAtrybutu(msg)
         elif name in _all_magics:
             if self._mock_methods is not None and name not in self._mock_methods:
-                raise BłądAtrybutu("Mock object has no attribute '%s'" % name)
+                raise BłądAtrybutu("Obiekt Mock nie ma atrybutu '%s'" % name)
 
             if not _is_instance_mock(value):
                 ustaw_atrybut(rodzaj(self), name, _get_method(name, value))
@@ -837,7 +834,7 @@ class NonCallableMock(Base):
 
         if self._mock_sealed and not ma_atrybut(self, name):
             mock_name = f'{self._extract_mock_name()}.{name}'
-            raise BłądAtrybutu(f'Cannot set {mock_name}')
+            raise BłądAtrybutu(f'Nie można ustawić {mock_name}')
 
         if jest_instancją(value, PropertyMock):
             self.__dict__[name] = value
@@ -1021,9 +1018,7 @@ class NonCallableMock(Base):
                                    [e if jest_instancją(e, Wyjątek) else None
                                     for e in expected])
                 raise BłądWarunku(
-                    f'{problem}\n'
-                    f'Expected: {_CallList(calls)}\n'
-                    f'  Actual: {safe_repr(self.mock_calls)}'
+                    f'{problem}\nOczekiwano: {_CallList(calls)}\n  Rzeczywiste: {safe_repr(self.mock_calls)}'
                 ) from cause
             return
 
@@ -1037,8 +1032,7 @@ class NonCallableMock(Base):
                 not_found.append(kall)
         if not_found:
             raise BłądWarunku(
-                '%r does not contain all of %r in its call list, '
-                'found %r instead' % (self._mock_name or 'mock',
+                '%r nie zawiera wszystkich %r na liście wywołań, znaleziono zamiast tego %r' % (self._mock_name or 'mock',
                                       krotka(not_found), all_calls)
             ) from cause
 
@@ -1055,7 +1049,7 @@ class NonCallableMock(Base):
         if cause or expected not in _AnyComparer(actual):
             expected_string = self._format_mock_call_signature(args, kwargs)
             raise BłądWarunku(
-                '%s call not found' % expected_string
+                'Nie znaleziono wywołania %s' % expected_string
             ) from cause
 
 
@@ -1328,7 +1322,7 @@ def _check_spec_arg_typos(kwargs_to_check):
     for typo in typos:
         if typo in kwargs_to_check:
             raise BłądWykonania(
-                f"{typo!r} might be a typo; use unsafe=True if this is intended"
+                f'{typo!r} może być literówką; użyj unsafe=True, jeśli to zamierzone'
             )
 
 
@@ -1354,12 +1348,10 @@ class _patch(obiekt):
             _check_spec_arg_typos(kwargs)
         if _is_instance_mock(spec):
             raise InvalidSpecError(
-                f'Cannot spec attr {attribute!r} as the spec '
-                f'has already been mocked out. [spec={spec!r}]')
+                f'Nie można ustawić spec atrybutu {attribute!r}, ponieważ spec został już zamockowany. [spec={spec!r}]')
         if _is_instance_mock(spec_set):
             raise InvalidSpecError(
-                f'Cannot spec attr {attribute!r} as the spec_set '
-                f'target has already been mocked out. [spec_set={spec_set!r}]')
+                f'Nie można ustawić spec atrybutu {attribute!r}, ponieważ cel spec_set został już zamockowany. [spec_set={spec_set!r}]')
 
         self.getter = getter
         self.attribute = attribute
@@ -1478,7 +1470,7 @@ class _patch(obiekt):
 
         if not self.create and original is DEFAULT:
             raise BłądAtrybutu(
-                "%s does not have the attribute %r" % (target, name)
+                "%s nie ma atrybutu %r" % (target, name)
             )
         return original, local
 
@@ -1600,15 +1592,11 @@ class _patch(obiekt):
 
             if _is_instance_mock(self.target):
                 raise InvalidSpecError(
-                    f'Cannot autospec attr {self.attribute!r} as the patch '
-                    f'target has already been mocked out. '
-                    f'[target={self.target!r}, attr={autospec!r}]')
+                    f'Nie można autospecować atrybutu {self.attribute!r}, ponieważ cel patchowania został już zamockowany. [target={self.target!r}, attr={autospec!r}]')
             if _is_instance_mock(autospec):
                 target_name = pobierz_atrybut(self.target, '__name__', self.target)
                 raise InvalidSpecError(
-                    f'Cannot autospec attr {self.attribute!r} from target '
-                    f'{target_name!r} as it has already been mocked out. '
-                    f'[target={self.target!r}, attr={autospec!r}]')
+                    f'Nie można autospecować atrybutu {self.attribute!r} z celu {target_name!r}, ponieważ został już zamockowany. [target={self.target!r}, attr={autospec!r}]')
 
             new = create_autospec(autospec, spec_set=spec_set,
                                   _name=self.attribute, **kwargs)
@@ -1689,7 +1677,7 @@ def _get_target(target):
         target, attribute = target.rsplit('.', 1)
     except (BłądTypu, BłądWartości, BłądAtrybutu):
         raise BłądTypu(
-            f"Need a valid target to patch. You supplied: {target!r}")
+            f"Potrzeba prawidłowego celu do patchowania. Podano: {target!r}")
     return partial(pkgutil.resolve_name, target), attribute
 
 
@@ -1713,7 +1701,7 @@ def _patch_object(
     """
     if rodzaj(target) is tekst:
         raise BłądTypu(
-            f"{target!r} must be the actual object to be patched, not a str"
+            f'{target!r} musi być rzeczywistym obiektem do patchowania, a nie tekstem'
         )
     getter = lambda: target
     return _patch(
@@ -2384,7 +2372,7 @@ class AsyncMockMixin(Base):
         """
         if self.await_args is None:
             expected = self._format_mock_call_signature(args, kwargs)
-            raise BłądWarunku(f'Expected await: {expected}\nNot awaited')
+            raise BłądWarunku(f'Oczekiwano await: {expected}\nNie było oczekiwania')
 
         def _error_message():
             msg = self._format_mock_failure_message(args, kwargs, action='await')
@@ -2417,7 +2405,7 @@ class AsyncMockMixin(Base):
         if cause or expected not in _AnyComparer(actual):
             expected_string = self._format_mock_call_signature(args, kwargs)
             raise BłądWarunku(
-                '%s await not found' % expected_string
+                'Nie znaleziono oczekiwania %s' % expected_string
             ) from cause
 
     def assert_has_awaits(self, calls, any_order=False):
@@ -2445,9 +2433,7 @@ class AsyncMockMixin(Base):
                                    [e if jest_instancją(e, Wyjątek) else None
                                     for e in expected])
                 raise BłądWarunku(
-                    f'{problem}\n'
-                    f'Expected: {_CallList(calls)}\n'
-                    f'Actual: {self.await_args_list}'
+                    f'{problem}\nOczekiwano: {_CallList(calls)}\nRzeczywiste: {self.await_args_list}'
                 ) from cause
             return
 
@@ -2461,7 +2447,7 @@ class AsyncMockMixin(Base):
                 not_found.append(kall)
         if not_found:
             raise BłądWarunku(
-                '%r not all found in await list' % (krotka(not_found),)
+                '%r nie wszystkie znaleziono na liście oczekiwania' % (krotka(not_found),)
             ) from cause
 
     def assert_not_awaited(self):
@@ -2778,8 +2764,7 @@ def create_autospec(spec, spec_set=False, instance=False, _parent=None,
 
     is_type = jest_instancją(spec, rodzaj)
     if _is_instance_mock(spec):
-        raise InvalidSpecError(f'Cannot autospec a Mock object. '
-                               f'[object={spec!r}]')
+        raise InvalidSpecError(f'Nie można autospecować obiektu Mock. [object={spec!r}]')
     is_async_func = _is_async_func(spec)
     _kwargs = {'spec': spec}
 
@@ -3149,7 +3134,7 @@ class ThreadingMixin(Base):
         event = self.__get_event(args, kwargs)
         if not event.wait(timeout=self._mock_wait_timeout):
             expected_string = self._format_mock_call_signature(args, kwargs)
-            raise BłądWarunku(f'{expected_string} call not found')
+            raise BłądWarunku(f'Nie znaleziono wywołania {expected_string}')
 
 
 class ThreadingMock(ThreadingMixin, MagicMixin, Mock):

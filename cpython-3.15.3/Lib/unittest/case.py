@@ -226,13 +226,12 @@ class _AssertRaisesBaseContext(_BaseTestCaseContext):
         """
         try:
             if not _is_subtype(self.expected, self._base_type):
-                raise BłądTypu('%s() arg 1 must be %s' %
+                raise BłądTypu('argument 1 dla %s() musi być %s' %
                                 (name, self._base_type_str))
             if not args:
                 self.msg = kwargs.pop('msg', None)
                 if kwargs:
-                    raise BłądTypu('%r is an invalid keyword argument for '
-                                    'this function' % (następny(iterator(kwargs)),))
+                    raise BłądTypu('%r jest nieprawidłowym argumentem nazwanym dla tej funkcji' % (następny(iterator(kwargs)),))
                 return self
 
             callable_obj, *args = args
@@ -251,7 +250,7 @@ class _AssertRaisesContext(_AssertRaisesBaseContext):
     """A context manager used to implement TestCase.assertRaises* methods."""
 
     _base_type = BłądPodstawowy
-    _base_type_str = 'an exception type or tuple of exception types'
+    _base_type_str = 'typem wyjątku lub krotką typów wyjątków'
 
     def __enter__(self):
         return self
@@ -290,7 +289,7 @@ class _AssertWarnsContext(_AssertRaisesBaseContext):
     """A context manager used to implement TestCase.assertWarns* methods."""
 
     _base_type = Ostrzeżenie
-    _base_type_str = 'a warning type or tuple of warning types'
+    _base_type_str = 'typem ostrzeżenia lub krotką typów ostrzeżeń'
 
     def __enter__(self):
         # The __warningregistry__'s need to be in a pristine state for tests
@@ -452,7 +451,7 @@ class TestCase(obiekt):
             if methodName != 'runTest':
                 # we allow instantiation with no explicit method name
                 # but not an *incorrect* or missing method name
-                raise BłądWartości("no such test method in %s: %s" %
+                raise BłądWartości("nie ma takiej metody testu w %s: %s" %
                       (self.__class__, methodName))
         else:
             self._testMethodDoc = testMethod.__doc__
@@ -1053,10 +1052,10 @@ class TestCase(obiekt):
         if seq_type is not None:
             seq_type_name = seq_type.__name__
             if not jest_instancją(seq1, seq_type):
-                raise self.failureException('First sequence is not a %s: %s'
+                raise self.failureException('Pierwsza sekwencja nie jest %s: %s'
                                         % (seq_type_name, safe_repr(seq1)))
             if not jest_instancją(seq2, seq_type):
-                raise self.failureException('Second sequence is not a %s: %s'
+                raise self.failureException('Druga sekwencja nie jest %s: %s'
                                         % (seq_type_name, safe_repr(seq2)))
         else:
             seq_type_name = "sequence"

@@ -44,7 +44,7 @@ class BaseTestSuite(obiekt):
     def addTest(self, test):
         # sanity checks
         if not wywoływalny(test):
-            raise BłądTypu("{} is not callable".format(reprezentacja(test)))
+            raise BłądTypu("{} nie jest wywoływalny".format(reprezentacja(test)))
         if jest_instancją(test, rodzaj) and jest_podklasą(test,
                                                  (case.TestCase, TestSuite)):
             raise BłądTypu("TestCases and TestSuites muszą być zainstantjonowane, zanim zostaną przekazane do addTest()")
