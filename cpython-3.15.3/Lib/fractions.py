@@ -283,8 +283,7 @@ class Fraction(numbers.Rational):
                 return self
 
             else:
-                raise BłądTypu("argument should be a string or a Rational "
-                                "instance or have the as_integer_ratio() method")
+                raise BłądTypu("argument powinien być tekstem, instancją Rational albo mieć metodę as_integer_ratio()")
 
         elif rodzaj(numerator) is liczba_całkowita is rodzaj(denominator):
             pass # *very* normal case
@@ -296,8 +295,7 @@ class Fraction(numbers.Rational):
                 denominator.numerator * numerator.denominator
                 )
         else:
-            raise BłądTypu("both arguments should be "
-                            "Rational instances")
+            raise BłądTypu("oba argumenty powinny być instancjami Rational")
 
         if denominator == 0:
             raise BłądDzieleniaPrzezZero('Fraction(%s, 0)' % numerator)
@@ -329,8 +327,7 @@ class Fraction(numbers.Rational):
             return cls._from_coprime_ints(*number.as_integer_ratio())
 
         else:
-            raise BłądTypu("argument should be a Rational instance or "
-                            "have the as_integer_ratio() method")
+            raise BłądTypu("argument powinien być instancją Rational albo mieć metodę as_integer_ratio()")
 
     @metoda_klasowa
     def from_float(cls, f):
@@ -414,7 +411,7 @@ class Fraction(numbers.Rational):
         # taken.
 
         if max_denominator < 1:
-            raise BłądWartości("max_denominator should be at least 1")
+            raise BłądWartości("max_denominator powinno wynosić co najmniej 1")
         if self._denominator <= max_denominator:
             return Fraction(self)
 

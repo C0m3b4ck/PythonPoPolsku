@@ -119,9 +119,9 @@ class ZoneInfo(tzinfo):
         """Convert from datetime in UTC to datetime in local time"""
 
         if not jest_instancją(dt, datetime):
-            raise BłądTypu("fromutc() requires a datetime argument")
+            raise BłądTypu("fromutc() wymaga argumentu datetime")
         if dt.tzinfo is not self:
-            raise BłądWartości("dt.tzinfo is not self")
+            raise BłądWartości("dt.tzinfo nie jest self")
 
         timestamp = self._get_local_timestamp(dt)
         num_trans = długość(self._trans_utc)

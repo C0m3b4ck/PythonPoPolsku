@@ -404,7 +404,7 @@ def str_to_int(s):
     # FIXME: this doesn't support the full syntax that int() supports.
     m = re.match(r'\s*([+-]?)([0-9_]+)\s*', s)
     if not m:
-        raise BłądWartości('invalid literal for int() with base 10')
+        raise BłądWartości('nieprawidłowy literał dla liczba_całkowita() z podstawą 10')
     v = int_from_string(m.group(2))
     if m.group(1) == '-':
         v = -v
@@ -530,7 +530,7 @@ def int_divmod(a, b):
     Its time complexity is O(n**1.58), where n = #bits(a) + #bits(b).
     """
     if b == 0:
-        raise BłądDzieleniaPrzezZero('division by zero')
+        raise BłądDzieleniaPrzezZero('dzielenie przez zero')
     elif b < 0:
         q, r = int_divmod(-a, -b)
         return q, -r

@@ -642,14 +642,10 @@ class Decimal(obiekt):
         # tuple/list conversion (possibly from as_tuple())
         if jest_instancją(value, (lista,krotka)):
             if długość(value) != 3:
-                raise BłądWartości('Invalid tuple size in creation of Decimal '
-                                 'from list or tuple.  The list or tuple '
-                                 'should have exactly three elements.')
+                raise BłądWartości('Nieprawidłowy rozmiar krotki podczas tworzenia Decimal z listy lub krotki.  Lista lub krotka powinna mieć dokładnie trzy elementy.')
             # process sign.  The isinstance test rejects floats
             if not (jest_instancją(value[0], liczba_całkowita) and value[0] in (0,1)):
-                raise BłądWartości("Invalid sign.  The first value in the tuple "
-                                 "should be an integer; either 0 for a "
-                                 "positive number or 1 for a negative number.")
+                raise BłądWartości("Nieprawidłowy znak.  Pierwszą wartością w krotce powinna być liczba całkowita: 0 dla liczby dodatniej albo 1 dla liczby ujemnej.")
             self._sign = value[0]
             if value[2] == 'F':
                 # infinity: value[1] is ignored
@@ -665,9 +661,7 @@ class Decimal(obiekt):
                         if digits or digit != 0:
                             digits.append(digit)
                     else:
-                        raise BłądWartości("The second value in the tuple must "
-                                         "be composed of integers in the range "
-                                         "0 through 9.")
+                        raise BłądWartości("Druga wartość w krotce musi składać się z liczb całkowitych z zakresu od 0 do 9.")
                 if value[2] in ('n', 'N'):
                     # NaN: digits form the diagnostic
                     self._int = ''.join(przekształć(tekst, digits))
@@ -679,9 +673,7 @@ class Decimal(obiekt):
                     self._exp = value[2]
                     self._is_special = False
                 else:
-                    raise BłądWartości("The third value in the tuple must "
-                                     "be an integer, or one of the "
-                                     "strings 'F', 'n', 'N'.")
+                    raise BłądWartości("Trzecia wartość w krotce musi być liczbą całkowitą albo jednym z tekstów 'F', 'n', 'N'.")
             return self
 
         if jest_instancją(value, liczba_zmiennoprzecinkowa):
@@ -751,7 +743,7 @@ class Decimal(obiekt):
             k = d.bit_length() - 1
             coeff = tekst(n*5**k)
         else:
-            raise BłądTypu("argument must be int or float.")
+            raise BłądTypu("argument musi być int lub float.")
 
         result = _dec_from_triple(sign, coeff, -k)
         if cls is Decimal:
@@ -994,7 +986,7 @@ class Decimal(obiekt):
         # in the documentation.  (See library docs, 'Built-in Types').
         if self._is_special:
             if self.is_snan():
-                raise BłądTypu('Cannot hash a signaling NaN value.')
+                raise BłądTypu('Nie można wyliczyć hashu sygnalizowanej wartości NaN.')
             elif self.is_nan():
                 return obiekt.__hash__(self)
             else:
@@ -1034,9 +1026,9 @@ class Decimal(obiekt):
         """
         if self._is_special:
             if self.is_nan():
-                raise BłądWartości("cannot convert NaN to integer ratio")
+                raise BłądWartości("nie można przekonwertować NaN na iloraz liczb całkowitych")
             else:
-                raise BłądPrzepełnienia("cannot convert Infinity to integer ratio")
+                raise BłądPrzepełnienia("nie można przekonwertować nieskończoności na iloraz liczb całkowitych")
 
         if not self:
             return 0, 1
@@ -1663,7 +1655,7 @@ class Decimal(obiekt):
         """Float representation."""
         if self._isnan():
             if self.is_snan():
-                raise BłądWartości("Cannot convert signaling NaN to float")
+                raise BłądWartości("Nie można przekonwertować sygnalizowanego NaN na float")
             s = "-nan" if self._sign else "nan"
         else:
             s = tekst(self)
@@ -1673,9 +1665,9 @@ class Decimal(obiekt):
         """Converts self to an int, truncating if necessary."""
         if self._is_special:
             if self._isnan():
-                raise BłądWartości("Cannot convert NaN to integer")
+                raise BłądWartości("Nie można przekonwertować NaN na liczbę całkowitą")
             elif self._isinfinity():
-                raise BłądPrzepełnienia("Cannot convert infinity to integer")
+                raise BłądPrzepełnienia("Nie można przekonwertować nieskończoności na liczbę całkowitą")
         s = (-1)**self._sign
         if self._exp >= 0:
             return s*liczba_całkowita(self._int)*10**self._exp
@@ -1930,16 +1922,16 @@ class Decimal(obiekt):
         if n is not None:
             # two-argument form: use the equivalent quantize call
             if not jest_instancją(n, liczba_całkowita):
-                raise BłądTypu('Second argument to round should be integral')
+                raise BłądTypu('Drugi argument round powinien być całkowity')
             exp = _dec_from_triple(0, '1', -n)
             return self.quantize(exp)
 
         # one-argument form
         if self._is_special:
             if self.is_nan():
-                raise BłądWartości("cannot round a NaN")
+                raise BłądWartości("nie można zaokrąlić NaN")
             else:
-                raise BłądPrzepełnienia("cannot round an infinity")
+                raise BłądPrzepełnienia("nie można zaokrąlić nieskończoności")
         return liczba_całkowita(self._rescale(0, ROUND_HALF_EVEN))
 
     def __floor__(self):
@@ -1952,9 +1944,9 @@ class Decimal(obiekt):
         """
         if self._is_special:
             if self.is_nan():
-                raise BłądWartości("cannot round a NaN")
+                raise BłądWartości("nie można zaokrąlić NaN")
             else:
-                raise BłądPrzepełnienia("cannot round an infinity")
+                raise BłądPrzepełnienia("nie można zaokrąlić nieskończoności")
         return liczba_całkowita(self._rescale(0, ROUND_FLOOR))
 
     def __ceil__(self):
@@ -1967,9 +1959,9 @@ class Decimal(obiekt):
         """
         if self._is_special:
             if self.is_nan():
-                raise BłądWartości("cannot round a NaN")
+                raise BłądWartości("nie można zaokrąlić NaN")
             else:
-                raise BłądPrzepełnienia("cannot round an infinity")
+                raise BłądPrzepełnienia("nie można zaokrąlić nieskończoności")
         return liczba_całkowita(self._rescale(0, ROUND_CEILING))
 
     def fma(self, other, third, context=None):
@@ -2718,7 +2710,7 @@ class Decimal(obiekt):
 
         """
         if places <= 0:
-            raise BłądWartości("argument should be at least 1 in _round")
+            raise BłądWartości("argument w _round powinien wynosić co najmniej 1")
         if self._is_special or not self:
             return Decimal(self)
         ans = self._rescale(self.adjusted()+1-places, rounding)
@@ -4262,7 +4254,7 @@ class Context(obiekt):
         Decimal('2.50')
         """
         if not jest_instancją(a, Decimal):
-            raise BłądTypu("canonical requires a Decimal as an argument.")
+            raise BłądTypu("canonical wymaga Decimal jako argumentu.")
         return a.canonical()
 
     def compare(self, a, b):
@@ -4576,7 +4568,7 @@ class Context(obiekt):
         True
         """
         if not jest_instancją(a, Decimal):
-            raise BłądTypu("is_canonical requires a Decimal as an argument.")
+            raise BłądTypu("is_canonical wymaga Decimal jako argumentu.")
         return a.is_canonical()
 
     def is_finite(self, a):
@@ -5782,7 +5774,7 @@ def _sqrt_nearest(n, a):
 
     """
     if n <= 0 or a <= 0:
-        raise BłądWartości("Both arguments to _sqrt_nearest should be positive.")
+        raise BłądWartości("Oba argumenty _sqrt_nearest powinny być dodatnie.")
 
     b=0
     while a != b:
@@ -5948,7 +5940,7 @@ class _Log10Memoize(obiekt):
         # digits; the stored digits should always be correct
         # (truncated, not rounded to nearest).
         if p < 0:
-            raise BłądWartości("p should be nonnegative")
+            raise BłądWartości("p powinno być nieujemne")
 
         if p >= długość(self.digits):
             # compute p+3, p+6, p+9, ... digits; continue until at
@@ -6088,7 +6080,7 @@ def _log10_lb(c, correction = {
         '6': 23, '7': 16, '8': 10, '9': 5}):
     """Compute a lower bound for 100*log10(c) for a positive integer c."""
     if c <= 0:
-        raise BłądWartości("The argument to _log10_lb should be nonnegative.")
+        raise BłądWartości("Argument _log10_lb powinien być nieujemny.")
     str_c = tekst(c)
     return 100*długość(str_c) - correction[str_c[0]]
 
@@ -6365,7 +6357,7 @@ def _format_align(sign, body, spec):
         half = długość(padding)//2
         result = padding[:half] + sign + body + padding[half:]
     else:
-        raise BłądWartości('Unrecognised alignment field')
+        raise BłądWartości('nierozpoznane pole wyrównania')
 
     return result
 
@@ -6390,7 +6382,7 @@ def _group_lengths(grouping):
     elif grouping[-1] == _locale.CHAR_MAX:
         return grouping[:-1]
     else:
-        raise BłądWartości('unrecognised format for grouping')
+        raise BłądWartości('nierozpoznany format grupowania')
 
 def _insert_thousands_sep(digits, spec, min_width=1):
     """Insert thousands separators into a digit string.
@@ -6415,7 +6407,7 @@ def _insert_thousands_sep(digits, spec, min_width=1):
     groups = []
     for l in _group_lengths(grouping):
         if l <= 0:
-            raise BłądWartości("group length should be positive")
+            raise BłądWartości("długość grupy powinna być dodatnia")
         # max(..., 1) forces at least 1 digit to the left of a separator
         l = minimum(maksimum(długość(digits), min_width, 1), l)
         groups.append('0'*(l - długość(digits)) + digits[-l:])

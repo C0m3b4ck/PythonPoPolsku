@@ -1337,6 +1337,133 @@ KOMUNIKATY = {
     # --- Lib/tracemalloc.py ---
     'the tracemalloc module must be tracing memory allocations to take a snapshot':
         'moduł tracemalloc musi śledzić alokacje pamięci, aby wykonać snapshot',
+
+    # ============================================================
+    # FALA 10: liczby i daty (Lib/_pydatetime.py, _pydecimal.py,
+    # fractions.py, _pylong.py)
+    # Celowo POMINIĘTE: nazwy trybów zaokrągleń ('ROUND_UP', 'ROUND_DOWN',
+    # 'ROUND_CEILING', 'ROUND_FLOOR', 'ROUND_HALF_DOWN', 'ROUND_HALF_EVEN',
+    # 'ROUND_HALF_UP', 'ROUND_05UP') oraz stała SPEC_VERSION = '1.70'
+    # w _pydecimal.py. Komunikaty _pylong.py celowo lustrzą polskie
+    # komunikaty poziomu C ('dzielenie przez zero', 'nieprawidłowy literał
+    # dla liczba_całkowita() z podstawą 10').
+    # ============================================================
+
+    # --- Lib/_pydatetime.py ---
+    "'NoneType' object cannot be interpreted as an integer":
+        'obiekt \'NoneType\' nie może być interpretowany jako liczba całkowita',
+    'Argument must be a str': 'Argument musi być tekstem',
+    'Argument must be an ASCII str': 'Argument musi być tekstem ASCII',
+    'Failed to encode latin1 string when unpickling a date object. pickle.load(data, encoding=\'latin1\') is assumed.':
+        'Nie udało się zakodować tekstu latin1 podczas deserializacji obiektu date. Zakładano pickle.load(data, encoding=\'latin1\').',
+    'Failed to encode latin1 string when unpickling a datetime object. pickle.load(data, encoding=\'latin1\') is assumed.':
+        'Nie udało się zakodować tekstu latin1 podczas deserializacji obiektu datetime. Zakładano pickle.load(data, encoding=\'latin1\').',
+    'Failed to encode latin1 string when unpickling a time object. pickle.load(data, encoding=\'latin1\') is assumed.':
+        'Nie udało się zakodować tekstu latin1 podczas deserializacji obiektu time. Zakładano pickle.load(data, encoding=\'latin1\').',
+    'Inconsistent use of dash separator': 'Niespójne użycie separatora z myślnikiem',
+    'Invalid ISO string': 'Nieprawidłowy tekst ISO',
+    'Invalid isoformat string': 'Nieprawidłowy tekst isoformat',
+    'Invalid microsecond separator': 'Nieprawidłowy separator mikrosekund',
+    'Isoformat time too short': 'Za krótki czas w formacie isoformat',
+    'Malformed time zone string': 'Nieprawidłowy tekst strefy czasowej',
+    'Minute, second, and microsecond must be 0 when hour is 24':
+        'Minuta, sekunda i mikrosekunda muszą wynosić 0, gdy godzina to 24',
+    'Non-digit values in fraction': 'niecyfrowe wartości w części ułamkowej',
+    'Unknown timespec value': 'nieznana wartość timespec',
+    'bad tzinfo state arg': 'nieprawidłowy argument stanu tzinfo',
+    'cannot compare naive and aware datetimes':
+        'nie można porównywać dat naive i aware',
+    'cannot compare naive and aware times':
+        'nie można porównywać czasów naive i aware',
+    'cannot mix naive and timezone-aware time':
+        'nie można mieszać czasu naive i timezone-aware',
+    'date argument must be a date instance': 'argument date musi być instancją date',
+    'dst() argument must be a datetime instance or None':
+        'argument dst() musi być instancją datetime lub None',
+    'dt.tzinfo is not self': 'dt.tzinfo nie jest self',
+    'fromisoformat: argument must be str': 'fromisoformat: argument musi być tekstem',
+    'fromutc() argument must be a datetime instance or None':
+        'argument fromutc() musi być instancją datetime lub None',
+    'fromutc() requires a datetime argument': 'fromutc() wymaga argumentu datetime',
+    'fromutc() requires a non-None dst() result':
+        'fromutc() wymaga wyniku dst() innego niż None',
+    'fromutc() requires a non-None utcoffset() result':
+        'fromutc() wymaga wyniku utcoffset() innego niż None',
+    'fromutc(): dt.dst gave inconsistent results; cannot convert':
+        'fromutc(): dt.dst zwróciło niespójne wyniki; nie można przekonwertować',
+    'fromutc: dt.tzinfo is not self': 'fromutc: dt.tzinfo nie jest self',
+    'minute, second, and microsecond must be 0 when hour is 24':
+        'minuta, sekunda i mikrosekunda muszą wynosić 0, gdy godzina to 24',
+    'offset must be a timedelta': 'offset musi być obiektem timedelta',
+    'result out of range': 'wynik poza zakresem',
+    'time argument must be a time instance': 'argument time musi być instancją time',
+    "type 'datetime.timezone' is not an acceptable base type":
+        "typ 'datetime.timezone' nie jest prawidłowym typem bazowym",
+    'tz argument must be an instance of tzinfo':
+        'argument tz musi być instancją tzinfo',
+    'tzinfo subclass must override dst()': 'klasa pochodna tzinfo musi przesłaniać dst()',
+    'tzinfo subclass must override tzname()': 'klasa pochodna tzinfo musi przesłaniać tzname()',
+    'tzinfo subclass must override utcoffset()':
+        'klasa pochodna tzinfo musi przesłaniać utcoffset()',
+    'tzname() argument must be a datetime instance or None':
+        'argument tzname() musi być instancją datetime lub None',
+    'utcoffset() argument must be a datetime instance or None':
+        'argument utcoffset() musi być instancją datetime lub None',
+
+    # --- Lib/_pydecimal.py ---
+    'Both arguments to _sqrt_nearest should be positive.':
+        'Oba argumenty _sqrt_nearest powinny być dodatnie.',
+    'Cannot convert NaN to integer': 'Nie można przekonwertować NaN na liczbę całkowitą',
+    'Cannot convert infinity to integer':
+        'Nie można przekonwertować nieskończoności na liczbę całkowitą',
+    'Cannot convert signaling NaN to float':
+        'Nie można przekonwertować sygnalizowanego NaN na float',
+    'Cannot hash a signaling NaN value.':
+        'Nie można wyliczyć hashu sygnalizowanej wartości NaN.',
+    'Invalid sign.  The first value in the tuple should be an integer; either 0 for a positive number or 1 for a negative number.':
+        'Nieprawidłowy znak.  Pierwszą wartością w krotce powinna być liczba całkowita: 0 dla liczby dodatniej albo 1 dla liczby ujemnej.',
+    'Invalid tuple size in creation of Decimal from list or tuple.  The list or tuple should have exactly three elements.':
+        'Nieprawidłowy rozmiar krotki podczas tworzenia Decimal z listy lub krotki.  Lista lub krotka powinna mieć dokładnie trzy elementy.',
+    'Second argument to round should be integral':
+        'Drugi argument round powinien być całkowity',
+    'The argument to _log10_lb should be nonnegative.':
+        'Argument _log10_lb powinien być nieujemny.',
+    'The second value in the tuple must be composed of integers in the range 0 through 9.':
+        'Druga wartość w krotce musi składać się z liczb całkowitych z zakresu od 0 do 9.',
+    "The third value in the tuple must be an integer, or one of the strings 'F', 'n', 'N'.":
+        "Trzecia wartość w krotce musi być liczbą całkowitą albo jednym z tekstów 'F', 'n', 'N'.",
+    'Unrecognised alignment field': 'nierozpoznane pole wyrównania',
+    'argument must be int or float.': 'argument musi być int lub float.',
+    'argument should be at least 1 in _round':
+        'argument w _round powinien wynosić co najmniej 1',
+    'cannot convert Infinity to integer ratio':
+        'nie można przekonwertować nieskończoności na iloraz liczb całkowitych',
+    'cannot convert NaN to integer ratio':
+        'nie można przekonwertować NaN na iloraz liczb całkowitych',
+    'cannot round a NaN': 'nie można zaokrąlić NaN',
+    'cannot round an infinity': 'nie można zaokrąlić nieskończoności',
+    'canonical requires a Decimal as an argument.':
+        'canonical wymaga Decimal jako argumentu.',
+    'group length should be positive': 'długość grupy powinna być dodatnia',
+    'is_canonical requires a Decimal as an argument.':
+        'is_canonical wymaga Decimal jako argumentu.',
+    'p should be nonnegative': 'p powinno być nieujemne',
+    'unrecognised format for grouping': 'nierozpoznany format grupowania',
+
+    # --- Lib/_pylong.py (lustra komunikatów poziomu C) ---
+    'division by zero': 'dzielenie przez zero',
+    'invalid literal for int() with base 10':
+        'nieprawidłowy literał dla liczba_całkowita() z podstawą 10',
+
+    # --- Lib/fractions.py ---
+    'argument should be a Rational instance or have the as_integer_ratio() method':
+        'argument powinien być instancją Rational albo mieć metodę as_integer_ratio()',
+    'argument should be a string or a Rational instance or have the as_integer_ratio() method':
+        'argument powinien być tekstem, instancją Rational albo mieć metodę as_integer_ratio()',
+    'both arguments should be Rational instances':
+        'oba argumenty powinny być instancjami Rational',
+    'max_denominator should be at least 1':
+        'max_denominator powinno wynosić co najmniej 1',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).
