@@ -332,7 +332,7 @@ class _ReadablePath(_JoinablePath):
         if anchor:
             raise BłądNiezaimplementowania("Nieobsługiwane są wzorce inne niż względne")
         elif not parts:
-            raise BłądWartości(f"Unacceptable pattern: {pattern!r}")
+            raise BłądWartości(f"Niedopuszczalny wzorzec: {pattern!r}")
         elif not recurse_symlinks:
             raise BłądNiezaimplementowania("recurse_symlinks=False nie jest obsługiwane")
         case_sensitive = self.parser.normcase('Aa') == 'Aa'

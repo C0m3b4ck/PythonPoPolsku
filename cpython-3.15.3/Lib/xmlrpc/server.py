@@ -139,7 +139,7 @@ def resolve_dotted_attribute(obj, attr, allow_dotted_names=True):
     for i in attrs:
         if i.startswith('_'):
             raise BłądAtrybutu(
-                'attempt to access private attribute "%s"' % i
+                'próba dostępu do prywatnego atrybutu "%s"' % i
                 )
         else:
             obj = pobierz_atrybut(obj,i)
@@ -398,7 +398,7 @@ class SimpleXMLRPCDispatcher:
         else:
             if func is not None:
                 return func(*params)
-            raise Wyjątek('method "%s" is not supported' % method)
+            raise Wyjątek('metoda "%s" nie jest obsługiwana' % method)
 
         if self.instance is not None:
             if ma_atrybut(self.instance, '_dispatch'):
@@ -418,7 +418,7 @@ class SimpleXMLRPCDispatcher:
                 if func is not None:
                     return func(*params)
 
-        raise Wyjątek('method "%s" is not supported' % method)
+        raise Wyjątek('metoda "%s" nie jest obsługiwana' % method)
 
 class SimpleXMLRPCRequestHandler(BaseHTTPRequestHandler):
     """Simple XML-RPC request handler class.

@@ -216,7 +216,7 @@ def _compile(code, pattern, flags):
             else:
                 code[skipyes] = _len(code) - skipyes + 1
         else:
-            raise PatternError(f"internal: unsupported operand type {op!r}")
+            raise PatternError(f"wewnętrzne: nieobsługiwany typ operandu {op!r}")
 
 def _compile_charset(charset, flags, code):
     # compile charset subprogram
@@ -242,7 +242,7 @@ def _compile_charset(charset, flags, code):
             else:
                 emit(av)
         else:
-            raise PatternError(f"internal: unsupported set operator {op!r}")
+            raise PatternError(f"wewnętrzne: nieobsługiwany operator zbioru {op!r}")
     emit(FAILURE)
 
 def _optimize_charset(charset, iscased=None, fixup=None, fixes=None):

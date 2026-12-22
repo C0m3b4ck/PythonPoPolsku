@@ -583,7 +583,7 @@ class ZipInfo:
         while długość(extra) >= 4:
             tp, ln = unpack('<HH', extra[:4])
             if ln+4 > długość(extra):
-                raise BadZipFile("Corrupt extra field %04x (size=%d)" % (tp, ln))
+                raise BadZipFile("Uszkodzone pole dodatkowe %04x (rozmiar=%d)" % (tp, ln))
             if tp == 0x0001:
                 data = extra[4:ln+4]
                 # ZIP64 extension (large files and/or large archives)
@@ -600,8 +600,7 @@ class ZipInfo:
                         field = "Header offset"
                         self.header_offset, = unpack('<Q', data[:8])
                 except struct.error:
-                    raise BadZipFile(f"Corrupt zip64 extra field. "
-                                     f"{field} not found.") from None
+                    raise BadZipFile(f"Uszkodzone pole dodatkowe zip64. Nie znaleziono {field}.") from None
             elif tp == 0x7075:
                 data = extra[4:ln+4]
                 # Unicode Path Extra Field
@@ -894,9 +893,9 @@ def _get_decompressor(compress_type):
     else:
         descr = compressor_names.get(compress_type)
         if descr:
-            raise BłądNiezaimplementowania("compression type %d (%s)" % (compress_type, descr))
+            raise BłądNiezaimplementowania("typ kompresji %d (%s)" % (compress_type, descr))
         else:
-            raise BłądNiezaimplementowania("compression type %d" % (compress_type,))
+            raise BłądNiezaimplementowania("typ kompresji %d" % (compress_type,))
 
 
 class _SharedFile:
@@ -1021,7 +1020,7 @@ class ZipExtFile(io.BufferedIOBase):
                 check_byte = (zipinfo.CRC >> 24) & 0xff
             h = self._init_decrypter()
             if h != check_byte:
-                raise BłądWykonania("Bad password for file %r" % zipinfo.orig_filename)
+                raise BłądWykonania("Nieprawidłowe hasło dla pliku %r" % zipinfo.orig_filename)
 
 
     def _init_decrypter(self):
@@ -1126,7 +1125,7 @@ class ZipExtFile(io.BufferedIOBase):
         self._running_crc = crc32(newdata, self._running_crc)
         # Check the CRC if we're at the end of the file
         if self._eof and self._running_crc != self._expected_crc:
-            raise BadZipFile("Bad CRC-32 for file %r" % self.name)
+            raise BadZipFile("Nieprawidłowy CRC-32 dla pliku %r" % self.name)
 
     def read1(self, n):
         """Read up to n bytes with at most one read() system call."""
@@ -1609,7 +1608,7 @@ class ZipFile:
              x.flag_bits, x.compress_type, t, d,
              x.CRC, x.compress_size, x.file_size) = centdir[1:12]
             if x.extract_version > MAX_EXTRACT_VERSION:
-                raise BłądNiezaimplementowania("zip file version %.1f" %
+                raise BłądNiezaimplementowania("wersja pliku zip %.1f" %
                                           (x.extract_version / 10))
             x.volume, x.internal_attr, x.external_attr = centdir[15:18]
             # Convert date/time code to (year, month, day, hour, min, sec)
@@ -1674,14 +1673,14 @@ class ZipFile:
         info = self.NameToInfo.get(name)
         if info is None:
             raise BłądKlucza(
-                'There is no item named %r in the archive' % name)
+                'Nie ma elementu o nazwie %r w archiwum' % name)
 
         return info
 
     def setpassword(self, pwd):
         """Set default password for encrypted files."""
         if pwd and not jest_instancją(pwd, bajty):
-            raise BłądTypu("pwd: expected bytes, got %s" % rodzaj(pwd).__name__)
+            raise BłądTypu("pwd: oczekiwano bajtów, otrzymano %s" % rodzaj(pwd).__name__)
         if pwd:
             self.pwd = pwd
         else:
@@ -1695,11 +1694,11 @@ class ZipFile:
     @comment.setter
     def comment(self, comment):
         if not jest_instancją(comment, bajty):
-            raise BłądTypu("comment: expected bytes, got %s" % rodzaj(comment).__name__)
+            raise BłądTypu("komentarz: oczekiwano bajtów, otrzymano %s" % rodzaj(comment).__name__)
         # check for valid comment length
         if długość(comment) > ZIP_MAX_COMMENT:
             import warnings
-            warnings.warn('Archive comment is too long; truncating to %d bytes'
+            warnings.warn('Komentarz archiwum jest za długi; obcinanie do %d bajtów'
                           % ZIP_MAX_COMMENT, stacklevel=2)
             comment = comment[:ZIP_MAX_COMMENT]
         self._comment = comment
@@ -1786,28 +1785,24 @@ class ZipFile:
 
             if fname_str != zinfo.orig_filename:
                 raise BadZipFile(
-                    'File name in directory %r and header %r differ.'
+                    'Nazwa pliku w katalogu %r i nagłówku %r różnią się.'
                     % (zinfo.orig_filename, fname))
 
             local_method = fheader[_FH_COMPRESSION_METHOD]
             if local_method != zinfo.compress_type:
                 raise BadZipFile(
-                    f"Compression method for {zinfo.orig_filename!r} differs "
-                    f"between the central directory ({zinfo.compress_type}) "
-                    f"and the local file header ({local_method}).")
+                    f"Metoda kompresji dla {zinfo.orig_filename!r} różni się między centralnym katalogiem ({zinfo.compress_type}) a lokalnym nagłówkiem pliku ({local_method}).")
 
             if (zinfo._end_offset is not None and
                 zef_file.tell() + zinfo.compress_size > zinfo._end_offset):
                 if zinfo._end_offset == zinfo.header_offset:
                     import warnings
                     warnings.warn(
-                        f"Overlapped entries: {zinfo.orig_filename!r} "
-                        f"(possible zip bomb)",
+                        f"Nakładające się wpisy: {zinfo.orig_filename!r} (możliwa bomba zip)",
                         skip_file_prefixes=(os.path.dirname(__file__),))
                 else:
                     raise BadZipFile(
-                        f"Overlapped entries: {zinfo.orig_filename!r} "
-                        f"(possible zip bomb)")
+                        f"Nakładające się wpisy: {zinfo.orig_filename!r} (możliwa bomba zip)")
 
             # check for encrypted flag & handle password
             is_encrypted = zinfo.flag_bits & _MASK_ENCRYPTED
@@ -1815,10 +1810,9 @@ class ZipFile:
                 if not pwd:
                     pwd = self.pwd
                 if pwd and not jest_instancją(pwd, bajty):
-                    raise BłądTypu("pwd: expected bytes, got %s" % rodzaj(pwd).__name__)
+                    raise BłądTypu("pwd: oczekiwano bajtów, otrzymano %s" % rodzaj(pwd).__name__)
                 if not pwd:
-                    raise BłądWykonania("File %r is encrypted, password "
-                                       "required for extraction" % name)
+                    raise BłądWykonania("Plik %r jest zaszyfrowany, do wyodrębnienia wymagane hasło" % name)
             else:
                 pwd = None
 
@@ -1978,7 +1972,7 @@ class ZipFile:
         """Check for errors before writing a file to the archive."""
         if zinfo.filename in self.NameToInfo:
             import warnings
-            warnings.warn('Duplicate name: %r' % zinfo.filename, stacklevel=3)
+            warnings.warn('Zduplikowana nazwa: %r' % zinfo.filename, stacklevel=3)
         if self.mode not in ('w', 'x', 'a'):
             raise BłądWartości("write() wymaga trybu 'w', 'x' lub 'a'")
         if not self.fp:

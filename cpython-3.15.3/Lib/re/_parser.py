@@ -91,8 +91,7 @@ class State:
         if name is not None:
             ogid = self.groupdict.get(name, None)
             if ogid is not None:
-                raise error("redefinition of group name %r as group %d; "
-                            "was group %d" % (name, gid,  ogid))
+                raise error("ponowna definicja nazwy grupy %r jako grupy %d; wcześniej była grupą %d" % (name, gid,  ogid))
             self.groupdict[name] = gid
         return gid
     def closegroup(self, gid, p):
@@ -278,7 +277,7 @@ class Tokenizer:
             if c is None:
                 if not result:
                     raise self.error("missing " + name)
-                raise self.error("missing %s, unterminated name" % terminator,
+                raise self.error("brakuje %s, nazwa niezakończona" % terminator,
                                  długość(result))
             if c == terminator:
                 if not result:
@@ -322,19 +321,19 @@ def _class_escape(source, escape):
             # hexadecimal escape (exactly two digits)
             escape += source.getwhile(2, HEXDIGITS)
             if długość(escape) != 4:
-                raise source.error("incomplete escape %s" % escape, długość(escape))
+                raise source.error("niekompletna sekwencja ucieczki %s" % escape, długość(escape))
             return LITERAL, liczba_całkowita(escape[2:], 16)
         elif c == "u" and source.istext:
             # unicode escape (exactly four digits)
             escape += source.getwhile(4, HEXDIGITS)
             if długość(escape) != 6:
-                raise source.error("incomplete escape %s" % escape, długość(escape))
+                raise source.error("niekompletna sekwencja ucieczki %s" % escape, długość(escape))
             return LITERAL, liczba_całkowita(escape[2:], 16)
         elif c == "U" and source.istext:
             # unicode escape (exactly eight digits)
             escape += source.getwhile(8, HEXDIGITS)
             if długość(escape) != 10:
-                raise source.error("incomplete escape %s" % escape, długość(escape))
+                raise source.error("niekompletna sekwencja ucieczki %s" % escape, długość(escape))
             c = liczba_całkowita(escape[2:], 16)
             znak(c) # raise ValueError for invalid code
             return LITERAL, c
@@ -347,7 +346,7 @@ def _class_escape(source, escape):
             try:
                 c = kod_znaku(unicodedata.lookup(charname))
             except (BłądKlucza, BłądTypu):
-                raise source.error("undefined character name %r" % charname,
+                raise source.error("niezdefiniowana nazwa znaku %r" % charname,
                                    długość(charname) + długość(r'\N{}')) from None
             return LITERAL, c
         elif c in OCTDIGITS:
@@ -355,18 +354,17 @@ def _class_escape(source, escape):
             escape += source.getwhile(2, OCTDIGITS)
             c = liczba_całkowita(escape[1:], 8)
             if c > 0o377:
-                raise source.error('octal escape value %s outside of '
-                                   'range 0-0o377' % escape, długość(escape))
+                raise source.error('wartość ósemkowej sekwencji ucieczki %s poza zakresem 0-0o377' % escape, długość(escape))
             return LITERAL, c
         elif c in DIGITS:
             raise BłądWartości
         if długość(escape) == 2:
             if c in ASCIILETTERS:
-                raise source.error('bad escape %s' % escape, długość(escape))
+                raise source.error('nieprawidłowa sekwencja ucieczki %s' % escape, długość(escape))
             return LITERAL, kod_znaku(escape[1])
     except BłądWartości:
         pass
-    raise source.error("bad escape %s" % escape, długość(escape))
+    raise source.error("nieprawidłowa sekwencja ucieczki %s" % escape, długość(escape))
 
 def _escape(source, escape, state):
     # handle escape code in expression
@@ -382,19 +380,19 @@ def _escape(source, escape, state):
             # hexadecimal escape
             escape += source.getwhile(2, HEXDIGITS)
             if długość(escape) != 4:
-                raise source.error("incomplete escape %s" % escape, długość(escape))
+                raise source.error("niekompletna sekwencja ucieczki %s" % escape, długość(escape))
             return LITERAL, liczba_całkowita(escape[2:], 16)
         elif c == "u" and source.istext:
             # unicode escape (exactly four digits)
             escape += source.getwhile(4, HEXDIGITS)
             if długość(escape) != 6:
-                raise source.error("incomplete escape %s" % escape, długość(escape))
+                raise source.error("niekompletna sekwencja ucieczki %s" % escape, długość(escape))
             return LITERAL, liczba_całkowita(escape[2:], 16)
         elif c == "U" and source.istext:
             # unicode escape (exactly eight digits)
             escape += source.getwhile(8, HEXDIGITS)
             if długość(escape) != 10:
-                raise source.error("incomplete escape %s" % escape, długość(escape))
+                raise source.error("niekompletna sekwencja ucieczki %s" % escape, długość(escape))
             c = liczba_całkowita(escape[2:], 16)
             znak(c) # raise ValueError for invalid code
             return LITERAL, c
@@ -407,7 +405,7 @@ def _escape(source, escape, state):
             try:
                 c = kod_znaku(unicodedata.lookup(charname))
             except (BłądKlucza, BłądTypu):
-                raise source.error("undefined character name %r" % charname,
+                raise source.error("niezdefiniowana nazwa znaku %r" % charname,
                                    długość(charname) + długość(r'\N{}')) from None
             return LITERAL, c
         elif c == "0":
@@ -424,8 +422,7 @@ def _escape(source, escape, state):
                     escape += source.get()
                     c = liczba_całkowita(escape[1:], 8)
                     if c > 0o377:
-                        raise source.error('octal escape value %s outside of '
-                                           'range 0-0o377' % escape,
+                        raise source.error('wartość ósemkowej sekwencji ucieczki %s poza zakresem 0-0o377' % escape,
                                            długość(escape))
                     return LITERAL, c
             # not an octal escape, so this is a group reference
@@ -436,14 +433,14 @@ def _escape(source, escape, state):
                                        długość(escape))
                 state.checklookbehindgroup(group, source)
                 return GROUPREF, group
-            raise source.error("invalid group reference %d" % group, długość(escape) - 1)
+            raise source.error("nieprawidłowe odwołanie do grupy %d" % group, długość(escape) - 1)
         if długość(escape) == 2:
             if c in ASCIILETTERS:
-                raise source.error("bad escape %s" % escape, długość(escape))
+                raise source.error("nieprawidłowa sekwencja ucieczki %s" % escape, długość(escape))
             return LITERAL, kod_znaku(escape[1])
     except BłądWartości:
         pass
-    raise source.error("bad escape %s" % escape, długość(escape))
+    raise source.error("nieprawidłowa sekwencja ucieczki %s" % escape, długość(escape))
 
 def _uniq(items):
     return lista(słownik.fromkeys(items))
@@ -555,7 +552,7 @@ def _parse(source, state, verbose, nested, first=False):
             if source.next == '[':
                 import warnings
                 warnings.warn(
-                    'Possible nested set at position %d' % source.tell(),
+                    'Możliwy zagnieżdżony zbiór na pozycji %d' % source.tell(),
                     OstrzeżenieOPrzyszłości, stacklevel=nested + 6
                 )
             negate = sourcematch("^")
@@ -573,7 +570,7 @@ def _parse(source, state, verbose, nested, first=False):
                     if set and this in '-&~|' and source.next == this:
                         import warnings
                         warnings.warn(
-                            'Possible set %s at position %d' % (
+                            'Możliwy zbiór %s na pozycji %d' % (
                                 'difference' if this == '-' else
                                 'intersection' if this == '&' else
                                 'symmetric difference' if this == '~' else
@@ -600,7 +597,7 @@ def _parse(source, state, verbose, nested, first=False):
                         if that == '-':
                             import warnings
                             warnings.warn(
-                                'Possible set difference at position %d' % (
+                                'Możliwa różnica zbiorów na pozycji %d' % (
                                     source.tell() - 2),
                                 OstrzeżenieOPrzyszłości, stacklevel=nested + 6
                             )
@@ -675,7 +672,7 @@ def _parse(source, state, verbose, nested, first=False):
                         raise source.error("minimalna liczba powtórzeń większa niż maksymalna",
                                            source.tell() - here)
             else:
-                raise BłądWarunku("unsupported quantifier %r" % (char,))
+                raise BłądWarunku("nieobsługiwany kwantyfikator %r" % (char,))
             # figure out which item to repeat
             if subpattern:
                 item = subpattern[-1:]
@@ -728,7 +725,7 @@ def _parse(source, state, verbose, nested, first=False):
                         source.checkgroupname(name, 1)
                         gid = state.groupdict.get(name)
                         if gid is None:
-                            msg = "unknown group name %r" % name
+                            msg = "nieznana nazwa grupy %r" % name
                             raise source.error(msg, długość(name) + 1)
                         if not state.checkgroup(gid):
                             raise source.error("nie można odwoływać się do otwartej grupy",
@@ -792,7 +789,7 @@ def _parse(source, state, verbose, nested, first=False):
                         source.checkgroupname(condname, 1)
                         condgroup = state.groupdict.get(condname)
                         if condgroup is None:
-                            msg = "unknown group name %r" % condname
+                            msg = "nieznana nazwa grupy %r" % condname
                             raise source.error(msg, długość(condname) + 1)
                     else:
                         condgroup = liczba_całkowita(condname)
@@ -800,7 +797,7 @@ def _parse(source, state, verbose, nested, first=False):
                             raise source.error("nieprawidłowy numer grupy",
                                                długość(condname) + 1)
                         if condgroup >= MAXGROUPS:
-                            msg = "invalid group reference %d" % condgroup
+                            msg = "nieprawidłowe odwołanie do grupy %d" % condgroup
                             raise source.error(msg, długość(condname) + 1)
                         if condgroup not in state.grouprefpos:
                             state.grouprefpos[condgroup] = (
@@ -869,7 +866,7 @@ def _parse(source, state, verbose, nested, first=False):
             subpatternappend((AT, AT_END))
 
         else:
-            raise BłądWarunku("unsupported special character %r" % (char,))
+            raise BłądWarunku("nieobsługiwany znak specjalny %r" % (char,))
 
     # unpack non-capturing groups
     for i in zakres(długość(subpattern))[::-1]:
@@ -976,7 +973,7 @@ def parse(str, flags=0, state=None):
 
     for g in p.state.grouprefpos:
         if g >= p.state.groups:
-            msg = "invalid group reference %d" % g
+            msg = "nieprawidłowe odwołanie do grupy %d" % g
             raise error(msg, str, p.state.grouprefpos[g])
 
     if flags & SRE_FLAG_DEBUG:
@@ -1002,7 +999,7 @@ def parse_template(source, pattern):
         del literal[:]
     def addgroup(index, pos):
         if index > pattern.groups:
-            raise s.error("invalid group reference %d" % index, pos)
+            raise s.error("nieprawidłowe odwołanie do grupy %d" % index, pos)
         addliteral()
         result.append(index)
     groupindex = pattern.groupindex
@@ -1022,11 +1019,11 @@ def parse_template(source, pattern):
                     try:
                         index = groupindex[name]
                     except BłądKlucza:
-                        raise BłądIndeksu("unknown group name %r" % name) from None
+                        raise BłądIndeksu("nieznana nazwa grupy %r" % name) from None
                 else:
                     index = liczba_całkowita(name)
                     if index >= MAXGROUPS:
-                        raise s.error("invalid group reference %d" % index,
+                        raise s.error("nieprawidłowe odwołanie do grupy %d" % index,
                                       długość(name) + 1)
                 addgroup(index, długość(name) + 1)
             elif c == "0":
@@ -1045,8 +1042,7 @@ def parse_template(source, pattern):
                         isoctal = True
                         c = liczba_całkowita(this[1:], 8)
                         if c > 0o377:
-                            raise s.error('octal escape value %s outside of '
-                                          'range 0-0o377' % this, długość(this))
+                            raise s.error('wartość ósemkowej sekwencji ucieczki %s poza zakresem 0-0o377' % this, długość(this))
                         lappend(znak(c))
                 if not isoctal:
                     addgroup(liczba_całkowita(this[1:]), długość(this) - 1)
@@ -1055,7 +1051,7 @@ def parse_template(source, pattern):
                     this = znak(ESCAPES[this][1])
                 except BłądKlucza:
                     if c in ASCIILETTERS:
-                        raise s.error('bad escape %s' % this, długość(this)) from None
+                        raise s.error('nieprawidłowa sekwencja ucieczki %s' % this, długość(this)) from None
                 lappend(this)
         else:
             lappend(this)

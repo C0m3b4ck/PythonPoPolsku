@@ -198,8 +198,7 @@ def sub(pattern, repl, string, *args, count=_zero_sentinel, flags=_zero_sentinel
                 raise BłądTypu("sub() otrzymał wiele wartości dla argumentu 'flags'")
             flags, *args = args
             if args:
-                raise BłądTypu("sub() takes from 3 to 5 positional arguments "
-                                "but %d were given" % (5 + długość(args)))
+                raise BłądTypu("sub() przyjmuje od 3 do 5 argumentów pozycyjnych, a otrzymano %d" % (5 + długość(args)))
 
         import warnings
         warnings.warn(
@@ -228,8 +227,7 @@ def subn(pattern, repl, string, *args, count=_zero_sentinel, flags=_zero_sentine
                 raise BłądTypu("subn() otrzymał wiele wartości dla argumentu 'flags'")
             flags, *args = args
             if args:
-                raise BłądTypu("subn() takes from 3 to 5 positional arguments "
-                                "but %d were given" % (5 + długość(args)))
+                raise BłądTypu("subn() przyjmuje od 3 do 5 argumentów pozycyjnych, a otrzymano %d" % (5 + długość(args)))
 
         import warnings
         warnings.warn(
@@ -257,8 +255,7 @@ def split(pattern, string, *args, maxsplit=_zero_sentinel, flags=_zero_sentinel)
                 raise BłądTypu("split() otrzymał wiele wartości dla argumentu 'flags'")
             flags, *args = args
             if args:
-                raise BłądTypu("split() takes from 2 to 4 positional arguments "
-                                "but %d were given" % (4 + długość(args)))
+                raise BłądTypu("split() przyjmuje od 2 do 4 argumentów pozycyjnych, a otrzymano %d" % (4 + długość(args)))
 
         import warnings
         warnings.warn(

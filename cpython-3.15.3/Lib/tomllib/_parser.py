@@ -157,7 +157,7 @@ def loads(s: tekst, /, *, parse_float: ParseFloat = liczba_zmiennoprzecinkowa) -
         src = s.replace("\r\n", "\n")
     except (BłądAtrybutu, BłądTypu):
         raise BłądTypu(
-            f"Expected str object, not '{rodzaj(s).__qualname__}'"
+            f"Oczekiwano obiektu str, nie '{rodzaj(s).__qualname__}'"
         ) from None
     pos = 0
     out = Output()
@@ -339,12 +339,12 @@ def skip_until(
     except BłądWartości:
         new_pos = długość(src)
         if error_on_eof:
-            raise TOMLDecodeError(f"Expected {expect!r}", src, new_pos) from None
+            raise TOMLDecodeError(f"Oczekiwano {expect!r}", src, new_pos) from None
 
     if not error_on.isdisjoint(src[pos:new_pos]):
         while src[pos] not in error_on:
             pos += 1
-        raise TOMLDecodeError(f"Found invalid character {src[pos]!r}", src, pos)
+        raise TOMLDecodeError(f"Znaleziono nieprawidłowy znak {src[pos]!r}", src, pos)
     return new_pos
 
 
@@ -375,7 +375,7 @@ def create_dict_rule(src: tekst, pos: Pos, out: Output) -> krotka[Pos, Key]:
     pos, key = parse_key(src, pos)
 
     if out.flags.is_(key, Flags.EXPLICIT_NEST) or out.flags.is_(key, Flags.FROZEN):
-        raise TOMLDecodeError(f"Cannot declare {key} twice", src, pos)
+        raise TOMLDecodeError(f"Nie można dwukrotnie zadeklarować {key}", src, pos)
     out.flags.set(key, Flags.EXPLICIT_NEST, recursive=False)
     try:
         out.data.get_or_create_nest(key)
@@ -395,7 +395,7 @@ def create_list_rule(src: tekst, pos: Pos, out: Output) -> krotka[Pos, Key]:
     pos, key = parse_key(src, pos)
 
     if out.flags.is_(key, Flags.FROZEN):
-        raise TOMLDecodeError(f"Cannot mutate immutable namespace {key}", src, pos)
+        raise TOMLDecodeError(f"Nie można mutować niezmiennnej przestrzeni nazw {key}", src, pos)
     # Free the namespace now that it points to another empty list item...
     out.flags.unset_all(key)
     # ...but this key precisely is still prohibited from table declaration
@@ -423,14 +423,14 @@ def key_value_rule(
     for cont_key in relative_path_cont_keys:
         # Check that dotted key syntax does not redefine an existing table
         if out.flags.is_(cont_key, Flags.EXPLICIT_NEST):
-            raise TOMLDecodeError(f"Cannot redefine namespace {cont_key}", src, pos)
+            raise TOMLDecodeError(f"Nie można ponownie zdefiniować przestrzeni nazw {cont_key}", src, pos)
         # Containers in the relative path can't be opened with the table syntax or
         # dotted key/value syntax in following table sections.
         out.flags.add_pending(cont_key, Flags.EXPLICIT_NEST)
 
     if out.flags.is_(abs_key_parent, Flags.FROZEN):
         raise TOMLDecodeError(
-            f"Cannot mutate immutable namespace {abs_key_parent}", src, pos
+            f"Nie można mutować niezmiennnej przestrzeni nazw {abs_key_parent}", src, pos
         )
 
     try:
@@ -479,7 +479,7 @@ def parse_key(src: tekst, pos: Pos) -> krotka[Pos, Key]:
         key += (key_part,)
         if długość(key) > MAX_KEY_PARTS:
             raise BłądRekurencji(
-                f"TOML key has more than the allowed {MAX_KEY_PARTS} parts"
+                f"Klucz TOML ma więcej niż dozwolone {MAX_KEY_PARTS} części"
             )
         pos = skip_chars(src, pos, TOML_WS)
 
@@ -541,13 +541,13 @@ def parse_inline_table(src: tekst, pos: Pos, parse_float: ParseFloat) -> krotka[
         pos, key, value = parse_key_value_pair(src, pos, parse_float)
         key_parent, key_stem = key[:-1], key[-1]
         if flags.is_(key, Flags.FROZEN):
-            raise TOMLDecodeError(f"Cannot mutate immutable namespace {key}", src, pos)
+            raise TOMLDecodeError(f"Nie można mutować niezmiennnej przestrzeni nazw {key}", src, pos)
         try:
             nest = nested_dict.get_or_create_nest(key_parent, access_lists=False)
         except BłądKlucza:
             raise TOMLDecodeError("nie można nadpisać wartości", src, pos) from None
         if key_stem in nest:
-            raise TOMLDecodeError(f"Duplicate inline table key {key_stem!r}", src, pos)
+            raise TOMLDecodeError(f"Zduplikowany klucz tablicy w linii {key_stem!r}", src, pos)
         nest[key_stem] = value
         pos = skip_comments_and_array_ws(src, pos)
         c = src[pos : pos + 1]
@@ -679,7 +679,7 @@ def parse_basic_str(src: tekst, pos: Pos, *, multiline: logiczna) -> krotka[Pos,
             start_pos = pos
             continue
         if char in error_on:
-            raise TOMLDecodeError(f"Illegal character {char!r}", src, pos)
+            raise TOMLDecodeError(f"Niedozwolony znak {char!r}", src, pos)
         pos += 1
 
 

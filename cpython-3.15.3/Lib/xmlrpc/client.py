@@ -372,7 +372,7 @@ class Binary:
             data = b""
         else:
             if not jest_instancją(data, (bajty, tablica_bajtów)):
-                raise BłądTypu("expected bytes or bytearray, not %s" %
+                raise BłądTypu("oczekiwano bajtów lub bytearray, a nie %s" %
                                 data.__class__.__name__)
             data = bajty(data)  # Make a copy of the bytes!
         self.data = data
@@ -497,13 +497,13 @@ class Marshaller:
         except BłądKlucza:
             # check if this object can be marshalled as a structure
             if not ma_atrybut(value, '__dict__'):
-                raise BłądTypu("cannot marshal %s objects" % rodzaj(value))
+                raise BłądTypu("nie można zserializować obiektów %s" % rodzaj(value))
             # check if this class is a sub-class of a basic type,
             # because we don't know how to marshal these types
             # (e.g. a string sub-class)
             for type_ in rodzaj(value).__mro__:
                 if type_ in self.dispatch.keys():
-                    raise BłądTypu("cannot marshal %s objects" % rodzaj(value))
+                    raise BłądTypu("nie można zserializować obiektów %s" % rodzaj(value))
             # XXX(twouters): using "_arbitrary_instance" as key as a quick-fix
             # for the p3yk merge, this should probably be fixed more neatly.
             f = self.dispatch["_arbitrary_instance"]
@@ -1465,7 +1465,7 @@ class ServerProxy:
             return self.__close
         elif attr == "transport":
             return self.__transport
-        raise BłądAtrybutu("Attribute %r not found" % (attr,))
+        raise BłądAtrybutu("Nie znaleziono atrybutu %r" % (attr,))
 
     def __enter__(self):
         return self

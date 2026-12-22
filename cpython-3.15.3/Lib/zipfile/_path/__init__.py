@@ -420,7 +420,7 @@ class Path:
 
     def glob(self, pattern):
         if not pattern:
-            raise BłądWartości(f"Unacceptable pattern: {pattern!r}")
+            raise BłądWartości(f"Niedopuszczalny wzorzec: {pattern!r}")
 
         prefix = re.escape(self.at)
         tr = Translator(seps='/')
