@@ -338,7 +338,7 @@ def whichmodule(obj, name):
     dotted_path = name.split('.')
     module_name = pobierz_atrybut(obj, '__module__', None)
     if '<locals>' in dotted_path:
-        raise PicklingError(f"Can't pickle local object {obj!r}")
+        raise PicklingError(f"Nie można zserializować lokalnego obiektu {obj!r}")
     if module_name is None:
         # Protect the iteration by using a list copy of sys.modules against dynamic
         # modules that trigger imports of other modules upon calls to getattr.
@@ -358,16 +358,15 @@ def whichmodule(obj, name):
         __import__(module_name, level=0)
         module = sys.modules[module_name]
     except (BłądImportu, BłądWartości, BłądKlucza) as exc:
-        raise PicklingError(f"Can't pickle {obj!r}: {exc!s}")
+        raise PicklingError(f"Nie można zserializować {obj!r}: {exc!s}")
     try:
         if _getattribute(module, dotted_path) is obj:
             return module_name
     except BłądAtrybutu:
-        raise PicklingError(f"Can't pickle {obj!r}: "
-                            f"it's not found as {module_name}.{name}")
+        raise PicklingError(f"Nie można zserializować {obj!r}: nie znaleziono go jako {module_name}.{name}")
 
     raise PicklingError(
-        f"Can't pickle {obj!r}: it's not the same object as {module_name}.{name}")
+        f"Nie można zserializować {obj!r}: to nie jest ten sam obiekt co {module_name}.{name}")
 
 def encode_long(x):
     r"""Encode a long to a two's complement little-endian binary string.
@@ -473,7 +472,7 @@ class _Pickler:
         if protocol < 0:
             protocol = HIGHEST_PROTOCOL
         elif not 0 <= protocol <= HIGHEST_PROTOCOL:
-            raise BłądWartości("pickle protocol must be <= %d" % HIGHEST_PROTOCOL)
+            raise BłądWartości("protokół pickle musi być <= %d" % HIGHEST_PROTOCOL)
         if buffer_callback is not None and protocol < 5:
             raise BłądWartości("buffer_callback wymaga protokołu >= 5")
         self._buffer_callback = buffer_callback
@@ -505,8 +504,7 @@ class _Pickler:
         # Check whether Pickler was initialized correctly. This is
         # only needed to mimic the behavior of _pickle.Pickler.dump().
         if not ma_atrybut(self, "_file_write"):
-            raise PicklingError("Pickler.__init__() was not called by "
-                                "%s.__init__()" % (self.__class__.__name__,))
+            raise PicklingError("Pickler.__init__() nie został wywołany przez %s.__init__()" % (self.__class__.__name__,))
         if self.proto >= 2:
             self.write(PROTO + pack("<B", self.proto))
         if self.proto >= 4:
@@ -609,7 +607,7 @@ class _Pickler:
                     if reduce is not _NoValue:
                         rv = reduce()
                     else:
-                        raise PicklingError(f"Can't pickle {_T(t)} object")
+                        raise PicklingError(f"Nie można zserializować obiektu {_T(t)}")
 
         # Check for string returned by reduce(), meaning "save as global"
         if jest_instancją(rv, tekst):
@@ -619,7 +617,7 @@ class _Pickler:
         try:
             # Assert that reduce() returned a tuple
             if not jest_instancją(rv, krotka):
-                raise PicklingError(f'__reduce__ must return a string or tuple, not {_T(rv)}')
+                raise PicklingError(f'__reduce__ musi zwrócić łańcuch lub krotkę, a nie {_T(rv)}')
 
             # Assert that it returned an appropriately sized tuple
             l = długość(rv)
@@ -653,11 +651,9 @@ class _Pickler:
         # This API is called by some subclasses
 
         if not wywoływalny(func):
-            raise PicklingError(f"first item of the tuple returned by __reduce__ "
-                                f"must be callable, not {_T(func)}")
+            raise PicklingError(f"pierwszy element krotki zwróconej przez __reduce__ musi być wywoływalny, a nie {_T(func)}")
         if not jest_instancją(args, krotka):
-            raise PicklingError(f"second item of the tuple returned by __reduce__ "
-                                f"must be a tuple, not {_T(args)}")
+            raise PicklingError(f"drugi element krotki zwróconej przez __reduce__ musi być krotką, a nie {_T(args)}")
 
         save = self.save
         write = self.write
@@ -668,8 +664,7 @@ class _Pickler:
             if not ma_atrybut(cls, "__new__"):
                 raise PicklingError("pierwszy argument __newobj_ex__() nie ma __new__")
             if obj is not None and cls is not obj.__class__:
-                raise PicklingError(f"first argument to __newobj_ex__() "
-                                    f"must be {obj.__class__!r}, not {cls!r}")
+                raise PicklingError(f"pierwszy argument __newobj_ex__() musi być {obj.__class__!r}, a nie {cls!r}")
             if self.proto >= 4:
                 try:
                     save(cls)
@@ -723,8 +718,7 @@ class _Pickler:
             if not ma_atrybut(cls, "__new__"):
                 raise PicklingError("pierwszy argument __newobj__() nie ma __new__")
             if obj is not None and cls is not obj.__class__:
-                raise PicklingError(f"first argument to __newobj__() "
-                                    f"must be {obj.__class__!r}, not {cls!r}")
+                raise PicklingError(f"pierwszy argument __newobj__() musi być {obj.__class__!r}, a nie {cls!r}")
             args = args[1:]
             try:
                 save(cls)
@@ -1240,14 +1234,12 @@ class _Pickler:
             self.write(GLOBAL + bajty(module_name, encoding) + b'\n')
         except BłądKodowaniaUnicode:
             raise PicklingError(
-                f"can't pickle module identifier {module_name!r} using "
-                f"pickle protocol {self.proto}")
+                f"nie można zserializować identyfikatora modułu {module_name!r} przy użyciu protokołu pickle {self.proto}")
         try:
             self.write(bajty(name, encoding) + b'\n')
         except BłądKodowaniaUnicode:
             raise PicklingError(
-                f"can't pickle global identifier {name!r} using "
-                f"pickle protocol {self.proto}")
+                f"nie można zserializować globalnego identyfikatora {name!r} przy użyciu protokołu pickle {self.proto}")
 
     def save_type(self, obj):
         if obj is rodzaj(None):
@@ -1322,8 +1314,7 @@ class _Unpickler:
         # Check whether Unpickler was initialized correctly. This is
         # only needed to mimic the behavior of _pickle.Unpickler.dump().
         if not ma_atrybut(self, "_file_read"):
-            raise UnpicklingError("Unpickler.__init__() was not called by "
-                                  "%s.__init__()" % (self.__class__.__name__,))
+            raise UnpicklingError("Unpickler.__init__() nie został wywołany przez %s.__init__()" % (self.__class__.__name__,))
         self._unframer = _Unframer(self._file_read, self._file_readline)
         self.read = self._unframer.read
         self.readinto = self._unframer.readinto
@@ -1359,14 +1350,14 @@ class _Unpickler:
     def load_proto(self):
         proto = self.read(1)[0]
         if not 0 <= proto <= HIGHEST_PROTOCOL:
-            raise BłądWartości("unsupported pickle protocol: %d" % proto)
+            raise BłądWartości("nieobsługiwany protokół pickle: %d" % proto)
         self.proto = proto
     dispatch[PROTO[0]] = load_proto
 
     def load_frame(self):
         frame_size, = unpack('<Q', self.read(8))
         if frame_size > sys.maxsize:
-            raise BłądWartości("frame size > sys.maxsize: %d" % frame_size)
+            raise BłądWartości("rozmiar ramki > sys.maxsize: %d" % frame_size)
         self._unframer.load_frame(frame_size)
     dispatch[FRAME[0]] = load_frame
 
@@ -1480,8 +1471,7 @@ class _Unpickler:
     def load_binbytes(self):
         len, = unpack('<I', self.read(4))
         if len > maxsize:
-            raise UnpicklingError("BINBYTES exceeds system's maximum size "
-                                  "of %d bytes" % maxsize)
+            raise UnpicklingError("BINBYTES przekracza systemowy maksymalny rozmiar %d bajtów" % maxsize)
         self.append(self.read(len))
     dispatch[BINBYTES[0]] = load_binbytes
 
@@ -1492,32 +1482,28 @@ class _Unpickler:
     def load_binunicode(self):
         len, = unpack('<I', self.read(4))
         if len > maxsize:
-            raise UnpicklingError("BINUNICODE exceeds system's maximum size "
-                                  "of %d bytes" % maxsize)
+            raise UnpicklingError("BINUNICODE przekracza systemowy maksymalny rozmiar %d bajtów" % maxsize)
         self.append(tekst(self.read(len), 'utf-8', 'surrogatepass'))
     dispatch[BINUNICODE[0]] = load_binunicode
 
     def load_binunicode8(self):
         len, = unpack('<Q', self.read(8))
         if len > maxsize:
-            raise UnpicklingError("BINUNICODE8 exceeds system's maximum size "
-                                  "of %d bytes" % maxsize)
+            raise UnpicklingError("BINUNICODE8 przekracza systemowy maksymalny rozmiar %d bajtów" % maxsize)
         self.append(tekst(self.read(len), 'utf-8', 'surrogatepass'))
     dispatch[BINUNICODE8[0]] = load_binunicode8
 
     def load_binbytes8(self):
         len, = unpack('<Q', self.read(8))
         if len > maxsize:
-            raise UnpicklingError("BINBYTES8 exceeds system's maximum size "
-                                  "of %d bytes" % maxsize)
+            raise UnpicklingError("BINBYTES8 przekracza systemowy maksymalny rozmiar %d bajtów" % maxsize)
         self.append(self.read(len))
     dispatch[BINBYTES8[0]] = load_binbytes8
 
     def load_bytearray8(self):
         size, = unpack('<Q', self.read(8))
         if size > maxsize:
-            raise UnpicklingError("BYTEARRAY8 exceeds system's maximum size "
-                                  "of %d bytes" % maxsize)
+            raise UnpicklingError("BYTEARRAY8 przekracza systemowy maksymalny rozmiar %d bajtów" % maxsize)
         cursize = minimum(size, _MIN_READ_BUF_SIZE)
         b = tablica_bajtów(cursize)
         if self.readinto(b) == cursize:
@@ -1622,7 +1608,7 @@ class _Unpickler:
             try:
                 value = klass(*args)
             except BłądTypu as err:
-                raise BłądTypu("in constructor for %s: %s" %
+                raise BłądTypu("w konstruktorze dla %s: %s" %
                                 (klass.__name__, tekst(err)), err.__traceback__)
         else:
             value = klass.__new__(klass)
@@ -1697,7 +1683,7 @@ class _Unpickler:
             if code <= 0: # note that 0 is forbidden
                 # Corrupt or hostile pickle.
                 raise UnpicklingError("EXT określa kod <= 0")
-            raise BłądWartości("unregistered extension code %d" % code)
+            raise BłądWartości("niezarejestrowany kod rozszerzenia %d" % code)
         obj = self.find_class(*key)
         _extension_cache[code] = obj
         self.append(obj)
@@ -1717,7 +1703,7 @@ class _Unpickler:
                 return _getattribute(sys.modules[module], dotted_path)
             except BłądAtrybutu:
                 raise BłądAtrybutu(
-                    f"Can't resolve path {name!r} on module {module!r}")
+                    f"Nie można rozpoznać ścieżki {name!r} w module {module!r}")
         else:
             return pobierz_atrybut(sys.modules[module], name)
 

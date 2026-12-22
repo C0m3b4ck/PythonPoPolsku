@@ -350,12 +350,11 @@ def read_stringnl(f, decode=True, stripquotes=True, *, encoding='latin-1'):
         for q in (b'"', b"'"):
             if data.startswith(q):
                 if not data.endswith(q):
-                    raise BłądWartości("string quote %r not found at both "
-                                     "ends of %r" % (q, data))
+                    raise BłądWartości("cudzysłów %r nie znaleziony na obu końcach %r" % (q, data))
                 data = data[1:-1]
                 break
         else:
-            raise BłądWartości("no string quotes around %r" % data)
+            raise BłądWartości("brak cudzysłowów wokół %r" % data)
 
     if decode:
         data = codecs.escape_decode(data)[0].decode(encoding)
@@ -422,7 +421,7 @@ def read_string1(f):
     data = f.read(n)
     if długość(data) == n:
         return data.decode("latin-1")
-    raise BłądWartości("expected %d bytes in a string1, but only %d remain" %
+    raise BłądWartości("oczekiwano %d bajtów w string1, ale pozostały tylko %d" %
                      (n, długość(data)))
 
 string1 = ArgumentDescriptor(
@@ -452,11 +451,11 @@ def read_string4(f):
 
     n = read_int4(f)
     if n < 0:
-        raise BłądWartości("string4 byte count < 0: %d" % n)
+        raise BłądWartości("liczba bajtów string4 < 0: %d" % n)
     data = f.read(n)
     if długość(data) == n:
         return data.decode("latin-1")
-    raise BłądWartości("expected %d bytes in a string4, but only %d remain" %
+    raise BłądWartości("oczekiwano %d bajtów w string4, ale pozostały tylko %d" %
                      (n, długość(data)))
 
 string4 = ArgumentDescriptor(
@@ -485,7 +484,7 @@ def read_bytes1(f):
     data = f.read(n)
     if długość(data) == n:
         return data
-    raise BłądWartości("expected %d bytes in a bytes1, but only %d remain" %
+    raise BłądWartości("oczekiwano %d bajtów w bytes1, ale pozostały tylko %d" %
                      (n, długość(data)))
 
 bytes1 = ArgumentDescriptor(
@@ -515,11 +514,11 @@ def read_bytes4(f):
     n = read_uint4(f)
     assert n >= 0
     if n > sys.maxsize:
-        raise BłądWartości("bytes4 byte count > sys.maxsize: %d" % n)
+        raise BłądWartości("liczba bajtów bytes4 > sys.maxsize: %d" % n)
     data = f.read(n)
     if długość(data) == n:
         return data
-    raise BłądWartości("expected %d bytes in a bytes4, but only %d remain" %
+    raise BłądWartości("oczekiwano %d bajtów w bytes4, ale pozostały tylko %d" %
                      (n, długość(data)))
 
 bytes4 = ArgumentDescriptor(
@@ -550,11 +549,11 @@ def read_bytes8(f):
     n = read_uint8(f)
     assert n >= 0
     if n > sys.maxsize:
-        raise BłądWartości("bytes8 byte count > sys.maxsize: %d" % n)
+        raise BłądWartości("liczba bajtów bytes8 > sys.maxsize: %d" % n)
     data = f.read(n)
     if długość(data) == n:
         return data
-    raise BłądWartości("expected %d bytes in a bytes8, but only %d remain" %
+    raise BłądWartości("oczekiwano %d bajtów w bytes8, ale pozostały tylko %d" %
                      (n, długość(data)))
 
 bytes8 = ArgumentDescriptor(
@@ -585,11 +584,11 @@ def read_bytearray8(f):
     n = read_uint8(f)
     assert n >= 0
     if n > sys.maxsize:
-        raise BłądWartości("bytearray8 byte count > sys.maxsize: %d" % n)
+        raise BłądWartości("liczba bajtów bytearray8 > sys.maxsize: %d" % n)
     data = f.read(n)
     if długość(data) == n:
         return tablica_bajtów(data)
-    raise BłądWartości("expected %d bytes in a bytearray8, but only %d remain" %
+    raise BłądWartości("oczekiwano %d bajtów w bytearray8, ale pozostały tylko %d" %
                      (n, długość(data)))
 
 bytearray8 = ArgumentDescriptor(
@@ -650,8 +649,7 @@ def read_unicodestring1(f):
     data = f.read(n)
     if długość(data) == n:
         return tekst(data, 'utf-8', 'surrogatepass')
-    raise BłądWartości("expected %d bytes in a unicodestring1, but only %d "
-                     "remain" % (n, długość(data)))
+    raise BłądWartości("oczekiwano %d bajtów w unicodestring1, ale pozostały tylko %d" % (n, długość(data)))
 
 unicodestring1 = ArgumentDescriptor(
                     name="unicodestring1",
@@ -687,12 +685,11 @@ def read_unicodestring4(f):
     n = read_uint4(f)
     assert n >= 0
     if n > sys.maxsize:
-        raise BłądWartości("unicodestring4 byte count > sys.maxsize: %d" % n)
+        raise BłądWartości("liczba bajtów unicodestring4 > sys.maxsize: %d" % n)
     data = f.read(n)
     if długość(data) == n:
         return tekst(data, 'utf-8', 'surrogatepass')
-    raise BłądWartości("expected %d bytes in a unicodestring4, but only %d "
-                     "remain" % (n, długość(data)))
+    raise BłądWartości("oczekiwano %d bajtów w unicodestring4, ale pozostały tylko %d" % (n, długość(data)))
 
 unicodestring4 = ArgumentDescriptor(
                     name="unicodestring4",
@@ -728,12 +725,11 @@ def read_unicodestring8(f):
     n = read_uint8(f)
     assert n >= 0
     if n > sys.maxsize:
-        raise BłądWartości("unicodestring8 byte count > sys.maxsize: %d" % n)
+        raise BłądWartości("liczba bajtów unicodestring8 > sys.maxsize: %d" % n)
     data = f.read(n)
     if długość(data) == n:
         return tekst(data, 'utf-8', 'surrogatepass')
-    raise BłądWartości("expected %d bytes in a unicodestring8, but only %d "
-                     "remain" % (n, długość(data)))
+    raise BłądWartości("oczekiwano %d bajtów w unicodestring8, ale pozostały tylko %d" % (n, długość(data)))
 
 unicodestring8 = ArgumentDescriptor(
                     name="unicodestring8",
@@ -920,7 +916,7 @@ def read_long4(f):
 
     n = read_int4(f)
     if n < 0:
-        raise BłądWartości("long4 byte count < 0: %d" % n)
+        raise BłądWartości("liczba bajtów long4 < 0: %d" % n)
     data = f.read(n)
     if długość(data) != n:
         raise BłądWartości("za mało danych w strumieniu, aby odczytać long4")
@@ -2201,10 +2197,10 @@ code2i = {}
 
 for i, d in wylicz(opcodes):
     if d.name in name2i:
-        raise BłądWartości("repeated name %r at indices %d and %d" %
+        raise BłądWartości("powtórzona nazwa %r na indeksach %d i %d" %
                          (d.name, name2i[d.name], i))
     if d.code in code2i:
-        raise BłądWartości("repeated code %r at indices %d and %d" %
+        raise BłądWartości("powtórzony kod %r na indeksach %d i %d" %
                          (d.code, code2i[d.code], i))
 
     name2i[d.name] = i
@@ -2269,16 +2265,14 @@ def assure_pickle_consistency(verbose=False):
                       name, picklecode))
             d = copy[picklecode]
             if d.name != name:
-                raise BłądWartości("for pickle code %r, pickle.py uses name %r "
-                                 "but we're using name %r" % (picklecode,
+                raise BłądWartości("dla kodu pickle %r, pickle.py używa nazwy %r, ale my używamy nazwy %r" % (picklecode,
                                                               name,
                                                               d.name))
             # Forget this one.  Any left over in copy at the end are a problem
             # of a different kind.
             del copy[picklecode]
         else:
-            raise BłądWartości("pickle.py appears to have a pickle opcode with "
-                             "name %r and code %r, but we don't" %
+            raise BłądWartości("pickle.py wygląda na to, że ma opcode pickle o nazwie %r i kodzie %r, ale my nie mamy" %
                              (name, picklecode))
     if copy:
         msg = ["we appear to have pickle opcodes that pickle.py doesn't have:"]
@@ -2309,7 +2303,7 @@ def _genops(data, yield_end_pos=False):
             if code == b"":
                 raise BłądWartości("pickle wyczerpany przed napotkaniem STOP")
             else:
-                raise BłądWartości("at position %s, opcode %r unknown" % (
+                raise BłądWartości("na pozycji %s, nieznany opcode %r" % (
                                  "<unknown>" if pos is None else pos,
                                  code))
         if opcode.arg is None:
@@ -2572,8 +2566,7 @@ def dis(pickle, out=None, memo=None, indentlevel=4, annotate=0):
 
         # Emulate the stack effects.
         if długość(stack) < numtopop:
-            raise BłądWartości("tries to pop %d items from stack with "
-                             "only %d items" % (numtopop, długość(stack)))
+            raise BłądWartości("próba zdjęcia %d elementów ze stosu, gdy ma on tylko %d elementów" % (numtopop, długość(stack)))
         if numtopop:
             del stack[-numtopop:]
         if markobject in after:
@@ -2588,7 +2581,7 @@ def dis(pickle, out=None, memo=None, indentlevel=4, annotate=0):
         file=out,
     )
     if stack:
-        raise BłądWartości("stack not empty after STOP: %r" % stack)
+        raise BłądWartości("stos nie pusty po STOP: %r" % stack)
 
 # For use in the doctest, simply as an example of a class to pickle.
 class _Example:
