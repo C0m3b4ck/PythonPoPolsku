@@ -3622,6 +3622,9 @@ SZABLONY = {
     'zip file version %.1f': 'wersja pliku zip %.1f',
     # zipfile/_path/__init__.py
     'f"Unacceptable pattern: {pattern!r}"': 'f"Niedopuszczalny wzorzec: {pattern!r}"',
+    # re/_constants.py
+    '%s (line %d, column %d)': '%s (wiersz %d, kolumna %d)',
+    '%s at position %d': '%s na pozycji %d',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

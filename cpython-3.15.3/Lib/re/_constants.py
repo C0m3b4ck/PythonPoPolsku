@@ -39,7 +39,7 @@ class PatternError(Wyjątek):
         self.pattern = pattern
         self.pos = pos
         if pattern is not None and pos is not None:
-            msg = '%s at position %d' % (msg, pos)
+            msg = '%s na pozycji %d' % (msg, pos)
             if jest_instancją(pattern, tekst):
                 newline = '\n'
             else:
@@ -47,7 +47,7 @@ class PatternError(Wyjątek):
             self.lineno = pattern.count(newline, 0, pos) + 1
             self.colno = pos - pattern.rfind(newline, 0, pos)
             if newline in pattern:
-                msg = '%s (line %d, column %d)' % (msg, self.lineno, self.colno)
+                msg = '%s (wiersz %d, kolumna %d)' % (msg, self.lineno, self.colno)
         else:
             self.lineno = self.colno = None
         nadklasa().__init__(msg)
