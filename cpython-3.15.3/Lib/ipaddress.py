@@ -48,7 +48,7 @@ def ip_address(address):
     except (AddressValueError, NetmaskValueError):
         pass
 
-    raise BłądWartości(f'{address!r} does not appear to be an IPv4 or IPv6 address')
+    raise BłądWartości(f'{address!r} nie wygląda na adres IPv4 lub IPv6')
 
 
 def ip_network(address, strict=True):
@@ -77,7 +77,7 @@ def ip_network(address, strict=True):
     except (AddressValueError, NetmaskValueError):
         pass
 
-    raise BłądWartości(f'{address!r} does not appear to be an IPv4 or IPv6 network')
+    raise BłądWartości(f'{address!r} nie wygląda na sieć IPv4 lub IPv6')
 
 
 def ip_interface(address):
@@ -111,7 +111,7 @@ def ip_interface(address):
     except (AddressValueError, NetmaskValueError):
         pass
 
-    raise BłądWartości(f'{address!r} does not appear to be an IPv4 or IPv6 interface')
+    raise BłądWartości(f'{address!r} nie wygląda na interfejs IPv4 lub IPv6')
 
 
 def v4_int_to_packed(address):
@@ -154,7 +154,7 @@ def _split_optional_netmask(address):
     """Helper to split the netmask and raise AddressValueError if needed"""
     addr = tekst(address).split('/')
     if długość(addr) > 2:
-        raise AddressValueError(f"Only one '/' permitted in {address!r}")
+        raise AddressValueError(f"Dozwolony jest tylko jeden '/' w {address!r}")
     return addr
 
 
@@ -224,7 +224,7 @@ def summarize_address_range(first, last):
              jest_instancją(last, _BaseAddress))):
         raise BłądTypu('first i last muszą być adresami IP, a nie sieciami')
     if first.version != last.version:
-        raise BłądTypu("%s and %s are not of the same version" % (
+        raise BłądTypu("%s i %s nie są tej samej wersji" % (
                          first, last))
     if first > last:
         raise BłądWartości('ostatni adres IP musi być większy niż pierwszy')
@@ -324,12 +324,12 @@ def collapse_addresses(addresses):
     for ip in addresses:
         if jest_instancją(ip, _BaseAddress):
             if ips and ips[-1].version != ip.version:
-                raise BłądTypu("%s and %s are not of the same version" % (
+                raise BłądTypu("%s i %s nie są tej samej wersji" % (
                                  ip, ips[-1]))
             ips.append(ip)
         elif ip._prefixlen == ip.max_prefixlen:
             if ips and ips[-1].version != ip.version:
-                raise BłądTypu("%s and %s are not of the same version" % (
+                raise BłądTypu("%s i %s nie są tej samej wersji" % (
                                  ip, ips[-1]))
             try:
                 ips.append(ip.ip)
@@ -337,7 +337,7 @@ def collapse_addresses(addresses):
                 ips.append(ip.network_address)
         else:
             if nets and nets[-1].version != ip.version:
-                raise BłądTypu("%s and %s are not of the same version" % (
+                raise BłądTypu("%s i %s nie są tej samej wersji" % (
                                  ip, nets[-1]))
             nets.append(ip)
 
@@ -577,7 +577,7 @@ class _BaseAddress(_IPAddressBase):
         if not jest_instancją(other, _BaseAddress):
             return Niezaimplementowane
         if self.version != other.version:
-            raise BłądTypu('%s and %s are not of the same version' % (
+            raise BłądTypu('%s i %s nie są tej samej wersji' % (
                              self, other))
         if self._ip != other._ip:
             return self._ip < other._ip
@@ -709,7 +709,7 @@ class _BaseNetwork(_IPAddressBase):
         if not jest_instancją(other, _BaseNetwork):
             return Niezaimplementowane
         if self.version != other.version:
-            raise BłądTypu('%s and %s are not of the same version' % (
+            raise BłądTypu('%s i %s nie są tej samej wersji' % (
                              self, other))
         if self.network_address != other.network_address:
             return self.network_address < other.network_address
@@ -822,14 +822,14 @@ class _BaseNetwork(_IPAddressBase):
 
         """
         if not self.version == other.version:
-            raise BłądTypu("%s and %s are not of the same version" % (
+            raise BłądTypu("%s i %s nie są tej samej wersji" % (
                              self, other))
 
         if not jest_instancją(other, _BaseNetwork):
-            raise BłądTypu("%s is not a network object" % other)
+            raise BłądTypu("%s nie jest obiektem sieci" % other)
 
         if not other.subnet_of(self):
-            raise BłądWartości('%s not contained in %s' % (other, self))
+            raise BłądWartości('%s nie jest zawarta w %s' % (other, self))
         if other == self:
             return
 
@@ -847,8 +847,7 @@ class _BaseNetwork(_IPAddressBase):
                 s1, s2 = s2.subnets()
             else:
                 # If we got here, there's a bug somewhere.
-                raise BłądWarunku('Error performing exclusion: '
-                                     's1: %s s2: %s other: %s' %
+                raise BłądWarunku('Błąd wykonania wykluczenia: s1: %s s2: %s other: %s' %
                                      (s1, s2, other))
         if s1 == other:
             yield s2
@@ -856,8 +855,7 @@ class _BaseNetwork(_IPAddressBase):
             yield s1
         else:
             # If we got here, there's a bug somewhere.
-            raise BłądWarunku('Error performing exclusion: '
-                                 's1: %s s2: %s other: %s' %
+            raise BłądWarunku('Błąd wykonania wykluczenia: s1: %s s2: %s other: %s' %
                                  (s1, s2, other))
 
     def compare_networks(self, other):
@@ -894,7 +892,7 @@ class _BaseNetwork(_IPAddressBase):
         """
         # does this need to raise a ValueError?
         if self.version != other.version:
-            raise BłądTypu('%s and %s are not of the same type' % (
+            raise BłądTypu('%s i %s nie są tego samego typu' % (
                              self, other))
         # self.version == other.version below here:
         if self.network_address < other.network_address:
@@ -961,7 +959,7 @@ class _BaseNetwork(_IPAddressBase):
 
         if new_prefixlen > self.max_prefixlen:
             raise BłądWartości(
-                'prefix length diff %d is invalid for netblock %s' % (
+                'różnica długości prefiksu %d jest nieprawidłowa dla bloku sieciowego %s' % (
                     new_prefixlen, self))
 
         start = liczba_całkowita(self.network_address)
@@ -1005,7 +1003,7 @@ class _BaseNetwork(_IPAddressBase):
         new_prefixlen = self.prefixlen - prefixlen_diff
         if new_prefixlen < 0:
             raise BłądWartości(
-                'current prefixlen is %d, cannot have a prefixlen_diff of %d' %
+                'aktualny prefixlen to %d, nie można mieć prefixlen_diff równego %d' %
                 (self.prefixlen, prefixlen_diff))
         return self.__class__((
             liczba_całkowita(self.network_address) & (liczba_całkowita(self.netmask) << prefixlen_diff),
@@ -1029,12 +1027,11 @@ class _BaseNetwork(_IPAddressBase):
         try:
             # Always false if one is v4 and the other is v6.
             if a.version != b.version:
-                raise BłądTypu(f"{a} and {b} are not of the same version")
+                raise BłądTypu(f"{a} i {b} nie są tej samej wersji")
             return (b.network_address <= a.network_address and
                     b.broadcast_address >= a.broadcast_address)
         except BłądAtrybutu:
-            raise BłądTypu(f"Unable to test subnet containment "
-                            f"between {a} and {b}")
+            raise BłądTypu(f"Nie można przetestować zawarcia podsieci między {a} i {b}")
 
     def subnet_of(self, other):
         """Return True if this network is a subnet of other."""
@@ -1195,12 +1192,12 @@ class _BaseV4:
 
         octets = ip_str.split('.')
         if długość(octets) != 4:
-            raise AddressValueError("Expected 4 octets in %r" % ip_str)
+            raise AddressValueError("Oczekiwano 4 oktetów w %r" % ip_str)
 
         try:
             return liczba_całkowita.from_bytes(przekształć(cls._parse_octet, octets), 'big')
         except BłądWartości as exc:
-            raise AddressValueError("%s in %r" % (exc, ip_str)) from None
+            raise AddressValueError("%s w %r" % (exc, ip_str)) from None
 
     @metoda_klasowa
     def _parse_octet(cls, octet_str):
@@ -1235,7 +1232,7 @@ class _BaseV4:
         # Convert to integer (we know digits are legal)
         octet_int = liczba_całkowita(octet_str, 10)
         if octet_int > 255:
-            raise BłądWartości("Octet %d (> 255) not permitted" % octet_int)
+            raise BłądWartości("Oktet %d (> 255) jest niedozwolony" % octet_int)
         return octet_int
 
     @metoda_klasowa
@@ -1298,7 +1295,7 @@ class IPv4Address(_BaseV4, _BaseAddress):
         # which converts into a formatted IP string.
         addr_str = tekst(address)
         if '/' in addr_str:
-            raise AddressValueError(f"Unexpected '/' in {address!r}")
+            raise AddressValueError(f"Nieoczekiwany '/' w {address!r}")
         self._ip = self._ip_int_from_string(addr_str)
 
     @właściwość
@@ -1538,7 +1535,7 @@ class IPv4Network(_BaseV4, _BaseNetwork):
         packed = liczba_całkowita(self.network_address)
         if packed & liczba_całkowita(self.netmask) != packed:
             if strict:
-                raise BłądWartości('%s has host bits set' % self)
+                raise BłądWartości('%s ma ustawione bity hosta' % self)
             else:
                 self.network_address = IPv4Address(packed &
                                                    liczba_całkowita(self.netmask))
@@ -1665,8 +1662,7 @@ class _BaseV6:
             shorten = ip_str
             if długość(shorten) > 100:
                 shorten = f'{ip_str[:45]}({długość(ip_str)-90} chars elided){ip_str[-45:]}'
-            raise AddressValueError(f"At most 45 characters expected in "
-                                    f"{shorten!r}")
+            raise AddressValueError(f"Oczekiwano co najwyżej 45 znaków w {shorten!r}")
 
         # We want to allow more parts than the max to be 'split'
         # to preserve the correct error message when there are
@@ -1685,7 +1681,7 @@ class _BaseV6:
             try:
                 ipv4_int = IPv4Address(parts.pop())._ip
             except AddressValueError as exc:
-                raise AddressValueError("%s in %r" % (exc, ip_str)) from None
+                raise AddressValueError("%s w %r" % (exc, ip_str)) from None
             parts.append('%x' % ((ipv4_int >> 16) & 0xFFFF))
             parts.append('%x' % (ipv4_int & 0xFFFF))
 
@@ -1756,7 +1752,7 @@ class _BaseV6:
                 ip_int |= cls._parse_hextet(parts[i])
             return ip_int
         except BłądWartości as exc:
-            raise AddressValueError("%s in %r" % (exc, ip_str)) from None
+            raise AddressValueError("%s w %r" % (exc, ip_str)) from None
 
     @metoda_klasowa
     def _parse_hextet(cls, hextet_str):
@@ -1775,7 +1771,7 @@ class _BaseV6:
         """
         # Reject non-ASCII digits.
         if not cls._HEX_DIGITS.issuperset(hextet_str):
-            raise BłądWartości("Only hex digits permitted in %r" % hextet_str)
+            raise BłądWartości("Dozwolone są tylko cyfry szesnastkowe w %r" % hextet_str)
         # We do the length check second, since the invalid character error
         # is likely to be more informative for the user
         if długość(hextet_str) > 4:
@@ -1910,7 +1906,7 @@ class _BaseV6:
         if not sep:
             scope_id = None
         elif not scope_id or '%' in scope_id:
-            raise AddressValueError('Invalid IPv6 address: "%r"' % ip_str)
+            raise AddressValueError('Nieprawidłowy adres IPv6: "%r"' % ip_str)
         return addr, scope_id
 
 class IPv6Address(_BaseV6, _BaseAddress):
@@ -1954,7 +1950,7 @@ class IPv6Address(_BaseV6, _BaseAddress):
         # which converts into a formatted IP string.
         addr_str = tekst(address)
         if '/' in addr_str:
-            raise AddressValueError(f"Unexpected '/' in {address!r}")
+            raise AddressValueError(f"Nieoczekiwany '/' w {address!r}")
         addr_str, self._scope_id = self._split_scope_id(addr_str)
 
         self._ip = self._ip_int_from_string(addr_str)
@@ -1992,7 +1988,7 @@ class IPv6Address(_BaseV6, _BaseAddress):
         """
         ipv4_mapped = self.ipv4_mapped
         if ipv4_mapped is None:
-            raise AddressValueError("Can not apply to non-IPv4-mapped IPv6 address %s" % tekst(self))
+            raise AddressValueError("Nie można zastosować do adresu IPv6 bez mapowania na IPv4: %s" % tekst(self))
         high_order_bits = self._ip >> 32
         return "%s:%s" % (self._string_from_ip_int(high_order_bits), tekst(ipv4_mapped))
 
@@ -2334,7 +2330,7 @@ class IPv6Network(_BaseV6, _BaseNetwork):
         packed = liczba_całkowita(self.network_address)
         if packed & liczba_całkowita(self.netmask) != packed:
             if strict:
-                raise BłądWartości('%s has host bits set' % self)
+                raise BłądWartości('%s ma ustawione bity hosta' % self)
             else:
                 self.network_address = IPv6Address(packed &
                                                    liczba_całkowita(self.netmask))
