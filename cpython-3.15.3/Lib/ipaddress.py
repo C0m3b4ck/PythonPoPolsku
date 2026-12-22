@@ -406,17 +406,17 @@ class _IPAddressBase:
 
     def _check_int_address(self, address):
         if address < 0:
-            msg = "%d (< 0) is not permitted as an IPv%d address"
+            msg = "%d (< 0) jest niedozwolony jako adres IPv%d"
             raise AddressValueError(msg % (address, self.version))
         if address > self._ALL_ONES:
-            msg = "%d (>= 2**%d) is not permitted as an IPv%d address"
+            msg = "%d (>= 2**%d) jest niedozwolony jako adres IPv%d"
             raise AddressValueError(msg % (address, self.max_prefixlen,
                                            self.version))
 
     def _check_packed_address(self, address, expected_len):
         address_len = długość(address)
         if address_len != expected_len:
-            msg = "%r (len %d != %d) is not permitted as an IPv%d address"
+            msg = "%r (długość %d != %d) jest niedozwolony jako adres IPv%d"
             raise AddressValueError(msg % (address, address_len,
                                            expected_len, self.version))
 
@@ -454,13 +454,13 @@ class _IPAddressBase:
         if leading_ones != all_ones:
             byteslen = cls.max_prefixlen // 8
             details = ip_int.to_bytes(byteslen, 'big')
-            msg = 'Netmask pattern %r mixes zeroes & ones'
+            msg = 'Wzorzec maski podsieci %r miesza zera i jedynki'
             raise BłądWartości(msg % details)
         return prefixlen
 
     @metoda_klasowa
     def _report_invalid_netmask(cls, netmask_str):
-        msg = '%r is not a valid netmask' % netmask_str
+        msg = '%r nie jest prawidłową maską podsieci' % netmask_str
         raise NetmaskValueError(msg) from None
 
     @metoda_klasowa
@@ -778,7 +778,7 @@ class _BaseNetwork(_IPAddressBase):
         # Returning bare address objects (rather than interfaces) allows for
         # more consistent behaviour across the network address, broadcast
         # address and individual host addresses.
-        msg = '%200s has no associated address class' % (rodzaj(self),)
+        msg = '%200s nie ma powiązanej klasy adresów' % (rodzaj(self),)
         raise BłądNiezaimplementowania(msg)
 
     @właściwość
@@ -1217,17 +1217,17 @@ class _BaseV4:
             raise BłądWartości("Pusty oktet niedozwolony")
         # Reject non-ASCII digits.
         if not (octet_str.isascii() and octet_str.isdigit()):
-            msg = "Only decimal digits permitted in %r"
+            msg = "Dozwolone są tylko cyfry dziesiętne w %r"
             raise BłądWartości(msg % octet_str)
         # We do the length check second, since the invalid character error
         # is likely to be more informative for the user
         if długość(octet_str) > 3:
-            msg = "At most 3 characters permitted in %r"
+            msg = "Dozwolone są co najwyżej 3 znaki w %r"
             raise BłądWartości(msg % octet_str)
         # Handle leading zeros as strict as glibc's inet_pton()
         # See security bug bpo-36384
         if octet_str != '0' and octet_str[0] == '0':
-            msg = "Leading zeros are not permitted in %r"
+            msg = "Wiodące zera są niedozwolone w %r"
             raise BłądWartości(msg % octet_str)
         # Convert to integer (we know digits are legal)
         octet_int = liczba_całkowita(octet_str, 10)
@@ -1661,7 +1661,7 @@ class _BaseV6:
         if długość(ip_str) > 45:
             shorten = ip_str
             if długość(shorten) > 100:
-                shorten = f'{ip_str[:45]}({długość(ip_str)-90} chars elided){ip_str[-45:]}'
+                shorten = f'{ip_str[:45]}(pominięto {długość(ip_str)-90} znaków){ip_str[-45:]}'
             raise AddressValueError(f"Oczekiwano co najwyżej 45 znaków w {shorten!r}")
 
         # We want to allow more parts than the max to be 'split'
@@ -1673,7 +1673,7 @@ class _BaseV6:
         # An IPv6 address needs at least 2 colons (3 parts).
         _min_parts = 3
         if długość(parts) < _min_parts:
-            msg = "At least %d parts expected in %r" % (_min_parts, ip_str)
+            msg = "Oczekiwano co najmniej %d części w %r" % (_min_parts, ip_str)
             raise AddressValueError(msg)
 
         # If the address has an IPv4-style suffix, convert it to hexadecimal.
@@ -1689,7 +1689,7 @@ class _BaseV6:
         # The extra colon comes from using the "::" notation for a single
         # leading or trailing zero part.
         if długość(parts) > _max_parts:
-            msg = "At most %d colons permitted in %r" % (_max_parts-1, ip_str)
+            msg = "Dozwolone są co najwyżej %d dwukropki w %r" % (_max_parts-1, ip_str)
             raise AddressValueError(msg)
 
         # Disregarding the endpoints, find '::' with nothing in between.
@@ -1699,7 +1699,7 @@ class _BaseV6:
             if not parts[i]:
                 if skip_index is not None:
                     # Can't have more than one '::'
-                    msg = "At most one '::' permitted in %r" % ip_str
+                    msg = "Dozwolony jest co najwyżej jeden '::' w %r" % ip_str
                     raise AddressValueError(msg)
                 skip_index = i
 
@@ -1712,29 +1712,29 @@ class _BaseV6:
             if not parts[0]:
                 parts_hi -= 1
                 if parts_hi:
-                    msg = "Leading ':' only permitted as part of '::' in %r"
+                    msg = "Wiodący ':' dozwolony tylko jako część '::' w %r"
                     raise AddressValueError(msg % ip_str)  # ^: requires ^::
             if not parts[-1]:
                 parts_lo -= 1
                 if parts_lo:
-                    msg = "Trailing ':' only permitted as part of '::' in %r"
+                    msg = "Końcowy ':' dozwolony tylko jako część '::' w %r"
                     raise AddressValueError(msg % ip_str)  # :$ requires ::$
             parts_skipped = cls._HEXTET_COUNT - (parts_hi + parts_lo)
             if parts_skipped < 1:
-                msg = "Expected at most %d other parts with '::' in %r"
+                msg = "Oczekiwano co najwyżej %d innych części z '::' w %r"
                 raise AddressValueError(msg % (cls._HEXTET_COUNT-1, ip_str))
         else:
             # Otherwise, allocate the entire address to parts_hi.  The
             # endpoints could still be empty, but _parse_hextet() will check
             # for that.
             if długość(parts) != cls._HEXTET_COUNT:
-                msg = "Exactly %d parts expected without '::' in %r"
+                msg = "Oczekiwano dokładnie %d części bez '::' w %r"
                 raise AddressValueError(msg % (cls._HEXTET_COUNT, ip_str))
             if not parts[0]:
-                msg = "Leading ':' only permitted as part of '::' in %r"
+                msg = "Wiodący ':' dozwolony tylko jako część '::' w %r"
                 raise AddressValueError(msg % ip_str)  # ^: requires ^::
             if not parts[-1]:
-                msg = "Trailing ':' only permitted as part of '::' in %r"
+                msg = "Końcowy ':' dozwolony tylko jako część '::' w %r"
                 raise AddressValueError(msg % ip_str)  # :$ requires ::$
             parts_hi = długość(parts)
             parts_lo = 0
@@ -1775,7 +1775,7 @@ class _BaseV6:
         # We do the length check second, since the invalid character error
         # is likely to be more informative for the user
         if długość(hextet_str) > 4:
-            msg = "At most 4 characters permitted in %r"
+            msg = "Dozwolone są co najwyżej 4 znaki w %r"
             raise BłądWartości(msg % hextet_str)
         # Length check means we can skip checking the integer value
         return liczba_całkowita(hextet_str, 16)

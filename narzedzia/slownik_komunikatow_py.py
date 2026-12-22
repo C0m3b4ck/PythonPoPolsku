@@ -3700,6 +3700,25 @@ SZABLONY = {
     "f'{address!r} does not appear to be an IPv4 or IPv6 interface'": "f'{address!r} nie wygląda na interfejs IPv4 lub IPv6'",
     "f'{address!r} does not appear to be an IPv4 or IPv6 network'": "f'{address!r} nie wygląda na sieć IPv4 lub IPv6'",
     'prefix length diff %d is invalid for netblock %s': 'różnica długości prefiksu %d jest nieprawidłowa dla bloku sieciowego %s',
+    # ipaddress.py (uzupełnienie)
+    '%d (< 0) is not permitted as an IPv%d address': '%d (< 0) jest niedozwolony jako adres IPv%d',
+    '%d (>= 2**%d) is not permitted as an IPv%d address': '%d (>= 2**%d) jest niedozwolony jako adres IPv%d',
+    '%r (len %d != %d) is not permitted as an IPv%d address': '%r (długość %d != %d) jest niedozwolony jako adres IPv%d',
+    'Netmask pattern %r mixes zeroes & ones': 'Wzorzec maski podsieci %r miesza zera i jedynki',
+    '%r is not a valid netmask': '%r nie jest prawidłową maską podsieci',
+    '%200s has no associated address class': '%200s nie ma powiązanej klasy adresów',
+    'Only decimal digits permitted in %r': 'Dozwolone są tylko cyfry dziesiętne w %r',
+    'At most 3 characters permitted in %r': 'Dozwolone są co najwyżej 3 znaki w %r',
+    'Leading zeros are not permitted in %r': 'Wiodące zera są niedozwolone w %r',
+    'At least %d parts expected in %r': 'Oczekiwano co najmniej %d części w %r',
+    'At most %d colons permitted in %r': 'Dozwolone są co najwyżej %d dwukropki w %r',
+    "At most one '::' permitted in %r": "Dozwolony jest co najwyżej jeden '::' w %r",
+    "Expected at most %d other parts with '::' in %r": "Oczekiwano co najwyżej %d innych części z '::' w %r",
+    "Exactly %d parts expected without '::' in %r": "Oczekiwano dokładnie %d części bez '::' w %r",
+    "Leading ':' only permitted as part of '::' in %r": "Wiodący ':' dozwolony tylko jako część '::' w %r",
+    "Trailing ':' only permitted as part of '::' in %r": "Końcowy ':' dozwolony tylko jako część '::' w %r",
+    'At most 4 characters permitted in %r': 'Dozwolone są co najwyżej 4 znaki w %r',
+    "f'{ip_str[:45]}({długość(ip_str)-90} chars elided){ip_str[-45:]}'": "f'{ip_str[:45]}(pominięto {długość(ip_str)-90} znaków){ip_str[-45:]}'",
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).
