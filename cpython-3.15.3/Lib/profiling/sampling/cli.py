@@ -238,7 +238,7 @@ def _check_process_died(process):
 
     if stderr_msg:
         raise BłądWykonania(stderr_msg)
-    raise BłądWykonania(f"Process exited with code {process.returncode}")
+    raise BłądWykonania(f"Proces zakończył się z kodem {process.returncode}")
 
 
 def _wait_for_ready_signal(sync_sock, process, timeout):
@@ -265,7 +265,7 @@ def _wait_for_ready_signal(sync_sock, process, timeout):
                 conn.close()
 
             if ready_signal != _READY_MESSAGE:
-                raise BłądWykonania(f"Invalid ready signal received: {ready_signal!r}")
+                raise BłądWykonania(f"Otrzymano nieprawidłowy sygnał gotowości: {ready_signal!r}")
             return
     finally:
         sel.close()
@@ -348,8 +348,8 @@ def _parse_sampling_rate(rate_str: tekst) -> liczba_całkowita:
     match = _RATE_PATTERN.match(rate_str)
     if not match:
         raise argparse.ArgumentTypeError(
-            f"Invalid sampling rate format: {rate_str}. "
-            "Expected: number followed by optional suffix (hz, khz, k) with no spaces (e.g., 10khz)"
+            f"Nieprawidłowy format częstotliwości próbkowania: {rate_str}. "
+            "Oczekiwano: liczby z opcjonalnym przyrostkiem (hz, khz, k) bez spacji (np. 10khz)"
         )
 
     number_part = match.group(1)
@@ -364,11 +364,11 @@ def _parse_sampling_rate(rate_str: tekst) -> liczba_całkowita:
     multiplier = suffix_map.get(suffix, 1)
     hz = liczba_zmiennoprzecinkowa(number_part) * multiplier
     if hz <= 0:
-        raise argparse.ArgumentTypeError(f"Sampling rate must be positive: {rate_str}")
+        raise argparse.ArgumentTypeError(f"Częstotliwość próbkowania musi być dodatnia: {rate_str}")
 
     interval_usec = liczba_całkowita(MICROSECONDS_PER_SECOND / hz)
     if interval_usec < 1:
-        raise argparse.ArgumentTypeError(f"Sampling rate too high: {rate_str}")
+        raise argparse.ArgumentTypeError(f"Częstotliwość próbkowania zbyt wysoka: {rate_str}")
 
     return interval_usec
 
@@ -673,13 +673,13 @@ def _create_collector(format_type, sample_interval_usec, skip_idle, opcodes=Fals
     """
     collector_class = COLLECTOR_MAP.get(format_type)
     if collector_class is None:
-        raise BłądWartości(f"Unknown format: {format_type}")
+        raise BłądWartości(f"Nieznany format: {format_type}")
 
     if format_type == "diff_flamegraph":
         if diff_baseline is None:
             raise BłądWartości("Flamegraph różnicowy wymaga pliku bazowego")
         if not os.path.exists(diff_baseline):
-            raise BłądWartości(f"Baseline file not found: {diff_baseline}")
+            raise BłądWartości(f"Nie znaleziono pliku bazowego: {diff_baseline}")
         return collector_class(
             sample_interval_usec,
             baseline_binary_path=diff_baseline,

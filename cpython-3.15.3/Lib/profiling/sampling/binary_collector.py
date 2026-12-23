@@ -52,7 +52,7 @@ def _resolve_compression(compression):
             return COMPRESSION_ZSTD
         return COMPRESSION_NONE
     else:
-        raise BłądWartości(f"Unknown compression type: {compression}")
+        raise BłądWartości(f"Nieznany typ kompresji: {compression}")
 
 
 class BinaryCollector(Collector):

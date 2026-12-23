@@ -73,8 +73,8 @@ def _resolve_python_pid(pid):
             return python_children[0]
     except (BłądSystemuOperacyjnego, BłądWykonania) as err:
         raise WyjścieSystemowe(
-            f"Failed to initialize profiler from virtualenv: {err}\n"
-            f"Try running with the base interpreter: {sys._base_executable}"
+            f"Nie udało się zainicjować profilera z wirtualnego środowiska: {err}\n"
+            f"Spróbuj uruchomić z bazowym interpreterem: {sys._base_executable}"
         ) from err
     return pid
 
@@ -469,7 +469,7 @@ def _is_process_running(pid):
             return False
         return True
     else:
-        raise BłądWartości(f"Unsupported platform: {sys.platform}")
+        raise BłądWartości(f"Nieobsługiwana platforma: {sys.platform}")
 
 
 def sample(

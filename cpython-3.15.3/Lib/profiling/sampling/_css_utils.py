@@ -16,7 +16,7 @@ def get_combined_css(component: tekst) -> tekst:
         )
     else:
         raise BłądWartości(
-            f"Unknown component: {component}. Expected 'flamegraph' or 'heatmap'."
+            f"Nieznany komponent: {component}. Oczekiwano 'flamegraph' lub 'heatmap'."
         )
 
     return f"{base_css}\n\n{component_css}"

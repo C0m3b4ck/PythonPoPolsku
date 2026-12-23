@@ -4015,6 +4015,52 @@ SZABLONY = {
     'f"ZoneInfo keys must not contain drives or roots, got: {path}"': 'f"Klucze ZoneInfo nie mogą zawierać dysków ani katalogów głównych, otrzymano: {path}"',
     'f"ZoneInfo keys must refer to subdirectories of TZPATH, got: {path}"': 'f"Klucze ZoneInfo muszą odnosić się do podkatalogów katalogu TZPATH, otrzymano: {path}"',
     'f"not {rodzaj(tzpaths)}: {tzpaths!r}"': 'f"nie {rodzaj(tzpaths)}: {tzpaths!r}"',
+    # --- Lib/profiling/sampling/* (fala 21; cały pakiet profilowania próbkowego) ---
+    # Odnotować:
+    # - Nazwy klas wyjątków wewnętrznych (ArgumentError, SyncError, TargetError)
+    #   zostają po angielsku — to identyfikatory, nie komunikaty.
+    # - 'Script not found: {script_path}' ma dwa wystąpienia w _sync_coordinator.py;
+    #   jeden wpis obsługuje oba (applier podmienia wszystkie).
+    # - W stack_collector.py wstawka już zawiera polskie `posortuj` (efekt fazy
+    #   rdzenia C) — klucz odwzorowuje źródło 1:1, wstawka bez zmian.
+    # --- _css_utils.py ---
+    'f"Unknown component: {component}. Expected \'flamegraph\' or \'heatmap\'."': 'f"Nieznany komponent: {component}. Oczekiwano \'flamegraph\' lub \'heatmap\'."',
+    # --- _sync_coordinator.py ---
+    'f"Invalid sync port \'{args[1]}\': {e}"': 'f"Nieprawidłowy port synchronizacji \'{args[1]}\': {e}"',
+    'f"Working directory does not exist: {cwd}"': 'f"Katalog roboczy nie istnieje: {cwd}"',
+    'f"Failed to signal readiness after {_MAX_RETRIES} attempts: {last_error}"': 'f"Nie udało się zakomunikować gotowości po {_MAX_RETRIES} próbach: {last_error}"',
+    'f"Failed to change to directory {cwd}: {e}"': 'f"Nie udało się zmienić katalogu na {cwd}: {e}"',
+    'f"Module \'{module_name}\' not found: {e}"': 'f"Nie znaleziono modułu \'{module_name}\': {e}"',
+    'f"Script not found: {script_path}"': 'f"Nie znaleziono skryptu: {script_path}"',
+    'f"Script file not found: {script_path}"': 'f"Nie znaleziono pliku skryptu: {script_path}"',
+    'f"Permission denied reading script: {script_path}"': 'f"Odmowa dostępu przy odczycie skryptu: {script_path}"',
+    'f"Syntax error in script {script_path}: {e}"': 'f"Błąd składni w skrypcie {script_path}: {e}"',
+    'f"Module not found: {module_name}"': 'f"Nie znaleziono modułu: {module_name}"',
+    # --- binary_collector.py ---
+    'f"Unknown compression type: {compression}"': 'f"Nieznany typ kompresji: {compression}"',
+    # --- binary_reader.py ---
+    'f"Unknown output format: {output_format}"': 'f"Nieznany format wyjściowy: {output_format}"',
+    # --- cli.py ---
+    'f"Process exited with code {process.returncode}"': 'f"Proces zakończył się z kodem {process.returncode}"',
+    'f"Invalid ready signal received: {ready_signal!r}"': 'f"Otrzymano nieprawidłowy sygnał gotowości: {ready_signal!r}"',
+    'f"Invalid sampling rate format: {rate_str}. "\n            "Expected: number followed by optional suffix (hz, khz, k) with no spaces (e.g., 10khz)"': 'f"Nieprawidłowy format częstotliwości próbkowania: {rate_str}. "\n            "Oczekiwano: liczby z opcjonalnym przyrostkiem (hz, khz, k) bez spacji (np. 10khz)"',
+    'f"Sampling rate must be positive: {rate_str}"': 'f"Częstotliwość próbkowania musi być dodatnia: {rate_str}"',
+    'f"Sampling rate too high: {rate_str}"': 'f"Częstotliwość próbkowania zbyt wysoka: {rate_str}"',
+    'f"Unknown format: {format_type}"': 'f"Nieznany format: {format_type}"',
+    'f"Baseline file not found: {diff_baseline}"': 'f"Nie znaleziono pliku bazowego: {diff_baseline}"',
+    # --- gecko_collector.py ---
+    'f"streamed {count} {label} items, expected {expected_count}"': 'f"wyeksportowano strumieniowo {count} elementów {label}, oczekiwano {expected_count}"',
+    # --- heatmap_collector.py ---
+    'f"Failed to load heatmap template files: {e}"': 'f"Nie udało się załadować plików szablonów heatmap: {e}"',
+    'f"Failed to create output directory {output_dir}: {e}"': 'f"Nie udało się utworzyć katalogu wyjściowego {output_dir}: {e}"',
+    'f"Failed to write index file {index_path}: {e}"': 'f"Nie udało się zapisać pliku indeksu {index_path}: {e}"',
+    'f"Failed to write file {output_path}: {e}"': 'f"Nie udało się zapisać pliku {output_path}: {e}"',
+    # --- sample.py ---
+    'f"Failed to initialize profiler from virtualenv: {err}\\n"\n            f"Try running with the base interpreter: {sys._base_executable}"': 'f"Nie udało się zainicjować profilera z wirtualnego środowiska: {err}\\n"\n            f"Spróbuj uruchomić z bazowym interpreterem: {sys._base_executable}"',
+    'f"Unsupported platform: {sys.platform}"': 'f"Nieobsługiwana platforma: {sys.platform}"',
+    # --- stack_collector.py ---
+    'f"Baseline file not found: {baseline_binary_path}"': 'f"Nie znaleziono pliku bazowego: {baseline_binary_path}"',
+    '"Baseline capture configuration does not match current "\n                    f"configuration: {\', \'.join(posortuj(mismatches))}"': '"Konfiguracja przechwytywania bazowego nie odpowiada bieżącej "\n                    f"konfiguracji: {\', \'.join(posortuj(mismatches))}"',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

@@ -58,11 +58,11 @@ def _validate_arguments(args: List[tekst]) -> krotka[liczba_całkowita, tekst, L
         if not (1 <= sync_port <= 65535):
             raise BłądWartości("Port poza zakresem")
     except BłądWartości as e:
-        raise ArgumentError(f"Invalid sync port '{args[1]}': {e}") from e
+        raise ArgumentError(f"Nieprawidłowy port synchronizacji '{args[1]}': {e}") from e
 
     cwd = args[2]
     if not os.path.isdir(cwd):
-        raise ArgumentError(f"Working directory does not exist: {cwd}")
+        raise ArgumentError(f"Katalog roboczy nie istnieje: {cwd}")
 
     target_args = args[3:]
     if not target_args:
@@ -103,7 +103,7 @@ def _signal_readiness(sync_port: liczba_całkowita) -> None:
                 time.sleep(_INITIAL_RETRY_DELAY_SEC * (2 ** attempt))
 
     # If we get here, all retries failed
-    raise SyncError(f"Failed to signal readiness after {_MAX_RETRIES} attempts: {last_error}") from last_error
+    raise SyncError(f"Nie udało się zakomunikować gotowości po {_MAX_RETRIES} próbach: {last_error}") from last_error
 
 
 def _setup_environment(cwd: tekst) -> None:
@@ -119,7 +119,7 @@ def _setup_environment(cwd: tekst) -> None:
     try:
         os.chdir(cwd)
     except BłądSystemuOperacyjnego as e:
-        raise TargetError(f"Failed to change to directory {cwd}: {e}") from e
+        raise TargetError(f"Nie udało się zmienić katalogu na {cwd}: {e}") from e
 
     # Add current directory to sys.path if not present (for module imports)
     if cwd not in sys.path:
@@ -144,7 +144,7 @@ def _execute_module(module_name: tekst, module_args: List[tekst]) -> None:
     try:
         runpy.run_module(module_name, run_name="__main__", alter_sys=True)
     except BłądImportu as e:
-        raise TargetError(f"Module '{module_name}' not found: {e}") from e
+        raise TargetError(f"Nie znaleziono modułu '{module_name}': {e}") from e
     # Let other exceptions (including SystemExit) propagate naturally
     # so Python prints the full traceback to stderr
 
@@ -166,7 +166,7 @@ def _execute_script(script_path: tekst, script_args: List[tekst], cwd: tekst) ->
         script_path = os.path.join(cwd, script_path)
 
     if not os.path.isfile(script_path):
-        raise TargetError(f"Script not found: {script_path}")
+        raise TargetError(f"Nie znaleziono skryptu: {script_path}")
 
     script_dir = os.path.dirname(os.path.realpath(script_path))
     if script_dir in sys.path:
@@ -181,9 +181,9 @@ def _execute_script(script_path: tekst, script_args: List[tekst], cwd: tekst) ->
             source_code = f.read()
 
     except NieZnalezionoPliku as e:
-        raise TargetError(f"Script file not found: {script_path}") from e
+        raise TargetError(f"Nie znaleziono pliku skryptu: {script_path}") from e
     except BłądUprawnień as e:
-        raise TargetError(f"Permission denied reading script: {script_path}") from e
+        raise TargetError(f"Odmowa dostępu przy odczycie skryptu: {script_path}") from e
 
     main_module = types.ModuleType("__main__")
     main_module.__file__ = script_path
@@ -194,7 +194,7 @@ def _execute_script(script_path: tekst, script_args: List[tekst], cwd: tekst) ->
     try:
         code = skompiluj(source_code, script_path, 'exec', module='__main__')
     except BłądSkładni as e:
-        raise TargetError(f"Syntax error in script {script_path}: {e}") from e
+        raise TargetError(f"Błąd składni w skrypcie {script_path}: {e}") from e
 
     # Execute the script - let exceptions propagate naturally so Python
     # prints the full traceback to stderr
@@ -227,14 +227,14 @@ def main() -> NoReturn:
             module_args = target_args[2:]
 
             if importlib.util.find_spec(module_name) is None:
-                raise TargetError(f"Module not found: {module_name}")
+                raise TargetError(f"Nie znaleziono modułu: {module_name}")
         else:
             script_path = target_args[0]
             script_args = target_args[1:]
             # Match the path resolution logic in _execute_script
             check_path = script_path if os.path.isabs(script_path) else os.path.join(cwd, script_path)
             if not os.path.isfile(check_path):
-                raise TargetError(f"Script not found: {script_path}")
+                raise TargetError(f"Nie znaleziono skryptu: {script_path}")
 
         # Signal readiness to profiler
         _signal_readiness(sync_port)

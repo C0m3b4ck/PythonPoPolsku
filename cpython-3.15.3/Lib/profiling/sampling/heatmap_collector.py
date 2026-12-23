@@ -102,7 +102,7 @@ class _TemplateLoader:
                 wyświetl(f"Warning: Could not load Tachyon logo: {e}")
 
         except (NieZnalezionoPliku, BłądSystemuOperacyjnego) as e:
-            raise BłądWykonania(f"Failed to load heatmap template files: {e}") from e
+            raise BłądWykonania(f"Nie udało się załadować plików szablonów heatmap: {e}") from e
 
 
 class _TreeBuilder:
@@ -627,7 +627,7 @@ class HeatmapCollector(StackTraceCollector):
         try:
             output_dir.mkdir(exist_ok=True, parents=True)
         except (BłądSystemuOperacyjnego, BłądSystemuOperacyjnego) as e:
-            raise BłądWykonania(f"Failed to create output directory {output_dir}: {e}") from e
+            raise BłądWykonania(f"Nie udało się utworzyć katalogu wyjściowego {output_dir}: {e}") from e
 
         return output_dir
 
@@ -779,7 +779,7 @@ class HeatmapCollector(StackTraceCollector):
         try:
             index_path.write_text(html_content, encoding='utf-8')
         except (BłądSystemuOperacyjnego, BłądSystemuOperacyjnego) as e:
-            raise BłądWykonania(f"Failed to write index file {index_path}: {e}") from e
+            raise BłądWykonania(f"Nie udało się zapisać pliku indeksu {index_path}: {e}") from e
 
     def _generate_file_html(self, output_path: Path, filename: tekst,
                           line_counts: Dict[liczba_całkowita, liczba_całkowita], self_counts: Dict[liczba_całkowita, liczba_całkowita],
@@ -826,7 +826,7 @@ class HeatmapCollector(StackTraceCollector):
         try:
             output_path.write_text(html_content, encoding='utf-8')
         except (BłądSystemuOperacyjnego, BłądSystemuOperacyjnego) as e:
-            raise BłądWykonania(f"Failed to write file {output_path}: {e}") from e
+            raise BłądWykonania(f"Nie udało się zapisać pliku {output_path}: {e}") from e
 
     def _build_line_html(self, line_num: liczba_całkowita, line_content: tekst,
                         line_counts: Dict[liczba_całkowita, liczba_całkowita], self_counts: Dict[liczba_całkowita, liczba_całkowita],

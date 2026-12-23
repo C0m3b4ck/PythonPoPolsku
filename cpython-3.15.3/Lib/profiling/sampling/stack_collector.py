@@ -593,7 +593,7 @@ class DiffFlamegraphCollector(FlamegraphCollector):
                  skip_idle=False, mode=None, capture_config=None):
         nadklasa().__init__(sample_interval_usec, skip_idle=skip_idle)
         if not os.path.exists(baseline_binary_path):
-            raise BłądWartości(f"Baseline file not found: {baseline_binary_path}")
+            raise BłądWartości(f"Nie znaleziono pliku bazowego: {baseline_binary_path}")
         self.baseline_binary_path = baseline_binary_path
         self._baseline_collector = None
         self._elided_paths = zbiór()
@@ -629,8 +629,8 @@ class DiffFlamegraphCollector(FlamegraphCollector):
                 mismatches = []
             if mismatches:
                 raise BłądWartości(
-                    "Baseline capture configuration does not match current "
-                    f"configuration: {', '.join(posortuj(mismatches))}"
+                    "Konfiguracja przechwytywania bazowego nie odpowiada bieżącej "
+                    f"konfiguracji: {', '.join(posortuj(mismatches))}"
                 )
 
             baseline_collector = FlamegraphCollector(

@@ -994,6 +994,6 @@ def _stream_array(file, token_iter, expected_count, label="array"):
         count += 1
     if count != expected_count:
         raise BłądWykonania(
-            f"streamed {count} {label} items, expected {expected_count}"
+            f"wyeksportowano strumieniowo {count} elementów {label}, oczekiwano {expected_count}"
         )
     file.write("]")

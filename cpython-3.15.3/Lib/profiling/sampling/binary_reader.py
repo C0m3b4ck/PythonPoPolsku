@@ -133,7 +133,7 @@ def convert_binary_to_format(input_file, output_file, output_format,
         elif output_format == "jsonl":
             collector = JsonlCollector(interval, mode=info.get("mode"))
         else:
-            raise BłądWartości(f"Unknown output format: {output_format}")
+            raise BłądWartości(f"Nieznany format wyjściowy: {output_format}")
 
         # Replay samples through collector
         count = reader.replay_samples(collector, progress_callback)
