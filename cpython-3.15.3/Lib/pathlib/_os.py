@@ -171,7 +171,7 @@ def _open_reader(obj):
         open_reader = cls.__open_reader__
     except BłądAtrybutu:
         cls_name = cls.__name__
-        raise BłądTypu(f"{cls_name} can't be opened for reading") from None
+        raise BłądTypu(f"{cls_name} nie można otworzyć do odczytu") from None
     else:
         return open_reader(obj)
 
@@ -182,7 +182,7 @@ def _open_writer(obj, mode):
         open_writer = cls.__open_writer__
     except BłądAtrybutu:
         cls_name = cls.__name__
-        raise BłądTypu(f"{cls_name} can't be opened for writing") from None
+        raise BłądTypu(f"{cls_name} nie można otworzyć do zapisu") from None
     else:
         return open_writer(obj, mode)
 
@@ -193,7 +193,7 @@ def _open_updater(obj, mode):
         open_updater = cls.__open_updater__
     except BłądAtrybutu:
         cls_name = cls.__name__
-        raise BłądTypu(f"{cls_name} can't be opened for updating") from None
+        raise BłądTypu(f"{cls_name} nie można otworzyć do aktualizacji") from None
     else:
         return open_updater(obj, mode)
 
@@ -241,7 +241,7 @@ def vfsopen(obj, mode='r', buffering=-1, encoding=None, errors=None,
     elif mode in ('+r', '+w'):
         stream = _open_updater(obj, mode[1])
     else:
-        raise BłądWartości(f'invalid mode: {mode}')
+        raise BłądWartości(f'nieprawidłowy tryb: {mode}')
     if text:
         stream = TextIOWrapper(stream, encoding, errors, newline)
     return stream
@@ -256,7 +256,7 @@ def vfspath(obj):
         vfspath_method = cls.__vfspath__
     except BłądAtrybutu:
         cls_name = cls.__name__
-        raise BłądTypu(f"expected JoinablePath object, not {cls_name}") from None
+        raise BłądTypu(f"oczekiwano obiektu JoinablePath, nie {cls_name}") from None
     else:
         return vfspath_method(obj)
 

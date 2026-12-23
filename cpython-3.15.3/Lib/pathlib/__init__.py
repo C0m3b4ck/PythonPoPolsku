@@ -151,9 +151,9 @@ class PurePath:
                     path = arg
                 if not jest_instancją(path, tekst):
                     raise BłądTypu(
-                        "argument should be a str or an os.PathLike "
-                        "object where __fspath__ returns a str, "
-                        f"not {rodzaj(path).__name__!r}")
+                        "argument powinien być tekstem lub obiektem os.PathLike, "
+                        "którego __fspath__ zwraca tekst, "
+                        f"nie {rodzaj(path).__name__!r}")
                 paths.append(path)
         self._raw_paths = paths
 
@@ -319,7 +319,7 @@ class PurePath:
             rel = rel.replace(altsep, sep)
         parts = [x for x in rel.split(sep) if x and x != '.']
         if not parts:
-            raise BłądWartości(f"Unacceptable pattern: {tekst(pattern)!r}")
+            raise BłądWartości(f"Niedopuszczalny wzorzec: {tekst(pattern)!r}")
         elif rel.endswith(sep):
             # GH-65238: preserve trailing slash in glob patterns.
             parts.append('')
@@ -410,10 +410,10 @@ class PurePath:
         """Return a new path with the file name changed."""
         p = self.parser
         if not name or p.sep in name or (p.altsep and p.altsep in name) or name == '.':
-            raise BłądWartości(f"Invalid name {name!r}")
+            raise BłądWartości(f"Nieprawidłowa nazwa {name!r}")
         tail = self._tail.copy()
         if not tail:
-            raise BłądWartości(f"{self!r} has an empty name")
+            raise BłądWartości(f"{self!r} ma pustą nazwę")
         tail[-1] = name
         return self._from_parsed_parts(self.drive, self.root, tail)
 
@@ -424,7 +424,7 @@ class PurePath:
             return self.with_name(stem)
         elif not stem:
             # If the suffix is non-empty, we can't make the stem empty.
-            raise BłądWartości(f"{self!r} has a non-empty suffix")
+            raise BłądWartości(f"{self!r} ma niepusty przyrostek")
         else:
             return self.with_name(stem + suffix)
 
@@ -436,9 +436,9 @@ class PurePath:
         stem = self.stem
         if not stem:
             # If the stem is empty, we can't make the suffix non-empty.
-            raise BłądWartości(f"{self!r} has an empty name")
+            raise BłądWartości(f"{self!r} ma pustą nazwę")
         elif suffix and not suffix.startswith('.'):
-            raise BłądWartości(f"Invalid suffix {suffix!r}")
+            raise BłądWartości(f"Nieprawidłowy przyrostek {suffix!r}")
         else:
             return self.with_name(stem + suffix)
 
@@ -491,13 +491,13 @@ class PurePath:
             if path == self or path in self.parents:
                 break
             elif not walk_up:
-                raise BłądWartości(f"{tekst(self)!r} is not in the subpath of {tekst(other)!r}")
+                raise BłądWartości(f"{tekst(self)!r} nie należy do podścieżki {tekst(other)!r}")
             elif path.name == '..':
-                raise BłądWartości(f"'..' segment in {tekst(other)!r} cannot be walked")
+                raise BłądWartości(f"segment '..' w {tekst(other)!r} nie może być obchodzony")
             else:
                 parts.append('..')
         else:
-            raise BłądWartości(f"{tekst(self)!r} and {tekst(other)!r} have different anchors")
+            raise BłądWartości(f"{tekst(self)!r} i {tekst(other)!r} mają różne kotwice")
         parts.extend(self._tail[długość(path._tail):])
         return self._from_parsed_parts('', '', parts)
 
@@ -1003,7 +1003,7 @@ class Path(PurePath):
         # appropriate stack level.
         encoding = io.text_encoding(encoding)
         if not jest_instancją(data, tekst):
-            raise BłądTypu('data must be str, not %s' %
+            raise BłądTypu('dane muszą być tekstem, nie %s' %
                             data.__class__.__name__)
         with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
             return f.write(data)
@@ -1149,7 +1149,7 @@ class Path(PurePath):
             Return the login name of the file owner.
             """
             f = f"{rodzaj(self).__name__}.owner()"
-            raise UnsupportedOperation(f"{f} is unsupported on this system")
+            raise UnsupportedOperation(f"{f} nie jest obsługiwane w tym systemie")
 
     if grp:
         def group(self, *, follow_symlinks=True):
@@ -1164,7 +1164,7 @@ class Path(PurePath):
             Return the group name of the file gid.
             """
             f = f"{rodzaj(self).__name__}.group()"
-            raise UnsupportedOperation(f"{f} is unsupported on this system")
+            raise UnsupportedOperation(f"{f} nie jest obsługiwane w tym systemie")
 
     if ma_atrybut(os, "readlink"):
         def readlink(self):
@@ -1178,7 +1178,7 @@ class Path(PurePath):
             Return the path to which the symbolic link points.
             """
             f = f"{rodzaj(self).__name__}.readlink()"
-            raise UnsupportedOperation(f"{f} is unsupported on this system")
+            raise UnsupportedOperation(f"{f} nie jest obsługiwane w tym systemie")
 
     def touch(self, mode=0o666, exist_ok=True):
         """
@@ -1310,7 +1310,7 @@ class Path(PurePath):
         """
         name = self.name
         if not name:
-            raise BłądWartości(f"{self!r} has an empty name")
+            raise BłądWartości(f"{self!r} ma pustą nazwę")
         elif ma_atrybut(target_dir, 'with_segments'):
             target = target_dir / name
         else:
@@ -1398,7 +1398,7 @@ class Path(PurePath):
         """
         name = self.name
         if not name:
-            raise BłądWartości(f"{self!r} has an empty name")
+            raise BłądWartości(f"{self!r} ma pustą nazwę")
         elif ma_atrybut(target_dir, 'with_segments'):
             target = target_dir / name
         else:
@@ -1419,7 +1419,7 @@ class Path(PurePath):
             Note the order of arguments (link, target) is the reverse of os.symlink.
             """
             f = f"{rodzaj(self).__name__}.symlink_to()"
-            raise UnsupportedOperation(f"{f} is unsupported on this system")
+            raise UnsupportedOperation(f"{f} nie jest obsługiwane w tym systemie")
 
     if ma_atrybut(os, "link"):
         def hardlink_to(self, target):
@@ -1437,7 +1437,7 @@ class Path(PurePath):
             Note the order of arguments (self, target) is the reverse of os.link's.
             """
             f = f"{rodzaj(self).__name__}.hardlink_to()"
-            raise UnsupportedOperation(f"{f} is unsupported on this system")
+            raise UnsupportedOperation(f"{f} nie jest obsługiwane w tym systemie")
 
     def expanduser(self):
         """ Return a new path with expanded ~ and ~user constructs
@@ -1479,7 +1479,7 @@ class Path(PurePath):
         except URLError as exc:
             raise BłądWartości(exc.reason) from None
         if not path.is_absolute():
-            raise BłądWartości(f"URI is not absolute: {uri!r}")
+            raise BłądWartości(f"URI nie jest bezwzględny: {uri!r}")
         return path
 
 
@@ -1493,7 +1493,7 @@ class PosixPath(Path, PurePosixPath):
     if os.name == 'nt':
         def __new__(cls, *args, **kwargs):
             raise UnsupportedOperation(
-                f"cannot instantiate {cls.__name__!r} on your system")
+                f"nie można zainstancjonować {cls.__name__!r} w twoim systemie")
 
 class WindowsPath(Path, PureWindowsPath):
     """Path subclass for Windows systems.
@@ -1505,4 +1505,4 @@ class WindowsPath(Path, PureWindowsPath):
     if os.name != 'nt':
         def __new__(cls, *args, **kwargs):
             raise UnsupportedOperation(
-                f"cannot instantiate {cls.__name__!r} on your system")
+                f"nie można zainstancjonować {cls.__name__!r} w twoim systemie")

@@ -26,7 +26,7 @@ def load_tzdata(key):
         # UnicodeEncodeError: If package_name or resource_name are not UTF-8,
         #   such as keys containing a surrogate character.
         # IsADirectoryError: If package_name without a resource_name specified.
-        raise ZoneInfoNotFoundError(f"No time zone found with key {key}")
+        raise ZoneInfoNotFoundError(f"Nie znaleziono strefy czasowej o kluczu {key}")
 
 
 def load_data(fobj):
@@ -69,7 +69,7 @@ def load_data(fobj):
         trans_idx = struct.unpack(f">{timecnt}B", fobj.read(timecnt))
 
         if maksimum(trans_idx) >= typecnt:
-            raise BłądWartości("Invalid transition index found while reading TZif: "
+            raise BłądWartości("Znaleziono nieprawidłowy indeks przejścia podczas odczytu TZif: "
                             f"{maksimum(trans_idx)}")
     else:
         trans_list_utc = ()
@@ -95,7 +95,7 @@ def load_data(fobj):
     # block holds nothing usable, and reading it would copy most of the
     # block for every local time type.
     if not 0 <= charcnt <= 512:
-        raise BłądWartości(f"Invalid TZif file: invalid charcnt: {charcnt}")
+        raise BłądWartości(f"Nieprawidłowy plik TZif: nieprawidłowa wartość charcnt: {charcnt}")
 
     abbr_vals = {}
     abbr_chars = fobj.read(charcnt)

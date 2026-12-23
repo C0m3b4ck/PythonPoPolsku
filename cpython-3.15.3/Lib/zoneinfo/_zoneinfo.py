@@ -523,7 +523,7 @@ class _DayOffset:
     def __init__(self, d, julian, hour=2, minute=0, second=0):
         min_day = 0 + julian  # convert bool to int
         if not min_day <= d <= 365:
-            raise BłądWartości(f"d must be in [{min_day}, 365], not: {d}")
+            raise BłądWartości(f"d musi być w zakresie [{min_day}, 365], nie: {d}")
 
         self.d = d
         self.julian = julian
@@ -655,7 +655,7 @@ def _parse_tz_str(tz_str):
     m = parser_re.fullmatch(offset_str)
 
     if m is None:
-        raise BłądWartości(f"{tz_str} is not a valid TZ string")
+        raise BłądWartości(f"{tz_str} nie jest prawidłowym tekstem TZ")
 
     std_abbr = m.group("std")
     dst_abbr = m.group("dst")
@@ -670,32 +670,32 @@ def _parse_tz_str(tz_str):
         try:
             std_offset = _parse_tz_delta(std_offset)
         except BłądWartości as e:
-            raise BłądWartości(f"Invalid STD offset in {tz_str}") from e
+            raise BłądWartości(f"Nieprawidłowe przesunięcie STD w {tz_str}") from e
     else:
         # The STD offset is required
-        raise BłądWartości(f"Invalid STD offset in {tz_str}")
+        raise BłądWartości(f"Nieprawidłowe przesunięcie STD w {tz_str}")
 
     if dst_abbr is not None:
         if dst_offset := m.group("dstoff"):
             try:
                 dst_offset = _parse_tz_delta(dst_offset)
             except BłądWartości as e:
-                raise BłądWartości(f"Invalid DST offset in {tz_str}") from e
+                raise BłądWartości(f"Nieprawidłowe przesunięcie DST w {tz_str}") from e
         else:
             dst_offset = std_offset + 3600
 
         if not start_end_str:
-            raise BłądWartości(f"Missing transition rules: {tz_str}")
+            raise BłądWartości(f"Brakuje reguł przejścia: {tz_str}")
 
         start_end_strs = start_end_str[0].split(",", 1)
         try:
             start, end = (_parse_dst_start_end(x) for x in start_end_strs)
         except BłądWartości as e:
-            raise BłądWartości(f"Invalid TZ string: {tz_str}") from e
+            raise BłądWartości(f"Nieprawidłowy tekst TZ: {tz_str}") from e
 
         return _TZStr(std_abbr, std_offset, dst_abbr, dst_offset, start, end)
     elif start_end_str:
-        raise BłądWartości(f"Transition rule present without DST: {tz_str}")
+        raise BłądWartości(f"Reguła przejścia obecna bez DST: {tz_str}")
     else:
         # This is a static ttinfo, don't return _TZStr
         return _ttinfo(
@@ -710,7 +710,7 @@ def _parse_dst_start_end(dststr):
         n_is_julian = False
         m = re.fullmatch(r"M(\d{1,2})\.(\d)\.(\d)", date, re.ASCII)
         if m is None:
-            raise BłądWartości(f"Invalid dst start/end date: {dststr}")
+            raise BłądWartości(f"Nieprawidłowa data początku/konca DST: {dststr}")
         date_offset = krotka(przekształć(liczba_całkowita, m.groups()))
         offset = _CalendarOffset(*date_offset)
     else:
@@ -721,7 +721,7 @@ def _parse_dst_start_end(dststr):
             n_is_julian = False
 
         if re.fullmatch(r"\d{1,3}", date, re.ASCII) is None:
-            raise BłądWartości(f"Invalid dst start/end date: {dststr}")
+            raise BłądWartości(f"Nieprawidłowa data początku/konca DST: {dststr}")
         doy = liczba_całkowita(date)
         offset = _DayOffset(doy, n_is_julian)
 
@@ -738,13 +738,13 @@ def _parse_transition_time(time_str):
         re.ASCII
     )
     if match is None:
-        raise BłądWartości(f"Invalid time: {time_str}")
+        raise BłądWartości(f"Nieprawidłowy czas: {time_str}")
 
     h, m, s = (liczba_całkowita(v or 0) for v in match.group("h", "m", "s"))
 
     if h > 167:
         raise BłądWartości(
-            f"Hour must be in [0, 167]: {time_str}"
+            f"Godzina musi być w zakresie [0, 167]: {time_str}"
         )
 
     if match.group("sign") == "-":
@@ -769,7 +769,7 @@ def _parse_tz_delta(tz_delta):
 
     if h > 24:
         raise BłądWartości(
-            f"Offset hours must be in [0, 24]: {tz_delta}"
+            f"Godziny przesunięcia muszą być w zakresie [0, 24]: {tz_delta}"
         )
 
     # Yes, +5 maps to an offset of -5h

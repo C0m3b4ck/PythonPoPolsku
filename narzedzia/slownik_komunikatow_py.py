@@ -2773,6 +2773,9 @@ KOMUNIKATY = {
 # --- Lib/mailbox.py + imaplib.py (fala 18; uzupełnienie warnings.warn) ---
     'Use of StringIO input is deprecated, use BytesIO instead': 'Użycie wejścia StringIO jest przestarzałe, użyj zamiast tego BytesIO',
     'Use of text mode files is deprecated, use a binary mode file instead': 'Użycie plików w trybie tekstowym jest przestarzałe, użyj zamiast tego pliku w trybie binarnym',
+# --- Lib/zoneinfo/_tzpath.py (fala 20; pierwszy człon konkatenacji f-string —
+#     f-string bez wstawień, więc trafił do KOMUNIKATY, nie do SZABLONY) ---
+    'tzpaths must be a list or tuple, ': 'tzpaths muszą być listą lub krotką, ',
 }
 
 # ---------------------------------------------------------------------------
@@ -3954,6 +3957,64 @@ SZABLONY = {
     "f'wrapper loop when unwrapping {obj!r}'": "f'pętla opakowań przy rozmotywaniu {obj!r}'",
     "f'{tp!r} is not a Protocol'": "f'{tp!r} nie jest protokołem'",
     '"Protocols with non-method members don\'t support issubclass()."\n                    f" Non-method members: {tekst(non_method_attrs)[1:-1]}."': '"Protokoły z członkami niemetodowymi nie obsługują issubclass()."\n                    f" Członkowie niemetodowi: {tekst(non_method_attrs)[1:-1]}."',
+    # pathlib + zoneinfo (fala 20)
+    # Odnotować:
+    # - Część kluczy ma już polskie wbudowane w wstawkach (tekst(), rodzaj(),
+    #   maksimum()) — efekt fazy rdzenia C; tłumaczymy wyłącznie literały, a
+    #   wyrażenia w klamrach pozostają bez zmian (zamrożone przez ast.dump).
+    # - 'f"Niedopuszczalny wzorzec: {pattern!r}"' (types.py) oraz
+    #   'f"moduł {__name__!r} nie ma atrybutu {name!r}"' (zoneinfo/__init__.py)
+    #   są już po polsku — celowo brak wpisów.
+    # - Klucze wspólne (__init__.py + types.py) mają jeden wpis; applier
+    #   podmienia wszystkie wystąpienia w obu plikach.
+    # - Pierwszy człon konkatenacji w _tzpath.py ('tzpaths must be a list or
+    #   tuple, ') to f-string bez wstawień — trafił do KOMUNIKATY (powyżej).
+    # --- pathlib/__init__.py ---
+    '"argument should be a str or an os.PathLike "\n                        "object where __fspath__ returns a str, "\n                        f"not {rodzaj(path).__name__!r}"': '"argument powinien być tekstem lub obiektem os.PathLike, "\n                        "którego __fspath__ zwraca tekst, "\n                        f"nie {rodzaj(path).__name__!r}"',
+    'f"\'..\' segment in {tekst(other)!r} cannot be walked"': 'f"segment \'..\' w {tekst(other)!r} nie może być obchodzony"',
+    'f"URI is not absolute: {uri!r}"': 'f"URI nie jest bezwzględny: {uri!r}"',
+    'f"Unacceptable pattern: {tekst(pattern)!r}"': 'f"Niedopuszczalny wzorzec: {tekst(pattern)!r}"',
+    'f"cannot instantiate {cls.__name__!r} on your system"': 'f"nie można zainstancjonować {cls.__name__!r} w twoim systemie"',
+    'f"{f} is unsupported on this system"': 'f"{f} nie jest obsługiwane w tym systemie"',
+    'f"{tekst(self)!r} and {tekst(other)!r} have different anchors"': 'f"{tekst(self)!r} i {tekst(other)!r} mają różne kotwice"',
+    'f"{tekst(self)!r} is not in the subpath of {tekst(other)!r}"': 'f"{tekst(self)!r} nie należy do podścieżki {tekst(other)!r}"',
+    # --- pathlib/types.py (klucze wspólne również w __init__.py) ---
+    'f"\'..\' segment in {other!r} cannot be walked"': 'f"segment \'..\' w {other!r} nie może być obchodzony"',
+    'f"{self!r} and {other!r} have different anchors"': 'f"{self!r} i {other!r} mają różne kotwice"',
+    'f"{self!r} is not in the subpath of {other!r}"': 'f"{self!r} nie należy do podścieżki {other!r}"',
+    'data must be str, not %s': 'dane muszą być tekstem, nie %s',
+    'f"Invalid name {name!r}"': 'f"Nieprawidłowa nazwa {name!r}"',
+    'f"Invalid suffix {suffix!r}"': 'f"Nieprawidłowy przyrostek {suffix!r}"',
+    'f"{self!r} has a non-empty suffix"': 'f"{self!r} ma niepusty przyrostek"',
+    'f"{self!r} has an empty name"': 'f"{self!r} ma pustą nazwę"',
+    # --- pathlib/_os.py ---
+    'f"expected JoinablePath object, not {cls_name}"': 'f"oczekiwano obiektu JoinablePath, nie {cls_name}"',
+    'f"{cls_name} can\'t be opened for reading"': 'f"{cls_name} nie można otworzyć do odczytu"',
+    'f"{cls_name} can\'t be opened for updating"': 'f"{cls_name} nie można otworzyć do aktualizacji"',
+    'f"{cls_name} can\'t be opened for writing"': 'f"{cls_name} nie można otworzyć do zapisu"',
+    'f\'invalid mode: {mode}\'': 'f\'nieprawidłowy tryb: {mode}\'',
+    # --- zoneinfo/_common.py ---
+    '"Invalid transition index found while reading TZif: "\n                            f"{maksimum(trans_idx)}"': '"Znaleziono nieprawidłowy indeks przejścia podczas odczytu TZif: "\n                            f"{maksimum(trans_idx)}"',
+    'f"Invalid TZif file: invalid charcnt: {charcnt}"': 'f"Nieprawidłowy plik TZif: nieprawidłowa wartość charcnt: {charcnt}"',
+    'f"No time zone found with key {key}"': 'f"Nie znaleziono strefy czasowej o kluczu {key}"',
+    # --- zoneinfo/_zoneinfo.py ---
+    'f"Hour must be in [0, 167]: {time_str}"': 'f"Godzina musi być w zakresie [0, 167]: {time_str}"',
+    'f"Invalid DST offset in {tz_str}"': 'f"Nieprawidłowe przesunięcie DST w {tz_str}"',
+    'f"Invalid STD offset in {tz_str}"': 'f"Nieprawidłowe przesunięcie STD w {tz_str}"',
+    'f"Invalid TZ string: {tz_str}"': 'f"Nieprawidłowy tekst TZ: {tz_str}"',
+    'f"Invalid dst start/end date: {dststr}"': 'f"Nieprawidłowa data początku/konca DST: {dststr}"',
+    'f"Invalid time: {time_str}"': 'f"Nieprawidłowy czas: {time_str}"',
+    'f"Missing transition rules: {tz_str}"': 'f"Brakuje reguł przejścia: {tz_str}"',
+    'f"Offset hours must be in [0, 24]: {tz_delta}"': 'f"Godziny przesunięcia muszą być w zakresie [0, 24]: {tz_delta}"',
+    'f"Transition rule present without DST: {tz_str}"': 'f"Reguła przejścia obecna bez DST: {tz_str}"',
+    'f"d must be in [{min_day}, 365], not: {d}"': 'f"d musi być w zakresie [{min_day}, 365], nie: {d}"',
+    'f"{tz_str} is not a valid TZ string"': 'f"{tz_str} nie jest prawidłowym tekstem TZ"',
+    # --- zoneinfo/_tzpath.py ---
+    'f"ZoneInfo keys may not be absolute paths, got: {path}"': 'f"Klucze ZoneInfo nie mogą być ścieżkami bezwzględnymi, otrzymano: {path}"',
+    'f"ZoneInfo keys must be normalized relative paths, got: {path}"': 'f"Klucze ZoneInfo muszą być znormalizowanymi ścieżkami względnymi, otrzymano: {path}"',
+    'f"ZoneInfo keys must not contain drives or roots, got: {path}"': 'f"Klucze ZoneInfo nie mogą zawierać dysków ani katalogów głównych, otrzymano: {path}"',
+    'f"ZoneInfo keys must refer to subdirectories of TZPATH, got: {path}"': 'f"Klucze ZoneInfo muszą odnosić się do podkatalogów katalogu TZPATH, otrzymano: {path}"',
+    'f"not {rodzaj(tzpaths)}: {tzpaths!r}"': 'f"nie {rodzaj(tzpaths)}: {tzpaths!r}"',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

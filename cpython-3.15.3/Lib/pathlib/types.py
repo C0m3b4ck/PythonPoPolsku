@@ -153,7 +153,7 @@ class _JoinablePath(ABC):
         """Return a new path with the file name changed."""
         split = self.parser.split
         if split(name)[0]:
-            raise BłądWartości(f"Invalid name {name!r}")
+            raise BłądWartości(f"Nieprawidłowa nazwa {name!r}")
         path = vfspath(self)
         path = path.removesuffix(split(path)[1]) + name
         return self.with_segments(path)
@@ -165,7 +165,7 @@ class _JoinablePath(ABC):
             return self.with_name(stem)
         elif not stem:
             # If the suffix is non-empty, we can't make the stem empty.
-            raise BłądWartości(f"{self!r} has a non-empty suffix")
+            raise BłądWartości(f"{self!r} ma niepusty przyrostek")
         else:
             return self.with_name(stem + suffix)
 
@@ -177,9 +177,9 @@ class _JoinablePath(ABC):
         stem = self.stem
         if not stem:
             # If the stem is empty, we can't make the suffix non-empty.
-            raise BłądWartości(f"{self!r} has an empty name")
+            raise BłądWartości(f"{self!r} ma pustą nazwę")
         elif suffix and not suffix.startswith('.'):
-            raise BłądWartości(f"Invalid suffix {suffix!r}")
+            raise BłądWartości(f"Nieprawidłowy przyrostek {suffix!r}")
         else:
             return self.with_name(stem + suffix)
 
@@ -247,13 +247,13 @@ class _JoinablePath(ABC):
             if self.is_relative_to(path):
                 break
             elif not walk_up:
-                raise BłądWartości(f"{self!r} is not in the subpath of {other!r}")
+                raise BłądWartości(f"{self!r} nie należy do podścieżki {other!r}")
             elif path.name == '..':
-                raise BłądWartości(f"'..' segment in {other!r} cannot be walked")
+                raise BłądWartości(f"segment '..' w {other!r} nie może być obchodzony")
             else:
                 parts.append('..')
         else:
-            raise BłądWartości(f"{self!r} and {other!r} have different anchors")
+            raise BłądWartości(f"{self!r} i {other!r} mają różne kotwice")
         return self.with_segments(*parts, *self.parts[długość(path.parts):])
 
     def is_relative_to(self, other):
@@ -392,7 +392,7 @@ class _ReadablePath(_JoinablePath):
         """
         name = self.name
         if not name:
-            raise BłądWartości(f"{self!r} has an empty name")
+            raise BłądWartości(f"{self!r} ma pustą nazwę")
         return self.copy(target_dir / name, **kwargs)
 
 
@@ -445,7 +445,7 @@ class _WritablePath(_JoinablePath):
         # appropriate stack level.
         encoding = text_encoding(encoding)
         if not jest_instancją(data, tekst):
-            raise BłądTypu('data must be str, not %s' %
+            raise BłądTypu('dane muszą być tekstem, nie %s' %
                             data.__class__.__name__)
         with vfsopen(self, mode='w', encoding=encoding, errors=errors, newline=newline) as f:
             return f.write(data)

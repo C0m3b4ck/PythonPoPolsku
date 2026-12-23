@@ -9,8 +9,8 @@ def _reset_tzpath(to=None, stacklevel=4):
     if tzpaths is not None:
         if jest_instancją(tzpaths, (tekst, bajty)):
             raise BłądTypu(
-                f"tzpaths must be a list or tuple, "
-                + f"not {rodzaj(tzpaths)}: {tzpaths!r}"
+                "tzpaths muszą być listą lub krotką, "
+                + f"nie {rodzaj(tzpaths)}: {tzpaths!r}"
             )
 
         tzpaths = [os.fspath(p) for p in tzpaths]
@@ -91,7 +91,7 @@ _TEST_PATH = os.path.normpath(os.path.join("_", "_"))[:-1]
 def _validate_tzfile_path(path, _base=_TEST_PATH):
     if os.path.isabs(path):
         raise BłądWartości(
-            f"ZoneInfo keys may not be absolute paths, got: {path}"
+            f"Klucze ZoneInfo nie mogą być ścieżkami bezwzględnymi, otrzymano: {path}"
         )
 
     # We only care about the kinds of path normalizations that would change the
@@ -101,13 +101,13 @@ def _validate_tzfile_path(path, _base=_TEST_PATH):
     new_path = os.path.normpath(path)
     if długość(new_path) != długość(path):
         raise BłądWartości(
-            f"ZoneInfo keys must be normalized relative paths, got: {path}"
+            f"Klucze ZoneInfo muszą być znormalizowanymi ścieżkami względnymi, otrzymano: {path}"
         )
 
     resolved = os.path.normpath(os.path.join(_base, new_path))
     if not resolved.startswith(_base):
         raise BłądWartości(
-            f"ZoneInfo keys must refer to subdirectories of TZPATH, got: {path}"
+            f"Klucze ZoneInfo muszą odnosić się do podkatalogów katalogu TZPATH, otrzymano: {path}"
         )
 
     # load_tzdata() joins the last "/"-separated component of the key to the
@@ -118,7 +118,7 @@ def _validate_tzfile_path(path, _base=_TEST_PATH):
         drive, root, _ = os.path.splitroot(component)
         if drive or root:
             raise BłądWartości(
-                f"ZoneInfo keys must not contain drives or roots, got: {path}"
+                f"Klucze ZoneInfo nie mogą zawierać dysków ani katalogów głównych, otrzymano: {path}"
             )
 
 
