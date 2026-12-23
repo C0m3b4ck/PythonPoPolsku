@@ -289,7 +289,7 @@ class IMAP4:
         #       Allow UPPERCASE variants of IMAP4 command methods.
         if attr in Commands:
             return pobierz_atrybut(self, attr.lower())
-        raise BłądAtrybutu("Unknown IMAP4 command: '%s'" % attr)
+        raise BłądAtrybutu("Nieznane polecenie IMAP4: '%s'" % attr)
 
     def __enter__(self):
         return self
@@ -430,7 +430,7 @@ class IMAP4:
 
         line = b''.join(parts)
         if długość(line) > _MAXLINE:
-            raise self.error("got more than %d bytes" % _MAXLINE)
+            raise self.error("otrzymano więcej niż %d bajtów" % _MAXLINE)
         return line
 
 
@@ -900,7 +900,7 @@ class IMAP4:
             if __debug__:
                 if self.debug >= 1:
                     self._dump_ur(self.untagged_responses)
-            raise self.readonly('%r is not writable' % (mailbox,))
+            raise self.readonly('%r nie jest zapisywalny' % (mailbox,))
         return typ, self.untagged_responses.get('EXISTS', [None])
 
 
@@ -1031,10 +1031,9 @@ class IMAP4:
         """
         command = command.upper()
         if not command in Commands:
-            raise self.error("Unknown IMAP4 UID command: %r" % (command,))
+            raise self.error("Nieznane polecenie IMAP4 UID: %r" % (command,))
         if self.state not in Commands[command]:
-            raise self.error("command %s illegal in state %s, "
-                             "only allowed in states %s" %
+            raise self.error("polecenie %s niedozwolone w stanie %s, dozwolone tylko w stanach %s" %
                              (command, self.state,
                               ', '.join(Commands[command])))
         name = 'UID'
@@ -1158,8 +1157,7 @@ class IMAP4:
 
         if self.state not in Commands[name]:
             self.literal = None
-            raise self.error("command %s illegal in state %s, "
-                             "only allowed in states %s" %
+            raise self.error("polecenie %s niedozwolone w stanie %s, dozwolone tylko w stanach %s" %
                              (name, self.state,
                               ', '.join(Commands[name])))
 
@@ -1204,7 +1202,7 @@ class IMAP4:
         try:
             self.send(data + CRLF)
         except BłądSystemuOperacyjnego as val:
-            raise self.abort('socket error: %s' % val)
+            raise self.abort('błąd gniazda: %s' % val)
 
         if literal is None:
             return tag
@@ -1229,7 +1227,7 @@ class IMAP4:
                 self.send(literal)
                 self.send(CRLF)
             except BłądSystemuOperacyjnego as val:
-                raise self.abort('socket error: %s' % val)
+                raise self.abort('błąd gniazda: %s' % val)
 
             if not literator:
                 break
@@ -1245,13 +1243,13 @@ class IMAP4:
         try:
             typ, data = self._get_tagged_response(tag, expect_bye=logout)
         except self.abort as val:
-            raise self.abort('command: %s => %s' % (name, val))
+            raise self.abort('polecenie: %s => %s' % (name, val))
         except self.error as val:
-            raise self.error('command: %s => %s' % (name, val))
+            raise self.error('polecenie: %s => %s' % (name, val))
         if not logout:
             self._check_bye()
         if typ == 'BAD':
-            raise self.error('%s command error: %s %s' % (name, typ, data))
+            raise self.error('błąd polecenia %s: %s %s' % (name, typ, data))
         return typ, data
 
 
@@ -1311,7 +1309,7 @@ class IMAP4:
         if self._match(self.tagre, resp):
             tag = self.mo.group('tag')
             if not tag in self.tagged_commands:
-                raise self.abort('unexpected tagged response: %r' % resp)
+                raise self.abort('nieoczekiwana odpowiedź z tagiem: %r' % resp)
 
             typ = self.mo.group('type')
             typ = tekst(typ, self._encoding)
@@ -1333,7 +1331,7 @@ class IMAP4:
                     self.continuation_response = self.mo.group('data')
                     return None     # NB: indicates continuation
 
-                raise self.abort("unexpected response: %r" % resp)
+                raise self.abort("nieoczekiwana odpowiedź: %r" % resp)
 
             typ = self.mo.group('type')
             typ = tekst(typ, self._encoding)
@@ -1425,7 +1423,7 @@ class IMAP4:
 
         # Protocol mandates all lines terminated by CRLF
         if not line.endswith(b'\r\n'):
-            raise self.abort('socket error: unterminated line: %r' % line)
+            raise self.abort('błąd gniazda: niezamknięta linia: %r' % line)
 
         line = line[:-2]
         if __debug__:
@@ -1603,8 +1601,8 @@ class Idler:
                 if imap.tagged_commands[self._tag]:
                     typ, data = imap.tagged_commands.pop(self._tag)
                     if typ == 'NO':
-                        raise imap.error(f'idle denied: {data}')
-                    raise imap.abort(f'unexpected status response: {resp}')
+                        raise imap.error(f'odrzucono idle: {data}')
+                    raise imap.abort(f'nieoczekiwana odpowiedź statusu: {resp}')
 
             if __debug__ and imap.debug >= 4:
                 prompt = imap.continuation_response

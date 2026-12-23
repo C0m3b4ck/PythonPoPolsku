@@ -2770,6 +2770,9 @@ KOMUNIKATY = {
     'ssl NPN is deprecated, use ALPN instead': 'ssl NPN jest przestarzały, użyj zamiast tego ALPN',
     'unable to enumerate Windows certificate store': 'nie można wylistować magazynu certyfikatów systemu Windows',
     'Closed before TLS handshake with data in recv buffer.': 'Zamknięto przed negocjacją TLS z danymi w buforze odbioru.',
+# --- Lib/mailbox.py + imaplib.py (fala 18; uzupełnienie warnings.warn) ---
+    'Use of StringIO input is deprecated, use BytesIO instead': 'Użycie wejścia StringIO jest przestarzałe, użyj zamiast tego BytesIO',
+    'Use of text mode files is deprecated, use a binary mode file instead': 'Użycie plików w trybie tekstowym jest przestarzałe, użyj zamiast tego pliku w trybie binarnym',
 }
 
 # ---------------------------------------------------------------------------
@@ -3827,6 +3830,40 @@ SZABLONY = {
     'f"{callback} is not callable."': 'f"{callback} nie jest wywoływalny."',
     'f"{self.__class__.__name__} does not have a public "\n            f"constructor. Instances are returned by "\n            f"SSLContext.wrap_socket()."': 'f"{self.__class__.__name__} nie ma publicznego konstruktora. Instancje zwraca SSLContext.wrap_socket()."',
     'f"{self.__class__.__name__} does not have a public "\n            f"constructor. Instances are returned by SSLContext.wrap_bio()."': 'f"{self.__class__.__name__} nie ma publicznego konstruktora. Instancje zwraca SSLContext.wrap_bio()."',
+# mailbox.py + imaplib.py (fala 18)
+    '%r is not writable': '%r nie jest zapisywalny',
+    '%s command error: %s %s': 'błąd polecenia %s: %s %s',
+    'Cannot convert to specified type: %s': 'Nie można przekształcić na żądany typ: %s',
+    'Folder contains message(s): %s': 'Katalog zawiera wiadomość/-e: %s',
+    "Folder contains subdirectory '%s': %s": "Katalog zawiera podkatalog '%s': %s",
+    'Folder not empty: %s': 'Katalog nie jest pusty: %s',
+    'Invalid message type: %s': 'Nieprawidłowy typ wiadomości: %s',
+    'Invalid sequence specification: %s': 'Nieprawidłowa specyfikacja sekwencji: %s',
+    'Name clash prevented file creation: %s': 'Kolizja nazw uniemożliwiła utworzenie pliku: %s',
+    'Name clash with existing message: %s': 'Kolizja nazwy z istniejącą wiadomością: %s',
+    'No message with key: %s': 'Brak wiadomości o kluczu: %s',
+    'Size of mailbox file changed (expected %i, found %i)': 'Rozmiar pliku skrzynki zmienił się (oczekiwano %i, znaleziono %i)',
+    'Unknown IMAP4 UID command: %r': 'Nieznane polecenie IMAP4 UID: %r',
+    "Unknown IMAP4 command: '%s'": "Nieznane polecenie IMAP4: '%s'",
+    "can't convert to float: %s": 'nie można przekonwertować na liczbę zmiennoprzecinkową: %s',
+    'command %s illegal in state %s, only allowed in states %s': 'polecenie %s niedozwolone w stanie %s, dozwolone tylko w stanach %s',
+    'command: %s => %s': 'polecenie: %s => %s',
+    'dot lock unavailable: %s': 'blokada dot niedostępna: %s',
+    "f'flag must be a string: {rodzaj(flag)}'": "f'flag musi być tekstem: {rodzaj(flag)}'",
+    "f'flags must be a string: {rodzaj(flags)}'": "f'flags musi być tekstem: {rodzaj(flags)}'",
+    "f'idle denied: {data}'": "f'odrzucono idle: {data}'",
+    "f'info must be a string: {rodzaj(info)}'": "f'info musi być tekstem: {rodzaj(info)}'",
+    "f'unexpected status response: {resp}'": "f'nieoczekiwana odpowiedź statusu: {resp}'",
+    'got more than %d bytes': 'otrzymano więcej niż %d bajtów',
+    'info must be a string: %s': 'info musi być tekstem: %s',
+    'label must be a string: %s': 'label musi być tekstem: %s',
+    'lockf: lock unavailable: %s': 'lockf: blokada niedostępna: %s',
+    'sequence type must be str: %s': 'typ sekwencji musi być tekstem: %s',
+    'socket error: %s': 'błąd gniazda: %s',
+    'socket error: unterminated line: %r': 'błąd gniazda: niezamknięta linia: %r',
+    "subdir must be 'new' or 'cur': %s": "subdir musi być 'new' lub 'cur': %s",
+    'unexpected response: %r': 'nieoczekiwana odpowiedź: %r',
+    'unexpected tagged response: %r': 'nieoczekiwana odpowiedź z tagiem: %r',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

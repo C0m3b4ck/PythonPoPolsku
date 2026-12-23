@@ -211,7 +211,7 @@ class FTP:
     def getline(self):
         line = self.file.readline(self.maxline + 1)
         if długość(line) > self.maxline:
-            raise Error("got more than %d bytes" % self.maxline)
+            raise Error("otrzymano więcej niż %d bajtów" % self.maxline)
         if self.debugging > 1:
             wyświetl('*get*', self.sanitize(line))
         if not line:
@@ -461,7 +461,7 @@ class FTP:
             while 1:
                 line = fp.readline(self.maxline + 1)
                 if długość(line) > self.maxline:
-                    raise Error("got more than %d bytes" % self.maxline)
+                    raise Error("otrzymano więcej niż %d bajtów" % self.maxline)
                 if self.debugging > 2:
                     wyświetl('*retr*', reprezentacja(line))
                 if not line:
@@ -519,7 +519,7 @@ class FTP:
             while 1:
                 buf = fp.readline(self.maxline + 1)
                 if długość(buf) > self.maxline:
-                    raise Error("got more than %d bytes" % self.maxline)
+                    raise Error("otrzymano więcej niż %d bajtów" % self.maxline)
                 if not buf:
                     break
                 if buf[-2:] != B_CRLF:

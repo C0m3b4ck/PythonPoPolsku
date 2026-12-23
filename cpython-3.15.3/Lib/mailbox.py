@@ -229,8 +229,7 @@ class Mailbox:
                 target.write(linesep)
         elif jest_instancją(message, (tekst, bajty, io.StringIO)):
             if jest_instancją(message, io.StringIO):
-                warnings.warn("Use of StringIO input is deprecated, "
-                    "use BytesIO instead", OstrzeżeniePrzestarzenia, 3)
+                warnings.warn("Użycie wejścia StringIO jest przestarzałe, użyj zamiast tego BytesIO", OstrzeżeniePrzestarzenia, 3)
                 message = message.getvalue()
             if jest_instancją(message, tekst):
                 message = self._string_to_bytes(message)
@@ -243,8 +242,7 @@ class Mailbox:
                 target.write(linesep)
         elif ma_atrybut(message, 'read'):
             if ma_atrybut(message, 'buffer'):
-                warnings.warn("Use of text mode files is deprecated, "
-                    "use a binary mode file instead", OstrzeżeniePrzestarzenia, 3)
+                warnings.warn("Użycie plików w trybie tekstowym jest przestarzałe, użyj zamiast tego pliku w trybie binarnym", OstrzeżeniePrzestarzenia, 3)
                 message = message.buffer
             lastline = None
             while True:
@@ -265,7 +263,7 @@ class Mailbox:
                 # Make sure the message ends with a newline
                 target.write(linesep)
         else:
-            raise BłądTypu('Invalid message type: %s' % rodzaj(message))
+            raise BłądTypu('Nieprawidłowy typ wiadomości: %s' % rodzaj(message))
 
     __class_getitem__ = metoda_klasowa(GenericAlias)
 
@@ -331,7 +329,7 @@ class Maildir(Mailbox):
         except BłądSystemuOperacyjnego as e:
             os.remove(tmp_file.name)
             if e.errno == errno.EEXIST:
-                raise ExternalClashError('Name clash with existing message: %s'
+                raise ExternalClashError('Kolizja nazwy z istniejącą wiadomością: %s'
                                          % dest)
             else:
                 raise
@@ -411,7 +409,7 @@ class Maildir(Mailbox):
     def set_info(self, key, info: tekst):
         """Set the keyed message's "info" string."""
         if not jest_instancją(info, tekst):
-            raise BłądTypu(f'info must be a string: {rodzaj(info)}')
+            raise BłądTypu(f'info musi być tekstem: {rodzaj(info)}')
         old_subpath = self._lookup(key)
         new_subpath = old_subpath.split(self.colon)[0]
         if info:
@@ -433,21 +431,21 @@ class Maildir(Mailbox):
     def set_flags(self, key, flags: tekst):
         """Set the given flags and unset all others on the keyed message."""
         if not jest_instancją(flags, tekst):
-            raise BłądTypu(f'flags must be a string: {rodzaj(flags)}')
+            raise BłądTypu(f'flags musi być tekstem: {rodzaj(flags)}')
         # TODO: check if flags are valid standard flag characters?
         self.set_info(key, '2,' + ''.join(posortuj(zbiór(flags))))
 
     def add_flag(self, key, flag: tekst):
         """Set the given flag(s) without changing others on the keyed message."""
         if not jest_instancją(flag, tekst):
-            raise BłądTypu(f'flag must be a string: {rodzaj(flag)}')
+            raise BłądTypu(f'flag musi być tekstem: {rodzaj(flag)}')
         # TODO: check that flag is a valid standard flag character?
         self.set_flags(key, ''.join(zbiór(self.get_flags(key)) | zbiór(flag)))
 
     def remove_flag(self, key, flag: tekst):
         """Unset the given string flag(s) without changing others on the keyed message."""
         if not jest_instancją(flag, tekst):
-            raise BłądTypu(f'flag must be a string: {rodzaj(flag)}')
+            raise BłądTypu(f'flag musi być tekstem: {rodzaj(flag)}')
         if self.get_flags(key):
             self.set_flags(key, ''.join(zbiór(self.get_flags(key)) - zbiór(flag)))
 
@@ -520,11 +518,11 @@ class Maildir(Mailbox):
         for entry in os.listdir(os.path.join(path, 'new')) + \
                      os.listdir(os.path.join(path, 'cur')):
             if długość(entry) < 1 or entry[0] != '.':
-                raise NotEmptyError('Folder contains message(s): %s' % folder)
+                raise NotEmptyError('Katalog zawiera wiadomość/-e: %s' % folder)
         for entry in os.listdir(path):
             if entry != 'new' and entry != 'cur' and entry != 'tmp' and \
                os.path.isdir(os.path.join(path, entry)):
-                raise NotEmptyError("Folder contains subdirectory '%s': %s" %
+                raise NotEmptyError("Katalog zawiera podkatalog '%s': %s" %
                                     (folder, entry))
         for root, dirs, files in os.walk(path, topdown=False):
             for entry in files:
@@ -564,7 +562,7 @@ class Maildir(Mailbox):
                 pass
 
         # Fall through to here if stat succeeded or open raised EEXIST.
-        raise ExternalClashError('Name clash prevented file creation: %s' %
+        raise ExternalClashError('Kolizja nazw uniemożliwiła utworzenie pliku: %s' %
                                  path)
 
     def _refresh(self):
@@ -616,7 +614,7 @@ class Maildir(Mailbox):
         try:
             return self._toc[key]
         except BłądKlucza:
-            raise BłądKlucza('No message with key: %s' % key) from None
+            raise BłądKlucza('Brak wiadomości o kluczu: %s' % key) from None
 
     # This method is for backward compatibility only.
     def next(self):
@@ -727,8 +725,7 @@ class _singlefileMailbox(Mailbox):
         self._file.seek(0, 2)
         cur_len = self._file.tell()
         if cur_len != self._file_length:
-            raise ExternalClashError('Size of mailbox file changed '
-                                     '(expected %i, found %i)' %
+            raise ExternalClashError('Rozmiar pliku skrzynki zmienił się (oczekiwano %i, znaleziono %i)' %
                                      (self._file_length, cur_len))
 
         new_file = _create_temporary(self._path)
@@ -806,7 +803,7 @@ class _singlefileMailbox(Mailbox):
             try:
                 return self._toc[key]
             except BłądKlucza:
-                raise BłądKlucza('No message with key: %s' % key) from None
+                raise BłądKlucza('Brak wiadomości o kluczu: %s' % key) from None
 
     def _append_message(self, message):
         """Append message to mailbox and return (start, stop) offsets."""
@@ -1051,7 +1048,7 @@ class MH(Mailbox):
             f = otwórz(path, 'rb+')
         except BłądSystemuOperacyjnego as e:
             if e.errno == errno.ENOENT:
-                raise BłądKlucza('No message with key: %s' % key)
+                raise BłądKlucza('Brak wiadomości o kluczu: %s' % key)
             else:
                 raise
         else:
@@ -1065,7 +1062,7 @@ class MH(Mailbox):
             f = otwórz(path, 'rb+')
         except BłądSystemuOperacyjnego as e:
             if e.errno == errno.ENOENT:
-                raise BłądKlucza('No message with key: %s' % key)
+                raise BłądKlucza('Brak wiadomości o kluczu: %s' % key)
             else:
                 raise
         try:
@@ -1091,7 +1088,7 @@ class MH(Mailbox):
                 f = otwórz(os.path.join(self._path, tekst(key)), 'rb')
         except BłądSystemuOperacyjnego as e:
             if e.errno == errno.ENOENT:
-                raise BłądKlucza('No message with key: %s' % key)
+                raise BłądKlucza('Brak wiadomości o kluczu: %s' % key)
             else:
                 raise
         with f:
@@ -1116,7 +1113,7 @@ class MH(Mailbox):
                 f = otwórz(os.path.join(self._path, tekst(key)), 'rb')
         except BłądSystemuOperacyjnego as e:
             if e.errno == errno.ENOENT:
-                raise BłądKlucza('No message with key: %s' % key)
+                raise BłądKlucza('Brak wiadomości o kluczu: %s' % key)
             else:
                 raise
         with f:
@@ -1134,7 +1131,7 @@ class MH(Mailbox):
             f = otwórz(os.path.join(self._path, tekst(key)), 'rb')
         except BłądSystemuOperacyjnego as e:
             if e.errno == errno.ENOENT:
-                raise BłądKlucza('No message with key: %s' % key)
+                raise BłądKlucza('Brak wiadomości o kluczu: %s' % key)
             else:
                 raise
         return _ProxyFile(f)
@@ -1217,7 +1214,7 @@ class MH(Mailbox):
         elif entries == []:
             pass
         else:
-            raise NotEmptyError('Folder not empty: %s' % self._path)
+            raise NotEmptyError('Katalog nie jest pusty: %s' % self._path)
         os.rmdir(path)
 
     def get_sequences(self):
@@ -1244,7 +1241,7 @@ class MH(Mailbox):
                     if długość(results[name]) == 0:
                         del results[name]
                 except BłądWartości:
-                    raise FormatError('Invalid sequence specification: %s' %
+                    raise FormatError('Nieprawidłowa specyfikacja sekwencji: %s' %
                                       line.rstrip())
         return results
 
@@ -1514,8 +1511,7 @@ class Babyl(_singlefileMailbox):
                 self._file.write(buffer.replace(b'\n', linesep))
         elif jest_instancją(message, (bajty, tekst, io.StringIO)):
             if jest_instancją(message, io.StringIO):
-                warnings.warn("Use of StringIO input is deprecated, "
-                    "use BytesIO instead", OstrzeżeniePrzestarzenia, 3)
+                warnings.warn("Użycie wejścia StringIO jest przestarzałe, użyj zamiast tego BytesIO", OstrzeżeniePrzestarzenia, 3)
                 message = message.getvalue()
             if jest_instancją(message, tekst):
                 message = self._string_to_bytes(message)
@@ -1530,8 +1526,7 @@ class Babyl(_singlefileMailbox):
                 self._file.write(message.replace(b'\n', linesep))
         elif ma_atrybut(message, 'readline'):
             if ma_atrybut(message, 'buffer'):
-                warnings.warn("Use of text mode files is deprecated, "
-                    "use a binary mode file instead", OstrzeżeniePrzestarzenia, 3)
+                warnings.warn("Użycie plików w trybie tekstowym jest przestarzałe, użyj zamiast tego pliku w trybie binarnym", OstrzeżeniePrzestarzenia, 3)
                 message = message.buffer
             original_pos = message.tell()
             first_pass = True
@@ -1563,7 +1558,7 @@ class Babyl(_singlefileMailbox):
                     line = line[:-1] + linesep
                 self._file.write(line)
         else:
-            raise BłądTypu('Invalid message type: %s' % rodzaj(message))
+            raise BłądTypu('Nieprawidłowy typ wiadomości: %s' % rodzaj(message))
         stop = self._file.tell()
         return (start, stop)
 
@@ -1588,7 +1583,7 @@ class Message(email.message.Message):
         elif message is None:
             email.message.Message.__init__(self)
         else:
-            raise BłądTypu('Invalid message type: %s' % rodzaj(message))
+            raise BłądTypu('Nieprawidłowy typ wiadomości: %s' % rodzaj(message))
 
     def _become_message(self, message):
         """Assume the non-format-specific state of message."""
@@ -1626,7 +1621,7 @@ class MaildirMessage(Message):
         if subdir == 'new' or subdir == 'cur':
             self._subdir = subdir
         else:
-            raise BłądWartości("subdir must be 'new' or 'cur': %s" % subdir)
+            raise BłądWartości("subdir musi być 'new' lub 'cur': %s" % subdir)
 
     def get_flags(self):
         """Return as a string the flags that are set."""
@@ -1657,7 +1652,7 @@ class MaildirMessage(Message):
         try:
             self._date = liczba_zmiennoprzecinkowa(date)
         except BłądWartości:
-            raise BłądTypu("can't convert to float: %s" % date) from None
+            raise BłądTypu("nie można przekonwertować na liczbę zmiennoprzecinkową: %s" % date) from None
 
     def get_info(self):
         """Get the message's "info" as a string."""
@@ -1668,7 +1663,7 @@ class MaildirMessage(Message):
         if jest_instancją(info, tekst):
             self._info = info
         else:
-            raise BłądTypu('info must be a string: %s' % rodzaj(info))
+            raise BłądTypu('info musi być tekstem: %s' % rodzaj(info))
 
     def _explain_to(self, message):
         """Copy Maildir-specific state to message insofar as possible."""
@@ -1710,7 +1705,7 @@ class MaildirMessage(Message):
         elif jest_instancją(message, Message):
             pass
         else:
-            raise BłądTypu('Cannot convert to specified type: %s' %
+            raise BłądTypu('Nie można przekształcić na żądany typ: %s' %
                             rodzaj(message))
 
 
@@ -1823,7 +1818,7 @@ class _mboxMMDFMessage(Message):
         elif jest_instancją(message, Message):
             pass
         else:
-            raise BłądTypu('Cannot convert to specified type: %s' %
+            raise BłądTypu('Nie można przekształcić na żądany typ: %s' %
                             rodzaj(message))
 
 
@@ -1855,7 +1850,7 @@ class MHMessage(Message):
             if not sequence in self._sequences:
                 self._sequences.append(sequence)
         else:
-            raise BłądTypu('sequence type must be str: %s' % rodzaj(sequence))
+            raise BłądTypu('typ sekwencji musi być tekstem: %s' % rodzaj(sequence))
 
     def remove_sequence(self, sequence):
         """Remove sequence from the list of sequences including the message."""
@@ -1899,7 +1894,7 @@ class MHMessage(Message):
         elif jest_instancją(message, Message):
             pass
         else:
-            raise BłądTypu('Cannot convert to specified type: %s' %
+            raise BłądTypu('Nie można przekształcić na żądany typ: %s' %
                             rodzaj(message))
 
 
@@ -1928,7 +1923,7 @@ class BabylMessage(Message):
             if label not in self._labels:
                 self._labels.append(label)
         else:
-            raise BłądTypu('label must be a string: %s' % rodzaj(label))
+            raise BłądTypu('label musi być tekstem: %s' % rodzaj(label))
 
     def remove_label(self, label):
         """Remove label from the list of labels on the message."""
@@ -1994,7 +1989,7 @@ class BabylMessage(Message):
         elif jest_instancją(message, Message):
             pass
         else:
-            raise BłądTypu('Cannot convert to specified type: %s' %
+            raise BłądTypu('Nie można przekształcić na żądany typ: %s' %
                             rodzaj(message))
 
 
@@ -2146,7 +2141,7 @@ def _lock_file(f, dotlock=True):
                 fcntl.lockf(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BłądSystemuOperacyjnego as e:
                 if e.errno in (errno.EAGAIN, errno.EACCES, errno.EROFS):
-                    raise ExternalClashError('lockf: lock unavailable: %s' %
+                    raise ExternalClashError('lockf: blokada niedostępna: %s' %
                                              f.name)
                 else:
                     raise
@@ -2170,7 +2165,7 @@ def _lock_file(f, dotlock=True):
                     os.unlink(pre_lock.name)
             except PlikIstnieje:
                 os.remove(pre_lock.name)
-                raise ExternalClashError('dot lock unavailable: %s' %
+                raise ExternalClashError('blokada dot niedostępna: %s' %
                                          f.name)
     except:
         if fcntl:
