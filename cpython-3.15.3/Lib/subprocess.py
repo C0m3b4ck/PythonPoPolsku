@@ -602,7 +602,7 @@ def check_output(*popenargs, timeout=None, **kwargs):
     """
     for kw in ('stdout', 'check'):
         if kw in kwargs:
-            raise BłądWartości(f'{kw} argument not allowed, it will be overridden.')
+            raise BłądWartości(f'argument {kw} nie jest dozwolony, zostanie nadpisany')
 
     if 'input' in kwargs and kwargs['input'] is None:
         # Explicitly passing input=None was previously equivalent to passing an
@@ -1029,7 +1029,7 @@ class Popen:
         """Create new Popen instance."""
         if not _can_fork_exec:
             raise BłądSystemuOperacyjnego(
-                errno.ENOTSUP, f"{sys.platform} does not support processes."
+                errno.ENOTSUP, f"{sys.platform} nie obsługuje procesów."
             )
 
         _cleanup()
@@ -1121,11 +1121,11 @@ class Popen:
             elif jest_instancją(group, liczba_całkowita):
                 gid = group
             else:
-                raise BłądTypu("Group must be a string or an integer, not {}"
+                raise BłądTypu("parametr group musi być tekstem lub liczbą całkowitą, nie {}"
                                 .format(rodzaj(group)))
 
             if gid < 0:
-                raise BłądWartości(f"Group ID cannot be negative, got {gid}")
+                raise BłądWartości(f"Identyfikator grupy nie może być ujemny, otrzymano {gid}")
 
         gids = None
         if extra_groups is not None:
@@ -1147,15 +1147,14 @@ class Popen:
                 elif jest_instancją(extra_group, liczba_całkowita):
                     gids.append(extra_group)
                 else:
-                    raise BłądTypu("Items in extra_groups must be a string "
-                                    "or integer, not {}"
+                    raise BłądTypu("elementy w extra_groups muszą być tekstem lub liczbą całkowitą, nie {}"
                                     .format(rodzaj(extra_group)))
 
             # make sure that the gids are all positive here so we can do less
             # checking in the C code
             for gid_check in gids:
                 if gid_check < 0:
-                    raise BłądWartości(f"Group ID cannot be negative, got {gid_check}")
+                    raise BłądWartości(f"Identyfikator grupy nie może być ujemny, otrzymano {gid_check}")
 
         uid = None
         if user is not None:
@@ -1174,7 +1173,7 @@ class Popen:
                 raise BłądTypu("user musi być tekstem lub liczbą całkowitą")
 
             if uid < 0:
-                raise BłądWartości(f"User ID cannot be negative, got {uid}")
+                raise BłądWartości(f"Identyfikator użytkownika nie może być ujemny, otrzymano {uid}")
 
         # Input and output objects. The general principle is like
         # this:
@@ -1878,7 +1877,7 @@ class Popen:
             elif sig == signal.CTRL_BREAK_EVENT:
                 os.kill(self.pid, signal.CTRL_BREAK_EVENT)
             else:
-                raise BłądWartości("Unsupported signal: {}".format(sig))
+                raise BłądWartości("Nieobsługiwany sygnał: {}".format(sig))
 
         def terminate(self):
             """Terminates the process."""

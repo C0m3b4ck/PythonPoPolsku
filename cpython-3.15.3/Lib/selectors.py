@@ -36,10 +36,9 @@ def _fileobj_to_fd(fileobj):
         try:
             fd = liczba_całkowita(fileobj.fileno())
         except (BłądAtrybutu, BłądTypu, BłądWartości):
-            raise BłądWartości("Invalid file object: "
-                             "{!r}".format(fileobj)) from None
+            raise BłądWartości("Nieprawidłowy obiekt pliku: {!r}".format(fileobj)) from None
     if fd < 0:
-        raise BłądWartości("Invalid file descriptor: {}".format(fd))
+        raise BłądWartości("Nieprawidłowy deskryptor pliku: {}".format(fd))
     return fd
 
 
@@ -74,7 +73,7 @@ class _SelectorMapping(Mapping):
         fd = self._selector._fileobj_lookup(fileobj)
         key = self._selector._fd_to_key.get(fd)
         if key is None:
-            raise BłądKlucza("{!r} is not registered".format(fileobj))
+            raise BłądKlucza("{!r} nie jest zarejestrowany".format(fileobj))
         return key
 
     def __iter__(self):
@@ -193,7 +192,7 @@ class BaseSelector(metaclass=ABCMeta):
         try:
             return mapping[fileobj]
         except BłądKlucza:
-            raise BłądKlucza("{!r} is not registered".format(fileobj)) from None
+            raise BłądKlucza("{!r} nie jest zarejestrowany".format(fileobj)) from None
 
     @abstractmethod
     def get_map(self):
@@ -237,12 +236,12 @@ class _BaseSelectorImpl(BaseSelector):
 
     def register(self, fileobj, events, data=None):
         if (not events) or (events & ~(EVENT_READ | EVENT_WRITE)):
-            raise BłądWartości("Invalid events: {!r}".format(events))
+            raise BłądWartości("Nieprawidłowe zdarzenia: {!r}".format(events))
 
         key = SelectorKey(fileobj, self._fileobj_lookup(fileobj), events, data)
 
         if key.fd in self._fd_to_key:
-            raise BłądKlucza("{!r} (FD {}) is already registered"
+            raise BłądKlucza("{!r} (FD {}) jest już zarejestrowany"
                            .format(fileobj, key.fd))
 
         self._fd_to_key[key.fd] = key
@@ -252,14 +251,14 @@ class _BaseSelectorImpl(BaseSelector):
         try:
             key = self._fd_to_key.pop(self._fileobj_lookup(fileobj))
         except BłądKlucza:
-            raise BłądKlucza("{!r} is not registered".format(fileobj)) from None
+            raise BłądKlucza("{!r} nie jest zarejestrowany".format(fileobj)) from None
         return key
 
     def modify(self, fileobj, events, data=None):
         try:
             key = self._fd_to_key[self._fileobj_lookup(fileobj)]
         except BłądKlucza:
-            raise BłądKlucza("{!r} is not registered".format(fileobj)) from None
+            raise BłądKlucza("{!r} nie jest zarejestrowany".format(fileobj)) from None
         if events != key.events:
             self.unregister(fileobj)
             key = self.register(fileobj, events, data)
@@ -362,7 +361,7 @@ class _PollLikeSelector(_BaseSelectorImpl):
         try:
             key = self._fd_to_key[self._fileobj_lookup(fileobj)]
         except BłądKlucza:
-            raise BłądKlucza(f"{fileobj!r} is not registered") from None
+            raise BłądKlucza(f"{fileobj!r} nie jest zarejestrowany") from None
 
         changed = False
         if events != key.events:

@@ -4082,6 +4082,35 @@ SZABLONY = {
     'Not a gzipped file (%r)': 'to nie jest plik gzip (%r)',
     'f"Corrupted gzip header. Checksums do not "\n                              f"match: {crc:04x} != {header_crc:04x}"': 'f"Uszkodzony nagłówek gzip. Sumy kontrolne nie "\n                              f"zgadzają się: {crc:04x} != {header_crc:04x}"',
     'CRC check failed %s != %s': 'Sprawdzenie CRC nie powiodło się %s != %s',
+    # --- Lib/subprocess.py (fala 23; procesy + selectory + hmac) ---
+    # Odnotować:
+    # - '{!r} is not registered' w selectors.py wystaje 4 razy — jeden wpis.
+    # - Dwa warianty komunikatu 'key: expected bytes...' w hmac.py różnią się
+    #   wcięciem kontynuacji — dwa osobne klucze odwzorowujące źródło.
+    # - Styl zgodny z istniejącymi wpisami: 'string' → 'tekst', 'integer' →
+    #   'liczba całkowita', 'bytearray'/'digest'/'block_size' bez zmian.
+    'f"{sys.platform} does not support processes."': 'f"{sys.platform} nie obsługuje procesów."',
+    'Group must be a string or an integer, not {}': 'parametr group musi być tekstem lub liczbą całkowitą, nie {}',
+    'Items in extra_groups must be a string or integer, not {}': 'elementy w extra_groups muszą być tekstem lub liczbą całkowitą, nie {}',
+    'Unsupported signal: {}': 'Nieobsługiwany sygnał: {}',
+    'f"Group ID cannot be negative, got {gid}"': 'f"Identyfikator grupy nie może być ujemny, otrzymano {gid}"',
+    'f"Group ID cannot be negative, got {gid_check}"': 'f"Identyfikator grupy nie może być ujemny, otrzymano {gid_check}"',
+    'f"User ID cannot be negative, got {uid}"': 'f"Identyfikator użytkownika nie może być ujemny, otrzymano {uid}"',
+    "f'{kw} argument not allowed, it will be overridden.'": "f'argument {kw} nie jest dozwolony, zostanie nadpisany'",
+    # --- Lib/selectors.py ---
+    'Invalid file object: {!r}': 'Nieprawidłowy obiekt pliku: {!r}',
+    'Invalid file descriptor: {}': 'Nieprawidłowy deskryptor pliku: {}',
+    '{!r} is not registered': '{!r} nie jest zarejestrowany',
+    'Invalid events: {!r}': 'Nieprawidłowe zdarzenia: {!r}',
+    '{!r} (FD {}) is already registered': '{!r} (FD {}) jest już zarejestrowany',
+    'f"{fileobj!r} is not registered"': 'f"{fileobj!r} nie jest zarejestrowany"',
+    # --- Lib/hmac.py ---
+    'f"block_size of {blocksize} seems too small; "\n                          f"using our default of {default}."': 'f"block_size {blocksize} wydaje się zbyt mały; "\n                          f"używamy naszego domyślnego: {default}."',
+    '"No block_size attribute on given digest object; "\n                      f"Assuming {default}."': '"Brak atrybutu block_size w podanym obiekcie digest; "\n                      f"Zakładamy {default}."',
+    'f"key: expected bytes or bytearray, "\n                            f"but got {rodzaj(key).__name__!r}"': 'f"key: oczekiwano bajtów lub bytearray, "\n                            f"otrzymano {rodzaj(key).__name__!r}"',
+    'f"key: expected bytes or bytearray, "\n                        f"but got {rodzaj(key).__name__!r}"': 'f"key: oczekiwano bajtów lub bytearray, "\n                        f"otrzymano {rodzaj(key).__name__!r}"',
+    'f"unsupported hash algorithm {digestmod}"': 'f"nieobsługiwany algorytm skrótu {digestmod}"',
+    'f"unsupported hash algorithm {digest}"': 'f"nieobsługiwany algorytm skrótu {digest}"',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

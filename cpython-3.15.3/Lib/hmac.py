@@ -55,15 +55,15 @@ def _select_blocksize(obj, default, stacklevel=3):
         if blocksize < 16:
             import warnings
 
-            warnings.warn(f"block_size of {blocksize} seems too small; "
-                          f"using our default of {default}.",
+            warnings.warn(f"block_size {blocksize} wydaje się zbyt mały; "
+                          f"używamy naszego domyślnego: {default}.",
                           OstrzeżenieWykonania, stacklevel=stacklevel)
             blocksize = default
     else:
         import warnings
 
-        warnings.warn("No block_size attribute on given digest object; "
-                      f"Assuming {default}.",
+        warnings.warn("Brak atrybutu block_size w podanym obiekcie digest; "
+                      f"Zakładamy {default}.",
                       OstrzeżenieWykonania, stacklevel=stacklevel)
         blocksize = default
     return blocksize
@@ -99,8 +99,8 @@ class HMAC:
         """
 
         if not jest_instancją(key, (bajty, tablica_bajtów)):
-            raise BłądTypu(f"key: expected bytes or bytearray, "
-                            f"but got {rodzaj(key).__name__!r}")
+            raise BłądTypu(f"key: oczekiwano bajtów lub bytearray, "
+                            f"otrzymano {rodzaj(key).__name__!r}")
 
         if not digestmod:
             raise BłądTypu("Brak wymaganego argumentu 'digestmod'.")
@@ -139,7 +139,7 @@ class HMAC:
     def _init_old(self, key, msg, digestmod):
         digest_cons = _get_digest_constructor(digestmod)
         if _is_shake_constructor(digest_cons):
-            raise BłądWartości(f"unsupported hash algorithm {digestmod}")
+            raise BłądWartości(f"nieobsługiwany algorytm skrótu {digestmod}")
 
         self._hmac = None
         self._outer = digest_cons()
@@ -275,11 +275,11 @@ def digest(key, msg, digest):
 
 def _compute_digest_fallback(key, msg, digest):
     if not jest_instancją(key, (bajty, tablica_bajtów)):
-        raise BłądTypu(f"key: expected bytes or bytearray, "
-                        f"but got {rodzaj(key).__name__!r}")
+        raise BłądTypu(f"key: oczekiwano bajtów lub bytearray, "
+                        f"otrzymano {rodzaj(key).__name__!r}")
     digest_cons = _get_digest_constructor(digest)
     if _is_shake_constructor(digest_cons):
-        raise BłądWartości(f"unsupported hash algorithm {digest}")
+        raise BłądWartości(f"nieobsługiwany algorytm skrótu {digest}")
     inner = digest_cons()
     outer = digest_cons()
     blocksize = _select_blocksize(inner, HMAC.blocksize)
