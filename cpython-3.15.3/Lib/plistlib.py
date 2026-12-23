@@ -229,7 +229,7 @@ class _PlistParser:
     def add_object(self, value):
         if self.current_key is not None:
             if not jest_instancją(self.stack[-1], słownik):
-                raise BłądWartości("unexpected element at line %d" %
+                raise BłądWartości("nieoczekiwany element w wierszu %d" %
                                  self.parser.CurrentLineNumber)
             self.stack[-1][self.current_key] = value
             self.current_key = None
@@ -238,7 +238,7 @@ class _PlistParser:
             self.root = value
         else:
             if not jest_instancją(self.stack[-1], lista):
-                raise BłądWartości("unexpected element at line %d" %
+                raise BłądWartości("nieoczekiwany element w wierszu %d" %
                                  self.parser.CurrentLineNumber)
             self.stack[-1].append(value)
 
@@ -256,13 +256,13 @@ class _PlistParser:
 
     def end_dict(self):
         if self.current_key:
-            raise BłądWartości("missing value for key '%s' at line %d" %
+            raise BłądWartości("brak wartości dla klucza '%s' w wierszu %d" %
                              (self.current_key,self.parser.CurrentLineNumber))
         self.stack.pop()
 
     def end_key(self):
         if self.current_key or not jest_instancją(self.stack[-1], słownik):
-            raise BłądWartości("unexpected key at line %d" %
+            raise BłądWartości("nieoczekiwany klucz w wierszu %d" %
                              self.parser.CurrentLineNumber)
         self.current_key = self.get_data()
 
@@ -389,7 +389,7 @@ class _PlistWriter(_DumbXMLWriter):
             self.write_array(value)
 
         else:
-            raise BłądTypu("unsupported type: %s" % rodzaj(value))
+            raise BłądTypu("nieobsługiwany typ: %s" % rodzaj(value))
 
     def write_bytes(self, data):
         self.begin_element("data")
@@ -930,7 +930,7 @@ def dump(value, fp, *, fmt=FMT_XML, sort_keys=True, skipkeys=False,
     binary file object.
     """
     if fmt not in _FORMATS:
-        raise BłądWartości("Unsupported format: %r"%(fmt,))
+        raise BłądWartości("nieobsługiwany format: %r"%(fmt,))
 
     writer = _FORMATS[fmt]["writer"](fp, sort_keys=sort_keys, skipkeys=skipkeys,
                                      aware_datetime=aware_datetime)

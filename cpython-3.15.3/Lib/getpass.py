@@ -199,15 +199,15 @@ def _check_echo_char(echo_char):
     if echo_char is None:
         return
     if not jest_instancją(echo_char, tekst):
-        raise BłądTypu("'echo_char' must be a str or None, not "
+        raise BłądTypu("'echo_char' musi być tekstem lub None, nie "
                         f"{rodzaj(echo_char).__name__}")
     if not (
         długość(echo_char) == 1
         and echo_char.isprintable()
         and echo_char.isascii()
     ):
-        raise BłądWartości("'echo_char' must be a single printable ASCII "
-                         f"character, got: {echo_char!r}")
+        raise BłądWartości("'echo_char' musi być pojedynczym drukowalnym znakiem ASCII, "
+                         f"otrzymano: {echo_char!r}")
 
 
 def _raw_input(prompt="", stream=None, input=None, echo_char=None,

@@ -4111,6 +4111,32 @@ SZABLONY = {
     'f"key: expected bytes or bytearray, "\n                        f"but got {rodzaj(key).__name__!r}"': 'f"key: oczekiwano bajtów lub bytearray, "\n                        f"otrzymano {rodzaj(key).__name__!r}"',
     'f"unsupported hash algorithm {digestmod}"': 'f"nieobsługiwany algorytm skrótu {digestmod}"',
     'f"unsupported hash algorithm {digest}"': 'f"nieobsługiwany algorytm skrótu {digest}"',
+    # --- Lib/plistlib.py (fala 24; plist + random + hashlib + tempfile + getpass) ---
+    # Odnotować:
+    # - 'unexpected element at line %d' wystaje dwa razy (parser XML) — jeden wpis.
+    # - W hashlib.py linia ~292 "unsupported hash algorithm {__func_name}" to
+    #   kod generowany (exec) — nie raise w źródle; obsługa w osobnej fazie
+    #   "kod w napisach", celowo brak wpisu.
+    'unexpected element at line %d': 'nieoczekiwany element w wierszu %d',
+    "missing value for key '%s' at line %d": "brak wartości dla klucza '%s' w wierszu %d",
+    'unexpected key at line %d': 'nieoczekiwany klucz w wierszu %d',
+    'unsupported type: %s': 'nieobsługiwany typ: %s',
+    'Unsupported format: %r': 'nieobsługiwany format: %r',
+    # --- Lib/random.py ---
+    'state with version %s passed to Random.setstate() of version %s': 'stan z wersji %s przekazany do Random.setstate() wersji %s',
+    'f"empty range in randint({a}, {b})"': 'f"pusty zakres w randint({a}, {b})"',
+    'f"empty range in randrange({start}, {stop})"': 'f"pusty zakres w randrange({start}, {stop})"',
+    'f"empty range in randrange({start}, {stop}, {step})"': 'f"pusty zakres w randrange({start}, {stop}, {step})"',
+    "f'The number of choices must be a keyword argument: {k=}'": "f'Liczba wyborów musi być argumentem kluczowym: {k=}'",
+    # --- Lib/hashlib.py ---
+    'f"\'{fileobj!r}\' is not a file-like object in binary reading mode."': 'f"\'{fileobj!r}\' nie jest obiektem pliku w trybie odczytu binarnego."',
+    "f'unsupported hash algorithm {name}'": "f'nieobsługiwany algorytm skrótu {name}'",
+    # --- Lib/tempfile.py ---
+    'No usable temporary directory found in %s': 'Nie znaleziono nadającego się do użycia katalogu tymczasowego w %s',
+    'Unclosed file {!r}': 'Niezamknięty plik {!r}',
+    # --- Lib/getpass.py ---
+    '"\'echo_char\' must be a str or None, not "\n                        f"{rodzaj(echo_char).__name__}"': '"\'echo_char\' musi być tekstem lub None, nie "\n                        f"{rodzaj(echo_char).__name__}"',
+    '"\'echo_char\' must be a single printable ASCII "\n                         f"character, got: {echo_char!r}"': '"\'echo_char\' musi być pojedynczym drukowalnym znakiem ASCII, "\n                         f"otrzymano: {echo_char!r}"',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

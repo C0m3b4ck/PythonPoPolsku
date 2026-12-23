@@ -128,7 +128,7 @@ def __get_builtin_constructor(name):
         return constructor
 
     # Keep the message in sync with hashlib.h::HASHLIB_UNSUPPORTED_ALGORITHM.
-    raise BłądWartości(f'unsupported hash algorithm {name}')
+    raise BłądWartości(f'nieobsługiwany algorytm skrótu {name}')
 
 
 def __get_openssl_constructor(name):
@@ -246,7 +246,7 @@ def file_digest(fileobj, digest, /, *, _bufsize=2**18):
         and fileobj.readable()
     ):
         raise BłądWartości(
-            f"'{fileobj!r}' is not a file-like object in binary reading mode."
+            f"'{fileobj!r}' nie jest obiektem pliku w trybie odczytu binarnego."
         )
 
     # binary file, socket.SocketIO object

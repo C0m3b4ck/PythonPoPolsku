@@ -219,7 +219,7 @@ def _get_default_tempdir(dirlist=None):
             except BłądSystemuOperacyjnego:
                 break   # no point trying more names in this directory
     raise NieZnalezionoPliku(_errno.ENOENT,
-                            "No usable temporary directory found in %s" %
+                            "Nie znaleziono nadającego się do użycia katalogu tymczasowego w %s" %
                             dirlist)
 
 _name_sequence = None
@@ -823,7 +823,7 @@ class SpooledTemporaryFile(_io.IOBase):
     def __del__(self):
         if not self.closed:
             _warnings.warn(
-                "Unclosed file {!r}".format(self),
+                "Niezamknięty plik {!r}".format(self),
                 OstrzeżenieZasobów,
                 stacklevel=2,
                 source=self

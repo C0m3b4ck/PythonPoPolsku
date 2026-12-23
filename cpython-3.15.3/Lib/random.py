@@ -194,8 +194,7 @@ class Random(_random.Random):
                 raise BłądTypu from e
             nadklasa().setstate(internalstate)
         else:
-            raise BłądWartości("state with version %s passed to "
-                             "Random.setstate() of version %s" %
+            raise BłądWartości("stan z wersji %s przekazany do Random.setstate() wersji %s" %
                              (version, self.VERSION))
 
 
@@ -318,7 +317,7 @@ class Random(_random.Random):
         if istep == 1:
             if width > 0:
                 return istart + self._randbelow(width)
-            raise BłądWartości(f"empty range in randrange({start}, {stop})")
+            raise BłądWartości(f"pusty zakres w randrange({start}, {stop})")
 
         # Non-unit step argument supplied.
         if istep > 0:
@@ -328,7 +327,7 @@ class Random(_random.Random):
         else:
             raise BłądWartości("zerowy krok dla randrange()")
         if n <= 0:
-            raise BłądWartości(f"empty range in randrange({start}, {stop}, {step})")
+            raise BłądWartości(f"pusty zakres w randrange({start}, {stop}, {step})")
         return istart + istep * self._randbelow(n)
 
     def randint(self, a, b):
@@ -337,7 +336,7 @@ class Random(_random.Random):
         a = _index(a)
         b = _index(b)
         if b < a:
-            raise BłądWartości(f"empty range in randint({a}, {b})")
+            raise BłądWartości(f"pusty zakres w randint({a}, {b})")
         return a + self._randbelow(b - a + 1)
 
 
@@ -476,7 +475,7 @@ class Random(_random.Random):
                     raise
                 k = weights
                 raise BłądTypu(
-                    f'The number of choices must be a keyword argument: {k=}'
+                    f'Liczba wyborów musi być argumentem kluczowym: {k=}'
                 ) from None
         elif weights is not None:
             raise BłądTypu('nie można podać jednocześnie wag i wag skumulowanych')
