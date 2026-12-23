@@ -202,7 +202,7 @@ class GzipFile(_streams.BaseStream):
         self._buffer = None
 
         if mode and ('t' in mode or 'U' in mode):
-            raise BłądWartości("Invalid mode: {!r}".format(mode))
+            raise BłądWartości("nieprawidłowy tryb: {!r}".format(mode))
         if mode and 'b' not in mode:
             mode += 'b'
 
@@ -246,7 +246,7 @@ class GzipFile(_streams.BaseStream):
                 self._buffer = io.BufferedWriter(_WriteBufferStream(self),
                                                  buffer_size=self._buffer_size)
             else:
-                raise BłądWartości("Invalid mode: {!r}".format(mode))
+                raise BłądWartości("nieprawidłowy tryb: {!r}".format(mode))
 
             self.fileobj = fileobj
 
@@ -516,7 +516,7 @@ def _read_gzip_header(fp):
         return None
 
     if magic != b'\037\213':
-        raise BadGzipFile('Not a gzipped file (%r)' % magic)
+        raise BadGzipFile('to nie jest plik gzip (%r)' % magic)
     base_header = _read_exact(fp, 8)
     (method, flag, last_mtime) = struct.unpack("<BBIxx", base_header)
     if method != 8:
@@ -553,8 +553,8 @@ def _read_gzip_header(fp):
         header_crc, = struct.unpack("<H", _read_exact(fp, 2))
         crc = crc & 0xFFFF
         if header_crc != crc:
-            raise BadGzipFile(f"Corrupted gzip header. Checksums do not "
-                              f"match: {crc:04x} != {header_crc:04x}")
+            raise BadGzipFile(f"Uszkodzony nagłówek gzip. Sumy kontrolne nie "
+                              f"zgadzają się: {crc:04x} != {header_crc:04x}")
     return last_mtime
 
 
@@ -636,7 +636,7 @@ class _GzipReader(_streams.DecompressReader):
         # stored is the true file size mod 2**32.
         crc32, isize = struct.unpack("<II", _read_exact(self._fp, 8))
         if crc32 != self._crc:
-            raise BadGzipFile("CRC check failed %s != %s" % (szesnastkowo(crc32),
+            raise BadGzipFile("Sprawdzenie CRC nie powiodło się %s != %s" % (szesnastkowo(crc32),
                                                              szesnastkowo(self._crc)))
         elif isize != (self._stream_size & 0xffffffff):
             raise BadGzipFile("nieprawidłowa długość wytworzonych danych")

@@ -4061,6 +4061,27 @@ SZABLONY = {
     # --- stack_collector.py ---
     'f"Baseline file not found: {baseline_binary_path}"': 'f"Nie znaleziono pliku bazowego: {baseline_binary_path}"',
     '"Baseline capture configuration does not match current "\n                    f"configuration: {\', \'.join(posortuj(mismatches))}"': '"Konfiguracja przechwytywania bazowego nie odpowiada bieżącej "\n                    f"konfiguracji: {\', \'.join(posortuj(mismatches))}"',
+    # --- Lib/tarfile.py (fala 22; archiwum + kompresja) ---
+    # Odnotować:
+    # - 'unknown compression type %r' wystaje dwa razy (init + odczyt);
+    #   'Invalid mode: {!r}' w gzip.py również dwa razy — po jednym wpisie.
+    # - Klucz 'CRC check failed %s != %s' to inna wartość niż istniejący w
+    #   KOMUNIKATY 'CRC check failed' — dopasowanie AST jest po równości
+    #   pełnej wartości literału, bez kolizji.
+    'unknown compression type %r': 'nieznany typ kompresji %r',
+    '%s may not be None': '%s nie może być wartością None',
+    'filename %r not found': 'nie znaleziono nazwy pliku %r',
+    'linkname %r not found': 'nie znaleziono nazwy dowiązania %r',
+    '%s is closed': '%s jest zamknięty',
+    'bad operation for mode %r': 'niedozwolona operacja dla trybu %r',
+    'f"file could not be opened successfully:\\n{error_msgs_summary}"': 'f"nie udało się poprawnie otworzyć pliku:\\n{error_msgs_summary}"',
+    'f"filter {filter!r} not found"': 'f"nie znaleziono filtra {filter!r}"',
+    "f'zlib error: {e}'": "f'błąd zlib: {e}'",
+    # --- Lib/gzip.py ---
+    'Invalid mode: {!r}': 'nieprawidłowy tryb: {!r}',
+    'Not a gzipped file (%r)': 'to nie jest plik gzip (%r)',
+    'f"Corrupted gzip header. Checksums do not "\n                              f"match: {crc:04x} != {header_crc:04x}"': 'f"Uszkodzony nagłówek gzip. Sumy kontrolne nie "\n                              f"zgadzają się: {crc:04x} != {header_crc:04x}"',
+    'CRC check failed %s != %s': 'Sprawdzenie CRC nie powiodło się %s != %s',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

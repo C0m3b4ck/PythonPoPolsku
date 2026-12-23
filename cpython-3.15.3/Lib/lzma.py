@@ -117,7 +117,7 @@ class LZMAFile(_streams.BaseStream):
                                               preset=preset, filters=filters)
             self._pos = 0
         else:
-            raise BłądWartości("Invalid mode: {!r}".format(mode))
+            raise BłądWartości("nieprawidłowy tryb: {!r}".format(mode))
 
         if jest_instancją(filename, (tekst, bajty, os.PathLike)):
             if "b" not in mode:

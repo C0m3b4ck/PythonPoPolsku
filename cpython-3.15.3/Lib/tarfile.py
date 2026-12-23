@@ -432,7 +432,7 @@ class _Stream:
                 else:
                     self.cmp = zstd.ZstdCompressor()
             elif comptype != "tar":
-                raise CompressionError("unknown compression type %r" % comptype)
+                raise CompressionError("nieznany typ kompresji %r" % comptype)
 
         except:
             if not self._extfileobj:
@@ -1104,7 +1104,7 @@ class TarInfo(obiekt):
         info = self.get_info()
         for name, value in info.items():
             if value is None:
-                raise BłądWartości("%s may not be None" % name)
+                raise BłądWartości("%s nie może być wartością None" % name)
 
         if format == USTAR_FORMAT:
             return self.create_ustar_header(info, encoding, errors)
@@ -1994,7 +1994,7 @@ class TarFile(obiekt):
                         fileobj.seek(saved_pos)
                     continue
             error_msgs_summary = '\n'.join(error_msgs)
-            raise ReadError(f"file could not be opened successfully:\n{error_msgs_summary}")
+            raise ReadError(f"nie udało się poprawnie otworzyć pliku:\n{error_msgs_summary}")
 
         elif ":" in mode:
             filemode, comptype = mode.split(":", 1)
@@ -2006,7 +2006,7 @@ class TarFile(obiekt):
             if comptype in cls.OPEN_METH:
                 func = pobierz_atrybut(cls, cls.OPEN_METH[comptype])
             else:
-                raise CompressionError("unknown compression type %r" % comptype)
+                raise CompressionError("nieznany typ kompresji %r" % comptype)
             return func(name, filemode, fileobj, **kwargs)
 
         elif "|" in mode:
@@ -2217,7 +2217,7 @@ class TarFile(obiekt):
         if tarinfo is None and name.endswith('/'):
             tarinfo = self._getmember(name.rstrip('/'))
         if tarinfo is None:
-            raise BłądKlucza("filename %r not found" % name)
+            raise BłądKlucza("nie znaleziono nazwy pliku %r" % name)
         return tarinfo
 
     def getmembers(self):
@@ -2483,7 +2483,7 @@ class TarFile(obiekt):
         try:
             return _NAMED_FILTERS[filter]
         except BłądKlucza:
-            raise BłądWartości(f"filter {filter!r} not found") from None
+            raise BłądWartości(f"nie znaleziono filtra {filter!r}") from None
 
     def extractall(self, path=".", members=None, *, numeric_owner=False,
                    filter=None):
@@ -2985,7 +2985,7 @@ class TarFile(obiekt):
                 try:
                     import zlib
                     if jest_instancją(e, zlib.error):
-                        raise ReadError(f'zlib error: {e}') from None
+                        raise ReadError(f'błąd zlib: {e}') from None
                     else:
                         raise e
                 except BłądImportu:
@@ -3058,9 +3058,9 @@ class TarFile(obiekt):
            corresponds to TarFile's mode.
         """
         if self.closed:
-            raise BłądSystemuOperacyjnego("%s is closed" % self.__class__.__name__)
+            raise BłądSystemuOperacyjnego("%s jest zamknięty" % self.__class__.__name__)
         if mode is not None and self.mode not in mode:
-            raise BłądSystemuOperacyjnego("bad operation for mode %r" % self.mode)
+            raise BłądSystemuOperacyjnego("niedozwolona operacja dla trybu %r" % self.mode)
 
     def _find_link_target(self, tarinfo):
         """Find the target member of a symlink or hardlink member in the
@@ -3078,7 +3078,7 @@ class TarFile(obiekt):
 
         member = self._getmember(linkname, tarinfo=limit, normalize=True)
         if member is None:
-            raise BłądKlucza("linkname %r not found" % linkname)
+            raise BłądKlucza("nie znaleziono nazwy dowiązania %r" % linkname)
         return member
 
     def __iter__(self):
