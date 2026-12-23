@@ -2765,6 +2765,11 @@ KOMUNIKATY = {
     "xz'ed tar-file": 'plik tar z kompresją xz',
     "zstd'ed tar-file": 'plik tar z kompresją zstd',
     'Not a directory': 'Nie jest katalogiem',
+# --- Lib/ssl.py (fala 17; uzupełnienie warnings.warn/reason=) ---
+    'ssl.SSLContext() without protocol argument is deprecated.': 'ssl.SSLContext() bez argumentu protocol jest przestarzały.',
+    'ssl NPN is deprecated, use ALPN instead': 'ssl NPN jest przestarzały, użyj zamiast tego ALPN',
+    'unable to enumerate Windows certificate store': 'nie można wylistować magazynu certyfikatów systemu Windows',
+    'Closed before TLS handshake with data in recv buffer.': 'Zamknięto przed negocjacją TLS z danymi w buforze odbioru.',
 }
 
 # ---------------------------------------------------------------------------
@@ -3795,6 +3800,33 @@ SZABLONY = {
     '%s is already registered for "%s"': '%s jest już zarejestrowany dla "%s"',
     # shutil.py (uzupełnienie)
     'f"{warnings._DEPRECATED_MSG}; it "\n            "isn\'t raised by any shutil function."': 'f"{warnings._DEPRECATED_MSG}; nie jest zgłaszany przez żadną funkcję shutil."',
+# ssl.py (fala 17)
+    "Can't dup() %s instances": 'Nie można dup() instancji %s',
+    'Invalid PEM encoding; must end with %s': 'Nieprawidłowe kodowanie PEM; musi kończyć się na %s',
+    'Invalid PEM encoding; must start with %s': 'Nieprawidłowe kodowanie PEM; musi zaczynać się od %s',
+    'non-zero flags not allowed in calls to recv() on %s': 'niedozwolone niezerowe flagi w wywołaniach recv() na %s',
+    'non-zero flags not allowed in calls to recv_into() on %s': 'niedozwolone niezerowe flagi w wywołaniach recv_into() na %s',
+    'non-zero flags not allowed in calls to send() on %s': 'niedozwolone niezerowe flagi w wywołaniach send() na %s',
+    'non-zero flags not allowed in calls to sendall() on %s': 'niedozwolone niezerowe flagi w wywołaniach sendall() na %s',
+    'recvfrom not allowed on instances of %s': 'recvfrom niedozwolony na instancjach %s',
+    'recvfrom_into not allowed on instances of %s': 'recvfrom_into niedozwolony na instancjach %s',
+    'recvmsg not allowed on instances of %s': 'recvmsg niedozwolony na instancjach %s',
+    'recvmsg_into not allowed on instances of %s': 'recvmsg_into niedozwolony na instancjach %s',
+    'sendmsg not allowed on instances of %s': 'sendmsg niedozwolony na instancjach %s',
+    'sendto not allowed on instances of %s': 'sendto niedozwolony na instancjach %s',
+    'time data %r does not match format "%%b%s"': 'dane czasu %r nie odpowiadają formatowi "%%b%s"',
+    'partial wildcards in leftmost label are not supported: {!r}.': 'częściowe gwiazdki w lewej etykiecie nie są obsługiwane: {!r}.',
+    'sole wildcard without additional labels are not support: {!r}.': 'sama gwiazdka bez dodatkowych etykiet nie jest obsługiwana: {!r}.',
+    'too many wildcards in certificate DNS name: {!r}.': 'zbyt wiele gwiazdek w nazwie DNS certyfikatu: {!r}.',
+    'wildcard can only be present in the leftmost label: {!r}.': 'gwiazdka może występować tylko w lewej etykiecie: {!r}.',
+    '{!r} is neither an IPv4 nor an IP6 address.': '{!r} nie jest ani adresem IPv4, ani IPv6.',
+    '{!r} is not a quad-dotted IPv4 address.': '{!r} nie jest adresem IPv4 w pełnej notacji kropkowej.',
+    '{!r} is not an IPv4 address.': '{!r} nie jest adresem IPv4.',
+    '{0} channel binding type not implemented': 'nie zaimplementowano typu channel binding {0}',
+    'f"Bad certificate in Windows certificate store: {exc!s}"': 'f"Nieprawidłowy certyfikat w magazynie certyfikatów systemu Windows: {exc!s}"',
+    'f"{callback} is not callable."': 'f"{callback} nie jest wywoływalny."',
+    'f"{self.__class__.__name__} does not have a public "\n            f"constructor. Instances are returned by "\n            f"SSLContext.wrap_socket()."': 'f"{self.__class__.__name__} nie ma publicznego konstruktora. Instancje zwraca SSLContext.wrap_socket()."',
+    'f"{self.__class__.__name__} does not have a public "\n            f"constructor. Instances are returned by SSLContext.wrap_bio()."': 'f"{self.__class__.__name__} nie ma publicznego konstruktora. Instancje zwraca SSLContext.wrap_bio()."',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

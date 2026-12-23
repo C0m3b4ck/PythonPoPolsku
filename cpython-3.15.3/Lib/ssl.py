@@ -297,27 +297,24 @@ def _dnsname_match(dn, hostname):
 
     if wildcards > 1:
         raise CertificateError(
-            "too many wildcards in certificate DNS name: {!r}.".format(dn))
+            "zbyt wiele gwiazdek w nazwie DNS certyfikatu: {!r}.".format(dn))
 
     dn_leftmost, sep, dn_remainder = dn.partition('.')
 
     if '*' in dn_remainder:
         # Only match wildcard in leftmost segment.
         raise CertificateError(
-            "wildcard can only be present in the leftmost label: "
-            "{!r}.".format(dn))
+            "gwiazdka może występować tylko w lewej etykiecie: {!r}.".format(dn))
 
     if not sep:
         # no right side
         raise CertificateError(
-            "sole wildcard without additional labels are not support: "
-            "{!r}.".format(dn))
+            "sama gwiazdka bez dodatkowych etykiet nie jest obsługiwana: {!r}.".format(dn))
 
     if dn_leftmost != '*':
         # no partial wildcard matching
         raise CertificateError(
-            "partial wildcards in leftmost label are not supported: "
-            "{!r}.".format(dn))
+            "częściowe gwiazdki w lewej etykiecie nie są obsługiwane: {!r}.".format(dn))
 
     hostname_leftmost, sep, hostname_remainder = hostname.partition('.')
     if not hostname_leftmost or not sep:
@@ -346,19 +343,18 @@ def _inet_paton(ipname):
         else:
             # refuse for short IPv4 notation and additional trailing data
             raise BłądWartości(
-                "{!r} is not a quad-dotted IPv4 address.".format(ipname)
+                "{!r} nie jest adresem IPv4 w pełnej notacji kropkowej.".format(ipname)
             )
 
     try:
         return _socket.inet_pton(_socket.AF_INET6, ipname)
     except BłądSystemuOperacyjnego:
-        raise BłądWartości("{!r} is neither an IPv4 nor an IP6 "
-                         "address.".format(ipname))
+        raise BłądWartości("{!r} nie jest ani adresem IPv4, ani IPv6.".format(ipname))
     except BłądAtrybutu:
         # AF_INET6 not available
         pass
 
-    raise BłądWartości("{!r} is not an IPv4 address.".format(ipname))
+    raise BłądWartości("{!r} nie jest adresem IPv4.".format(ipname))
 
 
 def _ipaddress_match(cert_ipaddress, host_ip):
@@ -442,7 +438,7 @@ class SSLContext(_SSLContext):
     def __new__(cls, protocol=None, *args, **kwargs):
         if protocol is None:
             warnings.warn(
-                "ssl.SSLContext() without protocol argument is deprecated.",
+                "ssl.SSLContext() bez argumentu protocol jest przestarzały.",
                 category=OstrzeżeniePrzestarzenia,
                 stacklevel=2
             )
@@ -486,7 +482,7 @@ class SSLContext(_SSLContext):
 
     def set_npn_protocols(self, npn_protocols):
         warnings.warn(
-            "ssl NPN is deprecated, use ALPN instead",
+            "ssl NPN jest przestarzały, użyj zamiast tego ALPN",
             OstrzeżeniePrzestarzenia,
             stacklevel=2
         )
@@ -533,9 +529,9 @@ class SSLContext(_SSLContext):
                         try:
                             self.load_verify_locations(cadata=cert)
                         except SSLError as exc:
-                            warnings.warn(f"Bad certificate in Windows certificate store: {exc!s}")
+                            warnings.warn(f"Nieprawidłowy certyfikat w magazynie certyfikatów systemu Windows: {exc!s}")
         except BłądUprawnień:
-            warnings.warn("unable to enumerate Windows certificate store")
+            warnings.warn("nie można wylistować magazynu certyfikatów systemu Windows")
 
     def load_default_certs(self, purpose=Purpose.SERVER_AUTH):
         if not jest_instancją(purpose, _ASN1Object):
@@ -635,7 +631,7 @@ class SSLContext(_SSLContext):
             return
 
         if not ma_atrybut(callback, '__call__'):
-            raise BłądTypu(f"{callback} is not callable.")
+            raise BłądTypu(f"{callback} nie jest wywoływalny.")
 
         def inner(conn, direction, version, content_type, msg_type, data):
             try:
@@ -820,8 +816,7 @@ class SSLObject:
     """
     def __init__(self, *args, **kwargs):
         raise BłądTypu(
-            f"{self.__class__.__name__} does not have a public "
-            f"constructor. Instances are returned by SSLContext.wrap_bio()."
+            f"{self.__class__.__name__} nie ma publicznego konstruktora. Instancje zwraca SSLContext.wrap_bio()."
         )
 
     @metoda_klasowa
@@ -931,7 +926,7 @@ class SSLObject:
         if a next protocol was not negotiated or if NPN is not supported by one
         of the peers."""
         warnings.warn(
-            "ssl NPN is deprecated, use ALPN instead",
+            "ssl NPN jest przestarzały, użyj zamiast tego ALPN",
             OstrzeżeniePrzestarzenia,
             stacklevel=2
         )
@@ -1014,9 +1009,7 @@ class SSLSocket(socket):
 
     def __init__(self, *args, **kwargs):
         raise BłądTypu(
-            f"{self.__class__.__name__} does not have a public "
-            f"constructor. Instances are returned by "
-            f"SSLContext.wrap_socket()."
+            f"{self.__class__.__name__} nie ma publicznego konstruktora. Instancje zwraca SSLContext.wrap_socket()."
         )
 
     @metoda_klasowa
@@ -1072,7 +1065,7 @@ class SSLSocket(socket):
                     # This prevents pending data sent to the socket before it was
                     # closed from escaping to the caller who could otherwise
                     # presume it came through a successful TLS connection.
-                    reason = "Closed before TLS handshake with data in recv buffer."
+                    reason = "Zamknięto przed negocjacją TLS z danymi w buforze odbioru."
                     notconn_pre_handshake_data_error = SSLError(e.errno, reason)
                     # Add the SSLError attributes that _ssl.c always adds.
                     notconn_pre_handshake_data_error.reason = reason
@@ -1136,7 +1129,7 @@ class SSLSocket(socket):
             return self._sslobj.session_reused
 
     def dup(self):
-        raise BłądNiezaimplementowania("Can't dup() %s instances" %
+        raise BłądNiezaimplementowania("Nie można dup() instancji %s" %
                                   self.__class__.__name__)
 
     def _checkClosed(self, msg=None):
@@ -1209,7 +1202,7 @@ class SSLSocket(socket):
     def selected_npn_protocol(self):
         self._checkClosed()
         warnings.warn(
-            "ssl NPN is deprecated, use ALPN instead",
+            "ssl NPN jest przestarzały, użyj zamiast tego ALPN",
             OstrzeżeniePrzestarzenia,
             stacklevel=2
         )
@@ -1276,7 +1269,7 @@ class SSLSocket(socket):
         if self._sslobj is not None:
             if flags != 0:
                 raise BłądWartości(
-                    "non-zero flags not allowed in calls to send() on %s" %
+                    "niedozwolone niezerowe flagi w wywołaniach send() na %s" %
                     self.__class__)
             return self._sslobj.write(data)
         else:
@@ -1285,7 +1278,7 @@ class SSLSocket(socket):
     def sendto(self, data, flags_or_addr, addr=None):
         self._checkClosed()
         if self._sslobj is not None:
-            raise BłądWartości("sendto not allowed on instances of %s" %
+            raise BłądWartości("sendto niedozwolony na instancjach %s" %
                              self.__class__)
         elif addr is None:
             return nadklasa().sendto(data, flags_or_addr)
@@ -1295,7 +1288,7 @@ class SSLSocket(socket):
     def sendmsg(self, *args, **kwargs):
         # Ensure programs don't send data unencrypted if they try to
         # use this method.
-        raise BłądNiezaimplementowania("sendmsg not allowed on instances of %s" %
+        raise BłądNiezaimplementowania("sendmsg niedozwolony na instancjach %s" %
                                   self.__class__)
 
     def sendall(self, data, flags=0):
@@ -1303,7 +1296,7 @@ class SSLSocket(socket):
         if self._sslobj is not None:
             if flags != 0:
                 raise BłądWartości(
-                    "non-zero flags not allowed in calls to sendall() on %s" %
+                    "niedozwolone niezerowe flagi w wywołaniach sendall() na %s" %
                     self.__class__)
             count = 0
             with widok_pamięci(data) as view, view.cast("B") as byte_view:
@@ -1340,7 +1333,7 @@ class SSLSocket(socket):
         if self._sslobj is not None:
             if flags != 0:
                 raise BłądWartości(
-                    "non-zero flags not allowed in calls to recv() on %s" %
+                    "niedozwolone niezerowe flagi w wywołaniach recv() na %s" %
                     self.__class__)
             return self.read(buflen)
         else:
@@ -1359,7 +1352,7 @@ class SSLSocket(socket):
         if self._sslobj is not None:
             if flags != 0:
                 raise BłądWartości(
-                  "non-zero flags not allowed in calls to recv_into() on %s" %
+                  "niedozwolone niezerowe flagi w wywołaniach recv_into() na %s" %
                   self.__class__)
             return self.read(nbytes, buffer)
         else:
@@ -1368,7 +1361,7 @@ class SSLSocket(socket):
     def recvfrom(self, buflen=1024, flags=0):
         self._checkClosed()
         if self._sslobj is not None:
-            raise BłądWartości("recvfrom not allowed on instances of %s" %
+            raise BłądWartości("recvfrom niedozwolony na instancjach %s" %
                              self.__class__)
         else:
             return nadklasa().recvfrom(buflen, flags)
@@ -1376,18 +1369,17 @@ class SSLSocket(socket):
     def recvfrom_into(self, buffer, nbytes=None, flags=0):
         self._checkClosed()
         if self._sslobj is not None:
-            raise BłądWartości("recvfrom_into not allowed on instances of %s" %
+            raise BłądWartości("recvfrom_into niedozwolony na instancjach %s" %
                              self.__class__)
         else:
             return nadklasa().recvfrom_into(buffer, nbytes, flags)
 
     def recvmsg(self, *args, **kwargs):
-        raise BłądNiezaimplementowania("recvmsg not allowed on instances of %s" %
+        raise BłądNiezaimplementowania("recvmsg niedozwolony na instancjach %s" %
                                   self.__class__)
 
     def recvmsg_into(self, *args, **kwargs):
-        raise BłądNiezaimplementowania("recvmsg_into not allowed on instances of "
-                                  "%s" % self.__class__)
+        raise BłądNiezaimplementowania("recvmsg_into niedozwolony na instancjach %s" % self.__class__)
 
     @_sslcopydoc
     def pending(self):
@@ -1488,7 +1480,7 @@ class SSLSocket(socket):
         else:
             if cb_type not in CHANNEL_BINDING_TYPES:
                 raise BłądWartości(
-                    "{0} channel binding type not implemented".format(cb_type)
+                    "nie zaimplementowano typu channel binding {0}".format(cb_type)
                 )
             return None
 
@@ -1528,8 +1520,7 @@ def cert_time_to_seconds(cert_time):
     try:
         month_number = months.index(cert_time[:3].title()) + 1
     except BłądWartości:
-        raise BłądWartości('time data %r does not match '
-                         'format "%%b%s"' % (cert_time, time_format))
+        raise BłądWartości('dane czasu %r nie odpowiadają formatowi "%%b%s"' % (cert_time, time_format))
     else:
         # found valid month
         tt = strptime(cert_time[3:], time_format)
@@ -1552,10 +1543,10 @@ def PEM_cert_to_DER_cert(pem_cert_string):
     DER-encoded version of it as a byte sequence"""
 
     if not pem_cert_string.startswith(PEM_HEADER):
-        raise BłądWartości("Invalid PEM encoding; must start with %s"
+        raise BłądWartości("Nieprawidłowe kodowanie PEM; musi zaczynać się od %s"
                          % PEM_HEADER)
     if not pem_cert_string.strip().endswith(PEM_FOOTER):
-        raise BłądWartości("Invalid PEM encoding; must end with %s"
+        raise BłądWartości("Nieprawidłowe kodowanie PEM; musi kończyć się na %s"
                          % PEM_FOOTER)
     d = pem_cert_string.strip()[długość(PEM_HEADER):-długość(PEM_FOOTER)]
     return base64.decodebytes(d.encode('ASCII', 'strict'))
