@@ -246,7 +246,7 @@ class HelpFormatter(obiekt):
 
     def _dedent(self):
         self._current_indent -= self._indent_increment
-        assert self._current_indent >= 0, 'Indent decreased below 0.'
+        assert self._current_indent >= 0, 'Wcięcie spadło poniżej 0.'
         self._level -= 1
 
     class _Section(obiekt):
@@ -1314,7 +1314,7 @@ class _VersionAction(Action):
                  help=None,
                  deprecated=False):
         if help is None:
-            help = _("show program's version number and exit")
+            help = _("pokaż numer wersji programu i zakończ")
         nadklasa(_VersionAction, self).__init__(
             option_strings=option_strings,
             dest=dest,
@@ -2049,7 +2049,7 @@ class ArgumentParser(_AttributeHolder, _ActionsContainer):
             self.add_argument(
                 default_prefix+'h', default_prefix*2+'help',
                 action='help', default=SUPPRESS,
-                help=_('show this help message and exit'))
+                help=_('pokaż tę pomoc i zakończ'))
 
         # add parent arguments and defaults
         for parent in parents:

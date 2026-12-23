@@ -290,7 +290,7 @@ def copyfile(src, dst, *, follow_symlinks=True):
     sys.audit("shutil.copyfile", src, dst)
 
     if _samefile(src, dst):
-        raise SameFileError("{!r} and {!r} are the same file".format(src, dst))
+        raise SameFileError("{!r} i {!r} to ten sam plik".format(src, dst))
 
     file_size = 0
     for i, fn in wylicz([src, dst]):
@@ -303,7 +303,7 @@ def copyfile(src, dst, *, follow_symlinks=True):
             # XXX What about other special files? (sockets, devices...)
             if stat.S_ISFIFO(st.st_mode):
                 fn = fn.path if jest_instancją(fn, os.DirEntry) else fn
-                raise SpecialFileError("`%s` is a named pipe" % fn)
+                raise SpecialFileError("`%s` jest potokiem nazwanym" % fn)
             if _WINDOWS and i == 0:
                 file_size = st.st_size
 
@@ -346,7 +346,7 @@ def copyfile(src, dst, *, follow_symlinks=True):
             # Issue 43219, raise a less confusing exception
             except ToJestKatalog as e:
                 if not os.path.exists(dst):
-                    raise NieZnalezionoPliku(f'Directory does not exist: {dst}') from e
+                    raise NieZnalezionoPliku(f'Katalog nie istnieje: {dst}') from e
                 else:
                     raise
 
@@ -924,7 +924,7 @@ def move(src, dst, copy_function=copy2):
         real_dst = os.path.join(dst, _basename(src))
 
         if os.path.exists(real_dst):
-            raise Error("Destination path '%s' already exists" % real_dst)
+            raise Error("Ścieżka docelowa '%s' już istnieje" % real_dst)
     try:
         os.rename(src, real_dst)
     except BłądSystemuOperacyjnego:
@@ -934,13 +934,11 @@ def move(src, dst, copy_function=copy2):
             os.unlink(src)
         elif os.path.isdir(src):
             if _destinsrc(src, dst):
-                raise Error("Cannot move a directory '%s' into itself"
-                            " '%s'." % (src, dst))
+                raise Error("Nie można przenieść katalogu '%s' do samego siebie '%s'." % (src, dst))
             if (_is_immutable(src)
                     or (not os.access(src, os.W_OK) and os.listdir(src)
                         and sys.platform == 'darwin')):
-                raise BłądUprawnień("Cannot move the non-empty directory "
-                                      "'%s': Lacking write permission to '%s'."
+                raise BłądUprawnień("Nie można przenieść niepustego katalogu '%s': brak uprawnień do zapisu do '%s'."
                                       % (src, src))
             copytree(src, real_dst, copy_function=copy_function,
                      symlinks=True)
@@ -1027,8 +1025,7 @@ def _make_tarball(base_name, base_dir, compress="gzip", verbose=0, dry_run=0,
     elif _ZSTD_SUPPORTED and compress == 'zst':
         tar_compression = 'zst'
     else:
-        raise BłądWartości("bad value for 'compress', or compression format not "
-                         "supported : {0}".format(compress))
+        raise BłądWartości("nieprawidłowa wartość 'compress' lub nieobsługiwany format kompresji: {0}".format(compress))
 
     import tarfile  # late import for breaking circular dependency
 
@@ -1038,13 +1035,13 @@ def _make_tarball(base_name, base_dir, compress="gzip", verbose=0, dry_run=0,
 
     if archive_dir and not os.path.exists(archive_dir):
         if logger is not None:
-            logger.info("creating %s", archive_dir)
+            logger.info("tworzenie %s", archive_dir)
         if not dry_run:
             os.makedirs(archive_dir)
 
     # creating the tarball
     if logger is not None:
-        logger.info('Creating tar archive')
+        logger.info('Tworzenie archiwum tar')
 
     uid = _get_uid(owner)
     gid = _get_gid(group)
@@ -1086,12 +1083,12 @@ def _make_zipfile(base_name, base_dir, verbose=0, dry_run=0,
 
     if archive_dir and not os.path.exists(archive_dir):
         if logger is not None:
-            logger.info("creating %s", archive_dir)
+            logger.info("tworzenie %s", archive_dir)
         if not dry_run:
             os.makedirs(archive_dir)
 
     if logger is not None:
-        logger.info("creating '%s' and adding '%s' to it",
+        logger.info("tworzenie '%s' i dodawanie '%s' do niego",
                     zip_filename, base_dir)
 
     if not dry_run:
@@ -1105,7 +1102,7 @@ def _make_zipfile(base_name, base_dir, verbose=0, dry_run=0,
             if arcname != os.curdir:
                 zf.write(base_dir, arcname)
                 if logger is not None:
-                    logger.info("adding '%s'", base_dir)
+                    logger.info("dodawanie '%s'", base_dir)
             for dirpath, dirnames, filenames in os.walk(base_dir):
                 arcdirpath = dirpath
                 if root_dir is not None:
@@ -1116,7 +1113,7 @@ def _make_zipfile(base_name, base_dir, verbose=0, dry_run=0,
                     arcname = os.path.join(arcdirpath, name)
                     zf.write(path, arcname)
                     if logger is not None:
-                        logger.info("adding '%s'", path)
+                        logger.info("dodawanie '%s'", path)
                 for name in filenames:
                     path = os.path.join(dirpath, name)
                     path = os.path.normpath(path)
@@ -1130,7 +1127,7 @@ def _make_zipfile(base_name, base_dir, verbose=0, dry_run=0,
                         arcname = os.path.join(arcdirpath, name)
                         zf.write(path, arcname)
                         if logger is not None:
-                            logger.info("adding '%s'", path)
+                            logger.info("dodawanie '%s'", path)
 
     if root_dir is not None:
         zip_filename = os.path.abspath(zip_filename)
@@ -1145,25 +1142,25 @@ _make_zipfile.supports_root_dir = True
 # * description
 _ARCHIVE_FORMATS = {
     'tar':   (_make_tarball, [('compress', None)],
-              "uncompressed tar file"),
+              "plik tar bez kompresji"),
 }
 
 if _ZLIB_SUPPORTED:
     _ARCHIVE_FORMATS['gztar'] = (_make_tarball, [('compress', 'gzip')],
-                                "gzip'ed tar-file")
-    _ARCHIVE_FORMATS['zip'] = (_make_zipfile, [], "ZIP file")
+                                "plik tar z kompresją gzip")
+    _ARCHIVE_FORMATS['zip'] = (_make_zipfile, [], "plik ZIP")
 
 if _BZ2_SUPPORTED:
     _ARCHIVE_FORMATS['bztar'] = (_make_tarball, [('compress', 'bzip2')],
-                                "bzip2'ed tar-file")
+                                "plik tar z kompresją bzip2")
 
 if _LZMA_SUPPORTED:
     _ARCHIVE_FORMATS['xztar'] = (_make_tarball, [('compress', 'xz')],
-                                "xz'ed tar-file")
+                                "plik tar z kompresją xz")
 
 if _ZSTD_SUPPORTED:
     _ARCHIVE_FORMATS['zstdtar'] = (_make_tarball, [('compress', 'zst')],
-                                  "zstd'ed tar-file")
+                                  "plik tar z kompresją zstd")
 
 def get_archive_formats():
     """Returns a list of supported formats for archiving and unarchiving.
@@ -1187,7 +1184,7 @@ def register_archive_format(name, function, extra_args=None, description=''):
     if extra_args is None:
         extra_args = []
     if not wywoływalny(function):
-        raise BłądTypu('The %s object is not callable' % function)
+        raise BłądTypu('Obiekt %s nie jest wywoływalny' % function)
     if not jest_instancją(extra_args, (krotka, lista)):
         raise BłądTypu('extra_args musi być sekwencją')
     for element in extra_args:
@@ -1221,7 +1218,7 @@ def make_archive(base_name, format, root_dir=None, base_dir=None, verbose=0,
     try:
         format_info = _ARCHIVE_FORMATS[format]
     except BłądKlucza:
-        raise BłądWartości("unknown archive format '%s'" % format) from None
+        raise BłądWartości("nieznany format archiwum '%s'" % format) from None
 
     kwargs = {'dry_run': dry_run, 'logger': logger,
               'owner': owner, 'group': group}
@@ -1243,14 +1240,14 @@ def make_archive(base_name, format, root_dir=None, base_dir=None, verbose=0,
         root_dir = os.fspath(root_dir)
         stmd = os.stat(root_dir).st_mode
         if not stat.S_ISDIR(stmd):
-            raise ToNieJestKatalog(errno.ENOTDIR, 'Not a directory', root_dir)
+            raise ToNieJestKatalog(errno.ENOTDIR, 'Nie jest katalogiem', root_dir)
 
         if supports_root_dir:
             kwargs['root_dir'] = root_dir
         else:
             save_cwd = os.getcwd()
             if logger is not None:
-                logger.debug("changing into '%s'", root_dir)
+                logger.debug("zmienianie katalogu na '%s'", root_dir)
             base_name = os.path.abspath(base_name)
             if not dry_run:
                 os.chdir(root_dir)
@@ -1260,7 +1257,7 @@ def make_archive(base_name, format, root_dir=None, base_dir=None, verbose=0,
     finally:
         if save_cwd is not None:
             if logger is not None:
-                logger.debug("changing back to '%s'", save_cwd)
+                logger.debug("powracanie do '%s'", save_cwd)
             os.chdir(save_cwd)
 
     return filename
@@ -1287,7 +1284,7 @@ def _check_unpack_options(extensions, function, extra_args):
 
     for extension in extensions:
         if extension in existing_extensions:
-            msg = '%s is already registered for "%s"'
+            msg = '%s jest już zarejestrowany dla "%s"'
             raise RegistryError(msg % (extension,
                                        existing_extensions[extension]))
 
@@ -1333,7 +1330,7 @@ def _unpack_zipfile(filename, extract_dir):
     import zipfile  # late import for breaking circular dependency
 
     if not zipfile.is_zipfile(filename):
-        raise ReadError("%s is not a zip file" % filename)
+        raise ReadError("%s nie jest plikiem ZIP" % filename)
 
     with zipfile.ZipFile(filename) as zip:
         zip._ignore_invalid_names = True
@@ -1347,7 +1344,7 @@ def _unpack_tarfile(filename, extract_dir, *, filter=None):
         tarobj = tarfile.open(filename)
     except tarfile.TarError:
         raise ReadError(
-            "%s is not a compressed or uncompressed tar file" % filename)
+            "%s nie jest ani skompresowanym, ani nieskompresowanym plikiem tar" % filename)
     try:
         tarobj.extractall(extract_dir, filter=filter)
     finally:
@@ -1359,25 +1356,25 @@ def _unpack_tarfile(filename, extract_dir, *, filter=None):
 # * extra keyword arguments
 # * description
 _UNPACK_FORMATS = {
-    'tar':   (['.tar'], _unpack_tarfile, [], "uncompressed tar file"),
-    'zip':   (['.zip'], _unpack_zipfile, [], "ZIP file"),
+    'tar':   (['.tar'], _unpack_tarfile, [], "plik tar bez kompresji"),
+    'zip':   (['.zip'], _unpack_zipfile, [], "plik ZIP"),
 }
 
 if _ZLIB_SUPPORTED:
     _UNPACK_FORMATS['gztar'] = (['.tar.gz', '.tgz'], _unpack_tarfile, [],
-                                "gzip'ed tar-file")
+                                "plik tar z kompresją gzip")
 
 if _BZ2_SUPPORTED:
     _UNPACK_FORMATS['bztar'] = (['.tar.bz2', '.tbz2'], _unpack_tarfile, [],
-                                "bzip2'ed tar-file")
+                                "plik tar z kompresją bzip2")
 
 if _LZMA_SUPPORTED:
     _UNPACK_FORMATS['xztar'] = (['.tar.xz', '.txz'], _unpack_tarfile, [],
-                                "xz'ed tar-file")
+                                "plik tar z kompresją xz")
 
 if _ZSTD_SUPPORTED:
     _UNPACK_FORMATS['zstdtar'] = (['.tar.zst', '.tzst'], _unpack_tarfile, [],
-                                  "zstd'ed tar-file")
+                                  "plik tar z kompresją zstd")
 
 def _find_unpack_format(filename):
     for name, info in _UNPACK_FORMATS.items():
@@ -1420,7 +1417,7 @@ def unpack_archive(filename, extract_dir=None, format=None, *, filter=None):
         try:
             format_info = _UNPACK_FORMATS[format]
         except BłądKlucza:
-            raise BłądWartości("Unknown unpack format '{0}'".format(format)) from None
+            raise BłądWartości("Nieznany format rozpakowania '{0}'".format(format)) from None
 
         func = format_info[1]
         func(filename, extract_dir, **słownik(format_info[2]), **filter_kwargs)
@@ -1428,7 +1425,7 @@ def unpack_archive(filename, extract_dir=None, format=None, *, filter=None):
         # we need to look at the registered unpackers supported extensions
         format = _find_unpack_format(filename)
         if format is None:
-            raise ReadError("Unknown archive format '{0}'".format(filename))
+            raise ReadError("Nieznany format archiwum '{0}'".format(filename))
 
         func = _UNPACK_FORMATS[format][1]
         kwargs = słownik(_UNPACK_FORMATS[format][2]) | filter_kwargs
@@ -1499,14 +1496,14 @@ def chown(path, user=None, group=None, *, dir_fd=None, follow_symlinks=True):
     elif jest_instancją(user, tekst):
         _user = _get_uid(user)
         if _user is None:
-            raise BłądWyszukiwania("no such user: {!r}".format(user))
+            raise BłądWyszukiwania("nie ma takiego użytkownika: {!r}".format(user))
 
     if group is None:
         _group = -1
     elif not jest_instancją(group, liczba_całkowita):
         _group = _get_gid(group)
         if _group is None:
-            raise BłądWyszukiwania("no such group: {!r}".format(group))
+            raise BłądWyszukiwania("nie ma takiej grupy: {!r}".format(group))
 
     os.chown(path, _user, _group, dir_fd=dir_fd,
              follow_symlinks=follow_symlinks)
@@ -1662,8 +1659,7 @@ def __getattr__(name):
         import warnings
         warnings._deprecated(
             "shutil.ExecError",
-            f"{warnings._DEPRECATED_MSG}; it "
-            "isn't raised by any shutil function.",
+            f"{warnings._DEPRECATED_MSG}; nie jest zgłaszany przez żadną funkcję shutil.",
             remove=(3, 16)
         )
         return BłądWykonania

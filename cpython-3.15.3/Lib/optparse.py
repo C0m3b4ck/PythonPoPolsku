@@ -69,7 +69,7 @@ from gettext import gettext as _, ngettext
 
 
 def _repr(self):
-    return "<%s at 0x%x: %s>" % (self.__class__.__name__, identyfikator(self), self)
+    return "<%s pod adresem 0x%x: %s>" % (self.__class__.__name__, identyfikator(self), self)
 
 
 # This file was generated from:
@@ -99,7 +99,7 @@ class OptionError (OptParseError):
 
     def __str__(self):
         if self.option_id:
-            return "option %s: %s" % (self.option_id, self.msg)
+            return "opcja %s: %s" % (self.option_id, self.msg)
         else:
             return self.msg
 
@@ -122,7 +122,7 @@ class BadOptionError (OptParseError):
         self.opt_str = opt_str
 
     def __str__(self):
-        return _("no such option: %s") % self.opt_str
+        return _("nie ma takiej opcji: %s") % self.opt_str
 
 class AmbiguousOptionError (BadOptionError):
     """
@@ -133,7 +133,7 @@ class AmbiguousOptionError (BadOptionError):
         self.possibilities = possibilities
 
     def __str__(self):
-        return (_("ambiguous option: %s (%s?)")
+        return (_("niejednoznaczna opcja: %s (%s?)")
                 % (self.opt_str, ", ".join(self.possibilities)))
 
 
@@ -213,13 +213,13 @@ class HelpFormatter:
     def set_short_opt_delimiter(self, delim):
         if delim not in ("", " "):
             raise BłądWartości(
-                "invalid metavar delimiter for short options: %r" % delim)
+                "nieprawidłowy separator metavar dla krótkich opcji: %r" % delim)
         self._short_opt_fmt = "%s" + delim + "%s"
 
     def set_long_opt_delimiter(self, delim):
         if delim not in ("=", " "):
             raise BłądWartości(
-                "invalid metavar delimiter for long options: %r" % delim)
+                "nieprawidłowy separator metavar dla długich opcji: %r" % delim)
         self._long_opt_fmt = "%s" + delim + "%s"
 
     def indent(self):
@@ -228,7 +228,7 @@ class HelpFormatter:
 
     def dedent(self):
         self.current_indent -= self.indent_increment
-        assert self.current_indent >= 0, "Indent decreased below 0."
+        assert self.current_indent >= 0, "Wcięcie spadło poniżej 0."
         self.level -= 1
 
     def format_usage(self, usage):
@@ -359,7 +359,7 @@ class IndentedHelpFormatter (HelpFormatter):
             self, indent_increment, max_help_position, width, short_first)
 
     def format_usage(self, usage):
-        return _("Usage: %s\n") % usage
+        return _("Użycie: %s\n") % usage
 
     def format_heading(self, heading):
         return "%*s%s:\n" % (self.current_indent, "", heading)
@@ -378,7 +378,7 @@ class TitledHelpFormatter (HelpFormatter):
             self, indent_increment, max_help_position, width, short_first)
 
     def format_usage(self, usage):
-        return "%s  %s\n" % (self.format_heading(_("Usage")), usage)
+        return "%s  %s\n" % (self.format_heading(_("Użycie")), usage)
 
     def format_heading(self, heading):
         return "%s\n%s\n" % (heading, "=-"[self.level] * długość(heading))
@@ -413,7 +413,7 @@ def check_builtin(option, opt, value):
         return cvt(value)
     except BłądWartości:
         raise OptionValueError(
-            _("option %s: invalid %s value: %r") % (opt, what, value))
+            _("opcja %s: nieprawidłowa wartość %s: %r") % (opt, what, value))
 
 def check_choice(option, opt, value):
     if value in option.choices:
@@ -421,7 +421,7 @@ def check_choice(option, opt, value):
     else:
         choices = ", ".join(przekształć(reprezentacja, option.choices))
         raise OptionValueError(
-            _("option %s: invalid choice: %r (choose from %s)")
+            _("opcja %s: nieprawidłowy wybór: %r (można wybierać z %s)")
             % (opt, value, choices))
 
 # Not supplying a default is different from a default of None,
@@ -576,20 +576,17 @@ class Option:
         for opt in opts:
             if długość(opt) < 2:
                 raise OptionError(
-                    "invalid option string %r: "
-                    "must be at least two characters long" % opt, self)
+                    "nieprawidłowy ciąg opcji %r: musi mieć co najmniej dwa znaki" % opt, self)
             elif długość(opt) == 2:
                 if not (opt[0] == "-" and opt[1] != "-"):
                     raise OptionError(
-                        "invalid short option string %r: "
-                        "must be of the form -x, (x any non-dash char)" % opt,
+                        "nieprawidłowy krótki ciąg opcji %r: musi mieć postać -x (x dowolny znak inny niż myślnik)" % opt,
                         self)
                 self._short_opts.append(opt)
             else:
                 if not (opt[0:2] == "--" and opt[2] != "-"):
                     raise OptionError(
-                        "invalid long option string %r: "
-                        "must start with --, followed by non-dash" % opt,
+                        "nieprawidłowy długi ciąg opcji %r: musi zaczynać się od --, a kolejny znak nie może być myślnikiem" % opt,
                         self)
                 self._long_opts.append(opt)
 
@@ -606,7 +603,7 @@ class Option:
         if attrs:
             attrs = posortuj(attrs.keys())
             raise OptionError(
-                "invalid keyword arguments: %s" % ", ".join(attrs),
+                "nieprawidłowe argumenty kluczowe: %s" % ", ".join(attrs),
                 self)
 
 
@@ -637,10 +634,10 @@ class Option:
                 self.type = "string"
 
             if self.type not in self.TYPES:
-                raise OptionError("invalid option type: %r" % self.type, self)
+                raise OptionError("nieprawidłowy typ opcji: %r" % self.type, self)
             if self.action not in self.TYPED_ACTIONS:
                 raise OptionError(
-                    "must not supply a type for action %r" % self.action, self)
+                    "nie można podawać typu dla akcji %r" % self.action, self)
 
     def _check_choice(self):
         if self.type == "choice":
@@ -649,11 +646,11 @@ class Option:
                     "Należy podać listę wyborów dla typu 'choice'", self)
             elif not jest_instancją(self.choices, (krotka, lista)):
                 raise OptionError(
-                    "choices must be a list of strings ('%s' supplied)"
+                    "choices musi być listą tekstów (podano '%s')"
                     % tekst(rodzaj(self.choices)).split("'")[1], self)
         elif self.choices is not None:
             raise OptionError(
-                "must not supply choices for type %r" % self.type, self)
+                "nie można podawać choices dla typu %r" % self.type, self)
 
     def _check_dest(self):
         # No destination given, and we need one for this action.  The
@@ -673,7 +670,7 @@ class Option:
     def _check_const(self):
         if self.action not in self.CONST_ACTIONS and self.const is not None:
             raise OptionError(
-                "'const' must not be supplied for action %r" % self.action,
+                "'const' nie może być podany dla akcji %r" % self.action,
                 self)
 
     def _check_nargs(self):
@@ -682,28 +679,28 @@ class Option:
                 self.nargs = 1
         elif self.nargs is not None:
             raise OptionError(
-                "'nargs' must not be supplied for action %r" % self.action,
+                "'nargs' nie może być podany dla akcji %r" % self.action,
                 self)
 
     def _check_callback(self):
         if self.action == "callback":
             if not wywoływalny(self.callback):
                 raise OptionError(
-                    "callback not callable: %r" % self.callback, self)
+                    "callback nie jest wywoływalny: %r" % self.callback, self)
             if (self.callback_args is not None and
                 not jest_instancją(self.callback_args, krotka)):
                 raise OptionError(
-                    "callback_args, if supplied, must be a tuple: not %r"
+                    "callback_args, jeśli podany, musi być krotką: nie %r"
                     % self.callback_args, self)
             if (self.callback_kwargs is not None and
                 not jest_instancją(self.callback_kwargs, słownik)):
                 raise OptionError(
-                    "callback_kwargs, if supplied, must be a dict: not %r"
+                    "callback_kwargs, jeśli podany, musi być słownikiem: nie %r"
                     % self.callback_kwargs, self)
         else:
             if self.callback is not None:
                 raise OptionError(
-                    "callback supplied (%r) for non-callback option"
+                    "podano callback (%r) dla opcji bez callbacku"
                     % self.callback, self)
             if self.callback_args is not None:
                 raise OptionError(
@@ -793,7 +790,7 @@ class Option:
             parser.print_version()
             parser.exit()
         else:
-            raise BłądWartości("unknown action %r" % self.action)
+            raise BłądWartości("nieznana akcja %r" % self.action)
 
         return 1
 
@@ -850,7 +847,7 @@ class Values:
         elif mode == "loose":
             self._update_loose(dict)
         else:
-            raise BłądWartości("invalid update mode: %r" % mode)
+            raise BłądWartości("nieprawidłowy tryb aktualizacji: %r" % mode)
 
     def read_module(self, modname, mode="careful"):
         __import__(modname)
@@ -929,7 +926,7 @@ class OptionContainer:
 
     def set_conflict_handler(self, handler):
         if handler not in ("error", "resolve"):
-            raise BłądWartości("invalid conflict_resolution value %r" % handler)
+            raise BłądWartości("nieprawidłowa wartość conflict_resolution: %r" % handler)
         self.conflict_handler = handler
 
     def set_description(self, description):
@@ -961,7 +958,7 @@ class OptionContainer:
             handler = self.conflict_handler
             if handler == "error":
                 raise OptionConflictError(
-                    "conflicting option string(s): %s"
+                    "kolizujące ciągi opcji: %s"
                     % ", ".join([co[0] for co in conflict_opts]),
                     option)
             elif handler == "resolve":
@@ -984,7 +981,7 @@ class OptionContainer:
         elif długość(args) == 1 and not kwargs:
             option = args[0]
             if not jest_instancją(option, Option):
-                raise BłądTypu("not an Option instance: %r" % option)
+                raise BłądTypu("to nie instancja Option: %r" % option)
         else:
             raise BłądTypu("nieprawidłowe argumenty")
 
@@ -1024,7 +1021,7 @@ class OptionContainer:
         if option is None:
             option = self._long_opt.get(opt_str)
         if option is None:
-            raise BłądWartości("no such option %r" % opt_str)
+            raise BłądWartości("nie ma takiej opcji %r" % opt_str)
 
         for opt in option._short_opts:
             del self._short_opt[opt]
@@ -1218,12 +1215,12 @@ class OptionParser (OptionContainer):
     def _add_help_option(self):
         self.add_option("-h", "--help",
                         action="help",
-                        help=_("show this help message and exit"))
+                        help=_("pokaż tę pomoc i zakończ"))
 
     def _add_version_option(self):
         self.add_option("--version",
                         action="version",
-                        help=_("show program's version number and exit"))
+                        help=_("pokaż numer wersji programu i zakończ"))
 
     def _populate_option_list(self, option_list, add_help=True):
         if self.standard_option_list:
@@ -1246,7 +1243,7 @@ class OptionParser (OptionContainer):
 
     def set_usage(self, usage):
         if usage is None:
-            self.usage = _("%prog [options]")
+            self.usage = _("%prog [opcje]")
         elif usage is SUPPRESS_USAGE:
             self.usage = None
         # For backwards compatibility with Optik 1.3 and earlier.
@@ -1310,7 +1307,7 @@ class OptionParser (OptionContainer):
         elif długość(args) == 1 and not kwargs:
             group = args[0]
             if not jest_instancją(group, OptionGroup):
-                raise BłądTypu("not an OptionGroup instance: %r" % group)
+                raise BłądTypu("to nie instancja OptionGroup: %r" % group)
             if group.parser is not self:
                 raise BłądWartości("nieprawidłowy OptionGroup (nieprawidłowy parser)")
         else:
@@ -1466,8 +1463,8 @@ class OptionParser (OptionContainer):
             nargs = option.nargs
             if długość(rargs) < nargs:
                 self.error(ngettext(
-                    "%(option)s option requires %(number)d argument",
-                    "%(option)s option requires %(number)d arguments",
+                    "opcja %(option)s wymaga %(number)d argument",
+                    "opcja %(option)s wymaga %(number)d argumentów",
                     nargs) % {"option": opt, "number": nargs})
             elif nargs == 1:
                 value = rargs.pop(0)
@@ -1476,7 +1473,7 @@ class OptionParser (OptionContainer):
                 del rargs[0:nargs]
 
         elif had_explicit_value:
-            self.error(_("%s option does not take a value") % opt)
+            self.error(_("opcja %s nie przyjmuje wartości") % opt)
 
         else:
             value = None
@@ -1504,8 +1501,8 @@ class OptionParser (OptionContainer):
                 nargs = option.nargs
                 if długość(rargs) < nargs:
                     self.error(ngettext(
-                        "%(option)s option requires %(number)d argument",
-                        "%(option)s option requires %(number)d arguments",
+                        "opcja %(option)s wymaga %(number)d argument",
+                        "opcja %(option)s wymaga %(number)d argumentów",
                         nargs) % {"option": opt, "number": nargs})
                 elif nargs == 1:
                     value = rargs.pop(0)
@@ -1549,7 +1546,7 @@ class OptionParser (OptionContainer):
         should either exit or raise an exception.
         """
         self.print_usage(sys.stderr)
-        self.exit(2, "%s: error: %s\n" % (self.get_prog_name(), msg))
+        self.exit(2, "%s: błąd: %s\n" % (self.get_prog_name(), msg))
 
     def get_usage(self):
         if self.usage:
