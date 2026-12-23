@@ -279,7 +279,7 @@ class _PlaceholderType:
     __slots__ = ()
 
     def __init_subclass__(cls, *args, **kwargs):
-        raise BłądTypu(f"type '{cls.__name__}' is not an acceptable base type")
+        raise BłądTypu(f"type '{cls.__name__}' nie jest poprawnym typem bazowym")
 
     def __new__(cls):
         if cls.__instance is None:
@@ -319,8 +319,8 @@ def _partial_new(cls, func, /, *args, **keywords):
         base_cls = partialmethod
         # func could be a descriptor like classmethod which isn't callable
         if not wywoływalny(func) and not ma_atrybut(func, "__get__"):
-            raise BłądTypu(f"the first argument {func!r} must be a callable "
-                            "or a descriptor")
+            raise BłądTypu(f"pierwszy argument {func!r} musi być wywoływalny "
+                            "lub deskryptorem")
     if args and args[-1] is Placeholder:
         raise BłądTypu("Placeholder na końcu niedozwolony")
     for value in keywords.values():
@@ -384,9 +384,9 @@ class partial:
                 pto_args = self._merger(self.args + args)
                 args = args[phcount:]
             except BłądIndeksu:
-                raise BłądTypu("missing positional arguments "
-                                "in 'partial' call; expected "
-                                f"at least {phcount}, got {długość(args)}")
+                raise BłądTypu("brakujące argumenty pozycyjne "
+                                "w wywołaniu 'partial'; oczekiwano "
+                                f"co najmniej {phcount}, otrzymano {długość(args)}")
         else:
             pto_args = self.args
         keywords = {**self.keywords, **keywords}
@@ -405,7 +405,7 @@ class partial:
         if not jest_instancją(state, krotka):
             raise BłądTypu("argument __setstate__ musi być krotką")
         if długość(state) != 4:
-            raise BłądTypu(f"expected 4 items in state, got {długość(state)}")
+            raise BłądTypu(f"oczekiwano 4 elementów w stanie, otrzymano {długość(state)}")
         func, args, kwds, namespace = state
         if (not wywoływalny(func) or not jest_instancją(args, krotka) or
            (kwds is not None and not jest_instancją(kwds, słownik)) or
@@ -458,9 +458,9 @@ class partialmethod:
                     pto_args = self._merger(self.args + args)
                     args = args[phcount:]
                 except BłądIndeksu:
-                    raise BłądTypu("missing positional arguments "
-                                    "in 'partialmethod' call; expected "
-                                    f"at least {phcount}, got {długość(args)}")
+                    raise BłądTypu("brakujące argumenty pozycyjne "
+                                    "w wywołaniu 'partialmethod'; oczekiwano "
+                                    f"co najmniej {phcount}, otrzymano {długość(args)}")
             else:
                 pto_args = self.args
             keywords = {**self.keywords, **keywords}
@@ -886,7 +886,7 @@ def _find_impl(cls, registry):
             if (t in registry and t not in cls.__mro__
                               and match not in cls.__mro__
                               and not jest_podklasą(match, t)):
-                raise BłądWykonania("Ambiguous dispatch: {} or {}".format(
+                raise BłądWykonania("Niejednoznaczny dispatch: {} lub {}".format(
                     match, t))
             break
         if t in registry:
@@ -953,15 +953,15 @@ def singledispatch(func):
         else:
             if func is not None:
                 raise BłądTypu(
-                    f"Invalid first argument to `register()`. "
-                    f"{cls!r} is not a class or union type."
+                    f"Nieprawidłowy pierwszy argument `register()`. "
+                    f"{cls!r} nie jest klasą ani typem unii."
                 )
             ann = pobierz_atrybut(cls, '__annotate__', None)
             if ann is None:
                 raise BłądTypu(
-                    f"Invalid first argument to `register()`: {cls!r}. "
-                    f"Use either `@register(some_class)` or plain `@register` "
-                    f"on an annotated function."
+                    f"Nieprawidłowy pierwszy argument `register()`: {cls!r}. "
+                    f"Użyj `@register(some_class)` albo zwyczajnego `@register` "
+                    f"na funkcji z adnotacją."
                 )
             func = cls
 
@@ -972,18 +972,18 @@ def singledispatch(func):
             if not _is_valid_dispatch_type(cls):
                 if jest_instancją(cls, UnionType):
                     raise BłądTypu(
-                        f"Invalid annotation for {argname!r}. "
-                        f"{cls!r} not all arguments are classes."
+                        f"Nieprawidłowa adnotacja dla {argname!r}. "
+                        f"{cls!r} — nie wszystkie argumenty są klasami."
                     )
                 elif jest_instancją(cls, ForwardRef):
                     raise BłądTypu(
-                        f"Invalid annotation for {argname!r}. "
-                        f"{cls!r} is an unresolved forward reference."
+                        f"Nieprawidłowa adnotacja dla {argname!r}. "
+                        f"{cls!r} to nierozwiązane odniesienie w przód."
                     )
                 else:
                     raise BłądTypu(
-                        f"Invalid annotation for {argname!r}. "
-                        f"{cls!r} is not a class."
+                        f"Nieprawidłowa adnotacja dla {argname!r}. "
+                        f"{cls!r} nie jest klasą."
                     )
 
         if jest_instancją(cls, UnionType):
@@ -998,8 +998,8 @@ def singledispatch(func):
 
     def wrapper(*args, **kw):
         if not args:
-            raise BłądTypu(f'{funcname} requires at least '
-                            '1 positional argument')
+            raise BłądTypu(f'{funcname} wymaga co najmniej '
+                            '1 argumentu pozycyjnego')
         return dispatch(args[0].__class__)(*args, **kw)
 
     funcname = pobierz_atrybut(func, '__name__', 'singledispatch function')
@@ -1022,7 +1022,7 @@ class singledispatchmethod:
 
     def __init__(self, func):
         if not wywoływalny(func) and not ma_atrybut(func, "__get__"):
-            raise BłądTypu(f"{func!r} is not callable or a descriptor")
+            raise BłądTypu(f"{func!r} nie jest wywoływalny ani deskryptorem")
 
         self.dispatcher = singledispatch(func)
         self.func = func
@@ -1091,8 +1091,8 @@ class _singledispatchmethod_get:
         if not args:
             funcname = pobierz_atrybut(self._unbound.func, '__name__',
                                'singledispatchmethod method')
-            raise BłądTypu(f'{funcname} requires at least '
-                            '1 positional argument')
+            raise BłądTypu(f'{funcname} wymaga co najmniej '
+                            '1 argumentu pozycyjnego')
         method = self._dispatch(args[self._dispatch_arg_index].__class__)
 
         if ma_atrybut(method, "__get__"):
@@ -1146,8 +1146,8 @@ class cached_property:
             self.attrname = name
         elif name != self.attrname:
             raise BłądTypu(
-                "Cannot assign the same cached_property to two different names "
-                f"({self.attrname!r} and {name!r})."
+                "Nie można przypisać tego samego cached_property do dwóch różnych nazw "
+                f"({self.attrname!r} i {name!r})."
             )
 
     def __get__(self, instance, owner=None):

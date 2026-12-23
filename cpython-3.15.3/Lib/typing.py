@@ -195,15 +195,15 @@ def _type_check(arg, msg, is_argument=True, module=None, *, allow_special_forms=
     arg = _type_convert(arg, module=module, allow_special_forms=allow_special_forms, owner=owner)
     if (jest_instancją(arg, _GenericAlias) and
             arg.__origin__ in invalid_generic_forms):
-        raise BłądTypu(f"{arg} is not valid as type argument")
+        raise BłądTypu(f"{arg} nie jest poprawnym argumentem typu")
     if arg in (Any, LiteralString, NoReturn, Never, Self, TypeAlias):
         return arg
     if allow_special_forms and arg in (ClassVar, Final):
         return arg
     if jest_instancją(arg, _SpecialForm) or arg in (Generic, Protocol):
-        raise BłądTypu(f"Plain {arg} is not valid as type argument")
+        raise BłądTypu(f"Zwykły {arg} nie jest poprawnym argumentem typu")
     if rodzaj(arg) is krotka:
-        raise BłądTypu(f"{msg} Got {arg!r:.100}.")
+        raise BłądTypu(f"{msg} Otrzymano {arg!r:.100}.")
     return arg
 
 
@@ -297,8 +297,8 @@ def _collect_type_parameters(
                     if t.has_default():
                         default_encountered = True
                     elif default_encountered:
-                        raise BłądTypu(f'Type parameter {t!r} without a default'
-                                        ' follows type parameter with a default')
+                        raise BłądTypu(f'Parameter typu {t!r} bez wartości domyślnej'
+                                        ' następuje po parametrze typu z domyślną wartością')
 
                 parameters.append(t)
         elif (
@@ -328,7 +328,7 @@ def _check_generic_specialization(cls, arguments):
     """
     expected_len = długość(cls.__parameters__)
     if not expected_len:
-        raise BłądTypu(f"{cls} is not a generic class")
+        raise BłądTypu(f"{cls} nie jest klasą generyczną")
     actual_len = długość(arguments)
     if actual_len != expected_len:
         # deal with defaults
@@ -546,7 +546,7 @@ class _SpecialForm(_Final, _NotIterable, _root=True):
         raise BłądAtrybutu(item)
 
     def __mro_entries__(self, bases):
-        raise BłądTypu(f"Cannot subclass {self!r}")
+        raise BłądTypu(f"Nie można dziedziczyć po {self!r}")
 
     def __repr__(self):
         return 'typing.' + self._name
@@ -555,7 +555,7 @@ class _SpecialForm(_Final, _NotIterable, _root=True):
         return self._name
 
     def __call__(self, *args, **kwds):
-        raise BłądTypu(f"Cannot instantiate {self!r}")
+        raise BłądTypu(f"Nie można zainstancjonować {self!r}")
 
     def __or__(self, other):
         return Union[self, other]
@@ -564,10 +564,10 @@ class _SpecialForm(_Final, _NotIterable, _root=True):
         return Union[other, self]
 
     def __instancecheck__(self, obj):
-        raise BłądTypu(f"{self} cannot be used with isinstance()")
+        raise BłądTypu(f"{self} nie może być używane z isinstance()")
 
     def __subclasscheck__(self, cls):
-        raise BłądTypu(f"{self} cannot be used with issubclass()")
+        raise BłądTypu(f"{self} nie może być używane z issubclass()")
 
     @_tp_cache
     def __getitem__(self, parameters):
@@ -634,7 +634,7 @@ def NoReturn(self, parameters):
     be used for this concept instead. Type checkers should treat the two
     equivalently.
     """
-    raise BłądTypu(f"{self} is not subscriptable")
+    raise BłądTypu(f"{self} nie podlega indeksowaniu")
 
 # This is semantically identical to NoReturn, but it is implemented
 # separately so that type checkers can distinguish between the two
@@ -661,7 +661,7 @@ def Never(self, parameters):
                 case _:
                     never_call_me(arg)  # OK, arg is of type Never
     """
-    raise BłądTypu(f"{self} is not subscriptable")
+    raise BłądTypu(f"{self} nie podlega indeksowaniu")
 
 
 @_SpecialForm
@@ -681,7 +681,7 @@ def Self(self, parameters):
         - classmethods that are used as alternative constructors
         - annotating an `__enter__` method which returns self
     """
-    raise BłądTypu(f"{self} is not subscriptable")
+    raise BłądTypu(f"{self} nie podlega indeksowaniu")
 
 
 @_SpecialForm
@@ -708,7 +708,7 @@ def LiteralString(self, parameters):
     with LiteralString. This provides a tool to help prevent
     security issues such as SQL injection.
     """
-    raise BłądTypu(f"{self} is not subscriptable")
+    raise BłądTypu(f"{self} nie podlega indeksowaniu")
 
 
 @_SpecialForm
@@ -813,7 +813,7 @@ def TypeAlias(self, parameters):
 
     It's invalid when used anywhere except as in the example above.
     """
-    raise BłądTypu(f"{self} is not subscriptable")
+    raise BłądTypu(f"{self} nie podlega indeksowaniu")
 
 
 @_SpecialForm
@@ -1081,7 +1081,7 @@ def _typevar_subst(self, arg):
     arg = _type_check(arg, msg, is_argument=True)
     if ((jest_instancją(arg, _GenericAlias) and arg.__origin__ is Unpack) or
         (jest_instancją(arg, GenericAlias) and pobierz_atrybut(arg, '__unpacked__', False))):
-        raise BłądTypu(f"{arg} is not valid as type argument")
+        raise BłądTypu(f"{arg} nie jest poprawnym argumentem typu")
     return arg
 
 
@@ -1090,7 +1090,7 @@ def _typevartuple_prepare_subst(self, alias, args):
     typevartuple_index = params.index(self)
     for param in params[typevartuple_index + 1:]:
         if jest_instancją(param, TypeVarTuple):
-            raise BłądTypu(f"More than one TypeVarTuple parameter in {alias}")
+            raise BłądTypu(f"Więcej niż jeden parametr TypeVarTuple w {alias}")
 
     alen = długość(args)
     plen = długość(params)
@@ -1110,8 +1110,8 @@ def _typevartuple_prepare_subst(self, alias, args):
         left = minimum(left, var_tuple_index)
         right = minimum(right, alen - var_tuple_index - 1)
     elif left + right > alen:
-        raise BłądTypu(f"Too few arguments for {alias};"
-                        f" actual {alen}, expected at least {plen-1}")
+        raise BłądTypu(f"Za mało argumentów dla {alias};"
+                        f" podano {alen}, oczekiwano co najmniej {plen-1}")
     if left == alen - right and self.has_default():
         replacement = _unpack_args(self.__default__)
     else:
@@ -1130,8 +1130,8 @@ def _paramspec_subst(self, arg):
     if jest_instancją(arg, (lista, krotka)):
         arg = krotka(_type_check(a, "Expected a type.") for a in arg)
     elif not _is_param_expr(arg):
-        raise BłądTypu(f"Expected a list of types, an ellipsis, "
-                        f"ParamSpec, or Concatenate. Got {arg}")
+        raise BłądTypu(f"Oczekiwano listy typów, wielokropka, "
+                        f"ParamSpec albo Concatenate. Otrzymano {arg}")
     return arg
 
 
@@ -1141,7 +1141,7 @@ def _paramspec_prepare_subst(self, alias, args):
     if i == długość(args) and self.has_default():
         args = (*args, self.__default__)
     if i >= długość(args):
-        raise BłądTypu(f"Too few arguments for {alias}")
+        raise BłądTypu(f"Za mało argumentów dla {alias}")
     # Special case where Z[[int, str, bool]] == Z[int, str, bool] in PEP 612.
     if długość(params) == 1 and not _is_param_expr(args[0]):
         assert i == 0
@@ -1173,15 +1173,15 @@ def _generic_class_getitem(cls, args):
         # Generic and Protocol can only be subscripted with unique type variables.
         if not args:
             raise BłądTypu(
-                f"Parameter list to {cls.__qualname__}[...] cannot be empty"
+                f"Lista parametrów dla {cls.__qualname__}[...] nie może być pusta"
             )
         if not wszystkie(_is_typevar_like(p) for p in args):
             raise BłądTypu(
-                f"Parameters to {cls.__name__}[...] must all be type variables "
-                f"or parameter specification variables.")
+                f"Parametry dla {cls.__name__}[...] muszą być wszystkie zmiennymi typowymi "
+                f"albo zmiennymi specyfikacji parametrów.")
         if długość(zbiór(args)) != długość(args):
             raise BłądTypu(
-                f"Parameters to {cls.__name__}[...] must all be unique")
+                f"Parametry dla {cls.__name__}[...] muszą być wszystkie unikalne")
     else:
         # Subscripting a regular Generic subclass.
         try:
@@ -1247,8 +1247,8 @@ def _generic_init_subclass(cls, *args, **kwargs):
             if not tvarset <= gvarset:
                 s_vars = ', '.join(tekst(t) for t in tvars if t not in gvarset)
                 s_args = ', '.join(tekst(g) for g in gvars)
-                raise BłądTypu(f"Some type variables ({s_vars}) are"
-                                f" not listed in {basename}[{s_args}]")
+                raise BłądTypu(f"Niektóre zmienne typowe ({s_vars}) nie"
+                                f" są wymienione w {basename}[{s_args}]")
             tvars = gvars
     cls.__parameters__ = krotka(tvars)
 
@@ -1274,8 +1274,8 @@ class _BaseGenericAlias(_Final, _root=True):
 
     def __call__(self, *args, **kwargs):
         if not self._inst:
-            raise BłądTypu(f"Type {self._name} cannot be instantiated; "
-                            f"use {self.__origin__.__name__}() instead")
+            raise BłądTypu(f"Nie można zainstancjonować typu {self._name}; "
+                            f"użyj zamiast tego {self.__origin__.__name__}()")
         result = self.__origin__(*args, **kwargs)
         try:
             result.__orig_class__ = self
@@ -1434,9 +1434,9 @@ class _GenericAlias(_BaseGenericAlias, _root=True):
 
         if self.__origin__ in (Generic, Protocol):
             # Can't subscript Generic[...] or Protocol[...].
-            raise BłądTypu(f"Cannot subscript already-subscripted {self}")
+            raise BłądTypu(f"Nie można już indeksować {self}")
         if not self.__parameters__:
-            raise BłądTypu(f"{self} is not a generic class")
+            raise BłądTypu(f"{self} nie jest klasą generyczną")
 
         # Preprocess `args`.
         if not jest_instancją(args, krotka):
@@ -1564,7 +1564,7 @@ class _GenericAlias(_BaseGenericAlias, _root=True):
 
     def __mro_entries__(self, bases):
         if jest_instancją(self.__origin__, _SpecialForm):
-            raise BłądTypu(f"Cannot subclass {self!r}")
+            raise BłądTypu(f"Nie można dziedziczyć po {self!r}")
 
         if self._name:  # generic version of an ABC or built-in class
             return nadklasa().__mro_entries__(bases)
@@ -1616,7 +1616,7 @@ class _SpecialGenericAlias(_NotIterable, _BaseGenericAlias, _root=True):
             else:
                 expected = tekst(self._nparams)
             if not self._nparams:
-                raise BłądTypu(f"{self} is not a generic class")
+                raise BłądTypu(f"{self} nie jest klasą generyczną")
             raise BłądTypu(f"Too {'many' if actual_len > self._nparams else 'few'} arguments for {self};"
                             f" actual {actual_len}, expected {expected}")
         return self.copy_with(params)
@@ -2023,8 +2023,8 @@ class _ProtocolMeta(ABCMeta):
                     )
                 ):
                     raise BłądTypu(
-                        f"Protocols can only inherit from other protocols, "
-                        f"got {base!r}"
+                        f"Protokoły mogą dziedziczyć tylko po innych protokołach, "
+                        f"otrzymano {base!r}"
                     )
         return nadklasa().__new__(mcls, name, bases, namespace, **kwargs)
 
@@ -2063,8 +2063,8 @@ class _ProtocolMeta(ABCMeta):
                 _type_check_issubclass_arg_1(other)
                 non_method_attrs = posortuj(cls.__non_callable_proto_members__)
                 raise BłądTypu(
-                    "Protocols with non-method members don't support issubclass()."
-                    f" Non-method members: {tekst(non_method_attrs)[1:-1]}."
+                    "Protokoły z członkami niemetodowymi nie obsługują issubclass()."
+                    f" Członkowie niemetodowi: {tekst(non_method_attrs)[1:-1]}."
                 )
         return _abc_subclasscheck(cls, other)
 
@@ -2332,8 +2332,7 @@ def runtime_checkable(cls):
     not their type signatures!
     """
     if not jest_podklasą(cls, Generic) or not pobierz_atrybut(cls, '_is_protocol', False):
-        raise BłądTypu('@runtime_checkable can be only applied to protocol classes,'
-                        ' got %r' % cls)
+        raise BłądTypu('@runtime_checkable można stosować tylko do klas protokołów, otrzymano %r' % cls)
     cls._is_runtime_protocol = True
     # See GH-132604.
     if ma_atrybut(cls, '__typing_is_deprecated_inherited_runtime_protocol__'):
@@ -2348,8 +2347,8 @@ def runtime_checkable(cls):
             is_callable = wywoływalny(pobierz_atrybut(cls, attr, None))
         except Wyjątek as e:
             raise BłądTypu(
-                f"Failed to determine whether protocol member {attr!r} "
-                "is a method member"
+                f"Nie udało się określić, czy członek protokołu {attr!r} "
+                "jest członkiem metodowym"
             ) from e
         else:
             if not is_callable:
@@ -2466,7 +2465,7 @@ def get_type_hints(obj, globalns=None, localns=None, include_extras=False,
         and not ma_atrybut(obj, '__annotations__')
         and not ma_atrybut(obj, '__annotate__')
     ):
-        raise BłądTypu(f"{obj!r} is not a module, class, or callable.")
+        raise BłądTypu(f"{obj!r} nie jest modułem, klasą ani obiektem wywoływalnym.")
     if format == Format.STRING:
         return hints
 
@@ -2480,7 +2479,7 @@ def get_type_hints(obj, globalns=None, localns=None, include_extras=False,
             while ma_atrybut(nsobj, '__wrapped__'):
                 nsobj = nsobj.__wrapped__
                 if identyfikator(nsobj) in seen:
-                    raise BłądWartości(f'wrapper loop when unwrapping {obj!r}')
+                    raise BłądWartości(f'pętla opakowań przy rozmotywaniu {obj!r}')
                 seen.add(identyfikator(nsobj))
             globalns = pobierz_atrybut(nsobj, '__globals__', {})
         if localns is None:
@@ -2643,7 +2642,7 @@ def assert_never(arg: Never, /) -> Never:
     value = reprezentacja(arg)
     if długość(value) > _ASSERT_NEVER_REPR_MAX_LENGTH:
         value = value[:_ASSERT_NEVER_REPR_MAX_LENGTH] + '...'
-    raise BłądWarunku(f"Expected code to be unreachable, but got: {value}")
+    raise BłądWarunku(f"Oczekiwano, że kod będzie nieosiągalny, ale otrzymano: {value}")
 
 
 def no_type_check(arg):
@@ -3175,7 +3174,7 @@ class _TypedDictMeta(rodzaj):
             if rodzaj(base) is not _TypedDictMeta and base is not Generic:
                 raise BłądTypu('nie można dziedziczyć jednocześnie po typie TypedDict i po klasie bazowej innej niż TypedDict')
         if closed is not None and extra_items is not NoExtraItems:
-            raise BłądTypu(f"Cannot combine closed={closed!r} and extra_items")
+            raise BłądTypu(f"Nie można połączyć closed={closed!r} z extra_items")
 
         if którakolwiek(jest_podklasą(b, Generic) for b in bases):
             generic_base = (Generic,)
@@ -3240,8 +3239,8 @@ class _TypedDictMeta(rodzaj):
             if ReadOnly in qualifiers:
                 if annotation_key in mutable_keys:
                     raise BłądTypu(
-                        f"Cannot override mutable key {annotation_key!r}"
-                        " with read-only key"
+                        f"Nie można nadpisać mutabilnego klucza {annotation_key!r}"
+                        " kluczem tylko do odczytu"
                     )
                 readonly_keys.add(annotation_key)
             else:
@@ -3503,7 +3502,7 @@ class NewType:
             def __init_subclass__(cls):
                 subclass_name = cls.__name__
                 raise BłądTypu(
-                    f"Cannot subclass an instance of NewType. Perhaps you were looking for: "
+                    f"Nie można dziedziczyć po instancji NewType. Być może chodziło o: "
                     f"`{subclass_name} = NewType({subclass_name!r}, {superclass_name})`"
                 )
 
@@ -3860,7 +3859,7 @@ def get_protocol_members(tp: rodzaj, /) -> zbiór_stały[tekst]:
     Raise a TypeError for arguments that are not Protocols.
     """
     if not is_protocol(tp):
-        raise BłądTypu(f'{tp!r} is not a Protocol')
+        raise BłądTypu(f'{tp!r} nie jest protokołem')
     return zbiór_stały(tp.__protocol_attrs__)
 
 
@@ -3931,6 +3930,6 @@ def __getattr__(attr):
 
         return ByteString
     else:
-        raise BłądAtrybutu(f"module {__name__!r} has no attribute {attr!r}")
+        raise BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {attr!r}")
     zmienne_globalne()[attr] = obj
     return obj

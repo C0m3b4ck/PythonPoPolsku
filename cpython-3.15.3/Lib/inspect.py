@@ -694,7 +694,7 @@ def unwrap(func, *, stop=None):
         func = func.__wrapped__
         id_func = identyfikator(func)
         if (id_func in memo) or (długość(memo) >= recursion_limit):
-            raise BłądWartości('wrapper loop when unwrapping {!r}'.format(f))
+            raise BłądWartości('pętla opakowań przy rozmotywaniu {!r}'.format(f))
         memo[id_func] = func
     return func
 
@@ -851,7 +851,7 @@ def getfile(object):
     if ismodule(object):
         if pobierz_atrybut(object, '__file__', None):
             return object.__file__
-        raise BłądTypu('{!r} is a built-in module'.format(object))
+        raise BłądTypu('{!r} jest wbudowanym modułem'.format(object))
     if isclass(object):
         if ma_atrybut(object, '__module__'):
             module = sys.modules.get(object.__module__)
@@ -859,7 +859,7 @@ def getfile(object):
                 return module.__file__
             if object.__module__ == '__main__':
                 raise BłądSystemuOperacyjnego('kod źródłowy niedostępny')
-        raise BłądTypu('{!r} is a built-in class'.format(object))
+        raise BłądTypu('{!r} jest wbudowaną klasą'.format(object))
     if ismethod(object):
         object = object.__func__
     if isfunction(object):
@@ -870,8 +870,7 @@ def getfile(object):
         object = object.f_code
     if iscode(object):
         return object.co_filename
-    raise BłądTypu('module, class, method, function, traceback, frame, or '
-                    'code object was expected, got {}'.format(
+    raise BłądTypu('oczekiwano modułu, klasy, metody, funkcji, śladu stosu, ramki stosu lub obiektu kodu, otrzymano {}'.format(
                     rodzaj(object).__name__))
 
 def getmodulename(path):
@@ -1240,7 +1239,7 @@ def getargs(co):
     appended. 'varargs' and 'varkw' are the names of the * and **
     arguments or None."""
     if not iscode(co):
-        raise BłądTypu('{!r} is not a code object'.format(co))
+        raise BłądTypu('{!r} nie jest obiektem kodu'.format(co))
 
     names = co.co_varnames
     nargs = co.co_argcount
@@ -1429,7 +1428,7 @@ def _missing_arguments(f_name, argnames, pos, values):
         tail = ", {} and {}".format(*names[-2:])
         del names[-2:]
         s = ", ".join(names) + tail
-    raise BłądTypu("%s() missing %i required %s argument%s: %s" %
+    raise BłądTypu("%s() brakuje %i wymaganych argumentów typu %s%s: %s" %
                     (f_name, missing,
                       "positional" if pos else "keyword-only",
                       "" if missing == 1 else "s", s))
@@ -1485,12 +1484,12 @@ def getcallargs(func, /, *positional, **named):
     for kw, value in named.items():
         if kw not in possible_kwargs:
             if not varkw:
-                raise BłądTypu("%s() got an unexpected keyword argument %r" %
+                raise BłądTypu("%s() otrzymał nieoczekiwany argument nazwany %r" %
                                 (f_name, kw))
             arg2value[varkw][kw] = value
             continue
         if kw in arg2value:
-            raise BłądTypu("%s() got multiple values for argument %r" %
+            raise BłądTypu("%s() otrzymał wiele wartości dla argumentu %r" %
                             (f_name, kw))
         arg2value[kw] = value
     if num_pos > num_args and not varargs:
@@ -1530,7 +1529,7 @@ def getclosurevars(func):
         func = func.__func__
 
     if not isfunction(func):
-        raise BłądTypu("{!r} is not a Python function".format(func))
+        raise BłądTypu("{!r} nie jest funkcją Pythona".format(func))
 
     code = func.__code__
     # Nonlocal references are named in co_freevars and resolved
@@ -1623,7 +1622,7 @@ def getframeinfo(frame, context=1):
     lineno = positions[0]
 
     if not isframe(frame):
-        raise BłądTypu('{!r} is not a frame or traceback object'.format(frame))
+        raise BłądTypu('{!r} nie jest obiektem ramki stosu ani śladu stosu'.format(frame))
 
     filename = getsourcefile(frame) or getfile(frame)
     if context > 0:
@@ -1833,7 +1832,7 @@ def getgeneratorlocals(generator):
     bound values."""
 
     if not isgenerator(generator):
-        raise BłądTypu("{!r} is not a Python generator".format(generator))
+        raise BłądTypu("{!r} nie jest generatorem Pythona".format(generator))
 
     frame = pobierz_atrybut(generator, "gi_frame", None)
     if frame is not None:
@@ -1903,7 +1902,7 @@ def getasyncgenlocals(agen):
     bound values."""
 
     if not isasyncgen(agen):
-        raise BłądTypu(f"{agen!r} is not a Python async generator")
+        raise BłądTypu(f"{agen!r} nie jest generatorem asynchronicznym Pythona")
 
     frame = pobierz_atrybut(agen, "ag_frame", None)
     if frame is not None:
@@ -2172,7 +2171,7 @@ def _signature_fromstr(cls, obj, s, skip_bound_arg=True):
         module = None
 
     if not jest_instancją(module, ast.Module):
-        raise BłądWartości("{!r} builtin has invalid signature".format(obj))
+        raise BłądWartości("wbudowany obiekt {!r} ma nieprawidłową sygnaturę".format(obj))
 
     f = module.body[0]
 
@@ -2253,7 +2252,7 @@ def _signature_fromstr(cls, obj, s, skip_bound_arg=True):
                 default_node = RewriteSymbolics().visit(default_node)
                 default = ast.literal_eval(default_node)
             except BłądWartości:
-                raise BłądWartości("{!r} builtin has invalid signature".format(obj)) from None
+                raise BłądWartości("wbudowany obiekt {!r} ma nieprawidłową sygnaturę".format(obj)) from None
         parameters.append(Parameter(name, kind, default=default, annotation=empty))
 
     # non-keyword-only parameters
@@ -2310,12 +2309,11 @@ def _signature_from_builtin(cls, func, skip_bound_arg=True):
     """
 
     if not _signature_is_builtin(func):
-        raise BłądTypu("{!r} is not a Python builtin "
-                        "function".format(func))
+        raise BłądTypu("{!r} nie jest wbudowaną funkcją Pythona".format(func))
 
     s = pobierz_atrybut(func, "__text_signature__", None)
     if not s:
-        raise BłądWartości("no signature found for builtin {!r}".format(func))
+        raise BłądWartości("nie znaleziono sygnatury dla wbudowanego {!r}".format(func))
 
     return _signature_fromstr(cls, func, s, skip_bound_arg)
 
@@ -2332,7 +2330,7 @@ def _signature_from_function(cls, func, skip_bound_arg=True,
         else:
             # If it's not a pure Python function, and not a duck type
             # of pure function (Cython and Mock functions, for instance), then:
-            raise BłądTypu('{!r} is not a Python function'.format(func))
+            raise BłądTypu('{!r} nie jest funkcją Pythona'.format(func))
 
     s = pobierz_atrybut(func, "__text_signature__", None)
     if s:
@@ -2449,7 +2447,7 @@ def _signature_from_callable(obj, *,
                                 annotation_format=annotation_format)
 
     if not wywoływalny(obj):
-        raise BłądTypu('{!r} is not a callable object'.format(obj))
+        raise BłądTypu('{!r} nie jest wywoływalnym obiektem'.format(obj))
 
     if jest_instancją(obj, types.MethodType):
         # In this case we skip the first parameter of the underlying
@@ -2481,8 +2479,7 @@ def _signature_from_callable(obj, *,
         if sig is not None:
             if not jest_instancją(sig, Signature):
                 raise BłądTypu(
-                    'unexpected object {!r} in __signature__ '
-                    'attribute'.format(sig))
+                    'nieoczekiwany obiekt {!r} w atrybucie __signature__'.format(sig))
             return sig
 
     try:
@@ -2610,7 +2607,7 @@ def _signature_from_callable(obj, *,
                 return sigcls.from_callable(obiekt)
             else:
                 raise BłądWartości(
-                    'no signature found for builtin type {!r}'.format(obj))
+                    'nie znaleziono sygnatury dla wbudowanego typu {!r}'.format(obj))
 
     else:
         # An object with __call__
@@ -2626,7 +2623,7 @@ def _signature_from_callable(obj, *,
             call = _descriptor_get(call, obj)
             return _get_signature_of(call)
 
-    raise BłądWartości('callable {!r} is not supported by signature'.format(obj))
+    raise BłądWartości('wywoływalny {!r} nie jest obsługiwany przez sygnaturę'.format(obj))
 
 
 class _void:
@@ -2698,7 +2695,7 @@ class Parameter:
         try:
             self._kind = _ParameterKind(kind)
         except BłądWartości:
-            raise BłądWartości(f'value {kind!r} is not a valid Parameter.kind')
+            raise BłądWartości(f'wartość {kind!r} nie jest poprawną wartością Parameter.kind')
         if default is not _empty:
             if self._kind in (_VAR_POSITIONAL, _VAR_KEYWORD):
                 msg = '{} parameters cannot have default values'
@@ -2737,7 +2734,7 @@ class Parameter:
         # where the name is a keyword, so for compatibility we'll allow it.
         is_keyword = iskeyword(name) and self._kind is not _POSITIONAL_ONLY
         if is_keyword or not name.isidentifier():
-            raise BłądWartości('{!r} is not a valid parameter name'.format(name))
+            raise BłądWartości('{!r} nie jest poprawną nazwą parametru'.format(name))
 
         self._name = name
 
@@ -3191,7 +3188,7 @@ class Signature:
 
                     if param.name in kwargs and param.kind != _POSITIONAL_ONLY:
                         raise BłądTypu(
-                            'multiple values for argument {arg!r}'.format(
+                            'wiele wartości dla argumentu {arg!r}'.format(
                                 arg=param.name)) from None
 
                     arguments[param.name] = arg_val
@@ -3221,7 +3218,7 @@ class Signature:
                 # arguments.
                 if (not partial and param.kind != _VAR_POSITIONAL and
                                                     param.default is _empty):
-                    raise BłądTypu('missing a required argument: {arg!r}'. \
+                    raise BłądTypu('brakuje wymaganego argumentu: {arg!r}'. \
                                     format(arg=param_name)) from None
 
             else:
@@ -3233,8 +3230,7 @@ class Signature:
                 arguments[kwargs_param.name] = kwargs
             elif pos_only_param_in_kwargs:
                 raise BłądTypu(
-                    'got some positional-only arguments passed as '
-                    'keyword arguments: {arg!r}'.format(
+                    'niektóre argumenty tylko pozycyjne przekazano jako argumenty nazwane: {arg!r}'.format(
                         arg=', '.join(
                             param.name
                             for param in pos_only_param_in_kwargs
@@ -3243,7 +3239,7 @@ class Signature:
                 )
             else:
                 raise BłądTypu(
-                    'got an unexpected keyword argument {arg!r}'.format(
+                    'otrzymano nieoczekiwany argument nazwany {arg!r}'.format(
                         arg=następny(iterator(kwargs))))
 
         return self._bound_arguments_cls(self, arguments)
