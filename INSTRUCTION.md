@@ -601,16 +601,29 @@ zbyt wcześnie.
 
 ## 10. Definicja ukończenia (checklist)
 
-- [ ] `Grammar/python.gram` zawiera wyłącznie polskie słowa kluczowe.
+> **Stan (grudzień 2026, po falach 25/25b):** gotowe — polska składnia
+> (fazy 1–2), polskie wbudowane funkcje/typy/wyjątki (faza 5), komunikaty
+> i szablony `Lib/` (fale 1–25, 25b), przebudowa modułów frozen, testy
+> `narzedzia/` (268 asercji) i przykłady `przyklady/`. Do zrobienia —
+> słowa kluczowe w ciele `Lib/` (faza 3), usunięcie angielskich aliasów
+> (faza 4), komunikaty poziomu C (faza C), `Doc/`/IDLE/CLI oraz tłumaczenie
+> `Lib/test`.
+
+- [ ] `Grammar/python.gram` zawiera wyłącznie polskie słowa kluczowe. *(faza 4)*
 - [ ] `make regen-pegen regen-keyword` nie zostawia diffu.
-- [ ] `./python -c "jeśli Prawda: wyświetl('OK')"` działa.
-- [ ] `./python -c "if True: print('x')"` daje `SyntaxError`.
-- [ ] `Lib/**/*.py` nie zawiera angielskich słów kluczowych (poza wyjątkami).
-- [ ] `Programs/_freeze_module.py`, `Modules/getpath.py` po polsku.
-- [ ] `make regen-frozen` + czysty rebuild działa.
-- [ ] Pełny `./python -m test -j0` przechodzi.
-- [ ] Wbudowane funkcje i typy mają polskie nazwy.
-- [ ] Komunikaty błędów są po polsku.
+- [x] `./python -c "jeśli Prawda: wyświetl('OK')"` działa.
+- [ ] `./python -c "if True: print('x')"` daje `SyntaxError`. *(faza 4)*
+- [ ] `Lib/**/*.py` nie zawiera angielskich słów kluczowych (poza wyjątkami). *(faza 3)*
+- [ ] `Programs/_freeze_module.py`, `Modules/getpath.py` po polsku. *(świadome
+      wyjątki — pliki rozruchowe i `Lib/keyword.py` zostają po angielsku)*
+- [x] `make regen-frozen` + czysty rebuild działa.
+- [ ] Pełny `./python -m test -j0` przechodzi. *(osiągalne dopiero po
+      przetłumaczeniu `Lib/test` — on używa angielskich wbudowanych, więc 281
+      modułów kończy się błędem `BłądNazwy`; weryfikacją są testy `narzedzia/`
+      i audyty — patrz README)*
+- [x] Wbudowane funkcje i typy mają polskie nazwy.
+- [ ] Komunikaty błędów są po polsku. *(częściowo — fale 1–25/25b w `Lib/`;
+      faza C + fala 26 do zrobienia)*
 - [ ] `./python --help`, `pydoc`, IDLE, `argparse` po polsku.
 - [ ] `Doc/` po polsku, `Lib/pydoc_data` przegenerowane.
 - [ ] `README.md` ostrzega o braku zgodności z ekosystemem.

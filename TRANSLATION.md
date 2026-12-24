@@ -1,14 +1,18 @@
 # TRANSLATION.md — słownik do zatwierdzenia
 
-> **Plik do weryfikacji.** Nic tu nie jest jeszcze wdrożone. Przejrzyj tabele,
-> a w kolumnie **☐** wpisz jedną z wartości:
+> **Plik do weryfikacji i zatwierdzenia.** Słownik stał się podstawą
+> wdrożenia (stan: grudzień 2026, po falach 25/25b) — polskie są już słowa
+> kluczowe (fazy 1–2), wbudowane funkcje, typy, stałe i wyjątki (faza 5)
+> oraz komunikaty i szablony `Lib/` (fale 1–25, 25b). Przejrzyj tabele, a w
+> kolumnie **☐** wpisz jedną z wartości:
 >
 > - `OK` — akceptuję propozycję,
 > - `ZMIEŃ: <nowe słowo>` — chcę inne tłumaczenie,
 > - `NIE` — nie tłumaczyć (zostawić angielską nazwę).
 >
-> Po zatwierdzeniu zaktualizujemy `INSTRUCTION.md`, `Grammar/python.gram`
-> i skrypty konwersji.
+> Ustalenia z fal tłumaczeniowych (np. `hash`→„skrót”, `kernel`→„jądro”,
+> `mount`→„dysk”) dopisywano do słownika po drodze. Po zatwierdzeniu
+> zaktualizujemy `INSTRUCTION.md`, `Grammar/python.gram` i skrypty konwersji.
 
 **Legenda ryzyka:**
 

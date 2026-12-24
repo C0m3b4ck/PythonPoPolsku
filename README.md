@@ -15,19 +15,51 @@ Na razie brak.
 * ~~przetłumaczenie składni języka na język polski~~ — DONE: wszystkie 35 twardych
   i 5 miękkich słów kluczowych, wbudowane funkcje, typy, stałe i wyjątki mają polskie
   nazwy; zweryfikowane testem `narzedzia/test_skladni_polskiej.py` (99 asercji)
-* ~~przetłumaczenie komunikatów biblioteki standardowej (`Lib/`)~~ — DONE: 19 fal,
-  1671 podmian w 245 plikach, słownik `narzedzia/slownik_komunikatow_py.py`
-  (1339 wpisów); suchy bieg `narzedzia/tlumacz_komunikaty_py.py` = 0, testy
-  99+156 asercji, audyt specyfikatorów = 0. Pozostałe 369 nieprzetłumaczonych
-  literal to udokumentowane wykluczenia (tokeny protokołów, nazwy stanów, formaty,
-  regexy, URLe, nazwy kodowań) — opisane w komentarzach słownika.
-  Odłożone na osobne fale: szablony z placeholderami (`%`-format, `.format()`,
-  f-stringi), komunikaty poziomu C (faza C), przebudowa interpretera dla modułów
-  frozen (`ntpath`, `posixpath`, `genericpath`, `os`, `zipimport`,
-  `_collections_abc`, `runpy`, `linecache`, `stat`, `site`, `io`, `abc`, `codecs`,
-  `importlib.util`/`machinery` — ich tłumaczenia wejdą do runtime po `make`)
-* częściowo: przeprowadzenie testów nowej, przetłumaczonej wersji (testy składni
-  gotowe: 99+156 asercji; pełna suite testów CPython — do zrobienia)
+* ~~przetłumaczenie komunikatów biblioteki standardowej (`Lib/`)~~ — DONE:
+  * komunikaty zwykłe: 19 fal, 1671 podmian w 245 plikach;
+  * szablony z placeholderami (`%`-format, `.format()`, f-stringi): seria
+    „Lib szablony” (fale 1–25), domknięta falą 25+25b — 1170 wpisów SZABLONY,
+    w tym szablony z plików `lazy import` (tokenize, pkgutil, traceback,
+    webbrowser), niewidoczne dla systemowego python3;
+  * słownik `narzedzia/slownik_komunikatow_py.py` (1170 SZABLONY + 1361
+    KOMUNIKATY); suchy bieg `narzedzia/tlumacz_komunikaty_py.py` = 0,
+    audyt szablonów i audyt specyfikatorów = 0, testy 99+156 asercji;
+  * pozostałe 13 szablonów w źródle to udokumentowane wykluczenia (warunkowe
+    wstrzykiwania z angielskimi słowami, dunder-str, identyczność AST) —
+    opisane w komentarzach słownika; 369 zwykłych literal to również
+    udokumentowane wykluczenia (tokeny protokołów, nazwy stanów, formaty,
+    regexy, URLe, nazwy kodowań);
+  * przebudowa interpretera dla modułów frozen wykonana (`make regen-frozen
+    && make`; zbiór frozen = `_bootstrap`, `_bootstrap_external`, `zipimport`)
+    — polskie komunikaty zweryfikowane w runtime.
+* fala 26 — nowe klasy komunikatów wykryte po falach 25/25b (do zrobienia):
+  * konkatenacja `BinOp +` w `raise`/`warn` (~40 angielskich literałów: os.py,
+    tarfile, _pydecimal, xml/dom, zipfile, ssl, smtplib, logging, json, csv…),
+  * komunikaty w argumentach ≥ 1 wieloargumentowych `raise` (10 miejsc:
+    gettext, doctest, _pyio, idna, utf_16/utf_32),
+  * komunikaty pośrednie — zmienne poza konwencją `_ERR`/`_MSG`/wielkimi
+    literami (`msg =`, `err =`, `errormsg =`, `error =`: inspect, weakref,
+    typing, _strptime, pdb, pickletools, timeit).
+  Ekstraktory je celowo pomijają — trzeba rozszerzyć `narzedzia/ekstraktor_py.py`
+  (albo napisać nowy extractor), dodać wpisy do słownika i aplicar.
+* komunikaty poziomu C (faza C) — do zrobienia
+* ~~szerokie testy~~ — DONE (część scenariuszowa): `narzedzia/test_scenariuszy.py`
+  (13 asercji) wywołuje realne błędy biblioteki standardowej (pkgutil, re,
+  statistics, tokenize, graphlib, netrc, zipimport, traceback, webbrowser) i
+  sprawdza ich polskie komunikaty end-to-end. Razem z `test_skladni_polskiej.py`
+  (99 asercji), `test_skladni_pelnej.py` (156 asercji) i audytami (szablony,
+  specyfikatory — po 0 naruszeń) daje to 268 asercji. Uwaga: pełna suite CPython
+  nie jest tu wiarygodną weryfikacją — `Lib/test` pozostaje po angielsku
+  (wbudowane `dict`, `list`, …), a interpreter ma wyłącznie polskie wbudowane,
+  więc 281 modułów testów kończy się błędem `BłądNazwy` (`Lib/test` jest celowo
+  nietłumaczone; objęcie nim suite wymagałoby osobnego, ogromnego etapu).
+* ~~skrypty przykładów po polsku~~ — DONE: katalog `przyklady/` (5 programów +
+  README) używających polskich słów kluczowych i wbudowanych (`jeśli`,
+  `importuj`, `dla`, `definiuj`, `klasa`, `spróbuj`/`wyjąwszy`, `długość`,
+  `wyświetl`, `tekst`, `BłądWartości`, …); każdy zweryfikowany uruchomieniem
+  przez `./cpython-3.15.3/python`.
+* aktualizacja całej dokumentacji (w toku): synchronizacja README.md,
+  INSTRUCTION.md i TRANSLATION.md ze stanem po falach 25/25b
 * tłumaczenie słów kluczowych w ciele biblioteki standardowej (Lib/ ma polskie
   nazwy wbudowanych funkcji, ale słowa kluczowe w ciele modułów — do zrobienia)
 * usunięcie angielskich aliasów ze składni (faza 4)
