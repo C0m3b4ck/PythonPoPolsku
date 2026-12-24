@@ -56,139 +56,139 @@ entries in the cache, and empty the cache (d.sync() also synchronizes
 the persistent dictionary on disk, if feasible).
 """
 
-from pickle import DEFAULT_PROTOCOL, dumps, loads
+od pickle importuj DEFAULT_PROTOCOL, dumps, loads
 
-import collections.abc
+importuj collections.abc
 
 __all__ = ["ShelveError", "Shelf", "BsdDbShelf", "DbfilenameShelf", "open"]
 
 
-class ShelveError(Wyjątek):
-    pass
+klasa ShelveError(Wyjątek):
+    pomiń
 
 
-class _ClosedDict(collections.abc.MutableMapping):
+klasa _ClosedDict(collections.abc.MutableMapping):
     'Marker for a closed dict.  Access attempts raise a ValueError.'
 
-    def closed(self, *args):
-        raise BłądWartości('nieprawidłowa operacja na zamkniętym shelve')
+    definiuj closed(self, *args):
+        podnieś BłądWartości('nieprawidłowa operacja na zamkniętym shelve')
     __iter__ = __len__ = __getitem__ = __setitem__ = __delitem__ = keys = closed
 
-    def __repr__(self):
-        return '<Closed Dictionary>'
+    definiuj __repr__(self):
+        zwróć '<Closed Dictionary>'
 
 
-class Shelf(collections.abc.MutableMapping):
+klasa Shelf(collections.abc.MutableMapping):
     """Base class for shelf implementations.
 
     This is initialized with a dictionary-like object.
     See the module's __doc__ string for an overview of the interface.
     """
 
-    def __init__(self, dict, protocol=None, writeback=False,
-                 keyencoding="utf-8", *, serializer=None, deserializer=None):
+    definiuj __init__(self, dict, protocol=Nic, writeback=Fałsz,
+                 keyencoding="utf-8", *, serializer=Nic, deserializer=Nic):
         self.dict = dict
-        if protocol is None:
+        jeśli protocol jest Nic:
             protocol = DEFAULT_PROTOCOL
         self._protocol = protocol
         self.writeback = writeback
         self.cache = {}
         self.keyencoding = keyencoding
 
-        if serializer is None and deserializer is None:
+        jeśli serializer jest Nic oraz deserializer jest Nic:
             self.serializer = dumps
             self.deserializer = loads
-        elif (serializer is None) ^ (deserializer is None):
-            raise ShelveError("serializer i deserializer muszą być zdefiniowane razem")
-        else:
+        albo_jeśli (serializer jest Nic) ^ (deserializer jest Nic):
+            podnieś ShelveError("serializer i deserializer muszą być zdefiniowane razem")
+        inaczej:
             self.serializer = serializer
             self.deserializer = deserializer
 
-    def __iter__(self):
-        for k in self.dict.keys():
-            yield k.decode(self.keyencoding)
+    definiuj __iter__(self):
+        dla k wewnątrz self.dict.keys():
+            wydaj k.decode(self.keyencoding)
 
-    def __len__(self):
-        return długość(self.dict)
+    definiuj __len__(self):
+        zwróć długość(self.dict)
 
-    def __contains__(self, key):
-        return key.encode(self.keyencoding) in self.dict
+    definiuj __contains__(self, key):
+        zwróć key.encode(self.keyencoding) wewnątrz self.dict
 
-    def get(self, key, default=None):
-        if key.encode(self.keyencoding) in self.dict:
-            return self[key]
-        return default
+    definiuj get(self, key, default=Nic):
+        jeśli key.encode(self.keyencoding) wewnątrz self.dict:
+            zwróć self[key]
+        zwróć default
 
-    def __getitem__(self, key):
-        try:
+    definiuj __getitem__(self, key):
+        spróbuj:
             value = self.cache[key]
-        except BłądKlucza:
+        wyjąwszy BłądKlucza:
             f = self.dict[key.encode(self.keyencoding)]
             value = self.deserializer(f)
-            if self.writeback:
+            jeśli self.writeback:
                 self.cache[key] = value
-        return value
+        zwróć value
 
-    def __setitem__(self, key, value):
-        if self.writeback:
+    definiuj __setitem__(self, key, value):
+        jeśli self.writeback:
             self.cache[key] = value
         serialized_value = self.serializer(value, self._protocol)
         self.dict[key.encode(self.keyencoding)] = serialized_value
 
-    def __delitem__(self, key):
-        del self.dict[key.encode(self.keyencoding)]
-        try:
-            del self.cache[key]
-        except BłądKlucza:
-            pass
+    definiuj __delitem__(self, key):
+        usuń self.dict[key.encode(self.keyencoding)]
+        spróbuj:
+            usuń self.cache[key]
+        wyjąwszy BłądKlucza:
+            pomiń
 
-    def __enter__(self):
-        return self
+    definiuj __enter__(self):
+        zwróć self
 
-    def __exit__(self, type, value, traceback):
+    definiuj __exit__(self, type, value, traceback):
         self.close()
 
-    def close(self):
-        if self.dict is None:
-            return
-        try:
+    definiuj close(self):
+        jeśli self.dict jest Nic:
+            zwróć
+        spróbuj:
             self.sync()
-            try:
+            spróbuj:
                 self.dict.close()
-            except BłądAtrybutu:
-                pass
-        finally:
+            wyjąwszy BłądAtrybutu:
+                pomiń
+        w_końcu:
             # Catch errors that may happen when close is called from __del__
             # because CPython is in interpreter shutdown.
-            try:
+            spróbuj:
                 self.dict = _ClosedDict()
-            except:
-                self.dict = None
+            wyjąwszy:
+                self.dict = Nic
 
-    def __del__(self):
-        if not ma_atrybut(self, 'writeback'):
+    definiuj __del__(self):
+        jeśli nie ma_atrybut(self, 'writeback'):
             # __init__ didn't succeed, so don't bother closing
             # see http://bugs.python.org/issue1339007 for details
-            return
+            zwróć
         self.close()
 
-    def sync(self):
-        if self.writeback and self.cache:
-            self.writeback = False
-            for key, entry in self.cache.items():
+    definiuj sync(self):
+        jeśli self.writeback oraz self.cache:
+            self.writeback = Fałsz
+            dla key, entry wewnątrz self.cache.items():
                 self[key] = entry
-            self.writeback = True
+            self.writeback = Prawda
             self.cache = {}
-        if ma_atrybut(self.dict, 'sync'):
+        jeśli ma_atrybut(self.dict, 'sync'):
             self.dict.sync()
 
-    def reorganize(self):
+    definiuj reorganize(self):
         self.sync()
-        if ma_atrybut(self.dict, 'reorganize'):
+        jeśli ma_atrybut(self.dict, 'reorganize'):
             self.dict.reorganize()
 
 
-class BsdDbShelf(Shelf):
+klasa BsdDbShelf(Shelf):
     """Shelf implementation using the "BSD" db interface.
 
     This adds methods first(), next(), previous(), last() and
@@ -201,54 +201,54 @@ class BsdDbShelf(Shelf):
     See the module's __doc__ string for an overview of the interface.
     """
 
-    def __init__(self, dict, protocol=None, writeback=False,
-                 keyencoding="utf-8", *, serializer=None, deserializer=None):
+    definiuj __init__(self, dict, protocol=Nic, writeback=Fałsz,
+                 keyencoding="utf-8", *, serializer=Nic, deserializer=Nic):
         Shelf.__init__(self, dict, protocol, writeback, keyencoding,
                        serializer=serializer, deserializer=deserializer)
 
-    def set_location(self, key):
+    definiuj set_location(self, key):
         (key, value) = self.dict.set_location(key)
-        return (key.decode(self.keyencoding), self.deserializer(value))
+        zwróć (key.decode(self.keyencoding), self.deserializer(value))
 
-    def next(self):
+    definiuj next(self):
         (key, value) = następny(self.dict)
-        return (key.decode(self.keyencoding), self.deserializer(value))
+        zwróć (key.decode(self.keyencoding), self.deserializer(value))
 
-    def previous(self):
+    definiuj previous(self):
         (key, value) = self.dict.previous()
-        return (key.decode(self.keyencoding), self.deserializer(value))
+        zwróć (key.decode(self.keyencoding), self.deserializer(value))
 
-    def first(self):
+    definiuj first(self):
         (key, value) = self.dict.first()
-        return (key.decode(self.keyencoding), self.deserializer(value))
+        zwróć (key.decode(self.keyencoding), self.deserializer(value))
 
-    def last(self):
+    definiuj last(self):
         (key, value) = self.dict.last()
-        return (key.decode(self.keyencoding), self.deserializer(value))
+        zwróć (key.decode(self.keyencoding), self.deserializer(value))
 
 
-class DbfilenameShelf(Shelf):
+klasa DbfilenameShelf(Shelf):
     """Shelf implementation using the "dbm" generic dbm interface.
 
     This is initialized with the filename for the dbm database.
     See the module's __doc__ string for an overview of the interface.
     """
 
-    def __init__(self, filename, flag='c', protocol=None, writeback=False, *,
-                 serializer=None, deserializer=None):
-        import dbm
+    definiuj __init__(self, filename, flag='c', protocol=Nic, writeback=Fałsz, *,
+                 serializer=Nic, deserializer=Nic):
+        importuj dbm
         Shelf.__init__(self, dbm.open(filename, flag), protocol, writeback,
                        serializer=serializer, deserializer=deserializer)
 
-    def clear(self):
+    definiuj clear(self):
         """Remove all items from the shelf."""
         # Call through to the clear method on dbm-backed shelves.
         # see https://github.com/python/cpython/issues/107089
         self.cache.clear()
         self.dict.clear()
 
-def open(filename, flag='c', protocol=None, writeback=False, *,
-         serializer=None, deserializer=None):
+definiuj open(filename, flag='c', protocol=Nic, writeback=Fałsz, *,
+         serializer=Nic, deserializer=Nic):
     """Open a persistent dictionary for reading and writing.
 
     The filename parameter is the base filename for the underlying
@@ -261,5 +261,5 @@ def open(filename, flag='c', protocol=None, writeback=False, *,
     See the module's __doc__ string for an overview of the interface.
     """
 
-    return DbfilenameShelf(filename, flag, protocol, writeback,
+    zwróć DbfilenameShelf(filename, flag, protocol, writeback,
                            serializer=serializer, deserializer=deserializer)

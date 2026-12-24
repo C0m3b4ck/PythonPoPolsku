@@ -83,18 +83,18 @@
      raised when the user presses the STOP button.  (Paint is not such
      a demo; it only acts in response to mouse clicks and movements.)
 """
-import sys
-import os
+importuj sys
+importuj os
 
-from tkinter import *
-from idlelib.colorizer import ColorDelegator, color_config
-from idlelib.percolator import Percolator
-from idlelib.textview import view_text
-import turtle
-from turtledemo import __doc__ as about_turtledemo
+od tkinter importuj *
+od idlelib.colorizer importuj ColorDelegator, color_config
+od idlelib.percolator importuj Percolator
+od idlelib.textview importuj view_text
+importuj turtle
+od turtledemo importuj __doc__ jako about_turtledemo
 
-if sys.platform == 'win32':
-    from idlelib.util import fix_win_hidpi
+jeśli sys.platform == 'win32':
+    od idlelib.util importuj fix_win_hidpi
     fix_win_hidpi()
 
 demo_dir = os.path.dirname(os.path.abspath(__file__))
@@ -112,9 +112,9 @@ MINIMUM_FONT_SIZE = 6
 MAXIMUM_FONT_SIZE = 100
 font_sizes = [8, 9, 10, 11, 12, 14, 18, 20, 22, 24, 30]
 
-def getExampleEntries():
-    return [entry[:-3] for entry in os.listdir(demo_dir) if
-            entry.endswith(".py") and entry[0] != '_']
+definiuj getExampleEntries():
+    zwróć [entry[:-3] dla entry wewnątrz os.listdir(demo_dir) jeśli
+            entry.endswith(".py") oraz entry[0] != '_']
 
 help_entries = (  # (help_label,  help_doc)
     ('Turtledemo help', __doc__),
@@ -123,15 +123,15 @@ help_entries = (  # (help_label,  help_doc)
     )
 
 
-class DemoWindow(obiekt):
+klasa DemoWindow(obiekt):
 
-    def __init__(self, filename=None):
+    definiuj __init__(self, filename=Nic):
         self.root = root = turtle._root = Tk()
         root.title('Python turtle-graphics examples')
         root.wm_protocol("WM_DELETE_WINDOW", self._destroy)
 
-        if darwin:
-            import subprocess
+        jeśli darwin:
+            importuj subprocess
             # Make sure we are the currently activated OS X application
             # so that our menu bar appears.
             subprocess.run(
@@ -169,14 +169,14 @@ class DemoWindow(obiekt):
         self.output_lbl = Label(root, height= 1, text=" --- ", bg="#ddf",
                                 font=("Arial", 16, 'normal'), borderwidth=2,
                                 relief=RIDGE)
-        if darwin:  # Leave Mac button colors alone - #44254.
+        jeśli darwin:  # Leave Mac button colors alone - #44254.
             self.start_btn = Button(root, text=" START ", font=btnfont,
                                     fg='#00cc22', command=self.startDemo)
             self.stop_btn = Button(root, text=" STOP ", font=btnfont,
                                    fg='#00cc22', command=self.stopIt)
             self.clear_btn = Button(root, text=" CLEAR ", font=btnfont,
                                     fg='#00cc22', command = self.clearCanvas)
-        else:
+        inaczej:
             self.start_btn = Button(root, text=" START ", font=btnfont,
                                     fg="white", disabledforeground = "#fed",
                                     command=self.startDemo)
@@ -192,22 +192,22 @@ class DemoWindow(obiekt):
         self.clear_btn.grid(row=1, column=3, sticky='ew')
 
         Percolator(self.text).insertfilter(ColorDelegator())
-        self.dirty = False
-        self.exitflag = False
-        if filename:
+        self.dirty = Fałsz
+        self.exitflag = Fałsz
+        jeśli filename:
             self.loadfile(filename)
         self.configGUI(DISABLED, DISABLED, DISABLED,
                        "Choose example from menu", "black")
         self.state = STARTUP
 
 
-    def onResize(self, event):
+    definiuj onResize(self, event):
         cwidth = self.canvas.winfo_width()
         cheight = self.canvas.winfo_height()
         self.canvas.xview_moveto(0.5*(self.canvwidth-cwidth)/self.canvwidth)
         self.canvas.yview_moveto(0.5*(self.canvheight-cheight)/self.canvheight)
 
-    def makeTextFrame(self, root):
+    definiuj makeTextFrame(self, root):
         self.text_frame = text_frame = Frame(root)
         self.text = text = Text(text_frame, name='text', padx=5,
                                 wrap='none', width=45)
@@ -223,7 +223,7 @@ class DemoWindow(obiekt):
         text['xscrollcommand'] = hbar.set
 
         text['font'] = krotka(txtfont)
-        shortcut = 'Command' if darwin else 'Control'
+        shortcut = 'Command' jeśli darwin inaczej 'Control'
         text.bind_all('<%s-minus>' % shortcut, self.decrease_size)
         text.bind_all('<%s-underscore>' % shortcut, self.decrease_size)
         text.bind_all('<%s-equal>' % shortcut, self.increase_size)
@@ -233,9 +233,9 @@ class DemoWindow(obiekt):
         text.bind('<Control-Button-5>', self.decrease_size)
 
         text.pack(side=LEFT, fill=BOTH, expand=1)
-        return text_frame
+        zwróć text_frame
 
-    def makeGraphFrame(self, root):
+    definiuj makeGraphFrame(self, root):
         # t._Screen is a singleton class instantiated or retrieved
         # by calling Screen.  Since tdemo canvas needs a different
         # configuration, we manually set class attributes before
@@ -253,87 +253,87 @@ class DemoWindow(obiekt):
         self.screen = screen = turtle.Screen()
         turtle.TurtleScreen.__init__(screen, canvas)
         turtle.RawTurtle.screens = [screen]
-        return canvas
+        zwróć canvas
 
-    def set_txtsize(self, size):
+    definiuj set_txtsize(self, size):
         txtfont[1] = size
         self.text['font'] = krotka(txtfont)
         self.output_lbl['text'] = 'Font size %d' % size
 
-    def decrease_size(self, dummy=None):
+    definiuj decrease_size(self, dummy=Nic):
         self.set_txtsize(maksimum(txtfont[1] - 1, MINIMUM_FONT_SIZE))
-        return 'break'
+        zwróć 'break'
 
-    def increase_size(self, dummy=None):
+    definiuj increase_size(self, dummy=Nic):
         self.set_txtsize(minimum(txtfont[1] + 1, MAXIMUM_FONT_SIZE))
-        return 'break'
+        zwróć 'break'
 
-    def update_mousewheel(self, event):
+    definiuj update_mousewheel(self, event):
         # For wheel up, event.delta = 120 on Windows, -1 on darwin.
         # X-11 sends Control-Button-4 event instead.
-        if (event.delta < 0) == (not darwin):
-            return self.decrease_size()
-        else:
-            return self.increase_size()
+        jeśli (event.delta < 0) == (nie darwin):
+            zwróć self.decrease_size()
+        inaczej:
+            zwróć self.increase_size()
 
-    def configGUI(self, start, stop, clear, txt="", color="blue"):
-        if darwin:  # Leave Mac button colors alone - #44254.
+    definiuj configGUI(self, start, stop, clear, txt="", color="blue"):
+        jeśli darwin:  # Leave Mac button colors alone - #44254.
             self.start_btn.config(state=start)
             self.stop_btn.config(state=stop)
             self.clear_btn.config(state=clear)
-        else:
+        inaczej:
             self.start_btn.config(state=start,
-                                  bg="#d00" if start == NORMAL else "#fca")
+                                  bg="#d00" jeśli start == NORMAL inaczej "#fca")
             self.stop_btn.config(state=stop,
-                                 bg="#d00" if stop == NORMAL else "#fca")
+                                 bg="#d00" jeśli stop == NORMAL inaczej "#fca")
             self.clear_btn.config(state=clear,
-                                  bg="#d00" if clear == NORMAL else "#fca")
+                                  bg="#d00" jeśli clear == NORMAL inaczej "#fca")
         self.output_lbl.config(text=txt, fg=color)
 
-    def makeLoadDemoMenu(self, master):
+    definiuj makeLoadDemoMenu(self, master):
         menu = Menu(master, tearoff=1)  # TJR: leave this one.
 
-        for entry in getExampleEntries():
-            def load(entry=entry):
+        dla entry wewnątrz getExampleEntries():
+            definiuj load(entry=entry):
                 self.loadfile(entry)
             menu.add_command(label=entry, underline=0, command=load)
-        return menu
+        zwróć menu
 
-    def makeFontMenu(self, master):
+    definiuj makeFontMenu(self, master):
         menu = Menu(master, tearoff=0)
         menu.add_command(label="Decrease", command=self.decrease_size,
-                         accelerator=f"{'Command' if darwin else 'Ctrl'}+-")
+                         accelerator=f"{'Command' jeśli darwin inaczej 'Ctrl'}+-")
         menu.add_command(label="Increase", command=self.increase_size,
-                         accelerator=f"{'Command' if darwin else 'Ctrl'}+=")
+                         accelerator=f"{'Command' jeśli darwin inaczej 'Ctrl'}+=")
         menu.add_separator()
 
-        for size in font_sizes:
-            def resize(size=size):
+        dla size wewnątrz font_sizes:
+            definiuj resize(size=size):
                 self.set_txtsize(size)
             menu.add_command(label=tekst(size), underline=0, command=resize)
-        return menu
+        zwróć menu
 
-    def makeHelpMenu(self, master):
+    definiuj makeHelpMenu(self, master):
         menu = Menu(master, tearoff=0)
 
-        for help_label, help_file in help_entries:
-            def show(help_label=help_label, help_file=help_file):
+        dla help_label, help_file wewnątrz help_entries:
+            definiuj show(help_label=help_label, help_file=help_file):
                 view_text(self.root, help_label, help_file)
             menu.add_command(label=help_label, command=show)
-        return menu
+        zwróć menu
 
-    def refreshCanvas(self):
-        if self.dirty:
+    definiuj refreshCanvas(self):
+        jeśli self.dirty:
             self.screen.clear()
-            self.dirty=False
+            self.dirty=Fałsz
 
-    def loadfile(self, filename):
+    definiuj loadfile(self, filename):
         self.clearCanvas()
-        turtle.TurtleScreen._RUNNING = False
+        turtle.TurtleScreen._RUNNING = Fałsz
         modname = 'turtledemo.' + filename
         __import__(modname)
         self.module = sys.modules[modname]
-        with otwórz(self.module.__file__, encoding='utf-8') as f:
+        przy otwórz(self.module.__file__, encoding='utf-8') jako f:
             chars = f.read()
         self.text.delete("1.0", "end")
         self.text.insert("1.0", chars)
@@ -342,58 +342,58 @@ class DemoWindow(obiekt):
                        "Press start button", "red")
         self.state = READY
 
-    def startDemo(self):
+    definiuj startDemo(self):
         self.refreshCanvas()
-        self.dirty = True
-        turtle.TurtleScreen._RUNNING = True
+        self.dirty = Prawda
+        turtle.TurtleScreen._RUNNING = Prawda
         self.configGUI(DISABLED, NORMAL, DISABLED,
                        "demo running...", "black")
         self.screen.clear()
         self.screen.mode("standard")
         self.state = RUNNING
 
-        try:
+        spróbuj:
             result = self.module.main()
-            if result == "EVENTLOOP":
+            jeśli result == "EVENTLOOP":
                 self.state = EVENTDRIVEN
-            else:
+            inaczej:
                 self.state = DONE
-        except turtle.Terminator:
-            if self.root is None:
-                return
+        wyjąwszy turtle.Terminator:
+            jeśli self.root jest Nic:
+                zwróć
             self.state = DONE
             result = "stopped!"
-        if self.state == DONE:
+        jeśli self.state == DONE:
             self.configGUI(NORMAL, DISABLED, NORMAL,
                            result)
-        elif self.state == EVENTDRIVEN:
-            self.exitflag = True
+        albo_jeśli self.state == EVENTDRIVEN:
+            self.exitflag = Prawda
             self.configGUI(DISABLED, NORMAL, DISABLED,
                            "use mouse/keys or STOP", "red")
 
-    def clearCanvas(self):
+    definiuj clearCanvas(self):
         self.refreshCanvas()
         self.screen._delete("all")
         self.canvas.config(cursor="")
         self.configGUI(NORMAL, DISABLED, DISABLED)
 
-    def stopIt(self):
-        if self.exitflag:
+    definiuj stopIt(self):
+        jeśli self.exitflag:
             self.clearCanvas()
-            self.exitflag = False
+            self.exitflag = Fałsz
             self.configGUI(NORMAL, DISABLED, DISABLED,
                            "STOPPED!", "red")
-        turtle.TurtleScreen._RUNNING = False
+        turtle.TurtleScreen._RUNNING = Fałsz
 
-    def _destroy(self):
-        turtle.TurtleScreen._RUNNING = False
+    definiuj _destroy(self):
+        turtle.TurtleScreen._RUNNING = Fałsz
         self.root.destroy()
-        self.root = None
+        self.root = Nic
 
 
-def main():
+definiuj main():
     demo = DemoWindow()
     demo.root.mainloop()
 
-if __name__ == '__main__':
+jeśli __name__ == '__main__':
     main()

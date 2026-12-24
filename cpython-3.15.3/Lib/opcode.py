@@ -9,31 +9,31 @@ __all__ = ["cmp_op", "stack_effect", "hascompare", "opname", "opmap",
            "HAVE_ARGUMENT", "EXTENDED_ARG", "hasarg", "hasconst", "hasname",
            "hasjump", "hasjrel", "hasjabs", "hasfree", "haslocal", "hasexc"]
 
-import builtins
-import _opcode
-from _opcode import stack_effect
+importuj builtins
+importuj _opcode
+od _opcode importuj stack_effect
 
-from _opcode_metadata import (_specializations, _specialized_opmap, opmap,  # noqa: F401
+od _opcode_metadata importuj (_specializations, _specialized_opmap, opmap,  # noqa: F401
                               HAVE_ARGUMENT, MIN_INSTRUMENTED_OPCODE)  # noqa: F401
 EXTENDED_ARG = opmap['EXTENDED_ARG']
 
-opname = ['<%r>' % (op,) for op in zakres(maksimum(opmap.values()) + 1)]
-for m in (opmap, _specialized_opmap):
-    for op, i in m.items():
+opname = ['<%r>' % (op,) dla op wewnątrz zakres(maksimum(opmap.values()) + 1)]
+dla m wewnątrz (opmap, _specialized_opmap):
+    dla op, i wewnątrz m.items():
         opname[i] = op
 
 cmp_op = ('<', '<=', '==', '!=', '>', '>=')
 
 # These lists are documented as part of the dis module's API
-hasarg = [op for op in opmap.values() if _opcode.has_arg(op)]
-hasconst = [op for op in opmap.values() if _opcode.has_const(op)]
-hasname = [op for op in opmap.values() if _opcode.has_name(op)]
-hasjump = [op for op in opmap.values() if _opcode.has_jump(op)]
+hasarg = [op dla op wewnątrz opmap.values() jeśli _opcode.has_arg(op)]
+hasconst = [op dla op wewnątrz opmap.values() jeśli _opcode.has_const(op)]
+hasname = [op dla op wewnątrz opmap.values() jeśli _opcode.has_name(op)]
+hasjump = [op dla op wewnątrz opmap.values() jeśli _opcode.has_jump(op)]
 hasjrel = hasjump  # for backward compatibility
 hasjabs = []
-hasfree = [op for op in opmap.values() if _opcode.has_free(op)]
-haslocal = [op for op in opmap.values() if _opcode.has_local(op)]
-hasexc = [op for op in opmap.values() if _opcode.has_exc(op)]
+hasfree = [op dla op wewnątrz opmap.values() jeśli _opcode.has_free(op)]
+haslocal = [op dla op wewnątrz opmap.values() jeśli _opcode.has_local(op)]
+hasexc = [op dla op wewnątrz opmap.values() jeśli _opcode.has_exc(op)]
 
 
 _intrinsic_1_descs = _opcode.get_intrinsic1_descs()
@@ -44,7 +44,7 @@ _common_constants = [builtins.BłądWarunku, builtins.BłądNiezaimplementowania
                      builtins.zbiór,
                      # Append-only — must match CONSTANT_* in
                      # Include/internal/pycore_opcode_utils.h.
-                     None, "", True, False, -1]
+                     Nic, "", Prawda, Fałsz, -1]
 _nb_ops = _opcode.get_nb_ops()
 
 hascompare = [opmap["COMPARE_OP"]]
@@ -131,5 +131,5 @@ _cache_format = słownik_stały(
 )
 
 _inline_cache_entries = słownik_stały({
-    name : suma(value.values()) for (name, value) in _cache_format.items()
+    name : suma(value.values()) dla (name, value) wewnątrz _cache_format.items()
 })

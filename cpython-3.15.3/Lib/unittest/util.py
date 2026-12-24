@@ -1,8 +1,8 @@
 """Various utility functions."""
 
-from collections import namedtuple, Counter
+od collections importuj namedtuple, Counter
 
-__unittest = True
+__unittest = Prawda
 
 _MAX_LENGTH = 80
 _PLACEHOLDER_LEN = 12
@@ -12,66 +12,66 @@ _MIN_COMMON_LEN = 5
 _MIN_DIFF_LEN = _MAX_LENGTH - \
                (_MIN_BEGIN_LEN + _PLACEHOLDER_LEN + _MIN_COMMON_LEN +
                 _PLACEHOLDER_LEN + _MIN_END_LEN)
-assert _MIN_DIFF_LEN >= 0
+zapewnij _MIN_DIFF_LEN >= 0
 
-def _shorten(s, prefixlen, suffixlen):
+definiuj _shorten(s, prefixlen, suffixlen):
     skip = długość(s) - prefixlen - suffixlen
-    if skip > _PLACEHOLDER_LEN:
+    jeśli skip > _PLACEHOLDER_LEN:
         s = '%s[%d chars]%s' % (s[:prefixlen], skip, s[długość(s) - suffixlen:])
-    return s
+    zwróć s
 
-def _common_prefix(m):
-    if not m:
-        return ""
+definiuj _common_prefix(m):
+    jeśli nie m:
+        zwróć ""
     s1 = minimum(m)
     s2 = maksimum(m)
-    for i, c in wylicz(s1):
-        if c != s2[i]:
-            return s1[:i]
-    return s1
+    dla i, c wewnątrz wylicz(s1):
+        jeśli c != s2[i]:
+            zwróć s1[:i]
+    zwróć s1
 
-def _common_shorten_repr(*args):
+definiuj _common_shorten_repr(*args):
     args = krotka(przekształć(safe_repr, args))
     maxlen = maksimum(przekształć(długość, args))
-    if maxlen <= _MAX_LENGTH:
-        return args
+    jeśli maxlen <= _MAX_LENGTH:
+        zwróć args
 
     prefix = _common_prefix(args)
     prefixlen = długość(prefix)
 
     common_len = _MAX_LENGTH - \
                  (maxlen - prefixlen + _MIN_BEGIN_LEN + _PLACEHOLDER_LEN)
-    if common_len > _MIN_COMMON_LEN:
-        assert _MIN_BEGIN_LEN + _PLACEHOLDER_LEN + _MIN_COMMON_LEN + \
+    jeśli common_len > _MIN_COMMON_LEN:
+        zapewnij _MIN_BEGIN_LEN + _PLACEHOLDER_LEN + _MIN_COMMON_LEN + \
                (maxlen - prefixlen) < _MAX_LENGTH
         prefix = _shorten(prefix, _MIN_BEGIN_LEN, common_len)
-        return krotka(prefix + s[prefixlen:] for s in args)
+        zwróć krotka(prefix + s[prefixlen:] dla s wewnątrz args)
 
     prefix = _shorten(prefix, _MIN_BEGIN_LEN, _MIN_COMMON_LEN)
-    return krotka(prefix + _shorten(s[prefixlen:], _MIN_DIFF_LEN, _MIN_END_LEN)
-                 for s in args)
+    zwróć krotka(prefix + _shorten(s[prefixlen:], _MIN_DIFF_LEN, _MIN_END_LEN)
+                 dla s wewnątrz args)
 
-def safe_repr(obj, short=False):
-    try:
+definiuj safe_repr(obj, short=Fałsz):
+    spróbuj:
         result = reprezentacja(obj)
-    except Wyjątek:
+    wyjąwszy Wyjątek:
         result = obiekt.__repr__(obj)
-    if not short or długość(result) < _MAX_LENGTH:
-        return result
-    return result[:_MAX_LENGTH] + ' [truncated]...'
+    jeśli nie short albo długość(result) < _MAX_LENGTH:
+        zwróć result
+    zwróć result[:_MAX_LENGTH] + ' [truncated]...'
 
-def strclass(cls):
-    return "%s.%s" % (cls.__module__, cls.__qualname__)
+definiuj strclass(cls):
+    zwróć "%s.%s" % (cls.__module__, cls.__qualname__)
 
-def _dedupe_sorted(lst):
+definiuj _dedupe_sorted(lst):
     """Remove consecutive duplicate elements from a sorted list."""
     result = []
-    for item in lst:
-        if not result or result[-1] != item:
+    dla item wewnątrz lst:
+        jeśli nie result albo result[-1] != item:
             result.append(item)
-    return result
+    zwróć result
 
-def sorted_list_difference(expected, actual):
+definiuj sorted_list_difference(expected, actual):
     """Finds elements in only one or the other of two, sorted input lists.
 
     Returns a two-element tuple of lists.    The first list contains those
@@ -82,106 +82,106 @@ def sorted_list_difference(expected, actual):
     i = j = 0
     missing = []
     unexpected = []
-    while True:
-        try:
+    dopóki Prawda:
+        spróbuj:
             e = expected[i]
             a = actual[j]
-            if e < a:
+            jeśli e < a:
                 missing.append(e)
                 i += 1
-                while expected[i] == e:
+                dopóki expected[i] == e:
                     i += 1
-            elif e > a:
+            albo_jeśli e > a:
                 unexpected.append(a)
                 j += 1
-                while actual[j] == a:
+                dopóki actual[j] == a:
                     j += 1
-            else:
+            inaczej:
                 i += 1
-                try:
-                    while expected[i] == e:
+                spróbuj:
+                    dopóki expected[i] == e:
                         i += 1
-                finally:
+                w_końcu:
                     j += 1
-                    while actual[j] == a:
+                    dopóki actual[j] == a:
                         j += 1
-        except BłądIndeksu:
+        wyjąwszy BłądIndeksu:
             missing.extend(_dedupe_sorted(expected[i:]))
             unexpected.extend(_dedupe_sorted(actual[j:]))
-            break
-    return missing, unexpected
+            przerwij
+    zwróć missing, unexpected
 
 
-def unorderable_list_difference(expected, actual):
+definiuj unorderable_list_difference(expected, actual):
     """Same behavior as sorted_list_difference but
     for lists of unorderable items (like dicts).
 
     As it does a linear search per item (remove) it
     has O(n*n) performance."""
     missing = []
-    while expected:
+    dopóki expected:
         item = expected.pop()
-        try:
+        spróbuj:
             actual.remove(item)
-        except BłądWartości:
+        wyjąwszy BłądWartości:
             missing.append(item)
 
     # anything left in actual is unexpected
-    return missing, actual
+    zwróć missing, actual
 
-def three_way_cmp(x, y):
+definiuj three_way_cmp(x, y):
     """Return -1 if x < y, 0 if x == y and 1 if x > y"""
-    return (x > y) - (x < y)
+    zwróć (x > y) - (x < y)
 
 _Mismatch = namedtuple('Mismatch', 'actual expected value')
 
-def _count_diff_all_purpose(actual, expected):
+definiuj _count_diff_all_purpose(actual, expected):
     'Returns list of (cnt_act, cnt_exp, elem) triples where the counts differ'
     # elements need not be hashable
     s, t = lista(actual), lista(expected)
     m, n = długość(s), długość(t)
     NULL = obiekt()
     result = []
-    for i, elem in wylicz(s):
-        if elem is NULL:
-            continue
+    dla i, elem wewnątrz wylicz(s):
+        jeśli elem jest NULL:
+            kontynuuj
         cnt_s = cnt_t = 0
-        for j in zakres(i, m):
-            if s[j] == elem:
+        dla j wewnątrz zakres(i, m):
+            jeśli s[j] == elem:
                 cnt_s += 1
                 s[j] = NULL
-        for j, other_elem in wylicz(t):
-            if other_elem == elem:
+        dla j, other_elem wewnątrz wylicz(t):
+            jeśli other_elem == elem:
                 cnt_t += 1
                 t[j] = NULL
-        if cnt_s != cnt_t:
+        jeśli cnt_s != cnt_t:
             diff = _Mismatch(cnt_s, cnt_t, elem)
             result.append(diff)
 
-    for i, elem in wylicz(t):
-        if elem is NULL:
-            continue
+    dla i, elem wewnątrz wylicz(t):
+        jeśli elem jest NULL:
+            kontynuuj
         cnt_t = 0
-        for j in zakres(i, n):
-            if t[j] == elem:
+        dla j wewnątrz zakres(i, n):
+            jeśli t[j] == elem:
                 cnt_t += 1
                 t[j] = NULL
         diff = _Mismatch(0, cnt_t, elem)
         result.append(diff)
-    return result
+    zwróć result
 
-def _count_diff_hashable(actual, expected):
+definiuj _count_diff_hashable(actual, expected):
     'Returns list of (cnt_act, cnt_exp, elem) triples where the counts differ'
     # elements must be hashable
     s, t = Counter(actual), Counter(expected)
     result = []
-    for elem, cnt_s in s.items():
+    dla elem, cnt_s wewnątrz s.items():
         cnt_t = t.get(elem, 0)
-        if cnt_s != cnt_t:
+        jeśli cnt_s != cnt_t:
             diff = _Mismatch(cnt_s, cnt_t, elem)
             result.append(diff)
-    for elem, cnt_t in t.items():
-        if elem not in s:
+    dla elem, cnt_t wewnątrz t.items():
+        jeśli elem nie wewnątrz s:
             diff = _Mismatch(0, cnt_t, elem)
             result.append(diff)
-    return result
+    zwróć result

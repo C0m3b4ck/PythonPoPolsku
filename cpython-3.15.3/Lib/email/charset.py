@@ -9,14 +9,14 @@ __all__ = [
     'add_codec',
     ]
 
-import codecs
-from functools import partial
+importuj codecs
+od functools importuj partial
 
-import email.base64mime
-import email.quoprimime
+importuj email.base64mime
+importuj email.quoprimime
 
-from email import errors
-from email.encoders import encode_7or8bit
+od email importuj errors
+od email.encoders importuj encode_7or8bit
 
 
 # Flags for types of header encodings
@@ -35,30 +35,30 @@ EMPTYSTRING = ''
 # Defaults
 CHARSETS = {
     # input        header enc  body enc output conv
-    'iso-8859-1':  (QP,        QP,      None),
-    'iso-8859-2':  (QP,        QP,      None),
-    'iso-8859-3':  (QP,        QP,      None),
-    'iso-8859-4':  (QP,        QP,      None),
+    'iso-8859-1':  (QP,        QP,      Nic),
+    'iso-8859-2':  (QP,        QP,      Nic),
+    'iso-8859-3':  (QP,        QP,      Nic),
+    'iso-8859-4':  (QP,        QP,      Nic),
     # iso-8859-5 is Cyrillic, and not especially used
     # iso-8859-6 is Arabic, also not particularly used
     # iso-8859-7 is Greek, QP will not make it readable
     # iso-8859-8 is Hebrew, QP will not make it readable
-    'iso-8859-9':  (QP,        QP,      None),
-    'iso-8859-10': (QP,        QP,      None),
+    'iso-8859-9':  (QP,        QP,      Nic),
+    'iso-8859-10': (QP,        QP,      Nic),
     # iso-8859-11 is Thai, QP will not make it readable
-    'iso-8859-13': (QP,        QP,      None),
-    'iso-8859-14': (QP,        QP,      None),
-    'iso-8859-15': (QP,        QP,      None),
-    'iso-8859-16': (QP,        QP,      None),
-    'windows-1252':(QP,        QP,      None),
-    'viscii':      (QP,        QP,      None),
-    'us-ascii':    (None,      None,    None),
-    'big5':        (BASE64,    BASE64,  None),
-    'gb2312':      (BASE64,    BASE64,  None),
-    'euc-jp':      (BASE64,    None,    'iso-2022-jp'),
-    'shift_jis':   (BASE64,    None,    'iso-2022-jp'),
-    'iso-2022-jp': (BASE64,    None,    None),
-    'koi8-r':      (BASE64,    BASE64,  None),
+    'iso-8859-13': (QP,        QP,      Nic),
+    'iso-8859-14': (QP,        QP,      Nic),
+    'iso-8859-15': (QP,        QP,      Nic),
+    'iso-8859-16': (QP,        QP,      Nic),
+    'windows-1252':(QP,        QP,      Nic),
+    'viscii':      (QP,        QP,      Nic),
+    'us-ascii':    (Nic,      Nic,    Nic),
+    'big5':        (BASE64,    BASE64,  Nic),
+    'gb2312':      (BASE64,    BASE64,  Nic),
+    'euc-jp':      (BASE64,    Nic,    'iso-2022-jp'),
+    'shift_jis':   (BASE64,    Nic,    'iso-2022-jp'),
+    'iso-2022-jp': (BASE64,    Nic,    Nic),
+    'koi8-r':      (BASE64,    BASE64,  Nic),
     }
 
 # Map Python codec names to their corresponding MIME/IANA names.
@@ -131,12 +131,12 @@ CODEC_MAP = {
     # Hack: We don't want *any* conversion for stuff marked us-ascii, as all
     # sorts of garbage might be sent to us in the guise of 7-bit us-ascii.
     # Let that stuff pass through without conversion to/from Unicode.
-    'us-ascii':    None,
+    'us-ascii':    Nic,
     }
 
 
 # Convenience functions for extending the above mappings
-def add_charset(charset, header_enc=None, body_enc=None, output_charset=None):
+definiuj add_charset(charset, header_enc=Nic, body_enc=Nic, output_charset=Nic):
     """Add character set properties to the global registry.
 
     charset is the input character set, and must be the canonical name of a
@@ -159,12 +159,12 @@ def add_charset(charset, header_enc=None, body_enc=None, output_charset=None):
     to add codecs the module does not know about.  See the codecs module's
     documentation for more information.
     """
-    if body_enc == SHORTEST:
-        raise BłądWartości('SHORTEST niedozwolony dla body_enc')
+    jeśli body_enc == SHORTEST:
+        podnieś BłądWartości('SHORTEST niedozwolony dla body_enc')
     CHARSETS[charset] = (header_enc, body_enc, output_charset)
 
 
-def add_alias(alias, canonical):
+definiuj add_alias(alias, canonical):
     """Add a character set alias.
 
     alias is the alias name, e.g. latin-1
@@ -173,7 +173,7 @@ def add_alias(alias, canonical):
     ALIASES[alias] = canonical
 
 
-def add_codec(charset, codecname):
+definiuj add_codec(charset, codecname):
     """Add a codec that map characters in the given charset to/from Unicode.
 
     charset is the canonical name of a character set.  codecname is the name
@@ -185,14 +185,14 @@ def add_codec(charset, codecname):
 
 # Convenience function for encoding strings, taking into account
 # that they might be unknown-8bit (ie: have surrogate-escaped bytes)
-def _encode(string, codec):
-    if codec == UNKNOWN8BIT:
-        return string.encode('ascii', 'surrogateescape')
-    else:
-        return string.encode(codec)
+definiuj _encode(string, codec):
+    jeśli codec == UNKNOWN8BIT:
+        zwróć string.encode('ascii', 'surrogateescape')
+    inaczej:
+        zwróć string.encode(codec)
 
 
-class Charset:
+klasa Charset:
     """Map character sets to their email properties.
 
     This class provides information about the requirements imposed on email
@@ -236,38 +236,38 @@ class Charset:
                   to the output_charset.  If no conversion codec is necessary,
                   this attribute will have the same value as the input_codec.
     """
-    def __init__(self, input_charset=DEFAULT_CHARSET):
+    definiuj __init__(self, input_charset=DEFAULT_CHARSET):
         # RFC 2046, $4.1.2 says charsets are not case sensitive.  We coerce to
         # str because its .lower() is locale insensitive.  If the argument
         # is already a str, we leave it at that, but ensure that the
         # charset is ASCII, as the standard (RFC XXX) requires.
-        try:
-            if jest_instancją(input_charset, tekst):
+        spróbuj:
+            jeśli jest_instancją(input_charset, tekst):
                 input_charset.encode('ascii')
-            else:
+            inaczej:
                 input_charset = tekst(input_charset, 'ascii')
-        except BłądUnicode:
-            raise errors.CharsetError(input_charset)
+        wyjąwszy BłądUnicode:
+            podnieś errors.CharsetError(input_charset)
         input_charset = input_charset.lower()
         # Set the input charset after filtering through the aliases
         # For backward compatibility, try ALIASES first to let the user
         # override it.
-        if input_charset in ALIASES:
+        jeśli input_charset wewnątrz ALIASES:
             input_charset = ALIASES[input_charset]
-        else:
-            try:
+        inaczej:
+            spróbuj:
                 input_codec = codecs.lookup(input_charset).name
-            except BłądWyszukiwania:
-                pass
-            else:
+            wyjąwszy BłądWyszukiwania:
+                pomiń
+            inaczej:
                 input_charset = ALIASES.get(input_codec, input_codec)
         self.input_charset = input_charset
         # We can try to guess which encoding and conversion to use by the
         # charset_map dictionary.  Try that first, but let the user override
         # it.
         henc, benc, conv = CHARSETS.get(self.input_charset,
-                                        (SHORTEST, BASE64, None))
-        if not conv:
+                                        (SHORTEST, BASE64, Nic))
+        jeśli nie conv:
             conv = self.input_charset
         # Set the attributes, allowing the arguments to override the default.
         self.header_encoding = henc
@@ -280,13 +280,13 @@ class Charset:
         self.output_codec = CODEC_MAP.get(self.output_charset,
                                           self.output_charset)
 
-    def __repr__(self):
-        return self.input_charset.lower()
+    definiuj __repr__(self):
+        zwróć self.input_charset.lower()
 
-    def __eq__(self, other):
-        return tekst(self) == tekst(other).lower()
+    definiuj __eq__(self, other):
+        zwróć tekst(self) == tekst(other).lower()
 
-    def get_body_encoding(self):
+    definiuj get_body_encoding(self):
         """Return the content-transfer-encoding used for body encoding.
 
         This is either the string 'quoted-printable' or 'base64' depending on
@@ -299,23 +299,23 @@ class Charset:
         Returns "base64" if self.body_encoding is BASE64.
         Returns conversion function otherwise.
         """
-        assert self.body_encoding != SHORTEST
-        if self.body_encoding == QP:
-            return 'quoted-printable'
-        elif self.body_encoding == BASE64:
-            return 'base64'
-        else:
-            return encode_7or8bit
+        zapewnij self.body_encoding != SHORTEST
+        jeśli self.body_encoding == QP:
+            zwróć 'quoted-printable'
+        albo_jeśli self.body_encoding == BASE64:
+            zwróć 'base64'
+        inaczej:
+            zwróć encode_7or8bit
 
-    def get_output_charset(self):
+    definiuj get_output_charset(self):
         """Return the output character set.
 
         This is self.output_charset if that is not None, otherwise it is
         self.input_charset.
         """
-        return self.output_charset or self.input_charset
+        zwróć self.output_charset albo self.input_charset
 
-    def header_encode(self, string):
+    definiuj header_encode(self, string):
         """Header-encode a string by converting it first to bytes.
 
         The type of encoding (base64 or quoted-printable) will be based on
@@ -326,15 +326,15 @@ class Charset:
             output codec.
         :return: The encoded string, with RFC 2047 chrome.
         """
-        codec = self.output_codec or 'us-ascii'
+        codec = self.output_codec albo 'us-ascii'
         header_bytes = _encode(string, codec)
         # 7bit/8bit encodings return the string unchanged (modulo conversions)
         encoder_module = self._get_encoder(header_bytes)
-        if encoder_module is None:
-            return string
-        return encoder_module.header_encode(header_bytes, codec)
+        jeśli encoder_module jest Nic:
+            zwróć string
+        zwróć encoder_module.header_encode(header_bytes, codec)
 
-    def header_encode_lines(self, string, maxlengths):
+    definiuj header_encode_lines(self, string, maxlengths):
         """Header-encode a string by converting it first to bytes.
 
         This is similar to `header_encode()` except that the string is fit
@@ -352,7 +352,7 @@ class Charset:
         :return: Lines of encoded strings, each with RFC 2047 chrome.
         """
         # See which encoding we should use.
-        codec = self.output_codec or 'us-ascii'
+        codec = self.output_codec albo 'us-ascii'
         header_bytes = _encode(string, codec)
         encoder_module = self._get_encoder(header_bytes)
         encoder = partial(encoder_module.header_encode, charset=codec)
@@ -374,17 +374,17 @@ class Charset:
         lines = []
         current_line = []
         maxlen = następny(maxlengths) - extra
-        for character in string:
+        dla character wewnątrz string:
             current_line.append(character)
             this_line = EMPTYSTRING.join(current_line)
             length = encoder_module.header_length(_encode(this_line, charset))
-            if length > maxlen:
+            jeśli length > maxlen:
                 # This last character doesn't fit so pop it off.
                 current_line.pop()
                 # Does nothing fit on the first line?
-                if not lines and not current_line:
-                    lines.append(None)
-                else:
+                jeśli nie lines oraz nie current_line:
+                    lines.append(Nic)
+                inaczej:
                     joined_line = EMPTYSTRING.join(current_line)
                     header_bytes = _encode(joined_line, codec)
                     lines.append(encoder(header_bytes))
@@ -393,24 +393,24 @@ class Charset:
         joined_line = EMPTYSTRING.join(current_line)
         header_bytes = _encode(joined_line, codec)
         lines.append(encoder(header_bytes))
-        return lines
+        zwróć lines
 
-    def _get_encoder(self, header_bytes):
-        if self.header_encoding == BASE64:
-            return email.base64mime
-        elif self.header_encoding == QP:
-            return email.quoprimime
-        elif self.header_encoding == SHORTEST:
+    definiuj _get_encoder(self, header_bytes):
+        jeśli self.header_encoding == BASE64:
+            zwróć email.base64mime
+        albo_jeśli self.header_encoding == QP:
+            zwróć email.quoprimime
+        albo_jeśli self.header_encoding == SHORTEST:
             len64 = email.base64mime.header_length(header_bytes)
             lenqp = email.quoprimime.header_length(header_bytes)
-            if len64 < lenqp:
-                return email.base64mime
-            else:
-                return email.quoprimime
-        else:
-            return None
+            jeśli len64 < lenqp:
+                zwróć email.base64mime
+            inaczej:
+                zwróć email.quoprimime
+        inaczej:
+            zwróć Nic
 
-    def body_encode(self, string):
+    definiuj body_encode(self, string):
         """Body-encode a string by converting it first to bytes.
 
         The type of encoding (base64 or quoted-printable) will be based on
@@ -419,24 +419,24 @@ class Charset:
         string using the ascii codec produces the correct string version
         of the content.
         """
-        if not string:
-            return string
-        if self.body_encoding is BASE64:
-            if jest_instancją(string, tekst):
+        jeśli nie string:
+            zwróć string
+        jeśli self.body_encoding jest BASE64:
+            jeśli jest_instancją(string, tekst):
                 string = string.encode(self.output_charset)
-            return email.base64mime.body_encode(string)
-        elif self.body_encoding is QP:
+            zwróć email.base64mime.body_encode(string)
+        albo_jeśli self.body_encoding jest QP:
             # quopromime.body_encode takes a string, but operates on it as if
             # it were a list of byte codes.  For a (minimal) history on why
             # this is so, see changeset 0cf700464177.  To correctly encode a
             # character set, then, we must turn it into pseudo bytes via the
             # latin1 charset, which will encode any byte as a single code point
             # between 0 and 255, which is what body_encode is expecting.
-            if jest_instancją(string, tekst):
+            jeśli jest_instancją(string, tekst):
                 string = string.encode(self.output_charset)
             string = string.decode('latin1')
-            return email.quoprimime.body_encode(string)
-        else:
-            if jest_instancją(string, tekst):
+            zwróć email.quoprimime.body_encode(string)
+        inaczej:
+            jeśli jest_instancją(string, tekst):
                 string = string.encode(self.output_charset).decode('ascii')
-            return string
+            zwróć string

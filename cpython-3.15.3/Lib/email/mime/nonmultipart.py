@@ -6,16 +6,16 @@
 
 __all__ = ['MIMENonMultipart']
 
-from email import errors
-from email.mime.base import MIMEBase
+od email importuj errors
+od email.mime.base importuj MIMEBase
 
 
-class MIMENonMultipart(MIMEBase):
+klasa MIMENonMultipart(MIMEBase):
     """Base class for MIME non-multipart type messages."""
 
-    def attach(self, payload):
+    definiuj attach(self, payload):
         # The public API prohibits attaching multiple subparts to MIMEBase
         # derived subtypes since none of them are, by definition, of content
         # type multipart/*
-        raise errors.MultipartConversionError(
+        podnieś errors.MultipartConversionError(
             'Nie można dołączyć dodatkowych podczęści do non-multipart/*')

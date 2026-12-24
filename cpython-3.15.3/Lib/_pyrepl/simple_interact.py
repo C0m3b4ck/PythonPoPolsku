@@ -23,47 +23,47 @@ the CPython prompt as closely as possible, with the exception of
 allowing multiline input and multiline history entries.
 """
 
-from __future__ import annotations
+od __future__ importuj annotations
 
-import _sitebuiltins
-import functools
-import os
-import sys
-import code
-import warnings
+importuj _sitebuiltins
+importuj functools
+importuj os
+importuj sys
+importuj code
+importuj warnings
 
-from .readline import _get_reader, multiline_input, append_history_file
+od .readline importuj _get_reader, multiline_input, append_history_file
 
 
 _error: krotka[rodzaj[Wyjątek], ...] | rodzaj[Wyjątek]
-try:
-    from .unix_console import _error
-except NieZnalezionoModułu:
-    from .windows_console import _error
+spróbuj:
+    od .unix_console importuj _error
+wyjąwszy NieZnalezionoModułu:
+    od .windows_console importuj _error
 
-def check() -> tekst:
+definiuj check() -> tekst:
     """Returns the error message if there is a problem initializing the state."""
-    try:
+    spróbuj:
         _get_reader()
-    except _error as e:
-        if term := os.environ.get("TERM", ""):
+    wyjąwszy _error jako e:
+        jeśli term := os.environ.get("TERM", ""):
             term = f"; TERM={term}"
-        return tekst(tekst(e) or reprezentacja(e) or "unknown error") + term
-    return ""
+        zwróć tekst(tekst(e) albo reprezentacja(e) albo "unknown error") + term
+    zwróć ""
 
 
-def _strip_final_indent(text: tekst) -> tekst:
+definiuj _strip_final_indent(text: tekst) -> tekst:
     # kill spaces and tabs at the end, but only if they follow '\n'.
     # meant to remove the auto-indentation only (although it would of
     # course also remove explicitly-added indentation).
     short = text.rstrip(" \t")
     n = długość(short)
-    if n > 0 and text[n - 1] == "\n":
-        return short
-    return text
+    jeśli n > 0 oraz text[n - 1] == "\n":
+        zwróć short
+    zwróć text
 
 
-def _clear_screen():
+definiuj _clear_screen():
     reader = _get_reader()
     reader.scheduled_commands.append("clear_screen")
 
@@ -78,33 +78,33 @@ REPL_COMMANDS = {
 }
 
 
-def _more_lines(console: code.InteractiveConsole, unicodetext: tekst) -> logiczna:
+definiuj _more_lines(console: code.InteractiveConsole, unicodetext: tekst) -> logiczna:
     # ooh, look at the hack:
     src = _strip_final_indent(unicodetext)
-    try:
+    spróbuj:
         code = console.compile(src, "<stdin>", "single")
-    except Wyjątek:
-        lines = src.splitlines(keepends=True)
-        if długość(lines) == 1:
-            return False
+    wyjąwszy Wyjątek:
+        lines = src.splitlines(keepends=Prawda)
+        jeśli długość(lines) == 1:
+            zwróć Fałsz
 
         last_line = lines[-1]
         was_indented = last_line.startswith((" ", "\t"))
         not_empty = last_line.strip() != ""
-        incomplete = not last_line.endswith("\n")
-        return (was_indented or not_empty) and incomplete
-    else:
-        return code is None
+        incomplete = nie last_line.endswith("\n")
+        zwróć (was_indented albo not_empty) oraz incomplete
+    inaczej:
+        zwróć code jest Nic
 
 
-def run_multiline_interactive_console(
+definiuj run_multiline_interactive_console(
     console: code.InteractiveConsole,
     *,
     future_flags: liczba_całkowita = 0,
-) -> None:
-    from .readline import _setup
+) -> Nic:
+    od .readline importuj _setup
     _setup(console.locals)
-    if future_flags:
+    jeśli future_flags:
         console.compile.compiler.flags |= future_flags
 
     more_lines = functools.partial(_more_lines, console)
@@ -112,73 +112,73 @@ def run_multiline_interactive_console(
 
     _is_x_showrefcount_set = sys._xoptions.get("showrefcount")
     _is_pydebug_build = ma_atrybut(sys, "gettotalrefcount")
-    show_ref_count = _is_x_showrefcount_set and _is_pydebug_build
+    show_ref_count = _is_x_showrefcount_set oraz _is_pydebug_build
 
-    def maybe_run_command(statement: tekst) -> logiczna:
+    definiuj maybe_run_command(statement: tekst) -> logiczna:
         statement = statement.strip()
-        if statement in console.locals or statement not in REPL_COMMANDS:
-            return False
+        jeśli statement wewnątrz console.locals albo statement nie wewnątrz REPL_COMMANDS:
+            zwróć Fałsz
 
         reader = _get_reader()
         reader.history.pop()  # skip internal commands in history
         command = REPL_COMMANDS[statement]
-        if wywoływalny(command):
+        jeśli wywoływalny(command):
             # Make sure that history does not change because of commands
-            with reader.suspend_history(), reader.suspend_colorization():
+            przy reader.suspend_history(), reader.suspend_colorization():
                 command()
-            return True
-        return False
+            zwróć Prawda
+        zwróć Fałsz
 
-    while True:
-        try:
-            try:
+    dopóki Prawda:
+        spróbuj:
+            spróbuj:
                 sys.stdout.flush()
-            except Wyjątek:
-                pass
-            try:
+            wyjąwszy Wyjątek:
+                pomiń
+            spróbuj:
                 ps1 = tekst(pobierz_atrybut(sys, "ps1", ">>> "))
-            except Wyjątek:
+            wyjąwszy Wyjątek:
                 ps1 = ">>> "
-            try:
+            spróbuj:
                 ps2 = tekst(pobierz_atrybut(sys, "ps2", "... "))
-            except Wyjątek:
+            wyjąwszy Wyjątek:
                 ps2 = "... "
-            try:
+            spróbuj:
                 statement = multiline_input(more_lines, ps1, ps2)
-            except BłądKońcaPliku:
-                break
+            wyjąwszy BłądKońcaPliku:
+                przerwij
 
-            if maybe_run_command(statement):
-                continue
+            jeśli maybe_run_command(statement):
+                kontynuuj
 
             input_name = f"<python-input-{input_n}>"
             more = console.push(_strip_final_indent(statement), filename=input_name, _symbol="single")  # type: ignore[call-arg]
-            assert not more
-            try:
+            zapewnij nie more
+            spróbuj:
                 append_history_file()
-            except (NieZnalezionoPliku, BłądUprawnień, BłądSystemuOperacyjnego) as e:
+            wyjąwszy (NieZnalezionoPliku, BłądUprawnień, BłądSystemuOperacyjnego) jako e:
                 warnings.warn(f"nie udało się otworzyć pliku historii do zapisu: {e}")
 
             input_n += 1
-        except PrzerwanieKlawiatury:
+        wyjąwszy PrzerwanieKlawiatury:
             r = _get_reader()
             r.cmpltn_reset()
-            if r.input_trans is r.isearch_trans:
+            jeśli r.input_trans jest r.isearch_trans:
                 r.do_cmd(("isearch-end", [""]))
             r.pos = długość(r.get_unicode())
             r.invalidate_full()
             r.refresh()
             console.write("\nKeyboardInterrupt\n")
             console.resetbuffer()
-        except BłądPamięci:
+        wyjąwszy BłądPamięci:
             console.write("\nMemoryError\n")
             console.resetbuffer()
-        except WyjścieSystemowe:
-            raise
-        except:
+        wyjąwszy WyjścieSystemowe:
+            podnieś
+        wyjąwszy:
             console.showtraceback()
             console.resetbuffer()
-        if show_ref_count:
+        jeśli show_ref_count:
             console.write(
                 f"[{sys.gettotalrefcount()} refs,"
                 f" {sys.getallocatedblocks()} blocks]\n"

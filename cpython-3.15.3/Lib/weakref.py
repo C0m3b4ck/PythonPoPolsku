@@ -9,7 +9,7 @@ https://peps.python.org/pep-0205/
 # they are called this instead of "ref" to avoid name collisions with
 # the module-global ref() function imported from _weakref.
 
-from _weakref import (
+od _weakref importuj (
      getweakrefcount,
      getweakrefs,
      ref,
@@ -19,11 +19,11 @@ from _weakref import (
      ReferenceType,
      _remove_dead_weakref)
 
-from _weakrefset import WeakSet
+od _weakrefset importuj WeakSet
 
-import _collections_abc  # Import after _weakref to avoid circular import.
-import sys
-import itertools
+importuj _collections_abc  # Import after _weakref to avoid circular import.
+importuj sys
+importuj itertools
 
 ProxyTypes = (ProxyType, CallableProxyType)
 
@@ -35,7 +35,7 @@ __all__ = ["ref", "proxy", "getweakrefcount", "getweakrefs",
 
 _collections_abc.MutableSet.register(WeakSet)
 
-class WeakMethod(ref):
+klasa WeakMethod(ref):
     """
     A custom `weakref.ref` subclass which simulates a weak reference to
     a bound method, working around the lifetime problem of bound methods.
@@ -43,53 +43,53 @@ class WeakMethod(ref):
 
     __slots__ = "_func_ref", "_meth_type", "_alive", "__weakref__"
 
-    def __new__(cls, meth, callback=None):
-        try:
+    definiuj __new__(cls, meth, callback=Nic):
+        spróbuj:
             obj = meth.__self__
             func = meth.__func__
-        except BłądAtrybutu:
-            raise BłądTypu("argument powinien być powiązaną metodą, nie {}"
-                            .format(rodzaj(meth))) from None
-        def _cb(arg):
+        wyjąwszy BłądAtrybutu:
+            podnieś BłądTypu("argument powinien być powiązaną metodą, nie {}"
+                            .format(rodzaj(meth))) od Nic
+        definiuj _cb(arg):
             # The self-weakref trick is needed to avoid creating a reference
             # cycle.
             self = self_wr()
-            if self._alive:
-                self._alive = False
-                if callback is not None:
+            jeśli self._alive:
+                self._alive = Fałsz
+                jeśli callback jest nie Nic:
                     callback(self)
         self = ref.__new__(cls, obj, _cb)
         self._func_ref = ref(func, _cb)
         self._meth_type = rodzaj(meth)
-        self._alive = True
+        self._alive = Prawda
         self_wr = ref(self)
-        return self
+        zwróć self
 
-    def __call__(self):
+    definiuj __call__(self):
         obj = nadklasa().__call__()
         func = self._func_ref()
-        if obj is None or func is None:
-            return None
-        return self._meth_type(func, obj)
+        jeśli obj jest Nic albo func jest Nic:
+            zwróć Nic
+        zwróć self._meth_type(func, obj)
 
-    def __eq__(self, other):
-        if jest_instancją(other, WeakMethod):
-            if not self._alive or not other._alive:
-                return self is other
-            return ref.__eq__(self, other) and self._func_ref == other._func_ref
-        return Niezaimplementowane
+    definiuj __eq__(self, other):
+        jeśli jest_instancją(other, WeakMethod):
+            jeśli nie self._alive albo nie other._alive:
+                zwróć self jest other
+            zwróć ref.__eq__(self, other) oraz self._func_ref == other._func_ref
+        zwróć Niezaimplementowane
 
-    def __ne__(self, other):
-        if jest_instancją(other, WeakMethod):
-            if not self._alive or not other._alive:
-                return self is not other
-            return ref.__ne__(self, other) or self._func_ref != other._func_ref
-        return Niezaimplementowane
+    definiuj __ne__(self, other):
+        jeśli jest_instancją(other, WeakMethod):
+            jeśli nie self._alive albo nie other._alive:
+                zwróć self jest nie other
+            zwróć ref.__ne__(self, other) albo self._func_ref != other._func_ref
+        zwróć Niezaimplementowane
 
     __hash__ = ref.__hash__
 
 
-class WeakValueDictionary(_collections_abc.MutableMapping):
+klasa WeakValueDictionary(_collections_abc.MutableMapping):
     """Mapping class that references values weakly.
 
     Entries in the dictionary will be discarded when no strong
@@ -101,10 +101,10 @@ class WeakValueDictionary(_collections_abc.MutableMapping):
     # objects are unwrapped on the way out, and we always wrap on the
     # way in).
 
-    def __init__(self, other=(), /, **kw):
-        def remove(wr, selfref=ref(self), _atomic_removal=_remove_dead_weakref):
+    definiuj __init__(self, other=(), /, **kw):
+        definiuj remove(wr, selfref=ref(self), _atomic_removal=_remove_dead_weakref):
             self = selfref()
-            if self is not None:
+            jeśli self jest nie Nic:
                 # Atomic removal is necessary since this function
                 # can be called asynchronously by the GC
                 _atomic_removal(self.data, wr.key)
@@ -112,78 +112,78 @@ class WeakValueDictionary(_collections_abc.MutableMapping):
         self.data = {}
         self.update(other, **kw)
 
-    def __getitem__(self, key):
+    definiuj __getitem__(self, key):
         o = self.data[key]()
-        if o is None:
-            raise BłądKlucza(key)
-        else:
-            return o
+        jeśli o jest Nic:
+            podnieś BłądKlucza(key)
+        inaczej:
+            zwróć o
 
-    def __delitem__(self, key):
-        del self.data[key]
+    definiuj __delitem__(self, key):
+        usuń self.data[key]
 
-    def __len__(self):
-        return długość(self.data)
+    definiuj __len__(self):
+        zwróć długość(self.data)
 
-    def __contains__(self, key):
-        try:
+    definiuj __contains__(self, key):
+        spróbuj:
             o = self.data[key]()
-        except BłądKlucza:
-            return False
-        return o is not None
+        wyjąwszy BłądKlucza:
+            zwróć Fałsz
+        zwróć o jest nie Nic
 
-    def __repr__(self):
-        return "<%s at %#x>" % (self.__class__.__name__, identyfikator(self))
+    definiuj __repr__(self):
+        zwróć "<%s at %#x>" % (self.__class__.__name__, identyfikator(self))
 
-    def __setitem__(self, key, value):
+    definiuj __setitem__(self, key, value):
         self.data[key] = KeyedRef(value, self._remove, key)
 
-    def copy(self):
+    definiuj copy(self):
         new = WeakValueDictionary()
-        for key, wr in self.data.copy().items():
+        dla key, wr wewnątrz self.data.copy().items():
             o = wr()
-            if o is not None:
+            jeśli o jest nie Nic:
                 new[key] = o
-        return new
+        zwróć new
 
     __copy__ = copy
 
-    def __deepcopy__(self, memo):
-        from copy import deepcopy
+    definiuj __deepcopy__(self, memo):
+        od copy importuj deepcopy
         new = self.__class__()
-        for key, wr in self.data.copy().items():
+        dla key, wr wewnątrz self.data.copy().items():
             o = wr()
-            if o is not None:
+            jeśli o jest nie Nic:
                 new[deepcopy(key, memo)] = o
-        return new
+        zwróć new
 
-    def get(self, key, default=None):
-        try:
+    definiuj get(self, key, default=Nic):
+        spróbuj:
             wr = self.data[key]
-        except BłądKlucza:
-            return default
-        else:
+        wyjąwszy BłądKlucza:
+            zwróć default
+        inaczej:
             o = wr()
-            if o is None:
+            jeśli o jest Nic:
                 # This should only happen
-                return default
-            else:
-                return o
+                zwróć default
+            inaczej:
+                zwróć o
 
-    def items(self):
-        for k, wr in self.data.copy().items():
+    definiuj items(self):
+        dla k, wr wewnątrz self.data.copy().items():
             v = wr()
-            if v is not None:
-                yield k, v
+            jeśli v jest nie Nic:
+                wydaj k, v
 
-    def keys(self):
-        for k, wr in self.data.copy().items():
-            if wr() is not None:
-                yield k
+    definiuj keys(self):
+        dla k, wr wewnątrz self.data.copy().items():
+            jeśli wr() jest nie Nic:
+                wydaj k
 
     __iter__ = keys
 
-    def itervaluerefs(self):
+    definiuj itervaluerefs(self):
         """Return an iterator that yields the weak references to the values.
 
         The references are not guaranteed to be 'live' at the time
@@ -193,56 +193,56 @@ class WeakValueDictionary(_collections_abc.MutableMapping):
         keep the values around longer than needed.
 
         """
-        yield from self.data.copy().values()
+        wydaj od self.data.copy().values()
 
-    def values(self):
-        for wr in self.data.copy().values():
+    definiuj values(self):
+        dla wr wewnątrz self.data.copy().values():
             obj = wr()
-            if obj is not None:
-                yield obj
+            jeśli obj jest nie Nic:
+                wydaj obj
 
-    def popitem(self):
-        while True:
+    definiuj popitem(self):
+        dopóki Prawda:
             key, wr = self.data.popitem()
             o = wr()
-            if o is not None:
-                return key, o
+            jeśli o jest nie Nic:
+                zwróć key, o
 
-    def pop(self, key, *args):
-        try:
+    definiuj pop(self, key, *args):
+        spróbuj:
             o = self.data.pop(key)()
-        except BłądKlucza:
-            o = None
-        if o is None:
-            if args:
-                return args[0]
-            else:
-                raise BłądKlucza(key)
-        else:
-            return o
+        wyjąwszy BłądKlucza:
+            o = Nic
+        jeśli o jest Nic:
+            jeśli args:
+                zwróć args[0]
+            inaczej:
+                podnieś BłądKlucza(key)
+        inaczej:
+            zwróć o
 
-    def setdefault(self, key, default=None):
-        try:
+    definiuj setdefault(self, key, default=Nic):
+        spróbuj:
             o = self.data[key]()
-        except BłądKlucza:
-            o = None
-        if o is None:
+        wyjąwszy BłądKlucza:
+            o = Nic
+        jeśli o jest Nic:
             self.data[key] = KeyedRef(default, self._remove, key)
-            return default
-        else:
-            return o
+            zwróć default
+        inaczej:
+            zwróć o
 
-    def update(self, other=None, /, **kwargs):
+    definiuj update(self, other=Nic, /, **kwargs):
         d = self.data
-        if other is not None:
-            if not ma_atrybut(other, "items"):
+        jeśli other jest nie Nic:
+            jeśli nie ma_atrybut(other, "items"):
                 other = słownik(other)
-            for key, o in other.items():
+            dla key, o wewnątrz other.items():
                 d[key] = KeyedRef(o, self._remove, key)
-        for key, o in kwargs.items():
+        dla key, o wewnątrz kwargs.items():
             d[key] = KeyedRef(o, self._remove, key)
 
-    def valuerefs(self):
+    definiuj valuerefs(self):
         """Return a list of weak references to the values.
 
         The references are not guaranteed to be 'live' at the time
@@ -252,29 +252,29 @@ class WeakValueDictionary(_collections_abc.MutableMapping):
         keep the values around longer than needed.
 
         """
-        return lista(self.data.copy().values())
+        zwróć lista(self.data.copy().values())
 
-    def __ior__(self, other):
+    definiuj __ior__(self, other):
         self.update(other)
-        return self
+        zwróć self
 
-    def __or__(self, other):
-        if jest_instancją(other, _collections_abc.Mapping):
+    definiuj __or__(self, other):
+        jeśli jest_instancją(other, _collections_abc.Mapping):
             c = self.copy()
             c.update(other)
-            return c
-        return Niezaimplementowane
+            zwróć c
+        zwróć Niezaimplementowane
 
-    def __ror__(self, other):
-        if jest_instancją(other, _collections_abc.Mapping):
+    definiuj __ror__(self, other):
+        jeśli jest_instancją(other, _collections_abc.Mapping):
             c = self.__class__()
             c.update(other)
             c.update(self)
-            return c
-        return Niezaimplementowane
+            zwróć c
+        zwróć Niezaimplementowane
 
 
-class KeyedRef(ref):
+klasa KeyedRef(ref):
     """Specialized reference that includes a key corresponding to the value.
 
     This is used in the WeakValueDictionary to avoid having to create
@@ -286,16 +286,16 @@ class KeyedRef(ref):
 
     __slots__ = "key",
 
-    def __new__(type, ob, callback, key):
+    definiuj __new__(type, ob, callback, key):
         self = ref.__new__(type, ob, callback)
         self.key = key
-        return self
+        zwróć self
 
-    def __init__(self, ob, callback, key):
+    definiuj __init__(self, ob, callback, key):
         nadklasa().__init__(ob, callback)
 
 
-class WeakKeyDictionary(_collections_abc.MutableMapping):
+klasa WeakKeyDictionary(_collections_abc.MutableMapping):
     """ Mapping class that references keys weakly.
 
     Entries in the dictionary will be discarded when there is no
@@ -306,83 +306,83 @@ class WeakKeyDictionary(_collections_abc.MutableMapping):
     accesses.
     """
 
-    def __init__(self, dict=None):
+    definiuj __init__(self, dict=Nic):
         self.data = {}
-        def remove(k, selfref=ref(self)):
+        definiuj remove(k, selfref=ref(self)):
             self = selfref()
-            if self is not None:
-                try:
-                    del self.data[k]
-                except BłądKlucza:
-                    pass
+            jeśli self jest nie Nic:
+                spróbuj:
+                    usuń self.data[k]
+                wyjąwszy BłądKlucza:
+                    pomiń
         self._remove = remove
-        if dict is not None:
+        jeśli dict jest nie Nic:
             self.update(dict)
 
-    def __delitem__(self, key):
-        del self.data[ref(key)]
+    definiuj __delitem__(self, key):
+        usuń self.data[ref(key)]
 
-    def __getitem__(self, key):
-        return self.data[ref(key)]
+    definiuj __getitem__(self, key):
+        zwróć self.data[ref(key)]
 
-    def __len__(self):
-        return długość(self.data)
+    definiuj __len__(self):
+        zwróć długość(self.data)
 
-    def __repr__(self):
-        return "<%s at %#x>" % (self.__class__.__name__, identyfikator(self))
+    definiuj __repr__(self):
+        zwróć "<%s at %#x>" % (self.__class__.__name__, identyfikator(self))
 
-    def __setitem__(self, key, value):
+    definiuj __setitem__(self, key, value):
         self.data[ref(key, self._remove)] = value
 
-    def copy(self):
+    definiuj copy(self):
         new = WeakKeyDictionary()
-        for key, value in self.data.copy().items():
+        dla key, value wewnątrz self.data.copy().items():
             o = key()
-            if o is not None:
+            jeśli o jest nie Nic:
                 new[o] = value
-        return new
+        zwróć new
 
     __copy__ = copy
 
-    def __deepcopy__(self, memo):
-        from copy import deepcopy
+    definiuj __deepcopy__(self, memo):
+        od copy importuj deepcopy
         new = self.__class__()
-        for key, value in self.data.copy().items():
+        dla key, value wewnątrz self.data.copy().items():
             o = key()
-            if o is not None:
+            jeśli o jest nie Nic:
                 new[o] = deepcopy(value, memo)
-        return new
+        zwróć new
 
-    def get(self, key, default=None):
-        return self.data.get(ref(key),default)
+    definiuj get(self, key, default=Nic):
+        zwróć self.data.get(ref(key),default)
 
-    def __contains__(self, key):
-        try:
+    definiuj __contains__(self, key):
+        spróbuj:
             wr = ref(key)
-        except BłądTypu:
-            return False
-        return wr in self.data
+        wyjąwszy BłądTypu:
+            zwróć Fałsz
+        zwróć wr wewnątrz self.data
 
-    def items(self):
-        for wr, value in self.data.copy().items():
+    definiuj items(self):
+        dla wr, value wewnątrz self.data.copy().items():
             key = wr()
-            if key is not None:
-                yield key, value
+            jeśli key jest nie Nic:
+                wydaj key, value
 
-    def keys(self):
-        for wr in self.data.copy():
+    definiuj keys(self):
+        dla wr wewnątrz self.data.copy():
             obj = wr()
-            if obj is not None:
-                yield obj
+            jeśli obj jest nie Nic:
+                wydaj obj
 
     __iter__ = keys
 
-    def values(self):
-        for wr, value in self.data.copy().items():
-            if wr() is not None:
-                yield value
+    definiuj values(self):
+        dla wr, value wewnątrz self.data.copy().items():
+            jeśli wr() jest nie Nic:
+                wydaj value
 
-    def keyrefs(self):
+    definiuj keyrefs(self):
         """Return a list of weak references to the keys.
 
         The references are not guaranteed to be 'live' at the time
@@ -392,54 +392,54 @@ class WeakKeyDictionary(_collections_abc.MutableMapping):
         keep the keys around longer than needed.
 
         """
-        return lista(self.data)
+        zwróć lista(self.data)
 
-    def popitem(self):
-        while True:
+    definiuj popitem(self):
+        dopóki Prawda:
             key, value = self.data.popitem()
             o = key()
-            if o is not None:
-                return o, value
+            jeśli o jest nie Nic:
+                zwróć o, value
 
-    def pop(self, key, *args):
-        return self.data.pop(ref(key), *args)
+    definiuj pop(self, key, *args):
+        zwróć self.data.pop(ref(key), *args)
 
-    def setdefault(self, key, default=None):
-        return self.data.setdefault(ref(key, self._remove),default)
+    definiuj setdefault(self, key, default=Nic):
+        zwróć self.data.setdefault(ref(key, self._remove),default)
 
-    def update(self, dict=None, /, **kwargs):
-        if kwargs:
+    definiuj update(self, dict=Nic, /, **kwargs):
+        jeśli kwargs:
             msg = ("Keyword arguments are not supported: "
                    "cannot create weak reference to 'str' object")
-            raise BłądTypu(msg)
+            podnieś BłądTypu(msg)
         d = self.data
-        if dict is not None:
-            if not ma_atrybut(dict, "items"):
+        jeśli dict jest nie Nic:
+            jeśli nie ma_atrybut(dict, "items"):
                 dict = rodzaj({})(dict)
-            for key, value in dict.items():
+            dla key, value wewnątrz dict.items():
                 d[ref(key, self._remove)] = value
 
-    def __ior__(self, other):
+    definiuj __ior__(self, other):
         self.update(other)
-        return self
+        zwróć self
 
-    def __or__(self, other):
-        if jest_instancją(other, _collections_abc.Mapping):
+    definiuj __or__(self, other):
+        jeśli jest_instancją(other, _collections_abc.Mapping):
             c = self.copy()
             c.update(other)
-            return c
-        return Niezaimplementowane
+            zwróć c
+        zwróć Niezaimplementowane
 
-    def __ror__(self, other):
-        if jest_instancją(other, _collections_abc.Mapping):
+    definiuj __ror__(self, other):
+        jeśli jest_instancją(other, _collections_abc.Mapping):
             c = self.__class__()
             c.update(other)
             c.update(self)
-            return c
-        return Niezaimplementowane
+            zwróć c
+        zwróć Niezaimplementowane
 
 
-class finalize:
+klasa finalize:
     """Class for finalization of weakrefable objects
 
     finalize(obj, func, *args, **kwargs) returns a callable finalizer
@@ -459,118 +459,118 @@ class finalize:
 
     __slots__ = ()
     _registry = {}
-    _shutdown = False
+    _shutdown = Fałsz
     _index_iter = itertools.count()
-    _dirty = False
-    _registered_with_atexit = False
+    _dirty = Fałsz
+    _registered_with_atexit = Fałsz
 
-    class _Info:
+    klasa _Info:
         __slots__ = ("weakref", "func", "args", "kwargs", "atexit", "index")
 
-    def __init__(self, obj, func, /, *args, **kwargs):
-        if not self._registered_with_atexit:
+    definiuj __init__(self, obj, func, /, *args, **kwargs):
+        jeśli nie self._registered_with_atexit:
             # We may register the exit function more than once because
             # of a thread race, but that is harmless
-            import atexit
+            importuj atexit
             atexit.register(self._exitfunc)
-            finalize._registered_with_atexit = True
+            finalize._registered_with_atexit = Prawda
         info = self._Info()
         info.weakref = ref(obj, self)
         info.func = func
         info.args = args
-        info.kwargs = kwargs or None
-        info.atexit = True
+        info.kwargs = kwargs albo Nic
+        info.atexit = Prawda
         info.index = następny(self._index_iter)
         self._registry[self] = info
-        finalize._dirty = True
+        finalize._dirty = Prawda
 
-    def __call__(self, _=None):
+    definiuj __call__(self, _=Nic):
         """If alive then mark as dead and return func(*args, **kwargs);
         otherwise return None"""
-        info = self._registry.pop(self, None)
-        if info and not self._shutdown:
-            return info.func(*info.args, **(info.kwargs or {}))
+        info = self._registry.pop(self, Nic)
+        jeśli info oraz nie self._shutdown:
+            zwróć info.func(*info.args, **(info.kwargs albo {}))
 
-    def detach(self):
+    definiuj detach(self):
         """If alive then mark as dead and return (obj, func, args, kwargs);
         otherwise return None"""
         info = self._registry.get(self)
-        obj = info and info.weakref()
-        if obj is not None and self._registry.pop(self, None):
-            return (obj, info.func, info.args, info.kwargs or {})
+        obj = info oraz info.weakref()
+        jeśli obj jest nie Nic oraz self._registry.pop(self, Nic):
+            zwróć (obj, info.func, info.args, info.kwargs albo {})
 
-    def peek(self):
+    definiuj peek(self):
         """If alive then return (obj, func, args, kwargs);
         otherwise return None"""
         info = self._registry.get(self)
-        obj = info and info.weakref()
-        if obj is not None:
-            return (obj, info.func, info.args, info.kwargs or {})
+        obj = info oraz info.weakref()
+        jeśli obj jest nie Nic:
+            zwróć (obj, info.func, info.args, info.kwargs albo {})
 
     @właściwość
-    def alive(self):
+    definiuj alive(self):
         """Whether finalizer is alive"""
-        return self in self._registry
+        zwróć self wewnątrz self._registry
 
     @właściwość
-    def atexit(self):
+    definiuj atexit(self):
         """Whether finalizer should be called at exit"""
         info = self._registry.get(self)
-        return logiczna(info) and info.atexit
+        zwróć logiczna(info) oraz info.atexit
 
     @atexit.setter
-    def atexit(self, value):
+    definiuj atexit(self, value):
         info = self._registry.get(self)
-        if info:
+        jeśli info:
             info.atexit = logiczna(value)
 
-    def __repr__(self):
+    definiuj __repr__(self):
         info = self._registry.get(self)
-        obj = info and info.weakref()
-        if obj is None:
-            return '<%s object at %#x; dead>' % (rodzaj(self).__name__, identyfikator(self))
-        else:
-            return '<%s object at %#x; for %r at %#x>' % \
+        obj = info oraz info.weakref()
+        jeśli obj jest Nic:
+            zwróć '<%s object at %#x; dead>' % (rodzaj(self).__name__, identyfikator(self))
+        inaczej:
+            zwróć '<%s object at %#x; for %r at %#x>' % \
                 (rodzaj(self).__name__, identyfikator(self), rodzaj(obj).__name__, identyfikator(obj))
 
     @metoda_klasowa
-    def _select_for_exit(cls):
+    definiuj _select_for_exit(cls):
         # Return live finalizers marked for exit, oldest first
-        L = [(f,i) for (f,i) in cls._registry.items() if i.atexit]
+        L = [(f,i) dla (f,i) wewnątrz cls._registry.items() jeśli i.atexit]
         L.sort(key=lambda item:item[1].index)
-        return [f for (f,i) in L]
+        zwróć [f dla (f,i) wewnątrz L]
 
     @metoda_klasowa
-    def _exitfunc(cls):
+    definiuj _exitfunc(cls):
         # At shutdown invoke finalizers for which atexit is true.
         # This is called once all other non-daemonic threads have been
         # joined.
-        reenable_gc = False
-        try:
-            if cls._registry:
-                import gc
-                if gc.isenabled():
-                    reenable_gc = True
+        reenable_gc = Fałsz
+        spróbuj:
+            jeśli cls._registry:
+                importuj gc
+                jeśli gc.isenabled():
+                    reenable_gc = Prawda
                     gc.disable()
-                pending = None
-                while True:
-                    if pending is None or finalize._dirty:
+                pending = Nic
+                dopóki Prawda:
+                    jeśli pending jest Nic albo finalize._dirty:
                         pending = cls._select_for_exit()
-                        finalize._dirty = False
-                    if not pending:
-                        break
+                        finalize._dirty = Fałsz
+                    jeśli nie pending:
+                        przerwij
                     f = pending.pop()
-                    try:
+                    spróbuj:
                         # gc is disabled, so (assuming no daemonic
                         # threads) the following is the only line in
                         # this function which might trigger creation
                         # of a new finalizer
                         f()
-                    except Wyjątek:
+                    wyjąwszy Wyjątek:
                         sys.excepthook(*sys.exc_info())
-                    assert f not in cls._registry
-        finally:
+                    zapewnij f nie wewnątrz cls._registry
+        w_końcu:
             # prevent any more finalizers from executing during shutdown
-            finalize._shutdown = True
-            if reenable_gc:
+            finalize._shutdown = Prawda
+            jeśli reenable_gc:
                 gc.enable()

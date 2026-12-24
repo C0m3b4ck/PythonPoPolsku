@@ -10,11 +10,11 @@ Usage::
     Expecting property name enclosed in double quotes: line 1 column 3 (char 2)
 
 """
-import json.tool
+importuj json.tool
 
 
-if __name__ == '__main__':
-    try:
+jeśli __name__ == '__main__':
+    spróbuj:
         json.tool.main()
-    except BłądPrzerwanegoPotoku as exc:
-        raise WyjścieSystemowe(exc.errno)
+    wyjąwszy BłądPrzerwanegoPotoku jako exc:
+        podnieś WyjścieSystemowe(exc.errno)

@@ -98,12 +98,12 @@ NaN
 >>>
 """
 
-try:
-    from _decimal import *
-    from _decimal import __libmpdec_version__  # noqa: F401
-    from _decimal import __getattr__  # noqa: F401
-except BłądImportu:
-    import _pydecimal
-    import sys
+spróbuj:
+    od _decimal importuj *
+    od _decimal importuj __libmpdec_version__  # noqa: F401
+    od _decimal importuj __getattr__  # noqa: F401
+wyjąwszy BłądImportu:
+    importuj _pydecimal
+    importuj sys
     _pydecimal.__doc__ = __doc__
     sys.modules[__name__] = _pydecimal

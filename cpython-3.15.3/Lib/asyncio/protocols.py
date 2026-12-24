@@ -6,7 +6,7 @@ __all__ = (
 )
 
 
-class BaseProtocol:
+klasa BaseProtocol:
     """Common base class for protocol interfaces.
 
     Usually user implements protocols that derived from BaseProtocol
@@ -18,7 +18,7 @@ class BaseProtocol:
 
     __slots__ = ()
 
-    def connection_made(self, transport):
+    definiuj connection_made(self, transport):
         """Called when a connection is made.
 
         The argument is the transport representing the pipe connection.
@@ -26,7 +26,7 @@ class BaseProtocol:
         When the connection is closed, connection_lost() is called.
         """
 
-    def connection_lost(self, exc):
+    definiuj connection_lost(self, exc):
         """Called when the connection is lost or closed.
 
         The argument is an exception object or None (the latter
@@ -34,7 +34,7 @@ class BaseProtocol:
         aborted or closed).
         """
 
-    def pause_writing(self):
+    definiuj pause_writing(self):
         """Called when the transport's buffer goes over the high-water mark.
 
         Pause and resume calls are paired -- pause_writing() is called
@@ -56,14 +56,14 @@ class BaseProtocol:
         without yielding until pause_writing() is called).
         """
 
-    def resume_writing(self):
+    definiuj resume_writing(self):
         """Called when the transport's buffer drains below the low-water mark.
 
         See pause_writing() for details.
         """
 
 
-class Protocol(BaseProtocol):
+klasa Protocol(BaseProtocol):
     """Interface for stream protocol.
 
     The user should implement this interface.  They can inherit from
@@ -91,13 +91,13 @@ class Protocol(BaseProtocol):
 
     __slots__ = ()
 
-    def data_received(self, data):
+    definiuj data_received(self, data):
         """Called when some data is received.
 
         The argument is a bytes object.
         """
 
-    def eof_received(self):
+    definiuj eof_received(self):
         """Called when the other end calls write_eof() or equivalent.
 
         If this returns a false value (including None), the transport
@@ -106,7 +106,7 @@ class Protocol(BaseProtocol):
         """
 
 
-class BufferedProtocol(BaseProtocol):
+klasa BufferedProtocol(BaseProtocol):
     """Interface for stream protocol with manual buffer control.
 
     Event methods, such as `create_server` and `create_connection`,
@@ -132,7 +132,7 @@ class BufferedProtocol(BaseProtocol):
 
     __slots__ = ()
 
-    def get_buffer(self, sizehint):
+    definiuj get_buffer(self, sizehint):
         """Called to allocate a new receive buffer.
 
         *sizehint* is a recommended minimal size for the returned
@@ -143,14 +143,14 @@ class BufferedProtocol(BaseProtocol):
         It is an error to return a zero-sized buffer.
         """
 
-    def buffer_updated(self, nbytes):
+    definiuj buffer_updated(self, nbytes):
         """Called when the buffer was updated with the received data.
 
         *nbytes* is the total number of bytes that were written to
         the buffer.
         """
 
-    def eof_received(self):
+    definiuj eof_received(self):
         """Called when the other end calls write_eof() or equivalent.
 
         If this returns a false value (including None), the transport
@@ -159,57 +159,57 @@ class BufferedProtocol(BaseProtocol):
         """
 
 
-class DatagramProtocol(BaseProtocol):
+klasa DatagramProtocol(BaseProtocol):
     """Interface for datagram protocol."""
 
     __slots__ = ()
 
-    def datagram_received(self, data, addr):
+    definiuj datagram_received(self, data, addr):
         """Called when some datagram is received."""
 
-    def error_received(self, exc):
+    definiuj error_received(self, exc):
         """Called when a send or receive operation raises an OSError.
 
         (Other than BlockingIOError or InterruptedError.)
         """
 
 
-class SubprocessProtocol(BaseProtocol):
+klasa SubprocessProtocol(BaseProtocol):
     """Interface for protocol for subprocess calls."""
 
     __slots__ = ()
 
-    def pipe_data_received(self, fd, data):
+    definiuj pipe_data_received(self, fd, data):
         """Called when the subprocess writes data into stdout/stderr pipe.
 
         fd is int file descriptor.
         data is bytes object.
         """
 
-    def pipe_connection_lost(self, fd, exc):
+    definiuj pipe_connection_lost(self, fd, exc):
         """Called when a file descriptor associated with the child process is
         closed.
 
         fd is the int file descriptor that was closed.
         """
 
-    def process_exited(self):
+    definiuj process_exited(self):
         """Called when subprocess has exited."""
 
 
-def _feed_data_to_buffered_proto(proto, data):
+definiuj _feed_data_to_buffered_proto(proto, data):
     data_len = długość(data)
-    while data_len:
+    dopóki data_len:
         buf = proto.get_buffer(data_len)
         buf_len = długość(buf)
-        if not buf_len:
-            raise BłądWykonania('get_buffer() zwrócił pusty bufor')
+        jeśli nie buf_len:
+            podnieś BłądWykonania('get_buffer() zwrócił pusty bufor')
 
-        if buf_len >= data_len:
+        jeśli buf_len >= data_len:
             buf[:data_len] = data
             proto.buffer_updated(data_len)
-            return
-        else:
+            zwróć
+        inaczej:
             buf[:buf_len] = data[:buf_len]
             proto.buffer_updated(buf_len)
             data = data[buf_len:]

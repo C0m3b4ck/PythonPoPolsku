@@ -2,146 +2,146 @@
 # This code is separated-out because it is needed
 # by abc.py to load everything else at startup.
 
-from _weakref import ref
-from types import GenericAlias
+od _weakref importuj ref
+od types importuj GenericAlias
 
 __all__ = ['WeakSet']
 
 
-class WeakSet:
-    def __init__(self, data=None):
+klasa WeakSet:
+    definiuj __init__(self, data=Nic):
         self.data = zbiór()
 
-        def _remove(item, selfref=ref(self)):
+        definiuj _remove(item, selfref=ref(self)):
             self = selfref()
-            if self is not None:
+            jeśli self jest nie Nic:
                 self.data.discard(item)
 
         self._remove = _remove
-        if data is not None:
+        jeśli data jest nie Nic:
             self.update(data)
 
-    def __iter__(self):
-        for itemref in self.data.copy():
+    definiuj __iter__(self):
+        dla itemref wewnątrz self.data.copy():
             item = itemref()
-            if item is not None:
+            jeśli item jest nie Nic:
                 # Caveat: the iterator will keep a strong reference to
                 # `item` until it is resumed or closed.
-                yield item
+                wydaj item
 
-    def __len__(self):
-        return długość(self.data)
+    definiuj __len__(self):
+        zwróć długość(self.data)
 
-    def __contains__(self, item):
-        try:
+    definiuj __contains__(self, item):
+        spróbuj:
             wr = ref(item)
-        except BłądTypu:
-            return False
-        return wr in self.data
+        wyjąwszy BłądTypu:
+            zwróć Fałsz
+        zwróć wr wewnątrz self.data
 
-    def __reduce__(self):
-        return self.__class__, (lista(self),), self.__getstate__()
+    definiuj __reduce__(self):
+        zwróć self.__class__, (lista(self),), self.__getstate__()
 
-    def add(self, item):
+    definiuj add(self, item):
         self.data.add(ref(item, self._remove))
 
-    def clear(self):
+    definiuj clear(self):
         self.data.clear()
 
-    def copy(self):
-        return self.__class__(self)
+    definiuj copy(self):
+        zwróć self.__class__(self)
 
-    def pop(self):
-        while True:
-            try:
+    definiuj pop(self):
+        dopóki Prawda:
+            spróbuj:
                 itemref = self.data.pop()
-            except BłądKlucza:
-                raise BłądKlucza('pop z pustego WeakSet') from None
+            wyjąwszy BłądKlucza:
+                podnieś BłądKlucza('pop z pustego WeakSet') od Nic
             item = itemref()
-            if item is not None:
-                return item
+            jeśli item jest nie Nic:
+                zwróć item
 
-    def remove(self, item):
+    definiuj remove(self, item):
         self.data.remove(ref(item))
 
-    def discard(self, item):
+    definiuj discard(self, item):
         self.data.discard(ref(item))
 
-    def update(self, other):
-        for element in other:
+    definiuj update(self, other):
+        dla element wewnątrz other:
             self.add(element)
 
-    def __ior__(self, other):
+    definiuj __ior__(self, other):
         self.update(other)
-        return self
+        zwróć self
 
-    def difference(self, other):
+    definiuj difference(self, other):
         newset = self.copy()
         newset.difference_update(other)
-        return newset
+        zwróć newset
     __sub__ = difference
 
-    def difference_update(self, other):
+    definiuj difference_update(self, other):
         self.__isub__(other)
-    def __isub__(self, other):
-        if self is other:
+    definiuj __isub__(self, other):
+        jeśli self jest other:
             self.data.clear()
-        else:
-            self.data.difference_update(ref(item) for item in other)
-        return self
+        inaczej:
+            self.data.difference_update(ref(item) dla item wewnątrz other)
+        zwróć self
 
-    def intersection(self, other):
-        return self.__class__(item for item in other if item in self)
+    definiuj intersection(self, other):
+        zwróć self.__class__(item dla item wewnątrz other jeśli item wewnątrz self)
     __and__ = intersection
 
-    def intersection_update(self, other):
+    definiuj intersection_update(self, other):
         self.__iand__(other)
-    def __iand__(self, other):
-        self.data.intersection_update(ref(item) for item in other)
-        return self
+    definiuj __iand__(self, other):
+        self.data.intersection_update(ref(item) dla item wewnątrz other)
+        zwróć self
 
-    def issubset(self, other):
-        return self.data.issubset(ref(item) for item in other)
+    definiuj issubset(self, other):
+        zwróć self.data.issubset(ref(item) dla item wewnątrz other)
     __le__ = issubset
 
-    def __lt__(self, other):
-        return self.data < zbiór(przekształć(ref, other))
+    definiuj __lt__(self, other):
+        zwróć self.data < zbiór(przekształć(ref, other))
 
-    def issuperset(self, other):
-        return self.data.issuperset(ref(item) for item in other)
+    definiuj issuperset(self, other):
+        zwróć self.data.issuperset(ref(item) dla item wewnątrz other)
     __ge__ = issuperset
 
-    def __gt__(self, other):
-        return self.data > zbiór(przekształć(ref, other))
+    definiuj __gt__(self, other):
+        zwróć self.data > zbiór(przekształć(ref, other))
 
-    def __eq__(self, other):
-        if not jest_instancją(other, self.__class__):
-            return Niezaimplementowane
-        return self.data == zbiór(przekształć(ref, other))
+    definiuj __eq__(self, other):
+        jeśli nie jest_instancją(other, self.__class__):
+            zwróć Niezaimplementowane
+        zwróć self.data == zbiór(przekształć(ref, other))
 
-    def symmetric_difference(self, other):
+    definiuj symmetric_difference(self, other):
         newset = self.copy()
         newset.symmetric_difference_update(other)
-        return newset
+        zwróć newset
     __xor__ = symmetric_difference
 
-    def symmetric_difference_update(self, other):
+    definiuj symmetric_difference_update(self, other):
         self.__ixor__(other)
-    def __ixor__(self, other):
-        if self is other:
+    definiuj __ixor__(self, other):
+        jeśli self jest other:
             self.data.clear()
-        else:
-            self.data.symmetric_difference_update(ref(item, self._remove) for item in other)
-        return self
+        inaczej:
+            self.data.symmetric_difference_update(ref(item, self._remove) dla item wewnątrz other)
+        zwróć self
 
-    def union(self, other):
-        return self.__class__(e for s in (self, other) for e in s)
+    definiuj union(self, other):
+        zwróć self.__class__(e dla s wewnątrz (self, other) dla e wewnątrz s)
     __or__ = union
 
-    def isdisjoint(self, other):
-        return długość(self.intersection(other)) == 0
+    definiuj isdisjoint(self, other):
+        zwróć długość(self.intersection(other)) == 0
 
-    def __repr__(self):
-        return reprezentacja(self.data)
+    definiuj __repr__(self):
+        zwróć reprezentacja(self.data)
 
     __class_getitem__ = metoda_klasowa(GenericAlias)

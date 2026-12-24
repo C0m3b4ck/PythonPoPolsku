@@ -1,12 +1,12 @@
 """Implementation of JSONDecoder
 """
-import re
+importuj re
 
-from json import scanner
-try:
-    from _json import scanstring as c_scanstring
-except BłądImportu:
-    c_scanstring = None
+od json importuj scanner
+spróbuj:
+    od _json importuj scanstring jako c_scanstring
+wyjąwszy BłądImportu:
+    c_scanstring = Nic
 
 __all__ = ['JSONDecoder', 'JSONDecodeError']
 
@@ -17,7 +17,7 @@ PosInf = liczba_zmiennoprzecinkowa('inf')
 NegInf = liczba_zmiennoprzecinkowa('-inf')
 
 
-class JSONDecodeError(BłądWartości):
+klasa JSONDecodeError(BłądWartości):
     """Subclass of ValueError with the following additional properties:
 
     msg: The unformatted error message
@@ -28,7 +28,7 @@ class JSONDecodeError(BłądWartości):
 
     """
     # Note that this exception is used from _json
-    def __init__(self, msg, doc, pos):
+    definiuj __init__(self, msg, doc, pos):
         lineno = doc.count('\n', 0, pos) + 1
         colno = pos - doc.rfind('\n', 0, pos)
         errmsg = '%s: line %d column %d (char %d)' % (msg, lineno, colno, pos)
@@ -39,8 +39,8 @@ class JSONDecodeError(BłądWartości):
         self.lineno = lineno
         self.colno = colno
 
-    def __reduce__(self):
-        return self.__class__, (self.msg, self.doc, self.pos)
+    definiuj __reduce__(self):
+        zwróć self.__class__, (self.msg, self.doc, self.pos)
 
 
 _CONSTANTS = słownik_stały({
@@ -57,17 +57,17 @@ BACKSLASH = {
     'b': '\b', 'f': '\f', 'n': '\n', 'r': '\r', 't': '\t',
 }
 
-def _decode_uXXXX(s, pos, _m=HEXDIGITS.match):
+definiuj _decode_uXXXX(s, pos, _m=HEXDIGITS.match):
     esc = _m(s, pos + 1)
-    if esc is not None:
-        try:
-            return liczba_całkowita(esc.group(), 16)
-        except BłądWartości:
-            pass
+    jeśli esc jest nie Nic:
+        spróbuj:
+            zwróć liczba_całkowita(esc.group(), 16)
+        wyjąwszy BłądWartości:
+            pomiń
     msg = "Invalid \\uXXXX escape"
-    raise JSONDecodeError(msg, s, pos)
+    podnieś JSONDecodeError(msg, s, pos)
 
-def py_scanstring(s, end, strict=True,
+definiuj py_scanstring(s, end, strict=Prawda,
         _b=BACKSLASH, _m=STRINGCHUNK.match):
     """Scan the string s for a JSON string. End is the index of the
     character in s after the quote that started the JSON string.
@@ -80,190 +80,190 @@ def py_scanstring(s, end, strict=True,
     chunks = []
     _append = chunks.append
     begin = end - 1
-    while 1:
+    dopóki 1:
         chunk = _m(s, end)
-        if chunk is None:
-            raise JSONDecodeError("Niezamknięty tekst zaczynający się od", s, begin)
+        jeśli chunk jest Nic:
+            podnieś JSONDecodeError("Niezamknięty tekst zaczynający się od", s, begin)
         end = chunk.end()
         content, terminator = chunk.groups()
         # Content is contains zero or more unescaped string characters
-        if content:
+        jeśli content:
             _append(content)
         # Terminator is the end of string, a literal control character,
         # or a backslash denoting that an escape sequence follows
-        if terminator == '"':
-            break
-        elif terminator != '\\':
-            if strict:
+        jeśli terminator == '"':
+            przerwij
+        albo_jeśli terminator != '\\':
+            jeśli strict:
                 #msg = "Invalid control character %r at" % (terminator,)
                 msg = "Invalid control character {0!r} at".format(terminator)
-                raise JSONDecodeError(msg, s, end - 1)
-            else:
+                podnieś JSONDecodeError(msg, s, end - 1)
+            inaczej:
                 _append(terminator)
-                continue
-        try:
+                kontynuuj
+        spróbuj:
             esc = s[end]
-        except BłądIndeksu:
-            raise JSONDecodeError("Niezamknięty tekst zaczynający się od",
-                                  s, begin) from None
+        wyjąwszy BłądIndeksu:
+            podnieś JSONDecodeError("Niezamknięty tekst zaczynający się od",
+                                  s, begin) od Nic
         # If not a unicode escape sequence, must be in the lookup table
-        if esc != 'u':
-            try:
+        jeśli esc != 'u':
+            spróbuj:
                 char = _b[esc]
-            except BłądKlucza:
+            wyjąwszy BłądKlucza:
                 msg = "Invalid \\escape: {0!r}".format(esc)
-                raise JSONDecodeError(msg, s, end - 1)
+                podnieś JSONDecodeError(msg, s, end - 1)
             end += 1
-        else:
+        inaczej:
             uni = _decode_uXXXX(s, end)
             end += 5
-            if 0xd800 <= uni <= 0xdbff and s[end:end + 2] == '\\u':
+            jeśli 0xd800 <= uni <= 0xdbff oraz s[end:end + 2] == '\\u':
                 uni2 = _decode_uXXXX(s, end + 1)
-                if 0xdc00 <= uni2 <= 0xdfff:
+                jeśli 0xdc00 <= uni2 <= 0xdfff:
                     uni = 0x10000 + (((uni - 0xd800) << 10) | (uni2 - 0xdc00))
                     end += 6
             char = znak(uni)
         _append(char)
-    return ''.join(chunks), end
+    zwróć ''.join(chunks), end
 
 
 # Use speedup if available
-scanstring = c_scanstring or py_scanstring
+scanstring = c_scanstring albo py_scanstring
 
 WHITESPACE = re.compile(r'[ \t\n\r]*', FLAGS)
 WHITESPACE_STR = ' \t\n\r'
 
 
-def JSONObject(s_and_end, strict, scan_once, object_hook, object_pairs_hook,
-               memo=None, _w=WHITESPACE.match, _ws=WHITESPACE_STR):
+definiuj JSONObject(s_and_end, strict, scan_once, object_hook, object_pairs_hook,
+               memo=Nic, _w=WHITESPACE.match, _ws=WHITESPACE_STR):
     s, end = s_and_end
     pairs = []
     pairs_append = pairs.append
     # Backwards compatibility
-    if memo is None:
+    jeśli memo jest Nic:
         memo = {}
     memo_get = memo.setdefault
     # Use a slice to prevent IndexError from being raised, the following
     # check will raise a more specific ValueError if the string is empty
     nextchar = s[end:end + 1]
     # Normally we expect nextchar == '"'
-    if nextchar != '"':
-        if nextchar in _ws:
+    jeśli nextchar != '"':
+        jeśli nextchar wewnątrz _ws:
             end = _w(s, end).end()
             nextchar = s[end:end + 1]
         # Trivial empty object
-        if nextchar == '}':
-            if object_pairs_hook is not None:
+        jeśli nextchar == '}':
+            jeśli object_pairs_hook jest nie Nic:
                 result = object_pairs_hook(pairs)
-                return result, end + 1
+                zwróć result, end + 1
             pairs = {}
-            if object_hook is not None:
+            jeśli object_hook jest nie Nic:
                 pairs = object_hook(pairs)
-            return pairs, end + 1
-        elif nextchar != '"':
-            raise JSONDecodeError(
+            zwróć pairs, end + 1
+        albo_jeśli nextchar != '"':
+            podnieś JSONDecodeError(
                 "Oczekiwano nazwy właściwości ujętej w podwójne cudzysłowy", s, end)
     end += 1
-    while True:
+    dopóki Prawda:
         key, end = scanstring(s, end, strict)
         key = memo_get(key, key)
         # To skip some function call overhead we optimize the fast paths where
         # the JSON key separator is ": " or just ":".
-        if s[end:end + 1] != ':':
+        jeśli s[end:end + 1] != ':':
             end = _w(s, end).end()
-            if s[end:end + 1] != ':':
-                raise JSONDecodeError("Oczekiwano separatora ':'", s, end)
+            jeśli s[end:end + 1] != ':':
+                podnieś JSONDecodeError("Oczekiwano separatora ':'", s, end)
         end += 1
 
-        try:
-            if s[end] in _ws:
+        spróbuj:
+            jeśli s[end] wewnątrz _ws:
                 end += 1
-                if s[end] in _ws:
+                jeśli s[end] wewnątrz _ws:
                     end = _w(s, end + 1).end()
-        except BłądIndeksu:
-            pass
+        wyjąwszy BłądIndeksu:
+            pomiń
 
-        try:
+        spróbuj:
             value, end = scan_once(s, end)
-        except ZatrzymanieIteracji as err:
-            raise JSONDecodeError("Oczekiwano wartości", s, err.value) from None
+        wyjąwszy ZatrzymanieIteracji jako err:
+            podnieś JSONDecodeError("Oczekiwano wartości", s, err.value) od Nic
         pairs_append((key, value))
-        try:
+        spróbuj:
             nextchar = s[end]
-            if nextchar in _ws:
+            jeśli nextchar wewnątrz _ws:
                 end = _w(s, end + 1).end()
                 nextchar = s[end]
-        except BłądIndeksu:
+        wyjąwszy BłądIndeksu:
             nextchar = ''
         end += 1
 
-        if nextchar == '}':
-            break
-        elif nextchar != ',':
-            raise JSONDecodeError("Oczekiwano separatora ','", s, end - 1)
+        jeśli nextchar == '}':
+            przerwij
+        albo_jeśli nextchar != ',':
+            podnieś JSONDecodeError("Oczekiwano separatora ','", s, end - 1)
         comma_idx = end - 1
         end = _w(s, end).end()
         nextchar = s[end:end + 1]
         end += 1
-        if nextchar != '"':
-            if nextchar == '}':
-                raise JSONDecodeError("Niedozwolony przecinek końcowy przed końcem obiektu", s, comma_idx)
-            raise JSONDecodeError(
+        jeśli nextchar != '"':
+            jeśli nextchar == '}':
+                podnieś JSONDecodeError("Niedozwolony przecinek końcowy przed końcem obiektu", s, comma_idx)
+            podnieś JSONDecodeError(
                 "Oczekiwano nazwy właściwości ujętej w podwójne cudzysłowy", s, end - 1)
-    if object_pairs_hook is not None:
+    jeśli object_pairs_hook jest nie Nic:
         result = object_pairs_hook(pairs)
-        return result, end
+        zwróć result, end
     pairs = słownik(pairs)
-    if object_hook is not None:
+    jeśli object_hook jest nie Nic:
         pairs = object_hook(pairs)
-    return pairs, end
+    zwróć pairs, end
 
-def JSONArray(s_and_end, scan_once, array_hook, _w=WHITESPACE.match, _ws=WHITESPACE_STR):
+definiuj JSONArray(s_and_end, scan_once, array_hook, _w=WHITESPACE.match, _ws=WHITESPACE_STR):
     s, end = s_and_end
     values = []
     nextchar = s[end:end + 1]
-    if nextchar in _ws:
+    jeśli nextchar wewnątrz _ws:
         end = _w(s, end + 1).end()
         nextchar = s[end:end + 1]
     # Look-ahead for trivial empty array
-    if nextchar == ']':
-        if array_hook is not None:
+    jeśli nextchar == ']':
+        jeśli array_hook jest nie Nic:
             values = array_hook(values)
-        return values, end + 1
+        zwróć values, end + 1
     _append = values.append
-    while True:
-        try:
+    dopóki Prawda:
+        spróbuj:
             value, end = scan_once(s, end)
-        except ZatrzymanieIteracji as err:
-            raise JSONDecodeError("Oczekiwano wartości", s, err.value) from None
+        wyjąwszy ZatrzymanieIteracji jako err:
+            podnieś JSONDecodeError("Oczekiwano wartości", s, err.value) od Nic
         _append(value)
         nextchar = s[end:end + 1]
-        if nextchar in _ws:
+        jeśli nextchar wewnątrz _ws:
             end = _w(s, end + 1).end()
             nextchar = s[end:end + 1]
         end += 1
-        if nextchar == ']':
-            break
-        elif nextchar != ',':
-            raise JSONDecodeError("Oczekiwano separatora ','", s, end - 1)
+        jeśli nextchar == ']':
+            przerwij
+        albo_jeśli nextchar != ',':
+            podnieś JSONDecodeError("Oczekiwano separatora ','", s, end - 1)
         comma_idx = end - 1
-        try:
-            if s[end] in _ws:
+        spróbuj:
+            jeśli s[end] wewnątrz _ws:
                 end += 1
-                if s[end] in _ws:
+                jeśli s[end] wewnątrz _ws:
                     end = _w(s, end + 1).end()
             nextchar = s[end:end + 1]
-        except BłądIndeksu:
-            pass
-        if nextchar == ']':
-            raise JSONDecodeError("Niedozwolony przecinek końcowy przed końcem tablicy", s, comma_idx)
+        wyjąwszy BłądIndeksu:
+            pomiń
+        jeśli nextchar == ']':
+            podnieś JSONDecodeError("Niedozwolony przecinek końcowy przed końcem tablicy", s, comma_idx)
 
-    if array_hook is not None:
+    jeśli array_hook jest nie Nic:
         values = array_hook(values)
-    return values, end
+    zwróć values, end
 
 
-class JSONDecoder(obiekt):
+klasa JSONDecoder(obiekt):
     """Simple JSON <https://json.org> decoder
 
     Performs the following translations in decoding by default:
@@ -293,9 +293,9 @@ class JSONDecoder(obiekt):
 
     """
 
-    def __init__(self, *, object_hook=None, parse_float=None,
-            parse_int=None, parse_constant=None, strict=True,
-            object_pairs_hook=None, array_hook=None):
+    definiuj __init__(self, *, object_hook=Nic, parse_float=Nic,
+            parse_int=Nic, parse_constant=Nic, strict=Prawda,
+            object_pairs_hook=Nic, array_hook=Nic):
         """``object_hook``, if specified, will be called with the result
         of every JSON object decoded and its return value will be used in
         place of the given ``dict``.  This can be used to provide custom
@@ -337,9 +337,9 @@ class JSONDecoder(obiekt):
         including ``'\\t'`` (tab), ``'\\n'``, ``'\\r'`` and ``'\\0'``.
         """
         self.object_hook = object_hook
-        self.parse_float = parse_float or liczba_zmiennoprzecinkowa
-        self.parse_int = parse_int or liczba_całkowita
-        self.parse_constant = parse_constant or _CONSTANTS.__getitem__
+        self.parse_float = parse_float albo liczba_zmiennoprzecinkowa
+        self.parse_int = parse_int albo liczba_całkowita
+        self.parse_constant = parse_constant albo _CONSTANTS.__getitem__
         self.strict = strict
         self.object_pairs_hook = object_pairs_hook
         self.array_hook = array_hook
@@ -350,18 +350,18 @@ class JSONDecoder(obiekt):
         self.scan_once = scanner.make_scanner(self)
 
 
-    def decode(self, s, _w=WHITESPACE.match):
+    definiuj decode(self, s, _w=WHITESPACE.match):
         """Return the Python representation of ``s`` (a ``str`` instance
         containing a JSON document).
 
         """
         obj, end = self.raw_decode(s, idx=_w(s, 0).end())
         end = _w(s, end).end()
-        if end != długość(s):
-            raise JSONDecodeError("Dodatkowe dane", s, end)
-        return obj
+        jeśli end != długość(s):
+            podnieś JSONDecodeError("Dodatkowe dane", s, end)
+        zwróć obj
 
-    def raw_decode(self, s, idx=0):
+    definiuj raw_decode(self, s, idx=0):
         """Decode a JSON document from ``s`` (a ``str`` beginning with
         a JSON document) and return a 2-tuple of the Python
         representation and the index in ``s`` where the document ended.
@@ -370,8 +370,8 @@ class JSONDecoder(obiekt):
         have extraneous data at the end.
 
         """
-        try:
+        spróbuj:
             obj, end = self.scan_once(s, idx)
-        except ZatrzymanieIteracji as err:
-            raise JSONDecodeError("Oczekiwano wartości", s, err.value) from None
-        return obj, end
+        wyjąwszy ZatrzymanieIteracji jako err:
+            podnieś JSONDecodeError("Oczekiwano wartości", s, err.value) od Nic
+        zwróć obj, end

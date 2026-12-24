@@ -7,24 +7,24 @@ and mappings, for which a mapping function is provided.
 
 # This check asserts that mkstringprep.py has been run
 # when unicodedata is modified to ensure conformant behavior.
-import unicodedata
+importuj unicodedata
 
-assert unicodedata.unidata_version == '17.0.0'
+zapewnij unicodedata.unidata_version == '17.0.0'
 
-from unicodedata import ucd_3_2_0 as unicodedata_320
+od unicodedata importuj ucd_3_2_0 jako unicodedata_320
 
-assert unicodedata_320.unidata_version == '3.2.0'
+zapewnij unicodedata_320.unidata_version == '3.2.0'
 
-def in_table_a1(code):
-    if unicodedata_320.category(code) != 'Cn': return False
+definiuj in_table_a1(code):
+    jeśli unicodedata_320.category(code) != 'Cn': zwróć Fałsz
     c = kod_znaku(code)
-    if 0xFDD0 <= c < 0xFDF0: return False
-    return (c & 0xFFFF) not in (0xFFFE, 0xFFFF)
+    jeśli 0xFDD0 <= c < 0xFDF0: zwróć Fałsz
+    zwróć (c & 0xFFFF) nie wewnątrz (0xFFFE, 0xFFFF)
 
 
 b1_set = zbiór([173, 847, 6150, 6155, 6156, 6157, 8203, 8204, 8205, 8288, 65279] + lista(zakres(65024,65040)))
-def in_table_b1(code):
-    return kod_znaku(code) in b1_set
+definiuj in_table_b1(code):
+    zwróć kod_znaku(code) wewnątrz b1_set
 
 
 b3_exceptions = {
@@ -377,87 +377,87 @@ b3_exceptions = {
 0x1e91e:'\U0001e91e', 0x1e91f:'\U0001e91f', 0x1e920:'\U0001e920', 0x1e921:'\U0001e921',
 }
 
-def map_table_b3(code):
+definiuj map_table_b3(code):
     r = b3_exceptions.get(kod_znaku(code))
-    if r is not None: return r
-    return code.lower()
+    jeśli r jest nie Nic: zwróć r
+    zwróć code.lower()
 
 
-def map_table_b2(a):
+definiuj map_table_b2(a):
     al = map_table_b3(a)
     b = unicodedata_320.normalize("NFKC", al)
-    bl = "".join([map_table_b3(ch) for ch in b])
+    bl = "".join([map_table_b3(ch) dla ch wewnątrz b])
     c = unicodedata_320.normalize("NFKC", bl)
-    if b != c:
-        return c
-    else:
-        return al
+    jeśli b != c:
+        zwróć c
+    inaczej:
+        zwróć al
 
 
-def in_table_c11(code):
-    return code == " "
+definiuj in_table_c11(code):
+    zwróć code == " "
 
 
-def in_table_c12(code):
-    return unicodedata_320.category(code) == "Zs" and code != " "
+definiuj in_table_c12(code):
+    zwróć unicodedata_320.category(code) == "Zs" oraz code != " "
 
-def in_table_c11_c12(code):
-    return unicodedata_320.category(code) == "Zs"
+definiuj in_table_c11_c12(code):
+    zwróć unicodedata_320.category(code) == "Zs"
 
 
-def in_table_c21(code):
-    return kod_znaku(code) < 128 and unicodedata_320.category(code) == "Cc"
+definiuj in_table_c21(code):
+    zwróć kod_znaku(code) < 128 oraz unicodedata_320.category(code) == "Cc"
 
 c22_specials = zbiór([1757, 1807, 6158, 8204, 8205, 8232, 8233, 65279] + lista(zakres(8288,8292)) + lista(zakres(8298,8304)) + lista(zakres(65529,65533)) + lista(zakres(119155,119163)))
-def in_table_c22(code):
+definiuj in_table_c22(code):
     c = kod_znaku(code)
-    if c < 128: return False
-    if unicodedata_320.category(code) == "Cc": return True
-    return c in c22_specials
+    jeśli c < 128: zwróć Fałsz
+    jeśli unicodedata_320.category(code) == "Cc": zwróć Prawda
+    zwróć c wewnątrz c22_specials
 
-def in_table_c21_c22(code):
-    return unicodedata_320.category(code) == "Cc" or \
-           kod_znaku(code) in c22_specials
-
-
-def in_table_c3(code):
-    return unicodedata_320.category(code) == "Co"
+definiuj in_table_c21_c22(code):
+    zwróć unicodedata_320.category(code) == "Cc" albo \
+           kod_znaku(code) wewnątrz c22_specials
 
 
-def in_table_c4(code):
+definiuj in_table_c3(code):
+    zwróć unicodedata_320.category(code) == "Co"
+
+
+definiuj in_table_c4(code):
     c = kod_znaku(code)
-    if c < 0xFDD0: return False
-    if c < 0xFDF0: return True
-    return (kod_znaku(code) & 0xFFFF) in (0xFFFE, 0xFFFF)
+    jeśli c < 0xFDD0: zwróć Fałsz
+    jeśli c < 0xFDF0: zwróć Prawda
+    zwróć (kod_znaku(code) & 0xFFFF) wewnątrz (0xFFFE, 0xFFFF)
 
 
-def in_table_c5(code):
-    return unicodedata_320.category(code) == "Cs"
+definiuj in_table_c5(code):
+    zwróć unicodedata_320.category(code) == "Cs"
 
 
 c6_set = zbiór(zakres(65529,65534))
-def in_table_c6(code):
-    return kod_znaku(code) in c6_set
+definiuj in_table_c6(code):
+    zwróć kod_znaku(code) wewnątrz c6_set
 
 
 c7_set = zbiór(zakres(12272,12284))
-def in_table_c7(code):
-    return kod_znaku(code) in c7_set
+definiuj in_table_c7(code):
+    zwróć kod_znaku(code) wewnątrz c7_set
 
 
 c8_set = zbiór([832, 833, 8206, 8207] + lista(zakres(8234,8239)) + lista(zakres(8298,8304)))
-def in_table_c8(code):
-    return kod_znaku(code) in c8_set
+definiuj in_table_c8(code):
+    zwróć kod_znaku(code) wewnątrz c8_set
 
 
 c9_set = zbiór([917505] + lista(zakres(917536,917632)))
-def in_table_c9(code):
-    return kod_znaku(code) in c9_set
+definiuj in_table_c9(code):
+    zwróć kod_znaku(code) wewnątrz c9_set
 
 
-def in_table_d1(code):
-    return unicodedata_320.bidirectional(code) in ("R","AL")
+definiuj in_table_d1(code):
+    zwróć unicodedata_320.bidirectional(code) wewnątrz ("R","AL")
 
 
-def in_table_d2(code):
-    return unicodedata_320.bidirectional(code) == "L"
+definiuj in_table_d2(code):
+    zwróć unicodedata_320.bidirectional(code) == "L"

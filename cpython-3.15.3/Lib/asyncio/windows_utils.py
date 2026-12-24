@@ -1,16 +1,16 @@
 """Various Windows specific bits and pieces."""
 
-import sys
+importuj sys
 
-if sys.platform != 'win32':  # pragma: no cover
-    raise BłądImportu('tylko win32')
+jeśli sys.platform != 'win32':  # pragma: no cover
+    podnieś BłądImportu('tylko win32')
 
-import _winapi
-import itertools
-import msvcrt
-import os
-import subprocess
-import warnings
+importuj _winapi
+importuj itertools
+importuj msvcrt
+importuj os
+importuj subprocess
+importuj warnings
 
 
 __all__ = 'pipe', 'Popen', 'PIPE', 'PipeHandle'
@@ -29,153 +29,153 @@ _MAX_PIPE_ATTEMPTS = 20
 # Replacement for os.pipe() using handles instead of fds
 
 
-def pipe(*, duplex=False, overlapped=(True, True), bufsize=BUFSIZE):
+definiuj pipe(*, duplex=Fałsz, overlapped=(Prawda, Prawda), bufsize=BUFSIZE):
     """Like os.pipe() but with overlapped support and using handles not fds."""
-    if duplex:
+    jeśli duplex:
         openmode = _winapi.PIPE_ACCESS_DUPLEX
         access = _winapi.GENERIC_READ | _winapi.GENERIC_WRITE
         obsize, ibsize = bufsize, bufsize
-    else:
+    inaczej:
         openmode = _winapi.PIPE_ACCESS_INBOUND
         access = _winapi.GENERIC_WRITE
         obsize, ibsize = 0, bufsize
 
     openmode |= _winapi.FILE_FLAG_FIRST_PIPE_INSTANCE
 
-    if overlapped[0]:
+    jeśli overlapped[0]:
         openmode |= _winapi.FILE_FLAG_OVERLAPPED
 
-    if overlapped[1]:
+    jeśli overlapped[1]:
         flags_and_attribs = _winapi.FILE_FLAG_OVERLAPPED
-    else:
+    inaczej:
         flags_and_attribs = 0
 
-    h1 = h2 = None
-    try:
-        for attempts in itertools.count():
+    h1 = h2 = Nic
+    spróbuj:
+        dla attempts wewnątrz itertools.count():
             address = r'\\.\pipe\python-pipe-{:d}-{:d}-{}'.format(
                 os.getpid(), następny(_mmap_counter), os.urandom(8).hex())
-            try:
+            spróbuj:
                 h1 = _winapi.CreateNamedPipe(
                     address, openmode, _winapi.PIPE_WAIT,
                     1, obsize, ibsize, _winapi.NMPWAIT_WAIT_FOREVER, _winapi.NULL)
-                break
-            except BłądSystemuOperacyjnego as e:
-                if attempts >= _MAX_PIPE_ATTEMPTS:
-                    raise
-                if e.winerror not in (_winapi.ERROR_PIPE_BUSY,
+                przerwij
+            wyjąwszy BłądSystemuOperacyjnego jako e:
+                jeśli attempts >= _MAX_PIPE_ATTEMPTS:
+                    podnieś
+                jeśli e.winerror nie wewnątrz (_winapi.ERROR_PIPE_BUSY,
                                       _winapi.ERROR_ACCESS_DENIED):
-                    raise
+                    podnieś
 
         h2 = _winapi.CreateFile(
             address, access, 0, _winapi.NULL, _winapi.OPEN_EXISTING,
             flags_and_attribs, _winapi.NULL)
 
-        ov = _winapi.ConnectNamedPipe(h1, overlapped=True)
-        ov.GetOverlappedResult(True)
-        return h1, h2
-    except:
-        if h1 is not None:
+        ov = _winapi.ConnectNamedPipe(h1, overlapped=Prawda)
+        ov.GetOverlappedResult(Prawda)
+        zwróć h1, h2
+    wyjąwszy:
+        jeśli h1 jest nie Nic:
             _winapi.CloseHandle(h1)
-        if h2 is not None:
+        jeśli h2 jest nie Nic:
             _winapi.CloseHandle(h2)
-        raise
+        podnieś
 
 
 # Wrapper for a pipe handle
 
 
-class PipeHandle:
+klasa PipeHandle:
     """Wrapper for an overlapped pipe handle which is vaguely file-object like.
 
     The IOCP event loop can use these instead of socket objects.
     """
-    def __init__(self, handle):
+    definiuj __init__(self, handle):
         self._handle = handle
 
-    def __repr__(self):
-        if self._handle is not None:
+    definiuj __repr__(self):
+        jeśli self._handle jest nie Nic:
             handle = f'handle={self._handle!r}'
-        else:
+        inaczej:
             handle = 'closed'
-        return f'<{self.__class__.__name__} {handle}>'
+        zwróć f'<{self.__class__.__name__} {handle}>'
 
     @właściwość
-    def handle(self):
-        return self._handle
+    definiuj handle(self):
+        zwróć self._handle
 
-    def fileno(self):
-        if self._handle is None:
-            raise BłądWartości("operacja we/wy na zamkniętym potoku")
-        return self._handle
+    definiuj fileno(self):
+        jeśli self._handle jest Nic:
+            podnieś BłądWartości("operacja we/wy na zamkniętym potoku")
+        zwróć self._handle
 
-    def close(self, *, CloseHandle=_winapi.CloseHandle):
-        if self._handle is not None:
+    definiuj close(self, *, CloseHandle=_winapi.CloseHandle):
+        jeśli self._handle jest nie Nic:
             handle = self._handle
-            self._handle = None
+            self._handle = Nic
             CloseHandle(handle)
 
-    def __del__(self, _warn=warnings.warn):
-        if self._handle is not None:
+    definiuj __del__(self, _warn=warnings.warn):
+        jeśli self._handle jest nie Nic:
             _warn(f"niezamknięty {self!r}", OstrzeżenieZasobów, source=self)
             self.close()
 
-    def __enter__(self):
-        return self
+    definiuj __enter__(self):
+        zwróć self
 
-    def __exit__(self, t, v, tb):
+    definiuj __exit__(self, t, v, tb):
         self.close()
 
 
 # Replacement for subprocess.Popen using overlapped pipe handles
 
 
-class Popen(subprocess.Popen):
+klasa Popen(subprocess.Popen):
     """Replacement for subprocess.Popen using overlapped pipe handles.
 
     The stdin, stdout, stderr are None or instances of PipeHandle.
     """
-    def __init__(self, args, stdin=None, stdout=None, stderr=None, **kwds):
-        assert not kwds.get('universal_newlines')
-        assert kwds.get('bufsize', 0) == 0
-        stdin_rfd = stdout_wfd = stderr_wfd = None
-        stdin_wh = stdout_rh = stderr_rh = None
-        if stdin == PIPE:
-            stdin_rh, stdin_wh = pipe(overlapped=(False, True), duplex=True)
+    definiuj __init__(self, args, stdin=Nic, stdout=Nic, stderr=Nic, **kwds):
+        zapewnij nie kwds.get('universal_newlines')
+        zapewnij kwds.get('bufsize', 0) == 0
+        stdin_rfd = stdout_wfd = stderr_wfd = Nic
+        stdin_wh = stdout_rh = stderr_rh = Nic
+        jeśli stdin == PIPE:
+            stdin_rh, stdin_wh = pipe(overlapped=(Fałsz, Prawda), duplex=Prawda)
             stdin_rfd = msvcrt.open_osfhandle(stdin_rh, os.O_RDONLY)
-        else:
+        inaczej:
             stdin_rfd = stdin
-        if stdout == PIPE:
-            stdout_rh, stdout_wh = pipe(overlapped=(True, False))
+        jeśli stdout == PIPE:
+            stdout_rh, stdout_wh = pipe(overlapped=(Prawda, Fałsz))
             stdout_wfd = msvcrt.open_osfhandle(stdout_wh, 0)
-        else:
+        inaczej:
             stdout_wfd = stdout
-        if stderr == PIPE:
-            stderr_rh, stderr_wh = pipe(overlapped=(True, False))
+        jeśli stderr == PIPE:
+            stderr_rh, stderr_wh = pipe(overlapped=(Prawda, Fałsz))
             stderr_wfd = msvcrt.open_osfhandle(stderr_wh, 0)
-        elif stderr == STDOUT:
+        albo_jeśli stderr == STDOUT:
             stderr_wfd = stdout_wfd
-        else:
+        inaczej:
             stderr_wfd = stderr
-        try:
+        spróbuj:
             nadklasa().__init__(args, stdin=stdin_rfd, stdout=stdout_wfd,
                              stderr=stderr_wfd, **kwds)
-        except:
-            for h in (stdin_wh, stdout_rh, stderr_rh):
-                if h is not None:
+        wyjąwszy:
+            dla h wewnątrz (stdin_wh, stdout_rh, stderr_rh):
+                jeśli h jest nie Nic:
                     _winapi.CloseHandle(h)
-            raise
-        else:
-            if stdin_wh is not None:
+            podnieś
+        inaczej:
+            jeśli stdin_wh jest nie Nic:
                 self.stdin = PipeHandle(stdin_wh)
-            if stdout_rh is not None:
+            jeśli stdout_rh jest nie Nic:
                 self.stdout = PipeHandle(stdout_rh)
-            if stderr_rh is not None:
+            jeśli stderr_rh jest nie Nic:
                 self.stderr = PipeHandle(stderr_rh)
-        finally:
-            if stdin == PIPE:
+        w_końcu:
+            jeśli stdin == PIPE:
                 os.close(stdin_rfd)
-            if stdout == PIPE:
+            jeśli stdout == PIPE:
                 os.close(stdout_wfd)
-            if stderr == PIPE:
+            jeśli stderr == PIPE:
                 os.close(stderr_wfd)

@@ -1,4 +1,4 @@
-import sys
+importuj sys
 
 __all__ = [
     "warn",
@@ -12,7 +12,7 @@ __all__ = [
     "deprecated",
 ]
 
-from _py_warnings import (
+od _py_warnings importuj (
     WarningMessage,
     _DEPRECATED_MSG,
     _OptionError,
@@ -59,14 +59,14 @@ from _py_warnings import (
     warn_explicit,
 )
 
-try:
+spróbuj:
     # Try to use the C extension, this will replace some parts of the
     # _py_warnings implementation imported above.
-    from _warnings import (
+    od _warnings importuj (
         _acquire_lock,
-        _defaultaction as defaultaction,
+        _defaultaction jako defaultaction,
         _filters_mutated_lock_held,
-        _onceregistry as onceregistry,
+        _onceregistry jako onceregistry,
         _release_lock,
         _warnings_context,
         filters,
@@ -74,26 +74,26 @@ try:
         warn_explicit,
     )
 
-    _warnings_defaults = True
+    _warnings_defaults = Prawda
 
-    class _Lock:
-        def __enter__(self):
+    klasa _Lock:
+        definiuj __enter__(self):
             _acquire_lock()
-            return self
+            zwróć self
 
-        def __exit__(self, *args):
+        definiuj __exit__(self, *args):
             _release_lock()
 
     _lock = _Lock()
-except BłądImportu:
-    _warnings_defaults = False
+wyjąwszy BłądImportu:
+    _warnings_defaults = Fałsz
 
 
 # Module initialization
 _set_module(sys.modules[__name__])
 _processoptions(sys.warnoptions)
-if not _warnings_defaults:
+jeśli nie _warnings_defaults:
     _setup_defaults()
 
-del _warnings_defaults
-del _setup_defaults
+usuń _warnings_defaults
+usuń _setup_defaults

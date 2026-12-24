@@ -1,9 +1,9 @@
-import collections
-import typing
+importuj collections
+importuj typing
 
 
 # from jaraco.collections 3.3
-class FreezableDefaultDict(collections.defaultdict):
+klasa FreezableDefaultDict(collections.defaultdict):
     """
     Often it is desirable to prevent the mutation of
     a default dict after its initial construction, such
@@ -18,17 +18,17 @@ class FreezableDefaultDict(collections.defaultdict):
     1
     """
 
-    def __missing__(self, key):
-        return pobierz_atrybut(self, '_frozen', nadklasa().__missing__)(key)
+    definiuj __missing__(self, key):
+        zwróć pobierz_atrybut(self, '_frozen', nadklasa().__missing__)(key)
 
-    def freeze(self):
+    definiuj freeze(self):
         self._frozen = lambda key: self.default_factory()
 
 
-class Pair(typing.NamedTuple):
+klasa Pair(typing.NamedTuple):
     name: tekst
     value: tekst
 
     @metoda_klasowa
-    def parse(cls, text):
-        return cls(*przekształć(tekst.strip, text.split("=", 1)))
+    definiuj parse(cls, text):
+        zwróć cls(*przekształć(tekst.strip, text.split("=", 1)))

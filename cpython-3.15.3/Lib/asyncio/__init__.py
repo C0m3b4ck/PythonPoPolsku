@@ -2,26 +2,26 @@
 
 # flake8: noqa
 
-import sys
+importuj sys
 
 # This relies on each of the submodules having an __all__ variable.
-from .base_events import *
-from .coroutines import *
-from .events import *
-from .exceptions import *
-from .futures import *
-from .graph import *
-from .locks import *
-from .protocols import *
-from .runners import *
-from .queues import *
-from .streams import *
-from .subprocess import *
-from .tasks import *
-from .taskgroups import *
-from .timeouts import *
-from .threads import *
-from .transports import *
+od .base_events importuj *
+od .coroutines importuj *
+od .events importuj *
+od .exceptions importuj *
+od .futures importuj *
+od .graph importuj *
+od .locks importuj *
+od .protocols importuj *
+od .runners importuj *
+od .queues importuj *
+od .streams importuj *
+od .subprocess importuj *
+od .tasks importuj *
+od .taskgroups importuj *
+od .timeouts importuj *
+od .threads importuj *
+od .transports importuj *
 
 __all__ = (base_events.__all__ +
            coroutines.__all__ +
@@ -41,34 +41,34 @@ __all__ = (base_events.__all__ +
            timeouts.__all__ +
            transports.__all__)
 
-if sys.platform == 'win32':  # pragma: no cover
-    from .windows_events import *
+jeśli sys.platform == 'win32':  # pragma: no cover
+    od .windows_events importuj *
     __all__ += windows_events.__all__
-else:
-    from .unix_events import *  # pragma: no cover
+inaczej:
+    od .unix_events importuj *  # pragma: no cover
     __all__ += unix_events.__all__
 
-def __getattr__(name: tekst):
-    import warnings
+definiuj __getattr__(name: tekst):
+    importuj warnings
 
     match name:
         case "AbstractEventLoopPolicy":
             warnings._deprecated(f"asyncio.{name}", remove=(3, 16))
-            return events._AbstractEventLoopPolicy
+            zwróć events._AbstractEventLoopPolicy
         case "DefaultEventLoopPolicy":
             warnings._deprecated(f"asyncio.{name}", remove=(3, 16))
-            if sys.platform == 'win32':
-                return windows_events._DefaultEventLoopPolicy
-            return unix_events._DefaultEventLoopPolicy
+            jeśli sys.platform == 'win32':
+                zwróć windows_events._DefaultEventLoopPolicy
+            zwróć unix_events._DefaultEventLoopPolicy
         case "WindowsSelectorEventLoopPolicy":
-            if sys.platform == 'win32':
+            jeśli sys.platform == 'win32':
                 warnings._deprecated(f"asyncio.{name}", remove=(3, 16))
-                return windows_events._WindowsSelectorEventLoopPolicy
+                zwróć windows_events._WindowsSelectorEventLoopPolicy
             # Else fall through to the AttributeError below.
         case "WindowsProactorEventLoopPolicy":
-            if sys.platform == 'win32':
+            jeśli sys.platform == 'win32':
                 warnings._deprecated(f"asyncio.{name}", remove=(3, 16))
-                return windows_events._WindowsProactorEventLoopPolicy
+                zwróć windows_events._WindowsProactorEventLoopPolicy
             # Else fall through to the AttributeError below.
 
-    raise BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")
+    podnieś BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")

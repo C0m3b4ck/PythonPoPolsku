@@ -34,8 +34,8 @@ __all__ = [
     ]
 
 
-from base64 import b64encode
-from binascii import b2a_base64, a2b_base64
+od base64 importuj b64encode
+od binascii importuj b2a_base64, a2b_base64
 
 CRLF = '\r\n'
 NL = '\n'
@@ -46,31 +46,31 @@ MISC_LEN = 7
 
 
 # Helpers
-def header_length(bytearray):
+definiuj header_length(bytearray):
     """Return the length of s when it is encoded with base64."""
     groups_of_3, leftover = dziel_i_reszta(długość(bytearray), 3)
     # 4 bytes out for each 3 bytes (or nonzero fraction thereof) in.
     n = groups_of_3 * 4
-    if leftover:
+    jeśli leftover:
         n += 4
-    return n
+    zwróć n
 
 
-def header_encode(header_bytes, charset='iso-8859-1'):
+definiuj header_encode(header_bytes, charset='iso-8859-1'):
     """Encode a single header line with Base64 encoding in a given charset.
 
     charset names the character set to use to encode the header.  It defaults
     to iso-8859-1.  Base64 encoding is defined in RFC 2045.
     """
-    if not header_bytes:
-        return ""
-    if jest_instancją(header_bytes, tekst):
+    jeśli nie header_bytes:
+        zwróć ""
+    jeśli jest_instancją(header_bytes, tekst):
         header_bytes = header_bytes.encode(charset)
     encoded = b64encode(header_bytes).decode("ascii")
-    return '=?%s?b?%s?=' % (charset, encoded)
+    zwróć '=?%s?b?%s?=' % (charset, encoded)
 
 
-def body_encode(s, maxlinelen=76, eol=NL):
+definiuj body_encode(s, maxlinelen=76, eol=NL):
     r"""Encode a string with base64.
 
     Each line will be wrapped at, at most, maxlinelen characters (defaults to
@@ -80,33 +80,33 @@ def body_encode(s, maxlinelen=76, eol=NL):
     this to "\r\n" if you will be using the result of this function directly
     in an email.
     """
-    if not s:
-        return ""
+    jeśli nie s:
+        zwróć ""
 
-    if not eol:
-        return b2a_base64(s, newline=False).decode("ascii")
+    jeśli nie eol:
+        zwróć b2a_base64(s, newline=Fałsz).decode("ascii")
 
     # BAW: should encode() inherit b2a_base64()'s dubious behavior in
     # adding a newline to the encoded string?
     enc = b2a_base64(s, wrapcol=maxlinelen).decode("ascii")
-    if eol != NL:
+    jeśli eol != NL:
         enc = enc.replace(NL, eol)
-    return enc
+    zwróć enc
 
 
-def decode(string):
+definiuj decode(string):
     """Decode a raw base64 string, returning a bytes object.
 
     This function does not parse a full MIME header value encoded with
     base64 (like =?iso-8859-1?b?bmloISBuaWgh?=) -- please use the high
     level email.header class for that functionality.
     """
-    if not string:
-        return bajty()
-    elif jest_instancją(string, tekst):
-        return a2b_base64(string.encode('raw-unicode-escape'))
-    else:
-        return a2b_base64(string)
+    jeśli nie string:
+        zwróć bajty()
+    albo_jeśli jest_instancją(string, tekst):
+        zwróć a2b_base64(string.encode('raw-unicode-escape'))
+    inaczej:
+        zwróć a2b_base64(string)
 
 
 # For convenience and backwards compatibility w/ standard base64 module

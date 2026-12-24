@@ -1,5 +1,5 @@
-import bz2
+importuj bz2
 __doc__ = bz2.__doc__
-del bz2
+usuń bz2
 
-from bz2 import *
+od bz2 importuj *

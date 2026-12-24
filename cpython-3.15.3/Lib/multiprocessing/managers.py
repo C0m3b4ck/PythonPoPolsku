@@ -14,142 +14,142 @@ __all__ = [ 'BaseManager', 'SyncManager', 'BaseProxy', 'Token' ]
 # Imports
 #
 
-import sys
-import threading
-import signal
-import array
-import collections.abc
-import queue
-import time
-import types
-import os
-from os import getpid
+importuj sys
+importuj threading
+importuj signal
+importuj array
+importuj collections.abc
+importuj queue
+importuj time
+importuj types
+importuj os
+od os importuj getpid
 
-from traceback import format_exc
+od traceback importuj format_exc
 
-from . import connection
-from .context import reduction, get_spawning_popen, ProcessError
-from . import pool
-from . import process
-from . import util
-from . import get_context
-try:
-    from . import shared_memory
-except BłądImportu:
-    HAS_SHMEM = False
-else:
-    HAS_SHMEM = True
+od . importuj connection
+od .context importuj reduction, get_spawning_popen, ProcessError
+od . importuj pool
+od . importuj process
+od . importuj util
+od . importuj get_context
+spróbuj:
+    od . importuj shared_memory
+wyjąwszy BłądImportu:
+    HAS_SHMEM = Fałsz
+inaczej:
+    HAS_SHMEM = Prawda
     __all__.append('SharedMemoryManager')
 
 #
 # Register some things for pickling
 #
 
-def reduce_array(a):
-    return array.array, (a.typecode, a.tobytes())
+definiuj reduce_array(a):
+    zwróć array.array, (a.typecode, a.tobytes())
 reduction.register(array.array, reduce_array)
 
-view_types = [rodzaj(pobierz_atrybut({}, name)()) for name in ('items','keys','values')]
-def rebuild_as_list(obj):
-    return lista, (lista(obj),)
-for view_type in view_types:
+view_types = [rodzaj(pobierz_atrybut({}, name)()) dla name wewnątrz ('items','keys','values')]
+definiuj rebuild_as_list(obj):
+    zwróć lista, (lista(obj),)
+dla view_type wewnątrz view_types:
     reduction.register(view_type, rebuild_as_list)
-del view_type, view_types
+usuń view_type, view_types
 
 #
 # Type for identifying shared objects
 #
 
-class Token(obiekt):
+klasa Token(obiekt):
     '''
     Type to uniquely identify a shared object
     '''
     __slots__ = ('typeid', 'address', 'id')
 
-    def __init__(self, typeid, address, id):
+    definiuj __init__(self, typeid, address, id):
         (self.typeid, self.address, self.id) = (typeid, address, id)
 
-    def __getstate__(self):
-        return (self.typeid, self.address, self.id)
+    definiuj __getstate__(self):
+        zwróć (self.typeid, self.address, self.id)
 
-    def __setstate__(self, state):
+    definiuj __setstate__(self, state):
         (self.typeid, self.address, self.id) = state
 
-    def __repr__(self):
-        return '%s(typeid=%r, address=%r, id=%r)' % \
+    definiuj __repr__(self):
+        zwróć '%s(typeid=%r, address=%r, id=%r)' % \
                (self.__class__.__name__, self.typeid, self.address, self.id)
 
 #
 # Function for communication with a manager's server process
 #
 
-def dispatch(c, id, methodname, args=(), kwds={}):
+definiuj dispatch(c, id, methodname, args=(), kwds={}):
     '''
     Send a message to manager using connection `c` and return response
     '''
     c.send((id, methodname, args, kwds))
     kind, result = c.recv()
-    if kind == '#RETURN':
-        return result
-    try:
-        raise convert_to_error(kind, result)
-    finally:
-        del result  # break reference cycle
+    jeśli kind == '#RETURN':
+        zwróć result
+    spróbuj:
+        podnieś convert_to_error(kind, result)
+    w_końcu:
+        usuń result  # break reference cycle
 
-def convert_to_error(kind, result):
-    if kind == '#ERROR':
-        return result
-    elif kind in ('#TRACEBACK', '#UNSERIALIZABLE'):
-        if not jest_instancją(result, tekst):
-            raise BłądTypu(
+definiuj convert_to_error(kind, result):
+    jeśli kind == '#ERROR':
+        zwróć result
+    albo_jeśli kind wewnątrz ('#TRACEBACK', '#UNSERIALIZABLE'):
+        jeśli nie jest_instancją(result, tekst):
+            podnieś BłądTypu(
                 "Result {0!r} (kind '{1}') ma typ {2}, a nie str".format(
                     result, kind, rodzaj(result)))
-        if kind == '#UNSERIALIZABLE':
-            return RemoteError('Unserializable message: %s\n' % result)
-        else:
-            return RemoteError(result)
-    else:
-        return BłądWartości('Unrecognized message type {!r}'.format(kind))
+        jeśli kind == '#UNSERIALIZABLE':
+            zwróć RemoteError('Unserializable message: %s\n' % result)
+        inaczej:
+            zwróć RemoteError(result)
+    inaczej:
+        zwróć BłądWartości('Unrecognized message type {!r}'.format(kind))
 
-class RemoteError(Wyjątek):
-    def __str__(self):
-        return ('\n' + '-'*75 + '\n' + tekst(self.args[0]) + '-'*75)
+klasa RemoteError(Wyjątek):
+    definiuj __str__(self):
+        zwróć ('\n' + '-'*75 + '\n' + tekst(self.args[0]) + '-'*75)
 
 #
 # Functions for finding the method names of an object
 #
 
-def all_methods(obj):
+definiuj all_methods(obj):
     '''
     Return a list of names of methods of `obj`
     '''
     temp = []
-    for name in spis_atrybutów(obj):
+    dla name wewnątrz spis_atrybutów(obj):
         func = pobierz_atrybut(obj, name)
-        if wywoływalny(func):
+        jeśli wywoływalny(func):
             temp.append(name)
-    return temp
+    zwróć temp
 
-def public_methods(obj):
+definiuj public_methods(obj):
     '''
     Return a list of names of methods of `obj` which do not start with '_'
     '''
-    return [name for name in all_methods(obj) if name[0] != '_']
+    zwróć [name dla name wewnątrz all_methods(obj) jeśli name[0] != '_']
 
 #
 # Server which is run in a process controlled by a manager
 #
 
-class Server(obiekt):
+klasa Server(obiekt):
     '''
     Server class which runs in a process controlled by a manager object
     '''
     public = ['shutdown', 'create', 'accept_connection', 'get_methods',
               'debug_info', 'number_of_objects', 'dummy', 'incref', 'decref']
 
-    def __init__(self, registry, address, authkey, serializer):
-        if not jest_instancją(authkey, bajty):
-            raise BłądTypu(
+    definiuj __init__(self, registry, address, authkey, serializer):
+        jeśli nie jest_instancją(authkey, bajty):
+            podnieś BłądTypu(
                 "Authkey {0!r} ma typ {1!s}, a nie bytes".format(
                     authkey, rodzaj(authkey)))
         self.registry = registry
@@ -160,86 +160,86 @@ class Server(obiekt):
         self.listener = Listener(address=address, backlog=128)
         self.address = self.listener.address
 
-        self.id_to_obj = {'0': (None, ())}
+        self.id_to_obj = {'0': (Nic, ())}
         self.id_to_refcount = {}
         self.id_to_local_proxy_obj = {}
         self.mutex = threading.Lock()
 
-    def serve_forever(self):
+    definiuj serve_forever(self):
         '''
         Run the server forever
         '''
         self.stop_event = threading.Event()
         process.current_process()._manager_server = self
-        try:
+        spróbuj:
             accepter = threading.Thread(target=self.accepter)
-            accepter.daemon = True
+            accepter.daemon = Prawda
             accepter.start()
-            try:
-                while not self.stop_event.is_set():
+            spróbuj:
+                dopóki nie self.stop_event.is_set():
                     self.stop_event.wait(1)
-            except (PrzerwanieKlawiatury, WyjścieSystemowe):
-                pass
-        finally:
-            if sys.stdout != sys.__stdout__: # what about stderr?
+            wyjąwszy (PrzerwanieKlawiatury, WyjścieSystemowe):
+                pomiń
+        w_końcu:
+            jeśli sys.stdout != sys.__stdout__: # what about stderr?
                 util.debug('resetting stdout, stderr')
                 sys.stdout = sys.__stdout__
                 sys.stderr = sys.__stderr__
             sys.exit(0)
 
-    def accepter(self):
-        while True:
-            try:
+    definiuj accepter(self):
+        dopóki Prawda:
+            spróbuj:
                 c = self.listener.accept()
-            except BłądSystemuOperacyjnego:
-                continue
+            wyjąwszy BłądSystemuOperacyjnego:
+                kontynuuj
             t = threading.Thread(target=self.handle_request, args=(c,))
-            t.daemon = True
+            t.daemon = Prawda
             t.start()
 
-    def _handle_request(self, c):
-        request = None
-        try:
+    definiuj _handle_request(self, c):
+        request = Nic
+        spróbuj:
             connection.deliver_challenge(c, self.authkey)
             connection.answer_challenge(c, self.authkey)
             request = c.recv()
             ignore, funcname, args, kwds = request
-            assert funcname in self.public, '%r unrecognized' % funcname
+            zapewnij funcname wewnątrz self.public, '%r unrecognized' % funcname
             func = pobierz_atrybut(self, funcname)
-        except Wyjątek:
+        wyjąwszy Wyjątek:
             msg = ('#TRACEBACK', format_exc())
-        else:
-            try:
+        inaczej:
+            spróbuj:
                 result = func(c, *args, **kwds)
-            except Wyjątek:
+            wyjąwszy Wyjątek:
                 msg = ('#TRACEBACK', format_exc())
-            else:
+            inaczej:
                 msg = ('#RETURN', result)
 
-        try:
+        spróbuj:
             c.send(msg)
-        except Wyjątek as e:
-            try:
+        wyjąwszy Wyjątek jako e:
+            spróbuj:
                 c.send(('#TRACEBACK', format_exc()))
-            except Wyjątek:
-                pass
+            wyjąwszy Wyjątek:
+                pomiń
             util.info('Failure to send message: %r', msg)
             util.info(' ... request was %r', request)
             util.info(' ... exception was %r', e)
 
-    def handle_request(self, conn):
+    definiuj handle_request(self, conn):
         '''
         Handle a new connection
         '''
-        try:
+        spróbuj:
             self._handle_request(conn)
-        except WyjścieSystemowe:
+        wyjąwszy WyjścieSystemowe:
             # Server.serve_client() calls sys.exit(0) on EOF
-            pass
-        finally:
+            pomiń
+        w_końcu:
             conn.close()
 
-    def serve_client(self, conn):
+    definiuj serve_client(self, conn):
         '''
         Handle requests from the proxies in a particular process/thread
         '''
@@ -250,69 +250,69 @@ class Server(obiekt):
         send = conn.send
         id_to_obj = self.id_to_obj
 
-        while not self.stop_event.is_set():
+        dopóki nie self.stop_event.is_set():
 
-            try:
-                methodname = obj = None
+            spróbuj:
+                methodname = obj = Nic
                 request = recv()
                 ident, methodname, args, kwds = request
-                try:
+                spróbuj:
                     obj, exposed, gettypeid = id_to_obj[ident]
-                except BłądKlucza as ke:
-                    try:
+                wyjąwszy BłądKlucza jako ke:
+                    spróbuj:
                         obj, exposed, gettypeid = \
                             self.id_to_local_proxy_obj[ident]
-                    except BłądKlucza:
-                        raise ke
+                    wyjąwszy BłądKlucza:
+                        podnieś ke
 
-                if methodname not in exposed:
-                    raise BłądAtrybutu(
+                jeśli methodname nie wewnątrz exposed:
+                    podnieś BłądAtrybutu(
                         'metoda %r obiektu %r nie znajduje się w exposed=%r' %
                         (methodname, rodzaj(obj), exposed)
                         )
 
                 function = pobierz_atrybut(obj, methodname)
 
-                try:
+                spróbuj:
                     res = function(*args, **kwds)
-                except Wyjątek as e:
+                wyjąwszy Wyjątek jako e:
                     msg = ('#ERROR', e)
-                else:
-                    typeid = gettypeid and gettypeid.get(methodname, None)
-                    if typeid:
+                inaczej:
+                    typeid = gettypeid oraz gettypeid.get(methodname, Nic)
+                    jeśli typeid:
                         rident, rexposed = self.create(conn, typeid, res)
                         token = Token(typeid, self.address, rident)
                         msg = ('#PROXY', (rexposed, token))
-                    else:
+                    inaczej:
                         msg = ('#RETURN', res)
 
-            except BłądAtrybutu:
-                if methodname is None:
+            wyjąwszy BłądAtrybutu:
+                jeśli methodname jest Nic:
                     msg = ('#TRACEBACK', format_exc())
-                else:
-                    try:
+                inaczej:
+                    spróbuj:
                         fallback_func = self.fallback_mapping[methodname]
                         result = fallback_func(
                             self, conn, ident, obj, *args, **kwds
                             )
                         msg = ('#RETURN', result)
-                    except Wyjątek:
+                    wyjąwszy Wyjątek:
                         msg = ('#TRACEBACK', format_exc())
 
-            except BłądKońcaPliku:
+            wyjąwszy BłądKońcaPliku:
                 util.debug('got EOF -- exiting thread serving %r',
                            threading.current_thread().name)
                 sys.exit(0)
 
-            except Wyjątek:
+            wyjąwszy Wyjątek:
                 msg = ('#TRACEBACK', format_exc())
 
-            try:
-                try:
+            spróbuj:
+                spróbuj:
                     send(msg)
-                except Wyjątek:
+                wyjąwszy Wyjątek:
                     send(('#UNSERIALIZABLE', format_exc()))
-            except Wyjątek as e:
+            wyjąwszy Wyjątek jako e:
                 util.info('exception in thread serving %r',
                         threading.current_thread().name)
                 util.info(' ... message was %r', msg)
@@ -320,14 +320,14 @@ class Server(obiekt):
                 conn.close()
                 sys.exit(1)
 
-    def fallback_getvalue(self, conn, ident, obj):
-        return obj
+    definiuj fallback_getvalue(self, conn, ident, obj):
+        zwróć obj
 
-    def fallback_str(self, conn, ident, obj):
-        return tekst(obj)
+    definiuj fallback_str(self, conn, ident, obj):
+        zwróć tekst(obj)
 
-    def fallback_repr(self, conn, ident, obj):
-        return reprezentacja(obj)
+    definiuj fallback_repr(self, conn, ident, obj):
+        zwróć reprezentacja(obj)
 
     fallback_mapping = {
         '__str__':fallback_str,
@@ -335,66 +335,66 @@ class Server(obiekt):
         '#GETVALUE':fallback_getvalue
         }
 
-    def dummy(self, c):
-        pass
+    definiuj dummy(self, c):
+        pomiń
 
-    def debug_info(self, c):
+    definiuj debug_info(self, c):
         '''
         Return some info --- useful to spot problems with refcounting
         '''
         # Perhaps include debug info about 'c'?
-        with self.mutex:
+        przy self.mutex:
             result = []
             keys = lista(self.id_to_refcount.keys())
             keys.sort()
-            for ident in keys:
-                if ident != '0':
+            dla ident wewnątrz keys:
+                jeśli ident != '0':
                     result.append('  %s:       refcount=%s\n    %s' %
                                   (ident, self.id_to_refcount[ident],
                                    tekst(self.id_to_obj[ident][0])[:75]))
-            return '\n'.join(result)
+            zwróć '\n'.join(result)
 
-    def number_of_objects(self, c):
+    definiuj number_of_objects(self, c):
         '''
         Number of shared objects
         '''
         # Doesn't use (len(self.id_to_obj) - 1) as we shouldn't count ident='0'
-        return długość(self.id_to_refcount)
+        zwróć długość(self.id_to_refcount)
 
-    def shutdown(self, c):
+    definiuj shutdown(self, c):
         '''
         Shutdown this process
         '''
-        try:
+        spróbuj:
             util.debug('manager received shutdown message')
-            c.send(('#RETURN', None))
-        except:
-            import traceback
+            c.send(('#RETURN', Nic))
+        wyjąwszy:
+            importuj traceback
             traceback.print_exc()
-        finally:
+        w_końcu:
             self.stop_event.set()
 
-    def create(self, c, typeid, /, *args, **kwds):
+    definiuj create(self, c, typeid, /, *args, **kwds):
         '''
         Create a new shared object and return its id
         '''
-        with self.mutex:
+        przy self.mutex:
             callable, exposed, method_to_typeid, proxytype = \
                       self.registry[typeid]
 
-            if callable is None:
-                if kwds or (długość(args) != 1):
-                    raise BłądWartości(
+            jeśli callable jest Nic:
+                jeśli kwds albo (długość(args) != 1):
+                    podnieś BłądWartości(
                         "bez wywoływalnego musi być jeden argument pozycyjny")
                 obj = args[0]
-            else:
+            inaczej:
                 obj = callable(*args, **kwds)
 
-            if exposed is None:
+            jeśli exposed jest Nic:
                 exposed = public_methods(obj)
-            if method_to_typeid is not None:
-                if not jest_instancją(method_to_typeid, słownik):
-                    raise BłądTypu(
+            jeśli method_to_typeid jest nie Nic:
+                jeśli nie jest_instancją(method_to_typeid, słownik):
+                    podnieś BłądTypu(
                         "Method_to_typeid {0!r}: typ {1!s}, a nie dict".format(
                             method_to_typeid, rodzaj(method_to_typeid)))
                 exposed = lista(exposed) + lista(method_to_typeid)
@@ -404,76 +404,76 @@ class Server(obiekt):
             util.debug('%r callable returned object with id %r', typeid, ident)
 
             self.id_to_obj[ident] = (obj, zbiór(exposed), method_to_typeid)
-            if ident not in self.id_to_refcount:
+            jeśli ident nie wewnątrz self.id_to_refcount:
                 self.id_to_refcount[ident] = 0
 
         self.incref(c, ident)
-        return ident, krotka(exposed)
+        zwróć ident, krotka(exposed)
 
-    def get_methods(self, c, token):
+    definiuj get_methods(self, c, token):
         '''
         Return the methods of the shared object indicated by token
         '''
-        return krotka(self.id_to_obj[token.id][1])
+        zwróć krotka(self.id_to_obj[token.id][1])
 
-    def accept_connection(self, c, name):
+    definiuj accept_connection(self, c, name):
         '''
         Spawn a new thread to serve this connection
         '''
         threading.current_thread().name = name
-        c.send(('#RETURN', None))
+        c.send(('#RETURN', Nic))
         self.serve_client(c)
 
-    def incref(self, c, ident):
-        with self.mutex:
-            try:
+    definiuj incref(self, c, ident):
+        przy self.mutex:
+            spróbuj:
                 self.id_to_refcount[ident] += 1
-            except BłądKlucza as ke:
+            wyjąwszy BłądKlucza jako ke:
                 # If no external references exist but an internal (to the
                 # manager) still does and a new external reference is created
                 # from it, restore the manager's tracking of it from the
                 # previously stashed internal ref.
-                if ident in self.id_to_local_proxy_obj:
+                jeśli ident wewnątrz self.id_to_local_proxy_obj:
                     self.id_to_refcount[ident] = 1
                     self.id_to_obj[ident] = \
                         self.id_to_local_proxy_obj[ident]
                     util.debug('Server re-enabled tracking & INCREF %r', ident)
-                else:
-                    raise ke
+                inaczej:
+                    podnieś ke
 
-    def decref(self, c, ident):
-        if ident not in self.id_to_refcount and \
-            ident in self.id_to_local_proxy_obj:
+    definiuj decref(self, c, ident):
+        jeśli ident nie wewnątrz self.id_to_refcount oraz \
+            ident wewnątrz self.id_to_local_proxy_obj:
             util.debug('Server DECREF skipping %r', ident)
-            return
+            zwróć
 
-        with self.mutex:
-            if self.id_to_refcount[ident] <= 0:
-                raise BłądWarunku(
+        przy self.mutex:
+            jeśli self.id_to_refcount[ident] <= 0:
+                podnieś BłądWarunku(
                     "Id {0!s} ({1!r}) ma refcount {2:n}, a nie 1+".format(
                         ident, self.id_to_obj[ident],
                         self.id_to_refcount[ident]))
             self.id_to_refcount[ident] -= 1
-            if self.id_to_refcount[ident] == 0:
-                del self.id_to_refcount[ident]
+            jeśli self.id_to_refcount[ident] == 0:
+                usuń self.id_to_refcount[ident]
 
-        if ident not in self.id_to_refcount:
+        jeśli ident nie wewnątrz self.id_to_refcount:
             # Two-step process in case the object turns out to contain other
             # proxy objects (e.g. a managed list of managed lists).
             # Otherwise, deleting self.id_to_obj[ident] would trigger the
             # deleting of the stored value (another managed object) which would
             # in turn attempt to acquire the mutex that is already held here.
-            self.id_to_obj[ident] = (None, (), None)  # thread-safe
+            self.id_to_obj[ident] = (Nic, (), Nic)  # thread-safe
             util.debug('disposing of obj with id %r', ident)
-            with self.mutex:
-                del self.id_to_obj[ident]
+            przy self.mutex:
+                usuń self.id_to_obj[ident]
 
 
 #
 # Class to represent state of a manager
 #
 
-class State(obiekt):
+klasa State(obiekt):
     __slots__ = ['value']
     INITIAL = 0
     STARTED = 1
@@ -492,16 +492,16 @@ listener_client = {
 # Definition of BaseManager
 #
 
-class BaseManager(obiekt):
+klasa BaseManager(obiekt):
     '''
     Base class for managers
     '''
     _registry = {}
     _Server = Server
 
-    def __init__(self, address=None, authkey=None, serializer='pickle',
-                 ctx=None, *, shutdown_timeout=1.0):
-        if authkey is None:
+    definiuj __init__(self, address=Nic, authkey=Nic, serializer='pickle',
+                 ctx=Nic, *, shutdown_timeout=1.0):
+        jeśli authkey jest Nic:
             authkey = process.current_process().authkey
         self._address = address     # XXX not final address if eg ('', 0)
         self._authkey = process.AuthenticationString(authkey)
@@ -509,51 +509,51 @@ class BaseManager(obiekt):
         self._state.value = State.INITIAL
         self._serializer = serializer
         self._Listener, self._Client = listener_client[serializer]
-        self._ctx = ctx or get_context()
+        self._ctx = ctx albo get_context()
         self._shutdown_timeout = shutdown_timeout
 
-    def get_server(self):
+    definiuj get_server(self):
         '''
         Return server object with serve_forever() method and address attribute
         '''
-        if self._state.value != State.INITIAL:
-            if self._state.value == State.STARTED:
-                raise ProcessError("serwer został już uruchomiony")
-            elif self._state.value == State.SHUTDOWN:
-                raise ProcessError("Manager został wyłączony")
-            else:
-                raise ProcessError(
+        jeśli self._state.value != State.INITIAL:
+            jeśli self._state.value == State.STARTED:
+                podnieś ProcessError("serwer został już uruchomiony")
+            albo_jeśli self._state.value == State.SHUTDOWN:
+                podnieś ProcessError("Manager został wyłączony")
+            inaczej:
+                podnieś ProcessError(
                     "Nieznany stan {!r}".format(self._state.value))
-        return Server(self._registry, self._address,
+        zwróć Server(self._registry, self._address,
                       self._authkey, self._serializer)
 
-    def connect(self):
+    definiuj connect(self):
         '''
         Connect manager object to the server process
         '''
         Listener, Client = listener_client[self._serializer]
         conn = Client(self._address, authkey=self._authkey)
-        dispatch(conn, None, 'dummy')
+        dispatch(conn, Nic, 'dummy')
         self._state.value = State.STARTED
 
-    def start(self, initializer=None, initargs=()):
+    definiuj start(self, initializer=Nic, initargs=()):
         '''
         Spawn a server process for this manager object
         '''
-        if self._state.value != State.INITIAL:
-            if self._state.value == State.STARTED:
-                raise ProcessError("serwer został już uruchomiony")
-            elif self._state.value == State.SHUTDOWN:
-                raise ProcessError("Manager został wyłączony")
-            else:
-                raise ProcessError(
+        jeśli self._state.value != State.INITIAL:
+            jeśli self._state.value == State.STARTED:
+                podnieś ProcessError("serwer został już uruchomiony")
+            albo_jeśli self._state.value == State.SHUTDOWN:
+                podnieś ProcessError("Manager został wyłączony")
+            inaczej:
+                podnieś ProcessError(
                     "Nieznany stan {!r}".format(self._state.value))
 
-        if initializer is not None and not wywoływalny(initializer):
-            raise BłądTypu('initializer musi być wywoływalny')
+        jeśli initializer jest nie Nic oraz nie wywoływalny(initializer):
+            podnieś BłądTypu('initializer musi być wywoływalny')
 
         # pipe over which we will retrieve address of server
-        reader, writer = connection.Pipe(duplex=False)
+        reader, writer = connection.Pipe(duplex=Fałsz)
 
         # spawn process which runs a server
         self._process = self._ctx.Process(
@@ -561,7 +561,7 @@ class BaseManager(obiekt):
             args=(self._registry, self._address, self._authkey,
                   self._serializer, writer, initializer, initargs),
             )
-        ident = ':'.join(tekst(i) for i in self._process._identity)
+        ident = ':'.join(tekst(i) dla i wewnątrz self._process._identity)
         self._process.name = rodzaj(self).__name__  + '-' + ident
         self._process.start()
 
@@ -580,15 +580,15 @@ class BaseManager(obiekt):
             )
 
     @metoda_klasowa
-    def _run_server(cls, registry, address, authkey, serializer, writer,
-                    initializer=None, initargs=()):
+    definiuj _run_server(cls, registry, address, authkey, serializer, writer,
+                    initializer=Nic, initargs=()):
         '''
         Create a server, report its address and run it
         '''
         # bpo-36368: protect server process from KeyboardInterrupt signals
         signal.signal(signal.SIGINT, signal.SIG_IGN)
 
-        if initializer is not None:
+        jeśli initializer jest nie Nic:
             initializer(*initargs)
 
         # create server
@@ -602,130 +602,130 @@ class BaseManager(obiekt):
         util.info('manager serving at %r', server.address)
         server.serve_forever()
 
-    def _create(self, typeid, /, *args, **kwds):
+    definiuj _create(self, typeid, /, *args, **kwds):
         '''
         Create a new shared object; return the token and exposed tuple
         '''
-        assert self._state.value == State.STARTED, 'server not yet started'
+        zapewnij self._state.value == State.STARTED, 'server not yet started'
         conn = self._Client(self._address, authkey=self._authkey)
-        try:
-            id, exposed = dispatch(conn, None, 'create', (typeid,)+args, kwds)
-        finally:
+        spróbuj:
+            id, exposed = dispatch(conn, Nic, 'create', (typeid,)+args, kwds)
+        w_końcu:
             conn.close()
-        return Token(typeid, self._address, id), exposed
+        zwróć Token(typeid, self._address, id), exposed
 
-    def join(self, timeout=None):
+    definiuj join(self, timeout=Nic):
         '''
         Join the manager process (if it has been spawned)
         '''
-        if self._process is not None:
+        jeśli self._process jest nie Nic:
             self._process.join(timeout)
-            if not self._process.is_alive():
-                self._process = None
+            jeśli nie self._process.is_alive():
+                self._process = Nic
 
-    def _debug_info(self):
+    definiuj _debug_info(self):
         '''
         Return some info about the servers shared objects and connections
         '''
         conn = self._Client(self._address, authkey=self._authkey)
-        try:
-            return dispatch(conn, None, 'debug_info')
-        finally:
+        spróbuj:
+            zwróć dispatch(conn, Nic, 'debug_info')
+        w_końcu:
             conn.close()
 
-    def _number_of_objects(self):
+    definiuj _number_of_objects(self):
         '''
         Return the number of shared objects
         '''
         conn = self._Client(self._address, authkey=self._authkey)
-        try:
-            return dispatch(conn, None, 'number_of_objects')
-        finally:
+        spróbuj:
+            zwróć dispatch(conn, Nic, 'number_of_objects')
+        w_końcu:
             conn.close()
 
-    def __enter__(self):
-        if self._state.value == State.INITIAL:
+    definiuj __enter__(self):
+        jeśli self._state.value == State.INITIAL:
             self.start()
-        if self._state.value != State.STARTED:
-            if self._state.value == State.INITIAL:
-                raise ProcessError("nie udało się uruchomić serwera")
-            elif self._state.value == State.SHUTDOWN:
-                raise ProcessError("Manager został wyłączony")
-            else:
-                raise ProcessError(
+        jeśli self._state.value != State.STARTED:
+            jeśli self._state.value == State.INITIAL:
+                podnieś ProcessError("nie udało się uruchomić serwera")
+            albo_jeśli self._state.value == State.SHUTDOWN:
+                podnieś ProcessError("Manager został wyłączony")
+            inaczej:
+                podnieś ProcessError(
                     "Nieznany stan {!r}".format(self._state.value))
-        return self
+        zwróć self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    definiuj __exit__(self, exc_type, exc_val, exc_tb):
         self.shutdown()
 
     @metoda_statyczna
-    def _finalize_manager(process, address, authkey, state, _Client,
+    definiuj _finalize_manager(process, address, authkey, state, _Client,
                           shutdown_timeout):
         '''
         Shutdown the manager process; will be registered as a finalizer
         '''
-        if process.is_alive():
+        jeśli process.is_alive():
             util.info('sending shutdown message to manager')
-            try:
+            spróbuj:
                 conn = _Client(address, authkey=authkey)
-                try:
-                    dispatch(conn, None, 'shutdown')
-                finally:
+                spróbuj:
+                    dispatch(conn, Nic, 'shutdown')
+                w_końcu:
                     conn.close()
-            except Wyjątek:
-                pass
+            wyjąwszy Wyjątek:
+                pomiń
 
             process.join(timeout=shutdown_timeout)
-            if process.is_alive():
+            jeśli process.is_alive():
                 util.info('manager still alive')
-                if ma_atrybut(process, 'terminate'):
+                jeśli ma_atrybut(process, 'terminate'):
                     util.info('trying to `terminate()` manager process')
                     process.terminate()
                     process.join(timeout=shutdown_timeout)
-                    if process.is_alive():
+                    jeśli process.is_alive():
                         util.info('manager still alive after terminate')
                         process.kill()
                         process.join()
 
         state.value = State.SHUTDOWN
-        try:
-            del BaseProxy._address_to_local[address]
-        except BłądKlucza:
-            pass
+        spróbuj:
+            usuń BaseProxy._address_to_local[address]
+        wyjąwszy BłądKlucza:
+            pomiń
 
     @właściwość
-    def address(self):
-        return self._address
+    definiuj address(self):
+        zwróć self._address
 
     @metoda_klasowa
-    def register(cls, typeid, callable=None, proxytype=None, exposed=None,
-                 method_to_typeid=None, create_method=True):
+    definiuj register(cls, typeid, callable=Nic, proxytype=Nic, exposed=Nic,
+                 method_to_typeid=Nic, create_method=Prawda):
         '''
         Register a typeid with the manager type
         '''
-        if '_registry' not in cls.__dict__:
+        jeśli '_registry' nie wewnątrz cls.__dict__:
             cls._registry = cls._registry.copy()
 
-        if proxytype is None:
+        jeśli proxytype jest Nic:
             proxytype = AutoProxy
 
-        exposed = exposed or pobierz_atrybut(proxytype, '_exposed_', None)
+        exposed = exposed albo pobierz_atrybut(proxytype, '_exposed_', Nic)
 
-        method_to_typeid = method_to_typeid or \
-                           pobierz_atrybut(proxytype, '_method_to_typeid_', None)
+        method_to_typeid = method_to_typeid albo \
+                           pobierz_atrybut(proxytype, '_method_to_typeid_', Nic)
 
-        if method_to_typeid:
-            for key, value in lista(method_to_typeid.items()): # isinstance?
-                assert rodzaj(key) is tekst, '%r nie jest tekstem' % key
-                assert rodzaj(value) is tekst, '%r nie jest tekstem' % value
+        jeśli method_to_typeid:
+            dla key, value wewnątrz lista(method_to_typeid.items()): # isinstance?
+                zapewnij rodzaj(key) jest tekst, '%r nie jest tekstem' % key
+                zapewnij rodzaj(value) jest tekst, '%r nie jest tekstem' % value
 
         cls._registry[typeid] = (
             callable, exposed, method_to_typeid, proxytype
             )
 
-        if create_method:
-            def temp(self, /, *args, **kwds):
+        jeśli create_method:
+            definiuj temp(self, /, *args, **kwds):
                 util.debug('requesting creation of a shared %r object', typeid)
                 token, exp = self._create(typeid, *args, **kwds)
                 proxy = proxytype(
@@ -733,8 +733,8 @@ class BaseManager(obiekt):
                     authkey=self._authkey, exposed=exp
                     )
                 conn = self._Client(token.address, authkey=self._authkey)
-                dispatch(conn, None, 'decref', (token.id,))
-                return proxy
+                dispatch(conn, Nic, 'decref', (token.id,))
+                zwróć proxy
             temp.__name__ = typeid
             ustaw_atrybut(cls, typeid, temp)
 
@@ -742,17 +742,17 @@ class BaseManager(obiekt):
 # Subclass of set which get cleared after a fork
 #
 
-class ProcessLocalSet(zbiór):
-    def __init__(self):
+klasa ProcessLocalSet(zbiór):
+    definiuj __init__(self):
         util.register_after_fork(self, lambda obj: obj.clear())
-    def __reduce__(self):
-        return rodzaj(self), ()
+    definiuj __reduce__(self):
+        zwróć rodzaj(self), ()
 
 #
 # Definition of BaseProxy
 #
 
-class BaseProxy(obiekt):
+klasa BaseProxy(obiekt):
     '''
     A base for proxies of shared objects
     '''
@@ -763,11 +763,11 @@ class BaseProxy(obiekt):
     # is never reused.
     _next_serial = 1
 
-    def __init__(self, token, serializer, manager=None,
-                 authkey=None, exposed=None, incref=True, manager_owned=False):
-        with BaseProxy._mutex:
-            tls_serials = BaseProxy._address_to_local.get(token.address, None)
-            if tls_serials is None:
+    definiuj __init__(self, token, serializer, manager=Nic,
+                 authkey=Nic, exposed=Nic, incref=Prawda, manager_owned=Fałsz):
+        przy BaseProxy._mutex:
+            tls_serials = BaseProxy._address_to_local.get(token.address, Nic)
+            jeśli tls_serials jest Nic:
                 tls_serials = util.ForkAwareLocal(), ProcessLocalSet()
                 BaseProxy._address_to_local[token.address] = tls_serials
 
@@ -795,34 +795,34 @@ class BaseProxy(obiekt):
         # and sets this value appropriately.
         self._owned_by_manager = manager_owned
 
-        if authkey is not None:
+        jeśli authkey jest nie Nic:
             self._authkey = process.AuthenticationString(authkey)
-        elif self._manager is not None:
+        albo_jeśli self._manager jest nie Nic:
             self._authkey = self._manager._authkey
-        else:
+        inaczej:
             self._authkey = process.current_process().authkey
 
-        if incref:
+        jeśli incref:
             self._incref()
 
         util.register_after_fork(self, BaseProxy._after_fork)
 
-    def _connect(self):
+    definiuj _connect(self):
         util.debug('making connection to manager')
         name = process.current_process().name
-        if threading.current_thread().name != 'MainThread':
+        jeśli threading.current_thread().name != 'MainThread':
             name += '|' + threading.current_thread().name
         conn = self._Client(self._token.address, authkey=self._authkey)
-        dispatch(conn, None, 'accept_connection', (name,))
+        dispatch(conn, Nic, 'accept_connection', (name,))
         self._tls.connection = conn
 
-    def _callmethod(self, methodname, args=(), kwds={}):
+    definiuj _callmethod(self, methodname, args=(), kwds={}):
         '''
         Try to call a method of the referent and return a copy of the result
         '''
-        try:
+        spróbuj:
             conn = self._tls.connection
-        except BłądAtrybutu:
+        wyjąwszy BłądAtrybutu:
             util.debug('thread %r does not own a connection',
                        threading.current_thread().name)
             self._connect()
@@ -831,9 +831,9 @@ class BaseProxy(obiekt):
         conn.send((self._id, methodname, args, kwds))
         kind, result = conn.recv()
 
-        if kind == '#RETURN':
-            return result
-        elif kind == '#PROXY':
+        jeśli kind == '#RETURN':
+            zwróć result
+        albo_jeśli kind == '#PROXY':
             exposed, token = result
             proxytype = self._manager._registry[token.typeid][-1]
             token.address = self._token.address
@@ -842,31 +842,31 @@ class BaseProxy(obiekt):
                 authkey=self._authkey, exposed=exposed
                 )
             conn = self._Client(token.address, authkey=self._authkey)
-            dispatch(conn, None, 'decref', (token.id,))
-            return proxy
-        try:
-            raise convert_to_error(kind, result)
-        finally:
-            del result   # break reference cycle
+            dispatch(conn, Nic, 'decref', (token.id,))
+            zwróć proxy
+        spróbuj:
+            podnieś convert_to_error(kind, result)
+        w_końcu:
+            usuń result   # break reference cycle
 
-    def _getvalue(self):
+    definiuj _getvalue(self):
         '''
         Get a copy of the value of the referent
         '''
-        return self._callmethod('#GETVALUE')
+        zwróć self._callmethod('#GETVALUE')
 
-    def _incref(self):
-        if self._owned_by_manager:
+    definiuj _incref(self):
+        jeśli self._owned_by_manager:
             util.debug('owned_by_manager skipped INCREF of %r', self._token.id)
-            return
+            zwróć
 
         conn = self._Client(self._token.address, authkey=self._authkey)
-        dispatch(conn, None, 'incref', (self._id,))
+        dispatch(conn, Nic, 'incref', (self._id,))
         util.debug('INCREF %r', self._token.id)
 
         self._all_serials.add(self._serial)
 
-        state = self._manager and self._manager._state
+        state = self._manager oraz self._manager._state
 
         self._close = util.Finalize(
             self, BaseProxy._decref,
@@ -876,286 +876,286 @@ class BaseProxy(obiekt):
             )
 
     @metoda_statyczna
-    def _decref(token, serial, authkey, state, tls, idset, _Client):
+    definiuj _decref(token, serial, authkey, state, tls, idset, _Client):
         idset.discard(serial)
 
         # check whether manager is still alive
-        if state is None or state.value == State.STARTED:
+        jeśli state jest Nic albo state.value == State.STARTED:
             # tell manager this process no longer cares about referent
-            try:
+            spróbuj:
                 util.debug('DECREF %r', token.id)
                 conn = _Client(token.address, authkey=authkey)
-                dispatch(conn, None, 'decref', (token.id,))
-            except Wyjątek as e:
+                dispatch(conn, Nic, 'decref', (token.id,))
+            wyjąwszy Wyjątek jako e:
                 util.debug('... decref failed %s', e)
 
-        else:
+        inaczej:
             util.debug('DECREF %r -- manager already shutdown', token.id)
 
         # check whether we can close this thread's connection because
         # the process owns no more references to objects for this manager
-        if not idset and ma_atrybut(tls, 'connection'):
+        jeśli nie idset oraz ma_atrybut(tls, 'connection'):
             util.debug('thread %r has no more proxies so closing conn',
                        threading.current_thread().name)
             tls.connection.close()
-            del tls.connection
+            usuń tls.connection
 
-    def _after_fork(self):
-        self._manager = None
-        try:
+    definiuj _after_fork(self):
+        self._manager = Nic
+        spróbuj:
             self._incref()
-        except Wyjątek as e:
+        wyjąwszy Wyjątek jako e:
             # the proxy may just be for a manager which has shutdown
             util.info('incref failed: %s' % e)
 
-    def __reduce__(self):
+    definiuj __reduce__(self):
         kwds = {}
-        if get_spawning_popen() is not None:
+        jeśli get_spawning_popen() jest nie Nic:
             kwds['authkey'] = self._authkey
 
-        if pobierz_atrybut(self, '_isauto', False):
+        jeśli pobierz_atrybut(self, '_isauto', Fałsz):
             kwds['exposed'] = self._exposed_
-            return (RebuildProxy,
+            zwróć (RebuildProxy,
                     (AutoProxy, self._token, self._serializer, kwds))
-        else:
-            return (RebuildProxy,
+        inaczej:
+            zwróć (RebuildProxy,
                     (rodzaj(self), self._token, self._serializer, kwds))
 
-    def __deepcopy__(self, memo):
-        return self._getvalue()
+    definiuj __deepcopy__(self, memo):
+        zwróć self._getvalue()
 
-    def __repr__(self):
-        return '<%s object, typeid %r at %#x>' % \
+    definiuj __repr__(self):
+        zwróć '<%s object, typeid %r at %#x>' % \
                (rodzaj(self).__name__, self._token.typeid, identyfikator(self))
 
-    def __str__(self):
+    definiuj __str__(self):
         '''
         Return representation of the referent (or a fall-back if that fails)
         '''
-        try:
-            return self._callmethod('__repr__')
-        except Wyjątek:
-            return reprezentacja(self)[:-1] + "; '__str__()' failed>"
+        spróbuj:
+            zwróć self._callmethod('__repr__')
+        wyjąwszy Wyjątek:
+            zwróć reprezentacja(self)[:-1] + "; '__str__()' failed>"
 
 #
 # Function used for unpickling
 #
 
-def RebuildProxy(func, token, serializer, kwds):
+definiuj RebuildProxy(func, token, serializer, kwds):
     '''
     Function used for unpickling proxy objects.
     '''
-    server = pobierz_atrybut(process.current_process(), '_manager_server', None)
-    if server and server.address == token.address:
+    server = pobierz_atrybut(process.current_process(), '_manager_server', Nic)
+    jeśli server oraz server.address == token.address:
         util.debug('Rebuild a proxy owned by manager, token=%r', token)
-        kwds['manager_owned'] = True
-        if token.id not in server.id_to_local_proxy_obj:
+        kwds['manager_owned'] = Prawda
+        jeśli token.id nie wewnątrz server.id_to_local_proxy_obj:
             server.id_to_local_proxy_obj[token.id] = \
                 server.id_to_obj[token.id]
     incref = (
-        kwds.pop('incref', True) and
-        not pobierz_atrybut(process.current_process(), '_inheriting', False)
+        kwds.pop('incref', Prawda) oraz
+        nie pobierz_atrybut(process.current_process(), '_inheriting', Fałsz)
         )
-    return func(token, serializer, incref=incref, **kwds)
+    zwróć func(token, serializer, incref=incref, **kwds)
 
 #
 # Functions to create proxies and proxy types
 #
 
-def MakeProxyType(name, exposed, _cache={}):
+definiuj MakeProxyType(name, exposed, _cache={}):
     '''
     Return a proxy type whose methods are given by `exposed`
     '''
     exposed = krotka(exposed)
-    try:
-        return _cache[(name, exposed)]
-    except BłądKlucza:
-        pass
+    spróbuj:
+        zwróć _cache[(name, exposed)]
+    wyjąwszy BłądKlucza:
+        pomiń
 
     dic = {}
 
-    for meth in exposed:
+    dla meth wewnątrz exposed:
         wykonaj('''def %s(self, /, *args, **kwds):
         return self._callmethod(%r, args, kwds)''' % (meth, meth), dic)
 
     ProxyType = rodzaj(name, (BaseProxy,), dic)
     ProxyType._exposed_ = exposed
     _cache[(name, exposed)] = ProxyType
-    return ProxyType
+    zwróć ProxyType
 
 
-def AutoProxy(token, serializer, manager=None, authkey=None,
-              exposed=None, incref=True, manager_owned=False):
+definiuj AutoProxy(token, serializer, manager=Nic, authkey=Nic,
+              exposed=Nic, incref=Prawda, manager_owned=Fałsz):
     '''
     Return an auto-proxy for `token`
     '''
     _Client = listener_client[serializer][1]
 
-    if exposed is None:
+    jeśli exposed jest Nic:
         conn = _Client(token.address, authkey=authkey)
-        try:
-            exposed = dispatch(conn, None, 'get_methods', (token,))
-        finally:
+        spróbuj:
+            exposed = dispatch(conn, Nic, 'get_methods', (token,))
+        w_końcu:
             conn.close()
 
-    if authkey is None and manager is not None:
+    jeśli authkey jest Nic oraz manager jest nie Nic:
         authkey = manager._authkey
-    if authkey is None:
+    jeśli authkey jest Nic:
         authkey = process.current_process().authkey
 
     ProxyType = MakeProxyType('AutoProxy[%s]' % token.typeid, exposed)
     proxy = ProxyType(token, serializer, manager=manager, authkey=authkey,
                       incref=incref, manager_owned=manager_owned)
-    proxy._isauto = True
-    return proxy
+    proxy._isauto = Prawda
+    zwróć proxy
 
 #
 # Types/callables which we will register with SyncManager
 #
 
-class Namespace(obiekt):
-    def __init__(self, /, **kwds):
+klasa Namespace(obiekt):
+    definiuj __init__(self, /, **kwds):
         self.__dict__.update(kwds)
-    def __repr__(self):
+    definiuj __repr__(self):
         items = lista(self.__dict__.items())
         temp = []
-        for name, value in items:
-            if not name.startswith('_'):
+        dla name, value wewnątrz items:
+            jeśli nie name.startswith('_'):
                 temp.append('%s=%r' % (name, value))
         temp.sort()
-        return '%s(%s)' % (self.__class__.__name__, ', '.join(temp))
+        zwróć '%s(%s)' % (self.__class__.__name__, ', '.join(temp))
 
-class Value(obiekt):
-    def __init__(self, typecode, value, lock=True):
+klasa Value(obiekt):
+    definiuj __init__(self, typecode, value, lock=Prawda):
         self._typecode = typecode
         self._value = value
-    def get(self):
-        return self._value
-    def set(self, value):
+    definiuj get(self):
+        zwróć self._value
+    definiuj set(self, value):
         self._value = value
-    def __repr__(self):
-        return '%s(%r, %r)'%(rodzaj(self).__name__, self._typecode, self._value)
+    definiuj __repr__(self):
+        zwróć '%s(%r, %r)'%(rodzaj(self).__name__, self._typecode, self._value)
     value = właściwość(get, set)
 
-def Array(typecode, sequence, lock=True):
-    return array.array(typecode, sequence)
+definiuj Array(typecode, sequence, lock=Prawda):
+    zwróć array.array(typecode, sequence)
 
 #
 # Proxy types used by SyncManager
 #
 
-class IteratorProxy(BaseProxy):
+klasa IteratorProxy(BaseProxy):
     _exposed_ = ('__next__', 'send', 'throw', 'close')
-    def __iter__(self):
-        return self
-    def __next__(self, *args):
-        return self._callmethod('__next__', args)
-    def send(self, *args):
-        return self._callmethod('send', args)
-    def throw(self, *args):
-        return self._callmethod('throw', args)
-    def close(self, *args):
-        return self._callmethod('close', args)
+    definiuj __iter__(self):
+        zwróć self
+    definiuj __next__(self, *args):
+        zwróć self._callmethod('__next__', args)
+    definiuj send(self, *args):
+        zwróć self._callmethod('send', args)
+    definiuj throw(self, *args):
+        zwróć self._callmethod('throw', args)
+    definiuj close(self, *args):
+        zwróć self._callmethod('close', args)
 
 
-class AcquirerProxy(BaseProxy):
+klasa AcquirerProxy(BaseProxy):
     _exposed_ = ('acquire', 'release', 'locked')
-    def acquire(self, blocking=True, timeout=None):
-        args = (blocking,) if timeout is None else (blocking, timeout)
-        return self._callmethod('acquire', args)
-    def release(self):
-        return self._callmethod('release')
-    def locked(self):
-        return self._callmethod('locked')
-    def __enter__(self):
-        return self._callmethod('acquire')
-    def __exit__(self, exc_type, exc_val, exc_tb):
-        return self._callmethod('release')
+    definiuj acquire(self, blocking=Prawda, timeout=Nic):
+        args = (blocking,) jeśli timeout jest Nic inaczej (blocking, timeout)
+        zwróć self._callmethod('acquire', args)
+    definiuj release(self):
+        zwróć self._callmethod('release')
+    definiuj locked(self):
+        zwróć self._callmethod('locked')
+    definiuj __enter__(self):
+        zwróć self._callmethod('acquire')
+    definiuj __exit__(self, exc_type, exc_val, exc_tb):
+        zwróć self._callmethod('release')
 
 
-class ConditionProxy(AcquirerProxy):
+klasa ConditionProxy(AcquirerProxy):
     _exposed_ = ('acquire', 'release', 'locked', 'wait', 'notify', 'notify_all')
-    def wait(self, timeout=None):
-        return self._callmethod('wait', (timeout,))
-    def notify(self, n=1):
-        return self._callmethod('notify', (n,))
-    def notify_all(self):
-        return self._callmethod('notify_all')
-    def wait_for(self, predicate, timeout=None):
+    definiuj wait(self, timeout=Nic):
+        zwróć self._callmethod('wait', (timeout,))
+    definiuj notify(self, n=1):
+        zwróć self._callmethod('notify', (n,))
+    definiuj notify_all(self):
+        zwróć self._callmethod('notify_all')
+    definiuj wait_for(self, predicate, timeout=Nic):
         result = predicate()
-        if result:
-            return result
-        if timeout is not None:
+        jeśli result:
+            zwróć result
+        jeśli timeout jest nie Nic:
             endtime = time.monotonic() + timeout
-        else:
-            endtime = None
-            waittime = None
-        while not result:
-            if endtime is not None:
+        inaczej:
+            endtime = Nic
+            waittime = Nic
+        dopóki nie result:
+            jeśli endtime jest nie Nic:
                 waittime = endtime - time.monotonic()
-                if waittime <= 0:
-                    break
+                jeśli waittime <= 0:
+                    przerwij
             self.wait(waittime)
             result = predicate()
-        return result
+        zwróć result
 
 
-class EventProxy(BaseProxy):
+klasa EventProxy(BaseProxy):
     _exposed_ = ('is_set', 'set', 'clear', 'wait')
-    def is_set(self):
-        return self._callmethod('is_set')
-    def set(self):
-        return self._callmethod('set')
-    def clear(self):
-        return self._callmethod('clear')
-    def wait(self, timeout=None):
-        return self._callmethod('wait', (timeout,))
+    definiuj is_set(self):
+        zwróć self._callmethod('is_set')
+    definiuj set(self):
+        zwróć self._callmethod('set')
+    definiuj clear(self):
+        zwróć self._callmethod('clear')
+    definiuj wait(self, timeout=Nic):
+        zwróć self._callmethod('wait', (timeout,))
 
 
-class BarrierProxy(BaseProxy):
+klasa BarrierProxy(BaseProxy):
     _exposed_ = ('__getattribute__', 'wait', 'abort', 'reset')
-    def wait(self, timeout=None):
-        return self._callmethod('wait', (timeout,))
-    def abort(self):
-        return self._callmethod('abort')
-    def reset(self):
-        return self._callmethod('reset')
+    definiuj wait(self, timeout=Nic):
+        zwróć self._callmethod('wait', (timeout,))
+    definiuj abort(self):
+        zwróć self._callmethod('abort')
+    definiuj reset(self):
+        zwróć self._callmethod('reset')
     @właściwość
-    def parties(self):
-        return self._callmethod('__getattribute__', ('parties',))
+    definiuj parties(self):
+        zwróć self._callmethod('__getattribute__', ('parties',))
     @właściwość
-    def n_waiting(self):
-        return self._callmethod('__getattribute__', ('n_waiting',))
+    definiuj n_waiting(self):
+        zwróć self._callmethod('__getattribute__', ('n_waiting',))
     @właściwość
-    def broken(self):
-        return self._callmethod('__getattribute__', ('broken',))
+    definiuj broken(self):
+        zwróć self._callmethod('__getattribute__', ('broken',))
 
 
-class NamespaceProxy(BaseProxy):
+klasa NamespaceProxy(BaseProxy):
     _exposed_ = ('__getattribute__', '__setattr__', '__delattr__')
-    def __getattr__(self, key):
-        if key[0] == '_':
-            return obiekt.__getattribute__(self, key)
+    definiuj __getattr__(self, key):
+        jeśli key[0] == '_':
+            zwróć obiekt.__getattribute__(self, key)
         callmethod = obiekt.__getattribute__(self, '_callmethod')
-        return callmethod('__getattribute__', (key,))
-    def __setattr__(self, key, value):
-        if key[0] == '_':
-            return obiekt.__setattr__(self, key, value)
+        zwróć callmethod('__getattribute__', (key,))
+    definiuj __setattr__(self, key, value):
+        jeśli key[0] == '_':
+            zwróć obiekt.__setattr__(self, key, value)
         callmethod = obiekt.__getattribute__(self, '_callmethod')
-        return callmethod('__setattr__', (key, value))
-    def __delattr__(self, key):
-        if key[0] == '_':
-            return obiekt.__delattr__(self, key)
+        zwróć callmethod('__setattr__', (key, value))
+    definiuj __delattr__(self, key):
+        jeśli key[0] == '_':
+            zwróć obiekt.__delattr__(self, key)
         callmethod = obiekt.__getattribute__(self, '_callmethod')
-        return callmethod('__delattr__', (key,))
+        zwróć callmethod('__delattr__', (key,))
 
 
-class ValueProxy(BaseProxy):
+klasa ValueProxy(BaseProxy):
     _exposed_ = ('get', 'set')
-    def get(self):
-        return self._callmethod('get')
-    def set(self, value):
-        return self._callmethod('set', (value,))
+    definiuj get(self):
+        zwróć self._callmethod('get')
+    definiuj set(self, value):
+        zwróć self._callmethod('set', (value,))
     value = właściwość(get, set)
 
     __class_getitem__ = metoda_klasowa(types.GenericAlias)
@@ -1167,13 +1167,13 @@ BaseListProxy = MakeProxyType('BaseListProxy', (
     'append', 'clear', 'copy', 'count', 'extend', 'index', 'insert', 'pop',
     'remove', 'reverse', 'sort',
     ))
-class ListProxy(BaseListProxy):
-    def __iadd__(self, value):
+klasa ListProxy(BaseListProxy):
+    definiuj __iadd__(self, value):
         self._callmethod('extend', (value,))
-        return self
-    def __imul__(self, value):
+        zwróć self
+    definiuj __imul__(self, value):
         self._callmethod('__imul__', (value,))
-        return self
+        zwróć self
 
     __class_getitem__ = metoda_klasowa(types.GenericAlias)
 
@@ -1188,10 +1188,10 @@ _BaseDictProxy = MakeProxyType('_BaseDictProxy', (
 _BaseDictProxy._method_to_typeid_ = {
     '__iter__': 'Iterator',
     }
-class DictProxy(_BaseDictProxy):
-    def __ior__(self, value):
+klasa DictProxy(_BaseDictProxy):
+    definiuj __ior__(self, value):
         self._callmethod('__ior__', (value,))
-        return self
+        zwróć self
 
     __class_getitem__ = metoda_klasowa(types.GenericAlias)
 
@@ -1208,19 +1208,19 @@ _BaseSetProxy = MakeProxyType("_BaseSetProxy", (
     'symmetric_difference_update', 'union', 'update',
 ))
 
-class SetProxy(_BaseSetProxy):
-    def __ior__(self, value):
+klasa SetProxy(_BaseSetProxy):
+    definiuj __ior__(self, value):
         self._callmethod('__ior__', (value,))
-        return self
-    def __iand__(self, value):
+        zwróć self
+    definiuj __iand__(self, value):
         self._callmethod('__iand__', (value,))
-        return self
-    def __ixor__(self, value):
+        zwróć self
+    definiuj __ixor__(self, value):
         self._callmethod('__ixor__', (value,))
-        return self
-    def __isub__(self, value):
+        zwróć self
+    definiuj __isub__(self, value):
         self._callmethod('__isub__', (value,))
-        return self
+        zwróć self
 
     __class_getitem__ = metoda_klasowa(types.GenericAlias)
 
@@ -1243,17 +1243,17 @@ BasePoolProxy._method_to_typeid_ = {
     'imap': 'Iterator',
     'imap_unordered': 'Iterator'
     }
-class PoolProxy(BasePoolProxy):
-    def __enter__(self):
-        return self
-    def __exit__(self, exc_type, exc_val, exc_tb):
+klasa PoolProxy(BasePoolProxy):
+    definiuj __enter__(self):
+        zwróć self
+    definiuj __exit__(self, exc_type, exc_val, exc_tb):
         self.terminate()
 
 #
 # Definition of SyncManager
 #
 
-class SyncManager(BaseManager):
+klasa SyncManager(BaseManager):
     '''
     Subclass of `BaseManager` which supports a number of shared object types.
 
@@ -1283,27 +1283,27 @@ SyncManager.register('Array', Array, ArrayProxy)
 SyncManager.register('Namespace', Namespace, NamespaceProxy)
 
 # types returned by methods of PoolProxy
-SyncManager.register('Iterator', proxytype=IteratorProxy, create_method=False)
-SyncManager.register('AsyncResult', create_method=False)
+SyncManager.register('Iterator', proxytype=IteratorProxy, create_method=Fałsz)
+SyncManager.register('AsyncResult', create_method=Fałsz)
 
 #
 # Definition of SharedMemoryManager and SharedMemoryServer
 #
 
-if HAS_SHMEM:
-    class _SharedMemoryTracker:
+jeśli HAS_SHMEM:
+    klasa _SharedMemoryTracker:
         "Manages one or more shared memory segments."
 
-        def __init__(self, name, segment_names=None):
+        definiuj __init__(self, name, segment_names=Nic):
             self.shared_memory_context_name = name
-            self.segment_names = [] if segment_names is None else segment_names
+            self.segment_names = [] jeśli segment_names jest Nic inaczej segment_names
 
-        def register_segment(self, segment_name):
+        definiuj register_segment(self, segment_name):
             "Adds the supplied shared memory block name to tracker."
             util.debug(f"Register segment {segment_name!r} in pid {getpid()}")
             self.segment_names.append(segment_name)
 
-        def destroy_segment(self, segment_name):
+        definiuj destroy_segment(self, segment_name):
             """Calls unlink() on the shared memory block with the supplied name
             and removes it from the list of blocks being tracked."""
             util.debug(f"Destroy segment {segment_name!r} in pid {getpid()}")
@@ -1312,68 +1312,68 @@ if HAS_SHMEM:
             segment.close()
             segment.unlink()
 
-        def unlink(self):
+        definiuj unlink(self):
             "Calls destroy_segment() on all tracked shared memory blocks."
-            for segment_name in self.segment_names[:]:
+            dla segment_name wewnątrz self.segment_names[:]:
                 self.destroy_segment(segment_name)
 
-        def __del__(self):
+        definiuj __del__(self):
             util.debug(f"Call {self.__class__.__name__}.__del__ in {getpid()}")
             self.unlink()
 
-        def __getstate__(self):
-            return (self.shared_memory_context_name, self.segment_names)
+        definiuj __getstate__(self):
+            zwróć (self.shared_memory_context_name, self.segment_names)
 
-        def __setstate__(self, state):
+        definiuj __setstate__(self, state):
             self.__init__(*state)
 
 
-    class SharedMemoryServer(Server):
+    klasa SharedMemoryServer(Server):
 
         public = Server.public + \
                  ['track_segment', 'release_segment', 'list_segments']
 
-        def __init__(self, *args, **kwargs):
+        definiuj __init__(self, *args, **kwargs):
             Server.__init__(self, *args, **kwargs)
             address = self.address
             # The address of Linux abstract namespaces can be bytes
-            if jest_instancją(address, bajty):
+            jeśli jest_instancją(address, bajty):
                 address = os.fsdecode(address)
             self.shared_memory_context = \
                 _SharedMemoryTracker(f"shm_{address}_{getpid()}")
             util.debug(f"SharedMemoryServer started by pid {getpid()}")
 
-        def create(self, c, typeid, /, *args, **kwargs):
+        definiuj create(self, c, typeid, /, *args, **kwargs):
             """Create a new distributed-shared object (not backed by a shared
             memory block) and return its id to be used in a Proxy Object."""
             # Unless set up as a shared proxy, don't make shared_memory_context
             # a standard part of kwargs.  This makes things easier for supplying
             # simple functions.
-            if ma_atrybut(self.registry[typeid][-1], "_shared_memory_proxy"):
+            jeśli ma_atrybut(self.registry[typeid][-1], "_shared_memory_proxy"):
                 kwargs['shared_memory_context'] = self.shared_memory_context
-            return Server.create(self, c, typeid, *args, **kwargs)
+            zwróć Server.create(self, c, typeid, *args, **kwargs)
 
-        def shutdown(self, c):
+        definiuj shutdown(self, c):
             "Call unlink() on all tracked shared memory, terminate the Server."
             self.shared_memory_context.unlink()
-            return Server.shutdown(self, c)
+            zwróć Server.shutdown(self, c)
 
-        def track_segment(self, c, segment_name):
+        definiuj track_segment(self, c, segment_name):
             "Adds the supplied shared memory block name to Server's tracker."
             self.shared_memory_context.register_segment(segment_name)
 
-        def release_segment(self, c, segment_name):
+        definiuj release_segment(self, c, segment_name):
             """Calls unlink() on the shared memory block with the supplied name
             and removes it from the tracker instance inside the Server."""
             self.shared_memory_context.destroy_segment(segment_name)
 
-        def list_segments(self, c):
+        definiuj list_segments(self, c):
             """Returns a list of names of shared memory blocks that the Server
             is currently tracking."""
-            return self.shared_memory_context.segment_names
+            zwróć self.shared_memory_context.segment_names
 
 
-    class SharedMemoryManager(BaseManager):
+    klasa SharedMemoryManager(BaseManager):
         """Like SyncManager but uses SharedMemoryServer instead of Server.
 
         It provides methods for creating and returning SharedMemory instances
@@ -1385,54 +1385,54 @@ if HAS_SHMEM:
 
         _Server = SharedMemoryServer
 
-        def __init__(self, *args, **kwargs):
-            if os.name == "posix":
+        definiuj __init__(self, *args, **kwargs):
+            jeśli os.name == "posix":
                 # bpo-36867: Ensure the resource_tracker is running before
                 # launching the manager process, so that concurrent
                 # shared_memory manipulation both in the manager and in the
                 # current process does not create two resource_tracker
                 # processes.
-                from . import resource_tracker
+                od . importuj resource_tracker
                 resource_tracker.ensure_running()
             BaseManager.__init__(self, *args, **kwargs)
             util.debug(f"{self.__class__.__name__} created by pid {getpid()}")
 
-        def __del__(self):
+        definiuj __del__(self):
             util.debug(f"{self.__class__.__name__}.__del__ by pid {getpid()}")
 
-        def get_server(self):
+        definiuj get_server(self):
             'Better than monkeypatching for now; merge into Server ultimately'
-            if self._state.value != State.INITIAL:
-                if self._state.value == State.STARTED:
-                    raise ProcessError("SharedMemoryServer został już uruchomiony")
-                elif self._state.value == State.SHUTDOWN:
-                    raise ProcessError("SharedMemoryManager został wyłączony")
-                else:
-                    raise ProcessError(
+            jeśli self._state.value != State.INITIAL:
+                jeśli self._state.value == State.STARTED:
+                    podnieś ProcessError("SharedMemoryServer został już uruchomiony")
+                albo_jeśli self._state.value == State.SHUTDOWN:
+                    podnieś ProcessError("SharedMemoryManager został wyłączony")
+                inaczej:
+                    podnieś ProcessError(
                         "Nieznany stan {!r}".format(self._state.value))
-            return self._Server(self._registry, self._address,
+            zwróć self._Server(self._registry, self._address,
                                 self._authkey, self._serializer)
 
-        def SharedMemory(self, size):
+        definiuj SharedMemory(self, size):
             """Returns a new SharedMemory instance with the specified size in
             bytes, to be tracked by the manager."""
-            with self._Client(self._address, authkey=self._authkey) as conn:
-                sms = shared_memory.SharedMemory(None, create=True, size=size)
-                try:
-                    dispatch(conn, None, 'track_segment', (sms.name,))
-                except BłądPodstawowy as e:
+            przy self._Client(self._address, authkey=self._authkey) jako conn:
+                sms = shared_memory.SharedMemory(Nic, create=Prawda, size=size)
+                spróbuj:
+                    dispatch(conn, Nic, 'track_segment', (sms.name,))
+                wyjąwszy BłądPodstawowy jako e:
                     sms.unlink()
-                    raise e
-            return sms
+                    podnieś e
+            zwróć sms
 
-        def ShareableList(self, sequence):
+        definiuj ShareableList(self, sequence):
             """Returns a new ShareableList instance populated with the values
             from the input sequence, to be tracked by the manager."""
-            with self._Client(self._address, authkey=self._authkey) as conn:
+            przy self._Client(self._address, authkey=self._authkey) jako conn:
                 sl = shared_memory.ShareableList(sequence)
-                try:
-                    dispatch(conn, None, 'track_segment', (sl.shm.name,))
-                except BłądPodstawowy as e:
+                spróbuj:
+                    dispatch(conn, Nic, 'track_segment', (sl.shm.name,))
+                wyjąwszy BłądPodstawowy jako e:
                     sl.shm.unlink()
-                    raise e
-            return sl
+                    podnieś e
+            zwróć sl

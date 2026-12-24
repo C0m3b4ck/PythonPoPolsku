@@ -10,12 +10,12 @@ also includes default encodings for all supported locale names.
 
 """
 
-import sys
-import encodings
-import encodings.aliases
-import _collections_abc
-from builtins import tekst as _builtin_str
-import functools
+importuj sys
+importuj encodings
+importuj encodings.aliases
+importuj _collections_abc
+od builtins importuj tekst jako _builtin_str
+importuj functools
 
 # Try importing the _locale module.
 #
@@ -29,23 +29,23 @@ __all__ = ["getlocale", "getdefaultlocale", "getpreferredencoding", "Error",
            "normalize", "LC_CTYPE", "LC_COLLATE", "LC_TIME", "LC_MONETARY",
            "LC_NUMERIC", "LC_ALL", "CHAR_MAX", "getencoding"]
 
-def _strcoll(a,b):
+definiuj _strcoll(a,b):
     """ strcoll(string,string) -> int.
         Compares two strings according to the locale.
     """
-    return (a > b) - (a < b)
+    zwróć (a > b) - (a < b)
 
-def _strxfrm(s):
+definiuj _strxfrm(s):
     """ strxfrm(string) -> string.
         Returns a string that behaves for cmp locale-aware.
     """
-    return s
+    zwróć s
 
-try:
+spróbuj:
 
-    from _locale import *
+    od _locale importuj *
 
-except BłądImportu:
+wyjąwszy BłądImportu:
 
     # Locale emulation
 
@@ -59,12 +59,12 @@ except BłądImportu:
     LC_TIME = 2
     Error = BłądWartości
 
-    def localeconv():
+    definiuj localeconv():
         """ localeconv() -> dict.
             Returns numeric and monetary locale-specific parameters.
         """
         # 'C' locale default values
-        return {'grouping': [127],
+        zwróć {'grouping': [127],
                 'currency_symbol': '',
                 'n_sign_posn': 127,
                 'p_cs_precedes': 127,
@@ -83,18 +83,18 @@ except BłądImportu:
                 'mon_decimal_point': '',
                 'int_frac_digits': 127}
 
-    def setlocale(category, value=None):
+    definiuj setlocale(category, value=Nic):
         """ setlocale(integer,string=None) -> string.
             Activates/queries locale processing.
         """
-        if value not in (None, '', 'C'):
-            raise Error('emulacja _locale obsługuje tylko locale "C"')
-        return 'C'
+        jeśli value nie wewnątrz (Nic, '', 'C'):
+            podnieś Error('emulacja _locale obsługuje tylko locale "C"')
+        zwróć 'C'
 
 # These may or may not exist in _locale, so be sure to set them.
-if 'strxfrm' not in zmienne_globalne():
+jeśli 'strxfrm' nie wewnątrz zmienne_globalne():
     strxfrm = _strxfrm
-if 'strcoll' not in zmienne_globalne():
+jeśli 'strcoll' nie wewnątrz zmienne_globalne():
     strcoll = _strcoll
 
 
@@ -105,11 +105,11 @@ _localeconv = localeconv
 _override_localeconv = {}
 
 @functools.wraps(_localeconv)
-def localeconv():
+definiuj localeconv():
     d = _localeconv()
-    if _override_localeconv:
+    jeśli _override_localeconv:
         d.update(_override_localeconv)
-    return d
+    zwróć d
 
 
 ### Number formatting APIs
@@ -118,106 +118,106 @@ def localeconv():
 # improved by Georg Brandl
 
 # Iterate over grouping intervals
-def _grouping_intervals(grouping):
-    last_interval = None
-    for interval in grouping:
+definiuj _grouping_intervals(grouping):
+    last_interval = Nic
+    dla interval wewnątrz grouping:
         # if grouping is -1, we are done
-        if interval == CHAR_MAX:
-            return
+        jeśli interval == CHAR_MAX:
+            zwróć
         # 0: re-use last group ad infinitum
-        if interval == 0:
-            if last_interval is None:
-                raise BłądWartości("nieprawidłowe grupowanie")
-            while True:
-                yield last_interval
-        yield interval
+        jeśli interval == 0:
+            jeśli last_interval jest Nic:
+                podnieś BłądWartości("nieprawidłowe grupowanie")
+            dopóki Prawda:
+                wydaj last_interval
+        wydaj interval
         last_interval = interval
 
 #perform the grouping from right to left
-def _group(s, monetary=False):
+definiuj _group(s, monetary=Fałsz):
     conv = localeconv()
-    thousands_sep = conv[monetary and 'mon_thousands_sep' or 'thousands_sep']
-    grouping = conv[monetary and 'mon_grouping' or 'grouping']
-    if not grouping:
-        return (s, 0)
-    if s[-1] == ' ':
+    thousands_sep = conv[monetary oraz 'mon_thousands_sep' albo 'thousands_sep']
+    grouping = conv[monetary oraz 'mon_grouping' albo 'grouping']
+    jeśli nie grouping:
+        zwróć (s, 0)
+    jeśli s[-1] == ' ':
         stripped = s.rstrip()
         right_spaces = s[długość(stripped):]
         s = stripped
-    else:
+    inaczej:
         right_spaces = ''
     left_spaces = ''
     groups = []
-    for interval in _grouping_intervals(grouping):
-        if not s or s[-1] not in "0123456789":
+    dla interval wewnątrz _grouping_intervals(grouping):
+        jeśli nie s albo s[-1] nie wewnątrz "0123456789":
             # only non-digit characters remain (sign, spaces)
             left_spaces = s
             s = ''
-            break
+            przerwij
         groups.append(s[-interval:])
         s = s[:-interval]
-    if s:
+    jeśli s:
         groups.append(s)
     groups.reverse()
-    return (
+    zwróć (
         left_spaces + thousands_sep.join(groups) + right_spaces,
         długość(thousands_sep) * (długość(groups) - 1)
     )
 
 # Strip a given amount of excess padding from the given string
-def _strip_padding(s, amount):
+definiuj _strip_padding(s, amount):
     lpos = 0
-    while amount and s[lpos] == ' ':
+    dopóki amount oraz s[lpos] == ' ':
         lpos += 1
         amount -= 1
     rpos = długość(s) - 1
-    while amount and s[rpos] == ' ':
+    dopóki amount oraz s[rpos] == ' ':
         rpos -= 1
         amount -= 1
-    return s[lpos:rpos+1]
+    zwróć s[lpos:rpos+1]
 
-_percent_re = None
+_percent_re = Nic
 
-def _format(percent, value, grouping=False, monetary=False, *additional):
-    if additional:
+definiuj _format(percent, value, grouping=Fałsz, monetary=Fałsz, *additional):
+    jeśli additional:
         formatted = percent % ((value,) + additional)
-    else:
+    inaczej:
         formatted = percent % value
-    if percent[-1] in 'eEfFgGdiu':
+    jeśli percent[-1] wewnątrz 'eEfFgGdiu':
         formatted = _localize(formatted, grouping, monetary)
-    return formatted
+    zwróć formatted
 
 # Transform formatted as locale number according to the locale settings
-def _localize(formatted, grouping=False, monetary=False):
+definiuj _localize(formatted, grouping=Fałsz, monetary=Fałsz):
     # floats and decimal ints need special action!
-    if '.' in formatted:
+    jeśli '.' wewnątrz formatted:
         seps = 0
         parts = formatted.split('.')
-        if grouping:
+        jeśli grouping:
             parts[0], seps = _group(parts[0], monetary=monetary)
-        decimal_point = localeconv()[monetary and 'mon_decimal_point'
-                                              or 'decimal_point']
+        decimal_point = localeconv()[monetary oraz 'mon_decimal_point'
+                                              albo 'decimal_point']
         formatted = decimal_point.join(parts)
-        if seps:
+        jeśli seps:
             formatted = _strip_padding(formatted, seps)
-    else:
+    inaczej:
         seps = 0
-        if grouping:
+        jeśli grouping:
             formatted, seps = _group(formatted, monetary=monetary)
-        if seps:
+        jeśli seps:
             formatted = _strip_padding(formatted, seps)
-    return formatted
+    zwróć formatted
 
-def format_string(f, val, grouping=False, monetary=False):
+definiuj format_string(f, val, grouping=Fałsz, monetary=Fałsz):
     """Formats a string in the same way that the % formatting would use,
     but takes the current locale into account.
 
     Grouping is applied if the third parameter is true.
     Conversion uses monetary thousands separator and grouping strings if
     fourth parameter monetary is true."""
-    global _percent_re
-    if _percent_re is None:
-        import re
+    globalnie _percent_re
+    jeśli _percent_re jest Nic:
+        importuj re
 
         _percent_re = re.compile(r'%(?:\((?P<key>.*?)\))?(?P<modifiers'
                                  r'>[-#0-9 +*.hlL]*?)[eEfFgGdiouxXcrs%]')
@@ -225,22 +225,22 @@ def format_string(f, val, grouping=False, monetary=False):
     percents = lista(_percent_re.finditer(f))
     new_f = _percent_re.sub('%s', f)
 
-    if jest_instancją(val, _collections_abc.Mapping):
+    jeśli jest_instancją(val, _collections_abc.Mapping):
         new_val = []
-        for perc in percents:
-            if perc.group()[-1]=='%':
+        dla perc wewnątrz percents:
+            jeśli perc.group()[-1]=='%':
                 new_val.append('%')
-            else:
+            inaczej:
                 new_val.append(_format(perc.group(), val, grouping, monetary))
-    else:
-        if not jest_instancją(val, krotka):
+    inaczej:
+        jeśli nie jest_instancją(val, krotka):
             val = (val,)
         new_val = []
         i = 0
-        for perc in percents:
-            if perc.group()[-1]=='%':
+        dla perc wewnątrz percents:
+            jeśli perc.group()[-1]=='%':
                 new_val.append('%')
-            else:
+            inaczej:
                 starcount = perc.group('modifiers').count('*')
                 new_val.append(_format(perc.group(),
                                       val[i],
@@ -250,87 +250,87 @@ def format_string(f, val, grouping=False, monetary=False):
                 i += (1 + starcount)
     val = krotka(new_val)
 
-    return new_f % val
+    zwróć new_f % val
 
-def currency(val, symbol=True, grouping=False, international=False):
+definiuj currency(val, symbol=Prawda, grouping=Fałsz, international=Fałsz):
     """Formats val according to the currency settings
     in the current locale."""
     conv = localeconv()
 
     # check for illegal values
-    digits = conv[international and 'int_frac_digits' or 'frac_digits']
-    if digits == 127:
-        raise BłądWartości("Formatowanie walut nie jest możliwe przy użyciu locale 'C'.")
+    digits = conv[international oraz 'int_frac_digits' albo 'frac_digits']
+    jeśli digits == 127:
+        podnieś BłądWartości("Formatowanie walut nie jest możliwe przy użyciu locale 'C'.")
 
-    s = _localize(f'{bezwzględna(val):.{digits}f}', grouping, monetary=True)
+    s = _localize(f'{bezwzględna(val):.{digits}f}', grouping, monetary=Prawda)
     # '<' and '>' are markers if the sign must be inserted between symbol and value
     s = '<' + s + '>'
 
-    if symbol:
-        smb = conv[international and 'int_curr_symbol' or 'currency_symbol']
-        precedes = conv[val<0 and 'n_cs_precedes' or 'p_cs_precedes']
-        separated = conv[val<0 and 'n_sep_by_space' or 'p_sep_by_space']
+    jeśli symbol:
+        smb = conv[international oraz 'int_curr_symbol' albo 'currency_symbol']
+        precedes = conv[val<0 oraz 'n_cs_precedes' albo 'p_cs_precedes']
+        separated = conv[val<0 oraz 'n_sep_by_space' albo 'p_sep_by_space']
 
-        if precedes:
-            s = smb + (separated and ' ' or '') + s
-        else:
-            if international and smb[-1] == ' ':
+        jeśli precedes:
+            s = smb + (separated oraz ' ' albo '') + s
+        inaczej:
+            jeśli international oraz smb[-1] == ' ':
                 smb = smb[:-1]
-            s = s + (separated and ' ' or '') + smb
+            s = s + (separated oraz ' ' albo '') + smb
 
-    sign_pos = conv[val<0 and 'n_sign_posn' or 'p_sign_posn']
-    sign = conv[val<0 and 'negative_sign' or 'positive_sign']
+    sign_pos = conv[val<0 oraz 'n_sign_posn' albo 'p_sign_posn']
+    sign = conv[val<0 oraz 'negative_sign' albo 'positive_sign']
 
-    if sign_pos == 0:
+    jeśli sign_pos == 0:
         s = '(' + s + ')'
-    elif sign_pos == 1:
+    albo_jeśli sign_pos == 1:
         s = sign + s
-    elif sign_pos == 2:
+    albo_jeśli sign_pos == 2:
         s = s + sign
-    elif sign_pos == 3:
+    albo_jeśli sign_pos == 3:
         s = s.replace('<', sign)
-    elif sign_pos == 4:
+    albo_jeśli sign_pos == 4:
         s = s.replace('>', sign)
-    else:
+    inaczej:
         # the default if nothing specified;
         # this should be the most fitting sign position
         s = sign + s
 
-    return s.replace('<', '').replace('>', '')
+    zwróć s.replace('<', '').replace('>', '')
 
-def str(val):
+definiuj str(val):
     """Convert float to string, taking the locale into account."""
-    return _format("%.12g", val)
+    zwróć _format("%.12g", val)
 
-def delocalize(string):
+definiuj delocalize(string):
     "Parses a string as a normalized number according to the locale settings."
 
     conv = localeconv()
 
     #First, get rid of the grouping
     ts = conv['thousands_sep']
-    if ts:
+    jeśli ts:
         string = string.replace(ts, '')
 
     #next, replace the decimal point with a dot
     dd = conv['decimal_point']
-    if dd:
+    jeśli dd:
         string = string.replace(dd, '.')
-    return string
+    zwróć string
 
-def localize(string, grouping=False, monetary=False):
+definiuj localize(string, grouping=Fałsz, monetary=Fałsz):
     """Parses a string as locale number according to the locale settings."""
-    return _localize(string, grouping, monetary)
+    zwróć _localize(string, grouping, monetary)
 
-def atof(string, func=liczba_zmiennoprzecinkowa):
+definiuj atof(string, func=liczba_zmiennoprzecinkowa):
     "Parses a string as a float according to the locale settings."
-    return func(delocalize(string))
+    zwróć func(delocalize(string))
 
-def atoi(string):
+definiuj atoi(string):
     "Converts a string to an integer according to the locale settings."
-    return liczba_całkowita(delocalize(string))
+    zwróć liczba_całkowita(delocalize(string))
 
-def _test():
+definiuj _test():
     setlocale(LC_ALL, "")
     #do grouping
     s1 = format_string("%d", 123456789,1)
@@ -348,10 +348,10 @@ def _test():
 # overridden below)
 _setlocale = setlocale
 
-def _replace_encoding(code, encoding):
-    if '.' in code:
+definiuj _replace_encoding(code, encoding):
+    jeśli '.' wewnątrz code:
         langname = code[:code.index('.')]
-    else:
+    inaczej:
         langname = code
     # Convert the encoding to a C lib compatible encoding string
     norm_encoding = encodings.normalize_encoding(encoding)
@@ -361,30 +361,30 @@ def _replace_encoding(code, encoding):
     #print('aliased encoding: %r' % norm_encoding)
     encoding = norm_encoding
     norm_encoding = norm_encoding.lower()
-    if norm_encoding in locale_encoding_alias:
+    jeśli norm_encoding wewnątrz locale_encoding_alias:
         encoding = locale_encoding_alias[norm_encoding]
-    else:
+    inaczej:
         norm_encoding = norm_encoding.replace('_', '')
         norm_encoding = norm_encoding.replace('-', '')
-        if norm_encoding in locale_encoding_alias:
+        jeśli norm_encoding wewnątrz locale_encoding_alias:
             encoding = locale_encoding_alias[norm_encoding]
     #print('found encoding %r' % encoding)
-    return langname + '.' + encoding
+    zwróć langname + '.' + encoding
 
-def _append_modifier(code, modifier):
-    if modifier == 'euro':
-        if '.' not in code:
+definiuj _append_modifier(code, modifier):
+    jeśli modifier == 'euro':
+        jeśli '.' nie wewnątrz code:
             # Linux appears to require keeping the "@euro" modifier in place,
             # even when using the ".ISO8859-15" encoding.
-            return code + '.ISO8859-15@euro'
+            zwróć code + '.ISO8859-15@euro'
         _, _, encoding = code.partition('.')
-        if encoding == 'UTF-8':
-            return code
-        if encoding == 'ISO8859-1':
+        jeśli encoding == 'UTF-8':
+            zwróć code
+        jeśli encoding == 'ISO8859-1':
             code = _replace_encoding(code, 'ISO8859-15')
-    return code + '@' + modifier
+    zwróć code + '@' + modifier
 
-def normalize(localename):
+definiuj normalize(localename):
 
     """ Returns a normalized locale code for the given locale
         name.
@@ -402,72 +402,72 @@ def normalize(localename):
     """
     # Normalize the locale name and extract the encoding and modifier
     code = localename.lower()
-    if ':' in code:
+    jeśli ':' wewnątrz code:
         # ':' is sometimes used as encoding delimiter.
         code = code.replace(':', '.')
-    if '@' in code:
+    jeśli '@' wewnątrz code:
         code, modifier = code.split('@', 1)
-    else:
+    inaczej:
         modifier = ''
-    if '.' in code:
+    jeśli '.' wewnątrz code:
         langname, encoding = code.split('.')[:2]
-    else:
+    inaczej:
         langname = code
         encoding = ''
 
     # First lookup: fullname (possibly with encoding and modifier)
     lang_enc = langname
-    if encoding:
+    jeśli encoding:
         norm_encoding = encoding.replace('-', '')
         norm_encoding = norm_encoding.replace('_', '')
         lang_enc += '.' + norm_encoding
     lookup_name = lang_enc
-    if modifier:
+    jeśli modifier:
         lookup_name += '@' + modifier
-    code = locale_alias.get(lookup_name, None)
-    if code is not None:
-        return code
+    code = locale_alias.get(lookup_name, Nic)
+    jeśli code jest nie Nic:
+        zwróć code
     #print('first lookup failed')
 
-    if modifier:
+    jeśli modifier:
         # Second try: fullname without modifier (possibly with encoding)
-        code = locale_alias.get(lang_enc, None)
-        if code is not None:
+        code = locale_alias.get(lang_enc, Nic)
+        jeśli code jest nie Nic:
             #print('lookup without modifier succeeded')
-            if '@' not in code:
-                return _append_modifier(code, modifier)
-            if code.split('@', 1)[1].lower() == modifier:
-                return code
+            jeśli '@' nie wewnątrz code:
+                zwróć _append_modifier(code, modifier)
+            jeśli code.split('@', 1)[1].lower() == modifier:
+                zwróć code
         #print('second lookup failed')
 
-    if encoding:
+    jeśli encoding:
         # Third try: langname (without encoding, possibly with modifier)
         lookup_name = langname
-        if modifier:
+        jeśli modifier:
             lookup_name += '@' + modifier
-        code = locale_alias.get(lookup_name, None)
-        if code is not None:
+        code = locale_alias.get(lookup_name, Nic)
+        jeśli code jest nie Nic:
             #print('lookup without encoding succeeded')
-            if '@' not in code:
-                return _replace_encoding(code, encoding)
+            jeśli '@' nie wewnątrz code:
+                zwróć _replace_encoding(code, encoding)
             code, modifier = code.split('@', 1)
-            return _replace_encoding(code, encoding) + '@' + modifier
+            zwróć _replace_encoding(code, encoding) + '@' + modifier
 
-        if modifier:
+        jeśli modifier:
             # Fourth try: langname (without encoding and modifier)
-            code = locale_alias.get(langname, None)
-            if code is not None:
+            code = locale_alias.get(langname, Nic)
+            jeśli code jest nie Nic:
                 #print('lookup without modifier and encoding succeeded')
-                if '@' not in code:
+                jeśli '@' nie wewnątrz code:
                     code = _replace_encoding(code, encoding)
-                    return _append_modifier(code, modifier)
+                    zwróć _append_modifier(code, modifier)
                 code, defmod = code.split('@', 1)
-                if defmod.lower() == modifier:
-                    return _replace_encoding(code, encoding) + '@' + defmod
+                jeśli defmod.lower() == modifier:
+                    zwróć _replace_encoding(code, encoding) + '@' + defmod
 
-    return localename
+    zwróć localename
 
-def _parse_localename(localename):
+definiuj _parse_localename(localename):
 
     """ Parses the locale code for localename and returns the
         result as tuple (language code, encoding).
@@ -482,31 +482,31 @@ def _parse_localename(localename):
 
     """
     code = normalize(localename)
-    if '@' in code:
+    jeśli '@' wewnątrz code:
         # Deal with locale modifiers
         code, modifier = code.split('@', 1)
-        if modifier == 'euro' and '.' not in code:
+        jeśli modifier == 'euro' oraz '.' nie wewnątrz code:
             # Assume ISO8859-15 for @euro locales. Do note that some systems
             # may use other encodings for these locales, so this may not always
             # be correct.
-            return code + '@euro', 'ISO8859-15'
-    else:
+            zwróć code + '@euro', 'ISO8859-15'
+    inaczej:
         modifier = ''
 
-    if '.' in code:
+    jeśli '.' wewnątrz code:
         code, encoding = code.split('.')[:2]
-        if modifier:
+        jeśli modifier:
             code += '@' + modifier
-        return code, encoding
-    elif code == 'C':
-        return None, None
-    elif code == 'UTF-8':
+        zwróć code, encoding
+    albo_jeśli code == 'C':
+        zwróć Nic, Nic
+    albo_jeśli code == 'UTF-8':
         # On macOS "LC_CTYPE=UTF-8" is a valid locale setting
         # for getting UTF-8 handling for text.
-        return None, 'UTF-8'
-    raise BłądWartości('nieznana lokalizacja: %s' % localename)
+        zwróć Nic, 'UTF-8'
+    podnieś BłądWartości('nieznana lokalizacja: %s' % localename)
 
-def _build_localename(localetuple):
+definiuj _build_localename(localetuple):
 
     """ Builds a locale code from the given tuple (language code,
         encoding).
@@ -514,26 +514,26 @@ def _build_localename(localetuple):
         No aliasing or normalizing takes place.
 
     """
-    try:
+    spróbuj:
         language, encoding = localetuple
 
-        if language is None:
+        jeśli language jest Nic:
             language = 'C'
-        if encoding is None:
-            return language
-        else:
-            if '@' in language:
+        jeśli encoding jest Nic:
+            zwróć language
+        inaczej:
+            jeśli '@' wewnątrz language:
                 language, modifier = language.split('@', 1)
-            else:
+            inaczej:
                 modifier = ''
             localename = language + '.' + encoding
-            if modifier:
+            jeśli modifier:
                 localename += '@' + modifier
-            return localename
-    except (BłądTypu, BłądWartości):
-        raise BłądTypu('Locale musi być None, tekstem albo iterowalną dwóch tekstów -- kod języka, kodowanie.') from None
+            zwróć localename
+    wyjąwszy (BłądTypu, BłądWartości):
+        podnieś BłądTypu('Locale musi być None, tekstem albo iterowalną dwóch tekstów -- kod języka, kodowanie.') od Nic
 
-def getdefaultlocale(envvars=('LC_ALL', 'LC_CTYPE', 'LANG', 'LANGUAGE')):
+definiuj getdefaultlocale(envvars=('LC_ALL', 'LC_CTYPE', 'LANG', 'LANGUAGE')):
 
     """ Tries to determine the default locale settings and returns
         them as tuple (language code, encoding).
@@ -557,36 +557,36 @@ def getdefaultlocale(envvars=('LC_ALL', 'LC_CTYPE', 'LANG', 'LANGUAGE')):
 
     """
 
-    return _getdefaultlocale(envvars)
+    zwróć _getdefaultlocale(envvars)
 
 
-def _getdefaultlocale(envvars=('LC_ALL', 'LC_CTYPE', 'LANG', 'LANGUAGE')):
-    try:
+definiuj _getdefaultlocale(envvars=('LC_ALL', 'LC_CTYPE', 'LANG', 'LANGUAGE')):
+    spróbuj:
         # check if it's supported by the _locale module
-        import _locale
+        importuj _locale
         code, encoding = _locale._getdefaultlocale()
-    except (BłądImportu, BłądAtrybutu):
-        pass
-    else:
+    wyjąwszy (BłądImportu, BłądAtrybutu):
+        pomiń
+    inaczej:
         # ...add other platform-specific processing here, if
         # necessary...
-        return code, encoding
+        zwróć code, encoding
 
     # fall back on POSIX behaviour
-    import os
+    importuj os
     lookup = os.environ.get
-    for variable in envvars:
-        localename = lookup(variable,None)
-        if localename:
-            if variable == 'LANGUAGE':
+    dla variable wewnątrz envvars:
+        localename = lookup(variable,Nic)
+        jeśli localename:
+            jeśli variable == 'LANGUAGE':
                 localename = localename.split(':')[0]
-            break
-    else:
+            przerwij
+    inaczej:
         localename = 'C'
-    return _parse_localename(localename)
+    zwróć _parse_localename(localename)
 
 
-def getlocale(category=LC_CTYPE):
+definiuj getlocale(category=LC_CTYPE):
 
     """ Returns the current setting for the given locale category as
         tuple (language code, encoding).
@@ -600,11 +600,11 @@ def getlocale(category=LC_CTYPE):
 
     """
     localename = _setlocale(category)
-    if category == LC_ALL and ';' in localename:
-        raise BłądTypu('kategoria LC_ALL nie jest obsługiwana')
-    return _parse_localename(localename)
+    jeśli category == LC_ALL oraz ';' wewnątrz localename:
+        podnieś BłądTypu('kategoria LC_ALL nie jest obsługiwana')
+    zwróć _parse_localename(localename)
 
-def setlocale(category, locale=None):
+definiuj setlocale(category, locale=Nic):
 
     """ Set the locale for the given category.  The locale can be
         a string, an iterable of two strings (language code and encoding),
@@ -616,60 +616,60 @@ def setlocale(category, locale=None):
         category may be given as one of the LC_* values.
 
     """
-    if locale and not jest_instancją(locale, _builtin_str):
+    jeśli locale oraz nie jest_instancją(locale, _builtin_str):
         # convert to string
         locale = normalize(_build_localename(locale))
-    return _setlocale(category, locale)
+    zwróć _setlocale(category, locale)
 
 
-try:
-    from _locale import getencoding
-except BłądImportu:
+spróbuj:
+    od _locale importuj getencoding
+wyjąwszy BłądImportu:
     # When _locale.getencoding() is missing, locale.getencoding() uses the
     # Python filesystem encoding.
-    def getencoding():
-        return sys.getfilesystemencoding()
+    definiuj getencoding():
+        zwróć sys.getfilesystemencoding()
 
 
-try:
+spróbuj:
     CODESET
-except BłądNazwy:
-    def getpreferredencoding(do_setlocale=True):
+wyjąwszy BłądNazwy:
+    definiuj getpreferredencoding(do_setlocale=Prawda):
         """Return the charset that the user is likely using."""
-        if sys.flags.warn_default_encoding:
-            import warnings
+        jeśli sys.flags.warn_default_encoding:
+            importuj warnings
             warnings.warn(
                 "UTF-8 Mode affects locale.getpreferredencoding(). Consider locale.getencoding() instead.",
                 OstrzeżenieKodowania, 2)
-        if sys.flags.utf8_mode:
-            return 'utf-8'
-        return getencoding()
-else:
+        jeśli sys.flags.utf8_mode:
+            zwróć 'utf-8'
+        zwróć getencoding()
+inaczej:
     # On Unix, if CODESET is available, use that.
-    def getpreferredencoding(do_setlocale=True):
+    definiuj getpreferredencoding(do_setlocale=Prawda):
         """Return the charset that the user is likely using,
         according to the system configuration."""
 
-        if sys.flags.warn_default_encoding:
-            import warnings
+        jeśli sys.flags.warn_default_encoding:
+            importuj warnings
             warnings.warn(
                 "UTF-8 Mode affects locale.getpreferredencoding(). "
                 "Consider locale.getencoding() instead.",
                 OstrzeżenieKodowania, 2)
-        if sys.flags.utf8_mode:
-            return 'utf-8'
+        jeśli sys.flags.utf8_mode:
+            zwróć 'utf-8'
 
-        if not do_setlocale:
-            return getencoding()
+        jeśli nie do_setlocale:
+            zwróć getencoding()
 
         old_loc = setlocale(LC_CTYPE)
-        try:
-            try:
+        spróbuj:
+            spróbuj:
                 setlocale(LC_CTYPE, "")
-            except Error:
-                pass
-            return getencoding()
-        finally:
+            wyjąwszy Error:
+                pomiń
+            zwróć getencoding()
+        w_końcu:
             setlocale(LC_CTYPE, old_loc)
 
 
@@ -742,10 +742,10 @@ locale_encoding_alias = {
     # mappings, please file a bug report. Thanks.
 }
 
-for k, v in posortuj(locale_encoding_alias.items()):
+dla k, v wewnątrz posortuj(locale_encoding_alias.items()):
     k = k.replace('_', '')
     locale_encoding_alias.setdefault(k, v)
-del k, v
+usuń k, v
 
 #
 # The locale_alias table maps lowercase alias names to C locale names
@@ -1941,61 +1941,61 @@ windows_locale = {
     0x00051004: "zh_SG",
 }
 
-def _print_locale():
+definiuj _print_locale():
 
     """ Test function.
     """
     categories = {}
-    def _init_categories(categories=categories):
-        for k,v in zmienne_globalne().items():
-            if k[:3] == 'LC_':
+    definiuj _init_categories(categories=categories):
+        dla k,v wewnątrz zmienne_globalne().items():
+            jeśli k[:3] == 'LC_':
                 categories[k] = v
     _init_categories()
-    del categories['LC_ALL']
+    usuń categories['LC_ALL']
 
     wyświetl('Locale defaults as determined by getdefaultlocale():')
     wyświetl('-'*72)
     lang, enc = getdefaultlocale()
-    wyświetl('Language: ', lang or '(undefined)')
-    wyświetl('Encoding: ', enc or '(undefined)')
+    wyświetl('Language: ', lang albo '(undefined)')
+    wyświetl('Encoding: ', enc albo '(undefined)')
     wyświetl()
 
     wyświetl('Locale settings on startup:')
     wyświetl('-'*72)
-    for name,category in categories.items():
+    dla name,category wewnątrz categories.items():
         wyświetl(name, '...')
         lang, enc = getlocale(category)
-        wyświetl('   Language: ', lang or '(undefined)')
-        wyświetl('   Encoding: ', enc or '(undefined)')
+        wyświetl('   Language: ', lang albo '(undefined)')
+        wyświetl('   Encoding: ', enc albo '(undefined)')
         wyświetl()
 
-    try:
+    spróbuj:
         setlocale(LC_ALL, "")
-    except:
+    wyjąwszy:
         wyświetl('NOTE:')
         wyświetl('setlocale(LC_ALL, "") does not support the default locale')
         wyświetl('given in the OS environment variables.')
-    else:
+    inaczej:
         wyświetl()
         wyświetl('Locale settings after calling setlocale(LC_ALL, ""):')
         wyświetl('-'*72)
-        for name,category in categories.items():
+        dla name,category wewnątrz categories.items():
             wyświetl(name, '...')
             lang, enc = getlocale(category)
-            wyświetl('   Language: ', lang or '(undefined)')
-            wyświetl('   Encoding: ', enc or '(undefined)')
+            wyświetl('   Language: ', lang albo '(undefined)')
+            wyświetl('   Encoding: ', enc albo '(undefined)')
             wyświetl()
 
 ###
 
-try:
+spróbuj:
     LC_MESSAGES
-except BłądNazwy:
-    pass
-else:
+wyjąwszy BłądNazwy:
+    pomiń
+inaczej:
     __all__.append("LC_MESSAGES")
 
-if __name__=='__main__':
+jeśli __name__=='__main__':
     wyświetl('Locale aliasing:')
     wyświetl()
     _print_locale()

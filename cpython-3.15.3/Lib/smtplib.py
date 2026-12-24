@@ -39,18 +39,18 @@ Example:
 #
 # This was modified from the Python 1.5 library HTTP lib.
 
-import socket
-import io
-import re
-import email.utils
-import email.message
-import email.generator
-import base64
-import hmac
-import copy
-import datetime
-import sys
-from email.base64mime import body_encode as encode_base64
+importuj socket
+importuj io
+importuj re
+importuj email.utils
+importuj email.message
+importuj email.generator
+importuj base64
+importuj hmac
+importuj copy
+importuj datetime
+importuj sys
+od email.base64mime importuj body_encode jako encode_base64
 
 __all__ = ["SMTPException", "SMTPNotSupportedError", "SMTPServerDisconnected", "SMTPResponseException",
            "SMTPSenderRefused", "SMTPRecipientsRefused", "SMTPDataError",
@@ -67,17 +67,17 @@ _MAXCHALLENGE = 5  # Maximum number of AUTH challenges sent
 OLDSTYLE_AUTH = re.compile(r"auth=(.*)", re.I)
 
 # Exception classes used by this module.
-class SMTPException(BłądSystemuOperacyjnego):
+klasa SMTPException(BłądSystemuOperacyjnego):
     """Base class for all exceptions raised by this module."""
 
-class SMTPNotSupportedError(SMTPException):
+klasa SMTPNotSupportedError(SMTPException):
     """The command or option is not supported by the SMTP server.
 
     This exception is raised when an attempt is made to run a command or a
     command with an option which is not supported by the server.
     """
 
-class SMTPServerDisconnected(SMTPException):
+klasa SMTPServerDisconnected(SMTPException):
     """Not connected to any SMTP server.
 
     This exception is raised when the server unexpectedly disconnects,
@@ -85,7 +85,7 @@ class SMTPServerDisconnected(SMTPException):
     connecting it to a server.
     """
 
-class SMTPResponseException(SMTPException):
+klasa SMTPResponseException(SMTPException):
     """Base class for all exceptions that include an SMTP error code.
 
     These exceptions are generated in some instances when the SMTP
@@ -94,25 +94,25 @@ class SMTPResponseException(SMTPException):
     is set to the error message.
     """
 
-    def __init__(self, code, msg):
+    definiuj __init__(self, code, msg):
         self.smtp_code = code
         self.smtp_error = msg
         self.args = (code, msg)
 
-class SMTPSenderRefused(SMTPResponseException):
+klasa SMTPSenderRefused(SMTPResponseException):
     """Sender address refused.
 
     In addition to the attributes set by on all SMTPResponseException
     exceptions, this sets 'sender' to the string that the SMTP refused.
     """
 
-    def __init__(self, code, msg, sender):
+    definiuj __init__(self, code, msg, sender):
         self.smtp_code = code
         self.smtp_error = msg
         self.sender = sender
         self.args = (code, msg, sender)
 
-class SMTPRecipientsRefused(SMTPException):
+klasa SMTPRecipientsRefused(SMTPException):
     """All recipient addresses refused.
 
     The errors for each recipient are accessible through the attribute
@@ -120,81 +120,81 @@ class SMTPRecipientsRefused(SMTPException):
     SMTP.sendmail() returns.
     """
 
-    def __init__(self, recipients):
+    definiuj __init__(self, recipients):
         self.recipients = recipients
         self.args = (recipients,)
 
 
-class SMTPDataError(SMTPResponseException):
+klasa SMTPDataError(SMTPResponseException):
     """The SMTP server didn't accept the data."""
 
-class SMTPConnectError(SMTPResponseException):
+klasa SMTPConnectError(SMTPResponseException):
     """Error during connection establishment."""
 
-class SMTPHeloError(SMTPResponseException):
+klasa SMTPHeloError(SMTPResponseException):
     """The server refused our HELO reply."""
 
-class SMTPAuthenticationError(SMTPResponseException):
+klasa SMTPAuthenticationError(SMTPResponseException):
     """Authentication error.
 
     Most probably the server didn't accept the username/password
     combination provided.
     """
 
-def quoteaddr(addrstring):
+definiuj quoteaddr(addrstring):
     """Quote a subset of the email addresses defined by RFC 821.
 
     Should be able to handle anything email.utils.parseaddr can handle.
     """
     displayname, addr = email.utils.parseaddr(addrstring)
-    if (displayname, addr) == ('', ''):
+    jeśli (displayname, addr) == ('', ''):
         # parseaddr couldn't parse it, use it as is and hope for the best.
-        if addrstring.strip().startswith('<'):
-            return addrstring
-        return "<%s>" % addrstring
-    return "<%s>" % addr
+        jeśli addrstring.strip().startswith('<'):
+            zwróć addrstring
+        zwróć "<%s>" % addrstring
+    zwróć "<%s>" % addr
 
-def _addr_only(addrstring):
+definiuj _addr_only(addrstring):
     displayname, addr = email.utils.parseaddr(addrstring)
-    if (displayname, addr) == ('', ''):
+    jeśli (displayname, addr) == ('', ''):
         # parseaddr couldn't parse it, so use it as is.
-        return addrstring
-    return addr
+        zwróć addrstring
+    zwróć addr
 
 # Legacy method kept for backward compatibility.
-def quotedata(data):
+definiuj quotedata(data):
     """Quote data for email.
 
     Double leading '.', and change Unix newline '\\n', or Mac '\\r' into
     internet CRLF end-of-line.
     """
-    return re.sub(r'(?m)^\.', '..',
+    zwróć re.sub(r'(?m)^\.', '..',
         re.sub(r'(?:\r\n|\n|\r(?!\n))', CRLF, data))
 
-def _quote_periods(bindata):
-    return re.sub(br'(?m)^\.', b'..', bindata)
+definiuj _quote_periods(bindata):
+    zwróć re.sub(br'(?m)^\.', b'..', bindata)
 
-def _fix_eols(data):
-    return  re.sub(r'(?:\r\n|\n|\r(?!\n))', CRLF, data)
+definiuj _fix_eols(data):
+    zwróć  re.sub(r'(?:\r\n|\n|\r(?!\n))', CRLF, data)
 
 
-try:
+spróbuj:
     hmac.digest(b'', b'', 'md5')
-except BłądWartości:
-    _have_cram_md5_support = False
-else:
-    _have_cram_md5_support = True
+wyjąwszy BłądWartości:
+    _have_cram_md5_support = Fałsz
+inaczej:
+    _have_cram_md5_support = Prawda
 
 
-try:
-    import ssl
-except BłądImportu:
-    _have_ssl = False
-else:
-    _have_ssl = True
+spróbuj:
+    importuj ssl
+wyjąwszy BłądImportu:
+    _have_ssl = Fałsz
+inaczej:
+    _have_ssl = Prawda
 
 
-class SMTP:
+klasa SMTP:
     """This class manages a connection to an SMTP or ESMTP server.
     SMTP Objects:
         SMTP objects have the following attributes:
@@ -225,17 +225,17 @@ class SMTP:
         """
     debuglevel = 0
 
-    sock = None
-    file = None
-    helo_resp = None
+    sock = Nic
+    file = Nic
+    helo_resp = Nic
     ehlo_msg = "ehlo"
-    ehlo_resp = None
-    does_esmtp = False
+    ehlo_resp = Nic
+    does_esmtp = Fałsz
     default_port = SMTP_PORT
 
-    def __init__(self, host='', port=0, local_hostname=None,
+    definiuj __init__(self, host='', port=0, local_hostname=Nic,
                  timeout=socket._GLOBAL_DEFAULT_TIMEOUT,
-                 source_address=None):
+                 source_address=Nic):
         """Initialize a new instance.
 
         If specified, `host` is the name of the remote host to which to
@@ -257,43 +257,43 @@ class SMTP:
         self.source_address = source_address
         self._auth_challenge_count = 0
 
-        if host:
+        jeśli host:
             (code, msg) = self.connect(host, port)
-            if code != 220:
+            jeśli code != 220:
                 self.close()
-                raise SMTPConnectError(code, msg)
-        if local_hostname is not None:
+                podnieś SMTPConnectError(code, msg)
+        jeśli local_hostname jest nie Nic:
             self.local_hostname = local_hostname
-        else:
+        inaczej:
             # RFC 2821 says we should use the fqdn in the EHLO/HELO verb, and
             # if that can't be calculated, that we should use a domain literal
             # instead (essentially an encoded IP address like [A.B.C.D]).
             fqdn = socket.getfqdn()
-            if '.' in fqdn:
+            jeśli '.' wewnątrz fqdn:
                 self.local_hostname = fqdn
-            else:
+            inaczej:
                 # We can't find an fqdn hostname, so use a domain literal
                 addr = '127.0.0.1'
-                try:
+                spróbuj:
                     addr = socket.gethostbyname(socket.gethostname())
-                except socket.gaierror:
-                    pass
+                wyjąwszy socket.gaierror:
+                    pomiń
                 self.local_hostname = '[%s]' % addr
 
-    def __enter__(self):
-        return self
+    definiuj __enter__(self):
+        zwróć self
 
-    def __exit__(self, *args):
-        try:
+    definiuj __exit__(self, *args):
+        spróbuj:
             code, message = self.docmd("QUIT")
-            if code != 221:
-                raise SMTPResponseException(code, message)
-        except SMTPServerDisconnected:
-            pass
-        finally:
+            jeśli code != 221:
+                podnieś SMTPResponseException(code, message)
+        wyjąwszy SMTPServerDisconnected:
+            pomiń
+        w_końcu:
             self.close()
 
-    def set_debuglevel(self, debuglevel):
+    definiuj set_debuglevel(self, debuglevel):
         """Set the debug output level.
 
         A non-false value results in debug messages for connection and for all
@@ -302,23 +302,23 @@ class SMTP:
         """
         self.debuglevel = debuglevel
 
-    def _print_debug(self, *args):
-        if self.debuglevel > 1:
+    definiuj _print_debug(self, *args):
+        jeśli self.debuglevel > 1:
             wyświetl(datetime.datetime.now().time(), *args, file=sys.stderr)
-        else:
+        inaczej:
             wyświetl(*args, file=sys.stderr)
 
-    def _get_socket(self, host, port, timeout):
+    definiuj _get_socket(self, host, port, timeout):
         # This makes it simpler for SMTP_SSL to use the SMTP connect code
         # and just alter the socket connection bit.
-        if timeout is not None and not timeout:
-            raise BłądWartości('Gniazdo nieblokujące (timeout=0) nie jest obsługiwane')
-        if self.debuglevel > 0:
+        jeśli timeout jest nie Nic oraz nie timeout:
+            podnieś BłądWartości('Gniazdo nieblokujące (timeout=0) nie jest obsługiwane')
+        jeśli self.debuglevel > 0:
             self._print_debug('connect: to', (host, port), self.source_address)
-        return socket.create_connection((host, port), timeout,
+        zwróć socket.create_connection((host, port), timeout,
                                         self.source_address)
 
-    def connect(self, host='localhost', port=0, source_address=None):
+    definiuj connect(self, host='localhost', port=0, source_address=Nic):
         """Connect to a host on a given port.
 
         If the hostname ends with a colon (':') followed by a number, and
@@ -330,61 +330,61 @@ class SMTP:
 
         """
 
-        if source_address:
+        jeśli source_address:
             self.source_address = source_address
 
-        if not port and (host.find(':') == host.rfind(':')):
+        jeśli nie port oraz (host.find(':') == host.rfind(':')):
             i = host.rfind(':')
-            if i >= 0:
+            jeśli i >= 0:
                 host, port = host[:i], host[i + 1:]
-                try:
+                spróbuj:
                     port = liczba_całkowita(port)
-                except BłądWartości:
-                    raise BłądSystemuOperacyjnego("port nieliczbowy")
+                wyjąwszy BłądWartości:
+                    podnieś BłądSystemuOperacyjnego("port nieliczbowy")
         self._host = host
-        if not port:
+        jeśli nie port:
             port = self.default_port
         sys.audit("smtplib.connect", self, host, port)
         self.sock = self._get_socket(host, port, self.timeout)
-        self.file = None
+        self.file = Nic
         (code, msg) = self.getreply()
-        if self.debuglevel > 0:
+        jeśli self.debuglevel > 0:
             self._print_debug('connect:', reprezentacja(msg))
-        return (code, msg)
+        zwróć (code, msg)
 
-    def send(self, s):
+    definiuj send(self, s):
         """Send 's' to the server."""
-        if self.debuglevel > 0:
+        jeśli self.debuglevel > 0:
             self._print_debug('send:', reprezentacja(s))
-        if self.sock:
-            if jest_instancją(s, tekst):
+        jeśli self.sock:
+            jeśli jest_instancją(s, tekst):
                 # send is used by the 'data' command, where command_encoding
                 # should not be used, but 'data' needs to convert the string to
                 # binary itself anyway, so that's not a problem.
                 s = s.encode(self.command_encoding)
             sys.audit("smtplib.send", self, s)
-            try:
+            spróbuj:
                 self.sock.sendall(s)
-            except BłądSystemuOperacyjnego:
+            wyjąwszy BłądSystemuOperacyjnego:
                 self.close()
-                raise SMTPServerDisconnected('Serwer nie jest połączony')
-        else:
-            raise SMTPServerDisconnected('proszę najpierw uruchomić connect()')
+                podnieś SMTPServerDisconnected('Serwer nie jest połączony')
+        inaczej:
+            podnieś SMTPServerDisconnected('proszę najpierw uruchomić connect()')
 
-    def putcmd(self, cmd, args=""):
+    definiuj putcmd(self, cmd, args=""):
         """Send a command to the server."""
-        if args == "":
+        jeśli args == "":
             s = cmd
-        else:
+        inaczej:
             s = f'{cmd} {args}'
-        if '\r' in s or '\n' in s:
+        jeśli '\r' wewnątrz s albo '\n' wewnątrz s:
             s = s.replace('\n', '\\n').replace('\r', '\\r')
-            raise BłądWartości(
+            podnieś BłądWartości(
                 f'polecenie i argumenty zawierają zabronione znaki nowej linii: {s}'
             )
         self.send(f'{s}{CRLF}')
 
-    def getreply(self):
+    definiuj getreply(self):
         """Get a reply from the server.
 
         Returns a tuple consisting of:
@@ -398,80 +398,80 @@ class SMTP:
         Raises SMTPServerDisconnected if end-of-file is reached.
         """
         resp = []
-        if self.file is None:
+        jeśli self.file jest Nic:
             self.file = self.sock.makefile('rb')
-        while 1:
-            try:
+        dopóki 1:
+            spróbuj:
                 line = self.file.readline(_MAXLINE + 1)
-            except BłądSystemuOperacyjnego as e:
+            wyjąwszy BłądSystemuOperacyjnego jako e:
                 self.close()
-                raise SMTPServerDisconnected("Connection unexpectedly closed: "
+                podnieś SMTPServerDisconnected("Connection unexpectedly closed: "
                                              + tekst(e))
-            if not line:
+            jeśli nie line:
                 self.close()
-                raise SMTPServerDisconnected("połączenie niespodziewanie zamknięte")
-            if self.debuglevel > 0:
+                podnieś SMTPServerDisconnected("połączenie niespodziewanie zamknięte")
+            jeśli self.debuglevel > 0:
                 self._print_debug('reply:', reprezentacja(line))
-            if długość(line) > _MAXLINE:
+            jeśli długość(line) > _MAXLINE:
                 self.close()
-                raise SMTPResponseException(500, "Line too long.")
+                podnieś SMTPResponseException(500, "Line too long.")
             resp.append(line[4:].strip(b' \t\r\n'))
             code = line[:3]
             # Check that the error code is syntactically correct.
             # Don't attempt to read a continuation line if it is broken.
-            try:
+            spróbuj:
                 errcode = liczba_całkowita(code)
-            except BłądWartości:
+            wyjąwszy BłądWartości:
                 errcode = -1
-                break
+                przerwij
             # Check if multiline response.
-            if line[3:4] != b"-":
-                break
+            jeśli line[3:4] != b"-":
+                przerwij
 
         errmsg = b"\n".join(resp)
-        if self.debuglevel > 0:
+        jeśli self.debuglevel > 0:
             self._print_debug('reply: retcode (%s); Msg: %a' % (errcode, errmsg))
-        return errcode, errmsg
+        zwróć errcode, errmsg
 
-    def docmd(self, cmd, args=""):
+    definiuj docmd(self, cmd, args=""):
         """Send a command, and return its response code."""
         self.putcmd(cmd, args)
-        return self.getreply()
+        zwróć self.getreply()
 
     # std smtp commands
-    def helo(self, name=''):
+    definiuj helo(self, name=''):
         """SMTP 'helo' command.
         Hostname to send for this command defaults to the FQDN of the local
         host.
         """
-        self.putcmd("helo", name or self.local_hostname)
+        self.putcmd("helo", name albo self.local_hostname)
         (code, msg) = self.getreply()
         self.helo_resp = msg
-        return (code, msg)
+        zwróć (code, msg)
 
-    def ehlo(self, name=''):
+    definiuj ehlo(self, name=''):
         """ SMTP 'ehlo' command.
         Hostname to send for this command defaults to the FQDN of the local
         host.
         """
         self.esmtp_features = {}
-        self.putcmd(self.ehlo_msg, name or self.local_hostname)
+        self.putcmd(self.ehlo_msg, name albo self.local_hostname)
         (code, msg) = self.getreply()
         # According to RFC1869 some (badly written)
         # MTA's will disconnect on an ehlo. Toss an exception if
         # that happens -ddm
-        if code == -1 and długość(msg) == 0:
+        jeśli code == -1 oraz długość(msg) == 0:
             self.close()
-            raise SMTPServerDisconnected("Serwer nie jest połączony")
+            podnieś SMTPServerDisconnected("Serwer nie jest połączony")
         self.ehlo_resp = msg
-        if code != 250:
-            return (code, msg)
-        self.does_esmtp = True
+        jeśli code != 250:
+            zwróć (code, msg)
+        self.does_esmtp = Prawda
         #parse the ehlo response -ddm
-        assert jest_instancją(self.ehlo_resp, bajty), reprezentacja(self.ehlo_resp)
+        zapewnij jest_instancją(self.ehlo_resp, bajty), reprezentacja(self.ehlo_resp)
         resp = self.ehlo_resp.decode("latin-1").split('\n')
-        del resp[0]
-        for each in resp:
+        usuń resp[0]
+        dla each wewnątrz resp:
             # To be able to communicate with as many SMTP servers as possible,
             # we have to take the old-style auth advertisement into account,
             # because:
@@ -479,59 +479,59 @@ class SMTP:
             # 2) There are some servers that only advertise the auth methods we
             #    support using the old style.
             auth_match = OLDSTYLE_AUTH.match(each)
-            if auth_match:
+            jeśli auth_match:
                 # This doesn't remove duplicates, but that's no problem
                 self.esmtp_features["auth"] = self.esmtp_features.get("auth", "") \
                         + " " + auth_match.groups(0)[0]
-                continue
+                kontynuuj
 
             # RFC 1869 requires a space between ehlo keyword and parameters.
             # It's actually stricter, in that only spaces are allowed between
             # parameters, but were not going to check for that here.  Note
             # that the space isn't present if there are no parameters.
             m = re.match(r'(?P<feature>[A-Za-z0-9][A-Za-z0-9\-]*) ?', each)
-            if m:
+            jeśli m:
                 feature = m.group("feature").lower()
                 params = m.string[m.end("feature"):].strip()
-                if feature == "auth":
+                jeśli feature == "auth":
                     self.esmtp_features[feature] = self.esmtp_features.get(feature, "") \
                             + " " + params
-                else:
+                inaczej:
                     self.esmtp_features[feature] = params
-        return (code, msg)
+        zwróć (code, msg)
 
-    def has_extn(self, opt):
+    definiuj has_extn(self, opt):
         """Does the server support a given SMTP service extension?"""
-        return opt.lower() in self.esmtp_features
+        zwróć opt.lower() wewnątrz self.esmtp_features
 
-    def help(self, args=''):
+    definiuj help(self, args=''):
         """SMTP 'help' command.
         Returns help text from server."""
         self.putcmd("help", args)
-        return self.getreply()[1]
+        zwróć self.getreply()[1]
 
-    def rset(self):
+    definiuj rset(self):
         """SMTP 'rset' command -- resets session."""
         self.command_encoding = 'ascii'
-        return self.docmd("rset")
+        zwróć self.docmd("rset")
 
-    def _rset(self):
+    definiuj _rset(self):
         """Internal 'rset' command which ignores any SMTPServerDisconnected error.
 
         Used internally in the library, since the server disconnected error
         should appear to the application when the *next* command is issued, if
         we are doing an internal "safety" reset.
         """
-        try:
+        spróbuj:
             self.rset()
-        except SMTPServerDisconnected:
-            pass
+        wyjąwszy SMTPServerDisconnected:
+            pomiń
 
-    def noop(self):
+    definiuj noop(self):
         """SMTP 'noop' command -- doesn't do anything :>"""
-        return self.docmd("noop")
+        zwróć self.docmd("noop")
 
-    def mail(self, sender, options=()):
+    definiuj mail(self, sender, options=()):
         """SMTP 'mail' command -- begins mail xfer session.
 
         This method may raise the following exceptions:
@@ -541,26 +541,26 @@ class SMTP:
                                 the server.
         """
         optionlist = ''
-        if options and self.does_esmtp:
-            if którakolwiek(x.lower()=='smtputf8' for x in options):
-                if self.has_extn('smtputf8'):
+        jeśli options oraz self.does_esmtp:
+            jeśli którakolwiek(x.lower()=='smtputf8' dla x wewnątrz options):
+                jeśli self.has_extn('smtputf8'):
                     self.command_encoding = 'utf-8'
-                else:
-                    raise SMTPNotSupportedError(
+                inaczej:
+                    podnieś SMTPNotSupportedError(
                         'SMTPUTF8 nie jest obsługiwane przez serwer')
             optionlist = ' ' + ' '.join(options)
         self.putcmd("mail", "from:%s%s" % (quoteaddr(sender), optionlist))
-        return self.getreply()
+        zwróć self.getreply()
 
-    def rcpt(self, recip, options=()):
+    definiuj rcpt(self, recip, options=()):
         """SMTP 'rcpt' command -- indicates 1 recipient for this mail."""
         optionlist = ''
-        if options and self.does_esmtp:
+        jeśli options oraz self.does_esmtp:
             optionlist = ' ' + ' '.join(options)
         self.putcmd("rcpt", "to:%s%s" % (quoteaddr(recip), optionlist))
-        return self.getreply()
+        zwróć self.getreply()
 
-    def data(self, msg):
+    definiuj data(self, msg):
         """SMTP 'DATA' command -- sends message data to server.
 
         Automatically quotes lines beginning with a period per rfc821.
@@ -572,38 +572,38 @@ class SMTP:
         """
         self.putcmd("data")
         (code, repl) = self.getreply()
-        if self.debuglevel > 0:
+        jeśli self.debuglevel > 0:
             self._print_debug('data:', (code, repl))
-        if code != 354:
-            raise SMTPDataError(code, repl)
-        else:
-            if jest_instancją(msg, tekst):
+        jeśli code != 354:
+            podnieś SMTPDataError(code, repl)
+        inaczej:
+            jeśli jest_instancją(msg, tekst):
                 msg = _fix_eols(msg).encode('ascii')
             q = _quote_periods(msg)
-            if q[-2:] != bCRLF:
+            jeśli q[-2:] != bCRLF:
                 q = q + bCRLF
             q = q + b"." + bCRLF
             self.send(q)
             (code, msg) = self.getreply()
-            if self.debuglevel > 0:
+            jeśli self.debuglevel > 0:
                 self._print_debug('data:', (code, msg))
-            return (code, msg)
+            zwróć (code, msg)
 
-    def verify(self, address):
+    definiuj verify(self, address):
         """SMTP 'verify' command -- checks for address validity."""
         self.putcmd("vrfy", _addr_only(address))
-        return self.getreply()
+        zwróć self.getreply()
     # a.k.a.
     vrfy = verify
 
-    def expn(self, address):
+    definiuj expn(self, address):
         """SMTP 'expn' command -- expands a mailing list."""
         self.putcmd("expn", _addr_only(address))
-        return self.getreply()
+        zwróć self.getreply()
 
     # some useful methods
 
-    def ehlo_or_helo_if_needed(self):
+    definiuj ehlo_or_helo_if_needed(self):
         """Call self.ehlo() and/or self.helo() if needed.
 
         If there has been no previous EHLO or HELO command this session, this
@@ -614,13 +614,13 @@ class SMTP:
          SMTPHeloError            The server didn't reply properly to
                                   the helo greeting.
         """
-        if self.helo_resp is None and self.ehlo_resp is None:
-            if not (200 <= self.ehlo()[0] <= 299):
+        jeśli self.helo_resp jest Nic oraz self.ehlo_resp jest Nic:
+            jeśli nie (200 <= self.ehlo()[0] <= 299):
                 (code, resp) = self.helo()
-                if not (200 <= code <= 299):
-                    raise SMTPHeloError(code, resp)
+                jeśli nie (200 <= code <= 299):
+                    podnieś SMTPHeloError(code, resp)
 
-    def auth(self, mechanism, authobject, *, initial_response_ok=True):
+    definiuj auth(self, mechanism, authobject, *, initial_response_ok=Prawda):
         """Authentication command - requires response processing.
 
         'mechanism' specifies which authentication mechanism is to
@@ -643,57 +643,57 @@ class SMTP:
         # methods support it.  By definition, if they return something other
         # than None when challenge is None, then they do.  See issue #15014.
         mechanism = mechanism.upper()
-        initial_response = (authobject() if initial_response_ok else None)
-        if initial_response is not None:
+        initial_response = (authobject() jeśli initial_response_ok inaczej Nic)
+        jeśli initial_response jest nie Nic:
             response = encode_base64(initial_response.encode('ascii'), eol='')
             (code, resp) = self.docmd("AUTH", mechanism + " " + response)
             self._auth_challenge_count = 1
-        else:
+        inaczej:
             (code, resp) = self.docmd("AUTH", mechanism)
             self._auth_challenge_count = 0
         # If server responds with a challenge, send the response.
-        while code == 334:
+        dopóki code == 334:
             self._auth_challenge_count += 1
             challenge = base64.decodebytes(resp)
             response = encode_base64(
                 authobject(challenge).encode('ascii'), eol='')
             (code, resp) = self.docmd(response)
             # If server keeps sending challenges, something is wrong.
-            if self._auth_challenge_count > _MAXCHALLENGE:
-                raise SMTPException(
+            jeśli self._auth_challenge_count > _MAXCHALLENGE:
+                podnieś SMTPException(
                     "Server AUTH mechanism infinite loop. Last response: "
                     + reprezentacja((code, resp))
                 )
-        if code in (235, 503):
-            return (code, resp)
-        raise SMTPAuthenticationError(code, resp)
+        jeśli code wewnątrz (235, 503):
+            zwróć (code, resp)
+        podnieś SMTPAuthenticationError(code, resp)
 
-    def auth_cram_md5(self, challenge=None):
+    definiuj auth_cram_md5(self, challenge=Nic):
         """ Authobject to use with CRAM-MD5 authentication. Requires self.user
         and self.password to be set."""
         # CRAM-MD5 does not support initial-response.
-        if challenge is None:
-            return None
-        if not _have_cram_md5_support:
-            raise SMTPException("CRAM-MD5 nie jest obsługiwany")
+        jeśli challenge jest Nic:
+            zwróć Nic
+        jeśli nie _have_cram_md5_support:
+            podnieś SMTPException("CRAM-MD5 nie jest obsługiwany")
         password = self.password.encode('ascii')
         authcode = hmac.HMAC(password, challenge, 'md5')
-        return f"{self.user} {authcode.hexdigest()}"
+        zwróć f"{self.user} {authcode.hexdigest()}"
 
-    def auth_plain(self, challenge=None):
+    definiuj auth_plain(self, challenge=Nic):
         """ Authobject to use with PLAIN authentication. Requires self.user and
         self.password to be set."""
-        return "\0%s\0%s" % (self.user, self.password)
+        zwróć "\0%s\0%s" % (self.user, self.password)
 
-    def auth_login(self, challenge=None):
+    definiuj auth_login(self, challenge=Nic):
         """ Authobject to use with LOGIN authentication. Requires self.user and
         self.password to be set."""
-        if challenge is None or self._auth_challenge_count < 2:
-            return self.user
-        else:
-            return self.password
+        jeśli challenge jest Nic albo self._auth_challenge_count < 2:
+            zwróć self.user
+        inaczej:
+            zwróć self.password
 
-    def login(self, user, password, *, initial_response_ok=True):
+    definiuj login(self, user, password, *, initial_response_ok=Prawda):
         """Log in on an SMTP server that requires authentication.
 
         The arguments are:
@@ -722,46 +722,46 @@ class SMTP:
         """
 
         self.ehlo_or_helo_if_needed()
-        if not self.has_extn("auth"):
-            raise SMTPNotSupportedError(
+        jeśli nie self.has_extn("auth"):
+            podnieś SMTPNotSupportedError(
                 "Rozszerzenie SMTP AUTH nie jest obsługiwane przez serwer.")
 
         # Authentication methods the server claims to support
         advertised_authlist = self.esmtp_features["auth"].split()
 
         # Authentication methods we can handle in our preferred order:
-        if _have_cram_md5_support:
+        jeśli _have_cram_md5_support:
             preferred_auths = ['CRAM-MD5', 'PLAIN', 'LOGIN']
-        else:
+        inaczej:
             preferred_auths = ['PLAIN', 'LOGIN']
         # We try the supported authentications in our preferred order, if
         # the server supports them.
-        authlist = [auth for auth in preferred_auths
-                    if auth in advertised_authlist]
-        if not authlist:
-            raise SMTPException("Nie znaleziono odpowiedniej metody uwierzytelniania.")
+        authlist = [auth dla auth wewnątrz preferred_auths
+                    jeśli auth wewnątrz advertised_authlist]
+        jeśli nie authlist:
+            podnieś SMTPException("Nie znaleziono odpowiedniej metody uwierzytelniania.")
 
         # Some servers advertise authentication methods they don't really
         # support, so if authentication fails, we continue until we've tried
         # all methods.
         self.user, self.password = user, password
-        for authmethod in authlist:
+        dla authmethod wewnątrz authlist:
             method_name = 'auth_' + authmethod.lower().replace('-', '_')
-            try:
+            spróbuj:
                 (code, resp) = self.auth(
                     authmethod, pobierz_atrybut(self, method_name),
                     initial_response_ok=initial_response_ok)
                 # 235 == 'Authentication successful'
                 # 503 == 'Error: already authenticated'
-                if code in (235, 503):
-                    return (code, resp)
-            except SMTPAuthenticationError as e:
+                jeśli code wewnątrz (235, 503):
+                    zwróć (code, resp)
+            wyjąwszy SMTPAuthenticationError jako e:
                 last_exception = e
 
         # We could not login successfully.  Return result of last attempt.
-        raise last_exception
+        podnieś last_exception
 
-    def starttls(self, *, context=None):
+    definiuj starttls(self, *, context=Nic):
         """Puts the connection to the SMTP server into TLS mode.
 
         If there has been no previous EHLO or HELO command this session, this
@@ -779,34 +779,34 @@ class SMTP:
                                   the helo greeting.
         """
         self.ehlo_or_helo_if_needed()
-        if not self.has_extn("starttls"):
-            raise SMTPNotSupportedError(
+        jeśli nie self.has_extn("starttls"):
+            podnieś SMTPNotSupportedError(
                 "Rozszerzenie STARTTLS nie jest obsługiwane przez serwer.")
         (resp, reply) = self.docmd("STARTTLS")
-        if resp == 220:
-            if not _have_ssl:
-                raise BłądWykonania("Brak obsługi SSL w tym Pythonie")
-            if context is None:
+        jeśli resp == 220:
+            jeśli nie _have_ssl:
+                podnieś BłądWykonania("Brak obsługi SSL w tym Pythonie")
+            jeśli context jest Nic:
                 context = ssl._create_stdlib_context()
             self.sock = context.wrap_socket(self.sock,
                                             server_hostname=self._host)
-            self.file = None
+            self.file = Nic
             # RFC 3207:
             # The client MUST discard any knowledge obtained from
             # the server, such as the list of SMTP service extensions,
             # which was not obtained from the TLS negotiation itself.
-            self.helo_resp = None
-            self.ehlo_resp = None
+            self.helo_resp = Nic
+            self.ehlo_resp = Nic
             self.esmtp_features = {}
-            self.does_esmtp = False
-        else:
+            self.does_esmtp = Fałsz
+        inaczej:
             # RFC 3207:
             # 501 Syntax error (no parameters allowed)
             # 454 TLS not available due to temporary reason
-            raise SMTPResponseException(resp, reply)
-        return (resp, reply)
+            podnieś SMTPResponseException(resp, reply)
+        zwróć (resp, reply)
 
-    def sendmail(self, from_addr, to_addrs, msg, mail_options=(),
+    definiuj sendmail(self, from_addr, to_addrs, msg, mail_options=(),
                  rcpt_options=()):
         """This command performs an entire mail transaction.
 
@@ -872,45 +872,45 @@ class SMTP:
         """
         self.ehlo_or_helo_if_needed()
         esmtp_opts = []
-        if jest_instancją(msg, tekst):
+        jeśli jest_instancją(msg, tekst):
             msg = _fix_eols(msg).encode('ascii')
-        if self.does_esmtp:
-            if self.has_extn('size'):
+        jeśli self.does_esmtp:
+            jeśli self.has_extn('size'):
                 esmtp_opts.append("size=%d" % długość(msg))
-            for option in mail_options:
+            dla option wewnątrz mail_options:
                 esmtp_opts.append(option)
         (code, resp) = self.mail(from_addr, esmtp_opts)
-        if code != 250:
-            if code == 421:
+        jeśli code != 250:
+            jeśli code == 421:
                 self.close()
-            else:
+            inaczej:
                 self._rset()
-            raise SMTPSenderRefused(code, resp, from_addr)
+            podnieś SMTPSenderRefused(code, resp, from_addr)
         senderrs = {}
-        if jest_instancją(to_addrs, tekst):
+        jeśli jest_instancją(to_addrs, tekst):
             to_addrs = [to_addrs]
-        for each in to_addrs:
+        dla each wewnątrz to_addrs:
             (code, resp) = self.rcpt(each, rcpt_options)
-            if (code != 250) and (code != 251):
+            jeśli (code != 250) oraz (code != 251):
                 senderrs[each] = (code, resp)
-            if code == 421:
+            jeśli code == 421:
                 self.close()
-                raise SMTPRecipientsRefused(senderrs)
-        if długość(senderrs) == długość(to_addrs):
+                podnieś SMTPRecipientsRefused(senderrs)
+        jeśli długość(senderrs) == długość(to_addrs):
             # the server refused all our recipients
             self._rset()
-            raise SMTPRecipientsRefused(senderrs)
+            podnieś SMTPRecipientsRefused(senderrs)
         (code, resp) = self.data(msg)
-        if code != 250:
-            if code == 421:
+        jeśli code != 250:
+            jeśli code == 421:
                 self.close()
-            else:
+            inaczej:
                 self._rset()
-            raise SMTPDataError(code, resp)
+            podnieś SMTPDataError(code, resp)
         #if we got here then somebody got our mail
-        return senderrs
+        zwróć senderrs
 
-    def send_message(self, msg, from_addr=None, to_addrs=None,
+    definiuj send_message(self, msg, from_addr=Nic, to_addrs=Nic,
                      mail_options=(), rcpt_options=()):
         """Converts message to a bytestring and passes it to sendmail.
 
@@ -943,74 +943,74 @@ class SMTP:
 
         self.ehlo_or_helo_if_needed()
         resent = msg.get_all('Resent-Date')
-        if resent is None:
+        jeśli resent jest Nic:
             header_prefix = ''
-        elif długość(resent) == 1:
+        albo_jeśli długość(resent) == 1:
             header_prefix = 'Resent-'
-        else:
-            raise BłądWartości("wiadomość ma więcej niż jeden blok nagłówka 'Resent-'")
-        if from_addr is None:
+        inaczej:
+            podnieś BłądWartości("wiadomość ma więcej niż jeden blok nagłówka 'Resent-'")
+        jeśli from_addr jest Nic:
             # Prefer the sender field per RFC 5322 section 3.6.2.
             from_addr = (msg[header_prefix + 'Sender']
-                           if (header_prefix + 'Sender') in msg
-                           else msg[header_prefix + 'From'])
+                           jeśli (header_prefix + 'Sender') wewnątrz msg
+                           inaczej msg[header_prefix + 'From'])
             from_addr = email.utils.getaddresses([from_addr])[0][1]
-        if to_addrs is None:
-            addr_fields = [f for f in (msg[header_prefix + 'To'],
+        jeśli to_addrs jest Nic:
+            addr_fields = [f dla f wewnątrz (msg[header_prefix + 'To'],
                                        msg[header_prefix + 'Bcc'],
                                        msg[header_prefix + 'Cc'])
-                           if f is not None]
-            to_addrs = [a[1] for a in email.utils.getaddresses(addr_fields)]
+                           jeśli f jest nie Nic]
+            to_addrs = [a[1] dla a wewnątrz email.utils.getaddresses(addr_fields)]
         # Make a local copy so we can delete the bcc headers.
         msg_copy = copy.copy(msg)
-        del msg_copy['Bcc']
-        del msg_copy['Resent-Bcc']
-        international = False
-        try:
+        usuń msg_copy['Bcc']
+        usuń msg_copy['Resent-Bcc']
+        international = Fałsz
+        spróbuj:
             ''.join([from_addr, *to_addrs]).encode('ascii')
-        except BłądKodowaniaUnicode:
-            if not self.has_extn('smtputf8'):
-                raise SMTPNotSupportedError(
+        wyjąwszy BłądKodowaniaUnicode:
+            jeśli nie self.has_extn('smtputf8'):
+                podnieś SMTPNotSupportedError(
                     "Jeden lub więcej adresów źródłowych lub dostarczenia wymaga obsługi zinternacjonalizowanej poczty e-mail, ale serwer nie reklamuje wymaganej możliwości SMTPUTF8")
-            international = True
-        with io.BytesIO() as bytesmsg:
-            if international:
+            international = Prawda
+        przy io.BytesIO() jako bytesmsg:
+            jeśli international:
                 g = email.generator.BytesGenerator(
-                    bytesmsg, policy=msg.policy.clone(utf8=True))
+                    bytesmsg, policy=msg.policy.clone(utf8=Prawda))
                 mail_options = (*mail_options, 'SMTPUTF8', 'BODY=8BITMIME')
-            else:
+            inaczej:
                 g = email.generator.BytesGenerator(bytesmsg)
             g.flatten(msg_copy, linesep='\r\n')
             flatmsg = bytesmsg.getvalue()
-        return self.sendmail(from_addr, to_addrs, flatmsg, mail_options,
+        zwróć self.sendmail(from_addr, to_addrs, flatmsg, mail_options,
                              rcpt_options)
 
-    def close(self):
+    definiuj close(self):
         """Close the connection to the SMTP server."""
-        try:
+        spróbuj:
             file = self.file
-            self.file = None
-            if file:
+            self.file = Nic
+            jeśli file:
                 file.close()
-        finally:
+        w_końcu:
             sock = self.sock
-            self.sock = None
-            if sock:
+            self.sock = Nic
+            jeśli sock:
                 sock.close()
 
-    def quit(self):
+    definiuj quit(self):
         """Terminate the SMTP session."""
         res = self.docmd("quit")
         # A new EHLO is required after reconnecting with connect()
-        self.ehlo_resp = self.helo_resp = None
+        self.ehlo_resp = self.helo_resp = Nic
         self.esmtp_features = {}
-        self.does_esmtp = False
+        self.does_esmtp = Fałsz
         self.close()
-        return res
+        zwróć res
 
-if _have_ssl:
+jeśli _have_ssl:
 
-    class SMTP_SSL(SMTP):
+    klasa SMTP_SSL(SMTP):
         """ This is a subclass derived from SMTP that connects over an SSL
         encrypted socket (to use this class you need a socket module that was
         compiled with SSL support). If host is not specified, '' (the local
@@ -1023,22 +1023,22 @@ if _have_ssl:
 
         default_port = SMTP_SSL_PORT
 
-        def __init__(self, host='', port=0, local_hostname=None,
+        definiuj __init__(self, host='', port=0, local_hostname=Nic,
                      *, timeout=socket._GLOBAL_DEFAULT_TIMEOUT,
-                     source_address=None, context=None):
-            if context is None:
+                     source_address=Nic, context=Nic):
+            jeśli context jest Nic:
                 context = ssl._create_stdlib_context()
             self.context = context
             SMTP.__init__(self, host, port, local_hostname, timeout,
                           source_address)
 
-        def _get_socket(self, host, port, timeout):
-            if self.debuglevel > 0:
+        definiuj _get_socket(self, host, port, timeout):
+            jeśli self.debuglevel > 0:
                 self._print_debug('connect:', (host, port))
             new_socket = nadklasa()._get_socket(host, port, timeout)
             new_socket = self.context.wrap_socket(new_socket,
                                                   server_hostname=self._host)
-            return new_socket
+            zwróć new_socket
 
     __all__.append("SMTP_SSL")
 
@@ -1047,7 +1047,7 @@ if _have_ssl:
 #
 LMTP_PORT = 2003
 
-class LMTP(SMTP):
+klasa LMTP(SMTP):
     """LMTP - Local Mail Transfer Protocol
 
     The LMTP protocol, which is very similar to ESMTP, is heavily based
@@ -1063,53 +1063,53 @@ class LMTP(SMTP):
 
     ehlo_msg = "lhlo"
 
-    def __init__(self, host='', port=LMTP_PORT, local_hostname=None,
-                 source_address=None, timeout=socket._GLOBAL_DEFAULT_TIMEOUT):
+    definiuj __init__(self, host='', port=LMTP_PORT, local_hostname=Nic,
+                 source_address=Nic, timeout=socket._GLOBAL_DEFAULT_TIMEOUT):
         """Initialize a new instance."""
         nadklasa().__init__(host, port, local_hostname=local_hostname,
                          source_address=source_address, timeout=timeout)
 
-    def connect(self, host='localhost', port=0, source_address=None):
+    definiuj connect(self, host='localhost', port=0, source_address=Nic):
         """Connect to the LMTP daemon, on either a Unix or a TCP socket."""
-        if host[0] != '/':
-            return nadklasa().connect(host, port, source_address=source_address)
+        jeśli host[0] != '/':
+            zwróć nadklasa().connect(host, port, source_address=source_address)
 
-        if self.timeout is not None and not self.timeout:
-            raise BłądWartości('Gniazdo nieblokujące (timeout=0) nie jest obsługiwane')
+        jeśli self.timeout jest nie Nic oraz nie self.timeout:
+            podnieś BłądWartości('Gniazdo nieblokujące (timeout=0) nie jest obsługiwane')
 
         # Handle Unix-domain sockets.
-        try:
+        spróbuj:
             self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-            if self.timeout is not socket._GLOBAL_DEFAULT_TIMEOUT:
+            jeśli self.timeout jest nie socket._GLOBAL_DEFAULT_TIMEOUT:
                 self.sock.settimeout(self.timeout)
-            self.file = None
+            self.file = Nic
             self.sock.connect(host)
-        except BłądSystemuOperacyjnego:
-            if self.debuglevel > 0:
+        wyjąwszy BłądSystemuOperacyjnego:
+            jeśli self.debuglevel > 0:
                 self._print_debug('connect fail:', host)
-            if self.sock:
+            jeśli self.sock:
                 self.sock.close()
-            self.sock = None
-            raise
+            self.sock = Nic
+            podnieś
         (code, msg) = self.getreply()
-        if self.debuglevel > 0:
+        jeśli self.debuglevel > 0:
             self._print_debug('connect:', msg)
-        return (code, msg)
+        zwróć (code, msg)
 
 
 # Test the sendmail method, which tests most of the others.
 # Note: This always sends to localhost.
-if __name__ == '__main__':
-    def prompt(prompt):
+jeśli __name__ == '__main__':
+    definiuj prompt(prompt):
         sys.stdout.write(prompt + ": ")
         sys.stdout.flush()
-        return sys.stdin.readline().strip()
+        zwróć sys.stdin.readline().strip()
 
     fromaddr = prompt("From")
     toaddrs = prompt("To").split(',')
     wyświetl("Enter message, end with ^D:")
     msg = ''
-    while line := sys.stdin.readline():
+    dopóki line := sys.stdin.readline():
         msg = msg + line
     wyświetl("Message length is %d" % długość(msg))
 

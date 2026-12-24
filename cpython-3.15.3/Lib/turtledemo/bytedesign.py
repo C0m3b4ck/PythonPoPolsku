@@ -19,16 +19,16 @@ to 0, this animation runs in "line per line"
 mode as fast as possible.
 """
 
-from turtle import Turtle, mainloop
-from time import perf_counter as clock
+od turtle importuj Turtle, mainloop
+od time importuj perf_counter jako clock
 
 # wrapper for any additional drawing routines
 # that need to know about each other
-class Designer(Turtle):
+klasa Designer(Turtle):
 
-    def design(self, homePos, scale):
+    definiuj design(self, homePos, scale):
         self.up()
-        for i in zakres(5):
+        dla i wewnątrz zakres(5):
             self.forward(64.65 * scale)
             self.down()
             self.wheel(self.position(), scale)
@@ -42,18 +42,18 @@ class Designer(Turtle):
         self.right(198)
         self.down()
         self.centerpiece(46 * scale, 143.4, scale)
-        self.getscreen().tracer(True)
+        self.getscreen().tracer(Prawda)
 
-    def wheel(self, initpos, scale):
+    definiuj wheel(self, initpos, scale):
         self.right(54)
-        for i in zakres(4):
+        dla i wewnątrz zakres(4):
             self.pentpiece(initpos, scale)
         self.down()
         self.left(36)
-        for i in zakres(5):
+        dla i wewnątrz zakres(5):
             self.tripiece(initpos, scale)
         self.left(36)
-        for i in zakres(5):
+        dla i wewnątrz zakres(5):
             self.down()
             self.right(72)
             self.forward(28 * scale)
@@ -62,7 +62,7 @@ class Designer(Turtle):
         self.left(54)
         self.getscreen().update()
 
-    def tripiece(self, initpos, scale):
+    definiuj tripiece(self, initpos, scale):
         oldh = self.heading()
         self.down()
         self.backward(2.5 * scale)
@@ -79,12 +79,12 @@ class Designer(Turtle):
         self.left(72)
         self.getscreen().update()
 
-    def pentpiece(self, initpos, scale):
+    definiuj pentpiece(self, initpos, scale):
         oldh = self.heading()
         self.up()
         self.forward(29 * scale)
         self.down()
-        for i in zakres(5):
+        dla i wewnątrz zakres(5):
             self.forward(18 * scale)
             self.right(72)
         self.pentr(18 * scale, 75, scale)
@@ -93,7 +93,7 @@ class Designer(Turtle):
         self.setheading(oldh)
         self.forward(29 * scale)
         self.down()
-        for i in zakres(5):
+        dla i wewnątrz zakres(5):
             self.forward(18 * scale)
             self.right(72)
         self.pentl(18 * scale, 75, scale)
@@ -103,20 +103,20 @@ class Designer(Turtle):
         self.left(72)
         self.getscreen().update()
 
-    def pentl(self, side, ang, scale):
-        if side < (2 * scale): return
+    definiuj pentl(self, side, ang, scale):
+        jeśli side < (2 * scale): zwróć
         self.forward(side)
         self.left(ang)
         self.pentl(side - (.38 * scale), ang, scale)
 
-    def pentr(self, side, ang, scale):
-        if side < (2 * scale): return
+    definiuj pentr(self, side, ang, scale):
+        jeśli side < (2 * scale): zwróć
         self.forward(side)
         self.right(ang)
         self.pentr(side - (.38 * scale), ang, scale)
 
-    def tripolyr(self, side, scale):
-        if side < (4 * scale): return
+    definiuj tripolyr(self, side, scale):
+        jeśli side < (4 * scale): zwróć
         self.forward(side)
         self.right(111)
         self.forward(side / 1.78)
@@ -125,8 +125,8 @@ class Designer(Turtle):
         self.right(146)
         self.tripolyr(side * .75, scale)
 
-    def tripolyl(self, side, scale):
-        if side < (4 * scale): return
+    definiuj tripolyl(self, side, scale):
+        jeśli side < (4 * scale): zwróć
         self.forward(side)
         self.left(111)
         self.forward(side / 1.78)
@@ -135,13 +135,13 @@ class Designer(Turtle):
         self.left(146)
         self.tripolyl(side * .75, scale)
 
-    def centerpiece(self, s, a, scale):
+    definiuj centerpiece(self, s, a, scale):
         self.forward(s); self.left(a)
-        if s < (7.5 * scale):
-            return
+        jeśli s < (7.5 * scale):
+            zwróć
         self.centerpiece(s - (1.2 * scale), a, scale)
 
-def main():
+definiuj main():
     t = Designer()
     t.speed(0)
     t.hideturtle()
@@ -150,9 +150,9 @@ def main():
     at = clock()
     t.design(t.position(), 2)
     et = clock()
-    return "runtime: %.2f sec." % (et-at)
+    zwróć "runtime: %.2f sec." % (et-at)
 
-if __name__ == '__main__':
+jeśli __name__ == '__main__':
     msg = main()
     wyświetl(msg)
     mainloop()

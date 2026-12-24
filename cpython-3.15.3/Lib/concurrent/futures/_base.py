@@ -3,13 +3,13 @@
 
 __author__ = 'Brian Quinlan (brian@sweetapp.com)'
 
-import collections
-import logging
-import threading
-import time
-import types
-import weakref
-from itertools import islice
+importuj collections
+importuj logging
+importuj threading
+importuj time
+importuj types
+importuj weakref
+od itertools importuj islice
 
 FIRST_COMPLETED = 'FIRST_COMPLETED'
 FIRST_EXCEPTION = 'FIRST_EXCEPTION'
@@ -36,139 +36,139 @@ _STATE_TO_DESCRIPTION_MAP = {
 # Logger for internal use by the futures package.
 LOGGER = logging.getLogger("concurrent.futures")
 
-class Error(Wyjątek):
+klasa Error(Wyjątek):
     """Base class for all future-related exceptions."""
-    pass
+    pomiń
 
-class CancelledError(Error):
+klasa CancelledError(Error):
     """The Future was cancelled."""
-    pass
+    pomiń
 
 PrzekroczonoCzas = PrzekroczonoCzas  # make local alias for the standard exception
 
-class InvalidStateError(Error):
+klasa InvalidStateError(Error):
     """The operation is not allowed in this state."""
-    pass
+    pomiń
 
-class _Waiter(obiekt):
+klasa _Waiter(obiekt):
     """Provides the event that wait() and as_completed() block on."""
-    def __init__(self):
+    definiuj __init__(self):
         self.event = threading.Event()
         self.finished_futures = []
 
-    def add_result(self, future):
+    definiuj add_result(self, future):
         self.finished_futures.append(future)
 
-    def add_exception(self, future):
+    definiuj add_exception(self, future):
         self.finished_futures.append(future)
 
-    def add_cancelled(self, future):
+    definiuj add_cancelled(self, future):
         self.finished_futures.append(future)
 
-class _AsCompletedWaiter(_Waiter):
+klasa _AsCompletedWaiter(_Waiter):
     """Used by as_completed()."""
 
-    def __init__(self):
+    definiuj __init__(self):
         nadklasa(_AsCompletedWaiter, self).__init__()
         self.lock = threading.Lock()
 
-    def add_result(self, future):
-        with self.lock:
+    definiuj add_result(self, future):
+        przy self.lock:
             nadklasa(_AsCompletedWaiter, self).add_result(future)
             self.event.set()
 
-    def add_exception(self, future):
-        with self.lock:
+    definiuj add_exception(self, future):
+        przy self.lock:
             nadklasa(_AsCompletedWaiter, self).add_exception(future)
             self.event.set()
 
-    def add_cancelled(self, future):
-        with self.lock:
+    definiuj add_cancelled(self, future):
+        przy self.lock:
             nadklasa(_AsCompletedWaiter, self).add_cancelled(future)
             self.event.set()
 
-class _FirstCompletedWaiter(_Waiter):
+klasa _FirstCompletedWaiter(_Waiter):
     """Used by wait(return_when=FIRST_COMPLETED)."""
 
-    def add_result(self, future):
+    definiuj add_result(self, future):
         nadklasa().add_result(future)
         self.event.set()
 
-    def add_exception(self, future):
+    definiuj add_exception(self, future):
         nadklasa().add_exception(future)
         self.event.set()
 
-    def add_cancelled(self, future):
+    definiuj add_cancelled(self, future):
         nadklasa().add_cancelled(future)
         self.event.set()
 
-class _AllCompletedWaiter(_Waiter):
+klasa _AllCompletedWaiter(_Waiter):
     """Used by wait(return_when=FIRST_EXCEPTION and ALL_COMPLETED)."""
 
-    def __init__(self, num_pending_calls, stop_on_exception):
+    definiuj __init__(self, num_pending_calls, stop_on_exception):
         self.num_pending_calls = num_pending_calls
         self.stop_on_exception = stop_on_exception
         self.lock = threading.Lock()
         nadklasa().__init__()
 
-    def _decrement_pending_calls(self):
-        with self.lock:
+    definiuj _decrement_pending_calls(self):
+        przy self.lock:
             self.num_pending_calls -= 1
-            if not self.num_pending_calls:
+            jeśli nie self.num_pending_calls:
                 self.event.set()
 
-    def add_result(self, future):
+    definiuj add_result(self, future):
         nadklasa().add_result(future)
         self._decrement_pending_calls()
 
-    def add_exception(self, future):
+    definiuj add_exception(self, future):
         nadklasa().add_exception(future)
-        if self.stop_on_exception:
+        jeśli self.stop_on_exception:
             self.event.set()
-        else:
+        inaczej:
             self._decrement_pending_calls()
 
-    def add_cancelled(self, future):
+    definiuj add_cancelled(self, future):
         nadklasa().add_cancelled(future)
         self._decrement_pending_calls()
 
-class _AcquireFutures(obiekt):
+klasa _AcquireFutures(obiekt):
     """A context manager that does an ordered acquire of Future conditions."""
 
-    def __init__(self, futures):
+    definiuj __init__(self, futures):
         self.futures = posortuj(futures, key=identyfikator)
 
-    def __enter__(self):
-        for future in self.futures:
+    definiuj __enter__(self):
+        dla future wewnątrz self.futures:
             future._condition.acquire()
 
-    def __exit__(self, *args):
-        for future in self.futures:
+    definiuj __exit__(self, *args):
+        dla future wewnątrz self.futures:
             future._condition.release()
 
-def _create_and_install_waiters(fs, return_when):
-    if return_when == _AS_COMPLETED:
+definiuj _create_and_install_waiters(fs, return_when):
+    jeśli return_when == _AS_COMPLETED:
         waiter = _AsCompletedWaiter()
-    elif return_when == FIRST_COMPLETED:
+    albo_jeśli return_when == FIRST_COMPLETED:
         waiter = _FirstCompletedWaiter()
-    else:
+    inaczej:
         pending_count = suma(
-                f._state not in [CANCELLED_AND_NOTIFIED, FINISHED] for f in fs)
+                f._state nie wewnątrz [CANCELLED_AND_NOTIFIED, FINISHED] dla f wewnątrz fs)
 
-        if return_when == FIRST_EXCEPTION:
-            waiter = _AllCompletedWaiter(pending_count, stop_on_exception=True)
-        elif return_when == ALL_COMPLETED:
-            waiter = _AllCompletedWaiter(pending_count, stop_on_exception=False)
-        else:
-            raise BłądWartości("Nieprawidłowy warunek zwrotu: %r" % return_when)
+        jeśli return_when == FIRST_EXCEPTION:
+            waiter = _AllCompletedWaiter(pending_count, stop_on_exception=Prawda)
+        albo_jeśli return_when == ALL_COMPLETED:
+            waiter = _AllCompletedWaiter(pending_count, stop_on_exception=Fałsz)
+        inaczej:
+            podnieś BłądWartości("Nieprawidłowy warunek zwrotu: %r" % return_when)
 
-    for f in fs:
+    dla f wewnątrz fs:
         f._waiters.append(waiter)
 
-    return waiter
+    zwróć waiter
 
 
-def _yield_finished_futures(fs, waiter, ref_collect):
+definiuj _yield_finished_futures(fs, waiter, ref_collect):
     """
     Iterate on the list *fs*, yielding finished futures one by one in
     reverse order.
@@ -179,18 +179,18 @@ def _yield_finished_futures(fs, waiter, ref_collect):
     The aim of this function is to avoid keeping stale references after
     the future is yielded and before the iterator resumes.
     """
-    while fs:
+    dopóki fs:
         f = fs[-1]
-        for futures_set in ref_collect:
+        dla futures_set wewnątrz ref_collect:
             futures_set.remove(f)
-        with f._condition:
+        przy f._condition:
             f._waiters.remove(waiter)
-        del f
+        usuń f
         # Careful not to keep a reference to the popped value
-        yield fs.pop()
+        wydaj fs.pop()
 
 
-def as_completed(fs, timeout=None):
+definiuj as_completed(fs, timeout=Nic):
     """An iterator over the given futures that yields each as it completes.
 
     Args:
@@ -208,53 +208,53 @@ def as_completed(fs, timeout=None):
         TimeoutError: If the entire result iterator could not be generated
             before the given timeout.
     """
-    if timeout is not None:
+    jeśli timeout jest nie Nic:
         end_time = timeout + time.monotonic()
 
     fs = zbiór(fs)
     total_futures = długość(fs)
-    with _AcquireFutures(fs):
+    przy _AcquireFutures(fs):
         finished = zbiór(
-                f for f in fs
-                if f._state in [CANCELLED_AND_NOTIFIED, FINISHED])
+                f dla f wewnątrz fs
+                jeśli f._state wewnątrz [CANCELLED_AND_NOTIFIED, FINISHED])
         pending = fs - finished
         waiter = _create_and_install_waiters(fs, _AS_COMPLETED)
     finished = lista(finished)
-    try:
-        yield from _yield_finished_futures(finished, waiter,
+    spróbuj:
+        wydaj od _yield_finished_futures(finished, waiter,
                                            ref_collect=(fs,))
 
-        while pending:
-            if timeout is None:
-                wait_timeout = None
-            else:
+        dopóki pending:
+            jeśli timeout jest Nic:
+                wait_timeout = Nic
+            inaczej:
                 wait_timeout = end_time - time.monotonic()
-                if wait_timeout < 0:
-                    raise PrzekroczonoCzas(
+                jeśli wait_timeout < 0:
+                    podnieś PrzekroczonoCzas(
                             '%d (z %d) niezakończonych futures' % (
                             długość(pending), total_futures))
 
             waiter.event.wait(wait_timeout)
 
-            with waiter.lock:
+            przy waiter.lock:
                 finished = waiter.finished_futures
                 waiter.finished_futures = []
                 waiter.event.clear()
 
             # reverse to keep finishing order
             finished.reverse()
-            yield from _yield_finished_futures(finished, waiter,
+            wydaj od _yield_finished_futures(finished, waiter,
                                                ref_collect=(fs, pending))
 
-    finally:
+    w_końcu:
         # Remove waiter from unfinished futures
-        for f in fs:
-            with f._condition:
+        dla f wewnątrz fs:
+            przy f._condition:
                 f._waiters.remove(waiter)
 
 DoneAndNotDoneFutures = collections.namedtuple(
         'DoneAndNotDoneFutures', 'done not_done')
-def wait(fs, timeout=None, return_when=ALL_COMPLETED):
+definiuj wait(fs, timeout=Nic, return_when=ALL_COMPLETED):
     """Wait for the futures in the given sequence to complete.
 
     Args:
@@ -281,126 +281,126 @@ def wait(fs, timeout=None, return_when=ALL_COMPLETED):
         returned only once.
     """
     fs = zbiór(fs)
-    with _AcquireFutures(fs):
-        done = {f for f in fs
-                   if f._state in [CANCELLED_AND_NOTIFIED, FINISHED]}
+    przy _AcquireFutures(fs):
+        done = {f dla f wewnątrz fs
+                   jeśli f._state wewnątrz [CANCELLED_AND_NOTIFIED, FINISHED]}
         not_done = fs - done
-        if (return_when == FIRST_COMPLETED) and done:
-            return DoneAndNotDoneFutures(done, not_done)
-        elif (return_when == FIRST_EXCEPTION) and done:
-            if którakolwiek(f for f in done
-                   if not f.cancelled() and f.exception() is not None):
-                return DoneAndNotDoneFutures(done, not_done)
+        jeśli (return_when == FIRST_COMPLETED) oraz done:
+            zwróć DoneAndNotDoneFutures(done, not_done)
+        albo_jeśli (return_when == FIRST_EXCEPTION) oraz done:
+            jeśli którakolwiek(f dla f wewnątrz done
+                   jeśli nie f.cancelled() oraz f.exception() jest nie Nic):
+                zwróć DoneAndNotDoneFutures(done, not_done)
 
-        if długość(done) == długość(fs):
-            return DoneAndNotDoneFutures(done, not_done)
+        jeśli długość(done) == długość(fs):
+            zwróć DoneAndNotDoneFutures(done, not_done)
 
         waiter = _create_and_install_waiters(fs, return_when)
 
     waiter.event.wait(timeout)
-    for f in fs:
-        with f._condition:
+    dla f wewnątrz fs:
+        przy f._condition:
             f._waiters.remove(waiter)
 
     done.update(waiter.finished_futures)
-    return DoneAndNotDoneFutures(done, fs - done)
+    zwróć DoneAndNotDoneFutures(done, fs - done)
 
 
-def _result_or_cancel(fut, timeout=None):
-    try:
-        try:
-            return fut.result(timeout)
-        finally:
+definiuj _result_or_cancel(fut, timeout=Nic):
+    spróbuj:
+        spróbuj:
+            zwróć fut.result(timeout)
+        w_końcu:
             fut.cancel()
-    finally:
+    w_końcu:
         # Break a reference cycle with the exception in self._exception
-        del fut
+        usuń fut
 
 
-class Future(obiekt):
+klasa Future(obiekt):
     """Represents the result of an asynchronous computation."""
 
-    def __init__(self):
+    definiuj __init__(self):
         """Initializes the future. Should not be called by clients."""
         self._condition = threading.Condition()
         self._state = PENDING
-        self._result = None
-        self._exception = None
+        self._result = Nic
+        self._exception = Nic
         self._waiters = []
         self._done_callbacks = []
 
-    def _invoke_callbacks(self):
-        for callback in self._done_callbacks:
-            try:
+    definiuj _invoke_callbacks(self):
+        dla callback wewnątrz self._done_callbacks:
+            spróbuj:
                 callback(self)
-            except Wyjątek:
+            wyjąwszy Wyjątek:
                 LOGGER.exception('exception calling callback for %r', self)
 
-    def __repr__(self):
-        with self._condition:
-            if self._state == FINISHED:
-                if self._exception:
-                    return '<%s at %#x state=%s raised %s>' % (
+    definiuj __repr__(self):
+        przy self._condition:
+            jeśli self._state == FINISHED:
+                jeśli self._exception:
+                    zwróć '<%s at %#x state=%s raised %s>' % (
                         self.__class__.__name__,
                         identyfikator(self),
                         _STATE_TO_DESCRIPTION_MAP[self._state],
                         self._exception.__class__.__name__)
-                else:
-                    return '<%s at %#x state=%s returned %s>' % (
+                inaczej:
+                    zwróć '<%s at %#x state=%s returned %s>' % (
                         self.__class__.__name__,
                         identyfikator(self),
                         _STATE_TO_DESCRIPTION_MAP[self._state],
                         self._result.__class__.__name__)
-            return '<%s at %#x state=%s>' % (
+            zwróć '<%s at %#x state=%s>' % (
                     self.__class__.__name__,
                     identyfikator(self),
                    _STATE_TO_DESCRIPTION_MAP[self._state])
 
-    def cancel(self):
+    definiuj cancel(self):
         """Cancel the future if possible.
 
         Returns True if the future was cancelled, False otherwise. A future
         cannot be cancelled if it is running or has already completed.
         """
-        with self._condition:
-            if self._state in [RUNNING, FINISHED]:
-                return False
+        przy self._condition:
+            jeśli self._state wewnątrz [RUNNING, FINISHED]:
+                zwróć Fałsz
 
-            if self._state in [CANCELLED, CANCELLED_AND_NOTIFIED]:
-                return True
+            jeśli self._state wewnątrz [CANCELLED, CANCELLED_AND_NOTIFIED]:
+                zwróć Prawda
 
             self._state = CANCELLED
             self._condition.notify_all()
 
         self._invoke_callbacks()
-        return True
+        zwróć Prawda
 
-    def cancelled(self):
+    definiuj cancelled(self):
         """Return True if the future was cancelled."""
-        with self._condition:
-            return self._state in [CANCELLED, CANCELLED_AND_NOTIFIED]
+        przy self._condition:
+            zwróć self._state wewnątrz [CANCELLED, CANCELLED_AND_NOTIFIED]
 
-    def running(self):
+    definiuj running(self):
         """Return True if the future is currently executing."""
-        with self._condition:
-            return self._state == RUNNING
+        przy self._condition:
+            zwróć self._state == RUNNING
 
-    def done(self):
+    definiuj done(self):
         """Return True if the future was cancelled or finished executing."""
-        with self._condition:
-            return self._state in [CANCELLED, CANCELLED_AND_NOTIFIED, FINISHED]
+        przy self._condition:
+            zwróć self._state wewnątrz [CANCELLED, CANCELLED_AND_NOTIFIED, FINISHED]
 
-    def __get_result(self):
-        if self._exception is not None:
-            try:
-                raise self._exception
-            finally:
+    definiuj __get_result(self):
+        jeśli self._exception jest nie Nic:
+            spróbuj:
+                podnieś self._exception
+            w_końcu:
                 # Break a reference cycle with the exception in self._exception
-                self = None
-        else:
-            return self._result
+                self = Nic
+        inaczej:
+            zwróć self._result
 
-    def add_done_callback(self, fn):
+    definiuj add_done_callback(self, fn):
         """Attaches a callable that will be called when the future finishes.
 
         Args:
@@ -412,16 +412,16 @@ class Future(obiekt):
                 called immediately.  These callables are called in the
                 order that they were added.
         """
-        with self._condition:
-            if self._state not in [CANCELLED, CANCELLED_AND_NOTIFIED, FINISHED]:
+        przy self._condition:
+            jeśli self._state nie wewnątrz [CANCELLED, CANCELLED_AND_NOTIFIED, FINISHED]:
                 self._done_callbacks.append(fn)
-                return
-        try:
+                zwróć
+        spróbuj:
             fn(self)
-        except Wyjątek:
+        wyjąwszy Wyjątek:
             LOGGER.exception('exception calling callback for %r', self)
 
-    def result(self, timeout=None):
+    definiuj result(self, timeout=Nic):
         """Return the result of the call that the future represents.
 
         Args:
@@ -439,26 +439,26 @@ class Future(obiekt):
             Exception: If the call raised then that exception will be
                 raised.
         """
-        try:
-            with self._condition:
-                if self._state in [CANCELLED, CANCELLED_AND_NOTIFIED]:
-                    raise CancelledError()
-                elif self._state == FINISHED:
-                    return self.__get_result()
+        spróbuj:
+            przy self._condition:
+                jeśli self._state wewnątrz [CANCELLED, CANCELLED_AND_NOTIFIED]:
+                    podnieś CancelledError()
+                albo_jeśli self._state == FINISHED:
+                    zwróć self.__get_result()
 
                 self._condition.wait(timeout)
 
-                if self._state in [CANCELLED, CANCELLED_AND_NOTIFIED]:
-                    raise CancelledError()
-                elif self._state == FINISHED:
-                    return self.__get_result()
-                else:
-                    raise PrzekroczonoCzas()
-        finally:
+                jeśli self._state wewnątrz [CANCELLED, CANCELLED_AND_NOTIFIED]:
+                    podnieś CancelledError()
+                albo_jeśli self._state == FINISHED:
+                    zwróć self.__get_result()
+                inaczej:
+                    podnieś PrzekroczonoCzas()
+        w_końcu:
             # Break a reference cycle with the exception in self._exception
-            self = None
+            self = Nic
 
-    def exception(self, timeout=None):
+    definiuj exception(self, timeout=Nic):
         """Return the exception raised by the call that the future represents.
 
         Args:
@@ -476,23 +476,23 @@ class Future(obiekt):
                 given timeout.
         """
 
-        with self._condition:
-            if self._state in [CANCELLED, CANCELLED_AND_NOTIFIED]:
-                raise CancelledError()
-            elif self._state == FINISHED:
-                return self._exception
+        przy self._condition:
+            jeśli self._state wewnątrz [CANCELLED, CANCELLED_AND_NOTIFIED]:
+                podnieś CancelledError()
+            albo_jeśli self._state == FINISHED:
+                zwróć self._exception
 
             self._condition.wait(timeout)
 
-            if self._state in [CANCELLED, CANCELLED_AND_NOTIFIED]:
-                raise CancelledError()
-            elif self._state == FINISHED:
-                return self._exception
-            else:
-                raise PrzekroczonoCzas()
+            jeśli self._state wewnątrz [CANCELLED, CANCELLED_AND_NOTIFIED]:
+                podnieś CancelledError()
+            albo_jeśli self._state == FINISHED:
+                zwróć self._exception
+            inaczej:
+                podnieś PrzekroczonoCzas()
 
     # The following methods should only be used by Executors and in tests.
-    def set_running_or_notify_cancel(self):
+    definiuj set_running_or_notify_cancel(self):
         """Mark the future as running or process any cancel notifications.
 
         Should only be used by Executor implementations and unit tests.
@@ -516,54 +516,54 @@ class Future(obiekt):
             RuntimeError: if this method was already called or if
                 set_result() or set_exception() was called.
         """
-        with self._condition:
-            if self._state == CANCELLED:
+        przy self._condition:
+            jeśli self._state == CANCELLED:
                 self._state = CANCELLED_AND_NOTIFIED
-                for waiter in self._waiters:
+                dla waiter wewnątrz self._waiters:
                     waiter.add_cancelled(self)
                 # self._condition.notify_all() is not necessary because
                 # self.cancel() triggers a notification.
-                return False
-            elif self._state == PENDING:
+                zwróć Fałsz
+            albo_jeśli self._state == PENDING:
                 self._state = RUNNING
-                return True
-            else:
+                zwróć Prawda
+            inaczej:
                 LOGGER.critical('Future %s in unexpected state: %s',
                                 identyfikator(self),
                                 self._state)
-                raise BłądWykonania('Future w nieoczekiwanym stanie')
+                podnieś BłądWykonania('Future w nieoczekiwanym stanie')
 
-    def set_result(self, result):
+    definiuj set_result(self, result):
         """Sets the return value of work associated with the future.
 
         Should only be used by Executor implementations and unit tests.
         """
-        with self._condition:
-            if self._state in {CANCELLED, CANCELLED_AND_NOTIFIED, FINISHED}:
-                raise InvalidStateError('{}: {!r}'.format(self._state, self))
+        przy self._condition:
+            jeśli self._state wewnątrz {CANCELLED, CANCELLED_AND_NOTIFIED, FINISHED}:
+                podnieś InvalidStateError('{}: {!r}'.format(self._state, self))
             self._result = result
             self._state = FINISHED
-            for waiter in self._waiters:
+            dla waiter wewnątrz self._waiters:
                 waiter.add_result(self)
             self._condition.notify_all()
         self._invoke_callbacks()
 
-    def set_exception(self, exception):
+    definiuj set_exception(self, exception):
         """Sets the result of the future as being the given exception.
 
         Should only be used by Executor implementations and unit tests.
         """
-        with self._condition:
-            if self._state in {CANCELLED, CANCELLED_AND_NOTIFIED, FINISHED}:
-                raise InvalidStateError('{}: {!r}'.format(self._state, self))
+        przy self._condition:
+            jeśli self._state wewnątrz {CANCELLED, CANCELLED_AND_NOTIFIED, FINISHED}:
+                podnieś InvalidStateError('{}: {!r}'.format(self._state, self))
             self._exception = exception
             self._state = FINISHED
-            for waiter in self._waiters:
+            dla waiter wewnątrz self._waiters:
                 waiter.add_exception(self)
             self._condition.notify_all()
         self._invoke_callbacks()
 
-    def _get_snapshot(self):
+    definiuj _get_snapshot(self):
         """Get a snapshot of the future's current state.
 
         This method atomically retrieves the state in one lock acquisition,
@@ -577,25 +577,25 @@ class Future(obiekt):
             - exception: The exception if available and not cancelled
         """
         # Fast path: check if already finished without lock
-        if self._state == FINISHED:
-            return True, False, self._result, self._exception
+        jeśli self._state == FINISHED:
+            zwróć Prawda, Fałsz, self._result, self._exception
 
         # Need lock for other states since they can change
-        with self._condition:
+        przy self._condition:
             # We have to check the state again after acquiring the lock
             # because it may have changed in the meantime.
-            if self._state == FINISHED:
-                return True, False, self._result, self._exception
-            if self._state in {CANCELLED, CANCELLED_AND_NOTIFIED}:
-                return True, True, None, None
-            return False, False, None, None
+            jeśli self._state == FINISHED:
+                zwróć Prawda, Fałsz, self._result, self._exception
+            jeśli self._state wewnątrz {CANCELLED, CANCELLED_AND_NOTIFIED}:
+                zwróć Prawda, Prawda, Nic, Nic
+            zwróć Fałsz, Fałsz, Nic, Nic
 
     __class_getitem__ = metoda_klasowa(types.GenericAlias)
 
-class Executor(obiekt):
+klasa Executor(obiekt):
     """This is an abstract base class for concrete asynchronous executors."""
 
-    def submit(self, fn, /, *args, **kwargs):
+    definiuj submit(self, fn, /, *args, **kwargs):
         """Submits a callable to be executed with the given arguments.
 
         Schedules the callable to be executed as fn(*args, **kwargs) and
@@ -605,9 +605,9 @@ class Executor(obiekt):
         Returns:
             A Future representing the given call.
         """
-        raise BłądNiezaimplementowania()
+        podnieś BłądNiezaimplementowania()
 
-    def map(self, fn, *iterables, timeout=None, chunksize=1, buffersize=None):
+    definiuj map(self, fn, *iterables, timeout=Nic, chunksize=1, buffersize=Nic):
         """Returns an iterator equivalent to map(fn, iter).
 
         Args:
@@ -634,21 +634,21 @@ class Executor(obiekt):
                 generated before the given timeout.
             Exception: If fn(*args) raises for any values.
         """
-        if buffersize is not None and not jest_instancją(buffersize, liczba_całkowita):
-            raise BłądTypu("buffersize musi być liczbą całkowitą albo None")
-        if buffersize is not None and buffersize < 1:
-            raise BłądWartości("buffersize musi być None albo > 0")
+        jeśli buffersize jest nie Nic oraz nie jest_instancją(buffersize, liczba_całkowita):
+            podnieś BłądTypu("buffersize musi być liczbą całkowitą albo None")
+        jeśli buffersize jest nie Nic oraz buffersize < 1:
+            podnieś BłądWartości("buffersize musi być None albo > 0")
 
-        if timeout is not None:
+        jeśli timeout jest nie Nic:
             end_time = timeout + time.monotonic()
 
         zipped_iterables = spakuj(*iterables)
-        if buffersize:
+        jeśli buffersize:
             fs = collections.deque(
-                self.submit(fn, *args) for args in islice(zipped_iterables, buffersize)
+                self.submit(fn, *args) dla args wewnątrz islice(zipped_iterables, buffersize)
             )
-        else:
-            fs = [self.submit(fn, *args) for args in zipped_iterables]
+        inaczej:
+            fs = [self.submit(fn, *args) dla args wewnątrz zipped_iterables]
 
         # Use a weak reference to ensure that the executor can be garbage
         # collected independently of the result_iterator closure.
@@ -656,28 +656,28 @@ class Executor(obiekt):
 
         # Yield must be hidden in closure so that the futures are submitted
         # before the first iterator value is required.
-        def result_iterator():
-            try:
+        definiuj result_iterator():
+            spróbuj:
                 # reverse to keep finishing order
                 fs.reverse()
-                while fs:
-                    if (
+                dopóki fs:
+                    jeśli (
                         buffersize
-                        and (executor := executor_weakref())
-                        and (args := następny(zipped_iterables, None))
+                        oraz (executor := executor_weakref())
+                        oraz (args := następny(zipped_iterables, Nic))
                     ):
                         fs.appendleft(executor.submit(fn, *args))
                     # Careful not to keep a reference to the popped future
-                    if timeout is None:
-                        yield _result_or_cancel(fs.pop())
-                    else:
-                        yield _result_or_cancel(fs.pop(), end_time - time.monotonic())
-            finally:
-                for future in fs:
+                    jeśli timeout jest Nic:
+                        wydaj _result_or_cancel(fs.pop())
+                    inaczej:
+                        wydaj _result_or_cancel(fs.pop(), end_time - time.monotonic())
+            w_końcu:
+                dla future wewnątrz fs:
                     future.cancel()
-        return result_iterator()
+        zwróć result_iterator()
 
-    def shutdown(self, wait=True, *, cancel_futures=False):
+    definiuj shutdown(self, wait=Prawda, *, cancel_futures=Fałsz):
         """Clean-up the resources associated with the Executor.
 
         It is safe to call this method several times. Otherwise, no other
@@ -691,17 +691,17 @@ class Executor(obiekt):
                 futures. Futures that are completed or running will not be
                 cancelled.
         """
-        pass
+        pomiń
 
-    def __enter__(self):
-        return self
+    definiuj __enter__(self):
+        zwróć self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
-        self.shutdown(wait=True)
-        return False
+    definiuj __exit__(self, exc_type, exc_val, exc_tb):
+        self.shutdown(wait=Prawda)
+        zwróć Fałsz
 
 
-class BrokenExecutor(BłądWykonania):
+klasa BrokenExecutor(BłądWykonania):
     """
     Raised when an executor has become non-functional after a severe failure.
     """

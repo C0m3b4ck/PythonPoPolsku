@@ -65,40 +65,40 @@ disabled when standard input is read.  XXX The current implementation
 does not work for MS-DOS 8+3 filesystems.
 """
 
-import io
-import sys, os
-from types import GenericAlias
+importuj io
+importuj sys, os
+od types importuj GenericAlias
 
 __all__ = ["input", "close", "nextfile", "filename", "lineno", "filelineno",
            "fileno", "isfirstline", "isstdin", "FileInput", "hook_compressed",
            "hook_encoded"]
 
-_state = None
+_state = Nic
 
-def input(files=None, inplace=False, backup="", *, mode="r", openhook=None,
-          encoding=None, errors=None):
+definiuj input(files=Nic, inplace=Fałsz, backup="", *, mode="r", openhook=Nic,
+          encoding=Nic, errors=Nic):
     """Return an instance of the FileInput class, which can be iterated.
 
     The parameters are passed to the constructor of the FileInput class.
     The returned instance, in addition to being an iterator,
     keeps global state for the functions of this module,.
     """
-    global _state
-    if _state and _state._file:
-        raise BłądWykonania("input() jest już aktywny")
+    globalnie _state
+    jeśli _state oraz _state._file:
+        podnieś BłądWykonania("input() jest już aktywny")
     _state = FileInput(files, inplace, backup, mode=mode, openhook=openhook,
                        encoding=encoding, errors=errors)
-    return _state
+    zwróć _state
 
-def close():
+definiuj close():
     """Close the sequence."""
-    global _state
+    globalnie _state
     state = _state
-    _state = None
-    if state:
+    _state = Nic
+    jeśli state:
         state.close()
 
-def nextfile():
+definiuj nextfile():
     """
     Close the current file so that the next iteration will read the first
     line from the next file (if any); lines not read from the file will
@@ -108,67 +108,67 @@ def nextfile():
     it cannot be used to skip the first file. After the last line of the
     last file has been read, this function has no effect.
     """
-    if not _state:
-        raise BłądWykonania("brak aktywnego input()")
-    return _state.nextfile()
+    jeśli nie _state:
+        podnieś BłądWykonania("brak aktywnego input()")
+    zwróć _state.nextfile()
 
-def filename():
+definiuj filename():
     """
     Return the name of the file currently being read.
     Before the first line has been read, returns None.
     """
-    if not _state:
-        raise BłądWykonania("brak aktywnego input()")
-    return _state.filename()
+    jeśli nie _state:
+        podnieś BłądWykonania("brak aktywnego input()")
+    zwróć _state.filename()
 
-def lineno():
+definiuj lineno():
     """
     Return the cumulative line number of the line that has just been read.
     Before the first line has been read, returns 0. After the last line
     of the last file has been read, returns the line number of that line.
     """
-    if not _state:
-        raise BłądWykonania("brak aktywnego input()")
-    return _state.lineno()
+    jeśli nie _state:
+        podnieś BłądWykonania("brak aktywnego input()")
+    zwróć _state.lineno()
 
-def filelineno():
+definiuj filelineno():
     """
     Return the line number in the current file. Before the first line
     has been read, returns 0. After the last line of the last file has
     been read, returns the line number of that line within the file.
     """
-    if not _state:
-        raise BłądWykonania("brak aktywnego input()")
-    return _state.filelineno()
+    jeśli nie _state:
+        podnieś BłądWykonania("brak aktywnego input()")
+    zwróć _state.filelineno()
 
-def fileno():
+definiuj fileno():
     """
     Return the file number of the current file. When no file is currently
     opened, returns -1.
     """
-    if not _state:
-        raise BłądWykonania("brak aktywnego input()")
-    return _state.fileno()
+    jeśli nie _state:
+        podnieś BłądWykonania("brak aktywnego input()")
+    zwróć _state.fileno()
 
-def isfirstline():
+definiuj isfirstline():
     """
     Returns true the line just read is the first line of its file,
     otherwise returns false.
     """
-    if not _state:
-        raise BłądWykonania("brak aktywnego input()")
-    return _state.isfirstline()
+    jeśli nie _state:
+        podnieś BłądWykonania("brak aktywnego input()")
+    zwróć _state.isfirstline()
 
-def isstdin():
+definiuj isstdin():
     """
     Returns true if the last line was read from sys.stdin,
     otherwise returns false.
     """
-    if not _state:
-        raise BłądWykonania("brak aktywnego input()")
-    return _state.isstdin()
+    jeśli nie _state:
+        podnieś BłądWykonania("brak aktywnego input()")
+    zwróć _state.isstdin()
 
-class FileInput:
+klasa FileInput:
     """FileInput([files[, inplace[, backup]]], *, mode=None, openhook=None)
 
     Class FileInput is the implementation of the module; its methods
@@ -181,262 +181,262 @@ class FileInput:
     sequential order; random access and readline() cannot be mixed.
     """
 
-    def __init__(self, files=None, inplace=False, backup="", *,
-                 mode="r", openhook=None, encoding=None, errors=None):
-        if jest_instancją(files, tekst):
+    definiuj __init__(self, files=Nic, inplace=Fałsz, backup="", *,
+                 mode="r", openhook=Nic, encoding=Nic, errors=Nic):
+        jeśli jest_instancją(files, tekst):
             files = (files,)
-        elif jest_instancją(files, os.PathLike):
+        albo_jeśli jest_instancją(files, os.PathLike):
             files = (os.fspath(files), )
-        else:
-            if files is None:
+        inaczej:
+            jeśli files jest Nic:
                 files = sys.argv[1:]
-            if not files:
+            jeśli nie files:
                 files = ('-',)
-            else:
+            inaczej:
                 files = krotka(files)
         self._files = files
         self._inplace = inplace
         self._backup = backup
-        self._savestdout = None
-        self._output = None
-        self._filename = None
+        self._savestdout = Nic
+        self._output = Nic
+        self._filename = Nic
         self._startlineno = 0
         self._filelineno = 0
-        self._file = None
-        self._isstdin = False
-        self._backupfilename = None
+        self._file = Nic
+        self._isstdin = Fałsz
+        self._backupfilename = Nic
         self._encoding = encoding
         self._errors = errors
 
         # We can not use io.text_encoding() here because old openhook doesn't
         # take encoding parameter.
-        if (sys.flags.warn_default_encoding and
-                "b" not in mode and encoding is None and openhook is None):
-            import warnings
+        jeśli (sys.flags.warn_default_encoding oraz
+                "b" nie wewnątrz mode oraz encoding jest Nic oraz openhook jest Nic):
+            importuj warnings
             warnings.warn("'encoding' argument not specified.",
                           OstrzeżenieKodowania, 2)
 
         # restrict mode argument to reading modes
-        if mode not in ('r', 'rb'):
-            raise BłądWartości("Tryb otwierania FileInput musi być 'r' albo 'rb'")
+        jeśli mode nie wewnątrz ('r', 'rb'):
+            podnieś BłądWartości("Tryb otwierania FileInput musi być 'r' albo 'rb'")
         self._mode = mode
         self._write_mode = mode.replace('r', 'w')
-        if openhook:
-            if inplace:
-                raise BłądWartości("FileInput nie może używać haka otwierania w trybie inplace")
-            if not wywoływalny(openhook):
-                raise BłądWartości("openhook FileInput musi być wywoływalny")
+        jeśli openhook:
+            jeśli inplace:
+                podnieś BłądWartości("FileInput nie może używać haka otwierania w trybie inplace")
+            jeśli nie wywoływalny(openhook):
+                podnieś BłądWartości("openhook FileInput musi być wywoływalny")
         self._openhook = openhook
 
-    def __del__(self):
+    definiuj __del__(self):
         self.close()
 
-    def close(self):
-        try:
+    definiuj close(self):
+        spróbuj:
             self.nextfile()
-        finally:
+        w_końcu:
             self._files = ()
 
-    def __enter__(self):
-        return self
+    definiuj __enter__(self):
+        zwróć self
 
-    def __exit__(self, type, value, traceback):
+    definiuj __exit__(self, type, value, traceback):
         self.close()
 
-    def __iter__(self):
-        return self
+    definiuj __iter__(self):
+        zwróć self
 
-    def __next__(self):
-        while True:
+    definiuj __next__(self):
+        dopóki Prawda:
             line = self._readline()
-            if line:
+            jeśli line:
                 self._filelineno += 1
-                return line
-            if not self._file:
-                raise ZatrzymanieIteracji
+                zwróć line
+            jeśli nie self._file:
+                podnieś ZatrzymanieIteracji
             self.nextfile()
             # repeat with next file
 
-    def nextfile(self):
+    definiuj nextfile(self):
         savestdout = self._savestdout
-        self._savestdout = None
-        if savestdout:
+        self._savestdout = Nic
+        jeśli savestdout:
             sys.stdout = savestdout
 
         output = self._output
-        self._output = None
-        try:
-            if output:
+        self._output = Nic
+        spróbuj:
+            jeśli output:
                 output.close()
-        finally:
+        w_końcu:
             file = self._file
-            self._file = None
-            try:
-                del self._readline  # restore FileInput._readline
-            except BłądAtrybutu:
-                pass
-            try:
-                if file and not self._isstdin:
+            self._file = Nic
+            spróbuj:
+                usuń self._readline  # restore FileInput._readline
+            wyjąwszy BłądAtrybutu:
+                pomiń
+            spróbuj:
+                jeśli file oraz nie self._isstdin:
                     file.close()
-            finally:
+            w_końcu:
                 backupfilename = self._backupfilename
-                self._backupfilename = None
-                if backupfilename and not self._backup:
-                    try: os.unlink(backupfilename)
-                    except BłądSystemuOperacyjnego: pass
+                self._backupfilename = Nic
+                jeśli backupfilename oraz nie self._backup:
+                    spróbuj: os.unlink(backupfilename)
+                    wyjąwszy BłądSystemuOperacyjnego: pomiń
 
-                self._isstdin = False
+                self._isstdin = Fałsz
 
-    def readline(self):
-        while True:
+    definiuj readline(self):
+        dopóki Prawda:
             line = self._readline()
-            if line:
+            jeśli line:
                 self._filelineno += 1
-                return line
-            if not self._file:
-                return line
+                zwróć line
+            jeśli nie self._file:
+                zwróć line
             self.nextfile()
             # repeat with next file
 
-    def _readline(self):
-        if not self._files:
-            if 'b' in self._mode:
-                return b''
-            else:
-                return ''
+    definiuj _readline(self):
+        jeśli nie self._files:
+            jeśli 'b' wewnątrz self._mode:
+                zwróć b''
+            inaczej:
+                zwróć ''
         self._filename = self._files[0]
         self._files = self._files[1:]
         self._startlineno = self.lineno()
         self._filelineno = 0
-        self._file = None
-        self._isstdin = False
+        self._file = Nic
+        self._isstdin = Fałsz
         self._backupfilename = 0
 
         # EncodingWarning is emitted in __init__() already
-        if "b" not in self._mode:
-            encoding = self._encoding or "locale"
-        else:
-            encoding = None
+        jeśli "b" nie wewnątrz self._mode:
+            encoding = self._encoding albo "locale"
+        inaczej:
+            encoding = Nic
 
-        if self._filename == '-':
+        jeśli self._filename == '-':
             self._filename = '<stdin>'
-            if 'b' in self._mode:
+            jeśli 'b' wewnątrz self._mode:
                 self._file = pobierz_atrybut(sys.stdin, 'buffer', sys.stdin)
-            else:
+            inaczej:
                 self._file = sys.stdin
-            self._isstdin = True
-        else:
-            if self._inplace:
+            self._isstdin = Prawda
+        inaczej:
+            jeśli self._inplace:
                 self._backupfilename = (
-                    os.fspath(self._filename) + (self._backup or ".bak"))
-                try:
+                    os.fspath(self._filename) + (self._backup albo ".bak"))
+                spróbuj:
                     os.unlink(self._backupfilename)
-                except BłądSystemuOperacyjnego:
-                    pass
+                wyjąwszy BłądSystemuOperacyjnego:
+                    pomiń
                 # The next few lines may raise OSError
                 os.rename(self._filename, self._backupfilename)
                 self._file = otwórz(self._backupfilename, self._mode,
                                   encoding=encoding, errors=self._errors)
-                try:
+                spróbuj:
                     perm = os.fstat(self._file.fileno()).st_mode
-                except BłądSystemuOperacyjnego:
+                wyjąwszy BłądSystemuOperacyjnego:
                     self._output = otwórz(self._filename, self._write_mode,
                                         encoding=encoding, errors=self._errors)
-                else:
+                inaczej:
                     mode = os.O_CREAT | os.O_WRONLY | os.O_TRUNC
-                    if ma_atrybut(os, 'O_BINARY'):
+                    jeśli ma_atrybut(os, 'O_BINARY'):
                         mode |= os.O_BINARY
 
                     fd = os.open(self._filename, mode, perm)
                     self._output = os.fdopen(fd, self._write_mode,
                                              encoding=encoding, errors=self._errors)
-                    try:
+                    spróbuj:
                         os.chmod(self._filename, perm)
-                    except BłądSystemuOperacyjnego:
-                        pass
+                    wyjąwszy BłądSystemuOperacyjnego:
+                        pomiń
                 self._savestdout = sys.stdout
                 sys.stdout = self._output
-            else:
+            inaczej:
                 # This may raise OSError
-                if self._openhook:
+                jeśli self._openhook:
                     # Custom hooks made previous to Python 3.10 didn't have
                     # encoding argument
-                    if self._encoding is None:
+                    jeśli self._encoding jest Nic:
                         self._file = self._openhook(self._filename, self._mode)
-                    else:
+                    inaczej:
                         self._file = self._openhook(
                             self._filename, self._mode, encoding=self._encoding, errors=self._errors)
-                else:
+                inaczej:
                     self._file = otwórz(self._filename, self._mode, encoding=encoding, errors=self._errors)
         self._readline = self._file.readline  # hide FileInput._readline
-        return self._readline()
+        zwróć self._readline()
 
-    def filename(self):
-        return self._filename
+    definiuj filename(self):
+        zwróć self._filename
 
-    def lineno(self):
-        return self._startlineno + self._filelineno
+    definiuj lineno(self):
+        zwróć self._startlineno + self._filelineno
 
-    def filelineno(self):
-        return self._filelineno
+    definiuj filelineno(self):
+        zwróć self._filelineno
 
-    def fileno(self):
-        if self._file:
-            try:
-                return self._file.fileno()
-            except BłądWartości:
-                return -1
-        else:
-            return -1
+    definiuj fileno(self):
+        jeśli self._file:
+            spróbuj:
+                zwróć self._file.fileno()
+            wyjąwszy BłądWartości:
+                zwróć -1
+        inaczej:
+            zwróć -1
 
-    def isfirstline(self):
-        return self._filelineno == 1
+    definiuj isfirstline(self):
+        zwróć self._filelineno == 1
 
-    def isstdin(self):
-        return self._isstdin
+    definiuj isstdin(self):
+        zwróć self._isstdin
 
     __class_getitem__ = metoda_klasowa(GenericAlias)
 
 
-def hook_compressed(filename, mode, *, encoding=None, errors=None):
-    if encoding is None and "b" not in mode:  # EncodingWarning is emitted in FileInput() already.
+definiuj hook_compressed(filename, mode, *, encoding=Nic, errors=Nic):
+    jeśli encoding jest Nic oraz "b" nie wewnątrz mode:  # EncodingWarning is emitted in FileInput() already.
         encoding = "locale"
     ext = os.path.splitext(filename)[1]
-    if ext == '.gz':
-        import gzip
+    jeśli ext == '.gz':
+        importuj gzip
         stream = gzip.open(filename, mode)
-    elif ext == '.bz2':
-        import bz2
+    albo_jeśli ext == '.bz2':
+        importuj bz2
         stream = bz2.BZ2File(filename, mode)
-    else:
-        return otwórz(filename, mode, encoding=encoding, errors=errors)
+    inaczej:
+        zwróć otwórz(filename, mode, encoding=encoding, errors=errors)
 
     # gzip and bz2 are binary mode by default.
-    if "b" not in mode:
+    jeśli "b" nie wewnątrz mode:
         stream = io.TextIOWrapper(stream, encoding=encoding, errors=errors)
-    return stream
+    zwróć stream
 
 
-def hook_encoded(encoding, errors=None):
-    def openhook(filename, mode):
-        return otwórz(filename, mode, encoding=encoding, errors=errors)
-    return openhook
+definiuj hook_encoded(encoding, errors=Nic):
+    definiuj openhook(filename, mode):
+        zwróć otwórz(filename, mode, encoding=encoding, errors=errors)
+    zwróć openhook
 
 
-def _test():
-    import getopt
-    inplace = False
-    backup = False
+definiuj _test():
+    importuj getopt
+    inplace = Fałsz
+    backup = Fałsz
     opts, args = getopt.getopt(sys.argv[1:], "ib:")
-    for o, a in opts:
-        if o == '-i': inplace = True
-        if o == '-b': backup = a
-    for line in input(args, inplace=inplace, backup=backup):
-        if line[-1:] == '\n': line = line[:-1]
-        if line[-1:] == '\r': line = line[:-1]
+    dla o, a wewnątrz opts:
+        jeśli o == '-i': inplace = Prawda
+        jeśli o == '-b': backup = a
+    dla line wewnątrz input(args, inplace=inplace, backup=backup):
+        jeśli line[-1:] == '\n': line = line[:-1]
+        jeśli line[-1:] == '\r': line = line[:-1]
         wyświetl("%d: %s[%d]%s %s" % (lineno(), filename(), filelineno(),
-                                   isfirstline() and "*" or "", line))
+                                   isfirstline() oraz "*" albo "", line))
     wyświetl("%d: %s[%d]" % (lineno(), filename(), filelineno()))
 
-if __name__ == '__main__':
+jeśli __name__ == '__main__':
     _test()

@@ -6,13 +6,13 @@
 
 __all__ = ['MIMEText']
 
-from email.mime.nonmultipart import MIMENonMultipart
+od email.mime.nonmultipart importuj MIMENonMultipart
 
 
-class MIMEText(MIMENonMultipart):
+klasa MIMEText(MIMENonMultipart):
     """Class for generating text/* type MIME documents."""
 
-    def __init__(self, _text, _subtype='plain', _charset=None, *, policy=None):
+    definiuj __init__(self, _text, _subtype='plain', _charset=Nic, *, policy=Nic):
         """Create a text/* type MIME document.
 
         _text is the string for this message object.
@@ -27,11 +27,11 @@ class MIMEText(MIMENonMultipart):
         # If no _charset was specified, check to see if there are non-ascii
         # characters present. If not, use 'us-ascii', otherwise use utf-8.
         # XXX: This can be removed once #7304 is fixed.
-        if _charset is None:
-            try:
+        jeśli _charset jest Nic:
+            spróbuj:
                 _text.encode('us-ascii')
                 _charset = 'us-ascii'
-            except BłądKodowaniaUnicode:
+            wyjąwszy BłądKodowaniaUnicode:
                 _charset = 'utf-8'
 
         MIMENonMultipart.__init__(self, 'text', _subtype, policy=policy,

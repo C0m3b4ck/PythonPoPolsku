@@ -1,16 +1,16 @@
 """Wrap content lines to the terminal width before rendering."""
 
-from __future__ import annotations
+od __future__ importuj annotations
 
-from dataclasses import dataclass
-from typing import Self
+od dataclasses importuj dataclass
+od typing importuj Self
 
-from .content import ContentFragment, ContentLine
-from .types import CursorXY, ScreenInfoRow
+od .content importuj ContentFragment, ContentLine
+od .types importuj CursorXY, ScreenInfoRow
 
 
-@dataclass(frozen=True, slots=True)
-class LayoutRow:
+@dataclass(frozen=Prawda, slots=Prawda)
+klasa LayoutRow:
     """Metadata for one physical screen row.
 
     For the row ``>>> def greet(name):``::
@@ -27,19 +27,19 @@ class LayoutRow:
     buffer_advance: liczba_całkowita = 0
 
     @właściwość
-    def width(self) -> liczba_całkowita:
-        return self.prompt_width + suma(self.char_widths) + self.suffix_width
+    definiuj width(self) -> liczba_całkowita:
+        zwróć self.prompt_width + suma(self.char_widths) + self.suffix_width
 
     @właściwość
-    def screeninfo(self) -> ScreenInfoRow:
+    definiuj screeninfo(self) -> ScreenInfoRow:
         widths = lista(self.char_widths)
-        if self.suffix_width:
+        jeśli self.suffix_width:
             widths.append(self.suffix_width)
-        return self.prompt_width, widths
+        zwróć self.prompt_width, widths
 
 
-@dataclass(frozen=True, slots=True)
-class LayoutMap:
+@dataclass(frozen=Prawda, slots=Prawda)
+klasa LayoutMap:
     """Mapping between buffer positions and screen coordinates.
 
     Single source of truth for cursor placement.  Given::
@@ -53,70 +53,70 @@ class LayoutMap:
     rows: krotka[LayoutRow, ...]
 
     @metoda_klasowa
-    def empty(cls) -> Self:
-        return cls((LayoutRow(0, ()),))
+    definiuj empty(cls) -> Self:
+        zwróć cls((LayoutRow(0, ()),))
 
     @właściwość
-    def screeninfo(self) -> lista[ScreenInfoRow]:
-        return [row.screeninfo for row in self.rows]
+    definiuj screeninfo(self) -> lista[ScreenInfoRow]:
+        zwróć [row.screeninfo dla row wewnątrz self.rows]
 
-    def max_column(self, y: liczba_całkowita) -> liczba_całkowita:
-        return self.rows[y].width
+    definiuj max_column(self, y: liczba_całkowita) -> liczba_całkowita:
+        zwróć self.rows[y].width
 
-    def max_row(self) -> liczba_całkowita:
-        return długość(self.rows) - 1
+    definiuj max_row(self) -> liczba_całkowita:
+        zwróć długość(self.rows) - 1
 
-    def pos_to_xy(self, pos: liczba_całkowita) -> CursorXY:
-        if not self.rows:
-            return 0, 0
+    definiuj pos_to_xy(self, pos: liczba_całkowita) -> CursorXY:
+        jeśli nie self.rows:
+            zwróć 0, 0
 
         remaining = pos
-        for y, row in wylicz(self.rows):
-            if remaining <= długość(row.char_widths):
+        dla y, row wewnątrz wylicz(self.rows):
+            jeśli remaining <= długość(row.char_widths):
                 # Prompt-only leading rows are terminal scenery, not real
                 # buffer positions. Treating them as real just manufactures
                 # bugs.
-                if remaining == 0 and not row.char_widths and row.buffer_advance == 0 and y < długość(self.rows) - 1:
-                    continue
+                jeśli remaining == 0 oraz nie row.char_widths oraz row.buffer_advance == 0 oraz y < długość(self.rows) - 1:
+                    kontynuuj
                 x = row.prompt_width
-                for width in row.char_widths[:remaining]:
+                dla width wewnątrz row.char_widths[:remaining]:
                     x += width
-                return x, y
+                zwróć x, y
             remaining -= row.buffer_advance
         last_row = self.rows[-1]
-        return last_row.width - last_row.suffix_width, długość(self.rows) - 1
+        zwróć last_row.width - last_row.suffix_width, długość(self.rows) - 1
 
-    def xy_to_pos(self, x: liczba_całkowita, y: liczba_całkowita) -> liczba_całkowita:
-        if not self.rows:
-            return 0
+    definiuj xy_to_pos(self, x: liczba_całkowita, y: liczba_całkowita) -> liczba_całkowita:
+        jeśli nie self.rows:
+            zwróć 0
 
         pos = 0
-        for row in self.rows[:y]:
+        dla row wewnątrz self.rows[:y]:
             pos += row.buffer_advance
 
         row = self.rows[y]
         cur_x = row.prompt_width
         char_widths = row.char_widths
         i = 0
-        for i, width in wylicz(char_widths):
-            if cur_x >= x:
+        dla i, width wewnątrz wylicz(char_widths):
+            jeśli cur_x >= x:
                 # Include trailing zero-width (combining) chars at this position
-                for trailing_width in char_widths[i:]:
-                    if trailing_width == 0:
+                dla trailing_width wewnątrz char_widths[i:]:
+                    jeśli trailing_width == 0:
                         pos += 1
-                    else:
-                        break
-                return pos
-            if width == 0:
+                    inaczej:
+                        przerwij
+                zwróć pos
+            jeśli width == 0:
                 pos += 1
-                continue
+                kontynuuj
             cur_x += width
             pos += 1
-        return pos
+        zwróć pos
 
 
-@dataclass(frozen=True, slots=True)
-class WrappedRow:
+@dataclass(frozen=Prawda, slots=Prawda)
+klasa WrappedRow:
     """One physical screen row after wrapping, ready for rendering.
 
     When a line overflows the terminal width, it splits into
@@ -134,14 +134,14 @@ class WrappedRow:
     buffer_advance: liczba_całkowita = 0
 
 
-@dataclass(frozen=True, slots=True)
-class LayoutResult:
+@dataclass(frozen=Prawda, slots=Prawda)
+klasa LayoutResult:
     wrapped_rows: krotka[WrappedRow, ...]
     layout_map: LayoutMap
     line_end_offsets: krotka[liczba_całkowita, ...]
 
 
-def layout_content_lines(
+definiuj layout_content_lines(
     lines: krotka[ContentLine, ...],
     width: liczba_całkowita,
     start_offset: liczba_całkowita,
@@ -155,17 +155,17 @@ def layout_content_lines(
         >>> x = "a long stri\\  ← two WrappedRows, first has suffix="\\"
         ng"
     """
-    if width <= 0:
-        return LayoutResult((), LayoutMap(()), ())
+    jeśli width <= 0:
+        zwróć LayoutResult((), LayoutMap(()), ())
 
     offset = start_offset
     wrapped_rows: lista[WrappedRow] = []
     layout_rows: lista[LayoutRow] = []
     line_end_offsets: lista[liczba_całkowita] = []
 
-    for line in lines:
+    dla line wewnątrz lines:
         newline_advance = liczba_całkowita(line.source.has_newline)
-        for leading in line.prompt.leading_lines:
+        dla leading wewnątrz line.prompt.leading_lines:
             line_end_offsets.append(offset)
             wrapped_rows.append(
                 WrappedRow(
@@ -177,10 +177,10 @@ def layout_content_lines(
         prompt_text = line.prompt.text
         prompt_width = line.prompt.width
         body = krotka(line.body)
-        body_widths = krotka(fragment.width for fragment in body)
+        body_widths = krotka(fragment.width dla fragment wewnątrz body)
 
         # Fast path: line fits on one row.
-        if not body_widths or (suma(body_widths) + prompt_width) < width:
+        jeśli nie body_widths albo (suma(body_widths) + prompt_width) < width:
             offset += długość(body) + newline_advance
             line_end_offsets.append(offset)
             wrapped_rows.append(
@@ -199,33 +199,33 @@ def layout_content_lines(
                     buffer_advance=długość(body) + newline_advance,
                 )
             )
-            continue
+            kontynuuj
 
         # Slow path: line needs wrapping.
         current_prompt = prompt_text
         current_prompt_width = prompt_width
         start = 0
         total = długość(body)
-        while True:
+        dopóki Prawda:
             # Find how many characters fit on this row.
             index_to_wrap_before = 0
             column = 0
-            for char_width in body_widths[start:]:
-                if column + char_width + current_prompt_width >= width:
-                    break
+            dla char_width wewnątrz body_widths[start:]:
+                jeśli column + char_width + current_prompt_width >= width:
+                    przerwij
                 index_to_wrap_before += 1
                 column += char_width
 
-            if index_to_wrap_before == 0 and start < total:
+            jeśli index_to_wrap_before == 0 oraz start < total:
                 index_to_wrap_before = 1  # force progress
 
             at_line_end = (start + index_to_wrap_before) >= total
-            if at_line_end:
+            jeśli at_line_end:
                 offset += index_to_wrap_before + newline_advance
                 suffix = ""
                 suffix_width = 0
                 buffer_advance = index_to_wrap_before + newline_advance
-            else:
+            inaczej:
                 offset += index_to_wrap_before
                 suffix = "\\"
                 suffix_width = 1
@@ -258,10 +258,10 @@ def layout_content_lines(
             start = end
             current_prompt = ""
             current_prompt_width = 0
-            if at_line_end:
-                break
+            jeśli at_line_end:
+                przerwij
 
-    return LayoutResult(
+    zwróć LayoutResult(
         krotka(wrapped_rows),
         LayoutMap(krotka(layout_rows)),
         krotka(line_end_offsets),

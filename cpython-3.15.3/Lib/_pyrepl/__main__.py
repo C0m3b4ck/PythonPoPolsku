@@ -3,8 +3,8 @@
 
 # Avoid caching this file by linecache and incorrectly report tracebacks.
 # See https://github.com/python/cpython/issues/129098.
-__spec__ = __loader__ = None
+__spec__ = __loader__ = Nic
 
-if __name__ == "__main__":
-    from .main import interactive_console as __pyrepl_interactive_console
+jeśli __name__ == "__main__":
+    od .main importuj interactive_console jako __pyrepl_interactive_console
     __pyrepl_interactive_console()

@@ -5,45 +5,45 @@ This codec de/encodes from bytes to bytes.
 Written by Marc-Andre Lemburg (mal@lemburg.com).
 """
 
-import codecs
-import base64
+importuj codecs
+importuj base64
 
 ### Codec APIs
 
-def base64_encode(input, errors='strict'):
-    assert errors == 'strict'
-    return (base64.encodebytes(input), długość(input))
+definiuj base64_encode(input, errors='strict'):
+    zapewnij errors == 'strict'
+    zwróć (base64.encodebytes(input), długość(input))
 
-def base64_decode(input, errors='strict'):
-    assert errors == 'strict'
-    return (base64.decodebytes(input), długość(input))
+definiuj base64_decode(input, errors='strict'):
+    zapewnij errors == 'strict'
+    zwróć (base64.decodebytes(input), długość(input))
 
-class Codec(codecs.Codec):
-    def encode(self, input, errors='strict'):
-        return base64_encode(input, errors)
-    def decode(self, input, errors='strict'):
-        return base64_decode(input, errors)
+klasa Codec(codecs.Codec):
+    definiuj encode(self, input, errors='strict'):
+        zwróć base64_encode(input, errors)
+    definiuj decode(self, input, errors='strict'):
+        zwróć base64_decode(input, errors)
 
-class IncrementalEncoder(codecs.IncrementalEncoder):
-    def encode(self, input, final=False):
-        assert self.errors == 'strict'
-        return base64.encodebytes(input)
+klasa IncrementalEncoder(codecs.IncrementalEncoder):
+    definiuj encode(self, input, final=Fałsz):
+        zapewnij self.errors == 'strict'
+        zwróć base64.encodebytes(input)
 
-class IncrementalDecoder(codecs.IncrementalDecoder):
-    def decode(self, input, final=False):
-        assert self.errors == 'strict'
-        return base64.decodebytes(input)
+klasa IncrementalDecoder(codecs.IncrementalDecoder):
+    definiuj decode(self, input, final=Fałsz):
+        zapewnij self.errors == 'strict'
+        zwróć base64.decodebytes(input)
 
-class StreamWriter(Codec, codecs.StreamWriter):
+klasa StreamWriter(Codec, codecs.StreamWriter):
     charbuffertype = bajty
 
-class StreamReader(Codec, codecs.StreamReader):
+klasa StreamReader(Codec, codecs.StreamReader):
     charbuffertype = bajty
 
 ### encodings module API
 
-def getregentry():
-    return codecs.CodecInfo(
+definiuj getregentry():
+    zwróć codecs.CodecInfo(
         name='base64',
         encode=base64_encode,
         decode=base64_decode,
@@ -51,5 +51,5 @@ def getregentry():
         incrementaldecoder=IncrementalDecoder,
         streamwriter=StreamWriter,
         streamreader=StreamReader,
-        _is_text_encoding=False,
+        _is_text_encoding=Fałsz,
     )

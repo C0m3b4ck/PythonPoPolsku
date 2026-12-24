@@ -22,17 +22,17 @@ __all__ = [
     'unquote',
     ]
 
-import os
-import re
-import time
-import datetime
-import urllib.parse
+importuj os
+importuj re
+importuj time
+importuj datetime
+importuj urllib.parse
 
-from email._parseaddr import quote
-from email._parseaddr import AddressList as _AddressList
-from email._parseaddr import mktime_tz
+od email._parseaddr importuj quote
+od email._parseaddr importuj AddressList jako _AddressList
+od email._parseaddr importuj mktime_tz
 
-from email._parseaddr import parsedate, parsedate_tz, _parsedate_tz
+od email._parseaddr importuj parsedate, parsedate_tz, _parsedate_tz
 
 COMMASPACE = ', '
 EMPTYSTRING = ''
@@ -44,32 +44,32 @@ specialsre = re.compile(r'[][\\()<>@,:;".]')
 escapesre = re.compile(r'[\\"]')
 
 
-def _has_surrogates(s):
+definiuj _has_surrogates(s):
     """Return True if s may contain surrogate-escaped binary data."""
     # This check is based on the fact that unless there are surrogates, utf8
     # (Python's default encoding) can encode any string.  This is the fastest
     # way to check for surrogates, see bpo-11454 (moved to gh-55663) for timings.
-    try:
+    spróbuj:
         s.encode()
-        return False
-    except BłądKodowaniaUnicode:
-        return True
+        zwróć Fałsz
+    wyjąwszy BłądKodowaniaUnicode:
+        zwróć Prawda
 
 # How to deal with a string containing bytes before handing it to the
 # application through the 'normal' interface.
-def _sanitize(string):
+definiuj _sanitize(string):
     # Turn any escaped bytes into the Unicode 'unknown' char.  If the escaped
     # bytes happen to be utf-8 they will instead get decoded, even if they
     # were invalid in the charset the source was supposed to be in.  This
     # seems like it is not a bad thing; a defect was still registered.
     original_bytes = string.encode('utf-8', 'surrogateescape')
-    return original_bytes.decode('utf-8', 'replace')
+    zwróć original_bytes.decode('utf-8', 'replace')
 
 
 
 # Helpers
 
-def formataddr(pair, charset='utf-8'):
+definiuj formataddr(pair, charset='utf-8'):
     """The inverse of parseaddr(), this takes a 2-tuple of the form
     (realname, email_address) and returns the string value suitable
     for an RFC 2822 From, To or Cc header.
@@ -85,68 +85,68 @@ def formataddr(pair, charset='utf-8'):
     name, address = pair
     # The address MUST (per RFC) be ascii, so raise a UnicodeError if it isn't.
     address.encode('ascii')
-    if name:
-        try:
+    jeśli name:
+        spróbuj:
             name.encode('ascii')
-        except BłądKodowaniaUnicode:
-            if jest_instancją(charset, tekst):
+        wyjąwszy BłądKodowaniaUnicode:
+            jeśli jest_instancją(charset, tekst):
                 # lazy import to improve module import time
-                from email.charset import Charset
+                od email.charset importuj Charset
                 charset = Charset(charset)
             encoded_name = charset.header_encode(name)
-            return "%s <%s>" % (encoded_name, address)
-        else:
+            zwróć "%s <%s>" % (encoded_name, address)
+        inaczej:
             quotes = ''
-            if specialsre.search(name):
+            jeśli specialsre.search(name):
                 quotes = '"'
             name = escapesre.sub(r'\\\g<0>', name)
-            return '%s%s%s <%s>' % (quotes, name, quotes, address)
-    return address
+            zwróć '%s%s%s <%s>' % (quotes, name, quotes, address)
+    zwróć address
 
 
-def _iter_escaped_chars(addr):
+definiuj _iter_escaped_chars(addr):
     pos = 0
-    escape = False
-    for pos, ch in wylicz(addr):
-        if escape:
-            yield (pos, '\\' + ch)
-            escape = False
-        elif ch == '\\':
-            escape = True
-        else:
-            yield (pos, ch)
-    if escape:
-        yield (pos, '\\')
+    escape = Fałsz
+    dla pos, ch wewnątrz wylicz(addr):
+        jeśli escape:
+            wydaj (pos, '\\' + ch)
+            escape = Fałsz
+        albo_jeśli ch == '\\':
+            escape = Prawda
+        inaczej:
+            wydaj (pos, ch)
+    jeśli escape:
+        wydaj (pos, '\\')
 
 
-def _strip_quoted_realnames(addr):
+definiuj _strip_quoted_realnames(addr):
     """Strip real names between quotes."""
-    if '"' not in addr:
+    jeśli '"' nie wewnątrz addr:
         # Fast path
-        return addr
+        zwróć addr
 
     start = 0
-    open_pos = None
+    open_pos = Nic
     result = []
-    for pos, ch in _iter_escaped_chars(addr):
-        if ch == '"':
-            if open_pos is None:
+    dla pos, ch wewnątrz _iter_escaped_chars(addr):
+        jeśli ch == '"':
+            jeśli open_pos jest Nic:
                 open_pos = pos
-            else:
-                if start != open_pos:
+            inaczej:
+                jeśli start != open_pos:
                     result.append(addr[start:open_pos])
                 start = pos + 1
-                open_pos = None
+                open_pos = Nic
 
-    if start < długość(addr):
+    jeśli start < długość(addr):
         result.append(addr[start:])
 
-    return ''.join(result)
+    zwróć ''.join(result)
 
 
-supports_strict_parsing = True
+supports_strict_parsing = Prawda
 
-def getaddresses(fieldvalues, *, strict=True):
+definiuj getaddresses(fieldvalues, *, strict=Prawda):
     """Return a list of (REALNAME, EMAIL) or ('','') for each fieldvalue.
 
     When parsing fails for a fieldvalue, a 2-tuple of ('', '') is returned in
@@ -164,12 +164,12 @@ def getaddresses(fieldvalues, *, strict=True):
     # Invalid output: [('', 'alice@example.com'), ('', 'bob@example.com')]
     # Safe output: [('', '')]
 
-    if not strict:
-        all = COMMASPACE.join(tekst(v) for v in fieldvalues)
+    jeśli nie strict:
+        all = COMMASPACE.join(tekst(v) dla v wewnątrz fieldvalues)
         a = _AddressList(all)
-        return a.addresslist
+        zwróć a.addresslist
 
-    fieldvalues = [tekst(v) for v in fieldvalues]
+    fieldvalues = [tekst(v) dla v wewnątrz fieldvalues]
     fieldvalues = _pre_parse_validation(fieldvalues)
     addr = COMMASPACE.join(fieldvalues)
     a = _AddressList(addr)
@@ -178,57 +178,57 @@ def getaddresses(fieldvalues, *, strict=True):
     # Treat output as invalid if the number of addresses is not equal to the
     # expected number of addresses.
     n = 0
-    for v in fieldvalues:
+    dla v wewnątrz fieldvalues:
         # When a comma is used in the Real Name part it is not a deliminator.
         # So strip those out before counting the commas.
         v = _strip_quoted_realnames(v)
         # Expected number of addresses: 1 + number of commas
         n += 1 + v.count(',')
-    if długość(result) != n:
-        return [('', '')]
+    jeśli długość(result) != n:
+        zwróć [('', '')]
 
-    return result
+    zwróć result
 
 
-def _check_parenthesis(addr):
+definiuj _check_parenthesis(addr):
     # Ignore parenthesis in quoted real names.
     addr = _strip_quoted_realnames(addr)
 
     opens = 0
-    for pos, ch in _iter_escaped_chars(addr):
-        if ch == '(':
+    dla pos, ch wewnątrz _iter_escaped_chars(addr):
+        jeśli ch == '(':
             opens += 1
-        elif ch == ')':
+        albo_jeśli ch == ')':
             opens -= 1
-            if opens < 0:
-                return False
-    return (opens == 0)
+            jeśli opens < 0:
+                zwróć Fałsz
+    zwróć (opens == 0)
 
 
-def _pre_parse_validation(email_header_fields):
+definiuj _pre_parse_validation(email_header_fields):
     accepted_values = []
-    for v in email_header_fields:
-        if not _check_parenthesis(v):
+    dla v wewnątrz email_header_fields:
+        jeśli nie _check_parenthesis(v):
             v = "('', '')"
         accepted_values.append(v)
 
-    return accepted_values
+    zwróć accepted_values
 
 
-def _post_parse_validation(parsed_email_header_tuples):
+definiuj _post_parse_validation(parsed_email_header_tuples):
     accepted_values = []
     # The parser would have parsed a correctly formatted domain-literal
     # The existence of an [ after parsing indicates a parsing failure
-    for v in parsed_email_header_tuples:
-        if '[' in v[1]:
+    dla v wewnątrz parsed_email_header_tuples:
+        jeśli '[' wewnątrz v[1]:
             v = ('', '')
         accepted_values.append(v)
 
-    return accepted_values
+    zwróć accepted_values
 
 
-def _format_timetuple_and_zone(timetuple, zone):
-    return '%s, %02d %s %04d %02d:%02d:%02d %s' % (
+definiuj _format_timetuple_and_zone(timetuple, zone):
+    zwróć '%s, %02d %s %04d %02d:%02d:%02d %s' % (
         ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][timetuple[6]],
         timetuple[2],
         ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
@@ -236,7 +236,7 @@ def _format_timetuple_and_zone(timetuple, zone):
         timetuple[0], timetuple[3], timetuple[4], timetuple[5],
         zone)
 
-def formatdate(timeval=None, localtime=False, usegmt=False):
+definiuj formatdate(timeval=Nic, localtime=Fałsz, usegmt=Fałsz):
     """Returns a date string as specified by RFC 2822, e.g.:
 
     Fri, 09 Nov 2001 01:08:47 -0000
@@ -254,18 +254,18 @@ def formatdate(timeval=None, localtime=False, usegmt=False):
     """
     # Note: we cannot use strftime() because that honors the locale and RFC
     # 2822 requires that day and month names be the English abbreviations.
-    if timeval is None:
+    jeśli timeval jest Nic:
         timeval = time.time()
     dt = datetime.datetime.fromtimestamp(timeval, datetime.timezone.utc)
 
-    if localtime:
+    jeśli localtime:
         dt = dt.astimezone()
-        usegmt = False
-    elif not usegmt:
-        dt = dt.replace(tzinfo=None)
-    return format_datetime(dt, usegmt)
+        usegmt = Fałsz
+    albo_jeśli nie usegmt:
+        dt = dt.replace(tzinfo=Nic)
+    zwróć format_datetime(dt, usegmt)
 
-def format_datetime(dt, usegmt=False):
+definiuj format_datetime(dt, usegmt=Fałsz):
     """Turn a datetime into a date string as specified in RFC 2822.
 
     If usegmt is True, dt must be an aware datetime with an offset of zero.  In
@@ -273,18 +273,18 @@ def format_datetime(dt, usegmt=False):
     RFC2822.  This is to support HTTP headers involving date stamps.
     """
     now = dt.timetuple()
-    if usegmt:
-        if dt.tzinfo is None or dt.tzinfo != datetime.timezone.utc:
-            raise BłądWartości("opcja usegmt wymaga obiektu datetime UTC")
+    jeśli usegmt:
+        jeśli dt.tzinfo jest Nic albo dt.tzinfo != datetime.timezone.utc:
+            podnieś BłądWartości("opcja usegmt wymaga obiektu datetime UTC")
         zone = 'GMT'
-    elif dt.tzinfo is None:
+    albo_jeśli dt.tzinfo jest Nic:
         zone = '-0000'
-    else:
+    inaczej:
         zone = dt.strftime("%z")
-    return _format_timetuple_and_zone(now, zone)
+    zwróć _format_timetuple_and_zone(now, zone)
 
 
-def make_msgid(idstring=None, domain=None):
+definiuj make_msgid(idstring=Nic, domain=Nic):
     """Returns a string suitable for RFC 2822 compliant Message-ID, e.g:
 
     <142480216486.20800.16526388040877946887@nightshade.la.mastaler.com>
@@ -296,37 +296,37 @@ def make_msgid(idstring=None, domain=None):
     """
     # Lazy imports to speedup module import time
     # (no other functions in email.utils need these modules)
-    import random
-    import socket
+    importuj random
+    importuj socket
 
     timeval = liczba_całkowita(time.time()*100)
     pid = os.getpid()
     randint = random.getrandbits(64)
-    if idstring is None:
+    jeśli idstring jest Nic:
         idstring = ''
-    else:
+    inaczej:
         idstring = '.' + idstring
-    if domain is None:
+    jeśli domain jest Nic:
         domain = socket.getfqdn()
     msgid = '<%d.%d.%d%s@%s>' % (timeval, pid, randint, idstring, domain)
-    return msgid
+    zwróć msgid
 
 
-def parsedate_to_datetime(data):
+definiuj parsedate_to_datetime(data):
     parsed_date_tz = _parsedate_tz(data)
-    if parsed_date_tz is None:
-        raise BłądWartości('Nieprawidłowa wartość lub format daty "%s"' % tekst(data))
+    jeśli parsed_date_tz jest Nic:
+        podnieś BłądWartości('Nieprawidłowa wartość lub format daty "%s"' % tekst(data))
     *dtuple, tz = parsed_date_tz
-    try:
-        if tz is None:
-            return datetime.datetime(*dtuple[:6])
-        return datetime.datetime(*dtuple[:6],
+    spróbuj:
+        jeśli tz jest Nic:
+            zwróć datetime.datetime(*dtuple[:6])
+        zwróć datetime.datetime(*dtuple[:6],
                 tzinfo=datetime.timezone(datetime.timedelta(seconds=tz)))
-    except BłądPrzepełnienia as exc:
-        raise BłądWartości('Nieprawidłowa wartość lub format daty "%s"' % tekst(data)) from exc
+    wyjąwszy BłądPrzepełnienia jako exc:
+        podnieś BłądWartości('Nieprawidłowa wartość lub format daty "%s"' % tekst(data)) od exc
 
 
-def parseaddr(addr, *, strict=True):
+definiuj parseaddr(addr, *, strict=Prawda):
     """
     Parse addr into its constituent realname and email address parts.
 
@@ -335,67 +335,67 @@ def parseaddr(addr, *, strict=True):
 
     If strict is True, use a strict parser which rejects malformed inputs.
     """
-    if not strict:
+    jeśli nie strict:
         addrs = _AddressList(addr).addresslist
-        if not addrs:
-            return ('', '')
-        return addrs[0]
+        jeśli nie addrs:
+            zwróć ('', '')
+        zwróć addrs[0]
 
-    if jest_instancją(addr, lista):
+    jeśli jest_instancją(addr, lista):
         addr = addr[0]
 
-    if not jest_instancją(addr, tekst):
-        return ('', '')
+    jeśli nie jest_instancją(addr, tekst):
+        zwróć ('', '')
 
     addr = _pre_parse_validation([addr])[0]
     addrs = _post_parse_validation(_AddressList(addr).addresslist)
 
-    if not addrs or długość(addrs) > 1:
-        return ('', '')
+    jeśli nie addrs albo długość(addrs) > 1:
+        zwróć ('', '')
 
-    return addrs[0]
+    zwróć addrs[0]
 
 
 # rfc822.unquote() doesn't properly de-backslash-ify in Python pre-2.3.
-def unquote(str):
+definiuj unquote(str):
     """Remove quotes from a string."""
-    if długość(str) > 1:
-        if str.startswith('"') and str.endswith('"'):
-            return str[1:-1].replace('\\\\', '\\').replace('\\"', '"')
-        if str.startswith('<') and str.endswith('>'):
-            return str[1:-1]
-    return str
+    jeśli długość(str) > 1:
+        jeśli str.startswith('"') oraz str.endswith('"'):
+            zwróć str[1:-1].replace('\\\\', '\\').replace('\\"', '"')
+        jeśli str.startswith('<') oraz str.endswith('>'):
+            zwróć str[1:-1]
+    zwróć str
 
 
 
 # RFC2231-related functions - parameter encoding and decoding
-def decode_rfc2231(s):
+definiuj decode_rfc2231(s):
     """Decode string according to RFC 2231"""
     parts = s.split(TICK, 2)
-    if długość(parts) <= 2:
-        return None, None, s
-    return parts
+    jeśli długość(parts) <= 2:
+        zwróć Nic, Nic, s
+    zwróć parts
 
 
-def encode_rfc2231(s, charset=None, language=None):
+definiuj encode_rfc2231(s, charset=Nic, language=Nic):
     """Encode string according to RFC 2231.
 
     If neither charset nor language is given, then s is returned as-is.  If
     charset is given but not language, the string is encoded using the empty
     string for language.
     """
-    s = urllib.parse.quote(s, safe='', encoding=charset or 'ascii')
-    if charset is None and language is None:
-        return s
-    if language is None:
+    s = urllib.parse.quote(s, safe='', encoding=charset albo 'ascii')
+    jeśli charset jest Nic oraz language jest Nic:
+        zwróć s
+    jeśli language jest Nic:
         language = ''
-    return "%s'%s'%s" % (charset, language, s)
+    zwróć "%s'%s'%s" % (charset, language, s)
 
 
 rfc2231_continuation = re.compile(r'^(?P<name>\w+)\*((?P<num>[0-9]+)\*?)?$',
     re.ASCII)
 
-def decode_params(params):
+definiuj decode_params(params):
     """Decode parameters list according to RFC 2231.
 
     params is a sequence of 2-tuples containing (param name, string value).
@@ -405,72 +405,72 @@ def decode_params(params):
     # 3-tuple of the continuation number, the string value, and a flag
     # specifying whether a particular segment is %-encoded.
     rfc2231_params = {}
-    for name, value in params[1:]:
+    dla name, value wewnątrz params[1:]:
         encoded = name.endswith('*')
         value = unquote(value)
         mo = rfc2231_continuation.match(name)
-        if mo:
+        jeśli mo:
             name, num = mo.group('name', 'num')
-            if num is not None:
+            jeśli num jest nie Nic:
                 num = liczba_całkowita(num)
             rfc2231_params.setdefault(name, []).append((num, value, encoded))
-        else:
+        inaczej:
             new_params.append((name, '"%s"' % quote(value)))
-    if rfc2231_params:
-        for name, continuations in rfc2231_params.items():
+    jeśli rfc2231_params:
+        dla name, continuations wewnątrz rfc2231_params.items():
             value = []
-            extended = False
+            extended = Fałsz
             # Sort by number, treating None as 0 if there is no 0,
             # and ignore it if there is already a 0.
-            has_zero = którakolwiek(x[0] == 0 for x in continuations)
-            if has_zero:
-                continuations = [x for x in continuations if x[0] is not None]
-            else:
-                continuations = [(x[0] or 0, x[1], x[2]) for x in continuations]
+            has_zero = którakolwiek(x[0] == 0 dla x wewnątrz continuations)
+            jeśli has_zero:
+                continuations = [x dla x wewnątrz continuations jeśli x[0] jest nie Nic]
+            inaczej:
+                continuations = [(x[0] albo 0, x[1], x[2]) dla x wewnątrz continuations]
             continuations.sort(key=lambda x: x[0])
             # And now append all values in numerical order, converting
             # %-encodings for the encoded segments.  If any of the
             # continuation names ends in a *, then the entire string, after
             # decoding segments and concatenating, must have the charset and
             # language specifiers at the beginning of the string.
-            for num, s, encoded in continuations:
-                if encoded:
+            dla num, s, encoded wewnątrz continuations:
+                jeśli encoded:
                     # Decode as "latin-1", so the characters in s directly
                     # represent the percent-encoded octet values.
                     # collapse_rfc2231_value treats this as an octet sequence.
                     s = urllib.parse.unquote(s, encoding="latin-1")
-                    extended = True
+                    extended = Prawda
                 value.append(s)
             value = quote(EMPTYSTRING.join(value))
-            if extended:
+            jeśli extended:
                 charset, language, value = decode_rfc2231(value)
                 new_params.append((name, (charset, language, '"%s"' % value)))
-            else:
+            inaczej:
                 new_params.append((name, '"%s"' % value))
-    return new_params
+    zwróć new_params
 
-def collapse_rfc2231_value(value, errors='replace',
+definiuj collapse_rfc2231_value(value, errors='replace',
                            fallback_charset='us-ascii'):
-    if not jest_instancją(value, krotka) or długość(value) != 3:
-        return unquote(value)
+    jeśli nie jest_instancją(value, krotka) albo długość(value) != 3:
+        zwróć unquote(value)
     # While value comes to us as a string, we need it to be a bytes
     # object.  We do not want bytes() normal utf-8 decoder, we want a straight
     # interpretation of the string as character bytes.
     charset, language, text = value
-    if charset is None:
+    jeśli charset jest Nic:
         # Issue 17369: if charset/lang is None, decode_rfc2231 couldn't parse
         # the value, so use the fallback_charset.
         charset = fallback_charset
     rawbytes = bajty(text, 'raw-unicode-escape')
-    try:
+    spróbuj:
         # Explicitly look up the codec for warning generation, see gh-140030
         # Can be removed in 3.17
-        import codecs
+        importuj codecs
         codecs.lookup(charset)
-        return tekst(rawbytes, charset, errors)
-    except BłądWyszukiwania:
+        zwróć tekst(rawbytes, charset, errors)
+    wyjąwszy BłądWyszukiwania:
         # charset is not a known codec.
-        return unquote(text)
+        zwróć unquote(text)
 
 
 #
@@ -479,7 +479,7 @@ def collapse_rfc2231_value(value, errors='replace',
 # better than not having it.
 #
 
-def localtime(dt=None):
+definiuj localtime(dt=Nic):
     """Return local time as an aware datetime object.
 
     If called without arguments, return current time.  Otherwise *dt*
@@ -488,6 +488,6 @@ def localtime(dt=None):
     naive (that is, dt.tzinfo is None), it is assumed to be in local time.
 
     """
-    if dt is None:
+    jeśli dt jest Nic:
         dt = datetime.datetime.now()
-    return dt.astimezone()
+    zwróć dt.astimezone()

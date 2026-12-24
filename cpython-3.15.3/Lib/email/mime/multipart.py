@@ -6,14 +6,14 @@
 
 __all__ = ['MIMEMultipart']
 
-from email.mime.base import MIMEBase
+od email.mime.base importuj MIMEBase
 
 
-class MIMEMultipart(MIMEBase):
+klasa MIMEMultipart(MIMEBase):
     """Base class for MIME multipart/* type messages."""
 
-    def __init__(self, _subtype='mixed', boundary=None, _subparts=None,
-                 *, policy=None,
+    definiuj __init__(self, _subtype='mixed', boundary=Nic, _subparts=Nic,
+                 *, policy=Nic,
                  **_params):
         """Creates a multipart/* type message.
 
@@ -40,8 +40,8 @@ class MIMEMultipart(MIMEBase):
         # multipart messages.
         self._payload = []
 
-        if _subparts:
-            for p in _subparts:
+        jeśli _subparts:
+            dla p wewnątrz _subparts:
                 self.attach(p)
-        if boundary:
+        jeśli boundary:
             self.set_boundary(boundary)

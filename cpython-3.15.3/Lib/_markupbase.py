@@ -5,7 +5,7 @@ documented public API and should not be used directly.
 
 """
 
-import re
+importuj re
 
 _declname_match = re.compile(r'[a-zA-Z][-_.a-zA-Z0-9]*\s*').match
 _declstringlit_match = re.compile(r'(\'[^\']*\'|"[^"]*")\s*').match
@@ -17,47 +17,47 @@ _markedsectionclose = re.compile(r']\s*]\s*>')
 
 _msmarkedsectionclose = re.compile(r']\s*>')
 
-del re
+usuń re
 
 
-class ParserBase:
+klasa ParserBase:
     """Parser base class which provides some common support methods used
     by the SGML/HTML and XHTML parsers."""
 
-    def __init__(self):
-        if self.__class__ is ParserBase:
-            raise BłądWykonania(
+    definiuj __init__(self):
+        jeśli self.__class__ jest ParserBase:
+            podnieś BłądWykonania(
                 "_markupbase.ParserBase musi być dziedziczony")
 
-    def reset(self):
+    definiuj reset(self):
         self.lineno = 1
         self.offset = 0
 
-    def getpos(self):
+    definiuj getpos(self):
         """Return current line number and offset."""
-        return self.lineno, self.offset
+        zwróć self.lineno, self.offset
 
     # Internal -- update line number and offset.  This should be
     # called for each piece of data exactly once, in order -- in other
     # words the concatenation of all the input strings to this
     # function should be exactly the entire input.
-    def updatepos(self, i, j):
-        if i >= j:
-            return j
+    definiuj updatepos(self, i, j):
+        jeśli i >= j:
+            zwróć j
         rawdata = self.rawdata
         nlines = rawdata.count("\n", i, j)
-        if nlines:
+        jeśli nlines:
             self.lineno = self.lineno + nlines
             pos = rawdata.rindex("\n", i, j) # Should not fail
             self.offset = j-(pos+1)
-        else:
+        inaczej:
             self.offset = self.offset + j-i
-        return j
+        zwróć j
 
     _decl_otherchars = ''
 
     # Internal -- parse declaration (for use by subclasses).
-    def parse_declaration(self, i):
+    definiuj parse_declaration(self, i):
         # This is some sort of declaration; in "HTML as
         # deployed," this should only be the document type
         # declaration ("<!DOCTYPE html...>").
@@ -70,327 +70,327 @@ class ParserBase:
         # LINKTYPE, LINK, IDLINK, USELINK, SYSTEM
         rawdata = self.rawdata
         j = i + 2
-        assert rawdata[i:j] == "<!", "unexpected call to parse_declaration"
-        if rawdata[j:j+1] == ">":
+        zapewnij rawdata[i:j] == "<!", "unexpected call to parse_declaration"
+        jeśli rawdata[j:j+1] == ">":
             # the empty comment <!>
-            return j + 1
-        if rawdata[j:j+1] in ("-", ""):
+            zwróć j + 1
+        jeśli rawdata[j:j+1] wewnątrz ("-", ""):
             # Start of comment followed by buffer boundary,
             # or just a buffer boundary.
-            return -1
+            zwróć -1
         # A simple, practical version could look like: ((name|stringlit) S*) + '>'
         n = długość(rawdata)
-        if rawdata[j:j+2] == '--': #comment
+        jeśli rawdata[j:j+2] == '--': #comment
             # Locate --.*-- as the body of the comment
-            return self.parse_comment(i)
-        elif rawdata[j] == '[': #marked section
+            zwróć self.parse_comment(i)
+        albo_jeśli rawdata[j] == '[': #marked section
             # Locate [statusWord [...arbitrary SGML...]] as the body of the marked section
             # Where statusWord is one of TEMP, CDATA, IGNORE, INCLUDE, RCDATA
             # Note that this is extended by Microsoft Office "Save as Web" function
             # to include [if...] and [endif].
-            return self.parse_marked_section(i)
-        else: #all other declaration elements
+            zwróć self.parse_marked_section(i)
+        inaczej: #all other declaration elements
             decltype, j = self._scan_name(j, i)
-        if j < 0:
-            return j
-        if decltype == "doctype":
+        jeśli j < 0:
+            zwróć j
+        jeśli decltype == "doctype":
             self._decl_otherchars = ''
-        while j < n:
+        dopóki j < n:
             c = rawdata[j]
-            if c == ">":
+            jeśli c == ">":
                 # end of declaration syntax
                 data = rawdata[i+2:j]
-                if decltype == "doctype":
+                jeśli decltype == "doctype":
                     self.handle_decl(data)
-                else:
+                inaczej:
                     # According to the HTML5 specs sections "8.2.4.44 Bogus
                     # comment state" and "8.2.4.45 Markup declaration open
                     # state", a comment token should be emitted.
                     # Calling unknown_decl provides more flexibility though.
                     self.unknown_decl(data)
-                return j + 1
-            if c in "\"'":
+                zwróć j + 1
+            jeśli c wewnątrz "\"'":
                 m = _declstringlit_match(rawdata, j)
-                if not m:
-                    return -1 # incomplete
+                jeśli nie m:
+                    zwróć -1 # incomplete
                 j = m.end()
-            elif c in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ":
+            albo_jeśli c wewnątrz "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ":
                 name, j = self._scan_name(j, i)
-            elif c in self._decl_otherchars:
+            albo_jeśli c wewnątrz self._decl_otherchars:
                 j = j + 1
-            elif c == "[":
+            albo_jeśli c == "[":
                 # this could be handled in a separate doctype parser
-                if decltype == "doctype":
+                jeśli decltype == "doctype":
                     j = self._parse_doctype_subset(j + 1, i)
-                elif decltype in {"attlist", "linktype", "link", "element"}:
+                albo_jeśli decltype wewnątrz {"attlist", "linktype", "link", "element"}:
                     # must tolerate []'d groups in a content model in an element declaration
                     # also in data attribute specifications of attlist declaration
                     # also link type declaration subsets in linktype declarations
                     # also link attribute specification lists in link declarations
-                    raise BłądWarunku("nieobsługiwany znak '[' w deklaracji %s" % decltype)
-                else:
-                    raise BłądWarunku("nieoczekiwany znak '[' w deklaracji")
-            else:
-                raise BłądWarunku("nieoczekiwany znak %r w deklaracji" % rawdata[j])
-            if j < 0:
-                return j
-        return -1 # incomplete
+                    podnieś BłądWarunku("nieobsługiwany znak '[' w deklaracji %s" % decltype)
+                inaczej:
+                    podnieś BłądWarunku("nieoczekiwany znak '[' w deklaracji")
+            inaczej:
+                podnieś BłądWarunku("nieoczekiwany znak %r w deklaracji" % rawdata[j])
+            jeśli j < 0:
+                zwróć j
+        zwróć -1 # incomplete
 
     # Internal -- parse a marked section
     # Override this to handle MS-word extension syntax <![if word]>content<![endif]>
-    def parse_marked_section(self, i, report=1):
+    definiuj parse_marked_section(self, i, report=1):
         rawdata= self.rawdata
-        assert rawdata[i:i+3] == '<![', "unexpected call to parse_marked_section()"
+        zapewnij rawdata[i:i+3] == '<![', "unexpected call to parse_marked_section()"
         sectName, j = self._scan_name( i+3, i )
-        if j < 0:
-            return j
-        if sectName in {"temp", "cdata", "ignore", "include", "rcdata"}:
+        jeśli j < 0:
+            zwróć j
+        jeśli sectName wewnątrz {"temp", "cdata", "ignore", "include", "rcdata"}:
             # look for standard ]]> ending
             match= _markedsectionclose.search(rawdata, i+3)
-        elif sectName in {"if", "else", "endif"}:
+        albo_jeśli sectName wewnątrz {"if", "else", "endif"}:
             # look for MS Office ]> ending
             match= _msmarkedsectionclose.search(rawdata, i+3)
-        else:
-            raise BłądWarunku(
+        inaczej:
+            podnieś BłądWarunku(
                 'nieznane słowo kluczowe statusu %r w sekcji oznaczonej' % rawdata[i+3:j]
             )
-        if not match:
-            return -1
-        if report:
+        jeśli nie match:
+            zwróć -1
+        jeśli report:
             j = match.start(0)
             self.unknown_decl(rawdata[i+3: j])
-        return match.end(0)
+        zwróć match.end(0)
 
     # Internal -- parse comment, return length or -1 if not terminated
-    def parse_comment(self, i, report=1):
+    definiuj parse_comment(self, i, report=1):
         rawdata = self.rawdata
-        if rawdata[i:i+4] != '<!--':
-            raise BłądWarunku('nieoczekiwane wywołanie parse_comment()')
+        jeśli rawdata[i:i+4] != '<!--':
+            podnieś BłądWarunku('nieoczekiwane wywołanie parse_comment()')
         match = _commentclose.search(rawdata, i+4)
-        if not match:
-            return -1
-        if report:
+        jeśli nie match:
+            zwróć -1
+        jeśli report:
             j = match.start(0)
             self.handle_comment(rawdata[i+4: j])
-        return match.end(0)
+        zwróć match.end(0)
 
     # Internal -- scan past the internal subset in a <!DOCTYPE declaration,
     # returning the index just past any whitespace following the trailing ']'.
-    def _parse_doctype_subset(self, i, declstartpos):
+    definiuj _parse_doctype_subset(self, i, declstartpos):
         rawdata = self.rawdata
         n = długość(rawdata)
         j = i
-        while j < n:
+        dopóki j < n:
             c = rawdata[j]
-            if c == "<":
+            jeśli c == "<":
                 s = rawdata[j:j+2]
-                if s == "<":
+                jeśli s == "<":
                     # end of buffer; incomplete
-                    return -1
-                if s != "<!":
+                    zwróć -1
+                jeśli s != "<!":
                     self.updatepos(declstartpos, j + 1)
-                    raise BłądWarunku(
+                    podnieś BłądWarunku(
                         "nieoczekiwany znak w wewnętrznym podzbiorze (w %r)" % s
                     )
-                if (j + 2) == n:
+                jeśli (j + 2) == n:
                     # end of buffer; incomplete
-                    return -1
-                if (j + 4) > n:
+                    zwróć -1
+                jeśli (j + 4) > n:
                     # end of buffer; incomplete
-                    return -1
-                if rawdata[j:j+4] == "<!--":
+                    zwróć -1
+                jeśli rawdata[j:j+4] == "<!--":
                     j = self.parse_comment(j, report=0)
-                    if j < 0:
-                        return j
-                    continue
+                    jeśli j < 0:
+                        zwróć j
+                    kontynuuj
                 name, j = self._scan_name(j + 2, declstartpos)
-                if j == -1:
-                    return -1
-                if name not in {"attlist", "element", "entity", "notation"}:
+                jeśli j == -1:
+                    zwróć -1
+                jeśli name nie wewnątrz {"attlist", "element", "entity", "notation"}:
                     self.updatepos(declstartpos, j + 2)
-                    raise BłądWarunku(
+                    podnieś BłądWarunku(
                         "nieznana deklaracja %r w wewnętrznym podzbiorze" % name
                     )
                 # handle the individual names
                 meth = pobierz_atrybut(self, "_parse_doctype_" + name)
                 j = meth(j, declstartpos)
-                if j < 0:
-                    return j
-            elif c == "%":
+                jeśli j < 0:
+                    zwróć j
+            albo_jeśli c == "%":
                 # parameter entity reference
-                if (j + 1) == n:
+                jeśli (j + 1) == n:
                     # end of buffer; incomplete
-                    return -1
+                    zwróć -1
                 s, j = self._scan_name(j + 1, declstartpos)
-                if j < 0:
-                    return j
-                if rawdata[j] == ";":
+                jeśli j < 0:
+                    zwróć j
+                jeśli rawdata[j] == ";":
                     j = j + 1
-            elif c == "]":
+            albo_jeśli c == "]":
                 j = j + 1
-                while j < n and rawdata[j].isspace():
+                dopóki j < n oraz rawdata[j].isspace():
                     j = j + 1
-                if j < n:
-                    if rawdata[j] == ">":
-                        return j
+                jeśli j < n:
+                    jeśli rawdata[j] == ">":
+                        zwróć j
                     self.updatepos(declstartpos, j)
-                    raise BłądWarunku("nieoczekiwany znak po wewnętrznym podzbiorze")
-                else:
-                    return -1
-            elif c.isspace():
+                    podnieś BłądWarunku("nieoczekiwany znak po wewnętrznym podzbiorze")
+                inaczej:
+                    zwróć -1
+            albo_jeśli c.isspace():
                 j = j + 1
-            else:
+            inaczej:
                 self.updatepos(declstartpos, j)
-                raise BłądWarunku("nieoczekiwany znak %r w wewnętrznym podzbiorze" % c)
+                podnieś BłądWarunku("nieoczekiwany znak %r w wewnętrznym podzbiorze" % c)
         # end of buffer reached
-        return -1
+        zwróć -1
 
     # Internal -- scan past <!ELEMENT declarations
-    def _parse_doctype_element(self, i, declstartpos):
+    definiuj _parse_doctype_element(self, i, declstartpos):
         name, j = self._scan_name(i, declstartpos)
-        if j == -1:
-            return -1
+        jeśli j == -1:
+            zwróć -1
         # style content model; just skip until '>'
         rawdata = self.rawdata
-        if '>' in rawdata[j:]:
-            return rawdata.find(">", j) + 1
-        return -1
+        jeśli '>' wewnątrz rawdata[j:]:
+            zwróć rawdata.find(">", j) + 1
+        zwróć -1
 
     # Internal -- scan past <!ATTLIST declarations
-    def _parse_doctype_attlist(self, i, declstartpos):
+    definiuj _parse_doctype_attlist(self, i, declstartpos):
         rawdata = self.rawdata
         name, j = self._scan_name(i, declstartpos)
         c = rawdata[j:j+1]
-        if c == "":
-            return -1
-        if c == ">":
-            return j + 1
-        while 1:
+        jeśli c == "":
+            zwróć -1
+        jeśli c == ">":
+            zwróć j + 1
+        dopóki 1:
             # scan a series of attribute descriptions; simplified:
             #   name type [value] [#constraint]
             name, j = self._scan_name(j, declstartpos)
-            if j < 0:
-                return j
+            jeśli j < 0:
+                zwróć j
             c = rawdata[j:j+1]
-            if c == "":
-                return -1
-            if c == "(":
+            jeśli c == "":
+                zwróć -1
+            jeśli c == "(":
                 # an enumerated type; look for ')'
-                if ")" in rawdata[j:]:
+                jeśli ")" wewnątrz rawdata[j:]:
                     j = rawdata.find(")", j) + 1
-                else:
-                    return -1
-                while rawdata[j:j+1].isspace():
+                inaczej:
+                    zwróć -1
+                dopóki rawdata[j:j+1].isspace():
                     j = j + 1
-                if not rawdata[j:]:
+                jeśli nie rawdata[j:]:
                     # end of buffer, incomplete
-                    return -1
-            else:
+                    zwróć -1
+            inaczej:
                 name, j = self._scan_name(j, declstartpos)
             c = rawdata[j:j+1]
-            if not c:
-                return -1
-            if c in "'\"":
+            jeśli nie c:
+                zwróć -1
+            jeśli c wewnątrz "'\"":
                 m = _declstringlit_match(rawdata, j)
-                if m:
+                jeśli m:
                     j = m.end()
-                else:
-                    return -1
+                inaczej:
+                    zwróć -1
                 c = rawdata[j:j+1]
-                if not c:
-                    return -1
-            if c == "#":
-                if rawdata[j:] == "#":
+                jeśli nie c:
+                    zwróć -1
+            jeśli c == "#":
+                jeśli rawdata[j:] == "#":
                     # end of buffer
-                    return -1
+                    zwróć -1
                 name, j = self._scan_name(j + 1, declstartpos)
-                if j < 0:
-                    return j
+                jeśli j < 0:
+                    zwróć j
                 c = rawdata[j:j+1]
-                if not c:
-                    return -1
-            if c == '>':
+                jeśli nie c:
+                    zwróć -1
+            jeśli c == '>':
                 # all done
-                return j + 1
+                zwróć j + 1
 
     # Internal -- scan past <!NOTATION declarations
-    def _parse_doctype_notation(self, i, declstartpos):
+    definiuj _parse_doctype_notation(self, i, declstartpos):
         name, j = self._scan_name(i, declstartpos)
-        if j < 0:
-            return j
+        jeśli j < 0:
+            zwróć j
         rawdata = self.rawdata
-        while 1:
+        dopóki 1:
             c = rawdata[j:j+1]
-            if not c:
+            jeśli nie c:
                 # end of buffer; incomplete
-                return -1
-            if c == '>':
-                return j + 1
-            if c in "'\"":
+                zwróć -1
+            jeśli c == '>':
+                zwróć j + 1
+            jeśli c wewnątrz "'\"":
                 m = _declstringlit_match(rawdata, j)
-                if not m:
-                    return -1
+                jeśli nie m:
+                    zwróć -1
                 j = m.end()
-            else:
+            inaczej:
                 name, j = self._scan_name(j, declstartpos)
-                if j < 0:
-                    return j
+                jeśli j < 0:
+                    zwróć j
 
     # Internal -- scan past <!ENTITY declarations
-    def _parse_doctype_entity(self, i, declstartpos):
+    definiuj _parse_doctype_entity(self, i, declstartpos):
         rawdata = self.rawdata
-        if rawdata[i:i+1] == "%":
+        jeśli rawdata[i:i+1] == "%":
             j = i + 1
-            while 1:
+            dopóki 1:
                 c = rawdata[j:j+1]
-                if not c:
-                    return -1
-                if c.isspace():
+                jeśli nie c:
+                    zwróć -1
+                jeśli c.isspace():
                     j = j + 1
-                else:
-                    break
-        else:
+                inaczej:
+                    przerwij
+        inaczej:
             j = i
         name, j = self._scan_name(j, declstartpos)
-        if j < 0:
-            return j
-        while 1:
+        jeśli j < 0:
+            zwróć j
+        dopóki 1:
             c = self.rawdata[j:j+1]
-            if not c:
-                return -1
-            if c in "'\"":
+            jeśli nie c:
+                zwróć -1
+            jeśli c wewnątrz "'\"":
                 m = _declstringlit_match(rawdata, j)
-                if m:
+                jeśli m:
                     j = m.end()
-                else:
-                    return -1    # incomplete
-            elif c == ">":
-                return j + 1
-            else:
+                inaczej:
+                    zwróć -1    # incomplete
+            albo_jeśli c == ">":
+                zwróć j + 1
+            inaczej:
                 name, j = self._scan_name(j, declstartpos)
-                if j < 0:
-                    return j
+                jeśli j < 0:
+                    zwróć j
 
     # Internal -- scan a name token and the new position and the token, or
     # return -1 if we've reached the end of the buffer.
-    def _scan_name(self, i, declstartpos):
+    definiuj _scan_name(self, i, declstartpos):
         rawdata = self.rawdata
         n = długość(rawdata)
-        if i == n:
-            return None, -1
+        jeśli i == n:
+            zwróć Nic, -1
         m = _declname_match(rawdata, i)
-        if m:
+        jeśli m:
             s = m.group()
             name = s.strip()
-            if (i + długość(s)) == n:
-                return None, -1  # end of buffer
-            return name.lower(), m.end()
-        else:
+            jeśli (i + długość(s)) == n:
+                zwróć Nic, -1  # end of buffer
+            zwróć name.lower(), m.end()
+        inaczej:
             self.updatepos(declstartpos, i)
-            raise BłądWarunku(
+            podnieś BłądWarunku(
                 "oczekiwano tokena nazwy przy %r" % rawdata[declstartpos:declstartpos+20]
             )
 
     # To be overridden -- handlers for unknown objects
-    def unknown_decl(self, data):
-        pass
+    definiuj unknown_decl(self, data):
+        pomiń

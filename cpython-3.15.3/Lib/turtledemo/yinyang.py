@@ -8,9 +8,9 @@ command.
 
 """
 
-from turtle import *
+od turtle importuj *
 
-def yin(radius, color1, color2):
+definiuj yin(radius, color1, color2):
     width(3)
     color("black", color1)
     begin_fill()
@@ -34,13 +34,13 @@ def yin(radius, color1, color2):
     down()
     left(90)
 
-def main():
+definiuj main():
     reset()
     yin(200, "black", "white")
     yin(200, "white", "black")
     ht()
-    return "Done!"
+    zwróć "Done!"
 
-if __name__ == '__main__':
+jeśli __name__ == '__main__':
     main()
     mainloop()

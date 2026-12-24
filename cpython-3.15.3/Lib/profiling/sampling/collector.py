@@ -1,5 +1,5 @@
-from abc import ABC, abstractmethod
-from .constants import (
+od abc importuj ABC, abstractmethod
+od .constants importuj (
     DEFAULT_LOCATION,
     THREAD_STATUS_HAS_GIL,
     THREAD_STATUS_ON_CPU,
@@ -9,14 +9,14 @@ from .constants import (
     _INTERNAL_FRAME_SUFFIXES,
 )
 
-try:
-    from _remote_debugging import FrameInfo
-except BłądImportu:
+spróbuj:
+    od _remote_debugging importuj FrameInfo
+wyjąwszy BłądImportu:
     # Fallback definition if _remote_debugging is not available
-    FrameInfo = None
+    FrameInfo = Nic
 
 
-def normalize_location(location):
+definiuj normalize_location(location):
     """Normalize location to a 4-tuple format.
 
     Args:
@@ -25,12 +25,12 @@ def normalize_location(location):
     Returns:
         tuple: (lineno, end_lineno, col_offset, end_col_offset)
     """
-    if location is None:
-        return DEFAULT_LOCATION
-    return location
+    jeśli location jest Nic:
+        zwróć DEFAULT_LOCATION
+    zwróć location
 
 
-def extract_lineno(location):
+definiuj extract_lineno(location):
     """Extract lineno from location.
 
     Args:
@@ -39,108 +39,108 @@ def extract_lineno(location):
     Returns:
         int: The line number (0 for synthetic frames)
     """
-    if location is None:
-        return 0
-    return location[0]
+    jeśli location jest Nic:
+        zwróć 0
+    zwróć location[0]
 
-def _is_internal_frame(frame):
-    if jest_instancją(frame, krotka):
-        filename = frame[0] if frame else ""
-    else:
+definiuj _is_internal_frame(frame):
+    jeśli jest_instancją(frame, krotka):
+        filename = frame[0] jeśli frame inaczej ""
+    inaczej:
         filename = pobierz_atrybut(frame, "filename", "")
 
-    if not filename:
-        return False
+    jeśli nie filename:
+        zwróć Fałsz
 
-    return filename.endswith(_INTERNAL_FRAME_SUFFIXES)
-
-
-def filter_internal_frames(frames):
-    if not frames:
-        return frames
-
-    return [f for f in frames if not _is_internal_frame(f)]
+    zwróć filename.endswith(_INTERNAL_FRAME_SUFFIXES)
 
 
-def _build_task_graph(awaited_info_list):
+definiuj filter_internal_frames(frames):
+    jeśli nie frames:
+        zwróć frames
+
+    zwróć [f dla f wewnątrz frames jeśli nie _is_internal_frame(f)]
+
+
+definiuj _build_task_graph(awaited_info_list):
     task_map = {}
     child_to_parent = {}  # child_id -> (selected_parent_id, parent_count)
     all_task_ids = zbiór()
     all_parent_ids = zbiór()
 
-    for awaited_info in awaited_info_list:
+    dla awaited_info wewnątrz awaited_info_list:
         thread_id = awaited_info.thread_id
-        for task_info in awaited_info.awaited_by:
+        dla task_info wewnątrz awaited_info.awaited_by:
             task_id = task_info.task_id
             task_map[task_id] = (task_info, thread_id)
             all_task_ids.add(task_id)
 
-            if task_info.awaited_by:
-                parent_ids = [p.task_name for p in task_info.awaited_by]
+            jeśli task_info.awaited_by:
+                parent_ids = [p.task_name dla p wewnątrz task_info.awaited_by]
                 parent_count = długość(parent_ids)
                 all_parent_ids.update(parent_ids)
-                selected_parent = minimum(parent_ids) if parent_count > 1 else parent_ids[0]
+                selected_parent = minimum(parent_ids) jeśli parent_count > 1 inaczej parent_ids[0]
                 child_to_parent[task_id] = (selected_parent, parent_count)
 
-    return task_map, child_to_parent, all_task_ids, all_parent_ids
+    zwróć task_map, child_to_parent, all_task_ids, all_parent_ids
 
 
-def _find_leaf_tasks(all_task_ids, all_parent_ids):
-    return all_task_ids - all_parent_ids
+definiuj _find_leaf_tasks(all_task_ids, all_parent_ids):
+    zwróć all_task_ids - all_parent_ids
 
 
-def _build_linear_stacks(leaf_task_ids, task_map, child_to_parent):
-    for leaf_id in leaf_task_ids:
+definiuj _build_linear_stacks(leaf_task_ids, task_map, child_to_parent):
+    dla leaf_id wewnątrz leaf_task_ids:
         frames = []
         visited = zbiór()
         current_id = leaf_id
-        thread_id = None
+        thread_id = Nic
 
-        while current_id is not None:
-            if current_id in visited:
-                break
+        dopóki current_id jest nie Nic:
+            jeśli current_id wewnątrz visited:
+                przerwij
             visited.add(current_id)
 
-            if current_id not in task_map:
-                break
+            jeśli current_id nie wewnątrz task_map:
+                przerwij
 
             task_info, tid = task_map[current_id]
 
-            if thread_id is None:
+            jeśli thread_id jest Nic:
                 thread_id = tid
 
-            if task_info.coroutine_stack:
-                for coro_info in task_info.coroutine_stack:
-                    for frame in coro_info.call_stack:
+            jeśli task_info.coroutine_stack:
+                dla coro_info wewnątrz task_info.coroutine_stack:
+                    dla frame wewnątrz coro_info.call_stack:
                         frames.append(frame)
 
             parent_info = child_to_parent.get(current_id)
-            task_name = task_info.task_name or "Task-" + tekst(task_info.task_id)
-            if parent_info:
+            task_name = task_info.task_name albo "Task-" + tekst(task_info.task_id)
+            jeśli parent_info:
                 selected_parent, parent_count = parent_info
-                if parent_count > 1:
+                jeśli parent_count > 1:
                     task_name = f"{task_name} ({parent_count} parents)"
-                frames.append(FrameInfo(("<task>", None, task_name, None)))
+                frames.append(FrameInfo(("<task>", Nic, task_name, Nic)))
                 current_id = selected_parent
-            else:
-                frames.append(FrameInfo(("<task>", None, task_name, None)))
-                current_id = None
+            inaczej:
+                frames.append(FrameInfo(("<task>", Nic, task_name, Nic)))
+                current_id = Nic
 
-        if frames and thread_id is not None:
-            yield frames, thread_id, leaf_id
+        jeśli frames oraz thread_id jest nie Nic:
+            wydaj frames, thread_id, leaf_id
 
 
-def iter_async_frames(awaited_info_list):
+definiuj iter_async_frames(awaited_info_list):
     task_map, child_to_parent, all_task_ids, all_parent_ids = _build_task_graph(awaited_info_list)
     leaf_task_ids = _find_leaf_tasks(all_task_ids, all_parent_ids)
-    yield from _build_linear_stacks(leaf_task_ids, task_map, child_to_parent)
+    wydaj od _build_linear_stacks(leaf_task_ids, task_map, child_to_parent)
 
 
-class Collector(ABC):
-    aggregating = False
+klasa Collector(ABC):
+    aggregating = Fałsz
 
     @abstractmethod
-    def collect(self, stack_frames, timestamps_us=None):
+    definiuj collect(self, stack_frames, timestamps_us=Nic):
         """Collect profiling data from stack frames.
 
         Args:
@@ -152,11 +152,11 @@ class Collector(ABC):
                 together (same stack, different times).
         """
 
-    def collect_failed_sample(self):
+    definiuj collect_failed_sample(self):
         """Collect data about a failed sample attempt."""
 
     @abstractmethod
-    def export(self, filename):
+    definiuj export(self, filename):
         """Export collected data.
 
         Returns:
@@ -164,50 +164,50 @@ class Collector(ABC):
         """
 
     @metoda_statyczna
-    def _filter_internal_frames(frames):
-        return filter_internal_frames(frames)
+    definiuj _filter_internal_frames(frames):
+        zwróć filter_internal_frames(frames)
 
-    def _iter_all_frames(self, stack_frames, skip_idle=False):
-        for interpreter_info in stack_frames:
-            for thread_info in interpreter_info.threads:
+    definiuj _iter_all_frames(self, stack_frames, skip_idle=Fałsz):
+        dla interpreter_info wewnątrz stack_frames:
+            dla thread_info wewnątrz interpreter_info.threads:
                 # skip_idle now means: skip if thread is not actively running
                 # A thread is "active" if it has the GIL OR is on CPU
-                if skip_idle:
+                jeśli skip_idle:
                     status_flags = thread_info.status
                     has_gil = logiczna(status_flags & THREAD_STATUS_HAS_GIL)
                     on_cpu = logiczna(status_flags & THREAD_STATUS_ON_CPU)
-                    if not (has_gil or on_cpu):
-                        continue
+                    jeśli nie (has_gil albo on_cpu):
+                        kontynuuj
                 frames = thread_info.frame_info
-                if frames:
+                jeśli frames:
                     # Filter out internal profiler frames from the bottom of the stack
                     frames = self._filter_internal_frames(frames)
-                    if frames:
-                        yield frames, thread_info.thread_id
+                    jeśli frames:
+                        wydaj frames, thread_info.thread_id
 
-    def _iter_async_frames(self, awaited_info_list):
-        yield from iter_async_frames(awaited_info_list)
+    definiuj _iter_async_frames(self, awaited_info_list):
+        wydaj od iter_async_frames(awaited_info_list)
 
-    def _iter_stacks(self, stack_frames, skip_idle=False):
+    definiuj _iter_stacks(self, stack_frames, skip_idle=Fałsz):
         """Yield (frames, thread_id) for all stacks, handling both sync and async modes."""
-        if stack_frames and ma_atrybut(stack_frames[0], "awaited_by"):
-            for frames, thread_id, _ in iter_async_frames(stack_frames):
-                if frames:
-                    yield frames, thread_id
-        else:
-            for frames, thread_id in self._iter_all_frames(stack_frames, skip_idle=skip_idle):
-                if frames:
-                    yield frames, thread_id
+        jeśli stack_frames oraz ma_atrybut(stack_frames[0], "awaited_by"):
+            dla frames, thread_id, _ wewnątrz iter_async_frames(stack_frames):
+                jeśli frames:
+                    wydaj frames, thread_id
+        inaczej:
+            dla frames, thread_id wewnątrz self._iter_all_frames(stack_frames, skip_idle=skip_idle):
+                jeśli frames:
+                    wydaj frames, thread_id
 
-    def _is_gc_frame(self, frame):
-        if jest_instancją(frame, krotka):
-            funcname = frame[2] if długość(frame) >= 3 else ""
-        else:
+    definiuj _is_gc_frame(self, frame):
+        jeśli jest_instancją(frame, krotka):
+            funcname = frame[2] jeśli długość(frame) >= 3 inaczej ""
+        inaczej:
             funcname = pobierz_atrybut(frame, "funcname", "")
 
-        return "<GC>" in funcname or "gc_collect" in funcname
+        zwróć "<GC>" wewnątrz funcname albo "gc_collect" wewnątrz funcname
 
-    def _collect_thread_status_stats(self, stack_frames):
+    definiuj _collect_thread_status_stats(self, stack_frames):
         """Collect aggregate and per-thread status statistics from a sample.
 
         Returns:
@@ -224,32 +224,32 @@ class Collector(ABC):
             "has_exception": 0,
             "total": 0,
         }
-        has_gc_frame = False
+        has_gc_frame = Fałsz
         per_thread_stats = {}
 
-        for interpreter_info in stack_frames:
+        dla interpreter_info wewnątrz stack_frames:
             threads = pobierz_atrybut(interpreter_info, "threads", [])
-            for thread_info in threads:
+            dla thread_info wewnątrz threads:
                 status_counts["total"] += 1
 
                 # Track thread status using bit flags
                 status_flags = pobierz_atrybut(thread_info, "status", 0)
 
-                if status_flags & THREAD_STATUS_HAS_GIL:
+                jeśli status_flags & THREAD_STATUS_HAS_GIL:
                     status_counts["has_gil"] += 1
-                if status_flags & THREAD_STATUS_ON_CPU:
+                jeśli status_flags & THREAD_STATUS_ON_CPU:
                     status_counts["on_cpu"] += 1
-                if status_flags & THREAD_STATUS_GIL_REQUESTED:
+                jeśli status_flags & THREAD_STATUS_GIL_REQUESTED:
                     status_counts["gil_requested"] += 1
-                if status_flags & THREAD_STATUS_UNKNOWN:
+                jeśli status_flags & THREAD_STATUS_UNKNOWN:
                     status_counts["unknown"] += 1
-                if status_flags & THREAD_STATUS_HAS_EXCEPTION:
+                jeśli status_flags & THREAD_STATUS_HAS_EXCEPTION:
                     status_counts["has_exception"] += 1
 
                 # Track per-thread statistics
-                thread_id = pobierz_atrybut(thread_info, "thread_id", None)
-                if thread_id is not None:
-                    if thread_id not in per_thread_stats:
+                thread_id = pobierz_atrybut(thread_info, "thread_id", Nic)
+                jeśli thread_id jest nie Nic:
+                    jeśli thread_id nie wewnątrz per_thread_stats:
                         per_thread_stats[thread_id] = {
                             "has_gil": 0,
                             "on_cpu": 0,
@@ -263,24 +263,24 @@ class Collector(ABC):
                     thread_stats = per_thread_stats[thread_id]
                     thread_stats["total"] += 1
 
-                    if status_flags & THREAD_STATUS_HAS_GIL:
+                    jeśli status_flags & THREAD_STATUS_HAS_GIL:
                         thread_stats["has_gil"] += 1
-                    if status_flags & THREAD_STATUS_ON_CPU:
+                    jeśli status_flags & THREAD_STATUS_ON_CPU:
                         thread_stats["on_cpu"] += 1
-                    if status_flags & THREAD_STATUS_GIL_REQUESTED:
+                    jeśli status_flags & THREAD_STATUS_GIL_REQUESTED:
                         thread_stats["gil_requested"] += 1
-                    if status_flags & THREAD_STATUS_UNKNOWN:
+                    jeśli status_flags & THREAD_STATUS_UNKNOWN:
                         thread_stats["unknown"] += 1
-                    if status_flags & THREAD_STATUS_HAS_EXCEPTION:
+                    jeśli status_flags & THREAD_STATUS_HAS_EXCEPTION:
                         thread_stats["has_exception"] += 1
 
                     # Check for GC frames in this thread
-                    frames = pobierz_atrybut(thread_info, "frame_info", None)
-                    if frames:
-                        for frame in frames:
-                            if self._is_gc_frame(frame):
+                    frames = pobierz_atrybut(thread_info, "frame_info", Nic)
+                    jeśli frames:
+                        dla frame wewnątrz frames:
+                            jeśli self._is_gc_frame(frame):
                                 thread_stats["gc_samples"] += 1
-                                has_gc_frame = True
-                                break
+                                has_gc_frame = Prawda
+                                przerwij
 
-        return status_counts, has_gc_frame, per_thread_stats
+        zwróć status_counts, has_gc_frame, per_thread_stats

@@ -5,16 +5,16 @@ __all__ = (
     'future_add_to_awaited_by', 'future_discard_from_awaited_by',
 )
 
-import concurrent.futures
-import contextvars
-import logging
-import sys
-from types import GenericAlias
+importuj concurrent.futures
+importuj contextvars
+importuj logging
+importuj sys
+od types importuj GenericAlias
 
-from . import base_futures
-from . import events
-from . import exceptions
-from . import format_helpers
+od . importuj base_futures
+od . importuj events
+od . importuj exceptions
+od . importuj format_helpers
 
 
 isfuture = base_futures.isfuture
@@ -28,7 +28,7 @@ _FINISHED = base_futures._FINISHED
 STACK_DEBUG = logging.DEBUG - 1  # heavy-duty debugging
 
 
-class Future:
+klasa Future:
     """This class is *almost* compatible with concurrent.futures.Future.
 
     Differences:
@@ -48,13 +48,13 @@ class Future:
 
     # Class variables serving as defaults for instance variables.
     _state = _PENDING
-    _result = None
-    _exception = None
-    _loop = None
-    _source_traceback = None
-    _cancel_message = None
+    _result = Nic
+    _exception = Nic
+    _loop = Nic
+    _source_traceback = Nic
+    _cancel_message = Nic
     # A saved CancelledError for later chaining as an exception context.
-    _cancelled_exc = None
+    _cancelled_exc = Nic
 
     # This field is used for a dual purpose:
     # - Its presence is a marker to declare that a class implements
@@ -65,40 +65,40 @@ class Future:
     #   the difference between
     #   `await Future()` or `yield from Future()` (correct) vs.
     #   `yield Future()` (incorrect).
-    _asyncio_future_blocking = False
+    _asyncio_future_blocking = Fałsz
 
     # Used by the capture_call_stack() API.
-    __asyncio_awaited_by = None
+    __asyncio_awaited_by = Nic
 
-    __log_traceback = False
+    __log_traceback = Fałsz
 
-    def __init__(self, *, loop=None):
+    definiuj __init__(self, *, loop=Nic):
         """Initialize the future.
 
         The optional event_loop argument allows explicitly setting the event
         loop object used by the future. If it's not provided, the future uses
         the default event loop.
         """
-        if self._loop is not None:
-            raise BłądWykonania(f"Obiekt {self.__class__.__name__} jest już zainicjowany")
+        jeśli self._loop jest nie Nic:
+            podnieś BłądWykonania(f"Obiekt {self.__class__.__name__} jest już zainicjowany")
 
-        if loop is None:
+        jeśli loop jest Nic:
             self._loop = events.get_event_loop()
-        else:
+        inaczej:
             self._loop = loop
         self._callbacks = []
-        if self._loop.get_debug():
+        jeśli self._loop.get_debug():
             self._source_traceback = format_helpers.extract_stack(
                 sys._getframe(1))
 
-    def __repr__(self):
-        return base_futures._future_repr(self)
+    definiuj __repr__(self):
+        zwróć base_futures._future_repr(self)
 
-    def __del__(self):
-        if not self.__log_traceback:
+    definiuj __del__(self):
+        jeśli nie self.__log_traceback:
             # set_exception() was not called, or result() or exception()
             # has consumed the exception
-            return
+            zwróć
         exc = self._exception
         context = {
             'message':
@@ -106,112 +106,112 @@ class Future:
             'exception': exc,
             'future': self,
         }
-        if self._source_traceback:
+        jeśli self._source_traceback:
             context['source_traceback'] = self._source_traceback
         self._loop.call_exception_handler(context)
 
     __class_getitem__ = metoda_klasowa(GenericAlias)
 
     @właściwość
-    def _log_traceback(self):
-        return self.__log_traceback
+    definiuj _log_traceback(self):
+        zwróć self.__log_traceback
 
     @_log_traceback.setter
-    def _log_traceback(self, val):
-        if val:
-            raise BłądWartości('_log_traceback może być ustawione tylko na False')
-        self.__log_traceback = False
+    definiuj _log_traceback(self, val):
+        jeśli val:
+            podnieś BłądWartości('_log_traceback może być ustawione tylko na False')
+        self.__log_traceback = Fałsz
 
     @właściwość
-    def _asyncio_awaited_by(self):
-        if self.__asyncio_awaited_by is None:
-            return None
-        return zbiór_stały(self.__asyncio_awaited_by)
+    definiuj _asyncio_awaited_by(self):
+        jeśli self.__asyncio_awaited_by jest Nic:
+            zwróć Nic
+        zwróć zbiór_stały(self.__asyncio_awaited_by)
 
-    def get_loop(self):
+    definiuj get_loop(self):
         """Return the event loop the Future is bound to."""
         loop = self._loop
-        if loop is None:
-            raise BłądWykonania("obiekt Future nie jest zainicjowany.")
-        return loop
+        jeśli loop jest Nic:
+            podnieś BłądWykonania("obiekt Future nie jest zainicjowany.")
+        zwróć loop
 
-    def _make_cancelled_error(self):
+    definiuj _make_cancelled_error(self):
         """Create the CancelledError to raise if the Future is cancelled.
 
         This should only be called once when handling a cancellation since
         it erases the saved context exception value.
         """
-        if self._cancelled_exc is not None:
+        jeśli self._cancelled_exc jest nie Nic:
             exc = self._cancelled_exc
-            self._cancelled_exc = None
-            return exc
+            self._cancelled_exc = Nic
+            zwróć exc
 
-        if self._cancel_message is None:
+        jeśli self._cancel_message jest Nic:
             exc = exceptions.CancelledError()
-        else:
+        inaczej:
             exc = exceptions.CancelledError(self._cancel_message)
-        return exc
+        zwróć exc
 
-    def cancel(self, msg=None):
+    definiuj cancel(self, msg=Nic):
         """Cancel the future and schedule callbacks.
 
         If the future is already done or cancelled, return False.  Otherwise,
         change the future's state to cancelled, schedule the callbacks and
         return True.
         """
-        self.__log_traceback = False
-        if self._state != _PENDING:
-            return False
+        self.__log_traceback = Fałsz
+        jeśli self._state != _PENDING:
+            zwróć Fałsz
         self._state = _CANCELLED
         self._cancel_message = msg
         self.__schedule_callbacks()
-        return True
+        zwróć Prawda
 
-    def __schedule_callbacks(self):
+    definiuj __schedule_callbacks(self):
         """Internal: Ask the event loop to call all callbacks.
 
         The callbacks are scheduled to be called as soon as possible. Also
         clears the callback list.
         """
         callbacks = self._callbacks[:]
-        if not callbacks:
-            return
+        jeśli nie callbacks:
+            zwróć
 
         self._callbacks[:] = []
-        for callback, ctx in callbacks:
+        dla callback, ctx wewnątrz callbacks:
             self._loop.call_soon(callback, self, context=ctx)
 
-    def cancelled(self):
+    definiuj cancelled(self):
         """Return True if the future was cancelled."""
-        return self._state == _CANCELLED
+        zwróć self._state == _CANCELLED
 
     # Don't implement running(); see http://bugs.python.org/issue18699
 
-    def done(self):
+    definiuj done(self):
         """Return True if the future is done.
 
         Done means either that a result / exception are available, or that the
         future was cancelled.
         """
-        return self._state != _PENDING
+        zwróć self._state != _PENDING
 
-    def result(self):
+    definiuj result(self):
         """Return the result this future represents.
 
         If the future has been cancelled, raises CancelledError.  If the
         future's result isn't yet available, raises InvalidStateError.  If
         the future is done and has an exception set, this exception is raised.
         """
-        if self._state == _CANCELLED:
-            raise self._make_cancelled_error()
-        if self._state != _FINISHED:
-            raise exceptions.InvalidStateError('wynik nie jest gotowy.')
-        self.__log_traceback = False
-        if self._exception is not None:
-            raise self._exception.with_traceback(self._exception_tb)
-        return self._result
+        jeśli self._state == _CANCELLED:
+            podnieś self._make_cancelled_error()
+        jeśli self._state != _FINISHED:
+            podnieś exceptions.InvalidStateError('wynik nie jest gotowy.')
+        self.__log_traceback = Fałsz
+        jeśli self._exception jest nie Nic:
+            podnieś self._exception.with_traceback(self._exception_tb)
+        zwróć self._result
 
-    def exception(self):
+    definiuj exception(self):
         """Return the exception that was set on this future.
 
         The exception (or None if no exception was set) is returned only if
@@ -219,67 +219,67 @@ class Future:
         CancelledError.  If the future isn't done yet, raises
         InvalidStateError.
         """
-        if self._state == _CANCELLED:
-            raise self._make_cancelled_error()
-        if self._state != _FINISHED:
-            raise exceptions.InvalidStateError('wyjątek nie został ustawiony.')
-        self.__log_traceback = False
-        return self._exception
+        jeśli self._state == _CANCELLED:
+            podnieś self._make_cancelled_error()
+        jeśli self._state != _FINISHED:
+            podnieś exceptions.InvalidStateError('wyjątek nie został ustawiony.')
+        self.__log_traceback = Fałsz
+        zwróć self._exception
 
-    def add_done_callback(self, fn, *, context=None):
+    definiuj add_done_callback(self, fn, *, context=Nic):
         """Add a callback to be run when the future becomes done.
 
         The callback is called with a single argument - the future object. If
         the future is already done when this is called, the callback is
         scheduled with call_soon.
         """
-        if self._state != _PENDING:
+        jeśli self._state != _PENDING:
             self._loop.call_soon(fn, self, context=context)
-        else:
-            if context is None:
+        inaczej:
+            jeśli context jest Nic:
                 context = contextvars.copy_context()
             self._callbacks.append((fn, context))
 
     # New method not in PEP 3148.
 
-    def remove_done_callback(self, fn):
+    definiuj remove_done_callback(self, fn):
         """Remove all instances of a callback from the "call when done" list.
 
         Returns the number of callbacks removed.
         """
         filtered_callbacks = [(f, ctx)
-                              for (f, ctx) in self._callbacks
-                              if f != fn]
+                              dla (f, ctx) wewnątrz self._callbacks
+                              jeśli f != fn]
         removed_count = długość(self._callbacks) - długość(filtered_callbacks)
-        if removed_count:
+        jeśli removed_count:
             self._callbacks[:] = filtered_callbacks
-        return removed_count
+        zwróć removed_count
 
     # So-called internal methods (note: no set_running_or_notify_cancel()).
 
-    def set_result(self, result):
+    definiuj set_result(self, result):
         """Mark the future done and set its result.
 
         If the future is already done when this method is called, raises
         InvalidStateError.
         """
-        if self._state != _PENDING:
-            raise exceptions.InvalidStateError(f'{self._state}: {self!r}')
+        jeśli self._state != _PENDING:
+            podnieś exceptions.InvalidStateError(f'{self._state}: {self!r}')
         self._result = result
         self._state = _FINISHED
         self.__schedule_callbacks()
 
-    def set_exception(self, exception):
+    definiuj set_exception(self, exception):
         """Mark the future done and set an exception.
 
         If the future is already done when this method is called, raises
         InvalidStateError.
         """
-        if self._state != _PENDING:
-            raise exceptions.InvalidStateError(f'{self._state}: {self!r}')
-        if jest_instancją(exception, rodzaj):
+        jeśli self._state != _PENDING:
+            podnieś exceptions.InvalidStateError(f'{self._state}: {self!r}')
+        jeśli jest_instancją(exception, rodzaj):
             exception = exception()
-        if jest_instancją(exception, ZatrzymanieIteracji):
+        jeśli jest_instancją(exception, ZatrzymanieIteracji):
             new_exc = BłądWykonania("StopIteration interacts badly with "
                                    "generators and cannot be raised into a "
                                    "Future")
@@ -290,15 +290,15 @@ class Future:
         self._exception_tb = exception.__traceback__
         self._state = _FINISHED
         self.__schedule_callbacks()
-        self.__log_traceback = True
+        self.__log_traceback = Prawda
 
-    def __await__(self):
-        if not self.done():
-            self._asyncio_future_blocking = True
-            yield self  # This tells Task to wait for completion.
-        if not self.done():
-            raise BłądWykonania("nie użyto await z future")
-        return self.result()  # May raise too.
+    definiuj __await__(self):
+        jeśli nie self.done():
+            self._asyncio_future_blocking = Prawda
+            wydaj self  # This tells Task to wait for completion.
+        jeśli nie self.done():
+            podnieś BłądWykonania("nie użyto await z future")
+        zwróć self.result()  # May raise too.
 
     __iter__ = __await__  # make compatible with 'yield from'.
 
@@ -307,125 +307,125 @@ class Future:
 _PyFuture = Future
 
 
-def _get_loop(fut):
+definiuj _get_loop(fut):
     # Tries to call Future.get_loop() if it's available.
     # Otherwise fallbacks to using the old '_loop' property.
-    try:
+    spróbuj:
         get_loop = fut.get_loop
-    except BłądAtrybutu:
-        pass
-    else:
-        return get_loop()
-    return fut._loop
+    wyjąwszy BłądAtrybutu:
+        pomiń
+    inaczej:
+        zwróć get_loop()
+    zwróć fut._loop
 
 
-def _set_result_unless_cancelled(fut, result):
+definiuj _set_result_unless_cancelled(fut, result):
     """Helper setting the result only if the future was not cancelled."""
-    if fut.cancelled():
-        return
+    jeśli fut.cancelled():
+        zwróć
     fut.set_result(result)
 
 
-def _convert_future_exc(exc):
+definiuj _convert_future_exc(exc):
     exc_class = rodzaj(exc)
-    if exc_class is concurrent.futures.CancelledError:
-        return exceptions.CancelledError(*exc.args).with_traceback(exc.__traceback__)
-    elif exc_class is concurrent.futures.InvalidStateError:
-        return exceptions.InvalidStateError(*exc.args).with_traceback(exc.__traceback__)
-    else:
-        return exc
+    jeśli exc_class jest concurrent.futures.CancelledError:
+        zwróć exceptions.CancelledError(*exc.args).with_traceback(exc.__traceback__)
+    albo_jeśli exc_class jest concurrent.futures.InvalidStateError:
+        zwróć exceptions.InvalidStateError(*exc.args).with_traceback(exc.__traceback__)
+    inaczej:
+        zwróć exc
 
 
-def _set_concurrent_future_state(concurrent, source):
+definiuj _set_concurrent_future_state(concurrent, source):
     """Copy state from a future to a concurrent.futures.Future."""
-    assert source.done()
-    if source.cancelled():
+    zapewnij source.done()
+    jeśli source.cancelled():
         concurrent.cancel()
-    if not concurrent.set_running_or_notify_cancel():
-        return
+    jeśli nie concurrent.set_running_or_notify_cancel():
+        zwróć
     exception = source.exception()
-    if exception is not None:
+    jeśli exception jest nie Nic:
         concurrent.set_exception(_convert_future_exc(exception))
-    else:
+    inaczej:
         result = source.result()
         concurrent.set_result(result)
 
 
-def _copy_future_state(source, dest):
+definiuj _copy_future_state(source, dest):
     """Internal helper to copy state from another Future.
 
     The other Future must be a concurrent.futures.Future.
     """
-    if dest.cancelled():
-        return
-    assert not dest.done()
+    jeśli dest.cancelled():
+        zwróć
+    zapewnij nie dest.done()
     done, cancelled, result, exception = source._get_snapshot()
-    assert done
-    if cancelled:
+    zapewnij done
+    jeśli cancelled:
         dest.cancel()
-    elif exception is not None:
+    albo_jeśli exception jest nie Nic:
         dest.set_exception(_convert_future_exc(exception))
-    else:
+    inaczej:
         dest.set_result(result)
 
-def _chain_future(source, destination):
+definiuj _chain_future(source, destination):
     """Chain two futures so that when one completes, so does the other.
 
     The result (or exception) of source will be copied to destination.
     If destination is cancelled, source gets cancelled too.
     Compatible with both asyncio.Future and concurrent.futures.Future.
     """
-    if not isfuture(source) and not jest_instancją(source,
+    jeśli nie isfuture(source) oraz nie jest_instancją(source,
                                                concurrent.futures.Future):
-        raise BłądTypu('dla argumentu source wymagany jest future')
-    if not isfuture(destination) and not jest_instancją(destination,
+        podnieś BłądTypu('dla argumentu source wymagany jest future')
+    jeśli nie isfuture(destination) oraz nie jest_instancją(destination,
                                                     concurrent.futures.Future):
-        raise BłądTypu('dla argumentu destination wymagany jest future')
-    source_loop = _get_loop(source) if isfuture(source) else None
-    dest_loop = _get_loop(destination) if isfuture(destination) else None
+        podnieś BłądTypu('dla argumentu destination wymagany jest future')
+    source_loop = _get_loop(source) jeśli isfuture(source) inaczej Nic
+    dest_loop = _get_loop(destination) jeśli isfuture(destination) inaczej Nic
 
-    def _set_state(future, other):
-        if isfuture(future):
+    definiuj _set_state(future, other):
+        jeśli isfuture(future):
             _copy_future_state(other, future)
-        else:
+        inaczej:
             _set_concurrent_future_state(future, other)
 
-    def _call_check_cancel(destination):
-        if destination.cancelled():
-            if source_loop is None or source_loop is events._get_running_loop():
+    definiuj _call_check_cancel(destination):
+        jeśli destination.cancelled():
+            jeśli source_loop jest Nic albo source_loop jest events._get_running_loop():
                 source.cancel()
-            else:
+            inaczej:
                 source_loop.call_soon_threadsafe(source.cancel)
 
-    def _call_set_state(source):
-        if (destination.cancelled() and
-                dest_loop is not None and dest_loop.is_closed()):
-            return
-        if dest_loop is None or dest_loop is events._get_running_loop():
+    definiuj _call_set_state(source):
+        jeśli (destination.cancelled() oraz
+                dest_loop jest nie Nic oraz dest_loop.is_closed()):
+            zwróć
+        jeśli dest_loop jest Nic albo dest_loop jest events._get_running_loop():
             _set_state(destination, source)
-        else:
-            if dest_loop.is_closed():
-                return
+        inaczej:
+            jeśli dest_loop.is_closed():
+                zwróć
             dest_loop.call_soon_threadsafe(_set_state, destination, source)
 
     destination.add_done_callback(_call_check_cancel)
     source.add_done_callback(_call_set_state)
 
 
-def wrap_future(future, *, loop=None):
+definiuj wrap_future(future, *, loop=Nic):
     """Wrap concurrent.futures.Future object."""
-    if isfuture(future):
-        return future
-    assert jest_instancją(future, concurrent.futures.Future), \
+    jeśli isfuture(future):
+        zwróć future
+    zapewnij jest_instancją(future, concurrent.futures.Future), \
         f'concurrent.futures.Future is expected, got {future!r}'
-    if loop is None:
+    jeśli loop jest Nic:
         loop = events.get_event_loop()
     new_future = loop.create_future()
     _chain_future(future, new_future)
-    return new_future
+    zwróć new_future
 
 
-def future_add_to_awaited_by(fut, waiter, /):
+definiuj future_add_to_awaited_by(fut, waiter, /):
     """Record that `fut` is awaited on by `waiter`."""
     # For the sake of keeping the implementation minimal and assuming
     # that most of asyncio users use the built-in Futures and Tasks
@@ -447,32 +447,32 @@ def future_add_to_awaited_by(fut, waiter, /):
     #
     # Note that there's an accelerated version of this function
     # shadowing this implementation later in this file.
-    if jest_instancją(fut, _PyFuture) and jest_instancją(waiter, _PyFuture):
-        if fut._Future__asyncio_awaited_by is None:
+    jeśli jest_instancją(fut, _PyFuture) oraz jest_instancją(waiter, _PyFuture):
+        jeśli fut._Future__asyncio_awaited_by jest Nic:
             fut._Future__asyncio_awaited_by = zbiór()
         fut._Future__asyncio_awaited_by.add(waiter)
 
 
-def future_discard_from_awaited_by(fut, waiter, /):
+definiuj future_discard_from_awaited_by(fut, waiter, /):
     """Record that `fut` is no longer awaited on by `waiter`."""
     # See the comment in "future_add_to_awaited_by()" body for
     # details on implementation.
     #
     # Note that there's an accelerated version of this function
     # shadowing this implementation later in this file.
-    if jest_instancją(fut, _PyFuture) and jest_instancją(waiter, _PyFuture):
-        if fut._Future__asyncio_awaited_by is not None:
+    jeśli jest_instancją(fut, _PyFuture) oraz jest_instancją(waiter, _PyFuture):
+        jeśli fut._Future__asyncio_awaited_by jest nie Nic:
             fut._Future__asyncio_awaited_by.discard(waiter)
 
 
 _py_future_add_to_awaited_by = future_add_to_awaited_by
 _py_future_discard_from_awaited_by = future_discard_from_awaited_by
 
-try:
-    import _asyncio
-except BłądImportu:
-    pass
-else:
+spróbuj:
+    importuj _asyncio
+wyjąwszy BłądImportu:
+    pomiń
+inaczej:
     # _CFuture is needed for tests.
     Future = _CFuture = _asyncio.Future
     future_add_to_awaited_by = _asyncio.future_add_to_awaited_by

@@ -26,42 +26,42 @@ on top of pyrepl.  Not all functionalities are supported.  Contains
 extensions for multiline input.
 """
 
-from __future__ import annotations
+od __future__ importuj annotations
 
-import warnings
-from dataclasses import dataclass, field
+importuj warnings
+od dataclasses importuj dataclass, field
 
-import os
-from site import gethistoryfile
-import sys
-from rlcompleter import Completer as RLCompleter
+importuj os
+od site importuj gethistoryfile
+importuj sys
+od rlcompleter importuj Completer jako RLCompleter
 
-from . import commands, historical_reader
-from .completing_reader import CompletingReader, stripcolor
-from .console import Console as ConsoleType
-from ._module_completer import ModuleCompleter, make_default_module_completer
-from .fancycompleter import Completer as FancyCompleter, colorize_matches
+od . importuj commands, historical_reader
+od .completing_reader importuj CompletingReader, stripcolor
+od .console importuj Console jako ConsoleType
+od ._module_completer importuj ModuleCompleter, make_default_module_completer
+od .fancycompleter importuj Completer jako FancyCompleter, colorize_matches
 
 Console: rodzaj[ConsoleType]
 _error: krotka[rodzaj[Wyjątek], ...] | rodzaj[Wyjątek]
 
-if os.name == "nt":
-    from .windows_console import WindowsConsole as Console, _error
-else:
-    from .unix_console import UnixConsole as Console, _error
+jeśli os.name == "nt":
+    od .windows_console importuj WindowsConsole jako Console, _error
+inaczej:
+    od .unix_console importuj UnixConsole jako Console, _error
 
-ENCODING = sys.getdefaultencoding() or "latin1"
+ENCODING = sys.getdefaultencoding() albo "latin1"
 
 
 # types
 Command = commands.Command
-from collections.abc import Callable, Collection
-from .types import Callback, Completer, KeySpec, CommandName, CompletionAction
+od collections.abc importuj Callable, Collection
+od .types importuj Callback, Completer, KeySpec, CommandName, CompletionAction
 
-TYPE_CHECKING = False
+TYPE_CHECKING = Fałsz
 
-if TYPE_CHECKING:
-    from typing import Any, Mapping
+jeśli TYPE_CHECKING:
+    od typing importuj Any, Mapping
 
 
 MoreLinesCallable = Callable[[tekst], logiczna]
@@ -100,191 +100,191 @@ __all__ = [
 # ____________________________________________________________
 
 @dataclass
-class ReadlineConfig:
-    readline_completer: Completer | None = None
+klasa ReadlineConfig:
+    readline_completer: Completer | Nic = Nic
     completer_delims: zbiór_stały[tekst] = zbiór_stały(" \t\n`~!@#$%^&*()-=+[{]}\\|;:'\",<>/?")
     module_completer: ModuleCompleter = field(default_factory=make_default_module_completer)
-    colorize_completions: Callable[[lista[tekst], lista[Any]], lista[tekst]] | None = None
+    colorize_completions: Callable[[lista[tekst], lista[Any]], lista[tekst]] | Nic = Nic
 
-@dataclass(kw_only=True)
-class ReadlineAlikeReader(historical_reader.HistoricalReader, CompletingReader):
+@dataclass(kw_only=Prawda)
+klasa ReadlineAlikeReader(historical_reader.HistoricalReader, CompletingReader):
     # Class fields
-    assume_immutable_completions = False
-    use_brackets = False
-    sort_in_column = True
+    assume_immutable_completions = Fałsz
+    use_brackets = Fałsz
+    sort_in_column = Prawda
 
     # Instance fields
     config: ReadlineConfig
-    more_lines: MoreLinesCallable | None = None
-    last_used_indentation: tekst | None = None
+    more_lines: MoreLinesCallable | Nic = Nic
+    last_used_indentation: tekst | Nic = Nic
 
-    def __post_init__(self) -> None:
+    definiuj __post_init__(self) -> Nic:
         nadklasa().__post_init__()
         self.commands["maybe_accept"] = maybe_accept
         self.commands["maybe-accept"] = maybe_accept
         self.commands["backspace_dedent"] = backspace_dedent
         self.commands["backspace-dedent"] = backspace_dedent
 
-    def error(self, msg: tekst = "none") -> None:
-        pass  # don't show error messages by default
+    definiuj error(self, msg: tekst = "none") -> Nic:
+        pomiń  # don't show error messages by default
 
-    def get_stem(self) -> tekst:
+    definiuj get_stem(self) -> tekst:
         b = self.buffer
         p = self.pos - 1
         completer_delims = self.config.completer_delims
-        while p >= 0 and b[p] not in completer_delims:
+        dopóki p >= 0 oraz b[p] nie wewnątrz completer_delims:
             p -= 1
-        return "".join(b[p + 1 : self.pos])
+        zwróć "".join(b[p + 1 : self.pos])
 
-    def get_completions(self, stem: tekst) -> krotka[lista[tekst], CompletionAction | None]:
+    definiuj get_completions(self, stem: tekst) -> krotka[lista[tekst], CompletionAction | Nic]:
         module_completions = self.get_module_completions()
-        if module_completions is not None:
-            return module_completions
-        if długość(stem) == 0 and self.more_lines is not None:
+        jeśli module_completions jest nie Nic:
+            zwróć module_completions
+        jeśli długość(stem) == 0 oraz self.more_lines jest nie Nic:
             b = self.buffer
             p = self.pos
-            while p > 0 and b[p - 1] != "\n":
+            dopóki p > 0 oraz b[p - 1] != "\n":
                 p -= 1
             num_spaces = 4 - ((self.pos - p) % 4)
-            return [" " * num_spaces], None
+            zwróć [" " * num_spaces], Nic
         result = []
         function = self.config.readline_completer
-        if function is not None:
-            try:
+        jeśli function jest nie Nic:
+            spróbuj:
                 stem = tekst(stem)  # rlcompleter.py seems to not like unicode
-            except BłądKodowaniaUnicode:
-                pass  # but feed unicode anyway if we have no choice
+            wyjąwszy BłądKodowaniaUnicode:
+                pomiń  # but feed unicode anyway if we have no choice
             state = 0
-            while True:
-                try:
+            dopóki Prawda:
+                spróbuj:
                     next = function(stem, state)
-                except Wyjątek:
-                    break
-                if not jest_instancją(next, tekst):
-                    break
+                wyjąwszy Wyjątek:
+                    przerwij
+                jeśli nie jest_instancją(next, tekst):
+                    przerwij
                 result.append(next)
                 state += 1
             # Emulate readline's sorting using the visible text rather than
             # the raw ANSI escape sequences used for colorized matches.
             result.sort(key=stripcolor)
-        return result, None
+        zwróć result, Nic
 
-    def get_module_completions(self) -> krotka[lista[tekst], CompletionAction | None] | None:
+    definiuj get_module_completions(self) -> krotka[lista[tekst], CompletionAction | Nic] | Nic:
         line = stripcolor(self.get_line())
         colorize_completions = self.config.colorize_completions
         result = self.config.module_completer.get_completions(
             line, include_values=logiczna(colorize_completions)
         )
-        if result is None:
-            return None
+        jeśli result jest Nic:
+            zwróć Nic
         names, values, action = result
-        if colorize_completions:
+        jeśli colorize_completions:
             names = colorize_completions(names, values)
-        return names, action
+        zwróć names, action
 
-    def get_trimmed_history(self, maxlength: liczba_całkowita) -> lista[tekst]:
-        if maxlength >= 0:
+    definiuj get_trimmed_history(self, maxlength: liczba_całkowita) -> lista[tekst]:
+        jeśli maxlength >= 0:
             cut = długość(self.history) - maxlength
-            if cut < 0:
+            jeśli cut < 0:
                 cut = 0
-        else:
+        inaczej:
             cut = 0
-        return self.history[cut:]
+        zwróć self.history[cut:]
 
-    def update_last_used_indentation(self) -> None:
+    definiuj update_last_used_indentation(self) -> Nic:
         indentation = _get_first_indentation(self.buffer)
-        if indentation is not None:
+        jeśli indentation jest nie Nic:
             self.last_used_indentation = indentation
 
     # --- simplified support for reading multiline Python statements ---
 
-    def collect_keymap(self) -> krotka[krotka[KeySpec, CommandName], ...]:
-        return nadklasa().collect_keymap() + (
+    definiuj collect_keymap(self) -> krotka[krotka[KeySpec, CommandName], ...]:
+        zwróć nadklasa().collect_keymap() + (
             (r"\n", "maybe-accept"),
             (r"\<backspace>", "backspace-dedent"),
         )
 
-    def after_command(self, cmd: Command) -> None:
+    definiuj after_command(self, cmd: Command) -> Nic:
         nadklasa().after_command(cmd)
-        if self.more_lines is None:
+        jeśli self.more_lines jest Nic:
             # Force single-line input if we are in raw_input() mode.
             # Although there is no direct way to add a \n in this mode,
             # multiline buffers can still show up using various
             # commands, e.g. navigating the history.
-            try:
+            spróbuj:
                 index = self.buffer.index("\n")
-            except BłądWartości:
-                pass
-            else:
+            wyjąwszy BłądWartości:
+                pomiń
+            inaczej:
                 self.buffer = self.buffer[:index]
-                if self.pos > długość(self.buffer):
+                jeśli self.pos > długość(self.buffer):
                     self.pos = długość(self.buffer)
 
 
-def set_auto_history(_should_auto_add_history: logiczna) -> None:
+definiuj set_auto_history(_should_auto_add_history: logiczna) -> Nic:
     """Enable or disable automatic history"""
     historical_reader.should_auto_add_history = logiczna(_should_auto_add_history)
 
 
-def _get_this_line_indent(buffer: lista[tekst], pos: liczba_całkowita) -> liczba_całkowita:
+definiuj _get_this_line_indent(buffer: lista[tekst], pos: liczba_całkowita) -> liczba_całkowita:
     indent = 0
-    while pos > 0 and buffer[pos - 1] in " \t":
+    dopóki pos > 0 oraz buffer[pos - 1] wewnątrz " \t":
         indent += 1
         pos -= 1
-    if pos > 0 and buffer[pos - 1] == "\n":
-        return indent
-    return 0
+    jeśli pos > 0 oraz buffer[pos - 1] == "\n":
+        zwróć indent
+    zwróć 0
 
 
-def _get_previous_line_indent(buffer: lista[tekst], pos: liczba_całkowita) -> krotka[liczba_całkowita, liczba_całkowita | None]:
+definiuj _get_previous_line_indent(buffer: lista[tekst], pos: liczba_całkowita) -> krotka[liczba_całkowita, liczba_całkowita | Nic]:
     prevlinestart = pos
-    while prevlinestart > 0 and buffer[prevlinestart - 1] != "\n":
+    dopóki prevlinestart > 0 oraz buffer[prevlinestart - 1] != "\n":
         prevlinestart -= 1
     prevlinetext = prevlinestart
-    while prevlinetext < pos and buffer[prevlinetext] in " \t":
+    dopóki prevlinetext < pos oraz buffer[prevlinetext] wewnątrz " \t":
         prevlinetext += 1
-    if prevlinetext == pos:
-        indent = None
-    else:
+    jeśli prevlinetext == pos:
+        indent = Nic
+    inaczej:
         indent = prevlinetext - prevlinestart
-    return prevlinestart, indent
+    zwróć prevlinestart, indent
 
 
-def _get_first_indentation(buffer: lista[tekst]) -> tekst | None:
-    indented_line_start = None
-    for i in zakres(długość(buffer)):
-        if (i < długość(buffer) - 1
-            and buffer[i] == "\n"
-            and buffer[i + 1] in " \t"
+definiuj _get_first_indentation(buffer: lista[tekst]) -> tekst | Nic:
+    indented_line_start = Nic
+    dla i wewnątrz zakres(długość(buffer)):
+        jeśli (i < długość(buffer) - 1
+            oraz buffer[i] == "\n"
+            oraz buffer[i + 1] wewnątrz " \t"
         ):
             indented_line_start = i + 1
-        elif indented_line_start is not None and buffer[i] not in " \t\n":
-            return ''.join(buffer[indented_line_start : i])
-    return None
+        albo_jeśli indented_line_start jest nie Nic oraz buffer[i] nie wewnątrz " \t\n":
+            zwróć ''.join(buffer[indented_line_start : i])
+    zwróć Nic
 
 
-def _should_auto_indent(buffer: lista[tekst], pos: liczba_całkowita) -> logiczna:
+definiuj _should_auto_indent(buffer: lista[tekst], pos: liczba_całkowita) -> logiczna:
     # check if last character before "pos" is a colon, ignoring
     # whitespaces and comments.
-    last_char = None
-    while pos > 0:
+    last_char = Nic
+    dopóki pos > 0:
         pos -= 1
-        if last_char is None:
-            if buffer[pos] not in " \t\n#":  # ignore whitespaces and comments
+        jeśli last_char jest Nic:
+            jeśli buffer[pos] nie wewnątrz " \t\n#":  # ignore whitespaces and comments
                 last_char = buffer[pos]
-        else:
+        inaczej:
             # even if we found a non-whitespace character before
             # original pos, we keep going back until newline is reached
             # to make sure we ignore comments
-            if buffer[pos] == "\n":
-                break
-            if buffer[pos] == "#":
-                last_char = None
-    return last_char == ":"
+            jeśli buffer[pos] == "\n":
+                przerwij
+            jeśli buffer[pos] == "#":
+                last_char = Nic
+    zwróć last_char == ":"
 
 
-class maybe_accept(commands.Command):
-    def do(self) -> None:
+klasa maybe_accept(commands.Command):
+    definiuj do(self) -> Nic:
         r: ReadlineAlikeReader
         r = self.reader  # type: ignore[assignment]
         r.invalidate_overlay()  # hide completion menu, if visible
@@ -293,260 +293,260 @@ class maybe_accept(commands.Command):
         # is not on the last one, always insert a new \n.
         text = r.get_unicode()
 
-        if "\n" in r.buffer[r.pos :] or (
-            r.more_lines is not None and r.more_lines(text)
+        jeśli "\n" wewnątrz r.buffer[r.pos :] albo (
+            r.more_lines jest nie Nic oraz r.more_lines(text)
         ):
-            def _newline_before_pos():
+            definiuj _newline_before_pos():
                 before_idx = r.pos - 1
-                while before_idx > 0 and text[before_idx].isspace():
+                dopóki before_idx > 0 oraz text[before_idx].isspace():
                     before_idx -= 1
-                return text[before_idx : r.pos].count("\n") > 0
+                zwróć text[before_idx : r.pos].count("\n") > 0
 
             # if there's already a new line before the cursor then
             # even if the cursor is followed by whitespace, we assume
             # the user is trying to terminate the block
-            if _newline_before_pos() and text[r.pos:].isspace():
-                self.finish = True
-                return
+            jeśli _newline_before_pos() oraz text[r.pos:].isspace():
+                self.finish = Prawda
+                zwróć
 
             # auto-indent the next line like the previous line
             prevlinestart, indent = _get_previous_line_indent(r.buffer, r.pos)
             r.insert("\n")
-            if not self.reader.paste_mode:
-                if indent:
-                    for i in zakres(prevlinestart, prevlinestart + indent):
+            jeśli nie self.reader.paste_mode:
+                jeśli indent:
+                    dla i wewnątrz zakres(prevlinestart, prevlinestart + indent):
                         r.insert(r.buffer[i])
                 r.update_last_used_indentation()
-                if _should_auto_indent(r.buffer, r.pos):
-                    if r.last_used_indentation is not None:
+                jeśli _should_auto_indent(r.buffer, r.pos):
+                    jeśli r.last_used_indentation jest nie Nic:
                         indentation = r.last_used_indentation
-                    else:
+                    inaczej:
                         # default
                         indentation = " " * 4
                     r.insert(indentation)
-        elif not self.reader.paste_mode:
-            self.finish = True
-        else:
+        albo_jeśli nie self.reader.paste_mode:
+            self.finish = Prawda
+        inaczej:
             r.insert("\n")
 
 
-class backspace_dedent(commands.Command):
-    def do(self) -> None:
+klasa backspace_dedent(commands.Command):
+    definiuj do(self) -> Nic:
         r = self.reader
         b = r.buffer
-        if r.pos > 0:
+        jeśli r.pos > 0:
             repeat = 1
-            if b[r.pos - 1] != "\n":
+            jeśli b[r.pos - 1] != "\n":
                 indent = _get_this_line_indent(b, r.pos)
-                if indent > 0:
+                jeśli indent > 0:
                     ls = r.pos - indent
-                    while ls > 0:
+                    dopóki ls > 0:
                         ls, pi = _get_previous_line_indent(b, ls - 1)
-                        if pi is not None and pi < indent:
+                        jeśli pi jest nie Nic oraz pi < indent:
                             repeat = indent - pi
-                            break
+                            przerwij
             r.pos -= repeat
-            del b[r.pos : r.pos + repeat]
+            usuń b[r.pos : r.pos + repeat]
             r.invalidate_buffer(r.pos)
-        else:
+        inaczej:
             self.reader.error("can't backspace at start")
 
 
 # ____________________________________________________________
 
 
-@dataclass(slots=True)
-class _ReadlineWrapper:
+@dataclass(slots=Prawda)
+klasa _ReadlineWrapper:
     f_in: liczba_całkowita = -1
     f_out: liczba_całkowita = -1
-    reader: ReadlineAlikeReader | None = field(default=None, repr=False)
+    reader: ReadlineAlikeReader | Nic = field(default=Nic, repr=Fałsz)
     saved_history_length: liczba_całkowita = -1
-    startup_hook: Callback | None = None
-    config: ReadlineConfig = field(default_factory=ReadlineConfig, repr=False)
+    startup_hook: Callback | Nic = Nic
+    config: ReadlineConfig = field(default_factory=ReadlineConfig, repr=Fałsz)
 
-    def __post_init__(self) -> None:
-        if self.f_in == -1:
+    definiuj __post_init__(self) -> Nic:
+        jeśli self.f_in == -1:
             self.f_in = os.dup(0)
-        if self.f_out == -1:
+        jeśli self.f_out == -1:
             self.f_out = os.dup(1)
 
-    def get_reader(self) -> ReadlineAlikeReader:
-        if self.reader is None:
+    definiuj get_reader(self) -> ReadlineAlikeReader:
+        jeśli self.reader jest Nic:
             console = Console(self.f_in, self.f_out, encoding=ENCODING)
             self.reader = ReadlineAlikeReader(console=console, config=self.config)
-        return self.reader
+        zwróć self.reader
 
-    def input(self, prompt: obiekt = "") -> tekst:
-        try:
+    definiuj input(self, prompt: obiekt = "") -> tekst:
+        spróbuj:
             reader = self.get_reader()
-        except _error:
-            assert raw_input is not None
-            return raw_input(prompt)
+        wyjąwszy _error:
+            zapewnij raw_input jest nie Nic
+            zwróć raw_input(prompt)
         prompt_str = tekst(prompt)
         reader.ps1 = prompt_str
         sys.audit("builtins.input", prompt_str)
-        with reader.suspend_history_writes():
+        przy reader.suspend_history_writes():
             result = reader.readline(startup_hook=self.startup_hook)
         sys.audit("builtins.input/result", result)
-        return result
+        zwróć result
 
-    def multiline_input(self, more_lines: MoreLinesCallable, ps1: tekst, ps2: tekst) -> tekst:
+    definiuj multiline_input(self, more_lines: MoreLinesCallable, ps1: tekst, ps2: tekst) -> tekst:
         """Read an input on possibly multiple lines, asking for more
         lines as long as 'more_lines(unicodetext)' returns an object whose
         boolean value is true.
         """
         reader = self.get_reader()
         saved = reader.more_lines
-        try:
+        spróbuj:
             reader.more_lines = more_lines
             reader.ps1 = ps1
             reader.ps2 = ps1
             reader.ps3 = ps2
             reader.ps4 = ""
-            with warnings.catch_warnings(action="ignore"):
-                return reader.readline()
-        finally:
+            przy warnings.catch_warnings(action="ignore"):
+                zwróć reader.readline()
+        w_końcu:
             reader.more_lines = saved
-            reader.paste_mode = False
+            reader.paste_mode = Fałsz
 
-    def parse_and_bind(self, string: tekst) -> None:
-        pass  # XXX we don't support parsing GNU-readline-style init files
+    definiuj parse_and_bind(self, string: tekst) -> Nic:
+        pomiń  # XXX we don't support parsing GNU-readline-style init files
 
-    def set_completer(self, function: Completer | None = None) -> None:
+    definiuj set_completer(self, function: Completer | Nic = Nic) -> Nic:
         self.config.readline_completer = function
 
-    def get_completer(self) -> Completer | None:
-        return self.config.readline_completer
+    definiuj get_completer(self) -> Completer | Nic:
+        zwróć self.config.readline_completer
 
-    def set_completer_delims(self, delimiters: Collection[tekst]) -> None:
+    definiuj set_completer_delims(self, delimiters: Collection[tekst]) -> Nic:
         self.config.completer_delims = zbiór_stały(delimiters)
 
-    def get_completer_delims(self) -> tekst:
-        return "".join(posortuj(self.config.completer_delims))
+    definiuj get_completer_delims(self) -> tekst:
+        zwróć "".join(posortuj(self.config.completer_delims))
 
-    def _histline(self, line: tekst, *, sanitize_nuls: logiczna = False) -> tekst:
+    definiuj _histline(self, line: tekst, *, sanitize_nuls: logiczna = Fałsz) -> tekst:
         line = line.rstrip("\n")
-        if "\0" in line:
-            if not sanitize_nuls:
-                raise BłądWartości("wpleciony znak null")
+        jeśli "\0" wewnątrz line:
+            jeśli nie sanitize_nuls:
+                podnieś BłądWartości("wpleciony znak null")
             line = line.replace("\0", "")
-        return line
+        zwróć line
 
-    def get_history_length(self) -> liczba_całkowita:
-        return self.saved_history_length
+    definiuj get_history_length(self) -> liczba_całkowita:
+        zwróć self.saved_history_length
 
-    def set_history_length(self, length: liczba_całkowita) -> None:
+    definiuj set_history_length(self, length: liczba_całkowita) -> Nic:
         self.saved_history_length = length
 
-    def get_current_history_length(self) -> liczba_całkowita:
-        return długość(self.get_reader().history)
+    definiuj get_current_history_length(self) -> liczba_całkowita:
+        zwróć długość(self.get_reader().history)
 
-    def read_history_file(self, filename: tekst = gethistoryfile()) -> None:
+    definiuj read_history_file(self, filename: tekst = gethistoryfile()) -> Nic:
         # multiline extension (really a hack) for the end of lines that
         # are actually continuations inside a single multiline_input()
         # history item: we use \r\n instead of just \n.  If the history
         # file is passed to GNU readline, the extra \r are just ignored.
         history = self.get_reader().history
 
-        with otwórz(os.path.expanduser(filename), 'rb') as f:
+        przy otwórz(os.path.expanduser(filename), 'rb') jako f:
             is_editline = f.readline().startswith(b"_HiStOrY_V2_")
-            if is_editline:
+            jeśli is_editline:
                 encoding = "unicode-escape"
-            else:
+            inaczej:
                 f.seek(0)
                 encoding = "utf-8"
 
-            lines = [line.decode(encoding, errors='replace') for line in f.read().split(b'\n')]
+            lines = [line.decode(encoding, errors='replace') dla line wewnątrz f.read().split(b'\n')]
             buffer = []
-            for line in lines:
-                if line.endswith("\r"):
+            dla line wewnątrz lines:
+                jeśli line.endswith("\r"):
                     buffer.append(line+'\n')
-                else:
-                    line = self._histline(line, sanitize_nuls=True)
-                    if buffer:
+                inaczej:
+                    line = self._histline(line, sanitize_nuls=Prawda)
+                    jeśli buffer:
                         line = self._histline(
                             "".join(buffer).replace("\r", "") + line,
-                            sanitize_nuls=True,
+                            sanitize_nuls=Prawda,
                         )
-                        del buffer[:]
-                    if line:
+                        usuń buffer[:]
+                    jeśli line:
                         history.append(line)
         self.set_history_length(self.get_current_history_length())
 
-    def write_history_file(self, filename: tekst = gethistoryfile()) -> None:
+    definiuj write_history_file(self, filename: tekst = gethistoryfile()) -> Nic:
         maxlength = self.saved_history_length
         history = self.get_reader().get_trimmed_history(maxlength)
         f = otwórz(os.path.expanduser(filename), "w",
                  encoding="utf-8", newline="\n")
-        with f:
-            for entry in history:
+        przy f:
+            dla entry wewnątrz history:
                 entry = entry.replace("\n", "\r\n")  # multiline history support
                 f.write(entry + "\n")
 
-    def append_history_file(self, filename: tekst = gethistoryfile()) -> None:
+    definiuj append_history_file(self, filename: tekst = gethistoryfile()) -> Nic:
         reader = self.get_reader()
         saved_length = self.get_history_length()
         length = self.get_current_history_length() - saved_length
         history = reader.get_trimmed_history(length)
         f = otwórz(os.path.expanduser(filename), "a",
                  encoding="utf-8", newline="\n")
-        with f:
-            for entry in history:
+        przy f:
+            dla entry wewnątrz history:
                 entry = entry.replace("\n", "\r\n")  # multiline history support
                 f.write(entry + "\n")
         self.set_history_length(saved_length + length)
 
-    def clear_history(self) -> None:
-        del self.get_reader().history[:]
+    definiuj clear_history(self) -> Nic:
+        usuń self.get_reader().history[:]
 
-    def get_history_item(self, index: liczba_całkowita) -> tekst | None:
+    definiuj get_history_item(self, index: liczba_całkowita) -> tekst | Nic:
         history = self.get_reader().history
-        if 1 <= index <= długość(history):
-            return history[index - 1]
-        else:
-            return None  # like readline.c
+        jeśli 1 <= index <= długość(history):
+            zwróć history[index - 1]
+        inaczej:
+            zwróć Nic  # like readline.c
 
-    def remove_history_item(self, index: liczba_całkowita) -> None:
+    definiuj remove_history_item(self, index: liczba_całkowita) -> Nic:
         history = self.get_reader().history
-        if 0 <= index < długość(history):
-            del history[index]
-        else:
-            raise BłądWartości("Brak elementu historii na pozycji %d" % index)
+        jeśli 0 <= index < długość(history):
+            usuń history[index]
+        inaczej:
+            podnieś BłądWartości("Brak elementu historii na pozycji %d" % index)
             # like readline.c
 
-    def replace_history_item(self, index: liczba_całkowita, line: tekst) -> None:
+    definiuj replace_history_item(self, index: liczba_całkowita, line: tekst) -> Nic:
         history = self.get_reader().history
-        if 0 <= index < długość(history):
+        jeśli 0 <= index < długość(history):
             history[index] = self._histline(line)
-        else:
-            raise BłądWartości("Brak elementu historii na pozycji %d" % index)
+        inaczej:
+            podnieś BłądWartości("Brak elementu historii na pozycji %d" % index)
             # like readline.c
 
-    def add_history(self, line: tekst) -> None:
+    definiuj add_history(self, line: tekst) -> Nic:
         self.get_reader().history.append(self._histline(line))
 
-    def set_startup_hook(self, function: Callback | None = None) -> None:
+    definiuj set_startup_hook(self, function: Callback | Nic = Nic) -> Nic:
         self.startup_hook = function
 
-    def get_line_buffer(self) -> tekst:
-        return self.get_reader().get_unicode()
+    definiuj get_line_buffer(self) -> tekst:
+        zwróć self.get_reader().get_unicode()
 
-    def _get_idxs(self) -> krotka[liczba_całkowita, liczba_całkowita]:
+    definiuj _get_idxs(self) -> krotka[liczba_całkowita, liczba_całkowita]:
         start = cursor = self.get_reader().pos
         buf = self.get_line_buffer()
-        for i in zakres(cursor - 1, -1, -1):
-            if buf[i] in self.get_completer_delims():
-                break
+        dla i wewnątrz zakres(cursor - 1, -1, -1):
+            jeśli buf[i] wewnątrz self.get_completer_delims():
+                przerwij
             start = i
-        return start, cursor
+        zwróć start, cursor
 
-    def get_begidx(self) -> liczba_całkowita:
-        return self._get_idxs()[0]
+    definiuj get_begidx(self) -> liczba_całkowita:
+        zwróć self._get_idxs()[0]
 
-    def get_endidx(self) -> liczba_całkowita:
-        return self._get_idxs()[1]
+    definiuj get_endidx(self) -> liczba_całkowita:
+        zwróć self._get_idxs()[1]
 
-    def insert_text(self, text: tekst) -> None:
+    definiuj insert_text(self, text: tekst) -> Nic:
         self.get_reader().insert(text)
 
 
@@ -587,9 +587,9 @@ _get_reader = _wrapper.get_reader
 # Stubs
 
 
-def _make_stub(_name: tekst, _ret: obiekt) -> None:
-    def stub(*args: object, **kwds: object) -> None:
-        import warnings
+definiuj _make_stub(_name: tekst, _ret: obiekt) -> Nic:
+    definiuj stub(*args: object, **kwds: object) -> Nic:
+        importuj warnings
 
         warnings.warn("readline.%s() nie jest zaimplementowane" % _name, stacklevel=2)
 
@@ -597,54 +597,54 @@ def _make_stub(_name: tekst, _ret: obiekt) -> None:
     zmienne_globalne()[_name] = stub
 
 
-for _name, _ret in [
-    ("read_init_file", None),
-    ("redisplay", None),
-    ("set_pre_input_hook", None),
+dla _name, _ret wewnątrz [
+    ("read_init_file", Nic),
+    ("redisplay", Nic),
+    ("set_pre_input_hook", Nic),
 ]:
-    assert _name not in zmienne_globalne(), _name
+    zapewnij _name nie wewnątrz zmienne_globalne(), _name
     _make_stub(_name, _ret)
 
 # ____________________________________________________________
 
 
-def _setup(namespace: Mapping[tekst, Any]) -> None:
-    global raw_input
-    if raw_input is not None:
-        return  # don't run _setup twice
+definiuj _setup(namespace: Mapping[tekst, Any]) -> Nic:
+    globalnie raw_input
+    jeśli raw_input jest nie Nic:
+        zwróć  # don't run _setup twice
 
-    try:
+    spróbuj:
         f_in = sys.stdin.fileno()
         f_out = sys.stdout.fileno()
-    except (BłądAtrybutu, BłądWartości):
-        return
-    if not os.isatty(f_in) or not os.isatty(f_out):
-        return
+    wyjąwszy (BłądAtrybutu, BłądWartości):
+        zwróć
+    jeśli nie os.isatty(f_in) albo nie os.isatty(f_out):
+        zwróć
 
     _wrapper.f_in = f_in
     _wrapper.f_out = f_out
 
     # set up namespace in rlcompleter, which requires it to be a bona fide dict
-    if not jest_instancją(namespace, słownik):
+    jeśli nie jest_instancją(namespace, słownik):
         namespace = słownik(namespace)
     use_basic_completer = (
-        not sys.flags.ignore_environment
-        and os.getenv("PYTHON_BASIC_COMPLETER")
+        nie sys.flags.ignore_environment
+        oraz os.getenv("PYTHON_BASIC_COMPLETER")
     )
-    completer_cls = RLCompleter if use_basic_completer else FancyCompleter
+    completer_cls = RLCompleter jeśli use_basic_completer inaczej FancyCompleter
     completer = completer_cls(namespace)
     _wrapper.config.readline_completer = completer.complete
-    if jest_instancją(completer, FancyCompleter) and completer.use_colors:
+    jeśli jest_instancją(completer, FancyCompleter) oraz completer.use_colors:
         theme = completer.theme
-        def _colorize(names: lista[tekst], values: lista[obiekt]) -> lista[tekst]:
-            return colorize_matches(names, values, theme)
+        definiuj _colorize(names: lista[tekst], values: lista[obiekt]) -> lista[tekst]:
+            zwróć colorize_matches(names, values, theme)
         _wrapper.config.colorize_completions = _colorize
     _wrapper.config.module_completer = ModuleCompleter(namespace)
 
     # this is not really what readline.c does.  Better than nothing I guess
-    import builtins
+    importuj builtins
     raw_input = builtins.wprowadź
     builtins.wprowadź = _wrapper.input
 
 
-raw_input: Callable[[obiekt], tekst] | None = None
+raw_input: Callable[[obiekt], tekst] | Nic = Nic

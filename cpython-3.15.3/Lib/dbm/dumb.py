@@ -19,10 +19,10 @@ is read when the database is opened, and some updates rewrite the whole index)
 
 """
 
-import ast as _ast
-import io as _io
-import os as _os
-import collections.abc
+importuj ast jako _ast
+importuj io jako _io
+importuj os jako _os
+importuj collections.abc
 
 __all__ = ["error", "open"]
 
@@ -30,7 +30,7 @@ _BLOCKSIZE = 512
 
 error = BłądSystemuOperacyjnego
 
-class _Database(collections.abc.MutableMapping):
+klasa _Database(collections.abc.MutableMapping):
 
     # The on-disk directory and data files can remain in mutually
     # inconsistent states for an arbitrarily long time (see comments
@@ -43,7 +43,7 @@ class _Database(collections.abc.MutableMapping):
     _os = _os       # for _commit()
     _io = _io       # for _commit()
 
-    def __init__(self, filebasename, mode, flag='c'):
+    definiuj __init__(self, filebasename, mode, flag='c'):
         filebasename = self._os.fsencode(filebasename)
         self._mode = mode
         self._readonly = (flag == 'r')
@@ -63,44 +63,44 @@ class _Database(collections.abc.MutableMapping):
         self._bakfile = filebasename + b'.bak'
 
         # The index is an in-memory dict, mirroring the directory file.
-        self._index = None  # maps keys to (pos, siz) pairs
+        self._index = Nic  # maps keys to (pos, siz) pairs
 
         # Handle the creation
         self._create(flag)
         self._update(flag)
 
-    def _create(self, flag):
-        if flag == 'n':
-            for filename in (self._datfile, self._bakfile, self._dirfile):
-                try:
+    definiuj _create(self, flag):
+        jeśli flag == 'n':
+            dla filename wewnątrz (self._datfile, self._bakfile, self._dirfile):
+                spróbuj:
                     _os.remove(filename)
-                except BłądSystemuOperacyjnego:
-                    pass
+                wyjąwszy BłądSystemuOperacyjnego:
+                    pomiń
         # Mod by Jack: create data file if needed
-        try:
+        spróbuj:
             f = _io.open(self._datfile, 'r', encoding="Latin-1")
-        except BłądSystemuOperacyjnego:
-            if flag not in ('c', 'n'):
-                raise
-            with _io.open(self._datfile, 'w', encoding="Latin-1") as f:
+        wyjąwszy BłądSystemuOperacyjnego:
+            jeśli flag nie wewnątrz ('c', 'n'):
+                podnieś
+            przy _io.open(self._datfile, 'w', encoding="Latin-1") jako f:
                 self._chmod(self._datfile)
-        else:
+        inaczej:
             f.close()
 
     # Read directory file into the in-memory index dict.
-    def _update(self, flag):
-        self._modified = False
+    definiuj _update(self, flag):
+        self._modified = Fałsz
         self._index = {}
-        try:
+        spróbuj:
             f = _io.open(self._dirfile, 'r', encoding="Latin-1")
-        except BłądSystemuOperacyjnego:
-            if flag not in ('c', 'n'):
-                raise
-            with self._io.open(self._dirfile, 'w', encoding="Latin-1") as f:
+        wyjąwszy BłądSystemuOperacyjnego:
+            jeśli flag nie wewnątrz ('c', 'n'):
+                podnieś
+            przy self._io.open(self._dirfile, 'w', encoding="Latin-1") jako f:
                 self._chmod(self._dirfile)
-        else:
-            with f:
-                for line in f:
+        inaczej:
+            przy f:
+                dla line wewnątrz f:
                     line = line.rstrip()
                     key, pos_and_siz_pair = _ast.literal_eval(line)
                     key = key.encode('Latin-1')
@@ -109,105 +109,105 @@ class _Database(collections.abc.MutableMapping):
     # Write the index dict to the directory file.  The original directory
     # file (if any) is renamed with a .bak extension first.  If a .bak
     # file currently exists, it's deleted.
-    def _commit(self):
+    definiuj _commit(self):
         # CAUTION:  It's vital that _commit() succeed, and _commit() can
         # be called from __del__().  Therefore we must never reference a
         # global in this routine.
-        if self._index is None or not self._modified:
-            return  # nothing to do
+        jeśli self._index jest Nic albo nie self._modified:
+            zwróć  # nothing to do
 
-        try:
+        spróbuj:
             self._os.unlink(self._bakfile)
-        except BłądSystemuOperacyjnego:
-            pass
+        wyjąwszy BłądSystemuOperacyjnego:
+            pomiń
 
-        try:
+        spróbuj:
             self._os.rename(self._dirfile, self._bakfile)
-        except BłądSystemuOperacyjnego:
-            pass
+        wyjąwszy BłądSystemuOperacyjnego:
+            pomiń
 
-        with self._io.open(self._dirfile, 'w', encoding="Latin-1") as f:
+        przy self._io.open(self._dirfile, 'w', encoding="Latin-1") jako f:
             self._chmod(self._dirfile)
-            for key, pos_and_siz_pair in self._index.items():
+            dla key, pos_and_siz_pair wewnątrz self._index.items():
                 # Use Latin-1 since it has no qualms with any value in any
                 # position; UTF-8, though, does care sometimes.
                 entry = "%r, %r\n" % (key.decode('Latin-1'), pos_and_siz_pair)
                 f.write(entry)
-        self._modified = False
+        self._modified = Fałsz
 
     sync = _commit
 
-    def _verify_open(self):
-        if self._index is None:
-            raise error('Obiekt DBM został już zamknięty')
+    definiuj _verify_open(self):
+        jeśli self._index jest Nic:
+            podnieś error('Obiekt DBM został już zamknięty')
 
-    def __getitem__(self, key):
-        if jest_instancją(key, tekst):
+    definiuj __getitem__(self, key):
+        jeśli jest_instancją(key, tekst):
             key = key.encode('utf-8')
         self._verify_open()
         pos, siz = self._index[key]     # may raise KeyError
-        with _io.open(self._datfile, 'rb') as f:
+        przy _io.open(self._datfile, 'rb') jako f:
             f.seek(pos)
             dat = f.read(siz)
-        return dat
+        zwróć dat
 
     # Append val to the data file, starting at a _BLOCKSIZE-aligned
     # offset.  The data file is first padded with NUL bytes (if needed)
     # to get to an aligned offset.  Return pair
     #     (starting offset of val, len(val))
-    def _addval(self, val):
-        with _io.open(self._datfile, 'rb+') as f:
+    definiuj _addval(self, val):
+        przy _io.open(self._datfile, 'rb+') jako f:
             f.seek(0, 2)
             pos = liczba_całkowita(f.tell())
             npos = ((pos + _BLOCKSIZE - 1) // _BLOCKSIZE) * _BLOCKSIZE
             f.write(b'\0'*(npos-pos))
             pos = npos
             f.write(val)
-        return (pos, długość(val))
+        zwróć (pos, długość(val))
 
     # Write val to the data file, starting at offset pos.  The caller
     # is responsible for ensuring that there's enough room starting at
     # pos to hold val, without overwriting some other value.  Return
     # pair (pos, len(val)).
-    def _setval(self, pos, val):
-        with _io.open(self._datfile, 'rb+') as f:
+    definiuj _setval(self, pos, val):
+        przy _io.open(self._datfile, 'rb+') jako f:
             f.seek(pos)
             f.write(val)
-        return (pos, długość(val))
+        zwróć (pos, długość(val))
 
     # key is a new key whose associated value starts in the data file
     # at offset pos and with length siz.  Add an index record to
     # the in-memory index dict, and append one to the directory file.
-    def _addkey(self, key, pos_and_siz_pair):
+    definiuj _addkey(self, key, pos_and_siz_pair):
         self._index[key] = pos_and_siz_pair
-        with _io.open(self._dirfile, 'a', encoding="Latin-1") as f:
+        przy _io.open(self._dirfile, 'a', encoding="Latin-1") jako f:
             self._chmod(self._dirfile)
             f.write("%r, %r\n" % (key.decode("Latin-1"), pos_and_siz_pair))
 
-    def __setitem__(self, key, val):
-        if self._readonly:
-            raise error('Baza danych jest otwarta tylko do odczytu')
-        if jest_instancją(key, tekst):
+    definiuj __setitem__(self, key, val):
+        jeśli self._readonly:
+            podnieś error('Baza danych jest otwarta tylko do odczytu')
+        jeśli jest_instancją(key, tekst):
             key = key.encode('utf-8')
-        elif not jest_instancją(key, (bajty, tablica_bajtów)):
-            raise BłądTypu("klucze muszą być bajtami albo tekstami")
-        if jest_instancją(val, tekst):
+        albo_jeśli nie jest_instancją(key, (bajty, tablica_bajtów)):
+            podnieś BłądTypu("klucze muszą być bajtami albo tekstami")
+        jeśli jest_instancją(val, tekst):
             val = val.encode('utf-8')
-        elif not jest_instancją(val, (bajty, tablica_bajtów)):
-            raise BłądTypu("wartości muszą być bajtami albo tekstami")
+        albo_jeśli nie jest_instancją(val, (bajty, tablica_bajtów)):
+            podnieś BłądTypu("wartości muszą być bajtami albo tekstami")
         self._verify_open()
-        self._modified = True
-        if key not in self._index:
+        self._modified = Prawda
+        jeśli key nie wewnątrz self._index:
             self._addkey(key, self._addval(val))
-        else:
+        inaczej:
             # See whether the new value is small enough to fit in the
             # (padded) space currently occupied by the old value.
             pos, siz = self._index[key]
             oldblocks = (siz + _BLOCKSIZE - 1) // _BLOCKSIZE
             newblocks = (długość(val) + _BLOCKSIZE - 1) // _BLOCKSIZE
-            if newblocks <= oldblocks:
+            jeśli newblocks <= oldblocks:
                 self._index[key] = self._setval(pos, val)
-            else:
+            inaczej:
                 # The new value doesn't fit in the (padded) space used
                 # by the old value.  The blocks used by the old value are
                 # forever lost.
@@ -221,84 +221,84 @@ class _Database(collections.abc.MutableMapping):
             # is a disaster (for the database) if the program crashes
             # (so that _commit() never gets called).
 
-    def __delitem__(self, key):
-        if self._readonly:
-            raise error('Baza danych jest otwarta tylko do odczytu')
-        if jest_instancją(key, tekst):
+    definiuj __delitem__(self, key):
+        jeśli self._readonly:
+            podnieś error('Baza danych jest otwarta tylko do odczytu')
+        jeśli jest_instancją(key, tekst):
             key = key.encode('utf-8')
         self._verify_open()
-        self._modified = True
+        self._modified = Prawda
         # The blocks used by the associated value are lost.
-        del self._index[key]
+        usuń self._index[key]
         # XXX It's unclear why we do a _commit() here (the code always
         # XXX has, so I'm not changing it).  __setitem__ doesn't try to
         # XXX keep the directory file in synch.  Why should we?  Or
         # XXX why shouldn't __setitem__?
         self._commit()
 
-    def keys(self):
-        try:
-            return lista(self._index)
-        except BłądTypu:
-            raise error('Obiekt DBM został już zamknięty') from None
+    definiuj keys(self):
+        spróbuj:
+            zwróć lista(self._index)
+        wyjąwszy BłądTypu:
+            podnieś error('Obiekt DBM został już zamknięty') od Nic
 
-    def items(self):
+    definiuj items(self):
         self._verify_open()
-        return [(key, self[key]) for key in self._index.keys()]
+        zwróć [(key, self[key]) dla key wewnątrz self._index.keys()]
 
-    def __contains__(self, key):
-        if jest_instancją(key, tekst):
+    definiuj __contains__(self, key):
+        jeśli jest_instancją(key, tekst):
             key = key.encode('utf-8')
-        try:
-            return key in self._index
-        except BłądTypu:
-            if self._index is None:
-                raise error('Obiekt DBM został już zamknięty') from None
-            else:
-                raise
+        spróbuj:
+            zwróć key wewnątrz self._index
+        wyjąwszy BłądTypu:
+            jeśli self._index jest Nic:
+                podnieś error('Obiekt DBM został już zamknięty') od Nic
+            inaczej:
+                podnieś
 
-    def iterkeys(self):
-        try:
-            return iterator(self._index)
-        except BłądTypu:
-            raise error('Obiekt DBM został już zamknięty') from None
+    definiuj iterkeys(self):
+        spróbuj:
+            zwróć iterator(self._index)
+        wyjąwszy BłądTypu:
+            podnieś error('Obiekt DBM został już zamknięty') od Nic
     __iter__ = iterkeys
 
-    def __len__(self):
-        try:
-            return długość(self._index)
-        except BłądTypu:
-            raise error('Obiekt DBM został już zamknięty') from None
+    definiuj __len__(self):
+        spróbuj:
+            zwróć długość(self._index)
+        wyjąwszy BłądTypu:
+            podnieś error('Obiekt DBM został już zamknięty') od Nic
 
-    def close(self):
-        try:
+    definiuj close(self):
+        spróbuj:
             self._commit()
-        finally:
-            self._index = self._datfile = self._dirfile = self._bakfile = None
+        w_końcu:
+            self._index = self._datfile = self._dirfile = self._bakfile = Nic
 
     __del__ = close
 
-    def _chmod(self, file):
+    definiuj _chmod(self, file):
         self._os.chmod(file, self._mode)
 
-    def __enter__(self):
-        return self
+    definiuj __enter__(self):
+        zwróć self
 
-    def __exit__(self, *args):
+    definiuj __exit__(self, *args):
         self.close()
 
-    def reorganize(self):
-        if self._readonly:
-            raise error('Baza danych jest otwarta tylko do odczytu')
+    definiuj reorganize(self):
+        jeśli self._readonly:
+            podnieś error('Baza danych jest otwarta tylko do odczytu')
         self._verify_open()
         # Ensure all changes are committed before reorganizing.
         self._commit()
         # Open file in r+ to allow changing in-place.
-        with _io.open(self._datfile, 'rb+') as f:
+        przy _io.open(self._datfile, 'rb+') jako f:
             reorganize_pos = 0
 
             # Iterate over existing keys, sorted by starting byte.
-            for key in posortuj(self._index, key = lambda k: self._index[k][0]):
+            dla key wewnątrz posortuj(self._index, key = lambda k: self._index[k][0]):
                 pos, siz = self._index[key]
                 f.seek(pos)
                 val = f.read(siz)
@@ -311,13 +311,13 @@ class _Database(collections.abc.MutableMapping):
                 reorganize_pos += blocks_occupied * _BLOCKSIZE
 
             f.truncate(reorganize_pos)
-        self._modified = True
+        self._modified = Prawda
         # Commit changes to index, which were not in-place.
         self._commit()
 
 
 
-def open(file, flag='c', mode=0o666):
+definiuj open(file, flag='c', mode=0o666):
     """Open the database file, filename, and return corresponding object.
 
     The flag argument, used to control how the database is opened in the
@@ -333,14 +333,14 @@ def open(file, flag='c', mode=0o666):
     """
 
     # Modify mode depending on the umask
-    try:
+    spróbuj:
         um = _os.umask(0)
         _os.umask(um)
-    except BłądAtrybutu:
-        pass
-    else:
+    wyjąwszy BłądAtrybutu:
+        pomiń
+    inaczej:
         # Turn off any bits that are set in the umask
         mode = mode & (~um)
-    if flag not in ('r', 'w', 'c', 'n'):
-        raise BłądWartości("Flaga musi być jedną z: 'r', 'w', 'c' albo 'n'")
-    return _Database(file, mode, flag=flag)
+    jeśli flag nie wewnątrz ('r', 'w', 'c', 'n'):
+        podnieś BłądWartości("Flaga musi być jedną z: 'r', 'w', 'c' albo 'n'")
+    zwróć _Database(file, mode, flag=flag)

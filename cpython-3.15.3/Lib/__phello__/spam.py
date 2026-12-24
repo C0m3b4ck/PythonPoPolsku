@@ -1,7 +1,7 @@
-initialized = True
+initialized = Prawda
 
-def main():
+definiuj main():
     wyświetl("Hello world!")
 
-if __name__ == '__main__':
+jeśli __name__ == '__main__':
     main()

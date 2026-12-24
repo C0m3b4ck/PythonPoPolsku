@@ -8,31 +8,31 @@ XXX TO DO:
 - add base classes to class browser tree
 """
 
-import os
-import pyclbr
-import sys
+importuj os
+importuj pyclbr
+importuj sys
 
-from idlelib.config import idleConf
-from idlelib import pyshell
-from idlelib.tree import TreeNode, TreeItem, ScrolledCanvas
-from idlelib.util import py_extensions
-from idlelib.window import ListedToplevel
+od idlelib.config importuj idleConf
+od idlelib importuj pyshell
+od idlelib.tree importuj TreeNode, TreeItem, ScrolledCanvas
+od idlelib.util importuj py_extensions
+od idlelib.window importuj ListedToplevel
 
 
-file_open = None  # Method...Item and Class...Item use this.
+file_open = Nic  # Method...Item and Class...Item use this.
 # Normally pyshell.flist.open, but there is no pyshell.flist for htest.
 
 # The browser depends on pyclbr and importlib which do not support .pyi files.
 browseable_extension_blocklist = ('.pyi',)
 
 
-def is_browseable_extension(path):
+definiuj is_browseable_extension(path):
     _, ext = os.path.splitext(path)
     ext = os.path.normcase(ext)
-    return ext in py_extensions and ext not in browseable_extension_blocklist
+    zwróć ext wewnątrz py_extensions oraz ext nie wewnątrz browseable_extension_blocklist
 
 
-def transform_children(child_dict, modname=None):
+definiuj transform_children(child_dict, modname=Nic):
     """Transform a child dictionary to an ordered sequence of objects.
 
     The dictionary maps names to pyclbr information objects.
@@ -46,32 +46,32 @@ def transform_children(child_dict, modname=None):
     so a check prevents multiple in-place augmentations.
     """
     obs = []  # Use list since values should already be sorted.
-    for key, obj in child_dict.items():
-        if modname is None or obj.module == modname:
-            if ma_atrybut(obj, 'super') and obj.super and obj.name == key:
+    dla key, obj wewnątrz child_dict.items():
+        jeśli modname jest Nic albo obj.module == modname:
+            jeśli ma_atrybut(obj, 'super') oraz obj.super oraz obj.name == key:
                 # If obj.name != key, it has already been suffixed.
                 supers = []
-                for sup in obj.super:
-                    if jest_instancją(sup, tekst):
+                dla sup wewnątrz obj.super:
+                    jeśli jest_instancją(sup, tekst):
                         sname = sup
-                    else:
+                    inaczej:
                         sname = sup.name
-                        if sup.module != obj.module:
+                        jeśli sup.module != obj.module:
                             sname = f'{sup.module}.{sname}'
                     supers.append(sname)
                 obj.name += '({})'.format(', '.join(supers))
             obs.append(obj)
-    return obs
+    zwróć obs
 
 
-class ModuleBrowser:
+klasa ModuleBrowser:
     """Browse module classes and functions in IDLE.
     """
     # This class is also the base class for pathbrowser.PathBrowser.
     # Init and close are inherited, other methods are overridden.
     # PathBrowser.__init__ does not call __init__ below.
 
-    def __init__(self, master, path, *, _htest=False, _utest=False):
+    definiuj __init__(self, master, path, *, _htest=Fałsz, _utest=Fałsz):
         """Create a window for browsing a module's structure.
 
         Args:
@@ -95,17 +95,17 @@ class ModuleBrowser:
         self._utest = _utest
         self.init()
 
-    def close(self, event=None):
+    definiuj close(self, event=Nic):
         "Dismiss the window and the tree nodes."
         self.top.destroy()
         self.node.destroy()
 
-    def init(self):
+    definiuj init(self):
         "Create browser tkinter widgets, including the tree."
-        global file_open
+        globalnie file_open
         root = self.master
-        flist = (pyshell.flist if not (self._htest or self._utest)
-                 else pyshell.PyShellFileList(root))
+        flist = (pyshell.flist jeśli nie (self._htest albo self._utest)
+                 inaczej pyshell.PyShellFileList(root))
         file_open = flist.open
         pyclbr._modules.clear()
 
@@ -113,7 +113,7 @@ class ModuleBrowser:
         self.top = top = ListedToplevel(root)
         top.protocol("WM_DELETE_WINDOW", self.close)
         top.bind("<Escape>", self.close)
-        if self._htest: # place dialog below parent if running htest
+        jeśli self._htest: # place dialog below parent if running htest
             top.geometry("+%d+%d" %
                 (root.winfo_rootx(), root.winfo_rooty() + 200))
         self.settitle()
@@ -126,29 +126,29 @@ class ModuleBrowser:
                             takefocus=1)
         sc.frame.pack(expand=1, fill="both")
         item = self.rootnode()
-        self.node = node = TreeNode(sc.canvas, None, item)
-        if not self._utest:
+        self.node = node = TreeNode(sc.canvas, Nic, item)
+        jeśli nie self._utest:
             node.update()
             node.expand()
 
-    def settitle(self):
+    definiuj settitle(self):
         "Set the window title."
         self.top.wm_title("Module Browser - " + os.path.basename(self.path))
         self.top.wm_iconname("Module Browser")
 
-    def rootnode(self):
+    definiuj rootnode(self):
         "Return a ModuleBrowserTreeItem as the root of the tree."
-        return ModuleBrowserTreeItem(self.path)
+        zwróć ModuleBrowserTreeItem(self.path)
 
 
-class ModuleBrowserTreeItem(TreeItem):
+klasa ModuleBrowserTreeItem(TreeItem):
     """Browser tree for Python module.
 
     Uses TreeItem as the basis for the structure of the tree.
     Used by both browsers.
     """
 
-    def __init__(self, file):
+    definiuj __init__(self, file):
         """Create a TreeItem for the file.
 
         Args:
@@ -156,105 +156,105 @@ class ModuleBrowserTreeItem(TreeItem):
         """
         self.file = file
 
-    def GetText(self):
+    definiuj GetText(self):
         "Return the module name as the text string to display."
-        return os.path.basename(self.file)
+        zwróć os.path.basename(self.file)
 
-    def GetIconName(self):
+    definiuj GetIconName(self):
         "Return the name of the icon to display."
-        return "python"
+        zwróć "python"
 
-    def GetSubList(self):
+    definiuj GetSubList(self):
         "Return ChildBrowserTreeItems for children."
-        return [ChildBrowserTreeItem(obj) for obj in self.listchildren()]
+        zwróć [ChildBrowserTreeItem(obj) dla obj wewnątrz self.listchildren()]
 
-    def OnDoubleClick(self):
+    definiuj OnDoubleClick(self):
         "Open a module in an editor window when double clicked."
-        if not is_browseable_extension(self.file):
-            return
-        if not os.path.exists(self.file):
-            return
+        jeśli nie is_browseable_extension(self.file):
+            zwróć
+        jeśli nie os.path.exists(self.file):
+            zwróć
         file_open(self.file)
 
-    def IsExpandable(self):
+    definiuj IsExpandable(self):
         "Return True if Python file."
-        return is_browseable_extension(self.file)
+        zwróć is_browseable_extension(self.file)
 
-    def listchildren(self):
+    definiuj listchildren(self):
         "Return sequenced classes and functions in the module."
-        if not is_browseable_extension(self.file):
-            return []
+        jeśli nie is_browseable_extension(self.file):
+            zwróć []
         dir, base = os.path.split(self.file)
         name, _ = os.path.splitext(base)
-        try:
+        spróbuj:
             tree = pyclbr.readmodule_ex(name, [dir] + sys.path)
-        except BłądImportu:
-            return []
-        return transform_children(tree, name)
+        wyjąwszy BłądImportu:
+            zwróć []
+        zwróć transform_children(tree, name)
 
 
-class ChildBrowserTreeItem(TreeItem):
+klasa ChildBrowserTreeItem(TreeItem):
     """Browser tree for child nodes within the module.
 
     Uses TreeItem as the basis for the structure of the tree.
     """
 
-    def __init__(self, obj):
+    definiuj __init__(self, obj):
         "Create a TreeItem for a pyclbr class/function object."
         self.obj = obj
         self.name = obj.name
         self.isfunction = jest_instancją(obj, pyclbr.Function)
 
-    def GetText(self):
+    definiuj GetText(self):
         "Return the name of the function/class to display."
         name = self.name
-        if self.isfunction:
-            return "def " + name + "(...)"
-        else:
-            return "class " + name
+        jeśli self.isfunction:
+            zwróć "def " + name + "(...)"
+        inaczej:
+            zwróć "class " + name
 
-    def GetIconName(self):
+    definiuj GetIconName(self):
         "Return the name of the icon to display."
-        if self.isfunction:
-            return "python"
-        else:
-            return "folder"
+        jeśli self.isfunction:
+            zwróć "python"
+        inaczej:
+            zwróć "folder"
 
-    def IsExpandable(self):
+    definiuj IsExpandable(self):
         "Return True if self.obj has nested objects."
-        return self.obj.children != {}
+        zwróć self.obj.children != {}
 
-    def GetSubList(self):
+    definiuj GetSubList(self):
         "Return ChildBrowserTreeItems for children."
-        return [ChildBrowserTreeItem(obj)
-                for obj in transform_children(self.obj.children)]
+        zwróć [ChildBrowserTreeItem(obj)
+                dla obj wewnątrz transform_children(self.obj.children)]
 
-    def OnDoubleClick(self):
+    definiuj OnDoubleClick(self):
         "Open module with file_open and position to lineno."
-        try:
+        spróbuj:
             edit = file_open(self.obj.file)
             edit.gotoline(self.obj.lineno)
-        except (BłądSystemuOperacyjnego, BłądAtrybutu):
-            pass
+        wyjąwszy (BłądSystemuOperacyjnego, BłądAtrybutu):
+            pomiń
 
 
-def _module_browser(parent): # htest #
-    if długość(sys.argv) > 1:  # If pass file on command line.
+definiuj _module_browser(parent): # htest #
+    jeśli długość(sys.argv) > 1:  # If pass file on command line.
         file = sys.argv[1]
-    else:
+    inaczej:
         file = __file__
         # Add nested objects for htest.
-        class Nested_in_func(TreeNode):
-            def nested_in_class(): pass
-        def closure():
-            class Nested_in_closure: pass
-    ModuleBrowser(parent, file, _htest=True)
+        klasa Nested_in_func(TreeNode):
+            definiuj nested_in_class(): pomiń
+        definiuj closure():
+            klasa Nested_in_closure: pomiń
+    ModuleBrowser(parent, file, _htest=Prawda)
 
 
-if __name__ == "__main__":
-    if długość(sys.argv) == 1:  # If pass file on command line, unittest fails.
-        from unittest import main
-        main('idlelib.idle_test.test_browser', verbosity=2, exit=False)
+jeśli __name__ == "__main__":
+    jeśli długość(sys.argv) == 1:  # If pass file on command line, unittest fails.
+        od unittest importuj main
+        main('idlelib.idle_test.test_browser', verbosity=2, exit=Fałsz)
 
-    from idlelib.idle_test.htest import run
+    od idlelib.idle_test.htest importuj run
     run(_module_browser)

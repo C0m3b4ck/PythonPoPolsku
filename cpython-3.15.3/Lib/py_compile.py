@@ -3,19 +3,19 @@
 This module has intimate knowledge of the format of .pyc files.
 """
 
-import enum
-import importlib._bootstrap_external
-import importlib.machinery
-import importlib.util
-import os
-import os.path
-import sys
-import traceback
+importuj enum
+importuj importlib._bootstrap_external
+importuj importlib.machinery
+importuj importlib.util
+importuj os
+importuj os.path
+importuj sys
+importuj traceback
 
 __all__ = ["compile", "main", "PyCompileError", "PycInvalidationMode"]
 
 
-class PyCompileError(Wyjątek):
+klasa PyCompileError(Wyjątek):
     """Exception raised when an error occurs while attempting to
     compile the file.
 
@@ -43,41 +43,41 @@ class PyCompileError(Wyjątek):
 
     """
 
-    def __init__(self, exc_type, exc_value, file, msg=''):
+    definiuj __init__(self, exc_type, exc_value, file, msg=''):
         exc_type_name = exc_type.__name__
-        if exc_type is BłądSkładni:
+        jeśli exc_type jest BłądSkładni:
             tbtext = ''.join(traceback.format_exception_only(
                 exc_type, exc_value))
             errmsg = tbtext.replace('File "<string>"', 'File "%s"' % file)
-        else:
+        inaczej:
             errmsg = "Sorry: %s: %s" % (exc_type_name,exc_value)
 
-        Wyjątek.__init__(self,msg or errmsg,exc_type_name,exc_value,file)
+        Wyjątek.__init__(self,msg albo errmsg,exc_type_name,exc_value,file)
 
         self.exc_type_name = exc_type_name
         self.exc_value = exc_value
         self.file = file
-        self.msg = msg or errmsg
+        self.msg = msg albo errmsg
 
-    def __str__(self):
-        return self.msg
+    definiuj __str__(self):
+        zwróć self.msg
 
 
-class PycInvalidationMode(enum.Enum):
+klasa PycInvalidationMode(enum.Enum):
     TIMESTAMP = 1
     CHECKED_HASH = 2
     UNCHECKED_HASH = 3
 
 
-def _get_default_invalidation_mode():
-    if os.environ.get('SOURCE_DATE_EPOCH'):
-        return PycInvalidationMode.CHECKED_HASH
-    else:
-        return PycInvalidationMode.TIMESTAMP
+definiuj _get_default_invalidation_mode():
+    jeśli os.environ.get('SOURCE_DATE_EPOCH'):
+        zwróć PycInvalidationMode.CHECKED_HASH
+    inaczej:
+        zwróć PycInvalidationMode.TIMESTAMP
 
 
-def compile(file, cfile=None, dfile=None, doraise=False, optimize=-1,
-            invalidation_mode=None, quiet=0):
+definiuj compile(file, cfile=Nic, dfile=Nic, doraise=Fałsz, optimize=-1,
+            invalidation_mode=Nic, quiet=0):
     """Byte-compile one Python source file to Python bytecode.
 
     :param file: The source file name.
@@ -121,47 +121,47 @@ def compile(file, cfile=None, dfile=None, doraise=False, optimize=-1,
     the resulting file would be regular and thus not the same type of file as
     it was previously.
     """
-    if invalidation_mode is None:
+    jeśli invalidation_mode jest Nic:
         invalidation_mode = _get_default_invalidation_mode()
-    if cfile is None:
-        if optimize >= 0:
-            optimization = optimize if optimize >= 1 else ''
+    jeśli cfile jest Nic:
+        jeśli optimize >= 0:
+            optimization = optimize jeśli optimize >= 1 inaczej ''
             cfile = importlib.util.cache_from_source(file,
                                                      optimization=optimization)
-        else:
+        inaczej:
             cfile = importlib.util.cache_from_source(file)
-    if os.path.islink(cfile):
+    jeśli os.path.islink(cfile):
         msg = ('{} is a symlink and will be changed into a regular file if '
                'import writes a byte-compiled file to it')
-        raise PlikIstnieje(msg.format(cfile))
-    elif os.path.exists(cfile) and not os.path.isfile(cfile):
+        podnieś PlikIstnieje(msg.format(cfile))
+    albo_jeśli os.path.exists(cfile) oraz nie os.path.isfile(cfile):
         msg = ('{} is a non-regular file and will be changed into a regular '
                'one if import writes a byte-compiled file to it')
-        raise PlikIstnieje(msg.format(cfile))
+        podnieś PlikIstnieje(msg.format(cfile))
     loader = importlib.machinery.SourceFileLoader('<py_compile>', file)
     source_bytes = loader.get_data(file)
-    try:
-        code = loader.source_to_code(source_bytes, dfile or file,
+    spróbuj:
+        code = loader.source_to_code(source_bytes, dfile albo file,
                                      _optimize=optimize)
-    except Wyjątek as err:
-        py_exc = PyCompileError(err.__class__, err, dfile or file)
-        if quiet < 2:
-            if doraise:
-                raise py_exc
-            else:
+    wyjąwszy Wyjątek jako err:
+        py_exc = PyCompileError(err.__class__, err, dfile albo file)
+        jeśli quiet < 2:
+            jeśli doraise:
+                podnieś py_exc
+            inaczej:
                 sys.stderr.write(py_exc.msg + '\n')
-        return
-    try:
+        zwróć
+    spróbuj:
         dirname = os.path.dirname(cfile)
-        if dirname:
+        jeśli dirname:
             os.makedirs(dirname)
-    except PlikIstnieje:
-        pass
-    if invalidation_mode == PycInvalidationMode.TIMESTAMP:
+    wyjąwszy PlikIstnieje:
+        pomiń
+    jeśli invalidation_mode == PycInvalidationMode.TIMESTAMP:
         source_stats = loader.path_stats(file)
         bytecode = importlib._bootstrap_external._code_to_timestamp_pyc(
             code, source_stats['mtime'], source_stats['size'])
-    else:
+    inaczej:
         source_hash = importlib.util.source_hash(source_bytes)
         bytecode = importlib._bootstrap_external._code_to_hash_pyc(
             code,
@@ -170,11 +170,11 @@ def compile(file, cfile=None, dfile=None, doraise=False, optimize=-1,
         )
     mode = importlib._bootstrap_external._calc_mode(file)
     importlib._bootstrap_external._write_atomic(cfile, bytecode, mode)
-    return cfile
+    zwróć cfile
 
 
-def main():
-    import argparse
+definiuj main():
+    importuj argparse
 
     description = 'A simple command-line interface for py_compile module.'
     parser = argparse.ArgumentParser(description=description)
@@ -189,26 +189,26 @@ def main():
         help='Files to compile',
     )
     args = parser.parse_args()
-    if args.filenames == ['-']:
-        filenames = [filename.rstrip('\n') for filename in sys.stdin.readlines()]
-    else:
+    jeśli args.filenames == ['-']:
+        filenames = [filename.rstrip('\n') dla filename wewnątrz sys.stdin.readlines()]
+    inaczej:
         filenames = args.filenames
-    for filename in filenames:
-        cfilename = (None if sys.implementation.cache_tag
-                     else f"{filename.rpartition('.')[0]}.pyc")
-        try:
-            compile(filename, cfilename, doraise=True)
-        except PyCompileError as error:
-            if args.quiet:
+    dla filename wewnątrz filenames:
+        cfilename = (Nic jeśli sys.implementation.cache_tag
+                     inaczej f"{filename.rpartition('.')[0]}.pyc")
+        spróbuj:
+            compile(filename, cfilename, doraise=Prawda)
+        wyjąwszy PyCompileError jako error:
+            jeśli args.quiet:
                 parser.exit(1)
-            else:
+            inaczej:
                 parser.exit(1, error.msg)
-        except BłądSystemuOperacyjnego as error:
-            if args.quiet:
+        wyjąwszy BłądSystemuOperacyjnego jako error:
+            jeśli args.quiet:
                 parser.exit(1)
-            else:
+            inaczej:
                 parser.exit(1, tekst(error))
 
 
-if __name__ == "__main__":
+jeśli __name__ == "__main__":
     main()

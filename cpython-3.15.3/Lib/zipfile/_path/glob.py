@@ -1,10 +1,10 @@
-import os
-import re
+importuj os
+importuj re
 
 _default_seps = os.sep + tekst(os.altsep) * logiczna(os.altsep)
 
 
-class Translator:
+klasa Translator:
     """
     >>> Translator('xyz')
     Traceback (most recent call last):
@@ -19,17 +19,17 @@ class Translator:
 
     seps: tekst
 
-    def __init__(self, seps: tekst = _default_seps):
-        assert seps and zbiór(seps) <= zbiór(_default_seps), "Invalid separators"
+    definiuj __init__(self, seps: tekst = _default_seps):
+        zapewnij seps oraz zbiór(seps) <= zbiór(_default_seps), "Invalid separators"
         self.seps = seps
 
-    def translate(self, pattern):
+    definiuj translate(self, pattern):
         """
         Given a glob pattern, produce a regex that matches it.
         """
-        return self.extend(self.match_dirs(self.translate_core(pattern)))
+        zwróć self.extend(self.match_dirs(self.translate_core(pattern)))
 
-    def extend(self, pattern):
+    definiuj extend(self, pattern):
         r"""
         Extend regex for pattern-wide concerns.
 
@@ -38,17 +38,17 @@ class Translator:
 
         Append '\z' to imply fullmatch even when match is used.
         """
-        return rf'(?s:{pattern})\z'
+        zwróć rf'(?s:{pattern})\z'
 
-    def match_dirs(self, pattern):
+    definiuj match_dirs(self, pattern):
         """
         Ensure that zipfile.Path directory names are matched.
 
         zipfile.Path directory names always end in a slash.
         """
-        return rf'{pattern}[/]?'
+        zwróć rf'{pattern}[/]?'
 
-    def translate_core(self, pattern):
+    definiuj translate_core(self, pattern):
         r"""
         Given a glob pattern, produce a regex that matches it.
 
@@ -61,20 +61,20 @@ class Translator:
         '.*/[^/][^/]*'
         """
         self.restrict_rglob(pattern)
-        return ''.join(przekształć(self.replace, separate(self.star_not_empty(pattern))))
+        zwróć ''.join(przekształć(self.replace, separate(self.star_not_empty(pattern))))
 
-    def replace(self, match):
+    definiuj replace(self, match):
         """
         Perform the replacements for a match from :func:`separate`.
         """
-        return match.group('set') or (
+        zwróć match.group('set') albo (
             re.escape(match.group(0))
             .replace('\\*\\*', r'.*')
             .replace('\\*', rf'[^{re.escape(self.seps)}]*')
             .replace('\\?', r'[^/]')
         )
 
-    def restrict_rglob(self, pattern):
+    definiuj restrict_rglob(self, pattern):
         """
         Raise ValueError if ** appears in anything but a full path segment.
 
@@ -85,23 +85,23 @@ class Translator:
         """
         seps_pattern = rf'[{re.escape(self.seps)}]+'
         segments = re.split(seps_pattern, pattern)
-        if którakolwiek('**' in segment and segment != '**' for segment in segments):
-            raise BłądWartości("** musi występować samodzielnie w segmencie ścieżki")
+        jeśli którakolwiek('**' wewnątrz segment oraz segment != '**' dla segment wewnątrz segments):
+            podnieś BłądWartości("** musi występować samodzielnie w segmencie ścieżki")
 
-    def star_not_empty(self, pattern):
+    definiuj star_not_empty(self, pattern):
         """
         Ensure that * will not match an empty segment.
         """
 
-        def handle_segment(match):
+        definiuj handle_segment(match):
             segment = match.group(0)
-            return '?*' if segment == '*' else segment
+            zwróć '?*' jeśli segment == '*' inaczej segment
 
         not_seps_pattern = rf'[^{re.escape(self.seps)}]+'
-        return re.sub(not_seps_pattern, handle_segment, pattern)
+        zwróć re.sub(not_seps_pattern, handle_segment, pattern)
 
 
-def separate(pattern):
+definiuj separate(pattern):
     """
     Separate out character sets to avoid translating their contents.
 
@@ -110,4 +110,4 @@ def separate(pattern):
     >>> [m.group(0) for m in separate('a[?]txt')]
     ['a', '[?]', 'txt']
     """
-    return re.finditer(r'([^\[]+)|(?P<set>[\[].*?[\]])|([\[][^\]]*$)', pattern)
+    zwróć re.finditer(r'([^\[]+)|(?P<set>[\[].*?[\]])|([\[][^\]]*$)', pattern)

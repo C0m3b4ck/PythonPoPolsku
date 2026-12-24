@@ -601,19 +601,18 @@ zbyt wcześnie.
 
 ## 10. Definicja ukończenia (checklist)
 
-> **Stan (grudzień 2026, po falach 25/25b):** gotowe — polska składnia
+> **Stan (grudzień 2026, po falach 25/25b + faza 3):** gotowe — polska składnia
 > (fazy 1–2), polskie wbudowane funkcje/typy/wyjątki (faza 5), komunikaty
-> i szablony `Lib/` (fale 1–25, 25b), przebudowa modułów frozen, testy
-> `narzedzia/` (268 asercji) i przykłady `przyklady/`. Do zrobienia —
-> słowa kluczowe w ciele `Lib/` (faza 3), usunięcie angielskich aliasów
-> (faza 4), komunikaty poziomu C (faza C), `Doc/`/IDLE/CLI oraz tłumaczenie
-> `Lib/test`.
+> i szablony `Lib/` (fale 1–25, 25b), słowa kluczowe w ciele `Lib/` (faza 3),
+> przebudowa modułów frozen, testy `narzedzia/` (268 asercji) i przykłady
+> `przyklady/`. Do zrobienia — usunięcie angielskich aliasów (faza 4),
+> komunikaty poziomu C (faza C), `Doc/`/IDLE/CLI oraz tłumaczenie `Lib/test`.
 
 - [ ] `Grammar/python.gram` zawiera wyłącznie polskie słowa kluczowe. *(faza 4)*
 - [ ] `make regen-pegen regen-keyword` nie zostawia diffu.
 - [x] `./python -c "jeśli Prawda: wyświetl('OK')"` działa.
 - [ ] `./python -c "if True: print('x')"` daje `SyntaxError`. *(faza 4)*
-- [ ] `Lib/**/*.py` nie zawiera angielskich słów kluczowych (poza wyjątkami). *(faza 3)*
+- [x] `Lib/**/*.py` nie zawiera angielskich słów kluczowych (poza wyjątkami). *(faza 3 — checker `narzedzia/checker_slowa.py` = 0)*
 - [ ] `Programs/_freeze_module.py`, `Modules/getpath.py` po polsku. *(świadome
       wyjątki — pliki rozruchowe i `Lib/keyword.py` zostają po angielsku)*
 - [x] `make regen-frozen` + czysty rebuild działa.

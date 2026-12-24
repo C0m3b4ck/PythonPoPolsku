@@ -1,17 +1,17 @@
 """Utilities for with-statement contexts.  See PEP 343."""
 
-import abc
-import os
-import sys
-import _collections_abc
-from collections import deque
-from functools import wraps
-lazy from inspect import (
-    isasyncgenfunction as _isasyncgenfunction,
-    iscoroutinefunction as _iscoroutinefunction,
-    isgeneratorfunction as _isgeneratorfunction,
+importuj abc
+importuj os
+importuj sys
+importuj _collections_abc
+od collections importuj deque
+od functools importuj wraps
+lazy od inspect importuj (
+    isasyncgenfunction jako _isasyncgenfunction,
+    iscoroutinefunction jako _iscoroutinefunction,
+    isgeneratorfunction jako _isgeneratorfunction,
 )
-from types import GenericAlias
+od types importuj GenericAlias
 
 __all__ = ["asynccontextmanager", "contextmanager", "closing", "nullcontext",
            "AbstractContextManager", "AbstractAsyncContextManager",
@@ -20,7 +20,7 @@ __all__ = ["asynccontextmanager", "contextmanager", "closing", "nullcontext",
            "chdir"]
 
 
-class AbstractContextManager(abc.ABC):
+klasa AbstractContextManager(abc.ABC):
 
     """An abstract base class for context managers."""
 
@@ -28,23 +28,23 @@ class AbstractContextManager(abc.ABC):
 
     __slots__ = ()
 
-    def __enter__(self):
+    definiuj __enter__(self):
         """Return `self` upon entering the runtime context."""
-        return self
+        zwróć self
 
     @abc.abstractmethod
-    def __exit__(self, exc_type, exc_value, traceback):
+    definiuj __exit__(self, exc_type, exc_value, traceback):
         """Raise any exception triggered within the runtime context."""
-        return None
+        zwróć Nic
 
     @metoda_klasowa
-    def __subclasshook__(cls, C):
-        if cls is AbstractContextManager:
-            return _collections_abc._check_methods(C, "__enter__", "__exit__")
-        return Niezaimplementowane
+    definiuj __subclasshook__(cls, C):
+        jeśli cls jest AbstractContextManager:
+            zwróć _collections_abc._check_methods(C, "__enter__", "__exit__")
+        zwróć Niezaimplementowane
 
 
-class AbstractAsyncContextManager(abc.ABC):
+klasa AbstractAsyncContextManager(abc.ABC):
 
     """An abstract base class for asynchronous context managers."""
 
@@ -52,27 +52,27 @@ class AbstractAsyncContextManager(abc.ABC):
 
     __slots__ = ()
 
-    async def __aenter__(self):
+    asynchronicznie definiuj __aenter__(self):
         """Return `self` upon entering the runtime context."""
-        return self
+        zwróć self
 
     @abc.abstractmethod
-    async def __aexit__(self, exc_type, exc_value, traceback):
+    asynchronicznie definiuj __aexit__(self, exc_type, exc_value, traceback):
         """Raise any exception triggered within the runtime context."""
-        return None
+        zwróć Nic
 
     @metoda_klasowa
-    def __subclasshook__(cls, C):
-        if cls is AbstractAsyncContextManager:
-            return _collections_abc._check_methods(C, "__aenter__",
+    definiuj __subclasshook__(cls, C):
+        jeśli cls jest AbstractAsyncContextManager:
+            zwróć _collections_abc._check_methods(C, "__aenter__",
                                                    "__aexit__")
-        return Niezaimplementowane
+        zwróć Niezaimplementowane
 
 
-class ContextDecorator(obiekt):
+klasa ContextDecorator(obiekt):
     "A base class or mixin that enables context managers to work as decorators."
 
-    def _recreate_cm(self):
+    definiuj _recreate_cm(self):
         """Return a recreated instance of self.
 
         Allows an otherwise one-shot context manager like
@@ -82,97 +82,97 @@ class ContextDecorator(obiekt):
         This is a private interface just for _GeneratorContextManager.
         See issue #11647 for details.
         """
-        return self
+        zwróć self
 
-    def __call__(self, func):
+    definiuj __call__(self, func):
         wrapper = wraps(func)
-        if _isasyncgenfunction(func):
+        jeśli _isasyncgenfunction(func):
 
-            async def asyncgen_inner(*args, **kwds):
-                with self._recreate_cm():
-                    async with aclosing(func(*args, **kwds)) as gen:
-                        async for value in gen:
-                            yield value
+            asynchronicznie definiuj asyncgen_inner(*args, **kwds):
+                przy self._recreate_cm():
+                    asynchronicznie przy aclosing(func(*args, **kwds)) jako gen:
+                        asynchronicznie dla value wewnątrz gen:
+                            wydaj value
 
-            return wrapper(asyncgen_inner)
-        elif _iscoroutinefunction(func):
+            zwróć wrapper(asyncgen_inner)
+        albo_jeśli _iscoroutinefunction(func):
 
-            async def async_inner(*args, **kwds):
-                with self._recreate_cm():
-                    return await func(*args, **kwds)
+            asynchronicznie definiuj async_inner(*args, **kwds):
+                przy self._recreate_cm():
+                    zwróć czekaj func(*args, **kwds)
 
-            return wrapper(async_inner)
-        elif _isgeneratorfunction(func):
+            zwróć wrapper(async_inner)
+        albo_jeśli _isgeneratorfunction(func):
 
-            def gen_inner(*args, **kwds):
-                with self._recreate_cm(), closing(func(*args, **kwds)) as gen:
-                    return (yield from gen)
+            definiuj gen_inner(*args, **kwds):
+                przy self._recreate_cm(), closing(func(*args, **kwds)) jako gen:
+                    zwróć (wydaj od gen)
 
-            return wrapper(gen_inner)
-        else:
+            zwróć wrapper(gen_inner)
+        inaczej:
 
-            def inner(*args, **kwds):
-                with self._recreate_cm():
-                    return func(*args, **kwds)
+            definiuj inner(*args, **kwds):
+                przy self._recreate_cm():
+                    zwróć func(*args, **kwds)
 
-            return wrapper(inner)
+            zwróć wrapper(inner)
 
 
-class AsyncContextDecorator(obiekt):
+klasa AsyncContextDecorator(obiekt):
     "A base class or mixin that enables async context managers to work as decorators."
 
-    def _recreate_cm(self):
+    definiuj _recreate_cm(self):
         """Return a recreated instance of self.
         """
-        return self
+        zwróć self
 
-    def __call__(self, func):
+    definiuj __call__(self, func):
         wrapper = wraps(func)
-        if _isasyncgenfunction(func):
+        jeśli _isasyncgenfunction(func):
 
-            async def asyncgen_inner(*args, **kwds):
-                async with (
+            asynchronicznie definiuj asyncgen_inner(*args, **kwds):
+                asynchronicznie przy (
                     self._recreate_cm(),
-                    aclosing(func(*args, **kwds)) as gen
+                    aclosing(func(*args, **kwds)) jako gen
                 ):
-                    async for value in gen:
-                        yield value
+                    asynchronicznie dla value wewnątrz gen:
+                        wydaj value
 
-            return wrapper(asyncgen_inner)
-        elif _iscoroutinefunction(func):
+            zwróć wrapper(asyncgen_inner)
+        albo_jeśli _iscoroutinefunction(func):
 
-            async def async_inner(*args, **kwds):
-                async with self._recreate_cm():
-                    return await func(*args, **kwds)
+            asynchronicznie definiuj async_inner(*args, **kwds):
+                asynchronicznie przy self._recreate_cm():
+                    zwróć czekaj func(*args, **kwds)
 
-            return wrapper(async_inner)
-        elif _isgeneratorfunction(func):
+            zwróć wrapper(async_inner)
+        albo_jeśli _isgeneratorfunction(func):
 
-            async def gen_inner(*args, **kwds):
-                async with self._recreate_cm():
-                    with closing(func(*args, **kwds)) as gen:
-                        for value in gen:
-                            yield value
+            asynchronicznie definiuj gen_inner(*args, **kwds):
+                asynchronicznie przy self._recreate_cm():
+                    przy closing(func(*args, **kwds)) jako gen:
+                        dla value wewnątrz gen:
+                            wydaj value
 
-            return wrapper(gen_inner)
-        else:
+            zwróć wrapper(gen_inner)
+        inaczej:
 
-            async def inner(*args, **kwds):
-                async with self._recreate_cm():
-                    return func(*args, **kwds)
+            asynchronicznie definiuj inner(*args, **kwds):
+                asynchronicznie przy self._recreate_cm():
+                    zwróć func(*args, **kwds)
 
-            return wrapper(inner)
+            zwróć wrapper(inner)
 
 
-class _GeneratorContextManagerBase:
+klasa _GeneratorContextManagerBase:
     """Shared functionality for @contextmanager and @asynccontextmanager."""
 
-    def __init__(self, func, args, kwds):
+    definiuj __init__(self, func, args, kwds):
         self.gen = func(*args, **kwds)
         self.func, self.args, self.kwds = func, args, kwds
         # Issue 19330: ensure context manager instances have good docstrings
-        doc = pobierz_atrybut(func, "__doc__", None)
-        if doc is None:
+        doc = pobierz_atrybut(func, "__doc__", Nic)
+        jeśli doc jest Nic:
             doc = rodzaj(self).__doc__
         self.__doc__ = doc
         # Unfortunately, this still doesn't provide good help output when
@@ -181,161 +181,161 @@ class _GeneratorContextManagerBase:
         # for the class instead.
         # See http://bugs.python.org/issue19404 for more details.
 
-    def _recreate_cm(self):
+    definiuj _recreate_cm(self):
         # _GCMB instances are one-shot context managers, so the
         # CM must be recreated each time a decorated function is
         # called
-        return self.__class__(self.func, self.args, self.kwds)
+        zwróć self.__class__(self.func, self.args, self.kwds)
 
 
-class _GeneratorContextManager(
+klasa _GeneratorContextManager(
     _GeneratorContextManagerBase,
     AbstractContextManager,
     ContextDecorator,
 ):
     """Helper for @contextmanager decorator."""
 
-    def __enter__(self):
+    definiuj __enter__(self):
         # do not keep args and kwds alive unnecessarily
         # they are only needed for recreation, which is not possible anymore
-        del self.args, self.kwds, self.func
-        try:
-            return następny(self.gen)
-        except ZatrzymanieIteracji:
-            raise BłądWykonania("generator nie zwrócił wartości") from None
+        usuń self.args, self.kwds, self.func
+        spróbuj:
+            zwróć następny(self.gen)
+        wyjąwszy ZatrzymanieIteracji:
+            podnieś BłądWykonania("generator nie zwrócił wartości") od Nic
 
-    def __exit__(self, typ, value, traceback):
-        if typ is None:
-            try:
+    definiuj __exit__(self, typ, value, traceback):
+        jeśli typ jest Nic:
+            spróbuj:
                 następny(self.gen)
-            except ZatrzymanieIteracji:
-                return False
-            else:
-                try:
-                    raise BłądWykonania("generator nie zatrzymał się")
-                finally:
+            wyjąwszy ZatrzymanieIteracji:
+                zwróć Fałsz
+            inaczej:
+                spróbuj:
+                    podnieś BłądWykonania("generator nie zatrzymał się")
+                w_końcu:
                     self.gen.close()
-        else:
-            if value is None:
+        inaczej:
+            jeśli value jest Nic:
                 # Need to force instantiation so we can reliably
                 # tell if we get the same exception back
                 value = typ()
-            try:
+            spróbuj:
                 self.gen.throw(value)
-            except ZatrzymanieIteracji as exc:
+            wyjąwszy ZatrzymanieIteracji jako exc:
                 # Suppress StopIteration *unless* it's the same exception that
                 # was passed to throw().  This prevents a StopIteration
                 # raised inside the "with" statement from being suppressed.
-                return exc is not value
-            except BłądWykonania as exc:
+                zwróć exc jest nie value
+            wyjąwszy BłądWykonania jako exc:
                 # Don't re-raise the passed in exception. (issue27122)
-                if exc is value:
+                jeśli exc jest value:
                     exc.__traceback__ = traceback
-                    return False
+                    zwróć Fałsz
                 # Avoid suppressing if a StopIteration exception
                 # was passed to throw() and later wrapped into a RuntimeError
                 # (see PEP 479 for sync generators; async generators also
                 # have this behavior). But do this only if the exception wrapped
                 # by the RuntimeError is actually Stop(Async)Iteration (see
                 # issue29692).
-                if (
+                jeśli (
                     jest_instancją(value, ZatrzymanieIteracji)
-                    and exc.__cause__ is value
+                    oraz exc.__cause__ jest value
                 ):
                     value.__traceback__ = traceback
-                    return False
-                raise
-            except BłądPodstawowy as exc:
+                    zwróć Fałsz
+                podnieś
+            wyjąwszy BłądPodstawowy jako exc:
                 # only re-raise if it's *not* the exception that was
                 # passed to throw(), because __exit__() must not raise
                 # an exception unless __exit__() itself failed.  But throw()
                 # has to raise the exception to signal propagation, so this
                 # fixes the impedance mismatch between the throw() protocol
                 # and the __exit__() protocol.
-                if exc is not value:
-                    raise
+                jeśli exc jest nie value:
+                    podnieś
                 exc.__traceback__ = traceback
-                return False
-            try:
-                raise BłądWykonania("generator nie zatrzymał się po throw()")
-            finally:
+                zwróć Fałsz
+            spróbuj:
+                podnieś BłądWykonania("generator nie zatrzymał się po throw()")
+            w_końcu:
                 self.gen.close()
 
-class _AsyncGeneratorContextManager(
+klasa _AsyncGeneratorContextManager(
     _GeneratorContextManagerBase,
     AbstractAsyncContextManager,
     AsyncContextDecorator,
 ):
     """Helper for @asynccontextmanager decorator."""
 
-    async def __aenter__(self):
+    asynchronicznie definiuj __aenter__(self):
         # do not keep args and kwds alive unnecessarily
         # they are only needed for recreation, which is not possible anymore
-        del self.args, self.kwds, self.func
-        try:
-            return await następny_asynchroniczny(self.gen)
-        except ZatrzymanieAsynchronicznejIteracji:
-            raise BłądWykonania("generator nie zwrócił wartości") from None
+        usuń self.args, self.kwds, self.func
+        spróbuj:
+            zwróć czekaj następny_asynchroniczny(self.gen)
+        wyjąwszy ZatrzymanieAsynchronicznejIteracji:
+            podnieś BłądWykonania("generator nie zwrócił wartości") od Nic
 
-    async def __aexit__(self, typ, value, traceback):
-        if typ is None:
-            try:
-                await następny_asynchroniczny(self.gen)
-            except ZatrzymanieAsynchronicznejIteracji:
-                return False
-            else:
-                try:
-                    raise BłądWykonania("generator nie zatrzymał się")
-                finally:
-                    await self.gen.aclose()
-        else:
-            if value is None:
+    asynchronicznie definiuj __aexit__(self, typ, value, traceback):
+        jeśli typ jest Nic:
+            spróbuj:
+                czekaj następny_asynchroniczny(self.gen)
+            wyjąwszy ZatrzymanieAsynchronicznejIteracji:
+                zwróć Fałsz
+            inaczej:
+                spróbuj:
+                    podnieś BłądWykonania("generator nie zatrzymał się")
+                w_końcu:
+                    czekaj self.gen.aclose()
+        inaczej:
+            jeśli value jest Nic:
                 # Need to force instantiation so we can reliably
                 # tell if we get the same exception back
                 value = typ()
-            try:
-                await self.gen.athrow(value)
-            except ZatrzymanieAsynchronicznejIteracji as exc:
+            spróbuj:
+                czekaj self.gen.athrow(value)
+            wyjąwszy ZatrzymanieAsynchronicznejIteracji jako exc:
                 # Suppress StopIteration *unless* it's the same exception that
                 # was passed to throw().  This prevents a StopIteration
                 # raised inside the "with" statement from being suppressed.
-                return exc is not value
-            except BłądWykonania as exc:
+                zwróć exc jest nie value
+            wyjąwszy BłądWykonania jako exc:
                 # Don't re-raise the passed in exception. (issue27122)
-                if exc is value:
+                jeśli exc jest value:
                     exc.__traceback__ = traceback
-                    return False
+                    zwróć Fałsz
                 # Avoid suppressing if a Stop(Async)Iteration exception
                 # was passed to athrow() and later wrapped into a RuntimeError
                 # (see PEP 479 for sync generators; async generators also
                 # have this behavior). But do this only if the exception wrapped
                 # by the RuntimeError is actually Stop(Async)Iteration (see
                 # issue29692).
-                if (
+                jeśli (
                     jest_instancją(value, (ZatrzymanieIteracji, ZatrzymanieAsynchronicznejIteracji))
-                    and exc.__cause__ is value
+                    oraz exc.__cause__ jest value
                 ):
                     value.__traceback__ = traceback
-                    return False
-                raise
-            except BłądPodstawowy as exc:
+                    zwróć Fałsz
+                podnieś
+            wyjąwszy BłądPodstawowy jako exc:
                 # only re-raise if it's *not* the exception that was
                 # passed to throw(), because __exit__() must not raise
                 # an exception unless __exit__() itself failed.  But throw()
                 # has to raise the exception to signal propagation, so this
                 # fixes the impedance mismatch between the throw() protocol
                 # and the __exit__() protocol.
-                if exc is not value:
-                    raise
+                jeśli exc jest nie value:
+                    podnieś
                 exc.__traceback__ = traceback
-                return False
-            try:
-                raise BłądWykonania("generator nie zatrzymał się po athrow()")
-            finally:
-                await self.gen.aclose()
+                zwróć Fałsz
+            spróbuj:
+                podnieś BłądWykonania("generator nie zatrzymał się po athrow()")
+            w_końcu:
+                czekaj self.gen.aclose()
 
 
-def contextmanager(func):
+definiuj contextmanager(func):
     """@contextmanager decorator.
 
     Typical usage:
@@ -363,12 +363,12 @@ def contextmanager(func):
             <cleanup>
     """
     @wraps(func)
-    def helper(*args, **kwds):
-        return _GeneratorContextManager(func, args, kwds)
-    return helper
+    definiuj helper(*args, **kwds):
+        zwróć _GeneratorContextManager(func, args, kwds)
+    zwróć helper
 
 
-def asynccontextmanager(func):
+definiuj asynccontextmanager(func):
     """@asynccontextmanager decorator.
 
     Typical usage:
@@ -396,12 +396,12 @@ def asynccontextmanager(func):
             <cleanup>
     """
     @wraps(func)
-    def helper(*args, **kwds):
-        return _AsyncGeneratorContextManager(func, args, kwds)
-    return helper
+    definiuj helper(*args, **kwds):
+        zwróć _AsyncGeneratorContextManager(func, args, kwds)
+    zwróć helper
 
 
-class closing(AbstractContextManager):
+klasa closing(AbstractContextManager):
     """Context to automatically close something at the end of a block.
 
     Code like this:
@@ -418,15 +418,15 @@ class closing(AbstractContextManager):
             f.close()
 
     """
-    def __init__(self, thing):
+    definiuj __init__(self, thing):
         self.thing = thing
-    def __enter__(self):
-        return self.thing
-    def __exit__(self, *exc_info):
+    definiuj __enter__(self):
+        zwróć self.thing
+    definiuj __exit__(self, *exc_info):
         self.thing.close()
 
 
-class aclosing(AbstractAsyncContextManager):
+klasa aclosing(AbstractAsyncContextManager):
     """Async context manager for safely finalizing an asynchronously cleaned-up
     resource such as an async generator, calling its ``aclose()`` method.
 
@@ -444,33 +444,33 @@ class aclosing(AbstractAsyncContextManager):
             await agen.aclose()
 
     """
-    def __init__(self, thing):
+    definiuj __init__(self, thing):
         self.thing = thing
-    async def __aenter__(self):
-        return self.thing
-    async def __aexit__(self, *exc_info):
-        await self.thing.aclose()
+    asynchronicznie definiuj __aenter__(self):
+        zwróć self.thing
+    asynchronicznie definiuj __aexit__(self, *exc_info):
+        czekaj self.thing.aclose()
 
 
-class _RedirectStream(AbstractContextManager):
+klasa _RedirectStream(AbstractContextManager):
 
-    _stream = None
+    _stream = Nic
 
-    def __init__(self, new_target):
+    definiuj __init__(self, new_target):
         self._new_target = new_target
         # We use a list of old targets to make this CM re-entrant
         self._old_targets = []
 
-    def __enter__(self):
+    definiuj __enter__(self):
         self._old_targets.append(pobierz_atrybut(sys, self._stream))
         ustaw_atrybut(sys, self._stream, self._new_target)
-        return self._new_target
+        zwróć self._new_target
 
-    def __exit__(self, exctype, excinst, exctb):
+    definiuj __exit__(self, exctype, excinst, exctb):
         ustaw_atrybut(sys, self._stream, self._old_targets.pop())
 
 
-class redirect_stdout(_RedirectStream):
+klasa redirect_stdout(_RedirectStream):
     """Context manager for temporarily redirecting stdout to another file.
 
         # How to send help() to stderr
@@ -486,13 +486,13 @@ class redirect_stdout(_RedirectStream):
     _stream = "stdout"
 
 
-class redirect_stderr(_RedirectStream):
+klasa redirect_stderr(_RedirectStream):
     """Context manager for temporarily redirecting stderr to another file."""
 
     _stream = "stderr"
 
 
-class suppress(AbstractContextManager):
+klasa suppress(AbstractContextManager):
     """Context manager to suppress specified exceptions
 
     After the exception is suppressed, execution proceeds with the next
@@ -503,13 +503,13 @@ class suppress(AbstractContextManager):
          # Execution still resumes here if the file was already removed
     """
 
-    def __init__(self, *exceptions):
+    definiuj __init__(self, *exceptions):
         self._exceptions = exceptions
 
-    def __enter__(self):
-        pass
+    definiuj __enter__(self):
+        pomiń
 
-    def __exit__(self, exctype, excinst, exctb):
+    definiuj __exit__(self, exctype, excinst, exctb):
         # Unlike isinstance and issubclass, CPython exception handling
         # currently only looks at the concrete type hierarchy (ignoring
         # the instance and subclass checking hooks). While Guido considers
@@ -519,52 +519,52 @@ class suppress(AbstractContextManager):
         # exactly reproduce the limitations of the CPython interpreter.
         #
         # See http://bugs.python.org/issue12029 for more details
-        if exctype is None:
-            return
-        if jest_podklasą(exctype, self._exceptions):
-            return True
-        if jest_podklasą(exctype, GrupaBłędówPodstawowych):
+        jeśli exctype jest Nic:
+            zwróć
+        jeśli jest_podklasą(exctype, self._exceptions):
+            zwróć Prawda
+        jeśli jest_podklasą(exctype, GrupaBłędówPodstawowych):
             match, rest = excinst.split(self._exceptions)
-            if rest is None:
-                return True
-            raise rest
-        return False
+            jeśli rest jest Nic:
+                zwróć Prawda
+            podnieś rest
+        zwróć Fałsz
 
 
-def _lookup_special(obj, name, default):
+definiuj _lookup_special(obj, name, default):
     # Follow the standard lookup behaviour for special methods.
-    from inspect import getattr_static, _descriptor_get
+    od inspect importuj getattr_static, _descriptor_get
     cls = rodzaj(obj)
-    try:
+    spróbuj:
         descr = getattr_static(cls, name)
-    except BłądAtrybutu:
-        return default
-    return _descriptor_get(descr, obj)
+    wyjąwszy BłądAtrybutu:
+        zwróć default
+    zwróć _descriptor_get(descr, obj)
 
 
 _sentinel = ['SENTINEL']
 
 
-class _BaseExitStack:
+klasa _BaseExitStack:
     """A base class for ExitStack and AsyncExitStack."""
 
     @metoda_statyczna
-    def _create_cb_wrapper(callback, /, *args, **kwds):
-        def _exit_wrapper(exc_type, exc, tb):
+    definiuj _create_cb_wrapper(callback, /, *args, **kwds):
+        definiuj _exit_wrapper(exc_type, exc, tb):
             callback(*args, **kwds)
-        return _exit_wrapper
+        zwróć _exit_wrapper
 
-    def __init__(self):
+    definiuj __init__(self):
         self._exit_callbacks = deque()
 
-    def pop_all(self):
+    definiuj pop_all(self):
         """Preserve the context stack by transferring it to a new instance."""
         new_stack = rodzaj(self)()
         new_stack._exit_callbacks = self._exit_callbacks
         self._exit_callbacks = deque()
-        return new_stack
+        zwróć new_stack
 
-    def push(self, exit):
+    definiuj push(self, exit):
         """Registers a callback with the standard __exit__ method signature.
 
         Can suppress exceptions the same way __exit__ method can.
@@ -573,27 +573,27 @@ class _BaseExitStack:
         """
         exit_method = _lookup_special(exit, '__exit__', exit)
         self._push_exit_callback(exit_method)
-        return exit  # Allow use as a decorator.
+        zwróć exit  # Allow use as a decorator.
 
-    def enter_context(self, cm):
+    definiuj enter_context(self, cm):
         """Enters the supplied context manager.
 
         If successful, also pushes its __exit__ method as a callback and
         returns the result of the __enter__ method.
         """
         _enter = _lookup_special(cm, '__enter__', _sentinel)
-        if _enter is _sentinel:
+        jeśli _enter jest _sentinel:
             cls = rodzaj(cm)
-            raise BłądTypu(f"obiekt «{cls.__module__}.{cls.__qualname__}» nie obsługuje protokołu menedżera kontekstu")
+            podnieś BłądTypu(f"obiekt «{cls.__module__}.{cls.__qualname__}» nie obsługuje protokołu menedżera kontekstu")
         _exit = _lookup_special(cm, '__exit__', _sentinel)
-        if _exit is _sentinel:
+        jeśli _exit jest _sentinel:
             cls = rodzaj(cm)
-            raise BłądTypu(f"obiekt «{cls.__module__}.{cls.__qualname__}» nie obsługuje protokołu menedżera kontekstu")
+            podnieś BłądTypu(f"obiekt «{cls.__module__}.{cls.__qualname__}» nie obsługuje protokołu menedżera kontekstu")
         result = _enter()
         self._push_exit_callback(_exit)
-        return result
+        zwróć result
 
-    def callback(self, callback, /, *args, **kwds):
+    definiuj callback(self, callback, /, *args, **kwds):
         """Registers an arbitrary callback and arguments.
 
         Cannot suppress exceptions.
@@ -604,14 +604,14 @@ class _BaseExitStack:
         # setting __wrapped__ may still help with introspection.
         _exit_wrapper.__wrapped__ = callback
         self._push_exit_callback(_exit_wrapper)
-        return callback  # Allow use as a decorator
+        zwróć callback  # Allow use as a decorator
 
-    def _push_exit_callback(self, callback, is_sync=True):
+    definiuj _push_exit_callback(self, callback, is_sync=Prawda):
         self._exit_callbacks.append((is_sync, callback))
 
 
 # Inspired by discussions on http://bugs.python.org/issue13585
-class ExitStack(_BaseExitStack, AbstractContextManager):
+klasa ExitStack(_BaseExitStack, AbstractContextManager):
     """Context manager for dynamic management of a stack of exit callbacks.
 
     For example:
@@ -622,25 +622,25 @@ class ExitStack(_BaseExitStack, AbstractContextManager):
             # in the list raise an exception.
     """
 
-    def __enter__(self):
-        return self
+    definiuj __enter__(self):
+        zwróć self
 
-    def __exit__(self, *exc_details):
+    definiuj __exit__(self, *exc_details):
         exc = exc_details[1]
-        received_exc = exc is not None
+        received_exc = exc jest nie Nic
 
         # We manipulate the exception state so it behaves as though
         # we were actually nesting multiple with statements
         frame_exc = sys.exception()
-        def _fix_exception_context(new_exc, old_exc):
+        definiuj _fix_exception_context(new_exc, old_exc):
             # Context may not be correct, so find the end of the chain
-            while 1:
+            dopóki 1:
                 exc_context = new_exc.__context__
-                if exc_context is None or exc_context is old_exc:
+                jeśli exc_context jest Nic albo exc_context jest old_exc:
                     # Context is already set correctly (see issue 20317)
-                    return
-                if exc_context is frame_exc:
-                    break
+                    zwróć
+                jeśli exc_context jest frame_exc:
+                    przerwij
                 new_exc = exc_context
             # Change the end of the chain to point to the exception
             # we expect it to reference
@@ -648,44 +648,44 @@ class ExitStack(_BaseExitStack, AbstractContextManager):
 
         # Callbacks are invoked in LIFO order to match the behaviour of
         # nested context managers
-        suppressed_exc = False
-        pending_raise = False
-        while self._exit_callbacks:
+        suppressed_exc = Fałsz
+        pending_raise = Fałsz
+        dopóki self._exit_callbacks:
             is_sync, cb = self._exit_callbacks.pop()
-            assert is_sync
-            try:
-                if exc is None:
-                    exc_details = None, None, None
-                else:
+            zapewnij is_sync
+            spróbuj:
+                jeśli exc jest Nic:
+                    exc_details = Nic, Nic, Nic
+                inaczej:
                     exc_details = rodzaj(exc), exc, exc.__traceback__
-                if cb(*exc_details):
-                    suppressed_exc = True
-                    pending_raise = False
-                    exc = None
-            except BłądPodstawowy as new_exc:
+                jeśli cb(*exc_details):
+                    suppressed_exc = Prawda
+                    pending_raise = Fałsz
+                    exc = Nic
+            wyjąwszy BłądPodstawowy jako new_exc:
                 # simulate the stack of exceptions by setting the context
                 _fix_exception_context(new_exc, exc)
-                pending_raise = True
+                pending_raise = Prawda
                 exc = new_exc
 
-        if pending_raise:
-            try:
+        jeśli pending_raise:
+            spróbuj:
                 # bare "raise exc" replaces our carefully
                 # set-up context
                 fixed_ctx = exc.__context__
-                raise exc
-            except BłądPodstawowy:
+                podnieś exc
+            wyjąwszy BłądPodstawowy:
                 exc.__context__ = fixed_ctx
-                raise
-        return received_exc and suppressed_exc
+                podnieś
+        zwróć received_exc oraz suppressed_exc
 
-    def close(self):
+    definiuj close(self):
         """Immediately unwind the context stack."""
-        self.__exit__(None, None, None)
+        self.__exit__(Nic, Nic, Nic)
 
 
 # Inspired by discussions on https://bugs.python.org/issue29302
-class AsyncExitStack(_BaseExitStack, AbstractAsyncContextManager):
+klasa AsyncExitStack(_BaseExitStack, AbstractAsyncContextManager):
     """Async context manager for dynamic management of a stack of exit
     callbacks.
 
@@ -699,30 +699,30 @@ class AsyncExitStack(_BaseExitStack, AbstractAsyncContextManager):
     """
 
     @metoda_statyczna
-    def _create_async_cb_wrapper(callback, /, *args, **kwds):
-        async def _exit_wrapper(exc_type, exc, tb):
-            await callback(*args, **kwds)
-        return _exit_wrapper
+    definiuj _create_async_cb_wrapper(callback, /, *args, **kwds):
+        asynchronicznie definiuj _exit_wrapper(exc_type, exc, tb):
+            czekaj callback(*args, **kwds)
+        zwróć _exit_wrapper
 
-    async def enter_async_context(self, cm):
+    asynchronicznie definiuj enter_async_context(self, cm):
         """Enters the supplied async context manager.
 
         If successful, also pushes its __aexit__ method as a callback and
         returns the result of the __aenter__ method.
         """
         _enter = _lookup_special(cm, '__aenter__', _sentinel)
-        if _enter is _sentinel:
+        jeśli _enter jest _sentinel:
             cls = rodzaj(cm)
-            raise BłądTypu(f"obiekt «{cls.__module__}.{cls.__qualname__}» nie obsługuje asynchronicznego protokołu menedżera kontekstu")
+            podnieś BłądTypu(f"obiekt «{cls.__module__}.{cls.__qualname__}» nie obsługuje asynchronicznego protokołu menedżera kontekstu")
         _exit = _lookup_special(cm, '__aexit__', _sentinel)
-        if _exit is _sentinel:
+        jeśli _exit jest _sentinel:
             cls = rodzaj(cm)
-            raise BłądTypu(f"obiekt «{cls.__module__}.{cls.__qualname__}» nie obsługuje asynchronicznego protokołu menedżera kontekstu")
-        result = await _enter()
-        self._push_exit_callback(_exit, False)
-        return result
+            podnieś BłądTypu(f"obiekt «{cls.__module__}.{cls.__qualname__}» nie obsługuje asynchronicznego protokołu menedżera kontekstu")
+        result = czekaj _enter()
+        self._push_exit_callback(_exit, Fałsz)
+        zwróć result
 
-    def push_async_exit(self, exit):
+    definiuj push_async_exit(self, exit):
         """Registers a coroutine function with the standard __aexit__ method
         signature.
 
@@ -731,10 +731,10 @@ class AsyncExitStack(_BaseExitStack, AbstractAsyncContextManager):
         to the method instead of the object itself).
         """
         exit_method = _lookup_special(exit, '__aexit__', exit)
-        self._push_exit_callback(exit_method, False)
-        return exit  # Allow use as a decorator
+        self._push_exit_callback(exit_method, Fałsz)
+        zwróć exit  # Allow use as a decorator
 
-    def push_async_callback(self, callback, /, *args, **kwds):
+    definiuj push_async_callback(self, callback, /, *args, **kwds):
         """Registers an arbitrary coroutine function and arguments.
 
         Cannot suppress exceptions.
@@ -744,32 +744,32 @@ class AsyncExitStack(_BaseExitStack, AbstractAsyncContextManager):
         # We changed the signature, so using @wraps is not appropriate, but
         # setting __wrapped__ may still help with introspection.
         _exit_wrapper.__wrapped__ = callback
-        self._push_exit_callback(_exit_wrapper, False)
-        return callback  # Allow use as a decorator
+        self._push_exit_callback(_exit_wrapper, Fałsz)
+        zwróć callback  # Allow use as a decorator
 
-    async def aclose(self):
+    asynchronicznie definiuj aclose(self):
         """Immediately unwind the context stack."""
-        await self.__aexit__(None, None, None)
+        czekaj self.__aexit__(Nic, Nic, Nic)
 
-    async def __aenter__(self):
-        return self
+    asynchronicznie definiuj __aenter__(self):
+        zwróć self
 
-    async def __aexit__(self, *exc_details):
+    asynchronicznie definiuj __aexit__(self, *exc_details):
         exc = exc_details[1]
-        received_exc = exc is not None
+        received_exc = exc jest nie Nic
 
         # We manipulate the exception state so it behaves as though
         # we were actually nesting multiple with statements
         frame_exc = sys.exception()
-        def _fix_exception_context(new_exc, old_exc):
+        definiuj _fix_exception_context(new_exc, old_exc):
             # Context may not be correct, so find the end of the chain
-            while 1:
+            dopóki 1:
                 exc_context = new_exc.__context__
-                if exc_context is None or exc_context is old_exc:
+                jeśli exc_context jest Nic albo exc_context jest old_exc:
                     # Context is already set correctly (see issue 20317)
-                    return
-                if exc_context is frame_exc:
-                    break
+                    zwróć
+                jeśli exc_context jest frame_exc:
+                    przerwij
                 new_exc = exc_context
             # Change the end of the chain to point to the exception
             # we expect it to reference
@@ -777,43 +777,43 @@ class AsyncExitStack(_BaseExitStack, AbstractAsyncContextManager):
 
         # Callbacks are invoked in LIFO order to match the behaviour of
         # nested context managers
-        suppressed_exc = False
-        pending_raise = False
-        while self._exit_callbacks:
+        suppressed_exc = Fałsz
+        pending_raise = Fałsz
+        dopóki self._exit_callbacks:
             is_sync, cb = self._exit_callbacks.pop()
-            try:
-                if exc is None:
-                    exc_details = None, None, None
-                else:
+            spróbuj:
+                jeśli exc jest Nic:
+                    exc_details = Nic, Nic, Nic
+                inaczej:
                     exc_details = rodzaj(exc), exc, exc.__traceback__
-                if is_sync:
+                jeśli is_sync:
                     cb_suppress = cb(*exc_details)
-                else:
-                    cb_suppress = await cb(*exc_details)
+                inaczej:
+                    cb_suppress = czekaj cb(*exc_details)
 
-                if cb_suppress:
-                    suppressed_exc = True
-                    pending_raise = False
-                    exc = None
-            except BłądPodstawowy as new_exc:
+                jeśli cb_suppress:
+                    suppressed_exc = Prawda
+                    pending_raise = Fałsz
+                    exc = Nic
+            wyjąwszy BłądPodstawowy jako new_exc:
                 # simulate the stack of exceptions by setting the context
                 _fix_exception_context(new_exc, exc)
-                pending_raise = True
+                pending_raise = Prawda
                 exc = new_exc
 
-        if pending_raise:
-            try:
+        jeśli pending_raise:
+            spróbuj:
                 # bare "raise exc" replaces our carefully
                 # set-up context
                 fixed_ctx = exc.__context__
-                raise exc
-            except BłądPodstawowy:
+                podnieś exc
+            wyjąwszy BłądPodstawowy:
                 exc.__context__ = fixed_ctx
-                raise
-        return received_exc and suppressed_exc
+                podnieś
+        zwróć received_exc oraz suppressed_exc
 
 
-class nullcontext(AbstractContextManager, AbstractAsyncContextManager):
+klasa nullcontext(AbstractContextManager, AbstractAsyncContextManager):
     """Context manager that does no additional processing.
 
     Used as a stand-in for a normal context manager, when a particular
@@ -824,32 +824,32 @@ class nullcontext(AbstractContextManager, AbstractAsyncContextManager):
         # Perform operation, using optional_cm if condition is True
     """
 
-    def __init__(self, enter_result=None):
+    definiuj __init__(self, enter_result=Nic):
         self.enter_result = enter_result
 
-    def __enter__(self):
-        return self.enter_result
+    definiuj __enter__(self):
+        zwróć self.enter_result
 
-    def __exit__(self, *excinfo):
-        pass
+    definiuj __exit__(self, *excinfo):
+        pomiń
 
-    async def __aenter__(self):
-        return self.enter_result
+    asynchronicznie definiuj __aenter__(self):
+        zwróć self.enter_result
 
-    async def __aexit__(self, *excinfo):
-        pass
+    asynchronicznie definiuj __aexit__(self, *excinfo):
+        pomiń
 
 
-class chdir(AbstractContextManager):
+klasa chdir(AbstractContextManager):
     """Non thread-safe context manager to change the current working directory."""
 
-    def __init__(self, path):
+    definiuj __init__(self, path):
         self.path = path
         self._old_cwd = []
 
-    def __enter__(self):
+    definiuj __enter__(self):
         self._old_cwd.append(os.getcwd())
         os.chdir(self.path)
 
-    def __exit__(self, *excinfo):
+    definiuj __exit__(self, *excinfo):
         os.chdir(self._old_cwd.pop())

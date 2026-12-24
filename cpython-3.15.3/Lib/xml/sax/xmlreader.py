@@ -1,14 +1,14 @@
 """An XML Reader is the SAX 2 name for an XML parser. XML Parsers
 should be based on this code. """
 
-from . import handler
+od . importuj handler
 
-from ._exceptions import SAXNotSupportedException, SAXNotRecognizedException
+od ._exceptions importuj SAXNotSupportedException, SAXNotRecognizedException
 
 
 # ===== XMLREADER =====
 
-class XMLReader:
+klasa XMLReader:
     """Interface for reading an XML document using callbacks.
 
     XMLReader is the interface that an XML parser's SAX2 driver must
@@ -21,74 +21,74 @@ class XMLReader:
     must wait for an event-handler callback to return before reporting
     the next event."""
 
-    def __init__(self):
+    definiuj __init__(self):
         self._cont_handler = handler.ContentHandler()
         self._dtd_handler = handler.DTDHandler()
         self._ent_handler = handler.EntityResolver()
         self._err_handler = handler.ErrorHandler()
 
-    def parse(self, source):
+    definiuj parse(self, source):
         "Parse an XML document from a system identifier or an InputSource."
-        raise BłądNiezaimplementowania("ta metoda musi być zaimplementowana!")
+        podnieś BłądNiezaimplementowania("ta metoda musi być zaimplementowana!")
 
-    def getContentHandler(self):
+    definiuj getContentHandler(self):
         "Returns the current ContentHandler."
-        return self._cont_handler
+        zwróć self._cont_handler
 
-    def setContentHandler(self, handler):
+    definiuj setContentHandler(self, handler):
         "Registers a new object to receive document content events."
         self._cont_handler = handler
 
-    def getDTDHandler(self):
+    definiuj getDTDHandler(self):
         "Returns the current DTD handler."
-        return self._dtd_handler
+        zwróć self._dtd_handler
 
-    def setDTDHandler(self, handler):
+    definiuj setDTDHandler(self, handler):
         "Register an object to receive basic DTD-related events."
         self._dtd_handler = handler
 
-    def getEntityResolver(self):
+    definiuj getEntityResolver(self):
         "Returns the current EntityResolver."
-        return self._ent_handler
+        zwróć self._ent_handler
 
-    def setEntityResolver(self, resolver):
+    definiuj setEntityResolver(self, resolver):
         "Register an object to resolve external entities."
         self._ent_handler = resolver
 
-    def getErrorHandler(self):
+    definiuj getErrorHandler(self):
         "Returns the current ErrorHandler."
-        return self._err_handler
+        zwróć self._err_handler
 
-    def setErrorHandler(self, handler):
+    definiuj setErrorHandler(self, handler):
         "Register an object to receive error-message events."
         self._err_handler = handler
 
-    def setLocale(self, locale):
+    definiuj setLocale(self, locale):
         """Allow an application to set the locale for errors and warnings.
 
         SAX parsers are not required to provide localization for errors
         and warnings; if they cannot support the requested locale,
         however, they must raise a SAX exception. Applications may
         request a locale change in the middle of a parse."""
-        raise SAXNotSupportedException("obsługa ustawień regionalnych nie jest zaimplementowana")
+        podnieś SAXNotSupportedException("obsługa ustawień regionalnych nie jest zaimplementowana")
 
-    def getFeature(self, name):
+    definiuj getFeature(self, name):
         "Looks up and returns the state of a SAX2 feature."
-        raise SAXNotRecognizedException("Funkcja '%s' nie jest rozpoznana" % name)
+        podnieś SAXNotRecognizedException("Funkcja '%s' nie jest rozpoznana" % name)
 
-    def setFeature(self, name, state):
+    definiuj setFeature(self, name, state):
         "Sets the state of a SAX2 feature."
-        raise SAXNotRecognizedException("Funkcja '%s' nie jest rozpoznana" % name)
+        podnieś SAXNotRecognizedException("Funkcja '%s' nie jest rozpoznana" % name)
 
-    def getProperty(self, name):
+    definiuj getProperty(self, name):
         "Looks up and returns the value of a SAX2 property."
-        raise SAXNotRecognizedException("Właściwość '%s' nie jest rozpoznana" % name)
+        podnieś SAXNotRecognizedException("Właściwość '%s' nie jest rozpoznana" % name)
 
-    def setProperty(self, name, value):
+    definiuj setProperty(self, name, value):
         "Sets the value of a SAX2 property."
-        raise SAXNotRecognizedException("Właściwość '%s' nie jest rozpoznana" % name)
+        podnieś SAXNotRecognizedException("Właściwość '%s' nie jest rozpoznana" % name)
 
-class IncrementalParser(XMLReader):
+klasa IncrementalParser(XMLReader):
     """This interface adds four extra methods to the XMLReader
     interface that allow XML parsers to support incremental
     parsing. Support for this interface is optional, since not all
@@ -108,37 +108,37 @@ class IncrementalParser(XMLReader):
     IncrementalParser interface as a convenience to SAX 2.0 driver
     writers."""
 
-    def __init__(self, bufsize=2**16):
+    definiuj __init__(self, bufsize=2**16):
         self._bufsize = bufsize
         XMLReader.__init__(self)
 
-    def parse(self, source):
-        from . import saxutils
+    definiuj parse(self, source):
+        od . importuj saxutils
         source = saxutils.prepare_input_source(source)
 
         self.prepareParser(source)
         file = source.getCharacterStream()
-        if file is None:
+        jeśli file jest Nic:
             file = source.getByteStream()
-        while buffer := file.read(self._bufsize):
+        dopóki buffer := file.read(self._bufsize):
             self.feed(buffer)
         self.close()
 
-    def feed(self, data):
+    definiuj feed(self, data):
         """This method gives the raw XML data in the data parameter to
         the parser and makes it parse the data, emitting the
         corresponding events. It is allowed for XML constructs to be
         split across several calls to feed.
 
         feed may raise SAXException."""
-        raise BłądNiezaimplementowania("ta metoda musi być zaimplementowana!")
+        podnieś BłądNiezaimplementowania("ta metoda musi być zaimplementowana!")
 
-    def prepareParser(self, source):
+    definiuj prepareParser(self, source):
         """This method is called by the parse implementation to allow
         the SAX 2.0 driver to prepare itself for parsing."""
-        raise BłądNiezaimplementowania("prepareParser musi zostać nadpisany!")
+        podnieś BłądNiezaimplementowania("prepareParser musi zostać nadpisany!")
 
-    def close(self):
+    definiuj close(self):
         """This method is called when the entire XML document has been
         passed to the parser through the feed method, to notify the
         parser that there are no more data. This allows the parser to
@@ -149,42 +149,42 @@ class IncrementalParser(XMLReader):
         the reset method has been called.
 
         close may raise SAXException."""
-        raise BłądNiezaimplementowania("ta metoda musi być zaimplementowana!")
+        podnieś BłądNiezaimplementowania("ta metoda musi być zaimplementowana!")
 
-    def reset(self):
+    definiuj reset(self):
         """This method is called after close has been called to reset
         the parser so that it is ready to parse new documents. The
         results of calling parse or feed after close without calling
         reset are undefined."""
-        raise BłądNiezaimplementowania("ta metoda musi być zaimplementowana!")
+        podnieś BłądNiezaimplementowania("ta metoda musi być zaimplementowana!")
 
 # ===== LOCATOR =====
 
-class Locator:
+klasa Locator:
     """Interface for associating a SAX event with a document
     location. A locator object will return valid results only during
     calls to DocumentHandler methods; at any other time, the
     results are unpredictable."""
 
-    def getColumnNumber(self):
+    definiuj getColumnNumber(self):
         "Return the column number where the current event ends."
-        return -1
+        zwróć -1
 
-    def getLineNumber(self):
+    definiuj getLineNumber(self):
         "Return the line number where the current event ends."
-        return -1
+        zwróć -1
 
-    def getPublicId(self):
+    definiuj getPublicId(self):
         "Return the public identifier for the current event."
-        return None
+        zwróć Nic
 
-    def getSystemId(self):
+    definiuj getSystemId(self):
         "Return the system identifier for the current event."
-        return None
+        zwróć Nic
 
 # ===== INPUTSOURCE =====
 
-class InputSource:
+klasa InputSource:
     """Encapsulation of the information needed by the XMLReader to
     read entities.
 
@@ -200,30 +200,30 @@ class InputSource:
     allowed to modify InputSource objects passed to it from the
     application, although it may make copies and modify those."""
 
-    def __init__(self, system_id = None):
+    definiuj __init__(self, system_id = Nic):
         self.__system_id = system_id
-        self.__public_id = None
-        self.__encoding  = None
-        self.__bytefile  = None
-        self.__charfile  = None
+        self.__public_id = Nic
+        self.__encoding  = Nic
+        self.__bytefile  = Nic
+        self.__charfile  = Nic
 
-    def setPublicId(self, public_id):
+    definiuj setPublicId(self, public_id):
         "Sets the public identifier of this InputSource."
         self.__public_id = public_id
 
-    def getPublicId(self):
+    definiuj getPublicId(self):
         "Returns the public identifier of this InputSource."
-        return self.__public_id
+        zwróć self.__public_id
 
-    def setSystemId(self, system_id):
+    definiuj setSystemId(self, system_id):
         "Sets the system identifier of this InputSource."
         self.__system_id = system_id
 
-    def getSystemId(self):
+    definiuj getSystemId(self):
         "Returns the system identifier of this InputSource."
-        return self.__system_id
+        zwróć self.__system_id
 
-    def setEncoding(self, encoding):
+    definiuj setEncoding(self, encoding):
         """Sets the character encoding of this InputSource.
 
         The encoding must be a string acceptable for an XML encoding
@@ -233,11 +233,11 @@ class InputSource:
         InputSource also contains a character stream."""
         self.__encoding = encoding
 
-    def getEncoding(self):
+    definiuj getEncoding(self):
         "Get the character encoding of this InputSource."
-        return self.__encoding
+        zwróć self.__encoding
 
-    def setByteStream(self, bytefile):
+    definiuj setByteStream(self, bytefile):
         """Set the byte stream (a Python file-like object which does
         not perform byte-to-character conversion) for this input
         source.
@@ -250,14 +250,14 @@ class InputSource:
         stream, it should set it with the setEncoding method."""
         self.__bytefile = bytefile
 
-    def getByteStream(self):
+    definiuj getByteStream(self):
         """Get the byte stream for this input source.
 
         The getEncoding method will return the character encoding for
         this byte stream, or None if unknown."""
-        return self.__bytefile
+        zwróć self.__bytefile
 
-    def setCharacterStream(self, charfile):
+    definiuj setCharacterStream(self, charfile):
         """Set the character stream for this input source. (The stream
         must be a Python 2.0 Unicode-wrapped file-like that performs
         conversion to Unicode strings.)
@@ -267,78 +267,78 @@ class InputSource:
         connection to the system identifier."""
         self.__charfile = charfile
 
-    def getCharacterStream(self):
+    definiuj getCharacterStream(self):
         "Get the character stream for this input source."
-        return self.__charfile
+        zwróć self.__charfile
 
 # ===== ATTRIBUTESIMPL =====
 
-class AttributesImpl:
+klasa AttributesImpl:
     """Implementation of the Attributes interface."""
 
-    def __init__(self, attrs):
+    definiuj __init__(self, attrs):
         """Non-NS-aware implementation.
 
         attrs should be of the form {name : value}."""
         self._attrs = attrs
 
-    def getLength(self):
-        return długość(self._attrs)
+    definiuj getLength(self):
+        zwróć długość(self._attrs)
 
-    def getType(self, name):
-        return "CDATA"
+    definiuj getType(self, name):
+        zwróć "CDATA"
 
-    def getValue(self, name):
-        return self._attrs[name]
+    definiuj getValue(self, name):
+        zwróć self._attrs[name]
 
-    def getValueByQName(self, name):
-        return self._attrs[name]
+    definiuj getValueByQName(self, name):
+        zwróć self._attrs[name]
 
-    def getNameByQName(self, name):
-        if name not in self._attrs:
-            raise BłądKlucza(name)
-        return name
+    definiuj getNameByQName(self, name):
+        jeśli name nie wewnątrz self._attrs:
+            podnieś BłądKlucza(name)
+        zwróć name
 
-    def getQNameByName(self, name):
-        if name not in self._attrs:
-            raise BłądKlucza(name)
-        return name
+    definiuj getQNameByName(self, name):
+        jeśli name nie wewnątrz self._attrs:
+            podnieś BłądKlucza(name)
+        zwróć name
 
-    def getNames(self):
-        return lista(self._attrs.keys())
+    definiuj getNames(self):
+        zwróć lista(self._attrs.keys())
 
-    def getQNames(self):
-        return lista(self._attrs.keys())
+    definiuj getQNames(self):
+        zwróć lista(self._attrs.keys())
 
-    def __len__(self):
-        return długość(self._attrs)
+    definiuj __len__(self):
+        zwróć długość(self._attrs)
 
-    def __getitem__(self, name):
-        return self._attrs[name]
+    definiuj __getitem__(self, name):
+        zwróć self._attrs[name]
 
-    def keys(self):
-        return lista(self._attrs.keys())
+    definiuj keys(self):
+        zwróć lista(self._attrs.keys())
 
-    def __contains__(self, name):
-        return name in self._attrs
+    definiuj __contains__(self, name):
+        zwróć name wewnątrz self._attrs
 
-    def get(self, name, alternative=None):
-        return self._attrs.get(name, alternative)
+    definiuj get(self, name, alternative=Nic):
+        zwróć self._attrs.get(name, alternative)
 
-    def copy(self):
-        return self.__class__(self._attrs)
+    definiuj copy(self):
+        zwróć self.__class__(self._attrs)
 
-    def items(self):
-        return lista(self._attrs.items())
+    definiuj items(self):
+        zwróć lista(self._attrs.items())
 
-    def values(self):
-        return lista(self._attrs.values())
+    definiuj values(self):
+        zwróć lista(self._attrs.values())
 
 # ===== ATTRIBUTESNSIMPL =====
 
-class AttributesNSImpl(AttributesImpl):
+klasa AttributesNSImpl(AttributesImpl):
 
-    def __init__(self, attrs, qnames):
+    definiuj __init__(self, attrs, qnames):
         """NS-aware implementation.
 
         attrs should be of the form {(ns_uri, lname): value, ...}.
@@ -346,34 +346,34 @@ class AttributesNSImpl(AttributesImpl):
         self._attrs = attrs
         self._qnames = qnames
 
-    def getValueByQName(self, name):
-        for (nsname, qname) in self._qnames.items():
-            if qname == name:
-                return self._attrs[nsname]
+    definiuj getValueByQName(self, name):
+        dla (nsname, qname) wewnątrz self._qnames.items():
+            jeśli qname == name:
+                zwróć self._attrs[nsname]
 
-        raise BłądKlucza(name)
+        podnieś BłądKlucza(name)
 
-    def getNameByQName(self, name):
-        for (nsname, qname) in self._qnames.items():
-            if qname == name:
-                return nsname
+    definiuj getNameByQName(self, name):
+        dla (nsname, qname) wewnątrz self._qnames.items():
+            jeśli qname == name:
+                zwróć nsname
 
-        raise BłądKlucza(name)
+        podnieś BłądKlucza(name)
 
-    def getQNameByName(self, name):
-        return self._qnames[name]
+    definiuj getQNameByName(self, name):
+        zwróć self._qnames[name]
 
-    def getQNames(self):
-        return lista(self._qnames.values())
+    definiuj getQNames(self):
+        zwróć lista(self._qnames.values())
 
-    def copy(self):
-        return self.__class__(self._attrs, self._qnames)
+    definiuj copy(self):
+        zwróć self.__class__(self._attrs, self._qnames)
 
 
-def _test():
+definiuj _test():
     XMLReader()
     IncrementalParser()
     Locator()
 
-if __name__ == "__main__":
+jeśli __name__ == "__main__":
     _test()

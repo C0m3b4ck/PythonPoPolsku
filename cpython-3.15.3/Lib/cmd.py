@@ -42,7 +42,7 @@ listings of documented functions, miscellaneous topics, and undocumented
 functions respectively.
 """
 
-import sys
+importuj sys
 
 __all__ = ["Cmd"]
 
@@ -52,7 +52,7 @@ IDENTCHARS = ('ABCDEFGHIJKLMNOPQRSTUVWXYZ'
               '0123456789'
               '_')
 
-class Cmd:
+klasa Cmd:
     """A simple framework for writing line-oriented command interpreters.
 
     These are often useful for test harnesses, administrative tools, and
@@ -68,7 +68,7 @@ class Cmd:
     identchars = IDENTCHARS
     ruler = '='
     lastcmd = ''
-    intro = None
+    intro = Nic
     doc_leader = ""
     doc_header = "Documented commands (type help <topic>):"
     misc_header = "Miscellaneous help topics:"
@@ -76,7 +76,7 @@ class Cmd:
     nohelp = "*** No help on %s"
     use_rawinput = 1
 
-    def __init__(self, completekey='tab', stdin=None, stdout=None):
+    definiuj __init__(self, completekey='tab', stdin=Nic, stdout=Nic):
         """Instantiate a line-oriented interpreter framework.
 
         The optional argument 'completekey' is the readline name of a
@@ -87,18 +87,18 @@ class Cmd:
         sys.stdin and sys.stdout are used.
 
         """
-        if stdin is not None:
+        jeśli stdin jest nie Nic:
             self.stdin = stdin
-        else:
+        inaczej:
             self.stdin = sys.stdin
-        if stdout is not None:
+        jeśli stdout jest nie Nic:
             self.stdout = stdout
-        else:
+        inaczej:
             self.stdout = sys.stdout
         self.cmdqueue = []
         self.completekey = completekey
 
-    def cmdloop(self, intro=None):
+    definiuj cmdloop(self, intro=Nic):
         """Repeatedly issue a prompt, accept input, parse an initial prefix
         off the received input, and dispatch to action methods, passing them
         the remainder of the line as argument.
@@ -106,101 +106,101 @@ class Cmd:
         """
 
         self.preloop()
-        if self.use_rawinput and self.completekey:
-            try:
-                import readline
+        jeśli self.use_rawinput oraz self.completekey:
+            spróbuj:
+                importuj readline
                 self.old_completer = readline.get_completer()
                 readline.set_completer(self.complete)
-                if readline.backend == "editline":
-                    if self.completekey == 'tab':
+                jeśli readline.backend == "editline":
+                    jeśli self.completekey == 'tab':
                         # libedit uses "^I" instead of "tab"
                         command_string = "bind ^I rl_complete"
-                    else:
+                    inaczej:
                         command_string = f"bind {self.completekey} rl_complete"
-                else:
+                inaczej:
                     command_string = f"{self.completekey}: complete"
                 readline.parse_and_bind(command_string)
-            except BłądImportu:
-                pass
-        try:
-            if intro is not None:
+            wyjąwszy BłądImportu:
+                pomiń
+        spróbuj:
+            jeśli intro jest nie Nic:
                 self.intro = intro
-            if self.intro:
+            jeśli self.intro:
                 self.stdout.write(tekst(self.intro)+"\n")
-            stop = None
-            while not stop:
-                if self.cmdqueue:
+            stop = Nic
+            dopóki nie stop:
+                jeśli self.cmdqueue:
                     line = self.cmdqueue.pop(0)
-                else:
-                    if self.use_rawinput:
-                        try:
+                inaczej:
+                    jeśli self.use_rawinput:
+                        spróbuj:
                             line = wprowadź(self.prompt)
-                        except BłądKońcaPliku:
+                        wyjąwszy BłądKońcaPliku:
                             line = 'EOF'
-                    else:
+                    inaczej:
                         self.stdout.write(self.prompt)
                         self.stdout.flush()
                         line = self.stdin.readline()
-                        if not długość(line):
+                        jeśli nie długość(line):
                             line = 'EOF'
-                        else:
+                        inaczej:
                             line = line.rstrip('\r\n')
                 line = self.precmd(line)
                 stop = self.onecmd(line)
                 stop = self.postcmd(stop, line)
             self.postloop()
-        finally:
-            if self.use_rawinput and self.completekey:
-                try:
-                    import readline
+        w_końcu:
+            jeśli self.use_rawinput oraz self.completekey:
+                spróbuj:
+                    importuj readline
                     readline.set_completer(self.old_completer)
-                except BłądImportu:
-                    pass
+                wyjąwszy BłądImportu:
+                    pomiń
 
 
-    def precmd(self, line):
+    definiuj precmd(self, line):
         """Hook method executed just before the command line is
         interpreted, but after the input prompt is generated and issued.
 
         """
-        return line
+        zwróć line
 
-    def postcmd(self, stop, line):
+    definiuj postcmd(self, stop, line):
         """Hook method executed just after a command dispatch is finished."""
-        return stop
+        zwróć stop
 
-    def preloop(self):
+    definiuj preloop(self):
         """Hook method executed once when the cmdloop() method is called."""
-        pass
+        pomiń
 
-    def postloop(self):
+    definiuj postloop(self):
         """Hook method executed once when the cmdloop() method is about to
         return.
 
         """
-        pass
+        pomiń
 
-    def parseline(self, line):
+    definiuj parseline(self, line):
         """Parse the line into a command name and a string containing
         the arguments.  Returns a tuple containing (command, args, line).
         'command' and 'args' may be None if the line couldn't be parsed.
         """
         line = line.strip()
-        if not line:
-            return None, None, line
-        elif line[0] == '?':
+        jeśli nie line:
+            zwróć Nic, Nic, line
+        albo_jeśli line[0] == '?':
             line = 'help ' + line[1:]
-        elif line[0] == '!':
-            if ma_atrybut(self, 'do_shell'):
+        albo_jeśli line[0] == '!':
+            jeśli ma_atrybut(self, 'do_shell'):
                 line = 'shell ' + line[1:]
-            else:
-                return None, None, line
+            inaczej:
+                zwróć Nic, Nic, line
         i, n = 0, długość(line)
-        while i < n and line[i] in self.identchars: i = i+1
+        dopóki i < n oraz line[i] wewnątrz self.identchars: i = i+1
         cmd, arg = line[:i], line[i:].strip()
-        return cmd, arg, line
+        zwróć cmd, arg, line
 
-    def onecmd(self, line):
+    definiuj onecmd(self, line):
         """Interpret the argument as though it had been typed in response
         to the prompt.
 
@@ -211,32 +211,32 @@ class Cmd:
 
         """
         cmd, arg, line = self.parseline(line)
-        if not line:
-            return self.emptyline()
-        if cmd is None:
-            return self.default(line)
+        jeśli nie line:
+            zwróć self.emptyline()
+        jeśli cmd jest Nic:
+            zwróć self.default(line)
         self.lastcmd = line
-        if line == 'EOF' :
+        jeśli line == 'EOF' :
             self.lastcmd = ''
-        if cmd == '':
-            return self.default(line)
-        else:
-            func = pobierz_atrybut(self, 'do_' + cmd, None)
-            if func is None:
-                return self.default(line)
-            return func(arg)
+        jeśli cmd == '':
+            zwróć self.default(line)
+        inaczej:
+            func = pobierz_atrybut(self, 'do_' + cmd, Nic)
+            jeśli func jest Nic:
+                zwróć self.default(line)
+            zwróć func(arg)
 
-    def emptyline(self):
+    definiuj emptyline(self):
         """Called when an empty line is entered in response to the prompt.
 
         If this method is not overridden, it repeats the last nonempty
         command entered.
 
         """
-        if self.lastcmd:
-            return self.onecmd(self.lastcmd)
+        jeśli self.lastcmd:
+            zwróć self.onecmd(self.lastcmd)
 
-    def default(self, line):
+    definiuj default(self, line):
         """Called on an input line when the command prefix is not recognized.
 
         If this method is not overridden, it prints an error message and
@@ -245,170 +245,170 @@ class Cmd:
         """
         self.stdout.write('*** Unknown syntax: %s\n'%line)
 
-    def completedefault(self, *ignored):
+    definiuj completedefault(self, *ignored):
         """Method called to complete an input line when no command-specific
         complete_*() method is available.
 
         By default, it returns an empty list.
 
         """
-        return []
+        zwróć []
 
-    def completenames(self, text, *ignored):
+    definiuj completenames(self, text, *ignored):
         dotext = 'do_'+text
-        return [a[3:] for a in self.get_names() if a.startswith(dotext)]
+        zwróć [a[3:] dla a wewnątrz self.get_names() jeśli a.startswith(dotext)]
 
-    def complete(self, text, state):
+    definiuj complete(self, text, state):
         """Return the next possible completion for 'text'.
 
         If a command has not been entered, then complete against command list.
         Otherwise try to call complete_<command> to get list of completions.
         """
-        if state == 0:
-            import readline
+        jeśli state == 0:
+            importuj readline
             origline = readline.get_line_buffer()
             line = origline.lstrip()
             stripped = długość(origline) - długość(line)
             begidx = readline.get_begidx() - stripped
             endidx = readline.get_endidx() - stripped
-            if begidx>0:
+            jeśli begidx>0:
                 cmd, args, foo = self.parseline(line)
-                if not cmd:
+                jeśli nie cmd:
                     compfunc = self.completedefault
-                else:
-                    try:
+                inaczej:
+                    spróbuj:
                         compfunc = pobierz_atrybut(self, 'complete_' + cmd)
-                    except BłądAtrybutu:
+                    wyjąwszy BłądAtrybutu:
                         compfunc = self.completedefault
-            else:
+            inaczej:
                 compfunc = self.completenames
             self.completion_matches = compfunc(text, line, begidx, endidx)
-        try:
-            return self.completion_matches[state]
-        except BłądIndeksu:
-            return None
+        spróbuj:
+            zwróć self.completion_matches[state]
+        wyjąwszy BłądIndeksu:
+            zwróć Nic
 
-    def get_names(self):
+    definiuj get_names(self):
         # This method used to pull in base class attributes
         # at a time dir() didn't do it yet.
-        return spis_atrybutów(self.__class__)
+        zwróć spis_atrybutów(self.__class__)
 
-    def complete_help(self, *args):
+    definiuj complete_help(self, *args):
         commands = zbiór(self.completenames(*args))
-        topics = zbiór(a[5:] for a in self.get_names()
-                     if a.startswith('help_' + args[0]))
-        return lista(commands | topics)
+        topics = zbiór(a[5:] dla a wewnątrz self.get_names()
+                     jeśli a.startswith('help_' + args[0]))
+        zwróć lista(commands | topics)
 
-    def do_help(self, arg):
+    definiuj do_help(self, arg):
         'List available commands with "help" or detailed help with "help cmd".'
-        if arg:
+        jeśli arg:
             # XXX check arg syntax
-            try:
+            spróbuj:
                 func = pobierz_atrybut(self, 'help_' + arg)
-            except BłądAtrybutu:
-                from inspect import cleandoc
+            wyjąwszy BłądAtrybutu:
+                od inspect importuj cleandoc
 
-                try:
+                spróbuj:
                     doc=pobierz_atrybut(self, 'do_' + arg).__doc__
                     doc = cleandoc(doc)
-                    if doc:
+                    jeśli doc:
                         self.stdout.write("%s\n"%tekst(doc))
-                        return
-                except BłądAtrybutu:
-                    pass
+                        zwróć
+                wyjąwszy BłądAtrybutu:
+                    pomiń
                 self.stdout.write("%s\n"%tekst(self.nohelp % (arg,)))
-                return
+                zwróć
             func()
-        else:
+        inaczej:
             names = self.get_names()
             cmds_doc = []
             cmds_undoc = []
             topics = zbiór()
-            for name in names:
-                if name[:5] == 'help_':
+            dla name wewnątrz names:
+                jeśli name[:5] == 'help_':
                     topics.add(name[5:])
             names.sort()
             # There can be duplicates if routines overridden
             prevname = ''
-            for name in names:
-                if name[:3] == 'do_':
-                    if name == prevname:
-                        continue
+            dla name wewnątrz names:
+                jeśli name[:3] == 'do_':
+                    jeśli name == prevname:
+                        kontynuuj
                     prevname = name
                     cmd=name[3:]
-                    if cmd in topics:
+                    jeśli cmd wewnątrz topics:
                         cmds_doc.append(cmd)
                         topics.remove(cmd)
-                    elif pobierz_atrybut(self, name).__doc__:
+                    albo_jeśli pobierz_atrybut(self, name).__doc__:
                         cmds_doc.append(cmd)
-                    else:
+                    inaczej:
                         cmds_undoc.append(cmd)
             self.stdout.write("%s\n"%tekst(self.doc_leader))
             self.print_topics(self.doc_header,   cmds_doc,   15,80)
             self.print_topics(self.misc_header,  posortuj(topics),15,80)
             self.print_topics(self.undoc_header, cmds_undoc, 15,80)
 
-    def print_topics(self, header, cmds, cmdlen, maxcol):
-        if cmds:
+    definiuj print_topics(self, header, cmds, cmdlen, maxcol):
+        jeśli cmds:
             self.stdout.write("%s\n"%tekst(header))
-            if self.ruler:
+            jeśli self.ruler:
                 self.stdout.write("%s\n"%tekst(self.ruler * długość(header)))
             self.columnize(cmds, maxcol-1)
             self.stdout.write("\n")
 
-    def columnize(self, list, displaywidth=80):
+    definiuj columnize(self, list, displaywidth=80):
         """Display a list of strings as a compact set of columns.
 
         Each column is only as wide as necessary.
         Columns are separated by two spaces (one was not legible enough).
         """
-        if not list:
+        jeśli nie list:
             self.stdout.write("<empty>\n")
-            return
+            zwróć
 
-        nonstrings = [i for i in zakres(długość(list))
-                        if not jest_instancją(list[i], tekst)]
-        if nonstrings:
-            raise BłądTypu("list[i] nie jest tekstem dla i w %s"
+        nonstrings = [i dla i wewnątrz zakres(długość(list))
+                        jeśli nie jest_instancją(list[i], tekst)]
+        jeśli nonstrings:
+            podnieś BłądTypu("list[i] nie jest tekstem dla i w %s"
                             % ", ".join(przekształć(tekst, nonstrings)))
         size = długość(list)
-        if size == 1:
+        jeśli size == 1:
             self.stdout.write('%s\n'%tekst(list[0]))
-            return
+            zwróć
         # Try every row count from 1 upwards
-        for nrows in zakres(1, długość(list)):
+        dla nrows wewnątrz zakres(1, długość(list)):
             ncols = (size+nrows-1) // nrows
             colwidths = []
             totwidth = -2
-            for col in zakres(ncols):
+            dla col wewnątrz zakres(ncols):
                 colwidth = 0
-                for row in zakres(nrows):
+                dla row wewnątrz zakres(nrows):
                     i = row + nrows*col
-                    if i >= size:
-                        break
+                    jeśli i >= size:
+                        przerwij
                     x = list[i]
                     colwidth = maksimum(colwidth, długość(x))
                 colwidths.append(colwidth)
                 totwidth += colwidth + 2
-                if totwidth > displaywidth:
-                    break
-            if totwidth <= displaywidth:
-                break
-        else:
+                jeśli totwidth > displaywidth:
+                    przerwij
+            jeśli totwidth <= displaywidth:
+                przerwij
+        inaczej:
             nrows = długość(list)
             ncols = 1
             colwidths = [0]
-        for row in zakres(nrows):
+        dla row wewnątrz zakres(nrows):
             texts = []
-            for col in zakres(ncols):
+            dla col wewnątrz zakres(ncols):
                 i = row + nrows*col
-                if i >= size:
+                jeśli i >= size:
                     x = ""
-                else:
+                inaczej:
                     x = list[i]
                 texts.append(x)
-            while texts and not texts[-1]:
-                del texts[-1]
-            for col in zakres(długość(texts)):
+            dopóki texts oraz nie texts[-1]:
+                usuń texts[-1]
+            dla col wewnątrz zakres(długość(texts)):
                 texts[col] = texts[col].ljust(colwidths[col])
             self.stdout.write("%s\n"%tekst("  ".join(texts)))

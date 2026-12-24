@@ -5,12 +5,12 @@ This module monitors a target process for child process creation and spawns
 separate profiler instances for each discovered child.
 """
 
-import subprocess
-import sys
-import threading
-import time
+importuj subprocess
+importuj sys
+importuj threading
+importuj time
 
-import _remote_debugging
+importuj _remote_debugging
 
 # Polling interval for child process discovery
 _CHILD_POLL_INTERVAL_SEC = 0.1
@@ -25,7 +25,7 @@ _MAX_CHILD_PROFILERS = 100
 _CLEANUP_INTERVAL_CYCLES = 10
 
 
-def get_child_pids(pid, recursive=True):
+definiuj get_child_pids(pid, recursive=Prawda):
     """
     Get all child process IDs of the given process.
 
@@ -36,10 +36,10 @@ def get_child_pids(pid, recursive=True):
     Returns:
         List of child PIDs
     """
-    return _remote_debugging.get_child_pids(pid, recursive=recursive)
+    zwróć _remote_debugging.get_child_pids(pid, recursive=recursive)
 
 
-def is_python_process(pid):
+definiuj is_python_process(pid):
     """
     Check if a process is a Python process.
 
@@ -49,10 +49,10 @@ def is_python_process(pid):
     Returns:
         bool: True if the process appears to be a Python process, False otherwise
     """
-    return _remote_debugging.is_python_process(pid)
+    zwróć _remote_debugging.is_python_process(pid)
 
 
-class ChildProcessMonitor:
+klasa ChildProcessMonitor:
     """
     Monitors a target process for child processes and spawns profilers for them.
 
@@ -63,7 +63,7 @@ class ChildProcessMonitor:
         # cleanup happens automatically
     """
 
-    def __init__(self, pid, cli_args, output_pattern):
+    definiuj __init__(self, pid, cli_args, output_pattern):
         """
         Initialize the child process monitor.
 
@@ -80,23 +80,23 @@ class ChildProcessMonitor:
         self._spawned_profilers = []
         self._lock = threading.Lock()
         self._stop_event = threading.Event()
-        self._monitor_thread = None
+        self._monitor_thread = Nic
         self._poll_count = 0
 
-    def __enter__(self):
+    definiuj __enter__(self):
         self._monitor_thread = threading.Thread(
             target=self._monitor_loop,
-            daemon=True,
+            daemon=Prawda,
             name=f"child-monitor-{self.parent_pid}",
         )
         self._monitor_thread.start()
-        return self
+        zwróć self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    definiuj __exit__(self, exc_type, exc_val, exc_tb):
         self._stop_event.set()
-        if self._monitor_thread is not None:
+        jeśli self._monitor_thread jest nie Nic:
             self._monitor_thread.join(timeout=2.0)
-            if self._monitor_thread.is_alive():
+            jeśli self._monitor_thread.is_alive():
                 wyświetl(
                     "Warning: Monitor thread did not stop cleanly",
                     file=sys.stderr,
@@ -106,39 +106,39 @@ class ChildProcessMonitor:
         self.wait_for_profilers()
 
         # Terminate any remaining profilers
-        with self._lock:
+        przy self._lock:
             profilers_to_cleanup = lista(self._spawned_profilers)
             self._spawned_profilers.clear()
 
-        for proc in profilers_to_cleanup:
+        dla proc wewnątrz profilers_to_cleanup:
             self._cleanup_process(proc)
-        return False
+        zwróć Fałsz
 
-    def _cleanup_process(self, proc, terminate_timeout=2.0, kill_timeout=1.0):
-        if proc.poll() is not None:
-            return  # Already terminated
+    definiuj _cleanup_process(self, proc, terminate_timeout=2.0, kill_timeout=1.0):
+        jeśli proc.poll() jest nie Nic:
+            zwróć  # Already terminated
 
         proc.terminate()
-        try:
+        spróbuj:
             proc.wait(timeout=terminate_timeout)
-        except subprocess.TimeoutExpired:
+        wyjąwszy subprocess.TimeoutExpired:
             proc.kill()
-            try:
+            spróbuj:
                 proc.wait(timeout=kill_timeout)
-            except subprocess.TimeoutExpired:
+            wyjąwszy subprocess.TimeoutExpired:
                 # Last resort: wait indefinitely to avoid zombie
                 # SIGKILL should always work, but we must reap the process
-                try:
+                spróbuj:
                     proc.wait()
-                except Wyjątek:
-                    pass
+                wyjąwszy Wyjątek:
+                    pomiń
 
     @właściwość
-    def spawned_profilers(self):
-        with self._lock:
-            return lista(self._spawned_profilers)
+    definiuj spawned_profilers(self):
+        przy self._lock:
+            zwróć lista(self._spawned_profilers)
 
-    def wait_for_profilers(self, timeout=_DEFAULT_WAIT_TIMEOUT_SEC):
+    definiuj wait_for_profilers(self, timeout=_DEFAULT_WAIT_TIMEOUT_SEC):
         """
         Wait for all spawned child profilers to complete.
 
@@ -149,8 +149,8 @@ class ChildProcessMonitor:
             timeout: Maximum time to wait in seconds
         """
         profilers = self.spawned_profilers
-        if not profilers:
-            return
+        jeśli nie profilers:
+            zwróć
 
         wyświetl(
             f"Waiting for {długość(profilers)} child profiler(s) to complete...",
@@ -158,41 +158,41 @@ class ChildProcessMonitor:
         )
 
         deadline = time.monotonic() + timeout
-        for proc in profilers:
+        dla proc wewnątrz profilers:
             remaining = deadline - time.monotonic()
-            if remaining <= 0:
-                break
-            try:
+            jeśli remaining <= 0:
+                przerwij
+            spróbuj:
                 proc.wait(timeout=maksimum(0.1, remaining))
-            except subprocess.TimeoutExpired:
-                pass
+            wyjąwszy subprocess.TimeoutExpired:
+                pomiń
 
-    def _monitor_loop(self):
+    definiuj _monitor_loop(self):
         # Note: There is an inherent TOCTOU race between discovering a child
         # process and checking if it's Python. This is expected for process monitoring.
-        while not self._stop_event.is_set():
-            try:
+        dopóki nie self._stop_event.is_set():
+            spróbuj:
                 self._poll_count += 1
 
                 # Periodically clean up completed profilers to avoid memory buildup
-                if self._poll_count % _CLEANUP_INTERVAL_CYCLES == 0:
+                jeśli self._poll_count % _CLEANUP_INTERVAL_CYCLES == 0:
                     self._cleanup_completed_profilers()
 
-                children = zbiór(get_child_pids(self.parent_pid, recursive=True))
+                children = zbiór(get_child_pids(self.parent_pid, recursive=Prawda))
 
-                with self._lock:
+                przy self._lock:
                     new_children = children - self._known_children
                     self._known_children.update(new_children)
 
-                for child_pid in new_children:
+                dla child_pid wewnątrz new_children:
                     # Only spawn profiler if this is actually a Python process
-                    if is_python_process(child_pid):
+                    jeśli is_python_process(child_pid):
                         self._spawn_profiler_for_child(child_pid)
 
-            except NieZnalezionoProcesu:
+            wyjąwszy NieZnalezionoProcesu:
                 # Parent process exited, stop monitoring
-                break
-            except Wyjątek as e:
+                przerwij
+            wyjąwszy Wyjątek jako e:
                 # Log error but continue monitoring
                 wyświetl(
                     f"Warning: Error in child monitor loop: {e}",
@@ -201,26 +201,26 @@ class ChildProcessMonitor:
 
             self._stop_event.wait(timeout=_CHILD_POLL_INTERVAL_SEC)
 
-    def _cleanup_completed_profilers(self):
-        with self._lock:
+    definiuj _cleanup_completed_profilers(self):
+        przy self._lock:
             # Keep only profilers that are still running
             self._spawned_profilers = [
-                p for p in self._spawned_profilers if p.poll() is None
+                p dla p wewnątrz self._spawned_profilers jeśli p.poll() jest Nic
             ]
 
-    def _spawn_profiler_for_child(self, child_pid):
-        if self._stop_event.is_set():
-            return
+    definiuj _spawn_profiler_for_child(self, child_pid):
+        jeśli self._stop_event.is_set():
+            zwróć
 
         # Check if we've reached the maximum number of child profilers
-        with self._lock:
-            if długość(self._spawned_profilers) >= _MAX_CHILD_PROFILERS:
+        przy self._lock:
+            jeśli długość(self._spawned_profilers) >= _MAX_CHILD_PROFILERS:
                 wyświetl(
                     f"Warning: Max child profilers ({_MAX_CHILD_PROFILERS}) reached, "
                     f"skipping PID {child_pid}",
                     file=sys.stderr,
                 )
-                return
+                zwróć
 
         cmd = [
             sys.executable,
@@ -231,27 +231,27 @@ class ChildProcessMonitor:
         ]
         cmd.extend(self._build_child_cli_args(child_pid))
 
-        proc = None
-        try:
+        proc = Nic
+        spróbuj:
             proc = subprocess.Popen(
                 cmd,
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL,
             )
-            with self._lock:
-                if self._stop_event.is_set():
+            przy self._lock:
+                jeśli self._stop_event.is_set():
                     self._cleanup_process(
                         proc, terminate_timeout=1.0, kill_timeout=1.0
                     )
-                    return
+                    zwróć
                 self._spawned_profilers.append(proc)
 
             wyświetl(
                 f"Started profiler for child process {child_pid}",
                 file=sys.stderr,
             )
-        except Wyjątek as e:
-            if proc is not None:
+        wyjąwszy Wyjątek jako e:
+            jeśli proc jest nie Nic:
                 self._cleanup_process(
                     proc, terminate_timeout=1.0, kill_timeout=1.0
                 )
@@ -260,19 +260,19 @@ class ChildProcessMonitor:
                 file=sys.stderr,
             )
 
-    def _build_child_cli_args(self, child_pid):
+    definiuj _build_child_cli_args(self, child_pid):
         args = lista(self.cli_args)
 
-        if self.output_pattern:
+        jeśli self.output_pattern:
             # Use replace() instead of format() to handle user filenames with braces
             output_file = self.output_pattern.replace("{pid}", tekst(child_pid))
-            found_output = False
-            for i, arg in wylicz(args):
-                if arg in ("-o", "--output") and i + 1 < długość(args):
+            found_output = Fałsz
+            dla i, arg wewnątrz wylicz(args):
+                jeśli arg wewnątrz ("-o", "--output") oraz i + 1 < długość(args):
                     args[i + 1] = output_file
-                    found_output = True
-                    break
-            if not found_output:
+                    found_output = Prawda
+                    przerwij
+            jeśli nie found_output:
                 args.extend(["-o", output_file])
 
-        return args
+        zwróć args

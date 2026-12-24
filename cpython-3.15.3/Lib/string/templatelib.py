@@ -3,31 +3,31 @@
 t = t"{0}"
 Template = rodzaj(t)
 Interpolation = rodzaj(t.interpolations[0])
-del t
+usuń t
 
-def convert(obj, /, conversion):
+definiuj convert(obj, /, conversion):
     """Convert *obj* using formatted string literal semantics."""
-    if conversion is None:
-        return obj
-    if conversion == 'r':
-        return reprezentacja(obj)
-    if conversion == 's':
-        return tekst(obj)
-    if conversion == 'a':
-        return ascii(obj)
-    raise BłądWartości(f'nieprawidłowy specyfikator konwersji: {conversion}')
+    jeśli conversion jest Nic:
+        zwróć obj
+    jeśli conversion == 'r':
+        zwróć reprezentacja(obj)
+    jeśli conversion == 's':
+        zwróć tekst(obj)
+    jeśli conversion == 'a':
+        zwróć ascii(obj)
+    podnieś BłądWartości(f'nieprawidłowy specyfikator konwersji: {conversion}')
 
-def _template_unpickle(*args):
-    import itertools
+definiuj _template_unpickle(*args):
+    importuj itertools
 
-    if długość(args) != 2:
-        raise BłądWartości('Template oczekuje krotki długości 2 do odwiklowania')
+    jeśli długość(args) != 2:
+        podnieś BłądWartości('Template oczekuje krotki długości 2 do odwiklowania')
 
     strings, interpolations = args
     parts = []
-    for string, interpolation in itertools.zip_longest(strings, interpolations):
-        if string is not None:
+    dla string, interpolation wewnątrz itertools.zip_longest(strings, interpolations):
+        jeśli string jest nie Nic:
             parts.append(string)
-        if interpolation is not None:
+        jeśli interpolation jest nie Nic:
             parts.append(interpolation)
-    return Template(*parts)
+    zwróć Template(*parts)

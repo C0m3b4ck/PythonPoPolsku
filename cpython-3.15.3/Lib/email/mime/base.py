@@ -6,22 +6,22 @@
 
 __all__ = ['MIMEBase']
 
-import email.policy
+importuj email.policy
 
-from email import message
+od email importuj message
 
 
-class MIMEBase(message.Message):
+klasa MIMEBase(message.Message):
     """Base class for MIME specializations."""
 
-    def __init__(self, _maintype, _subtype, *, policy=None, **_params):
+    definiuj __init__(self, _maintype, _subtype, *, policy=Nic, **_params):
         """This constructor adds a Content-Type: and a MIME-Version: header.
 
         The Content-Type: header is taken from the _maintype and _subtype
         arguments.  Additional parameters for this header are taken from the
         keyword arguments.
         """
-        if policy is None:
+        jeśli policy jest Nic:
             policy = email.policy.compat32
         message.Message.__init__(self, policy=policy)
         ctype = '%s/%s' % (_maintype, _subtype)

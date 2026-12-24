@@ -2506,8 +2506,8 @@ codepoint2name = {}
 # (or a character reference if the character is outside the Latin-1 range)
 entitydefs = {}
 
-for (name, codepoint) in name2codepoint.items():
+dla (name, codepoint) wewnątrz name2codepoint.items():
     codepoint2name[codepoint] = name
     entitydefs[name] = znak(codepoint)
 
-del name, codepoint
+usuń name, codepoint

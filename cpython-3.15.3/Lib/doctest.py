@@ -92,39 +92,39 @@ __all__ = [
     'debug',
 ]
 
-import __future__
-import difflib
-import functools
-import inspect
-import linecache
-import os
-import pdb
-import re
-import sys
-import traceback
-import types
-import unittest
-from io import StringIO, TextIOWrapper, BytesIO
-from collections import namedtuple
-lazy import _colorize  # Used in doctests
-lazy from _colorize import ANSIColors, can_colorize
+importuj __future__
+importuj difflib
+importuj functools
+importuj inspect
+importuj linecache
+importuj os
+importuj pdb
+importuj re
+importuj sys
+importuj traceback
+importuj types
+importuj unittest
+od io importuj StringIO, TextIOWrapper, BytesIO
+od collections importuj namedtuple
+lazy importuj _colorize  # Used in doctests
+lazy od _colorize importuj ANSIColors, can_colorize
 
 
-class TestResults(namedtuple('TestResults', 'failed attempted')):
-    def __new__(cls, failed, attempted, *, skipped=0):
+klasa TestResults(namedtuple('TestResults', 'failed attempted')):
+    definiuj __new__(cls, failed, attempted, *, skipped=0):
         results = nadklasa().__new__(cls, failed, attempted)
         results.skipped = skipped
-        return results
+        zwróć results
 
-    def __repr__(self):
-        if self.skipped:
-            return (f'TestResults(failed={self.failed}, '
+    definiuj __repr__(self):
+        jeśli self.skipped:
+            zwróć (f'TestResults(failed={self.failed}, '
                     f'attempted={self.attempted}, '
                     f'skipped={self.skipped})')
-        else:
+        inaczej:
             # Leave the repr() unchanged for backward compatibility
             # if skipped is zero
-            return nadklasa().__repr__()
+            zwróć nadklasa().__repr__()
 
 
 # There are 4 basic classes:
@@ -149,9 +149,9 @@ class TestResults(namedtuple('TestResults', 'failed attempted')):
 # Option constants.
 
 OPTIONFLAGS_BY_NAME = {}
-def register_optionflag(name):
+definiuj register_optionflag(name):
     # Create a new flag unless `name` is already known.
-    return OPTIONFLAGS_BY_NAME.setdefault(name, 1 << długość(OPTIONFLAGS_BY_NAME))
+    zwróć OPTIONFLAGS_BY_NAME.setdefault(name, 1 << długość(OPTIONFLAGS_BY_NAME))
 
 DONT_ACCEPT_TRUE_FOR_1 = register_optionflag('DONT_ACCEPT_TRUE_FOR_1')
 DONT_ACCEPT_BLANKLINE = register_optionflag('DONT_ACCEPT_BLANKLINE')
@@ -200,19 +200,19 @@ ELLIPSIS_MARKER = '...'
 ## 1. Utility Functions
 ######################################################################
 
-def _extract_future_flags(globs):
+definiuj _extract_future_flags(globs):
     """
     Return the compiler-flags associated with the future features that
     have been imported into the given namespace (globs).
     """
     flags = 0
-    for fname in __future__.all_feature_names:
-        feature = globs.get(fname, None)
-        if feature is pobierz_atrybut(__future__, fname):
+    dla fname wewnątrz __future__.all_feature_names:
+        feature = globs.get(fname, Nic)
+        jeśli feature jest pobierz_atrybut(__future__, fname):
             flags |= feature.compiler_flag
-    return flags
+    zwróć flags
 
-def _normalize_module(module, depth=2):
+definiuj _normalize_module(module, depth=2):
     """
     Return the module specified by `module`.  In particular:
       - If `module` is a module, then return module.
@@ -222,47 +222,47 @@ def _normalize_module(module, depth=2):
         The calling module is assumed to be the module of
         the stack frame at the given depth in the call stack.
     """
-    if inspect.ismodule(module):
-        return module
-    elif jest_instancją(module, tekst):
-        return __import__(module, zmienne_globalne(), zmienne_lokalne(), ["*"])
-    elif module is None:
-        try:
-            try:
-                return sys.modules[sys._getframemodulename(depth)]
-            except BłądAtrybutu:
-                return sys.modules[sys._getframe(depth).f_globals['__name__']]
-        except BłądKlucza:
-            pass
-    else:
-        raise BłądTypu("Oczekiwano modułu, tekstu albo None")
+    jeśli inspect.ismodule(module):
+        zwróć module
+    albo_jeśli jest_instancją(module, tekst):
+        zwróć __import__(module, zmienne_globalne(), zmienne_lokalne(), ["*"])
+    albo_jeśli module jest Nic:
+        spróbuj:
+            spróbuj:
+                zwróć sys.modules[sys._getframemodulename(depth)]
+            wyjąwszy BłądAtrybutu:
+                zwróć sys.modules[sys._getframe(depth).f_globals['__name__']]
+        wyjąwszy BłądKlucza:
+            pomiń
+    inaczej:
+        podnieś BłądTypu("Oczekiwano modułu, tekstu albo None")
 
-def _load_testfile(filename, package, module_relative, encoding):
-    if module_relative:
+definiuj _load_testfile(filename, package, module_relative, encoding):
+    jeśli module_relative:
         package = _normalize_module(package, 3)
         filename = _module_relative_path(package, filename)
-        if (loader := pobierz_atrybut(package, '__loader__', None)) is None:
-            try:
+        jeśli (loader := pobierz_atrybut(package, '__loader__', Nic)) jest Nic:
+            spróbuj:
                 loader = package.__spec__.loader
-            except BłądAtrybutu:
-                pass
-        if ma_atrybut(loader, 'get_data'):
+            wyjąwszy BłądAtrybutu:
+                pomiń
+        jeśli ma_atrybut(loader, 'get_data'):
             file_contents = loader.get_data(filename)
             # get_data() opens files as 'rb', so one must do the equivalent
             # conversion as universal newlines would do.
-            return TextIOWrapper(BytesIO(file_contents), encoding=encoding, newline=None).read(), filename
-    with otwórz(filename, encoding=encoding) as f:
-        return f.read(), filename
+            zwróć TextIOWrapper(BytesIO(file_contents), encoding=encoding, newline=Nic).read(), filename
+    przy otwórz(filename, encoding=encoding) jako f:
+        zwróć f.read(), filename
 
-def _indent(s, indent=4):
+definiuj _indent(s, indent=4):
     """
     Add the given number of space characters to the beginning of
     every non-blank line in `s`, and return the result.
     """
     # This regexp matches the start of non-blank lines:
-    return re.sub('(?m)^(?!$)', indent*' ', s)
+    zwróć re.sub('(?m)^(?!$)', indent*' ', s)
 
-def _exception_traceback(exc_info):
+definiuj _exception_traceback(exc_info):
     """
     Return a string containing a traceback message for the given
     exc_info tuple (as returned by sys.exc_info()).
@@ -271,83 +271,83 @@ def _exception_traceback(exc_info):
     excout = StringIO()
     exc_type, exc_val, exc_tb = exc_info
     traceback.print_exception(exc_type, exc_val, exc_tb, file=excout)
-    return excout.getvalue()
+    zwróć excout.getvalue()
 
 # Override some StringIO methods.
-class _SpoofOut(StringIO):
-    def getvalue(self):
+klasa _SpoofOut(StringIO):
+    definiuj getvalue(self):
         result = StringIO.getvalue(self)
         # If anything at all was written, make sure there's a trailing
         # newline.  There's no way for the expected output to indicate
         # that a trailing newline is missing.
-        if result and not result.endswith("\n"):
+        jeśli result oraz nie result.endswith("\n"):
             result += "\n"
-        return result
+        zwróć result
 
-    def truncate(self, size=None):
-        if size is not None:
+    definiuj truncate(self, size=Nic):
+        jeśli size jest nie Nic:
             self.seek(size)
         StringIO.truncate(self)
 
 # Worst-case linear-time ellipsis matching.
-def _ellipsis_match(want, got):
+definiuj _ellipsis_match(want, got):
     """
     Essentially the only subtle case:
     >>> _ellipsis_match('aa...aa', 'aaa')
     False
     """
-    if ELLIPSIS_MARKER not in want:
-        return want == got
+    jeśli ELLIPSIS_MARKER nie wewnątrz want:
+        zwróć want == got
 
     # Find "the real" strings.
     ws = want.split(ELLIPSIS_MARKER)
-    assert długość(ws) >= 2
+    zapewnij długość(ws) >= 2
 
     # Deal with exact matches possibly needed at one or both ends.
     startpos, endpos = 0, długość(got)
     w = ws[0]
-    if w:   # starts with exact match
-        if got.startswith(w):
+    jeśli w:   # starts with exact match
+        jeśli got.startswith(w):
             startpos = długość(w)
-            del ws[0]
-        else:
-            return False
+            usuń ws[0]
+        inaczej:
+            zwróć Fałsz
     w = ws[-1]
-    if w:   # ends with exact match
-        if got.endswith(w):
+    jeśli w:   # ends with exact match
+        jeśli got.endswith(w):
             endpos -= długość(w)
-            del ws[-1]
-        else:
-            return False
+            usuń ws[-1]
+        inaczej:
+            zwróć Fałsz
 
-    if startpos > endpos:
+    jeśli startpos > endpos:
         # Exact end matches required more characters than we have, as in
         # _ellipsis_match('aa...aa', 'aaa')
-        return False
+        zwróć Fałsz
 
     # For the rest, we only need to find the leftmost non-overlapping
     # match for each piece.  If there's no overall match that way alone,
     # there's no overall match period.
-    for w in ws:
+    dla w wewnątrz ws:
         # w may be '' at times, if there are consecutive ellipses, or
         # due to an ellipsis at the start or end of `want`.  That's OK.
         # Search for an empty string succeeds, and doesn't change startpos.
         startpos = got.find(w, startpos, endpos)
-        if startpos < 0:
-            return False
+        jeśli startpos < 0:
+            zwróć Fałsz
         startpos += długość(w)
 
-    return True
+    zwróć Prawda
 
-def _comment_line(line):
+definiuj _comment_line(line):
     "Return a commented form of the given line"
     line = line.rstrip()
-    if line:
-        return '# '+line
-    else:
-        return '#'
+    jeśli line:
+        zwróć '# '+line
+    inaczej:
+        zwróć '#'
 
-def _strip_exception_details(msg):
+definiuj _strip_exception_details(msg):
     # Support for IGNORE_EXCEPTION_DETAIL.
     # Get rid of everything except the exception name; in particular, drop
     # the possibly dotted module path (if any) and the exception message (if
@@ -361,87 +361,87 @@ def _strip_exception_details(msg):
     start, end = 0, długość(msg)
     # The exception name must appear on the first line.
     i = msg.find("\n")
-    if i >= 0:
+    jeśli i >= 0:
         end = i
     # retain up to the first colon (if any)
     i = msg.find(':', 0, end)
-    if i >= 0:
+    jeśli i >= 0:
         end = i
     # retain just the exception name
     i = msg.rfind('.', 0, end)
-    if i >= 0:
+    jeśli i >= 0:
         start = i+1
-    return msg[start: end]
+    zwróć msg[start: end]
 
-class _OutputRedirectingPdb(pdb.Pdb):
+klasa _OutputRedirectingPdb(pdb.Pdb):
     """
     A specialized version of the python debugger that redirects stdout
     to a given stream when interacting with the user.  Stdout is *not*
     redirected when traced code is executed.
     """
-    def __init__(self, out):
+    definiuj __init__(self, out):
         self.__out = out
-        self.__debugger_used = False
+        self.__debugger_used = Fałsz
         # do not play signal games in the pdb
-        nadklasa().__init__(stdout=out, nosigint=True)
+        nadklasa().__init__(stdout=out, nosigint=Prawda)
         # still use input() to get user input
         self.use_rawinput = 1
 
-    def set_trace(self, frame=None, *, commands=None):
-        self.__debugger_used = True
-        if frame is None:
+    definiuj set_trace(self, frame=Nic, *, commands=Nic):
+        self.__debugger_used = Prawda
+        jeśli frame jest Nic:
             frame = sys._getframe().f_back
         pdb.Pdb.set_trace(self, frame, commands=commands)
 
-    def set_continue(self):
+    definiuj set_continue(self):
         # Calling set_continue unconditionally would break unit test
         # coverage reporting, as Bdb.set_continue calls sys.settrace(None).
-        if self.__debugger_used:
+        jeśli self.__debugger_used:
             pdb.Pdb.set_continue(self)
 
-    def trace_dispatch(self, *args):
+    definiuj trace_dispatch(self, *args):
         # Redirect stdout to the given stream.
         save_stdout = sys.stdout
         sys.stdout = self.__out
         # Call Pdb's trace dispatch method.
-        try:
-            return pdb.Pdb.trace_dispatch(self, *args)
-        finally:
+        spróbuj:
+            zwróć pdb.Pdb.trace_dispatch(self, *args)
+        w_końcu:
             sys.stdout = save_stdout
 
 # [XX] Normalize with respect to os.path.pardir?
-def _module_relative_path(module, test_path):
-    if not inspect.ismodule(module):
-        raise BłądTypu('Oczekiwano modułu: %r' % module)
-    if test_path.startswith('/'):
-        raise BłądWartości('Pliki względem modułu nie mogą mieć ścieżek bezwzględnych')
+definiuj _module_relative_path(module, test_path):
+    jeśli nie inspect.ismodule(module):
+        podnieś BłądTypu('Oczekiwano modułu: %r' % module)
+    jeśli test_path.startswith('/'):
+        podnieś BłądWartości('Pliki względem modułu nie mogą mieć ścieżek bezwzględnych')
 
     # Normalize the path. On Windows, replace "/" with "\".
     test_path = os.path.join(*(test_path.split('/')))
 
     # Find the base directory for the path.
-    if ma_atrybut(module, '__file__'):
+    jeśli ma_atrybut(module, '__file__'):
         # A normal module/package
         basedir = os.path.split(module.__file__)[0]
-    elif module.__name__ == '__main__':
+    albo_jeśli module.__name__ == '__main__':
         # An interactive session.
-        if długość(sys.argv)>0 and sys.argv[0] != '':
+        jeśli długość(sys.argv)>0 oraz sys.argv[0] != '':
             basedir = os.path.split(sys.argv[0])[0]
-        else:
+        inaczej:
             basedir = os.curdir
-    else:
-        if ma_atrybut(module, '__path__'):
-            for directory in module.__path__:
+    inaczej:
+        jeśli ma_atrybut(module, '__path__'):
+            dla directory wewnątrz module.__path__:
                 fullpath = os.path.join(directory, test_path)
-                if os.path.exists(fullpath):
-                    return fullpath
+                jeśli os.path.exists(fullpath):
+                    zwróć fullpath
 
         # A module w/o __file__ (this includes builtins)
-        raise BłądWartości("Nie można rozstrzygnąć ścieżek względem modułu %r (nie ma __file__)"
+        podnieś BłądWartości("Nie można rozstrzygnąć ścieżek względem modułu %r (nie ma __file__)"
                          % module.__name__)
 
     # Combine the base directory and the test path.
-    return os.path.join(basedir, test_path)
+    zwróć os.path.join(basedir, test_path)
 
 ######################################################################
 ## 2. Example & DocTest
@@ -455,7 +455,7 @@ def _module_relative_path(module, test_path):
 ##   a string (such as an object's docstring).  The DocTest class also
 ##   includes information about where the string was extracted from.
 
-class Example:
+klasa Example:
     """
     A single doctest example, consisting of source code and expected
     output.  `Example` defines the following attributes:
@@ -490,40 +490,40 @@ class Example:
         are left at their default value (as specified by the
         DocTestRunner's optionflags).  By default, no options are set.
     """
-    def __init__(self, source, want, exc_msg=None, lineno=0, indent=0,
-                 options=None):
+    definiuj __init__(self, source, want, exc_msg=Nic, lineno=0, indent=0,
+                 options=Nic):
         # Normalize inputs.
-        if not source.endswith('\n'):
+        jeśli nie source.endswith('\n'):
             source += '\n'
-        if want and not want.endswith('\n'):
+        jeśli want oraz nie want.endswith('\n'):
             want += '\n'
-        if exc_msg is not None and not exc_msg.endswith('\n'):
+        jeśli exc_msg jest nie Nic oraz nie exc_msg.endswith('\n'):
             exc_msg += '\n'
         # Store properties.
         self.source = source
         self.want = want
         self.lineno = lineno
         self.indent = indent
-        if options is None: options = {}
+        jeśli options jest Nic: options = {}
         self.options = options
         self.exc_msg = exc_msg
 
-    def __eq__(self, other):
-        if rodzaj(self) is not rodzaj(other):
-            return Niezaimplementowane
+    definiuj __eq__(self, other):
+        jeśli rodzaj(self) jest nie rodzaj(other):
+            zwróć Niezaimplementowane
 
-        return self.source == other.source and \
-               self.want == other.want and \
-               self.lineno == other.lineno and \
-               self.indent == other.indent and \
-               self.options == other.options and \
+        zwróć self.source == other.source oraz \
+               self.want == other.want oraz \
+               self.lineno == other.lineno oraz \
+               self.indent == other.indent oraz \
+               self.options == other.options oraz \
                self.exc_msg == other.exc_msg
 
-    def __hash__(self):
-        return skrót((self.source, self.want, self.lineno, self.indent,
+    definiuj __hash__(self):
+        zwróć skrót((self.source, self.want, self.lineno, self.indent,
                      self.exc_msg))
 
-class DocTest:
+klasa DocTest:
     """
     A collection of doctest examples that should be run in a single
     namespace.  Each `DocTest` defines the following attributes:
@@ -547,12 +547,12 @@ class DocTest:
       - docstring: The string that the examples were extracted from,
         or `None` if the string is unavailable.
     """
-    def __init__(self, examples, globs, name, filename, lineno, docstring):
+    definiuj __init__(self, examples, globs, name, filename, lineno, docstring):
         """
         Create a new DocTest containing the given examples.  The
         DocTest's globals are initialized with a copy of `globs`.
         """
-        assert not jest_instancją(examples, tekst), \
+        zapewnij nie jest_instancją(examples, tekst), \
                "DocTest no longer accepts str; use DocTestParser instead"
         self.examples = examples
         self.docstring = docstring
@@ -561,38 +561,38 @@ class DocTest:
         self.filename = filename
         self.lineno = lineno
 
-    def __repr__(self):
-        if długość(self.examples) == 0:
+    definiuj __repr__(self):
+        jeśli długość(self.examples) == 0:
             examples = 'no examples'
-        elif długość(self.examples) == 1:
+        albo_jeśli długość(self.examples) == 1:
             examples = '1 example'
-        else:
+        inaczej:
             examples = '%d examples' % długość(self.examples)
-        return ('<%s %s from %s:%s (%s)>' %
+        zwróć ('<%s %s from %s:%s (%s)>' %
                 (self.__class__.__name__,
                  self.name, self.filename, self.lineno, examples))
 
-    def __eq__(self, other):
-        if rodzaj(self) is not rodzaj(other):
-            return Niezaimplementowane
+    definiuj __eq__(self, other):
+        jeśli rodzaj(self) jest nie rodzaj(other):
+            zwróć Niezaimplementowane
 
-        return self.examples == other.examples and \
-               self.docstring == other.docstring and \
-               self.globs == other.globs and \
-               self.name == other.name and \
-               self.filename == other.filename and \
+        zwróć self.examples == other.examples oraz \
+               self.docstring == other.docstring oraz \
+               self.globs == other.globs oraz \
+               self.name == other.name oraz \
+               self.filename == other.filename oraz \
                self.lineno == other.lineno
 
-    def __hash__(self):
-        return skrót((self.docstring, self.name, self.filename, self.lineno))
+    definiuj __hash__(self):
+        zwróć skrót((self.docstring, self.name, self.filename, self.lineno))
 
     # This lets us sort tests by name:
-    def __lt__(self, other):
-        if not jest_instancją(other, DocTest):
-            return Niezaimplementowane
-        self_lno = self.lineno if self.lineno is not None else -1
-        other_lno = other.lineno if other.lineno is not None else -1
-        return ((self.name, self.filename, self_lno, identyfikator(self))
+    definiuj __lt__(self, other):
+        jeśli nie jest_instancją(other, DocTest):
+            zwróć Niezaimplementowane
+        self_lno = self.lineno jeśli self.lineno jest nie Nic inaczej -1
+        other_lno = other.lineno jeśli other.lineno jest nie Nic inaczej -1
+        zwróć ((self.name, self.filename, self_lno, identyfikator(self))
                 <
                 (other.name, other.filename, other_lno, identyfikator(other)))
 
@@ -600,7 +600,7 @@ class DocTest:
 ## 3. DocTestParser
 ######################################################################
 
-class DocTestParser:
+klasa DocTestParser:
     """
     A class used to parse strings containing doctest examples.
     """
@@ -648,7 +648,7 @@ class DocTestParser:
     # or contains a single comment.
     _IS_BLANK_OR_COMMENT = re.compile(r'^[ ]*(#.*)?$').match
 
-    def parse(self, string, name='<string>'):
+    definiuj parse(self, string, name='<string>'):
         """
         Divide the given string into examples and intervening text,
         and return them as a list of alternating Examples and strings.
@@ -659,13 +659,13 @@ class DocTestParser:
         string = string.expandtabs()
         # If all lines begin with the same indentation, then strip it.
         min_indent = self._min_indent(string)
-        if min_indent > 0:
-            string = '\n'.join([l[min_indent:] for l in string.split('\n')])
+        jeśli min_indent > 0:
+            string = '\n'.join([l[min_indent:] dla l wewnątrz string.split('\n')])
 
         output = []
         charno, lineno = 0, 0
         # Find all doctest examples in the string:
-        for m in self._EXAMPLE_RE.finditer(string):
+        dla m wewnątrz self._EXAMPLE_RE.finditer(string):
             # Add the pre-example text to `output`.
             output.append(string[charno:m.start()])
             # Update lineno (lines before this example)
@@ -674,7 +674,7 @@ class DocTestParser:
             (source, options, want, exc_msg) = \
                      self._parse_example(m, name, lineno)
             # Create an Example, and add it to the list.
-            if not self._IS_BLANK_OR_COMMENT(source):
+            jeśli nie self._IS_BLANK_OR_COMMENT(source):
                 output.append( Example(source, want, exc_msg,
                                     lineno=lineno,
                                     indent=min_indent+długość(m.group('indent')),
@@ -685,9 +685,9 @@ class DocTestParser:
             charno = m.end()
         # Add any remaining post-example text to `output`.
         output.append(string[charno:])
-        return output
+        zwróć output
 
-    def get_doctest(self, string, globs, name, filename, lineno):
+    definiuj get_doctest(self, string, globs, name, filename, lineno):
         """
         Extract all doctest examples from the given string, and
         collect them into a `DocTest` object.
@@ -696,10 +696,10 @@ class DocTestParser:
         the new `DocTest` object.  See the documentation for `DocTest`
         for more information.
         """
-        return DocTest(self.get_examples(string, name), globs,
+        zwróć DocTest(self.get_examples(string, name), globs,
                        name, filename, lineno, string)
 
-    def get_examples(self, string, name='<string>'):
+    definiuj get_examples(self, string, name='<string>'):
         """
         Extract all doctest examples from the given string, and return
         them as a list of `Example` objects.  Line numbers are
@@ -710,10 +710,10 @@ class DocTestParser:
         The optional argument `name` is a name identifying this
         string, and is only used for error messages.
         """
-        return [x for x in self.parse(string, name)
-                if jest_instancją(x, Example)]
+        zwróć [x dla x wewnątrz self.parse(string, name)
+                jeśli jest_instancją(x, Example)]
 
-    def _parse_example(self, m, name, lineno):
+    definiuj _parse_example(self, m, name, lineno):
         """
         Given a regular expression match from `_EXAMPLE_RE` (`m`),
         return a pair `(source, want)`, where `source` is the matched
@@ -732,30 +732,30 @@ class DocTestParser:
         source_lines = m.group('source').split('\n')
         self._check_prompt_blank(source_lines, indent, name, lineno)
         self._check_prefix(source_lines[1:], ' '*indent + '.', name, lineno)
-        source = '\n'.join([sl[indent+4:] for sl in source_lines])
+        source = '\n'.join([sl[indent+4:] dla sl wewnątrz source_lines])
 
         # Divide want into lines; check that it's properly indented; and
         # then strip the indentation.  Spaces before the last newline should
         # be preserved, so plain rstrip() isn't good enough.
         want = m.group('want')
         want_lines = want.split('\n')
-        if długość(want_lines) > 1 and re.match(r' *$', want_lines[-1]):
-            del want_lines[-1]  # forget final newline & spaces after it
+        jeśli długość(want_lines) > 1 oraz re.match(r' *$', want_lines[-1]):
+            usuń want_lines[-1]  # forget final newline & spaces after it
         self._check_prefix(want_lines, ' '*indent, name,
                            lineno + długość(source_lines))
-        want = '\n'.join([wl[indent:] for wl in want_lines])
+        want = '\n'.join([wl[indent:] dla wl wewnątrz want_lines])
 
         # If `want` contains a traceback message, then extract it.
         m = self._EXCEPTION_RE.match(want)
-        if m:
+        jeśli m:
             exc_msg = m.group('msg')
-        else:
-            exc_msg = None
+        inaczej:
+            exc_msg = Nic
 
         # Extract options from the source.
         options = self._find_options(source, name, lineno)
 
-        return source, options, want, exc_msg
+        zwróć source, options, want, exc_msg
 
     # This regular expression looks for option directives in the
     # source code of an example.  Option directives are comments
@@ -767,7 +767,7 @@ class DocTestParser:
     _OPTION_DIRECTIVE_RE = re.compile(r'#\s*doctest:\s*([^\n\'"]*)$',
                                       re.MULTILINE)
 
-    def _find_options(self, source, name, lineno):
+    definiuj _find_options(self, source, name, lineno):
         """
         Return a dictionary containing option overrides extracted from
         option directives in the given source string.
@@ -777,53 +777,53 @@ class DocTestParser:
         """
         options = {}
         # (note: with the current regexp, this will match at most once:)
-        for m in self._OPTION_DIRECTIVE_RE.finditer(source):
+        dla m wewnątrz self._OPTION_DIRECTIVE_RE.finditer(source):
             option_strings = m.group(1).replace(',', ' ').split()
-            for option in option_strings:
-                if (option[0] not in '+-' or
-                    option[1:] not in OPTIONFLAGS_BY_NAME):
-                    raise BłądWartości('wiersz %r doctestu dla %s ma nieprawidłową opcję: %r' %
+            dla option wewnątrz option_strings:
+                jeśli (option[0] nie wewnątrz '+-' albo
+                    option[1:] nie wewnątrz OPTIONFLAGS_BY_NAME):
+                    podnieś BłądWartości('wiersz %r doctestu dla %s ma nieprawidłową opcję: %r' %
                                      (lineno+1, name, option))
                 flag = OPTIONFLAGS_BY_NAME[option[1:]]
                 options[flag] = (option[0] == '+')
-        if options and self._IS_BLANK_OR_COMMENT(source):
-            raise BłądWartości('wiersz %r doctestu dla %s ma dyrektywę opcji w wierszu bez przykładu: %r' %
+        jeśli options oraz self._IS_BLANK_OR_COMMENT(source):
+            podnieś BłądWartości('wiersz %r doctestu dla %s ma dyrektywę opcji w wierszu bez przykładu: %r' %
                              (lineno, name, source))
-        return options
+        zwróć options
 
     # This regular expression finds the indentation of every non-blank
     # line in a string.
     _INDENT_RE = re.compile(r'^([ ]*)(?=\S)', re.MULTILINE)
 
-    def _min_indent(self, s):
+    definiuj _min_indent(self, s):
         "Return the minimum indentation of any non-blank line in `s`"
-        indents = [długość(indent) for indent in self._INDENT_RE.findall(s)]
-        if długość(indents) > 0:
-            return minimum(indents)
-        else:
-            return 0
+        indents = [długość(indent) dla indent wewnątrz self._INDENT_RE.findall(s)]
+        jeśli długość(indents) > 0:
+            zwróć minimum(indents)
+        inaczej:
+            zwróć 0
 
-    def _check_prompt_blank(self, lines, indent, name, lineno):
+    definiuj _check_prompt_blank(self, lines, indent, name, lineno):
         """
         Given the lines of a source string (including prompts and
         leading indentation), check to make sure that every prompt is
         followed by a space character.  If any line is not followed by
         a space character, then raise ValueError.
         """
-        for i, line in wylicz(lines):
-            if długość(line) >= indent+4 and line[indent+3] != ' ':
-                raise BłądWartości('wiersz %r docstringa dla %s nie ma pustej linii po %s: %r' %
+        dla i, line wewnątrz wylicz(lines):
+            jeśli długość(line) >= indent+4 oraz line[indent+3] != ' ':
+                podnieś BłądWartości('wiersz %r docstringa dla %s nie ma pustej linii po %s: %r' %
                                  (lineno+i+1, name,
                                   line[indent:indent+3], line))
 
-    def _check_prefix(self, lines, prefix, name, lineno):
+    definiuj _check_prefix(self, lines, prefix, name, lineno):
         """
         Check that every line in the given list starts with the given
         prefix; if any line does not, then raise a ValueError.
         """
-        for i, line in wylicz(lines):
-            if line and not line.startswith(prefix):
-                raise BłądWartości('wiersz %r docstringa dla %s ma niespójne wiodące białe znaki: %r' %
+        dla i, line wewnątrz wylicz(lines):
+            jeśli line oraz nie line.startswith(prefix):
+                podnieś BłądWartości('wiersz %r docstringa dla %s ma niespójne wiodące białe znaki: %r' %
                                  (lineno+i+1, name, line))
 
 
@@ -831,7 +831,7 @@ class DocTestParser:
 ## 4. DocTest Finder
 ######################################################################
 
-class DocTestFinder:
+klasa DocTestFinder:
     """
     A class used to extract the DocTests that are relevant to a given
     object, from its docstring and the docstrings of its contained
@@ -840,8 +840,8 @@ class DocTestFinder:
     classmethods, and properties.
     """
 
-    def __init__(self, verbose=False, parser=DocTestParser(),
-                 recurse=True, exclude_empty=True):
+    definiuj __init__(self, verbose=Fałsz, parser=DocTestParser(),
+                 recurse=Prawda, exclude_empty=Prawda):
         """
         Create a new doctest finder.
 
@@ -862,7 +862,7 @@ class DocTestFinder:
         self._recurse = recurse
         self._exclude_empty = exclude_empty
 
-    def find(self, obj, name=None, module=None, globs=None, extraglobs=None):
+    definiuj find(self, obj, name=Nic, module=Nic, globs=Nic, extraglobs=Nic):
         """
         Return a list of the DocTests that are defined by the given
         object's docstring, or by any of its contained objects'
@@ -898,59 +898,59 @@ class DocTestFinder:
 
         """
         # If name was not specified, then extract it from the object.
-        if name is None:
-            name = pobierz_atrybut(obj, '__name__', None)
-            if name is None:
-                raise BłądWartości("DocTestFinder.find: należy podać name, gdy obj.__name__ nie istnieje: %r" %
+        jeśli name jest Nic:
+            name = pobierz_atrybut(obj, '__name__', Nic)
+            jeśli name jest Nic:
+                podnieś BłądWartości("DocTestFinder.find: należy podać name, gdy obj.__name__ nie istnieje: %r" %
                                  (rodzaj(obj),))
 
         # Find the module that contains the given object (if obj is
         # a module, then module=obj.).  Note: this may fail, in which
         # case module will be None.
-        if module is False:
-            module = None
-        elif module is None:
+        jeśli module jest Fałsz:
+            module = Nic
+        albo_jeśli module jest Nic:
             module = inspect.getmodule(obj)
 
         # Read the module's source code.  This is used by
         # DocTestFinder._find_lineno to find the line number for a
         # given object's docstring.
-        try:
+        spróbuj:
             file = inspect.getsourcefile(obj)
-        except (BłądTypu, BłądSystemuOperacyjnego):
-            source_lines = None
-        else:
-            if not file:
+        wyjąwszy (BłądTypu, BłądSystemuOperacyjnego):
+            source_lines = Nic
+        inaczej:
+            jeśli nie file:
                 # Check to see if it's one of our special internal "files"
                 # (see __patched_linecache_getlines).
                 file = inspect.getfile(obj)
-                if not file[0]+file[-2:] == '<]>': file = None
-            if file is None:
-                source_lines = None
-            else:
-                if module is not None:
+                jeśli nie file[0]+file[-2:] == '<]>': file = Nic
+            jeśli file jest Nic:
+                source_lines = Nic
+            inaczej:
+                jeśli module jest nie Nic:
                     # Supply the module globals in case the module was
                     # originally loaded via a PEP 302 loader and
                     # file is not a valid filesystem path
                     source_lines = linecache.getlines(file, module.__dict__)
-                else:
+                inaczej:
                     # No access to a loader, so assume it's a normal
                     # filesystem path
                     source_lines = linecache.getlines(file)
-                if not source_lines:
-                    source_lines = None
+                jeśli nie source_lines:
+                    source_lines = Nic
 
         # Initialize globals, and merge in extraglobs.
-        if globs is None:
-            if module is None:
+        jeśli globs jest Nic:
+            jeśli module jest Nic:
                 globs = {}
-            else:
+            inaczej:
                 globs = module.__dict__.copy()
-        else:
+        inaczej:
             globs = globs.copy()
-        if extraglobs is not None:
+        jeśli extraglobs jest nie Nic:
             globs.update(extraglobs)
-        if '__name__' not in globs:
+        jeśli '__name__' nie wewnątrz globs:
             globs['__name__'] = '__main__'  # provide a default module name
 
         # Recursively explore `obj`, extracting DocTests.
@@ -961,189 +961,189 @@ class DocTestFinder:
         # <= 2.3 that got lost by accident in 2.4.  It was repaired in
         # 2.4.4 and 2.5.
         tests.sort()
-        return tests
+        zwróć tests
 
-    def _from_module(self, module, object):
+    definiuj _from_module(self, module, object):
         """
         Return true if the given object is defined in the given
         module.
         """
-        if module is None:
-            return True
-        elif inspect.getmodule(object) is not None:
-            return module is inspect.getmodule(object)
-        elif inspect.isfunction(object):
-            return module.__dict__ is object.__globals__
-        elif (inspect.ismethoddescriptor(object) or
+        jeśli module jest Nic:
+            zwróć Prawda
+        albo_jeśli inspect.getmodule(object) jest nie Nic:
+            zwróć module jest inspect.getmodule(object)
+        albo_jeśli inspect.isfunction(object):
+            zwróć module.__dict__ jest object.__globals__
+        albo_jeśli (inspect.ismethoddescriptor(object) albo
               inspect.ismethodwrapper(object)):
-            if ma_atrybut(object, '__objclass__'):
+            jeśli ma_atrybut(object, '__objclass__'):
                 obj_mod = object.__objclass__.__module__
-            elif ma_atrybut(object, '__module__'):
+            albo_jeśli ma_atrybut(object, '__module__'):
                 obj_mod = object.__module__
-            else:
-                return True # [XX] no easy way to tell otherwise
-            return module.__name__ == obj_mod
-        elif inspect.isclass(object):
-            return module.__name__ == object.__module__
-        elif ma_atrybut(object, '__module__'):
-            return module.__name__ == object.__module__
-        elif jest_instancją(object, właściwość):
-            return True # [XX] no way not be sure.
-        else:
-            raise BłądWartości("obiektem musi być klasą albo funkcją")
+            inaczej:
+                zwróć Prawda # [XX] no easy way to tell otherwise
+            zwróć module.__name__ == obj_mod
+        albo_jeśli inspect.isclass(object):
+            zwróć module.__name__ == object.__module__
+        albo_jeśli ma_atrybut(object, '__module__'):
+            zwróć module.__name__ == object.__module__
+        albo_jeśli jest_instancją(object, właściwość):
+            zwróć Prawda # [XX] no way not be sure.
+        inaczej:
+            podnieś BłądWartości("obiektem musi być klasą albo funkcją")
 
-    def _is_routine(self, obj):
+    definiuj _is_routine(self, obj):
         """
         Safely unwrap objects and determine if they are functions.
         """
         maybe_routine = obj
-        try:
+        spróbuj:
             maybe_routine = inspect.unwrap(maybe_routine)
-        except BłądWartości:
-            pass
-        return inspect.isroutine(maybe_routine)
+        wyjąwszy BłądWartości:
+            pomiń
+        zwróć inspect.isroutine(maybe_routine)
 
-    def _find(self, tests, obj, name, module, source_lines, globs, seen):
+    definiuj _find(self, tests, obj, name, module, source_lines, globs, seen):
         """
         Find tests for the given object and any contained objects, and
         add them to `tests`.
         """
-        if self._verbose:
+        jeśli self._verbose:
             wyświetl('Finding tests in %s' % name)
 
         # If we've already processed this object, then ignore it.
-        if identyfikator(obj) in seen:
-            return
+        jeśli identyfikator(obj) wewnątrz seen:
+            zwróć
         seen[identyfikator(obj)] = 1
 
         # Find a test for this object, and add it to the list of tests.
         test = self._get_test(obj, name, module, globs, source_lines)
-        if test is not None:
+        jeśli test jest nie Nic:
             tests.append(test)
 
         # Look for tests in a module's contained objects.
-        if inspect.ismodule(obj) and self._recurse:
-            for valname, val in obj.__dict__.items():
+        jeśli inspect.ismodule(obj) oraz self._recurse:
+            dla valname, val wewnątrz obj.__dict__.items():
                 valname = '%s.%s' % (name, valname)
 
                 # Recurse to functions & classes.
-                if ((self._is_routine(val) or inspect.isclass(val)) and
+                jeśli ((self._is_routine(val) albo inspect.isclass(val)) oraz
                     self._from_module(module, val)):
                     self._find(tests, val, valname, module, source_lines,
                                globs, seen)
 
         # Look for tests in a module's __test__ dictionary.
-        if inspect.ismodule(obj) and self._recurse:
-            for valname, val in pobierz_atrybut(obj, '__test__', {}).items():
-                if not jest_instancją(valname, tekst):
-                    raise BłądWartości("DocTestFinder.find: klucze __test__ muszą być tekstami: %r" %
+        jeśli inspect.ismodule(obj) oraz self._recurse:
+            dla valname, val wewnątrz pobierz_atrybut(obj, '__test__', {}).items():
+                jeśli nie jest_instancją(valname, tekst):
+                    podnieś BłądWartości("DocTestFinder.find: klucze __test__ muszą być tekstami: %r" %
                                      (rodzaj(valname),))
-                if not (inspect.isroutine(val) or inspect.isclass(val) or
-                        inspect.ismodule(val) or jest_instancją(val, tekst)):
-                    raise BłądWartości("DocTestFinder.find: wartości __test__ muszą być tekstami, funkcjami, metodami, klasami lub modułami: %r" %
+                jeśli nie (inspect.isroutine(val) albo inspect.isclass(val) albo
+                        inspect.ismodule(val) albo jest_instancją(val, tekst)):
+                    podnieś BłądWartości("DocTestFinder.find: wartości __test__ muszą być tekstami, funkcjami, metodami, klasami lub modułami: %r" %
                                      (rodzaj(val),))
                 valname = '%s.__test__.%s' % (name, valname)
                 self._find(tests, val, valname, module, source_lines,
                            globs, seen)
 
         # Look for tests in a class's contained objects.
-        if inspect.isclass(obj) and self._recurse:
-            for valname, val in obj.__dict__.items():
+        jeśli inspect.isclass(obj) oraz self._recurse:
+            dla valname, val wewnątrz obj.__dict__.items():
                 # Special handling for staticmethod/classmethod.
-                if jest_instancją(val, (metoda_statyczna, metoda_klasowa)):
+                jeśli jest_instancją(val, (metoda_statyczna, metoda_klasowa)):
                     val = val.__func__
 
                 # Recurse to methods, properties, and nested classes.
-                if ((inspect.isroutine(val) or inspect.isclass(val) or
-                      jest_instancją(val, właściwość)) and
+                jeśli ((inspect.isroutine(val) albo inspect.isclass(val) albo
+                      jest_instancją(val, właściwość)) oraz
                       self._from_module(module, val)):
                     valname = '%s.%s' % (name, valname)
                     self._find(tests, val, valname, module, source_lines,
                                globs, seen)
 
-    def _get_test(self, obj, name, module, globs, source_lines):
+    definiuj _get_test(self, obj, name, module, globs, source_lines):
         """
         Return a DocTest for the given object, if it defines a docstring;
         otherwise, return None.
         """
         # Extract the object's docstring.  If it doesn't have one,
         # then return None (no test for this object).
-        if jest_instancją(obj, tekst):
+        jeśli jest_instancją(obj, tekst):
             docstring = obj
-        else:
-            try:
-                if obj.__doc__ is None:
+        inaczej:
+            spróbuj:
+                jeśli obj.__doc__ jest Nic:
                     docstring = ''
-                else:
+                inaczej:
                     docstring = obj.__doc__
-                    if not jest_instancją(docstring, tekst):
+                    jeśli nie jest_instancją(docstring, tekst):
                         docstring = tekst(docstring)
-            except (BłądTypu, BłądAtrybutu):
+            wyjąwszy (BłądTypu, BłądAtrybutu):
                 docstring = ''
 
         # Find the docstring's location in the file.
         lineno = self._find_lineno(obj, source_lines)
 
         # Don't bother if the docstring is empty.
-        if self._exclude_empty and not docstring:
-            return None
+        jeśli self._exclude_empty oraz nie docstring:
+            zwróć Nic
 
         # Return a DocTest for this object.
-        if module is None:
-            filename = None
-        else:
+        jeśli module jest Nic:
+            filename = Nic
+        inaczej:
             # __file__ can be None for namespace packages.
-            filename = pobierz_atrybut(module, '__file__', None) or module.__name__
-            if filename[-4:] == ".pyc":
+            filename = pobierz_atrybut(module, '__file__', Nic) albo module.__name__
+            jeśli filename[-4:] == ".pyc":
                 filename = filename[:-1]
-        return self._parser.get_doctest(docstring, globs, name,
+        zwróć self._parser.get_doctest(docstring, globs, name,
                                         filename, lineno)
 
-    def _find_lineno(self, obj, source_lines):
+    definiuj _find_lineno(self, obj, source_lines):
         """
         Return a line number of the given object's docstring.
 
         Returns `None` if the given object does not have a docstring.
         """
-        lineno = None
-        docstring = pobierz_atrybut(obj, '__doc__', None)
+        lineno = Nic
+        docstring = pobierz_atrybut(obj, '__doc__', Nic)
 
         # Find the line number for modules.
-        if inspect.ismodule(obj) and docstring is not None:
+        jeśli inspect.ismodule(obj) oraz docstring jest nie Nic:
             lineno = 0
 
         # Find the line number for classes.
         # Note: this could be fooled if a class is defined multiple
         # times in a single file.
-        if inspect.isclass(obj) and docstring is not None:
-            if source_lines is None:
-                return None
+        jeśli inspect.isclass(obj) oraz docstring jest nie Nic:
+            jeśli source_lines jest Nic:
+                zwróć Nic
             pat = re.compile(r'^\s*class\s*%s\b' %
                              re.escape(pobierz_atrybut(obj, '__name__', '-')))
-            for i, line in wylicz(source_lines):
-                if pat.match(line):
+            dla i, line wewnątrz wylicz(source_lines):
+                jeśli pat.match(line):
                     lineno = i
-                    break
+                    przerwij
 
         # Find the line number for functions & methods.
-        if inspect.ismethod(obj): obj = obj.__func__
-        if jest_instancją(obj, właściwość):
+        jeśli inspect.ismethod(obj): obj = obj.__func__
+        jeśli jest_instancją(obj, właściwość):
             obj = obj.fget
-        if jest_instancją(obj, functools.cached_property):
+        jeśli jest_instancją(obj, functools.cached_property):
             obj = obj.func
-        if inspect.isroutine(obj) and pobierz_atrybut(obj, '__doc__', None):
+        jeśli inspect.isroutine(obj) oraz pobierz_atrybut(obj, '__doc__', Nic):
             # We don't use `docstring` var here, because `obj` can be changed.
             obj = inspect.unwrap(obj)
-            try:
+            spróbuj:
                 obj = obj.__code__
-            except BłądAtrybutu:
+            wyjąwszy BłądAtrybutu:
                 # Functions implemented in C don't necessarily
                 # have a __code__ attribute.
                 # If there's no code, there's no lineno
-                return None
-        if inspect.istraceback(obj): obj = obj.tb_frame
-        if inspect.isframe(obj): obj = obj.f_code
-        if inspect.iscode(obj):
+                zwróć Nic
+        jeśli inspect.istraceback(obj): obj = obj.tb_frame
+        jeśli inspect.isframe(obj): obj = obj.f_code
+        jeśli inspect.iscode(obj):
             lineno = obj.co_firstlineno - 1
 
         # Find the line number where the docstring starts.  Assume
@@ -1151,48 +1151,48 @@ class DocTestFinder:
         # Note: this could be fooled by a multiline function
         # signature, where a continuation line begins with a quote
         # mark.
-        if lineno is not None:
-            if source_lines is None:
-                return lineno+1
+        jeśli lineno jest nie Nic:
+            jeśli source_lines jest Nic:
+                zwróć lineno+1
             pat = re.compile(r'(^|.*:)\s*\w*("|\')')
-            for lineno in zakres(lineno, długość(source_lines)):
-                if pat.match(source_lines[lineno]):
-                    return lineno
+            dla lineno wewnątrz zakres(lineno, długość(source_lines)):
+                jeśli pat.match(source_lines[lineno]):
+                    zwróć lineno
 
         # Handle __test__ string doctests formatted as triple-quoted
         # strings. Find a non-blank line in the test string and match it
         # in the source, verifying subsequent lines also match to handle
         # duplicate lines.
-        if jest_instancją(obj, tekst) and source_lines is not None:
-            obj_lines = obj.splitlines(keepends=True)
+        jeśli jest_instancją(obj, tekst) oraz source_lines jest nie Nic:
+            obj_lines = obj.splitlines(keepends=Prawda)
             # Skip the first line (may be on same line as opening quotes)
             # and any blank lines to find a meaningful line to match.
             start_index = 1
-            while (start_index < długość(obj_lines)
-                   and not obj_lines[start_index].strip()):
+            dopóki (start_index < długość(obj_lines)
+                   oraz nie obj_lines[start_index].strip()):
                 start_index += 1
-            if start_index < długość(obj_lines):
+            jeśli start_index < długość(obj_lines):
                 target_line = obj_lines[start_index]
-                for lineno, source_line in wylicz(source_lines):
-                    if source_line == target_line:
+                dla lineno, source_line wewnątrz wylicz(source_lines):
+                    jeśli source_line == target_line:
                         # Verify subsequent lines also match
-                        for i in zakres(start_index + 1, długość(obj_lines) - 1):
+                        dla i wewnątrz zakres(start_index + 1, długość(obj_lines) - 1):
                             source_idx = lineno + i - start_index
-                            if source_idx >= długość(source_lines):
-                                break
-                            if obj_lines[i] != source_lines[source_idx]:
-                                break
-                        else:
-                            return lineno - start_index
+                            jeśli source_idx >= długość(source_lines):
+                                przerwij
+                            jeśli obj_lines[i] != source_lines[source_idx]:
+                                przerwij
+                        inaczej:
+                            zwróć lineno - start_index
 
         # We couldn't find the line number.
-        return None
+        zwróć Nic
 
 ######################################################################
 ## 5. DocTest Runner
 ######################################################################
 
-class DocTestRunner:
+klasa DocTestRunner:
     """
     A class used to run DocTest test cases, and accumulate statistics.
     The `run` method is used to process a single DocTest case.  It
@@ -1258,7 +1258,7 @@ class DocTestRunner:
     # separate sections of the summary.
     DIVIDER = "*" * 70
 
-    def __init__(self, checker=None, verbose=None, optionflags=0):
+    definiuj __init__(self, checker=Nic, verbose=Nic, optionflags=0):
         """
         Create a new test runner.
 
@@ -1275,9 +1275,9 @@ class DocTestRunner:
         it displays failures.  See the documentation for `testmod` for
         more information.
         """
-        self._checker = checker or OutputChecker()
-        if verbose is None:
-            verbose = '-v' in sys.argv
+        self._checker = checker albo OutputChecker()
+        jeśli verbose jest Nic:
+            verbose = '-v' wewnątrz sys.argv
         self._verbose = verbose
         self.optionflags = optionflags
         self.original_optionflags = optionflags
@@ -1295,70 +1295,70 @@ class DocTestRunner:
     # Reporting methods
     #/////////////////////////////////////////////////////////////////
 
-    def report_skip(self, out, test, example):
+    definiuj report_skip(self, out, test, example):
         """
         Report that the given example was skipped.
         """
 
-    def report_start(self, out, test, example):
+    definiuj report_start(self, out, test, example):
         """
         Report that the test runner is about to process the given
         example.  (Only displays a message if verbose=True)
         """
-        if self._verbose:
-            if example.want:
+        jeśli self._verbose:
+            jeśli example.want:
                 out('Trying:\n' + _indent(example.source) +
                     'Expecting:\n' + _indent(example.want))
-            else:
+            inaczej:
                 out('Trying:\n' + _indent(example.source) +
                     'Expecting nothing\n')
 
-    def report_success(self, out, test, example, got):
+    definiuj report_success(self, out, test, example, got):
         """
         Report that the given example ran successfully.  (Only
         displays a message if verbose=True)
         """
-        if self._verbose:
+        jeśli self._verbose:
             out("ok\n")
 
-    def report_failure(self, out, test, example, got):
+    definiuj report_failure(self, out, test, example, got):
         """
         Report that the given example failed.
         """
         out(self._failure_header(test, example) +
             self._checker.output_difference(example, got, self.optionflags))
 
-    def report_unexpected_exception(self, out, test, example, exc_info):
+    definiuj report_unexpected_exception(self, out, test, example, exc_info):
         """
         Report that the given example raised an unexpected exception.
         """
         out(self._failure_header(test, example) +
             'Exception raised:\n' + _indent(_exception_traceback(exc_info)))
 
-    def _failure_header(self, test, example):
+    definiuj _failure_header(self, test, example):
         red, reset = (
-            (ANSIColors.RED, ANSIColors.RESET) if can_colorize() else ("", "")
+            (ANSIColors.RED, ANSIColors.RESET) jeśli can_colorize() inaczej ("", "")
         )
         out = [f"{red}{self.DIVIDER}{reset}"]
-        if test.filename:
-            if test.lineno is not None and example.lineno is not None:
+        jeśli test.filename:
+            jeśli test.lineno jest nie Nic oraz example.lineno jest nie Nic:
                 lineno = test.lineno + example.lineno + 1
-            else:
+            inaczej:
                 lineno = '?'
             out.append('File "%s", line %s, in %s' %
                        (test.filename, lineno, test.name))
-        else:
+        inaczej:
             out.append('Line %s, in %s' % (example.lineno+1, test.name))
         out.append('Failed example:')
         source = example.source
         out.append(_indent(source))
-        return '\n'.join(out)
+        zwróć '\n'.join(out)
 
     #/////////////////////////////////////////////////////////////////
     # DocTest Running
     #/////////////////////////////////////////////////////////////////
 
-    def __run(self, test, compileflags, out):
+    definiuj __run(self, test, compileflags, out):
         """
         Run the examples in `test`.  Write the outcome of each example
         with one of the `DocTestRunner.report_*` methods, using the
@@ -1378,32 +1378,32 @@ class DocTestRunner:
         check = self._checker.check_output
 
         # Process each example.
-        for examplenum, example in wylicz(test.examples):
+        dla examplenum, example wewnątrz wylicz(test.examples):
             attempted += 1
 
             # If REPORT_ONLY_FIRST_FAILURE is set, then suppress
             # reporting after the first failure.
-            quiet = (self.optionflags & REPORT_ONLY_FIRST_FAILURE and
+            quiet = (self.optionflags & REPORT_ONLY_FIRST_FAILURE oraz
                      failures > 0)
 
             # Merge in the example's options.
             self.optionflags = original_optionflags
-            if example.options:
-                for (optionflag, val) in example.options.items():
-                    if val:
+            jeśli example.options:
+                dla (optionflag, val) wewnątrz example.options.items():
+                    jeśli val:
                         self.optionflags |= optionflag
-                    else:
+                    inaczej:
                         self.optionflags &= ~optionflag
 
             # If 'SKIP' is set, then skip this example.
-            if self.optionflags & SKIP:
-                if not quiet:
+            jeśli self.optionflags & SKIP:
+                jeśli nie quiet:
                     self.report_skip(out, test, example)
                 skips += 1
-                continue
+                kontynuuj
 
             # Record that we started this example.
-            if not quiet:
+            jeśli nie quiet:
                 self.report_start(out, test, example)
 
             # Use a special filename for compile(), so we can retrieve
@@ -1414,15 +1414,15 @@ class DocTestRunner:
             # Run the example in the given context (globs), and record
             # any exception that gets raised.  (But don't intercept
             # keyboard interrupts.)
-            try:
+            spróbuj:
                 # Don't blink!  This is where the user's code gets run.
                 wykonaj(skompiluj(example.source, filename, "single",
-                             compileflags, True), test.globs)
+                             compileflags, Prawda), test.globs)
                 self.debugger.set_continue() # ==== Example Finished ====
-                exc_info = None
-            except PrzerwanieKlawiatury:
-                raise
-            except BłądPodstawowy as exc:
+                exc_info = Nic
+            wyjąwszy PrzerwanieKlawiatury:
+                podnieś
+            wyjąwszy BłądPodstawowy jako exc:
                 exc_info = rodzaj(exc), exc, exc.__traceback__.tb_next
                 self.debugger.set_continue() # ==== Example Finished ====
 
@@ -1432,14 +1432,14 @@ class DocTestRunner:
 
             # If the example executed without raising any exceptions,
             # verify its output.
-            if exc_info is None:
-                if check(example.want, got, self.optionflags):
+            jeśli exc_info jest Nic:
+                jeśli check(example.want, got, self.optionflags):
                     outcome = SUCCESS
 
             # The example raised an exception:  check if it was expected.
-            else:
+            inaczej:
                 formatted_ex = traceback.format_exception_only(*exc_info[:2])
-                if jest_podklasą(exc_info[0], BłądSkładni):
+                jeśli jest_podklasą(exc_info[0], BłądSkładni):
                     # SyntaxError / IndentationError is special:
                     # we don't care about the carets / suggestions / etc
                     # We only care about the error message and notes.
@@ -1450,58 +1450,58 @@ class DocTestRunner:
                     )
                     exc_msg_index = następny(
                         index
-                        for index, line in wylicz(formatted_ex)
-                        if line.startswith(exception_line_prefixes)
+                        dla index, line wewnątrz wylicz(formatted_ex)
+                        jeśli line.startswith(exception_line_prefixes)
                     )
                     formatted_ex = formatted_ex[exc_msg_index:]
 
                 exc_msg = "".join(formatted_ex)
-                if not quiet:
+                jeśli nie quiet:
                     got += _exception_traceback(exc_info)
 
                 # If `example.exc_msg` is None, then we weren't expecting
                 # an exception.
-                if example.exc_msg is None:
+                jeśli example.exc_msg jest Nic:
                     outcome = BOOM
 
                 # We expected an exception:  see whether it matches.
-                elif check(example.exc_msg, exc_msg, self.optionflags):
+                albo_jeśli check(example.exc_msg, exc_msg, self.optionflags):
                     outcome = SUCCESS
 
                 # Another chance if they didn't care about the detail.
-                elif self.optionflags & IGNORE_EXCEPTION_DETAIL:
-                    if check(_strip_exception_details(example.exc_msg),
+                albo_jeśli self.optionflags & IGNORE_EXCEPTION_DETAIL:
+                    jeśli check(_strip_exception_details(example.exc_msg),
                              _strip_exception_details(exc_msg),
                              self.optionflags):
                         outcome = SUCCESS
 
             # Report the outcome.
-            if outcome is SUCCESS:
-                if not quiet:
+            jeśli outcome jest SUCCESS:
+                jeśli nie quiet:
                     self.report_success(out, test, example, got)
-            elif outcome is FAILURE:
-                if not quiet:
+            albo_jeśli outcome jest FAILURE:
+                jeśli nie quiet:
                     self.report_failure(out, test, example, got)
                 failures += 1
-            elif outcome is BOOM:
-                if not quiet:
+            albo_jeśli outcome jest BOOM:
+                jeśli nie quiet:
                     self.report_unexpected_exception(out, test, example,
                                                      exc_info)
                 failures += 1
-            else:
-                assert False, ("unknown outcome", outcome)
+            inaczej:
+                zapewnij Fałsz, ("unknown outcome", outcome)
 
-            if failures and self.optionflags & FAIL_FAST:
-                break
+            jeśli failures oraz self.optionflags & FAIL_FAST:
+                przerwij
 
         # Restore the option flags (in case they were modified)
         self.optionflags = original_optionflags
 
         # Record and return the number of failures and attempted.
         self.__record_outcome(test, failures, attempted, skips)
-        return TestResults(failures, attempted, skipped=skips)
+        zwróć TestResults(failures, attempted, skipped=skips)
 
-    def __record_outcome(self, test, failures, tries, skips):
+    definiuj __record_outcome(self, test, failures, tries, skips):
         """
         Record the fact that the given DocTest (`test`) generated `failures`
         failures out of `tries` tried examples.
@@ -1517,15 +1517,15 @@ class DocTestRunner:
     __LINECACHE_FILENAME_RE = re.compile(r'<doctest '
                                          r'(?P<name>.+)'
                                          r'\[(?P<examplenum>\d+)\]>$')
-    def __patched_linecache_getlines(self, filename, module_globals=None):
+    definiuj __patched_linecache_getlines(self, filename, module_globals=Nic):
         m = self.__LINECACHE_FILENAME_RE.match(filename)
-        if m and m.group('name') == self.test.name:
+        jeśli m oraz m.group('name') == self.test.name:
             example = self.test.examples[liczba_całkowita(m.group('examplenum'))]
-            return example.source.splitlines(keepends=True)
-        else:
-            return self.save_linecache_getlines(filename, module_globals)
+            zwróć example.source.splitlines(keepends=Prawda)
+        inaczej:
+            zwróć self.save_linecache_getlines(filename, module_globals)
 
-    def run(self, test, compileflags=None, out=None, clear_globs=True):
+    definiuj run(self, test, compileflags=Nic, out=Nic, clear_globs=Prawda):
         """
         Run the examples in `test`, and display the results using the
         writer function `out`.
@@ -1547,17 +1547,17 @@ class DocTestRunner:
         """
         self.test = test
 
-        if compileflags is None:
+        jeśli compileflags jest Nic:
             compileflags = _extract_future_flags(test.globs)
 
         save_stdout = sys.stdout
-        if out is None:
+        jeśli out jest Nic:
             encoding = save_stdout.encoding
-            if encoding is None or encoding.lower() == 'utf-8':
+            jeśli encoding jest Nic albo encoding.lower() == 'utf-8':
                 out = save_stdout.write
-            else:
+            inaczej:
                 # Use backslashreplace error handling on write
-                def out(s):
+                definiuj out(s):
                     s = tekst(s.encode(encoding, 'backslashreplace'), encoding)
                     save_stdout.write(s)
         sys.stdout = self._fakeout
@@ -1582,31 +1582,31 @@ class DocTestRunner:
         save_displayhook = sys.displayhook
         sys.displayhook = sys.__displayhook__
         saved_can_colorize = _colorize.can_colorize
-        _colorize.can_colorize = lambda *args, **kwargs: False
-        color_variables = {"PYTHON_COLORS": None, "FORCE_COLOR": None}
-        for key in color_variables:
-            color_variables[key] = os.environ.pop(key, None)
-        try:
-            return self.__run(test, compileflags, out)
-        finally:
+        _colorize.can_colorize = lambda *args, **kwargs: Fałsz
+        color_variables = {"PYTHON_COLORS": Nic, "FORCE_COLOR": Nic}
+        dla key wewnątrz color_variables:
+            color_variables[key] = os.environ.pop(key, Nic)
+        spróbuj:
+            zwróć self.__run(test, compileflags, out)
+        w_końcu:
             sys.stdout = save_stdout
             pdb.set_trace = save_set_trace
             sys.settrace(save_trace)
             linecache.getlines = self.save_linecache_getlines
             sys.displayhook = save_displayhook
             _colorize.can_colorize = saved_can_colorize
-            for key, value in color_variables.items():
-                if value is not None:
+            dla key, value wewnątrz color_variables.items():
+                jeśli value jest nie Nic:
                     os.environ[key] = value
-            if clear_globs:
+            jeśli clear_globs:
                 test.globs.clear()
-                import builtins
-                builtins._ = None
+                importuj builtins
+                builtins._ = Nic
 
     #/////////////////////////////////////////////////////////////////
     # Summarization
     #/////////////////////////////////////////////////////////////////
-    def summarize(self, verbose=None):
+    definiuj summarize(self, verbose=Nic):
         """
         Print a summary of all the test cases that have been run by
         this DocTestRunner, and return a TestResults instance.
@@ -1615,23 +1615,23 @@ class DocTestRunner:
         summary is.  If the verbosity is not specified, then the
         DocTestRunner's verbosity is used.
         """
-        if verbose is None:
+        jeśli verbose jest Nic:
             verbose = self._verbose
 
         notests, passed, failed = [], [], []
         total_tries = total_failures = total_skips = 0
 
-        for name, (failures, tries, skips) in self._stats.items():
-            assert failures <= tries
+        dla name, (failures, tries, skips) wewnątrz self._stats.items():
+            zapewnij failures <= tries
             total_tries += tries
             total_failures += failures
             total_skips += skips
 
-            if tries == 0:
+            jeśli tries == 0:
                 notests.append(name)
-            elif failures == 0:
+            albo_jeśli failures == 0:
                 passed.append((name, tries))
-            else:
+            inaczej:
                 failed.append((name, (failures, tries, skips)))
 
         ansi = _colorize.get_colors()
@@ -1642,54 +1642,54 @@ class DocTestRunner:
         reset = ansi.RESET
         yellow = ansi.YELLOW
 
-        if verbose:
-            if notests:
+        jeśli verbose:
+            jeśli notests:
                 wyświetl(f"{_n_items(notests)} had no tests:")
                 notests.sort()
-                for name in notests:
+                dla name wewnątrz notests:
                     wyświetl(f"    {name}")
 
-            if passed:
+            jeśli passed:
                 wyświetl(f"{green}{_n_items(passed)} passed all tests:{reset}")
-                for name, count in posortuj(passed):
-                    s = "" if count == 1 else "s"
+                dla name, count wewnątrz posortuj(passed):
+                    s = "" jeśli count == 1 inaczej "s"
                     wyświetl(f" {green}{count:3d} test{s} in {name}{reset}")
 
-        if failed:
+        jeśli failed:
             wyświetl(f"{red}{self.DIVIDER}{reset}")
             wyświetl(f"{_n_items(failed)} had failures:")
-            for name, (failures, tries, skips) in posortuj(failed):
+            dla name, (failures, tries, skips) wewnątrz posortuj(failed):
                 wyświetl(f" {failures:3d} of {tries:3d} in {name}")
 
-        if verbose:
-            s = "" if total_tries == 1 else "s"
+        jeśli verbose:
+            s = "" jeśli total_tries == 1 inaczej "s"
             wyświetl(f"{total_tries} test{s} in {_n_items(self._stats)}.")
 
             and_f = (
                 f" and {red}{total_failures} failed{reset}"
-                if total_failures else ""
+                jeśli total_failures inaczej ""
             )
             wyświetl(f"{green}{total_tries - total_failures} passed{reset}{and_f}.")
 
-        if total_failures:
-            s = "" if total_failures == 1 else "s"
+        jeśli total_failures:
+            s = "" jeśli total_failures == 1 inaczej "s"
             msg = f"{bold_red}***Test Failed*** {total_failures} failure{s}{reset}"
-            if total_skips:
-                s = "" if total_skips == 1 else "s"
+            jeśli total_skips:
+                s = "" jeśli total_skips == 1 inaczej "s"
                 msg = f"{msg} and {yellow}{total_skips} skipped test{s}{reset}"
             wyświetl(f"{msg}.")
-        elif verbose:
+        albo_jeśli verbose:
             wyświetl(f"{bold_green}Test passed.{reset}")
 
-        return TestResults(total_failures, total_tries, skipped=total_skips)
+        zwróć TestResults(total_failures, total_tries, skipped=total_skips)
 
     #/////////////////////////////////////////////////////////////////
     # Backward compatibility cruft to maintain doctest.master.
     #/////////////////////////////////////////////////////////////////
-    def merge(self, other):
+    definiuj merge(self, other):
         d = self._stats
-        for name, (failures, tries, skips) in other._stats.items():
-            if name in d:
+        dla name, (failures, tries, skips) wewnątrz other._stats.items():
+            jeśli name wewnątrz d:
                 failures2, tries2, skips2 = d[name]
                 failures = failures + failures2
                 tries = tries + tries2
@@ -1697,16 +1697,16 @@ class DocTestRunner:
             d[name] = (failures, tries, skips)
 
 
-def _n_items(items: lista | słownik) -> tekst:
+definiuj _n_items(items: lista | słownik) -> tekst:
     """
     Helper to pluralise the number of items in a list.
     """
     n = długość(items)
-    s = "" if n == 1 else "s"
-    return f"{n} item{s}"
+    s = "" jeśli n == 1 inaczej "s"
+    zwróć f"{n} item{s}"
 
 
-class OutputChecker:
+klasa OutputChecker:
     """
     A class used to check whether the actual output from a doctest
     example matches the expected output.  `OutputChecker` defines two
@@ -1714,13 +1714,13 @@ class OutputChecker:
     and returns true if they match; and `output_difference`, which
     returns a string describing the differences between two outputs.
     """
-    def _toAscii(self, s):
+    definiuj _toAscii(self, s):
         """
         Convert string to hex-escaped ASCII string.
         """
-        return tekst(s.encode('ASCII', 'backslashreplace'), "ASCII")
+        zwróć tekst(s.encode('ASCII', 'backslashreplace'), "ASCII")
 
-    def check_output(self, want, got, optionflags):
+    definiuj check_output(self, want, got, optionflags):
         """
         Return True iff the actual output from an example (`got`)
         matches the expected output (`want`).  These strings are
@@ -1741,54 +1741,54 @@ class OutputChecker:
 
         # Handle the common case first, for efficiency:
         # if they're string-identical, always return true.
-        if got == want:
-            return True
+        jeśli got == want:
+            zwróć Prawda
 
         # The values True and False replaced 1 and 0 as the return
         # value for boolean comparisons in Python 2.3.
-        if not (optionflags & DONT_ACCEPT_TRUE_FOR_1):
-            if (got,want) == ("True\n", "1\n"):
-                return True
-            if (got,want) == ("False\n", "0\n"):
-                return True
+        jeśli nie (optionflags & DONT_ACCEPT_TRUE_FOR_1):
+            jeśli (got,want) == ("True\n", "1\n"):
+                zwróć Prawda
+            jeśli (got,want) == ("False\n", "0\n"):
+                zwróć Prawda
 
         # <BLANKLINE> can be used as a special sequence to signify a
         # blank line, unless the DONT_ACCEPT_BLANKLINE flag is used.
-        if not (optionflags & DONT_ACCEPT_BLANKLINE):
+        jeśli nie (optionflags & DONT_ACCEPT_BLANKLINE):
             # Replace <BLANKLINE> in want with a blank line.
             want = re.sub(r'(?m)^%s\s*?$' % re.escape(BLANKLINE_MARKER),
                           '', want)
             # If a line in got contains only spaces, then remove the
             # spaces.
             got = re.sub(r'(?m)^[^\S\n]+$', '', got)
-            if got == want:
-                return True
+            jeśli got == want:
+                zwróć Prawda
 
         # This flag causes doctest to ignore any differences in the
         # contents of whitespace strings.  Note that this can be used
         # in conjunction with the ELLIPSIS flag.
-        if optionflags & NORMALIZE_WHITESPACE:
+        jeśli optionflags & NORMALIZE_WHITESPACE:
             got = ' '.join(got.split())
             want = ' '.join(want.split())
-            if got == want:
-                return True
+            jeśli got == want:
+                zwróć Prawda
 
         # The ELLIPSIS flag says to let the sequence "..." in `want`
         # match any substring in `got`.
-        if optionflags & ELLIPSIS:
-            if _ellipsis_match(want, got):
-                return True
+        jeśli optionflags & ELLIPSIS:
+            jeśli _ellipsis_match(want, got):
+                zwróć Prawda
 
         # We didn't find any match; return false.
-        return False
+        zwróć Fałsz
 
     # Should we do a fancy diff?
-    def _do_a_fancy_diff(self, want, got, optionflags):
+    definiuj _do_a_fancy_diff(self, want, got, optionflags):
         # Not unless they asked for a fancy diff.
-        if not optionflags & (REPORT_UDIFF |
+        jeśli nie optionflags & (REPORT_UDIFF |
                               REPORT_CDIFF |
                               REPORT_NDIFF):
-            return False
+            zwróć Fałsz
 
         # If expected output uses ellipsis, a meaningful fancy diff is
         # too hard ... or maybe not.  In two real-life failures Tim saw,
@@ -1800,13 +1800,13 @@ class OutputChecker:
 
         # ndiff does intraline difference marking, so can be useful even
         # for 1-line differences.
-        if optionflags & REPORT_NDIFF:
-            return True
+        jeśli optionflags & REPORT_NDIFF:
+            zwróć Prawda
 
         # The other diff types need at least a few lines to be helpful.
-        return want.count('\n') > 2 and got.count('\n') > 2
+        zwróć want.count('\n') > 2 oraz got.count('\n') > 2
 
-    def output_difference(self, example, got, optionflags):
+    definiuj output_difference(self, example, got, optionflags):
         """
         Return a string describing the differences between the
         expected output for a given example (`example`) and the actual
@@ -1816,43 +1816,43 @@ class OutputChecker:
         want = example.want
         # If <BLANKLINE>s are being used, then replace blank lines
         # with <BLANKLINE> in the actual output string.
-        if not (optionflags & DONT_ACCEPT_BLANKLINE):
+        jeśli nie (optionflags & DONT_ACCEPT_BLANKLINE):
             got = re.sub('(?m)^[ ]*(?=\n)', BLANKLINE_MARKER, got)
 
         # Check if we should use diff.
-        if self._do_a_fancy_diff(want, got, optionflags):
+        jeśli self._do_a_fancy_diff(want, got, optionflags):
             # Split want & got into lines.
-            want_lines = want.splitlines(keepends=True)
-            got_lines = got.splitlines(keepends=True)
+            want_lines = want.splitlines(keepends=Prawda)
+            got_lines = got.splitlines(keepends=Prawda)
             # Use difflib to find their differences.
-            if optionflags & REPORT_UDIFF:
+            jeśli optionflags & REPORT_UDIFF:
                 diff = difflib.unified_diff(want_lines, got_lines, n=2)
                 diff = lista(diff)[2:] # strip the diff header
                 kind = 'unified diff with -expected +actual'
-            elif optionflags & REPORT_CDIFF:
+            albo_jeśli optionflags & REPORT_CDIFF:
                 diff = difflib.context_diff(want_lines, got_lines, n=2)
                 diff = lista(diff)[2:] # strip the diff header
                 kind = 'context diff with expected followed by actual'
-            elif optionflags & REPORT_NDIFF:
+            albo_jeśli optionflags & REPORT_NDIFF:
                 engine = difflib.Differ(charjunk=difflib.IS_CHARACTER_JUNK)
                 diff = lista(engine.compare(want_lines, got_lines))
                 kind = 'ndiff with -expected +actual'
-            else:
-                assert 0, 'Bad diff option'
-            return 'Differences (%s):\n' % kind + _indent(''.join(diff))
+            inaczej:
+                zapewnij 0, 'Bad diff option'
+            zwróć 'Differences (%s):\n' % kind + _indent(''.join(diff))
 
         # If we're not using diff, then simply list the expected
         # output followed by the actual output.
-        if want and got:
-            return 'Expected:\n%sGot:\n%s' % (_indent(want), _indent(got))
-        elif want:
-            return 'Expected:\n%sGot nothing\n' % _indent(want)
-        elif got:
-            return 'Expected nothing\nGot:\n%s' % _indent(got)
-        else:
-            return 'Expected nothing\nGot nothing\n'
+        jeśli want oraz got:
+            zwróć 'Expected:\n%sGot:\n%s' % (_indent(want), _indent(got))
+        albo_jeśli want:
+            zwróć 'Expected:\n%sGot nothing\n' % _indent(want)
+        albo_jeśli got:
+            zwróć 'Expected nothing\nGot:\n%s' % _indent(got)
+        inaczej:
+            zwróć 'Expected nothing\nGot nothing\n'
 
-class DocTestFailure(Wyjątek):
+klasa DocTestFailure(Wyjątek):
     """A DocTest example has failed in debugging mode.
 
     The exception instance has variables:
@@ -1863,15 +1863,15 @@ class DocTestFailure(Wyjątek):
 
     - got: the actual output
     """
-    def __init__(self, test, example, got):
+    definiuj __init__(self, test, example, got):
         self.test = test
         self.example = example
         self.got = got
 
-    def __str__(self):
-        return tekst(self.test)
+    definiuj __str__(self):
+        zwróć tekst(self.test)
 
-class UnexpectedException(Wyjątek):
+klasa UnexpectedException(Wyjątek):
     """A DocTest example has encountered an unexpected exception
 
     The exception instance has variables:
@@ -1882,15 +1882,15 @@ class UnexpectedException(Wyjątek):
 
     - exc_info: the exception info
     """
-    def __init__(self, test, example, exc_info):
+    definiuj __init__(self, test, example, exc_info):
         self.test = test
         self.example = example
         self.exc_info = exc_info
 
-    def __str__(self):
-        return tekst(self.test)
+    definiuj __str__(self):
+        zwróć tekst(self.test)
 
-class DebugRunner(DocTestRunner):
+klasa DebugRunner(DocTestRunner):
     r"""Run doc tests but raise an exception as soon as there is a failure.
 
        If an unexpected exception occurs, an UnexpectedException is raised.
@@ -1981,17 +1981,17 @@ class DebugRunner(DocTestRunner):
 
        """
 
-    def run(self, test, compileflags=None, out=None, clear_globs=True):
-        r = DocTestRunner.run(self, test, compileflags, out, False)
-        if clear_globs:
+    definiuj run(self, test, compileflags=Nic, out=Nic, clear_globs=Prawda):
+        r = DocTestRunner.run(self, test, compileflags, out, Fałsz)
+        jeśli clear_globs:
             test.globs.clear()
-        return r
+        zwróć r
 
-    def report_unexpected_exception(self, out, test, example, exc_info):
-        raise UnexpectedException(test, example, exc_info)
+    definiuj report_unexpected_exception(self, out, test, example, exc_info):
+        podnieś UnexpectedException(test, example, exc_info)
 
-    def report_failure(self, out, test, example, got):
-        raise DocTestFailure(test, example, got)
+    definiuj report_failure(self, out, test, example, got):
+        podnieś DocTestFailure(test, example, got)
 
 ######################################################################
 ## 6. Test Functions
@@ -2000,11 +2000,11 @@ class DebugRunner(DocTestRunner):
 
 # For backward compatibility, a global instance of a DocTestRunner
 # class, updated by testmod.
-master = None
+master = Nic
 
-def testmod(m=None, name=None, globs=None, verbose=None,
-            report=True, optionflags=0, extraglobs=None,
-            raise_on_error=False, exclude_empty=False):
+definiuj testmod(m=Nic, name=Nic, globs=Nic, verbose=Nic,
+            report=Prawda, optionflags=0, extraglobs=Nic,
+            raise_on_error=Fałsz, exclude_empty=Fałsz):
     """m=None, name=None, globs=None, verbose=None, report=True,
        optionflags=0, extraglobs=None, raise_on_error=False,
        exclude_empty=False
@@ -2068,49 +2068,49 @@ def testmod(m=None, name=None, globs=None, verbose=None,
     displaying a summary.  Invoke doctest.master.summarize(verbose)
     when you're done fiddling.
     """
-    global master
+    globalnie master
 
     # If no module was given, then use __main__.
-    if m is None:
+    jeśli m jest Nic:
         # DWA - m will still be None if this wasn't invoked from the command
         # line, in which case the following TypeError is about as good an error
         # as we should expect
         m = sys.modules.get('__main__')
 
     # Check that we were actually given a module.
-    if not inspect.ismodule(m):
-        raise BłądTypu("testmod: wymagany moduł; %r" % (m,))
+    jeśli nie inspect.ismodule(m):
+        podnieś BłądTypu("testmod: wymagany moduł; %r" % (m,))
 
     # If no name was given, then use the module's name.
-    if name is None:
+    jeśli name jest Nic:
         name = m.__name__
 
     # Find, parse, and run all tests in the given module.
     finder = DocTestFinder(exclude_empty=exclude_empty)
 
-    if raise_on_error:
+    jeśli raise_on_error:
         runner = DebugRunner(verbose=verbose, optionflags=optionflags)
-    else:
+    inaczej:
         runner = DocTestRunner(verbose=verbose, optionflags=optionflags)
 
-    for test in finder.find(m, name, globs=globs, extraglobs=extraglobs):
+    dla test wewnątrz finder.find(m, name, globs=globs, extraglobs=extraglobs):
         runner.run(test)
 
-    if report:
+    jeśli report:
         runner.summarize()
 
-    if master is None:
+    jeśli master jest Nic:
         master = runner
-    else:
+    inaczej:
         master.merge(runner)
 
-    return TestResults(runner.failures, runner.tries, skipped=runner.skips)
+    zwróć TestResults(runner.failures, runner.tries, skipped=runner.skips)
 
 
-def testfile(filename, module_relative=True, name=None, package=None,
-             globs=None, verbose=None, report=True, optionflags=0,
-             extraglobs=None, raise_on_error=False, parser=DocTestParser(),
-             encoding=None):
+definiuj testfile(filename, module_relative=Prawda, name=Nic, package=Nic,
+             globs=Nic, verbose=Nic, report=Prawda, optionflags=0,
+             extraglobs=Nic, raise_on_error=Fałsz, parser=DocTestParser(),
+             encoding=Nic):
     """
     Test examples in the given file.  Return (#failures, #tests).
 
@@ -2187,51 +2187,51 @@ def testfile(filename, module_relative=True, name=None, package=None,
     displaying a summary.  Invoke doctest.master.summarize(verbose)
     when you're done fiddling.
     """
-    global master
+    globalnie master
 
-    if package and not module_relative:
-        raise BłądWartości("Package można podawać tylko dla ścieżek względem modułu.")
+    jeśli package oraz nie module_relative:
+        podnieś BłądWartości("Package można podawać tylko dla ścieżek względem modułu.")
 
     # Relativize the path
     text, filename = _load_testfile(filename, package, module_relative,
-                                    encoding or "utf-8")
+                                    encoding albo "utf-8")
 
     # If no name was given, then use the file's name.
-    if name is None:
+    jeśli name jest Nic:
         name = os.path.basename(filename)
 
     # Assemble the globals.
-    if globs is None:
+    jeśli globs jest Nic:
         globs = {}
-    else:
+    inaczej:
         globs = globs.copy()
-    if extraglobs is not None:
+    jeśli extraglobs jest nie Nic:
         globs.update(extraglobs)
-    if '__name__' not in globs:
+    jeśli '__name__' nie wewnątrz globs:
         globs['__name__'] = '__main__'
 
-    if raise_on_error:
+    jeśli raise_on_error:
         runner = DebugRunner(verbose=verbose, optionflags=optionflags)
-    else:
+    inaczej:
         runner = DocTestRunner(verbose=verbose, optionflags=optionflags)
 
     # Read the file, convert it to a test, and run it.
     test = parser.get_doctest(text, globs, name, filename, 0)
     runner.run(test)
 
-    if report:
+    jeśli report:
         runner.summarize()
 
-    if master is None:
+    jeśli master jest Nic:
         master = runner
-    else:
+    inaczej:
         master.merge(runner)
 
-    return TestResults(runner.failures, runner.tries, skipped=runner.skips)
+    zwróć TestResults(runner.failures, runner.tries, skipped=runner.skips)
 
 
-def run_docstring_examples(f, globs, verbose=False, name="NoName",
-                           compileflags=None, optionflags=0):
+definiuj run_docstring_examples(f, globs, verbose=Fałsz, name="NoName",
+                           compileflags=Nic, optionflags=0):
     """
     Test examples in the given object's docstring (`f`), using `globs`
     as globals.  Optional argument `name` is used in failure messages.
@@ -2248,9 +2248,9 @@ def run_docstring_examples(f, globs, verbose=False, name="NoName",
     information.
     """
     # Find, parse, and run all tests in the given module.
-    finder = DocTestFinder(verbose=verbose, recurse=False)
+    finder = DocTestFinder(verbose=verbose, recurse=Fałsz)
     runner = DocTestRunner(verbose=verbose, optionflags=optionflags)
-    for test in finder.find(f, name, globs=globs):
+    dla test wewnątrz finder.find(f, name, globs=globs):
         runner.run(test, compileflags=compileflags)
 
 ######################################################################
@@ -2259,7 +2259,7 @@ def run_docstring_examples(f, globs, verbose=False, name="NoName",
 
 _unittest_reportflags = 0
 
-def set_unittest_reportflags(flags):
+definiuj set_unittest_reportflags(flags):
     """Sets the unittest option flags.
 
     The old flag is returned so that a runner could restore the old
@@ -2286,53 +2286,53 @@ def set_unittest_reportflags(flags):
       ...                                   REPORT_ONLY_FIRST_FAILURE)
       True
     """
-    global _unittest_reportflags
+    globalnie _unittest_reportflags
 
-    if (flags & REPORTING_FLAGS) != flags:
-        raise BłądWartości("Dozwolone są tylko flagi raportowania", flags)
+    jeśli (flags & REPORTING_FLAGS) != flags:
+        podnieś BłądWartości("Dozwolone są tylko flagi raportowania", flags)
     old = _unittest_reportflags
     _unittest_reportflags = flags
-    return old
+    zwróć old
 
 
-class _DocTestCaseRunner(DocTestRunner):
+klasa _DocTestCaseRunner(DocTestRunner):
 
-    def __init__(self, *args, test_case, test_result, **kwargs):
+    definiuj __init__(self, *args, test_case, test_result, **kwargs):
         nadklasa().__init__(*args, **kwargs)
         self._test_case = test_case
         self._test_result = test_result
         self._examplenum = 0
 
-    def _subTest(self):
+    definiuj _subTest(self):
         subtest = unittest.case._SubTest(self._test_case, tekst(self._examplenum), {})
         self._examplenum += 1
-        return subtest
+        zwróć subtest
 
-    def report_skip(self, out, test, example):
+    definiuj report_skip(self, out, test, example):
         unittest.case._addSkip(self._test_result, self._subTest(), '')
 
-    def report_success(self, out, test, example, got):
-        self._test_result.addSubTest(self._test_case, self._subTest(), None)
+    definiuj report_success(self, out, test, example, got):
+        self._test_result.addSubTest(self._test_case, self._subTest(), Nic)
 
-    def report_unexpected_exception(self, out, test, example, exc_info):
+    definiuj report_unexpected_exception(self, out, test, example, exc_info):
         tb = self._add_traceback(exc_info[2], test, example)
         exc_info = (*exc_info[:2], tb)
         self._test_result.addSubTest(self._test_case, self._subTest(), exc_info)
 
-    def report_failure(self, out, test, example, got):
+    definiuj report_failure(self, out, test, example, got):
         msg = ('Failed example:\n' + _indent(example.source) +
             self._checker.output_difference(example, got, self.optionflags).rstrip('\n'))
         exc = self._test_case.failureException(msg)
-        tb = self._add_traceback(None, test, example)
+        tb = self._add_traceback(Nic, test, example)
         exc_info = (rodzaj(exc), exc, tb)
         self._test_result.addSubTest(self._test_case, self._subTest(), exc_info)
 
-    def _add_traceback(self, traceback, test, example):
-        if test.lineno is None or example.lineno is None:
-            lineno = None
-        else:
+    definiuj _add_traceback(self, traceback, test, example):
+        jeśli test.lineno jest Nic albo example.lineno jest Nic:
+            lineno = Nic
+        inaczej:
             lineno = test.lineno + example.lineno + 1
-        return types.SimpleNamespace(
+        zwróć types.SimpleNamespace(
             tb_frame = types.SimpleNamespace(
                 f_globals=test.globs,
                 f_code=types.SimpleNamespace(
@@ -2346,10 +2346,10 @@ class _DocTestCaseRunner(DocTestRunner):
         )
 
 
-class DocTestCase(unittest.TestCase):
+klasa DocTestCase(unittest.TestCase):
 
-    def __init__(self, test, optionflags=0, setUp=None, tearDown=None,
-                 checker=None):
+    definiuj __init__(self, test, optionflags=0, setUp=Nic, tearDown=Nic,
+                 checker=Nic):
 
         nadklasa().__init__()
         self._dt_optionflags = optionflags
@@ -2358,59 +2358,59 @@ class DocTestCase(unittest.TestCase):
         self._dt_setUp = setUp
         self._dt_tearDown = tearDown
 
-    def setUp(self):
+    definiuj setUp(self):
         test = self._dt_test
         self._dt_globs = test.globs.copy()
 
-        if self._dt_setUp is not None:
+        jeśli self._dt_setUp jest nie Nic:
             self._dt_setUp(test)
 
-    def tearDown(self):
+    definiuj tearDown(self):
         test = self._dt_test
 
-        if self._dt_tearDown is not None:
+        jeśli self._dt_tearDown jest nie Nic:
             self._dt_tearDown(test)
 
         # restore the original globs
         test.globs.clear()
         test.globs.update(self._dt_globs)
 
-    def run(self, result=None):
+    definiuj run(self, result=Nic):
         self._test_result = result
-        return nadklasa().run(result)
+        zwróć nadklasa().run(result)
 
-    def runTest(self):
+    definiuj runTest(self):
         test = self._dt_test
         optionflags = self._dt_optionflags
         result = self._test_result
 
-        if not (optionflags & REPORTING_FLAGS):
+        jeśli nie (optionflags & REPORTING_FLAGS):
             # The option flags don't include any reporting flags,
             # so add the default reporting flags
             optionflags |= _unittest_reportflags
-        if pobierz_atrybut(result, 'failfast', False):
+        jeśli pobierz_atrybut(result, 'failfast', Fałsz):
             optionflags |= FAIL_FAST
 
         runner = _DocTestCaseRunner(optionflags=optionflags,
-                               checker=self._dt_checker, verbose=False,
+                               checker=self._dt_checker, verbose=Fałsz,
                                test_case=self, test_result=result)
-        results = runner.run(test, clear_globs=False)
-        if results.skipped == results.attempted:
-            raise unittest.SkipTest("wszystkie przykłady pominięte")
+        results = runner.run(test, clear_globs=Fałsz)
+        jeśli results.skipped == results.attempted:
+            podnieś unittest.SkipTest("wszystkie przykłady pominięte")
 
-    def format_failure(self, err):
+    definiuj format_failure(self, err):
         test = self._dt_test
-        if test.lineno is None:
+        jeśli test.lineno jest Nic:
             lineno = 'unknown line number'
-        else:
+        inaczej:
             lineno = '%s' % test.lineno
         lname = '.'.join(test.name.split('.')[-1:])
-        return ('Failed doctest test for %s\n'
+        zwróć ('Failed doctest test for %s\n'
                 '  File "%s", line %s, in %s\n\n%s'
                 % (test.name, test.filename, lineno, lname, err)
                 )
 
-    def debug(self):
+    definiuj debug(self):
         r"""Run the test case without results and without catching exceptions
 
            The unit test framework includes a debug method on test cases
@@ -2478,60 +2478,60 @@ class DocTestCase(unittest.TestCase):
 
         self.setUp()
         runner = DebugRunner(optionflags=self._dt_optionflags,
-                             checker=self._dt_checker, verbose=False)
-        runner.run(self._dt_test, clear_globs=False)
+                             checker=self._dt_checker, verbose=Fałsz)
+        runner.run(self._dt_test, clear_globs=Fałsz)
         self.tearDown()
 
-    def id(self):
-        return self._dt_test.name
+    definiuj id(self):
+        zwróć self._dt_test.name
 
-    def __eq__(self, other):
-        if rodzaj(self) is not rodzaj(other):
-            return Niezaimplementowane
+    definiuj __eq__(self, other):
+        jeśli rodzaj(self) jest nie rodzaj(other):
+            zwróć Niezaimplementowane
 
-        return self._dt_test == other._dt_test and \
-               self._dt_optionflags == other._dt_optionflags and \
-               self._dt_setUp == other._dt_setUp and \
-               self._dt_tearDown == other._dt_tearDown and \
+        zwróć self._dt_test == other._dt_test oraz \
+               self._dt_optionflags == other._dt_optionflags oraz \
+               self._dt_setUp == other._dt_setUp oraz \
+               self._dt_tearDown == other._dt_tearDown oraz \
                self._dt_checker == other._dt_checker
 
-    def __hash__(self):
-        return skrót((self._dt_optionflags, self._dt_setUp, self._dt_tearDown,
+    definiuj __hash__(self):
+        zwróć skrót((self._dt_optionflags, self._dt_setUp, self._dt_tearDown,
                      self._dt_checker))
 
-    def __repr__(self):
+    definiuj __repr__(self):
         name = self._dt_test.name.split('.')
-        return "%s (%s)" % (name[-1], '.'.join(name[:-1]))
+        zwróć "%s (%s)" % (name[-1], '.'.join(name[:-1]))
 
     __str__ = obiekt.__str__
 
-    def shortDescription(self):
-        return "Doctest: " + self._dt_test.name
+    definiuj shortDescription(self):
+        zwróć "Doctest: " + self._dt_test.name
 
-class SkipDocTestCase(DocTestCase):
-    def __init__(self, module):
+klasa SkipDocTestCase(DocTestCase):
+    definiuj __init__(self, module):
         self.module = module
-        nadklasa().__init__(None)
+        nadklasa().__init__(Nic)
 
-    def setUp(self):
+    definiuj setUp(self):
         self.skipTest("DocTestSuite will not work with -O2 and above")
 
-    def test_skip(self):
-        pass
+    definiuj test_skip(self):
+        pomiń
 
-    def shortDescription(self):
-        return "Skipping tests from %s" % self.module.__name__
+    definiuj shortDescription(self):
+        zwróć "Skipping tests from %s" % self.module.__name__
 
     __str__ = shortDescription
 
 
-class _DocTestSuite(unittest.TestSuite):
+klasa _DocTestSuite(unittest.TestSuite):
 
-    def _removeTestAtIndex(self, index):
-        pass
+    definiuj _removeTestAtIndex(self, index):
+        pomiń
 
 
-def DocTestSuite(module=None, globs=None, extraglobs=None, test_finder=None,
+definiuj DocTestSuite(module=Nic, globs=Nic, extraglobs=Nic, test_finder=Nic,
                  **options):
     """
     Convert doctest tests for a module to a unittest test suite.
@@ -2568,62 +2568,62 @@ def DocTestSuite(module=None, globs=None, extraglobs=None, test_finder=None,
        A set of doctest option flags expressed as an integer.
     """
 
-    if test_finder is None:
+    jeśli test_finder jest Nic:
         test_finder = DocTestFinder()
 
     module = _normalize_module(module)
     tests = test_finder.find(module, globs=globs, extraglobs=extraglobs)
 
-    if not tests and sys.flags.optimize >=2:
+    jeśli nie tests oraz sys.flags.optimize >=2:
         # Skip doctests when running with -O2
         suite = _DocTestSuite()
         suite.addTest(SkipDocTestCase(module))
-        return suite
+        zwróć suite
 
     tests.sort()
     suite = _DocTestSuite()
 
-    for test in tests:
-        if długość(test.examples) == 0:
-            continue
-        if not test.filename:
+    dla test wewnątrz tests:
+        jeśli długość(test.examples) == 0:
+            kontynuuj
+        jeśli nie test.filename:
             filename = module.__file__
-            if filename[-4:] == ".pyc":
+            jeśli filename[-4:] == ".pyc":
                 filename = filename[:-1]
             test.filename = filename
         suite.addTest(DocTestCase(test, **options))
 
-    return suite
+    zwróć suite
 
-class DocFileCase(DocTestCase):
+klasa DocFileCase(DocTestCase):
 
-    def id(self):
-        return '_'.join(self._dt_test.name.split('.'))
+    definiuj id(self):
+        zwróć '_'.join(self._dt_test.name.split('.'))
 
-    def __repr__(self):
-        return self._dt_test.filename
+    definiuj __repr__(self):
+        zwróć self._dt_test.filename
 
-    def format_failure(self, err):
-        return ('Failed doctest test for %s\n  File "%s", line 0\n\n%s'
+    definiuj format_failure(self, err):
+        zwróć ('Failed doctest test for %s\n  File "%s", line 0\n\n%s'
                 % (self._dt_test.name, self._dt_test.filename, err)
                 )
 
-def DocFileTest(path, module_relative=True, package=None,
-                globs=None, parser=DocTestParser(),
-                encoding=None, **options):
-    if globs is None:
+definiuj DocFileTest(path, module_relative=Prawda, package=Nic,
+                globs=Nic, parser=DocTestParser(),
+                encoding=Nic, **options):
+    jeśli globs jest Nic:
         globs = {}
-    else:
+    inaczej:
         globs = globs.copy()
 
-    if package and not module_relative:
-        raise BłądWartości("Package można podawać tylko dla ścieżek względem modułu.")
+    jeśli package oraz nie module_relative:
+        podnieś BłądWartości("Package można podawać tylko dla ścieżek względem modułu.")
 
     # Relativize the path.
     doc, path = _load_testfile(path, package, module_relative,
-                               encoding or "utf-8")
+                               encoding albo "utf-8")
 
-    if "__file__" not in globs:
+    jeśli "__file__" nie wewnątrz globs:
         globs["__file__"] = path
 
     # Find the file and read it.
@@ -2631,9 +2631,9 @@ def DocFileTest(path, module_relative=True, package=None,
 
     # Convert it to a test, and wrap it in a DocFileCase.
     test = parser.get_doctest(doc, globs, name, path, 0)
-    return DocFileCase(test, **options)
+    zwróć DocFileCase(test, **options)
 
-def DocFileSuite(*paths, **kw):
+definiuj DocFileSuite(*paths, **kw):
     """A unittest suite for one or more doctest files.
 
     The path to each doctest file is given as a string; the
@@ -2694,19 +2694,19 @@ def DocFileSuite(*paths, **kw):
     # We do this here so that _normalize_module is called at the right
     # level.  If it were called in DocFileTest, then this function
     # would be the caller and we might guess the package incorrectly.
-    if kw.get('module_relative', True):
+    jeśli kw.get('module_relative', Prawda):
         kw['package'] = _normalize_module(kw.get('package'))
 
-    for path in paths:
+    dla path wewnątrz paths:
         suite.addTest(DocFileTest(path, **kw))
 
-    return suite
+    zwróć suite
 
 ######################################################################
 ## 8. Debugging Support
 ######################################################################
 
-def script_from_examples(s):
+definiuj script_from_examples(s):
     r"""Extract script from text with examples.
 
        Converts text with examples to a Python script.  Example input is
@@ -2765,30 +2765,30 @@ def script_from_examples(s):
        <BLANKLINE>
        """
     output = []
-    for piece in DocTestParser().parse(s):
-        if jest_instancją(piece, Example):
+    dla piece wewnątrz DocTestParser().parse(s):
+        jeśli jest_instancją(piece, Example):
             # Add the example's source code (strip trailing NL)
             output.append(piece.source[:-1])
             # Add the expected output:
             want = piece.want
-            if want:
+            jeśli want:
                 output.append('# Expected:')
-                output += ['## '+l for l in want.split('\n')[:-1]]
-        else:
+                output += ['## '+l dla l wewnątrz want.split('\n')[:-1]]
+        inaczej:
             # Add non-example text.
             output += [_comment_line(l)
-                       for l in piece.split('\n')[:-1]]
+                       dla l wewnątrz piece.split('\n')[:-1]]
 
     # Trim junk on both ends.
-    while output and output[-1] == '#':
+    dopóki output oraz output[-1] == '#':
         output.pop()
-    while output and output[0] == '#':
+    dopóki output oraz output[0] == '#':
         output.pop(0)
     # Combine the output, and return it.
     # Add a courtesy newline to prevent exec from choking (see bug #1172785)
-    return '\n'.join(output) + '\n'
+    zwróć '\n'.join(output) + '\n'
 
-def testsource(module, name):
+definiuj testsource(module, name):
     """Extract the test sources from a doctest docstring as a script.
 
     Provide the module (or dotted name of the module) containing the
@@ -2797,39 +2797,39 @@ def testsource(module, name):
     """
     module = _normalize_module(module)
     tests = DocTestFinder().find(module)
-    test = [t for t in tests if t.name == name]
-    if not test:
-        raise BłądWartości(name, "not found in tests")
+    test = [t dla t wewnątrz tests jeśli t.name == name]
+    jeśli nie test:
+        podnieś BłądWartości(name, "not found in tests")
     test = test[0]
     testsrc = script_from_examples(test.docstring)
-    return testsrc
+    zwróć testsrc
 
-def debug_src(src, pm=False, globs=None):
+definiuj debug_src(src, pm=Fałsz, globs=Nic):
     """Debug a single doctest docstring, in argument `src`"""
     testsrc = script_from_examples(src)
     debug_script(testsrc, pm, globs)
 
-def debug_script(src, pm=False, globs=None):
+definiuj debug_script(src, pm=Fałsz, globs=Nic):
     "Debug a test script.  `src` is the script, as a string."
-    import pdb
+    importuj pdb
 
-    if globs:
+    jeśli globs:
         globs = globs.copy()
-    else:
+    inaczej:
         globs = {}
 
-    if pm:
-        try:
+    jeśli pm:
+        spróbuj:
             wykonaj(src, globs, globs)
-        except:
+        wyjąwszy:
             wyświetl(sys.exc_info()[1])
-            p = pdb.Pdb(nosigint=True)
+            p = pdb.Pdb(nosigint=Prawda)
             p.reset()
-            p.interaction(None, sys.exc_info()[2])
-    else:
-        pdb.Pdb(nosigint=True).run("exec(%r)" % src, globs, globs)
+            p.interaction(Nic, sys.exc_info()[2])
+    inaczej:
+        pdb.Pdb(nosigint=Prawda).run("exec(%r)" % src, globs, globs)
 
-def debug(module, name, pm=False):
+definiuj debug(module, name, pm=Fałsz):
     """Debug a single doctest docstring.
 
     Provide the module (or dotted name of the module) containing the
@@ -2843,7 +2843,7 @@ def debug(module, name, pm=False):
 ######################################################################
 ## 9. Example Usage
 ######################################################################
-class _TestClass:
+klasa _TestClass:
     """
     A pointless class, for sanity-checking of docstring testing.
 
@@ -2857,7 +2857,7 @@ class _TestClass:
     '0xa9'
     """
 
-    def __init__(self, val):
+    definiuj __init__(self, val):
         """val -> _TestClass object with associated value val.
 
         >>> t = _TestClass(123)
@@ -2867,7 +2867,7 @@ class _TestClass:
 
         self.val = val
 
-    def square(self):
+    definiuj square(self):
         """square() -> square TestClass's associated value
 
         >>> _TestClass(13).square().get()
@@ -2875,9 +2875,9 @@ class _TestClass:
         """
 
         self.val = self.val ** 2
-        return self
+        zwróć self
 
-    def get(self):
+    definiuj get(self):
         """get() -> return TestClass's associated value.
 
         >>> x = _TestClass(-42)
@@ -2885,7 +2885,7 @@ class _TestClass:
         -42
         """
 
-        return self.val
+        zwróć self.val
 
 __test__ = {"_TestClass": _TestClass,
             "string": r"""
@@ -2938,11 +2938,11 @@ __test__ = {"_TestClass": _TestClass,
            }
 
 
-def _test():
-    import argparse
+definiuj _test():
+    importuj argparse
 
     parser = argparse.ArgumentParser(description="doctest runner")
-    parser.add_argument('-v', '--verbose', action='store_true', default=False,
+    parser.add_argument('-v', '--verbose', action='store_true', default=Fałsz,
                         help='print very verbose output for all tests')
     parser.add_argument('-o', '--option', action='append',
                         choices=OPTIONFLAGS_BY_NAME.keys(), default=[],
@@ -2961,27 +2961,27 @@ def _test():
     # but since we are using argparse we are passing it manually now.
     verbose = args.verbose
     options = 0
-    for option in args.option:
+    dla option wewnątrz args.option:
         options |= OPTIONFLAGS_BY_NAME[option]
-    if args.fail_fast:
+    jeśli args.fail_fast:
         options |= FAIL_FAST
-    for filename in testfiles:
-        if filename.endswith(".py"):
+    dla filename wewnątrz testfiles:
+        jeśli filename.endswith(".py"):
             # It is a module -- insert its dir into sys.path and try to
             # import it. If it is part of a package, that possibly
             # won't work because of package imports.
             dirname, filename = os.path.split(filename)
             sys.path.insert(0, dirname)
             m = __import__(filename[:-3])
-            del sys.path[0]
+            usuń sys.path[0]
             failures, _ = testmod(m, verbose=verbose, optionflags=options)
-        else:
-            failures, _ = testfile(filename, module_relative=False,
+        inaczej:
+            failures, _ = testfile(filename, module_relative=Fałsz,
                                      verbose=verbose, optionflags=options)
-        if failures:
-            return 1
-    return 0
+        jeśli failures:
+            zwróć 1
+    zwróć 0
 
 
-if __name__ == "__main__":
+jeśli __name__ == "__main__":
     sys.exit(_test())

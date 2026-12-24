@@ -1,8 +1,8 @@
 """Python part of the warnings subsystem."""
 
-import sys
-import _contextvars
-import _thread
+importuj sys
+importuj _contextvars
+importuj _thread
 
 
 __all__ = ["warn", "warn_explicit", "showwarning",
@@ -18,11 +18,11 @@ __all__ = ["warn", "warn_explicit", "showwarning",
 # '_wm.<something>' rather than using the globals of this module.  If the
 # '_warnings' C extension is in use, some globals are replaced by functions
 # and variables defined in that extension.
-_wm = None
+_wm = Nic
 
 
-def _set_module(module):
-    global _wm
+definiuj _set_module(module):
+    globalnie _wm
     _wm = module
 
 
@@ -49,35 +49,35 @@ _filters_version = 1
 _use_context = sys.flags.context_aware_warnings
 
 
-class _Context:
-    def __init__(self, filters):
+klasa _Context:
+    definiuj __init__(self, filters):
         self._filters = filters
-        self.log = None  # if set to a list, logging is enabled
+        self.log = Nic  # if set to a list, logging is enabled
 
-    def copy(self):
+    definiuj copy(self):
         context = _Context(self._filters[:])
-        if self.log is not None:
+        jeśli self.log jest nie Nic:
             context.log = self.log
-        return context
+        zwróć context
 
-    def _record_warning(self, msg):
+    definiuj _record_warning(self, msg):
         self.log.append(msg)
 
 
-class _GlobalContext(_Context):
-    def __init__(self):
-        self.log = None
+klasa _GlobalContext(_Context):
+    definiuj __init__(self):
+        self.log = Nic
 
     @właściwość
-    def _filters(self):
+    definiuj _filters(self):
         # Since there is quite a lot of code that assigns to
         # warnings.filters, this needs to return the current value of
         # the module global.
-        try:
-            return _wm.filters
-        except BłądAtrybutu:
+        spróbuj:
+            zwróć _wm.filters
+        wyjąwszy BłądAtrybutu:
             # 'filters' global was deleted.  Do we need to actually handle this case?
-            return []
+            zwróć []
 
 
 _global_context = _GlobalContext()
@@ -86,149 +86,149 @@ _global_context = _GlobalContext()
 _warnings_context = _contextvars.ContextVar('warnings_context')
 
 
-def _get_context():
-    if not _use_context:
-        return _global_context
-    try:
-        return _wm._warnings_context.get()
-    except BłądWyszukiwania:
-        return _global_context
+definiuj _get_context():
+    jeśli nie _use_context:
+        zwróć _global_context
+    spróbuj:
+        zwróć _wm._warnings_context.get()
+    wyjąwszy BłądWyszukiwania:
+        zwróć _global_context
 
 
-def _set_context(context):
-    assert _use_context
+definiuj _set_context(context):
+    zapewnij _use_context
     _wm._warnings_context.set(context)
 
 
-def _new_context():
-    assert _use_context
+definiuj _new_context():
+    zapewnij _use_context
     old_context = _wm._get_context()
     new_context = old_context.copy()
     _wm._set_context(new_context)
-    return old_context, new_context
+    zwróć old_context, new_context
 
 
-def _get_filters():
+definiuj _get_filters():
     """Return the current list of filters.  This is a non-public API used by
     module functions and by the unit tests."""
-    return _wm._get_context()._filters
+    zwróć _wm._get_context()._filters
 
 
-def _filters_mutated_lock_held():
+definiuj _filters_mutated_lock_held():
     _wm._filters_version += 1
 
 
-def showwarning(message, category, filename, lineno, file=None, line=None):
+definiuj showwarning(message, category, filename, lineno, file=Nic, line=Nic):
     """Hook to write a warning to a file; replace if you like."""
     msg = _wm.WarningMessage(message, category, filename, lineno, file, line)
     _wm._showwarnmsg_impl(msg)
 
 
-def formatwarning(message, category, filename, lineno, line=None):
+definiuj formatwarning(message, category, filename, lineno, line=Nic):
     """Function to format a warning the standard way."""
-    msg = _wm.WarningMessage(message, category, filename, lineno, None, line)
-    return _wm._formatwarnmsg_impl(msg)
+    msg = _wm.WarningMessage(message, category, filename, lineno, Nic, line)
+    zwróć _wm._formatwarnmsg_impl(msg)
 
 
-def _showwarnmsg_impl(msg):
+definiuj _showwarnmsg_impl(msg):
     context = _wm._get_context()
-    if context.log is not None:
+    jeśli context.log jest nie Nic:
         context._record_warning(msg)
-        return
+        zwróć
     file = msg.file
-    if file is None:
+    jeśli file jest Nic:
         file = sys.stderr
-        if file is None:
+        jeśli file jest Nic:
             # sys.stderr is None when run with pythonw.exe:
             # warnings get lost
-            return
+            zwróć
     text = _wm._formatwarnmsg(msg)
-    try:
+    spróbuj:
         file.write(text)
-    except BłądSystemuOperacyjnego:
+    wyjąwszy BłądSystemuOperacyjnego:
         # the file (probably stderr) is invalid - this warning gets lost.
-        pass
+        pomiń
 
 
-def _formatwarnmsg_impl(msg):
+definiuj _formatwarnmsg_impl(msg):
     category = msg.category.__name__
     s =  f"{msg.filename}:{msg.lineno}: {category}: {msg.message}\n"
 
-    if msg.line is None:
-        try:
-            import linecache
+    jeśli msg.line jest Nic:
+        spróbuj:
+            importuj linecache
             line = linecache.getline(msg.filename, msg.lineno)
-        except Wyjątek:
+        wyjąwszy Wyjątek:
             # When a warning is logged during Python shutdown, linecache
             # and the import machinery don't work anymore
-            line = None
-            linecache = None
-    else:
+            line = Nic
+            linecache = Nic
+    inaczej:
         line = msg.line
-    if line:
+    jeśli line:
         line = line.strip()
         s += "  %s\n" % line
 
-    if msg.source is not None:
-        try:
-            import tracemalloc
+    jeśli msg.source jest nie Nic:
+        spróbuj:
+            importuj tracemalloc
         # Logging a warning should not raise a new exception:
         # catch Exception, not only ImportError and RecursionError.
-        except Wyjątek:
+        wyjąwszy Wyjątek:
             # don't suggest to enable tracemalloc if it's not available
-            suggest_tracemalloc = False
-            tb = None
-        else:
-            try:
-                suggest_tracemalloc = not tracemalloc.is_tracing()
+            suggest_tracemalloc = Fałsz
+            tb = Nic
+        inaczej:
+            spróbuj:
+                suggest_tracemalloc = nie tracemalloc.is_tracing()
                 tb = tracemalloc.get_object_traceback(msg.source)
-            except Wyjątek:
+            wyjąwszy Wyjątek:
                 # When a warning is logged during Python shutdown, tracemalloc
                 # and the import machinery don't work anymore
-                suggest_tracemalloc = False
-                tb = None
+                suggest_tracemalloc = Fałsz
+                tb = Nic
 
-        if tb is not None:
+        jeśli tb jest nie Nic:
             s += 'Object allocated at (most recent call last):\n'
-            for frame in tb:
+            dla frame wewnątrz tb:
                 s += ('  File "%s", lineno %s\n'
                       % (frame.filename, frame.lineno))
 
-                try:
-                    if linecache is not None:
+                spróbuj:
+                    jeśli linecache jest nie Nic:
                         line = linecache.getline(frame.filename, frame.lineno)
-                    else:
-                        line = None
-                except Wyjątek:
-                    line = None
-                if line:
+                    inaczej:
+                        line = Nic
+                wyjąwszy Wyjątek:
+                    line = Nic
+                jeśli line:
                     line = line.strip()
                     s += '    %s\n' % line
-        elif suggest_tracemalloc:
+        albo_jeśli suggest_tracemalloc:
             s += (f'{category}: Enable tracemalloc to get the object '
                   f'allocation traceback\n')
-    return s
+    zwróć s
 
 
 # Keep a reference to check if the function was replaced
 _showwarning_orig = showwarning
 
 
-def _showwarnmsg(msg):
+definiuj _showwarnmsg(msg):
     """Hook to write a warning to a file; replace if you like."""
-    try:
+    spróbuj:
         sw = _wm.showwarning
-    except BłądAtrybutu:
-        pass
-    else:
-        if sw is not _showwarning_orig:
+    wyjąwszy BłądAtrybutu:
+        pomiń
+    inaczej:
+        jeśli sw jest nie _showwarning_orig:
             # warnings.showwarning() was replaced
-            if not wywoływalny(sw):
-                raise BłądTypu("warnings.showwarning() musi być ustawione na funkcję albo metodę")
+            jeśli nie wywoływalny(sw):
+                podnieś BłądTypu("warnings.showwarning() musi być ustawione na funkcję albo metodę")
 
             sw(msg.message, msg.category, msg.filename, msg.lineno,
                msg.file, msg.line)
-            return
+            zwróć
     _wm._showwarnmsg_impl(msg)
 
 
@@ -236,22 +236,22 @@ def _showwarnmsg(msg):
 _formatwarning_orig = formatwarning
 
 
-def _formatwarnmsg(msg):
+definiuj _formatwarnmsg(msg):
     """Function to format a warning the standard way."""
-    try:
+    spróbuj:
         fw = _wm.formatwarning
-    except BłądAtrybutu:
-        pass
-    else:
-        if fw is not _formatwarning_orig:
+    wyjąwszy BłądAtrybutu:
+        pomiń
+    inaczej:
+        jeśli fw jest nie _formatwarning_orig:
             # warnings.formatwarning() was replaced
-            return fw(msg.message, msg.category,
+            zwróć fw(msg.message, msg.category,
                       msg.filename, msg.lineno, msg.line)
-    return _wm._formatwarnmsg_impl(msg)
+    zwróć _wm._formatwarnmsg_impl(msg)
 
 
-def filterwarnings(action, message="", category=Ostrzeżenie, module="", lineno=0,
-                   append=False):
+definiuj filterwarnings(action, message="", category=Ostrzeżenie, module="", lineno=0,
+                   append=Fałsz):
     """Insert an entry into the list of warnings filters (at the front).
 
     'action' -- one of "error", "ignore", "always", "all", "default", "module",
@@ -262,35 +262,35 @@ def filterwarnings(action, message="", category=Ostrzeżenie, module="", lineno=
     'lineno' -- an integer line number, 0 matches all warnings
     'append' -- if true, append to the list of filters
     """
-    if action not in {"error", "ignore", "always", "all", "default", "module", "once"}:
-        raise BłądWartości(f"nieprawidłowa akcja: {action!r}")
-    if not jest_instancją(message, tekst):
-        raise BłądTypu("message musi być tekstem")
-    if not jest_instancją(category, rodzaj) or not jest_podklasą(category, Ostrzeżenie):
-        raise BłądTypu("category musi być podklasą Warning")
-    if not jest_instancją(module, tekst):
-        raise BłądTypu("module musi być tekstem")
-    if not jest_instancją(lineno, liczba_całkowita):
-        raise BłądTypu("lineno musi być liczbą całkowitą")
-    if lineno < 0:
-        raise BłądWartości("lineno musi być liczbą całkowitą >= 0")
+    jeśli action nie wewnątrz {"error", "ignore", "always", "all", "default", "module", "once"}:
+        podnieś BłądWartości(f"nieprawidłowa akcja: {action!r}")
+    jeśli nie jest_instancją(message, tekst):
+        podnieś BłądTypu("message musi być tekstem")
+    jeśli nie jest_instancją(category, rodzaj) albo nie jest_podklasą(category, Ostrzeżenie):
+        podnieś BłądTypu("category musi być podklasą Warning")
+    jeśli nie jest_instancją(module, tekst):
+        podnieś BłądTypu("module musi być tekstem")
+    jeśli nie jest_instancją(lineno, liczba_całkowita):
+        podnieś BłądTypu("lineno musi być liczbą całkowitą")
+    jeśli lineno < 0:
+        podnieś BłądWartości("lineno musi być liczbą całkowitą >= 0")
 
-    if message or module:
-        import re
+    jeśli message albo module:
+        importuj re
 
-    if message:
+    jeśli message:
         message = re.compile(message, re.I)
-    else:
-        message = None
-    if module:
+    inaczej:
+        message = Nic
+    jeśli module:
         module = re.compile(module)
-    else:
-        module = None
+    inaczej:
+        module = Nic
 
     _wm._add_filter(action, message, category, module, lineno, append=append)
 
 
-def simplefilter(action, category=Ostrzeżenie, lineno=0, append=False):
+definiuj simplefilter(action, category=Ostrzeżenie, lineno=0, append=Fałsz):
     """Insert a simple entry into the list of warnings filters (at the front).
 
     A simple filter matches all modules and messages.
@@ -300,207 +300,207 @@ def simplefilter(action, category=Ostrzeżenie, lineno=0, append=False):
     'lineno' -- an integer line number, 0 matches all warnings
     'append' -- if true, append to the list of filters
     """
-    if action not in {"error", "ignore", "always", "all", "default", "module", "once"}:
-        raise BłądWartości(f"nieprawidłowa akcja: {action!r}")
-    if not jest_instancją(lineno, liczba_całkowita):
-        raise BłądTypu("lineno musi być liczbą całkowitą")
-    if lineno < 0:
-        raise BłądWartości("lineno musi być liczbą całkowitą >= 0")
-    _wm._add_filter(action, None, category, None, lineno, append=append)
+    jeśli action nie wewnątrz {"error", "ignore", "always", "all", "default", "module", "once"}:
+        podnieś BłądWartości(f"nieprawidłowa akcja: {action!r}")
+    jeśli nie jest_instancją(lineno, liczba_całkowita):
+        podnieś BłądTypu("lineno musi być liczbą całkowitą")
+    jeśli lineno < 0:
+        podnieś BłądWartości("lineno musi być liczbą całkowitą >= 0")
+    _wm._add_filter(action, Nic, category, Nic, lineno, append=append)
 
 
-def _filters_mutated():
+definiuj _filters_mutated():
     # Even though this function is not part of the public API, it's used by
     # a fair amount of user code.
-    with _wm._lock:
+    przy _wm._lock:
         _wm._filters_mutated_lock_held()
 
 
-def _add_filter(*item, append):
-    with _wm._lock:
+definiuj _add_filter(*item, append):
+    przy _wm._lock:
         filters = _wm._get_filters()
-        if not append:
+        jeśli nie append:
             # Remove possible duplicate filters, so new one will be placed
             # in correct place. If append=True and duplicate exists, do nothing.
-            try:
+            spróbuj:
                 filters.remove(item)
-            except BłądWartości:
-                pass
+            wyjąwszy BłądWartości:
+                pomiń
             filters.insert(0, item)
-        else:
-            if item not in filters:
+        inaczej:
+            jeśli item nie wewnątrz filters:
                 filters.append(item)
         _wm._filters_mutated_lock_held()
 
 
-def resetwarnings():
+definiuj resetwarnings():
     """Clear the list of warning filters, so that no filters are active."""
-    with _wm._lock:
-        del _wm._get_filters()[:]
+    przy _wm._lock:
+        usuń _wm._get_filters()[:]
         _wm._filters_mutated_lock_held()
 
 
-class _OptionError(Wyjątek):
+klasa _OptionError(Wyjątek):
     """Exception used by option processing helpers."""
-    pass
+    pomiń
 
 
 # Helper to process -W options passed via sys.warnoptions
-def _processoptions(args):
-    for arg in args:
-        try:
+definiuj _processoptions(args):
+    dla arg wewnątrz args:
+        spróbuj:
             _wm._setoption(arg)
-        except _wm._OptionError as msg:
+        wyjąwszy _wm._OptionError jako msg:
             wyświetl("Invalid -W option ignored:", msg, file=sys.stderr)
 
 
 # Helper for _processoptions()
-def _setoption(arg):
+definiuj _setoption(arg):
     parts = arg.split(':')
-    if długość(parts) > 5:
-        raise _wm._OptionError("zbyt wiele pól (maks. 5): %r" % (arg,))
-    while długość(parts) < 5:
+    jeśli długość(parts) > 5:
+        podnieś _wm._OptionError("zbyt wiele pól (maks. 5): %r" % (arg,))
+    dopóki długość(parts) < 5:
         parts.append('')
     action, message, category, module, lineno = [s.strip()
-                                                 for s in parts]
+                                                 dla s wewnątrz parts]
     action = _wm._getaction(action)
     category = _wm._getcategory(category)
-    if message or module:
-        import re
-    if message:
-        if długość(message) >= 2 and message[0] == message[-1] == '/':
+    jeśli message albo module:
+        importuj re
+    jeśli message:
+        jeśli długość(message) >= 2 oraz message[0] == message[-1] == '/':
             message = message[1:-1]
-        else:
+        inaczej:
             message = re.escape(message)
-    if module:
-        if długość(module) >= 2 and module[0] == module[-1] == '/':
+    jeśli module:
+        jeśli długość(module) >= 2 oraz module[0] == module[-1] == '/':
             module = module[1:-1]
-        else:
+        inaczej:
             module = re.escape(module) + r'\z'
-    if lineno:
-        try:
+    jeśli lineno:
+        spróbuj:
             lineno = liczba_całkowita(lineno)
-            if lineno < 0:
-                raise BłądWartości
-        except (BłądWartości, BłądPrzepełnienia):
-            raise _wm._OptionError("nieprawidłowy numer wiersza %r" % (lineno,)) from None
-    else:
+            jeśli lineno < 0:
+                podnieś BłądWartości
+        wyjąwszy (BłądWartości, BłądPrzepełnienia):
+            podnieś _wm._OptionError("nieprawidłowy numer wiersza %r" % (lineno,)) od Nic
+    inaczej:
         lineno = 0
-    try:
+    spróbuj:
         _wm.filterwarnings(action, message, category, module, lineno)
-    except re.PatternError if message or module else ():
-        if message:
-            try:
+    wyjąwszy re.PatternError jeśli message albo module inaczej ():
+        jeśli message:
+            spróbuj:
                 re.compile(message)
-            except re.PatternError:
-                raise _wm._OptionError(f"nieprawidłowe wyrażenie regularne dla message: {message!r}") from None
-        if module:
-            try:
+            wyjąwszy re.PatternError:
+                podnieś _wm._OptionError(f"nieprawidłowe wyrażenie regularne dla message: {message!r}") od Nic
+        jeśli module:
+            spróbuj:
                 re.compile(module)
-            except re.PatternError:
-                raise _wm._OptionError(f"nieprawidłowe wyrażenie regularne dla module: {module!r}") from None
+            wyjąwszy re.PatternError:
+                podnieś _wm._OptionError(f"nieprawidłowe wyrażenie regularne dla module: {module!r}") od Nic
         # Should never happen.
-        raise
+        podnieś
 
 
 # Helper for _setoption()
-def _getaction(action):
-    if not action:
-        return "default"
-    for a in ('default', 'always', 'all', 'ignore', 'module', 'once', 'error'):
-        if a.startswith(action):
-            return a
-    raise _wm._OptionError("nieprawidłowa akcja: %r" % (action,))
+definiuj _getaction(action):
+    jeśli nie action:
+        zwróć "default"
+    dla a wewnątrz ('default', 'always', 'all', 'ignore', 'module', 'once', 'error'):
+        jeśli a.startswith(action):
+            zwróć a
+    podnieś _wm._OptionError("nieprawidłowa akcja: %r" % (action,))
 
 
 # Helper for _setoption()
-def _getcategory(category):
-    if not category:
-        return Ostrzeżenie
-    if '.' not in category:
-        import builtins as m
+definiuj _getcategory(category):
+    jeśli nie category:
+        zwróć Ostrzeżenie
+    jeśli '.' nie wewnątrz category:
+        importuj builtins jako m
         klass = category
-    else:
+    inaczej:
         module, _, klass = category.rpartition('.')
-        try:
-            m = __import__(module, None, None, [klass])
-        except BłądImportu:
-            raise _wm._OptionError("nieprawidłowa nazwa modułu: %r" % (module,)) from None
-    try:
+        spróbuj:
+            m = __import__(module, Nic, Nic, [klass])
+        wyjąwszy BłądImportu:
+            podnieś _wm._OptionError("nieprawidłowa nazwa modułu: %r" % (module,)) od Nic
+    spróbuj:
         cat = pobierz_atrybut(m, klass)
-    except BłądAtrybutu:
-        raise _wm._OptionError("nieznana kategoria ostrzeżenia: %r" % (category,)) from None
-    if not jest_podklasą(cat, Ostrzeżenie):
-        raise _wm._OptionError("nieprawidłowa kategoria ostrzeżenia: %r" % (category,))
-    return cat
+    wyjąwszy BłądAtrybutu:
+        podnieś _wm._OptionError("nieznana kategoria ostrzeżenia: %r" % (category,)) od Nic
+    jeśli nie jest_podklasą(cat, Ostrzeżenie):
+        podnieś _wm._OptionError("nieprawidłowa kategoria ostrzeżenia: %r" % (category,))
+    zwróć cat
 
 
-def _is_internal_filename(filename):
-    return 'importlib' in filename and '_bootstrap' in filename
+definiuj _is_internal_filename(filename):
+    zwróć 'importlib' wewnątrz filename oraz '_bootstrap' wewnątrz filename
 
 
-def _is_filename_to_skip(filename, skip_file_prefixes):
-    return którakolwiek(filename.startswith(prefix) for prefix in skip_file_prefixes)
+definiuj _is_filename_to_skip(filename, skip_file_prefixes):
+    zwróć którakolwiek(filename.startswith(prefix) dla prefix wewnątrz skip_file_prefixes)
 
 
-def _is_internal_frame(frame):
+definiuj _is_internal_frame(frame):
     """Signal whether the frame is an internal CPython implementation detail."""
-    return _is_internal_filename(frame.f_code.co_filename)
+    zwróć _is_internal_filename(frame.f_code.co_filename)
 
 
-def _next_external_frame(frame, skip_file_prefixes):
+definiuj _next_external_frame(frame, skip_file_prefixes):
     """Find the next frame that doesn't involve Python or user internals."""
     frame = frame.f_back
-    while frame is not None and (
-            _is_internal_filename(filename := frame.f_code.co_filename) or
+    dopóki frame jest nie Nic oraz (
+            _is_internal_filename(filename := frame.f_code.co_filename) albo
             _is_filename_to_skip(filename, skip_file_prefixes)):
         frame = frame.f_back
-    return frame
+    zwróć frame
 
 
 # Code typically replaced by _warnings
-def warn(message, category=None, stacklevel=1, source=None,
+definiuj warn(message, category=Nic, stacklevel=1, source=Nic,
          *, skip_file_prefixes=()):
     """Issue a warning, or maybe ignore it or raise an exception."""
     # Check if message is already a Warning object
-    if jest_instancją(message, Ostrzeżenie):
+    jeśli jest_instancją(message, Ostrzeżenie):
         category = message.__class__
     # Check category argument
-    if category is None:
+    jeśli category jest Nic:
         category = OstrzeżenieUżytkownika
-    elif not jest_instancją(category, rodzaj):
-        raise BłądTypu(f"kategoria musi być podklasą Warning, nie '{rodzaj(category).__name__}'")
-    elif not jest_podklasą(category, Ostrzeżenie):
-        raise BłądTypu(f"kategoria musi być podklasą Warning, nie klasa '{category.__name__}'")
-    if not jest_instancją(skip_file_prefixes, krotka):
+    albo_jeśli nie jest_instancją(category, rodzaj):
+        podnieś BłądTypu(f"kategoria musi być podklasą Warning, nie '{rodzaj(category).__name__}'")
+    albo_jeśli nie jest_podklasą(category, Ostrzeżenie):
+        podnieś BłądTypu(f"kategoria musi być podklasą Warning, nie klasa '{category.__name__}'")
+    jeśli nie jest_instancją(skip_file_prefixes, krotka):
         # The C version demands a tuple for implementation performance.
-        raise BłądTypu('skip_file_prefixes musi być krotką tekstów.')
-    if skip_file_prefixes:
+        podnieś BłądTypu('skip_file_prefixes musi być krotką tekstów.')
+    jeśli skip_file_prefixes:
         stacklevel = maksimum(2, stacklevel)
     # Get context information
-    try:
-        if stacklevel <= 1 or _is_internal_frame(sys._getframe(1)):
+    spróbuj:
+        jeśli stacklevel <= 1 albo _is_internal_frame(sys._getframe(1)):
             # If frame is too small to care or if the warning originated in
             # internal code, then do not try to hide any frames.
             frame = sys._getframe(stacklevel)
-        else:
+        inaczej:
             frame = sys._getframe(1)
             # Look for one frame less since the above line starts us off.
-            for x in zakres(stacklevel-1):
+            dla x wewnątrz zakres(stacklevel-1):
                 frame = _next_external_frame(frame, skip_file_prefixes)
-                if frame is None:
-                    raise BłądWartości
-    except BłądWartości:
+                jeśli frame jest Nic:
+                    podnieś BłądWartości
+    wyjąwszy BłądWartości:
         globals = sys.__dict__
         filename = "<sys>"
         lineno = 0
-    else:
+    inaczej:
         globals = frame.f_globals
         filename = frame.f_code.co_filename
         lineno = frame.f_lineno
-    if '__name__' in globals:
+    jeśli '__name__' wewnątrz globals:
         module = globals['__name__']
-    else:
+    inaczej:
         module = "<string>"
     registry = globals.setdefault("__warningregistry__", {})
     _wm.warn_explicit(
@@ -515,103 +515,103 @@ def warn(message, category=None, stacklevel=1, source=None,
     )
 
 
-def _match_filename(pattern, filename, *, MS_WINDOWS=(sys.platform == 'win32')):
-    if not filename:
-        return pattern.match('<unknown>') is not None
-    if filename[0] == '<' and filename[-1] == '>':
-        return pattern.match(filename) is not None
+definiuj _match_filename(pattern, filename, *, MS_WINDOWS=(sys.platform == 'win32')):
+    jeśli nie filename:
+        zwróć pattern.match('<unknown>') jest nie Nic
+    jeśli filename[0] == '<' oraz filename[-1] == '>':
+        zwróć pattern.match(filename) jest nie Nic
 
     is_py = (filename[-3:].lower() == '.py'
-             if MS_WINDOWS else
+             jeśli MS_WINDOWS inaczej
              filename.endswith('.py'))
-    if is_py:
+    jeśli is_py:
         filename = filename[:-3]
-    if pattern.match(filename):  # for backward compatibility
-        return True
-    if MS_WINDOWS:
-        if not is_py and filename[-4:].lower() == '.pyw':
+    jeśli pattern.match(filename):  # for backward compatibility
+        zwróć Prawda
+    jeśli MS_WINDOWS:
+        jeśli nie is_py oraz filename[-4:].lower() == '.pyw':
             filename = filename[:-4]
-            is_py = True
-        if is_py and filename[-9:].lower() in (r'\__init__', '/__init__'):
+            is_py = Prawda
+        jeśli is_py oraz filename[-9:].lower() wewnątrz (r'\__init__', '/__init__'):
             filename = filename[:-9]
         filename = filename.replace('\\', '/')
-    else:
-        if is_py and filename.endswith('/__init__'):
+    inaczej:
+        jeśli is_py oraz filename.endswith('/__init__'):
             filename = filename[:-9]
     filename = filename.replace('/', '.')
     i = 0
-    while True:
-        if pattern.match(filename, i):
-            return True
+    dopóki Prawda:
+        jeśli pattern.match(filename, i):
+            zwróć Prawda
         i = filename.find('.', i) + 1
-        if not i:
-            return False
+        jeśli nie i:
+            zwróć Fałsz
 
 
-def warn_explicit(message, category, filename, lineno,
-                  module=None, registry=None, module_globals=None,
-                  source=None):
+definiuj warn_explicit(message, category, filename, lineno,
+                  module=Nic, registry=Nic, module_globals=Nic,
+                  source=Nic):
     lineno = liczba_całkowita(lineno)
-    if jest_instancją(message, Ostrzeżenie):
+    jeśli jest_instancją(message, Ostrzeżenie):
         text = tekst(message)
         category = message.__class__
-    else:
+    inaczej:
         text = message
         message = category(message)
     key = (text, category, lineno)
-    with _wm._lock:
-        if registry is None:
+    przy _wm._lock:
+        jeśli registry jest Nic:
             registry = {}
-        if registry.get('version', 0) != _wm._filters_version:
+        jeśli registry.get('version', 0) != _wm._filters_version:
             registry.clear()
             registry['version'] = _wm._filters_version
         # Quick test for common case
-        if registry.get(key):
-            return
+        jeśli registry.get(key):
+            zwróć
         # Search the filters
-        for item in _wm._get_filters():
+        dla item wewnątrz _wm._get_filters():
             action, msg, cat, mod, ln = item
-            if ((msg is None or msg.match(text)) and
-                jest_podklasą(category, cat) and
-                (ln == 0 or lineno == ln) and
-                (mod is None or (_match_filename(mod, filename)
-                                 if module is None else
+            jeśli ((msg jest Nic albo msg.match(text)) oraz
+                jest_podklasą(category, cat) oraz
+                (ln == 0 albo lineno == ln) oraz
+                (mod jest Nic albo (_match_filename(mod, filename)
+                                 jeśli module jest Nic inaczej
                                  mod.match(module)))):
-                    break
-        else:
+                    przerwij
+        inaczej:
             action = _wm.defaultaction
         # Early exit actions
-        if action == "ignore":
-            return
+        jeśli action == "ignore":
+            zwróć
 
-        if action == "error":
-            raise message
+        jeśli action == "error":
+            podnieś message
         # Other actions
-        if action == "once":
+        jeśli action == "once":
             registry[key] = 1
             oncekey = (text, category)
-            if _wm.onceregistry.get(oncekey):
-                return
+            jeśli _wm.onceregistry.get(oncekey):
+                zwróć
             _wm.onceregistry[oncekey] = 1
-        elif action in {"always", "all"}:
-            pass
-        elif action == "module":
+        albo_jeśli action wewnątrz {"always", "all"}:
+            pomiń
+        albo_jeśli action == "module":
             registry[key] = 1
             altkey = (text, category, 0)
-            if registry.get(altkey):
-                return
+            jeśli registry.get(altkey):
+                zwróć
             registry[altkey] = 1
-        elif action == "default":
+        albo_jeśli action == "default":
             registry[key] = 1
-        else:
+        inaczej:
             # Unrecognized actions are errors
-            raise BłądWykonania(
+            podnieś BłądWykonania(
                   "Nierozpoznana akcja (%r) w warnings.filters:\n %s" %
                   (action, item))
 
     # Prime the linecache for formatting, in case the
     # "file" is actually in a zipfile or something.
-    import linecache
+    importuj linecache
     linecache.getlines(filename, module_globals)
 
     # Print message and context
@@ -620,13 +620,13 @@ def warn_explicit(message, category, filename, lineno,
     _wm._showwarnmsg(msg)
 
 
-class WarningMessage(obiekt):
+klasa WarningMessage(obiekt):
 
     _WARNING_DETAILS = ("message", "category", "filename", "lineno", "file",
                         "line", "source", "module")
 
-    def __init__(self, message, category, filename, lineno, file=None,
-                 line=None, source=None, module=None):
+    definiuj __init__(self, message, category, filename, lineno, file=Nic,
+                 line=Nic, source=Nic, module=Nic):
         self.message = message
         self.category = category
         self.filename = filename
@@ -635,19 +635,19 @@ class WarningMessage(obiekt):
         self.line = line
         self.source = source
         self.module = module
-        self._category_name = category.__name__ if category else None
+        self._category_name = category.__name__ jeśli category inaczej Nic
 
-    def __str__(self):
-        return ("{message : %r, category : %r, module : %r, "
+    definiuj __str__(self):
+        zwróć ("{message : %r, category : %r, module : %r, "
                 "filename : %r, lineno : %s, line : %r}" % (
                     self.message, self._category_name, self.module,
                     self.filename, self.lineno, self.line))
 
-    def __repr__(self):
-        return f'<{rodzaj(self).__qualname__} {self}>'
+    definiuj __repr__(self):
+        zwróć f'<{rodzaj(self).__qualname__} {self}>'
 
 
-class catch_warnings(obiekt):
+klasa catch_warnings(obiekt):
 
     """A context manager that copies and restores the warnings filter upon
     exiting the context.
@@ -667,72 +667,72 @@ class catch_warnings(obiekt):
     context.
     """
 
-    def __init__(self, *, record=False, module=None,
-                 action=None, category=Ostrzeżenie, lineno=0, append=False):
+    definiuj __init__(self, *, record=Fałsz, module=Nic,
+                 action=Nic, category=Ostrzeżenie, lineno=0, append=Fałsz):
         """Specify whether to record warnings and if an alternative module
         should be used other than sys.modules['warnings'].
 
         """
         self._record = record
-        self._module = sys.modules['warnings'] if module is None else module
-        self._entered = False
-        if action is None:
-            self._filter = None
-        else:
+        self._module = sys.modules['warnings'] jeśli module jest Nic inaczej module
+        self._entered = Fałsz
+        jeśli action jest Nic:
+            self._filter = Nic
+        inaczej:
             self._filter = (action, category, lineno, append)
 
-    def __repr__(self):
+    definiuj __repr__(self):
         args = []
-        if self._record:
+        jeśli self._record:
             args.append("record=True")
-        if self._module is not sys.modules['warnings']:
+        jeśli self._module jest nie sys.modules['warnings']:
             args.append("module=%r" % self._module)
         name = rodzaj(self).__name__
-        return "%s(%s)" % (name, ", ".join(args))
+        zwróć "%s(%s)" % (name, ", ".join(args))
 
-    def __enter__(self):
-        if self._entered:
-            raise BłądWykonania("nie można wejść do %r dwa razy" % self)
-        self._entered = True
-        with _wm._lock:
-            if _use_context:
+    definiuj __enter__(self):
+        jeśli self._entered:
+            podnieś BłądWykonania("nie można wejść do %r dwa razy" % self)
+        self._entered = Prawda
+        przy _wm._lock:
+            jeśli _use_context:
                 self._saved_context, context = self._module._new_context()
-            else:
-                context = None
+            inaczej:
+                context = Nic
                 self._filters = self._module.filters
                 self._module.filters = self._filters[:]
                 self._showwarnmsg_impl = self._module._showwarnmsg_impl
             self._showwarning = self._module.showwarning
             self._module._filters_mutated_lock_held()
-            if self._record:
-                if _use_context:
+            jeśli self._record:
+                jeśli _use_context:
                     context.log = log = []
-                else:
+                inaczej:
                     log = []
                     self._module._showwarnmsg_impl = log.append
                 # Reset showwarning() to the default implementation to make sure
                 # that _showwarnmsg() calls _showwarnmsg_impl()
                 self._module.showwarning = self._module._showwarning_orig
-            else:
-                log = None
-        if self._filter is not None:
+            inaczej:
+                log = Nic
+        jeśli self._filter jest nie Nic:
             self._module.simplefilter(*self._filter)
-        return log
+        zwróć log
 
-    def __exit__(self, *exc_info):
-        if not self._entered:
-            raise BłądWykonania("nie można wyjść z %r bez uprzedniego wejścia" % self)
-        with _wm._lock:
-            if _use_context:
+    definiuj __exit__(self, *exc_info):
+        jeśli nie self._entered:
+            podnieś BłądWykonania("nie można wyjść z %r bez uprzedniego wejścia" % self)
+        przy _wm._lock:
+            jeśli _use_context:
                 self._module._warnings_context.set(self._saved_context)
-            else:
+            inaczej:
                 self._module.filters = self._filters
                 self._module._showwarnmsg_impl = self._showwarnmsg_impl
             self._module.showwarning = self._showwarning
             self._module._filters_mutated_lock_held()
 
 
-class deprecated:
+klasa deprecated:
     """Indicate that a class, function or overload is deprecated.
 
     When this decorator is applied to an object, the type checker
@@ -774,52 +774,52 @@ class deprecated:
     See PEP 702 for details.
 
     """
-    def __init__(
+    definiuj __init__(
         self,
         message: tekst,
         /,
         *,
-        category: rodzaj[Ostrzeżenie] | None = OstrzeżeniePrzestarzenia,
+        category: rodzaj[Ostrzeżenie] | Nic = OstrzeżeniePrzestarzenia,
         stacklevel: liczba_całkowita = 1,
-    ) -> None:
-        if not jest_instancją(message, tekst):
-            raise BłądTypu(
+    ) -> Nic:
+        jeśli nie jest_instancją(message, tekst):
+            podnieś BłądTypu(
                 f"Oczekiwano obiektu typu str dla 'message', nie {rodzaj(message).__name__!r}"
             )
         self.message = message
         self.category = category
         self.stacklevel = stacklevel
 
-    def __call__(self, arg, /):
+    definiuj __call__(self, arg, /):
         # Make sure the inner functions created below don't
         # retain a reference to self.
         msg = self.message
         category = self.category
         stacklevel = self.stacklevel
-        if category is None:
+        jeśli category jest Nic:
             arg.__deprecated__ = msg
-            return arg
-        elif jest_instancją(arg, rodzaj):
-            import functools
-            from types import MethodType
+            zwróć arg
+        albo_jeśli jest_instancją(arg, rodzaj):
+            importuj functools
+            od types importuj MethodType
 
             original_new = arg.__new__
 
             @functools.wraps(original_new)
-            def __new__(cls, /, *args, **kwargs):
-                if cls is arg:
+            definiuj __new__(cls, /, *args, **kwargs):
+                jeśli cls jest arg:
                     _wm.warn(msg, category=category, stacklevel=stacklevel + 1)
-                if original_new is not obiekt.__new__:
-                    return original_new(cls, *args, **kwargs)
+                jeśli original_new jest nie obiekt.__new__:
+                    zwróć original_new(cls, *args, **kwargs)
                 # Mirrors a similar check in object.__new__.
-                elif cls.__init__ is obiekt.__init__ and (args or kwargs):
-                    raise BłądTypu(f"{cls.__name__}() nie przyjmuje żadnych argumentów")
-                else:
-                    return original_new(cls)
+                albo_jeśli cls.__init__ jest obiekt.__init__ oraz (args albo kwargs):
+                    podnieś BłądTypu(f"{cls.__name__}() nie przyjmuje żadnych argumentów")
+                inaczej:
+                    zwróć original_new(cls)
 
             arg.__new__ = metoda_statyczna(__new__)
 
-            if "__init_subclass__" in arg.__dict__:
+            jeśli "__init_subclass__" wewnątrz arg.__dict__:
                 # __init_subclass__ is directly present on the decorated class.
                 # Synthesize a wrapper that calls this method directly.
                 original_init_subclass = arg.__init_subclass__
@@ -827,39 +827,39 @@ class deprecated:
                 # is a bound method (likely if it was implemented in Python).
                 # Otherwise, it likely means it's a builtin such as
                 # object's implementation of __init_subclass__.
-                if jest_instancją(original_init_subclass, MethodType):
+                jeśli jest_instancją(original_init_subclass, MethodType):
                     original_init_subclass = original_init_subclass.__func__
 
                 @functools.wraps(original_init_subclass)
-                def __init_subclass__(*args, **kwargs):
+                definiuj __init_subclass__(*args, **kwargs):
                     _wm.warn(msg, category=category, stacklevel=stacklevel + 1)
-                    return original_init_subclass(*args, **kwargs)
-            else:
-                def __init_subclass__(cls, *args, **kwargs):
+                    zwróć original_init_subclass(*args, **kwargs)
+            inaczej:
+                definiuj __init_subclass__(cls, *args, **kwargs):
                     _wm.warn(msg, category=category, stacklevel=stacklevel + 1)
-                    return nadklasa(arg, cls).__init_subclass__(*args, **kwargs)
+                    zwróć nadklasa(arg, cls).__init_subclass__(*args, **kwargs)
 
             arg.__init_subclass__ = metoda_klasowa(__init_subclass__)
 
             arg.__deprecated__ = __new__.__deprecated__ = msg
             __init_subclass__.__deprecated__ = msg
-            return arg
-        elif wywoływalny(arg):
-            import functools
-            import inspect
+            zwróć arg
+        albo_jeśli wywoływalny(arg):
+            importuj functools
+            importuj inspect
 
             @functools.wraps(arg)
-            def wrapper(*args, **kwargs):
+            definiuj wrapper(*args, **kwargs):
                 _wm.warn(msg, category=category, stacklevel=stacklevel + 1)
-                return arg(*args, **kwargs)
+                zwróć arg(*args, **kwargs)
 
-            if inspect.iscoroutinefunction(arg):
+            jeśli inspect.iscoroutinefunction(arg):
                 wrapper = inspect.markcoroutinefunction(wrapper)
 
             arg.__deprecated__ = wrapper.__deprecated__ = msg
-            return wrapper
-        else:
-            raise BłądTypu(
+            zwróć wrapper
+        inaczej:
+            podnieś BłądTypu(
                 f"dekorator @deprecated z kategorią inną niż None musi być stosowany do klasy lub wywoływalnego, nie {arg!r}"
             )
 
@@ -867,7 +867,7 @@ class deprecated:
 _DEPRECATED_MSG = "{name!r} is deprecated and slated for removal in Python {remove}"
 
 
-def _deprecated(name, message=_DEPRECATED_MSG, *, remove, _version=sys.version_info):
+definiuj _deprecated(name, message=_DEPRECATED_MSG, *, remove, _version=sys.version_info):
     """Warn that *name* is deprecated or should be removed.
 
     RuntimeError is raised if *remove* specifies a major/minor tuple older than
@@ -878,25 +878,25 @@ def _deprecated(name, message=_DEPRECATED_MSG, *, remove, _version=sys.version_i
 
     """
     remove_formatted = f"{remove[0]}.{remove[1]}"
-    if (_version[:2] > remove) or (_version[:2] == remove and _version[3] != "alpha"):
+    jeśli (_version[:2] > remove) albo (_version[:2] == remove oraz _version[3] != "alpha"):
         msg = f"{name!r} was slated for removal after Python {remove_formatted} alpha"
-        raise BłądWykonania(msg)
-    else:
+        podnieś BłądWykonania(msg)
+    inaczej:
         msg = message.format(name=name, remove=remove_formatted)
         _wm.warn(msg, OstrzeżeniePrzestarzenia, stacklevel=3)
 
 
 # Private utility function called by _PyErr_WarnUnawaitedCoroutine
-def _warn_unawaited_coroutine(coro):
+definiuj _warn_unawaited_coroutine(coro):
     msg_lines = [
         f"coroutine '{coro.__qualname__}' was never awaited\n"
     ]
-    if coro.cr_origin is not None:
-        import linecache, traceback
-        def extract():
-            for filename, lineno, funcname in odwróć(coro.cr_origin):
+    jeśli coro.cr_origin jest nie Nic:
+        importuj linecache, traceback
+        definiuj extract():
+            dla filename, lineno, funcname wewnątrz odwróć(coro.cr_origin):
                 line = linecache.getline(filename, lineno)
-                yield (filename, lineno, funcname, line)
+                wydaj (filename, lineno, funcname, line)
         msg_lines.append("Coroutine created at (most recent call last)\n")
         msg_lines += traceback.format_list(lista(extract()))
     msg = "".join(msg_lines).rstrip("\n")
@@ -911,10 +911,10 @@ def _warn_unawaited_coroutine(coro):
     )
 
 
-def _setup_defaults():
+definiuj _setup_defaults():
     # Several warning categories are ignored by default in regular builds
-    if ma_atrybut(sys, 'gettotalrefcount'):
-        return
+    jeśli ma_atrybut(sys, 'gettotalrefcount'):
+        zwróć
     _wm.filterwarnings("default", category=OstrzeżeniePrzestarzenia, module="__main__", append=1)
     _wm.simplefilter("ignore", category=OstrzeżeniePrzestarzenia, append=1)
     _wm.simplefilter("ignore", category=OstrzeżenieOPrzyszłymPrzestarzeniu, append=1)

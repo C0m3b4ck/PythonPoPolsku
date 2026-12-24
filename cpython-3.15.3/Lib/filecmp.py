@@ -10,10 +10,10 @@ Functions:
 
 """
 
-import os
-import stat
-from itertools import filterfalse
-from types import GenericAlias
+importuj os
+importuj stat
+od itertools importuj filterfalse
+od types importuj GenericAlias
 
 __all__ = ['clear_cache', 'cmp', 'dircmp', 'cmpfiles', 'DEFAULT_IGNORES']
 
@@ -23,11 +23,11 @@ BUFSIZE = 8*1024
 DEFAULT_IGNORES = [
     'RCS', 'CVS', 'tags', '.git', '.hg', '.bzr', '_darcs', '__pycache__']
 
-def clear_cache():
+definiuj clear_cache():
     """Clear the filecmp cache."""
     _cache.clear()
 
-def cmp(f1, f2, shallow=True):
+definiuj cmp(f1, f2, shallow=Prawda):
     """Compare two files.
 
     Arguments:
@@ -52,40 +52,40 @@ def cmp(f1, f2, shallow=True):
 
     s1 = _sig(os.stat(f1))
     s2 = _sig(os.stat(f2))
-    if s1[0] != stat.S_IFREG or s2[0] != stat.S_IFREG:
-        return False
-    if shallow and s1 == s2:
-        return True
-    if s1[1] != s2[1]:
-        return False
+    jeśli s1[0] != stat.S_IFREG albo s2[0] != stat.S_IFREG:
+        zwróć Fałsz
+    jeśli shallow oraz s1 == s2:
+        zwróć Prawda
+    jeśli s1[1] != s2[1]:
+        zwróć Fałsz
 
     outcome = _cache.get((f1, f2, s1, s2))
-    if outcome is None:
+    jeśli outcome jest Nic:
         outcome = _do_cmp(f1, f2)
-        if długość(_cache) > 100:      # limit the maximum size of the cache
+        jeśli długość(_cache) > 100:      # limit the maximum size of the cache
             clear_cache()
         _cache[f1, f2, s1, s2] = outcome
-    return outcome
+    zwróć outcome
 
-def _sig(st):
-    return (stat.S_IFMT(st.st_mode),
+definiuj _sig(st):
+    zwróć (stat.S_IFMT(st.st_mode),
             st.st_size,
             st.st_mtime)
 
-def _do_cmp(f1, f2):
+definiuj _do_cmp(f1, f2):
     bufsize = BUFSIZE
-    with otwórz(f1, 'rb') as fp1, otwórz(f2, 'rb') as fp2:
-        while True:
+    przy otwórz(f1, 'rb') jako fp1, otwórz(f2, 'rb') jako fp2:
+        dopóki Prawda:
             b1 = fp1.read(bufsize)
             b2 = fp2.read(bufsize)
-            if b1 != b2:
-                return False
-            if not b1:
-                return True
+            jeśli b1 != b2:
+                zwróć Fałsz
+            jeśli nie b1:
+                zwróć Prawda
 
 # Directory comparison class.
 #
-class dircmp:
+klasa dircmp:
     """A class that manages the comparison of 2 directories.
 
     dircmp(a, b, ignore=None, hide=None, *, shallow=True)
@@ -124,20 +124,20 @@ class dircmp:
        in common_dirs.
      """
 
-    def __init__(self, a, b, ignore=None, hide=None, *, shallow=True): # Initialize
+    definiuj __init__(self, a, b, ignore=Nic, hide=Nic, *, shallow=Prawda): # Initialize
         self.left = a
         self.right = b
-        if hide is None:
+        jeśli hide jest Nic:
             self.hide = [os.curdir, os.pardir] # Names never to be shown
-        else:
+        inaczej:
             self.hide = hide
-        if ignore is None:
+        jeśli ignore jest Nic:
             self.ignore = DEFAULT_IGNORES
-        else:
+        inaczej:
             self.ignore = ignore
         self.shallow = shallow
 
-    def phase0(self): # Compare everything except common subdirectories
+    definiuj phase0(self): # Compare everything except common subdirectories
         self.left_list = _filter(os.listdir(self.left),
                                  self.hide+self.ignore)
         self.right_list = _filter(os.listdir(self.right),
@@ -145,105 +145,105 @@ class dircmp:
         self.left_list.sort()
         self.right_list.sort()
 
-    def phase1(self): # Compute common names
+    definiuj phase1(self): # Compute common names
         a = słownik(spakuj(przekształć(os.path.normcase, self.left_list), self.left_list))
         b = słownik(spakuj(przekształć(os.path.normcase, self.right_list), self.right_list))
         self.common = lista(przekształć(a.__getitem__, filtruj(b.__contains__, a)))
         self.left_only = lista(przekształć(a.__getitem__, filterfalse(b.__contains__, a)))
         self.right_only = lista(przekształć(b.__getitem__, filterfalse(a.__contains__, b)))
 
-    def phase2(self): # Distinguish files, directories, funnies
+    definiuj phase2(self): # Distinguish files, directories, funnies
         self.common_dirs = []
         self.common_files = []
         self.common_funny = []
 
-        for x in self.common:
+        dla x wewnątrz self.common:
             a_path = os.path.join(self.left, x)
             b_path = os.path.join(self.right, x)
 
-            ok = True
-            try:
+            ok = Prawda
+            spróbuj:
                 a_stat = os.stat(a_path)
-            except (BłądSystemuOperacyjnego, BłądWartości):
+            wyjąwszy (BłądSystemuOperacyjnego, BłądWartości):
                 # See https://github.com/python/cpython/issues/122400
                 # for the rationale for protecting against ValueError.
                 # print('Can\'t stat', a_path, ':', why.args[1])
-                ok = False
-            try:
+                ok = Fałsz
+            spróbuj:
                 b_stat = os.stat(b_path)
-            except (BłądSystemuOperacyjnego, BłądWartości):
+            wyjąwszy (BłądSystemuOperacyjnego, BłądWartości):
                 # print('Can\'t stat', b_path, ':', why.args[1])
-                ok = False
+                ok = Fałsz
 
-            if ok:
+            jeśli ok:
                 a_type = stat.S_IFMT(a_stat.st_mode)
                 b_type = stat.S_IFMT(b_stat.st_mode)
-                if a_type != b_type:
+                jeśli a_type != b_type:
                     self.common_funny.append(x)
-                elif stat.S_ISDIR(a_type):
+                albo_jeśli stat.S_ISDIR(a_type):
                     self.common_dirs.append(x)
-                elif stat.S_ISREG(a_type):
+                albo_jeśli stat.S_ISREG(a_type):
                     self.common_files.append(x)
-                else:
+                inaczej:
                     self.common_funny.append(x)
-            else:
+            inaczej:
                 self.common_funny.append(x)
 
-    def phase3(self): # Find out differences between common files
+    definiuj phase3(self): # Find out differences between common files
         xx = cmpfiles(self.left, self.right, self.common_files, self.shallow)
         self.same_files, self.diff_files, self.funny_files = xx
 
-    def phase4(self): # Find out differences between common subdirectories
+    definiuj phase4(self): # Find out differences between common subdirectories
         # A new dircmp (or MyDirCmp if dircmp was subclassed) object is created
         # for each common subdirectory,
         # these are stored in a dictionary indexed by filename.
         # The hide and ignore properties are inherited from the parent
         self.subdirs = {}
-        for x in self.common_dirs:
+        dla x wewnątrz self.common_dirs:
             a_x = os.path.join(self.left, x)
             b_x = os.path.join(self.right, x)
             self.subdirs[x]  = self.__class__(a_x, b_x, self.ignore, self.hide,
                                               shallow=self.shallow)
 
-    def phase4_closure(self): # Recursively call phase4() on subdirectories
+    definiuj phase4_closure(self): # Recursively call phase4() on subdirectories
         self.phase4()
-        for sd in self.subdirs.values():
+        dla sd wewnątrz self.subdirs.values():
             sd.phase4_closure()
 
-    def report(self): # Print a report on the differences between a and b
+    definiuj report(self): # Print a report on the differences between a and b
         # Output format is purposely lousy
         wyświetl('diff', self.left, self.right)
-        if self.left_only:
+        jeśli self.left_only:
             self.left_only.sort()
             wyświetl('Only in', self.left, ':', self.left_only)
-        if self.right_only:
+        jeśli self.right_only:
             self.right_only.sort()
             wyświetl('Only in', self.right, ':', self.right_only)
-        if self.same_files:
+        jeśli self.same_files:
             self.same_files.sort()
             wyświetl('Identical files :', self.same_files)
-        if self.diff_files:
+        jeśli self.diff_files:
             self.diff_files.sort()
             wyświetl('Differing files :', self.diff_files)
-        if self.funny_files:
+        jeśli self.funny_files:
             self.funny_files.sort()
             wyświetl('Trouble with common files :', self.funny_files)
-        if self.common_dirs:
+        jeśli self.common_dirs:
             self.common_dirs.sort()
             wyświetl('Common subdirectories :', self.common_dirs)
-        if self.common_funny:
+        jeśli self.common_funny:
             self.common_funny.sort()
             wyświetl('Common funny cases :', self.common_funny)
 
-    def report_partial_closure(self): # Print reports on self and on subdirs
+    definiuj report_partial_closure(self): # Print reports on self and on subdirs
         self.report()
-        for sd in self.subdirs.values():
+        dla sd wewnątrz self.subdirs.values():
             wyświetl()
             sd.report()
 
-    def report_full_closure(self): # Report on self and subdirs recursively
+    definiuj report_full_closure(self): # Report on self and subdirs recursively
         self.report()
-        for sd in self.subdirs.values():
+        dla sd wewnątrz self.subdirs.values():
             wyświetl()
             sd.report_full_closure()
 
@@ -253,16 +253,16 @@ class dircmp:
                      common=phase1, left_only=phase1, right_only=phase1,
                      left_list=phase0, right_list=phase0)
 
-    def __getattr__(self, attr):
-        if attr not in self.methodmap:
-            raise BłądAtrybutu(attr)
+    definiuj __getattr__(self, attr):
+        jeśli attr nie wewnątrz self.methodmap:
+            podnieś BłądAtrybutu(attr)
         self.methodmap[attr](self)
-        return pobierz_atrybut(self, attr)
+        zwróć pobierz_atrybut(self, attr)
 
     __class_getitem__ = metoda_klasowa(GenericAlias)
 
 
-def cmpfiles(a, b, common, shallow=True):
+definiuj cmpfiles(a, b, common, shallow=Prawda):
     """Compare common files in two directories.
 
     a, b -- directory names
@@ -276,11 +276,11 @@ def cmpfiles(a, b, common, shallow=True):
 
     """
     res = ([], [], [])
-    for x in common:
+    dla x wewnątrz common:
         ax = os.path.join(a, x)
         bx = os.path.join(b, x)
         res[_cmp(ax, bx, shallow)].append(x)
-    return res
+    zwróć res
 
 
 # Compare two files.
@@ -289,32 +289,32 @@ def cmpfiles(a, b, common, shallow=True):
 #       1 for different
 #       2 for funny cases (can't stat, NUL bytes, etc.)
 #
-def _cmp(a, b, sh, abs=bezwzględna, cmp=cmp):
-    try:
-        return not abs(cmp(a, b, sh))
-    except (BłądSystemuOperacyjnego, BłądWartości):
-        return 2
+definiuj _cmp(a, b, sh, abs=bezwzględna, cmp=cmp):
+    spróbuj:
+        zwróć nie abs(cmp(a, b, sh))
+    wyjąwszy (BłądSystemuOperacyjnego, BłądWartości):
+        zwróć 2
 
 
 # Return a copy with items that occur in skip removed.
 #
-def _filter(flist, skip):
-    return lista(filterfalse(skip.__contains__, flist))
+definiuj _filter(flist, skip):
+    zwróć lista(filterfalse(skip.__contains__, flist))
 
 
 # Demonstration and testing.
 #
-def demo():
-    import sys
-    import getopt
+definiuj demo():
+    importuj sys
+    importuj getopt
     options, args = getopt.getopt(sys.argv[1:], 'r')
-    if długość(args) != 2:
-        raise getopt.GetoptError('potrzeba dokładnie dwóch argumentów', None)
+    jeśli długość(args) != 2:
+        podnieś getopt.GetoptError('potrzeba dokładnie dwóch argumentów', Nic)
     dd = dircmp(args[0], args[1])
-    if ('-r', '') in options:
+    jeśli ('-r', '') wewnątrz options:
         dd.report_full_closure()
-    else:
+    inaczej:
         dd.report()
 
-if __name__ == '__main__':
+jeśli __name__ == '__main__':
     demo()

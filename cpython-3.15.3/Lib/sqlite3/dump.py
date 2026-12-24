@@ -7,19 +7,19 @@
 # future enhancements, you should normally quote any identifier that
 # is an English language word, even if you do not have to."
 
-def _quote_name(name):
-    return '"{0}"'.format(name.replace('"', '""'))
+definiuj _quote_name(name):
+    zwróć '"{0}"'.format(name.replace('"', '""'))
 
 
-def _escape_single_quotes(value):
-    return value.replace("'", "''")
+definiuj _escape_single_quotes(value):
+    zwróć value.replace("'", "''")
 
 
-def _quote_value(value):
-    return "'{0}'".format(_escape_single_quotes(value))
+definiuj _quote_value(value):
+    zwróć "'{0}'".format(_escape_single_quotes(value))
 
 
-def _iterdump(connection, *, filter=None):
+definiuj _iterdump(connection, *, filter=Nic):
     """
     Returns an iterator to the dump of the database in an SQL text format.
 
@@ -28,20 +28,20 @@ def _iterdump(connection, *, filter=None):
     directly but instead called from the Connection method, iterdump().
     """
 
-    writeable_schema = False
+    writeable_schema = Fałsz
     cu = connection.cursor()
-    cu.row_factory = None  # Make sure we get predictable results.
+    cu.row_factory = Nic  # Make sure we get predictable results.
     # Disable foreign key constraints, if there is any foreign key violation.
     violations = cu.execute("PRAGMA foreign_key_check").fetchall()
-    if violations:
-        yield('PRAGMA foreign_keys=OFF;')
-    yield('BEGIN TRANSACTION;')
+    jeśli violations:
+        wydaj('PRAGMA foreign_keys=OFF;')
+    wydaj('BEGIN TRANSACTION;')
 
-    if filter:
+    jeśli filter:
         # Return database objects which match the filter pattern.
         filter_name_clause = 'AND "name" LIKE ?'
         params = [filter]
-    else:
+    inaczej:
         filter_name_clause = ""
         params = []
     # sqlite_master table contains the SQL CREATE statements for the database.
@@ -55,45 +55,45 @@ def _iterdump(connection, *, filter=None):
         """
     schema_res = cu.execute(q, params)
     sqlite_sequence = []
-    for table_name, type, sql in schema_res.fetchall():
-        if table_name == 'sqlite_sequence':
+    dla table_name, type, sql wewnątrz schema_res.fetchall():
+        jeśli table_name == 'sqlite_sequence':
             rows = cu.execute('SELECT * FROM "sqlite_sequence";')
             sqlite_sequence = ['DELETE FROM "sqlite_sequence"']
             sqlite_sequence += [
                 f'INSERT INTO "sqlite_sequence" VALUES({_quote_value(table_name)},{seq_value})'
-                for table_name, seq_value in rows.fetchall()
+                dla table_name, seq_value wewnątrz rows.fetchall()
             ]
-            continue
-        elif table_name == 'sqlite_stat1':
-            yield('ANALYZE "sqlite_master";')
-        elif table_name.startswith('sqlite_'):
-            continue
-        elif sql.startswith('CREATE VIRTUAL TABLE'):
-            if not writeable_schema:
-                writeable_schema = True
-                yield('PRAGMA writable_schema=ON;')
-            yield("INSERT INTO sqlite_master(type,name,tbl_name,rootpage,sql)"
+            kontynuuj
+        albo_jeśli table_name == 'sqlite_stat1':
+            wydaj('ANALYZE "sqlite_master";')
+        albo_jeśli table_name.startswith('sqlite_'):
+            kontynuuj
+        albo_jeśli sql.startswith('CREATE VIRTUAL TABLE'):
+            jeśli nie writeable_schema:
+                writeable_schema = Prawda
+                wydaj('PRAGMA writable_schema=ON;')
+            wydaj("INSERT INTO sqlite_master(type,name,tbl_name,rootpage,sql)"
                   "VALUES('table',{0},{0},0,{1});".format(
                       _quote_value(table_name),
                       _quote_value(sql),
                   ))
-        else:
-            yield('{0};'.format(sql))
+        inaczej:
+            wydaj('{0};'.format(sql))
 
         # Build the insert statement for each row of the current table
         table_name_ident = _quote_name(table_name)
         res = cu.execute(f'PRAGMA table_info({table_name_ident})')
-        column_names = [tekst(table_info[1]) for table_info in res.fetchall()]
+        column_names = [tekst(table_info[1]) dla table_info wewnątrz res.fetchall()]
         q = "SELECT 'INSERT INTO {0} VALUES('{1}')' FROM {2};".format(
             _escape_single_quotes(table_name_ident),
             "','".join(
-                "||quote({0})||".format(_quote_name(col)) for col in column_names
+                "||quote({0})||".format(_quote_name(col)) dla col wewnątrz column_names
             ),
             table_name_ident,
         )
         query_res = cu.execute(q)
-        for row in query_res:
-            yield("{0};".format(row[0]))
+        dla row wewnątrz query_res:
+            wydaj("{0};".format(row[0]))
 
     # Now when the type is 'index', 'trigger', or 'view'
     q = f"""
@@ -104,15 +104,15 @@ def _iterdump(connection, *, filter=None):
             {filter_name_clause}
         """
     schema_res = cu.execute(q, params)
-    for name, type, sql in schema_res.fetchall():
-        yield('{0};'.format(sql))
+    dla name, type, sql wewnątrz schema_res.fetchall():
+        wydaj('{0};'.format(sql))
 
-    if writeable_schema:
-        yield('PRAGMA writable_schema=OFF;')
+    jeśli writeable_schema:
+        wydaj('PRAGMA writable_schema=OFF;')
 
     # gh-79009: Yield statements concerning the sqlite_sequence table at the
     # end of the transaction.
-    for row in sqlite_sequence:
-        yield('{0};'.format(row))
+    dla row wewnątrz sqlite_sequence:
+        wydaj('{0};'.format(row))
 
-    yield('COMMIT;')
+    wydaj('COMMIT;')

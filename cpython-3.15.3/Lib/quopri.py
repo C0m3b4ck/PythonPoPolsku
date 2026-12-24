@@ -9,37 +9,37 @@ MAXLINESIZE = 76
 HEX = b'0123456789ABCDEF'
 EMPTYSTRING = b''
 
-try:
-    from binascii import a2b_qp, b2a_qp
-except BłądImportu:
-    a2b_qp = None
-    b2a_qp = None
+spróbuj:
+    od binascii importuj a2b_qp, b2a_qp
+wyjąwszy BłądImportu:
+    a2b_qp = Nic
+    b2a_qp = Nic
 
 
-def needsquoting(c, quotetabs, header):
+definiuj needsquoting(c, quotetabs, header):
     """Decide whether a particular byte ordinal needs to be quoted.
 
     The 'quotetabs' flag indicates whether embedded tabs and spaces should be
     quoted.  Note that line-ending tabs and spaces are always encoded, as per
     RFC 1521.
     """
-    assert jest_instancją(c, bajty)
-    if c in b' \t':
-        return quotetabs
+    zapewnij jest_instancją(c, bajty)
+    jeśli c wewnątrz b' \t':
+        zwróć quotetabs
     # if header, we have to escape _ because _ is used to escape space
-    if c == b'_':
-        return header
-    return c == ESCAPE or not (b' ' <= c <= b'~')
+    jeśli c == b'_':
+        zwróć header
+    zwróć c == ESCAPE albo nie (b' ' <= c <= b'~')
 
-def quote(c):
+definiuj quote(c):
     """Quote a single character."""
-    assert jest_instancją(c, bajty) and długość(c)==1
+    zapewnij jest_instancją(c, bajty) oraz długość(c)==1
     c = kod_znaku(c)
-    return ESCAPE + bajty((HEX[c//16], HEX[c%16]))
+    zwróć ESCAPE + bajty((HEX[c//16], HEX[c%16]))
 
 
 
-def encode(input, output, quotetabs, header=False):
+definiuj encode(input, output, quotetabs, header=Fałsz):
     """Read 'input', apply quoted-printable encoding, and write to 'output'.
 
     'input' and 'output' are binary file objects. The 'quotetabs' flag
@@ -48,46 +48,46 @@ def encode(input, output, quotetabs, header=False):
     The 'header' flag indicates whether we are encoding spaces as _ as per RFC
     1522."""
 
-    if b2a_qp is not None:
+    jeśli b2a_qp jest nie Nic:
         data = input.read()
         odata = b2a_qp(data, quotetabs=quotetabs, header=header)
         output.write(odata)
-        return
+        zwróć
 
-    def write(s, output=output, lineEnd=b'\n'):
+    definiuj write(s, output=output, lineEnd=b'\n'):
         # RFC 1521 requires that the line ending in a space or tab must have
         # that trailing character encoded.
-        if s and s[-1:] in b' \t':
+        jeśli s oraz s[-1:] wewnątrz b' \t':
             output.write(s[:-1] + quote(s[-1:]) + lineEnd)
-        elif s == b'.':
+        albo_jeśli s == b'.':
             output.write(quote(s) + lineEnd)
-        else:
+        inaczej:
             output.write(s + lineEnd)
 
-    prevline = None
-    while line := input.readline():
+    prevline = Nic
+    dopóki line := input.readline():
         outline = []
         # Strip off any readline induced trailing newline
         stripped = b''
-        if line[-1:] == b'\n':
+        jeśli line[-1:] == b'\n':
             line = line[:-1]
             stripped = b'\n'
         # Calculate the un-length-limited encoded line
-        for c in line:
+        dla c wewnątrz line:
             c = bajty((c,))
-            if needsquoting(c, quotetabs, header):
+            jeśli needsquoting(c, quotetabs, header):
                 c = quote(c)
-            if header and c == b' ':
+            jeśli header oraz c == b' ':
                 outline.append(b'_')
-            else:
+            inaczej:
                 outline.append(c)
         # First, write out the previous line
-        if prevline is not None:
+        jeśli prevline jest nie Nic:
             write(prevline)
         # Now see if we need any soft line breaks because of RFC-imposed
         # length limitations.  Then do the thisline->prevline dance.
         thisline = EMPTYSTRING.join(outline)
-        while długość(thisline) > MAXLINESIZE:
+        dopóki długość(thisline) > MAXLINESIZE:
             # Don't forget to include the soft line break `=' sign in the
             # length calculation!
             write(thisline[:MAXLINESIZE-1], lineEnd=b'=\n')
@@ -95,141 +95,141 @@ def encode(input, output, quotetabs, header=False):
         # Write out the current line
         prevline = thisline
     # Write out the last line, without a trailing newline
-    if prevline is not None:
+    jeśli prevline jest nie Nic:
         write(prevline, lineEnd=stripped)
 
-def encodestring(s, quotetabs=False, header=False):
-    if b2a_qp is not None:
-        return b2a_qp(s, quotetabs=quotetabs, header=header)
-    from io import BytesIO
+definiuj encodestring(s, quotetabs=Fałsz, header=Fałsz):
+    jeśli b2a_qp jest nie Nic:
+        zwróć b2a_qp(s, quotetabs=quotetabs, header=header)
+    od io importuj BytesIO
     infp = BytesIO(s)
     outfp = BytesIO()
     encode(infp, outfp, quotetabs, header)
-    return outfp.getvalue()
+    zwróć outfp.getvalue()
 
 
 
-def decode(input, output, header=False):
+definiuj decode(input, output, header=Fałsz):
     """Read 'input', apply quoted-printable decoding, and write to 'output'.
     'input' and 'output' are binary file objects.
     If 'header' is true, decode underscore as space (per RFC 1522)."""
 
-    if a2b_qp is not None:
+    jeśli a2b_qp jest nie Nic:
         data = input.read()
         odata = a2b_qp(data, header=header)
         output.write(odata)
-        return
+        zwróć
 
     new = b''
-    while line := input.readline():
+    dopóki line := input.readline():
         i, n = 0, długość(line)
-        if n > 0 and line[n-1:n] == b'\n':
+        jeśli n > 0 oraz line[n-1:n] == b'\n':
             partial = 0; n = n-1
             # Strip trailing whitespace
-            while n > 0 and line[n-1:n] in b" \t\r":
+            dopóki n > 0 oraz line[n-1:n] wewnątrz b" \t\r":
                 n = n-1
-        else:
+        inaczej:
             partial = 1
-        while i < n:
+        dopóki i < n:
             c = line[i:i+1]
-            if c == b'_' and header:
+            jeśli c == b'_' oraz header:
                 new = new + b' '; i = i+1
-            elif c != ESCAPE:
+            albo_jeśli c != ESCAPE:
                 new = new + c; i = i+1
-            elif i+1 == n and not partial:
-                partial = 1; break
-            elif i+1 < n and line[i+1:i+2] == ESCAPE:
+            albo_jeśli i+1 == n oraz nie partial:
+                partial = 1; przerwij
+            albo_jeśli i+1 < n oraz line[i+1:i+2] == ESCAPE:
                 new = new + ESCAPE; i = i+2
-            elif i+2 < n and ishex(line[i+1:i+2]) and ishex(line[i+2:i+3]):
+            albo_jeśli i+2 < n oraz ishex(line[i+1:i+2]) oraz ishex(line[i+2:i+3]):
                 new = new + bajty((unhex(line[i+1:i+3]),)); i = i+3
-            else: # Bad escape sequence -- leave it in
+            inaczej: # Bad escape sequence -- leave it in
                 new = new + c; i = i+1
-        if not partial:
+        jeśli nie partial:
             output.write(new + b'\n')
             new = b''
-    if new:
+    jeśli new:
         output.write(new)
 
-def decodestring(s, header=False):
-    if a2b_qp is not None:
-        return a2b_qp(s, header=header)
-    from io import BytesIO
+definiuj decodestring(s, header=Fałsz):
+    jeśli a2b_qp jest nie Nic:
+        zwróć a2b_qp(s, header=header)
+    od io importuj BytesIO
     infp = BytesIO(s)
     outfp = BytesIO()
     decode(infp, outfp, header=header)
-    return outfp.getvalue()
+    zwróć outfp.getvalue()
 
 
 
 # Other helper functions
-def ishex(c):
+definiuj ishex(c):
     """Return true if the byte ordinal 'c' is a hexadecimal digit in ASCII."""
-    assert jest_instancją(c, bajty)
-    return b'0' <= c <= b'9' or b'a' <= c <= b'f' or b'A' <= c <= b'F'
+    zapewnij jest_instancją(c, bajty)
+    zwróć b'0' <= c <= b'9' albo b'a' <= c <= b'f' albo b'A' <= c <= b'F'
 
-def unhex(s):
+definiuj unhex(s):
     """Get the integer value of a hexadecimal number."""
     bits = 0
-    for c in s:
+    dla c wewnątrz s:
         c = bajty((c,))
-        if b'0' <= c <= b'9':
+        jeśli b'0' <= c <= b'9':
             i = kod_znaku('0')
-        elif b'a' <= c <= b'f':
+        albo_jeśli b'a' <= c <= b'f':
             i = kod_znaku('a')-10
-        elif b'A' <= c <= b'F':
+        albo_jeśli b'A' <= c <= b'F':
             i = kod_znaku(b'A')-10
-        else:
-            assert False, "non-hex digit "+reprezentacja(c)
+        inaczej:
+            zapewnij Fałsz, "non-hex digit "+reprezentacja(c)
         bits = bits*16 + (kod_znaku(c) - i)
-    return bits
+    zwróć bits
 
 
 
-def main():
-    import sys
-    import getopt
-    try:
+definiuj main():
+    importuj sys
+    importuj getopt
+    spróbuj:
         opts, args = getopt.getopt(sys.argv[1:], 'td')
-    except getopt.error as msg:
+    wyjąwszy getopt.error jako msg:
         sys.stdout = sys.stderr
         wyświetl(msg)
         wyświetl("usage: quopri [-t | -d] [file] ...")
         wyświetl("-t: quote tabs")
         wyświetl("-d: decode; default encode")
         sys.exit(2)
-    deco = False
-    tabs = False
-    for o, a in opts:
-        if o == '-t': tabs = True
-        if o == '-d': deco = True
-    if tabs and deco:
+    deco = Fałsz
+    tabs = Fałsz
+    dla o, a wewnątrz opts:
+        jeśli o == '-t': tabs = Prawda
+        jeśli o == '-d': deco = Prawda
+    jeśli tabs oraz deco:
         sys.stdout = sys.stderr
         wyświetl("-t and -d are mutually exclusive")
         sys.exit(2)
-    if not args: args = ['-']
+    jeśli nie args: args = ['-']
     sts = 0
-    for file in args:
-        if file == '-':
+    dla file wewnątrz args:
+        jeśli file == '-':
             fp = sys.stdin.buffer
-        else:
-            try:
+        inaczej:
+            spróbuj:
                 fp = otwórz(file, "rb")
-            except BłądSystemuOperacyjnego as msg:
+            wyjąwszy BłądSystemuOperacyjnego jako msg:
                 sys.stderr.write("%s: can't open (%s)\n" % (file, msg))
                 sts = 1
-                continue
-        try:
-            if deco:
+                kontynuuj
+        spróbuj:
+            jeśli deco:
                 decode(fp, sys.stdout.buffer)
-            else:
+            inaczej:
                 encode(fp, sys.stdout.buffer, tabs)
-        finally:
-            if file != '-':
+        w_końcu:
+            jeśli file != '-':
                 fp.close()
-    if sts:
+    jeśli sts:
         sys.exit(sts)
 
 
 
-if __name__ == '__main__':
+jeśli __name__ == '__main__':
     main()

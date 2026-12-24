@@ -1,12 +1,12 @@
-import builtins
-import keyword
-import re
-import time
+importuj builtins
+importuj keyword
+importuj re
+importuj time
 
-from idlelib.config import idleConf
-from idlelib.delegator import Delegator
+od idlelib.config importuj idleConf
+od idlelib.delegator importuj Delegator
 
-DEBUG = False
+DEBUG = Fałsz
 
 # Adding a tag to a line takes time proportional to the number of tags
 # already in the line, so only the beginning of a line is colorized;
@@ -14,12 +14,12 @@ DEBUG = False
 MAX_COLORIZED_LINE = 2000
 
 
-def any(name, alternates):
+definiuj any(name, alternates):
     "Return a named group pattern matching list of alternates."
-    return "(?P<%s>" % name + "|".join(alternates) + ")"
+    zwróć "(?P<%s>" % name + "|".join(alternates) + ")"
 
 
-def make_pat():
+definiuj make_pat():
     kw = r"\b" + any("KEYWORD", keyword.kwlist) + r"\b"
     match_softkw = (
         r"^[ \t]*" +  # at beginning of line + possible indentation
@@ -57,9 +57,9 @@ def make_pat():
         r"(?P<LAZY_SOFTKW>lazy)" +
         r"(?=[ \t]+(?:import|from)\b)"  # followed by 'import' or 'from'
     )
-    builtinlist = [tekst(name) for name in spis_atrybutów(builtins)
-                   if not name.startswith('_') and
-                   name not in keyword.kwlist]
+    builtinlist = [tekst(name) dla name wewnątrz spis_atrybutów(builtins)
+                   jeśli nie name.startswith('_') oraz
+                   name nie wewnątrz keyword.kwlist]
     builtin = r"([^.'\"\\#]\b|^)" + any("BUILTIN", builtinlist) + r"\b"
     comment = any("COMMENT", [r"#[^\n]*"])
     stringprefix = r"(?i:r|u|f|fr|rf|b|br|rb|t|rt|tr)?"
@@ -75,7 +75,7 @@ def make_pat():
                                 any("SYNC", [r"\n"]),
                                ]),
                       re.DOTALL | re.MULTILINE)
-    return prog
+    zwróć prog
 
 
 prog = make_pat()
@@ -90,12 +90,12 @@ prog_group_name_to_tag = {
 }
 
 
-def matched_named_groups(re_match):
+definiuj matched_named_groups(re_match):
     "Get only the non-empty named groups from an re.Match object."
-    return ((k, v) for (k, v) in re_match.groupdict().items() if v)
+    zwróć ((k, v) dla (k, v) wewnątrz re_match.groupdict().items() jeśli v)
 
 
-def color_config(text):
+definiuj color_config(text):
     """Set color options of Text widget.
 
     If ColorDelegator is used, this should be called first.
@@ -116,7 +116,7 @@ def color_config(text):
         )
 
 
-class ColorDelegator(Delegator):
+klasa ColorDelegator(Delegator):
     """Delegator for syntax highlighting (text coloring).
 
     Instance variables:
@@ -132,21 +132,21 @@ class ColorDelegator(Delegator):
                 process.
     """
 
-    def __init__(self):
+    definiuj __init__(self):
         Delegator.__init__(self)
         self.init_state()
         self.prog = prog
         self.idprog = idprog
         self.LoadTagDefs()
 
-    def init_state(self):
+    definiuj init_state(self):
         "Initialize variables that track colorizing state."
-        self.after_id = None
-        self.allow_colorizing = True
-        self.stop_colorizing = False
-        self.colorizing = False
+        self.after_id = Nic
+        self.allow_colorizing = Prawda
+        self.stop_colorizing = Fałsz
+        self.colorizing = Fałsz
 
-    def setdelegate(self, delegate):
+    definiuj setdelegate(self, delegate):
         """Set the delegate for this instance.
 
         A delegate is an instance of a Delegator class and each
@@ -157,25 +157,25 @@ class ColorDelegator(Delegator):
 
         If there is a delegate, also start the colorizing process.
         """
-        if self.delegate is not None:
+        jeśli self.delegate jest nie Nic:
             self.unbind("<<toggle-auto-coloring>>")
         Delegator.setdelegate(self, delegate)
-        if delegate is not None:
+        jeśli delegate jest nie Nic:
             self.config_colors()
             self.bind("<<toggle-auto-coloring>>", self.toggle_colorize_event)
             self.notify_range("1.0", "end")
-        else:
+        inaczej:
             # No delegate - stop any colorizing.
-            self.stop_colorizing = True
-            self.allow_colorizing = False
+            self.stop_colorizing = Prawda
+            self.allow_colorizing = Fałsz
 
-    def config_colors(self):
+    definiuj config_colors(self):
         "Configure text widget tags with colors from tagdefs."
-        for tag, cnf in self.tagdefs.items():
+        dla tag, cnf wewnątrz self.tagdefs.items():
             self.tag_configure(tag, **cnf)
         self.tag_raise('sel')
 
-    def LoadTagDefs(self):
+    definiuj LoadTagDefs(self):
         "Create dictionary of tag names to text colors."
         theme = idleConf.CurrentTheme()
         self.tagdefs = {
@@ -184,8 +184,8 @@ class ColorDelegator(Delegator):
             "BUILTIN": idleConf.GetHighlight(theme, "builtin"),
             "STRING": idleConf.GetHighlight(theme, "string"),
             "DEFINITION": idleConf.GetHighlight(theme, "definition"),
-            "SYNC": {'background': None, 'foreground': None},
-            "TODO": {'background': None, 'foreground': None},
+            "SYNC": {'background': Nic, 'foreground': Nic},
+            "TODO": {'background': Nic, 'foreground': Nic},
             "ERROR": idleConf.GetHighlight(theme, "error"),
             # "hit" is used by ReplaceDialog to mark matches. It shouldn't be changed by Colorizer, but
             # that currently isn't technically possible. This should be moved elsewhere in the future
@@ -193,44 +193,44 @@ class ColorDelegator(Delegator):
             # non-modal alternative.
             "hit": idleConf.GetHighlight(theme, "hit"),
             }
-        if DEBUG: wyświetl('tagdefs', self.tagdefs)
+        jeśli DEBUG: wyświetl('tagdefs', self.tagdefs)
 
-    def insert(self, index, chars, tags=None):
+    definiuj insert(self, index, chars, tags=Nic):
         "Insert chars into widget at index and mark for colorizing."
         index = self.index(index)
         self.delegate.insert(index, chars, tags)
         self.notify_range(index, index + "+%dc" % długość(chars))
 
-    def delete(self, index1, index2=None):
+    definiuj delete(self, index1, index2=Nic):
         "Delete chars between indexes and mark for colorizing."
         index1 = self.index(index1)
         self.delegate.delete(index1, index2)
         self.notify_range(index1)
 
-    def notify_range(self, index1, index2=None):
+    definiuj notify_range(self, index1, index2=Nic):
         "Mark text changes for processing and restart colorizing, if active."
         self.tag_add("TODO", index1, index2)
-        if self.after_id:
-            if DEBUG: wyświetl("colorizing already scheduled")
-            return
-        if self.colorizing:
-            self.stop_colorizing = True
-            if DEBUG: wyświetl("stop colorizing")
-        if self.allow_colorizing:
-            if DEBUG: wyświetl("schedule colorizing")
+        jeśli self.after_id:
+            jeśli DEBUG: wyświetl("colorizing already scheduled")
+            zwróć
+        jeśli self.colorizing:
+            self.stop_colorizing = Prawda
+            jeśli DEBUG: wyświetl("stop colorizing")
+        jeśli self.allow_colorizing:
+            jeśli DEBUG: wyświetl("schedule colorizing")
             self.after_id = self.after(1, self.recolorize)
-        return
+        zwróć
 
-    def close(self):
-        if self.after_id:
+    definiuj close(self):
+        jeśli self.after_id:
             after_id = self.after_id
-            self.after_id = None
-            if DEBUG: wyświetl("cancel scheduled recolorizer")
+            self.after_id = Nic
+            jeśli DEBUG: wyświetl("cancel scheduled recolorizer")
             self.after_cancel(after_id)
-        self.allow_colorizing = False
-        self.stop_colorizing = True
+        self.allow_colorizing = Fałsz
+        self.stop_colorizing = Prawda
 
-    def toggle_colorize_event(self, event=None):
+    definiuj toggle_colorize_event(self, event=Nic):
         """Toggle colorizing on and off.
 
         When toggling off, if colorizing is scheduled or is in
@@ -238,23 +238,23 @@ class ColorDelegator(Delegator):
 
         When toggling on, colorizing will be scheduled.
         """
-        if self.after_id:
+        jeśli self.after_id:
             after_id = self.after_id
-            self.after_id = None
-            if DEBUG: wyświetl("cancel scheduled recolorizer")
+            self.after_id = Nic
+            jeśli DEBUG: wyświetl("cancel scheduled recolorizer")
             self.after_cancel(after_id)
-        if self.allow_colorizing and self.colorizing:
-            if DEBUG: wyświetl("stop colorizing")
-            self.stop_colorizing = True
-        self.allow_colorizing = not self.allow_colorizing
-        if self.allow_colorizing and not self.colorizing:
+        jeśli self.allow_colorizing oraz self.colorizing:
+            jeśli DEBUG: wyświetl("stop colorizing")
+            self.stop_colorizing = Prawda
+        self.allow_colorizing = nie self.allow_colorizing
+        jeśli self.allow_colorizing oraz nie self.colorizing:
             self.after_id = self.after(1, self.recolorize)
-        if DEBUG:
+        jeśli DEBUG:
             wyświetl("auto colorizing turned",
-                  "on" if self.allow_colorizing else "off")
-        return "break"
+                  "on" jeśli self.allow_colorizing inaczej "off")
+        zwróć "break"
 
-    def recolorize(self):
+    definiuj recolorize(self):
         """Timer event (every 1ms) to colorize text.
 
         Colorizing is only attempted when the text widget exists,
@@ -264,62 +264,62 @@ class ColorDelegator(Delegator):
         After colorizing is complete, some cleanup is done to
         make sure that all the text has been colorized.
         """
-        self.after_id = None
-        if not self.delegate:
-            if DEBUG: wyświetl("no delegate")
-            return
-        if not self.allow_colorizing:
-            if DEBUG: wyświetl("auto colorizing is off")
-            return
-        if self.colorizing:
-            if DEBUG: wyświetl("already colorizing")
-            return
-        try:
-            self.stop_colorizing = False
-            self.colorizing = True
-            if DEBUG: wyświetl("colorizing...")
+        self.after_id = Nic
+        jeśli nie self.delegate:
+            jeśli DEBUG: wyświetl("no delegate")
+            zwróć
+        jeśli nie self.allow_colorizing:
+            jeśli DEBUG: wyświetl("auto colorizing is off")
+            zwróć
+        jeśli self.colorizing:
+            jeśli DEBUG: wyświetl("already colorizing")
+            zwróć
+        spróbuj:
+            self.stop_colorizing = Fałsz
+            self.colorizing = Prawda
+            jeśli DEBUG: wyświetl("colorizing...")
             t0 = time.perf_counter()
             self.recolorize_main()
             t1 = time.perf_counter()
-            if DEBUG: wyświetl("%.3f seconds" % (t1-t0))
-        finally:
-            self.colorizing = False
-        if self.allow_colorizing and self.tag_nextrange("TODO", "1.0"):
-            if DEBUG: wyświetl("reschedule colorizing")
+            jeśli DEBUG: wyświetl("%.3f seconds" % (t1-t0))
+        w_końcu:
+            self.colorizing = Fałsz
+        jeśli self.allow_colorizing oraz self.tag_nextrange("TODO", "1.0"):
+            jeśli DEBUG: wyświetl("reschedule colorizing")
             self.after_id = self.after(1, self.recolorize)
 
-    def recolorize_main(self):
+    definiuj recolorize_main(self):
         "Evaluate text and apply colorizing tags."
         next = "1.0"
-        while todo_tag_range := self.tag_nextrange("TODO", next):
+        dopóki todo_tag_range := self.tag_nextrange("TODO", next):
             self.tag_remove("SYNC", todo_tag_range[0], todo_tag_range[1])
             sync_tag_range = self.tag_prevrange("SYNC", todo_tag_range[0])
-            head = sync_tag_range[1] if sync_tag_range else "1.0"
+            head = sync_tag_range[1] jeśli sync_tag_range inaczej "1.0"
 
             chars = ""
             next = head
             lines_to_get = 1
-            ok = False
-            while not ok:
+            ok = Fałsz
+            dopóki nie ok:
                 mark = next
                 next = self.index(mark + "+%d lines linestart" %
                                          lines_to_get)
                 lines_to_get = minimum(lines_to_get * 2, 100)
-                ok = "SYNC" in self.tag_names(next + "-1c")
+                ok = "SYNC" wewnątrz self.tag_names(next + "-1c")
                 line = self.get(mark, next)
                 ##print head, "get", mark, next, "->", repr(line)
-                if not line:
-                    return
-                for tag in self.tagdefs:
+                jeśli nie line:
+                    zwróć
+                dla tag wewnątrz self.tagdefs:
                     self.tag_remove(tag, mark, next)
                 chars += line
                 self._add_tags_in_section(chars, head)
-                if "SYNC" in self.tag_names(next + "-1c"):
+                jeśli "SYNC" wewnątrz self.tag_names(next + "-1c"):
                     head = next
                     chars = ""
-                else:
-                    ok = False
-                if not ok:
+                inaczej:
+                    ok = Fałsz
+                jeśli nie ok:
                     # We're in an inconsistent state, and the call to
                     # update may tell us to stop.  It may also change
                     # the correct value for "next" (since this is a
@@ -328,11 +328,11 @@ class ColorDelegator(Delegator):
                     # in case update tells us to leave.
                     self.tag_add("TODO", next)
                 self.update_idletasks()
-                if self.stop_colorizing:
-                    if DEBUG: wyświetl("colorizing stopped")
-                    return
+                jeśli self.stop_colorizing:
+                    jeśli DEBUG: wyświetl("colorizing stopped")
+                    zwróć
 
-    def _add_tag(self, start, end, head, matched_group_name):
+    definiuj _add_tag(self, start, end, head, matched_group_name):
         """Add a tag to a given range in the text widget.
 
         This is a utility function, receiving the range as `start` and
@@ -349,7 +349,7 @@ class ColorDelegator(Delegator):
                      f"{head}+{start:d}c",
                      f"{head}+{end:d}c")
 
-    def _add_tags_in_section(self, chars, head):
+    definiuj _add_tags_in_section(self, chars, head):
         """Parse and add highlighting tags to a given part of the text.
 
         `chars` is a string with the text to parse and to which
@@ -363,42 +363,42 @@ class ColorDelegator(Delegator):
         line_start = 0  # Offset of the current line in chars.
         tags = []
         pos = 0
-        while True:
+        dopóki Prawda:
             m = self.prog.search(chars, pos)
-            if m is None:
-                break
-            for name, matched_text in matched_named_groups(m):
+            jeśli m jest Nic:
+                przerwij
+            dla name, matched_text wewnątrz matched_named_groups(m):
                 a, b = m.span(name)
                 tags.append((a - line_start, b - line_start, head, name))
-                if matched_text in ("def", "class"):
-                    if m1 := self.idprog.match(chars, b):
+                jeśli matched_text wewnątrz ("def", "class"):
+                    jeśli m1 := self.idprog.match(chars, b):
                         a, b = m1.span(1)
                         tags.append((a - line_start, b - line_start,
                                      head, "DEFINITION"))
             pos = m.end()
-            if '\n' in m[0]:
+            jeśli '\n' wewnątrz m[0]:
                 line += m[0].count('\n')
                 line_start = m.start() + m[0].rindex('\n') + 1
                 head = f"{line}.0"
-            elif pos - line_start >= MAX_COLORIZED_LINE:
+            albo_jeśli pos - line_start >= MAX_COLORIZED_LINE:
                 # The rest of a long line is not colorized.
                 pos = chars.find('\n', pos)
-                if pos < 0:
-                    break
+                jeśli pos < 0:
+                    przerwij
         # Adding a tag is faster if there are no tags after it.
-        for args in odwróć(tags):
+        dla args wewnątrz odwróć(tags):
             self._add_tag(*args)
 
-    def removecolors(self):
+    definiuj removecolors(self):
         "Remove all colorizing tags."
-        for tag in self.tagdefs:
+        dla tag wewnątrz self.tagdefs:
             self.tag_remove(tag, "1.0", "end")
 
 
-def _color_delegator(parent):  # htest #
-    from tkinter import Toplevel, Text
-    from idlelib.idle_test.test_colorizer import source
-    from idlelib.percolator import Percolator
+definiuj _color_delegator(parent):  # htest #
+    od tkinter importuj Toplevel, Text
+    od idlelib.idle_test.test_colorizer importuj source
+    od idlelib.percolator importuj Percolator
 
     top = Toplevel(parent)
     top.title("Test ColorDelegator")
@@ -416,9 +416,9 @@ def _color_delegator(parent):  # htest #
     p.insertfilter(d)
 
 
-if __name__ == "__main__":
-    from unittest import main
-    main('idlelib.idle_test.test_colorizer', verbosity=2, exit=False)
+jeśli __name__ == "__main__":
+    od unittest importuj main
+    main('idlelib.idle_test.test_colorizer', verbosity=2, exit=Fałsz)
 
-    from idlelib.idle_test.htest import run
+    od idlelib.idle_test.htest importuj run
     run(_color_delegator)

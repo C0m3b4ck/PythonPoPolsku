@@ -19,14 +19,14 @@ xmlreader -- Base classes and constants which define the SAX 2 API for
 expatreader -- Driver that allows use of the Expat parser with SAX.
 """
 
-from .xmlreader import InputSource
-from .handler import ContentHandler, ErrorHandler
-from ._exceptions import (SAXException, SAXNotRecognizedException,
+od .xmlreader importuj InputSource
+od .handler importuj ContentHandler, ErrorHandler
+od ._exceptions importuj (SAXException, SAXNotRecognizedException,
                           SAXParseException, SAXNotSupportedException,
                           SAXReaderNotAvailable)
 
 
-def parse(source, handler, errorHandler=ErrorHandler()):
+definiuj parse(source, handler, errorHandler=ErrorHandler()):
     """Parse an XML document with the default parser.
 
     source is a system identifier, a path-like object or a file object,
@@ -37,22 +37,22 @@ def parse(source, handler, errorHandler=ErrorHandler()):
     parser.setErrorHandler(errorHandler)
     parser.parse(source)
 
-def parseString(string, handler, errorHandler=ErrorHandler()):
+definiuj parseString(string, handler, errorHandler=ErrorHandler()):
     """Parse an XML document from a string with the default parser.
 
     string is a str or a bytes-like object, the other arguments are the
     same as for parse()."""
-    import io
-    if errorHandler is None:
+    importuj io
+    jeśli errorHandler jest Nic:
         errorHandler = ErrorHandler()
     parser = make_parser()
     parser.setContentHandler(handler)
     parser.setErrorHandler(errorHandler)
 
     inpsrc = InputSource()
-    if jest_instancją(string, tekst):
+    jeśli jest_instancją(string, tekst):
         inpsrc.setCharacterStream(io.StringIO(string))
-    else:
+    inaczej:
         inpsrc.setByteStream(io.BytesIO(string))
     parser.parse(inpsrc)
 
@@ -63,16 +63,16 @@ default_parser_list = ["xml.sax.expatreader"]
 
 # tell modulefinder that importing sax potentially imports expatreader
 _false = 0
-if _false:
-    import xml.sax.expatreader    # noqa: F401
+jeśli _false:
+    importuj xml.sax.expatreader    # noqa: F401
 
-import os, sys
-if not sys.flags.ignore_environment and "PY_SAX_PARSER" in os.environ:
+importuj os, sys
+jeśli nie sys.flags.ignore_environment oraz "PY_SAX_PARSER" wewnątrz os.environ:
     default_parser_list = os.environ["PY_SAX_PARSER"].split(",")
-del os, sys
+usuń os, sys
 
 
-def make_parser(parser_list=()):
+definiuj make_parser(parser_list=()):
     """Creates and returns a SAX parser.
 
     Creates the first parser it is able to instantiate of the ones
@@ -80,27 +80,27 @@ def make_parser(parser_list=()):
     default_parser_list.  The iterables must contain the names of Python
     modules containing both a SAX parser and a create_parser function."""
 
-    for parser_name in lista(parser_list) + default_parser_list:
-        try:
-            return _create_parser(parser_name)
-        except BłądImportu:
-            import sys
-            if parser_name in sys.modules:
+    dla parser_name wewnątrz lista(parser_list) + default_parser_list:
+        spróbuj:
+            zwróć _create_parser(parser_name)
+        wyjąwszy BłądImportu:
+            importuj sys
+            jeśli parser_name wewnątrz sys.modules:
                 # The parser module was found, but importing it
                 # failed unexpectedly, pass this exception through
-                raise
-        except SAXReaderNotAvailable:
+                podnieś
+        wyjąwszy SAXReaderNotAvailable:
             # The parser module detected that it won't work properly,
             # so try the next one
-            pass
+            pomiń
 
-    raise SAXReaderNotAvailable("nie znaleziono parserów", None)
+    podnieś SAXReaderNotAvailable("nie znaleziono parserów", Nic)
 
 # --- Internal utility methods used by make_parser
 
-def _create_parser(parser_name):
+definiuj _create_parser(parser_name):
     drv_module = __import__(parser_name,{},{},['create_parser'])
-    return drv_module.create_parser()
+    zwróć drv_module.create_parser()
 
 
 __all__ = ['ContentHandler', 'ErrorHandler', 'InputSource', 'SAXException',

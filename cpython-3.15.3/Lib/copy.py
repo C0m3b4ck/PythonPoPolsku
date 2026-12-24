@@ -49,17 +49,17 @@ __getstate__() and __setstate__().  See the documentation for module
 "pickle" for information on these methods.
 """
 
-import types
-import weakref
-from copyreg import dispatch_table
+importuj types
+importuj weakref
+od copyreg importuj dispatch_table
 
-class Error(Wyjątek):
-    pass
+klasa Error(Wyjątek):
+    pomiń
 error = Error   # backward compatibility
 
 __all__ = ["Error", "copy", "deepcopy", "replace"]
 
-def copy(x):
+definiuj copy(x):
     """Shallow copy operation on arbitrary Python objects.
 
     See the module's __doc__ string for more info.
@@ -67,37 +67,37 @@ def copy(x):
 
     cls = rodzaj(x)
 
-    if cls in _copy_atomic_types:
-        return x
-    if cls in _copy_builtin_containers:
-        return cls.copy(x)
+    jeśli cls wewnątrz _copy_atomic_types:
+        zwróć x
+    jeśli cls wewnątrz _copy_builtin_containers:
+        zwróć cls.copy(x)
 
 
-    if jest_podklasą(cls, rodzaj):
+    jeśli jest_podklasą(cls, rodzaj):
         # treat it as a regular class:
-        return x
+        zwróć x
 
-    copier = pobierz_atrybut(cls, "__copy__", None)
-    if copier is not None:
-        return copier(x)
+    copier = pobierz_atrybut(cls, "__copy__", Nic)
+    jeśli copier jest nie Nic:
+        zwróć copier(x)
 
     reductor = dispatch_table.get(cls)
-    if reductor is not None:
+    jeśli reductor jest nie Nic:
         rv = reductor(x)
-    else:
-        reductor = pobierz_atrybut(x, "__reduce_ex__", None)
-        if reductor is not None:
+    inaczej:
+        reductor = pobierz_atrybut(x, "__reduce_ex__", Nic)
+        jeśli reductor jest nie Nic:
             rv = reductor(4)
-        else:
-            reductor = pobierz_atrybut(x, "__reduce__", None)
-            if reductor:
+        inaczej:
+            reductor = pobierz_atrybut(x, "__reduce__", Nic)
+            jeśli reductor:
                 rv = reductor()
-            else:
-                raise Error("nie da się (płytko) skopiować obiektu typu %s" % cls)
+            inaczej:
+                podnieś Error("nie da się (płytko) skopiować obiektu typu %s" % cls)
 
-    if jest_instancją(rv, tekst):
-        return x
-    return _reconstruct(x, None, *rv)
+    jeśli jest_instancją(rv, tekst):
+        zwróć x
+    zwróć _reconstruct(x, Nic, *rv)
 
 
 _copy_atomic_types = zbiór_stały({types.NoneType, liczba_całkowita, liczba_zmiennoprzecinkowa, logiczna, liczba_zespolona, tekst, krotka,
@@ -107,7 +107,7 @@ _copy_atomic_types = zbiór_stały({types.NoneType, liczba_całkowita, liczba_zm
           weakref.ref, nadklasa})
 _copy_builtin_containers = zbiór_stały({lista, słownik, zbiór, tablica_bajtów})
 
-def deepcopy(x, memo=None):
+definiuj deepcopy(x, memo=Nic):
     """Deep copy operation on arbitrary Python objects.
 
     See the module's __doc__ string for more info.
@@ -115,51 +115,51 @@ def deepcopy(x, memo=None):
 
     cls = rodzaj(x)
 
-    if cls in _atomic_types:
-        return x
+    jeśli cls wewnątrz _atomic_types:
+        zwróć x
 
     d = identyfikator(x)
-    if memo is None:
+    jeśli memo jest Nic:
         memo = {}
-    else:
-        if d in memo:
-            return memo[d]
+    inaczej:
+        jeśli d wewnątrz memo:
+            zwróć memo[d]
 
     copier = _deepcopy_dispatch.get(cls)
-    if copier is not None:
+    jeśli copier jest nie Nic:
         y = copier(x, memo)
-    else:
-        if jest_podklasą(cls, rodzaj):
+    inaczej:
+        jeśli jest_podklasą(cls, rodzaj):
             y = x # atomic copy
-        else:
-            copier = pobierz_atrybut(x, "__deepcopy__", None)
-            if copier is not None:
+        inaczej:
+            copier = pobierz_atrybut(x, "__deepcopy__", Nic)
+            jeśli copier jest nie Nic:
                 y = copier(memo)
-            else:
+            inaczej:
                 reductor = dispatch_table.get(cls)
-                if reductor:
+                jeśli reductor:
                     rv = reductor(x)
-                else:
-                    reductor = pobierz_atrybut(x, "__reduce_ex__", None)
-                    if reductor is not None:
+                inaczej:
+                    reductor = pobierz_atrybut(x, "__reduce_ex__", Nic)
+                    jeśli reductor jest nie Nic:
                         rv = reductor(4)
-                    else:
-                        reductor = pobierz_atrybut(x, "__reduce__", None)
-                        if reductor:
+                    inaczej:
+                        reductor = pobierz_atrybut(x, "__reduce__", Nic)
+                        jeśli reductor:
                             rv = reductor()
-                        else:
-                            raise Error(
+                        inaczej:
+                            podnieś Error(
                                 "nie da się (głęboko) skopiować obiektu typu %s" % cls)
-                if jest_instancją(rv, tekst):
+                jeśli jest_instancją(rv, tekst):
                     y = x
-                else:
+                inaczej:
                     y = _reconstruct(x, memo, *rv)
 
     # If is its own copy, don't memoize.
-    if y is not x:
+    jeśli y jest nie x:
         memo[d] = y
         _keep_alive(x, memo) # Make sure x lives at least as long as d
-    return y
+    zwróć y
 
 _atomic_types = zbiór_stały({types.NoneType, types.EllipsisType, types.NotImplementedType,
           liczba_całkowita, liczba_zmiennoprzecinkowa, logiczna, liczba_zespolona, bajty, tekst, types.CodeType, rodzaj, zakres,
@@ -168,62 +168,62 @@ _atomic_types = zbiór_stały({types.NoneType, types.EllipsisType, types.NotImpl
 _deepcopy_dispatch = d = {}
 
 
-def _deepcopy_list(x, memo, deepcopy=deepcopy):
+definiuj _deepcopy_list(x, memo, deepcopy=deepcopy):
     y = []
     memo[identyfikator(x)] = y
     append = y.append
-    for a in x:
+    dla a wewnątrz x:
         append(deepcopy(a, memo))
-    return y
+    zwróć y
 d[lista] = _deepcopy_list
 
-def _deepcopy_tuple(x, memo, deepcopy=deepcopy):
-    y = [deepcopy(a, memo) for a in x]
+definiuj _deepcopy_tuple(x, memo, deepcopy=deepcopy):
+    y = [deepcopy(a, memo) dla a wewnątrz x]
     # We're not going to put the tuple in the memo, but it's still important we
     # check for it, in case the tuple contains recursive mutable structures.
-    try:
-        return memo[identyfikator(x)]
-    except BłądKlucza:
-        pass
-    for k, j in spakuj(x, y):
-        if k is not j:
+    spróbuj:
+        zwróć memo[identyfikator(x)]
+    wyjąwszy BłądKlucza:
+        pomiń
+    dla k, j wewnątrz spakuj(x, y):
+        jeśli k jest nie j:
             y = krotka(y)
-            break
-    else:
+            przerwij
+    inaczej:
         y = x
-    return y
+    zwróć y
 d[krotka] = _deepcopy_tuple
 
-def _deepcopy_dict(x, memo, deepcopy=deepcopy):
+definiuj _deepcopy_dict(x, memo, deepcopy=deepcopy):
     y = {}
     memo[identyfikator(x)] = y
-    for key, value in x.items():
+    dla key, value wewnątrz x.items():
         y[deepcopy(key, memo)] = deepcopy(value, memo)
-    return y
+    zwróć y
 d[słownik] = _deepcopy_dict
 
-def _deepcopy_frozendict(x, memo, deepcopy=deepcopy):
+definiuj _deepcopy_frozendict(x, memo, deepcopy=deepcopy):
     y = {}
-    for key, value in x.items():
+    dla key, value wewnątrz x.items():
         y[deepcopy(key, memo)] = deepcopy(value, memo)
 
     # We're not going to put the frozendict in the memo, but it's still
     # important we check for it, in case the frozendict contains recursive
     # mutable structures.
-    try:
-        return memo[identyfikator(x)]
-    except BłądKlucza:
-        pass
-    return słownik_stały(y)
+    spróbuj:
+        zwróć memo[identyfikator(x)]
+    wyjąwszy BłądKlucza:
+        pomiń
+    zwróć słownik_stały(y)
 d[słownik_stały] = _deepcopy_frozendict
 
-def _deepcopy_method(x, memo): # Copy instance methods
-    return rodzaj(x)(x.__func__, deepcopy(x.__self__, memo))
+definiuj _deepcopy_method(x, memo): # Copy instance methods
+    zwróć rodzaj(x)(x.__func__, deepcopy(x.__self__, memo))
 d[types.MethodType] = _deepcopy_method
 
-del d
+usuń d
 
-def _keep_alive(x, memo):
+definiuj _keep_alive(x, memo):
     """Keeps a reference to the object x in the memo.
 
     Because we remember objects by their id, we have
@@ -233,68 +233,68 @@ def _keep_alive(x, memo):
     normally not be used unless someone tries to deepcopy
     the memo itself...
     """
-    try:
+    spróbuj:
         memo[identyfikator(memo)].append(x)
-    except BłądKlucza:
+    wyjąwszy BłądKlucza:
         # aha, this is the first one :-)
         memo[identyfikator(memo)]=[x]
 
-def _reconstruct(x, memo, func, args,
-                 state=None, listiter=None, dictiter=None,
+definiuj _reconstruct(x, memo, func, args,
+                 state=Nic, listiter=Nic, dictiter=Nic,
                  *, deepcopy=deepcopy):
-    deep = memo is not None
-    if deep and args:
-        args = [deepcopy(arg, memo) for arg in args]
+    deep = memo jest nie Nic
+    jeśli deep oraz args:
+        args = [deepcopy(arg, memo) dla arg wewnątrz args]
     y = func(*args)
-    if deep:
+    jeśli deep:
         memo[identyfikator(x)] = y
 
-    if state is not None:
-        if deep:
+    jeśli state jest nie Nic:
+        jeśli deep:
             state = deepcopy(state, memo)
-        if ma_atrybut(y, '__setstate__'):
+        jeśli ma_atrybut(y, '__setstate__'):
             y.__setstate__(state)
-        else:
-            if jest_instancją(state, krotka) and długość(state) == 2:
+        inaczej:
+            jeśli jest_instancją(state, krotka) oraz długość(state) == 2:
                 state, slotstate = state
-            else:
-                slotstate = None
-            if state is not None:
+            inaczej:
+                slotstate = Nic
+            jeśli state jest nie Nic:
                 y.__dict__.update(state)
-            if slotstate is not None:
-                for key, value in slotstate.items():
+            jeśli slotstate jest nie Nic:
+                dla key, value wewnątrz slotstate.items():
                     ustaw_atrybut(y, key, value)
 
-    if listiter is not None:
-        if deep:
-            for item in listiter:
+    jeśli listiter jest nie Nic:
+        jeśli deep:
+            dla item wewnątrz listiter:
                 item = deepcopy(item, memo)
                 y.append(item)
-        else:
-            for item in listiter:
+        inaczej:
+            dla item wewnątrz listiter:
                 y.append(item)
-    if dictiter is not None:
-        if deep:
-            for key, value in dictiter:
+    jeśli dictiter jest nie Nic:
+        jeśli deep:
+            dla key, value wewnątrz dictiter:
                 key = deepcopy(key, memo)
                 value = deepcopy(value, memo)
                 y[key] = value
-        else:
-            for key, value in dictiter:
+        inaczej:
+            dla key, value wewnątrz dictiter:
                 y[key] = value
-    return y
+    zwróć y
 
-del types, weakref
+usuń types, weakref
 
 
-def replace(obj, /, **changes):
+definiuj replace(obj, /, **changes):
     """Return a new object replacing specified fields with new values.
 
     This is especially useful for immutable objects, like named tuples or
     frozen dataclasses.
     """
     cls = obj.__class__
-    func = pobierz_atrybut(cls, '__replace__', None)
-    if func is None:
-        raise BłądTypu(f"replace() nie obsługuje obiektów {cls.__name__}")
-    return func(obj, **changes)
+    func = pobierz_atrybut(cls, '__replace__', Nic)
+    jeśli func jest Nic:
+        podnieś BłądTypu(f"replace() nie obsługuje obiektów {cls.__name__}")
+    zwróć func(obj, **changes)

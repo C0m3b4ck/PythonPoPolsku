@@ -7,23 +7,23 @@ https://github.com/python/importlib_metadata/wiki/Development-Methodology
 for more detail.
 """
 
-import functools
-import io
-import itertools
-import pathlib
-import posixpath
-import re
-import stat
-import sys
-import zipfile
+importuj functools
+importuj io
+importuj itertools
+importuj pathlib
+importuj posixpath
+importuj re
+importuj stat
+importuj sys
+importuj zipfile
 
-from ._functools import none_as, save_method_args
-from .glob import Translator
+od ._functools importuj none_as, save_method_args
+od .glob importuj Translator
 
 __all__ = ['Path']
 
 
-def _parents(path):
+definiuj _parents(path):
     """
     Given a path with elements separated by
     posixpath.sep, generate all parents of that path.
@@ -39,10 +39,10 @@ def _parents(path):
     >>> list(_parents(''))
     []
     """
-    return itertools.islice(_ancestry(path), 1, None)
+    zwróć itertools.islice(_ancestry(path), 1, Nic)
 
 
-def _ancestry(path):
+definiuj _ancestry(path):
     """
     Given a path with elements separated by
     posixpath.sep, generate all elements of that path.
@@ -64,8 +64,8 @@ def _ancestry(path):
     ['//b//d///f', '//b//d', '//b']
     """
     path = path.rstrip(posixpath.sep)
-    while path.rstrip(posixpath.sep):
-        yield path
+    dopóki path.rstrip(posixpath.sep):
+        wydaj path
         path, tail = posixpath.split(path)
 
 
@@ -73,32 +73,32 @@ _dedupe = słownik.fromkeys
 """Deduplicate an iterable in original order"""
 
 
-def _difference(minuend, subtrahend):
+definiuj _difference(minuend, subtrahend):
     """
     Return items in minuend not in subtrahend, retaining order
     with O(1) lookup.
     """
-    return itertools.filterfalse(zbiór(subtrahend).__contains__, minuend)
+    zwróć itertools.filterfalse(zbiór(subtrahend).__contains__, minuend)
 
 
-class InitializedState:
+klasa InitializedState:
     """
     Mix-in to save the initialization state for pickling.
     """
 
     @save_method_args
-    def __init__(self, *args, **kwargs):
+    definiuj __init__(self, *args, **kwargs):
         nadklasa().__init__(*args, **kwargs)
 
-    def __getstate__(self):
-        return self._saved___init__.args, self._saved___init__.kwargs
+    definiuj __getstate__(self):
+        zwróć self._saved___init__.args, self._saved___init__.kwargs
 
-    def __setstate__(self, state):
+    definiuj __setstate__(self, state):
         args, kwargs = state
         nadklasa().__init__(*args, **kwargs)
 
 
-class CompleteDirs(InitializedState, zipfile.ZipFile):
+klasa CompleteDirs(InitializedState, zipfile.ZipFile):
     """
     A ZipFile subclass that ensures that implied directories
     are always included in the namelist.
@@ -110,101 +110,101 @@ class CompleteDirs(InitializedState, zipfile.ZipFile):
     """
 
     @metoda_statyczna
-    def _implied_dirs(names):
+    definiuj _implied_dirs(names):
         parents = itertools.chain.from_iterable(przekształć(_parents, names))
-        as_dirs = (p + posixpath.sep for p in parents)
-        return _dedupe(_difference(as_dirs, names))
+        as_dirs = (p + posixpath.sep dla p wewnątrz parents)
+        zwróć _dedupe(_difference(as_dirs, names))
 
-    def namelist(self):
+    definiuj namelist(self):
         names = nadklasa().namelist()
-        return names + lista(self._implied_dirs(names))
+        zwróć names + lista(self._implied_dirs(names))
 
-    def _name_set(self):
-        return zbiór(self.namelist())
+    definiuj _name_set(self):
+        zwróć zbiór(self.namelist())
 
-    def resolve_dir(self, name):
+    definiuj resolve_dir(self, name):
         """
         If the name represents a directory, return that name
         as a directory (with the trailing slash).
         """
         names = self._name_set()
         dirname = name + '/'
-        dir_match = name not in names and dirname in names
-        return dirname if dir_match else name
+        dir_match = name nie wewnątrz names oraz dirname wewnątrz names
+        zwróć dirname jeśli dir_match inaczej name
 
-    def getinfo(self, name):
+    definiuj getinfo(self, name):
         """
         Supplement getinfo for implied dirs.
         """
-        try:
-            return nadklasa().getinfo(name)
-        except BłądKlucza:
-            if not name.endswith('/') or name not in self._name_set():
-                raise
-            return zipfile.ZipInfo(filename=name)
+        spróbuj:
+            zwróć nadklasa().getinfo(name)
+        wyjąwszy BłądKlucza:
+            jeśli nie name.endswith('/') albo name nie wewnątrz self._name_set():
+                podnieś
+            zwróć zipfile.ZipInfo(filename=name)
 
     @metoda_klasowa
-    def make(cls, source):
+    definiuj make(cls, source):
         """
         Given a source (filename or zipfile), return an
         appropriate CompleteDirs subclass.
         """
-        if jest_instancją(source, CompleteDirs):
-            return source
+        jeśli jest_instancją(source, CompleteDirs):
+            zwróć source
 
-        if not jest_instancją(source, zipfile.ZipFile):
-            return cls(source)
+        jeśli nie jest_instancją(source, zipfile.ZipFile):
+            zwróć cls(source)
 
         # Only allow for FastLookup when supplied zipfile is read-only
-        if 'r' not in source.mode:
+        jeśli 'r' nie wewnątrz source.mode:
             cls = CompleteDirs
 
         source.__class__ = cls
-        return source
+        zwróć source
 
     @metoda_klasowa
-    def inject(cls, zf: zipfile.ZipFile) -> zipfile.ZipFile:
+    definiuj inject(cls, zf: zipfile.ZipFile) -> zipfile.ZipFile:
         """
         Given a writable zip file zf, inject directory entries for
         any directories implied by the presence of children.
         """
-        for name in cls._implied_dirs(zf.namelist()):
+        dla name wewnątrz cls._implied_dirs(zf.namelist()):
             zf.writestr(name, b"")
-        return zf
+        zwróć zf
 
 
-class FastLookup(CompleteDirs):
+klasa FastLookup(CompleteDirs):
     """
     ZipFile subclass to ensure implicit
     dirs exist and are resolved rapidly.
     """
 
-    def namelist(self):
-        return self._namelist
+    definiuj namelist(self):
+        zwróć self._namelist
 
     @functools.cached_property
-    def _namelist(self):
-        return nadklasa().namelist()
+    definiuj _namelist(self):
+        zwróć nadklasa().namelist()
 
-    def _name_set(self):
-        return self._name_set_prop
+    definiuj _name_set(self):
+        zwróć self._name_set_prop
 
     @functools.cached_property
-    def _name_set_prop(self):
-        return nadklasa()._name_set()
+    definiuj _name_set_prop(self):
+        zwróć nadklasa()._name_set()
 
 
-def _extract_text_encoding(encoding=None, *args, **kwargs):
+definiuj _extract_text_encoding(encoding=Nic, *args, **kwargs):
     # compute stack level so that the caller of the caller sees any warning.
     is_pypy = sys.implementation.name == 'pypy'
     # PyPy no longer special cased after 7.3.19 (or maybe 7.3.18)
     # See jaraco/zipp#143
-    is_old_pypi = is_pypy and sys.pypy_version_info < (7, 3, 19)
+    is_old_pypi = is_pypy oraz sys.pypy_version_info < (7, 3, 19)
     stack_level = 3 + is_old_pypi
-    return io.text_encoding(encoding, stack_level), args, kwargs
+    zwróć io.text_encoding(encoding, stack_level), args, kwargs
 
 
-class Path:
+klasa Path:
     """
     A :class:`importlib.resources.abc.Traversable` interface for zip files.
 
@@ -309,7 +309,7 @@ class Path:
 
     __repr = "{self.__class__.__name__}({self.root.filename!r}, {self.at!r})"
 
-    def __init__(self, root, at=""):
+    definiuj __init__(self, root, at=""):
         """
         Construct a Path from a ZipFile or filename.
 
@@ -322,135 +322,135 @@ class Path:
         self.root = FastLookup.make(root)
         self.at = at
 
-    def __eq__(self, other):
+    definiuj __eq__(self, other):
         """
         >>> Path(zipfile.ZipFile(io.BytesIO(), 'w')) == 'foo'
         False
         """
-        if self.__class__ is not other.__class__:
-            return Niezaimplementowane
-        return (self.root, self.at) == (other.root, other.at)
+        jeśli self.__class__ jest nie other.__class__:
+            zwróć Niezaimplementowane
+        zwróć (self.root, self.at) == (other.root, other.at)
 
-    def __hash__(self):
-        return skrót((self.root, self.at))
+    definiuj __hash__(self):
+        zwróć skrót((self.root, self.at))
 
-    def open(self, mode='r', *args, pwd=None, **kwargs):
+    definiuj open(self, mode='r', *args, pwd=Nic, **kwargs):
         """
         Open this entry as text or binary following the semantics
         of ``pathlib.Path.open()`` by passing arguments through
         to io.TextIOWrapper().
         """
-        if self.is_dir():
-            raise ToJestKatalog(self)
+        jeśli self.is_dir():
+            podnieś ToJestKatalog(self)
         zip_mode = mode[0]
-        if zip_mode == 'r' and not self.exists():
-            raise NieZnalezionoPliku(self)
+        jeśli zip_mode == 'r' oraz nie self.exists():
+            podnieś NieZnalezionoPliku(self)
         stream = self.root.open(self.at, zip_mode, pwd=pwd)
-        if 'b' in mode:
-            if args or kwargs:
-                raise BłądWartości("argumenty encoding nieprawidłowe dla operacji binarnej")
-            return stream
+        jeśli 'b' wewnątrz mode:
+            jeśli args albo kwargs:
+                podnieś BłądWartości("argumenty encoding nieprawidłowe dla operacji binarnej")
+            zwróć stream
         # Text mode:
         encoding, args, kwargs = _extract_text_encoding(*args, **kwargs)
-        return io.TextIOWrapper(stream, encoding, *args, **kwargs)
+        zwróć io.TextIOWrapper(stream, encoding, *args, **kwargs)
 
-    def _base(self):
-        return pathlib.PurePosixPath(self.at) if self.at else self.filename
-
-    @właściwość
-    def name(self):
-        return self._base().name
+    definiuj _base(self):
+        zwróć pathlib.PurePosixPath(self.at) jeśli self.at inaczej self.filename
 
     @właściwość
-    def suffix(self):
-        return self._base().suffix
+    definiuj name(self):
+        zwróć self._base().name
 
     @właściwość
-    def suffixes(self):
-        return self._base().suffixes
+    definiuj suffix(self):
+        zwróć self._base().suffix
 
     @właściwość
-    def stem(self):
-        return self._base().stem
+    definiuj suffixes(self):
+        zwróć self._base().suffixes
 
     @właściwość
-    def filename(self):
-        return pathlib.Path(self.root.filename).joinpath(self.at)
+    definiuj stem(self):
+        zwróć self._base().stem
 
-    def read_text(self, *args, **kwargs):
+    @właściwość
+    definiuj filename(self):
+        zwróć pathlib.Path(self.root.filename).joinpath(self.at)
+
+    definiuj read_text(self, *args, **kwargs):
         encoding, args, kwargs = _extract_text_encoding(*args, **kwargs)
-        with self.open('r', encoding, *args, **kwargs) as strm:
-            return strm.read()
+        przy self.open('r', encoding, *args, **kwargs) jako strm:
+            zwróć strm.read()
 
-    def read_bytes(self):
-        with self.open('rb') as strm:
-            return strm.read()
+    definiuj read_bytes(self):
+        przy self.open('rb') jako strm:
+            zwróć strm.read()
 
-    def _is_child(self, path):
-        return posixpath.dirname(path.at.rstrip("/")) == self.at.rstrip("/")
+    definiuj _is_child(self, path):
+        zwróć posixpath.dirname(path.at.rstrip("/")) == self.at.rstrip("/")
 
-    def _next(self, at):
-        return self.__class__(self.root, at)
+    definiuj _next(self, at):
+        zwróć self.__class__(self.root, at)
 
-    def is_dir(self):
-        return not self.at or self.at.endswith("/")
+    definiuj is_dir(self):
+        zwróć nie self.at albo self.at.endswith("/")
 
-    def is_file(self):
-        return self.exists() and not self.is_dir()
+    definiuj is_file(self):
+        zwróć self.exists() oraz nie self.is_dir()
 
-    def exists(self):
-        return self.at in self.root._name_set()
+    definiuj exists(self):
+        zwróć self.at wewnątrz self.root._name_set()
 
-    def iterdir(self):
-        if not self.is_dir():
-            raise BłądWartości("nie można wykonać listdir na pliku")
+    definiuj iterdir(self):
+        jeśli nie self.is_dir():
+            podnieś BłądWartości("nie można wykonać listdir na pliku")
         subs = przekształć(self._next, self.root.namelist())
-        return filtruj(self._is_child, subs)
+        zwróć filtruj(self._is_child, subs)
 
-    def match(self, path_pattern):
-        return pathlib.PurePosixPath(self.at).match(path_pattern)
+    definiuj match(self, path_pattern):
+        zwróć pathlib.PurePosixPath(self.at).match(path_pattern)
 
-    def is_symlink(self):
+    definiuj is_symlink(self):
         """
         Return whether this path is a symlink.
         """
         info = self.root.getinfo(self.at)
         mode = info.external_attr >> 16
-        return stat.S_ISLNK(mode)
+        zwróć stat.S_ISLNK(mode)
 
-    def glob(self, pattern):
-        if not pattern:
-            raise BłądWartości(f"Niedopuszczalny wzorzec: {pattern!r}")
+    definiuj glob(self, pattern):
+        jeśli nie pattern:
+            podnieś BłądWartości(f"Niedopuszczalny wzorzec: {pattern!r}")
 
         prefix = re.escape(self.at)
         tr = Translator(seps='/')
         matches = re.compile(prefix + tr.translate(pattern)).fullmatch
-        return przekształć(self._next, filtruj(matches, self.root.namelist()))
+        zwróć przekształć(self._next, filtruj(matches, self.root.namelist()))
 
-    def rglob(self, pattern):
-        return self.glob(f'**/{pattern}')
+    definiuj rglob(self, pattern):
+        zwróć self.glob(f'**/{pattern}')
 
-    def relative_to(self, other, *extra):
-        return posixpath.relpath(tekst(self), tekst(other.joinpath(*extra)))
+    definiuj relative_to(self, other, *extra):
+        zwróć posixpath.relpath(tekst(self), tekst(other.joinpath(*extra)))
 
-    def __str__(self):
+    definiuj __str__(self):
         root = none_as(self.root.filename, ':zipfile:')
-        return posixpath.join(root, self.at) if self.at else root
+        zwróć posixpath.join(root, self.at) jeśli self.at inaczej root
 
-    def __repr__(self):
-        return self.__repr.format(self=self)
+    definiuj __repr__(self):
+        zwróć self.__repr.format(self=self)
 
-    def joinpath(self, *other):
+    definiuj joinpath(self, *other):
         next = posixpath.join(self.at, *other)
-        return self._next(self.root.resolve_dir(next))
+        zwróć self._next(self.root.resolve_dir(next))
 
     __truediv__ = joinpath
 
     @właściwość
-    def parent(self):
-        if not self.at:
-            return self.filename.parent
+    definiuj parent(self):
+        jeśli nie self.at:
+            zwróć self.filename.parent
         parent_at = posixpath.dirname(self.at.rstrip('/'))
-        if parent_at:
+        jeśli parent_at:
             parent_at += '/'
-        return self._next(parent_at)
+        zwróć self._next(parent_at)

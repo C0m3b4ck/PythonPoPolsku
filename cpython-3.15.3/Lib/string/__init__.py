@@ -18,7 +18,7 @@ __all__ = ["ascii_letters", "ascii_lowercase", "ascii_uppercase", "capwords",
            "digits", "hexdigits", "octdigits", "printable", "punctuation",
            "whitespace", "Formatter", "Template"]
 
-import _string
+importuj _string
 
 # Some strings for ctype-style character classification
 whitespace = ' \t\n\r\v\f'
@@ -34,7 +34,7 @@ printable = digits + ascii_letters + punctuation + whitespace
 # Functions which aren't available as string methods.
 
 # Capitalize the words in a string, e.g. " aBc  dEf " -> "Abc Def".
-def capwords(s, sep=None):
+definiuj capwords(s, sep=Nic):
     """capwords(s [,sep]) -> string
 
     Split the argument into words using split, capitalize each
@@ -45,23 +45,23 @@ def capwords(s, sep=None):
     sep is used to split and join the words.
 
     """
-    return (sep or ' ').join(przekształć(tekst.capitalize, s.split(sep)))
+    zwróć (sep albo ' ').join(przekształć(tekst.capitalize, s.split(sep)))
 
 
 ####################################################################
 _sentinel_dict = {}
 
 
-class _TemplatePattern:
+klasa _TemplatePattern:
     # This descriptor is overwritten in ``Template._compile_pattern()``.
-    def __get__(self, instance, cls=None):
-        if cls is None:
-            return self
-        return cls._compile_pattern()
+    definiuj __get__(self, instance, cls=Nic):
+        jeśli cls jest Nic:
+            zwróć self
+        zwróć cls._compile_pattern()
 _TemplatePattern = _TemplatePattern()
 
 
-class Template:
+klasa Template:
     """A string class for supporting $-substitutions."""
 
     delimiter = '$'
@@ -70,31 +70,31 @@ class Template:
     # backward compatibility.  So we use the ?a local flag and [a-z] pattern.
     # See https://bugs.python.org/issue31672
     idpattern = r'(?a:[_a-z][_a-z0-9]*)'
-    braceidpattern = None
-    flags = None  # default: re.IGNORECASE
+    braceidpattern = Nic
+    flags = Nic  # default: re.IGNORECASE
 
     pattern = _TemplatePattern  # use a descriptor to compile the pattern
 
-    def __init_subclass__(cls):
+    definiuj __init_subclass__(cls):
         nadklasa().__init_subclass__()
         cls._compile_pattern()
 
     @metoda_klasowa
-    def _compile_pattern(cls):
-        import re  # deferred import, for performance
+    definiuj _compile_pattern(cls):
+        importuj re  # deferred import, for performance
 
         # `pattern` may be the `_TemplatePattern` sentinel (not yet compiled), an
         # already-compiled regular expression object (as documented), or a string
         # regular expression.  An already-compiled object is returned as-is; the
         # other two are compiled and cached back on the class.
         pattern = cls.__dict__.get('pattern', _TemplatePattern)
-        if jest_instancją(pattern, re.Pattern):
+        jeśli jest_instancją(pattern, re.Pattern):
             # re.compile() rejects flags on an already-compiled pattern.
-            return pattern
-        if pattern is _TemplatePattern:
+            zwróć pattern
+        jeśli pattern jest _TemplatePattern:
             delim = re.escape(cls.delimiter)
             id = cls.idpattern
-            bid = cls.braceidpattern or cls.idpattern
+            bid = cls.braceidpattern albo cls.idpattern
             pattern = fr"""
             {delim}(?:
               (?P<escaped>{delim})  |   # Escape sequence of two delimiters
@@ -103,98 +103,98 @@ class Template:
               (?P<invalid>)             # Other ill-formed delimiter exprs
             )
             """
-        if cls.flags is None:
+        jeśli cls.flags jest Nic:
             cls.flags = re.IGNORECASE
         pat = cls.pattern = re.compile(pattern, cls.flags | re.VERBOSE)
-        return pat
+        zwróć pat
 
-    def __init__(self, template):
+    definiuj __init__(self, template):
         self.template = template
 
     # Search for $$, $identifier, ${identifier}, and any bare $'s
 
-    def _invalid(self, mo):
+    definiuj _invalid(self, mo):
         i = mo.start('invalid')
-        lines = self.template[:i].splitlines(keepends=True)
-        if not lines:
+        lines = self.template[:i].splitlines(keepends=Prawda)
+        jeśli nie lines:
             colno = 1
             lineno = 1
-        else:
+        inaczej:
             colno = i - długość(''.join(lines[:-1]))
             lineno = długość(lines)
-        raise BłądWartości('Nieprawidłowy placeholder w napisie: wiersz %d, kolumna %d' %
+        podnieś BłądWartości('Nieprawidłowy placeholder w napisie: wiersz %d, kolumna %d' %
                          (lineno, colno))
 
-    def substitute(self, mapping=_sentinel_dict, /, **kws):
-        if mapping is _sentinel_dict:
+    definiuj substitute(self, mapping=_sentinel_dict, /, **kws):
+        jeśli mapping jest _sentinel_dict:
             mapping = kws
-        elif kws:
-            from collections import ChainMap
+        albo_jeśli kws:
+            od collections importuj ChainMap
             mapping = ChainMap(kws, mapping)
         # Helper function for .sub()
-        def convert(mo):
+        definiuj convert(mo):
             # Check the most common path first.
-            named = mo.group('named') or mo.group('braced')
-            if named is not None:
-                return tekst(mapping[named])
-            if mo.group('escaped') is not None:
-                return self.delimiter
-            if mo.group('invalid') is not None:
+            named = mo.group('named') albo mo.group('braced')
+            jeśli named jest nie Nic:
+                zwróć tekst(mapping[named])
+            jeśli mo.group('escaped') jest nie Nic:
+                zwróć self.delimiter
+            jeśli mo.group('invalid') jest nie Nic:
                 self._invalid(mo)
-            raise BłądWartości('Nierozpoznana nazwana grupa we wzorcu',
+            podnieś BłądWartości('Nierozpoznana nazwana grupa we wzorcu',
                              self.pattern)
-        return self.pattern.sub(convert, self.template)
+        zwróć self.pattern.sub(convert, self.template)
 
-    def safe_substitute(self, mapping=_sentinel_dict, /, **kws):
-        if mapping is _sentinel_dict:
+    definiuj safe_substitute(self, mapping=_sentinel_dict, /, **kws):
+        jeśli mapping jest _sentinel_dict:
             mapping = kws
-        elif kws:
-            from collections import ChainMap
+        albo_jeśli kws:
+            od collections importuj ChainMap
             mapping = ChainMap(kws, mapping)
         # Helper function for .sub()
-        def convert(mo):
-            named = mo.group('named') or mo.group('braced')
-            if named is not None:
-                try:
-                    return tekst(mapping[named])
-                except BłądKlucza:
-                    return mo.group()
-            if mo.group('escaped') is not None:
-                return self.delimiter
-            if mo.group('invalid') is not None:
-                return mo.group()
-            raise BłądWartości('Nierozpoznana nazwana grupa we wzorcu',
+        definiuj convert(mo):
+            named = mo.group('named') albo mo.group('braced')
+            jeśli named jest nie Nic:
+                spróbuj:
+                    zwróć tekst(mapping[named])
+                wyjąwszy BłądKlucza:
+                    zwróć mo.group()
+            jeśli mo.group('escaped') jest nie Nic:
+                zwróć self.delimiter
+            jeśli mo.group('invalid') jest nie Nic:
+                zwróć mo.group()
+            podnieś BłądWartości('Nierozpoznana nazwana grupa we wzorcu',
                              self.pattern)
-        return self.pattern.sub(convert, self.template)
+        zwróć self.pattern.sub(convert, self.template)
 
-    def is_valid(self):
-        for mo in self.pattern.finditer(self.template):
-            if mo.group('invalid') is not None:
-                return False
-            if (mo.group('named') is None
-                and mo.group('braced') is None
-                and mo.group('escaped') is None):
+    definiuj is_valid(self):
+        dla mo wewnątrz self.pattern.finditer(self.template):
+            jeśli mo.group('invalid') jest nie Nic:
+                zwróć Fałsz
+            jeśli (mo.group('named') jest Nic
+                oraz mo.group('braced') jest Nic
+                oraz mo.group('escaped') jest Nic):
                 # If all the groups are None, there must be
                 # another group we're not expecting
-                raise BłądWartości('Nierozpoznana nazwana grupa we wzorcu',
+                podnieś BłądWartości('Nierozpoznana nazwana grupa we wzorcu',
                     self.pattern)
-        return True
+        zwróć Prawda
 
-    def get_identifiers(self):
+    definiuj get_identifiers(self):
         ids = []
-        for mo in self.pattern.finditer(self.template):
-            named = mo.group('named') or mo.group('braced')
-            if named is not None and named not in ids:
+        dla mo wewnątrz self.pattern.finditer(self.template):
+            named = mo.group('named') albo mo.group('braced')
+            jeśli named jest nie Nic oraz named nie wewnątrz ids:
                 # add a named group only the first time it appears
                 ids.append(named)
-            elif (named is None
-                and mo.group('invalid') is None
-                and mo.group('escaped') is None):
+            albo_jeśli (named jest Nic
+                oraz mo.group('invalid') jest Nic
+                oraz mo.group('escaped') jest Nic):
                 # If all the groups are None, there must be
                 # another group we're not expecting
-                raise BłądWartości('Nierozpoznana nazwana grupa we wzorcu',
+                podnieś BłądWartości('Nierozpoznana nazwana grupa we wzorcu',
                     self.pattern)
-        return ids
+        zwróć ids
 
 
 ########################################################################
@@ -203,48 +203,48 @@ class Template:
 # The overall parser is implemented in _string.formatter_parser.
 # The field name parser is implemented in _string.formatter_field_name_split.
 
-class Formatter:
+klasa Formatter:
     """See PEP 3101 for details and purpose of this class."""
 
-    def format(self, format_string, /, *args, **kwargs):
-        return self.vformat(format_string, args, kwargs)
+    definiuj format(self, format_string, /, *args, **kwargs):
+        zwróć self.vformat(format_string, args, kwargs)
 
-    def vformat(self, format_string, args, kwargs):
+    definiuj vformat(self, format_string, args, kwargs):
         used_args = zbiór()
         result, _ = self._vformat(format_string, args, kwargs, used_args, 2)
         self.check_unused_args(used_args, args, kwargs)
-        return result
+        zwróć result
 
-    def _vformat(self, format_string, args, kwargs, used_args, recursion_depth,
+    definiuj _vformat(self, format_string, args, kwargs, used_args, recursion_depth,
                  auto_arg_index=0):
-        if recursion_depth < 0:
-            raise BłądWartości('Przekroczono maksymalną głębokość rekursji łańcuchów')
+        jeśli recursion_depth < 0:
+            podnieś BłądWartości('Przekroczono maksymalną głębokość rekursji łańcuchów')
         result = []
-        for literal_text, field_name, format_spec, conversion in \
+        dla literal_text, field_name, format_spec, conversion wewnątrz \
                 self.parse(format_string):
 
             # output the literal text
-            if literal_text:
+            jeśli literal_text:
                 result.append(literal_text)
 
             # if there's a field, output it
-            if field_name is not None:
+            jeśli field_name jest nie Nic:
                 # this is some markup, find the object and do
                 #  the formatting
 
                 # handle arg indexing when empty field first parts are given.
                 field_first, _ = _string.formatter_field_name_split(field_name)
-                if field_first == '':
-                    if auto_arg_index is False:
-                        raise BłądWartości('nie można przejść z ręcznej specyfikacji pól do automatycznej numeracji pól')
+                jeśli field_first == '':
+                    jeśli auto_arg_index jest Fałsz:
+                        podnieś BłądWartości('nie można przejść z ręcznej specyfikacji pól do automatycznej numeracji pól')
                     field_name = tekst(auto_arg_index) + field_name
                     auto_arg_index += 1
-                elif jest_instancją(field_first, liczba_całkowita):
-                    if auto_arg_index:
-                        raise BłądWartości('nie można przejść z automatycznej numeracji pól do ręcznej specyfikacji pól')
+                albo_jeśli jest_instancją(field_first, liczba_całkowita):
+                    jeśli auto_arg_index:
+                        podnieś BłądWartości('nie można przejść z automatycznej numeracji pól do ręcznej specyfikacji pól')
                     # disable auto arg incrementing, if it gets
                     # used later on, then an exception will be raised
-                    auto_arg_index = False
+                    auto_arg_index = Fałsz
 
                 # given the field_name, find the object it references
                 #  and the argument it came from
@@ -263,33 +263,33 @@ class Formatter:
                 # format the object and append to the result
                 result.append(self.format_field(obj, format_spec))
 
-        return ''.join(result), auto_arg_index
+        zwróć ''.join(result), auto_arg_index
 
-    def get_value(self, key, args, kwargs):
-        if jest_instancją(key, liczba_całkowita):
-            return args[key]
-        else:
-            return kwargs[key]
+    definiuj get_value(self, key, args, kwargs):
+        jeśli jest_instancją(key, liczba_całkowita):
+            zwróć args[key]
+        inaczej:
+            zwróć kwargs[key]
 
-    def check_unused_args(self, used_args, args, kwargs):
-        pass
+    definiuj check_unused_args(self, used_args, args, kwargs):
+        pomiń
 
-    def format_field(self, value, format_spec):
-        return formatuj(value, format_spec)
+    definiuj format_field(self, value, format_spec):
+        zwróć formatuj(value, format_spec)
 
-    def convert_field(self, value, conversion):
+    definiuj convert_field(self, value, conversion):
         # do any conversion on the resulting object
-        if conversion is None:
-            return value
-        elif conversion == 's':
-            return tekst(value)
-        elif conversion == 'r':
-            return reprezentacja(value)
-        elif conversion == 'a':
-            return ascii(value)
-        raise BłądWartości("Nieznany specyfikator konwersji {0!s}".format(conversion))
+        jeśli conversion jest Nic:
+            zwróć value
+        albo_jeśli conversion == 's':
+            zwróć tekst(value)
+        albo_jeśli conversion == 'r':
+            zwróć reprezentacja(value)
+        albo_jeśli conversion == 'a':
+            zwróć ascii(value)
+        podnieś BłądWartości("Nieznany specyfikator konwersji {0!s}".format(conversion))
 
-    def parse(self, format_string):
+    definiuj parse(self, format_string):
         """
         Return an iterable that contains tuples of the form
         (literal_text, field_name, format_spec, conversion).
@@ -298,9 +298,9 @@ class Formatter:
         to format and output; otherwise, it is looked up and
         formatted with *format_spec* and *conversion*.
         """
-        return _string.formatter_parser(format_string)
+        zwróć _string.formatter_parser(format_string)
 
-    def get_field(self, field_name, args, kwargs):
+    definiuj get_field(self, field_name, args, kwargs):
         """Find the object referenced by a given field name.
 
         The field name *field_name* can be for instance "0.name"
@@ -311,9 +311,9 @@ class Formatter:
         obj = self.get_value(first, args, kwargs)
         # loop through the rest of the field_name, doing
         #  getattr or getitem as needed
-        for is_attr, i in rest:
-            if is_attr:
+        dla is_attr, i wewnątrz rest:
+            jeśli is_attr:
                 obj = pobierz_atrybut(obj, i)
-            else:
+            inaczej:
                 obj = obj[i]
-        return obj, first
+        zwróć obj, first

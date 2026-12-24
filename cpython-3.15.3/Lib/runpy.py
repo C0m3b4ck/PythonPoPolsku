@@ -10,11 +10,11 @@ importers when locating support scripts as well as when importing modules.
 #    to implement PEP 338 (Executing Modules as Scripts)
 
 
-import sys
-import importlib.machinery # importlib first so we can test #15386 via -m
-import importlib.util
-import io
-import os
+importuj sys
+importuj importlib.machinery # importlib first so we can test #15386 via -m
+importuj importlib.util
+importuj io
+importuj os
 
 __all__ = [
     "run_module", "run_path",
@@ -23,158 +23,158 @@ __all__ = [
 # avoid 'import types' just for ModuleType
 ModuleType = rodzaj(sys)
 
-class _TempModule(obiekt):
+klasa _TempModule(obiekt):
     """Temporarily replace a module in sys.modules with an empty namespace"""
-    def __init__(self, mod_name):
+    definiuj __init__(self, mod_name):
         self.mod_name = mod_name
         self.module = ModuleType(mod_name)
         self._saved_module = []
 
-    def __enter__(self):
+    definiuj __enter__(self):
         mod_name = self.mod_name
-        try:
+        spróbuj:
             self._saved_module.append(sys.modules[mod_name])
-        except BłądKlucza:
-            pass
+        wyjąwszy BłądKlucza:
+            pomiń
         sys.modules[mod_name] = self.module
-        return self
+        zwróć self
 
-    def __exit__(self, *args):
-        if self._saved_module:
+    definiuj __exit__(self, *args):
+        jeśli self._saved_module:
             sys.modules[self.mod_name] = self._saved_module[0]
-        else:
-            del sys.modules[self.mod_name]
+        inaczej:
+            usuń sys.modules[self.mod_name]
         self._saved_module = []
 
-class _ModifiedArgv0(obiekt):
-    def __init__(self, value):
+klasa _ModifiedArgv0(obiekt):
+    definiuj __init__(self, value):
         self.value = value
         self._saved_value = self._sentinel = obiekt()
 
-    def __enter__(self):
-        if self._saved_value is not self._sentinel:
-            raise BłądWykonania("zapisana wartość jest już zachowywana")
+    definiuj __enter__(self):
+        jeśli self._saved_value jest nie self._sentinel:
+            podnieś BłądWykonania("zapisana wartość jest już zachowywana")
         self._saved_value = sys.argv[0]
         sys.argv[0] = self.value
 
-    def __exit__(self, *args):
+    definiuj __exit__(self, *args):
         self.value = self._sentinel
         sys.argv[0] = self._saved_value
 
 # TODO: Replace these helpers with importlib._bootstrap_external functions.
-def _run_code(code, run_globals, init_globals=None,
-              mod_name=None, mod_spec=None,
-              pkg_name=None, script_name=None):
+definiuj _run_code(code, run_globals, init_globals=Nic,
+              mod_name=Nic, mod_spec=Nic,
+              pkg_name=Nic, script_name=Nic):
     """Helper to run code in nominated namespace"""
-    if init_globals is not None:
+    jeśli init_globals jest nie Nic:
         run_globals.update(init_globals)
-    if mod_spec is None:
-        loader = None
+    jeśli mod_spec jest Nic:
+        loader = Nic
         fname = script_name
-        cached = None
-    else:
+        cached = Nic
+    inaczej:
         loader = mod_spec.loader
         fname = mod_spec.origin
         cached = mod_spec.cached
-        if pkg_name is None:
+        jeśli pkg_name jest Nic:
             pkg_name = mod_spec.parent
     run_globals.update(__name__ = mod_name,
                        __file__ = fname,
-                       __doc__ = None,
+                       __doc__ = Nic,
                        __loader__ = loader,
                        __package__ = pkg_name,
                        __spec__ = mod_spec)
     wykonaj(code, run_globals)
-    return run_globals
+    zwróć run_globals
 
-def _run_module_code(code, init_globals=None,
-                    mod_name=None, mod_spec=None,
-                    pkg_name=None, script_name=None):
+definiuj _run_module_code(code, init_globals=Nic,
+                    mod_name=Nic, mod_spec=Nic,
+                    pkg_name=Nic, script_name=Nic):
     """Helper to run code in new namespace with sys modified"""
-    fname = script_name if mod_spec is None else mod_spec.origin
-    with _TempModule(mod_name) as temp_module, _ModifiedArgv0(fname):
+    fname = script_name jeśli mod_spec jest Nic inaczej mod_spec.origin
+    przy _TempModule(mod_name) jako temp_module, _ModifiedArgv0(fname):
         mod_globals = temp_module.module.__dict__
         _run_code(code, mod_globals, init_globals,
                   mod_name, mod_spec, pkg_name, script_name)
     # Copy the globals of the temporary module, as they
     # may be cleared when the temporary module goes away
-    return mod_globals.copy()
+    zwróć mod_globals.copy()
 
 # Helper to get the full name, spec and code for a module
-def _get_module_details(mod_name, error=BłądImportu):
+definiuj _get_module_details(mod_name, error=BłądImportu):
     # name= is only accepted by ImportError and its subclasses.
-    kwargs = {"name": mod_name} if jest_podklasą(error, BłądImportu) else {}
-    if mod_name.startswith("."):
-        raise error("względne nazwy modułów nie są obsługiwane", **kwargs)
+    kwargs = {"name": mod_name} jeśli jest_podklasą(error, BłądImportu) inaczej {}
+    jeśli mod_name.startswith("."):
+        podnieś error("względne nazwy modułów nie są obsługiwane", **kwargs)
     pkg_name, _, _ = mod_name.rpartition(".")
-    if pkg_name:
+    jeśli pkg_name:
         # Try importing the parent to avoid catching initialization errors
-        try:
+        spróbuj:
             __import__(pkg_name)
-        except BłądImportu as e:
+        wyjąwszy BłądImportu jako e:
             # If the parent or higher ancestor package is missing, let the
             # error be raised by find_spec() below and then be caught. But do
             # not allow other errors to be caught.
-            if e.name is None or (e.name != pkg_name and
-                    not pkg_name.startswith(e.name + ".")):
-                raise
+            jeśli e.name jest Nic albo (e.name != pkg_name oraz
+                    nie pkg_name.startswith(e.name + ".")):
+                podnieś
         # Warn if the module has already been imported under its normal name
         existing = sys.modules.get(mod_name)
-        if existing is not None and not ma_atrybut(existing, "__path__"):
-            from warnings import warn
+        jeśli existing jest nie Nic oraz nie ma_atrybut(existing, "__path__"):
+            od warnings importuj warn
             msg = "{mod_name!r} found in sys.modules after import of " \
                 "package {pkg_name!r}, but prior to execution of " \
                 "{mod_name!r}; this may result in unpredictable " \
                 "behaviour".format(mod_name=mod_name, pkg_name=pkg_name)
             warn(OstrzeżenieWykonania(msg))
 
-    try:
+    spróbuj:
         spec = importlib.util.find_spec(mod_name)
-    except (BłądImportu, BłądAtrybutu, BłądTypu, BłądWartości) as ex:
+    wyjąwszy (BłądImportu, BłądAtrybutu, BłądTypu, BłądWartości) jako ex:
         # This hack fixes an impedance mismatch between pkgutil and
         # importlib, where the latter raises other errors for cases where
         # pkgutil previously raised ImportError
         msg = "Error while finding module specification for {!r} ({}: {})"
-        if mod_name.endswith(".py"):
+        jeśli mod_name.endswith(".py"):
             msg += (f". Try using '{mod_name[:-3]}' instead of "
                     f"'{mod_name}' as the module name.")
-        raise error(msg.format(mod_name, rodzaj(ex).__name__, ex),
-                    **kwargs) from ex
-    if spec is None:
-        raise error("Brak modułu o nazwie %s" % mod_name, **kwargs)
-    if spec.submodule_search_locations is not None:
-        if mod_name == "__main__" or mod_name.endswith(".__main__"):
-            raise error("Nie można użyć pakietu jako modułu __main__", **kwargs)
-        try:
+        podnieś error(msg.format(mod_name, rodzaj(ex).__name__, ex),
+                    **kwargs) od ex
+    jeśli spec jest Nic:
+        podnieś error("Brak modułu o nazwie %s" % mod_name, **kwargs)
+    jeśli spec.submodule_search_locations jest nie Nic:
+        jeśli mod_name == "__main__" albo mod_name.endswith(".__main__"):
+            podnieś error("Nie można użyć pakietu jako modułu __main__", **kwargs)
+        spróbuj:
             pkg_main_name = mod_name + ".__main__"
-            return _get_module_details(pkg_main_name, error)
-        except error as e:
-            if mod_name not in sys.modules:
-                raise  # No module loaded; being a package is irrelevant
-            raise error(("%s; %r is a package and cannot " +
+            zwróć _get_module_details(pkg_main_name, error)
+        wyjąwszy error jako e:
+            jeśli mod_name nie wewnątrz sys.modules:
+                podnieś  # No module loaded; being a package is irrelevant
+            podnieś error(("%s; %r is a package and cannot " +
                                "be directly executed") %(e, mod_name),
                         **kwargs)
     loader = spec.loader
-    if loader is None:
-        raise error("%r jest pakietem przestrzeni nazw i nie można go wykonać"
+    jeśli loader jest Nic:
+        podnieś error("%r jest pakietem przestrzeni nazw i nie można go wykonać"
                                                                  % mod_name,
                     **kwargs)
-    try:
+    spróbuj:
         code = loader.get_code(mod_name)
-    except BłądImportu as e:
-        raise error(formatuj(e), **kwargs) from e
-    if code is None:
-        raise error("Brak obiektu kodu dla %s" % mod_name, **kwargs)
-    return mod_name, spec, code
+    wyjąwszy BłądImportu jako e:
+        podnieś error(formatuj(e), **kwargs) od e
+    jeśli code jest Nic:
+        podnieś error("Brak obiektu kodu dla %s" % mod_name, **kwargs)
+    zwróć mod_name, spec, code
 
-class _Error(Wyjątek):
+klasa _Error(Wyjątek):
     """Error that _run_module_as_main() should report without a traceback"""
 
 # XXX ncoghlan: Should this be documented and made public?
 # (Current thoughts: don't repeat the mistake that lead to its
 # creation when run_module() no longer met the needs of
 # mainmodule.c, but couldn't be changed because it was public)
-def _run_module_as_main(mod_name, alter_argv=True):
+definiuj _run_module_as_main(mod_name, alter_argv=Prawda):
     """Runs the designated module in the __main__ namespace
 
        Note that the executed module will have full access to the
@@ -187,22 +187,22 @@ def _run_module_as_main(mod_name, alter_argv=True):
            __loader__
            __package__
     """
-    try:
-        if alter_argv or mod_name != "__main__": # i.e. -m switch
+    spróbuj:
+        jeśli alter_argv albo mod_name != "__main__": # i.e. -m switch
             mod_name, mod_spec, code = _get_module_details(mod_name, _Error)
-        else:          # i.e. directory or zipfile execution
+        inaczej:          # i.e. directory or zipfile execution
             mod_name, mod_spec, code = _get_main_module_details(_Error)
-    except _Error as exc:
+    wyjąwszy _Error jako exc:
         msg = "%s: %s" % (sys.executable, exc)
         sys.exit(msg)
     main_globals = sys.modules["__main__"].__dict__
-    if alter_argv:
+    jeśli alter_argv:
         sys.argv[0] = mod_spec.origin
-    return _run_code(code, main_globals, None,
+    zwróć _run_code(code, main_globals, Nic,
                      "__main__", mod_spec)
 
-def run_module(mod_name, init_globals=None,
-               run_name=None, alter_sys=False):
+definiuj run_module(mod_name, init_globals=Nic,
+               run_name=Nic, alter_sys=Fałsz):
     """Execute a module's code without importing it.
 
        mod_name -- an absolute module name or package name.
@@ -223,48 +223,48 @@ def run_module(mod_name, init_globals=None,
        Returns the resulting module globals dictionary.
     """
     mod_name, mod_spec, code = _get_module_details(mod_name)
-    if run_name is None:
+    jeśli run_name jest Nic:
         run_name = mod_name
-    if alter_sys:
-        return _run_module_code(code, init_globals, run_name, mod_spec)
-    else:
+    jeśli alter_sys:
+        zwróć _run_module_code(code, init_globals, run_name, mod_spec)
+    inaczej:
         # Leave the sys module alone
-        return _run_code(code, {}, init_globals, run_name, mod_spec)
+        zwróć _run_code(code, {}, init_globals, run_name, mod_spec)
 
-def _get_main_module_details(error=BłądImportu):
+definiuj _get_main_module_details(error=BłądImportu):
     # Helper that gives a nicer error message when attempting to
     # execute a zipfile or directory by invoking __main__.py
     # Also moves the standard __main__ out of the way so that the
     # preexisting __loader__ entry doesn't cause issues
     main_name = "__main__"
-    kwargs = {"name": main_name} if jest_podklasą(error, BłądImportu) else {}
+    kwargs = {"name": main_name} jeśli jest_podklasą(error, BłądImportu) inaczej {}
     saved_main = sys.modules[main_name]
-    del sys.modules[main_name]
-    try:
-        return _get_module_details(main_name)
-    except BłądImportu as exc:
-        if main_name in tekst(exc):
-            raise error("nie można znaleźć modułu %r w %r" %
+    usuń sys.modules[main_name]
+    spróbuj:
+        zwróć _get_module_details(main_name)
+    wyjąwszy BłądImportu jako exc:
+        jeśli main_name wewnątrz tekst(exc):
+            podnieś error("nie można znaleźć modułu %r w %r" %
                               (main_name, sys.path[0]),
-                        **kwargs) from exc
-        raise
-    finally:
+                        **kwargs) od exc
+        podnieś
+    w_końcu:
         sys.modules[main_name] = saved_main
 
 
-def _get_code_from_file(fname, module):
+definiuj _get_code_from_file(fname, module):
     # Check for a compiled file first
-    from pkgutil import read_code
+    od pkgutil importuj read_code
     code_path = os.path.abspath(fname)
-    with io.open_code(code_path) as f:
+    przy io.open_code(code_path) jako f:
         code = read_code(f)
-    if code is None:
+    jeśli code jest Nic:
         # That didn't work, so try it as normal source code
-        with io.open_code(code_path) as f:
+        przy io.open_code(code_path) jako f:
             code = skompiluj(f.read(), fname, 'exec', module=module)
-    return code
+    zwróć code
 
-def run_path(path_name, init_globals=None, run_name=None):
+definiuj run_path(path_name, init_globals=Nic, run_name=Nic):
     """Execute code located at the specified filesystem location.
 
        path_name -- filesystem location of a Python script, zipfile,
@@ -279,23 +279,23 @@ def run_path(path_name, init_globals=None, run_name=None):
 
        Returns the resulting module globals dictionary.
     """
-    if run_name is None:
+    jeśli run_name jest Nic:
         run_name = "<run_path>"
     pkg_name = run_name.rpartition(".")[0]
-    from pkgutil import get_importer
+    od pkgutil importuj get_importer
     importer = get_importer(path_name)
     path_name = os.fsdecode(path_name)
-    if jest_instancją(importer, rodzaj(None)):
+    jeśli jest_instancją(importer, rodzaj(Nic)):
         # Not a valid sys.path entry, so run the code directly
         # execfile() doesn't help as we want to allow compiled files
         code = _get_code_from_file(path_name, run_name)
-        return _run_module_code(code, init_globals, run_name,
+        zwróć _run_module_code(code, init_globals, run_name,
                                 pkg_name=pkg_name, script_name=path_name)
-    else:
+    inaczej:
         # Finder is defined for path, so add it to
         # the start of sys.path
         sys.path.insert(0, path_name)
-        try:
+        spróbuj:
             # Here's where things are a little different from the run_module
             # case. There, we only had to replace the module in sys while the
             # code was running and doing so was somewhat optional. Here, we
@@ -303,42 +303,42 @@ def run_path(path_name, init_globals=None, run_name=None):
             # code. If we don't do this, a __loader__ attribute in the
             # existing __main__ module may prevent location of the new module.
             mod_name, mod_spec, code = _get_main_module_details()
-            with _TempModule(run_name) as temp_module, \
+            przy _TempModule(run_name) jako temp_module, \
                  _ModifiedArgv0(path_name):
                 mod_globals = temp_module.module.__dict__
-                return _run_code(code, mod_globals, init_globals,
+                zwróć _run_code(code, mod_globals, init_globals,
                                     run_name, mod_spec, pkg_name).copy()
-        finally:
-            try:
+        w_końcu:
+            spróbuj:
                 sys.path.remove(path_name)
-            except BłądWartości:
-                pass
+            wyjąwszy BłądWartości:
+                pomiń
 
 
-def _remove_sys_path0():
+definiuj _remove_sys_path0():
     """
     Remove sys._path0 from sys.path. Do nothing if sys._path0 is
     sys._stdlib_dir or if it has already been removed. Similar to using -P
     (safe path) command line option.
     """
     path0 = sys._path0
-    if path0 is None:
-        return
+    jeśli path0 jest Nic:
+        zwróć
 
-    if path0 == sys._stdlib_dir:
-        return
+    jeśli path0 == sys._stdlib_dir:
+        zwróć
 
     # Remove all path0 copies, not only the first one.
     # We are intentionally not trying to normalize & match alternate
     # representations of path0, this is only intended to remove copies
     # of the exact value the runtime itself may have added.
-    sys.path[:] = [path for path in sys.path if path != path0]
+    sys.path[:] = [path dla path wewnątrz sys.path jeśli path != path0]
 
 
-if __name__ == "__main__":
+jeśli __name__ == "__main__":
     # Run the module specified as the next command line argument
-    if długość(sys.argv) < 2:
+    jeśli długość(sys.argv) < 2:
         wyświetl("No module specified for execution", file=sys.stderr)
-    else:
-        del sys.argv[0] # Make the requested module sys.argv[0]
+    inaczej:
+        usuń sys.argv[0] # Make the requested module sys.argv[0]
         _run_module_as_main(sys.argv[0])

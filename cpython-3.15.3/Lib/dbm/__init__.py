@@ -29,28 +29,28 @@ implementations.
 
 __all__ = ['open', 'whichdb', 'error']
 
-import io
-import os
-import struct
-import sys
+importuj io
+importuj os
+importuj struct
+importuj sys
 
 
-class error(Wyjątek):
-    pass
+klasa error(Wyjątek):
+    pomiń
 
 _names = ['dbm.sqlite3', 'dbm.gnu', 'dbm.ndbm', 'dbm.dumb']
-_defaultmod = None
+_defaultmod = Nic
 _modules = {}
 
 error = (error, BłądSystemuOperacyjnego)
 
-try:
-    from dbm import ndbm
-except BłądImportu:
-    ndbm = None
+spróbuj:
+    od dbm importuj ndbm
+wyjąwszy BłądImportu:
+    ndbm = Nic
 
 
-def open(file, flag='r', mode=0o666):
+definiuj open(file, flag='r', mode=0o666):
     """Open or create database at path given by *file*.
 
     Optional argument *flag* can be 'r' (default) for read-only access, 'w'
@@ -61,39 +61,39 @@ def open(file, flag='r', mode=0o666):
     Note: 'r' and 'w' fail if the database doesn't exist; 'c' creates it
     only if it doesn't exist; and 'n' always creates a new database.
     """
-    global _defaultmod
-    if _defaultmod is None:
-        for name in _names:
-            try:
+    globalnie _defaultmod
+    jeśli _defaultmod jest Nic:
+        dla name wewnątrz _names:
+            spróbuj:
                 mod = __import__(name, fromlist=['open'])
-            except BłądImportu:
-                continue
-            if not _defaultmod:
+            wyjąwszy BłądImportu:
+                kontynuuj
+            jeśli nie _defaultmod:
                 _defaultmod = mod
             _modules[name] = mod
-        if not _defaultmod:
-            raise BłądImportu("nie znaleziono klona dbm; próbowano %s" % _names)
+        jeśli nie _defaultmod:
+            podnieś BłądImportu("nie znaleziono klona dbm; próbowano %s" % _names)
 
     # guess the type of an existing database, if not creating a new one
-    result = whichdb(file) if 'n' not in flag else None
-    if result is None:
+    result = whichdb(file) jeśli 'n' nie wewnątrz flag inaczej Nic
+    jeśli result jest Nic:
         # db doesn't exist or 'n' flag was specified to create a new db
-        if 'c' in flag or 'n' in flag:
+        jeśli 'c' wewnątrz flag albo 'n' wewnątrz flag:
             # file doesn't exist and the new flag was used so use default type
             mod = _defaultmod
-        else:
-            raise error[0]("plik bazy danych nie istnieje; użyj flagi 'c' albo 'n', aby utworzyć nową bazę danych")
-    elif result == "":
+        inaczej:
+            podnieś error[0]("plik bazy danych nie istnieje; użyj flagi 'c' albo 'n', aby utworzyć nową bazę danych")
+    albo_jeśli result == "":
         # db type cannot be determined
-        raise error[0]("nie udało się określić typu bazy danych")
-    elif result not in _modules:
-        raise error[0]("typ bazy danych to {0}, ale moduł jest niedostępny".format(result))
-    else:
+        podnieś error[0]("nie udało się określić typu bazy danych")
+    albo_jeśli result nie wewnątrz _modules:
+        podnieś error[0]("typ bazy danych to {0}, ale moduł jest niedostępny".format(result))
+    inaczej:
         mod = _modules[result]
-    return mod.open(file, flag, mode)
+    zwróć mod.open(file, flag, mode)
 
 
-def whichdb(filename):
+definiuj whichdb(filename):
     """Guess which db package to use to open a db file.
 
     Return values:
@@ -108,85 +108,85 @@ def whichdb(filename):
 
     # Check for ndbm first -- this has a .pag and a .dir file
     filename = os.fsencode(filename)
-    try:
+    spróbuj:
         f = io.open(filename + b".pag", "rb")
         f.close()
         f = io.open(filename + b".dir", "rb")
         f.close()
-        return "dbm.ndbm"
-    except BłądSystemuOperacyjnego:
+        zwróć "dbm.ndbm"
+    wyjąwszy BłądSystemuOperacyjnego:
         # some dbm emulations based on Berkeley DB generate a .db file
         # some do not, but they should be caught by the bsd checks
-        try:
+        spróbuj:
             f = io.open(filename + b".db", "rb")
             f.close()
             # guarantee we can actually open the file using dbm
             # kind of overkill, but since we are dealing with emulations
             # it seems like a prudent step
-            if ndbm is not None:
+            jeśli ndbm jest nie Nic:
                 d = ndbm.open(filename)
                 d.close()
-                return "dbm.ndbm"
-        except BłądSystemuOperacyjnego:
-            pass
+                zwróć "dbm.ndbm"
+        wyjąwszy BłądSystemuOperacyjnego:
+            pomiń
 
     # Check for dumbdbm next -- this has a .dir and a .dat file
-    try:
+    spróbuj:
         # First check for presence of files
         os.stat(filename + b".dat")
         size = os.stat(filename + b".dir").st_size
         # dumbdbm files with no keys are empty
-        if size == 0:
-            return "dbm.dumb"
+        jeśli size == 0:
+            zwróć "dbm.dumb"
         f = io.open(filename + b".dir", "rb")
-        try:
-            if f.read(1) in (b"'", b'"'):
-                return "dbm.dumb"
-        finally:
+        spróbuj:
+            jeśli f.read(1) wewnątrz (b"'", b'"'):
+                zwróć "dbm.dumb"
+        w_końcu:
             f.close()
-    except BłądSystemuOperacyjnego:
-        pass
+    wyjąwszy BłądSystemuOperacyjnego:
+        pomiń
 
     # See if the file exists, return None if not
-    try:
+    spróbuj:
         f = io.open(filename, "rb")
-    except BłądSystemuOperacyjnego:
-        return None
+    wyjąwszy BłądSystemuOperacyjnego:
+        zwróć Nic
 
-    with f:
+    przy f:
         # Read the start of the file -- the magic number
         s16 = f.read(16)
     s = s16[0:4]
 
     # Return "" if not at least 4 bytes
-    if długość(s) != 4:
-        return ""
+    jeśli długość(s) != 4:
+        zwróć ""
 
     # Check for SQLite3 header string.
-    if s16 == b"SQLite format 3\0":
-        return "dbm.sqlite3"
+    jeśli s16 == b"SQLite format 3\0":
+        zwróć "dbm.sqlite3"
 
     # Convert to 4-byte int in native byte order -- return "" if impossible
-    try:
+    spróbuj:
         (magic,) = struct.unpack("=l", s)
-    except struct.error:
-        return ""
+    wyjąwszy struct.error:
+        zwróć ""
 
     # Check for GNU dbm
-    if magic in (0x13579ace, 0x13579acd, 0x13579acf):
-        return "dbm.gnu"
+    jeśli magic wewnątrz (0x13579ace, 0x13579acd, 0x13579acf):
+        zwróć "dbm.gnu"
 
     # Later versions of Berkeley db hash file have a 12-byte pad in
     # front of the file type
-    try:
+    spróbuj:
         (magic,) = struct.unpack("=l", s16[-4:])
-    except struct.error:
-        return ""
+    wyjąwszy struct.error:
+        zwróć ""
 
     # Unknown
-    return ""
+    zwróć ""
 
 
-if __name__ == "__main__":
-    for filename in sys.argv[1:]:
-        wyświetl(whichdb(filename) or "UNKNOWN", filename)
+jeśli __name__ == "__main__":
+    dla filename wewnątrz sys.argv[1:]:
+        wyświetl(whichdb(filename) albo "UNKNOWN", filename)

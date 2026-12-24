@@ -60,8 +60,13 @@ Na razie brak.
   przez `./cpython-3.15.3/python`.
 * aktualizacja całej dokumentacji (w toku): synchronizacja README.md,
   INSTRUCTION.md i TRANSLATION.md ze stanem po falach 25/25b
-* tłumaczenie słów kluczowych w ciele biblioteki standardowej (Lib/ ma polskie
-  nazwy wbudowanych funkcji, ale słowa kluczowe w ciele modułów — do zrobienia)
+* ~~tłumaczenie słów kluczowych w ciele biblioteki standardowej~~ — DONE
+  (faza 3): 670 plików `Lib/` (poza `Lib/test`, `Lib/pydoc_data`,
+  `Lib/idlelib/idle_test`), 135 119 podmian twardych słów kluczowych
+  (`jeśli`, `dla`, `definiuj`, `spróbuj`/`wyjąwszy`, …); `lambda` celowo
+  bez zmian (tożsamość w gramatyce). Weryfikacja: 0 błędów składni,
+  checker słów kluczowych (`narzedzia/checker_slowa.py`) = 0, 268 asercji
+  `narzedzia/`, import 87/87 modułów.
 * usunięcie angielskich aliasów ze składni (faza 4)
 * automatyzacja tłumaczeń, aby ułatwić tłumaczenie innych (przyszłych i przeszłych) wersji Pythona
 # Autor

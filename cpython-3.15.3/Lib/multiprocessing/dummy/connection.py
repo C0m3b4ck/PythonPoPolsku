@@ -9,67 +9,67 @@
 
 __all__ = [ 'Client', 'Listener', 'Pipe' ]
 
-from queue import Queue
+od queue importuj Queue
 
 
-families = [None]
+families = [Nic]
 
 
-class Listener(obiekt):
+klasa Listener(obiekt):
 
-    def __init__(self, address=None, family=None, backlog=1):
+    definiuj __init__(self, address=Nic, family=Nic, backlog=1):
         self._backlog_queue = Queue(backlog)
 
-    def accept(self):
-        return Connection(*self._backlog_queue.get())
+    definiuj accept(self):
+        zwróć Connection(*self._backlog_queue.get())
 
-    def close(self):
-        self._backlog_queue = None
+    definiuj close(self):
+        self._backlog_queue = Nic
 
     @właściwość
-    def address(self):
-        return self._backlog_queue
+    definiuj address(self):
+        zwróć self._backlog_queue
 
-    def __enter__(self):
-        return self
+    definiuj __enter__(self):
+        zwróć self
 
-    def __exit__(self, exc_type, exc_value, exc_tb):
+    definiuj __exit__(self, exc_type, exc_value, exc_tb):
         self.close()
 
 
-def Client(address):
+definiuj Client(address):
     _in, _out = Queue(), Queue()
     address.put((_out, _in))
-    return Connection(_in, _out)
+    zwróć Connection(_in, _out)
 
 
-def Pipe(duplex=True):
+definiuj Pipe(duplex=Prawda):
     a, b = Queue(), Queue()
-    return Connection(a, b), Connection(b, a)
+    zwróć Connection(a, b), Connection(b, a)
 
 
-class Connection(obiekt):
+klasa Connection(obiekt):
 
-    def __init__(self, _in, _out):
+    definiuj __init__(self, _in, _out):
         self._out = _out
         self._in = _in
         self.send = self.send_bytes = _out.put
         self.recv = self.recv_bytes = _in.get
 
-    def poll(self, timeout=0.0):
-        if self._in.qsize() > 0:
-            return True
-        if timeout <= 0.0:
-            return False
-        with self._in.not_empty:
+    definiuj poll(self, timeout=0.0):
+        jeśli self._in.qsize() > 0:
+            zwróć Prawda
+        jeśli timeout <= 0.0:
+            zwróć Fałsz
+        przy self._in.not_empty:
             self._in.not_empty.wait(timeout)
-        return self._in.qsize() > 0
+        zwróć self._in.qsize() > 0
 
-    def close(self):
-        pass
+    definiuj close(self):
+        pomiń
 
-    def __enter__(self):
-        return self
+    definiuj __enter__(self):
+        zwróć self
 
-    def __exit__(self, exc_type, exc_value, exc_tb):
+    definiuj __exit__(self, exc_type, exc_value, exc_tb):
         self.close()

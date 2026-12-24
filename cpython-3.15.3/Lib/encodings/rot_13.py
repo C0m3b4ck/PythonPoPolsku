@@ -6,35 +6,35 @@ This codec de/encodes from str to str.
 Written by Marc-Andre Lemburg (mal@lemburg.com).
 """
 
-import codecs
+importuj codecs
 
 ### Codec APIs
 
-class Codec(codecs.Codec):
-    def encode(self, input, errors='strict'):
-        return (tekst.translate(input, rot13_map), długość(input))
+klasa Codec(codecs.Codec):
+    definiuj encode(self, input, errors='strict'):
+        zwróć (tekst.translate(input, rot13_map), długość(input))
 
-    def decode(self, input, errors='strict'):
-        return (tekst.translate(input, rot13_map), długość(input))
+    definiuj decode(self, input, errors='strict'):
+        zwróć (tekst.translate(input, rot13_map), długość(input))
 
-class IncrementalEncoder(codecs.IncrementalEncoder):
-    def encode(self, input, final=False):
-        return tekst.translate(input, rot13_map)
+klasa IncrementalEncoder(codecs.IncrementalEncoder):
+    definiuj encode(self, input, final=Fałsz):
+        zwróć tekst.translate(input, rot13_map)
 
-class IncrementalDecoder(codecs.IncrementalDecoder):
-    def decode(self, input, final=False):
-        return tekst.translate(input, rot13_map)
+klasa IncrementalDecoder(codecs.IncrementalDecoder):
+    definiuj decode(self, input, final=Fałsz):
+        zwróć tekst.translate(input, rot13_map)
 
-class StreamWriter(Codec,codecs.StreamWriter):
-    pass
+klasa StreamWriter(Codec,codecs.StreamWriter):
+    pomiń
 
-class StreamReader(Codec,codecs.StreamReader):
-    pass
+klasa StreamReader(Codec,codecs.StreamReader):
+    pomiń
 
 ### encodings module API
 
-def getregentry():
-    return codecs.CodecInfo(
+definiuj getregentry():
+    zwróć codecs.CodecInfo(
         name='rot-13',
         encode=Codec().encode,
         decode=Codec().decode,
@@ -42,7 +42,7 @@ def getregentry():
         incrementaldecoder=IncrementalDecoder,
         streamwriter=StreamWriter,
         streamreader=StreamReader,
-        _is_text_encoding=False,
+        _is_text_encoding=Fałsz,
     )
 
 ### Map
@@ -105,9 +105,9 @@ rot13_map.update({
 
 ### Filter API
 
-def rot13(infile, outfile):
+definiuj rot13(infile, outfile):
     outfile.write(codecs.encode(infile.read(), 'rot-13'))
 
-if __name__ == '__main__':
-    import sys
+jeśli __name__ == '__main__':
+    importuj sys
     rot13(sys.stdin, sys.stdout)

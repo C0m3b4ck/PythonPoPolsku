@@ -11,58 +11,58 @@ __all__ = [
     # Do not include _structure() since it's part of the debugging API.
     ]
 
-import sys
-from io import StringIO
+importuj sys
+od io importuj StringIO
 
 
 # This function will become a method of the Message class
-def walk(self):
+definiuj walk(self):
     """Walk over the message tree, yielding each subpart.
 
     The walk is performed in depth-first order.  This method is a
     generator.
     """
-    yield self
-    if self.is_multipart():
-        for subpart in self.get_payload():
-            yield from subpart.walk()
+    wydaj self
+    jeśli self.is_multipart():
+        dla subpart wewnątrz self.get_payload():
+            wydaj od subpart.walk()
 
 
 # These two functions are imported into the Iterators.py interface module.
-def body_line_iterator(msg, decode=False):
+definiuj body_line_iterator(msg, decode=Fałsz):
     """Iterate over the parts, returning string payloads line-by-line.
 
     Optional decode (default False) is passed through to .get_payload().
     """
-    for subpart in msg.walk():
+    dla subpart wewnątrz msg.walk():
         payload = subpart.get_payload(decode=decode)
-        if jest_instancją(payload, tekst):
-            yield from StringIO(payload)
+        jeśli jest_instancją(payload, tekst):
+            wydaj od StringIO(payload)
 
 
-def typed_subpart_iterator(msg, maintype='text', subtype=None):
+definiuj typed_subpart_iterator(msg, maintype='text', subtype=Nic):
     """Iterate over the subparts with a given MIME type.
 
     Use 'maintype' as the main MIME type to match against; this defaults to
     "text".  Optional 'subtype' is the MIME subtype to match against; if
     omitted, only the main type is matched.
     """
-    for subpart in msg.walk():
-        if subpart.get_content_maintype() == maintype:
-            if subtype is None or subpart.get_content_subtype() == subtype:
-                yield subpart
+    dla subpart wewnątrz msg.walk():
+        jeśli subpart.get_content_maintype() == maintype:
+            jeśli subtype jest Nic albo subpart.get_content_subtype() == subtype:
+                wydaj subpart
 
 
-def _structure(msg, fp=None, level=0, include_default=False):
+definiuj _structure(msg, fp=Nic, level=0, include_default=Fałsz):
     """A handy debugging aid"""
-    if fp is None:
+    jeśli fp jest Nic:
         fp = sys.stdout
     tab = ' ' * (level * 4)
     wyświetl(tab + msg.get_content_type(), end='', file=fp)
-    if include_default:
+    jeśli include_default:
         wyświetl(' [%s]' % msg.get_default_type(), file=fp)
-    else:
+    inaczej:
         wyświetl(file=fp)
-    if msg.is_multipart():
-        for subpart in msg.get_payload():
+    jeśli msg.is_multipart():
+        dla subpart wewnątrz msg.get_payload():
             _structure(subpart, fp, level+1, include_default)

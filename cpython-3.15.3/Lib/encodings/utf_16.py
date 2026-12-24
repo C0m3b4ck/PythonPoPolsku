@@ -6,73 +6,73 @@ Written by Marc-Andre Lemburg (mal@lemburg.com).
 (c) Copyright CNRI, All Rights Reserved. NO WARRANTY.
 
 """
-import codecs, sys
+importuj codecs, sys
 
 ### Codec APIs
 
 encode = codecs.utf_16_encode
 
-def decode(input, errors='strict'):
-    return codecs.utf_16_decode(input, errors, True)
+definiuj decode(input, errors='strict'):
+    zwróć codecs.utf_16_decode(input, errors, Prawda)
 
-class IncrementalEncoder(codecs.IncrementalEncoder):
-    def __init__(self, errors='strict'):
+klasa IncrementalEncoder(codecs.IncrementalEncoder):
+    definiuj __init__(self, errors='strict'):
         codecs.IncrementalEncoder.__init__(self, errors)
-        self.encoder = None
+        self.encoder = Nic
 
-    def encode(self, input, final=False):
-        if self.encoder is None:
+    definiuj encode(self, input, final=Fałsz):
+        jeśli self.encoder jest Nic:
             result = codecs.utf_16_encode(input, self.errors)[0]
-            if sys.byteorder == 'little':
+            jeśli sys.byteorder == 'little':
                 self.encoder = codecs.utf_16_le_encode
-            else:
+            inaczej:
                 self.encoder = codecs.utf_16_be_encode
-            return result
-        return self.encoder(input, self.errors)[0]
+            zwróć result
+        zwróć self.encoder(input, self.errors)[0]
 
-    def reset(self):
+    definiuj reset(self):
         codecs.IncrementalEncoder.reset(self)
-        self.encoder = None
+        self.encoder = Nic
 
-    def getstate(self):
+    definiuj getstate(self):
         # state info we return to the caller:
         # 0: stream is in natural order for this platform
         # 2: endianness hasn't been determined yet
         # (we're never writing in unnatural order)
-        return (2 if self.encoder is None else 0)
+        zwróć (2 jeśli self.encoder jest Nic inaczej 0)
 
-    def setstate(self, state):
-        if state:
-            self.encoder = None
-        else:
-            if sys.byteorder == 'little':
+    definiuj setstate(self, state):
+        jeśli state:
+            self.encoder = Nic
+        inaczej:
+            jeśli sys.byteorder == 'little':
                 self.encoder = codecs.utf_16_le_encode
-            else:
+            inaczej:
                 self.encoder = codecs.utf_16_be_encode
 
-class IncrementalDecoder(codecs.BufferedIncrementalDecoder):
-    def __init__(self, errors='strict'):
+klasa IncrementalDecoder(codecs.BufferedIncrementalDecoder):
+    definiuj __init__(self, errors='strict'):
         codecs.BufferedIncrementalDecoder.__init__(self, errors)
-        self.decoder = None
+        self.decoder = Nic
 
-    def _buffer_decode(self, input, errors, final):
-        if self.decoder is None:
+    definiuj _buffer_decode(self, input, errors, final):
+        jeśli self.decoder jest Nic:
             (output, consumed, byteorder) = \
                 codecs.utf_16_ex_decode(input, errors, 0, final)
-            if byteorder == -1:
+            jeśli byteorder == -1:
                 self.decoder = codecs.utf_16_le_decode
-            elif byteorder == 1:
+            albo_jeśli byteorder == 1:
                 self.decoder = codecs.utf_16_be_decode
-            elif consumed >= 2:
-                raise BłądDekodowaniaUnicode("utf-16", input, 0, 2, "Stream does not start with BOM")
-            return (output, consumed)
-        return self.decoder(input, self.errors, final)
+            albo_jeśli consumed >= 2:
+                podnieś BłądDekodowaniaUnicode("utf-16", input, 0, 2, "Stream does not start with BOM")
+            zwróć (output, consumed)
+        zwróć self.decoder(input, self.errors, final)
 
-    def reset(self):
+    definiuj reset(self):
         codecs.BufferedIncrementalDecoder.reset(self)
-        self.decoder = None
+        self.decoder = Nic
 
-    def getstate(self):
+    definiuj getstate(self):
         # additional state info from the base class must be None here,
         # as it isn't passed along to the caller
         state = codecs.BufferedIncrementalDecoder.getstate(self)[0]
@@ -80,71 +80,71 @@ class IncrementalDecoder(codecs.BufferedIncrementalDecoder):
         # 0: stream is in natural order for this platform
         # 1: stream is in unnatural order
         # 2: endianness hasn't been determined yet
-        if self.decoder is None:
-            return (state, 2)
+        jeśli self.decoder jest Nic:
+            zwróć (state, 2)
         addstate = liczba_całkowita((sys.byteorder == "big") !=
-                       (self.decoder is codecs.utf_16_be_decode))
-        return (state, addstate)
+                       (self.decoder jest codecs.utf_16_be_decode))
+        zwróć (state, addstate)
 
-    def setstate(self, state):
+    definiuj setstate(self, state):
         # state[1] will be ignored by BufferedIncrementalDecoder.setstate()
         codecs.BufferedIncrementalDecoder.setstate(self, state)
         state = state[1]
-        if state == 0:
+        jeśli state == 0:
             self.decoder = (codecs.utf_16_be_decode
-                            if sys.byteorder == "big"
-                            else codecs.utf_16_le_decode)
-        elif state == 1:
+                            jeśli sys.byteorder == "big"
+                            inaczej codecs.utf_16_le_decode)
+        albo_jeśli state == 1:
             self.decoder = (codecs.utf_16_le_decode
-                            if sys.byteorder == "big"
-                            else codecs.utf_16_be_decode)
-        else:
-            self.decoder = None
+                            jeśli sys.byteorder == "big"
+                            inaczej codecs.utf_16_be_decode)
+        inaczej:
+            self.decoder = Nic
 
-class StreamWriter(codecs.StreamWriter):
-    def __init__(self, stream, errors='strict'):
+klasa StreamWriter(codecs.StreamWriter):
+    definiuj __init__(self, stream, errors='strict'):
         codecs.StreamWriter.__init__(self, stream, errors)
-        self.encoder = None
+        self.encoder = Nic
 
-    def reset(self):
+    definiuj reset(self):
         codecs.StreamWriter.reset(self)
-        self.encoder = None
+        self.encoder = Nic
 
-    def encode(self, input, errors='strict'):
-        if self.encoder is None:
+    definiuj encode(self, input, errors='strict'):
+        jeśli self.encoder jest Nic:
             result = codecs.utf_16_encode(input, errors)
-            if sys.byteorder == 'little':
+            jeśli sys.byteorder == 'little':
                 self.encoder = codecs.utf_16_le_encode
-            else:
+            inaczej:
                 self.encoder = codecs.utf_16_be_encode
-            return result
-        else:
-            return self.encoder(input, errors)
+            zwróć result
+        inaczej:
+            zwróć self.encoder(input, errors)
 
-class StreamReader(codecs.StreamReader):
+klasa StreamReader(codecs.StreamReader):
 
-    def reset(self):
+    definiuj reset(self):
         codecs.StreamReader.reset(self)
-        try:
-            del self.decode
-        except BłądAtrybutu:
-            pass
+        spróbuj:
+            usuń self.decode
+        wyjąwszy BłądAtrybutu:
+            pomiń
 
-    def decode(self, input, errors='strict'):
+    definiuj decode(self, input, errors='strict'):
         (object, consumed, byteorder) = \
-            codecs.utf_16_ex_decode(input, errors, 0, False)
-        if byteorder == -1:
+            codecs.utf_16_ex_decode(input, errors, 0, Fałsz)
+        jeśli byteorder == -1:
             self.decode = codecs.utf_16_le_decode
-        elif byteorder == 1:
+        albo_jeśli byteorder == 1:
             self.decode = codecs.utf_16_be_decode
-        elif consumed>=2:
-            raise BłądDekodowaniaUnicode("utf-16", input, 0, 2, "Stream does not start with BOM")
-        return (object, consumed)
+        albo_jeśli consumed>=2:
+            podnieś BłądDekodowaniaUnicode("utf-16", input, 0, 2, "Stream does not start with BOM")
+        zwróć (object, consumed)
 
 ### encodings module API
 
-def getregentry():
-    return codecs.CodecInfo(
+definiuj getregentry():
+    zwróć codecs.CodecInfo(
         name='utf-16',
         encode=encode,
         decode=decode,

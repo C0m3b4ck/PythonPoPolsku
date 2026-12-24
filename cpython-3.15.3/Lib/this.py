@@ -21,8 +21,8 @@ Vs gur vzcyrzragngvba vf rnfl gb rkcynva, vg znl or n tbbq vqrn.
 Anzrfcnprf ner bar ubaxvat terng vqrn -- yrg'f qb zber bs gubfr!"""
 
 d = {}
-for c in (65, 97):
-    for i in zakres(26):
+dla c wewnątrz (65, 97):
+    dla i wewnątrz zakres(26):
         d[znak(i+c)] = znak((i+13) % 26 + c)
 
-wyświetl("".join([d.get(c, c) for c in s]))
+wyświetl("".join([d.get(c, c) dla c wewnątrz s]))

@@ -9,154 +9,154 @@
 
 __all__ = ['Queue', 'SimpleQueue', 'JoinableQueue']
 
-import sys
-import os
-import threading
-import collections
-import time
-import types
-import weakref
-import errno
+importuj sys
+importuj os
+importuj threading
+importuj collections
+importuj time
+importuj types
+importuj weakref
+importuj errno
 
-from queue import Empty, Full
+od queue importuj Empty, Full
 
-from . import connection
-from . import context
+od . importuj connection
+od . importuj context
 _ForkingPickler = context.reduction.ForkingPickler
 
-from .util import debug, info, Finalize, register_after_fork, is_exiting
+od .util importuj debug, info, Finalize, register_after_fork, is_exiting
 
 #
 # Queue type using a pipe, buffer and thread
 #
 
-class Queue(obiekt):
+klasa Queue(obiekt):
 
-    def __init__(self, maxsize=0, *, ctx):
-        if maxsize <= 0:
+    definiuj __init__(self, maxsize=0, *, ctx):
+        jeśli maxsize <= 0:
             # Can raise ImportError (see issues #3770 and #23400)
-            from .synchronize import SEM_VALUE_MAX as maxsize
+            od .synchronize importuj SEM_VALUE_MAX jako maxsize
         self._maxsize = maxsize
-        self._reader, self._writer = connection.Pipe(duplex=False)
+        self._reader, self._writer = connection.Pipe(duplex=Fałsz)
         self._rlock = ctx.Lock()
         self._opid = os.getpid()
-        if sys.platform == 'win32':
-            self._wlock = None
-        else:
+        jeśli sys.platform == 'win32':
+            self._wlock = Nic
+        inaczej:
             self._wlock = ctx.Lock()
         self._sem = ctx.BoundedSemaphore(maxsize)
         # For use by concurrent.futures
-        self._ignore_epipe = False
+        self._ignore_epipe = Fałsz
         self._reset()
 
-        if sys.platform != 'win32':
+        jeśli sys.platform != 'win32':
             register_after_fork(self, Queue._after_fork)
 
-    def __getstate__(self):
+    definiuj __getstate__(self):
         context.assert_spawning(self)
-        return (self._ignore_epipe, self._maxsize, self._reader, self._writer,
+        zwróć (self._ignore_epipe, self._maxsize, self._reader, self._writer,
                 self._rlock, self._wlock, self._sem, self._opid)
 
-    def __setstate__(self, state):
+    definiuj __setstate__(self, state):
         (self._ignore_epipe, self._maxsize, self._reader, self._writer,
          self._rlock, self._wlock, self._sem, self._opid) = state
         self._reset()
 
-    def _after_fork(self):
+    definiuj _after_fork(self):
         debug('Queue._after_fork()')
-        self._reset(after_fork=True)
+        self._reset(after_fork=Prawda)
 
-    def _reset(self, after_fork=False):
-        if after_fork:
+    definiuj _reset(self, after_fork=Fałsz):
+        jeśli after_fork:
             self._notempty._at_fork_reinit()
-        else:
+        inaczej:
             self._notempty = threading.Condition(threading.Lock())
         self._buffer = collections.deque()
-        self._thread = None
-        self._jointhread = None
-        self._joincancelled = False
-        self._closed = False
-        self._close = None
+        self._thread = Nic
+        self._jointhread = Nic
+        self._joincancelled = Fałsz
+        self._closed = Fałsz
+        self._close = Nic
         self._send_bytes = self._writer.send_bytes
         self._recv_bytes = self._reader.recv_bytes
         self._poll = self._reader.poll
 
-    def put(self, obj, block=True, timeout=None):
-        if self._closed:
-            raise BłądWartości(f"Kolejka {self!r} jest zamknięta")
-        if not self._sem.acquire(block, timeout):
-            raise Full
+    definiuj put(self, obj, block=Prawda, timeout=Nic):
+        jeśli self._closed:
+            podnieś BłądWartości(f"Kolejka {self!r} jest zamknięta")
+        jeśli nie self._sem.acquire(block, timeout):
+            podnieś Full
 
-        with self._notempty:
-            if self._thread is None:
+        przy self._notempty:
+            jeśli self._thread jest Nic:
                 self._start_thread()
             self._buffer.append(obj)
             self._notempty.notify()
 
-    def get(self, block=True, timeout=None):
-        if self._closed:
-            raise BłądWartości(f"Kolejka {self!r} jest zamknięta")
-        if block and timeout is None:
-            with self._rlock:
+    definiuj get(self, block=Prawda, timeout=Nic):
+        jeśli self._closed:
+            podnieś BłądWartości(f"Kolejka {self!r} jest zamknięta")
+        jeśli block oraz timeout jest Nic:
+            przy self._rlock:
                 res = self._recv_bytes()
             self._sem.release()
-        else:
-            if block:
+        inaczej:
+            jeśli block:
                 deadline = time.monotonic() + timeout
-            if not self._rlock.acquire(block, timeout):
-                raise Empty
-            try:
-                if block:
+            jeśli nie self._rlock.acquire(block, timeout):
+                podnieś Empty
+            spróbuj:
+                jeśli block:
                     timeout = deadline - time.monotonic()
-                    if not self._poll(timeout):
-                        raise Empty
-                elif not self._poll():
-                    raise Empty
+                    jeśli nie self._poll(timeout):
+                        podnieś Empty
+                albo_jeśli nie self._poll():
+                    podnieś Empty
                 res = self._recv_bytes()
                 self._sem.release()
-            finally:
+            w_końcu:
                 self._rlock.release()
         # unserialize the data after having released the lock
-        return _ForkingPickler.loads(res)
+        zwróć _ForkingPickler.loads(res)
 
-    def qsize(self):
+    definiuj qsize(self):
         # Raises NotImplementedError on Mac OSX because of broken sem_getvalue()
-        return self._maxsize - self._sem.get_value()
+        zwróć self._maxsize - self._sem.get_value()
 
-    def empty(self):
-        return not self._poll()
+    definiuj empty(self):
+        zwróć nie self._poll()
 
-    def full(self):
-        return self._sem._semlock._is_zero()
+    definiuj full(self):
+        zwróć self._sem._semlock._is_zero()
 
-    def get_nowait(self):
-        return self.get(False)
+    definiuj get_nowait(self):
+        zwróć self.get(Fałsz)
 
-    def put_nowait(self, obj):
-        return self.put(obj, False)
+    definiuj put_nowait(self, obj):
+        zwróć self.put(obj, Fałsz)
 
-    def close(self):
-        self._closed = True
+    definiuj close(self):
+        self._closed = Prawda
         close = self._close
-        if close:
-            self._close = None
+        jeśli close:
+            self._close = Nic
             close()
 
-    def join_thread(self):
+    definiuj join_thread(self):
         debug('Queue.join_thread()')
-        assert self._closed, "Queue {0!r} not closed".format(self)
-        if self._jointhread:
+        zapewnij self._closed, "Queue {0!r} not closed".format(self)
+        jeśli self._jointhread:
             self._jointhread()
 
-    def cancel_join_thread(self):
+    definiuj cancel_join_thread(self):
         debug('Queue.cancel_join_thread()')
-        self._joincancelled = True
-        try:
+        self._joincancelled = Prawda
+        spróbuj:
             self._jointhread.cancel()
-        except BłądAtrybutu:
-            pass
+        wyjąwszy BłądAtrybutu:
+            pomiń
 
-    def _terminate_broken(self):
+    definiuj _terminate_broken(self):
         # Close a Queue on error.
 
         # gh-94777: Prevent queue writing to a pipe which is no longer read.
@@ -164,13 +164,13 @@ class Queue(obiekt):
 
         # gh-107219: Close the connection writer which can unblock
         # Queue._feed() if it was stuck in send_bytes().
-        if sys.platform == 'win32':
+        jeśli sys.platform == 'win32':
             self._writer.close()
 
         self.close()
         self.join_thread()
 
-    def _start_thread(self):
+    definiuj _start_thread(self):
         debug('Queue._start_thread()')
 
         # Start thread which transfers data from buffer to pipe
@@ -182,20 +182,20 @@ class Queue(obiekt):
                   self._ignore_epipe, self._on_queue_feeder_error,
                   self._sem),
             name='QueueFeederThread',
-            daemon=True,
+            daemon=Prawda,
         )
 
-        try:
+        spróbuj:
             debug('doing self._thread.start()')
             self._thread.start()
             debug('... done self._thread.start()')
-        except:
+        wyjąwszy:
             # gh-109047: During Python finalization, creating a thread
             # can fail with RuntimeError.
-            self._thread = None
-            raise
+            self._thread = Nic
+            podnieś
 
-        if not self._joincancelled:
+        jeśli nie self._joincancelled:
             self._jointhread = Finalize(
                 self._thread, Queue._finalize_join,
                 [weakref.ref(self._thread)],
@@ -210,24 +210,24 @@ class Queue(obiekt):
             )
 
     @metoda_statyczna
-    def _finalize_join(twr):
+    definiuj _finalize_join(twr):
         debug('joining queue thread')
         thread = twr()
-        if thread is not None:
+        jeśli thread jest nie Nic:
             thread.join()
             debug('... queue thread joined')
-        else:
+        inaczej:
             debug('... queue thread already dead')
 
     @metoda_statyczna
-    def _finalize_close(buffer, notempty):
+    definiuj _finalize_close(buffer, notempty):
         debug('telling queue thread to quit')
-        with notempty:
+        przy notempty:
             buffer.append(_sentinel)
             notempty.notify()
 
     @metoda_statyczna
-    def _feed(buffer, notempty, send_bytes, writelock, reader_close,
+    definiuj _feed(buffer, notempty, send_bytes, writelock, reader_close,
               writer_close, ignore_epipe, onerror, queue_sem):
         debug('starting thread to feed data to pipe')
         nacquire = notempty.acquire
@@ -235,52 +235,52 @@ class Queue(obiekt):
         nwait = notempty.wait
         bpopleft = buffer.popleft
         sentinel = _sentinel
-        if sys.platform != 'win32':
+        jeśli sys.platform != 'win32':
             wacquire = writelock.acquire
             wrelease = writelock.release
-        else:
-            wacquire = None
+        inaczej:
+            wacquire = Nic
 
-        while 1:
-            try:
+        dopóki 1:
+            spróbuj:
                 nacquire()
-                try:
-                    if not buffer:
+                spróbuj:
+                    jeśli nie buffer:
                         nwait()
-                finally:
+                w_końcu:
                     nrelease()
-                try:
-                    while 1:
+                spróbuj:
+                    dopóki 1:
                         obj = bpopleft()
-                        if obj is sentinel:
+                        jeśli obj jest sentinel:
                             debug('feeder thread got sentinel -- exiting')
                             reader_close()
                             writer_close()
-                            return
+                            zwróć
 
                         # serialize the data before acquiring the lock
                         obj = _ForkingPickler.dumps(obj)
-                        if wacquire is None:
+                        jeśli wacquire jest Nic:
                             send_bytes(obj)
-                        else:
+                        inaczej:
                             wacquire()
-                            try:
+                            spróbuj:
                                 send_bytes(obj)
-                            finally:
+                            w_końcu:
                                 wrelease()
-                except BłądIndeksu:
-                    pass
-            except Wyjątek as e:
-                if ignore_epipe and pobierz_atrybut(e, 'errno', 0) == errno.EPIPE:
-                    return
+                wyjąwszy BłądIndeksu:
+                    pomiń
+            wyjąwszy Wyjątek jako e:
+                jeśli ignore_epipe oraz pobierz_atrybut(e, 'errno', 0) == errno.EPIPE:
+                    zwróć
                 # Since this runs in a daemon thread the resources it uses
                 # may be become unusable while the process is cleaning up.
                 # We ignore errors which happen after the process has
                 # started to cleanup.
-                if is_exiting():
+                jeśli is_exiting():
                     info('error in queue thread: %s', e)
-                    return
-                else:
+                    zwróć
+                inaczej:
                     # Since the object has not been sent in the queue, we need
                     # to decrease the size of the queue. The error acts as
                     # if the object had been silently removed from the queue
@@ -290,12 +290,12 @@ class Queue(obiekt):
                     onerror(e, obj)
 
     @metoda_statyczna
-    def _on_queue_feeder_error(e, obj):
+    definiuj _on_queue_feeder_error(e, obj):
         """
         Private API hook called when feeding data in the background thread
         raises an exception.  For overriding by concurrent.futures.
         """
-        import traceback
+        importuj traceback
         traceback.print_exc()
 
     __class_getitem__ = metoda_klasowa(types.GenericAlias)
@@ -311,89 +311,89 @@ _sentinel = obiekt()
 # to happen.
 #
 
-class JoinableQueue(Queue):
+klasa JoinableQueue(Queue):
 
-    def __init__(self, maxsize=0, *, ctx):
+    definiuj __init__(self, maxsize=0, *, ctx):
         Queue.__init__(self, maxsize, ctx=ctx)
         self._unfinished_tasks = ctx.Semaphore(0)
         self._cond = ctx.Condition()
 
-    def __getstate__(self):
-        return Queue.__getstate__(self) + (self._cond, self._unfinished_tasks)
+    definiuj __getstate__(self):
+        zwróć Queue.__getstate__(self) + (self._cond, self._unfinished_tasks)
 
-    def __setstate__(self, state):
+    definiuj __setstate__(self, state):
         Queue.__setstate__(self, state[:-2])
         self._cond, self._unfinished_tasks = state[-2:]
 
-    def put(self, obj, block=True, timeout=None):
-        if self._closed:
-            raise BłądWartości(f"Kolejka {self!r} jest zamknięta")
-        if not self._sem.acquire(block, timeout):
-            raise Full
+    definiuj put(self, obj, block=Prawda, timeout=Nic):
+        jeśli self._closed:
+            podnieś BłądWartości(f"Kolejka {self!r} jest zamknięta")
+        jeśli nie self._sem.acquire(block, timeout):
+            podnieś Full
 
-        with self._notempty, self._cond:
-            if self._thread is None:
+        przy self._notempty, self._cond:
+            jeśli self._thread jest Nic:
                 self._start_thread()
             self._buffer.append(obj)
             self._unfinished_tasks.release()
             self._notempty.notify()
 
-    def task_done(self):
-        with self._cond:
-            if not self._unfinished_tasks.acquire(False):
-                raise BłądWartości('task_done() wywołane zbyt wiele razy')
-            if self._unfinished_tasks._semlock._is_zero():
+    definiuj task_done(self):
+        przy self._cond:
+            jeśli nie self._unfinished_tasks.acquire(Fałsz):
+                podnieś BłądWartości('task_done() wywołane zbyt wiele razy')
+            jeśli self._unfinished_tasks._semlock._is_zero():
                 self._cond.notify_all()
 
-    def join(self):
-        with self._cond:
-            if not self._unfinished_tasks._semlock._is_zero():
+    definiuj join(self):
+        przy self._cond:
+            jeśli nie self._unfinished_tasks._semlock._is_zero():
                 self._cond.wait()
 
 #
 # Simplified Queue type -- really just a locked pipe
 #
 
-class SimpleQueue(obiekt):
+klasa SimpleQueue(obiekt):
 
-    def __init__(self, *, ctx):
-        self._reader, self._writer = connection.Pipe(duplex=False)
+    definiuj __init__(self, *, ctx):
+        self._reader, self._writer = connection.Pipe(duplex=Fałsz)
         self._rlock = ctx.Lock()
         self._poll = self._reader.poll
-        if sys.platform == 'win32':
-            self._wlock = None
-        else:
+        jeśli sys.platform == 'win32':
+            self._wlock = Nic
+        inaczej:
             self._wlock = ctx.Lock()
 
-    def close(self):
+    definiuj close(self):
         self._reader.close()
         self._writer.close()
 
-    def empty(self):
-        return not self._poll()
+    definiuj empty(self):
+        zwróć nie self._poll()
 
-    def __getstate__(self):
+    definiuj __getstate__(self):
         context.assert_spawning(self)
-        return (self._reader, self._writer, self._rlock, self._wlock)
+        zwróć (self._reader, self._writer, self._rlock, self._wlock)
 
-    def __setstate__(self, state):
+    definiuj __setstate__(self, state):
         (self._reader, self._writer, self._rlock, self._wlock) = state
         self._poll = self._reader.poll
 
-    def get(self):
-        with self._rlock:
+    definiuj get(self):
+        przy self._rlock:
             res = self._reader.recv_bytes()
         # unserialize the data after having released the lock
-        return _ForkingPickler.loads(res)
+        zwróć _ForkingPickler.loads(res)
 
-    def put(self, obj):
+    definiuj put(self, obj):
         # serialize the data before acquiring the lock
         obj = _ForkingPickler.dumps(obj)
-        if self._wlock is None:
+        jeśli self._wlock jest Nic:
             # writes to a message oriented win32 pipe are atomic
             self._writer.send_bytes(obj)
-        else:
-            with self._wlock:
+        inaczej:
+            przy self._wlock:
                 self._writer.send_bytes(obj)
 
     __class_getitem__ = metoda_klasowa(types.GenericAlias)

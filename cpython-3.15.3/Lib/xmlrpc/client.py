@@ -128,28 +128,28 @@ Exported functions:
                  name (None if not present).
 """
 
-import base64
-import sys
-import time
-from datetime import datetime
-from decimal import Decimal
-import http.client
-import urllib.parse
-from xml.parsers import expat
-import errno
-from io import BytesIO
-try:
-    import gzip
-except BłądImportu:
-    gzip = None #python can be built without zlib/gzip support
+importuj base64
+importuj sys
+importuj time
+od datetime importuj datetime
+od decimal importuj Decimal
+importuj http.client
+importuj urllib.parse
+od xml.parsers importuj expat
+importuj errno
+od io importuj BytesIO
+spróbuj:
+    importuj gzip
+wyjąwszy BłądImportu:
+    gzip = Nic #python can be built without zlib/gzip support
 
 # --------------------------------------------------------------------
 # Internal stuff
 
-def escape(s):
+definiuj escape(s):
     s = s.replace("&", "&amp;")
     s = s.replace("<", "&lt;")
-    return s.replace(">", "&gt;",)
+    zwróć s.replace(">", "&gt;",)
 
 # used in User-Agent header sent
 __version__ = '%d.%d' % sys.version_info[:2]
@@ -184,7 +184,7 @@ INTERNAL_ERROR        = -32603
 ##
 # Base class for all kinds of client-side errors.
 
-class Error(Wyjątek):
+klasa Error(Wyjątek):
     """Base class for client errors."""
     __str__ = obiekt.__str__
 
@@ -198,16 +198,16 @@ class Error(Wyjątek):
 # @param errmsg The HTTP error message.
 # @param headers The HTTP header dictionary.
 
-class ProtocolError(Error):
+klasa ProtocolError(Error):
     """Indicates an HTTP protocol error."""
-    def __init__(self, url, errcode, errmsg, headers):
+    definiuj __init__(self, url, errcode, errmsg, headers):
         Error.__init__(self)
         self.url = url
         self.errcode = errcode
         self.errmsg = errmsg
         self.headers = headers
-    def __repr__(self):
-        return (
+    definiuj __repr__(self):
+        zwróć (
             "<%s for %s: %s %s>" %
             (self.__class__.__name__, self.url, self.errcode, self.errmsg)
             )
@@ -217,9 +217,9 @@ class ProtocolError(Error):
 # raised by the unmarshalling layer, if the XML-RPC response is
 # malformed.
 
-class ResponseError(Error):
+klasa ResponseError(Error):
     """Indicates a broken response package."""
-    pass
+    pomiń
 
 ##
 # Indicates an XML-RPC fault response package.  This exception is
@@ -230,14 +230,14 @@ class ResponseError(Error):
 # @param faultCode The XML-RPC fault code.
 # @param faultString The XML-RPC fault string.
 
-class Fault(Error):
+klasa Fault(Error):
     """Indicates an XML-RPC fault package."""
-    def __init__(self, faultCode, faultString, **extra):
+    definiuj __init__(self, faultCode, faultString, **extra):
         Error.__init__(self)
         self.faultCode = faultCode
         self.faultString = faultString
-    def __repr__(self):
-        return "<%s %s: %r>" % (self.__class__.__name__,
+    definiuj __repr__(self):
+        zwróć "<%s %s: %r>" % (self.__class__.__name__,
                                 self.faultCode, self.faultString)
 
 # --------------------------------------------------------------------
@@ -248,115 +248,115 @@ class Fault(Error):
 boolean = Boolean = logiczna
 
 
-def _iso8601_format(value):
-    if value.tzinfo is not None:
+definiuj _iso8601_format(value):
+    jeśli value.tzinfo jest nie Nic:
         # XML-RPC only uses the naive portion of the datetime
-        value = value.replace(tzinfo=None)
+        value = value.replace(tzinfo=Nic)
     # XML-RPC doesn't use '-' separator in the date part
-    return value.isoformat(timespec='seconds').replace('-', '')
+    zwróć value.isoformat(timespec='seconds').replace('-', '')
 
 
-def _strftime(value):
-    if jest_instancją(value, datetime):
-        return _iso8601_format(value)
+definiuj _strftime(value):
+    jeśli jest_instancją(value, datetime):
+        zwróć _iso8601_format(value)
 
-    if not jest_instancją(value, (krotka, time.struct_time)):
-        if value == 0:
+    jeśli nie jest_instancją(value, (krotka, time.struct_time)):
+        jeśli value == 0:
             value = time.time()
         value = time.localtime(value)
 
-    return "%04d%02d%02dT%02d:%02d:%02d" % value[:6]
+    zwróć "%04d%02d%02dT%02d:%02d:%02d" % value[:6]
 
-class DateTime:
+klasa DateTime:
     """DateTime wrapper for an ISO 8601 string or time tuple or
     localtime integer value to generate 'dateTime.iso8601' XML-RPC
     value.
     """
 
-    def __init__(self, value=0):
-        if jest_instancją(value, tekst):
+    definiuj __init__(self, value=0):
+        jeśli jest_instancją(value, tekst):
             self.value = value
-        else:
+        inaczej:
             self.value = _strftime(value)
 
-    def make_comparable(self, other):
-        if jest_instancją(other, DateTime):
+    definiuj make_comparable(self, other):
+        jeśli jest_instancją(other, DateTime):
             s = self.value
             o = other.value
-        elif jest_instancją(other, datetime):
+        albo_jeśli jest_instancją(other, datetime):
             s = self.value
             o = _iso8601_format(other)
-        elif jest_instancją(other, tekst):
+        albo_jeśli jest_instancją(other, tekst):
             s = self.value
             o = other
-        elif ma_atrybut(other, "timetuple"):
+        albo_jeśli ma_atrybut(other, "timetuple"):
             s = self.timetuple()
             o = other.timetuple()
-        else:
+        inaczej:
             s = self
             o = Niezaimplementowane
-        return s, o
+        zwróć s, o
 
-    def __lt__(self, other):
+    definiuj __lt__(self, other):
         s, o = self.make_comparable(other)
-        if o is Niezaimplementowane:
-            return Niezaimplementowane
-        return s < o
+        jeśli o jest Niezaimplementowane:
+            zwróć Niezaimplementowane
+        zwróć s < o
 
-    def __le__(self, other):
+    definiuj __le__(self, other):
         s, o = self.make_comparable(other)
-        if o is Niezaimplementowane:
-            return Niezaimplementowane
-        return s <= o
+        jeśli o jest Niezaimplementowane:
+            zwróć Niezaimplementowane
+        zwróć s <= o
 
-    def __gt__(self, other):
+    definiuj __gt__(self, other):
         s, o = self.make_comparable(other)
-        if o is Niezaimplementowane:
-            return Niezaimplementowane
-        return s > o
+        jeśli o jest Niezaimplementowane:
+            zwróć Niezaimplementowane
+        zwróć s > o
 
-    def __ge__(self, other):
+    definiuj __ge__(self, other):
         s, o = self.make_comparable(other)
-        if o is Niezaimplementowane:
-            return Niezaimplementowane
-        return s >= o
+        jeśli o jest Niezaimplementowane:
+            zwróć Niezaimplementowane
+        zwróć s >= o
 
-    def __eq__(self, other):
+    definiuj __eq__(self, other):
         s, o = self.make_comparable(other)
-        if o is Niezaimplementowane:
-            return Niezaimplementowane
-        return s == o
+        jeśli o jest Niezaimplementowane:
+            zwróć Niezaimplementowane
+        zwróć s == o
 
-    def timetuple(self):
-        return time.strptime(self.value, "%Y%m%dT%H:%M:%S")
+    definiuj timetuple(self):
+        zwróć time.strptime(self.value, "%Y%m%dT%H:%M:%S")
 
     ##
     # Get date/time value.
     #
     # @return Date/time value, as an ISO 8601 string.
 
-    def __str__(self):
-        return self.value
+    definiuj __str__(self):
+        zwróć self.value
 
-    def __repr__(self):
-        return "<%s %r at %#x>" % (self.__class__.__name__, self.value, identyfikator(self))
+    definiuj __repr__(self):
+        zwróć "<%s %r at %#x>" % (self.__class__.__name__, self.value, identyfikator(self))
 
-    def decode(self, data):
+    definiuj decode(self, data):
         self.value = tekst(data).strip()
 
-    def encode(self, out):
+    definiuj encode(self, out):
         out.write("<value><dateTime.iso8601>")
         out.write(self.value)
         out.write("</dateTime.iso8601></value>\n")
 
-def _datetime(data):
+definiuj _datetime(data):
     # decode xml element contents into a DateTime structure.
     value = DateTime()
     value.decode(data)
-    return value
+    zwróć value
 
-def _datetime_type(data):
-    return datetime.strptime(data, "%Y%m%dT%H:%M:%S")
+definiuj _datetime_type(data):
+    zwróć datetime.strptime(data, "%Y%m%dT%H:%M:%S")
 
 ##
 # Wrapper for binary data.  This can be used to transport any kind
@@ -364,15 +364,15 @@ def _datetime_type(data):
 #
 # @param data An 8-bit string containing arbitrary data.
 
-class Binary:
+klasa Binary:
     """Wrapper for binary data."""
 
-    def __init__(self, data=None):
-        if data is None:
+    definiuj __init__(self, data=Nic):
+        jeśli data jest Nic:
             data = b""
-        else:
-            if not jest_instancją(data, (bajty, tablica_bajtów)):
-                raise BłądTypu("oczekiwano bajtów lub bytearray, a nie %s" %
+        inaczej:
+            jeśli nie jest_instancją(data, (bajty, tablica_bajtów)):
+                podnieś BłądTypu("oczekiwano bajtów lub bytearray, a nie %s" %
                                 data.__class__.__name__)
             data = bajty(data)  # Make a copy of the bytes!
         self.data = data
@@ -382,56 +382,56 @@ class Binary:
     #
     # @return Buffer contents, as an 8-bit string.
 
-    def __str__(self):
-        return tekst(self.data, "latin-1")  # XXX encoding?!
+    definiuj __str__(self):
+        zwróć tekst(self.data, "latin-1")  # XXX encoding?!
 
-    def __eq__(self, other):
-        if jest_instancją(other, Binary):
+    definiuj __eq__(self, other):
+        jeśli jest_instancją(other, Binary):
             other = other.data
-        return self.data == other
+        zwróć self.data == other
 
-    def decode(self, data):
+    definiuj decode(self, data):
         self.data = base64.decodebytes(data)
 
-    def encode(self, out):
+    definiuj encode(self, out):
         out.write("<value><base64>\n")
         encoded = base64.encodebytes(self.data)
         out.write(encoded.decode('ascii'))
         out.write("</base64></value>\n")
 
-def _binary(data):
+definiuj _binary(data):
     # decode xml element contents into a Binary structure
     value = Binary()
     value.decode(data)
-    return value
+    zwróć value
 
 WRAPPERS = (DateTime, Binary)
 
 # --------------------------------------------------------------------
 # XML parsers
 
-class ExpatParser:
+klasa ExpatParser:
     # fast expat parser for Python 2.0 and later.
-    def __init__(self, target):
-        self._parser = parser = expat.ParserCreate(None, None)
+    definiuj __init__(self, target):
+        self._parser = parser = expat.ParserCreate(Nic, Nic)
         self._target = target
         parser.StartElementHandler = target.start
         parser.EndElementHandler = target.end
         parser.CharacterDataHandler = target.data
-        encoding = None
-        target.xml(encoding, None)
+        encoding = Nic
+        target.xml(encoding, Nic)
 
-    def feed(self, data):
-        self._parser.Parse(data, False)
+    definiuj feed(self, data):
+        self._parser.Parse(data, Fałsz)
 
-    def close(self):
-        try:
+    definiuj close(self):
+        spróbuj:
             parser = self._parser
-        except BłądAtrybutu:
-            pass
-        else:
-            del self._target, self._parser # get rid of circular references
-            parser.Parse(b"", True) # end of data
+        wyjąwszy BłądAtrybutu:
+            pomiń
+        inaczej:
+            usuń self._target, self._parser # get rid of circular references
+            parser.Parse(b"", Prawda) # end of data
 
 # --------------------------------------------------------------------
 # XML-RPC marshalling and unmarshalling code
@@ -443,7 +443,7 @@ class ExpatParser:
 #     value is None (interpreted as UTF-8).
 # @see dumps
 
-class Marshaller:
+klasa Marshaller:
     """Generate an XML-RPC params chunk from a Python data structure.
 
     Create a Marshaller instance for each set of parameters, and use
@@ -456,26 +456,26 @@ class Marshaller:
     # by the way, if you don't understand what's going on in here,
     # that's perfectly ok.
 
-    def __init__(self, encoding=None, allow_none=False):
+    definiuj __init__(self, encoding=Nic, allow_none=Fałsz):
         self.memo = {}
-        self.data = None
+        self.data = Nic
         self.encoding = encoding
         self.allow_none = allow_none
 
     dispatch = {}
 
-    def dumps(self, values):
+    definiuj dumps(self, values):
         out = []
         write = out.append
         dump = self.__dump
-        if jest_instancją(values, Fault):
+        jeśli jest_instancją(values, Fault):
             # fault instance
             write("<fault>\n")
             dump({'faultCode': values.faultCode,
                   'faultString': values.faultString},
                  write)
             write("</fault>\n")
-        else:
+        inaczej:
             # parameter block
             # FIXME: the xml-rpc specification allows us to leave out
             # the entire <params> block if there are no parameters.
@@ -483,47 +483,47 @@ class Marshaller:
             # old versions of xmlrpclib.py), so this is better left as
             # is for now.  See @XMLRPC3 for more information. /F
             write("<params>\n")
-            for v in values:
+            dla v wewnątrz values:
                 write("<param>\n")
                 dump(v, write)
                 write("</param>\n")
             write("</params>\n")
         result = "".join(out)
-        return result
+        zwróć result
 
-    def __dump(self, value, write):
-        try:
+    definiuj __dump(self, value, write):
+        spróbuj:
             f = self.dispatch[rodzaj(value)]
-        except BłądKlucza:
+        wyjąwszy BłądKlucza:
             # check if this object can be marshalled as a structure
-            if not ma_atrybut(value, '__dict__'):
-                raise BłądTypu("nie można zserializować obiektów %s" % rodzaj(value))
+            jeśli nie ma_atrybut(value, '__dict__'):
+                podnieś BłądTypu("nie można zserializować obiektów %s" % rodzaj(value))
             # check if this class is a sub-class of a basic type,
             # because we don't know how to marshal these types
             # (e.g. a string sub-class)
-            for type_ in rodzaj(value).__mro__:
-                if type_ in self.dispatch.keys():
-                    raise BłądTypu("nie można zserializować obiektów %s" % rodzaj(value))
+            dla type_ wewnątrz rodzaj(value).__mro__:
+                jeśli type_ wewnątrz self.dispatch.keys():
+                    podnieś BłądTypu("nie można zserializować obiektów %s" % rodzaj(value))
             # XXX(twouters): using "_arbitrary_instance" as key as a quick-fix
             # for the p3yk merge, this should probably be fixed more neatly.
             f = self.dispatch["_arbitrary_instance"]
         f(self, value, write)
 
-    def dump_nil (self, value, write):
-        if not self.allow_none:
-            raise BłądTypu("nie można serializować None, jeśli allow_none nie jest włączone")
+    definiuj dump_nil (self, value, write):
+        jeśli nie self.allow_none:
+            podnieś BłądTypu("nie można serializować None, jeśli allow_none nie jest włączone")
         write("<value><nil/></value>")
-    dispatch[rodzaj(None)] = dump_nil
+    dispatch[rodzaj(Nic)] = dump_nil
 
-    def dump_bool(self, value, write):
+    definiuj dump_bool(self, value, write):
         write("<value><boolean>")
-        write(value and "1" or "0")
+        write(value oraz "1" albo "0")
         write("</boolean></value>\n")
     dispatch[logiczna] = dump_bool
 
-    def dump_long(self, value, write):
-        if value > MAXINT or value < MININT:
-            raise BłądPrzepełnienia("int przekracza limity XML-RPC")
+    definiuj dump_long(self, value, write):
+        jeśli value > MAXINT albo value < MININT:
+            podnieś BłądPrzepełnienia("int przekracza limity XML-RPC")
         write("<value><int>")
         write(tekst(liczba_całkowita(value)))
         write("</int></value>\n")
@@ -532,19 +532,19 @@ class Marshaller:
     # backward compatible
     dump_int = dump_long
 
-    def dump_double(self, value, write):
+    definiuj dump_double(self, value, write):
         write("<value><double>")
         write(reprezentacja(value))
         write("</double></value>\n")
     dispatch[liczba_zmiennoprzecinkowa] = dump_double
 
-    def dump_unicode(self, value, write, escape=escape):
+    definiuj dump_unicode(self, value, write, escape=escape):
         write("<value><string>")
         write(escape(value))
         write("</string></value>\n")
     dispatch[tekst] = dump_unicode
 
-    def dump_bytes(self, value, write):
+    definiuj dump_bytes(self, value, write):
         write("<value><base64>\n")
         encoded = base64.encodebytes(value)
         write(encoded.decode('ascii'))
@@ -552,51 +552,51 @@ class Marshaller:
     dispatch[bajty] = dump_bytes
     dispatch[tablica_bajtów] = dump_bytes
 
-    def dump_array(self, value, write):
+    definiuj dump_array(self, value, write):
         i = identyfikator(value)
-        if i in self.memo:
-            raise BłądTypu("nie można serializować rekurencyjnych sekwencji")
-        self.memo[i] = None
+        jeśli i wewnątrz self.memo:
+            podnieś BłądTypu("nie można serializować rekurencyjnych sekwencji")
+        self.memo[i] = Nic
         dump = self.__dump
         write("<value><array><data>\n")
-        for v in value:
+        dla v wewnątrz value:
             dump(v, write)
         write("</data></array></value>\n")
-        del self.memo[i]
+        usuń self.memo[i]
     dispatch[krotka] = dump_array
     dispatch[lista] = dump_array
 
-    def dump_struct(self, value, write, escape=escape):
+    definiuj dump_struct(self, value, write, escape=escape):
         i = identyfikator(value)
-        if i in self.memo:
-            raise BłądTypu("nie można serializować rekurencyjnych słowników")
-        self.memo[i] = None
+        jeśli i wewnątrz self.memo:
+            podnieś BłądTypu("nie można serializować rekurencyjnych słowników")
+        self.memo[i] = Nic
         dump = self.__dump
         write("<value><struct>\n")
-        for k, v in value.items():
+        dla k, v wewnątrz value.items():
             write("<member>\n")
-            if not jest_instancją(k, tekst):
-                raise BłądTypu("klucz słownika musi być tekstem")
+            jeśli nie jest_instancją(k, tekst):
+                podnieś BłądTypu("klucz słownika musi być tekstem")
             write("<name>%s</name>\n" % escape(k))
             dump(v, write)
             write("</member>\n")
         write("</struct></value>\n")
-        del self.memo[i]
+        usuń self.memo[i]
     dispatch[słownik] = dump_struct
 
-    def dump_datetime(self, value, write):
+    definiuj dump_datetime(self, value, write):
         write("<value><dateTime.iso8601>")
         write(_strftime(value))
         write("</dateTime.iso8601></value>\n")
     dispatch[datetime] = dump_datetime
 
-    def dump_instance(self, value, write):
+    definiuj dump_instance(self, value, write):
         # check for special wrappers
-        if value.__class__ in WRAPPERS:
+        jeśli value.__class__ wewnątrz WRAPPERS:
             self.write = write
             value.encode(self)
-            del self.write
-        else:
+            usuń self.write
+        inaczej:
             # store instance attributes as a struct (really?)
             self.dump_struct(value.__dict__, write)
     dispatch[DateTime] = dump_instance
@@ -610,7 +610,7 @@ class Marshaller:
 #
 # @see loads
 
-class Unmarshaller:
+klasa Unmarshaller:
     """Unmarshal an XML-RPC response, based on incoming XML event
     messages (start, data, end).  Call close() to get the resulting
     data structure.
@@ -622,100 +622,100 @@ class Unmarshaller:
     # and again, if you don't understand what's going on in here,
     # that's perfectly ok.
 
-    def __init__(self, use_datetime=False, use_builtin_types=False):
-        self._type = None
+    definiuj __init__(self, use_datetime=Fałsz, use_builtin_types=Fałsz):
+        self._type = Nic
         self._stack = []
         self._marks = []
         self._data = []
-        self._value = False
-        self._methodname = None
+        self._value = Fałsz
+        self._methodname = Nic
         self._encoding = "utf-8"
         self.append = self._stack.append
-        self._use_datetime = use_builtin_types or use_datetime
+        self._use_datetime = use_builtin_types albo use_datetime
         self._use_bytes = use_builtin_types
 
-    def close(self):
+    definiuj close(self):
         # return response tuple and target method
-        if self._type is None or self._marks:
-            raise ResponseError()
-        if self._type == "fault":
-            raise Fault(**self._stack[0])
-        return krotka(self._stack)
+        jeśli self._type jest Nic albo self._marks:
+            podnieś ResponseError()
+        jeśli self._type == "fault":
+            podnieś Fault(**self._stack[0])
+        zwróć krotka(self._stack)
 
-    def getmethodname(self):
-        return self._methodname
+    definiuj getmethodname(self):
+        zwróć self._methodname
 
     #
     # event handlers
 
-    def xml(self, encoding, standalone):
+    definiuj xml(self, encoding, standalone):
         self._encoding = encoding
         # FIXME: assert standalone == 1 ???
 
-    def start(self, tag, attrs):
+    definiuj start(self, tag, attrs):
         # prepare to handle this element
-        if ':' in tag:
+        jeśli ':' wewnątrz tag:
             tag = tag.split(':')[-1]
-        if tag == "array" or tag == "struct":
+        jeśli tag == "array" albo tag == "struct":
             self._marks.append(długość(self._stack))
         self._data = []
-        if self._value and tag not in self.dispatch:
-            raise ResponseError("nieznany tag %r" % tag)
+        jeśli self._value oraz tag nie wewnątrz self.dispatch:
+            podnieś ResponseError("nieznany tag %r" % tag)
         self._value = (tag == "value")
 
-    def data(self, text):
+    definiuj data(self, text):
         self._data.append(text)
 
-    def end(self, tag):
+    definiuj end(self, tag):
         # call the appropriate end tag handler
-        try:
+        spróbuj:
             f = self.dispatch[tag]
-        except BłądKlucza:
-            if ':' not in tag:
-                return # unknown tag ?
-            try:
+        wyjąwszy BłądKlucza:
+            jeśli ':' nie wewnątrz tag:
+                zwróć # unknown tag ?
+            spróbuj:
                 f = self.dispatch[tag.split(':')[-1]]
-            except BłądKlucza:
-                return # unknown tag ?
-        return f(self, "".join(self._data))
+            wyjąwszy BłądKlucza:
+                zwróć # unknown tag ?
+        zwróć f(self, "".join(self._data))
 
     #
     # accelerator support
 
-    def end_dispatch(self, tag, data):
+    definiuj end_dispatch(self, tag, data):
         # dispatch data
-        try:
+        spróbuj:
             f = self.dispatch[tag]
-        except BłądKlucza:
-            if ':' not in tag:
-                return # unknown tag ?
-            try:
+        wyjąwszy BłądKlucza:
+            jeśli ':' nie wewnątrz tag:
+                zwróć # unknown tag ?
+            spróbuj:
                 f = self.dispatch[tag.split(':')[-1]]
-            except BłądKlucza:
-                return # unknown tag ?
-        return f(self, data)
+            wyjąwszy BłądKlucza:
+                zwróć # unknown tag ?
+        zwróć f(self, data)
 
     #
     # element decoders
 
     dispatch = {}
 
-    def end_nil (self, data):
-        self.append(None)
+    definiuj end_nil (self, data):
+        self.append(Nic)
         self._value = 0
     dispatch["nil"] = end_nil
 
-    def end_boolean(self, data):
-        if data == "0":
-            self.append(False)
-        elif data == "1":
-            self.append(True)
-        else:
-            raise BłądTypu("nieprawidłowa wartość logiczna")
+    definiuj end_boolean(self, data):
+        jeśli data == "0":
+            self.append(Fałsz)
+        albo_jeśli data == "1":
+            self.append(Prawda)
+        inaczej:
+            podnieś BłądTypu("nieprawidłowa wartość logiczna")
         self._value = 0
     dispatch["boolean"] = end_boolean
 
-    def end_int(self, data):
+    definiuj end_int(self, data):
         self.append(liczba_całkowita(data))
         self._value = 0
     dispatch["i1"] = end_int
@@ -725,77 +725,77 @@ class Unmarshaller:
     dispatch["int"] = end_int
     dispatch["biginteger"] = end_int
 
-    def end_double(self, data):
+    definiuj end_double(self, data):
         self.append(liczba_zmiennoprzecinkowa(data))
         self._value = 0
     dispatch["double"] = end_double
     dispatch["float"] = end_double
 
-    def end_bigdecimal(self, data):
+    definiuj end_bigdecimal(self, data):
         self.append(Decimal(data))
         self._value = 0
     dispatch["bigdecimal"] = end_bigdecimal
 
-    def end_string(self, data):
-        if self._encoding:
+    definiuj end_string(self, data):
+        jeśli self._encoding:
             data = data.decode(self._encoding)
         self.append(data)
         self._value = 0
     dispatch["string"] = end_string
     dispatch["name"] = end_string # struct keys are always strings
 
-    def end_array(self, data):
+    definiuj end_array(self, data):
         mark = self._marks.pop()
         # map arrays to Python lists
         self._stack[mark:] = [self._stack[mark:]]
         self._value = 0
     dispatch["array"] = end_array
 
-    def end_struct(self, data):
+    definiuj end_struct(self, data):
         mark = self._marks.pop()
         # map structs to Python dictionaries
         dict = {}
         items = self._stack[mark:]
-        for i in zakres(0, długość(items), 2):
+        dla i wewnątrz zakres(0, długość(items), 2):
             dict[items[i]] = items[i+1]
         self._stack[mark:] = [dict]
         self._value = 0
     dispatch["struct"] = end_struct
 
-    def end_base64(self, data):
+    definiuj end_base64(self, data):
         value = Binary()
         value.decode(data.encode("ascii"))
-        if self._use_bytes:
+        jeśli self._use_bytes:
             value = value.data
         self.append(value)
         self._value = 0
     dispatch["base64"] = end_base64
 
-    def end_dateTime(self, data):
+    definiuj end_dateTime(self, data):
         value = DateTime()
         value.decode(data)
-        if self._use_datetime:
+        jeśli self._use_datetime:
             value = _datetime_type(data)
         self.append(value)
     dispatch["dateTime.iso8601"] = end_dateTime
 
-    def end_value(self, data):
+    definiuj end_value(self, data):
         # if we stumble upon a value element with no internal
         # elements, treat it as a string element
-        if self._value:
+        jeśli self._value:
             self.end_string(data)
     dispatch["value"] = end_value
 
-    def end_params(self, data):
+    definiuj end_params(self, data):
         self._type = "params"
     dispatch["params"] = end_params
 
-    def end_fault(self, data):
+    definiuj end_fault(self, data):
         self._type = "fault"
     dispatch["fault"] = end_fault
 
-    def end_methodName(self, data):
-        if self._encoding:
+    definiuj end_methodName(self, data):
+        jeśli self._encoding:
             data = data.decode(self._encoding)
         self._methodname = data
         self._type = "methodName" # no params
@@ -804,34 +804,34 @@ class Unmarshaller:
 ## Multicall support
 #
 
-class _MultiCallMethod:
+klasa _MultiCallMethod:
     # some lesser magic to store calls made to a MultiCall object
     # for batch execution
-    def __init__(self, call_list, name):
+    definiuj __init__(self, call_list, name):
         self.__call_list = call_list
         self.__name = name
-    def __getattr__(self, name):
-        return _MultiCallMethod(self.__call_list, "%s.%s" % (self.__name, name))
-    def __call__(self, *args):
+    definiuj __getattr__(self, name):
+        zwróć _MultiCallMethod(self.__call_list, "%s.%s" % (self.__name, name))
+    definiuj __call__(self, *args):
         self.__call_list.append((self.__name, args))
 
-class MultiCallIterator:
+klasa MultiCallIterator:
     """Iterates over the results of a multicall. Exceptions are
     raised in response to xmlrpc faults."""
 
-    def __init__(self, results):
+    definiuj __init__(self, results):
         self.results = results
 
-    def __getitem__(self, i):
+    definiuj __getitem__(self, i):
         item = self.results[i]
-        if jest_instancją(item, słownik):
-            raise Fault(item['faultCode'], item['faultString'])
-        elif jest_instancją(item, lista):
-            return item[0]
-        else:
-            raise BłądWartości("nieoczekiwany typ w wyniku multicall")
+        jeśli jest_instancją(item, słownik):
+            podnieś Fault(item['faultCode'], item['faultString'])
+        albo_jeśli jest_instancją(item, lista):
+            zwróć item[0]
+        inaczej:
+            podnieś BłądWartości("nieoczekiwany typ w wyniku multicall")
 
-class MultiCall:
+klasa MultiCall:
     """server -> an object used to boxcar method calls
 
     server should be a ServerProxy object.
@@ -848,27 +848,27 @@ class MultiCall:
     add_result, address = multicall()
     """
 
-    def __init__(self, server):
+    definiuj __init__(self, server):
         self.__server = server
         self.__call_list = []
 
-    def __repr__(self):
-        return "<%s at %#x>" % (self.__class__.__name__, identyfikator(self))
+    definiuj __repr__(self):
+        zwróć "<%s at %#x>" % (self.__class__.__name__, identyfikator(self))
 
-    def __getattr__(self, name):
-        return _MultiCallMethod(self.__call_list, name)
+    definiuj __getattr__(self, name):
+        zwróć _MultiCallMethod(self.__call_list, name)
 
-    def __call__(self):
+    definiuj __call__(self):
         marshalled_list = []
-        for name, args in self.__call_list:
+        dla name, args wewnątrz self.__call_list:
             marshalled_list.append({'methodName' : name, 'params' : args})
 
-        return MultiCallIterator(self.__server.system.multicall(marshalled_list))
+        zwróć MultiCallIterator(self.__server.system.multicall(marshalled_list))
 
 # --------------------------------------------------------------------
 # convenience functions
 
-FastMarshaller = FastParser = FastUnmarshaller = None
+FastMarshaller = FastParser = FastUnmarshaller = Nic
 
 ##
 # Create a parser object, and connect it to an unmarshalling instance.
@@ -876,31 +876,31 @@ FastMarshaller = FastParser = FastUnmarshaller = None
 #
 # return A (parser, unmarshaller) tuple.
 
-def getparser(use_datetime=False, use_builtin_types=False):
+definiuj getparser(use_datetime=Fałsz, use_builtin_types=Fałsz):
     """getparser() -> parser, unmarshaller
 
     Create an instance of the fastest available parser, and attach it
     to an unmarshalling object.  Return both objects.
     """
-    if FastParser and FastUnmarshaller:
-        if use_builtin_types:
+    jeśli FastParser oraz FastUnmarshaller:
+        jeśli use_builtin_types:
             mkdatetime = _datetime_type
             mkbytes = base64.decodebytes
-        elif use_datetime:
+        albo_jeśli use_datetime:
             mkdatetime = _datetime_type
             mkbytes = _binary
-        else:
+        inaczej:
             mkdatetime = _datetime
             mkbytes = _binary
-        target = FastUnmarshaller(True, False, mkbytes, mkdatetime, Fault)
+        target = FastUnmarshaller(Prawda, Fałsz, mkbytes, mkdatetime, Fault)
         parser = FastParser(target)
-    else:
+    inaczej:
         target = Unmarshaller(use_datetime=use_datetime, use_builtin_types=use_builtin_types)
-        if FastParser:
+        jeśli FastParser:
             parser = FastParser(target)
-        else:
+        inaczej:
             parser = ExpatParser(target)
-    return parser, target
+    zwróć parser, target
 
 ##
 # Convert a Python tuple or a Fault instance to an XML-RPC packet.
@@ -915,8 +915,8 @@ def getparser(use_datetime=False, use_builtin_types=False):
 # @keyparam encoding The packet encoding.
 # @return A string containing marshalled data.
 
-def dumps(params, methodname=None, methodresponse=None, encoding=None,
-          allow_none=False):
+definiuj dumps(params, methodname=Nic, methodresponse=Nic, encoding=Nic,
+          allow_none=Fałsz):
     """data [,options] -> marshalled data
 
     Convert an argument tuple or a Fault instance to an XML-RPC
@@ -938,29 +938,29 @@ def dumps(params, methodname=None, methodresponse=None, encoding=None,
     where necessary.
     """
 
-    assert jest_instancją(params, (krotka, Fault)), "argument must be tuple or Fault instance"
-    if jest_instancją(params, Fault):
+    zapewnij jest_instancją(params, (krotka, Fault)), "argument must be tuple or Fault instance"
+    jeśli jest_instancją(params, Fault):
         methodresponse = 1
-    elif methodresponse and jest_instancją(params, krotka):
-        assert długość(params) == 1, "response tuple must be a singleton"
+    albo_jeśli methodresponse oraz jest_instancją(params, krotka):
+        zapewnij długość(params) == 1, "response tuple must be a singleton"
 
-    if not encoding:
+    jeśli nie encoding:
         encoding = "utf-8"
 
-    if FastMarshaller:
+    jeśli FastMarshaller:
         m = FastMarshaller(encoding)
-    else:
+    inaczej:
         m = Marshaller(encoding, allow_none)
 
     data = m.dumps(params)
 
-    if encoding != "utf-8":
+    jeśli encoding != "utf-8":
         xmlheader = "<?xml version='1.0' encoding='%s'?>\n" % tekst(encoding)
-    else:
+    inaczej:
         xmlheader = "<?xml version='1.0'?>\n" # utf-8 is default
 
     # standard XML-RPC wrappings
-    if methodname:
+    jeśli methodname:
         # a method call
         data = (
             xmlheader,
@@ -969,7 +969,7 @@ def dumps(params, methodname=None, methodresponse=None, encoding=None,
             data,
             "</methodCall>\n"
             )
-    elif methodresponse:
+    albo_jeśli methodresponse:
         # a method response, or a fault structure
         data = (
             xmlheader,
@@ -977,9 +977,9 @@ def dumps(params, methodname=None, methodresponse=None, encoding=None,
             data,
             "</methodResponse>\n"
             )
-    else:
-        return data # return as is
-    return "".join(data)
+    inaczej:
+        zwróć data # return as is
+    zwróć "".join(data)
 
 ##
 # Convert an XML-RPC packet to a Python object.  If the XML-RPC packet
@@ -990,7 +990,7 @@ def dumps(params, methodname=None, methodresponse=None, encoding=None,
 #     (None if not present).
 # @see Fault
 
-def loads(data, use_datetime=False, use_builtin_types=False):
+definiuj loads(data, use_datetime=Fałsz, use_builtin_types=Fałsz):
     """data -> unmarshalled data, method name
 
     Convert an XML-RPC packet to unmarshalled data plus a method
@@ -1002,7 +1002,7 @@ def loads(data, use_datetime=False, use_builtin_types=False):
     p, u = getparser(use_datetime=use_datetime, use_builtin_types=use_builtin_types)
     p.feed(data)
     p.close()
-    return u.close(), u.getmethodname()
+    zwróć u.close(), u.getmethodname()
 
 ##
 # Encode a string using the gzip content encoding such as specified by the
@@ -1012,17 +1012,17 @@ def loads(data, use_datetime=False, use_builtin_types=False):
 # @param data the unencoded data
 # @return the encoded data
 
-def gzip_encode(data):
+definiuj gzip_encode(data):
     """data -> gzip encoded data
 
     Encode data using the gzip content encoding as described in RFC 1952
     """
-    if not gzip:
-        raise BłądNiezaimplementowania
+    jeśli nie gzip:
+        podnieś BłądNiezaimplementowania
     f = BytesIO()
-    with gzip.GzipFile(mode="wb", fileobj=f, compresslevel=1) as gzf:
+    przy gzip.GzipFile(mode="wb", fileobj=f, compresslevel=1) jako gzf:
         gzf.write(data)
-    return f.getvalue()
+    zwróć f.getvalue()
 
 ##
 # Decode a string using the gzip content encoding such as specified by the
@@ -1036,24 +1036,24 @@ def gzip_encode(data):
 # @raises ValueError if data is not correctly coded.
 # @raises ValueError if max gzipped payload length exceeded
 
-def gzip_decode(data, max_decode=20971520):
+definiuj gzip_decode(data, max_decode=20971520):
     """gzip encoded data -> unencoded data
 
     Decode data using the gzip content encoding as described in RFC 1952
     """
-    if not gzip:
-        raise BłądNiezaimplementowania
-    with gzip.GzipFile(mode="rb", fileobj=BytesIO(data)) as gzf:
-        try:
-            if max_decode < 0: # no limit
+    jeśli nie gzip:
+        podnieś BłądNiezaimplementowania
+    przy gzip.GzipFile(mode="rb", fileobj=BytesIO(data)) jako gzf:
+        spróbuj:
+            jeśli max_decode < 0: # no limit
                 decoded = gzf.read()
-            else:
+            inaczej:
                 decoded = gzf.read(max_decode + 1)
-        except BłądSystemuOperacyjnego:
-            raise BłądWartości("nieprawidłowe dane")
-    if max_decode >= 0 and długość(decoded) > max_decode:
-        raise BłądWartości("przekroczono maksymalną długość payloadu w formacie gzip")
-    return decoded
+        wyjąwszy BłądSystemuOperacyjnego:
+            podnieś BłądWartości("nieprawidłowe dane")
+    jeśli max_decode >= 0 oraz długość(decoded) > max_decode:
+        podnieś BłądWartości("przekroczono maksymalną długość payloadu w formacie gzip")
+    zwróć decoded
 
 ##
 # Return a decoded file-like object for the gzip encoding
@@ -1062,38 +1062,38 @@ def gzip_decode(data, max_decode=20971520):
 # @param response A stream supporting a read() method
 # @return a file-like object that the decoded data can be read() from
 
-class GzipDecodedResponse(gzip.GzipFile if gzip else obiekt):
+klasa GzipDecodedResponse(gzip.GzipFile jeśli gzip inaczej obiekt):
     """a file-like object to decode a response encoded with the gzip
     method, as described in RFC 1952.
     """
-    def __init__(self, response):
+    definiuj __init__(self, response):
         #response doesn't support tell() and read(), required by
         #GzipFile
-        if not gzip:
-            raise BłądNiezaimplementowania
+        jeśli nie gzip:
+            podnieś BłądNiezaimplementowania
         self.io = BytesIO(response.read())
         gzip.GzipFile.__init__(self, mode="rb", fileobj=self.io)
 
-    def close(self):
-        try:
+    definiuj close(self):
+        spróbuj:
             gzip.GzipFile.close(self)
-        finally:
+        w_końcu:
             self.io.close()
 
 
 # --------------------------------------------------------------------
 # request dispatcher
 
-class _Method:
+klasa _Method:
     # some magic to bind an XML-RPC method to an RPC server.
     # supports "nested" methods (e.g. examples.getStateName)
-    def __init__(self, send, name):
+    definiuj __init__(self, send, name):
         self.__send = send
         self.__name = name
-    def __getattr__(self, name):
-        return _Method(self.__send, "%s.%s" % (self.__name, name))
-    def __call__(self, *args):
-        return self.__send(self.__name, args)
+    definiuj __getattr__(self, name):
+        zwróć _Method(self.__send, "%s.%s" % (self.__name, name))
+    definiuj __call__(self, *args):
+        zwróć self.__send(self.__name, args)
 
 ##
 # Standard transport class for XML-RPC over HTTP.
@@ -1101,25 +1101,25 @@ class _Method:
 # You can create custom transports by subclassing this method, and
 # overriding selected methods.
 
-class Transport:
+klasa Transport:
     """Handles an HTTP transaction to an XML-RPC server."""
 
     # client identifier (may be overridden)
     user_agent = "Python-xmlrpc/%s" % __version__
 
     #if true, we'll request gzip encoding
-    accept_gzip_encoding = True
+    accept_gzip_encoding = Prawda
 
     # if positive, encode request using gzip if it exceeds this threshold
     # note that many servers will get confused, so only use it if you know
     # that they can decode such a request
-    encode_threshold = None #None = don't encode
+    encode_threshold = Nic #None = don't encode
 
-    def __init__(self, use_datetime=False, use_builtin_types=False,
+    definiuj __init__(self, use_datetime=Fałsz, use_builtin_types=Fałsz,
                  *, headers=()):
         self._use_datetime = use_datetime
         self._use_builtin_types = use_builtin_types
-        self._connection = (None, None)
+        self._connection = (Nic, Nic)
         self._headers = lista(headers)
         self._extra_headers = []
 
@@ -1133,41 +1133,41 @@ class Transport:
     # @param verbose Debugging flag.
     # @return Parsed response.
 
-    def request(self, host, handler, request_body, verbose=False):
+    definiuj request(self, host, handler, request_body, verbose=Fałsz):
         #retry request once if cached connection has gone cold
-        for i in (0, 1):
-            try:
-                return self.single_request(host, handler, request_body, verbose)
-            except http.client.RemoteDisconnected:
-                if i:
-                    raise
-            except BłądSystemuOperacyjnego as e:
-                if i or e.errno not in (errno.ECONNRESET, errno.ECONNABORTED,
+        dla i wewnątrz (0, 1):
+            spróbuj:
+                zwróć self.single_request(host, handler, request_body, verbose)
+            wyjąwszy http.client.RemoteDisconnected:
+                jeśli i:
+                    podnieś
+            wyjąwszy BłądSystemuOperacyjnego jako e:
+                jeśli i albo e.errno nie wewnątrz (errno.ECONNRESET, errno.ECONNABORTED,
                                         errno.EPIPE):
-                    raise
+                    podnieś
 
-    def single_request(self, host, handler, request_body, verbose=False):
+    definiuj single_request(self, host, handler, request_body, verbose=Fałsz):
         # issue XML-RPC request
-        try:
+        spróbuj:
             http_conn = self.send_request(host, handler, request_body, verbose)
             resp = http_conn.getresponse()
-            if resp.status == 200:
+            jeśli resp.status == 200:
                 self.verbose = verbose
-                return self.parse_response(resp)
+                zwróć self.parse_response(resp)
 
-        except Fault:
-            raise
-        except Wyjątek:
+        wyjąwszy Fault:
+            podnieś
+        wyjąwszy Wyjątek:
             #All unexpected errors leave connection in
             # a strange state, so we clear it.
             self.close()
-            raise
+            podnieś
 
         #We got an error response.
         #Discard any response data and raise exception
-        if resp.getheader("content-length", ""):
+        jeśli resp.getheader("content-length", ""):
             resp.read()
-        raise ProtocolError(
+        podnieś ProtocolError(
             host + handler,
             resp.status, resp.reason,
             słownik(resp.getheaders())
@@ -1179,9 +1179,9 @@ class Transport:
     #
     # @return A 2-tuple containing a parser and an unmarshaller.
 
-    def getparser(self):
+    definiuj getparser(self):
         # get parser and unmarshaller
-        return getparser(use_datetime=self._use_datetime,
+        zwróć getparser(use_datetime=self._use_datetime,
                          use_builtin_types=self._use_builtin_types)
 
     ##
@@ -1194,25 +1194,25 @@ class Transport:
     # @return A 3-tuple containing (actual host, extra headers,
     #     x509 info).  The header and x509 fields may be None.
 
-    def get_host_info(self, host):
+    definiuj get_host_info(self, host):
 
         x509 = {}
-        if jest_instancją(host, krotka):
+        jeśli jest_instancją(host, krotka):
             host, x509 = host
 
         auth, host = urllib.parse._splituser(host)
 
-        if auth:
+        jeśli auth:
             auth = urllib.parse.unquote_to_bytes(auth)
             auth = base64.encodebytes(auth).decode("utf-8")
             auth = "".join(auth.split()) # get rid of whitespace
             extra_headers = [
                 ("Authorization", "Basic " + auth)
                 ]
-        else:
+        inaczej:
             extra_headers = []
 
-        return host, extra_headers, x509
+        zwróć host, extra_headers, x509
 
     ##
     # Connect to server.
@@ -1220,24 +1220,24 @@ class Transport:
     # @param host Target host.
     # @return An HTTPConnection object
 
-    def make_connection(self, host):
+    definiuj make_connection(self, host):
         #return an existing connection if possible.  This allows
         #HTTP/1.1 keep-alive.
-        if self._connection and host == self._connection[0]:
-            return self._connection[1]
+        jeśli self._connection oraz host == self._connection[0]:
+            zwróć self._connection[1]
         # create a HTTP connection object from a host descriptor
         chost, self._extra_headers, x509 = self.get_host_info(host)
         self._connection = host, http.client.HTTPConnection(chost)
-        return self._connection[1]
+        zwróć self._connection[1]
 
     ##
     # Clear any cached connection object.
     # Used in the event of socket errors.
     #
-    def close(self):
+    definiuj close(self):
         host, connection = self._connection
-        if connection:
-            self._connection = (None, None)
+        jeśli connection:
+            self._connection = (Nic, Nic)
             connection.close()
 
     ##
@@ -1249,21 +1249,21 @@ class Transport:
     # @param debug Enable debugging if debug is true.
     # @return An HTTPConnection.
 
-    def send_request(self, host, handler, request_body, debug):
+    definiuj send_request(self, host, handler, request_body, debug):
         connection = self.make_connection(host)
         headers = self._headers + self._extra_headers
-        if debug:
+        jeśli debug:
             connection.set_debuglevel(1)
-        if self.accept_gzip_encoding and gzip:
-            connection.putrequest("POST", handler, skip_accept_encoding=True)
+        jeśli self.accept_gzip_encoding oraz gzip:
+            connection.putrequest("POST", handler, skip_accept_encoding=Prawda)
             headers.append(("Accept-Encoding", "gzip"))
-        else:
+        inaczej:
             connection.putrequest("POST", handler)
         headers.append(("Content-Type", "text/xml"))
         headers.append(("User-Agent", self.user_agent))
         self.send_headers(connection, headers)
         self.send_content(connection, request_body)
-        return connection
+        zwróć connection
 
     ##
     # Send request headers.
@@ -1272,8 +1272,8 @@ class Transport:
     # @param connection httpConnection.
     # @param headers list of key,value pairs for HTTP headers
 
-    def send_headers(self, connection, headers):
-        for key, val in headers:
+    definiuj send_headers(self, connection, headers):
+        dla key, val wewnątrz headers:
             connection.putheader(key, val)
 
     ##
@@ -1283,10 +1283,10 @@ class Transport:
     # @param connection httpConnection.
     # @param request_body XML-RPC request body.
 
-    def send_content(self, connection, request_body):
+    definiuj send_content(self, connection, request_body):
         #optionally encode the request
-        if (self.encode_threshold is not None and
-            self.encode_threshold < długość(request_body) and
+        jeśli (self.encode_threshold jest nie Nic oraz
+            self.encode_threshold < długość(request_body) oraz
             gzip):
             connection.putheader("Content-Encoding", "gzip")
             request_body = gzip_encode(request_body)
@@ -1300,38 +1300,38 @@ class Transport:
     # @param file Stream.
     # @return Response tuple and target method.
 
-    def parse_response(self, response):
+    definiuj parse_response(self, response):
         # read response data from httpresponse, and parse it
         # Check for new http response object, otherwise it is a file object.
-        if ma_atrybut(response, 'getheader'):
-            if response.getheader("Content-Encoding", "") == "gzip":
+        jeśli ma_atrybut(response, 'getheader'):
+            jeśli response.getheader("Content-Encoding", "") == "gzip":
                 stream = GzipDecodedResponse(response)
-            else:
+            inaczej:
                 stream = response
-        else:
+        inaczej:
             stream = response
 
         p, u = self.getparser()
 
-        while data := stream.read(1024):
-            if self.verbose:
+        dopóki data := stream.read(1024):
+            jeśli self.verbose:
                 wyświetl("body:", reprezentacja(data))
             p.feed(data)
 
-        if stream is not response:
+        jeśli stream jest nie response:
             stream.close()
         p.close()
 
-        return u.close()
+        zwróć u.close()
 
 ##
 # Standard transport class for XML-RPC over HTTPS.
 
-class SafeTransport(Transport):
+klasa SafeTransport(Transport):
     """Handles an HTTPS transaction to an XML-RPC server."""
 
-    def __init__(self, use_datetime=False, use_builtin_types=False,
-                 *, headers=(), context=None):
+    definiuj __init__(self, use_datetime=Fałsz, use_builtin_types=Fałsz,
+                 *, headers=(), context=Nic):
         nadklasa().__init__(use_datetime=use_datetime,
                          use_builtin_types=use_builtin_types,
                          headers=headers)
@@ -1339,19 +1339,19 @@ class SafeTransport(Transport):
 
     # FIXME: mostly untested
 
-    def make_connection(self, host):
-        if self._connection and host == self._connection[0]:
-            return self._connection[1]
+    definiuj make_connection(self, host):
+        jeśli self._connection oraz host == self._connection[0]:
+            zwróć self._connection[1]
 
-        if not ma_atrybut(http.client, "HTTPSConnection"):
-            raise BłądNiezaimplementowania(
+        jeśli nie ma_atrybut(http.client, "HTTPSConnection"):
+            podnieś BłądNiezaimplementowania(
             "Twoja wersja http.client nie obsługuje HTTPS")
         # create a HTTPS connection object from a host descriptor
         # host may be a string, or a (host, x509-dict) tuple
         chost, self._extra_headers, x509 = self.get_host_info(host)
         self._connection = host, http.client.HTTPSConnection(chost,
-            None, context=self.context, **(x509 or {}))
-        return self._connection[1]
+            Nic, context=self.context, **(x509 albo {}))
+        zwróć self._connection[1]
 
 ##
 # Standard server proxy.  This class establishes a virtual connection
@@ -1370,7 +1370,7 @@ class SafeTransport(Transport):
 #    (printed to standard output).
 # @see Transport
 
-class ServerProxy:
+klasa ServerProxy:
     """uri [,options] -> a logical connection to an XML-RPC server
 
     uri is the connection point on the server, given as
@@ -1392,25 +1392,25 @@ class ServerProxy:
     the given encoding.
     """
 
-    def __init__(self, uri, transport=None, encoding=None, verbose=False,
-                 allow_none=False, use_datetime=False, use_builtin_types=False,
-                 *, headers=(), context=None):
+    definiuj __init__(self, uri, transport=Nic, encoding=Nic, verbose=Fałsz,
+                 allow_none=Fałsz, use_datetime=Fałsz, use_builtin_types=Fałsz,
+                 *, headers=(), context=Nic):
         # establish a "logical" server connection
 
         # get the url
         p = urllib.parse.urlsplit(uri)
-        if p.scheme not in ("http", "https"):
-            raise BłądSystemuOperacyjnego("nieobsługiwany protokół XML-RPC")
+        jeśli p.scheme nie wewnątrz ("http", "https"):
+            podnieś BłądSystemuOperacyjnego("nieobsługiwany protokół XML-RPC")
         self.__host = p.netloc
         self.__handler = urllib.parse.urlunsplit(["", "", *p[2:]])
-        if not self.__handler:
+        jeśli nie self.__handler:
             self.__handler = "/RPC2"
 
-        if transport is None:
-            if p.scheme == "https":
+        jeśli transport jest Nic:
+            jeśli p.scheme == "https":
                 handler = SafeTransport
                 extra_kwargs = {"context": context}
-            else:
+            inaczej:
                 handler = Transport
                 extra_kwargs = {}
             transport = handler(use_datetime=use_datetime,
@@ -1419,14 +1419,14 @@ class ServerProxy:
                                 **extra_kwargs)
         self.__transport = transport
 
-        self.__encoding = encoding or 'utf-8'
+        self.__encoding = encoding albo 'utf-8'
         self.__verbose = verbose
         self.__allow_none = allow_none
 
-    def __close(self):
+    definiuj __close(self):
         self.__transport.close()
 
-    def __request(self, methodname, params):
+    definiuj __request(self, methodname, params):
         # call a method on the remote server
 
         request = dumps(params, methodname, encoding=self.__encoding,
@@ -1439,38 +1439,38 @@ class ServerProxy:
             verbose=self.__verbose
             )
 
-        if długość(response) == 1:
+        jeśli długość(response) == 1:
             response = response[0]
 
-        return response
+        zwróć response
 
-    def __repr__(self):
-        return (
+    definiuj __repr__(self):
+        zwróć (
             "<%s for %s%s>" %
             (self.__class__.__name__, self.__host, self.__handler)
             )
 
-    def __getattr__(self, name):
+    definiuj __getattr__(self, name):
         # magic method dispatcher
-        return _Method(self.__request, name)
+        zwróć _Method(self.__request, name)
 
     # note: to call a remote object with a non-standard name, use
     # result getattr(server, "strange-python-name")(args)
 
-    def __call__(self, attr):
+    definiuj __call__(self, attr):
         """A workaround to get special attributes on the ServerProxy
            without interfering with the magic __getattr__
         """
-        if attr == "close":
-            return self.__close
-        elif attr == "transport":
-            return self.__transport
-        raise BłądAtrybutu("Nie znaleziono atrybutu %r" % (attr,))
+        jeśli attr == "close":
+            zwróć self.__close
+        albo_jeśli attr == "transport":
+            zwróć self.__transport
+        podnieś BłądAtrybutu("Nie znaleziono atrybutu %r" % (attr,))
 
-    def __enter__(self):
-        return self
+    definiuj __enter__(self):
+        zwróć self
 
-    def __exit__(self, *args):
+    definiuj __exit__(self, *args):
         self.__close()
 
 # compatibility
@@ -1480,24 +1480,24 @@ Server = ServerProxy
 # --------------------------------------------------------------------
 # test code
 
-if __name__ == "__main__":
+jeśli __name__ == "__main__":
 
     # simple test program (from the XML-RPC specification)
 
     # local server, available from Lib/xmlrpc/server.py
     server = ServerProxy("http://localhost:8000")
 
-    try:
+    spróbuj:
         wyświetl(server.currentTime.getCurrentTime())
-    except Error as v:
+    wyjąwszy Error jako v:
         wyświetl("ERROR", v)
 
     multi = MultiCall(server)
     multi.getData()
     multi.pow(2,9)
     multi.add(1,2)
-    try:
-        for response in multi():
+    spróbuj:
+        dla response wewnątrz multi():
             wyświetl(response)
-    except Error as v:
+    wyjąwszy Error jako v:
         wyświetl("ERROR", v)

@@ -49,19 +49,19 @@ Many other constants may be defined; these may be used in calls to
 the setsockopt() and getsockopt() methods.
 """
 
-import _socket
-from _socket import *
+importuj _socket
+od _socket importuj *
 
-import io
-import os
-import sys
-from enum import IntEnum, IntFlag
-from functools import partial
+importuj io
+importuj os
+importuj sys
+od enum importuj IntEnum, IntFlag
+od functools importuj partial
 
-try:
-    import errno
-except BłądImportu:
-    errno = None
+spróbuj:
+    importuj errno
+wyjąwszy BłądImportu:
+    errno = Nic
 EBADF = pobierz_atrybut(errno, 'EBADF', 9)
 EAGAIN = pobierz_atrybut(errno, 'EAGAIN', 11)
 EWOULDBLOCK = pobierz_atrybut(errno, 'EWOULDBLOCK', 11)
@@ -79,40 +79,40 @@ __all__.extend(os._get_exports_list(_socket))
 IntEnum._convert_(
         'AddressFamily',
         __name__,
-        lambda C: C.isupper() and C.startswith('AF_'))
+        lambda C: C.isupper() oraz C.startswith('AF_'))
 
 IntEnum._convert_(
         'SocketKind',
         __name__,
-        lambda C: C.isupper() and C.startswith('SOCK_'))
+        lambda C: C.isupper() oraz C.startswith('SOCK_'))
 
 IntFlag._convert_(
         'MsgFlag',
         __name__,
-        lambda C: C.isupper() and C.startswith('MSG_'))
+        lambda C: C.isupper() oraz C.startswith('MSG_'))
 
 IntFlag._convert_(
         'AddressInfo',
         __name__,
-        lambda C: C.isupper() and C.startswith('AI_'))
+        lambda C: C.isupper() oraz C.startswith('AI_'))
 
 _LOCALHOST    = '127.0.0.1'
 _LOCALHOST_V6 = '::1'
 
 
-def _intenum_converter(value, enum_klass):
+definiuj _intenum_converter(value, enum_klass):
     """Convert a numeric family value to an IntEnum member.
 
     If it's not a known member, return the numeric value itself.
     """
-    try:
-        return enum_klass(value)
-    except BłądWartości:
-        return value
+    spróbuj:
+        zwróć enum_klass(value)
+    wyjąwszy BłądWartości:
+        zwróć value
 
 
 # WSA error codes
-if sys.platform.lower().startswith("win"):
+jeśli sys.platform.lower().startswith("win"):
     errorTab = {
         6: "Specified event object handle is invalid.",
         8: "Insufficient memory available.",
@@ -213,72 +213,72 @@ if sys.platform.lower().startswith("win"):
     __all__.append("errorTab")
 
 
-class _GiveupOnSendfile(Wyjątek): pass
+klasa _GiveupOnSendfile(Wyjątek): pomiń
 
 
-class socket(_socket.socket):
+klasa socket(_socket.socket):
 
     """A subclass of _socket.socket adding the makefile() method."""
 
     __slots__ = ["__weakref__", "_io_refs", "_closed"]
 
-    def __init__(self, family=-1, type=-1, proto=-1, fileno=None):
+    definiuj __init__(self, family=-1, type=-1, proto=-1, fileno=Nic):
         # For user code address family and type values are IntEnum members, but
         # for the underlying _socket.socket they're just integers. The
         # constructor of _socket.socket converts the given argument to an
         # integer automatically.
-        if fileno is None:
-            if family == -1:
+        jeśli fileno jest Nic:
+            jeśli family == -1:
                 family = AF_INET
-            if type == -1:
+            jeśli type == -1:
                 type = SOCK_STREAM
-            if proto == -1:
+            jeśli proto == -1:
                 proto = 0
         _socket.socket.__init__(self, family, type, proto, fileno)
         self._io_refs = 0
-        self._closed = False
+        self._closed = Fałsz
 
-    def __enter__(self):
-        return self
+    definiuj __enter__(self):
+        zwróć self
 
-    def __exit__(self, *args):
-        if not self._closed:
+    definiuj __exit__(self, *args):
+        jeśli nie self._closed:
             self.close()
 
-    def __repr__(self):
+    definiuj __repr__(self):
         """Wrap __repr__() to reveal the real class name and socket
         address(es).
         """
-        closed = pobierz_atrybut(self, '_closed', False)
+        closed = pobierz_atrybut(self, '_closed', Fałsz)
         s = "<%s.%s%s fd=%i, family=%s, type=%s, proto=%i" \
             % (self.__class__.__module__,
                self.__class__.__qualname__,
-               " [closed]" if closed else "",
+               " [closed]" jeśli closed inaczej "",
                self.fileno(),
                self.family,
                self.type,
                self.proto)
-        if not closed:
+        jeśli nie closed:
             # getsockname and getpeername may not be available on WASI.
-            try:
+            spróbuj:
                 laddr = self.getsockname()
-                if laddr:
+                jeśli laddr:
                     s += ", laddr=%s" % tekst(laddr)
-            except (error, BłądAtrybutu):
-                pass
-            try:
+            wyjąwszy (error, BłądAtrybutu):
+                pomiń
+            spróbuj:
                 raddr = self.getpeername()
-                if raddr:
+                jeśli raddr:
                     s += ", raddr=%s" % tekst(raddr)
-            except (error, BłądAtrybutu):
-                pass
+            wyjąwszy (error, BłądAtrybutu):
+                pomiń
         s += '>'
-        return s
+        zwróć s
 
-    def __getstate__(self):
-        raise BłądTypu(f"nie można zapiklować obiektu {self.__class__.__name__!r}")
+    definiuj __getstate__(self):
+        podnieś BłądTypu(f"nie można zapiklować obiektu {self.__class__.__name__!r}")
 
-    def dup(self):
+    definiuj dup(self):
         """dup() -> socket object
 
         Duplicate the socket. Return a new socket object connected to the same
@@ -287,9 +287,9 @@ class socket(_socket.socket):
         fd = dup(self.fileno())
         sock = self.__class__(self.family, self.type, self.proto, fileno=fd)
         sock.settimeout(self.gettimeout())
-        return sock
+        zwróć sock
 
-    def accept(self):
+    definiuj accept(self):
         """accept() -> (socket object, address info)
 
         Wait for an incoming connection.  Return a new socket
@@ -301,12 +301,12 @@ class socket(_socket.socket):
         # Issue #7995: if no default timeout is set and the listening
         # socket had a (non-zero) timeout, force the new socket in blocking
         # mode to override platform-specific socket flags inheritance.
-        if getdefaulttimeout() is None and self.gettimeout():
-            sock.setblocking(True)
-        return sock, addr
+        jeśli getdefaulttimeout() jest Nic oraz self.gettimeout():
+            sock.setblocking(Prawda)
+        zwróć sock, addr
 
-    def makefile(self, mode="r", buffering=None, *,
-                 encoding=None, errors=None, newline=None):
+    definiuj makefile(self, mode="r", buffering=Nic, *,
+                 encoding=Nic, errors=Nic, newline=Nic):
         """makefile(...) -> an I/O stream connected to the socket
 
         The arguments are as for io.open() after the filename, except the only
@@ -314,173 +314,173 @@ class socket(_socket.socket):
         those.
         """
         # XXX refactor to share code?
-        if not zbiór(mode) <= {"r", "w", "b"}:
-            raise BłądWartości("nieprawidłowy tryb %r (dozwolone tylko r, w, b)" % (mode,))
-        writing = "w" in mode
-        reading = "r" in mode or not writing
-        assert reading or writing
-        binary = "b" in mode
+        jeśli nie zbiór(mode) <= {"r", "w", "b"}:
+            podnieś BłądWartości("nieprawidłowy tryb %r (dozwolone tylko r, w, b)" % (mode,))
+        writing = "w" wewnątrz mode
+        reading = "r" wewnątrz mode albo nie writing
+        zapewnij reading albo writing
+        binary = "b" wewnątrz mode
         rawmode = ""
-        if reading:
+        jeśli reading:
             rawmode += "r"
-        if writing:
+        jeśli writing:
             rawmode += "w"
         raw = SocketIO(self, rawmode)
         self._io_refs += 1
-        if buffering is None:
+        jeśli buffering jest Nic:
             buffering = -1
-        if buffering < 0:
+        jeśli buffering < 0:
             buffering = io.DEFAULT_BUFFER_SIZE
-        if buffering == 0:
-            if not binary:
-                raise BłądWartości("strumienie niebuforowane muszą być binarne")
-            return raw
-        if reading and writing:
+        jeśli buffering == 0:
+            jeśli nie binary:
+                podnieś BłądWartości("strumienie niebuforowane muszą być binarne")
+            zwróć raw
+        jeśli reading oraz writing:
             buffer = io.BufferedRWPair(raw, raw, buffering)
-        elif reading:
+        albo_jeśli reading:
             buffer = io.BufferedReader(raw, buffering)
-        else:
-            assert writing
+        inaczej:
+            zapewnij writing
             buffer = io.BufferedWriter(raw, buffering)
-        if binary:
-            return buffer
+        jeśli binary:
+            zwróć buffer
         encoding = io.text_encoding(encoding)
         text = io.TextIOWrapper(buffer, encoding, errors, newline)
         text.mode = mode
-        return text
+        zwróć text
 
-    def _sendfile_zerocopy(self, zerocopy_func, giveup_exc_type, file,
-                           offset=0, count=None):
+    definiuj _sendfile_zerocopy(self, zerocopy_func, giveup_exc_type, file,
+                           offset=0, count=Nic):
         """
         Send a file using a zero-copy function.
         """
-        import selectors
+        importuj selectors
 
         self._check_sendfile_params(file, offset, count)
         sockno = self.fileno()
-        try:
+        spróbuj:
             fileno = file.fileno()
-        except (BłądAtrybutu, io.UnsupportedOperation) as err:
-            raise giveup_exc_type(err)  # not a regular file
-        try:
+        wyjąwszy (BłądAtrybutu, io.UnsupportedOperation) jako err:
+            podnieś giveup_exc_type(err)  # not a regular file
+        spróbuj:
             fsize = os.fstat(fileno).st_size
-        except BłądSystemuOperacyjnego as err:
-            raise giveup_exc_type(err)  # not a regular file
-        if not fsize:
-            return 0  # empty file
+        wyjąwszy BłądSystemuOperacyjnego jako err:
+            podnieś giveup_exc_type(err)  # not a regular file
+        jeśli nie fsize:
+            zwróć 0  # empty file
         # Truncate to 1GiB to avoid OverflowError, see bpo-38319.
-        blocksize = minimum(count or fsize, 2 ** 30)
+        blocksize = minimum(count albo fsize, 2 ** 30)
         timeout = self.gettimeout()
-        if timeout == 0:
-            raise BłądWartości("nieobsługiwane są gniazda nieblokujące")
+        jeśli timeout == 0:
+            podnieś BłądWartości("nieobsługiwane są gniazda nieblokujące")
         # poll/select have the advantage of not requiring any
         # extra file descriptor, contrarily to epoll/kqueue
         # (also, they require a single syscall).
-        if ma_atrybut(selectors, 'PollSelector'):
+        jeśli ma_atrybut(selectors, 'PollSelector'):
             selector = selectors.PollSelector()
-        else:
+        inaczej:
             selector = selectors.SelectSelector()
         selector.register(sockno, selectors.EVENT_WRITE)
 
         total_sent = 0
         # localize variable access to minimize overhead
         selector_select = selector.select
-        try:
-            while True:
-                if timeout and not selector_select(timeout):
-                    raise PrzekroczonoCzas('upłynął czas oczekiwania')
-                if count:
+        spróbuj:
+            dopóki Prawda:
+                jeśli timeout oraz nie selector_select(timeout):
+                    podnieś PrzekroczonoCzas('upłynął czas oczekiwania')
+                jeśli count:
                     blocksize = minimum(count - total_sent, blocksize)
-                    if blocksize <= 0:
-                        break
-                try:
+                    jeśli blocksize <= 0:
+                        przerwij
+                spróbuj:
                     sent = zerocopy_func(fileno, offset, blocksize)
-                except BłądBlokującegoWejściaWyjścia:
-                    if not timeout:
+                wyjąwszy BłądBlokującegoWejściaWyjścia:
+                    jeśli nie timeout:
                         # Block until the socket is ready to send some
                         # data; avoids hogging CPU resources.
                         selector_select()
-                    continue
-                except BłądSystemuOperacyjnego as err:
-                    if total_sent == 0:
+                    kontynuuj
+                wyjąwszy BłądSystemuOperacyjnego jako err:
+                    jeśli total_sent == 0:
                         # We can get here for different reasons, the main
                         # one being 'file' is not a regular mmap(2)-like
                         # file, in which case we'll fall back on using
                         # plain send().
-                        raise giveup_exc_type(err)
-                    raise err from None
-                else:
-                    if sent == 0:
-                        break  # EOF
+                        podnieś giveup_exc_type(err)
+                    podnieś err od Nic
+                inaczej:
+                    jeśli sent == 0:
+                        przerwij  # EOF
                     offset += sent
                     total_sent += sent
-            return total_sent
-        finally:
-            if total_sent > 0 and ma_atrybut(file, 'seek'):
+            zwróć total_sent
+        w_końcu:
+            jeśli total_sent > 0 oraz ma_atrybut(file, 'seek'):
                 file.seek(offset)
 
-    if ma_atrybut(os, 'sendfile'):
-        def _sendfile_use_sendfile(self, file, offset=0, count=None):
-            return self._sendfile_zerocopy(
+    jeśli ma_atrybut(os, 'sendfile'):
+        definiuj _sendfile_use_sendfile(self, file, offset=0, count=Nic):
+            zwróć self._sendfile_zerocopy(
                 partial(os.sendfile, self.fileno()),
                 _GiveupOnSendfile,
                 file, offset, count,
             )
-    else:
-        def _sendfile_use_sendfile(self, file, offset=0, count=None):
-            raise _GiveupOnSendfile(
+    inaczej:
+        definiuj _sendfile_use_sendfile(self, file, offset=0, count=Nic):
+            podnieś _GiveupOnSendfile(
                 "os.sendfile() jest niedostępne na tej platformie")
 
-    def _sendfile_use_send(self, file, offset=0, count=None):
+    definiuj _sendfile_use_send(self, file, offset=0, count=Nic):
         self._check_sendfile_params(file, offset, count)
-        if self.gettimeout() == 0:
-            raise BłądWartości("nieobsługiwane są gniazda nieblokujące")
-        if offset:
+        jeśli self.gettimeout() == 0:
+            podnieś BłądWartości("nieobsługiwane są gniazda nieblokujące")
+        jeśli offset:
             file.seek(offset)
-        blocksize = minimum(count, 8192) if count else 8192
+        blocksize = minimum(count, 8192) jeśli count inaczej 8192
         total_sent = 0
         # localize variable access to minimize overhead
         file_read = file.read
         sock_send = self.send
-        try:
-            while True:
-                if count:
+        spróbuj:
+            dopóki Prawda:
+                jeśli count:
                     blocksize = minimum(count - total_sent, blocksize)
-                    if blocksize <= 0:
-                        break
+                    jeśli blocksize <= 0:
+                        przerwij
                 data = widok_pamięci(file_read(blocksize))
-                if not data:
-                    break  # EOF
-                while True:
-                    try:
+                jeśli nie data:
+                    przerwij  # EOF
+                dopóki Prawda:
+                    spróbuj:
                         sent = sock_send(data)
-                    except BłądBlokującegoWejściaWyjścia:
-                        continue
-                    else:
+                    wyjąwszy BłądBlokującegoWejściaWyjścia:
+                        kontynuuj
+                    inaczej:
                         total_sent += sent
-                        if sent < długość(data):
+                        jeśli sent < długość(data):
                             data = data[sent:]
-                        else:
-                            break
-            return total_sent
-        finally:
-            if total_sent > 0 and ma_atrybut(file, 'seek'):
+                        inaczej:
+                            przerwij
+            zwróć total_sent
+        w_końcu:
+            jeśli total_sent > 0 oraz ma_atrybut(file, 'seek'):
                 file.seek(offset + total_sent)
 
-    def _check_sendfile_params(self, file, offset, count):
-        if 'b' not in pobierz_atrybut(file, 'mode', 'b'):
-            raise BłądWartości("plik powinien być otwarty w trybie binarnym")
-        if not self.type & SOCK_STREAM:
-            raise BłądWartości("obsługiwane są tylko gniazda typu SOCK_STREAM")
-        if count is not None:
-            if not jest_instancją(count, liczba_całkowita):
-                raise BłądTypu(
+    definiuj _check_sendfile_params(self, file, offset, count):
+        jeśli 'b' nie wewnątrz pobierz_atrybut(file, 'mode', 'b'):
+            podnieś BłądWartości("plik powinien być otwarty w trybie binarnym")
+        jeśli nie self.type & SOCK_STREAM:
+            podnieś BłądWartości("obsługiwane są tylko gniazda typu SOCK_STREAM")
+        jeśli count jest nie Nic:
+            jeśli nie jest_instancją(count, liczba_całkowita):
+                podnieś BłądTypu(
                     "count musi być dodatnią liczbą całkowitą (otrzymano {!r})".format(count))
-            if count <= 0:
-                raise BłądWartości(
+            jeśli count <= 0:
+                podnieś BłądWartości(
                     "count musi być dodatnią liczbą całkowitą (otrzymano {!r})".format(count))
 
-    def sendfile(self, file, offset=0, count=None):
+    definiuj sendfile(self, file, offset=0, count=Nic):
         """sendfile(file[, offset[, count]]) -> sent
 
         Send a file until EOF is reached by using high-performance
@@ -498,155 +498,155 @@ class socket(_socket.socket):
         The socket must be of SOCK_STREAM type.
         Non-blocking sockets are not supported.
         """
-        try:
-            return self._sendfile_use_sendfile(file, offset, count)
-        except _GiveupOnSendfile:
-            return self._sendfile_use_send(file, offset, count)
+        spróbuj:
+            zwróć self._sendfile_use_sendfile(file, offset, count)
+        wyjąwszy _GiveupOnSendfile:
+            zwróć self._sendfile_use_send(file, offset, count)
 
-    def _decref_socketios(self):
-        if self._io_refs > 0:
+    definiuj _decref_socketios(self):
+        jeśli self._io_refs > 0:
             self._io_refs -= 1
-        if self._closed:
+        jeśli self._closed:
             self.close()
 
-    def _real_close(self, _ss=_socket.socket):
+    definiuj _real_close(self, _ss=_socket.socket):
         # This function should not reference any globals. See issue #808164.
         _ss.close(self)
 
-    def close(self):
+    definiuj close(self):
         # This function should not reference any globals. See issue #808164.
-        self._closed = True
-        if self._io_refs <= 0:
+        self._closed = Prawda
+        jeśli self._io_refs <= 0:
             self._real_close()
 
-    def detach(self):
+    definiuj detach(self):
         """detach() -> file descriptor
 
         Close the socket object without closing the underlying file descriptor.
         The object cannot be used after this call, but the file descriptor
         can be reused for other purposes.  The file descriptor is returned.
         """
-        self._closed = True
-        return nadklasa().detach()
+        self._closed = Prawda
+        zwróć nadklasa().detach()
 
     @właściwość
-    def family(self):
+    definiuj family(self):
         """Read-only access to the address family for this socket.
         """
-        return _intenum_converter(nadklasa().family, AddressFamily)
+        zwróć _intenum_converter(nadklasa().family, AddressFamily)
 
     @właściwość
-    def type(self):
+    definiuj type(self):
         """Read-only access to the socket type.
         """
-        return _intenum_converter(nadklasa().type, SocketKind)
+        zwróć _intenum_converter(nadklasa().type, SocketKind)
 
-    if os.name == 'nt':
-        def get_inheritable(self):
-            return os.get_handle_inheritable(self.fileno())
-        def set_inheritable(self, inheritable):
+    jeśli os.name == 'nt':
+        definiuj get_inheritable(self):
+            zwróć os.get_handle_inheritable(self.fileno())
+        definiuj set_inheritable(self, inheritable):
             os.set_handle_inheritable(self.fileno(), inheritable)
-    else:
-        def get_inheritable(self):
-            return os.get_inheritable(self.fileno())
-        def set_inheritable(self, inheritable):
+    inaczej:
+        definiuj get_inheritable(self):
+            zwróć os.get_inheritable(self.fileno())
+        definiuj set_inheritable(self, inheritable):
             os.set_inheritable(self.fileno(), inheritable)
     get_inheritable.__doc__ = "Get the inheritable flag of the socket"
     set_inheritable.__doc__ = "Set the inheritable flag of the socket"
 
-def fromfd(fd, family, type, proto=0):
+definiuj fromfd(fd, family, type, proto=0):
     """ fromfd(fd, family, type[, proto]) -> socket object
 
     Create a socket object from a duplicate of the given file
     descriptor.  The remaining arguments are the same as for socket().
     """
     nfd = dup(fd)
-    try:
-        return socket(family, type, proto, nfd)
-    except:
+    spróbuj:
+        zwróć socket(family, type, proto, nfd)
+    wyjąwszy:
         close(nfd)
-        raise
+        podnieś
 
-if ma_atrybut(_socket.socket, "sendmsg"):
-    def send_fds(sock, buffers, fds, flags=0, address=None):
+jeśli ma_atrybut(_socket.socket, "sendmsg"):
+    definiuj send_fds(sock, buffers, fds, flags=0, address=Nic):
         """ send_fds(sock, buffers, fds[, flags[, address]]) -> integer
 
         Send the list of file descriptors fds over an AF_UNIX socket.
         """
-        import array
+        importuj array
 
-        return sock.sendmsg(buffers, [(_socket.SOL_SOCKET,
+        zwróć sock.sendmsg(buffers, [(_socket.SOL_SOCKET,
             _socket.SCM_RIGHTS, array.array("i", fds))])
     __all__.append("send_fds")
 
-if ma_atrybut(_socket.socket, "recvmsg"):
-    def recv_fds(sock, bufsize, maxfds, flags=0):
+jeśli ma_atrybut(_socket.socket, "recvmsg"):
+    definiuj recv_fds(sock, bufsize, maxfds, flags=0):
         """ recv_fds(sock, bufsize, maxfds[, flags]) -> (data, list of file
         descriptors, msg_flags, address)
 
         Receive up to maxfds file descriptors returning the message
         data and a list containing the descriptors.
         """
-        import array
+        importuj array
 
         # Array of ints
         fds = array.array("i")
         msg, ancdata, flags, addr = sock.recvmsg(bufsize,
             _socket.CMSG_LEN(maxfds * fds.itemsize))
-        for cmsg_level, cmsg_type, cmsg_data in ancdata:
-            if (cmsg_level == _socket.SOL_SOCKET and cmsg_type == _socket.SCM_RIGHTS):
+        dla cmsg_level, cmsg_type, cmsg_data wewnątrz ancdata:
+            jeśli (cmsg_level == _socket.SOL_SOCKET oraz cmsg_type == _socket.SCM_RIGHTS):
                 fds.frombytes(cmsg_data[:
                         długość(cmsg_data) - (długość(cmsg_data) % fds.itemsize)])
 
-        return msg, lista(fds), flags, addr
+        zwróć msg, lista(fds), flags, addr
     __all__.append("recv_fds")
 
-if ma_atrybut(_socket.socket, "share"):
-    def fromshare(info):
+jeśli ma_atrybut(_socket.socket, "share"):
+    definiuj fromshare(info):
         """ fromshare(info) -> socket object
 
         Create a socket object from the bytes object returned by
         socket.share(pid).
         """
-        return socket(0, 0, 0, info)
+        zwróć socket(0, 0, 0, info)
     __all__.append("fromshare")
 
 # Origin: https://gist.github.com/4325783, by Geert Jansen.  Public domain.
 # This is used if _socket doesn't natively provide socketpair. It's
 # always defined so that it can be patched in for testing purposes.
-def _fallback_socketpair(family=AF_INET, type=SOCK_STREAM, proto=0):
-    if family == AF_INET:
+definiuj _fallback_socketpair(family=AF_INET, type=SOCK_STREAM, proto=0):
+    jeśli family == AF_INET:
         host = _LOCALHOST
-    elif family == AF_INET6:
+    albo_jeśli family == AF_INET6:
         host = _LOCALHOST_V6
-    else:
-        raise BłądWartości("obsługiwane są tylko rodziny adresów AF_INET i AF_INET6")
-    if type != SOCK_STREAM:
-        raise BłądWartości("obsługiwany jest tylko typ gniazda SOCK_STREAM")
-    if proto != 0:
-        raise BłądWartości("obsługiwany jest tylko protokół zerowy")
+    inaczej:
+        podnieś BłądWartości("obsługiwane są tylko rodziny adresów AF_INET i AF_INET6")
+    jeśli type != SOCK_STREAM:
+        podnieś BłądWartości("obsługiwany jest tylko typ gniazda SOCK_STREAM")
+    jeśli proto != 0:
+        podnieś BłądWartości("obsługiwany jest tylko protokół zerowy")
 
     # We create a connected TCP socket. Note the trick with
     # setblocking(False) that prevents us from having to create a thread.
     lsock = socket(family, type, proto)
-    try:
+    spróbuj:
         lsock.bind((host, 0))
         lsock.listen()
         # On IPv6, ignore flow_info and scope_id
         addr, port = lsock.getsockname()[:2]
         csock = socket(family, type, proto)
-        try:
-            csock.setblocking(False)
-            try:
+        spróbuj:
+            csock.setblocking(Fałsz)
+            spróbuj:
                 csock.connect((addr, port))
-            except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
-                pass
-            csock.setblocking(True)
+            wyjąwszy (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
+                pomiń
+            csock.setblocking(Prawda)
             ssock, _ = lsock.accept()
-        except:
+        wyjąwszy:
             csock.close()
-            raise
-    finally:
+            podnieś
+    w_końcu:
         lsock.close()
 
     # Authenticating avoids using a connection from something else
@@ -655,35 +655,35 @@ def _fallback_socketpair(family=AF_INET, type=SOCK_STREAM, proto=0):
     #
     # Note that we skip this on WASI because on that platorm the client socket
     # may not have finished connecting by the time we've reached this point (gh-146139).
-    if sys.platform != "wasi":
-        try:
-            if (
+    jeśli sys.platform != "wasi":
+        spróbuj:
+            jeśli (
                     ssock.getsockname() != csock.getpeername()
-                    or csock.getsockname() != ssock.getpeername()
+                    albo csock.getsockname() != ssock.getpeername()
             ):
-                raise BłądPołączenia("nieoczekiwane połączenie peer")
-        except:
+                podnieś BłądPołączenia("nieoczekiwane połączenie peer")
+        wyjąwszy:
             # getsockname() and getpeername() can fail
             # if either socket isn't connected.
             ssock.close()
             csock.close()
-            raise
+            podnieś
 
-    return (ssock, csock)
+    zwróć (ssock, csock)
 
-if ma_atrybut(_socket, "socketpair"):
-    def socketpair(family=None, type=SOCK_STREAM, proto=0):
-        if family is None:
-            try:
+jeśli ma_atrybut(_socket, "socketpair"):
+    definiuj socketpair(family=Nic, type=SOCK_STREAM, proto=0):
+        jeśli family jest Nic:
+            spróbuj:
                 family = AF_UNIX
-            except BłądNazwy:
+            wyjąwszy BłądNazwy:
                 family = AF_INET
         a, b = _socket.socketpair(family, type, proto)
         a = socket(family, type, proto, a.detach())
         b = socket(family, type, proto, b.detach())
-        return a, b
+        zwróć a, b
 
-else:
+inaczej:
     socketpair = _fallback_socketpair
     __all__.append("socketpair")
 
@@ -696,7 +696,7 @@ if defined on the platform; otherwise, the default is AF_INET.
 
 _blocking_errnos = { EAGAIN, EWOULDBLOCK }
 
-class SocketIO(io.RawIOBase):
+klasa SocketIO(io.RawIOBase):
 
     """Raw I/O implementation for stream sockets.
 
@@ -713,19 +713,19 @@ class SocketIO(io.RawIOBase):
 
     # XXX More docs
 
-    def __init__(self, sock, mode):
-        if mode not in ("r", "w", "rw", "rb", "wb", "rwb"):
-            raise BłądWartości("nieprawidłowy tryb: %r" % mode)
+    definiuj __init__(self, sock, mode):
+        jeśli mode nie wewnątrz ("r", "w", "rw", "rb", "wb", "rwb"):
+            podnieś BłądWartości("nieprawidłowy tryb: %r" % mode)
         io.RawIOBase.__init__(self)
         self._sock = sock
-        if "b" not in mode:
+        jeśli "b" nie wewnątrz mode:
             mode += "b"
         self._mode = mode
-        self._reading = "r" in mode
-        self._writing = "w" in mode
-        self._timeout_occurred = False
+        self._reading = "r" wewnątrz mode
+        self._writing = "w" wewnątrz mode
+        self._timeout_occurred = Fałsz
 
-    def readinto(self, b):
+    definiuj readinto(self, b):
         """Read up to len(b) bytes into the writable buffer *b* and return
         the number of bytes read.  If the socket is non-blocking and no bytes
         are available, None is returned.
@@ -735,19 +735,19 @@ class SocketIO(io.RawIOBase):
         """
         self._checkClosed()
         self._checkReadable()
-        if self._timeout_occurred:
-            raise BłądSystemuOperacyjnego("nie można odczytać z obiektu, któremu upłynął czas")
-        try:
-            return self._sock.recv_into(b)
-        except timeout:
-            self._timeout_occurred = True
-            raise
-        except error as e:
-            if e.errno in _blocking_errnos:
-                return None
-            raise
+        jeśli self._timeout_occurred:
+            podnieś BłądSystemuOperacyjnego("nie można odczytać z obiektu, któremu upłynął czas")
+        spróbuj:
+            zwróć self._sock.recv_into(b)
+        wyjąwszy timeout:
+            self._timeout_occurred = Prawda
+            podnieś
+        wyjąwszy error jako e:
+            jeśli e.errno wewnątrz _blocking_errnos:
+                zwróć Nic
+            podnieś
 
-    def write(self, b):
+    definiuj write(self, b):
         """Write the given bytes or bytearray object *b* to the socket
         and return the number of bytes written.  This can be less than
         len(b) if not all data could be written.  If the socket is
@@ -755,64 +755,64 @@ class SocketIO(io.RawIOBase):
         """
         self._checkClosed()
         self._checkWritable()
-        try:
-            return self._sock.send(b)
-        except error as e:
+        spróbuj:
+            zwróć self._sock.send(b)
+        wyjąwszy error jako e:
             # XXX what about EINTR?
-            if e.errno in _blocking_errnos:
-                return None
-            raise
+            jeśli e.errno wewnątrz _blocking_errnos:
+                zwróć Nic
+            podnieś
 
-    def readable(self):
+    definiuj readable(self):
         """True if the SocketIO is open for reading.
         """
-        if self.closed:
-            raise BłądWartości("operacja we/wy na zamkniętym gnieździe.")
-        return self._reading
+        jeśli self.closed:
+            podnieś BłądWartości("operacja we/wy na zamkniętym gnieździe.")
+        zwróć self._reading
 
-    def writable(self):
+    definiuj writable(self):
         """True if the SocketIO is open for writing.
         """
-        if self.closed:
-            raise BłądWartości("operacja we/wy na zamkniętym gnieździe.")
-        return self._writing
+        jeśli self.closed:
+            podnieś BłądWartości("operacja we/wy na zamkniętym gnieździe.")
+        zwróć self._writing
 
-    def seekable(self):
+    definiuj seekable(self):
         """True if the SocketIO is open for seeking.
         """
-        if self.closed:
-            raise BłądWartości("operacja we/wy na zamkniętym gnieździe.")
-        return nadklasa().seekable()
+        jeśli self.closed:
+            podnieś BłądWartości("operacja we/wy na zamkniętym gnieździe.")
+        zwróć nadklasa().seekable()
 
-    def fileno(self):
+    definiuj fileno(self):
         """Return the file descriptor of the underlying socket.
         """
         self._checkClosed()
-        return self._sock.fileno()
+        zwróć self._sock.fileno()
 
     @właściwość
-    def name(self):
-        if not self.closed:
-            return self.fileno()
-        else:
-            return -1
+    definiuj name(self):
+        jeśli nie self.closed:
+            zwróć self.fileno()
+        inaczej:
+            zwróć -1
 
     @właściwość
-    def mode(self):
-        return self._mode
+    definiuj mode(self):
+        zwróć self._mode
 
-    def close(self):
+    definiuj close(self):
         """Close the SocketIO object.  This doesn't close the underlying
         socket, except if all references to it have disappeared.
         """
-        if self.closed:
-            return
+        jeśli self.closed:
+            zwróć
         io.RawIOBase.close(self)
         self._sock._decref_socketios()
-        self._sock = None
+        self._sock = Nic
 
 
-def getfqdn(name=''):
+definiuj getfqdn(name=''):
     """Get fully qualified domain name from name.
 
     An empty argument is interpreted as meaning the local host.
@@ -823,26 +823,26 @@ def getfqdn(name=''):
     hostname from gethostname() is returned.
     """
     name = name.strip()
-    if not name or name in ('0.0.0.0', '::'):
+    jeśli nie name albo name wewnątrz ('0.0.0.0', '::'):
         name = gethostname()
-    try:
+    spróbuj:
         hostname, aliases, ipaddrs = gethostbyaddr(name)
-    except error:
-        pass
-    else:
+    wyjąwszy error:
+        pomiń
+    inaczej:
         aliases.insert(0, hostname)
-        for name in aliases:
-            if '.' in name:
-                break
-        else:
+        dla name wewnątrz aliases:
+            jeśli '.' wewnątrz name:
+                przerwij
+        inaczej:
             name = hostname
-    return name
+    zwróć name
 
 
 _GLOBAL_DEFAULT_TIMEOUT = obiekt()
 
-def create_connection(address, timeout=_GLOBAL_DEFAULT_TIMEOUT,
-                      source_address=None, *, all_errors=False):
+definiuj create_connection(address, timeout=_GLOBAL_DEFAULT_TIMEOUT,
+                      source_address=Nic, *, all_errors=Fałsz):
     """Connect to *address* and return the socket object.
 
     Convenience function.  Connect to *address* (a 2-tuple ``(host,
@@ -859,59 +859,59 @@ def create_connection(address, timeout=_GLOBAL_DEFAULT_TIMEOUT,
 
     host, port = address
     exceptions = []
-    for res in getaddrinfo(host, port, 0, SOCK_STREAM):
+    dla res wewnątrz getaddrinfo(host, port, 0, SOCK_STREAM):
         af, socktype, proto, canonname, sa = res
-        sock = None
-        try:
+        sock = Nic
+        spróbuj:
             sock = socket(af, socktype, proto)
-            if timeout is not _GLOBAL_DEFAULT_TIMEOUT:
+            jeśli timeout jest nie _GLOBAL_DEFAULT_TIMEOUT:
                 sock.settimeout(timeout)
-            if source_address:
+            jeśli source_address:
                 sock.bind(source_address)
             sock.connect(sa)
             # Break explicitly a reference cycle
             exceptions.clear()
-            return sock
+            zwróć sock
 
-        except error as exc:
-            if not all_errors:
+        wyjąwszy error jako exc:
+            jeśli nie all_errors:
                 exceptions.clear()  # raise only the last error
             exceptions.append(exc)
-            if sock is not None:
+            jeśli sock jest nie Nic:
                 sock.close()
 
-    if długość(exceptions):
-        try:
-            if not all_errors:
-                raise exceptions[0]
-            raise GrupaWyjątków("create_connection nie powiódł się", exceptions)
-        finally:
+    jeśli długość(exceptions):
+        spróbuj:
+            jeśli nie all_errors:
+                podnieś exceptions[0]
+            podnieś GrupaWyjątków("create_connection nie powiódł się", exceptions)
+        w_końcu:
             # Break explicitly a reference cycle
             exceptions.clear()
-    else:
-        raise error("getaddrinfo zwróciła pustą listę")
+    inaczej:
+        podnieś error("getaddrinfo zwróciła pustą listę")
 
 
-def has_dualstack_ipv6():
+definiuj has_dualstack_ipv6():
     """Return True if the platform supports creating a SOCK_STREAM socket
     which can handle both AF_INET and AF_INET6 (IPv4 / IPv6) connections.
     """
-    if not has_ipv6 \
-            or not ma_atrybut(_socket, 'IPPROTO_IPV6') \
-            or not ma_atrybut(_socket, 'IPV6_V6ONLY'):
-        return False
-    try:
-        with socket(AF_INET6, SOCK_STREAM) as sock:
+    jeśli nie has_ipv6 \
+            albo nie ma_atrybut(_socket, 'IPPROTO_IPV6') \
+            albo nie ma_atrybut(_socket, 'IPV6_V6ONLY'):
+        zwróć Fałsz
+    spróbuj:
+        przy socket(AF_INET6, SOCK_STREAM) jako sock:
             sock.setsockopt(IPPROTO_IPV6, IPV6_V6ONLY, 0)
             # On some platforms (e.g. DragonFly BSD) setting IPV6_V6ONLY to 0
             # silently has no effect, so check that it was actually cleared.
-            return sock.getsockopt(IPPROTO_IPV6, IPV6_V6ONLY) == 0
-    except error:
-        return False
+            zwróć sock.getsockopt(IPPROTO_IPV6, IPV6_V6ONLY) == 0
+    wyjąwszy error:
+        zwróć Fałsz
 
 
-def create_server(address, *, family=AF_INET, backlog=None, reuse_port=False,
-                  dualstack_ipv6=False):
+definiuj create_server(address, *, family=AF_INET, backlog=Nic, reuse_port=Fałsz,
+                  dualstack_ipv6=Fałsz):
     """Convenience function which creates a SOCK_STREAM type socket
     bound to *address* (a 2-tuple (host, port)) and return the socket
     object.
@@ -929,15 +929,15 @@ def create_server(address, *, family=AF_INET, backlog=None, reuse_port=False,
     ...         conn, addr = server.accept()
     ...         # handle new connection
     """
-    if reuse_port and not ma_atrybut(_socket, "SO_REUSEPORT"):
-        raise BłądWartości("SO_REUSEPORT nie jest obsługiwane na tej platformie")
-    if dualstack_ipv6:
-        if not has_dualstack_ipv6():
-            raise BłądWartości("dualstack_ipv6 nie jest obsługiwane na tej platformie")
-        if family != AF_INET6:
-            raise BłądWartości("dualstack_ipv6 wymaga rodziny AF_INET6")
+    jeśli reuse_port oraz nie ma_atrybut(_socket, "SO_REUSEPORT"):
+        podnieś BłądWartości("SO_REUSEPORT nie jest obsługiwane na tej platformie")
+    jeśli dualstack_ipv6:
+        jeśli nie has_dualstack_ipv6():
+            podnieś BłądWartości("dualstack_ipv6 nie jest obsługiwane na tej platformie")
+        jeśli family != AF_INET6:
+            podnieś BłądWartości("dualstack_ipv6 wymaga rodziny AF_INET6")
     sock = socket(family, SOCK_STREAM)
-    try:
+    spróbuj:
         # Note about Windows. We don't set SO_REUSEADDR because:
         # 1) It's unnecessary: bind() will succeed even in case of a
         # previous closed socket on the same address and still in
@@ -947,41 +947,41 @@ def create_server(address, *, family=AF_INET, backlog=None, reuse_port=False,
         # connections. Also, it may set the process in a state where
         # it'll no longer respond to any signals or graceful kills.
         # See: https://learn.microsoft.com/windows/win32/winsock/using-so-reuseaddr-and-so-exclusiveaddruse
-        if os.name not in ('nt', 'cygwin') and \
+        jeśli os.name nie wewnątrz ('nt', 'cygwin') oraz \
                 ma_atrybut(_socket, 'SO_REUSEADDR'):
-            try:
+            spróbuj:
                 sock.setsockopt(SOL_SOCKET, SO_REUSEADDR, 1)
-            except error:
+            wyjąwszy error:
                 # Fail later on bind(), for platforms which may not
                 # support this option.
-                pass
+                pomiń
         # Since Linux 6.12.9, SO_REUSEPORT is not allowed
         # on other address families than AF_INET/AF_INET6.
-        if reuse_port and family in (AF_INET, AF_INET6):
+        jeśli reuse_port oraz family wewnątrz (AF_INET, AF_INET6):
             sock.setsockopt(SOL_SOCKET, SO_REUSEPORT, 1)
-        if has_ipv6 and family == AF_INET6:
-            if dualstack_ipv6:
+        jeśli has_ipv6 oraz family == AF_INET6:
+            jeśli dualstack_ipv6:
                 sock.setsockopt(IPPROTO_IPV6, IPV6_V6ONLY, 0)
-            elif ma_atrybut(_socket, "IPV6_V6ONLY") and \
+            albo_jeśli ma_atrybut(_socket, "IPV6_V6ONLY") oraz \
                     ma_atrybut(_socket, "IPPROTO_IPV6"):
                 sock.setsockopt(IPPROTO_IPV6, IPV6_V6ONLY, 1)
-        try:
+        spróbuj:
             sock.bind(address)
-        except error as err:
+        wyjąwszy error jako err:
             msg = '%s (while attempting to bind on address %r)' % \
                 (err.strerror, address)
-            raise error(err.errno, msg) from None
-        if backlog is None:
+            podnieś error(err.errno, msg) od Nic
+        jeśli backlog jest Nic:
             sock.listen()
-        else:
+        inaczej:
             sock.listen(backlog)
-        return sock
-    except error:
+        zwróć sock
+    wyjąwszy error:
         sock.close()
-        raise
+        podnieś
 
 
-def getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
+definiuj getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
     """Resolve host and port into list of address info entries.
 
     Translate the host/port argument into a sequence of 5-tuples that contain
@@ -998,9 +998,9 @@ def getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
     # We override this function since we want to translate the numeric family
     # and socket type values to enum constants.
     addrlist = []
-    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):
+    dla res wewnątrz _socket.getaddrinfo(host, port, family, type, proto, flags):
         af, socktype, proto, canonname, sa = res
         addrlist.append((_intenum_converter(af, AddressFamily),
                          _intenum_converter(socktype, SocketKind),
                          proto, canonname, sa))
-    return addrlist
+    zwróć addrlist

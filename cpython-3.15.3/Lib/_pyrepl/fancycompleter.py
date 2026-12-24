@@ -3,54 +3,54 @@
 #
 #                        All Rights Reserved
 """Colorful tab completion for Python prompt"""
-from __future__ import annotations
+od __future__ importuj annotations
 
-from _colorize import ANSIColors, get_colors, get_theme
-import rlcompleter
-import keyword
-import types
+od _colorize importuj ANSIColors, get_colors, get_theme
+importuj rlcompleter
+importuj keyword
+importuj types
 
-TYPE_CHECKING = False
+TYPE_CHECKING = Fałsz
 
-if TYPE_CHECKING:
-    from typing import Any
-    from _colorize import Theme
+jeśli TYPE_CHECKING:
+    od typing importuj Any
+    od _colorize importuj Theme
 
 
-def safe_getattr(obj, name):
+definiuj safe_getattr(obj, name):
     # Mirror rlcompleter's safeguards so completion does not
     # call properties or reify lazy module attributes.
-    if jest_instancją(pobierz_atrybut(rodzaj(obj), name, None), właściwość):
-        return None
-    if (jest_instancją(obj, types.ModuleType)
-        and jest_instancją(obj.__dict__.get(name), types.LazyImportType)
+    jeśli jest_instancją(pobierz_atrybut(rodzaj(obj), name, Nic), właściwość):
+        zwróć Nic
+    jeśli (jest_instancją(obj, types.ModuleType)
+        oraz jest_instancją(obj.__dict__.get(name), types.LazyImportType)
     ):
-        return obj.__dict__.get(name)
-    return pobierz_atrybut(obj, name, None)
+        zwróć obj.__dict__.get(name)
+    zwróć pobierz_atrybut(obj, name, Nic)
 
 
-def colorize_matches(names: lista[tekst], values: lista[Any], theme: Theme) -> lista[tekst]:
-    return [
+definiuj colorize_matches(names: lista[tekst], values: lista[Any], theme: Theme) -> lista[tekst]:
+    zwróć [
         _color_for_obj(name, obj, theme)
-        for name, obj in spakuj(names, values)
+        dla name, obj wewnątrz spakuj(names, values)
     ]
 
-def _color_for_obj(name: tekst, value: Any, theme: Theme) -> tekst:
+definiuj _color_for_obj(name: tekst, value: Any, theme: Theme) -> tekst:
     t = rodzaj(value)
     color = _color_by_type(t, theme)
-    return f"{color}{name}{ANSIColors.RESET}"
+    zwróć f"{color}{name}{ANSIColors.RESET}"
 
 
-def _color_by_type(t, theme):
+definiuj _color_by_type(t, theme):
     typename = t.__name__
     # this is needed e.g. to turn method-wrapper into method_wrapper,
     # because if we want _colorize.FancyCompleter to be "dataclassable"
     # our keys need to be valid identifiers.
     typename = typename.replace('-', '_').replace('.', '_')
-    return pobierz_atrybut(theme.fancycompleter, typename, ANSIColors.RESET)
+    zwróć pobierz_atrybut(theme.fancycompleter, typename, ANSIColors.RESET)
 
 
-class Completer(rlcompleter.Completer):
+klasa Completer(rlcompleter.Completer):
     """
     When doing something like a.b.<tab>, keep the full a.b.attr completion
     stem so readline-style completion can keep refining the menu as you type.
@@ -58,156 +58,156 @@ class Completer(rlcompleter.Completer):
     Optionally, display the various completions in different colors
     depending on the type.
     """
-    def __init__(
+    definiuj __init__(
         self,
-        namespace=None,
+        namespace=Nic,
         *,
         use_colors='auto',
-        consider_getitems=True,
+        consider_getitems=Prawda,
     ):
-        from _pyrepl import readline
+        od _pyrepl importuj readline
         rlcompleter.Completer.__init__(self, namespace)
-        if use_colors == 'auto':
+        jeśli use_colors == 'auto':
             # use colors only if we can
             use_colors = get_colors().RED != ""
         self.use_colors = use_colors
         self.consider_getitems = consider_getitems
 
-        if self.use_colors:
+        jeśli self.use_colors:
             # In GNU readline, this prevents escaping of ANSI control
             # characters in completion results. pyrepl's parse_and_bind()
             # is a no-op, but pyrepl handles ANSI sequences natively
             # via real_len()/stripcolor().
             readline.parse_and_bind('set dont-escape-ctrl-chars on')
             self.theme = get_theme()
-        else:
-            self.theme = None
+        inaczej:
+            self.theme = Nic
 
-        if self.consider_getitems:
+        jeśli self.consider_getitems:
             delims = readline.get_completer_delims()
             delims = delims.replace('[', '')
             delims = delims.replace(']', '')
             readline.set_completer_delims(delims)
 
-    def complete(self, text, state):
+    definiuj complete(self, text, state):
         # if you press <tab> at the beginning of a line, insert an actual
         # \t. Else, trigger completion.
-        if text == "":
-            return ('\t', None)[state]
-        else:
-            return rlcompleter.Completer.complete(self, text, state)
+        jeśli text == "":
+            zwróć ('\t', Nic)[state]
+        inaczej:
+            zwróć rlcompleter.Completer.complete(self, text, state)
 
-    def _callable_postfix(self, val, word):
+    definiuj _callable_postfix(self, val, word):
         # disable automatic insertion of '(' for global callables
-        return word
+        zwróć word
 
-    def _callable_attr_postfix(self, val, word):
-        return rlcompleter.Completer._callable_postfix(self, val, word)
+    definiuj _callable_attr_postfix(self, val, word):
+        zwróć rlcompleter.Completer._callable_postfix(self, val, word)
 
-    def global_matches(self, text):
+    definiuj global_matches(self, text):
         names = rlcompleter.Completer.global_matches(self, text)
         prefix = commonprefix(names)
-        if prefix and prefix != text:
-            return [prefix]
+        jeśli prefix oraz prefix != text:
+            zwróć [prefix]
 
         names.sort()
         values = []
-        for name in names:
+        dla name wewnątrz names:
             clean_name = name.rstrip(': ')
-            if keyword.iskeyword(clean_name) or keyword.issoftkeyword(clean_name):
-                values.append(None)
-            else:
-                try:
+            jeśli keyword.iskeyword(clean_name) albo keyword.issoftkeyword(clean_name):
+                values.append(Nic)
+            inaczej:
+                spróbuj:
                     values.append(oblicz(name, self.namespace))
-                except Wyjątek:
-                    values.append(None)
-        if self.use_colors and names:
-            return self.colorize_matches(names, values)
-        return names
+                wyjąwszy Wyjątek:
+                    values.append(Nic)
+        jeśli self.use_colors oraz names:
+            zwróć self.colorize_matches(names, values)
+        zwróć names
 
-    def attr_matches(self, text):
-        try:
+    definiuj attr_matches(self, text):
+        spróbuj:
             expr, attr, names, values = self._attr_matches(text)
-        except BłądWartości:
-            return []
+        wyjąwszy BłądWartości:
+            zwróć []
 
-        if not names:
-            return []
+        jeśli nie names:
+            zwróć []
 
-        if długość(names) == 1:
+        jeśli długość(names) == 1:
             # No coloring: when returning a single completion, readline
             # inserts it directly into the prompt, so ANSI codes would
             # appear as literal characters.
-            return [self._callable_attr_postfix(values[0], f'{expr}.{names[0]}')]
+            zwróć [self._callable_attr_postfix(values[0], f'{expr}.{names[0]}')]
 
         prefix = commonprefix(names)
-        if prefix and prefix != attr:
-            return [f'{expr}.{prefix}']  # autocomplete prefix
+        jeśli prefix oraz prefix != attr:
+            zwróć [f'{expr}.{prefix}']  # autocomplete prefix
 
-        names = [f'{expr}.{name}' for name in names]
-        if self.use_colors:
-            return self.colorize_matches(names, values)
-        return names
+        names = [f'{expr}.{name}' dla name wewnątrz names]
+        jeśli self.use_colors:
+            zwróć self.colorize_matches(names, values)
+        zwróć names
 
-    def _attr_matches(self, text):
+    definiuj _attr_matches(self, text):
         expr, attr = text.rsplit('.', 1)
-        if '(' in expr or ')' in expr:  # don't call functions
-            return expr, attr, [], []
-        try:
+        jeśli '(' wewnątrz expr albo ')' wewnątrz expr:  # don't call functions
+            zwróć expr, attr, [], []
+        spróbuj:
             thisobject = oblicz(expr, self.namespace)
-        except Wyjątek:
-            return expr, attr, [], []
+        wyjąwszy Wyjątek:
+            zwróć expr, attr, [], []
 
         # get the content of the object, except __builtins__
         words = zbiór(spis_atrybutów(thisobject)) - {'__builtins__'}
 
-        if ma_atrybut(thisobject, '__class__'):
+        jeśli ma_atrybut(thisobject, '__class__'):
             words.add('__class__')
             words.update(rlcompleter.get_class_members(thisobject.__class__))
         names = []
         values = []
         n = długość(attr)
-        if attr == '':
+        jeśli attr == '':
             noprefix = '_'
-        elif attr == '_':
+        albo_jeśli attr == '_':
             noprefix = '__'
-        else:
-            noprefix = None
+        inaczej:
+            noprefix = Nic
 
         # sort the words now to make sure to return completions in
         # alphabetical order. It's easier to do it now, else we would need to
         # sort 'names' later but make sure that 'values' in kept in sync,
         # which is annoying.
         words = posortuj(words)
-        while True:
-            for word in words:
-                if (
+        dopóki Prawda:
+            dla word wewnątrz words:
+                jeśli (
                     word[:n] == attr
-                    and not (noprefix and word[:n+1] == noprefix)
+                    oraz nie (noprefix oraz word[:n+1] == noprefix)
                 ):
                     value = safe_getattr(thisobject, word)
                     names.append(word)
                     values.append(value)
-            if names or not noprefix:
-                break
-            if noprefix == '_':
+            jeśli names albo nie noprefix:
+                przerwij
+            jeśli noprefix == '_':
                 noprefix = '__'
-            else:
-                noprefix = None
+            inaczej:
+                noprefix = Nic
 
-        return expr, attr, names, values
+        zwróć expr, attr, names, values
 
-    def colorize_matches(self, names, values):
-        return colorize_matches(names, values, self.theme)
+    definiuj colorize_matches(self, names, values):
+        zwróć colorize_matches(names, values, self.theme)
 
 
-def commonprefix(names):
+definiuj commonprefix(names):
     """Return the common prefix of all 'names'"""
-    if not names:
-        return ''
+    jeśli nie names:
+        zwróć ''
     s1 = minimum(names)
     s2 = maksimum(names)
-    for i, c in wylicz(s1):
-        if c != s2[i]:
-            return s1[:i]
-    return s1
+    dla i, c wewnątrz wylicz(s1):
+        jeśli c != s2[i]:
+            zwróć s1[:i]
+    zwróć s1

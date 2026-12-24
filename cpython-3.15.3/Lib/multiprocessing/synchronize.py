@@ -11,21 +11,21 @@ __all__ = [
     'Lock', 'RLock', 'Semaphore', 'BoundedSemaphore', 'Condition', 'Event'
     ]
 
-import threading
-import sys
-import tempfile
-import _multiprocessing
-import time
+importuj threading
+importuj sys
+importuj tempfile
+importuj _multiprocessing
+importuj time
 
-from . import context
-from . import process
-from . import util
+od . importuj context
+od . importuj process
+od . importuj util
 
 # TODO: Do any platforms still lack a functioning sem_open?
-try:
-    from _multiprocessing import SemLock, sem_unlink
-except BłądImportu:
-    raise BłądImportu("This platform lacks a functioning sem_open" +
+spróbuj:
+    od _multiprocessing importuj SemLock, sem_unlink
+wyjąwszy BłądImportu:
+    podnieś BłądImportu("This platform lacks a functioning sem_open" +
                       " implementation. https://github.com/python/cpython/issues/48020.")
 
 #
@@ -42,221 +42,221 @@ SEM_VALUE_MAX = _multiprocessing.SemLock.SEM_VALUE_MAX
 # Base class for semaphores and mutexes; wraps `_multiprocessing.SemLock`
 #
 
-class SemLock(obiekt):
+klasa SemLock(obiekt):
 
     _rand = tempfile._RandomNameSequence()
 
-    def __init__(self, kind, value, maxvalue, *, ctx):
-        if ctx is None:
+    definiuj __init__(self, kind, value, maxvalue, *, ctx):
+        jeśli ctx jest Nic:
             ctx = context._default_context.get_context()
         self._is_fork_ctx = ctx.get_start_method() == 'fork'
-        unlink_now = sys.platform == 'win32' or self._is_fork_ctx
-        for i in zakres(100):
-            try:
+        unlink_now = sys.platform == 'win32' albo self._is_fork_ctx
+        dla i wewnątrz zakres(100):
+            spróbuj:
                 sl = self._semlock = _multiprocessing.SemLock(
                     kind, value, maxvalue, self._make_name(),
                     unlink_now)
-            except PlikIstnieje:
-                pass
-            else:
-                break
-        else:
-            raise PlikIstnieje('nie można znaleźć nazwy semafora')
+            wyjąwszy PlikIstnieje:
+                pomiń
+            inaczej:
+                przerwij
+        inaczej:
+            podnieś PlikIstnieje('nie można znaleźć nazwy semafora')
 
         util.debug('created semlock with handle %s' % sl.handle)
         self._make_methods()
 
-        if sys.platform != 'win32':
-            def _after_fork(obj):
+        jeśli sys.platform != 'win32':
+            definiuj _after_fork(obj):
                 obj._semlock._after_fork()
             util.register_after_fork(self, _after_fork)
 
-        if self._semlock.name is not None:
+        jeśli self._semlock.name jest nie Nic:
             # We only get here if we are on Unix with forking
             # disabled.  When the object is garbage collected or the
             # process shuts down we unlink the semaphore name
-            from .resource_tracker import register
+            od .resource_tracker importuj register
             register(self._semlock.name, "semaphore")
             util.Finalize(self, SemLock._cleanup, (self._semlock.name,),
                           exitpriority=0)
 
     @metoda_statyczna
-    def _cleanup(name):
-        from .resource_tracker import unregister
+    definiuj _cleanup(name):
+        od .resource_tracker importuj unregister
         sem_unlink(name)
         unregister(name, "semaphore")
 
-    def _make_methods(self):
+    definiuj _make_methods(self):
         self.acquire = self._semlock.acquire
         self.release = self._semlock.release
 
-    def locked(self):
-        return self._semlock._is_zero()
+    definiuj locked(self):
+        zwróć self._semlock._is_zero()
 
-    def __enter__(self):
-        return self._semlock.__enter__()
+    definiuj __enter__(self):
+        zwróć self._semlock.__enter__()
 
-    def __exit__(self, *args):
-        return self._semlock.__exit__(*args)
+    definiuj __exit__(self, *args):
+        zwróć self._semlock.__exit__(*args)
 
-    def __getstate__(self):
+    definiuj __getstate__(self):
         context.assert_spawning(self)
         sl = self._semlock
-        if sys.platform == 'win32':
+        jeśli sys.platform == 'win32':
             h = context.get_spawning_popen().duplicate_for_child(sl.handle)
-        else:
-            if self._is_fork_ctx:
-                raise BłądWykonania('SemLock utworzony w kontekście fork jest współdzielony z procesem w kontekście spawn. Nie jest to obsługiwane. Proszę używać tego samego kontekstu do tworzenia obiektów multiprocessing i Process.')
+        inaczej:
+            jeśli self._is_fork_ctx:
+                podnieś BłądWykonania('SemLock utworzony w kontekście fork jest współdzielony z procesem w kontekście spawn. Nie jest to obsługiwane. Proszę używać tego samego kontekstu do tworzenia obiektów multiprocessing i Process.')
             h = sl.handle
-        return (h, sl.kind, sl.maxvalue, sl.name)
+        zwróć (h, sl.kind, sl.maxvalue, sl.name)
 
-    def __setstate__(self, state):
+    definiuj __setstate__(self, state):
         self._semlock = _multiprocessing.SemLock._rebuild(*state)
         util.debug('recreated blocker with handle %r' % state[0])
         self._make_methods()
         # Ensure that deserialized SemLock can be serialized again (gh-108520).
-        self._is_fork_ctx = False
+        self._is_fork_ctx = Fałsz
 
     @metoda_statyczna
-    def _make_name():
-        return '%s-%s' % (process.current_process()._config['semprefix'],
+    definiuj _make_name():
+        zwróć '%s-%s' % (process.current_process()._config['semprefix'],
                           następny(SemLock._rand))
 
 #
 # Semaphore
 #
 
-class Semaphore(SemLock):
+klasa Semaphore(SemLock):
 
-    def __init__(self, value=1, *, ctx):
+    definiuj __init__(self, value=1, *, ctx):
         SemLock.__init__(self, SEMAPHORE, value, SEM_VALUE_MAX, ctx=ctx)
 
-    def get_value(self):
+    definiuj get_value(self):
         '''Returns current value of Semaphore.
 
         Raises NotImplementedError on Mac OSX
         because of broken sem_getvalue().
         '''
-        return self._semlock._get_value()
+        zwróć self._semlock._get_value()
 
-    def __repr__(self):
-        try:
+    definiuj __repr__(self):
+        spróbuj:
             value = self.get_value()
-        except Wyjątek:
+        wyjąwszy Wyjątek:
             value = 'unknown'
-        return '<%s(value=%s)>' % (self.__class__.__name__, value)
+        zwróć '<%s(value=%s)>' % (self.__class__.__name__, value)
 
 #
 # Bounded semaphore
 #
 
-class BoundedSemaphore(Semaphore):
+klasa BoundedSemaphore(Semaphore):
 
-    def __init__(self, value=1, *, ctx):
+    definiuj __init__(self, value=1, *, ctx):
         SemLock.__init__(self, SEMAPHORE, value, value, ctx=ctx)
 
-    def __repr__(self):
-        try:
+    definiuj __repr__(self):
+        spróbuj:
             value = self.get_value()
-        except Wyjątek:
+        wyjąwszy Wyjątek:
             value = 'unknown'
-        return '<%s(value=%s, maxvalue=%s)>' % \
+        zwróć '<%s(value=%s, maxvalue=%s)>' % \
                (self.__class__.__name__, value, self._semlock.maxvalue)
 
 #
 # Non-recursive lock
 #
 
-class Lock(SemLock):
+klasa Lock(SemLock):
 
-    def __init__(self, *, ctx):
+    definiuj __init__(self, *, ctx):
         SemLock.__init__(self, SEMAPHORE, 1, 1, ctx=ctx)
 
-    def __repr__(self):
-        try:
-            if self._semlock._is_mine():
+    definiuj __repr__(self):
+        spróbuj:
+            jeśli self._semlock._is_mine():
                 name = process.current_process().name
-                if threading.current_thread().name != 'MainThread':
+                jeśli threading.current_thread().name != 'MainThread':
                     name += '|' + threading.current_thread().name
-            elif not self._semlock._is_zero():
+            albo_jeśli nie self._semlock._is_zero():
                 name = 'None'
-            elif self._semlock._count() > 0:
+            albo_jeśli self._semlock._count() > 0:
                 name = 'SomeOtherThread'
-            else:
+            inaczej:
                 name = 'SomeOtherProcess'
-        except Wyjątek:
+        wyjąwszy Wyjątek:
             name = 'unknown'
-        return '<%s(owner=%s)>' % (self.__class__.__name__, name)
+        zwróć '<%s(owner=%s)>' % (self.__class__.__name__, name)
 
 #
 # Recursive lock
 #
 
-class RLock(SemLock):
+klasa RLock(SemLock):
 
-    def __init__(self, *, ctx):
+    definiuj __init__(self, *, ctx):
         SemLock.__init__(self, RECURSIVE_MUTEX, 1, 1, ctx=ctx)
 
-    def __repr__(self):
-        try:
-            if self._semlock._is_mine():
+    definiuj __repr__(self):
+        spróbuj:
+            jeśli self._semlock._is_mine():
                 name = process.current_process().name
-                if threading.current_thread().name != 'MainThread':
+                jeśli threading.current_thread().name != 'MainThread':
                     name += '|' + threading.current_thread().name
                 count = self._semlock._count()
-            elif not self._semlock._is_zero():
+            albo_jeśli nie self._semlock._is_zero():
                 name, count = 'None', 0
-            elif self._semlock._count() > 0:
+            albo_jeśli self._semlock._count() > 0:
                 name, count = 'SomeOtherThread', 'nonzero'
-            else:
+            inaczej:
                 name, count = 'SomeOtherProcess', 'nonzero'
-        except Wyjątek:
+        wyjąwszy Wyjątek:
             name, count = 'unknown', 'unknown'
-        return '<%s(%s, %s)>' % (self.__class__.__name__, name, count)
+        zwróć '<%s(%s, %s)>' % (self.__class__.__name__, name, count)
 
 #
 # Condition variable
 #
 
-class Condition(obiekt):
+klasa Condition(obiekt):
 
-    def __init__(self, lock=None, *, ctx):
-        self._lock = lock or ctx.RLock()
+    definiuj __init__(self, lock=Nic, *, ctx):
+        self._lock = lock albo ctx.RLock()
         self._sleeping_count = ctx.Semaphore(0)
         self._woken_count = ctx.Semaphore(0)
         self._wait_semaphore = ctx.Semaphore(0)
         self._make_methods()
 
-    def __getstate__(self):
+    definiuj __getstate__(self):
         context.assert_spawning(self)
-        return (self._lock, self._sleeping_count,
+        zwróć (self._lock, self._sleeping_count,
                 self._woken_count, self._wait_semaphore)
 
-    def __setstate__(self, state):
+    definiuj __setstate__(self, state):
         (self._lock, self._sleeping_count,
          self._woken_count, self._wait_semaphore) = state
         self._make_methods()
 
-    def __enter__(self):
-        return self._lock.__enter__()
+    definiuj __enter__(self):
+        zwróć self._lock.__enter__()
 
-    def __exit__(self, *args):
-        return self._lock.__exit__(*args)
+    definiuj __exit__(self, *args):
+        zwróć self._lock.__exit__(*args)
 
-    def _make_methods(self):
+    definiuj _make_methods(self):
         self.acquire = self._lock.acquire
         self.release = self._lock.release
 
-    def __repr__(self):
-        try:
+    definiuj __repr__(self):
+        spróbuj:
             num_waiters = (self._sleeping_count.get_value() -
                            self._woken_count.get_value())
-        except Wyjątek:
+        wyjąwszy Wyjątek:
             num_waiters = 'unknown'
-        return '<%s(%s, %s)>' % (self.__class__.__name__, self._lock, num_waiters)
+        zwróć '<%s(%s, %s)>' % (self.__class__.__name__, self._lock, num_waiters)
 
-    def wait(self, timeout=None):
-        assert self._lock._semlock._is_mine(), \
+    definiuj wait(self, timeout=Nic):
+        zapewnij self._lock._semlock._is_mine(), \
                'must acquire() condition before using wait()'
 
         # indicate that this thread is going to sleep
@@ -264,145 +264,145 @@ class Condition(obiekt):
 
         # release lock
         count = self._lock._semlock._count()
-        for i in zakres(count):
+        dla i wewnątrz zakres(count):
             self._lock.release()
 
-        try:
+        spróbuj:
             # wait for notification or timeout
-            return self._wait_semaphore.acquire(True, timeout)
-        finally:
+            zwróć self._wait_semaphore.acquire(Prawda, timeout)
+        w_końcu:
             # indicate that this thread has woken
             self._woken_count.release()
 
             # reacquire lock
-            for i in zakres(count):
+            dla i wewnątrz zakres(count):
                 self._lock.acquire()
 
-    def notify(self, n=1):
-        assert self._lock._semlock._is_mine(), 'lock is not owned'
-        assert not self._wait_semaphore.acquire(
-            False), ('notify: Should not have been able to acquire '
+    definiuj notify(self, n=1):
+        zapewnij self._lock._semlock._is_mine(), 'lock is not owned'
+        zapewnij nie self._wait_semaphore.acquire(
+            Fałsz), ('notify: Should not have been able to acquire '
                      + '_wait_semaphore')
 
         # to take account of timeouts since last notify*() we subtract
         # woken_count from sleeping_count and rezero woken_count
-        while self._woken_count.acquire(False):
-            res = self._sleeping_count.acquire(False)
-            assert res, ('notify: Bug in sleeping_count.acquire'
+        dopóki self._woken_count.acquire(Fałsz):
+            res = self._sleeping_count.acquire(Fałsz)
+            zapewnij res, ('notify: Bug in sleeping_count.acquire'
                          + '- res should not be False')
 
         sleepers = 0
-        while sleepers < n and self._sleeping_count.acquire(False):
+        dopóki sleepers < n oraz self._sleeping_count.acquire(Fałsz):
             self._wait_semaphore.release()        # wake up one sleeper
             sleepers += 1
 
-        if sleepers:
-            for i in zakres(sleepers):
+        jeśli sleepers:
+            dla i wewnątrz zakres(sleepers):
                 self._woken_count.acquire()       # wait for a sleeper to wake
 
             # rezero wait_semaphore in case some timeouts just happened
-            while self._wait_semaphore.acquire(False):
-                pass
+            dopóki self._wait_semaphore.acquire(Fałsz):
+                pomiń
 
-    def notify_all(self):
+    definiuj notify_all(self):
         self.notify(n=sys.maxsize)
 
-    def wait_for(self, predicate, timeout=None):
+    definiuj wait_for(self, predicate, timeout=Nic):
         result = predicate()
-        if result:
-            return result
-        if timeout is not None:
+        jeśli result:
+            zwróć result
+        jeśli timeout jest nie Nic:
             endtime = time.monotonic() + timeout
-        else:
-            endtime = None
-            waittime = None
-        while not result:
-            if endtime is not None:
+        inaczej:
+            endtime = Nic
+            waittime = Nic
+        dopóki nie result:
+            jeśli endtime jest nie Nic:
                 waittime = endtime - time.monotonic()
-                if waittime <= 0:
-                    break
+                jeśli waittime <= 0:
+                    przerwij
             self.wait(waittime)
             result = predicate()
-        return result
+        zwróć result
 
 #
 # Event
 #
 
-class Event(obiekt):
+klasa Event(obiekt):
 
-    def __init__(self, *, ctx):
+    definiuj __init__(self, *, ctx):
         self._cond = ctx.Condition(ctx.Lock())
         self._flag = ctx.Semaphore(0)
 
-    def is_set(self):
-        with self._cond:
-            if self._flag.acquire(False):
+    definiuj is_set(self):
+        przy self._cond:
+            jeśli self._flag.acquire(Fałsz):
                 self._flag.release()
-                return True
-            return False
+                zwróć Prawda
+            zwróć Fałsz
 
-    def set(self):
-        with self._cond:
-            self._flag.acquire(False)
+    definiuj set(self):
+        przy self._cond:
+            self._flag.acquire(Fałsz)
             self._flag.release()
             self._cond.notify_all()
 
-    def clear(self):
-        with self._cond:
-            self._flag.acquire(False)
+    definiuj clear(self):
+        przy self._cond:
+            self._flag.acquire(Fałsz)
 
-    def wait(self, timeout=None):
-        with self._cond:
-            if self._flag.acquire(False):
+    definiuj wait(self, timeout=Nic):
+        przy self._cond:
+            jeśli self._flag.acquire(Fałsz):
                 self._flag.release()
-            else:
+            inaczej:
                 self._cond.wait(timeout)
 
-            if self._flag.acquire(False):
+            jeśli self._flag.acquire(Fałsz):
                 self._flag.release()
-                return True
-            return False
+                zwróć Prawda
+            zwróć Fałsz
 
-    def __repr__(self):
-        set_status = 'set' if self.is_set() else 'unset'
-        return f"<{rodzaj(self).__qualname__} at {identyfikator(self):#x} {set_status}>"
+    definiuj __repr__(self):
+        set_status = 'set' jeśli self.is_set() inaczej 'unset'
+        zwróć f"<{rodzaj(self).__qualname__} at {identyfikator(self):#x} {set_status}>"
 #
 # Barrier
 #
 
-class Barrier(threading.Barrier):
+klasa Barrier(threading.Barrier):
 
-    def __init__(self, parties, action=None, timeout=None, *, ctx):
-        import struct
-        from .heap import BufferWrapper
+    definiuj __init__(self, parties, action=Nic, timeout=Nic, *, ctx):
+        importuj struct
+        od .heap importuj BufferWrapper
         wrapper = BufferWrapper(struct.calcsize('i') * 2)
         cond = ctx.Condition()
         self.__setstate__((parties, action, timeout, cond, wrapper))
         self._state = 0
         self._count = 0
 
-    def __setstate__(self, state):
+    definiuj __setstate__(self, state):
         (self._parties, self._action, self._timeout,
          self._cond, self._wrapper) = state
         self._array = self._wrapper.create_memoryview().cast('i')
 
-    def __getstate__(self):
-        return (self._parties, self._action, self._timeout,
+    definiuj __getstate__(self):
+        zwróć (self._parties, self._action, self._timeout,
                 self._cond, self._wrapper)
 
     @właściwość
-    def _state(self):
-        return self._array[0]
+    definiuj _state(self):
+        zwróć self._array[0]
 
     @_state.setter
-    def _state(self, value):
+    definiuj _state(self, value):
         self._array[0] = value
 
     @właściwość
-    def _count(self):
-        return self._array[1]
+    definiuj _count(self):
+        zwróć self._array[1]
 
     @_count.setter
-    def _count(self, value):
+    definiuj _count(self, value):
         self._array[1] = value

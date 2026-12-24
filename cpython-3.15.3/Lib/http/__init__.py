@@ -1,10 +1,10 @@
-from enum import StrEnum, IntEnum, _simple_enum
+od enum importuj StrEnum, IntEnum, _simple_enum
 
 __all__ = ['HTTPStatus', 'HTTPMethod']
 
 
 @_simple_enum(IntEnum)
-class HTTPStatus:
+klasa HTTPStatus:
     """HTTP status codes and reason phrases
 
     Status codes from the following RFCs are all observed:
@@ -23,32 +23,32 @@ class HTTPStatus:
         * RFC 8297: An HTTP Status Code for Indicating Hints
         * RFC 8470: Using Early Data in HTTP
     """
-    def __new__(cls, value, phrase, description=''):
+    definiuj __new__(cls, value, phrase, description=''):
         obj = liczba_całkowita.__new__(cls, value)
         obj._value_ = value
         obj.phrase = phrase
         obj.description = description
-        return obj
+        zwróć obj
 
     @właściwość
-    def is_informational(self):
-        return 100 <= self <= 199
+    definiuj is_informational(self):
+        zwróć 100 <= self <= 199
 
     @właściwość
-    def is_success(self):
-        return 200 <= self <= 299
+    definiuj is_success(self):
+        zwróć 200 <= self <= 299
 
     @właściwość
-    def is_redirection(self):
-        return 300 <= self <= 399
+    definiuj is_redirection(self):
+        zwróć 300 <= self <= 399
 
     @właściwość
-    def is_client_error(self):
-        return 400 <= self <= 499
+    definiuj is_client_error(self):
+        zwróć 400 <= self <= 499
 
     @właściwość
-    def is_server_error(self):
-        return 500 <= self <= 599
+    definiuj is_server_error(self):
+        zwróć 500 <= self <= 599
 
     # informational
     CONTINUE = 100, 'Continue', 'Request received, please continue'
@@ -185,7 +185,7 @@ class HTTPStatus:
 
 
 @_simple_enum(StrEnum)
-class HTTPMethod:
+klasa HTTPMethod:
     """HTTP methods and descriptions
 
     Methods from the following RFCs are all observed:
@@ -193,14 +193,14 @@ class HTTPMethod:
         * RFC 9110: HTTP Semantics, obsoletes 7231, which obsoleted 2616
         * RFC 5789: PATCH Method for HTTP
     """
-    def __new__(cls, value, description):
+    definiuj __new__(cls, value, description):
         obj = tekst.__new__(cls, value)
         obj._value_ = value
         obj.description = description
-        return obj
+        zwróć obj
 
-    def __repr__(self):
-        return "<%s.%s>" % (self.__class__.__name__, self._name_)
+    definiuj __repr__(self):
+        zwróć "<%s.%s>" % (self.__class__.__name__, self._name_)
 
     CONNECT = 'CONNECT', 'Establish a connection to the server.'
     DELETE = 'DELETE', 'Remove the target.'

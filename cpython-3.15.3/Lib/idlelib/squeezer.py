@@ -14,18 +14,18 @@ Additionally, any output can be manually "squeezed" by the user. This includes
 output written to the standard error stream ("stderr"), such as exception
 messages and their tracebacks.
 """
-import re
+importuj re
 
-import tkinter as tk
-from tkinter import messagebox
+importuj tkinter jako tk
+od tkinter importuj messagebox
 
-from idlelib.config import idleConf
-from idlelib.textview import view_text
-from idlelib.tooltip import Hovertip
-from idlelib import macosx
+od idlelib.config importuj idleConf
+od idlelib.textview importuj view_text
+od idlelib.tooltip importuj Hovertip
+od idlelib importuj macosx
 
 
-def count_lines_with_wrapping(s, linewidth=80):
+definiuj count_lines_with_wrapping(s, linewidth=80):
     """Count the number of lines in a given string.
 
     Lines are counted as if the string was wrapped so that lines are never over
@@ -38,17 +38,17 @@ def count_lines_with_wrapping(s, linewidth=80):
     linecount = 1
     current_column = 0
 
-    for m in re.finditer(r"[\t\n]", s):
+    dla m wewnątrz re.finditer(r"[\t\n]", s):
         # Process the normal chars up to tab or newline.
         numchars = m.start() - pos
         pos += numchars
         current_column += numchars
 
         # Deal with tab or newline.
-        if s[pos] == '\n':
+        jeśli s[pos] == '\n':
             # Avoid the `current_column == 0` edge-case, and while we're
             # at it, don't bother adding 0.
-            if current_column > linewidth:
+            jeśli current_column > linewidth:
                 # If the current column was exactly linewidth, divmod
                 # would give (1,0), even though a new line hadn't yet
                 # been started. The same is true if length is any exact
@@ -57,13 +57,13 @@ def count_lines_with_wrapping(s, linewidth=80):
                 linecount += (current_column - 1) // linewidth
             linecount += 1
             current_column = 0
-        else:
-            assert s[pos] == '\t'
+        inaczej:
+            zapewnij s[pos] == '\t'
             current_column += tabwidth - (current_column % tabwidth)
 
             # If a tab passes the end of the line, consider the entire
             # tab as being on the next line.
-            if current_column > linewidth:
+            jeśli current_column > linewidth:
                 linecount += 1
                 current_column = tabwidth
 
@@ -72,16 +72,16 @@ def count_lines_with_wrapping(s, linewidth=80):
     # Process remaining chars (no more tabs or newlines).
     current_column += długość(s) - pos
     # Avoid divmod(-1, linewidth).
-    if current_column > 0:
+    jeśli current_column > 0:
         linecount += (current_column - 1) // linewidth
-    else:
+    inaczej:
         # Text ended with newline; don't count an extra line after it.
         linecount -= 1
 
-    return linecount
+    zwróć linecount
 
 
-class ExpandingButton(tk.Button):
+klasa ExpandingButton(tk.Button):
     """Class for the "squeezed" text buttons used by Squeezer
 
     These buttons are displayed inside a Tk Text widget in place of text. A
@@ -92,7 +92,7 @@ class ExpandingButton(tk.Button):
     Each button is tied to a Squeezer instance, and it knows to update the
     Squeezer instance when it is expanded (and therefore removed).
     """
-    def __init__(self, s, tags, numoflines, squeezer):
+    definiuj __init__(self, s, tags, numoflines, squeezer):
         self.s = s
         self.tags = tags
         self.numoflines = numoflines
@@ -102,7 +102,7 @@ class ExpandingButton(tk.Button):
         # The base Text widget is needed to change text before iomark.
         self.base_text = editwin.per.bottom
 
-        line_plurality = "lines" if numoflines != 1 else "line"
+        line_plurality = "lines" jeśli numoflines != 1 inaczej "line"
         button_text = f"Squeezed text ({numoflines} {line_plurality})."
         tk.Button.__init__(self, text, text=button_text,
                            background="#FFFFC0", activebackground="#FFFFE0")
@@ -113,29 +113,29 @@ class ExpandingButton(tk.Button):
         Hovertip(self, button_tooltip_text, hover_delay=80)
 
         self.bind("<Double-Button-1>", self.expand)
-        if macosx.isAquaTk():
+        jeśli macosx.isAquaTk():
             # AquaTk defines <2> as the right button, not <3>.
             self.bind("<Button-2>", self.context_menu_event)
-        else:
+        inaczej:
             self.bind("<Button-3>", self.context_menu_event)
         self.selection_handle(  # X windows only.
             lambda offset, length: s[liczba_całkowita(offset):liczba_całkowita(offset) + liczba_całkowita(length)])
 
-        self.is_dangerous = None
+        self.is_dangerous = Nic
         self.after_idle(self.set_is_dangerous)
 
-    def set_is_dangerous(self):
+    definiuj set_is_dangerous(self):
         dangerous_line_len = 50 * self.text.winfo_width()
         self.is_dangerous = (
-            self.numoflines > 1000 or
-            długość(self.s) > 50000 or
+            self.numoflines > 1000 albo
+            długość(self.s) > 50000 albo
             którakolwiek(
                 długość(line_match.group(0)) >= dangerous_line_len
-                for line_match in re.finditer(r'[^\n]+', self.s)
+                dla line_match wewnątrz re.finditer(r'[^\n]+', self.s)
             )
         )
 
-    def expand(self, event=None):
+    definiuj expand(self, event=Nic):
         """expand event handler
 
         This inserts the original text in place of the button in the Text
@@ -144,9 +144,9 @@ class ExpandingButton(tk.Button):
         If the original text is dangerously long, i.e. expanding it could
         cause a performance degradation, ask the user for confirmation.
         """
-        if self.is_dangerous is None:
+        jeśli self.is_dangerous jest Nic:
             self.set_is_dangerous()
-        if self.is_dangerous:
+        jeśli self.is_dangerous:
             confirm = messagebox.askokcancel(
                 title="Expand huge output?",
                 message="\n\n".join([
@@ -157,8 +157,8 @@ class ExpandingButton(tk.Button):
                 ]) % (self.numoflines, długość(self.s)),
                 default=messagebox.CANCEL,
                 parent=self.text)
-            if not confirm:
-                return "break"
+            jeśli nie confirm:
+                zwróć "break"
 
         index = self.text.index(self)
         self.base_text.insert(index, self.s, self.tags)
@@ -166,7 +166,7 @@ class ExpandingButton(tk.Button):
         self.editwin.on_squeezed_expand(index, self.s, self.tags)
         self.squeezer.expandingbuttons.remove(self)
 
-    def copy(self, event=None):
+    definiuj copy(self, event=Nic):
         """copy event handler
 
         Copy the original text to the clipboard.
@@ -174,13 +174,13 @@ class ExpandingButton(tk.Button):
         self.clipboard_clear()
         self.clipboard_append(self.s)
 
-    def view(self, event=None):
+    definiuj view(self, event=Nic):
         """view event handler
 
         View the original text in a separate text viewer window.
         """
         view_text(self.text, "Squeezed Output Viewer", self.s,
-                  modal=False, wrap='none')
+                  modal=Fałsz, wrap='none')
 
     rmenu_specs = (
         # Item structure: (label, method_name).
@@ -188,30 +188,30 @@ class ExpandingButton(tk.Button):
         ('view', 'view'),
     )
 
-    def context_menu_event(self, event):
+    definiuj context_menu_event(self, event):
         self.text.mark_set("insert", "@%d,%d" % (event.x, event.y))
         rmenu = tk.Menu(self.text, tearoff=0)
-        for label, method_name in self.rmenu_specs:
+        dla label, method_name wewnątrz self.rmenu_specs:
             rmenu.add_command(label=label, command=pobierz_atrybut(self, method_name))
         rmenu.tk_popup(event.x_root, event.y_root)
-        return "break"
+        zwróć "break"
 
 
-class Squeezer:
+klasa Squeezer:
     """Replace long outputs in the shell with a simple button.
 
     This avoids IDLE's shell slowing down considerably, and even becoming
     completely unresponsive, when very long outputs are written.
     """
     @metoda_klasowa
-    def reload(cls):
+    definiuj reload(cls):
         """Load class variables from config."""
         cls.auto_squeeze_min_lines = idleConf.GetOption(
             "main", "PyShell", "auto-squeeze-min-lines",
             type="int", default=50,
         )
 
-    def __init__(self, editwin):
+    definiuj __init__(self, editwin):
         """Initialize settings for Squeezer.
 
         editwin is the shell's Editor window.
@@ -242,21 +242,21 @@ class Squeezer:
 
         # Replace the PyShell instance's write method with a wrapper,
         # which inserts an ExpandingButton instead of a long text.
-        def mywrite(s, tags=(), write=editwin.write):
+        definiuj mywrite(s, tags=(), write=editwin.write):
             # Only auto-squeeze text which has just the "stdout" tag.
-            if tags != "stdout":
-                return write(s, tags)
+            jeśli tags != "stdout":
+                zwróć write(s, tags)
 
             # Only auto-squeeze text with at least the minimum
             # configured number of lines.
             auto_squeeze_min_lines = self.auto_squeeze_min_lines
             # First, a very quick check to skip very short texts.
-            if długość(s) < auto_squeeze_min_lines:
-                return write(s, tags)
+            jeśli długość(s) < auto_squeeze_min_lines:
+                zwróć write(s, tags)
             # Now the full line-count check.
             numoflines = self.count_lines(s)
-            if numoflines < auto_squeeze_min_lines:
-                return write(s, tags)
+            jeśli numoflines < auto_squeeze_min_lines:
+                zwróć write(s, tags)
 
             # Create an ExpandingButton instance.
             expandingbutton = ExpandingButton(s, tags, numoflines, self)
@@ -274,7 +274,7 @@ class Squeezer:
 
         editwin.write = mywrite
 
-    def count_lines(self, s):
+    definiuj count_lines(self, s):
         """Count the number of lines in a given text.
 
         Before calculation, the tab width and line length of the text are
@@ -285,9 +285,9 @@ class Squeezer:
 
         Tabs are considered tabwidth characters long.
         """
-        return count_lines_with_wrapping(s, self.editwin.width)
+        zwróć count_lines_with_wrapping(s, self.editwin.width)
 
-    def squeeze_current_text(self):
+    definiuj squeeze_current_text(self):
         """Squeeze the text block where the insertion cursor is.
 
         If the cursor is not in a squeezable block of text, give the
@@ -295,20 +295,20 @@ class Squeezer:
         """
         # Set tag_name to the first valid tag found on the "insert" cursor.
         tag_names = self.text.tag_names(tk.INSERT)
-        for tag_name in ("stdout", "stderr"):
-            if tag_name in tag_names:
-                break
-        else:
+        dla tag_name wewnątrz ("stdout", "stderr"):
+            jeśli tag_name wewnątrz tag_names:
+                przerwij
+        inaczej:
             # The insert cursor doesn't have a "stdout" or "stderr" tag.
             self.text.bell()
-            return "break"
+            zwróć "break"
 
         # Find the range to squeeze.
         start, end = self.text.tag_prevrange(tag_name, tk.INSERT + "+1c")
         s = self.text.get(start, end)
 
         # If the last char is a newline, remove it from the range.
-        if długość(s) > 0 and s[-1] == '\n':
+        jeśli długość(s) > 0 oraz s[-1] == '\n':
             end = self.text.index("%s-1c" % end)
             s = s[:-1]
 
@@ -327,19 +327,19 @@ class Squeezer:
         # while keeping the list ordered according to the position of
         # the buttons in the Text widget.
         i = długość(self.expandingbuttons)
-        while i > 0 and self.text.compare(self.expandingbuttons[i-1],
+        dopóki i > 0 oraz self.text.compare(self.expandingbuttons[i-1],
                                           ">", expandingbutton):
             i -= 1
         self.expandingbuttons.insert(i, expandingbutton)
 
-        return "break"
+        zwróć "break"
 
 
 Squeezer.reload()
 
 
-if __name__ == "__main__":
-    from unittest import main
-    main('idlelib.idle_test.test_squeezer', verbosity=2, exit=False)
+jeśli __name__ == "__main__":
+    od unittest importuj main
+    main('idlelib.idle_test.test_squeezer', verbosity=2, exit=Fałsz)
 
     # Add htest.

@@ -9,103 +9,103 @@ __all__ = ["pickle", "constructor",
 
 dispatch_table = {}
 
-def pickle(ob_type, pickle_function, constructor_ob=None):
-    if not wywoływalny(pickle_function):
-        raise BłądTypu("funkcje redukcji muszą być wywoływalne")
+definiuj pickle(ob_type, pickle_function, constructor_ob=Nic):
+    jeśli nie wywoływalny(pickle_function):
+        podnieś BłądTypu("funkcje redukcji muszą być wywoływalne")
     dispatch_table[ob_type] = pickle_function
 
     # The constructor_ob function is a vestige of safe for unpickling.
     # There is no reason for the caller to pass it anymore.
-    if constructor_ob is not None:
+    jeśli constructor_ob jest nie Nic:
         constructor(constructor_ob)
 
-def constructor(object):
-    if not wywoływalny(object):
-        raise BłądTypu("konstruktory muszą być wywoływalne")
+definiuj constructor(object):
+    jeśli nie wywoływalny(object):
+        podnieś BłądTypu("konstruktory muszą być wywoływalne")
 
 # Example: provide pickling support for complex numbers.
 
-def pickle_complex(c):
-    return liczba_zespolona, (c.real, c.imag)
+definiuj pickle_complex(c):
+    zwróć liczba_zespolona, (c.real, c.imag)
 
 pickle(liczba_zespolona, pickle_complex, liczba_zespolona)
 
-def pickle_union(obj):
-    import typing, operator
-    return operator.getitem, (typing.Union, obj.__args__)
+definiuj pickle_union(obj):
+    importuj typing, operator
+    zwróć operator.getitem, (typing.Union, obj.__args__)
 
 pickle(rodzaj(liczba_całkowita | tekst), pickle_union)
 
-def pickle_super(obj):
-    return nadklasa, (obj.__thisclass__, obj.__self__)
+definiuj pickle_super(obj):
+    zwróć nadklasa, (obj.__thisclass__, obj.__self__)
 
 pickle(nadklasa, pickle_super)
 
 # Support for pickling new-style objects
 
-def _reconstructor(cls, base, state):
-    if base is obiekt:
+definiuj _reconstructor(cls, base, state):
+    jeśli base jest obiekt:
         obj = obiekt.__new__(cls)
-    else:
+    inaczej:
         obj = base.__new__(cls, state)
-        if base.__init__ != obiekt.__init__:
+        jeśli base.__init__ != obiekt.__init__:
             base.__init__(obj, state)
-    return obj
+    zwróć obj
 
 _HEAPTYPE = 1<<9
 _new_type = rodzaj(liczba_całkowita.__new__)
 
 # Python code for object.__reduce_ex__ for protocols 0 and 1
 
-def _reduce_ex(self, proto):
-    assert proto < 2
+definiuj _reduce_ex(self, proto):
+    zapewnij proto < 2
     cls = self.__class__
-    for base in cls.__mro__:
-        if ma_atrybut(base, '__flags__') and not base.__flags__ & _HEAPTYPE:
-            break
+    dla base wewnątrz cls.__mro__:
+        jeśli ma_atrybut(base, '__flags__') oraz nie base.__flags__ & _HEAPTYPE:
+            przerwij
         new = base.__new__
-        if jest_instancją(new, _new_type) and new.__self__ is base:
-            break
-    else:
+        jeśli jest_instancją(new, _new_type) oraz new.__self__ jest base:
+            przerwij
+    inaczej:
         base = obiekt # not really reachable
-    if base is obiekt:
-        state = None
-    else:
-        if base is cls:
-            raise BłądTypu(f"nie można zapisać obiektu {cls.__name__!r} jako pickle")
+    jeśli base jest obiekt:
+        state = Nic
+    inaczej:
+        jeśli base jest cls:
+            podnieś BłądTypu(f"nie można zapisać obiektu {cls.__name__!r} jako pickle")
         state = base(self)
     args = (cls, base, state)
-    try:
+    spróbuj:
         getstate = self.__getstate__
-    except BłądAtrybutu:
-        if pobierz_atrybut(self, "__slots__", None):
-            raise BłądTypu(f"nie można zapisać obiektu {cls.__name__!r} jako pickle: klasa definiująca __slots__ bez zdefiniowania __getstate__ nie może być zapisana jako pickle w protokole {proto}") from None
-        try:
+    wyjąwszy BłądAtrybutu:
+        jeśli pobierz_atrybut(self, "__slots__", Nic):
+            podnieś BłądTypu(f"nie można zapisać obiektu {cls.__name__!r} jako pickle: klasa definiująca __slots__ bez zdefiniowania __getstate__ nie może być zapisana jako pickle w protokole {proto}") od Nic
+        spróbuj:
             dict = self.__dict__
-        except BłądAtrybutu:
-            dict = None
-    else:
-        if (rodzaj(self).__getstate__ is obiekt.__getstate__ and
-            pobierz_atrybut(self, "__slots__", None)):
-            raise BłądTypu("klasa definiująca __slots__ bez definiowania __getstate__ nie może być zapiklowana")
+        wyjąwszy BłądAtrybutu:
+            dict = Nic
+    inaczej:
+        jeśli (rodzaj(self).__getstate__ jest obiekt.__getstate__ oraz
+            pobierz_atrybut(self, "__slots__", Nic)):
+            podnieś BłądTypu("klasa definiująca __slots__ bez definiowania __getstate__ nie może być zapiklowana")
         dict = getstate()
-    if dict:
-        return _reconstructor, args, dict
-    else:
-        return _reconstructor, args
+    jeśli dict:
+        zwróć _reconstructor, args, dict
+    inaczej:
+        zwróć _reconstructor, args
 
 # Helper for __reduce_ex__ protocol 2
 
-def __newobj__(cls, *args):
-    return cls.__new__(cls, *args)
+definiuj __newobj__(cls, *args):
+    zwróć cls.__new__(cls, *args)
 
-def __newobj_ex__(cls, args, kwargs):
+definiuj __newobj_ex__(cls, args, kwargs):
     """Used by pickle protocol 4, instead of __newobj__ to allow classes with
     keyword-only arguments to be pickled correctly.
     """
-    return cls.__new__(cls, *args, **kwargs)
+    zwróć cls.__new__(cls, *args, **kwargs)
 
-def _slotnames(cls):
+definiuj _slotnames(cls):
     """Return a list of slot names for a given class.
 
     This needs to find slots defined by the class and its bases, so we
@@ -118,43 +118,43 @@ def _slotnames(cls):
 
     # Get the value from a cache in the class if possible
     names = cls.__dict__.get("__slotnames__")
-    if names is not None:
-        return names
+    jeśli names jest nie Nic:
+        zwróć names
 
     # Not cached -- calculate the value
     names = []
-    if not ma_atrybut(cls, "__slots__"):
+    jeśli nie ma_atrybut(cls, "__slots__"):
         # This class has no slots
-        pass
-    else:
+        pomiń
+    inaczej:
         # Slots found -- gather slot names from all base classes
-        for c in cls.__mro__:
-            if "__slots__" in c.__dict__:
+        dla c wewnątrz cls.__mro__:
+            jeśli "__slots__" wewnątrz c.__dict__:
                 slots = c.__dict__['__slots__']
                 # if class has a single slot, it can be given as a string
-                if jest_instancją(slots, tekst):
+                jeśli jest_instancją(slots, tekst):
                     slots = (slots,)
-                for name in slots:
+                dla name wewnątrz slots:
                     # special descriptors
-                    if name in ("__dict__", "__weakref__"):
-                        continue
+                    jeśli name wewnątrz ("__dict__", "__weakref__"):
+                        kontynuuj
                     # mangled names
-                    elif name.startswith('__') and not name.endswith('__'):
+                    albo_jeśli name.startswith('__') oraz nie name.endswith('__'):
                         stripped = c.__name__.lstrip('_')
-                        if stripped:
+                        jeśli stripped:
                             names.append('_%s%s' % (stripped, name))
-                        else:
+                        inaczej:
                             names.append(name)
-                    else:
+                    inaczej:
                         names.append(name)
 
     # Cache the outcome in the class if at all possible
-    try:
+    spróbuj:
         cls.__slotnames__ = names
-    except:
-        pass # But don't die if we can't
+    wyjąwszy:
+        pomiń # But don't die if we can't
 
-    return names
+    zwróć names
 
 # A registry of extension codes.  This is an ad-hoc compression
 # mechanism.  Whenever a global reference to <module>, <name> is about
@@ -171,37 +171,37 @@ _extension_cache = {}                   # code -> object
 # Don't ever rebind those names:  pickling grabs a reference to them when
 # it's initialized, and won't see a rebinding.
 
-def add_extension(module, name, code):
+definiuj add_extension(module, name, code):
     """Register an extension code."""
     code = liczba_całkowita(code)
-    if not 1 <= code <= 0x7fffffff:
-        raise BłądWartości("kod poza zakresem")
+    jeśli nie 1 <= code <= 0x7fffffff:
+        podnieś BłądWartości("kod poza zakresem")
     key = (module, name)
-    if (_extension_registry.get(key) == code and
+    jeśli (_extension_registry.get(key) == code oraz
         _inverted_registry.get(code) == key):
-        return # Redundant registrations are benign
-    if key in _extension_registry:
-        raise BłądWartości("klucz %s jest już zarejestrowany z kodem %s" %
+        zwróć # Redundant registrations are benign
+    jeśli key wewnątrz _extension_registry:
+        podnieś BłądWartości("klucz %s jest już zarejestrowany z kodem %s" %
                          (key, _extension_registry[key]))
-    if code in _inverted_registry:
-        raise BłądWartości("kod %s jest już używany dla klucza %s" %
+    jeśli code wewnątrz _inverted_registry:
+        podnieś BłądWartości("kod %s jest już używany dla klucza %s" %
                          (code, _inverted_registry[code]))
     _extension_registry[key] = code
     _inverted_registry[code] = key
 
-def remove_extension(module, name, code):
+definiuj remove_extension(module, name, code):
     """Unregister an extension code.  For testing only."""
     key = (module, name)
-    if (_extension_registry.get(key) != code or
+    jeśli (_extension_registry.get(key) != code albo
         _inverted_registry.get(code) != key):
-        raise BłądWartości("klucz %s nie jest zarejestrowany z kodem %s" %
+        podnieś BłądWartości("klucz %s nie jest zarejestrowany z kodem %s" %
                          (key, code))
-    del _extension_registry[key]
-    del _inverted_registry[code]
-    if code in _extension_cache:
-        del _extension_cache[code]
+    usuń _extension_registry[key]
+    usuń _inverted_registry[code]
+    jeśli code wewnątrz _extension_cache:
+        usuń _extension_cache[code]
 
-def clear_extension_cache():
+definiuj clear_extension_cache():
     _extension_cache.clear()
 
 # Standard extension code assignments

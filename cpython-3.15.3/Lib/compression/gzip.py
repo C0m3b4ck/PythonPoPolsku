@@ -1,5 +1,5 @@
-import gzip
+importuj gzip
 __doc__ = gzip.__doc__
-del gzip
+usuń gzip
 
-from gzip import *
+od gzip importuj *

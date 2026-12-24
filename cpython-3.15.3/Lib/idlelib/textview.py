@@ -1,37 +1,37 @@
 """Simple text browser for IDLE
 
 """
-from tkinter import Toplevel, Text, TclError,\
+od tkinter importuj Toplevel, Text, TclError,\
     HORIZONTAL, VERTICAL, NS, EW, NSEW, NONE, WORD, SUNKEN
-from tkinter.ttk import Frame, Scrollbar, Button
-from tkinter.messagebox import showerror
+od tkinter.ttk importuj Frame, Scrollbar, Button
+od tkinter.messagebox importuj showerror
 
-from idlelib.colorizer import color_config
+od idlelib.colorizer importuj color_config
 
 
-class AutoHideScrollbar(Scrollbar):
+klasa AutoHideScrollbar(Scrollbar):
     """A scrollbar that is automatically hidden when not needed.
 
     Only the grid geometry manager is supported.
     """
-    def set(self, lo, hi):
-        if liczba_zmiennoprzecinkowa(lo) > 0.0 or liczba_zmiennoprzecinkowa(hi) < 1.0:
+    definiuj set(self, lo, hi):
+        jeśli liczba_zmiennoprzecinkowa(lo) > 0.0 albo liczba_zmiennoprzecinkowa(hi) < 1.0:
             self.grid()
-        else:
+        inaczej:
             self.grid_remove()
         nadklasa().set(lo, hi)
 
-    def pack(self, **kwargs):
-        raise TclError(f'{self.__class__.__name__} does not support "pack"')
+    definiuj pack(self, **kwargs):
+        podnieś TclError(f'{self.__class__.__name__} does not support "pack"')
 
-    def place(self, **kwargs):
-        raise TclError(f'{self.__class__.__name__} does not support "place"')
+    definiuj place(self, **kwargs):
+        podnieś TclError(f'{self.__class__.__name__} does not support "place"')
 
 
-class ScrollableTextFrame(Frame):
+klasa ScrollableTextFrame(Frame):
     """Display text with scrollbar(s)."""
 
-    def __init__(self, master, wrap=NONE, **kwargs):
+    definiuj __init__(self, master, wrap=NONE, **kwargs):
         """Create a frame for Textview.
 
         master - master widget for this frame
@@ -53,25 +53,25 @@ class ScrollableTextFrame(Frame):
 
         # vertical scrollbar
         self.yscroll = AutoHideScrollbar(self, orient=VERTICAL,
-                                         takefocus=False,
+                                         takefocus=Fałsz,
                                          command=text.yview)
         self.yscroll.grid(row=0, column=1, sticky=NS)
         text['yscrollcommand'] = self.yscroll.set
 
         # horizontal scrollbar - only when wrap is set to NONE
-        if wrap == NONE:
+        jeśli wrap == NONE:
             self.xscroll = AutoHideScrollbar(self, orient=HORIZONTAL,
-                                             takefocus=False,
+                                             takefocus=Fałsz,
                                              command=text.xview)
             self.xscroll.grid(row=1, column=0, sticky=EW)
             text['xscrollcommand'] = self.xscroll.set
-        else:
-            self.xscroll = None
+        inaczej:
+            self.xscroll = Nic
 
 
-class ViewFrame(Frame):
+klasa ViewFrame(Frame):
     "Display TextFrame and Close button."
-    def __init__(self, parent, contents, wrap='word'):
+    definiuj __init__(self, parent, contents, wrap='word'):
         """Create a frame for viewing text with a "Close" button.
 
         parent - parent widget for this frame
@@ -93,20 +93,20 @@ class ViewFrame(Frame):
         text.focus_set()
 
         self.button_ok = Button(
-                self, text='Close', command=self.ok, takefocus=False)
-        self.textframe.pack(side='top', expand=True, fill='both')
+                self, text='Close', command=self.ok, takefocus=Fałsz)
+        self.textframe.pack(side='top', expand=Prawda, fill='both')
         self.button_ok.pack(side='bottom')
 
-    def ok(self, event=None):
+    definiuj ok(self, event=Nic):
         """Dismiss text viewer dialog."""
         self.parent.destroy()
 
 
-class ViewWindow(Toplevel):
+klasa ViewWindow(Toplevel):
     "A simple text viewer dialog for IDLE."
 
-    def __init__(self, parent, title, contents, modal=True, wrap=WORD,
-                 *, _htest=False, _utest=False):
+    definiuj __init__(self, parent, title, contents, modal=Prawda, wrap=WORD,
+                 *, _htest=Fałsz, _utest=Fałsz):
         """Show the given text in a scrollable window with a 'close' button.
 
         If modal is left True, users cannot interact with other windows
@@ -123,29 +123,29 @@ class ViewWindow(Toplevel):
         self['borderwidth'] = 5
         # Place dialog below parent if running htest.
         x = parent.winfo_rootx() + 10
-        y = parent.winfo_rooty() + (10 if not _htest else 100)
+        y = parent.winfo_rooty() + (10 jeśli nie _htest inaczej 100)
         self.geometry(f'=750x500+{x}+{y}')
 
         self.title(title)
         self.protocol("WM_DELETE_WINDOW", self.ok)
         self.viewframe = ViewFrame(self, contents, wrap=wrap)
-        self.viewframe.pack(side='top', expand=True, fill='both')
+        self.viewframe.pack(side='top', expand=Prawda, fill='both')
 
         self.is_modal = modal
-        if self.is_modal:
+        jeśli self.is_modal:
             self.transient(parent)
             self.grab_set()
-            if not _utest:
+            jeśli nie _utest:
                 self.wait_window()
 
-    def ok(self, event=None):
+    definiuj ok(self, event=Nic):
         """Dismiss text viewer dialog."""
-        if self.is_modal:
+        jeśli self.is_modal:
             self.grab_release()
         self.destroy()
 
 
-def view_text(parent, title, contents, modal=True, wrap='word', _utest=False):
+definiuj view_text(parent, title, contents, modal=Prawda, wrap='word', _utest=Fałsz):
     """Create text viewer for given text.
 
     parent - parent of this dialog
@@ -156,36 +156,36 @@ def view_text(parent, title, contents, modal=True, wrap='word', _utest=False):
             dialog is displayed
     _utest - bool; controls wait_window on unittest
     """
-    return ViewWindow(parent, title, contents, modal, wrap=wrap, _utest=_utest)
+    zwróć ViewWindow(parent, title, contents, modal, wrap=wrap, _utest=_utest)
 
 
-def view_file(parent, title, filename, encoding, modal=True, wrap='word',
-              _utest=False):
+definiuj view_file(parent, title, filename, encoding, modal=Prawda, wrap='word',
+              _utest=Fałsz):
     """Create text viewer for text in filename.
 
     Return error message if file cannot be read.  Otherwise calls view_text
     with contents of the file.
     """
-    try:
-        with otwórz(filename, encoding=encoding) as file:
+    spróbuj:
+        przy otwórz(filename, encoding=encoding) jako file:
             contents = file.read()
-    except BłądSystemuOperacyjnego:
+    wyjąwszy BłądSystemuOperacyjnego:
         showerror(title='File Load Error',
                   message=f'Unable to load file {filename!r} .',
                   parent=parent)
-    except BłądDekodowaniaUnicode as err:
+    wyjąwszy BłądDekodowaniaUnicode jako err:
         showerror(title='Unicode Decode Error',
                   message=tekst(err),
                   parent=parent)
-    else:
-        return view_text(parent, title, contents, modal, wrap=wrap,
+    inaczej:
+        zwróć view_text(parent, title, contents, modal, wrap=wrap,
                          _utest=_utest)
-    return None
+    zwróć Nic
 
 
-if __name__ == '__main__':
-    from unittest import main
-    main('idlelib.idle_test.test_textview', verbosity=2, exit=False)
+jeśli __name__ == '__main__':
+    od unittest importuj main
+    main('idlelib.idle_test.test_textview', verbosity=2, exit=Fałsz)
 
-    from idlelib.idle_test.htest import run
+    od idlelib.idle_test.htest importuj run
     run(ViewWindow)

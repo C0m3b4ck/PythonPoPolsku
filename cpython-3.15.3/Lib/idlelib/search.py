@@ -4,12 +4,12 @@
    Inherits from SearchDialogBase for GUI and uses searchengine
    to prepare search pattern.
 """
-from tkinter import TclError
+od tkinter importuj TclError
 
-from idlelib import searchengine
-from idlelib.searchbase import SearchDialogBase
+od idlelib importuj searchengine
+od idlelib.searchbase importuj SearchDialogBase
 
-def _setup(text):
+definiuj _setup(text):
     """Return the new or existing singleton SearchDialog instance.
 
     The singleton dialog saves user entries and preferences
@@ -20,11 +20,11 @@ def _setup(text):
     """
     root = text._root()
     engine = searchengine.get(root)
-    if not ma_atrybut(engine, "_searchdialog"):
+    jeśli nie ma_atrybut(engine, "_searchdialog"):
         engine._searchdialog = SearchDialog(root, engine)
-    return engine._searchdialog
+    zwróć engine._searchdialog
 
-def find(text):
+definiuj find(text):
     """Open the search dialog.
 
     Module-level function to access the singleton SearchDialog
@@ -33,9 +33,9 @@ def find(text):
     is used.  No search is done with this command.
     """
     pat = text.get("sel.first", "sel.last")
-    return _setup(text).open(text, pat)  # Open is inherited from SDBase.
+    zwróć _setup(text).open(text, pat)  # Open is inherited from SDBase.
 
-def find_again(text):
+definiuj find_again(text):
     """Repeat the search for the last pattern and preferences.
 
     Module-level function to access the singleton SearchDialog
@@ -44,9 +44,9 @@ def find_again(text):
     search dialog; otherwise, perform the search without showing the
     dialog.
     """
-    return _setup(text).find_again(text)
+    zwróć _setup(text).find_again(text)
 
-def find_selection(text):
+definiuj find_selection(text):
     """Search for the selected pattern in the text.
 
     Module-level function to access the singleton SearchDialog
@@ -56,25 +56,25 @@ def find_selection(text):
     and don't display the dialog.  If there has been no prior
     search, open the search dialog.
     """
-    return _setup(text).find_selection(text)
+    zwróć _setup(text).find_selection(text)
 
 
-class SearchDialog(SearchDialogBase):
+klasa SearchDialog(SearchDialogBase):
     "Dialog for finding a pattern in text."
 
-    def create_widgets(self):
+    definiuj create_widgets(self):
         "Create the base search dialog and add a button for Find Next."
         SearchDialogBase.create_widgets(self)
         # TODO - why is this here and not in a create_command_buttons?
-        self.make_button("Find Next", self.default_command, isdef=True)
+        self.make_button("Find Next", self.default_command, isdef=Prawda)
 
-    def default_command(self, event=None):
+    definiuj default_command(self, event=Nic):
         "Handle the Find Next button as the default command."
-        if not self.engine.getprog():
-            return
+        jeśli nie self.engine.getprog():
+            zwróć
         self.find_again(self.text)
 
-    def find_again(self, text):
+    definiuj find_again(self, text):
         """Repeat the last search.
 
         If no search was previously run, open a new search dialog.  In
@@ -90,35 +90,35 @@ class SearchDialog(SearchDialogBase):
 
         Return True if the search was successful and False otherwise.
         """
-        if not self.engine.getpat():
+        jeśli nie self.engine.getpat():
             self.open(text)
-            return False
-        if not self.engine.getprog():
-            return False
+            zwróć Fałsz
+        jeśli nie self.engine.getprog():
+            zwróć Fałsz
         res = self.engine.search_text(text)
-        if res:
+        jeśli res:
             line, m = res
             i, j = m.span()
             first = "%d.%d" % (line, i)
             last = "%d.%d" % (line, j)
-            try:
+            spróbuj:
                 selfirst = text.index("sel.first")
                 sellast = text.index("sel.last")
-                if selfirst == first and sellast == last:
+                jeśli selfirst == first oraz sellast == last:
                     self.bell()
-                    return False
-            except TclError:
-                pass
+                    zwróć Fałsz
+            wyjąwszy TclError:
+                pomiń
             text.tag_remove("sel", "1.0", "end")
             text.tag_add("sel", first, last)
-            text.mark_set("insert", self.engine.isback() and first or last)
+            text.mark_set("insert", self.engine.isback() oraz first albo last)
             text.see("insert")
-            return True
-        else:
+            zwróć Prawda
+        inaczej:
             self.bell()
-            return False
+            zwróć Fałsz
 
-    def find_selection(self, text):
+    definiuj find_selection(self, text):
         """Search for selected text with previous dialog preferences.
 
         Instead of using the same pattern for searching (as Find
@@ -127,15 +127,15 @@ class SearchDialog(SearchDialogBase):
         the prior search phrase.
         """
         pat = text.get("sel.first", "sel.last")
-        if pat:
+        jeśli pat:
             self.engine.setcookedpat(pat)
-        return self.find_again(text)
+        zwróć self.find_again(text)
 
 
-def _search_dialog(parent):  # htest #
+definiuj _search_dialog(parent):  # htest #
     "Display search test box."
-    from tkinter import Toplevel, Text
-    from tkinter.ttk import Frame, Button
+    od tkinter importuj Toplevel, Text
+    od tkinter.ttk importuj Frame, Button
 
     top = Toplevel(parent)
     top.title("Test SearchDialog")
@@ -148,7 +148,7 @@ def _search_dialog(parent):  # htest #
     text.pack()
     text.insert("insert","This is a sample string.\n"*5)
 
-    def show_find():
+    definiuj show_find():
         text.tag_add('sel', '1.0', 'end')
         _setup(text).open(text)
         text.tag_remove('sel', '1.0', 'end')
@@ -157,9 +157,9 @@ def _search_dialog(parent):  # htest #
     button.pack()
 
 
-if __name__ == '__main__':
-    from unittest import main
-    main('idlelib.idle_test.test_search', verbosity=2, exit=False)
+jeśli __name__ == '__main__':
+    od unittest importuj main
+    main('idlelib.idle_test.test_search', verbosity=2, exit=Fałsz)
 
-    from idlelib.idle_test.htest import run
+    od idlelib.idle_test.htest importuj run
     run(_search_dialog)

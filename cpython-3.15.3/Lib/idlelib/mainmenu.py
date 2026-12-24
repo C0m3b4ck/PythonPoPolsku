@@ -8,9 +8,9 @@ the PythonShell window, and a Format menu which is only present in the Editor
 windows.
 
 """
-from importlib.util import find_spec
+od importlib.util importuj find_spec
 
-from idlelib.config import idleConf
+od idlelib.config importuj idleConf
 
 #   Warning: menudefs is altered in macosx.overrideRootMenu()
 #   after it is determined that an OS X Aqua Tk is in use,
@@ -27,13 +27,13 @@ menudefs = [
    ('Open _Module...', '<<open-module>>'),
    ('Module _Browser', '<<open-class-browser>>'),
    ('_Path Browser', '<<open-path-browser>>'),
-   None,
+   Nic,
    ('_Save', '<<save-window>>'),
    ('Save _As...', '<<save-window-as-file>>'),
    ('Save Cop_y As...', '<<save-copy-of-window-as-file>>'),
-   None,
+   Nic,
    ('Prin_t Window', '<<print-window>>'),
-   None,
+   Nic,
    ('_Close Window', '<<close-window>>'),
    ('E_xit IDLE', '<<close-all-windows>>'),
    ]),
@@ -41,18 +41,18 @@ menudefs = [
  ('edit', [
    ('_Undo', '<<undo>>'),
    ('_Redo', '<<redo>>'),
-   None,
+   Nic,
    ('Select _All', '<<select-all>>'),
    ('Cu_t', '<<cut>>'),
    ('_Copy', '<<copy>>'),
    ('_Paste', '<<paste>>'),
-   None,
+   Nic,
    ('_Find...', '<<find>>'),
    ('Find A_gain', '<<find-again>>'),
    ('Find _Selection', '<<find-selection>>'),
    ('Find in Files...', '<<find-in-files>>'),
    ('R_eplace...', '<<replace>>'),
-   None,
+   Nic,
    ('Go to _Line', '<<goto-line>>'),
    ('S_how Completions', '<<force-open-completions>>'),
    ('E_xpand Word', '<<expand-word>>'),
@@ -83,10 +83,10 @@ menudefs = [
  ('shell', [
    ('_View Last Restart', '<<view-restart>>'),
    ('_Restart Shell', '<<restart-shell>>'),
-   None,
+   Nic,
    ('_Previous History', '<<history-previous>>'),
    ('_Next History', '<<history-next>>'),
-   None,
+   Nic,
    ('_Interrupt Execution', '<<interrupt-execution>>'),
    ]),
 
@@ -99,7 +99,7 @@ menudefs = [
 
  ('options', [
    ('Configure _IDLE', '<<open-config-dialog>>'),
-   None,
+   Nic,
    ('Show _Code Context', '<<toggle-code-context>>'),
    ('Show _Line Numbers', '<<toggle-line-numbers>>'),
    ('_Zoom Height', '<<zoom-height>>'),
@@ -110,17 +110,17 @@ menudefs = [
 
  ('help', [
    ('_About IDLE', '<<about-idle>>'),
-   None,
+   Nic,
    ('_IDLE Doc', '<<help>>'),
    ('Python _Docs', '<<python-docs>>'),
    ]),
 ]
 
-if find_spec('turtledemo'):
+jeśli find_spec('turtledemo'):
     menudefs[-1][1].append(('Turtle Demo', '<<open-turtle-demo>>'))
 
 default_keydefs = idleConf.GetCurrentKeySet()
 
-if __name__ == '__main__':
-    from unittest import main
+jeśli __name__ == '__main__':
+    od unittest importuj main
     main('idlelib.idle_test.test_mainmenu', verbosity=2)

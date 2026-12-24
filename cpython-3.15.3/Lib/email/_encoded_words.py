@@ -39,12 +39,12 @@ to a public API if there is demand.
 # select the shortest possible encoding.  See their docstrings below for
 # details.
 
-import re
-import base64
-import binascii
-import functools
-from string import ascii_letters, digits
-from email import errors
+importuj re
+importuj base64
+importuj binascii
+importuj functools
+od string importuj ascii_letters, digits
+od email importuj errors
 
 __all__ = ['decode_q',
            'encode_q',
@@ -64,84 +64,84 @@ __all__ = ['decode_q',
 _q_byte_subber = functools.partial(re.compile(br'=([a-fA-F0-9]{2})').sub,
         lambda m: bajty.fromhex(m.group(1).decode()))
 
-def decode_q(encoded):
+definiuj decode_q(encoded):
     encoded = encoded.replace(b'_', b' ')
-    return _q_byte_subber(encoded), []
+    zwróć _q_byte_subber(encoded), []
 
 
 # dict mapping bytes to their encoded form
-class _QByteMap(słownik):
+klasa _QByteMap(słownik):
 
     safe = b'-!*+/' + ascii_letters.encode('ascii') + digits.encode('ascii')
 
-    def __missing__(self, key):
-        if key in self.safe:
+    definiuj __missing__(self, key):
+        jeśli key wewnątrz self.safe:
             self[key] = znak(key)
-        else:
+        inaczej:
             self[key] = "={:02X}".format(key)
-        return self[key]
+        zwróć self[key]
 
 _q_byte_map = _QByteMap()
 
 # In headers spaces are mapped to '_'.
 _q_byte_map[kod_znaku(' ')] = '_'
 
-def encode_q(bstring):
-    return ''.join(_q_byte_map[x] for x in bstring)
+definiuj encode_q(bstring):
+    zwróć ''.join(_q_byte_map[x] dla x wewnątrz bstring)
 
-def len_q(bstring):
-    return suma(długość(_q_byte_map[x]) for x in bstring)
+definiuj len_q(bstring):
+    zwróć suma(długość(_q_byte_map[x]) dla x wewnątrz bstring)
 
 
 #
 # Base64
 #
 
-def decode_b(encoded):
+definiuj decode_b(encoded):
     # First try encoding with validate=True, fixing the padding if needed.
     # This will succeed only if encoded includes no invalid characters.
     pad_err = długość(encoded) % 4
-    missing_padding = b'==='[:4-pad_err] if pad_err else b''
-    try:
-        return (
-            base64.b64decode(encoded + missing_padding, validate=True),
-            [errors.InvalidBase64PaddingDefect()] if pad_err else [],
+    missing_padding = b'==='[:4-pad_err] jeśli pad_err inaczej b''
+    spróbuj:
+        zwróć (
+            base64.b64decode(encoded + missing_padding, validate=Prawda),
+            [errors.InvalidBase64PaddingDefect()] jeśli pad_err inaczej [],
         )
-    except binascii.Error:
+    wyjąwszy binascii.Error:
         # Since we had correct padding, this is likely an invalid char error.
         #
         # The non-alphabet characters are ignored as far as padding
         # goes, but we don't know how many there are.  So try without adding
         # padding to see if it works.
-        try:
-            return (
-                base64.b64decode(encoded, validate=False),
+        spróbuj:
+            zwróć (
+                base64.b64decode(encoded, validate=Fałsz),
                 [errors.InvalidBase64CharactersDefect()],
             )
-        except binascii.Error:
+        wyjąwszy binascii.Error:
             # Add as much padding as could possibly be necessary (extra padding
             # is ignored).
-            try:
-                return (
-                    base64.b64decode(encoded + b'==', validate=False),
+            spróbuj:
+                zwróć (
+                    base64.b64decode(encoded + b'==', validate=Fałsz),
                     [errors.InvalidBase64CharactersDefect(),
                      errors.InvalidBase64PaddingDefect()],
                 )
-            except binascii.Error:
+            wyjąwszy binascii.Error:
                 # This only happens when the encoded string's length is 1 more
                 # than a multiple of 4, which is invalid.
                 #
                 # bpo-27397: Just return the encoded string since there's no
                 # way to decode.
-                return encoded, [errors.InvalidBase64LengthDefect()]
+                zwróć encoded, [errors.InvalidBase64LengthDefect()]
 
-def encode_b(bstring):
-    return base64.b64encode(bstring).decode('ascii')
+definiuj encode_b(bstring):
+    zwróć base64.b64encode(bstring).decode('ascii')
 
-def len_b(bstring):
+definiuj len_b(bstring):
     groups_of_3, leftover = dziel_i_reszta(długość(bstring), 3)
     # 4 bytes out for each 3 bytes (or nonzero fraction thereof) in.
-    return groups_of_3 * 4 + (4 if leftover else 0)
+    zwróć groups_of_3 * 4 + (4 jeśli leftover inaczej 0)
 
 
 _cte_decoders = {
@@ -149,7 +149,7 @@ _cte_decoders = {
     'b': decode_b,
     }
 
-def decode(ew):
+definiuj decode(ew):
     """Decode encoded word and return (string, charset, lang, defects) tuple.
 
     An RFC 2047/2243 encoded word has the form:
@@ -177,18 +177,18 @@ def decode(ew):
     bstring = cte_string.encode('ascii', 'surrogateescape')
     bstring, defects = _cte_decoders[cte](bstring)
     # Turn the CTE decoded bytes into a string.
-    try:
+    spróbuj:
         string = bstring.decode(charset)
-    except BłądDekodowaniaUnicode:
+    wyjąwszy BłądDekodowaniaUnicode:
         defects.append(errors.UndecodableBytesDefect("Encoded word "
             f"contains bytes not decodable using {charset!r} charset"))
         string = bstring.decode(charset, 'surrogateescape')
-    except (BłądWyszukiwania, BłądKodowaniaUnicode):
+    wyjąwszy (BłądWyszukiwania, BłądKodowaniaUnicode):
         string = bstring.decode('ascii', 'surrogateescape')
-        if charset.lower() != 'unknown-8bit':
+        jeśli charset.lower() != 'unknown-8bit':
             defects.append(errors.CharsetError(f"Unknown charset {charset!r} "
                 f"in encoded word; decoded as unknown bytes"))
-    return string, charset, lang, defects
+    zwróć string, charset, lang, defects
 
 
 _cte_encoders = {
@@ -201,7 +201,7 @@ _cte_encode_length = {
     'b': len_b,
     }
 
-def encode(string, charset='utf-8', encoding=None, lang=''):
+definiuj encode(string, charset='utf-8', encoding=Nic, lang=''):
     """Encode string using the CTE encoding that produces the shorter result.
 
     Produces an RFC 2047/2243 encoded word of the form:
@@ -218,16 +218,16 @@ def encode(string, charset='utf-8', encoding=None, lang=''):
     RFC 2243 language string to specify in the encoded word.
 
     """
-    if charset == 'unknown-8bit':
+    jeśli charset == 'unknown-8bit':
         bstring = string.encode('utf-8', 'surrogateescape')
-    else:
+    inaczej:
         bstring = string.encode(charset)
-    if encoding is None:
+    jeśli encoding jest Nic:
         qlen = _cte_encode_length['q'](bstring)
         blen = _cte_encode_length['b'](bstring)
         # Bias toward q.  5 is arbitrary.
-        encoding = 'q' if qlen - blen < 5 else 'b'
+        encoding = 'q' jeśli qlen - blen < 5 inaczej 'b'
     encoded = _cte_encoders[encoding](bstring)
-    if lang:
+    jeśli lang:
         lang = '*' + lang
-    return "=?{}{}?{}?{}?=".format(charset, lang, encoding, encoded)
+    zwróć "=?{}{}?{}?{}?=".format(charset, lang, encoding, encoded)

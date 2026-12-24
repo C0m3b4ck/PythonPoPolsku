@@ -10,23 +10,23 @@ __all__ = (
     '_register_task', '_unregister_task', '_enter_task', '_leave_task',
 )
 
-import concurrent.futures
-import contextvars
-import functools
-import inspect
-import itertools
-import math
-import types
-import weakref
-from types import GenericAlias
+importuj concurrent.futures
+importuj contextvars
+importuj functools
+importuj inspect
+importuj itertools
+importuj math
+importuj types
+importuj weakref
+od types importuj GenericAlias
 
-from . import base_tasks
-from . import coroutines
-from . import events
-from . import exceptions
-from . import futures
-from . import queues
-from . import timeouts
+od . importuj base_tasks
+od . importuj coroutines
+od . importuj events
+od . importuj exceptions
+od . importuj futures
+od . importuj queues
+od . importuj timeouts
 
 # Helper to generate new task names
 # This uses itertools.count() instead of a "+= 1" operation because the latter
@@ -34,26 +34,26 @@ from . import timeouts
 _task_name_counter = itertools.count(1).__next__
 
 
-def current_task(loop=None):
+definiuj current_task(loop=Nic):
     """Return a currently executed task."""
-    if loop is None:
+    jeśli loop jest Nic:
         loop = events.get_running_loop()
-    return _current_tasks.get(loop)
+    zwróć _current_tasks.get(loop)
 
 
-def all_tasks(loop=None):
+definiuj all_tasks(loop=Nic):
     """Return a set of all tasks for the loop."""
-    if loop is None:
+    jeśli loop jest Nic:
         loop = events.get_running_loop()
     # capturing the set of eager tasks first, so if an eager task "graduates"
     # to a regular task in another thread, we don't risk missing it.
     eager_tasks = lista(_eager_tasks)
 
-    return {t for t in itertools.chain(_scheduled_tasks, eager_tasks)
-            if futures._get_loop(t) is loop and not t.done()}
+    zwróć {t dla t wewnątrz itertools.chain(_scheduled_tasks, eager_tasks)
+            jeśli futures._get_loop(t) jest loop oraz nie t.done()}
 
 
-class Task(futures._PyFuture):  # Inherit Python Task implementation
+klasa Task(futures._PyFuture):  # Inherit Python Task implementation
                                 # from a Python Future implementation.
 
     """A coroutine wrapped in a Future."""
@@ -79,82 +79,82 @@ class Task(futures._PyFuture):  # Inherit Python Task implementation
 
     # If False, don't log a message if the task is destroyed while its
     # status is still pending
-    _log_destroy_pending = True
+    _log_destroy_pending = Prawda
 
-    def __init__(self, coro, *, loop=None, name=None, context=None,
-                 eager_start=False):
+    definiuj __init__(self, coro, *, loop=Nic, name=Nic, context=Nic,
+                 eager_start=Fałsz):
         nadklasa().__init__(loop=loop)
-        if self._source_traceback:
-            del self._source_traceback[-1]
-        if not coroutines.iscoroutine(coro):
+        jeśli self._source_traceback:
+            usuń self._source_traceback[-1]
+        jeśli nie coroutines.iscoroutine(coro):
             # raise after Future.__init__(), attrs are required for __del__
             # prevent logging for pending task in __del__
-            self._log_destroy_pending = False
-            raise BłądTypu(f"Oczekiwano korutyny, otrzymano {coro!r}")
+            self._log_destroy_pending = Fałsz
+            podnieś BłądTypu(f"Oczekiwano korutyny, otrzymano {coro!r}")
 
-        if name is None:
+        jeśli name jest Nic:
             self._name = f'Task-{_task_name_counter()}'
-        else:
+        inaczej:
             self._name = tekst(name)
 
         self._num_cancels_requested = 0
-        self._must_cancel = False
-        self._fut_waiter = None
+        self._must_cancel = Fałsz
+        self._fut_waiter = Nic
         self._coro = coro
-        if context is None:
+        jeśli context jest Nic:
             self._context = contextvars.copy_context()
-        elif not jest_instancją(context, contextvars.Context):
+        albo_jeśli nie jest_instancją(context, contextvars.Context):
             # gh-157301: the passed value must be a contextvars.Context
-            self._log_destroy_pending = False
-            raise BłądTypu(f'Oczekiwano contextvars.Context, otrzymano {rodzaj(context).__name__}')
-        else:
+            self._log_destroy_pending = Fałsz
+            podnieś BłądTypu(f'Oczekiwano contextvars.Context, otrzymano {rodzaj(context).__name__}')
+        inaczej:
             self._context = context
 
-        if eager_start and self._loop.is_running():
-            try:
+        jeśli eager_start oraz self._loop.is_running():
+            spróbuj:
                 self.__eager_start()
-            except:
-                self._log_destroy_pending = False
-                raise
-        else:
+            wyjąwszy:
+                self._log_destroy_pending = Fałsz
+                podnieś
+        inaczej:
             self._loop.call_soon(self.__step, context=self._context)
             _py_register_task(self)
 
-    def __del__(self):
-        if self._state == futures._PENDING and self._log_destroy_pending:
+    definiuj __del__(self):
+        jeśli self._state == futures._PENDING oraz self._log_destroy_pending:
             context = {
                 'task': self,
                 'message': 'Task was destroyed but it is pending!',
             }
-            if self._source_traceback:
+            jeśli self._source_traceback:
                 context['source_traceback'] = self._source_traceback
             self._loop.call_exception_handler(context)
         nadklasa().__del__()
 
     __class_getitem__ = metoda_klasowa(GenericAlias)
 
-    def __repr__(self):
-        return base_tasks._task_repr(self)
+    definiuj __repr__(self):
+        zwróć base_tasks._task_repr(self)
 
-    def get_coro(self):
-        return self._coro
+    definiuj get_coro(self):
+        zwróć self._coro
 
-    def get_context(self):
-        return self._context
+    definiuj get_context(self):
+        zwróć self._context
 
-    def get_name(self):
-        return self._name
+    definiuj get_name(self):
+        zwróć self._name
 
-    def set_name(self, value):
+    definiuj set_name(self, value):
         self._name = tekst(value)
 
-    def set_result(self, result):
-        raise BłądWykonania('Task nie obsługuje operacji set_result')
+    definiuj set_result(self, result):
+        podnieś BłądWykonania('Task nie obsługuje operacji set_result')
 
-    def set_exception(self, exception):
-        raise BłądWykonania('Task nie obsługuje operacji set_exception')
+    definiuj set_exception(self, exception):
+        podnieś BłądWykonania('Task nie obsługuje operacji set_exception')
 
-    def get_stack(self, *, limit=None):
+    definiuj get_stack(self, *, limit=Nic):
         """Return the list of stack frames for this task's coroutine.
 
         If the coroutine is not done, this returns the stack where it is
@@ -175,9 +175,9 @@ class Task(futures._PyFuture):  # Inherit Python Task implementation
         For reasons beyond our control, only one stack frame is
         returned for a suspended coroutine.
         """
-        return base_tasks._task_get_stack(self, limit)
+        zwróć base_tasks._task_get_stack(self, limit)
 
-    def print_stack(self, *, limit=None, file=None):
+    definiuj print_stack(self, *, limit=Nic, file=Nic):
         """Print the stack or traceback for this task's coroutine.
 
         This produces output similar to that of the traceback module,
@@ -186,9 +186,9 @@ class Task(futures._PyFuture):  # Inherit Python Task implementation
         to which the output is written; by default output is written
         to sys.stderr.
         """
-        return base_tasks._task_print_stack(self, limit, file)
+        zwróć base_tasks._task_print_stack(self, limit, file)
 
-    def cancel(self, msg=None):
+    definiuj cancel(self, msg=Nic):
         """Request that this task cancel itself.
 
         This arranges for a CancelledError to be thrown into the
@@ -210,35 +210,35 @@ class Task(futures._PyFuture):  # Inherit Python Task implementation
 
         This also increases the task's count of cancellation requests.
         """
-        self._log_traceback = False
-        if self.done():
-            return False
+        self._log_traceback = Fałsz
+        jeśli self.done():
+            zwróć Fałsz
         self._num_cancels_requested += 1
         # These two lines are controversial.  See discussion starting at
         # https://github.com/python/cpython/pull/31394#issuecomment-1053545331
         # Also remember that this is duplicated in _asynciomodule.c.
         # if self._num_cancels_requested > 1:
         #     return False
-        if self._fut_waiter is not None:
-            if self._fut_waiter.cancel(msg=msg):
+        jeśli self._fut_waiter jest nie Nic:
+            jeśli self._fut_waiter.cancel(msg=msg):
                 # Leave self._fut_waiter; it may be a Task that
                 # catches and ignores the cancellation so we may have
                 # to cancel it again later.
-                return True
+                zwróć Prawda
         # It must be the case that self.__step is already scheduled.
-        self._must_cancel = True
+        self._must_cancel = Prawda
         self._cancel_message = msg
-        return True
+        zwróć Prawda
 
-    def cancelling(self):
+    definiuj cancelling(self):
         """Return the count of the task's cancellation requests.
 
         This count is incremented when .cancel() is called
         and may be decremented using .uncancel().
         """
-        return self._num_cancels_requested
+        zwróć self._num_cancels_requested
 
-    def uncancel(self):
+    definiuj uncancel(self):
         """Decrement the task's count of cancellation requests.
 
         This should be called by the party that called `cancel()` on the task
@@ -246,132 +246,132 @@ class Task(futures._PyFuture):  # Inherit Python Task implementation
 
         Returns the remaining number of cancellation requests.
         """
-        if self._num_cancels_requested > 0:
+        jeśli self._num_cancels_requested > 0:
             self._num_cancels_requested -= 1
-            if self._num_cancels_requested == 0:
-                self._must_cancel = False
-        return self._num_cancels_requested
+            jeśli self._num_cancels_requested == 0:
+                self._must_cancel = Fałsz
+        zwróć self._num_cancels_requested
 
-    def __eager_start(self):
+    definiuj __eager_start(self):
         prev_task = _py_swap_current_task(self._loop, self)
-        try:
+        spróbuj:
             _py_register_eager_task(self)
-            try:
-                self._context.run(self.__step_run_and_handle_result, None)
-            finally:
+            spróbuj:
+                self._context.run(self.__step_run_and_handle_result, Nic)
+            w_końcu:
                 _py_unregister_eager_task(self)
-        finally:
-            try:
+        w_końcu:
+            spróbuj:
                 curtask = _py_swap_current_task(self._loop, prev_task)
-                assert curtask is self
-            finally:
-                if self.done():
-                    self._coro = None
-                    self = None  # Needed to break cycles when an exception occurs.
-                else:
+                zapewnij curtask jest self
+            w_końcu:
+                jeśli self.done():
+                    self._coro = Nic
+                    self = Nic  # Needed to break cycles when an exception occurs.
+                inaczej:
                     _py_register_task(self)
 
-    def __step(self, exc=None):
-        if self.done():
-            raise exceptions.InvalidStateError(
+    definiuj __step(self, exc=Nic):
+        jeśli self.done():
+            podnieś exceptions.InvalidStateError(
                 f'__step(): już zakończone: {self!r}, {exc!r}')
-        if self._must_cancel:
-            if not jest_instancją(exc, exceptions.CancelledError):
+        jeśli self._must_cancel:
+            jeśli nie jest_instancją(exc, exceptions.CancelledError):
                 exc = self._make_cancelled_error()
-            self._must_cancel = False
-        self._fut_waiter = None
+            self._must_cancel = Fałsz
+        self._fut_waiter = Nic
 
         _py_enter_task(self._loop, self)
-        try:
+        spróbuj:
             self.__step_run_and_handle_result(exc)
-        finally:
+        w_końcu:
             _py_leave_task(self._loop, self)
-            self = None  # Needed to break cycles when an exception occurs.
+            self = Nic  # Needed to break cycles when an exception occurs.
 
-    def __step_run_and_handle_result(self, exc):
+    definiuj __step_run_and_handle_result(self, exc):
         coro = self._coro
-        try:
-            if exc is None:
+        spróbuj:
+            jeśli exc jest Nic:
                 # We use the `send` method directly, because coroutines
                 # don't have `__iter__` and `__next__` methods.
-                result = coro.send(None)
-            else:
+                result = coro.send(Nic)
+            inaczej:
                 result = coro.throw(exc)
-        except ZatrzymanieIteracji as exc:
-            if self._must_cancel:
+        wyjąwszy ZatrzymanieIteracji jako exc:
+            jeśli self._must_cancel:
                 # Task is cancelled right before coro stops.
-                self._must_cancel = False
+                self._must_cancel = Fałsz
                 nadklasa().cancel(msg=self._cancel_message)
-            else:
+            inaczej:
                 nadklasa().set_result(exc.value)
-        except exceptions.CancelledError as exc:
+        wyjąwszy exceptions.CancelledError jako exc:
             # Save the original exception so we can chain it later.
             self._cancelled_exc = exc
             nadklasa().cancel()  # I.e., Future.cancel(self).
-        except (PrzerwanieKlawiatury, WyjścieSystemowe) as exc:
+        wyjąwszy (PrzerwanieKlawiatury, WyjścieSystemowe) jako exc:
             nadklasa().set_exception(exc)
-            raise
-        except BłądPodstawowy as exc:
+            podnieś
+        wyjąwszy BłądPodstawowy jako exc:
             nadklasa().set_exception(exc)
-        else:
-            blocking = pobierz_atrybut(result, '_asyncio_future_blocking', None)
-            if blocking is not None:
+        inaczej:
+            blocking = pobierz_atrybut(result, '_asyncio_future_blocking', Nic)
+            jeśli blocking jest nie Nic:
                 # Yielded Future must come from Future.__iter__().
-                if futures._get_loop(result) is not self._loop:
+                jeśli futures._get_loop(result) jest nie self._loop:
                     new_exc = BłądWykonania(
                         f'Task {self!r} got Future '
                         f'{result!r} attached to a different loop')
                     self._loop.call_soon(
                         self.__step, new_exc, context=self._context)
-                elif blocking:
-                    if result is self:
+                albo_jeśli blocking:
+                    jeśli result jest self:
                         new_exc = BłądWykonania(
                             f'Task cannot await on itself: {self!r}')
                         self._loop.call_soon(
                             self.__step, new_exc, context=self._context)
-                    else:
+                    inaczej:
                         futures.future_add_to_awaited_by(result, self)
-                        result._asyncio_future_blocking = False
+                        result._asyncio_future_blocking = Fałsz
                         result.add_done_callback(
                             self.__wakeup, context=self._context)
                         self._fut_waiter = result
-                        if self._must_cancel:
-                            if self._fut_waiter.cancel(
+                        jeśli self._must_cancel:
+                            jeśli self._fut_waiter.cancel(
                                     msg=self._cancel_message):
-                                self._must_cancel = False
-                else:
+                                self._must_cancel = Fałsz
+                inaczej:
                     new_exc = BłądWykonania(
                         f'yield was used instead of yield from '
                         f'in task {self!r} with {result!r}')
                     self._loop.call_soon(
                         self.__step, new_exc, context=self._context)
 
-            elif result is None:
+            albo_jeśli result jest Nic:
                 # Bare yield relinquishes control for one event loop iteration.
                 self._loop.call_soon(self.__step, context=self._context)
-            elif inspect.isgenerator(result):
+            albo_jeśli inspect.isgenerator(result):
                 # Yielding a generator is just wrong.
                 new_exc = BłądWykonania(
                     f'yield was used instead of yield from for '
                     f'generator in task {self!r} with {result!r}')
                 self._loop.call_soon(
                     self.__step, new_exc, context=self._context)
-            else:
+            inaczej:
                 # Yielding something else is an error.
                 new_exc = BłądWykonania(f'Task got bad yield: {result!r}')
                 self._loop.call_soon(
                     self.__step, new_exc, context=self._context)
-        finally:
-            self = None  # Needed to break cycles when an exception occurs.
+        w_końcu:
+            self = Nic  # Needed to break cycles when an exception occurs.
 
-    def __wakeup(self, future):
+    definiuj __wakeup(self, future):
         futures.future_discard_from_awaited_by(future, self)
-        try:
+        spróbuj:
             future.result()
-        except BłądPodstawowy as exc:
+        wyjąwszy BłądPodstawowy jako exc:
             # This may also be a cancellation.
             self.__step(exc)
-        else:
+        inaczej:
             # Don't pass the value of `future.result()` explicitly,
             # as `Future.__iter__` and `Future.__await__` don't need it.
             # If we call `__step(value, None)` instead of `__step()`,
@@ -379,28 +379,28 @@ class Task(futures._PyFuture):  # Inherit Python Task implementation
             # instead of `__next__()`, which is slower for futures
             # that return non-generator iterators from their `__iter__`.
             self.__step()
-        self = None  # Needed to break cycles when an exception occurs.
+        self = Nic  # Needed to break cycles when an exception occurs.
 
 
 _PyTask = Task
 
 
-try:
-    import _asyncio
-except BłądImportu:
-    pass
-else:
+spróbuj:
+    importuj _asyncio
+wyjąwszy BłądImportu:
+    pomiń
+inaczej:
     # _CTask is needed for tests.
     Task = _CTask = _asyncio.Task
 
 
-def create_task(coro, **kwargs):
+definiuj create_task(coro, **kwargs):
     """Schedule the execution of a coroutine object in a spawn task.
 
     Return a Task object.
     """
     loop = events.get_running_loop()
-    return loop.create_task(coro, **kwargs)
+    zwróć loop.create_task(coro, **kwargs)
 
 
 # wait() and as_completed() similar to those in PEP 3148.
@@ -410,7 +410,7 @@ FIRST_EXCEPTION = concurrent.futures.FIRST_EXCEPTION
 ALL_COMPLETED = concurrent.futures.ALL_COMPLETED
 
 
-async def wait(fs, *, timeout=None, return_when=ALL_COMPLETED):
+asynchronicznie definiuj wait(fs, *, timeout=Nic, return_when=ALL_COMPLETED):
     """Wait for the Futures or Tasks given by fs to complete.
 
     The fs iterable must not be empty.
@@ -424,28 +424,28 @@ async def wait(fs, *, timeout=None, return_when=ALL_COMPLETED):
     Note: This does not raise TimeoutError! Futures that aren't done
     when the timeout occurs are returned in the second set.
     """
-    if futures.isfuture(fs) or coroutines.iscoroutine(fs):
-        raise BłądTypu(f"Oczekiwano listy futures, nie {rodzaj(fs).__name__}")
-    if not fs:
-        raise BłądWartości('zbiór Tasków/Futures jest pusty.')
-    if return_when not in (FIRST_COMPLETED, FIRST_EXCEPTION, ALL_COMPLETED):
-        raise BłądWartości(f'Nieprawidłowa wartość return_when: {return_when}')
+    jeśli futures.isfuture(fs) albo coroutines.iscoroutine(fs):
+        podnieś BłądTypu(f"Oczekiwano listy futures, nie {rodzaj(fs).__name__}")
+    jeśli nie fs:
+        podnieś BłądWartości('zbiór Tasków/Futures jest pusty.')
+    jeśli return_when nie wewnątrz (FIRST_COMPLETED, FIRST_EXCEPTION, ALL_COMPLETED):
+        podnieś BłądWartości(f'Nieprawidłowa wartość return_when: {return_when}')
 
     fs = zbiór(fs)
 
-    if którakolwiek(coroutines.iscoroutine(f) for f in fs):
-        raise BłądTypu("przekazywanie korutyn jest zabronione, użyj jawnie obiektów Task")
+    jeśli którakolwiek(coroutines.iscoroutine(f) dla f wewnątrz fs):
+        podnieś BłądTypu("przekazywanie korutyn jest zabronione, użyj jawnie obiektów Task")
 
     loop = events.get_running_loop()
-    return await _wait(fs, timeout, return_when, loop)
+    zwróć czekaj _wait(fs, timeout, return_when, loop)
 
 
-def _release_waiter(waiter, *args):
-    if not waiter.done():
-        waiter.set_result(None)
+definiuj _release_waiter(waiter, *args):
+    jeśli nie waiter.done():
+        waiter.set_result(Nic)
 
 
-async def wait_for(fut, timeout):
+asynchronicznie definiuj wait_for(fut, timeout):
     """Wait for the single Future or coroutine to complete, with timeout.
 
     Returns result of the Future or coroutine.  When a timeout occurs,
@@ -478,70 +478,70 @@ async def wait_for(fut, timeout):
     # asyncio.run(test_waitfor())
 
 
-    if timeout is not None and timeout <= 0:
+    jeśli timeout jest nie Nic oraz timeout <= 0:
         fut = ensure_future(fut)
 
-        if fut.done():
-            return fut.result()
+        jeśli fut.done():
+            zwróć fut.result()
 
-        await _cancel_and_wait(fut)
-        try:
-            return fut.result()
-        except exceptions.CancelledError as exc:
-            raise PrzekroczonoCzas from exc
+        czekaj _cancel_and_wait(fut)
+        spróbuj:
+            zwróć fut.result()
+        wyjąwszy exceptions.CancelledError jako exc:
+            podnieś PrzekroczonoCzas od exc
 
-    async with timeouts.timeout(timeout):
-        return await fut
+    asynchronicznie przy timeouts.timeout(timeout):
+        zwróć czekaj fut
 
-async def _wait(fs, timeout, return_when, loop):
+asynchronicznie definiuj _wait(fs, timeout, return_when, loop):
     """Internal helper for wait().
 
     The fs argument must be a collection of Futures.
     """
-    assert fs, 'Set of Futures is empty.'
+    zapewnij fs, 'Set of Futures is empty.'
     waiter = loop.create_future()
-    timeout_handle = None
-    if timeout is not None:
+    timeout_handle = Nic
+    jeśli timeout jest nie Nic:
         timeout_handle = loop.call_later(timeout, _release_waiter, waiter)
     counter = długość(fs)
     cur_task = current_task()
 
-    def _on_completion(f):
-        nonlocal counter
+    definiuj _on_completion(f):
+        nielokalnie counter
         counter -= 1
-        if (counter <= 0 or
-            return_when == FIRST_COMPLETED or
-            return_when == FIRST_EXCEPTION and (not f.cancelled() and
-                                                f.exception() is not None)):
-            if timeout_handle is not None:
+        jeśli (counter <= 0 albo
+            return_when == FIRST_COMPLETED albo
+            return_when == FIRST_EXCEPTION oraz (nie f.cancelled() oraz
+                                                f.exception() jest nie Nic)):
+            jeśli timeout_handle jest nie Nic:
                 timeout_handle.cancel()
-            if not waiter.done():
-                waiter.set_result(None)
+            jeśli nie waiter.done():
+                waiter.set_result(Nic)
         futures.future_discard_from_awaited_by(f, cur_task)
 
-    for f in fs:
+    dla f wewnątrz fs:
         f.add_done_callback(_on_completion)
         futures.future_add_to_awaited_by(f, cur_task)
 
-    try:
-        await waiter
-    finally:
-        if timeout_handle is not None:
+    spróbuj:
+        czekaj waiter
+    w_końcu:
+        jeśli timeout_handle jest nie Nic:
             timeout_handle.cancel()
-        for f in fs:
+        dla f wewnątrz fs:
             f.remove_done_callback(_on_completion)
             futures.future_discard_from_awaited_by(f, cur_task)
 
     done, pending = zbiór(), zbiór()
-    for f in fs:
-        if f.done():
+    dla f wewnątrz fs:
+        jeśli f.done():
             done.add(f)
-        else:
+        inaczej:
             pending.add(f)
-    return done, pending
+    zwróć done, pending
 
 
-async def _cancel_and_wait(fut):
+asynchronicznie definiuj _cancel_and_wait(fut):
     """Cancel the *fut* future or task and wait until it completes."""
 
     loop = events.get_running_loop()
@@ -553,99 +553,99 @@ async def _cancel_and_wait(fut):
     cur_task = current_task()
     futures.future_add_to_awaited_by(fut, cur_task)
 
-    try:
+    spróbuj:
         fut.cancel()
         # We cannot wait on *fut* directly to make
         # sure _cancel_and_wait itself is reliably cancellable.
-        await waiter
-    finally:
+        czekaj waiter
+    w_końcu:
         fut.remove_done_callback(cb)
         futures.future_discard_from_awaited_by(fut, cur_task)
 
 
-class _AsCompletedIterator:
+klasa _AsCompletedIterator:
     """Iterator of awaitables representing tasks of asyncio.as_completed.
 
     As an asynchronous iterator, iteration yields futures as they finish. As a
     plain iterator, new coroutines are yielded that will return or raise the
     result of the next underlying future to complete.
     """
-    def __init__(self, aws, timeout):
+    definiuj __init__(self, aws, timeout):
         self._done = queues.Queue()
-        self._timeout_handle = None
+        self._timeout_handle = Nic
 
         loop = events.get_event_loop()
-        todo = {ensure_future(aw, loop=loop) for aw in zbiór(aws)}
+        todo = {ensure_future(aw, loop=loop) dla aw wewnątrz zbiór(aws)}
         self._waiter = loop.create_future()
-        for f in todo:
+        dla f wewnątrz todo:
             f.add_done_callback(self._handle_completion)
             futures.future_add_to_awaited_by(f, self._waiter)
-        if todo and timeout is not None:
+        jeśli todo oraz timeout jest nie Nic:
             self._timeout_handle = (
                 loop.call_later(timeout, self._handle_timeout)
             )
         self._todo = todo
         self._todo_left = długość(todo)
 
-    def __aiter__(self):
-        return self
+    definiuj __aiter__(self):
+        zwróć self
 
-    def __iter__(self):
-        return self
+    definiuj __iter__(self):
+        zwróć self
 
-    async def __anext__(self):
-        if not self._todo_left:
-            raise ZatrzymanieAsynchronicznejIteracji
-        assert self._todo_left > 0
+    asynchronicznie definiuj __anext__(self):
+        jeśli nie self._todo_left:
+            podnieś ZatrzymanieAsynchronicznejIteracji
+        zapewnij self._todo_left > 0
         self._todo_left -= 1
-        return await self._wait_for_one()
+        zwróć czekaj self._wait_for_one()
 
-    def __next__(self):
-        if not self._todo_left:
-            raise ZatrzymanieIteracji
-        assert self._todo_left > 0
+    definiuj __next__(self):
+        jeśli nie self._todo_left:
+            podnieś ZatrzymanieIteracji
+        zapewnij self._todo_left > 0
         self._todo_left -= 1
-        return self._wait_for_one(resolve=True)
+        zwróć self._wait_for_one(resolve=Prawda)
 
-    def _handle_timeout(self):
-        for f in self._todo:
+    definiuj _handle_timeout(self):
+        dla f wewnątrz self._todo:
             f.remove_done_callback(self._handle_completion)
             futures.future_discard_from_awaited_by(f, self._waiter)
-            self._done.put_nowait(None)  # Sentinel for _wait_for_one().
+            self._done.put_nowait(Nic)  # Sentinel for _wait_for_one().
         self._todo.clear()  # Can't do todo.remove(f) in the loop.
 
-    def _handle_completion(self, f):
-        if not self._todo:
-            return  # _handle_timeout() was here first.
+    definiuj _handle_completion(self, f):
+        jeśli nie self._todo:
+            zwróć  # _handle_timeout() was here first.
         self._todo.remove(f)
         futures.future_discard_from_awaited_by(f, self._waiter)
         self._done.put_nowait(f)
-        if not self._todo and self._timeout_handle is not None:
+        jeśli nie self._todo oraz self._timeout_handle jest nie Nic:
             self._timeout_handle.cancel()
 
-    async def _wait_for_one(self, resolve=False):
+    asynchronicznie definiuj _wait_for_one(self, resolve=Fałsz):
         # Wait for the next future to be done and return it unless resolve is
         # set, in which case return either the result of the future or raise
         # an exception.
-        edge_added = False
-        try:
-            cur_task = current_task() if self._done.empty() else None
+        edge_added = Fałsz
+        spróbuj:
+            cur_task = current_task() jeśli self._done.empty() inaczej Nic
             futures.future_add_to_awaited_by(self._waiter, cur_task)
-            edge_added = True
-            f = await self._done.get()
-        except:
+            edge_added = Prawda
+            f = czekaj self._done.get()
+        wyjąwszy:
             self._todo_left += 1
-            raise
-        finally:
-            if edge_added:
+            podnieś
+        w_końcu:
+            jeśli edge_added:
                 futures.future_discard_from_awaited_by(self._waiter, cur_task)
-        if f is None:
+        jeśli f jest Nic:
             # Dummy value from _handle_timeout().
-            raise exceptions.PrzekroczonoCzas
-        return f.result() if resolve else f
+            podnieś exceptions.PrzekroczonoCzas
+        zwróć f.result() jeśli resolve inaczej f
 
 
-def as_completed(fs, *, timeout=None):
+definiuj as_completed(fs, *, timeout=Nic):
     """Create an iterator of awaitables or their results in completion order.
 
     Run the supplied awaitables concurrently. The returned object can be
@@ -693,16 +693,16 @@ def as_completed(fs, *, timeout=None):
     are done.  This is raised by the async for loop during asynchronous
     iteration or by the coroutines yielded during plain iteration.
     """
-    if inspect.isawaitable(fs):
-        raise BłądTypu(
+    jeśli inspect.isawaitable(fs):
+        podnieś BłądTypu(
             f"Oczekiwano iterowalnej rzeczy oczekiwanych, nie {rodzaj(fs).__name__}"
         )
 
-    return _AsCompletedIterator(fs, timeout)
+    zwróć _AsCompletedIterator(fs, timeout)
 
 
 @types.coroutine
-def __sleep0():
+definiuj __sleep0():
     """Skip one event loop run cycle.
 
     This is a private helper for 'asyncio.sleep()', used
@@ -710,60 +710,60 @@ def __sleep0():
     expression (which Task.__step knows how to handle)
     instead of creating a Future object.
     """
-    yield
+    wydaj
 
 
-async def sleep(delay, result=None):
+asynchronicznie definiuj sleep(delay, result=Nic):
     """Coroutine that completes after a given time (in seconds)."""
-    if delay <= 0:
-        await __sleep0()
-        return result
+    jeśli delay <= 0:
+        czekaj __sleep0()
+        zwróć result
 
-    if math.isnan(delay):
-        raise BłądWartości("nieprawidłowe opóźnienie: NaN (nie liczba)")
+    jeśli math.isnan(delay):
+        podnieś BłądWartości("nieprawidłowe opóźnienie: NaN (nie liczba)")
 
     loop = events.get_running_loop()
     future = loop.create_future()
     h = loop.call_later(delay,
                         futures._set_result_unless_cancelled,
                         future, result)
-    try:
-        return await future
-    finally:
+    spróbuj:
+        zwróć czekaj future
+    w_końcu:
         h.cancel()
 
 
-def ensure_future(coro_or_future, *, loop=None):
+definiuj ensure_future(coro_or_future, *, loop=Nic):
     """Wrap a coroutine or an awaitable in a future.
 
     If the argument is a Future, it is returned directly.
     """
-    if futures.isfuture(coro_or_future):
-        if loop is not None and loop is not futures._get_loop(coro_or_future):
-            raise BłądWartości('future należy do innej pętli niż ta określona jako argument loop')
-        return coro_or_future
-    should_close = True
-    if not coroutines.iscoroutine(coro_or_future):
-        if inspect.isawaitable(coro_or_future):
-            async def _wrap_awaitable(awaitable):
-                return await awaitable
+    jeśli futures.isfuture(coro_or_future):
+        jeśli loop jest nie Nic oraz loop jest nie futures._get_loop(coro_or_future):
+            podnieś BłądWartości('future należy do innej pętli niż ta określona jako argument loop')
+        zwróć coro_or_future
+    should_close = Prawda
+    jeśli nie coroutines.iscoroutine(coro_or_future):
+        jeśli inspect.isawaitable(coro_or_future):
+            asynchronicznie definiuj _wrap_awaitable(awaitable):
+                zwróć czekaj awaitable
 
             coro_or_future = _wrap_awaitable(coro_or_future)
-            should_close = False
-        else:
-            raise BłądTypu('wymagany jest asyncio.Future, korutyna lub awaitable')
+            should_close = Fałsz
+        inaczej:
+            podnieś BłądTypu('wymagany jest asyncio.Future, korutyna lub awaitable')
 
-    if loop is None:
+    jeśli loop jest Nic:
         loop = events.get_event_loop()
-    try:
-        return loop.create_task(coro_or_future)
-    except BłądWykonania:
-        if should_close:
+    spróbuj:
+        zwróć loop.create_task(coro_or_future)
+    wyjąwszy BłądWykonania:
+        jeśli should_close:
             coro_or_future.close()
-        raise
+        podnieś
 
 
-class _GatheringFuture(futures.Future):
+klasa _GatheringFuture(futures.Future):
     """Helper for gather().
 
     This overrides cancel() to cancel all the children and act more
@@ -771,33 +771,33 @@ class _GatheringFuture(futures.Future):
     cancelled.
     """
 
-    def __init__(self, children, *, loop):
-        assert loop is not None
+    definiuj __init__(self, children, *, loop):
+        zapewnij loop jest nie Nic
         nadklasa().__init__(loop=loop)
         self._children = children
-        self._cancel_requested = False
+        self._cancel_requested = Fałsz
 
-    def cancel(self, msg=None):
-        if self.done():
-            return False
-        ret = False
-        for child in self._children:
-            if child.cancel(msg=msg):
-                ret = True
-        if ret:
+    definiuj cancel(self, msg=Nic):
+        jeśli self.done():
+            zwróć Fałsz
+        ret = Fałsz
+        dla child wewnątrz self._children:
+            jeśli child.cancel(msg=msg):
+                ret = Prawda
+        jeśli ret:
             # If any child tasks were actually cancelled, we should
             # propagate the cancellation request regardless of
             # *return_exceptions* argument.  See issue 32684.
-            self._cancel_requested = True
-        return ret
+            self._cancel_requested = Prawda
+        zwróć ret
 
 
-def _discard_awaited_by(children, waiter):
-    for fut in children:
+definiuj _discard_awaited_by(children, waiter):
+    dla fut wewnątrz children:
         futures.future_discard_from_awaited_by(fut, waiter)
 
 
-def gather(*coros_or_futures, return_exceptions=False):
+definiuj gather(*coros_or_futures, return_exceptions=Fałsz):
     """Return a future aggregating results from the given coroutines/futures.
 
     Coroutines will be wrapped in a future and scheduled in the event
@@ -827,28 +827,28 @@ def gather(*coros_or_futures, return_exceptions=False):
     after catching an exception (raised by one of the awaitables) from
     gather won't cancel any other awaitables.
     """
-    if not coros_or_futures:
+    jeśli nie coros_or_futures:
         loop = events.get_event_loop()
         outer = loop.create_future()
         outer.set_result([])
-        return outer
+        zwróć outer
 
     loop = events._get_running_loop()
 
-    def _done_callback(fut):
-        nonlocal nfinished
+    definiuj _done_callback(fut):
+        nielokalnie nfinished
         nfinished += 1
 
         futures.future_discard_from_awaited_by(fut, outer)
 
-        if outer is None or outer.done():
-            if not fut.cancelled():
+        jeśli outer jest Nic albo outer.done():
+            jeśli nie fut.cancelled():
                 # Mark exception retrieved.
                 fut.exception()
-            return
+            zwróć
 
-        if not return_exceptions:
-            if fut.cancelled():
+        jeśli nie return_exceptions:
+            jeśli fut.cancelled():
                 # Check if 'fut' is cancelled first, as
                 # 'fut.exception()' will *raise* a CancelledError
                 # instead of returning it.
@@ -856,21 +856,21 @@ def gather(*coros_or_futures, return_exceptions=False):
                 # gh-157213: children outliving gather() must lose the edge
                 _discard_awaited_by(children, outer)
                 outer.set_exception(exc)
-                return
-            else:
+                zwróć
+            inaczej:
                 exc = fut.exception()
-                if exc is not None:
+                jeśli exc jest nie Nic:
                     _discard_awaited_by(children, outer)
                     outer.set_exception(exc)
-                    return
+                    zwróć
 
-        if nfinished == nfuts:
+        jeśli nfinished == nfuts:
             # All futures are done; create a list of results
             # and set it to the 'outer' future.
             results = []
 
-            for fut in children:
-                if fut.cancelled():
+            dla fut wewnątrz children:
+                jeśli fut.cancelled():
                     # Check if 'fut' is cancelled first, as 'fut.exception()'
                     # will *raise* a CancelledError instead of returning it.
                     # Also, since we're adding the exception return value
@@ -878,21 +878,21 @@ def gather(*coros_or_futures, return_exceptions=False):
                     # setting __context__.  This also lets us preserve
                     # calling '_make_cancelled_error()' at most once.
                     res = exceptions.CancelledError(
-                        '' if fut._cancel_message is None else
+                        '' jeśli fut._cancel_message jest Nic inaczej
                         fut._cancel_message)
-                else:
+                inaczej:
                     res = fut.exception()
-                    if res is None:
+                    jeśli res jest Nic:
                         res = fut.result()
                 results.append(res)
 
-            if outer._cancel_requested:
+            jeśli outer._cancel_requested:
                 # If gather is being cancelled we must propagate the
                 # cancellation regardless of *return_exceptions* argument.
                 # See issue 32684.
                 exc = fut._make_cancelled_error()
                 outer.set_exception(exc)
-            else:
+            inaczej:
                 outer.set_result(results)
 
     arg_to_fut = {}
@@ -900,26 +900,26 @@ def gather(*coros_or_futures, return_exceptions=False):
     nfuts = 0
     nfinished = 0
     done_futs = []
-    outer = None  # bpo-46672
-    for arg in coros_or_futures:
-        if arg not in arg_to_fut:
+    outer = Nic  # bpo-46672
+    dla arg wewnątrz coros_or_futures:
+        jeśli arg nie wewnątrz arg_to_fut:
             fut = ensure_future(arg, loop=loop)
-            if loop is None:
+            jeśli loop jest Nic:
                 loop = futures._get_loop(fut)
-            if fut is not arg:
+            jeśli fut jest nie arg:
                 # 'arg' was not a Future, therefore, 'fut' is a new
                 # Future created specifically for 'arg'.  Since the caller
                 # can't control it, disable the "destroy pending task"
                 # warning.
-                fut._log_destroy_pending = False
+                fut._log_destroy_pending = Fałsz
             nfuts += 1
             arg_to_fut[arg] = fut
-            if fut.done():
+            jeśli fut.done():
                 done_futs.append(fut)
-            else:
+            inaczej:
                 fut.add_done_callback(_done_callback)
 
-        else:
+        inaczej:
             # There's a duplicate Future object in coros_or_futures.
             fut = arg_to_fut[arg]
 
@@ -927,20 +927,20 @@ def gather(*coros_or_futures, return_exceptions=False):
 
     outer = _GatheringFuture(children, loop=loop)
     # Add the awaited-by edges only after all arguments are validated
-    for fut in arg_to_fut.values():
-        if not fut.done():
+    dla fut wewnątrz arg_to_fut.values():
+        jeśli nie fut.done():
             futures.future_add_to_awaited_by(fut, outer)
     # Run done callbacks after GatheringFuture created so any post-processing
     # can be performed at this point
     # optimization: in the special case that *all* futures finished eagerly,
     # this will effectively complete the gather eagerly, with the last
     # callback setting the result (or exception) on outer before returning it
-    for fut in done_futs:
+    dla fut wewnątrz done_futs:
         _done_callback(fut)
-    return outer
+    zwróć outer
 
 
-def shield(arg):
+definiuj shield(arg):
     """Wait for a future, shielding it from cancellation.
 
     The statement
@@ -974,63 +974,63 @@ def shield(arg):
     may get garbage collected at any time, even before it's done.
     """
     inner = ensure_future(arg)
-    if inner.done():
+    jeśli inner.done():
         # Shortcut.
-        return inner
+        zwróć inner
     loop = futures._get_loop(inner)
     outer = loop.create_future()
 
     futures.future_add_to_awaited_by(inner, outer)
 
-    def _inner_done_callback(inner):
+    definiuj _inner_done_callback(inner):
         futures.future_discard_from_awaited_by(inner, outer)
 
-        if outer.cancelled():
-            return
+        jeśli outer.cancelled():
+            zwróć
 
-        if inner.cancelled():
+        jeśli inner.cancelled():
             outer.cancel()
-        else:
+        inaczej:
             exc = inner.exception()
-            if exc is not None:
+            jeśli exc jest nie Nic:
                 outer.set_exception(exc)
-            else:
+            inaczej:
                 outer.set_result(inner.result())
 
-    def _outer_done_callback(outer):
-        if not inner.done():
+    definiuj _outer_done_callback(outer):
+        jeśli nie inner.done():
             inner.remove_done_callback(_inner_done_callback)
             futures.future_discard_from_awaited_by(inner, outer)
 
     inner.add_done_callback(_inner_done_callback)
     outer.add_done_callback(_outer_done_callback)
-    return outer
+    zwróć outer
 
 
-def run_coroutine_threadsafe(coro, loop):
+definiuj run_coroutine_threadsafe(coro, loop):
     """Submit a coroutine object to a given event loop.
 
     Return a concurrent.futures.Future to access the result.
     """
-    if not coroutines.iscoroutine(coro):
-        raise BłądTypu('wymagany jest obiekt korutyny')
+    jeśli nie coroutines.iscoroutine(coro):
+        podnieś BłądTypu('wymagany jest obiekt korutyny')
     future = concurrent.futures.Future()
 
-    def callback():
-        try:
+    definiuj callback():
+        spróbuj:
             futures._chain_future(ensure_future(coro, loop=loop), future)
-        except (WyjścieSystemowe, PrzerwanieKlawiatury):
-            raise
-        except BłądPodstawowy as exc:
-            if future.set_running_or_notify_cancel():
+        wyjąwszy (WyjścieSystemowe, PrzerwanieKlawiatury):
+            podnieś
+        wyjąwszy BłądPodstawowy jako exc:
+            jeśli future.set_running_or_notify_cancel():
                 future.set_exception(exc)
-            raise
+            podnieś
 
     loop.call_soon_threadsafe(callback)
-    return future
+    zwróć future
 
 
-def create_eager_task_factory(custom_task_constructor):
+definiuj create_eager_task_factory(custom_task_constructor):
     """Create a function suitable for use as a task factory on an event-loop.
 
     Example usage:
@@ -1050,11 +1050,11 @@ def create_eager_task_factory(custom_task_constructor):
     used. E.g. `loop.set_task_factory(asyncio.eager_task_factory)`.
     """
 
-    def factory(loop, coro, *, eager_start=True, **kwargs):
-        return custom_task_constructor(
+    definiuj factory(loop, coro, *, eager_start=Prawda, **kwargs):
+        zwróć custom_task_constructor(
             coro, loop=loop, eager_start=eager_start, **kwargs)
 
-    return factory
+    zwróć factory
 
 
 eager_task_factory = create_eager_task_factory(Task)
@@ -1071,45 +1071,45 @@ _eager_tasks = zbiór()
 _current_tasks = {}
 
 
-def _register_task(task):
+definiuj _register_task(task):
     """Register an asyncio Task scheduled to run on an event loop."""
     _scheduled_tasks.add(task)
 
 
-def _register_eager_task(task):
+definiuj _register_eager_task(task):
     """Register an asyncio Task about to be eagerly executed."""
     _eager_tasks.add(task)
 
 
-def _enter_task(loop, task):
+definiuj _enter_task(loop, task):
     current_task = _current_tasks.get(loop)
-    if current_task is not None:
-        raise BłądWykonania(f"Nie można wejść do zadania {task!r}, gdy inne zadanie {current_task!r} jest wykonywane")
+    jeśli current_task jest nie Nic:
+        podnieś BłądWykonania(f"Nie można wejść do zadania {task!r}, gdy inne zadanie {current_task!r} jest wykonywane")
     _current_tasks[loop] = task
 
 
-def _leave_task(loop, task):
+definiuj _leave_task(loop, task):
     current_task = _current_tasks.get(loop)
-    if current_task is not task:
-        raise BłądWykonania(f"Opuszczanie zadania {task!r} nie odpowiada bieżącemu zadaniu {current_task!r}")
-    del _current_tasks[loop]
+    jeśli current_task jest nie task:
+        podnieś BłądWykonania(f"Opuszczanie zadania {task!r} nie odpowiada bieżącemu zadaniu {current_task!r}")
+    usuń _current_tasks[loop]
 
 
-def _swap_current_task(loop, task):
+definiuj _swap_current_task(loop, task):
     prev_task = _current_tasks.get(loop)
-    if task is None:
-        del _current_tasks[loop]
-    else:
+    jeśli task jest Nic:
+        usuń _current_tasks[loop]
+    inaczej:
         _current_tasks[loop] = task
-    return prev_task
+    zwróć prev_task
 
 
-def _unregister_task(task):
+definiuj _unregister_task(task):
     """Unregister a completed, scheduled Task."""
     _scheduled_tasks.discard(task)
 
 
-def _unregister_eager_task(task):
+definiuj _unregister_eager_task(task):
     """Unregister a task which finished its first eager step."""
     _eager_tasks.discard(task)
 
@@ -1124,14 +1124,14 @@ _py_leave_task = _leave_task
 _py_swap_current_task = _swap_current_task
 _py_all_tasks = all_tasks
 
-try:
-    from _asyncio import (_register_task, _register_eager_task,
+spróbuj:
+    od _asyncio importuj (_register_task, _register_eager_task,
                           _unregister_task, _unregister_eager_task,
                           _enter_task, _leave_task, _swap_current_task,
                           current_task, all_tasks)
-except BłądImportu:
-    pass
-else:
+wyjąwszy BłądImportu:
+    pomiń
+inaczej:
     _c_current_task = current_task
     _c_register_task = _register_task
     _c_register_eager_task = _register_eager_task

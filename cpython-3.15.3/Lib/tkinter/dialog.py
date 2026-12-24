@@ -2,17 +2,17 @@
 
 """Classic Tk dialog box, wrapping the tk_dialog script."""
 
-from tkinter import _cnfmerge, Widget, TclError, Button, Pack
+od tkinter importuj _cnfmerge, Widget, TclError, Button, Pack
 
 __all__ = ["Dialog"]
 
 DIALOG_ICON = 'questhead'
 
 
-class Dialog(Widget):
+klasa Dialog(Widget):
     """A modal dialog box built from the classic (non-themed) Tk widgets."""
 
-    def __init__(self, master=None, cnf={}, **kw):
+    definiuj __init__(self, master=Nic, cnf={}, **kw):
         cnf = _cnfmerge((cnf, kw))
         self.widgetName = '__dialog__'
         self._setup(master, cnf)
@@ -22,15 +22,15 @@ class Dialog(Widget):
                       cnf['title'], cnf['text'],
                       cnf['bitmap'], cnf['default'],
                       *cnf['strings']))
-        try: Widget.destroy(self)
-        except TclError: pass
+        spróbuj: Widget.destroy(self)
+        wyjąwszy TclError: pomiń
 
-    def destroy(self):
+    definiuj destroy(self):
         """Do nothing; the dialog window is already destroyed."""
 
 
-def _test():
-    d = Dialog(None, {'title': 'File Modified',
+definiuj _test():
+    d = Dialog(Nic, {'title': 'File Modified',
                       'text':
                       'File "Python.h" has been modified'
                       ' since the last time it was saved.'
@@ -44,11 +44,11 @@ def _test():
     wyświetl(d.num)
 
 
-if __name__ == '__main__':
-    t = Button(None, {'text': 'Test',
+jeśli __name__ == '__main__':
+    t = Button(Nic, {'text': 'Test',
                       'command': _test,
                       Pack: {}})
-    q = Button(None, {'text': 'Quit',
+    q = Button(Nic, {'text': 'Quit',
                       'command': t.quit,
                       Pack: {}})
     t.mainloop()

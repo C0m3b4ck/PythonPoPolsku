@@ -1,134 +1,134 @@
-from __future__ import annotations
+od __future__ importuj annotations
 
-import io
-import os
-import re
-import sys
+importuj io
+importuj os
+importuj re
+importuj sys
 
 
 # types
-if False:
-    from typing import Protocol
-    class Pager(Protocol):
-        def __call__(self, text: tekst, title: tekst = "") -> None:
+jeśli Fałsz:
+    od typing importuj Protocol
+    klasa Pager(Protocol):
+        definiuj __call__(self, text: tekst, title: tekst = "") -> Nic:
             ...
 
 
-def get_pager() -> Pager:
+definiuj get_pager() -> Pager:
     """Decide what method to use for paging through text."""
-    if not ma_atrybut(sys.stdin, "isatty"):
-        return plain_pager
-    if not ma_atrybut(sys.stdout, "isatty"):
-        return plain_pager
-    if not sys.stdin.isatty() or not sys.stdout.isatty():
-        return plain_pager
-    if sys.platform == "emscripten":
-        return plain_pager
-    use_pager = os.environ.get('MANPAGER') or os.environ.get('PAGER')
-    if use_pager:
-        if sys.platform == 'win32': # pipes completely broken in Windows
-            return lambda text, title='': tempfile_pager(plain(text), use_pager)
-        elif os.environ.get('TERM') in ('dumb', 'emacs'):
-            return lambda text, title='': pipe_pager(plain(text), use_pager, title)
-        else:
-            return lambda text, title='': pipe_pager(text, use_pager, title)
-    if os.environ.get('TERM') in ('dumb', 'emacs'):
-        return plain_pager
-    if sys.platform == 'win32':
-        return lambda text, title='': tempfile_pager(plain(text), 'more <')
-    if ma_atrybut(os, 'system') and os.system('(pager) 2>/dev/null') == 0:
-        return lambda text, title='': pipe_pager(text, 'pager', title)
-    if ma_atrybut(os, 'system') and os.system('(less -V) >/dev/null 2>&1') == 0:
-        return lambda text, title='': pipe_pager(text, 'less', title)
+    jeśli nie ma_atrybut(sys.stdin, "isatty"):
+        zwróć plain_pager
+    jeśli nie ma_atrybut(sys.stdout, "isatty"):
+        zwróć plain_pager
+    jeśli nie sys.stdin.isatty() albo nie sys.stdout.isatty():
+        zwróć plain_pager
+    jeśli sys.platform == "emscripten":
+        zwróć plain_pager
+    use_pager = os.environ.get('MANPAGER') albo os.environ.get('PAGER')
+    jeśli use_pager:
+        jeśli sys.platform == 'win32': # pipes completely broken in Windows
+            zwróć lambda text, title='': tempfile_pager(plain(text), use_pager)
+        albo_jeśli os.environ.get('TERM') wewnątrz ('dumb', 'emacs'):
+            zwróć lambda text, title='': pipe_pager(plain(text), use_pager, title)
+        inaczej:
+            zwróć lambda text, title='': pipe_pager(text, use_pager, title)
+    jeśli os.environ.get('TERM') wewnątrz ('dumb', 'emacs'):
+        zwróć plain_pager
+    jeśli sys.platform == 'win32':
+        zwróć lambda text, title='': tempfile_pager(plain(text), 'more <')
+    jeśli ma_atrybut(os, 'system') oraz os.system('(pager) 2>/dev/null') == 0:
+        zwróć lambda text, title='': pipe_pager(text, 'pager', title)
+    jeśli ma_atrybut(os, 'system') oraz os.system('(less -V) >/dev/null 2>&1') == 0:
+        zwróć lambda text, title='': pipe_pager(text, 'less', title)
 
-    import tempfile
+    importuj tempfile
     (fd, filename) = tempfile.mkstemp()
     os.close(fd)
-    try:
-        if ma_atrybut(os, 'system') and os.system('more "%s"' % filename) == 0:
-            return lambda text, title='': pipe_pager(text, 'more', title)
-        else:
-            return tty_pager
-    finally:
+    spróbuj:
+        jeśli ma_atrybut(os, 'system') oraz os.system('more "%s"' % filename) == 0:
+            zwróć lambda text, title='': pipe_pager(text, 'more', title)
+        inaczej:
+            zwróć tty_pager
+    w_końcu:
         os.unlink(filename)
 
 
-def escape_stdout(text: tekst) -> tekst:
+definiuj escape_stdout(text: tekst) -> tekst:
     # Escape non-encodable characters to avoid encoding errors later
-    encoding = pobierz_atrybut(sys.stdout, 'encoding', None) or 'utf-8'
-    return text.encode(encoding, 'backslashreplace').decode(encoding)
+    encoding = pobierz_atrybut(sys.stdout, 'encoding', Nic) albo 'utf-8'
+    zwróć text.encode(encoding, 'backslashreplace').decode(encoding)
 
 
-def escape_less(s: tekst) -> tekst:
-    return re.sub(r'([?:.%\\])', r'\\\1', s)
+definiuj escape_less(s: tekst) -> tekst:
+    zwróć re.sub(r'([?:.%\\])', r'\\\1', s)
 
 
-def plain(text: tekst) -> tekst:
+definiuj plain(text: tekst) -> tekst:
     """Remove boldface formatting from text."""
-    return re.sub('.\b', '', text)
+    zwróć re.sub('.\b', '', text)
 
 
-def tty_pager(text: tekst, title: tekst = '') -> None:
+definiuj tty_pager(text: tekst, title: tekst = '') -> Nic:
     """Page through text on a text terminal."""
     lines = plain(escape_stdout(text)).split('\n')
-    has_tty = False
-    try:
-        import tty
-        import termios
+    has_tty = Fałsz
+    spróbuj:
+        importuj tty
+        importuj termios
         fd = sys.stdin.fileno()
         old = termios.tcgetattr(fd)
         tty.setcbreak(fd)
-        has_tty = True
+        has_tty = Prawda
 
-        def getchar() -> tekst:
-            return sys.stdin.read(1)
+        definiuj getchar() -> tekst:
+            zwróć sys.stdin.read(1)
 
-    except (BłądImportu, BłądAtrybutu, io.UnsupportedOperation):
-        def getchar() -> tekst:
-            return sys.stdin.readline()[:-1][:1]
+    wyjąwszy (BłądImportu, BłądAtrybutu, io.UnsupportedOperation):
+        definiuj getchar() -> tekst:
+            zwróć sys.stdin.readline()[:-1][:1]
 
-    try:
-        try:
+    spróbuj:
+        spróbuj:
             h = liczba_całkowita(os.environ.get('LINES', 0))
-        except BłądWartości:
+        wyjąwszy BłądWartości:
             h = 0
-        if h <= 1:
+        jeśli h <= 1:
             h = 25
         r = inc = h - 1
         sys.stdout.write('\n'.join(lines[:inc]) + '\n')
-        while lines[r:]:
+        dopóki lines[r:]:
             sys.stdout.write('-- more --')
             sys.stdout.flush()
             c = getchar()
 
-            if c in ('q', 'Q'):
+            jeśli c wewnątrz ('q', 'Q'):
                 sys.stdout.write('\r          \r')
-                break
-            elif c in ('\r', '\n'):
+                przerwij
+            albo_jeśli c wewnątrz ('\r', '\n'):
                 sys.stdout.write('\r          \r' + lines[r] + '\n')
                 r = r + 1
-                continue
-            if c in ('b', 'B', '\x1b'):
+                kontynuuj
+            jeśli c wewnątrz ('b', 'B', '\x1b'):
                 r = r - inc - inc
-                if r < 0: r = 0
+                jeśli r < 0: r = 0
             sys.stdout.write('\n' + '\n'.join(lines[r:r+inc]) + '\n')
             r = r + inc
 
-    finally:
-        if has_tty:
+    w_końcu:
+        jeśli has_tty:
             termios.tcsetattr(fd, termios.TCSAFLUSH, old)
 
 
-def plain_pager(text: tekst, title: tekst = '') -> None:
+definiuj plain_pager(text: tekst, title: tekst = '') -> Nic:
     """Simply print unformatted text.  This is the ultimate fallback."""
     sys.stdout.write(plain(escape_stdout(text)))
 
 
-def pipe_pager(text: tekst, cmd: tekst, title: tekst = '') -> None:
+definiuj pipe_pager(text: tekst, cmd: tekst, title: tekst = '') -> Nic:
     """Page through text by feeding it to another program."""
-    import subprocess
+    importuj subprocess
     env = os.environ.copy()
-    if title:
+    jeśli title:
         title += ' '
     esc_title = escape_less(title)
     prompt_string = (
@@ -139,37 +139,37 @@ def pipe_pager(text: tekst, cmd: tekst, title: tekst = '') -> None:
         '?e (END):?pB %pB\\%..'
         ' (press h for help or q to quit)')
     env['LESS'] = '-RcmPm{0}$PM{0}$'.format(prompt_string)
-    proc = subprocess.Popen(cmd, shell=True, stdin=subprocess.PIPE,
+    proc = subprocess.Popen(cmd, shell=Prawda, stdin=subprocess.PIPE,
                             errors='backslashreplace', env=env)
-    assert proc.stdin is not None
-    try:
-        with proc.stdin as pipe:
-            try:
+    zapewnij proc.stdin jest nie Nic
+    spróbuj:
+        przy proc.stdin jako pipe:
+            spróbuj:
                 pipe.write(text)
-            except PrzerwanieKlawiatury:
+            wyjąwszy PrzerwanieKlawiatury:
                 # We've hereby abandoned whatever text hasn't been written,
                 # but the pager is still in control of the terminal.
-                pass
-    except BłądSystemuOperacyjnego:
-        pass # Ignore broken pipes caused by quitting the pager program.
-    while True:
-        try:
+                pomiń
+    wyjąwszy BłądSystemuOperacyjnego:
+        pomiń # Ignore broken pipes caused by quitting the pager program.
+    dopóki Prawda:
+        spróbuj:
             proc.wait()
-            break
-        except PrzerwanieKlawiatury:
+            przerwij
+        wyjąwszy PrzerwanieKlawiatury:
             # Ignore ctl-c like the pager itself does.  Otherwise the pager is
             # left running and the terminal is in raw mode and unusable.
-            pass
+            pomiń
 
 
-def tempfile_pager(text: tekst, cmd: tekst, title: tekst = '') -> None:
+definiuj tempfile_pager(text: tekst, cmd: tekst, title: tekst = '') -> Nic:
     """Page through text by invoking a program on a temporary file."""
-    import tempfile
-    with tempfile.TemporaryDirectory() as tempdir:
+    importuj tempfile
+    przy tempfile.TemporaryDirectory() jako tempdir:
         filename = os.path.join(tempdir, 'pydoc.out')
-        with otwórz(filename, 'w', errors='backslashreplace',
-                  encoding=os.device_encoding(0) if
-                  sys.platform == 'win32' else None
-                  ) as file:
+        przy otwórz(filename, 'w', errors='backslashreplace',
+                  encoding=os.device_encoding(0) jeśli
+                  sys.platform == 'win32' inaczej Nic
+                  ) jako file:
             file.write(text)
         os.system(cmd + ' "' + filename + '"')

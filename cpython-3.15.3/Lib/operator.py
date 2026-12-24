@@ -19,178 +19,178 @@ __all__ = ['abs', 'add', 'and_', 'attrgetter', 'call', 'concat', 'contains', 'co
            'mul', 'ne', 'neg', 'not_', 'or_', 'pos', 'pow', 'rshift',
            'setitem', 'sub', 'truediv', 'truth', 'xor']
 
-from builtins import bezwzględna as _abs
+od builtins importuj bezwzględna jako _abs
 
 
 # Comparison Operations *******************************************************#
 
-def lt(a, b):
+definiuj lt(a, b):
     "Same as a < b."
-    return a < b
+    zwróć a < b
 
-def le(a, b):
+definiuj le(a, b):
     "Same as a <= b."
-    return a <= b
+    zwróć a <= b
 
-def eq(a, b):
+definiuj eq(a, b):
     "Same as a == b."
-    return a == b
+    zwróć a == b
 
-def ne(a, b):
+definiuj ne(a, b):
     "Same as a != b."
-    return a != b
+    zwróć a != b
 
-def ge(a, b):
+definiuj ge(a, b):
     "Same as a >= b."
-    return a >= b
+    zwróć a >= b
 
-def gt(a, b):
+definiuj gt(a, b):
     "Same as a > b."
-    return a > b
+    zwróć a > b
 
 # Logical Operations **********************************************************#
 
-def not_(a):
+definiuj not_(a):
     "Same as not a."
-    return not a
+    zwróć nie a
 
-def truth(a):
+definiuj truth(a):
     "Return True if a is true, False otherwise."
-    return True if a else False
+    zwróć Prawda jeśli a inaczej Fałsz
 
-def is_(a, b):
+definiuj is_(a, b):
     "Same as a is b."
-    return a is b
+    zwróć a jest b
 
-def is_not(a, b):
+definiuj is_not(a, b):
     "Same as a is not b."
-    return a is not b
+    zwróć a jest nie b
 
-def is_none(a):
+definiuj is_none(a):
     "Same as a is None."
-    return a is None
+    zwróć a jest Nic
 
-def is_not_none(a):
+definiuj is_not_none(a):
     "Same as a is not None."
-    return a is not None
+    zwróć a jest nie Nic
 
 # Mathematical/Bitwise Operations *********************************************#
 
-def abs(a):
+definiuj abs(a):
     "Same as abs(a)."
-    return _abs(a)
+    zwróć _abs(a)
 
-def add(a, b):
+definiuj add(a, b):
     "Same as a + b."
-    return a + b
+    zwróć a + b
 
-def and_(a, b):
+definiuj and_(a, b):
     "Same as a & b."
-    return a & b
+    zwróć a & b
 
-def floordiv(a, b):
+definiuj floordiv(a, b):
     "Same as a // b."
-    return a // b
+    zwróć a // b
 
-def index(a):
+definiuj index(a):
     "Same as a.__index__()."
-    return a.__index__()
+    zwróć a.__index__()
 
-def inv(a):
+definiuj inv(a):
     "Same as ~a."
-    return ~a
+    zwróć ~a
 invert = inv
 
-def lshift(a, b):
+definiuj lshift(a, b):
     "Same as a << b."
-    return a << b
+    zwróć a << b
 
-def mod(a, b):
+definiuj mod(a, b):
     "Same as a % b."
-    return a % b
+    zwróć a % b
 
-def mul(a, b):
+definiuj mul(a, b):
     "Same as a * b."
-    return a * b
+    zwróć a * b
 
-def matmul(a, b):
+definiuj matmul(a, b):
     "Same as a @ b."
-    return a @ b
+    zwróć a @ b
 
-def neg(a):
+definiuj neg(a):
     "Same as -a."
-    return -a
+    zwróć -a
 
-def or_(a, b):
+definiuj or_(a, b):
     "Same as a | b."
-    return a | b
+    zwróć a | b
 
-def pos(a):
+definiuj pos(a):
     "Same as +a."
-    return +a
+    zwróć +a
 
-def pow(a, b):
+definiuj pow(a, b):
     "Same as a ** b."
-    return a ** b
+    zwróć a ** b
 
-def rshift(a, b):
+definiuj rshift(a, b):
     "Same as a >> b."
-    return a >> b
+    zwróć a >> b
 
-def sub(a, b):
+definiuj sub(a, b):
     "Same as a - b."
-    return a - b
+    zwróć a - b
 
-def truediv(a, b):
+definiuj truediv(a, b):
     "Same as a / b."
-    return a / b
+    zwróć a / b
 
-def xor(a, b):
+definiuj xor(a, b):
     "Same as a ^ b."
-    return a ^ b
+    zwróć a ^ b
 
 # Sequence Operations *********************************************************#
 
-def concat(a, b):
+definiuj concat(a, b):
     "Same as a + b, for a and b sequences."
-    if not ma_atrybut(a, '__getitem__'):
+    jeśli nie ma_atrybut(a, '__getitem__'):
         msg = "'%s' object can't be concatenated" % rodzaj(a).__name__
-        raise BłądTypu(msg)
-    return a + b
+        podnieś BłądTypu(msg)
+    zwróć a + b
 
-def contains(a, b):
+definiuj contains(a, b):
     "Same as b in a (note reversed operands)."
-    return b in a
+    zwróć b wewnątrz a
 
-def countOf(a, b):
+definiuj countOf(a, b):
     "Return the number of items in a which are, or which equal, b."
     count = 0
-    for i in a:
-        if i is b or i == b:
+    dla i wewnątrz a:
+        jeśli i jest b albo i == b:
             count += 1
-    return count
+    zwróć count
 
-def delitem(a, b):
+definiuj delitem(a, b):
     "Same as del a[b]."
-    del a[b]
+    usuń a[b]
 
-def getitem(a, b):
+definiuj getitem(a, b):
     "Same as a[b]."
-    return a[b]
+    zwróć a[b]
 
-def indexOf(a, b):
+definiuj indexOf(a, b):
     "Return the first index of b in a."
-    for i, j in wylicz(a):
-        if j is b or j == b:
-            return i
-    else:
-        raise BłądWartości('sequence.index(x): x nie jest w sekwencji')
+    dla i, j wewnątrz wylicz(a):
+        jeśli j jest b albo j == b:
+            zwróć i
+    inaczej:
+        podnieś BłądWartości('sequence.index(x): x nie jest w sekwencji')
 
-def setitem(a, b, c):
+definiuj setitem(a, b, c):
     "Same as a[b] = c."
     a[b] = c
 
-def length_hint(obj, default=0):
+definiuj length_hint(obj, default=0):
     """
     Return an estimate of the number of items in obj.
     This is useful for presizing containers when building from an iterable.
@@ -199,45 +199,45 @@ def length_hint(obj, default=0):
     over- or under-estimate by an arbitrary amount. The result will be an
     integer >= 0.
     """
-    if not jest_instancją(default, liczba_całkowita):
+    jeśli nie jest_instancją(default, liczba_całkowita):
         msg = ("'%s' object cannot be interpreted as an integer" %
                rodzaj(default).__name__)
-        raise BłądTypu(msg)
+        podnieś BłądTypu(msg)
 
-    try:
-        return długość(obj)
-    except BłądTypu:
-        pass
+    spróbuj:
+        zwróć długość(obj)
+    wyjąwszy BłądTypu:
+        pomiń
 
-    try:
+    spróbuj:
         hint = rodzaj(obj).__length_hint__
-    except BłądAtrybutu:
-        return default
+    wyjąwszy BłądAtrybutu:
+        zwróć default
 
-    try:
+    spróbuj:
         val = hint(obj)
-    except BłądTypu:
-        return default
-    if val is Niezaimplementowane:
-        return default
-    if not jest_instancją(val, liczba_całkowita):
+    wyjąwszy BłądTypu:
+        zwróć default
+    jeśli val jest Niezaimplementowane:
+        zwróć default
+    jeśli nie jest_instancją(val, liczba_całkowita):
         msg = ('__length_hint__ must be integer, not %s' %
                rodzaj(val).__name__)
-        raise BłądTypu(msg)
-    if val < 0:
+        podnieś BłądTypu(msg)
+    jeśli val < 0:
         msg = '__length_hint__() should return >= 0'
-        raise BłądWartości(msg)
-    return val
+        podnieś BłądWartości(msg)
+    zwróć val
 
 # Other Operations ************************************************************#
 
-def call(obj, /, *args, **kwargs):
+definiuj call(obj, /, *args, **kwargs):
     """Same as obj(*args, **kwargs)."""
-    return obj(*args, **kwargs)
+    zwróć obj(*args, **kwargs)
 
 # Generalized Lookup Objects **************************************************#
 
-class attrgetter:
+klasa attrgetter:
     """
     Return a callable object that fetches the given attribute(s) from its operand.
     After f = attrgetter('name'), the call f(r) returns r.name.
@@ -247,36 +247,36 @@ class attrgetter:
     """
     __slots__ = ('_attrs', '_call')
 
-    def __init__(self, attr, /, *attrs):
-        if not attrs:
-            if not jest_instancją(attr, tekst):
-                raise BłądTypu('nazwa atrybutu musi być tekstem')
+    definiuj __init__(self, attr, /, *attrs):
+        jeśli nie attrs:
+            jeśli nie jest_instancją(attr, tekst):
+                podnieś BłądTypu('nazwa atrybutu musi być tekstem')
             self._attrs = (attr,)
             names = attr.split('.')
-            def func(obj):
-                for name in names:
+            definiuj func(obj):
+                dla name wewnątrz names:
                     obj = pobierz_atrybut(obj, name)
-                return obj
+                zwróć obj
             self._call = func
-        else:
+        inaczej:
             self._attrs = (attr,) + attrs
             getters = krotka(przekształć(attrgetter, self._attrs))
-            def func(obj):
-                return krotka(getter(obj) for getter in getters)
+            definiuj func(obj):
+                zwróć krotka(getter(obj) dla getter wewnątrz getters)
             self._call = func
 
-    def __call__(self, obj, /):
-        return self._call(obj)
+    definiuj __call__(self, obj, /):
+        zwróć self._call(obj)
 
-    def __repr__(self):
-        return '%s.%s(%s)' % (self.__class__.__module__,
+    definiuj __repr__(self):
+        zwróć '%s.%s(%s)' % (self.__class__.__module__,
                               self.__class__.__qualname__,
                               ', '.join(przekształć(reprezentacja, self._attrs)))
 
-    def __reduce__(self):
-        return self.__class__, self._attrs
+    definiuj __reduce__(self):
+        zwróć self.__class__, self._attrs
 
-class itemgetter:
+klasa itemgetter:
     """
     Return a callable object that fetches the given item(s) from its operand.
     After f = itemgetter(2), the call f(r) returns r[2].
@@ -284,30 +284,30 @@ class itemgetter:
     """
     __slots__ = ('_items', '_call')
 
-    def __init__(self, item, /, *items):
-        if not items:
+    definiuj __init__(self, item, /, *items):
+        jeśli nie items:
             self._items = (item,)
-            def func(obj):
-                return obj[item]
+            definiuj func(obj):
+                zwróć obj[item]
             self._call = func
-        else:
+        inaczej:
             self._items = items = (item,) + items
-            def func(obj):
-                return krotka(obj[i] for i in items)
+            definiuj func(obj):
+                zwróć krotka(obj[i] dla i wewnątrz items)
             self._call = func
 
-    def __call__(self, obj, /):
-        return self._call(obj)
+    definiuj __call__(self, obj, /):
+        zwróć self._call(obj)
 
-    def __repr__(self):
-        return '%s.%s(%s)' % (self.__class__.__module__,
+    definiuj __repr__(self):
+        zwróć '%s.%s(%s)' % (self.__class__.__module__,
                               self.__class__.__name__,
                               ', '.join(przekształć(reprezentacja, self._items)))
 
-    def __reduce__(self):
-        return self.__class__, self._items
+    definiuj __reduce__(self):
+        zwróć self.__class__, self._items
 
-class methodcaller:
+klasa methodcaller:
     """
     Return a callable object that calls the given method on its operand.
     After f = methodcaller('name'), the call f(r) returns r.name().
@@ -316,114 +316,114 @@ class methodcaller:
     """
     __slots__ = ('_name', '_args', '_kwargs')
 
-    def __init__(self, name, /, *args, **kwargs):
+    definiuj __init__(self, name, /, *args, **kwargs):
         self._name = name
-        if not jest_instancją(self._name, tekst):
-            raise BłądTypu('nazwa metody musi być tekstem')
+        jeśli nie jest_instancją(self._name, tekst):
+            podnieś BłądTypu('nazwa metody musi być tekstem')
         self._args = args
         self._kwargs = kwargs
 
-    def __call__(self, obj, /):
-        return pobierz_atrybut(obj, self._name)(*self._args, **self._kwargs)
+    definiuj __call__(self, obj, /):
+        zwróć pobierz_atrybut(obj, self._name)(*self._args, **self._kwargs)
 
-    def __repr__(self):
+    definiuj __repr__(self):
         args = [reprezentacja(self._name)]
         args.extend(przekształć(reprezentacja, self._args))
-        args.extend('%s=%r' % (k, v) for k, v in self._kwargs.items())
-        return '%s.%s(%s)' % (self.__class__.__module__,
+        args.extend('%s=%r' % (k, v) dla k, v wewnątrz self._kwargs.items())
+        zwróć '%s.%s(%s)' % (self.__class__.__module__,
                               self.__class__.__name__,
                               ', '.join(args))
 
-    def __reduce__(self):
-        if not self._kwargs:
-            return self.__class__, (self._name,) + self._args
-        else:
-            from functools import partial
-            return partial(self.__class__, self._name, **self._kwargs), self._args
+    definiuj __reduce__(self):
+        jeśli nie self._kwargs:
+            zwróć self.__class__, (self._name,) + self._args
+        inaczej:
+            od functools importuj partial
+            zwróć partial(self.__class__, self._name, **self._kwargs), self._args
 
 
 # In-place Operations *********************************************************#
 
-def iadd(a, b):
+definiuj iadd(a, b):
     "Same as a += b."
     a += b
-    return a
+    zwróć a
 
-def iand(a, b):
+definiuj iand(a, b):
     "Same as a &= b."
     a &= b
-    return a
+    zwróć a
 
-def iconcat(a, b):
+definiuj iconcat(a, b):
     "Same as a += b, for a and b sequences."
-    if not ma_atrybut(a, '__getitem__'):
+    jeśli nie ma_atrybut(a, '__getitem__'):
         msg = "'%s' object can't be concatenated" % rodzaj(a).__name__
-        raise BłądTypu(msg)
+        podnieś BłądTypu(msg)
     a += b
-    return a
+    zwróć a
 
-def ifloordiv(a, b):
+definiuj ifloordiv(a, b):
     "Same as a //= b."
     a //= b
-    return a
+    zwróć a
 
-def ilshift(a, b):
+definiuj ilshift(a, b):
     "Same as a <<= b."
     a <<= b
-    return a
+    zwróć a
 
-def imod(a, b):
+definiuj imod(a, b):
     "Same as a %= b."
     a %= b
-    return a
+    zwróć a
 
-def imul(a, b):
+definiuj imul(a, b):
     "Same as a *= b."
     a *= b
-    return a
+    zwróć a
 
-def imatmul(a, b):
+definiuj imatmul(a, b):
     "Same as a @= b."
     a @= b
-    return a
+    zwróć a
 
-def ior(a, b):
+definiuj ior(a, b):
     "Same as a |= b."
     a |= b
-    return a
+    zwróć a
 
-def ipow(a, b):
+definiuj ipow(a, b):
     "Same as a **= b."
     a **=b
-    return a
+    zwróć a
 
-def irshift(a, b):
+definiuj irshift(a, b):
     "Same as a >>= b."
     a >>= b
-    return a
+    zwróć a
 
-def isub(a, b):
+definiuj isub(a, b):
     "Same as a -= b."
     a -= b
-    return a
+    zwróć a
 
-def itruediv(a, b):
+definiuj itruediv(a, b):
     "Same as a /= b."
     a /= b
-    return a
+    zwróć a
 
-def ixor(a, b):
+definiuj ixor(a, b):
     "Same as a ^= b."
     a ^= b
-    return a
+    zwróć a
 
 
-try:
-    from _operator import *
-except BłądImportu:
-    pass
-else:
-    from _operator import __doc__  # noqa: F401
+spróbuj:
+    od _operator importuj *
+wyjąwszy BłądImportu:
+    pomiń
+inaczej:
+    od _operator importuj __doc__  # noqa: F401
 
 # All of these "__func__ = func" assignments have to happen after importing
 # from _operator to make sure they're set to the right function

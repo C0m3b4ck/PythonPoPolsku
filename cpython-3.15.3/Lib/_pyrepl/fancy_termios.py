@@ -17,19 +17,19 @@
 # CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
 # CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
-import termios
+importuj termios
 
 
-TYPE_CHECKING = False
+TYPE_CHECKING = Fałsz
 
-if TYPE_CHECKING:
-    from typing import cast
-else:
+jeśli TYPE_CHECKING:
+    od typing importuj cast
+inaczej:
     cast = lambda typ, val: val
 
 
-class TermState:
-    def __init__(self, attrs: lista[liczba_całkowita | lista[bajty]]) -> None:
+klasa TermState:
+    definiuj __init__(self, attrs: lista[liczba_całkowita | lista[bajty]]) -> Nic:
         self.iflag = cast(liczba_całkowita, attrs[0])
         self.oflag = cast(liczba_całkowita, attrs[1])
         self.cflag = cast(liczba_całkowita, attrs[2])
@@ -38,8 +38,8 @@ class TermState:
         self.ospeed = cast(liczba_całkowita, attrs[5])
         self.cc = cast(lista[bajty], attrs[6])
 
-    def as_list(self) -> lista[liczba_całkowita | lista[bajty]]:
-        return [
+    definiuj as_list(self) -> lista[liczba_całkowita | lista[bajty]]:
+        zwróć [
             self.iflag,
             self.oflag,
             self.cflag,
@@ -51,32 +51,32 @@ class TermState:
             self.cc[:],
         ]
 
-    def copy(self) -> "TermState":
-        return self.__class__(self.as_list())
+    definiuj copy(self) -> "TermState":
+        zwróć self.__class__(self.as_list())
 
 
-def tcgetattr(fd: liczba_całkowita) -> TermState:
-    return TermState(termios.tcgetattr(fd))
+definiuj tcgetattr(fd: liczba_całkowita) -> TermState:
+    zwróć TermState(termios.tcgetattr(fd))
 
 
-def tcsetattr(fd: liczba_całkowita, when: liczba_całkowita, attrs: TermState) -> None:
+definiuj tcsetattr(fd: liczba_całkowita, when: liczba_całkowita, attrs: TermState) -> Nic:
     termios.tcsetattr(fd, when, attrs.as_list())
 
 
-class Term(TermState):
+klasa Term(TermState):
     TS__init__ = TermState.__init__
 
-    def __init__(self, fd: liczba_całkowita = 0) -> None:
+    definiuj __init__(self, fd: liczba_całkowita = 0) -> Nic:
         self.TS__init__(termios.tcgetattr(fd))
         self.fd = fd
         self.stack: lista[lista[liczba_całkowita | lista[bajty]]] = []
 
-    def save(self) -> None:
+    definiuj save(self) -> Nic:
         self.stack.append(self.as_list())
 
-    def set(self, when: liczba_całkowita = termios.TCSANOW) -> None:
+    definiuj set(self, when: liczba_całkowita = termios.TCSANOW) -> Nic:
         termios.tcsetattr(self.fd, when, self.as_list())
 
-    def restore(self) -> None:
+    definiuj restore(self) -> Nic:
         self.TS__init__(self.stack.pop())
         self.set()

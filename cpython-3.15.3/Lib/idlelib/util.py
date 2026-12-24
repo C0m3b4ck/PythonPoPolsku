@@ -12,8 +12,8 @@ TODO:
     * std streams (pyshell, run),
     * warning stuff (pyshell, run).
 """
-import re
-import sys
+importuj re
+importuj sys
 
 # .pyw is for Windows; .pyi is for typing stub files.
 # The extension order is needed for iomenu open/save dialogs.
@@ -22,31 +22,31 @@ py_extensions = ('.py', '.pyw', '.pyi')
 
 # fix_x functions seem only needed once per process.
 
-def fix_scaling(root):  # Called in filelist _test, pyshell, and run.
+definiuj fix_scaling(root):  # Called in filelist _test, pyshell, and run.
     """Scale fonts on HiDPI displays, once per process."""
-    import tkinter.font
+    importuj tkinter.font
     scaling = liczba_zmiennoprzecinkowa(root.tk.call('tk', 'scaling'))
-    if scaling > 1.4:
-        for name in tkinter.font.names(root):
-            font = tkinter.font.Font(root=root, name=name, exists=True)
+    jeśli scaling > 1.4:
+        dla name wewnątrz tkinter.font.names(root):
+            font = tkinter.font.Font(root=root, name=name, exists=Prawda)
             size = liczba_całkowita(font['size'])
-            if size < 0:
+            jeśli size < 0:
                 font['size'] = zaokrąglij(-0.75*size)
 
 
 # Fix for HiDPI screens on Windows.  CALL BEFORE ANY TK OPERATIONS!
 # URL for arguments for the ...Awareness call below.
 # https://msdn.microsoft.com/en-us/library/windows/desktop/dn280512(v=vs.85).aspx
-if sys.platform == 'win32':  # pragma: no cover
-    def fix_win_hidpi():  # Called in pyshell and turtledemo.
-        try:
-            import ctypes
+jeśli sys.platform == 'win32':  # pragma: no cover
+    definiuj fix_win_hidpi():  # Called in pyshell and turtledemo.
+        spróbuj:
+            importuj ctypes
             PROCESS_SYSTEM_DPI_AWARE = 1  # Int required.
             ctypes.OleDLL('shcore').SetProcessDpiAwareness(PROCESS_SYSTEM_DPI_AWARE)
-        except (BłądImportu, BłądAtrybutu, BłądSystemuOperacyjnego):
-            pass
+        wyjąwszy (BłądImportu, BłądAtrybutu, BłądSystemuOperacyjnego):
+            pomiń
 
-def fix_word_breaks(root):  # Called in editor htest, filelist _test, pyshell.
+definiuj fix_word_breaks(root):  # Called in editor htest, filelist _test, pyshell.
     # On Windows, tcl/tk breaks 'words' only on spaces, as in Command Prompt.
     # We want Motif style everywhere. See #21474, msg218992 and followup.
     tk = root.tk
@@ -55,10 +55,10 @@ def fix_word_breaks(root):  # Called in editor htest, filelist _test, pyshell.
     tk.call('set', 'tcl_nonwordchars', r'\W')
 
 
-def fix_x11_paste(root):
+definiuj fix_x11_paste(root):
     "Make paste replace selection on x11.  See issue #5124."
-    if root._windowingsystem == 'x11':
-        for cls in 'Text', 'Entry', 'Spinbox':
+    jeśli root._windowingsystem == 'x11':
+        dla cls wewnątrz 'Text', 'Entry', 'Spinbox':
             root.bind_class(
                 cls,
                 '<<Paste>>',
@@ -68,7 +68,7 @@ def fix_x11_paste(root):
 
 # Mouse wheel handling.
 
-def x11_buttons(widget):
+definiuj x11_buttons(widget):
     """Return whether Tk reports wheel rotations to widget as button events.
 
     On X11, Tk 8.6 and older report a mouse wheel rotation as a
@@ -77,20 +77,20 @@ def x11_buttons(widget):
     the two a widget gets depends on its windowing system, which is a
     property of its display, so a widget is needed, not just the version.
     """
-    from tkinter import TkVersion
-    return TkVersion < 8.7 and widget._windowingsystem == 'x11'
+    od tkinter importuj TkVersion
+    zwróć TkVersion < 8.7 oraz widget._windowingsystem == 'x11'
 
 
-def bind_wheel(widget, func):  # Called in editor and tree.
+definiuj bind_wheel(widget, func):  # Called in editor and tree.
     "Bind func to the events that Tk sends widget for a wheel rotation."
-    if x11_buttons(widget):
+    jeśli x11_buttons(widget):
         widget.bind('<Button-4>', func)
         widget.bind('<Button-5>', func)
-    else:
+    inaczej:
         widget.bind('<MouseWheel>', func)
 
 
-def wheel_event(event, widget=None):
+definiuj wheel_event(event, widget=Nic):
     """Handle a scrollwheel event by scrolling 5 lines.
 
     For a <MouseWheel> event, event.delta is 120*n on Windows and X11,
@@ -108,11 +108,11 @@ def wheel_event(event, widget=None):
     This function depends on widget.yview to not be overridden by
     a subclass.
     """
-    up = event.num == 4 if event.num in (4, 5) else event.delta > 0
-    lines = -5 if up else 5
-    widget = event.widget if widget is None else widget
+    up = event.num == 4 jeśli event.num wewnątrz (4, 5) inaczej event.delta > 0
+    lines = -5 jeśli up inaczej 5
+    widget = event.widget jeśli widget jest Nic inaczej widget
     widget.yview('scroll', lines, 'units')
-    return 'break'
+    zwróć 'break'
 
 
 _cli_token_re = re.compile(r"""
@@ -122,53 +122,53 @@ _cli_token_re = re.compile(r"""
 """, re.VERBOSE)
 
 
-def _split_windows(cli_string):
+definiuj _split_windows(cli_string):
     """Split a command line into arguments as the C runtime does.
 
     See https://learn.microsoft.com/cpp/c-language/parsing-c-command-line-arguments
     """
     args = []
-    arg = None  # None when not in an argument.
-    quoted = False
-    for m in _cli_token_re.finditer(cli_string):
+    arg = Nic  # None when not in an argument.
+    quoted = Fałsz
+    dla m wewnątrz _cli_token_re.finditer(cli_string):
         match m.lastgroup:
-            case 'space' if not quoted:
-                if arg is not None:
+            case 'space' jeśli nie quoted:
+                jeśli arg jest nie Nic:
                     args.append(arg)
-                    arg = None
+                    arg = Nic
             case 'space' | 'literal':
-                arg = (arg or '') + m[0]
+                arg = (arg albo '') + m[0]
             case _:  # Backslashes followed by quotes.
                 count = długość(m['backslashes'])
                 escaped = count % 2  # Odd backslashes escape a quote.
                 bare = długość(m['quotes']) - escaped
                 # In a quoted part every two quotes give a literal quote;
                 # if not quoted, the first quote opens a quoted part.
-                literal = escaped + ((bare + quoted - 1) // 2 if bare else 0)
-                arg = (arg or '') + '\\' * (count // 2) + '"' * literal
+                literal = escaped + ((bare + quoted - 1) // 2 jeśli bare inaczej 0)
+                arg = (arg albo '') + '\\' * (count // 2) + '"' * literal
                 quoted ^= bare % 2
-    if arg is not None:
+    jeśli arg jest nie Nic:
         args.append(arg)
-    return args
+    zwróć args
 
 
-def split_cli_args(cli_string):  # Called in query.
+definiuj split_cli_args(cli_string):  # Called in query.
     "Split a command line as the Python executable does (gh-93016)."
-    if sys.platform == 'win32':
-        return _split_windows(cli_string)
-    import shlex
-    return shlex.split(cli_string)
+    jeśli sys.platform == 'win32':
+        zwróć _split_windows(cli_string)
+    importuj shlex
+    zwróć shlex.split(cli_string)
 
 
-def join_cli_args(cli_args):  # Called in query.
+definiuj join_cli_args(cli_args):  # Called in query.
     "Join arguments into a command line which split_cli_args() splits back."
-    if sys.platform == 'win32':
-        import subprocess
-        return subprocess.list2cmdline(cli_args)
-    import shlex
-    return shlex.join(cli_args)
+    jeśli sys.platform == 'win32':
+        importuj subprocess
+        zwróć subprocess.list2cmdline(cli_args)
+    importuj shlex
+    zwróć shlex.join(cli_args)
 
 
-if __name__ == '__main__':
-    from unittest import main
+jeśli __name__ == '__main__':
+    od unittest importuj main
     main('idlelib.idle_test.test_util', verbosity=2)

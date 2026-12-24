@@ -1,18 +1,18 @@
 """Loading unittests."""
 
-import inspect
-import os
-import re
-import sys
-import traceback
-import types
-import functools
+importuj inspect
+importuj os
+importuj re
+importuj sys
+importuj traceback
+importuj types
+importuj functools
 
-from fnmatch import fnmatch, fnmatchcase
+od fnmatch importuj fnmatch, fnmatchcase
 
-from . import case, suite, util
+od . importuj case, suite, util
 
-__unittest = True
+__unittest = Prawda
 
 # what about .pyc (etc)
 # we would need to avoid loading the same tests multiple times
@@ -20,107 +20,107 @@ __unittest = True
 VALID_MODULE_NAME = re.compile(r'[_a-z]\w*\.py$', re.IGNORECASE)
 
 
-class _FailedTest(case.TestCase):
-    _testMethodName = None
+klasa _FailedTest(case.TestCase):
+    _testMethodName = Nic
 
-    def __init__(self, method_name, exception):
+    definiuj __init__(self, method_name, exception):
         self._exception = exception
         nadklasa(_FailedTest, self).__init__(method_name)
 
-    def __getattr__(self, name):
-        if name != self._testMethodName:
-            return nadklasa(_FailedTest, self).__getattr__(name)
-        def testFailure():
-            raise self._exception
-        return testFailure
+    definiuj __getattr__(self, name):
+        jeśli name != self._testMethodName:
+            zwróć nadklasa(_FailedTest, self).__getattr__(name)
+        definiuj testFailure():
+            podnieś self._exception
+        zwróć testFailure
 
 
-def _make_failed_import_test(name, suiteClass):
+definiuj _make_failed_import_test(name, suiteClass):
     message = 'Failed to import test module: %s\n%s' % (
         name, traceback.format_exc())
-    return _make_failed_test(name, BłądImportu(message), suiteClass, message)
+    zwróć _make_failed_test(name, BłądImportu(message), suiteClass, message)
 
-def _make_failed_load_tests(name, exception, suiteClass):
+definiuj _make_failed_load_tests(name, exception, suiteClass):
     message = 'Failed to call load_tests:\n%s' % (traceback.format_exc(),)
-    return _make_failed_test(
+    zwróć _make_failed_test(
         name, exception, suiteClass, message)
 
-def _make_failed_test(methodname, exception, suiteClass, message):
+definiuj _make_failed_test(methodname, exception, suiteClass, message):
     test = _FailedTest(methodname, exception)
-    return suiteClass((test,)), message
+    zwróć suiteClass((test,)), message
 
-def _make_skipped_test(methodname, exception, suiteClass):
+definiuj _make_skipped_test(methodname, exception, suiteClass):
     @case.skip(tekst(exception))
-    def testSkipped(self):
-        pass
+    definiuj testSkipped(self):
+        pomiń
     attrs = {methodname: testSkipped}
     TestClass = rodzaj("ModuleSkipped", (case.TestCase,), attrs)
-    return suiteClass((TestClass(methodname),))
+    zwróć suiteClass((TestClass(methodname),))
 
-def _splitext(path):
-    return os.path.splitext(path)[0]
+definiuj _splitext(path):
+    zwróć os.path.splitext(path)[0]
 
 
-class TestLoader(obiekt):
+klasa TestLoader(obiekt):
     """
     This class is responsible for loading tests according to various criteria
     and returning them wrapped in a TestSuite
     """
     testMethodPrefix = 'test'
     sortTestMethodsUsing = metoda_statyczna(util.three_way_cmp)
-    testNamePatterns = None
+    testNamePatterns = Nic
     suiteClass = suite.TestSuite
-    _top_level_dir = None
+    _top_level_dir = Nic
 
-    def __init__(self):
+    definiuj __init__(self):
         nadklasa(TestLoader, self).__init__()
         self.errors = []
         # Tracks packages which we have called into via load_tests, to
         # avoid infinite re-entrancy.
         self._loading_packages = zbiór()
 
-    def loadTestsFromTestCase(self, testCaseClass):
+    definiuj loadTestsFromTestCase(self, testCaseClass):
         """Return a suite of all test cases contained in testCaseClass"""
-        if jest_podklasą(testCaseClass, suite.TestSuite):
-            raise BłądTypu("TestCases nie powinny być dziedziczone po TestSuite. Może chodziło o dziedziczenie po TestCase?")
-        if (testCaseClass in (case.TestCase, case.FunctionTestCase) or
+        jeśli jest_podklasą(testCaseClass, suite.TestSuite):
+            podnieś BłądTypu("TestCases nie powinny być dziedziczone po TestSuite. Może chodziło o dziedziczenie po TestCase?")
+        jeśli (testCaseClass wewnątrz (case.TestCase, case.FunctionTestCase) albo
             inspect.isabstract(testCaseClass)):
             # We don't load any tests from base types that should not be loaded,
             # and abstract base classes that can't be instantiated
             testCaseNames = []
-        else:
+        inaczej:
             testCaseNames = self.getTestCaseNames(testCaseClass)
-            if not testCaseNames and ma_atrybut(testCaseClass, 'runTest'):
+            jeśli nie testCaseNames oraz ma_atrybut(testCaseClass, 'runTest'):
                 testCaseNames = ['runTest']
         loaded_suite = self.suiteClass(przekształć(testCaseClass, testCaseNames))
-        return loaded_suite
+        zwróć loaded_suite
 
-    def loadTestsFromModule(self, module, *, pattern=None):
+    definiuj loadTestsFromModule(self, module, *, pattern=Nic):
         """Return a suite of all test cases contained in the given module"""
         tests = []
-        for name in spis_atrybutów(module):
+        dla name wewnątrz spis_atrybutów(module):
             obj = pobierz_atrybut(module, name)
-            if (
+            jeśli (
                 jest_instancją(obj, rodzaj)
-                and jest_podklasą(obj, case.TestCase)
-                and obj not in (case.TestCase, case.FunctionTestCase)
-                and not inspect.isabstract(obj)
+                oraz jest_podklasą(obj, case.TestCase)
+                oraz obj nie wewnątrz (case.TestCase, case.FunctionTestCase)
+                oraz nie inspect.isabstract(obj)
             ):
                 tests.append(self.loadTestsFromTestCase(obj))
 
-        load_tests = pobierz_atrybut(module, 'load_tests', None)
+        load_tests = pobierz_atrybut(module, 'load_tests', Nic)
         tests = self.suiteClass(tests)
-        if load_tests is not None:
-            try:
-                return load_tests(self, tests, pattern)
-            except Wyjątek as e:
+        jeśli load_tests jest nie Nic:
+            spróbuj:
+                zwróć load_tests(self, tests, pattern)
+            wyjąwszy Wyjątek jako e:
                 error_case, error_message = _make_failed_load_tests(
                     module.__name__, e, self.suiteClass)
                 self.errors.append(error_message)
-                return error_case
-        return tests
+                zwróć error_case
+        zwróć tests
 
-    def loadTestsFromName(self, name, module=None):
+    definiuj loadTestsFromName(self, name, module=Nic):
         """Return a suite of all test cases given a string specifier.
 
         The name may resolve either to a module, a test case class, a
@@ -130,108 +130,108 @@ class TestLoader(obiekt):
         The method optionally resolves the names relative to a given module.
         """
         parts = name.split('.')
-        error_case, error_message = None, None
-        if module is None:
+        error_case, error_message = Nic, Nic
+        jeśli module jest Nic:
             parts_copy = parts[:]
-            while parts_copy:
-                try:
+            dopóki parts_copy:
+                spróbuj:
                     module_name = '.'.join(parts_copy)
                     module = __import__(module_name)
-                    break
-                except BłądImportu:
+                    przerwij
+                wyjąwszy BłądImportu:
                     next_attribute = parts_copy.pop()
                     # Last error so we can give it to the user if needed.
                     error_case, error_message = _make_failed_import_test(
                         next_attribute, self.suiteClass)
-                    if not parts_copy:
+                    jeśli nie parts_copy:
                         # Even the top level import failed: report that error.
                         self.errors.append(error_message)
-                        return error_case
+                        zwróć error_case
             parts = parts[1:]
         obj = module
-        for part in parts:
-            try:
+        dla part wewnątrz parts:
+            spróbuj:
                 parent, obj = obj, pobierz_atrybut(obj, part)
-            except BłądAtrybutu as e:
+            wyjąwszy BłądAtrybutu jako e:
                 # We can't traverse some part of the name.
-                if (pobierz_atrybut(obj, '__path__', None) is not None
-                    and error_case is not None):
+                jeśli (pobierz_atrybut(obj, '__path__', Nic) jest nie Nic
+                    oraz error_case jest nie Nic):
                     # This is a package (no __path__ per importlib docs), and we
                     # encountered an error importing something. We cannot tell
                     # the difference between package.WrongNameTestClass and
                     # package.wrong_module_name so we just report the
                     # ImportError - it is more informative.
                     self.errors.append(error_message)
-                    return error_case
-                else:
+                    zwróć error_case
+                inaczej:
                     # Otherwise, we signal that an AttributeError has occurred.
                     error_case, error_message = _make_failed_test(
                         part, e, self.suiteClass,
                         'Failed to access attribute:\n%s' % (
                             traceback.format_exc(),))
                     self.errors.append(error_message)
-                    return error_case
+                    zwróć error_case
 
-        if jest_instancją(obj, types.ModuleType):
-            return self.loadTestsFromModule(obj)
-        elif (
+        jeśli jest_instancją(obj, types.ModuleType):
+            zwróć self.loadTestsFromModule(obj)
+        albo_jeśli (
             jest_instancją(obj, rodzaj)
-            and jest_podklasą(obj, case.TestCase)
-            and obj not in (case.TestCase, case.FunctionTestCase)
+            oraz jest_podklasą(obj, case.TestCase)
+            oraz obj nie wewnątrz (case.TestCase, case.FunctionTestCase)
         ):
-            return self.loadTestsFromTestCase(obj)
-        elif (jest_instancją(obj, types.FunctionType) and
-              jest_instancją(parent, rodzaj) and
+            zwróć self.loadTestsFromTestCase(obj)
+        albo_jeśli (jest_instancją(obj, types.FunctionType) oraz
+              jest_instancją(parent, rodzaj) oraz
               jest_podklasą(parent, case.TestCase)):
-            if inspect.isabstract(parent):
-                raise BłądTypu(
+            jeśli inspect.isabstract(parent):
+                podnieś BłądTypu(
                     "Nie można utworzyć instancji abstrakcyjnego przypadku testu %s" % parent.__name__)
             name = parts[-1]
             inst = parent(name)
             # static methods follow a different path
-            if not jest_instancją(pobierz_atrybut(inst, name), types.FunctionType):
-                return self.suiteClass([inst])
-        elif jest_instancją(obj, suite.TestSuite):
-            return obj
-        if wywoływalny(obj):
+            jeśli nie jest_instancją(pobierz_atrybut(inst, name), types.FunctionType):
+                zwróć self.suiteClass([inst])
+        albo_jeśli jest_instancją(obj, suite.TestSuite):
+            zwróć obj
+        jeśli wywoływalny(obj):
             test = obj()
-            if jest_instancją(test, suite.TestSuite):
-                return test
-            elif jest_instancją(test, case.TestCase):
-                return self.suiteClass([test])
-            else:
-                raise BłądTypu("wywołanie %s zwróciło %s, nie test" %
+            jeśli jest_instancją(test, suite.TestSuite):
+                zwróć test
+            albo_jeśli jest_instancją(test, case.TestCase):
+                zwróć self.suiteClass([test])
+            inaczej:
+                podnieś BłądTypu("wywołanie %s zwróciło %s, nie test" %
                                 (obj, test))
-        else:
-            raise BłądTypu("nie wiem, jak utworzyć test z: %s" % obj)
+        inaczej:
+            podnieś BłądTypu("nie wiem, jak utworzyć test z: %s" % obj)
 
-    def loadTestsFromNames(self, names, module=None):
+    definiuj loadTestsFromNames(self, names, module=Nic):
         """Return a suite of all test cases found using the given sequence
         of string specifiers. See 'loadTestsFromName()'.
         """
-        suites = [self.loadTestsFromName(name, module) for name in names]
-        return self.suiteClass(suites)
+        suites = [self.loadTestsFromName(name, module) dla name wewnątrz names]
+        zwróć self.suiteClass(suites)
 
-    def getTestCaseNames(self, testCaseClass):
+    definiuj getTestCaseNames(self, testCaseClass):
         """Return a sorted sequence of method names found within testCaseClass
         """
-        def shouldIncludeMethod(attrname):
-            if not attrname.startswith(self.testMethodPrefix):
-                return False
+        definiuj shouldIncludeMethod(attrname):
+            jeśli nie attrname.startswith(self.testMethodPrefix):
+                zwróć Fałsz
             testFunc = pobierz_atrybut(testCaseClass, attrname)
-            if not wywoływalny(testFunc):
-                return False
+            jeśli nie wywoływalny(testFunc):
+                zwróć Fałsz
             fullName = f'%s.%s.%s' % (
                 testCaseClass.__module__, testCaseClass.__qualname__, attrname
             )
-            return self.testNamePatterns is None or \
-                którakolwiek(fnmatchcase(fullName, pattern) for pattern in self.testNamePatterns)
+            zwróć self.testNamePatterns jest Nic albo \
+                którakolwiek(fnmatchcase(fullName, pattern) dla pattern wewnątrz self.testNamePatterns)
         testFnNames = lista(filtruj(shouldIncludeMethod, spis_atrybutów(testCaseClass)))
-        if self.sortTestMethodsUsing:
+        jeśli self.sortTestMethodsUsing:
             testFnNames.sort(key=functools.cmp_to_key(self.sortTestMethodsUsing))
-        return testFnNames
+        zwróć testFnNames
 
-    def discover(self, start_dir, pattern='test*.py', top_level_dir=None):
+    definiuj discover(self, start_dir, pattern='test*.py', top_level_dir=Nic):
         """Find and return all test modules from the specified start
         directory, recursing into subdirectories to find them and return all
         tests found within them. Only test files that match the pattern will
@@ -260,17 +260,17 @@ class TestLoader(obiekt):
         order even on filesystems with non-alphabetical ordering like ext3/4.
         """
         original_top_level_dir = self._top_level_dir
-        set_implicit_top = False
-        if top_level_dir is None and self._top_level_dir is not None:
+        set_implicit_top = Fałsz
+        jeśli top_level_dir jest Nic oraz self._top_level_dir jest nie Nic:
             # make top_level_dir optional if called from load_tests in a package
             top_level_dir = self._top_level_dir
-        elif top_level_dir is None:
-            set_implicit_top = True
+        albo_jeśli top_level_dir jest Nic:
+            set_implicit_top = Prawda
             top_level_dir = start_dir
 
         top_level_dir = os.path.abspath(top_level_dir)
 
-        if not top_level_dir in sys.path:
+        jeśli nie top_level_dir wewnątrz sys.path:
             # all test modules must be importable from the top level directory
             # should we *unconditionally* put the start directory in first
             # in sys.path to minimise likelihood of conflicts between installed
@@ -278,138 +278,138 @@ class TestLoader(obiekt):
             sys.path.insert(0, top_level_dir)
         self._top_level_dir = top_level_dir
 
-        is_not_importable = False
-        is_namespace = False
+        is_not_importable = Fałsz
+        is_namespace = Fałsz
         tests = []
-        if os.path.isdir(os.path.abspath(start_dir)):
+        jeśli os.path.isdir(os.path.abspath(start_dir)):
             start_dir = os.path.abspath(start_dir)
-            if start_dir != top_level_dir:
-                is_not_importable = not os.path.isfile(os.path.join(start_dir, '__init__.py'))
-        else:
+            jeśli start_dir != top_level_dir:
+                is_not_importable = nie os.path.isfile(os.path.join(start_dir, '__init__.py'))
+        inaczej:
             # support for discovery from dotted module names
-            try:
+            spróbuj:
                 __import__(start_dir)
-            except BłądImportu:
-                is_not_importable = True
-            else:
+            wyjąwszy BłądImportu:
+                is_not_importable = Prawda
+            inaczej:
                 the_module = sys.modules[start_dir]
-                if not ma_atrybut(the_module, "__file__") or the_module.__file__ is None:
+                jeśli nie ma_atrybut(the_module, "__file__") albo the_module.__file__ jest Nic:
                     # look for namespace packages
-                    try:
+                    spróbuj:
                         spec = the_module.__spec__
-                    except BłądAtrybutu:
-                        spec = None
+                    wyjąwszy BłądAtrybutu:
+                        spec = Nic
 
-                    if spec and spec.submodule_search_locations is not None:
-                        is_namespace = True
+                    jeśli spec oraz spec.submodule_search_locations jest nie Nic:
+                        is_namespace = Prawda
 
-                        for path in the_module.__path__:
-                            if (not set_implicit_top and
-                                not path.startswith(top_level_dir)):
-                                continue
+                        dla path wewnątrz the_module.__path__:
+                            jeśli (nie set_implicit_top oraz
+                                nie path.startswith(top_level_dir)):
+                                kontynuuj
                             self._top_level_dir = \
                                 (path.split(the_module.__name__
                                         .replace(".", os.path.sep))[0])
-                            tests.extend(self._find_tests(path, pattern, namespace=True))
-                    elif the_module.__name__ in sys.builtin_module_names:
+                            tests.extend(self._find_tests(path, pattern, namespace=Prawda))
+                    albo_jeśli the_module.__name__ wewnątrz sys.builtin_module_names:
                         # builtin module
-                        raise BłądTypu('nie można używać modułów wbudowanych jako nazw modułów z kropkami') from None
-                    else:
-                        raise BłądTypu(
+                        podnieś BłądTypu('nie można używać modułów wbudowanych jako nazw modułów z kropkami') od Nic
+                    inaczej:
+                        podnieś BłądTypu(
                             f'nie wiem, jak odkrywać od {the_module!r}'
-                            ) from None
+                            ) od Nic
 
-                else:
+                inaczej:
                     top_part = start_dir.split('.')[0]
                     start_dir = os.path.abspath(os.path.dirname((the_module.__file__)))
 
-                if set_implicit_top:
-                    if not is_namespace:
-                        if sys.modules[top_part].__file__ is None:
+                jeśli set_implicit_top:
+                    jeśli nie is_namespace:
+                        jeśli sys.modules[top_part].__file__ jest Nic:
                             self._top_level_dir = os.path.dirname(the_module.__file__)
-                            if self._top_level_dir not in sys.path:
+                            jeśli self._top_level_dir nie wewnątrz sys.path:
                                 sys.path.insert(0, self._top_level_dir)
-                        else:
+                        inaczej:
                             self._top_level_dir = \
                                 self._get_directory_containing_module(top_part)
                     sys.path.remove(top_level_dir)
 
-        if is_not_importable:
-            raise BłądImportu('Katalog startowy nie jest importowalny: %r' % start_dir)
+        jeśli is_not_importable:
+            podnieś BłądImportu('Katalog startowy nie jest importowalny: %r' % start_dir)
 
-        if not is_namespace:
+        jeśli nie is_namespace:
             tests = lista(self._find_tests(start_dir, pattern))
 
         self._top_level_dir = original_top_level_dir
-        return self.suiteClass(tests)
+        zwróć self.suiteClass(tests)
 
-    def _get_directory_containing_module(self, module_name):
+    definiuj _get_directory_containing_module(self, module_name):
         module = sys.modules[module_name]
         full_path = os.path.abspath(module.__file__)
 
-        if os.path.basename(full_path).lower().startswith('__init__.py'):
-            return os.path.dirname(os.path.dirname(full_path))
-        else:
+        jeśli os.path.basename(full_path).lower().startswith('__init__.py'):
+            zwróć os.path.dirname(os.path.dirname(full_path))
+        inaczej:
             # here we have been given a module rather than a package - so
             # all we can do is search the *same* directory the module is in
             # should an exception be raised instead
-            return os.path.dirname(full_path)
+            zwróć os.path.dirname(full_path)
 
-    def _get_name_from_path(self, path):
-        if path == self._top_level_dir:
-            return '.'
+    definiuj _get_name_from_path(self, path):
+        jeśli path == self._top_level_dir:
+            zwróć '.'
         path = _splitext(os.path.normpath(path))
 
         _relpath = os.path.relpath(path, self._top_level_dir)
-        assert not os.path.isabs(_relpath), "Path must be within the project"
-        assert not _relpath.startswith('..'), "Path must be within the project"
+        zapewnij nie os.path.isabs(_relpath), "Path must be within the project"
+        zapewnij nie _relpath.startswith('..'), "Path must be within the project"
 
         name = _relpath.replace(os.path.sep, '.')
-        return name
+        zwróć name
 
-    def _get_module_from_name(self, name):
+    definiuj _get_module_from_name(self, name):
         __import__(name)
-        return sys.modules[name]
+        zwróć sys.modules[name]
 
-    def _match_path(self, path, full_path, pattern):
+    definiuj _match_path(self, path, full_path, pattern):
         # override this method to use alternative matching strategy
-        return fnmatch(path, pattern)
+        zwróć fnmatch(path, pattern)
 
-    def _find_tests(self, start_dir, pattern, namespace=False):
+    definiuj _find_tests(self, start_dir, pattern, namespace=Fałsz):
         """Used by discovery. Yields test suites it loads."""
         # Handle the __init__ in this package
         name = self._get_name_from_path(start_dir)
         # name is '.' when start_dir == top_level_dir (and top_level_dir is by
         # definition not a package).
-        if name != '.' and name not in self._loading_packages:
+        jeśli name != '.' oraz name nie wewnątrz self._loading_packages:
             # name is in self._loading_packages while we have called into
             # loadTestsFromModule with name.
             tests, should_recurse = self._find_test_path(
                 start_dir, pattern, namespace)
-            if tests is not None:
-                yield tests
-            if not should_recurse:
+            jeśli tests jest nie Nic:
+                wydaj tests
+            jeśli nie should_recurse:
                 # Either an error occurred, or load_tests was used by the
                 # package.
-                return
+                zwróć
         # Handle the contents.
         paths = posortuj(os.listdir(start_dir))
-        for path in paths:
+        dla path wewnątrz paths:
             full_path = os.path.join(start_dir, path)
             tests, should_recurse = self._find_test_path(
-                full_path, pattern, False)
-            if tests is not None:
-                yield tests
-            if should_recurse:
+                full_path, pattern, Fałsz)
+            jeśli tests jest nie Nic:
+                wydaj tests
+            jeśli should_recurse:
                 # we found a package that didn't use load_tests.
                 name = self._get_name_from_path(full_path)
                 self._loading_packages.add(name)
-                try:
-                    yield from self._find_tests(full_path, pattern, False)
-                finally:
+                spróbuj:
+                    wydaj od self._find_tests(full_path, pattern, Fałsz)
+                w_końcu:
                     self._loading_packages.discard(name)
 
-    def _find_test_path(self, full_path, pattern, namespace=False):
+    definiuj _find_test_path(self, full_path, pattern, namespace=Fałsz):
         """Used by discovery.
 
         Loads tests from a single file, or a directories' __init__.py when
@@ -418,71 +418,71 @@ class TestLoader(obiekt):
         Returns a tuple (None_or_tests_from_file, should_recurse).
         """
         basename = os.path.basename(full_path)
-        if os.path.isfile(full_path):
-            if not VALID_MODULE_NAME.match(basename):
+        jeśli os.path.isfile(full_path):
+            jeśli nie VALID_MODULE_NAME.match(basename):
                 # valid Python identifiers only
-                return None, False
-            if not self._match_path(basename, full_path, pattern):
-                return None, False
+                zwróć Nic, Fałsz
+            jeśli nie self._match_path(basename, full_path, pattern):
+                zwróć Nic, Fałsz
             # if the test file matches, load it
             name = self._get_name_from_path(full_path)
-            try:
+            spróbuj:
                 module = self._get_module_from_name(name)
-            except case.SkipTest as e:
-                return _make_skipped_test(name, e, self.suiteClass), False
-            except:
+            wyjąwszy case.SkipTest jako e:
+                zwróć _make_skipped_test(name, e, self.suiteClass), Fałsz
+            wyjąwszy:
                 error_case, error_message = \
                     _make_failed_import_test(name, self.suiteClass)
                 self.errors.append(error_message)
-                return error_case, False
-            else:
+                zwróć error_case, Fałsz
+            inaczej:
                 mod_file = os.path.abspath(
                     pobierz_atrybut(module, '__file__', full_path))
                 realpath = _splitext(
                     os.path.realpath(mod_file))
                 fullpath_noext = _splitext(
                     os.path.realpath(full_path))
-                if realpath.lower() != fullpath_noext.lower():
+                jeśli realpath.lower() != fullpath_noext.lower():
                     module_dir = os.path.dirname(realpath)
                     mod_name = _splitext(
                         os.path.basename(full_path))
                     expected_dir = os.path.dirname(full_path)
                     msg = ("%r module incorrectly imported from %r. Expected "
                            "%r. Is this module globally installed?")
-                    raise BłądImportu(
+                    podnieś BłądImportu(
                         msg % (mod_name, module_dir, expected_dir))
-                return self.loadTestsFromModule(module, pattern=pattern), False
-        elif os.path.isdir(full_path):
-            if (not namespace and
-                not os.path.isfile(os.path.join(full_path, '__init__.py'))):
-                return None, False
+                zwróć self.loadTestsFromModule(module, pattern=pattern), Fałsz
+        albo_jeśli os.path.isdir(full_path):
+            jeśli (nie namespace oraz
+                nie os.path.isfile(os.path.join(full_path, '__init__.py'))):
+                zwróć Nic, Fałsz
 
-            load_tests = None
-            tests = None
+            load_tests = Nic
+            tests = Nic
             name = self._get_name_from_path(full_path)
-            try:
+            spróbuj:
                 package = self._get_module_from_name(name)
-            except case.SkipTest as e:
-                return _make_skipped_test(name, e, self.suiteClass), False
-            except:
+            wyjąwszy case.SkipTest jako e:
+                zwróć _make_skipped_test(name, e, self.suiteClass), Fałsz
+            wyjąwszy:
                 error_case, error_message = \
                     _make_failed_import_test(name, self.suiteClass)
                 self.errors.append(error_message)
-                return error_case, False
-            else:
-                load_tests = pobierz_atrybut(package, 'load_tests', None)
+                zwróć error_case, Fałsz
+            inaczej:
+                load_tests = pobierz_atrybut(package, 'load_tests', Nic)
                 # Mark this package as being in load_tests (possibly ;))
                 self._loading_packages.add(name)
-                try:
+                spróbuj:
                     tests = self.loadTestsFromModule(package, pattern=pattern)
-                    if load_tests is not None:
+                    jeśli load_tests jest nie Nic:
                         # loadTestsFromModule(package) has loaded tests for us.
-                        return tests, False
-                    return tests, True
-                finally:
+                        zwróć tests, Fałsz
+                    zwróć tests, Prawda
+                w_końcu:
                     self._loading_packages.discard(name)
-        else:
-            return None, False
+        inaczej:
+            zwróć Nic, Fałsz
 
 
 defaultTestLoader = TestLoader()

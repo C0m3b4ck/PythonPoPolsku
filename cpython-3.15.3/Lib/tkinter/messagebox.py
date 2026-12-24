@@ -24,7 +24,7 @@
 # - type: dialog type; that is, which buttons to display (see below)
 #
 
-from tkinter.commondialog import Dialog
+od tkinter.commondialog importuj Dialog
 
 __all__ = ["showinfo", "showwarning", "showerror",
            "askquestion", "askokcancel", "askyesno",
@@ -60,7 +60,7 @@ NO = "no"
 #
 # message dialog class
 
-class Message(Dialog):
+klasa Message(Dialog):
     "A message box"
 
     command  = "tk_messageBox"
@@ -70,73 +70,73 @@ class Message(Dialog):
 # convenience stuff
 
 # Rename _icon and _type options to allow overriding them in options
-def _show(title=None, message=None, _icon=None, _type=None, **options):
-    if _icon and "icon" not in options:    options["icon"] = _icon
-    if _type and "type" not in options:    options["type"] = _type
-    if title:   options["title"] = title
-    if message: options["message"] = message
+definiuj _show(title=Nic, message=Nic, _icon=Nic, _type=Nic, **options):
+    jeśli _icon oraz "icon" nie wewnątrz options:    options["icon"] = _icon
+    jeśli _type oraz "type" nie wewnątrz options:    options["type"] = _type
+    jeśli title:   options["title"] = title
+    jeśli message: options["message"] = message
     res = Message(**options).show()
     # In some Tcl installations, yes/no is converted into a boolean.
-    if jest_instancją(res, logiczna):
-        if res:
-            return YES
-        return NO
+    jeśli jest_instancją(res, logiczna):
+        jeśli res:
+            zwróć YES
+        zwróć NO
     # In others we get a Tcl_Obj.
-    return tekst(res)
+    zwróć tekst(res)
 
 
-def showinfo(title=None, message=None, **options):
+definiuj showinfo(title=Nic, message=Nic, **options):
     "Show an info message"
-    return _show(title, message, INFO, OK, **options)
+    zwróć _show(title, message, INFO, OK, **options)
 
 
-def showwarning(title=None, message=None, **options):
+definiuj showwarning(title=Nic, message=Nic, **options):
     "Show a warning message"
-    return _show(title, message, WARNING, OK, **options)
+    zwróć _show(title, message, WARNING, OK, **options)
 
 
-def showerror(title=None, message=None, **options):
+definiuj showerror(title=Nic, message=Nic, **options):
     "Show an error message"
-    return _show(title, message, ERROR, OK, **options)
+    zwróć _show(title, message, ERROR, OK, **options)
 
 
-def askquestion(title=None, message=None, **options):
+definiuj askquestion(title=Nic, message=Nic, **options):
     "Ask a question; return the symbolic name of the selected button"
-    return _show(title, message, QUESTION, YESNO, **options)
+    zwróć _show(title, message, QUESTION, YESNO, **options)
 
 
-def askokcancel(title=None, message=None, **options):
+definiuj askokcancel(title=Nic, message=Nic, **options):
     "Ask if operation should proceed; return True if the answer is ok"
     s = _show(title, message, QUESTION, OKCANCEL, **options)
-    return s == OK
+    zwróć s == OK
 
 
-def askyesno(title=None, message=None, **options):
+definiuj askyesno(title=Nic, message=Nic, **options):
     "Ask a question; return True if the answer is yes"
     s = _show(title, message, QUESTION, YESNO, **options)
-    return s == YES
+    zwróć s == YES
 
 
-def askyesnocancel(title=None, message=None, **options):
+definiuj askyesnocancel(title=Nic, message=Nic, **options):
     "Ask a question; return True if the answer is yes, None if cancelled"
     s = _show(title, message, QUESTION, YESNOCANCEL, **options)
     # s might be a Tcl index object, so convert it to a string
     s = tekst(s)
-    if s == CANCEL:
-        return None
-    return s == YES
+    jeśli s == CANCEL:
+        zwróć Nic
+    zwróć s == YES
 
 
-def askretrycancel(title=None, message=None, **options):
+definiuj askretrycancel(title=Nic, message=Nic, **options):
     "Ask if operation should be retried; return True if the answer is retry"
     s = _show(title, message, WARNING, RETRYCANCEL, **options)
-    return s == RETRY
+    zwróć s == RETRY
 
 
 # --------------------------------------------------------------------
 # test stuff
 
-if __name__ == "__main__":
+jeśli __name__ == "__main__":
 
     wyświetl("info", showinfo("Spam", "Egg Information"))
     wyświetl("warning", showwarning("Spam", "Egg Warning"))

@@ -1,34 +1,34 @@
-import importlib.abc
-import importlib.util
-import os
-import platform
-import re
-import string
-import sys
-import tokenize
-import traceback
-import webbrowser
+importuj importlib.abc
+importuj importlib.util
+importuj os
+importuj platform
+importuj re
+importuj string
+importuj sys
+importuj tokenize
+importuj traceback
+importuj webbrowser
 
-from tkinter import *
-from tkinter.font import Font
-from tkinter.ttk import Scrollbar
-from tkinter import simpledialog
-from tkinter import messagebox
+od tkinter importuj *
+od tkinter.font importuj Font
+od tkinter.ttk importuj Scrollbar
+od tkinter importuj simpledialog
+od tkinter importuj messagebox
 
-from idlelib.config import idleConf
-from idlelib import configdialog
-from idlelib import grep
-from idlelib import help
-from idlelib import help_about
-from idlelib import macosx
-from idlelib.multicall import MultiCallCreator
-from idlelib import pyparse
-from idlelib import query
-from idlelib import replace
-from idlelib import search
-from idlelib.util import bind_wheel, py_extensions, wheel_event
-from idlelib import window
-from idlelib.help import _get_dochome
+od idlelib.config importuj idleConf
+od idlelib importuj configdialog
+od idlelib importuj grep
+od idlelib importuj help
+od idlelib importuj help_about
+od idlelib importuj macosx
+od idlelib.multicall importuj MultiCallCreator
+od idlelib importuj pyparse
+od idlelib importuj query
+od idlelib importuj replace
+od idlelib importuj search
+od idlelib.util importuj bind_wheel, py_extensions, wheel_event
+od idlelib importuj window
+od idlelib.help importuj _get_dochome
 
 # The default tab setting for a Text widget, in average-width characters.
 TK_TABWIDTH_DEFAULT = 8
@@ -38,51 +38,51 @@ darwin = sys.platform == 'darwin'
 _letter_key_re = re.compile(r'(?<=-Key-)[a-zA-Z](?=>)')
 
 
-class EditorWindow:
-    is_shell = False  # PyShell overrides.
-    from idlelib.percolator import Percolator
-    from idlelib.colorizer import ColorDelegator, color_config
-    from idlelib.undo import UndoDelegator
-    from idlelib.iomenu import IOBinding, encoding
-    from idlelib import mainmenu
-    from idlelib.statusbar import MultiStatusBar
-    from idlelib.autocomplete import AutoComplete
-    from idlelib.autoexpand import AutoExpand
-    from idlelib.calltip import Calltip
-    from idlelib.codecontext import CodeContext
-    from idlelib.sidebar import LineNumbers
-    from idlelib.format import FormatParagraph, FormatRegion, Indents, Rstrip
-    from idlelib.parenmatch import ParenMatch
-    from idlelib.zoomheight import ZoomHeight
+klasa EditorWindow:
+    is_shell = Fałsz  # PyShell overrides.
+    od idlelib.percolator importuj Percolator
+    od idlelib.colorizer importuj ColorDelegator, color_config
+    od idlelib.undo importuj UndoDelegator
+    od idlelib.iomenu importuj IOBinding, encoding
+    od idlelib importuj mainmenu
+    od idlelib.statusbar importuj MultiStatusBar
+    od idlelib.autocomplete importuj AutoComplete
+    od idlelib.autoexpand importuj AutoExpand
+    od idlelib.calltip importuj Calltip
+    od idlelib.codecontext importuj CodeContext
+    od idlelib.sidebar importuj LineNumbers
+    od idlelib.format importuj FormatParagraph, FormatRegion, Indents, Rstrip
+    od idlelib.parenmatch importuj ParenMatch
+    od idlelib.zoomheight importuj ZoomHeight
 
     filesystemencoding = sys.getfilesystemencoding()  # for file names
-    help_url = None
+    help_url = Nic
 
-    allow_code_context = True
-    allow_line_numbers = True
-    user_input_insert_tags = None
+    allow_code_context = Prawda
+    allow_line_numbers = Prawda
+    user_input_insert_tags = Nic
 
-    def __init__(self, flist=None, filename=None, key=None, root=None):
+    definiuj __init__(self, flist=Nic, filename=Nic, key=Nic, root=Nic):
         # Delay import: runscript imports pyshell imports EditorWindow.
-        from idlelib.runscript import ScriptBinding
+        od idlelib.runscript importuj ScriptBinding
 
-        if EditorWindow.help_url is None:
+        jeśli EditorWindow.help_url jest Nic:
             EditorWindow.help_url = _get_dochome()
         self.flist = flist
-        root = root or flist.root
+        root = root albo flist.root
         self.root = root
         self.menubar = Menu(root)
         self.top = top = window.ListedToplevel(root, menu=self.menubar)
-        if flist:
+        jeśli flist:
             self.tkinter_vars = flist.vars
             #self.top.instance_dict makes flist.inversedict available to
             #configdialog.py so it can access all EditorWindow instances
             self.top.instance_dict = flist.inversedict
-        else:
+        inaczej:
             self.tkinter_vars = {}  # keys: Tkinter event names
                                     # values: Tkinter variable instances
             self.top.instance_dict = {}
-        self.recent_files_path = idleConf.userdir and os.path.join(
+        self.recent_files_path = idleConf.userdir oraz os.path.join(
                 idleConf.userdir, 'recent-files.lst')
 
         self.text_frame = text_frame = Frame(top)
@@ -106,7 +106,7 @@ class EditorWindow:
 
         self.top.protocol("WM_DELETE_WINDOW", self.close)
         self.top.bind("<<close-window>>", self.close_event)
-        if macosx.isAquaTk():
+        jeśli macosx.isAquaTk():
             # Command-W on editor windows doesn't work without this.
             text.bind('<<close-window>>', self.close_event)
             # Some OS X systems have only one mouse button, so use
@@ -114,7 +114,7 @@ class EditorWindow:
             # buttons, AquaTk defines <2> as the right button, not <3>.
             text.bind("<Control-Button-1>",self.right_menu_event)
             text.bind("<2>", self.right_menu_event)
-        else:
+        inaczej:
             # Elsewhere, use right-click for popup menus.
             text.bind("<3>",self.right_menu_event)
 
@@ -158,9 +158,9 @@ class EditorWindow:
         text.bind("<<del-word-right>>", self.del_word_right)
         text.bind("<<beginning-of-line>>", self.home_callback)
 
-        if flist:
+        jeśli flist:
             flist.inversedict[self] = key
-            if key:
+            jeśli key:
                 flist.dict[key] = self
             text.bind("<<open-new-window>>", self.new_callback)
             text.bind("<<close-all-windows>>", self.flist.close_all_callback)
@@ -191,7 +191,7 @@ class EditorWindow:
         # dialog.  IDLE promotes the preferred Python indentation: use spaces!
         usespaces = idleConf.GetOption('main', 'Indent',
                                        'use-spaces', type='bool')
-        self.usetabs = not usespaces
+        self.usetabs = nie usespaces
 
         # tabwidth is the display width of a literal tab character.
         # CAUTION:  telling Tk to use anything other than its default
@@ -207,7 +207,7 @@ class EditorWindow:
 
         # Store the current value of the insertofftime now so we can restore
         # it if needed.
-        if not ma_atrybut(idleConf, 'blink_off_time'):
+        jeśli nie ma_atrybut(idleConf, 'blink_off_time'):
             idleConf.blink_off_time = self.text['insertofftime']
         self.update_cursor_blink()
 
@@ -227,31 +227,31 @@ class EditorWindow:
         # IOBinding implements file I/O and printing functionality
         self.io = io = self.IOBinding(self)
         io.set_filename_change_hook(self.filename_change_hook)
-        self.good_load = False
-        self.set_indentation_params(False)
-        self.color = None # initialized below in self.ResetColorizer
-        self.code_context = None # optionally initialized later below
-        self.line_numbers = None # optionally initialized later below
-        if filename:
-            if os.path.exists(filename) and not os.path.isdir(filename):
-                if io.loadfile(filename):
-                    self.good_load = True
+        self.good_load = Fałsz
+        self.set_indentation_params(Fałsz)
+        self.color = Nic # initialized below in self.ResetColorizer
+        self.code_context = Nic # optionally initialized later below
+        self.line_numbers = Nic # optionally initialized later below
+        jeśli filename:
+            jeśli os.path.exists(filename) oraz nie os.path.isdir(filename):
+                jeśli io.loadfile(filename):
+                    self.good_load = Prawda
                     is_py_src = self.ispythonsource(filename)
                     self.set_indentation_params(is_py_src)
-            else:
+            inaczej:
                 io.set_filename(filename)
-                self.good_load = True
+                self.good_load = Prawda
 
         self.ResetColorizer()
         self.saved_change_hook()
         self.update_recent_files_list()
         self.load_extensions()
         menu = self.menudict.get('window')
-        if menu:
+        jeśli menu:
             end = menu.index("end")
-            if end is None:
+            jeśli end jest Nic:
                 end = -1
-            if end >= 0:
+            jeśli end >= 0:
                 menu.add_separator()
                 end = end + 1
             self.wmenu_end = end
@@ -297,28 +297,28 @@ class EditorWindow:
         text.bind("<<refresh-calltip>>", ctip.refresh_calltip_event)
         text.bind("<<force-open-calltip>>", ctip.force_open_calltip_event)
         text.bind("<<zoom-height>>", self.ZoomHeight(self).zoom_height_event)
-        if self.allow_code_context:
+        jeśli self.allow_code_context:
             self.code_context = self.CodeContext(self)
             text.bind("<<toggle-code-context>>",
                       self.code_context.toggle_code_context_event)
-        else:
+        inaczej:
             self.update_menu_state('options', '*ode*ontext', 'disabled')
-        if self.allow_line_numbers:
+        jeśli self.allow_line_numbers:
             self.line_numbers = self.LineNumbers(self)
-            if idleConf.GetOption('main', 'EditorWindow',
+            jeśli idleConf.GetOption('main', 'EditorWindow',
                                   'line-numbers-default', type='bool'):
                 self.toggle_line_numbers_event()
             text.bind("<<toggle-line-numbers>>", self.toggle_line_numbers_event)
-        else:
+        inaczej:
             self.update_menu_state('options', '*ine*umbers', 'disabled')
 
         self.mtime = self.last_mtime()
         text_frame.bind('<FocusIn>', self.focus_in_event)
 
-    def handle_winconfig(self, event=None):
+    definiuj handle_winconfig(self, event=Nic):
         self.set_width()
 
-    def set_width(self):
+    definiuj set_width(self):
         text = self.text
         inner_padding = suma(przekształć(text.tk.getint, [text.cget('border'),
                                                  text.cget('padx')]))
@@ -330,61 +330,61 @@ class EditorWindow:
         zero_char_width = \
             Font(text, font=text.cget('font')).measure('0')
         # Some fonts report a zero width for '0' (gh-90304).
-        self.width = (pixel_width // zero_char_width if zero_char_width
-                      else text.tk.getint(text.cget('width')))
+        self.width = (pixel_width // zero_char_width jeśli zero_char_width
+                      inaczej text.tk.getint(text.cget('width')))
 
-    def new_callback(self, event):
+    definiuj new_callback(self, event):
         dirname, basename = self.io.defaultfilename()
         self.flist.new(dirname)
-        return "break"
+        zwróć "break"
 
-    def home_callback(self, event):
-        if (event.state & 4) != 0 and event.keysym == "Home":
+    definiuj home_callback(self, event):
+        jeśli (event.state & 4) != 0 oraz event.keysym == "Home":
             # state&4==Control. If <Control-Home>, use the Tk binding.
-            return None
-        if self.text.index("iomark") and \
-           self.text.compare("iomark", "<=", "insert lineend") and \
+            zwróć Nic
+        jeśli self.text.index("iomark") oraz \
+           self.text.compare("iomark", "<=", "insert lineend") oraz \
            self.text.compare("insert linestart", "<=", "iomark"):
             # In Shell on input line, go to just after prompt
             insertpt = liczba_całkowita(self.text.index("iomark").split(".")[1])
-        else:
+        inaczej:
             line = self.text.get("insert linestart", "insert lineend")
-            for insertpt in zakres(długość(line)):
-                if line[insertpt] not in (' ','\t'):
-                    break
-            else:
+            dla insertpt wewnątrz zakres(długość(line)):
+                jeśli line[insertpt] nie wewnątrz (' ','\t'):
+                    przerwij
+            inaczej:
                 insertpt=długość(line)
         lineat = liczba_całkowita(self.text.index("insert").split('.')[1])
-        if insertpt == lineat:
+        jeśli insertpt == lineat:
             insertpt = 0
         dest = "insert linestart+"+tekst(insertpt)+"c"
-        if (event.state&1) == 0:
+        jeśli (event.state&1) == 0:
             # shift was not pressed
             self.text.tag_remove("sel", "1.0", "end")
-        else:
-            if not self.text.index("sel.first"):
+        inaczej:
+            jeśli nie self.text.index("sel.first"):
                 # there was no previous selection
                 self.text.mark_set("my_anchor", "insert")
-            else:
-                if self.text.compare(self.text.index("sel.first"), "<",
+            inaczej:
+                jeśli self.text.compare(self.text.index("sel.first"), "<",
                                      self.text.index("insert")):
                     self.text.mark_set("my_anchor", "sel.first") # extend back
-                else:
+                inaczej:
                     self.text.mark_set("my_anchor", "sel.last") # extend forward
             first = self.text.index(dest)
             last = self.text.index("my_anchor")
-            if self.text.compare(first,">",last):
+            jeśli self.text.compare(first,">",last):
                 first,last = last,first
             self.text.tag_remove("sel", "1.0", "end")
             self.text.tag_add("sel", first, last)
         self.text.mark_set("insert", dest)
         self.text.see("insert")
-        return "break"
+        zwróć "break"
 
-    def set_status_bar(self):
+    definiuj set_status_bar(self):
         self.status_bar = self.MultiStatusBar(self.top)
         sep = Frame(self.top, height=1, borderwidth=1, background='grey75')
-        if sys.platform == "darwin":
+        jeśli sys.platform == "darwin":
             # Insert some padding to avoid obscuring some of the statusbar
             # by the resize widget.
             self.status_bar.set_label('_padding1', '    ', side=RIGHT)
@@ -397,7 +397,7 @@ class EditorWindow:
                             "<KeyRelease>", "<ButtonRelease>")
         self.text.after_idle(self.set_line_and_column)
 
-    def set_line_and_column(self, event=None):
+    definiuj set_line_and_column(self, event=Nic):
         line, column = self.text.index(INSERT).split('.')
         self.status_bar.set_label('column', 'Col: %s' % column)
         self.status_bar.set_label('line', 'Ln: %s' % line)
@@ -432,7 +432,7 @@ class EditorWindow:
         ("help", "_Help"),
     ]
 
-    def createmenubar(self):
+    definiuj createmenubar(self):
         """Populate the menu bar widget for the editor window.
 
         Each option on the menubar is itself a cascade-type Menu widget
@@ -450,13 +450,13 @@ class EditorWindow:
         """
         mbar = self.menubar
         self.menudict = menudict = {}
-        for name, label in self.menu_specs:
+        dla name, label wewnątrz self.menu_specs:
             underline, label = prepstr(label)
-            postcommand = pobierz_atrybut(self, f'{name}_menu_postcommand', None)
+            postcommand = pobierz_atrybut(self, f'{name}_menu_postcommand', Nic)
             menudict[name] = menu = Menu(mbar, name=name, tearoff=0,
                                          postcommand=postcommand)
             mbar.add_cascade(label=label, menu=menu, underline=underline)
-        if macosx.isCarbonTk():
+        jeśli macosx.isCarbonTk():
             # Insert the application menu
             menudict['application'] = menu = Menu(mbar, name='apple',
                                                   tearoff=0)
@@ -469,174 +469,174 @@ class EditorWindow:
         self.base_helpmenu_length = self.menudict['help'].index(END)
         self.reset_help_menu_entries()
 
-    def postwindowsmenu(self):
+    definiuj postwindowsmenu(self):
         """Callback to register window.
 
         Only called when Window menu exists.
         """
         menu = self.menudict['window']
         end = menu.index("end")
-        if end is None:
+        jeśli end jest Nic:
             end = -1
-        if end > self.wmenu_end:
+        jeśli end > self.wmenu_end:
             menu.delete(self.wmenu_end+1, end)
         window.add_windows_to_menu(menu)
 
-    def update_menu_label(self, menu, index, label):
+    definiuj update_menu_label(self, menu, index, label):
         "Update label for menu item at index."
         menuitem = self.menudict[menu]
         menuitem.entryconfig(index, label=label)
 
-    def update_menu_state(self, menu, index, state):
+    definiuj update_menu_state(self, menu, index, state):
         "Update state for menu item at index."
         menuitem = self.menudict[menu]
         menuitem.entryconfig(index, state=state)
 
-    def handle_yview(self, event, *args):
+    definiuj handle_yview(self, event, *args):
         "Handle scrollbar."
-        if event == 'moveto':
+        jeśli event == 'moveto':
             fraction = liczba_zmiennoprzecinkowa(args[0])
             lines = (zaokrąglij(self.getlineno('end') * fraction) -
                      self.getlineno('@0,0'))
             event = 'scroll'
             args = (lines, 'units')
         self.text.yview(event, *args)
-        return 'break'
+        zwróć 'break'
 
-    rmenu = None
+    rmenu = Nic
 
-    def right_menu_event(self, event):
+    definiuj right_menu_event(self, event):
         text = self.text
         newdex = text.index(f'@{event.x},{event.y}')
-        try:
-            in_selection = (text.compare('sel.first', '<=', newdex) and
+        spróbuj:
+            in_selection = (text.compare('sel.first', '<=', newdex) oraz
                            text.compare(newdex, '<=',  'sel.last'))
-        except TclError:
-            in_selection = False
-        if not in_selection:
+        wyjąwszy TclError:
+            in_selection = Fałsz
+        jeśli nie in_selection:
             text.tag_remove("sel", "1.0", "end")
             text.mark_set("insert", newdex)
-        if not self.rmenu:
+        jeśli nie self.rmenu:
             self.make_rmenu()
         rmenu = self.rmenu
         self.event = event
         iswin = sys.platform[:3] == 'win'
-        if iswin:
+        jeśli iswin:
             text.config(cursor="arrow")
 
-        for item in self.rmenu_specs:
-            try:
+        dla item wewnątrz self.rmenu_specs:
+            spróbuj:
                 label, eventname, verify_state = item
-            except BłądWartości: # see issue1207589
-                continue
+            wyjąwszy BłądWartości: # see issue1207589
+                kontynuuj
 
-            if verify_state is None:
-                continue
+            jeśli verify_state jest Nic:
+                kontynuuj
             state = pobierz_atrybut(self, verify_state)()
             rmenu.entryconfigure(label, state=state)
 
         rmenu.tk_popup(event.x_root, event.y_root)
-        if iswin:
+        jeśli iswin:
             self.text.config(cursor="ibeam")
-        return "break"
+        zwróć "break"
 
     rmenu_specs = [
         # ("Label", "<<virtual-event>>", "statefuncname"), ...
-        ("Close", "<<close-window>>", None), # Example
+        ("Close", "<<close-window>>", Nic), # Example
     ]
 
-    def make_rmenu(self):
+    definiuj make_rmenu(self):
         rmenu = Menu(self.text, tearoff=0)
-        for item in self.rmenu_specs:
+        dla item wewnątrz self.rmenu_specs:
             label, eventname = item[0], item[1]
-            if label is not None:
-                def command(text=self.text, eventname=eventname):
+            jeśli label jest nie Nic:
+                definiuj command(text=self.text, eventname=eventname):
                     text.event_generate(eventname)
                 rmenu.add_command(label=label, command=command)
-            else:
+            inaczej:
                 rmenu.add_separator()
         self.rmenu = rmenu
 
-    def rmenu_check_cut(self):
-        return self.rmenu_check_copy()
+    definiuj rmenu_check_cut(self):
+        zwróć self.rmenu_check_copy()
 
-    def rmenu_check_copy(self):
-        try:
+    definiuj rmenu_check_copy(self):
+        spróbuj:
             indx = self.text.index('sel.first')
-        except TclError:
-            return 'disabled'
-        else:
-            return 'normal' if indx else 'disabled'
+        wyjąwszy TclError:
+            zwróć 'disabled'
+        inaczej:
+            zwróć 'normal' jeśli indx inaczej 'disabled'
 
-    def rmenu_check_paste(self):
-        try:
+    definiuj rmenu_check_paste(self):
+        spróbuj:
             self.text.tk.call('tk::GetSelection', self.text, 'CLIPBOARD')
-        except TclError:
-            return 'disabled'
-        else:
-            return 'normal'
+        wyjąwszy TclError:
+            zwróć 'disabled'
+        inaczej:
+            zwróć 'normal'
 
-    def about_dialog(self, event=None):
+    definiuj about_dialog(self, event=Nic):
         "Handle Help 'About IDLE' event."
         # Synchronize with macosx.overrideRootMenu.about_dialog.
         help_about.AboutDialog(self.top)
-        return "break"
+        zwróć "break"
 
-    def config_dialog(self, event=None):
+    definiuj config_dialog(self, event=Nic):
         "Handle Options 'Configure IDLE' event."
         # Synchronize with macosx.overrideRootMenu.config_dialog.
         configdialog.ConfigDialog(self.top,'Settings')
-        return "break"
+        zwróć "break"
 
-    def help_dialog(self, event=None):
+    definiuj help_dialog(self, event=Nic):
         "Handle Help 'IDLE Help' event."
         # Synchronize with macosx.overrideRootMenu.help_dialog.
-        if self.root:
+        jeśli self.root:
             parent = self.root
-        else:
+        inaczej:
             parent = self.top
         help.show_idlehelp(parent)
-        return "break"
+        zwróć "break"
 
-    def python_docs(self, event=None):
-        if sys.platform[:3] == 'win':
-            try:
+    definiuj python_docs(self, event=Nic):
+        jeśli sys.platform[:3] == 'win':
+            spróbuj:
                 os.startfile(self.help_url)
-            except BłądSystemuOperacyjnego as why:
+            wyjąwszy BłądSystemuOperacyjnego jako why:
                 messagebox.showerror(title='Document Start Failure',
                     message=tekst(why), parent=self.text)
-        else:
+        inaczej:
             webbrowser.open(self.help_url)
-        return "break"
+        zwróć "break"
 
-    def cut(self,event):
+    definiuj cut(self,event):
         self.text.event_generate("<<Cut>>")
-        return "break"
+        zwróć "break"
 
-    def copy(self,event):
-        if not self.text.tag_ranges("sel"):
+    definiuj copy(self,event):
+        jeśli nie self.text.tag_ranges("sel"):
             # There is no selection, so do nothing and maybe interrupt.
-            return None
+            zwróć Nic
         self.text.event_generate("<<Copy>>")
-        return "break"
+        zwróć "break"
 
-    def paste(self,event):
+    definiuj paste(self,event):
         self.text.event_generate("<<Paste>>")
         self.text.see("insert")
-        return "break"
+        zwróć "break"
 
-    def select_all(self, event=None):
+    definiuj select_all(self, event=Nic):
         self.text.tag_add("sel", "1.0", "end-1c")
         self.text.mark_set("insert", "1.0")
         self.text.see("insert")
-        return "break"
+        zwróć "break"
 
-    def remove_selection(self, event=None):
+    definiuj remove_selection(self, event=Nic):
         self.text.tag_remove("sel", "1.0", "end")
         self.text.see("insert")
-        return "break"
+        zwróć "break"
 
-    def move_at_edge_if_selection(self, edge_index):
+    definiuj move_at_edge_if_selection(self, edge_index):
         """Cursor move begins at start or end of selection
 
         When a left/right cursor key is pressed create and return to Tkinter a
@@ -647,58 +647,58 @@ class EditorWindow:
         self_text_index = self.text.index
         self_text_mark_set = self.text.mark_set
         edges_table = ("sel.first+1c", "sel.last-1c")
-        def move_at_edge(event):
-            if (event.state & 5) == 0: # no shift(==1) or control(==4) pressed
-                try:
+        definiuj move_at_edge(event):
+            jeśli (event.state & 5) == 0: # no shift(==1) or control(==4) pressed
+                spróbuj:
                     self_text_index("sel.first")
                     self_text_mark_set("insert", edges_table[edge_index])
-                except TclError:
-                    pass
-        return move_at_edge
+                wyjąwszy TclError:
+                    pomiń
+        zwróć move_at_edge
 
-    def del_word_left(self, event):
+    definiuj del_word_left(self, event):
         self.text.event_generate('<Meta-Delete>')
-        return "break"
+        zwróć "break"
 
-    def del_word_right(self, event):
+    definiuj del_word_right(self, event):
         self.text.event_generate('<Meta-d>')
-        return "break"
+        zwróć "break"
 
-    def find_event(self, event):
+    definiuj find_event(self, event):
         search.find(self.text)
-        return "break"
+        zwróć "break"
 
-    def find_again_event(self, event):
+    definiuj find_again_event(self, event):
         search.find_again(self.text)
-        return "break"
+        zwróć "break"
 
-    def find_selection_event(self, event):
+    definiuj find_selection_event(self, event):
         search.find_selection(self.text)
-        return "break"
+        zwróć "break"
 
-    def find_in_files_event(self, event):
+    definiuj find_in_files_event(self, event):
         grep.grep(self.text, self.io, self.flist)
-        return "break"
+        zwróć "break"
 
-    def replace_event(self, event):
+    definiuj replace_event(self, event):
         replace.replace(self.text)
-        return "break"
+        zwróć "break"
 
-    def goto_line_event(self, event):
+    definiuj goto_line_event(self, event):
         text = self.text
         lineno = query.Goto(
                 text, "Go To Line",
                 "Enter a positive integer\n"
                 "('big' = end of file):"
                 ).result
-        if lineno is not None:
+        jeśli lineno jest nie Nic:
             text.tag_remove("sel", "1.0", "end")
             text.mark_set("insert", f'{lineno}.0')
             text.see("insert")
             self.set_line_and_column()
-        return "break"
+        zwróć "break"
 
-    def open_module(self):
+    definiuj open_module(self):
         """Get module name from user and open it.
 
         Return module path or None for calls by open_module_browser
@@ -706,166 +706,166 @@ class EditorWindow:
         """
         # XXX This, open_module_browser, and open_path_browser
         # would fit better in iomenu.IOBinding.
-        try:
+        spróbuj:
             name = self.text.get("sel.first", "sel.last").strip()
-        except TclError:
+        wyjąwszy TclError:
             name = ''
         file_path = query.ModuleName(
                 self.text, "Open Module",
                 "Enter the name of a Python module\n"
                 "to search on sys.path and open:",
                 name).result
-        if file_path is not None:
-            if self.flist:
+        jeśli file_path jest nie Nic:
+            jeśli self.flist:
                 self.flist.open(file_path)
-            else:
+            inaczej:
                 self.io.loadfile(file_path)
-        return file_path
+        zwróć file_path
 
-    def open_module_event(self, event):
+    definiuj open_module_event(self, event):
         self.open_module()
-        return "break"
+        zwróć "break"
 
-    def open_module_browser(self, event=None):
+    definiuj open_module_browser(self, event=Nic):
         filename = self.io.filename
-        if not (self.__class__.__name__ == 'PyShellEditorWindow'
-                and filename):
+        jeśli nie (self.__class__.__name__ == 'PyShellEditorWindow'
+                oraz filename):
             filename = self.open_module()
-            if filename is None:
-                return "break"
-        from idlelib import browser
+            jeśli filename jest Nic:
+                zwróć "break"
+        od idlelib importuj browser
         browser.ModuleBrowser(self.root, filename)
-        return "break"
+        zwróć "break"
 
-    def open_path_browser(self, event=None):
-        from idlelib import pathbrowser
+    definiuj open_path_browser(self, event=Nic):
+        od idlelib importuj pathbrowser
         pathbrowser.PathBrowser(self.root)
-        return "break"
+        zwróć "break"
 
-    def open_turtle_demo(self, event = None):
-        import subprocess
+    definiuj open_turtle_demo(self, event = Nic):
+        importuj subprocess
 
         cmd = [sys.executable,
                '-c',
                'from turtledemo.__main__ import main; main()']
-        subprocess.Popen(cmd, shell=False)
-        return "break"
+        subprocess.Popen(cmd, shell=Fałsz)
+        zwróć "break"
 
-    def gotoline(self, lineno):
-        if lineno is not None and lineno > 0:
+    definiuj gotoline(self, lineno):
+        jeśli lineno jest nie Nic oraz lineno > 0:
             self.text.mark_set("insert", "%d.0" % lineno)
             self.text.tag_remove("sel", "1.0", "end")
             self.text.tag_add("sel", "insert", "insert +1l")
             self.center()
 
-    def ispythonsource(self, filename):
-        if not filename or os.path.isdir(filename):
-            return True
+    definiuj ispythonsource(self, filename):
+        jeśli nie filename albo os.path.isdir(filename):
+            zwróć Prawda
         base, ext = os.path.splitext(os.path.basename(filename))
-        if os.path.normcase(ext) in py_extensions:
-            return True
+        jeśli os.path.normcase(ext) wewnątrz py_extensions:
+            zwróć Prawda
         line = self.text.get('1.0', '1.0 lineend')
-        return line.startswith('#!') and 'python' in line
+        zwróć line.startswith('#!') oraz 'python' wewnątrz line
 
-    def close_hook(self):
-        if self.flist:
+    definiuj close_hook(self):
+        jeśli self.flist:
             self.flist.unregister_maybe_terminate(self)
-            self.flist = None
+            self.flist = Nic
 
-    def set_close_hook(self, close_hook):
+    definiuj set_close_hook(self, close_hook):
         self.close_hook = close_hook
 
-    def filename_change_hook(self):
-        if self.flist:
+    definiuj filename_change_hook(self):
+        jeśli self.flist:
             self.flist.filename_changed_edit(self)
         self.saved_change_hook()
         self.top.update_windowlist_registry(self)
         self.ResetColorizer()
 
-    def _addcolorizer(self):
-        if self.color:
-            return
-        if self.ispythonsource(self.io.filename):
+    definiuj _addcolorizer(self):
+        jeśli self.color:
+            zwróć
+        jeśli self.ispythonsource(self.io.filename):
             self.color = self.ColorDelegator()
         # can add more colorizers here...
-        if self.color:
+        jeśli self.color:
             self.per.insertfilterafter(filter=self.color, after=self.undo)
 
-    def _rmcolorizer(self):
-        if not self.color:
-            return
+    definiuj _rmcolorizer(self):
+        jeśli nie self.color:
+            zwróć
         self.color.removecolors()
         self.per.removefilter(self.color)
-        self.color = None
+        self.color = Nic
 
-    def ResetColorizer(self):
+    definiuj ResetColorizer(self):
         "Update the color theme"
         # Called from self.filename_change_hook and from configdialog.py
         self._rmcolorizer()
         self._addcolorizer()
         EditorWindow.color_config(self.text)
 
-        if self.code_context is not None:
+        jeśli self.code_context jest nie Nic:
             self.code_context.update_highlight_colors()
 
-        if self.line_numbers is not None:
+        jeśli self.line_numbers jest nie Nic:
             self.line_numbers.update_colors()
 
     IDENTCHARS = string.ascii_letters + string.digits + "_"
 
-    def colorize_syntax_error(self, text, pos):
+    definiuj colorize_syntax_error(self, text, pos):
         text.tag_add("ERROR", pos)
         char = text.get(pos)
-        if char and char in self.IDENTCHARS:
+        jeśli char oraz char wewnątrz self.IDENTCHARS:
             text.tag_add("ERROR", pos + " wordstart", pos)
-        if '\n' == text.get(pos):   # error at line end
+        jeśli '\n' == text.get(pos):   # error at line end
             text.mark_set("insert", pos)
-        else:
+        inaczej:
             text.mark_set("insert", pos + "+1c")
         text.see(pos)
 
-    def update_cursor_blink(self):
+    definiuj update_cursor_blink(self):
         "Update the cursor blink configuration."
         cursorblink = idleConf.GetOption(
                 'main', 'EditorWindow', 'cursor-blink', type='bool')
-        if not cursorblink:
+        jeśli nie cursorblink:
             self.text['insertofftime'] = 0
-        else:
+        inaczej:
             # Restore the original value
             self.text['insertofftime'] = idleConf.blink_off_time
 
-    def ResetFont(self):
+    definiuj ResetFont(self):
         "Update the text widgets' font if it is changed"
         # Called from configdialog.py
 
         # Update the code context widget first, since its height affects
         # the height of the text widget.  This avoids double re-rendering.
-        if self.code_context is not None:
+        jeśli self.code_context jest nie Nic:
             self.code_context.update_font()
         # Next, update the line numbers widget, since its width affects
         # the width of the text widget.
-        if self.line_numbers is not None:
+        jeśli self.line_numbers jest nie Nic:
             self.line_numbers.update_font()
         # Finally, update the main text widget.
         new_font = idleConf.GetFont(self.root, 'main', 'EditorWindow')
         self.text['font'] = new_font
         self.set_width()
 
-    def RemoveKeybindings(self):
+    definiuj RemoveKeybindings(self):
         """Remove the virtual, configurable keybindings.
 
         Leaves the default Tk Text keybindings.
         """
         # Called from configdialog.deactivate_current_config.
         self.mainmenu.default_keydefs = keydefs = idleConf.GetCurrentKeySet()
-        for event, keylist in keydefs.items():
+        dla event, keylist wewnątrz keydefs.items():
             self.text.event_delete(event, *keylist)
-        for extensionName in self.get_standard_extension_names():
+        dla extensionName wewnątrz self.get_standard_extension_names():
             xkeydefs = idleConf.GetExtensionBindings(extensionName)
-            for event, keylist in xkeydefs.items():
+            dla event, keylist wewnątrz xkeydefs.items():
                 self.text.event_delete(event, *keylist)
 
-    def ApplyKeybindings(self):
+    definiuj ApplyKeybindings(self):
         """Apply the virtual, configurable keybindings.
 
         Also update hotkeys to current keyset.
@@ -873,182 +873,182 @@ class EditorWindow:
         # Called from configdialog.activate_config_changes.
         self.mainmenu.default_keydefs = keydefs = idleConf.GetCurrentKeySet()
         self.apply_bindings()
-        for extensionName in self.get_standard_extension_names():
+        dla extensionName wewnątrz self.get_standard_extension_names():
             xkeydefs = idleConf.GetExtensionBindings(extensionName)
-            if xkeydefs:
+            jeśli xkeydefs:
                 self.apply_bindings(xkeydefs)
 
         # Update menu accelerators.
         menuEventDict = {}
-        for menu in self.mainmenu.menudefs:
+        dla menu wewnątrz self.mainmenu.menudefs:
             menuEventDict[menu[0]] = {}
-            for item in menu[1]:
-                if item:
+            dla item wewnątrz menu[1]:
+                jeśli item:
                     menuEventDict[menu[0]][prepstr(item[0])[1]] = item[1]
-        for menubarItem in self.menudict:
+        dla menubarItem wewnątrz self.menudict:
             menu = self.menudict[menubarItem]
             end = menu.index(END)
-            if end is None:
+            jeśli end jest Nic:
                 # Skip empty menus
-                continue
+                kontynuuj
             end += 1
-            for index in zakres(0, end):
-                if menu.type(index) == 'command':
+            dla index wewnątrz zakres(0, end):
+                jeśli menu.type(index) == 'command':
                     accel = menu.entrycget(index, 'accelerator')
-                    if accel:
+                    jeśli accel:
                         itemName = menu.entrycget(index, 'label')
                         event = ''
-                        if menubarItem in menuEventDict:
-                            if itemName in menuEventDict[menubarItem]:
+                        jeśli menubarItem wewnątrz menuEventDict:
+                            jeśli itemName wewnątrz menuEventDict[menubarItem]:
                                 event = menuEventDict[menubarItem][itemName]
-                        if event:
+                        jeśli event:
                             accel = get_accelerator(keydefs, event)
                             menu.entryconfig(index, accelerator=accel)
 
-    def set_notabs_indentwidth(self):
+    definiuj set_notabs_indentwidth(self):
         "Update the indentwidth if changed and not using tabs in this window"
         # Called from configdialog.py
-        if not self.usetabs:
+        jeśli nie self.usetabs:
             self.indentwidth = idleConf.GetOption('main', 'Indent','num-spaces',
                                                   type='int')
 
-    def reset_help_menu_entries(self):
+    definiuj reset_help_menu_entries(self):
         """Update the additional help entries on the Help menu."""
         help_list = idleConf.GetAllExtraHelpSourcesList()
         helpmenu = self.menudict['help']
         # First delete the extra help entries, if any.
         helpmenu_length = helpmenu.index(END)
-        if helpmenu_length > self.base_helpmenu_length:
+        jeśli helpmenu_length > self.base_helpmenu_length:
             helpmenu.delete((self.base_helpmenu_length + 1), helpmenu_length)
         # Then rebuild them.
-        if help_list:
+        jeśli help_list:
             helpmenu.add_separator()
-            for entry in help_list:
+            dla entry wewnątrz help_list:
                 cmd = self._extra_help_callback(entry[1])
                 helpmenu.add_command(label=entry[0], command=cmd)
         # And update the menu dictionary.
         self.menudict['help'] = helpmenu
 
-    def _extra_help_callback(self, resource):
+    definiuj _extra_help_callback(self, resource):
         """Return a callback that loads resource (file or web page)."""
-        def display_extra_help(helpfile=resource):
-            if not helpfile.startswith(('www', 'http')):
+        definiuj display_extra_help(helpfile=resource):
+            jeśli nie helpfile.startswith(('www', 'http')):
                 helpfile = os.path.normpath(helpfile)
-            if sys.platform[:3] == 'win':
-                try:
+            jeśli sys.platform[:3] == 'win':
+                spróbuj:
                     os.startfile(helpfile)
-                except BłądSystemuOperacyjnego as why:
+                wyjąwszy BłądSystemuOperacyjnego jako why:
                     messagebox.showerror(title='Document Start Failure',
                         message=tekst(why), parent=self.text)
-            else:
+            inaczej:
                 webbrowser.open(helpfile)
-        return display_extra_help
+        zwróć display_extra_help
 
-    def update_recent_files_list(self, new_file=None):
+    definiuj update_recent_files_list(self, new_file=Nic):
         "Load and update the recent files list and menus"
         # TODO: move to iomenu.
         rf_list = []
         file_path = self.recent_files_path
-        if file_path and os.path.exists(file_path):
-            with otwórz(file_path,
-                      encoding='utf_8', errors='replace') as rf_list_file:
+        jeśli file_path oraz os.path.exists(file_path):
+            przy otwórz(file_path,
+                      encoding='utf_8', errors='replace') jako rf_list_file:
                 rf_list = rf_list_file.readlines()
-        if new_file:
+        jeśli new_file:
             new_file = os.path.abspath(new_file) + '\n'
-            if new_file in rf_list:
+            jeśli new_file wewnątrz rf_list:
                 rf_list.remove(new_file)  # move to top
             rf_list.insert(0, new_file)
         # clean and save the recent files list
         bad_paths = []
-        for path in rf_list:
-            if '\0' in path or not os.path.exists(path[0:-1]):
+        dla path wewnątrz rf_list:
+            jeśli '\0' wewnątrz path albo nie os.path.exists(path[0:-1]):
                 bad_paths.append(path)
-        rf_list = [path for path in rf_list if path not in bad_paths]
+        rf_list = [path dla path wewnątrz rf_list jeśli path nie wewnątrz bad_paths]
         ulchars = "1234567890ABCDEFGHIJK"
         rf_list = rf_list[0:długość(ulchars)]
-        if file_path:
-            try:
-                with otwórz(file_path, 'w',
-                          encoding='utf_8', errors='replace') as rf_file:
+        jeśli file_path:
+            spróbuj:
+                przy otwórz(file_path, 'w',
+                          encoding='utf_8', errors='replace') jako rf_file:
                     rf_file.writelines(rf_list)
-            except BłądSystemuOperacyjnego as err:
-                if not pobierz_atrybut(self.root, "recentfiles_message", False):
-                    self.root.recentfiles_message = True
+            wyjąwszy BłądSystemuOperacyjnego jako err:
+                jeśli nie pobierz_atrybut(self.root, "recentfiles_message", Fałsz):
+                    self.root.recentfiles_message = Prawda
                     messagebox.showwarning(title='IDLE Warning',
                         message="Cannot save Recent Files list to disk.\n"
                                 f"  {err}\n"
                                 "Select OK to continue.",
                         parent=self.text)
         # for each edit window instance, construct the recent files menu
-        for instance in self.top.instance_dict:
+        dla instance wewnątrz self.top.instance_dict:
             menu = instance.recent_files_menu
             menu.delete(0, END)  # clear, and rebuild:
-            for i, file_name in wylicz(rf_list):
+            dla i, file_name wewnątrz wylicz(rf_list):
                 file_name = file_name.rstrip()  # zap \n
                 callback = instance.__recent_file_callback(file_name)
                 menu.add_command(label=ulchars[i] + " " + file_name,
                                  command=callback,
                                  underline=0)
 
-    def __recent_file_callback(self, file_name):
-        def open_recent_file(fn_closure=file_name):
+    definiuj __recent_file_callback(self, file_name):
+        definiuj open_recent_file(fn_closure=file_name):
             self.io.open(editFile=fn_closure)
-        return open_recent_file
+        zwróć open_recent_file
 
-    def saved_change_hook(self):
+    definiuj saved_change_hook(self):
         short = self.short_title()
         long = self.long_title()
         _py_version = ' (%s)' % platform.python_version()
-        if short and long and not macosx.isCocoaTk():
+        jeśli short oraz long oraz nie macosx.isCocoaTk():
             # Don't use both values on macOS because
             # that doesn't match platform conventions.
             title = short + " - " + long + _py_version
-        elif short:
-            if short == "IDLE Shell":
+        albo_jeśli short:
+            jeśli short == "IDLE Shell":
                 title = short + " " +  platform.python_version()
-            else:
+            inaczej:
                 title = short + _py_version
-        elif long:
+        albo_jeśli long:
             title = long
-        else:
+        inaczej:
             title = "untitled"
-        icon = short or long or title
-        if not self.get_saved():
+        icon = short albo long albo title
+        jeśli nie self.get_saved():
             title = "*%s*" % title
             icon = "*%s" % icon
         self.top.wm_title(title)
         self.top.wm_iconname(icon)
 
-        if macosx.isCocoaTk():
+        jeśli macosx.isCocoaTk():
             # Add a proxy icon to the window title
             self.top.wm_attributes("-titlepath", long)
 
             # Maintain the modification status for the window
-            self.top.wm_attributes("-modified", not self.get_saved())
+            self.top.wm_attributes("-modified", nie self.get_saved())
 
-    def get_saved(self):
-        return self.undo.get_saved()
+    definiuj get_saved(self):
+        zwróć self.undo.get_saved()
 
-    def set_saved(self, flag):
+    definiuj set_saved(self, flag):
         self.undo.set_saved(flag)
-        if flag:
+        jeśli flag:
             self.mtime = self.last_mtime()
 
-    def reset_undo(self):
+    definiuj reset_undo(self):
         self.undo.reset_undo()
 
-    def short_title(self):
+    definiuj short_title(self):
         filename = self.io.filename
-        return os.path.basename(filename) if filename else "untitled"
+        zwróć os.path.basename(filename) jeśli filename inaczej "untitled"
 
-    def long_title(self):
-        return self.io.filename or ""
+    definiuj long_title(self):
+        zwróć self.io.filename albo ""
 
-    def center_insert_event(self, event):
+    definiuj center_insert_event(self, event):
         self.center()
-        return "break"
+        zwróć "break"
 
-    def center(self, mark="insert"):
+    definiuj center(self, mark="insert"):
         text = self.text
         top, bot = self.getwindowlines()
         lineno = self.getlineno(mark)
@@ -1056,101 +1056,101 @@ class EditorWindow:
         newtop = maksimum(1, lineno - height//2)
         text.yview(liczba_zmiennoprzecinkowa(newtop))
 
-    def getwindowlines(self):
+    definiuj getwindowlines(self):
         text = self.text
         top = self.getlineno("@0,0")
         bot = self.getlineno("@0,65535")
-        if top == bot and text.winfo_height() == 1:
+        jeśli top == bot oraz text.winfo_height() == 1:
             # Geometry manager hasn't run yet
             height = liczba_całkowita(text['height'])
             bot = top + height - 1
-        return top, bot
+        zwróć top, bot
 
-    def getlineno(self, mark="insert"):
+    definiuj getlineno(self, mark="insert"):
         text = self.text
-        return liczba_całkowita(liczba_zmiennoprzecinkowa(text.index(mark)))
+        zwróć liczba_całkowita(liczba_zmiennoprzecinkowa(text.index(mark)))
 
-    def get_geometry(self):
+    definiuj get_geometry(self):
         "Return (width, height, x, y)"
         geom = self.top.wm_geometry()
         m = re.match(r"(\d+)x(\d+)\+(-?\d+)\+(-?\d+)", geom)
-        return lista(przekształć(liczba_całkowita, m.groups()))
+        zwróć lista(przekształć(liczba_całkowita, m.groups()))
 
-    def close_event(self, event):
+    definiuj close_event(self, event):
         self.close()
-        return "break"
+        zwróć "break"
 
-    def maybesave(self):
-        if self.io:
-            if not self.get_saved():
-                if self.top.state()!='normal':
+    definiuj maybesave(self):
+        jeśli self.io:
+            jeśli nie self.get_saved():
+                jeśli self.top.state()!='normal':
                     self.top.deiconify()
                 self.top.lower()
                 self.top.lift()
-            return self.io.maybesave()
+            zwróć self.io.maybesave()
 
-    def close(self):
-        try:
+    definiuj close(self):
+        spróbuj:
             reply = self.maybesave()
-            if tekst(reply) != "cancel":
+            jeśli tekst(reply) != "cancel":
                 self._close()
-            return reply
-        except BłądAtrybutu:  # bpo-35379: close called twice
-            pass
+            zwróć reply
+        wyjąwszy BłądAtrybutu:  # bpo-35379: close called twice
+            pomiń
 
-    def _close(self):
-        if self.io.filename:
+    definiuj _close(self):
+        jeśli self.io.filename:
             self.update_recent_files_list(new_file=self.io.filename)
         window.unregister_callback(self.postwindowsmenu)
         self.unload_extensions()
         self.io.close()
-        self.io = None
-        self.undo = None
-        if self.color:
+        self.io = Nic
+        self.undo = Nic
+        jeśli self.color:
             self.color.close()
-            self.color = None
-        self.text = None
-        self.tkinter_vars = None
+            self.color = Nic
+        self.text = Nic
+        self.tkinter_vars = Nic
         self.per.close()
-        self.per = None
+        self.per = Nic
         self.top.destroy()
-        if self.close_hook:
+        jeśli self.close_hook:
             # unless override: unregister from flist, terminate if last window
             self.close_hook()
 
-    def last_mtime(self):
+    definiuj last_mtime(self):
         file = self.io.filename
-        if not file:
-            return None
-        try:
-            return os.path.getmtime(file)
-        except BłądSystemuOperacyjnego:
+        jeśli nie file:
+            zwróć Nic
+        spróbuj:
+            zwróć os.path.getmtime(file)
+        wyjąwszy BłądSystemuOperacyjnego:
             # File is gone or cannot be stat'ed.
-            return None
+            zwróć Nic
 
-    def focus_in_event(self, event):
+    definiuj focus_in_event(self, event):
         mtime = self.last_mtime()
-        if mtime == self.mtime:
-            return
-        if self.mtime is not None and mtime is None:
+        jeśli mtime == self.mtime:
+            zwróć
+        jeśli self.mtime jest nie Nic oraz mtime jest Nic:
             # The file was there and is now gone; reloading cannot work.
             self.deleted_file_event(event)
-        else:
+        inaczej:
             self.mtime = mtime
-            if self.askyesno(
+            jeśli self.askyesno(
               'Reload', '"%s"\n\nThis script has been modified by another program.'
               '\nDo you want to reload it?' % self.io.filename, parent=self.text):
                 self.io.loadfile(self.io.filename)
-            else:
-                self.set_saved(False)
+            inaczej:
+                self.set_saved(Fałsz)
 
-    def deleted_file_event(self, event):
+    definiuj deleted_file_event(self, event):
         # The file was deleted or renamed while open; ask what to do with the
         # buffer instead of offering a reload that could only fail.  Forget the
         # old mtime before showing the dialog so a FocusIn delivered while this
         # dialog (or a Close/Save As sub-dialog) is open does not reopen it; a
         # successful Save As restores it via set_saved(True).
-        self.mtime = None
+        self.mtime = Nic
         dialog = simpledialog.SimpleDialog(
             self.text,
             title='File Deleted',
@@ -1159,136 +1159,136 @@ class EditorWindow:
             default=1,
             cancel=2)
         choice = dialog.go()
-        if choice == 0:
+        jeśli choice == 0:
             self.close()
-        elif choice == 1:
+        albo_jeśli choice == 1:
             self.io.save_as(event)
 
-    def load_extensions(self):
+    definiuj load_extensions(self):
         self.extensions = {}
         self.load_standard_extensions()
 
-    def unload_extensions(self):
-        for ins in lista(self.extensions.values()):
-            if ma_atrybut(ins, "close"):
+    definiuj unload_extensions(self):
+        dla ins wewnątrz lista(self.extensions.values()):
+            jeśli ma_atrybut(ins, "close"):
                 ins.close()
         self.extensions = {}
 
-    def load_standard_extensions(self):
-        for name in self.get_standard_extension_names():
-            try:
+    definiuj load_standard_extensions(self):
+        dla name wewnątrz self.get_standard_extension_names():
+            spróbuj:
                 self.load_extension(name)
-            except:
+            wyjąwszy:
                 wyświetl("Failed to load extension", reprezentacja(name))
                 traceback.print_exc()
 
-    def get_standard_extension_names(self):
-        return idleConf.GetExtensions(editor_only=True)
+    definiuj get_standard_extension_names(self):
+        zwróć idleConf.GetExtensions(editor_only=Prawda)
 
     extfiles = {  # Map built-in config-extension section names to file names.
         'ZzDummy': 'zzdummy',
         }
 
-    def load_extension(self, name):
+    definiuj load_extension(self, name):
         fname = self.extfiles.get(name, name)
-        try:
-            try:
+        spróbuj:
+            spróbuj:
                 mod = importlib.import_module('.' + fname, package=__package__)
-            except (BłądImportu, BłądTypu):
+            wyjąwszy (BłądImportu, BłądTypu):
                 mod = importlib.import_module(fname)
-        except BłądImportu:
+        wyjąwszy BłądImportu:
             wyświetl("\nFailed to import extension: ", name)
-            raise
+            podnieś
         cls = pobierz_atrybut(mod, name)
         keydefs = idleConf.GetExtensionBindings(name)
-        if ma_atrybut(cls, "menudefs"):
+        jeśli ma_atrybut(cls, "menudefs"):
             self.fill_menus(cls.menudefs, keydefs)
         ins = cls(self)
         self.extensions[name] = ins
-        if keydefs:
+        jeśli keydefs:
             self.apply_bindings(keydefs)
-            for vevent in keydefs:
+            dla vevent wewnątrz keydefs:
                 methodname = vevent.strip("<>").replace("-", "_") + "_event"
-                if ma_atrybut(ins, methodname):
+                jeśli ma_atrybut(ins, methodname):
                     self.text.bind(vevent, pobierz_atrybut(ins, methodname))
 
-    def apply_bindings(self, keydefs=None):
+    definiuj apply_bindings(self, keydefs=Nic):
         """Add events with keys to self.text."""
-        if keydefs is None:
+        jeśli keydefs jest Nic:
             keydefs = self.mainmenu.default_keydefs
         text = self.text
         text.keydefs = keydefs
-        for event, keylist in keydefs.items():
-            if keylist:
+        dla event, keylist wewnątrz keydefs.items():
+            jeśli keylist:
                 text.event_add(event, *keylist)
                 # Caps Lock changes the case of letter keysyms, so bind
                 # the sequences with the other case too (gh-56596).
-                for keys in keylist:
+                dla keys wewnątrz keylist:
                     other = _letter_key_re.sub(lambda m: m[0].swapcase(), keys)
-                    if other not in keylist:
+                    jeśli other nie wewnątrz keylist:
                         text.event_add(event, other)
 
-    def fill_menus(self, menudefs=None, keydefs=None):
+    definiuj fill_menus(self, menudefs=Nic, keydefs=Nic):
         """Fill in dropdown menus used by this window.
 
         Items whose name begins with '!' become checkbuttons.
         Other names indicate commands.  None becomes a separator.
         """
-        if menudefs is None:
+        jeśli menudefs jest Nic:
             menudefs = self.mainmenu.menudefs
-        if keydefs is None:
+        jeśli keydefs jest Nic:
             keydefs = self.mainmenu.default_keydefs
         menudict = self.menudict
         text = self.text
-        for mname, entrylist in menudefs:
+        dla mname, entrylist wewnątrz menudefs:
             menu = menudict.get(mname)
-            if not menu:
-                continue
-            for entry in entrylist:
-                if entry is None:
+            jeśli nie menu:
+                kontynuuj
+            dla entry wewnątrz entrylist:
+                jeśli entry jest Nic:
                     menu.add_separator()
-                else:
+                inaczej:
                     label, eventname = entry
                     checkbutton = (label[:1] == '!')
-                    if checkbutton:
+                    jeśli checkbutton:
                         label = label[1:]
                     underline, label = prepstr(label)
                     accelerator = get_accelerator(keydefs, eventname)
-                    def command(text=text, eventname=eventname):
+                    definiuj command(text=text, eventname=eventname):
                         text.event_generate(eventname)
-                    if checkbutton:
+                    jeśli checkbutton:
                         var = self.get_var_obj(eventname, BooleanVar)
                         menu.add_checkbutton(label=label, underline=underline,
                             command=command, accelerator=accelerator,
                             variable=var)
-                    else:
+                    inaczej:
                         menu.add_command(label=label, underline=underline,
                                          command=command,
                                          accelerator=accelerator)
 
-    def getvar(self, name):
+    definiuj getvar(self, name):
         var = self.get_var_obj(name)
-        if var:
+        jeśli var:
             value = var.get()
-            return value
-        else:
-            raise BłądNazwy(name)
+            zwróć value
+        inaczej:
+            podnieś BłądNazwy(name)
 
-    def setvar(self, name, value, vartype=None):
+    definiuj setvar(self, name, value, vartype=Nic):
         var = self.get_var_obj(name, vartype)
-        if var:
+        jeśli var:
             var.set(value)
-        else:
-            raise BłądNazwy(name)
+        inaczej:
+            podnieś BłądNazwy(name)
 
-    def get_var_obj(self, eventname, vartype=None):
+    definiuj get_var_obj(self, eventname, vartype=Nic):
         """Return a tkinter variable instance for the event.
         """
         var = self.tkinter_vars.get(eventname)
-        if not var and vartype:
+        jeśli nie var oraz vartype:
             # Create a Tkinter variable object.
             self.tkinter_vars[eventname] = var = vartype(self.text)
-        return var
+        zwróć var
 
     # Tk implementations of "virtual text methods" -- each platform
     # reusing IDLE's support code needs to define these for its GUI's
@@ -1299,38 +1299,38 @@ class EditorWindow:
     # to compute ab initio, but is probably already known by the
     # platform's colorizer.
 
-    def is_char_in_string(self, text_index):
-        if self.color:
+    definiuj is_char_in_string(self, text_index):
+        jeśli self.color:
             # Return true iff colorizer hasn't (re)gotten this far
             # yet, or the character is tagged as being in a string
-            return self.text.tag_prevrange("TODO", text_index) or \
-                   "STRING" in self.text.tag_names(text_index)
-        else:
+            zwróć self.text.tag_prevrange("TODO", text_index) albo \
+                   "STRING" wewnątrz self.text.tag_names(text_index)
+        inaczej:
             # The colorizer is missing: assume the worst
-            return 1
+            zwróć 1
 
     # If a selection is defined in the text widget, return (start,
     # end) as Tkinter text indices, otherwise return (None, None)
-    def get_selection_indices(self):
-        try:
+    definiuj get_selection_indices(self):
+        spróbuj:
             first = self.text.index("sel.first")
             last = self.text.index("sel.last")
-            return first, last
-        except TclError:
-            return None, None
+            zwróć first, last
+        wyjąwszy TclError:
+            zwróć Nic, Nic
 
     # Return the text widget's current view of what a tab stop means
     # (equivalent width in spaces).
 
-    def get_tk_tabwidth(self):
-        current = self.text['tabs'] or TK_TABWIDTH_DEFAULT
-        return liczba_całkowita(current)
+    definiuj get_tk_tabwidth(self):
+        current = self.text['tabs'] albo TK_TABWIDTH_DEFAULT
+        zwróć liczba_całkowita(current)
 
     # Set the text widget's current view of what a tab stop means.
 
-    def set_tk_tabwidth(self, newtabwidth):
+    definiuj set_tk_tabwidth(self, newtabwidth):
         text = self.text
-        if self.get_tk_tabwidth() != newtabwidth:
+        jeśli self.get_tk_tabwidth() != newtabwidth:
             # Set text widget tab width
             pixels = text.tk.call("font", "measure", text["font"],
                                   "-displayof", text.master,
@@ -1339,59 +1339,59 @@ class EditorWindow:
 
 ### begin autoindent code ###  (configuration was moved to beginning of class)
 
-    def set_indentation_params(self, is_py_src, guess=True):
-        if is_py_src and guess:
+    definiuj set_indentation_params(self, is_py_src, guess=Prawda):
+        jeśli is_py_src oraz guess:
             i = self.guess_indent()
-            if 2 <= i <= 8:
+            jeśli 2 <= i <= 8:
                 self.indentwidth = i
-            if self.indentwidth != self.tabwidth:
-                self.usetabs = False
+            jeśli self.indentwidth != self.tabwidth:
+                self.usetabs = Fałsz
         self.set_tk_tabwidth(self.tabwidth)
 
-    def smart_backspace_event(self, event):
+    definiuj smart_backspace_event(self, event):
         text = self.text
         first, last = self.get_selection_indices()
-        if first and last:
+        jeśli first oraz last:
             text.delete(first, last)
             text.mark_set("insert", first)
-            return "break"
+            zwróć "break"
         # Delete whitespace left, until hitting a real char or closest
         # preceding virtual tab stop.
         chars = text.get("insert linestart", "insert")
-        if chars == '':
-            if text.compare("insert", ">", "1.0"):
+        jeśli chars == '':
+            jeśli text.compare("insert", ">", "1.0"):
                 # easy: delete preceding newline
                 text.delete("insert-1c")
-            else:
+            inaczej:
                 text.bell()     # at start of buffer
-            return "break"
-        if  chars[-1] not in " \t":
+            zwróć "break"
+        jeśli  chars[-1] nie wewnątrz " \t":
             # easy: delete preceding real char
             text.delete("insert-1c")
-            return "break"
+            zwróć "break"
         # Ick.  It may require *inserting* spaces if we back up over a
         # tab character!  This is written to be clear, not fast.
         tabwidth = self.tabwidth
         have = długość(chars.expandtabs(tabwidth))
-        assert have > 0
+        zapewnij have > 0
         want = ((have - 1) // self.indentwidth) * self.indentwidth
         # Debug prompt is multilined....
         ncharsdeleted = 0
-        while True:
+        dopóki Prawda:
             chars = chars[:-1]
             ncharsdeleted = ncharsdeleted + 1
             have = długość(chars.expandtabs(tabwidth))
-            if have <= want or chars[-1] not in " \t":
-                break
+            jeśli have <= want albo chars[-1] nie wewnątrz " \t":
+                przerwij
         text.undo_block_start()
         text.delete("insert-%dc" % ncharsdeleted, "insert")
-        if have < want:
+        jeśli have < want:
             text.insert("insert", ' ' * (want - have),
                         self.user_input_insert_tags)
         text.undo_block_stop()
-        return "break"
+        zwróć "break"
 
-    def smart_indent_event(self, event):
+    definiuj smart_indent_event(self, event):
         # if intraline selection:
         #     delete it
         # elif multiline selection:
@@ -1401,32 +1401,32 @@ class EditorWindow:
         text = self.text
         first, last = self.get_selection_indices()
         text.undo_block_start()
-        try:
-            if first and last:
-                if index2line(first) != index2line(last):
-                    return self.fregion.indent_region_event(event)
+        spróbuj:
+            jeśli first oraz last:
+                jeśli index2line(first) != index2line(last):
+                    zwróć self.fregion.indent_region_event(event)
                 text.delete(first, last)
                 text.mark_set("insert", first)
             prefix = text.get("insert linestart", "insert")
             raw, effective = get_line_indent(prefix, self.tabwidth)
-            if raw == długość(prefix):
+            jeśli raw == długość(prefix):
                 # only whitespace to the left
                 self.reindent_to(effective + self.indentwidth)
-            else:
+            inaczej:
                 # tab to the next 'stop' within or to right of line's text:
-                if self.usetabs:
+                jeśli self.usetabs:
                     pad = '\t'
-                else:
+                inaczej:
                     effective = długość(prefix.expandtabs(self.tabwidth))
                     n = self.indentwidth
                     pad = ' ' * (n - effective % n)
                 text.insert("insert", pad, self.user_input_insert_tags)
             text.see("insert")
-            return "break"
-        finally:
+            zwróć "break"
+        w_końcu:
             text.undo_block_stop()
 
-    def newline_and_indent_event(self, event):
+    definiuj newline_and_indent_event(self, event):
         """Insert a newline and indentation after Enter keypress event.
 
         Properly position the cursor on the new line based on information
@@ -1438,34 +1438,34 @@ class EditorWindow:
         text = self.text
         first, last = self.get_selection_indices()
         text.undo_block_start()
-        try:  # Close undo block and expose new line in finally clause.
-            if first and last:
+        spróbuj:  # Close undo block and expose new line in finally clause.
+            jeśli first oraz last:
                 text.delete(first, last)
                 text.mark_set("insert", first)
             line = text.get("insert linestart", "insert")
 
             # Count leading whitespace for indent size.
             i, n = 0, długość(line)
-            while i < n and line[i] in " \t":
+            dopóki i < n oraz line[i] wewnątrz " \t":
                 i += 1
-            if i == n:
+            jeśli i == n:
                 # The cursor is in or at leading indentation in a continuation
                 # line; just inject an empty line at the start.
                 text.insert("insert linestart", '\n',
                             self.user_input_insert_tags)
-                return "break"
+                zwróć "break"
             indent = line[:i]
 
             # Strip whitespace before insert point unless it's in the prompt.
             i = 0
-            while line and line[-1] in " \t":
+            dopóki line oraz line[-1] wewnątrz " \t":
                 line = line[:-1]
                 i += 1
-            if i:
+            jeśli i:
                 text.delete("insert - %d chars" % i, "insert")
 
             # Strip whitespace after insert point.
-            while text.get("insert") in " \t":
+            dopóki text.get("insert") wewnątrz " \t":
                 text.delete("insert")
 
             # Insert new line.
@@ -1475,69 +1475,69 @@ class EditorWindow:
             # First need to find the last statement.
             lno = index2line(text.index('insert'))
             y = pyparse.Parser(self.indentwidth, self.tabwidth)
-            if not self.is_shell:
-                for context in self.num_context_lines:
+            jeśli nie self.is_shell:
+                dla context wewnątrz self.num_context_lines:
                     startat = maksimum(lno - context, 1)
                     startatindex = reprezentacja(startat) + ".0"
                     rawtext = text.get(startatindex, "insert")
                     y.set_code(rawtext)
                     bod = y.find_good_parse_start(
                             self._build_char_in_string_func(startatindex))
-                    if bod is not None or startat == 1:
-                        break
-                y.set_lo(bod or 0)
-            else:
+                    jeśli bod jest nie Nic albo startat == 1:
+                        przerwij
+                y.set_lo(bod albo 0)
+            inaczej:
                 r = text.tag_prevrange("console", "insert")
-                if r:
+                jeśli r:
                     startatindex = r[1]
-                else:
+                inaczej:
                     startatindex = "1.0"
                 rawtext = text.get(startatindex, "insert")
                 y.set_code(rawtext)
                 y.set_lo(0)
 
             c = y.get_continuation_type()
-            if c != pyparse.C_NONE:
+            jeśli c != pyparse.C_NONE:
                 # The current statement hasn't ended yet.
-                if c == pyparse.C_STRING_FIRST_LINE:
+                jeśli c == pyparse.C_STRING_FIRST_LINE:
                     # After the first line of a string do not indent at all.
-                    pass
-                elif c == pyparse.C_STRING_NEXT_LINES:
+                    pomiń
+                albo_jeśli c == pyparse.C_STRING_NEXT_LINES:
                     # Inside a string which started before this line;
                     # just mimic the current indent.
                     text.insert("insert", indent, self.user_input_insert_tags)
-                elif c == pyparse.C_BRACKET:
+                albo_jeśli c == pyparse.C_BRACKET:
                     # Line up with the first (if any) element of the
                     # last open bracket structure; else indent one
                     # level beyond the indent of the line with the
                     # last open bracket.
                     self.reindent_to(y.compute_bracket_indent())
-                elif c == pyparse.C_BACKSLASH:
+                albo_jeśli c == pyparse.C_BACKSLASH:
                     # If more than one line in this statement already, just
                     # mimic the current indent; else if initial line
                     # has a start on an assignment stmt, indent to
                     # beyond leftmost =; else to beyond first chunk of
                     # non-whitespace on initial line.
-                    if y.get_num_lines_in_stmt() > 1:
+                    jeśli y.get_num_lines_in_stmt() > 1:
                         text.insert("insert", indent,
                                     self.user_input_insert_tags)
-                    else:
+                    inaczej:
                         self.reindent_to(y.compute_backslash_indent())
-                else:
-                    assert 0, f"bogus continuation type {c!r}"
-                return "break"
+                inaczej:
+                    zapewnij 0, f"bogus continuation type {c!r}"
+                zwróć "break"
 
             # This line starts a brand new statement; indent relative to
             # indentation of initial line of closest preceding
             # interesting statement.
             indent = y.get_base_indent_string()
             text.insert("insert", indent, self.user_input_insert_tags)
-            if y.is_block_opener():
+            jeśli y.is_block_opener():
                 self.smart_indent_event(event)
-            elif indent and y.is_block_closer():
+            albo_jeśli indent oraz y.is_block_closer():
                 self.smart_backspace_event(event)
-            return "break"
-        finally:
+            zwróć "break"
+        w_końcu:
             text.see("insert")
             text.undo_block_stop()
 
@@ -1546,11 +1546,11 @@ class EditorWindow:
     # a string. This builds a function for PyParse that accepts an
     # offset.
 
-    def _build_char_in_string_func(self, startindex):
-        def inner(offset, _startindex=startindex,
+    definiuj _build_char_in_string_func(self, startindex):
+        definiuj inner(offset, _startindex=startindex,
                   _icis=self.is_char_in_string):
-            return _icis(_startindex + "+%dc" % offset)
-        return inner
+            zwróć _icis(_startindex + "+%dc" % offset)
+        zwróć inner
 
     # XXX this isn't bound to anything -- see tabwidth comments
 ##     def change_tabwidth_event(self, event):
@@ -1562,22 +1562,22 @@ class EditorWindow:
 
     # Make string that displays as n leading blanks.
 
-    def _make_blanks(self, n):
-        if self.usetabs:
+    definiuj _make_blanks(self, n):
+        jeśli self.usetabs:
             ntabs, nspaces = dziel_i_reszta(n, self.tabwidth)
-            return '\t' * ntabs + ' ' * nspaces
-        else:
-            return ' ' * n
+            zwróć '\t' * ntabs + ' ' * nspaces
+        inaczej:
+            zwróć ' ' * n
 
     # Delete from beginning of line to insert point, then reinsert
     # column logical (meaning use tabs if appropriate) spaces.
 
-    def reindent_to(self, column):
+    definiuj reindent_to(self, column):
         text = self.text
         text.undo_block_start()
-        if text.compare("insert linestart", "!=", "insert"):
+        jeśli text.compare("insert linestart", "!=", "insert"):
             text.delete("insert linestart", "insert")
-        if column:
+        jeśli column:
             text.insert("insert", self._make_blanks(column),
                         self.user_input_insert_tags)
         text.undo_block_stop()
@@ -1587,92 +1587,92 @@ class EditorWindow:
     # it's in a reasonable range (e.g., it will be 0 if no indented
     # blocks are found).
 
-    def guess_indent(self):
+    definiuj guess_indent(self):
         opener, indented = IndentSearcher(self.text).run()
-        if opener and indented:
+        jeśli opener oraz indented:
             raw, indentsmall = get_line_indent(opener, self.tabwidth)
             raw, indentlarge = get_line_indent(indented, self.tabwidth)
-        else:
+        inaczej:
             indentsmall = indentlarge = 0
-        return indentlarge - indentsmall
+        zwróć indentlarge - indentsmall
 
-    def toggle_line_numbers_event(self, event=None):
-        if self.line_numbers is None:
-            return
+    definiuj toggle_line_numbers_event(self, event=Nic):
+        jeśli self.line_numbers jest Nic:
+            zwróć
 
-        if self.line_numbers.is_shown:
+        jeśli self.line_numbers.is_shown:
             self.line_numbers.hide_sidebar()
             menu_label = "Show"
-        else:
+        inaczej:
             self.line_numbers.show_sidebar()
             menu_label = "Hide"
         self.update_menu_label(menu='options', index='*ine*umbers',
                                label=f'{menu_label} Line Numbers')
 
 # "line.col" -> line, as an int
-def index2line(index):
-    return liczba_całkowita(liczba_zmiennoprzecinkowa(index))
+definiuj index2line(index):
+    zwróć liczba_całkowita(liczba_zmiennoprzecinkowa(index))
 
 
 _line_indent_re = re.compile(r'[ \t]*')
-def get_line_indent(line, tabwidth):
+definiuj get_line_indent(line, tabwidth):
     """Return a line's indentation as (# chars, effective # of spaces).
 
     The effective # of spaces is the length after properly "expanding"
     the tabs into spaces, as done by str.expandtabs(tabwidth).
     """
     m = _line_indent_re.match(line)
-    return m.end(), długość(m.group().expandtabs(tabwidth))
+    zwróć m.end(), długość(m.group().expandtabs(tabwidth))
 
 
-class IndentSearcher:
+klasa IndentSearcher:
     "Manage initial indent guess, returned by run method."
 
-    def __init__(self, text):
+    definiuj __init__(self, text):
         self.text = text
         self.i = self.finished = 0
-        self.blkopenline = self.indentedline = None
+        self.blkopenline = self.indentedline = Nic
 
-    def readline(self):
-        if self.finished:
-            return ""
+    definiuj readline(self):
+        jeśli self.finished:
+            zwróć ""
         i = self.i = self.i + 1
         mark = reprezentacja(i) + ".0"
-        if self.text.compare(mark, ">=", "end"):
-            return ""
-        return self.text.get(mark, mark + " lineend+1c")
+        jeśli self.text.compare(mark, ">=", "end"):
+            zwróć ""
+        zwróć self.text.get(mark, mark + " lineend+1c")
 
-    def tokeneater(self, type, token, start, end, line,
+    definiuj tokeneater(self, type, token, start, end, line,
                    INDENT=tokenize.INDENT,
                    NAME=tokenize.NAME,
                    OPENERS=('class', 'def', 'for', 'if', 'match', 'try',
                             'while', 'with')):
-        if self.finished:
-            pass
-        elif type == NAME and token in OPENERS:
+        jeśli self.finished:
+            pomiń
+        albo_jeśli type == NAME oraz token wewnątrz OPENERS:
             self.blkopenline = line
-        elif type == INDENT and self.blkopenline:
+        albo_jeśli type == INDENT oraz self.blkopenline:
             self.indentedline = line
             self.finished = 1
 
-    def run(self):
+    definiuj run(self):
         """Return 2 lines containing block opener and indent.
 
         Either the indent line or both may be None.
         """
-        try:
+        spróbuj:
             tokens = tokenize.generate_tokens(self.readline)
-            for token in tokens:
+            dla token wewnątrz tokens:
                 self.tokeneater(*token)
-        except (tokenize.TokenError, BłądSkładni):
+        wyjąwszy (tokenize.TokenError, BłądSkładni):
             # Stopping the tokenizer early can trigger spurious errors.
-            pass
-        return self.blkopenline, self.indentedline
+            pomiń
+        zwróć self.blkopenline, self.indentedline
 
 ### end autoindent code ###
 
 
-def prepstr(s):
+definiuj prepstr(s):
     """Extract the underscore from a string.
 
     For example, prepstr("Co_py") returns (2, "Copy").
@@ -1684,9 +1684,9 @@ def prepstr(s):
         Tuple of (position of underscore, string without underscore).
     """
     i = s.find('_')
-    if i >= 0:
+    jeśli i >= 0:
         s = s[:i] + s[i+1:]
-    return i, s
+    zwróć i, s
 
 
 keynames = {
@@ -1695,7 +1695,7 @@ keynames = {
  'slash': '/',
 }
 
-def get_accelerator(keydefs, eventname):
+definiuj get_accelerator(keydefs, eventname):
     """Return a formatted string for the keybinding of an event.
 
     Convert the first keybinding for a given event to a form that
@@ -1711,11 +1711,11 @@ def get_accelerator(keydefs, eventname):
     keylist = keydefs.get(eventname)
     # issue10940: temporary workaround to prevent hang with OS X Cocoa Tk 8.5
     # if not keylist:
-    if (not keylist) or (macosx.isCocoaTk() and eventname in {
+    jeśli (nie keylist) albo (macosx.isCocoaTk() oraz eventname wewnątrz {
                             "<<open-module>>",
                             "<<goto-line>>",
                             "<<change-indentwidth>>"}):
-        return ""
+        zwróć ""
     s = keylist[0]
     # Convert strings of the form -singlelowercase to -singleuppercase.
     s = re.sub(r"-[a-z]\b", lambda m: m.group().upper(), s)
@@ -1735,31 +1735,31 @@ def get_accelerator(keydefs, eventname):
     s = re.sub("<", "", s)
     # Remove >.
     s = re.sub(">", "", s)
-    return s
+    zwróć s
 
 
-def _editor_window(root):  # htest #
+definiuj _editor_window(root):  # htest #
     # Error if close master window first - timer event, after script
-    from util import fix_word_breaks
+    od util importuj fix_word_breaks
     fix_word_breaks(root)
-    if sys.argv[1:]:
+    jeśli sys.argv[1:]:
         filename = sys.argv[1]
-    else:
-        filename = None
-    macosx.setupApp(root, None)
+    inaczej:
+        filename = Nic
+    macosx.setupApp(root, Nic)
     edit = EditorWindow(root=root, filename=filename)
     text = edit.text
     text['height'] = 10
-    for i in zakres(20):
+    dla i wewnątrz zakres(20):
         text.insert('insert', '  '*i + tekst(i) + '\n')
     # text.bind("<<close-all-windows>>", edit.close_event)
     # Does not stop error, neither does following
     # edit.text.bind("<<close-window>>", edit.close_event)
 
 
-if __name__ == '__main__':
-    from unittest import main
-    main('idlelib.idle_test.test_editor', verbosity=2, exit=False)
+jeśli __name__ == '__main__':
+    od unittest importuj main
+    main('idlelib.idle_test.test_editor', verbosity=2, exit=Fałsz)
 
-    from idlelib.idle_test.htest import run
+    od idlelib.idle_test.htest importuj run
     run(_editor_window)

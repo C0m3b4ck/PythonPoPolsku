@@ -12,85 +12,85 @@ its state.
 
 There is only one instance of Autoexpand.
 '''
-import re
-import string
+importuj re
+importuj string
 
 
-class AutoExpand:
+klasa AutoExpand:
     wordchars = string.ascii_letters + string.digits + "_"
 
-    def __init__(self, editwin):
+    definiuj __init__(self, editwin):
         self.text = editwin.text
         self.bell = self.text.bell
-        self.state = None
+        self.state = Nic
 
-    def expand_word_event(self, event):
+    definiuj expand_word_event(self, event):
         "Replace the current word with the next expansion."
         curinsert = self.text.index("insert")
         curline = self.text.get("insert linestart", "insert lineend")
-        if not self.state:
+        jeśli nie self.state:
             words = self.getwords()
             index = 0
-        else:
+        inaczej:
             words, index, insert, line = self.state
-            if insert != curinsert or line != curline:
+            jeśli insert != curinsert albo line != curline:
                 words = self.getwords()
                 index = 0
-        if not words:
+        jeśli nie words:
             self.bell()
-            return "break"
+            zwróć "break"
         word = self.getprevword()
         self.text.delete("insert - %d chars" % długość(word), "insert")
         newword = words[index]
         index = (index + 1) % długość(words)
-        if index == 0:
+        jeśli index == 0:
             self.bell()            # Warn we cycled around
         self.text.insert("insert", newword)
         curinsert = self.text.index("insert")
         curline = self.text.get("insert linestart", "insert lineend")
         self.state = words, index, curinsert, curline
-        return "break"
+        zwróć "break"
 
-    def getwords(self):
+    definiuj getwords(self):
         "Return a list of words that match the prefix before the cursor."
         word = self.getprevword()
-        if not word:
-            return []
+        jeśli nie word:
+            zwróć []
         before = self.text.get("1.0", "insert wordstart")
         wbefore = re.findall(r"\b" + word + r"\w+\b", before)
-        del before
+        usuń before
         after = self.text.get("insert wordend", "end")
         wafter = re.findall(r"\b" + word + r"\w+\b", after)
-        del after
-        if not wbefore and not wafter:
-            return []
+        usuń after
+        jeśli nie wbefore oraz nie wafter:
+            zwróć []
         words = []
         dict = {}
         # search backwards through words before
         wbefore.reverse()
-        for w in wbefore:
-            if dict.get(w):
-                continue
+        dla w wewnątrz wbefore:
+            jeśli dict.get(w):
+                kontynuuj
             words.append(w)
             dict[w] = w
         # search onwards through words after
-        for w in wafter:
-            if dict.get(w):
-                continue
+        dla w wewnątrz wafter:
+            jeśli dict.get(w):
+                kontynuuj
             words.append(w)
             dict[w] = w
         words.append(word)
-        return words
+        zwróć words
 
-    def getprevword(self):
+    definiuj getprevword(self):
         "Return the word prefix before the cursor."
         line = self.text.get("insert linestart", "insert")
         i = długość(line)
-        while i > 0 and line[i-1] in self.wordchars:
+        dopóki i > 0 oraz line[i-1] wewnątrz self.wordchars:
             i = i-1
-        return line[i:]
+        zwróć line[i:]
 
 
-if __name__ == '__main__':
-    from unittest import main
+jeśli __name__ == '__main__':
+    od unittest importuj main
     main('idlelib.idle_test.test_autoexpand', verbosity=2)

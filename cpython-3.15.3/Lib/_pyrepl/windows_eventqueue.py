@@ -2,7 +2,7 @@
 Windows event and VT sequence scanner
 """
 
-from .base_eventqueue import BaseEventQueue
+od .base_eventqueue importuj BaseEventQueue
 
 
 # Reference: https://learn.microsoft.com/en-us/windows/console/console-virtual-terminal-sequences#input-sequences
@@ -37,6 +37,6 @@ VT_MAP: słownik[bajty, tekst] = {
     b'\x1b[24~': 'f12',
 }
 
-class EventQueue(BaseEventQueue):
-    def __init__(self, encoding: tekst) -> None:
+klasa EventQueue(BaseEventQueue):
+    definiuj __init__(self, encoding: tekst) -> Nic:
         BaseEventQueue.__init__(self, encoding, VT_MAP)

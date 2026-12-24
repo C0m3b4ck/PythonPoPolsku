@@ -15,15 +15,15 @@ On Windows, the msvcrt module will be used.
 #          Guido van Rossum (Windows support and cleanup)
 #          Gregory P. Smith (tty support & GetPassWarning)
 
-import contextlib
-import io
-import os
-import sys
+importuj contextlib
+importuj io
+importuj os
+importuj sys
 
 __all__ = ["getpass","getuser","GetPassWarning"]
 
 
-class GetPassWarning(OstrzeżenieUżytkownika): pass
+klasa GetPassWarning(OstrzeżenieUżytkownika): pomiń
 
 
 # Default POSIX control character mappings
@@ -41,7 +41,7 @@ _POSIX_CTRL_CHARS = słownik_stały({
 })
 
 
-def _get_terminal_ctrl_chars(fd):
+definiuj _get_terminal_ctrl_chars(fd):
     """Extract control characters from terminal settings.
 
     Returns a dict mapping control char names to their str values.
@@ -50,22 +50,22 @@ def _get_terminal_ctrl_chars(fd):
     or if the control character is not supported by termios.
     """
     ctrl = słownik(_POSIX_CTRL_CHARS)
-    try:
+    spróbuj:
         old = termios.tcgetattr(fd)
         cc = old[6]  # Index 6 is the control characters array
-    except (termios.error, BłądSystemuOperacyjnego):
-        return ctrl
+    wyjąwszy (termios.error, BłądSystemuOperacyjnego):
+        zwróć ctrl
 
     # Use defaults for Backspace (BS) and Ctrl+A/E/K (SOH/ENQ/VT)
     # as they are not in the termios control characters array.
-    for name in ('ERASE', 'KILL', 'WERASE', 'LNEXT', 'EOF', 'INTR'):
+    dla name wewnątrz ('ERASE', 'KILL', 'WERASE', 'LNEXT', 'EOF', 'INTR'):
         cap = pobierz_atrybut(termios, f'V{name}')
-        if cap < długość(cc):
+        jeśli cap < długość(cc):
             ctrl[name] = cc[cap].decode('latin-1')
-    return ctrl
+    zwróć ctrl
 
 
-def unix_getpass(prompt='Password: ', stream=None, *, echo_char=None):
+definiuj unix_getpass(prompt='Password: ', stream=Nic, *, echo_char=Nic):
     """Prompt for a password, with echo turned off.
 
     Args:
@@ -84,37 +84,37 @@ def unix_getpass(prompt='Password: ', stream=None, *, echo_char=None):
     """
     _check_echo_char(echo_char)
 
-    passwd = None
-    with contextlib.ExitStack() as stack:
-        try:
+    passwd = Nic
+    przy contextlib.ExitStack() jako stack:
+        spróbuj:
             # Always try reading and writing directly on the tty first.
             fd = os.open('/dev/tty', os.O_RDWR|os.O_NOCTTY)
             tty = io.FileIO(fd, 'w+')
             stack.enter_context(tty)
             input = io.TextIOWrapper(tty)
             stack.enter_context(input)
-            if not stream:
+            jeśli nie stream:
                 stream = input
-        except BłądSystemuOperacyjnego:
+        wyjąwszy BłądSystemuOperacyjnego:
             # If that fails, see if stdin can be controlled.
             stack.close()
-            try:
+            spróbuj:
                 fd = sys.stdin.fileno()
-            except (BłądAtrybutu, BłądWartości):
-                fd = None
+            wyjąwszy (BłądAtrybutu, BłądWartości):
+                fd = Nic
                 passwd = fallback_getpass(prompt, stream)
             input = sys.stdin
-            if not stream:
+            jeśli nie stream:
                 stream = sys.stderr
 
-        if fd is not None:
-            try:
+        jeśli fd jest nie Nic:
+            spróbuj:
                 old = termios.tcgetattr(fd)     # a copy to save
                 new = old[:]
                 new[3] &= ~termios.ECHO  # 3 == 'lflags'
                 # Extract control characters before changing terminal mode.
-                term_ctrl_chars = None
-                if echo_char:
+                term_ctrl_chars = Nic
+                jeśli echo_char:
                     # ICANON enables canonical (line-buffered) mode where
                     # the terminal handles line editing. Disable it so we
                     # can read input char by char and handle editing ourselves.
@@ -126,140 +126,140 @@ def unix_getpass(prompt='Password: ', stream=None, *, echo_char=None):
                     new[3] &= ~termios.IEXTEN
                     term_ctrl_chars = _get_terminal_ctrl_chars(fd)
                 tcsetattr_flags = termios.TCSAFLUSH
-                if ma_atrybut(termios, 'TCSASOFT'):
+                jeśli ma_atrybut(termios, 'TCSASOFT'):
                     tcsetattr_flags |= termios.TCSASOFT
-                try:
+                spróbuj:
                     termios.tcsetattr(fd, tcsetattr_flags, new)
                     passwd = _raw_input(prompt, stream, input=input,
                                         echo_char=echo_char,
                                         term_ctrl_chars=term_ctrl_chars)
 
-                finally:
+                w_końcu:
                     termios.tcsetattr(fd, tcsetattr_flags, old)
                     stream.flush()  # issue7208
-            except termios.error:
-                if passwd is not None:
+            wyjąwszy termios.error:
+                jeśli passwd jest nie Nic:
                     # _raw_input succeeded.  The final tcsetattr failed.  Reraise
                     # instead of leaving the terminal in an unknown state.
-                    raise
+                    podnieś
                 # We can't control the tty or stdin.  Give up and use normal IO.
                 # fallback_getpass() raises an appropriate warning.
-                if stream is not input:
+                jeśli stream jest nie input:
                     # clean up unused file objects before blocking
                     stack.close()
                 passwd = fallback_getpass(prompt, stream)
 
         stream.write('\n')
-        return passwd
+        zwróć passwd
 
 
-def win_getpass(prompt='Password: ', stream=None, *, echo_char=None):
+definiuj win_getpass(prompt='Password: ', stream=Nic, *, echo_char=Nic):
     """Prompt for password with echo off, using Windows getwch()."""
-    if sys.stdin is not sys.__stdin__:
-        return fallback_getpass(prompt, stream)
+    jeśli sys.stdin jest nie sys.__stdin__:
+        zwróć fallback_getpass(prompt, stream)
     _check_echo_char(echo_char)
 
-    for c in prompt:
+    dla c wewnątrz prompt:
         msvcrt.putwch(c)
     pw = ""
-    while 1:
+    dopóki 1:
         c = msvcrt.getwch()
-        if c == '\r' or c == '\n':
-            break
-        if c == '\003':
-            raise PrzerwanieKlawiatury
-        if c == '\b':
-            if echo_char and pw:
+        jeśli c == '\r' albo c == '\n':
+            przerwij
+        jeśli c == '\003':
+            podnieś PrzerwanieKlawiatury
+        jeśli c == '\b':
+            jeśli echo_char oraz pw:
                 msvcrt.putwch('\b')
                 msvcrt.putwch(' ')
                 msvcrt.putwch('\b')
             pw = pw[:-1]
-        else:
+        inaczej:
             pw = pw + c
-            if echo_char:
+            jeśli echo_char:
                 msvcrt.putwch(echo_char)
     msvcrt.putwch('\r')
     msvcrt.putwch('\n')
-    return pw
+    zwróć pw
 
 
-def fallback_getpass(prompt='Password: ', stream=None, *, echo_char=None):
+definiuj fallback_getpass(prompt='Password: ', stream=Nic, *, echo_char=Nic):
     _check_echo_char(echo_char)
-    import warnings
+    importuj warnings
     warnings.warn("Can not control echo on the terminal.", GetPassWarning,
                   stacklevel=2)
-    if not stream:
+    jeśli nie stream:
         stream = sys.stderr
     wyświetl("Warning: Password input may be echoed.", file=stream)
-    return _raw_input(prompt, stream, echo_char=echo_char)
+    zwróć _raw_input(prompt, stream, echo_char=echo_char)
 
 
-def _check_echo_char(echo_char):
+definiuj _check_echo_char(echo_char):
     # Single-character ASCII excluding control characters
-    if echo_char is None:
-        return
-    if not jest_instancją(echo_char, tekst):
-        raise BłądTypu("'echo_char' musi być tekstem lub None, nie "
+    jeśli echo_char jest Nic:
+        zwróć
+    jeśli nie jest_instancją(echo_char, tekst):
+        podnieś BłądTypu("'echo_char' musi być tekstem lub None, nie "
                         f"{rodzaj(echo_char).__name__}")
-    if not (
+    jeśli nie (
         długość(echo_char) == 1
-        and echo_char.isprintable()
-        and echo_char.isascii()
+        oraz echo_char.isprintable()
+        oraz echo_char.isascii()
     ):
-        raise BłądWartości("'echo_char' musi być pojedynczym drukowalnym znakiem ASCII, "
+        podnieś BłądWartości("'echo_char' musi być pojedynczym drukowalnym znakiem ASCII, "
                          f"otrzymano: {echo_char!r}")
 
 
-def _raw_input(prompt="", stream=None, input=None, echo_char=None,
-               term_ctrl_chars=None):
+definiuj _raw_input(prompt="", stream=Nic, input=Nic, echo_char=Nic,
+               term_ctrl_chars=Nic):
     # This doesn't save the string in the GNU readline history.
-    if not stream:
+    jeśli nie stream:
         stream = sys.stderr
-    if not input:
+    jeśli nie input:
         input = sys.stdin
     prompt = tekst(prompt)
-    if prompt:
-        try:
+    jeśli prompt:
+        spróbuj:
             stream.write(prompt)
-        except BłądKodowaniaUnicode:
+        wyjąwszy BłądKodowaniaUnicode:
             # Use replace error handler to get as much as possible printed.
             prompt = prompt.encode(stream.encoding, 'replace')
             prompt = prompt.decode(stream.encoding)
             stream.write(prompt)
         stream.flush()
     # NOTE: The Python C API calls flockfile() (and unlock) during readline.
-    if echo_char:
-        return _readline_with_echo_char(stream, input, echo_char,
+    jeśli echo_char:
+        zwróć _readline_with_echo_char(stream, input, echo_char,
                                         term_ctrl_chars, prompt)
     line = input.readline()
-    if not line:
-        raise BłądKońcaPliku
-    if line[-1] == '\n':
+    jeśli nie line:
+        podnieś BłądKońcaPliku
+    jeśli line[-1] == '\n':
         line = line[:-1]
-    return line
+    zwróć line
 
 
-def _readline_with_echo_char(stream, input, echo_char, term_ctrl_chars=None,
+definiuj _readline_with_echo_char(stream, input, echo_char, term_ctrl_chars=Nic,
                              prompt=""):
     """Read password with echo character and line editing support."""
-    if term_ctrl_chars is None:
+    jeśli term_ctrl_chars jest Nic:
         term_ctrl_chars = _POSIX_CTRL_CHARS
 
     editor = _PasswordLineEditor(stream, echo_char, term_ctrl_chars, prompt)
-    return editor.readline(input)
+    zwróć editor.readline(input)
 
 
-class _PasswordLineEditor:
+klasa _PasswordLineEditor:
     """Handles line editing for password input with echo character."""
 
-    def __init__(self, stream, echo_char, ctrl_chars, prompt=""):
+    definiuj __init__(self, stream, echo_char, ctrl_chars, prompt=""):
         self.stream = stream
         self.echo_char = echo_char
         self.prompt = prompt
         self.password = []
         self.cursor_pos = 0
-        self.eof_pressed = False
-        self.literal_next = False
+        self.eof_pressed = Fałsz
+        self.literal_next = Fałsz
         self.ctrl = ctrl_chars
         self.dispatch = {
             ctrl_chars['SOH']: self.handle_move_start,      # Ctrl+A
@@ -276,140 +276,140 @@ class _PasswordLineEditor:
             '\x00': self.handle_nop,                        # ignore NUL
         }
 
-    def refresh_display(self, prev_len=None):
+    definiuj refresh_display(self, prev_len=Nic):
         """Redraw the entire password line with *echo_char*.
 
         If *prev_len* is not specified, the current password length is used.
         """
         prompt_len = długość(self.prompt)
-        clear_len = prev_len if prev_len is not None else długość(self.password)
+        clear_len = prev_len jeśli prev_len jest nie Nic inaczej długość(self.password)
         # Clear the entire line (prompt + password) and rewrite.
         self.stream.write('\r' + ' ' * (prompt_len + clear_len) + '\r')
         self.stream.write(self.prompt + self.echo_char * długość(self.password))
-        if self.cursor_pos < długość(self.password):
+        jeśli self.cursor_pos < długość(self.password):
             self.stream.write('\b' * (długość(self.password) - self.cursor_pos))
         self.stream.flush()
 
-    def insert_char(self, char):
+    definiuj insert_char(self, char):
         """Insert *char* at cursor position."""
         self.password.insert(self.cursor_pos, char)
         self.cursor_pos += 1
         # Only refresh if inserting in middle.
-        if self.cursor_pos < długość(self.password):
+        jeśli self.cursor_pos < długość(self.password):
             self.refresh_display()
-        else:
+        inaczej:
             self.stream.write(self.echo_char)
             self.stream.flush()
 
-    def is_eol(self, char):
+    definiuj is_eol(self, char):
         """Check if *char* is a line terminator."""
-        return char in ('\r', '\n')
+        zwróć char wewnątrz ('\r', '\n')
 
-    def is_eof(self, char):
+    definiuj is_eof(self, char):
         """Check if *char* is a file terminator."""
-        return char == self.ctrl['EOF']
+        zwróć char == self.ctrl['EOF']
 
-    def handle_move_start(self):
+    definiuj handle_move_start(self):
         """Move cursor to beginning (Ctrl+A)."""
         self.cursor_pos = 0
         self.refresh_display()
 
-    def handle_move_end(self):
+    definiuj handle_move_end(self):
         """Move cursor to end (Ctrl+E)."""
         self.cursor_pos = długość(self.password)
         self.refresh_display()
 
-    def handle_erase(self):
+    definiuj handle_erase(self):
         """Delete character before cursor (Backspace/DEL)."""
-        if self.cursor_pos == 0:
-            return
-        assert self.cursor_pos > 0
+        jeśli self.cursor_pos == 0:
+            zwróć
+        zapewnij self.cursor_pos > 0
         self.cursor_pos -= 1
         prev_len = długość(self.password)
-        del self.password[self.cursor_pos]
+        usuń self.password[self.cursor_pos]
         self.refresh_display(prev_len)
 
-    def handle_kill_line(self):
+    definiuj handle_kill_line(self):
         """Erase entire line (Ctrl+U)."""
         prev_len = długość(self.password)
         self.password.clear()
         self.cursor_pos = 0
         self.refresh_display(prev_len)
 
-    def handle_kill_forward(self):
+    definiuj handle_kill_forward(self):
         """Kill from cursor to end (Ctrl+K)."""
         prev_len = długość(self.password)
-        del self.password[self.cursor_pos:]
+        usuń self.password[self.cursor_pos:]
         self.refresh_display(prev_len)
 
-    def handle_erase_word(self):
+    definiuj handle_erase_word(self):
         """Erase previous word (Ctrl+W)."""
         old_cursor = self.cursor_pos
         # Calculate the starting position of the previous word,
         # ignoring trailing whitespaces.
-        while self.cursor_pos > 0 and self.password[self.cursor_pos - 1] == ' ':
+        dopóki self.cursor_pos > 0 oraz self.password[self.cursor_pos - 1] == ' ':
             self.cursor_pos -= 1
-        while self.cursor_pos > 0 and self.password[self.cursor_pos - 1] != ' ':
+        dopóki self.cursor_pos > 0 oraz self.password[self.cursor_pos - 1] != ' ':
             self.cursor_pos -= 1
         # Delete the previous word and refresh the screen.
         prev_len = długość(self.password)
-        del self.password[self.cursor_pos:old_cursor]
+        usuń self.password[self.cursor_pos:old_cursor]
         self.refresh_display(prev_len)
 
-    def handle_literal_next(self):
+    definiuj handle_literal_next(self):
         """State transition to indicate that the next character is literal."""
-        assert self.literal_next is False
-        self.literal_next = True
+        zapewnij self.literal_next jest Fałsz
+        self.literal_next = Prawda
 
-    def handle_eof(self):
+    definiuj handle_eof(self):
         """State transition to indicate that the pressed character was EOF."""
-        assert self.eof_pressed is False
-        self.eof_pressed = True
+        zapewnij self.eof_pressed jest Fałsz
+        self.eof_pressed = Prawda
 
-    def handle_interrupt(self):
+    definiuj handle_interrupt(self):
         """Raise a KeyboardInterrupt after Ctrl+C has been received."""
-        raise PrzerwanieKlawiatury
+        podnieś PrzerwanieKlawiatury
 
-    def handle_nop(self):
+    definiuj handle_nop(self):
         """Handler for an ignored character."""
 
-    def handle(self, char):
+    definiuj handle(self, char):
         """Handle a single character input. Returns True if handled."""
         handler = self.dispatch.get(char)
-        if handler:
+        jeśli handler:
             handler()
-            return True
-        return False
+            zwróć Prawda
+        zwróć Fałsz
 
-    def readline(self, input):
+    definiuj readline(self, input):
         """Read a line of password input with echo character support."""
-        while True:
-            assert self.cursor_pos >= 0
+        dopóki Prawda:
+            zapewnij self.cursor_pos >= 0
             char = input.read(1)
-            if self.is_eol(char):
-                break
+            jeśli self.is_eol(char):
+                przerwij
             # Handle literal next mode first as Ctrl+V quotes characters.
-            elif self.literal_next:
+            albo_jeśli self.literal_next:
                 self.insert_char(char)
-                self.literal_next = False
+                self.literal_next = Fałsz
             # Handle EOF now as Ctrl+D must be pressed twice
             # consecutively to stop reading from the input.
-            elif self.is_eof(char):
-                if self.eof_pressed:
-                    break
-            elif self.handle(char):
+            albo_jeśli self.is_eof(char):
+                jeśli self.eof_pressed:
+                    przerwij
+            albo_jeśli self.handle(char):
                 # Dispatched to handler.
-                pass
-            else:
+                pomiń
+            inaczej:
                 # Insert as normal character.
                 self.insert_char(char)
 
             self.eof_pressed = self.is_eof(char)
 
-        return ''.join(self.password)
+        zwróć ''.join(self.password)
 
 
-def getuser():
+definiuj getuser():
     """Get the username from the environment or password database.
 
     First try various environment variables, then the password
@@ -421,30 +421,30 @@ def getuser():
         were raised.
     """
 
-    for name in ('LOGNAME', 'USER', 'LNAME', 'USERNAME'):
+    dla name wewnątrz ('LOGNAME', 'USER', 'LNAME', 'USERNAME'):
         user = os.environ.get(name)
-        if user:
-            return user
+        jeśli user:
+            zwróć user
 
-    try:
-        import pwd
-        return pwd.getpwuid(os.getuid())[0]
-    except (BłądImportu, BłądKlucza) as e:
-        raise BłądSystemuOperacyjnego('Nie ustawiono nazwy użytkownika w środowisku') from e
+    spróbuj:
+        importuj pwd
+        zwróć pwd.getpwuid(os.getuid())[0]
+    wyjąwszy (BłądImportu, BłądKlucza) jako e:
+        podnieś BłądSystemuOperacyjnego('Nie ustawiono nazwy użytkownika w środowisku') od e
 
 
 # Bind the name getpass to the appropriate function
-try:
-    import termios
+spróbuj:
+    importuj termios
     # it's possible there is an incompatible termios from the
     # McMillan Installer, make sure we have a UNIX-compatible termios
     termios.tcgetattr, termios.tcsetattr
-except (BłądImportu, BłądAtrybutu):
-    try:
-        import msvcrt
-    except BłądImportu:
+wyjąwszy (BłądImportu, BłądAtrybutu):
+    spróbuj:
+        importuj msvcrt
+    wyjąwszy BłądImportu:
         getpass = fallback_getpass
-    else:
+    inaczej:
         getpass = win_getpass
-else:
+inaczej:
     getpass = unix_getpass

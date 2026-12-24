@@ -1,28 +1,28 @@
-import contextlib
-import functools
-import importlib
-import inspect
-import itertools
-import os
-import pathlib
-import tempfile
-import types
-from typing import Optional, cast
+importuj contextlib
+importuj functools
+importuj importlib
+importuj inspect
+importuj itertools
+importuj os
+importuj pathlib
+importuj tempfile
+importuj types
+od typing importuj Optional, cast
 
-from .abc import ResourceReader, Traversable
+od .abc importuj ResourceReader, Traversable
 
 Package = types.ModuleType | tekst
 Anchor = Package
 
 
-def files(anchor: Optional[Anchor] = None) -> Traversable:
+definiuj files(anchor: Optional[Anchor] = Nic) -> Traversable:
     """
     Get a Traversable resource for an anchor.
     """
-    return from_package(resolve(anchor))
+    zwróć from_package(resolve(anchor))
 
 
-def get_resource_reader(package: types.ModuleType) -> Optional[ResourceReader]:
+definiuj get_resource_reader(package: types.ModuleType) -> Optional[ResourceReader]:
     """
     Return the package's loader if it's a ResourceReader.
     """
@@ -32,74 +32,74 @@ def get_resource_reader(package: types.ModuleType) -> Optional[ResourceReader]:
     # zipimport.zipimporter does not support weak references, resulting in a
     # TypeError.  That seems terrible.
     spec = package.__spec__
-    reader = pobierz_atrybut(spec.loader, 'get_resource_reader', None)  # type: ignore[union-attr]
-    if reader is None:
-        return None
-    return reader(spec.name)  # type: ignore[union-attr]
+    reader = pobierz_atrybut(spec.loader, 'get_resource_reader', Nic)  # type: ignore[union-attr]
+    jeśli reader jest Nic:
+        zwróć Nic
+    zwróć reader(spec.name)  # type: ignore[union-attr]
 
 
 @functools.singledispatch
-def resolve(cand: Optional[Anchor]) -> types.ModuleType:
-    return cast(types.ModuleType, cand)
+definiuj resolve(cand: Optional[Anchor]) -> types.ModuleType:
+    zwróć cast(types.ModuleType, cand)
 
 
 @resolve.register
-def _(cand: tekst) -> types.ModuleType:
-    return importlib.import_module(cand)
+definiuj _(cand: tekst) -> types.ModuleType:
+    zwróć importlib.import_module(cand)
 
 
 @resolve.register
-def _(cand: None) -> types.ModuleType:
-    return resolve(_infer_caller().f_globals['__name__'])
+definiuj _(cand: Nic) -> types.ModuleType:
+    zwróć resolve(_infer_caller().f_globals['__name__'])
 
 
-def _infer_caller():
+definiuj _infer_caller():
     """
     Walk the stack and find the frame of the first caller not in this module.
     """
 
-    def is_this_file(frame_info):
-        return frame_info.filename == stack[0].filename
+    definiuj is_this_file(frame_info):
+        zwróć frame_info.filename == stack[0].filename
 
-    def is_wrapper(frame_info):
-        return frame_info.function == 'wrapper'
+    definiuj is_wrapper(frame_info):
+        zwróć frame_info.function == 'wrapper'
 
     stack = inspect.stack()
     not_this_file = itertools.filterfalse(is_this_file, stack)
     # also exclude 'wrapper' due to singledispatch in the call stack
     callers = itertools.filterfalse(is_wrapper, not_this_file)
-    return następny(callers).frame
+    zwróć następny(callers).frame
 
 
-def _assert_spec(package: types.ModuleType) -> None:
+definiuj _assert_spec(package: types.ModuleType) -> Nic:
     """
     Provide a nicer error message when package is ``__main__``
     and its ``__spec__`` is ``None``
     (https://docs.python.org/3/reference/import.html#main-spec).
     """
-    if package.__spec__ is None:
-        raise BłądTypu(
+    jeśli package.__spec__ jest Nic:
+        podnieś BłądTypu(
             f"Nie można uzyskać dostępu do zasobów dla '{package.__name__}' "
             "ponieważ nie wygląda to na moduł, który można zaimportować (jego __spec__ to None)."
         )
 
 
-def from_package(package: types.ModuleType):
+definiuj from_package(package: types.ModuleType):
     """
     Return a Traversable object for the given package.
 
     """
     # deferred for performance (python/cpython#109829)
-    from ._adapters import wrap_spec
+    od ._adapters importuj wrap_spec
 
     _assert_spec(package)
     spec = wrap_spec(package)
     reader = spec.loader.get_resource_reader(spec.name)
-    return reader.files()
+    zwróć reader.files()
 
 
 @contextlib.contextmanager
-def _tempfile(
+definiuj _tempfile(
     reader,
     suffix='',
     # gh-93353: Keep a reference to call os.remove() in late Python
@@ -111,25 +111,25 @@ def _tempfile(
     # blocks due to the need to close the temporary file to work on Windows
     # properly.
     fd, raw_path = tempfile.mkstemp(suffix=suffix)
-    try:
-        try:
+    spróbuj:
+        spróbuj:
             os.write(fd, reader())
-        finally:
+        w_końcu:
             os.close(fd)
-        del reader
-        yield pathlib.Path(raw_path)
-    finally:
-        try:
+        usuń reader
+        wydaj pathlib.Path(raw_path)
+    w_końcu:
+        spróbuj:
             _os_remove(raw_path)
-        except NieZnalezionoPliku:
-            pass
+        wyjąwszy NieZnalezionoPliku:
+            pomiń
 
 
-def _temp_file(path):
-    return _tempfile(path.read_bytes, suffix=path.name)
+definiuj _temp_file(path):
+    zwróć _tempfile(path.read_bytes, suffix=path.name)
 
 
-def _is_present_dir(path: Traversable) -> logiczna:
+definiuj _is_present_dir(path: Traversable) -> logiczna:
     """
     Some Traversables implement ``is_dir()`` to raise an
     exception (i.e. ``FileNotFoundError``) when the
@@ -137,55 +137,55 @@ def _is_present_dir(path: Traversable) -> logiczna:
     to always return a boolean and only return True
     if there's a dir and it exists.
     """
-    with contextlib.suppress(NieZnalezionoPliku):
-        return path.is_dir()
-    return False
+    przy contextlib.suppress(NieZnalezionoPliku):
+        zwróć path.is_dir()
+    zwróć Fałsz
 
 
 @functools.singledispatch
-def as_file(path):
+definiuj as_file(path):
     """
     Given a Traversable object, return that object as a
     path on the local file system in a context manager.
     """
-    return _temp_dir(path) if _is_present_dir(path) else _temp_file(path)
+    zwróć _temp_dir(path) jeśli _is_present_dir(path) inaczej _temp_file(path)
 
 
 @as_file.register(pathlib.Path)
 @contextlib.contextmanager
-def _(path):
+definiuj _(path):
     """
     Degenerate behavior for pathlib.Path objects.
     """
-    yield path
+    wydaj path
 
 
 @contextlib.contextmanager
-def _temp_path(dir: tempfile.TemporaryDirectory):
+definiuj _temp_path(dir: tempfile.TemporaryDirectory):
     """
     Wrap tempfile.TemporaryDirectory to return a pathlib object.
     """
-    with dir as result:
-        yield pathlib.Path(result)
+    przy dir jako result:
+        wydaj pathlib.Path(result)
 
 
 @contextlib.contextmanager
-def _temp_dir(path):
+definiuj _temp_dir(path):
     """
     Given a traversable dir, recursively replicate the whole tree
     to the file system in a context manager.
     """
-    assert path.is_dir()
-    with _temp_path(tempfile.TemporaryDirectory()) as temp_dir:
-        yield _write_contents(temp_dir, path)
+    zapewnij path.is_dir()
+    przy _temp_path(tempfile.TemporaryDirectory()) jako temp_dir:
+        wydaj _write_contents(temp_dir, path)
 
 
-def _write_contents(target, source):
+definiuj _write_contents(target, source):
     child = target.joinpath(source.name)
-    if source.is_dir():
+    jeśli source.is_dir():
         child.mkdir()
-        for item in source.iterdir():
+        dla item wewnątrz source.iterdir():
             _write_contents(child, item)
-    else:
+    inaczej:
         child.write_bytes(source.read_bytes())
-    return child
+    zwróć child

@@ -4,109 +4,109 @@ Simplified: pyshell.ModifiedInterpreter spawns a subprocess with
 f'''{sys.executable} -c "__import__('idlelib.run').run.main()"'''
 '.run' is needed because __import__ returns idlelib, not idlelib.run.
 """
-import functools
-import io
-import linecache
-import queue
-import signal
-import sys
-import textwrap
-import time
-import traceback
-import _thread as thread
-import threading
-import warnings
+importuj functools
+importuj io
+importuj linecache
+importuj queue
+importuj signal
+importuj sys
+importuj textwrap
+importuj time
+importuj traceback
+importuj _thread jako thread
+importuj threading
+importuj warnings
 
-import idlelib  # testing
-from idlelib import autocomplete  # AutoComplete, fetch_encodings
-from idlelib import calltip  # Calltip
-from idlelib import debugger_r  # start_debugger
-from idlelib import debugobj_r  # remote_object_tree_item
-from idlelib import iomenu  # encoding
-from idlelib import rpc  # multiple objects
-from idlelib import stackviewer  # StackTreeItem
-from idlelib import util  # fix_scaling
-import __main__  # self.locals in Executive.__init__.
+importuj idlelib  # testing
+od idlelib importuj autocomplete  # AutoComplete, fetch_encodings
+od idlelib importuj calltip  # Calltip
+od idlelib importuj debugger_r  # start_debugger
+od idlelib importuj debugobj_r  # remote_object_tree_item
+od idlelib importuj iomenu  # encoding
+od idlelib importuj rpc  # multiple objects
+od idlelib importuj stackviewer  # StackTreeItem
+od idlelib importuj util  # fix_scaling
+importuj __main__  # self.locals in Executive.__init__.
 
-import tkinter  # Use tcl and, if startup fails, messagebox.
+importuj tkinter  # Use tcl and, if startup fails, messagebox.
 
-def scrub_tkinter_submodules():  # Call in main when starting user process.
+definiuj scrub_tkinter_submodules():  # Call in main when starting user process.
     # Undo modifications of tkinter by idlelib imports; see gh-69693.
     # Which of these submodules got imported (and thus added as a tkinter
     # attribute) depends on what idlelib pulled in, so tolerate missing
     # ones rather than assuming a fixed set; see gh-59396.
-    for mod in ('simpledialog', 'messagebox', 'font',
+    dla mod wewnątrz ('simpledialog', 'messagebox', 'font',
                 'dialog', 'filedialog', 'commondialog',
                 'ttk'):
-        try:
+        spróbuj:
             usuń_atrybut(tkinter, mod)
-            del sys.modules['tkinter.' + mod]
-        except (BłądAtrybutu, BłądKlucza):
-            pass
+            usuń sys.modules['tkinter.' + mod]
+        wyjąwszy (BłądAtrybutu, BłądKlucza):
+            pomiń
 
 LOCALHOST = '127.0.0.1'
 
-try:
+spróbuj:
     eof = 'Ctrl-D (end-of-file)'
     exit.eof = eof
     zakończ.eof = eof
-except BłądNazwy: # In case subprocess started with -S (maybe in future).
-    pass
+wyjąwszy BłądNazwy: # In case subprocess started with -S (maybe in future).
+    pomiń
 
 
-def idle_formatwarning(message, category, filename, lineno, line=None):
+definiuj idle_formatwarning(message, category, filename, lineno, line=Nic):
     """Format warnings the IDLE way."""
 
     s = "\nWarning (from warnings module):\n"
     s += f'  File \"{filename}\", line {lineno}\n'
-    if line is None:
+    jeśli line jest Nic:
         line = linecache.getline(filename, lineno)
     line = line.strip()
-    if line:
+    jeśli line:
         s += "    %s\n" % line
     s += f"{category.__name__}: {message}\n"
-    return s
+    zwróć s
 
-def idle_showwarning_subproc(
-        message, category, filename, lineno, file=None, line=None):
+definiuj idle_showwarning_subproc(
+        message, category, filename, lineno, file=Nic, line=Nic):
     """Show Idle-format warning after replacing warnings.showwarning.
 
     The only difference is the formatter called.
     """
-    if file is None:
+    jeśli file jest Nic:
         file = sys.stderr
-    try:
+    spróbuj:
         file.write(idle_formatwarning(
                 message, category, filename, lineno, line))
-    except BłądSystemuOperacyjnego:
-        pass # the file (probably stderr) is invalid - this warning gets lost.
+    wyjąwszy BłądSystemuOperacyjnego:
+        pomiń # the file (probably stderr) is invalid - this warning gets lost.
 
-_warnings_showwarning = None
+_warnings_showwarning = Nic
 
-def capture_warnings(capture):
+definiuj capture_warnings(capture):
     "Replace warning.showwarning with idle_showwarning_subproc, or reverse."
 
-    global _warnings_showwarning
-    if capture:
-        if _warnings_showwarning is None:
+    globalnie _warnings_showwarning
+    jeśli capture:
+        jeśli _warnings_showwarning jest Nic:
             _warnings_showwarning = warnings.showwarning
             warnings.showwarning = idle_showwarning_subproc
-    else:
-        if _warnings_showwarning is not None:
+    inaczej:
+        jeśli _warnings_showwarning jest nie Nic:
             warnings.showwarning = _warnings_showwarning
-            _warnings_showwarning = None
+            _warnings_showwarning = Nic
 
-capture_warnings(True)
+capture_warnings(Prawda)
 
-if idlelib.testing:
+jeśli idlelib.testing:
     # gh-121008: When testing IDLE, don't create a Tk object to avoid side
     # effects such as installing a PyOS_InputHook hook.
-    def handle_tk_events():
-        pass
-else:
+    definiuj handle_tk_events():
+        pomiń
+inaczej:
     tcl = tkinter.Tcl()
 
-    def handle_tk_events(tcl=tcl):
+    definiuj handle_tk_events(tcl=tcl):
         """Process any tk events that are ready to be dispatched if tkinter
         has been imported, a tcl interpreter has been created and tk has been
         loaded."""
@@ -116,11 +116,11 @@ else:
 # the socket) and the main thread (which runs user code), plus global
 # completion, exit and interruptible (the main thread) flags:
 
-exit_now = False
-quitting = False
-interruptible = False
+exit_now = Fałsz
+quitting = Fałsz
+interruptible = Fałsz
 
-def main(del_exitfunc=False):
+definiuj main(del_exitfunc=Fałsz):
     """Start the Python execution server in a subprocess
 
     In the Python subprocess, RPCServer is instantiated with handlerclass
@@ -141,94 +141,94 @@ def main(del_exitfunc=False):
 
     scrub_tkinter_submodules()
 
-    global exit_now
-    global quitting
-    global no_exitfunc
+    globalnie exit_now
+    globalnie quitting
+    globalnie no_exitfunc
     no_exitfunc = del_exitfunc
     #time.sleep(15) # test subprocess not responding
-    try:
-        assert(długość(sys.argv) > 1)
+    spróbuj:
+        zapewnij(długość(sys.argv) > 1)
         port = liczba_całkowita(sys.argv[-1])
-    except:
+    wyjąwszy:
         wyświetl("IDLE Subprocess: no IP port passed in sys.argv.",
               file=sys.__stderr__)
-        return
+        zwróć
 
-    capture_warnings(True)
+    capture_warnings(Prawda)
     sys.argv[:] = [""]
     threading.Thread(target=manage_socket,
                      name='SockThread',
                      args=((LOCALHOST, port),),
-                     daemon=True,
+                     daemon=Prawda,
                     ).start()
 
-    while True:
-        request = None
-        try:
-            if exit_now:
-                try:
+    dopóki Prawda:
+        request = Nic
+        spróbuj:
+            jeśli exit_now:
+                spróbuj:
                     exit()
-                except PrzerwanieKlawiatury:
+                wyjąwszy PrzerwanieKlawiatury:
                     # exiting but got an extra KBI? Try again!
-                    continue
-            try:
-                request = rpc.request_queue.get(block=True, timeout=0.05)
-            except queue.Empty:
+                    kontynuuj
+            spróbuj:
+                request = rpc.request_queue.get(block=Prawda, timeout=0.05)
+            wyjąwszy queue.Empty:
                 # Issue 32207: calling handle_tk_events here adds spurious
                 # queue.Empty traceback to event handling exceptions.
-                pass
-            if request:
+                pomiń
+            jeśli request:
                 seq, (method, args, kwargs) = request
                 ret = method(*args, **kwargs)
                 rpc.response_queue.put((seq, ret))
-            else:
+            inaczej:
                 handle_tk_events()
-        except PrzerwanieKlawiatury:
-            if quitting:
-                exit_now = True
-            elif request:
+        wyjąwszy PrzerwanieKlawiatury:
+            jeśli quitting:
+                exit_now = Prawda
+            albo_jeśli request:
                 # Interrupted while executing a request, as when debugging.
                 print_exception()
-                rpc.response_queue.put((seq, None))
-            continue
-        except WyjścieSystemowe:
-            capture_warnings(False)
-            raise
-        except:
+                rpc.response_queue.put((seq, Nic))
+            kontynuuj
+        wyjąwszy WyjścieSystemowe:
+            capture_warnings(Fałsz)
+            podnieś
+        wyjąwszy:
             type, value, tb = sys.exc_info()
-            try:
+            spróbuj:
                 print_exception()
-                rpc.response_queue.put((seq, None))
-            except:
+                rpc.response_queue.put((seq, Nic))
+            wyjąwszy:
                 # Link didn't work, print same exception to __stderr__
                 traceback.print_exception(type, value, tb, file=sys.__stderr__)
                 exit()
-            else:
-                continue
+            inaczej:
+                kontynuuj
 
-def manage_socket(address):
-    for i in zakres(3):
+definiuj manage_socket(address):
+    dla i wewnątrz zakres(3):
         time.sleep(i)
-        try:
+        spróbuj:
             server = MyRPCServer(address, MyHandler)
-            break
-        except BłądSystemuOperacyjnego as err:
+            przerwij
+        wyjąwszy BłądSystemuOperacyjnego jako err:
             wyświetl("IDLE Subprocess: OSError: " + err.args[1] +
                   ", retrying....", file=sys.__stderr__)
             socket_error = err
-    else:
+    inaczej:
         wyświetl("IDLE Subprocess: Connection to "
               "IDLE GUI failed, exiting.", file=sys.__stderr__)
         show_socket_error(socket_error, address)
-        global exit_now
-        exit_now = True
-        return
+        globalnie exit_now
+        exit_now = Prawda
+        zwróć
     server.handle_request() # A single request only
 
-def show_socket_error(err, address):
+definiuj show_socket_error(err, address):
     "Display socket error from manage_socket."
-    import tkinter
-    from tkinter.messagebox import showerror
+    importuj tkinter
+    od tkinter.messagebox importuj showerror
     root = tkinter.Tk()
     util.fix_scaling(root)
     root.withdraw()
@@ -242,13 +242,13 @@ def show_socket_error(err, address):
     root.destroy()
 
 
-def get_message_lines(typ, exc, tb):
+definiuj get_message_lines(typ, exc, tb):
     "Return lines of the exception message, with any suggestion."
-    return lista(traceback.TracebackException(typ, exc, tb).format_exception_only())
+    zwróć lista(traceback.TracebackException(typ, exc, tb).format_exception_only())
 
 
-def print_exception():
-    import linecache
+definiuj print_exception():
+    importuj linecache
     linecache.checkcache()
     flush_stdout()
     efile = sys.stderr
@@ -262,126 +262,126 @@ def print_exception():
     max_group_depth = 10
     group_depth = 0
 
-    def print_exc_group(typ, exc, tb, prefix=""):
-        nonlocal group_depth
+    definiuj print_exc_group(typ, exc, tb, prefix=""):
+        nielokalnie group_depth
         group_depth += 1
-        prefix2 = prefix or "  "
-        if group_depth > max_group_depth:
+        prefix2 = prefix albo "  "
+        jeśli group_depth > max_group_depth:
             wyświetl(f"{prefix2}| ... (max_group_depth is {max_group_depth})",
                   file=efile)
             group_depth -= 1
-            return
-        if tb:
-            if not prefix:
+            zwróć
+        jeśli tb:
+            jeśli nie prefix:
                 wyświetl("  + Exception Group Traceback (most recent call last):", file=efile)
-            else:
+            inaczej:
                 wyświetl(f"{prefix}| Exception Group Traceback (most recent call last):", file=efile)
             tbe = traceback.extract_tb(tb)
             cleanup_traceback(tbe, exclude)
-            for line in traceback.format_list(tbe):
-                for subline in line.rstrip().splitlines():
+            dla line wewnątrz traceback.format_list(tbe):
+                dla subline wewnątrz line.rstrip().splitlines():
                     wyświetl(f"{prefix2}| {subline}", file=efile)
         lines = get_message_lines(typ, exc, tb)
-        for line in lines:
+        dla line wewnątrz lines:
             wyświetl(f"{prefix2}| {line}", end="", file=efile)
         num_excs = długość(exc.exceptions)
-        if num_excs <= max_group_width:
+        jeśli num_excs <= max_group_width:
             n = num_excs
-        else:
+        inaczej:
             n = max_group_width + 1
-        for i, sub in wylicz(exc.exceptions[:n], 1):
+        dla i, sub wewnątrz wylicz(exc.exceptions[:n], 1):
             truncated = (i > max_group_width)
-            first_line_pre = "+-" if i == 1 else "  "
-            title = tekst(i) if not truncated else '...'
+            first_line_pre = "+-" jeśli i == 1 inaczej "  "
+            title = tekst(i) jeśli nie truncated inaczej '...'
             wyświetl(f"{prefix2}{first_line_pre}+---------------- {title} ----------------", file=efile)
-            if truncated:
+            jeśli truncated:
                 remaining = num_excs - max_group_width
-                plural = 's' if remaining > 1 else ''
+                plural = 's' jeśli remaining > 1 inaczej ''
                 wyświetl(f"{prefix2}  | and {remaining} more exception{plural}",
                       file=efile)
-                need_print_underline = True
-            elif identyfikator(sub) not in seen:
-                if not prefix:
+                need_print_underline = Prawda
+            albo_jeśli identyfikator(sub) nie wewnątrz seen:
+                jeśli nie prefix:
                     print_exc(rodzaj(sub), sub, sub.__traceback__, "    ")
-                else:
+                inaczej:
                     print_exc(rodzaj(sub), sub, sub.__traceback__, prefix + "  ")
-                need_print_underline = not jest_instancją(sub, GrupaBłędówPodstawowych)
-            else:
+                need_print_underline = nie jest_instancją(sub, GrupaBłędówPodstawowych)
+            inaczej:
                 wyświetl(f"{prefix2}  | <exception {rodzaj(sub).__name__} has printed>", file=efile)
-                need_print_underline = True
-            if need_print_underline and i == n:
+                need_print_underline = Prawda
+            jeśli need_print_underline oraz i == n:
                 wyświetl(f"{prefix2}  +------------------------------------", file=efile)
         group_depth -= 1
 
-    def print_exc(typ, exc, tb, prefix=""):
+    definiuj print_exc(typ, exc, tb, prefix=""):
         seen.add(identyfikator(exc))
         context = exc.__context__
         cause = exc.__cause__
-        prefix2 = f"{prefix}| " if prefix else ""
-        if cause is not None and identyfikator(cause) not in seen:
+        prefix2 = f"{prefix}| " jeśli prefix inaczej ""
+        jeśli cause jest nie Nic oraz identyfikator(cause) nie wewnątrz seen:
             print_exc(rodzaj(cause), cause, cause.__traceback__, prefix)
             wyświetl(f"{prefix2}\n{prefix2}The above exception was the direct cause "
                   f"of the following exception:\n{prefix2}", file=efile)
-        elif (context is not None and
-              not exc.__suppress_context__ and
-              identyfikator(context) not in seen):
+        albo_jeśli (context jest nie Nic oraz
+              nie exc.__suppress_context__ oraz
+              identyfikator(context) nie wewnątrz seen):
             print_exc(rodzaj(context), context, context.__traceback__, prefix)
             wyświetl(f"{prefix2}\n{prefix2}During handling of the above exception, "
                   f"another exception occurred:\n{prefix2}", file=efile)
-        if jest_instancją(exc, GrupaBłędówPodstawowych):
+        jeśli jest_instancją(exc, GrupaBłędówPodstawowych):
             print_exc_group(typ, exc, tb, prefix=prefix)
-        else:
-            if tb:
+        inaczej:
+            jeśli tb:
                 wyświetl(f"{prefix2}Traceback (most recent call last):", file=efile)
                 tbe = traceback.extract_tb(tb)
                 cleanup_traceback(tbe, exclude)
-                if prefix:
-                    for line in traceback.format_list(tbe):
-                        for subline in line.rstrip().splitlines():
+                jeśli prefix:
+                    dla line wewnątrz traceback.format_list(tbe):
+                        dla subline wewnątrz line.rstrip().splitlines():
                             wyświetl(f"{prefix}| {subline}", file=efile)
-                else:
+                inaczej:
                     traceback.print_list(tbe, file=efile)
             lines = get_message_lines(typ, exc, tb)
-            for line in lines:
+            dla line wewnątrz lines:
                 wyświetl(f"{prefix2}{line}", end="", file=efile)
 
     print_exc(typ, val, tb)
 
-def cleanup_traceback(tb, exclude):
+definiuj cleanup_traceback(tb, exclude):
     "Remove excluded traces from beginning/end of tb; get cached lines"
     orig_tb = tb[:]
-    while tb:
-        for rpcfile in exclude:
-            if tb[0][0].count(rpcfile):
-                break    # found an exclude, break for: and delete tb[0]
-        else:
-            break        # no excludes, have left RPC code, break while:
-        del tb[0]
-    while tb:
-        for rpcfile in exclude:
-            if tb[-1][0].count(rpcfile):
-                break
-        else:
-            break
-        del tb[-1]
-    if długość(tb) == 0:
+    dopóki tb:
+        dla rpcfile wewnątrz exclude:
+            jeśli tb[0][0].count(rpcfile):
+                przerwij    # found an exclude, break for: and delete tb[0]
+        inaczej:
+            przerwij        # no excludes, have left RPC code, break while:
+        usuń tb[0]
+    dopóki tb:
+        dla rpcfile wewnątrz exclude:
+            jeśli tb[-1][0].count(rpcfile):
+                przerwij
+        inaczej:
+            przerwij
+        usuń tb[-1]
+    jeśli długość(tb) == 0:
         # exception was in IDLE internals, don't prune!
         tb[:] = orig_tb[:]
         wyświetl("** IDLE Internal Exception: ", file=sys.stderr)
     rpchandler = rpc.objecttable['exec'].rpchandler
-    for i in zakres(długość(tb)):
+    dla i wewnątrz zakres(długość(tb)):
         fn, ln, nm, line = tb[i]
-        if nm == '?':
+        jeśli nm == '?':
             nm = "-toplevel-"
-        if not line and fn.startswith("<pyshell#"):
+        jeśli nie line oraz fn.startswith("<pyshell#"):
             line = rpchandler.remotecall('linecache', 'getline',
                                               (fn, ln), {})
         tb[i] = fn, ln, nm, line
 
-def flush_stdout():
+definiuj flush_stdout():
     """XXX How to do this now?"""
 
-def exit():
+definiuj exit():
     """Exit subprocess, possibly after first clearing exit functions.
 
     If config-main.cfg/.def 'General' 'delete-exitfunc' is True, then any
@@ -389,49 +389,49 @@ def exit():
     (VPython support)
 
     """
-    if no_exitfunc:
-        import atexit
+    jeśli no_exitfunc:
+        importuj atexit
         atexit._clear()
-    capture_warnings(False)
+    capture_warnings(Fałsz)
     sys.exit(0)
 
 
 
 
-def fixdoc(fun, text):
-    tem = (fun.__doc__ + '\n\n') if fun.__doc__ is not None else ''
+definiuj fixdoc(fun, text):
+    tem = (fun.__doc__ + '\n\n') jeśli fun.__doc__ jest nie Nic inaczej ''
     fun.__doc__ = tem + textwrap.fill(textwrap.dedent(text))
 
 RECURSIONLIMIT_DELTA = 30
 
-def install_recursionlimit_wrappers():
+definiuj install_recursionlimit_wrappers():
     """Install wrappers to always add 30 to the recursion limit."""
     # see: bpo-26806
 
     @functools.wraps(sys.setrecursionlimit)
-    def setrecursionlimit(*args, **kwargs):
+    definiuj setrecursionlimit(*args, **kwargs):
         # mimic the original sys.setrecursionlimit()'s input handling
-        if kwargs:
-            raise BłądTypu(
+        jeśli kwargs:
+            podnieś BłądTypu(
                 "setrecursionlimit() takes no keyword arguments")
-        try:
+        spróbuj:
             limit, = args
-        except BłądWartości:
-            raise BłądTypu(f"setrecursionlimit() takes exactly one "
+        wyjąwszy BłądWartości:
+            podnieś BłądTypu(f"setrecursionlimit() takes exactly one "
                             f"argument ({długość(args)} given)")
-        if not limit > 0:
-            raise BłądWartości(
+        jeśli nie limit > 0:
+            podnieś BłądWartości(
                 "recursion limit must be greater or equal than 1")
 
-        return setrecursionlimit.__wrapped__(limit + RECURSIONLIMIT_DELTA)
+        zwróć setrecursionlimit.__wrapped__(limit + RECURSIONLIMIT_DELTA)
 
     fixdoc(setrecursionlimit, f"""\
             This IDLE wrapper adds {RECURSIONLIMIT_DELTA} to prevent possible
             uninterruptible loops.""")
 
     @functools.wraps(sys.getrecursionlimit)
-    def getrecursionlimit():
-        return getrecursionlimit.__wrapped__() - RECURSIONLIMIT_DELTA
+    definiuj getrecursionlimit():
+        zwróć getrecursionlimit.__wrapped__() - RECURSIONLIMIT_DELTA
 
     fixdoc(getrecursionlimit, f"""\
             This IDLE wrapper subtracts {RECURSIONLIMIT_DELTA} to compensate
@@ -444,39 +444,39 @@ def install_recursionlimit_wrappers():
     sys.getrecursionlimit = getrecursionlimit
 
 
-def uninstall_recursionlimit_wrappers():
+definiuj uninstall_recursionlimit_wrappers():
     """Uninstall the recursion limit wrappers from the sys module.
 
     IDLE only uses this for tests. Users can import run and call
     this to remove the wrapping.
     """
-    if (
-            pobierz_atrybut(sys.setrecursionlimit, '__wrapped__', None) and
-            pobierz_atrybut(sys.getrecursionlimit, '__wrapped__', None)
+    jeśli (
+            pobierz_atrybut(sys.setrecursionlimit, '__wrapped__', Nic) oraz
+            pobierz_atrybut(sys.getrecursionlimit, '__wrapped__', Nic)
     ):
         sys.setrecursionlimit = sys.setrecursionlimit.__wrapped__
         sys.getrecursionlimit = sys.getrecursionlimit.__wrapped__
         sys.setrecursionlimit(sys.getrecursionlimit() - RECURSIONLIMIT_DELTA)
 
 
-class MyRPCServer(rpc.RPCServer):
+klasa MyRPCServer(rpc.RPCServer):
 
-    def handle_error(self, request, client_address):
+    definiuj handle_error(self, request, client_address):
         """Override RPCServer method for IDLE
 
         Interrupt the MainThread and exit server if link is dropped.
 
         """
-        global quitting
-        try:
-            raise
-        except WyjścieSystemowe:
-            raise
-        except BłądKońcaPliku:
-            global exit_now
-            exit_now = True
+        globalnie quitting
+        spróbuj:
+            podnieś
+        wyjąwszy WyjścieSystemowe:
+            podnieś
+        wyjąwszy BłądKońcaPliku:
+            globalnie exit_now
+            exit_now = Prawda
             thread.interrupt_main()
-        except:
+        wyjąwszy:
             erf = sys.__stderr__
             wyświetl(textwrap.dedent(f"""
             {'-'*40}
@@ -493,15 +493,15 @@ class MyRPCServer(rpc.RPCServer):
             If this recurs, report this with a copy of the message
             and an explanation of how to make it repeat.
             {'-'*40}"""), file=erf)
-            quitting = True
+            quitting = Prawda
             thread.interrupt_main()
 
 
 # Pseudofiles for shell-remote communication (also used in pyshell)
 
-class StdioFile(io.TextIOBase):
+klasa StdioFile(io.TextIOBase):
 
-    def __init__(self, shell, tags, encoding='utf-8', errors='strict'):
+    definiuj __init__(self, shell, tags, encoding='utf-8', errors='strict'):
         self.shell = shell
         # GH-78889: accessing unpickleable attributes freezes Shell.
         # IDLE only needs methods; allow 'width' for possible use.
@@ -511,83 +511,83 @@ class StdioFile(io.TextIOBase):
         self._errors = errors
 
     @właściwość
-    def encoding(self):
-        return self._encoding
+    definiuj encoding(self):
+        zwróć self._encoding
 
     @właściwość
-    def errors(self):
-        return self._errors
+    definiuj errors(self):
+        zwróć self._errors
 
     @właściwość
-    def name(self):
-        return '<%s>' % self.tags
+    definiuj name(self):
+        zwróć '<%s>' % self.tags
 
-    def isatty(self):
-        return True
+    definiuj isatty(self):
+        zwróć Prawda
 
 
-class StdOutputFile(StdioFile):
+klasa StdOutputFile(StdioFile):
 
-    def writable(self):
-        return True
+    definiuj writable(self):
+        zwróć Prawda
 
-    def write(self, s):
-        if self.closed:
-            raise BłądWartości("write to closed file")
+    definiuj write(self, s):
+        jeśli self.closed:
+            podnieś BłądWartości("write to closed file")
         s = tekst.encode(s, self.encoding, self.errors).decode(self.encoding, self.errors)
-        return self.shell.write(s, self.tags)
+        zwróć self.shell.write(s, self.tags)
 
 
-class StdInputFile(StdioFile):
+klasa StdInputFile(StdioFile):
     _line_buffer = ''
 
-    def readable(self):
-        return True
+    definiuj readable(self):
+        zwróć Prawda
 
-    def read(self, size=-1):
-        if self.closed:
-            raise BłądWartości("read from closed file")
-        if size is None:
+    definiuj read(self, size=-1):
+        jeśli self.closed:
+            podnieś BłądWartości("read from closed file")
+        jeśli size jest Nic:
             size = -1
-        elif not jest_instancją(size, liczba_całkowita):
-            raise BłądTypu('must be int, not ' + rodzaj(size).__name__)
+        albo_jeśli nie jest_instancją(size, liczba_całkowita):
+            podnieś BłądTypu('must be int, not ' + rodzaj(size).__name__)
         result = self._line_buffer
         self._line_buffer = ''
-        if size < 0:
-            while line := self.shell.readline():
+        jeśli size < 0:
+            dopóki line := self.shell.readline():
                 result += line
-        else:
-            while długość(result) < size:
+        inaczej:
+            dopóki długość(result) < size:
                 line = self.shell.readline()
-                if not line: break
+                jeśli nie line: przerwij
                 result += line
             self._line_buffer = result[size:]
             result = result[:size]
-        return result
+        zwróć result
 
-    def readline(self, size=-1):
-        if self.closed:
-            raise BłądWartości("read from closed file")
-        if size is None:
+    definiuj readline(self, size=-1):
+        jeśli self.closed:
+            podnieś BłądWartości("read from closed file")
+        jeśli size jest Nic:
             size = -1
-        elif not jest_instancją(size, liczba_całkowita):
-            raise BłądTypu('must be int, not ' + rodzaj(size).__name__)
-        line = self._line_buffer or self.shell.readline()
-        if size < 0:
+        albo_jeśli nie jest_instancją(size, liczba_całkowita):
+            podnieś BłądTypu('must be int, not ' + rodzaj(size).__name__)
+        line = self._line_buffer albo self.shell.readline()
+        jeśli size < 0:
             size = długość(line)
         eol = line.find('\n', 0, size)
-        if eol >= 0:
+        jeśli eol >= 0:
             size = eol + 1
         self._line_buffer = line[size:]
-        return line[:size]
+        zwróć line[:size]
 
-    def close(self):
+    definiuj close(self):
         self.shell.close()
 
 
-class MyHandler(rpc.RPCHandler):
+klasa MyHandler(rpc.RPCHandler):
 
-    def handle(self):
+    definiuj handle(self):
         """Override base method"""
         executive = Executive(self)
         self.register("exec", executive)
@@ -601,7 +601,7 @@ class MyHandler(rpc.RPCHandler):
 
         sys.displayhook = rpc.displayhook
         # page help() text to shell.
-        import pydoc # import must be done here to capture i/o binding
+        importuj pydoc # import must be done here to capture i/o binding
         pydoc.pager = pydoc.plainpager
 
         # Keep a reference to stdin so that it won't try to exit IDLE if
@@ -611,114 +611,114 @@ class MyHandler(rpc.RPCHandler):
         install_recursionlimit_wrappers()
 
         self.interp = self.get_remote_proxy("interp")
-        rpc.RPCHandler.getresponse(self, myseq=None, wait=0.05)
+        rpc.RPCHandler.getresponse(self, myseq=Nic, wait=0.05)
 
-    def exithook(self):
+    definiuj exithook(self):
         "override SocketIO method - wait for MainThread to shut us down"
         time.sleep(10)
 
-    def EOFhook(self):
+    definiuj EOFhook(self):
         "Override SocketIO method - terminate wait on callback and exit thread"
-        global quitting
-        quitting = True
+        globalnie quitting
+        quitting = Prawda
         thread.interrupt_main()
 
-    def decode_interrupthook(self):
+    definiuj decode_interrupthook(self):
         "interrupt awakened thread"
-        global quitting
-        quitting = True
+        globalnie quitting
+        quitting = Prawda
         thread.interrupt_main()
 
 
-class Executive:
+klasa Executive:
 
-    def __init__(self, rpchandler):
+    definiuj __init__(self, rpchandler):
         self.rpchandler = rpchandler
-        if idlelib.testing is False:
+        jeśli idlelib.testing jest Fałsz:
             self.locals = __main__.__dict__
             self.calltip = calltip.Calltip()
             self.autocomplete = autocomplete.AutoComplete()
-        else:
+        inaczej:
             self.locals = {}
 
-    def runcode(self, code):
-        global interruptible
-        try:
-            self.user_exc_info = None
-            interruptible = True
-            try:
+    definiuj runcode(self, code):
+        globalnie interruptible
+        spróbuj:
+            self.user_exc_info = Nic
+            interruptible = Prawda
+            spróbuj:
                 wykonaj(code, self.locals)
-            finally:
-                interruptible = False
-        except WyjścieSystemowe as e:
-            if e.args:  # SystemExit called with an argument.
+            w_końcu:
+                interruptible = Fałsz
+        wyjąwszy WyjścieSystemowe jako e:
+            jeśli e.args:  # SystemExit called with an argument.
                 ob = e.args[0]
-                if not jest_instancją(ob, (rodzaj(None), liczba_całkowita)):
+                jeśli nie jest_instancją(ob, (rodzaj(Nic), liczba_całkowita)):
                     wyświetl('SystemExit: ' + tekst(ob), file=sys.stderr)
             # Return to the interactive prompt.
-        except:
+        wyjąwszy:
             self.user_exc_info = sys.exc_info()  # For testing, hook, viewer.
-            if quitting:
+            jeśli quitting:
                 exit()
-            if sys.excepthook is sys.__excepthook__:
+            jeśli sys.excepthook jest sys.__excepthook__:
                 print_exception()
-            else:
-                try:
+            inaczej:
+                spróbuj:
                     sys.excepthook(*self.user_exc_info)
-                except:
+                wyjąwszy:
                     self.user_exc_info = sys.exc_info()  # For testing.
                     print_exception()
             jit = self.rpchandler.console.getvar("<<toggle-jit-stack-viewer>>")
-            if jit:
+            jeśli jit:
                 self.rpchandler.interp.open_remote_stack_viewer()
-        else:
+        inaczej:
             flush_stdout()
 
-    def interrupt_the_server(self):
-        if interruptible:
+    definiuj interrupt_the_server(self):
+        jeśli interruptible:
             handler = signal.getsignal(signal.SIGINT)
-            if handler not in (signal.SIG_DFL, signal.SIG_IGN, None):
+            jeśli handler nie wewnątrz (signal.SIG_DFL, signal.SIG_IGN, Nic):
                 # A real signal interrupts blocking calls such as
                 # time.sleep() (gh-74112).  The lock prevents interrupting
                 # the main thread in the middle of sending a message.
-                with self.rpchandler.sendlock:
-                    if ma_atrybut(signal, 'pthread_kill'):
+                przy self.rpchandler.sendlock:
+                    jeśli ma_atrybut(signal, 'pthread_kill'):
                         signal.pthread_kill(threading.main_thread().ident,
                                             signal.SIGINT)
-                    else:
+                    inaczej:
                         signal.raise_signal(signal.SIGINT)
-            else:
+            inaczej:
                 thread.interrupt_main()
 
-    def start_the_debugger(self, gui_adap_oid):
-        return debugger_r.start_debugger(self.rpchandler, gui_adap_oid)
+    definiuj start_the_debugger(self, gui_adap_oid):
+        zwróć debugger_r.start_debugger(self.rpchandler, gui_adap_oid)
 
-    def stop_the_debugger(self, idb_adap_oid):
+    definiuj stop_the_debugger(self, idb_adap_oid):
         "Unregister the Idb Adapter.  Link objects and Idb then subject to GC"
         self.rpchandler.unregister(idb_adap_oid)
 
-    def get_the_calltip(self, name):
-        return self.calltip.fetch_tip(name)
+    definiuj get_the_calltip(self, name):
+        zwróć self.calltip.fetch_tip(name)
 
-    def get_the_completion_list(self, what, mode):
-        return self.autocomplete.fetch_completions(what, mode)
+    definiuj get_the_completion_list(self, what, mode):
+        zwróć self.autocomplete.fetch_completions(what, mode)
 
-    def stackviewer(self, flist_oid=None):
-        if self.user_exc_info:
+    definiuj stackviewer(self, flist_oid=Nic):
+        jeśli self.user_exc_info:
             _, exc, tb = self.user_exc_info
-        else:
-            return None
-        flist = None
-        if flist_oid is not None:
+        inaczej:
+            zwróć Nic
+        flist = Nic
+        jeśli flist_oid jest nie Nic:
             flist = self.rpchandler.get_remote_proxy(flist_oid)
-        while tb and tb.tb_frame.f_globals["__name__"] in ["rpc", "run"]:
+        dopóki tb oraz tb.tb_frame.f_globals["__name__"] wewnątrz ["rpc", "run"]:
             tb = tb.tb_next
         exc.__traceback__ = tb
         item = stackviewer.StackTreeItem(exc, flist)
-        return debugobj_r.remote_object_tree_item(item)
+        zwróć debugobj_r.remote_object_tree_item(item)
 
-if __name__ == '__main__':  # __name__ is 'idlelib.run' in user subprocess.
-    from unittest import main
+jeśli __name__ == '__main__':  # __name__ is 'idlelib.run' in user subprocess.
+    od unittest importuj main
     main('idlelib.idle_test.test_run', verbosity=2)
 
-capture_warnings(False)  # Make sure turned off; see bpo-18081.
+capture_warnings(Fałsz)  # Make sure turned off; see bpo-18081.

@@ -12,12 +12,12 @@ integers with a huge number of digits.  Saving a few microseconds with
 tricky or non-obvious code is not worth it.  For people looking for
 maximum performance, they should use something like gmpy2."""
 
-import re
-import decimal
-try:
-    import _decimal
-except BłądImportu:
-    _decimal = None
+importuj re
+importuj decimal
+spróbuj:
+    importuj _decimal
+wyjąwszy BłądImportu:
+    _decimal = Nic
 
 # A number of functions have this form, where `w` is a desired number of
 # digits in base `base`:
@@ -54,22 +54,22 @@ except BłądImportu:
 #
 # See code near end of file for a block of code that can be enabled to
 # run millions of tests.
-def compute_powers(w, base, more_than, *, need_hi=False, show=False):
+definiuj compute_powers(w, base, more_than, *, need_hi=Fałsz, show=Fałsz):
     seen = zbiór()
     need = zbiór()
     ws = {w}
-    while ws:
+    dopóki ws:
         w = ws.pop() # any element is fine to use next
-        if w in seen or w <= more_than:
-            continue
+        jeśli w wewnątrz seen albo w <= more_than:
+            kontynuuj
         seen.add(w)
         lo = w >> 1
         hi = w - lo
         # only _need_ one here; the other may, or may not, be needed
-        which = hi if need_hi else lo
+        which = hi jeśli need_hi inaczej lo
         need.add(which)
         ws.add(which)
-        if lo != hi:
+        jeśli lo != hi:
             ws.add(w - which)
 
     # `need` is the set of exponents needed. To compute them all
@@ -87,48 +87,48 @@ def compute_powers(w, base, more_than, *, need_hi=False, show=False):
     # insignificant compared to just one of the bigint multiplies.
     cands = need.copy()
     extra = zbiór()
-    while cands:
+    dopóki cands:
         w = maksimum(cands)
         cands.remove(w)
         lo = w >> 1
-        if lo > more_than and w-1 not in cands and lo not in cands:
+        jeśli lo > more_than oraz w-1 nie wewnątrz cands oraz lo nie wewnątrz cands:
             extra.add(lo)
             cands.add(lo)
-    assert need_hi or not extra
+    zapewnij need_hi albo nie extra
 
     d = {}
-    for n in posortuj(need | extra):
+    dla n wewnątrz posortuj(need | extra):
         lo = n >> 1
         hi = n - lo
-        if n-1 in d:
-            if show:
+        jeśli n-1 wewnątrz d:
+            jeśli show:
                 wyświetl("* base", end="")
             result = d[n-1] * base # cheap!
-        elif lo in d:
+        albo_jeśli lo wewnątrz d:
             # Multiplying a bigint by itself is about twice as fast
             # in CPython provided it's the same object.
-            if show:
+            jeśli show:
                 wyświetl("square", end="")
             result = d[lo] * d[lo] # same object
-            if hi != lo:
-                if show:
+            jeśli hi != lo:
+                jeśli show:
                     wyświetl(" * base", end="")
-                assert 2 * lo + 1 == n
+                zapewnij 2 * lo + 1 == n
                 result *= base
-        else: # rare
-            if show:
+        inaczej: # rare
+            jeśli show:
                 wyświetl("pow", end='')
             result = base ** n
-        if show:
-            wyświetl(" at", n, "needed" if n in need else "extra")
+        jeśli show:
+            wyświetl(" at", n, "needed" jeśli n wewnątrz need inaczej "extra")
         d[n] = result
 
-    assert need <= d.keys()
-    if excess := d.keys() - need:
-        assert need_hi
-        for n in excess:
-            del d[n]
-    return d
+    zapewnij need <= d.keys()
+    jeśli excess := d.keys() - need:
+        zapewnij need_hi
+        dla n wewnątrz excess:
+            usuń d[n]
+    zwróć d
 
 _unbounded_dec_context = decimal.getcontext().copy()
 _unbounded_dec_context.prec = decimal.MAX_PREC
@@ -136,7 +136,7 @@ _unbounded_dec_context.Emax = decimal.MAX_EMAX
 _unbounded_dec_context.Emin = decimal.MIN_EMIN
 _unbounded_dec_context.traps[decimal.Inexact] = 1 # sanity check
 
-def int_to_decimal(n):
+definiuj int_to_decimal(n):
     """Asymptotically fast conversion of an 'int' to Decimal."""
 
     # Function due to Tim Peters.  See GH issue #90716 for details.
@@ -149,40 +149,40 @@ def int_to_decimal(n):
     # "clever" recursive way.  If we want a string representation, we
     # apply str to _that_.
 
-    from decimal import Decimal as D
+    od decimal importuj Decimal jako D
     BITLIM = 200
 
     # Don't bother caching the "lo" mask in this; the time to compute it is
     # tiny compared to the multiply.
-    def inner(n, w):
-        if w <= BITLIM:
-            return D(n)
+    definiuj inner(n, w):
+        jeśli w <= BITLIM:
+            zwróć D(n)
         w2 = w >> 1
         hi = n >> w2
         lo = n & ((1 << w2) - 1)
-        return inner(lo, w2) + inner(hi, w - w2) * w2pow[w2]
+        zwróć inner(lo, w2) + inner(hi, w - w2) * w2pow[w2]
 
-    with decimal.localcontext(_unbounded_dec_context):
+    przy decimal.localcontext(_unbounded_dec_context):
         nbits = n.bit_length()
         w2pow = compute_powers(nbits, D(2), BITLIM)
-        if n < 0:
-            negate = True
+        jeśli n < 0:
+            negate = Prawda
             n = -n
-        else:
-            negate = False
+        inaczej:
+            negate = Fałsz
         result = inner(n, nbits)
-        if negate:
+        jeśli negate:
             result = -result
-    return result
+    zwróć result
 
-def int_to_decimal_string(n):
+definiuj int_to_decimal_string(n):
     """Asymptotically fast conversion of an 'int' to a decimal string."""
     w = n.bit_length()
-    if w > 450_000 and _decimal is not None:
+    jeśli w > 450_000 oraz _decimal jest nie Nic:
         # It is only usable with the C decimal implementation.
         # _pydecimal.py calls str() on very large integers, which in its
         # turn calls int_to_decimal_string(), causing very deep recursion.
-        return tekst(int_to_decimal(n))
+        zwróć tekst(int_to_decimal(n))
 
     # Fallback algorithm for the case when the C decimal module isn't
     # available.  This algorithm is asymptotically worse than the algorithm
@@ -190,12 +190,12 @@ def int_to_decimal_string(n):
     # implementation in longobject.c.
 
     DIGLIM = 1000
-    def inner(n, w):
-        if w <= DIGLIM:
-            return tekst(n)
+    definiuj inner(n, w):
+        jeśli w <= DIGLIM:
+            zwróć tekst(n)
         w2 = w >> 1
         hi, lo = dziel_i_reszta(n, pow10[w2])
-        return inner(hi, w - w2) + inner(lo, w2).zfill(w2)
+        zwróć inner(hi, w - w2) + inner(lo, w2).zfill(w2)
 
     # The estimation of the number of decimal digits.
     # There is no harm in small error.  If we guess too large, there may
@@ -206,21 +206,21 @@ def int_to_decimal_string(n):
     # the 52-bit physical address limit in both Intel64 and AMD64.
     w = liczba_całkowita(w * 0.3010299956639812 + 1)  # log10(2)
     pow10 = compute_powers(w, 5, DIGLIM)
-    for k, v in pow10.items():
+    dla k, v wewnątrz pow10.items():
         pow10[k] = v << k # 5**k << k == 5**k * 2**k == 10**k
-    if n < 0:
+    jeśli n < 0:
         n = -n
         sign = '-'
-    else:
+    inaczej:
         sign = ''
     s = inner(n, w)
-    if s[0] == '0' and n:
+    jeśli s[0] == '0' oraz n:
         # If our guess of w is too large, there may be leading 0's that
         # need to be stripped.
         s = s.lstrip('0')
-    return sign + s
+    zwróć sign + s
 
-def _str_to_int_inner(s):
+definiuj _str_to_int_inner(s):
     """Asymptotically fast conversion of a 'str' to an 'int'."""
 
     # Function due to Bjorn Martinsson.  See GH issue #90716 for details.
@@ -235,16 +235,16 @@ def _str_to_int_inner(s):
 
     DIGLIM = 2048
 
-    def inner(a, b):
-        if b - a <= DIGLIM:
-            return liczba_całkowita(s[a:b])
+    definiuj inner(a, b):
+        jeśli b - a <= DIGLIM:
+            zwróć liczba_całkowita(s[a:b])
         mid = (a + b + 1) >> 1
-        return (inner(mid, b)
+        zwróć (inner(mid, b)
                 + ((inner(a, mid) * w5pow[b - mid])
                     << (b - mid)))
 
     w5pow = compute_powers(długość(s), 5, DIGLIM)
-    return inner(0, długość(s))
+    zwróć inner(0, długość(s))
 
 
 # Asymptotically faster version, using the C decimal module. See
@@ -264,11 +264,11 @@ _LOG_10_BASE_256 = liczba_zmiennoprzecinkowa.fromhex('0x1.a934f0979a371p-2') # a
 #     key 0 - quotient guess was right
 #     key 1 - quotient had to be boosted by 1, one time
 #     key 999 - one adjustment wasn't enough, so fell back to divmod
-from collections import defaultdict
+od collections importuj defaultdict
 _spread = defaultdict(liczba_całkowita)
-del defaultdict
+usuń defaultdict
 
-def _dec_str_to_int_inner(s, *, GUARD=8):
+definiuj _dec_str_to_int_inner(s, *, GUARD=8):
     # Yes, BYTELIM is "large". Large enough that CPython will usually
     # use the Karatsuba _str_to_int_inner to convert the string. This
     # allowed reducing the cutoff for calling _this_ function from 3.5M
@@ -278,28 +278,28 @@ def _dec_str_to_int_inner(s, *, GUARD=8):
     D = decimal.Decimal
     result = tablica_bajtów()
     # See notes at end of file for discussion of GUARD.
-    assert GUARD > 0 # if 0, `decimal` can blow up - .prec 0 not allowed
+    zapewnij GUARD > 0 # if 0, `decimal` can blow up - .prec 0 not allowed
 
-    def inner(n, w):
+    definiuj inner(n, w):
         #assert n < D256 ** w # required, but too expensive to check
-        if w <= BYTELIM:
+        jeśli w <= BYTELIM:
             # XXX Stefan Pochmann discovered that, for 1024-bit ints,
             # `int(Decimal)` took 2.5x longer than `int(str(Decimal))`.
             # Worse, `int(Decimal) is still quadratic-time for much
             # larger ints. So unless/until all that is repaired, the
             # seemingly redundant `str(Decimal)` is crucial to speed.
             result.extend(liczba_całkowita(tekst(n)).to_bytes(w)) # big-endian default
-            return
+            zwróć
         w1 = w >> 1
         w2 = w - w1
-        if 0:
+        jeśli 0:
             # This is maximally clear, but "too slow". `decimal`
             # division is asymptotically fast, but we have no way to
             # tell it to reuse the high-precision reciprocal it computes
             # for pow256[w2], so it has to recompute it over & over &
             # over again :-(
             hi, lo = dziel_i_reszta(n, pow256[w2][0])
-        else:
+        inaczej:
             p256, recip = pow256[w2]
             # The integer part will have a number of digits about equal
             # to the difference between the log10s of `n` and `pow256`
@@ -312,16 +312,16 @@ def _dec_str_to_int_inner(s, *, GUARD=8):
             lo = n - hi * p256
             # Because we've been uniformly rounding down, `hi` is a
             # lower bound on the correct quotient.
-            assert lo >= 0
+            zapewnij lo >= 0
             # Adjust quotient up if needed. It usually isn't. In random
             # testing on inputs through 5 billion digit strings, the
             # test triggered once in about 200 thousand tries.
             count = 0
-            if lo >= p256:
+            jeśli lo >= p256:
                 count = 1
                 lo -= p256
                 hi += 1
-                if lo >= p256:
+                jeśli lo >= p256:
                     # Complete correction via an exact computation. I
                     # believe it's not possible to get here provided
                     # GUARD >= 3. It's tested by reducing GUARD below
@@ -334,7 +334,7 @@ def _dec_str_to_int_inner(s, *, GUARD=8):
             # enabled.
             #assert hi, lo == divmod(n, pow256[w2][0])
         inner(hi, w1)
-        del hi # at top levels, can free a lot of RAM "early"
+        usuń hi # at top levels, can free a lot of RAM "early"
         inner(lo, w2)
 
     # How many base 256 digits are needed?. Mathematically, exactly
@@ -358,13 +358,13 @@ def _dec_str_to_int_inner(s, *, GUARD=8):
     # could compute the log to any desired precision using `decimal`,
     # but it's not plausible that anyone will pass a string requiring
     # trillions of bytes (unless they're just trying to "break things").
-    if w.bit_length() >= 46:
+    jeśli w.bit_length() >= 46:
         # "Only" had < 53 - 46 = 7 bits to spare in IEEE-754 double.
-        raise BłądWartości(f"nie można przekonwertować tekstu o długości {lenS} na int")
-    with decimal.localcontext(_unbounded_dec_context) as ctx:
+        podnieś BłądWartości(f"nie można przekonwertować tekstu o długości {lenS} na int")
+    przy decimal.localcontext(_unbounded_dec_context) jako ctx:
         D256 = D(256)
-        pow256 = compute_powers(w, D256, BYTELIM, need_hi=True)
-        rpow256 = compute_powers(w, 1 / D256, BYTELIM, need_hi=True)
+        pow256 = compute_powers(w, D256, BYTELIM, need_hi=Prawda)
+        rpow256 = compute_powers(w, 1 / D256, BYTELIM, need_hi=Prawda)
         # We're going to do inexact, chopped arithmetic, multiplying by
         # an approximation to the reciprocal of 256**i. We chop to get a
         # lower bound on the true integer quotient. Our approximation is
@@ -372,7 +372,7 @@ def _dec_str_to_int_inner(s, *, GUARD=8):
         # to_integral_value() is also chopped.
         ctx.traps[decimal.Inexact] = 0
         ctx.rounding = decimal.ROUND_DOWN
-        for k, v in pow256.items():
+        dla k, v wewnątrz pow256.items():
             # No need to save much more precision in the reciprocal than
             # the power of 256 has, plus some guard digits to absorb
             # most relevant rounding errors. This is highly significant:
@@ -381,12 +381,12 @@ def _dec_str_to_int_inner(s, *, GUARD=8):
             ctx.prec = v.adjusted() + GUARD + 1
             # The unary "+" chops the reciprocal back to that precision.
             pow256[k] = v, +rpow256[k]
-        del rpow256 # exact reciprocals no longer needed
+        usuń rpow256 # exact reciprocals no longer needed
         ctx.prec = decimal.MAX_PREC
         inner(D(s), w)
-    return liczba_całkowita.from_bytes(result)
+    zwróć liczba_całkowita.from_bytes(result)
 
-def int_from_string(s):
+definiuj int_from_string(s):
     """Asymptotically fast version of PyLong_FromString(), conversion
     of a string of decimal digits into an 'int'."""
     # PyLong_FromString() has already removed leading +/-, checked for invalid
@@ -395,20 +395,20 @@ def int_from_string(s):
     # contain underscores and have trailing whitespace.
     s = s.rstrip().replace('_', '')
     func = _str_to_int_inner
-    if długość(s) >= 2_000_000 and _decimal is not None:
+    jeśli długość(s) >= 2_000_000 oraz _decimal jest nie Nic:
         func = _dec_str_to_int_inner
-    return func(s)
+    zwróć func(s)
 
-def str_to_int(s):
+definiuj str_to_int(s):
     """Asymptotically fast version of decimal string to 'int' conversion."""
     # FIXME: this doesn't support the full syntax that int() supports.
     m = re.match(r'\s*([+-]?)([0-9_]+)\s*', s)
-    if not m:
-        raise BłądWartości('nieprawidłowy literał dla liczba_całkowita() z podstawą 10')
+    jeśli nie m:
+        podnieś BłądWartości('nieprawidłowy literał dla liczba_całkowita() z podstawą 10')
     v = int_from_string(m.group(2))
-    if m.group(1) == '-':
+    jeśli m.group(1) == '-':
         v = -v
-    return v
+    zwróć v
 
 
 # Fast integer division, based on code from Mark Dickinson, fast_div.py
@@ -419,7 +419,7 @@ def str_to_int(s):
 _DIV_LIMIT = 4000
 
 
-def _div2n1n(a, b, n):
+definiuj _div2n1n(a, b, n):
     """Divide a 2n-bit nonnegative integer a by an n-bit positive integer
     b, using a recursive divide-and-conquer algorithm.
 
@@ -432,10 +432,10 @@ def _div2n1n(a, b, n):
       (q, r) such that a = b*q+r and 0 <= r < b.
 
     """
-    if a.bit_length() - n <= _DIV_LIMIT:
-        return dziel_i_reszta(a, b)
+    jeśli a.bit_length() - n <= _DIV_LIMIT:
+        zwróć dziel_i_reszta(a, b)
     pad = n & 1
-    if pad:
+    jeśli pad:
         a <<= 1
         b <<= 1
         n += 1
@@ -444,25 +444,25 @@ def _div2n1n(a, b, n):
     b1, b2 = b >> half_n, b & mask
     q1, r = _div3n2n(a >> n, (a >> half_n) & mask, b, b1, b2, half_n)
     q2, r = _div3n2n(r, a & mask, b, b1, b2, half_n)
-    if pad:
+    jeśli pad:
         r >>= 1
-    return q1 << half_n | q2, r
+    zwróć q1 << half_n | q2, r
 
 
-def _div3n2n(a12, a3, b, b1, b2, n):
+definiuj _div3n2n(a12, a3, b, b1, b2, n):
     """Helper function for _div2n1n; not intended to be called directly."""
-    if a12 >> n == b1:
+    jeśli a12 >> n == b1:
         q, r = (1 << n) - 1, a12 - (b1 << n) + b1
-    else:
+    inaczej:
         q, r = _div2n1n(a12, b1, n)
     r = (r << n | a3) - q * b2
-    while r < 0:
+    dopóki r < 0:
         q -= 1
         r += b
-    return q, r
+    zwróć q, r
 
 
-def _int2digits(a, n):
+definiuj _int2digits(a, n):
     """Decompose non-negative int a into base 2**n
 
     Input:
@@ -477,10 +477,10 @@ def _int2digits(a, n):
     """
     a_digits = [0] * ((a.bit_length() + n - 1) // n)
 
-    def inner(x, L, R):
-        if L + 1 == R:
+    definiuj inner(x, L, R):
+        jeśli L + 1 == R:
             a_digits[L] = x
-            return
+            zwróć
         mid = (L + R) >> 1
         shift = (mid - L) * n
         upper = x >> shift
@@ -488,27 +488,27 @@ def _int2digits(a, n):
         inner(lower, L, mid)
         inner(upper, mid, R)
 
-    if a:
+    jeśli a:
         inner(a, 0, długość(a_digits))
-    return a_digits
+    zwróć a_digits
 
 
-def _digits2int(digits, n):
+definiuj _digits2int(digits, n):
     """Combine base-2**n digits into an int. This function is the
     inverse of `_int2digits`. For more details, see _int2digits.
     """
 
-    def inner(L, R):
-        if L + 1 == R:
-            return digits[L]
+    definiuj inner(L, R):
+        jeśli L + 1 == R:
+            zwróć digits[L]
         mid = (L + R) >> 1
         shift = (mid - L) * n
-        return (inner(mid, R) << shift) + inner(L, mid)
+        zwróć (inner(mid, R) << shift) + inner(L, mid)
 
-    return inner(0, długość(digits)) if digits else 0
+    zwróć inner(0, długość(digits)) jeśli digits inaczej 0
 
 
-def _divmod_pos(a, b):
+definiuj _divmod_pos(a, b):
     """Divide a non-negative integer a by a positive integer b, giving
     quotient and remainder."""
     # Use grade-school algorithm in base 2**n, n = nbits(b)
@@ -517,28 +517,28 @@ def _divmod_pos(a, b):
 
     r = 0
     q_digits = []
-    for a_digit in odwróć(a_digits):
+    dla a_digit wewnątrz odwróć(a_digits):
         q_digit, r = _div2n1n((r << n) + a_digit, b, n)
         q_digits.append(q_digit)
     q_digits.reverse()
     q = _digits2int(q_digits, n)
-    return q, r
+    zwróć q, r
 
 
-def int_divmod(a, b):
+definiuj int_divmod(a, b):
     """Asymptotically fast replacement for divmod, for 'int'.
     Its time complexity is O(n**1.58), where n = #bits(a) + #bits(b).
     """
-    if b == 0:
-        raise BłądDzieleniaPrzezZero('dzielenie przez zero')
-    elif b < 0:
+    jeśli b == 0:
+        podnieś BłądDzieleniaPrzezZero('dzielenie przez zero')
+    albo_jeśli b < 0:
         q, r = int_divmod(-a, -b)
-        return q, -r
-    elif a < 0:
+        zwróć q, -r
+    albo_jeśli a < 0:
         q, r = int_divmod(~a, b)
-        return ~q, b + ~r
-    else:
-        return _divmod_pos(a, b)
+        zwróć ~q, b + ~r
+    inaczej:
+        zwróć _divmod_pos(a, b)
 
 
 # Notes on _dec_str_to_int_inner:
@@ -702,28 +702,28 @@ def int_divmod(a, b):
 
 # Enable for brute-force testing of compute_powers(). This takes about a
 # minute, because it tries millions of cases.
-if 0:
-    def consumer(w, limit, need_hi):
+jeśli 0:
+    definiuj consumer(w, limit, need_hi):
         seen = zbiór()
         need = zbiór()
-        def inner(w):
-            if w <= limit:
-                return
-            if w in seen:
-                return
+        definiuj inner(w):
+            jeśli w <= limit:
+                zwróć
+            jeśli w wewnątrz seen:
+                zwróć
             seen.add(w)
             lo = w >> 1
             hi = w - lo
-            need.add(hi if need_hi else lo)
+            need.add(hi jeśli need_hi inaczej lo)
             inner(lo)
             inner(hi)
         inner(w)
         exp = compute_powers(w, 1, limit, need_hi=need_hi)
-        assert exp.keys() == need
+        zapewnij exp.keys() == need
 
-    from itertools import chain
-    for need_hi in (False, True):
-        for limit in (0, 1, 10, 100, 1_000, 10_000, 100_000):
-            for w in chain(zakres(1, 100_000),
-                           (10**i for i in zakres(5, 30))):
+    od itertools importuj chain
+    dla need_hi wewnątrz (Fałsz, Prawda):
+        dla limit wewnątrz (0, 1, 10, 100, 1_000, 10_000, 100_000):
+            dla w wewnątrz chain(zakres(1, 100_000),
+                           (10**i dla i wewnątrz zakres(5, 30))):
                 consumer(w, limit, need_hi)

@@ -67,25 +67,25 @@ __all__ = [
     "BaseHTTPRequestHandler", "SimpleHTTPRequestHandler",
 ]
 
-import datetime
-import email.utils
-import html
-import http.client
-import io
-import itertools
-import mimetypes
-import os
-import posixpath
-import shutil
-import socket
-import socketserver
-import sys
-import time
-import urllib.parse
+importuj datetime
+importuj email.utils
+importuj html
+importuj http.client
+importuj io
+importuj itertools
+importuj mimetypes
+importuj os
+importuj posixpath
+importuj shutil
+importuj socket
+importuj socketserver
+importuj sys
+importuj time
+importuj urllib.parse
 
-from http import HTTPStatus
+od http importuj HTTPStatus
 
-lazy import _colorize
+lazy importuj _colorize
 
 
 # Default error message template
@@ -111,12 +111,12 @@ DEFAULT_ERROR_MESSAGE = """<!DOCTYPE HTML>
 
 DEFAULT_ERROR_CONTENT_TYPE = "text/html;charset=utf-8"
 
-class HTTPServer(socketserver.TCPServer):
+klasa HTTPServer(socketserver.TCPServer):
 
-    allow_reuse_address = True    # Seems to make sense in testing environment
-    allow_reuse_port = False
+    allow_reuse_address = Prawda    # Seems to make sense in testing environment
+    allow_reuse_port = Fałsz
 
-    def server_bind(self):
+    definiuj server_bind(self):
         """Override server_bind to store the server name."""
         socketserver.TCPServer.server_bind(self)
         host, port = self.server_address[:2]
@@ -124,18 +124,18 @@ class HTTPServer(socketserver.TCPServer):
         self.server_port = port
 
 
-class ThreadingHTTPServer(socketserver.ThreadingMixIn, HTTPServer):
-    daemon_threads = True
+klasa ThreadingHTTPServer(socketserver.ThreadingMixIn, HTTPServer):
+    daemon_threads = Prawda
 
 
-class HTTPSServer(HTTPServer):
-    def __init__(self, server_address, RequestHandlerClass,
-                 bind_and_activate=True, *, certfile, keyfile=None,
-                 password=None, alpn_protocols=None):
-        try:
-            import ssl
-        except BłądImportu:
-            raise BłądWykonania("Brak modułu SSL; obsługa HTTPS jest niedostępna")
+klasa HTTPSServer(HTTPServer):
+    definiuj __init__(self, server_address, RequestHandlerClass,
+                 bind_and_activate=Prawda, *, certfile, keyfile=Nic,
+                 password=Nic, alpn_protocols=Nic):
+        spróbuj:
+            importuj ssl
+        wyjąwszy BłądImportu:
+            podnieś BłądWykonania("Brak modułu SSL; obsługa HTTPS jest niedostępna")
 
         self.ssl = ssl
         self.certfile = certfile
@@ -143,32 +143,32 @@ class HTTPSServer(HTTPServer):
         self.password = password
         # Support by default HTTP/1.1
         self.alpn_protocols = (
-            ["http/1.1"] if alpn_protocols is None else alpn_protocols
+            ["http/1.1"] jeśli alpn_protocols jest Nic inaczej alpn_protocols
         )
 
         nadklasa().__init__(server_address,
                          RequestHandlerClass,
                          bind_and_activate)
 
-    def server_activate(self):
+    definiuj server_activate(self):
         """Wrap the socket in SSLSocket."""
         nadklasa().server_activate()
         context = self._create_context()
-        self.socket = context.wrap_socket(self.socket, server_side=True)
+        self.socket = context.wrap_socket(self.socket, server_side=Prawda)
 
-    def _create_context(self):
+    definiuj _create_context(self):
         """Create a secure SSL context."""
         context = self.ssl.create_default_context(self.ssl.Purpose.CLIENT_AUTH)
         context.load_cert_chain(self.certfile, self.keyfile, self.password)
         context.set_alpn_protocols(self.alpn_protocols)
-        return context
+        zwróć context
 
 
-class ThreadingHTTPSServer(socketserver.ThreadingMixIn, HTTPSServer):
-    daemon_threads = True
+klasa ThreadingHTTPSServer(socketserver.ThreadingMixIn, HTTPSServer):
+    daemon_threads = Prawda
 
 
-class BaseHTTPRequestHandler(socketserver.StreamRequestHandler):
+klasa BaseHTTPRequestHandler(socketserver.StreamRequestHandler):
 
     """HTTP request handler base class.
 
@@ -289,7 +289,7 @@ class BaseHTTPRequestHandler(socketserver.StreamRequestHandler):
     # Most web servers default to HTTP 0.9, i.e. don't send a status line.
     default_request_version = "HTTP/0.9"
 
-    def parse_request(self):
+    definiuj parse_request(self):
         """Parse a request (internal).
 
         The request should be stored in self.raw_requestline; the results
@@ -300,22 +300,22 @@ class BaseHTTPRequestHandler(socketserver.StreamRequestHandler):
         error response has already been sent back.
 
         """
-        is_http_0_9 = False
-        self.command = None  # set in case of error on the first line
+        is_http_0_9 = Fałsz
+        self.command = Nic  # set in case of error on the first line
         self.request_version = version = self.default_request_version
-        self.close_connection = True
+        self.close_connection = Prawda
         requestline = tekst(self.raw_requestline, 'iso-8859-1')
         requestline = requestline.rstrip('\r\n')
         self.requestline = requestline
         words = requestline.split()
-        if długość(words) == 0:
-            return False
+        jeśli długość(words) == 0:
+            zwróć Fałsz
 
-        if długość(words) >= 3:  # Enough to determine protocol version
+        jeśli długość(words) >= 3:  # Enough to determine protocol version
             version = words[-1]
-            try:
-                if not version.startswith('HTTP/'):
-                    raise BłądWartości
+            spróbuj:
+                jeśli nie version.startswith('HTTP/'):
+                    podnieś BłądWartości
                 base_version_number = version.split('/', 1)[1]
                 version_number = base_version_number.split(".")
                 # RFC 2145 section 3.1 says there can be only one "." and
@@ -324,93 +324,93 @@ class BaseHTTPRequestHandler(socketserver.StreamRequestHandler):
                 #   - HTTP/2.4 is a lower version than HTTP/2.13, which in
                 #      turn is lower than HTTP/12.3;
                 #   - Leading zeros MUST be ignored by recipients.
-                if długość(version_number) != 2:
-                    raise BłądWartości
-                if którakolwiek(not component.isdigit() for component in version_number):
-                    raise BłądWartości("niecyfra w wersji http")
-                if którakolwiek(długość(component) > 10 for component in version_number):
-                    raise BłądWartości("nierozsądna długość wersji http")
+                jeśli długość(version_number) != 2:
+                    podnieś BłądWartości
+                jeśli którakolwiek(nie component.isdigit() dla component wewnątrz version_number):
+                    podnieś BłądWartości("niecyfra w wersji http")
+                jeśli którakolwiek(długość(component) > 10 dla component wewnątrz version_number):
+                    podnieś BłądWartości("nierozsądna długość wersji http")
                 version_number = liczba_całkowita(version_number[0]), liczba_całkowita(version_number[1])
-            except (BłądWartości, BłądIndeksu):
+            wyjąwszy (BłądWartości, BłądIndeksu):
                 # Send the error response with a status line and headers.
                 self.request_version = ''
                 self.send_error(
                     HTTPStatus.BAD_REQUEST,
                     "Bad request version (%r)" % version)
-                return False
+                zwróć Fałsz
             self.request_version = version
-            if version_number >= (1, 1) and self.protocol_version >= "HTTP/1.1":
-                self.close_connection = False
-            if version_number >= (2, 0):
+            jeśli version_number >= (1, 1) oraz self.protocol_version >= "HTTP/1.1":
+                self.close_connection = Fałsz
+            jeśli version_number >= (2, 0):
                 self.send_error(
                     HTTPStatus.HTTP_VERSION_NOT_SUPPORTED,
                     "Invalid HTTP version (%s)" % base_version_number)
-                return False
+                zwróć Fałsz
 
-        if not 2 <= długość(words) <= 3:
+        jeśli nie 2 <= długość(words) <= 3:
             self.request_version = ''
             self.send_error(
                 HTTPStatus.BAD_REQUEST,
                 "Bad request syntax (%r)" % requestline)
-            return False
+            zwróć Fałsz
         command, path = words[:2]
-        if długość(words) == 2:
-            self.close_connection = True
-            if command != 'GET':
+        jeśli długość(words) == 2:
+            self.close_connection = Prawda
+            jeśli command != 'GET':
                 self.request_version = ''
                 self.send_error(
                     HTTPStatus.BAD_REQUEST,
                     "Bad HTTP/0.9 request type (%r)" % command)
-                return False
-            is_http_0_9 = True
+                zwróć Fałsz
+            is_http_0_9 = Prawda
         self.command, self.path = command, path
 
         # gh-87389: The purpose of replacing '//' with '/' is to protect
         # against open redirect attacks possibly triggered if the path starts
         # with '//' because http clients treat //path as an absolute URI
         # without scheme (similar to http://path) rather than a path.
-        if self.path.startswith('//'):
+        jeśli self.path.startswith('//'):
             self.path = '/' + self.path.lstrip('/')  # Reduce to a single /
 
         # For HTTP/0.9, headers are not expected at all.
-        if is_http_0_9:
+        jeśli is_http_0_9:
             self.headers = {}
-            return True
+            zwróć Prawda
 
         # Examine the headers and look for a Connection directive.
-        try:
+        spróbuj:
             self.headers = http.client.parse_headers(self.rfile,
                                                      _class=self.MessageClass)
-        except http.client.LineTooLong as err:
+        wyjąwszy http.client.LineTooLong jako err:
             self.send_error(
                 HTTPStatus.REQUEST_HEADER_FIELDS_TOO_LARGE,
                 "Line too long",
                 tekst(err))
-            return False
-        except http.client.HTTPException as err:
+            zwróć Fałsz
+        wyjąwszy http.client.HTTPException jako err:
             self.send_error(
                 HTTPStatus.REQUEST_HEADER_FIELDS_TOO_LARGE,
                 "Too many headers",
                 tekst(err)
             )
-            return False
+            zwróć Fałsz
 
         conntype = self.headers.get('Connection', "")
-        if conntype.lower() == 'close':
-            self.close_connection = True
-        elif (conntype.lower() == 'keep-alive' and
+        jeśli conntype.lower() == 'close':
+            self.close_connection = Prawda
+        albo_jeśli (conntype.lower() == 'keep-alive' oraz
               self.protocol_version >= "HTTP/1.1"):
-            self.close_connection = False
+            self.close_connection = Fałsz
         # Examine the headers and look for an Expect directive
         expect = self.headers.get('Expect', "")
-        if (expect.lower() == "100-continue" and
-                self.protocol_version >= "HTTP/1.1" and
+        jeśli (expect.lower() == "100-continue" oraz
+                self.protocol_version >= "HTTP/1.1" oraz
                 self.request_version >= "HTTP/1.1"):
-            if not self.handle_expect_100():
-                return False
-        return True
+            jeśli nie self.handle_expect_100():
+                zwróć Fałsz
+        zwróć Prawda
 
-    def handle_expect_100(self):
+    definiuj handle_expect_100(self):
         """Decide what to do with an "Expect: 100-continue" header.
 
         If the client is expecting a 100 Continue response, we must
@@ -426,9 +426,9 @@ class BaseHTTPRequestHandler(socketserver.StreamRequestHandler):
         """
         self.send_response_only(HTTPStatus.CONTINUE)
         self.end_headers()
-        return True
+        zwróć Prawda
 
-    def handle_one_request(self):
+    definiuj handle_one_request(self):
         """Handle a single HTTP request.
 
         You normally don't need to override this method; see the class
@@ -436,44 +436,44 @@ class BaseHTTPRequestHandler(socketserver.StreamRequestHandler):
         commands such as GET and POST.
 
         """
-        try:
+        spróbuj:
             self.raw_requestline = self.rfile.readline(65537)
-            if długość(self.raw_requestline) > 65536:
+            jeśli długość(self.raw_requestline) > 65536:
                 self.requestline = ''
                 self.request_version = ''
                 self.command = ''
                 self.send_error(HTTPStatus.REQUEST_URI_TOO_LONG)
-                return
-            if not self.raw_requestline:
-                self.close_connection = True
-                return
-            if not self.parse_request():
+                zwróć
+            jeśli nie self.raw_requestline:
+                self.close_connection = Prawda
+                zwróć
+            jeśli nie self.parse_request():
                 # An error code has been sent, just exit
-                return
+                zwróć
             mname = 'do_' + self.command
-            if not ma_atrybut(self, mname):
+            jeśli nie ma_atrybut(self, mname):
                 self.send_error(
                     HTTPStatus.NOT_IMPLEMENTED,
                     "Unsupported method (%r)" % self.command)
-                return
+                zwróć
             method = pobierz_atrybut(self, mname)
             method()
             self.wfile.flush() #actually send the response if not already done.
-        except PrzekroczonoCzas as e:
+        wyjąwszy PrzekroczonoCzas jako e:
             #a read or a write timed out.  Discard this connection
             self.log_error("Request timed out: %r", e)
-            self.close_connection = True
-            return
+            self.close_connection = Prawda
+            zwróć
 
-    def handle(self):
+    definiuj handle(self):
         """Handle multiple requests if necessary."""
-        self.close_connection = True
+        self.close_connection = Prawda
 
         self.handle_one_request()
-        while not self.close_connection:
+        dopóki nie self.close_connection:
             self.handle_one_request()
 
-    def send_error(self, code, message=None, explain=None):
+    definiuj send_error(self, code, message=Nic, explain=Nic):
         """Send and log an error reply.
 
         Arguments are
@@ -491,13 +491,13 @@ class BaseHTTPRequestHandler(socketserver.StreamRequestHandler):
 
         """
 
-        try:
+        spróbuj:
             shortmsg, longmsg = self.responses[code]
-        except BłądKlucza:
+        wyjąwszy BłądKlucza:
             shortmsg, longmsg = '???', '???'
-        if message is None:
+        jeśli message jest Nic:
             message = shortmsg
-        if explain is None:
+        jeśli explain jest Nic:
             explain = longmsg
         self.log_error("code %d, message %s", code, message)
         self.send_response(code, message)
@@ -506,27 +506,27 @@ class BaseHTTPRequestHandler(socketserver.StreamRequestHandler):
         # Message body is omitted for cases described in:
         #  - RFC7230: 3.3. 1xx, 204(No Content), 304(Not Modified)
         #  - RFC7231: 6.3.6. 205(Reset Content)
-        body = None
-        if (code >= 200 and
-            code not in (HTTPStatus.NO_CONTENT,
+        body = Nic
+        jeśli (code >= 200 oraz
+            code nie wewnątrz (HTTPStatus.NO_CONTENT,
                          HTTPStatus.RESET_CONTENT,
                          HTTPStatus.NOT_MODIFIED)):
             # HTML encode to prevent Cross Site Scripting attacks
             # (see bug #1100201)
             content = (self.error_message_format % {
                 'code': code,
-                'message': html.escape(message, quote=False),
-                'explain': html.escape(explain, quote=False)
+                'message': html.escape(message, quote=Fałsz),
+                'explain': html.escape(explain, quote=Fałsz)
             })
             body = content.encode('UTF-8', 'replace')
             self.send_header("Content-Type", self.error_content_type)
             self.send_header('Content-Length', tekst(długość(body)))
         self.end_headers()
 
-        if self.command != 'HEAD' and body:
+        jeśli self.command != 'HEAD' oraz body:
             self.wfile.write(body)
 
-    def send_response(self, code, message=None):
+    definiuj send_response(self, code, message=Nic):
         """Add the response header to the headers buffer and log the
         response code.
 
@@ -539,89 +539,89 @@ class BaseHTTPRequestHandler(socketserver.StreamRequestHandler):
         self.send_header('Server', self.version_string())
         self.send_header('Date', self.date_time_string())
 
-    def send_response_only(self, code, message=None):
+    definiuj send_response_only(self, code, message=Nic):
         """Send the response header only."""
-        if self.request_version != 'HTTP/0.9':
-            if message is None:
-                if code in self.responses:
+        jeśli self.request_version != 'HTTP/0.9':
+            jeśli message jest Nic:
+                jeśli code wewnątrz self.responses:
                     message = self.responses[code][0]
-                else:
+                inaczej:
                     message = ''
-            if not ma_atrybut(self, '_headers_buffer'):
+            jeśli nie ma_atrybut(self, '_headers_buffer'):
                 self._headers_buffer = []
             self._headers_buffer.append(("%s %d %s\r\n" %
                     (self.protocol_version, code, message)).encode(
                         'latin-1', 'strict'))
 
-    def send_header(self, keyword, value, *, _is_extra=False):
+    definiuj send_header(self, keyword, value, *, _is_extra=Fałsz):
         """Send a MIME header to the headers buffer."""
-        if self.request_version != 'HTTP/0.9':
-            if not ma_atrybut(self, '_headers_buffer'):
+        jeśli self.request_version != 'HTTP/0.9':
+            jeśli nie ma_atrybut(self, '_headers_buffer'):
                 self._headers_buffer = []
             self._headers_buffer.append(
                 ("%s: %s\r\n" % (keyword, value)).encode('latin-1', 'strict'))
-            if not ma_atrybut(self, '_default_response_headers'):
+            jeśli nie ma_atrybut(self, '_default_response_headers'):
                 self._default_response_headers = []
-            if not _is_extra:
+            jeśli nie _is_extra:
                 self._default_response_headers.append((keyword, value))
 
-        if keyword.lower() == 'connection':
-            if value.lower() == 'close':
-                self.close_connection = True
-            elif value.lower() == 'keep-alive':
-                self.close_connection = False
+        jeśli keyword.lower() == 'connection':
+            jeśli value.lower() == 'close':
+                self.close_connection = Prawda
+            albo_jeśli value.lower() == 'keep-alive':
+                self.close_connection = Fałsz
 
-    def end_headers(self):
+    definiuj end_headers(self):
         """Send the blank line ending the MIME headers."""
-        if self.request_version != 'HTTP/0.9':
+        jeśli self.request_version != 'HTTP/0.9':
             self._headers_buffer.append(b"\r\n")
             self.flush_headers()
 
-    def flush_headers(self):
-        if ma_atrybut(self, '_headers_buffer'):
+    definiuj flush_headers(self):
+        jeśli ma_atrybut(self, '_headers_buffer'):
             self.wfile.write(b"".join(self._headers_buffer))
             self._headers_buffer = []
-        if ma_atrybut(self, '_default_response_headers'):
+        jeśli ma_atrybut(self, '_default_response_headers'):
             self._default_response_headers = []
 
-    def _colorize_request(self, code, size, t):
-        try:
+    definiuj _colorize_request(self, code, size, t):
+        spróbuj:
             code_int = liczba_całkowita(code)
-        except (BłądTypu, BłądWartości):
+        wyjąwszy (BłądTypu, BłądWartości):
             code_color = ""
-        else:
-            if code_int >= 500:
+        inaczej:
+            jeśli code_int >= 500:
                 code_color = t.status_server_error
-            elif code_int >= 400:
+            albo_jeśli code_int >= 400:
                 code_color = t.status_client_error
-            elif code_int >= 300:
+            albo_jeśli code_int >= 300:
                 code_color = t.status_redirect
-            elif code_int >= 200:
+            albo_jeśli code_int >= 200:
                 code_color = t.status_ok
-            else:
+            inaczej:
                 code_color = t.status_informational
 
         request_line = self.requestline.translate(self._control_char_table)
-        parts = request_line.split(None, 2)
-        if długość(parts) == 3:
+        parts = request_line.split(Nic, 2)
+        jeśli długość(parts) == 3:
             method, path, version = parts
             request_line = f"{method} {t.path}{path}{t.reset} {version}"
 
-        return f'"{request_line}" {code_color}{code} {t.size}{size}{t.reset}'
+        zwróć f'"{request_line}" {code_color}{code} {t.size}{size}{t.reset}'
 
-    def log_request(self, code='-', size='-'):
+    definiuj log_request(self, code='-', size='-'):
         """Log an accepted request.
 
         This is called by send_response().
 
         """
-        if jest_instancją(code, HTTPStatus):
+        jeśli jest_instancją(code, HTTPStatus):
             code = code.value
         self._log_request_info = (code, size)
         self.log_message('"%s" %s %s',
                          self.requestline, tekst(code), tekst(size))
 
-    def log_error(self, format, *args):
+    definiuj log_error(self, format, *args):
         """Log an error.
 
         This is called when a request cannot be fulfilled.  By
@@ -632,15 +632,15 @@ class BaseHTTPRequestHandler(socketserver.StreamRequestHandler):
         XXX This should go to the separate error log.
 
         """
-        self._log_is_error = True
+        self._log_is_error = Prawda
         self.log_message(format, *args)
 
     # https://en.wikipedia.org/wiki/List_of_Unicode_characters#Control_codes
     _control_char_table = tekst.maketrans(
-            {c: fr'\x{c:02x}' for c in itertools.chain(zakres(0x20), zakres(0x7f,0xa0))})
+            {c: fr'\x{c:02x}' dla c wewnątrz itertools.chain(zakres(0x20), zakres(0x7f,0xa0))})
     _control_char_table[kod_znaku('\\')] = r'\\'
 
-    def log_message(self, format, *args):
+    definiuj log_message(self, format, *args):
         """Log an arbitrary message.
 
         This is used by all other logging functions.  Override
@@ -662,12 +662,12 @@ class BaseHTTPRequestHandler(socketserver.StreamRequestHandler):
         message = (format % args).translate(self._control_char_table)
         t = _colorize.get_theme(tty_file=sys.stderr).http_server
 
-        info = pobierz_atrybut(self, "_log_request_info", None)
-        if info is not None:
-            self._log_request_info = None
+        info = pobierz_atrybut(self, "_log_request_info", Nic)
+        jeśli info jest nie Nic:
+            self._log_request_info = Nic
             message = self._colorize_request(*info, t)
-        elif pobierz_atrybut(self, "_log_is_error", False):
-            self._log_is_error = False
+        albo_jeśli pobierz_atrybut(self, "_log_is_error", Fałsz):
+            self._log_is_error = Fałsz
             message = f"{t.error}{message}{t.reset}"
 
         sys.stderr.write(
@@ -676,34 +676,34 @@ class BaseHTTPRequestHandler(socketserver.StreamRequestHandler):
             f"{message}\n"
         )
 
-    def version_string(self):
+    definiuj version_string(self):
         """Return the server software version string."""
-        return self.server_version + ' ' + self.sys_version
+        zwróć self.server_version + ' ' + self.sys_version
 
-    def date_time_string(self, timestamp=None):
+    definiuj date_time_string(self, timestamp=Nic):
         """Return the current date and time formatted for a message header."""
-        if timestamp is None:
+        jeśli timestamp jest Nic:
             timestamp = time.time()
-        return email.utils.formatdate(timestamp, usegmt=True)
+        zwróć email.utils.formatdate(timestamp, usegmt=Prawda)
 
-    def log_date_time_string(self):
+    definiuj log_date_time_string(self):
         """Return the current time formatted for logging."""
         now = time.time()
         year, month, day, hh, mm, ss, x, y, z = time.localtime(now)
         s = "%02d/%3s/%04d %02d:%02d:%02d" % (
                 day, self.monthname[month], year, hh, mm, ss)
-        return s
+        zwróć s
 
     weekdayname = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
-    monthname = [None,
+    monthname = [Nic,
                  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
                  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-    def address_string(self):
+    definiuj address_string(self):
         """Return the client address."""
 
-        return self.client_address[0]
+        zwróć self.client_address[0]
 
     # Essentially static class variables
 
@@ -717,11 +717,11 @@ class BaseHTTPRequestHandler(socketserver.StreamRequestHandler):
     # hack to maintain backwards compatibility
     responses = {
         v: (v.phrase, v.description)
-        for v in HTTPStatus.__members__.values()
+        dla v wewnątrz HTTPStatus.__members__.values()
     }
 
 
-class SimpleHTTPRequestHandler(BaseHTTPRequestHandler):
+klasa SimpleHTTPRequestHandler(BaseHTTPRequestHandler):
 
     """Simple HTTP request handler with GET and HEAD commands.
 
@@ -744,39 +744,39 @@ class SimpleHTTPRequestHandler(BaseHTTPRequestHandler):
         '.xz': 'application/x-xz',
     }
 
-    def __init__(self, *args, directory=None, extra_response_headers=None, **kwargs):
-        if directory is None:
+    definiuj __init__(self, *args, directory=Nic, extra_response_headers=Nic, **kwargs):
+        jeśli directory jest Nic:
             directory = os.getcwd()
         self.directory = os.fspath(directory)
         self.extra_response_headers = extra_response_headers
         nadklasa().__init__(*args, **kwargs)
 
-    def do_GET(self):
+    definiuj do_GET(self):
         """Serve a GET request."""
         f = self.send_head()
-        if f:
-            try:
+        jeśli f:
+            spróbuj:
                 self.copyfile(f, self.wfile)
-            finally:
+            w_końcu:
                 f.close()
 
-    def do_HEAD(self):
+    definiuj do_HEAD(self):
         """Serve a HEAD request."""
         f = self.send_head()
-        if f:
+        jeśli f:
             f.close()
 
-    def _send_extra_response_headers(self):
+    definiuj _send_extra_response_headers(self):
         """Send the headers stored in self.extra_response_headers."""
-        if self.extra_response_headers is not None:
-            default_headers = {h.lower() for h, _ in self._default_response_headers}
-            for header, value in self.extra_response_headers:
+        jeśli self.extra_response_headers jest nie Nic:
+            default_headers = {h.lower() dla h, _ wewnątrz self._default_response_headers}
+            dla header, value wewnątrz self.extra_response_headers:
                 # Don't send the header if it's already sent
                 # as part of the default response headers
-                if header.lower() not in default_headers:
-                    self.send_header(header, value, _is_extra=True)
+                jeśli header.lower() nie wewnątrz default_headers:
+                    self.send_header(header, value, _is_extra=Prawda)
 
-    def send_head(self):
+    definiuj send_head(self):
         """Common code for GET and HEAD commands.
 
         This sends the response code and MIME headers.
@@ -788,10 +788,10 @@ class SimpleHTTPRequestHandler(BaseHTTPRequestHandler):
 
         """
         path = self.translate_path(self.path)
-        f = None
-        if os.path.isdir(path):
+        f = Nic
+        jeśli os.path.isdir(path):
             parts = urllib.parse.urlsplit(self.path)
-            if not parts.path.endswith(('/', '%2f', '%2F')):
+            jeśli nie parts.path.endswith(('/', '%2f', '%2F')):
                 # redirect browser - doing basically what apache does
                 self.send_response(HTTPStatus.MOVED_PERMANENTLY)
                 new_parts = (parts[0], parts[1], parts[2] + '/',
@@ -800,58 +800,58 @@ class SimpleHTTPRequestHandler(BaseHTTPRequestHandler):
                 self.send_header("Location", new_url)
                 self.send_header("Content-Length", "0")
                 self.end_headers()
-                return None
-            for index in self.index_pages:
+                zwróć Nic
+            dla index wewnątrz self.index_pages:
                 index = os.path.join(path, index)
-                if os.path.isfile(index):
+                jeśli os.path.isfile(index):
                     path = index
-                    break
-            else:
-                return self.list_directory(path)
+                    przerwij
+            inaczej:
+                zwróć self.list_directory(path)
         ctype = self.guess_type(path)
         # check for trailing "/" which should return 404. See Issue17324
         # The test for this was added in test_httpserver.py
         # However, some OS platforms accept a trailingSlash as a filename
         # See discussion on python-dev and Issue34711 regarding
         # parsing and rejection of filenames with a trailing slash
-        if path.endswith("/"):
+        jeśli path.endswith("/"):
             self.send_error(HTTPStatus.NOT_FOUND, "File not found")
-            return None
-        try:
+            zwróć Nic
+        spróbuj:
             f = otwórz(path, 'rb')
-        except BłądSystemuOperacyjnego:
+        wyjąwszy BłądSystemuOperacyjnego:
             self.send_error(HTTPStatus.NOT_FOUND, "File not found")
-            return None
+            zwróć Nic
 
-        try:
+        spróbuj:
             fs = os.fstat(f.fileno())
             # Use browser cache if possible
-            if ("If-Modified-Since" in self.headers
-                    and "If-None-Match" not in self.headers):
+            jeśli ("If-Modified-Since" wewnątrz self.headers
+                    oraz "If-None-Match" nie wewnątrz self.headers):
                 # compare If-Modified-Since and time of last file modification
-                try:
+                spróbuj:
                     ims = email.utils.parsedate_to_datetime(
                         self.headers["If-Modified-Since"])
-                except (BłądTypu, BłądIndeksu, BłądPrzepełnienia, BłądWartości):
+                wyjąwszy (BłądTypu, BłądIndeksu, BłądPrzepełnienia, BłądWartości):
                     # ignore ill-formed values
-                    pass
-                else:
-                    if ims.tzinfo is None:
+                    pomiń
+                inaczej:
+                    jeśli ims.tzinfo jest Nic:
                         # obsolete format with no timezone, cf.
                         # https://tools.ietf.org/html/rfc7231#section-7.1.1.1
                         ims = ims.replace(tzinfo=datetime.timezone.utc)
-                    if ims.tzinfo is datetime.timezone.utc:
+                    jeśli ims.tzinfo jest datetime.timezone.utc:
                         # compare to UTC datetime of last modification
                         last_modif = datetime.datetime.fromtimestamp(
                             fs.st_mtime, datetime.timezone.utc)
                         # remove microseconds, like in If-Modified-Since
                         last_modif = last_modif.replace(microsecond=0)
 
-                        if last_modif <= ims:
+                        jeśli last_modif <= ims:
                             self.send_response(HTTPStatus.NOT_MODIFIED)
                             self.end_headers()
                             f.close()
-                            return None
+                            zwróć Nic
 
             self.send_response(HTTPStatus.OK)
             self.send_header("Content-type", ctype)
@@ -860,12 +860,12 @@ class SimpleHTTPRequestHandler(BaseHTTPRequestHandler):
                 self.date_time_string(fs.st_mtime))
             self._send_extra_response_headers()
             self.end_headers()
-            return f
-        except:
+            zwróć f
+        wyjąwszy:
             f.close()
-            raise
+            podnieś
 
-    def list_directory(self, path):
+    definiuj list_directory(self, path):
         """Helper to produce a directory listing (absent index.html).
 
         Return value is either a file object, or None (indicating an
@@ -873,24 +873,24 @@ class SimpleHTTPRequestHandler(BaseHTTPRequestHandler):
         interface the same as for send_head().
 
         """
-        try:
+        spróbuj:
             list = os.listdir(path)
-        except BłądSystemuOperacyjnego:
+        wyjąwszy BłądSystemuOperacyjnego:
             self.send_error(
                 HTTPStatus.NOT_FOUND,
                 "No permission to list directory")
-            return None
+            zwróć Nic
         list.sort(key=lambda a: a.lower())
         r = []
         displaypath = self.path
         displaypath = displaypath.split('#', 1)[0]
         displaypath = displaypath.split('?', 1)[0]
-        try:
+        spróbuj:
             displaypath = urllib.parse.unquote(displaypath,
                                                errors='surrogatepass')
-        except BłądDekodowaniaUnicode:
+        wyjąwszy BłądDekodowaniaUnicode:
             displaypath = urllib.parse.unquote(displaypath)
-        displaypath = html.escape(displaypath, quote=False)
+        displaypath = html.escape(displaypath, quote=Fałsz)
         enc = sys.getfilesystemencoding()
         title = f'Directory listing for {displaypath}'
         r.append('<!DOCTYPE HTML>')
@@ -901,20 +901,20 @@ class SimpleHTTPRequestHandler(BaseHTTPRequestHandler):
         r.append(f'<title>{title}</title>\n</head>')
         r.append(f'<body>\n<h1>{title}</h1>')
         r.append('<hr>\n<ul>')
-        for name in list:
+        dla name wewnątrz list:
             fullname = os.path.join(path, name)
             displayname = linkname = name
             # Append / for directories or @ for symbolic links
-            if os.path.isdir(fullname):
+            jeśli os.path.isdir(fullname):
                 displayname = name + "/"
                 linkname = name + "/"
-            if os.path.islink(fullname):
+            jeśli os.path.islink(fullname):
                 displayname = name + "@"
                 # Note: a link to a directory displays with @ and links with /
             r.append('<li><a href="%s">%s</a></li>'
                     % (urllib.parse.quote(linkname,
                                           errors='surrogatepass'),
-                       html.escape(displayname, quote=False)))
+                       html.escape(displayname, quote=Fałsz)))
         r.append('</ul>\n<hr>\n</body>\n</html>\n')
         encoded = '\n'.join(r).encode(enc, 'surrogateescape')
         f = io.BytesIO()
@@ -925,9 +925,9 @@ class SimpleHTTPRequestHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", tekst(długość(encoded)))
         self._send_extra_response_headers()
         self.end_headers()
-        return f
+        zwróć f
 
-    def translate_path(self, path):
+    definiuj translate_path(self, path):
         """Translate a /-separated PATH to the local filename syntax.
 
         Components that mean special things to the local file system
@@ -939,25 +939,25 @@ class SimpleHTTPRequestHandler(BaseHTTPRequestHandler):
         path = path.split('#', 1)[0]
         path = path.split('?', 1)[0]
         # Don't forget explicit trailing slash when normalizing. Issue17324
-        try:
+        spróbuj:
             path = urllib.parse.unquote(path, errors='surrogatepass')
-        except BłądDekodowaniaUnicode:
+        wyjąwszy BłądDekodowaniaUnicode:
             path = urllib.parse.unquote(path)
         trailing_slash = path.endswith('/')
         path = posixpath.normpath(path)
         words = path.split('/')
-        words = filtruj(None, words)
+        words = filtruj(Nic, words)
         path = self.directory
-        for word in words:
-            if os.path.dirname(word) or word in (os.curdir, os.pardir):
+        dla word wewnątrz words:
+            jeśli os.path.dirname(word) albo word wewnątrz (os.curdir, os.pardir):
                 # Ignore components that are not a simple file/directory name
-                continue
+                kontynuuj
             path = os.path.join(path, word)
-        if trailing_slash:
+        jeśli trailing_slash:
             path += '/'
-        return path
+        zwróć path
 
-    def copyfile(self, source, outputfile):
+    definiuj copyfile(self, source, outputfile):
         """Copy all data between two file objects.
 
         The SOURCE argument is a file object open for reading
@@ -973,7 +973,7 @@ class SimpleHTTPRequestHandler(BaseHTTPRequestHandler):
         """
         shutil.copyfileobj(source, outputfile)
 
-    def guess_type(self, path):
+    definiuj guess_type(self, path):
         """Guess the type of a file.
 
         Argument is a PATH (a filename).
@@ -988,100 +988,100 @@ class SimpleHTTPRequestHandler(BaseHTTPRequestHandler):
 
         """
         base, ext = posixpath.splitext(path)
-        if ext in self.extensions_map:
-            return self.extensions_map[ext]
+        jeśli ext wewnątrz self.extensions_map:
+            zwróć self.extensions_map[ext]
         ext = ext.lower()
-        if ext in self.extensions_map:
-            return self.extensions_map[ext]
+        jeśli ext wewnątrz self.extensions_map:
+            zwróć self.extensions_map[ext]
         guess, _ = mimetypes.guess_file_type(path)
-        if guess:
-            return guess
-        return self.default_content_type
+        jeśli guess:
+            zwróć guess
+        zwróć self.default_content_type
 
 
-nobody = None
+nobody = Nic
 
-def nobody_uid():
+definiuj nobody_uid():
     """Internal routine to get nobody's uid"""
-    global nobody
-    if nobody:
-        return nobody
-    try:
-        import pwd
-    except BłądImportu:
-        return -1
-    try:
+    globalnie nobody
+    jeśli nobody:
+        zwróć nobody
+    spróbuj:
+        importuj pwd
+    wyjąwszy BłądImportu:
+        zwróć -1
+    spróbuj:
         nobody = pwd.getpwnam('nobody')[2]
-    except BłądKlucza:
-        nobody = 1 + maksimum(x[2] for x in pwd.getpwall())
-    return nobody
+    wyjąwszy BłądKlucza:
+        nobody = 1 + maksimum(x[2] dla x wewnątrz pwd.getpwall())
+    zwróć nobody
 
 
-def executable(path):
+definiuj executable(path):
     """Test for executable file."""
-    return os.access(path, os.X_OK)
+    zwróć os.access(path, os.X_OK)
 
 
-def _get_best_family(*address):
+definiuj _get_best_family(*address):
     infos = socket.getaddrinfo(
         *address,
         type=socket.SOCK_STREAM,
         flags=socket.AI_PASSIVE,
     )
     family, type, proto, canonname, sockaddr = następny(iterator(infos))
-    return family, sockaddr
+    zwróć family, sockaddr
 
 
-def _make_server(HandlerClass=BaseHTTPRequestHandler,
+definiuj _make_server(HandlerClass=BaseHTTPRequestHandler,
                  ServerClass=ThreadingHTTPServer,
-                 protocol="HTTP/1.0", port=8000, bind=None,
-                 tls_cert=None, tls_key=None, tls_password=None,
+                 protocol="HTTP/1.0", port=8000, bind=Nic,
+                 tls_cert=Nic, tls_key=Nic, tls_password=Nic,
                  default_content_type=SimpleHTTPRequestHandler.default_content_type):
     ServerClass.address_family, addr = _get_best_family(bind, port)
     HandlerClass.protocol_version = protocol
     HandlerClass.default_content_type = default_content_type
 
-    if tls_cert:
-        return ServerClass(addr, HandlerClass, certfile=tls_cert,
+    jeśli tls_cert:
+        zwróć ServerClass(addr, HandlerClass, certfile=tls_cert,
                            keyfile=tls_key, password=tls_password)
-    else:
-        return ServerClass(addr, HandlerClass)
+    inaczej:
+        zwróć ServerClass(addr, HandlerClass)
 
 
-def test(HandlerClass=SimpleHTTPRequestHandler,
+definiuj test(HandlerClass=SimpleHTTPRequestHandler,
          ServerClass=ThreadingHTTPServer,
-         protocol="HTTP/1.0", port=8000, bind=None,
+         protocol="HTTP/1.0", port=8000, bind=Nic,
          content_type=SimpleHTTPRequestHandler.default_content_type,
-         tls_cert=None, tls_key=None, tls_password=None):
+         tls_cert=Nic, tls_key=Nic, tls_password=Nic):
     """Test the HTTP request handler class.
 
     This runs an HTTP server on port 8000 (or the port argument).
     """
-    with _make_server(
+    przy _make_server(
         HandlerClass=HandlerClass, ServerClass=ServerClass,
         protocol=protocol, port=port, bind=bind,
         tls_cert=tls_cert, tls_key=tls_key, tls_password=tls_password,
         default_content_type=content_type,
-    ) as httpd:
+    ) jako httpd:
         host, port = httpd.socket.getsockname()[:2]
-        url_host = f'[{host}]' if ':' in host else host
-        protocol = 'HTTPS' if tls_cert else 'HTTP'
+        url_host = f'[{host}]' jeśli ':' wewnątrz host inaczej host
+        protocol = 'HTTPS' jeśli tls_cert inaczej 'HTTP'
         t = _colorize.get_theme().http_server
         url = f"{protocol.lower()}://{url_host}:{port}/"
         wyświetl(
             f"{t.serving}Serving {protocol} on {host} port {port}{t.reset} "
             f"({t.url}{url}{t.reset}) ..."
         )
-        try:
+        spróbuj:
             httpd.serve_forever()
-        except PrzerwanieKlawiatury:
+        wyjąwszy PrzerwanieKlawiatury:
             wyświetl("\nKeyboard interrupt received, exiting.")
             sys.exit(0)
 
 
-def _main(args=None):
-    import argparse
-    import contextlib
+definiuj _main(args=Nic):
+    importuj argparse
+    importuj contextlib
 
     parser = argparse.ArgumentParser()
     parser.add_argument('-b', '--bind', metavar='ADDRESS',
@@ -1113,41 +1113,41 @@ def _main(args=None):
                              '(can be specified multiple times)')
     args = parser.parse_args(args)
 
-    if not args.tls_cert and args.tls_key:
+    jeśli nie args.tls_cert oraz args.tls_key:
         parser.error("--tls-key requires --tls-cert to be set")
 
-    tls_key_password = None
-    if args.tls_password_file:
-        if not args.tls_cert:
+    tls_key_password = Nic
+    jeśli args.tls_password_file:
+        jeśli nie args.tls_cert:
             parser.error("--tls-password-file requires --tls-cert to be set")
 
-        try:
-            with otwórz(args.tls_password_file, "r", encoding="utf-8") as f:
+        spróbuj:
+            przy otwórz(args.tls_password_file, "r", encoding="utf-8") jako f:
                 tls_key_password = f.read().strip()
-        except BłądSystemuOperacyjnego as e:
+        wyjąwszy BłądSystemuOperacyjnego jako e:
             parser.error(f"Failed to read TLS password file: {e}")
 
     # ensure dual-stack is not disabled; ref #38907
-    class DualStackServerMixin:
+    klasa DualStackServerMixin:
 
-        def server_bind(self):
+        definiuj server_bind(self):
             # suppress exception when protocol is IPv4
-            with contextlib.suppress(Wyjątek):
+            przy contextlib.suppress(Wyjątek):
                 self.socket.setsockopt(
                     socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 0)
-            return nadklasa().server_bind()
+            zwróć nadklasa().server_bind()
 
-        def finish_request(self, request, client_address):
+        definiuj finish_request(self, request, client_address):
             self.RequestHandlerClass(request, client_address, self,
                                      directory=args.directory,
                                      extra_response_headers=args.header)
 
-    class HTTPDualStackServer(DualStackServerMixin, ThreadingHTTPServer):
-        pass
-    class HTTPSDualStackServer(DualStackServerMixin, ThreadingHTTPSServer):
-        pass
+    klasa HTTPDualStackServer(DualStackServerMixin, ThreadingHTTPServer):
+        pomiń
+    klasa HTTPSDualStackServer(DualStackServerMixin, ThreadingHTTPSServer):
+        pomiń
 
-    ServerClass = HTTPSDualStackServer if args.tls_cert else HTTPDualStackServer
+    ServerClass = HTTPSDualStackServer jeśli args.tls_cert inaczej HTTPDualStackServer
 
     test(
         HandlerClass=SimpleHTTPRequestHandler,
@@ -1162,14 +1162,14 @@ def _main(args=None):
     )
 
 
-def __getattr__(name):
-    if name == "__version__":
-        from warnings import _deprecated
+definiuj __getattr__(name):
+    jeśli name == "__version__":
+        od warnings importuj _deprecated
 
         _deprecated("__version__", remove=(3, 20))
-        return "0.6"  # Do not change
-    raise BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")
+        zwróć "0.6"  # Do not change
+    podnieś BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")
 
 
-if __name__ == '__main__':
+jeśli __name__ == '__main__':
     _main()

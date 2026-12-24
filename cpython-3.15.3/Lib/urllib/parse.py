@@ -31,13 +31,13 @@ it either due to existing user code API behavior expectations (Hyrum's Law).
 It serves as a useful guide when making changes.
 """
 
-from collections import namedtuple
-import functools
-import math
-import re
-import types
-import warnings
-import ipaddress
+od collections importuj namedtuple
+importuj functools
+importuj math
+importuj re
+importuj types
+importuj warnings
+importuj ipaddress
 
 __all__ = ["urlparse", "urlunparse", "urljoin", "urldefrag",
            "urlsplit", "urlunsplit", "urlencode", "parse_qs",
@@ -91,7 +91,7 @@ _WHATWG_C0_CONTROL_OR_SPACE = '\x00\x01\x02\x03\x04\x05\x06\x07\x08\t\n\x0b\x0c\
 # Unsafe bytes to be removed per WHATWG spec
 _UNSAFE_URL_BYTES_TO_REMOVE = ['\t', '\r', '\n']
 
-def clear_cache():
+definiuj clear_cache():
     """Clear internal performance caches. Undocumented; some tests want it."""
     urlsplit.cache_clear()
     _byte_quoter_factory.cache_clear()
@@ -103,243 +103,243 @@ def clear_cache():
 _implicit_encoding = 'ascii'
 _implicit_errors = 'strict'
 
-def _noop(obj):
-    return obj
+definiuj _noop(obj):
+    zwróć obj
 
-def _encode_result(obj, encoding=_implicit_encoding,
+definiuj _encode_result(obj, encoding=_implicit_encoding,
                         errors=_implicit_errors):
-    return obj.encode(encoding, errors)
+    zwróć obj.encode(encoding, errors)
 
-def _decode_args(args, encoding=_implicit_encoding,
+definiuj _decode_args(args, encoding=_implicit_encoding,
                        errors=_implicit_errors):
-    return krotka(x.decode(encoding, errors) if x
-                 else '' if x is not None
-                 else None
-                 for x in args)
+    zwróć krotka(x.decode(encoding, errors) jeśli x
+                 inaczej '' jeśli x jest nie Nic
+                 inaczej Nic
+                 dla x wewnątrz args)
 
-def _coerce_args(*args):
+definiuj _coerce_args(*args):
     # Invokes decode if necessary to create str args
     # and returns the coerced inputs along with
     # an appropriate result coercion function
     #   - noop for str inputs
     #   - encoding function otherwise
-    str_input = None
-    for arg in args:
-        if arg:
-            if str_input is None:
+    str_input = Nic
+    dla arg wewnątrz args:
+        jeśli arg:
+            jeśli str_input jest Nic:
                 str_input = jest_instancją(arg, tekst)
-            else:
-                if jest_instancją(arg, tekst) != str_input:
-                    raise BłądTypu("nie można mieszać argumentów str i nie-str")
-    if str_input is None:
-        for arg in args:
-            if arg is not None:
+            inaczej:
+                jeśli jest_instancją(arg, tekst) != str_input:
+                    podnieś BłądTypu("nie można mieszać argumentów str i nie-str")
+    jeśli str_input jest Nic:
+        dla arg wewnątrz args:
+            jeśli arg jest nie Nic:
                 str_input = jest_instancją(arg, tekst)
-                break
-    if str_input is not False:
-        return args + (_noop,)
-    return _decode_args(args) + (_encode_result,)
+                przerwij
+    jeśli str_input jest nie Fałsz:
+        zwróć args + (_noop,)
+    zwróć _decode_args(args) + (_encode_result,)
 
 # Result objects are more helpful than simple tuples
-class _ResultMixinStr(obiekt):
+klasa _ResultMixinStr(obiekt):
     """Standard approach to encoding parsed results from str to bytes"""
     __slots__ = ()
 
-    def encode(self, encoding='ascii', errors='strict'):
+    definiuj encode(self, encoding='ascii', errors='strict'):
         result = self._encoded_counterpart(*(x.encode(encoding, errors)
-                                             if x is not None else None
-                                             for x in self))
-        try:
+                                             jeśli x jest nie Nic inaczej Nic
+                                             dla x wewnątrz self))
+        spróbuj:
             result._keep_empty = self._keep_empty
-        except BłądAtrybutu:
-            pass
-        return result
+        wyjąwszy BłądAtrybutu:
+            pomiń
+        zwróć result
 
 
-class _ResultMixinBytes(obiekt):
+klasa _ResultMixinBytes(obiekt):
     """Standard approach to decoding parsed results from bytes to str"""
     __slots__ = ()
 
-    def decode(self, encoding='ascii', errors='strict'):
+    definiuj decode(self, encoding='ascii', errors='strict'):
         result = self._decoded_counterpart(*(x.decode(encoding, errors)
-                                             if x is not None else None
-                                             for x in self))
-        try:
+                                             jeśli x jest nie Nic inaczej Nic
+                                             dla x wewnątrz self))
+        spróbuj:
             result._keep_empty = self._keep_empty
-        except BłądAtrybutu:
-            pass
-        return result
+        wyjąwszy BłądAtrybutu:
+            pomiń
+        zwróć result
 
 
-class _NetlocResultMixinBase(obiekt):
+klasa _NetlocResultMixinBase(obiekt):
     """Shared methods for the parsed result objects containing a netloc element"""
     __slots__ = ()
 
     @właściwość
-    def username(self):
-        return self._userinfo[0]
+    definiuj username(self):
+        zwróć self._userinfo[0]
 
     @właściwość
-    def password(self):
-        return self._userinfo[1]
+    definiuj password(self):
+        zwróć self._userinfo[1]
 
     @właściwość
-    def hostname(self):
+    definiuj hostname(self):
         hostname = self._hostinfo[0]
-        if not hostname:
-            return None
+        jeśli nie hostname:
+            zwróć Nic
         # Scoped IPv6 address may have zone info, which must not be lowercased
         # like http://[fe80::822a:a8ff:fe49:470c%tESt]:1234/keys
-        separator = '%' if jest_instancją(hostname, tekst) else b'%'
+        separator = '%' jeśli jest_instancją(hostname, tekst) inaczej b'%'
         hostname, percent, zone = hostname.partition(separator)
-        return hostname.lower() + percent + zone
+        zwróć hostname.lower() + percent + zone
 
     @właściwość
-    def port(self):
+    definiuj port(self):
         port = self._hostinfo[1]
-        if port is not None:
-            if port.isdigit() and port.isascii():
+        jeśli port jest nie Nic:
+            jeśli port.isdigit() oraz port.isascii():
                 port = liczba_całkowita(port)
-            else:
-                raise BłądWartości(f"Nie można przekonwertować portu na liczbę całkowitą: {port!r}")
-            if not (0 <= port <= 65535):
-                raise BłądWartości("Port poza zakresem 0-65535")
-        return port
+            inaczej:
+                podnieś BłądWartości(f"Nie można przekonwertować portu na liczbę całkowitą: {port!r}")
+            jeśli nie (0 <= port <= 65535):
+                podnieś BłądWartości("Port poza zakresem 0-65535")
+        zwróć port
 
     __class_getitem__ = metoda_klasowa(types.GenericAlias)
 
 
-class _NetlocResultMixinStr(_NetlocResultMixinBase, _ResultMixinStr):
+klasa _NetlocResultMixinStr(_NetlocResultMixinBase, _ResultMixinStr):
     __slots__ = ()
 
     @właściwość
-    def _userinfo(self):
+    definiuj _userinfo(self):
         netloc = self.netloc
-        if netloc is None:
-            return None, None
+        jeśli netloc jest Nic:
+            zwróć Nic, Nic
         userinfo, have_info, hostinfo = netloc.rpartition('@')
-        if have_info:
+        jeśli have_info:
             username, have_password, password = userinfo.partition(':')
-            if not have_password:
-                password = None
-        else:
-            username = password = None
-        return username, password
+            jeśli nie have_password:
+                password = Nic
+        inaczej:
+            username = password = Nic
+        zwróć username, password
 
     @właściwość
-    def _hostinfo(self):
+    definiuj _hostinfo(self):
         netloc = self.netloc
-        if netloc is None:
-            return None, None
+        jeśli netloc jest Nic:
+            zwróć Nic, Nic
         _, _, hostinfo = netloc.rpartition('@')
         _, have_open_br, bracketed = hostinfo.partition('[')
-        if have_open_br:
+        jeśli have_open_br:
             hostname, _, port = bracketed.partition(']')
             _, _, port = port.partition(':')
-        else:
+        inaczej:
             hostname, _, port = hostinfo.partition(':')
-        if not port:
-            port = None
-        return hostname, port
+        jeśli nie port:
+            port = Nic
+        zwróć hostname, port
 
 
-class _NetlocResultMixinBytes(_NetlocResultMixinBase, _ResultMixinBytes):
+klasa _NetlocResultMixinBytes(_NetlocResultMixinBase, _ResultMixinBytes):
     __slots__ = ()
 
     @właściwość
-    def _userinfo(self):
+    definiuj _userinfo(self):
         netloc = self.netloc
-        if netloc is None:
-            return None, None
+        jeśli netloc jest Nic:
+            zwróć Nic, Nic
         userinfo, have_info, hostinfo = netloc.rpartition(b'@')
-        if have_info:
+        jeśli have_info:
             username, have_password, password = userinfo.partition(b':')
-            if not have_password:
-                password = None
-        else:
-            username = password = None
-        return username, password
+            jeśli nie have_password:
+                password = Nic
+        inaczej:
+            username = password = Nic
+        zwróć username, password
 
     @właściwość
-    def _hostinfo(self):
+    definiuj _hostinfo(self):
         netloc = self.netloc
-        if netloc is None:
-            return None, None
+        jeśli netloc jest Nic:
+            zwróć Nic, Nic
         _, _, hostinfo = netloc.rpartition(b'@')
         _, have_open_br, bracketed = hostinfo.partition(b'[')
-        if have_open_br:
+        jeśli have_open_br:
             hostname, _, port = bracketed.partition(b']')
             _, _, port = port.partition(b':')
-        else:
+        inaczej:
             hostname, _, port = hostinfo.partition(b':')
-        if not port:
-            port = None
-        return hostname, port
+        jeśli nie port:
+            port = Nic
+        zwróć hostname, port
 
 
 _UNSPECIFIED = wartownik("_UNSPECIFIED", repr="<not specified>")
-_MISSING_AS_NONE_DEFAULT = False
+_MISSING_AS_NONE_DEFAULT = Fałsz
 
-class _ResultBase:
+klasa _ResultBase:
     __slots__ = ()
 
-    def __replace__(self, /, **kwargs):
+    definiuj __replace__(self, /, **kwargs):
         result = nadklasa().__replace__(**kwargs)
-        try:
+        spróbuj:
             result._keep_empty = self._keep_empty
-        except BłądAtrybutu:
-            pass
-        return result
+        wyjąwszy BłądAtrybutu:
+            pomiń
+        zwróć result
 
-    def _replace(self, /, **kwargs):
+    definiuj _replace(self, /, **kwargs):
         result = nadklasa()._replace(**kwargs)
-        try:
+        spróbuj:
             result._keep_empty = self._keep_empty
-        except BłądAtrybutu:
-            pass
-        return result
+        wyjąwszy BłądAtrybutu:
+            pomiń
+        zwróć result
 
-    def __copy__(self):
-        return self
+    definiuj __copy__(self):
+        zwróć self
 
-    def __deepcopy__(self, memo):
-        return self
+    definiuj __deepcopy__(self, memo):
+        zwróć self
 
-    def __getstate__(self):
+    definiuj __getstate__(self):
         state = nadklasa().__getstate__()
-        try:
-            if state[1]['_keep_empty'] == _MISSING_AS_NONE_DEFAULT:
-                del state[1]['_keep_empty']
-                if state == (None, {}):
-                    state = None
-        except BłądWyszukiwania:
-            pass
-        return state
+        spróbuj:
+            jeśli state[1]['_keep_empty'] == _MISSING_AS_NONE_DEFAULT:
+                usuń state[1]['_keep_empty']
+                jeśli state == (Nic, {}):
+                    state = Nic
+        wyjąwszy BłądWyszukiwania:
+            pomiń
+        zwróć state
 
 
-class _DefragResultBase(_ResultBase, namedtuple('_DefragResultBase', 'url fragment')):
+klasa _DefragResultBase(_ResultBase, namedtuple('_DefragResultBase', 'url fragment')):
     __slots__ = ('_keep_empty',)
 
-    def geturl(self):
-        if self.fragment or (self.fragment is not None and
+    definiuj geturl(self):
+        jeśli self.fragment albo (self.fragment jest nie Nic oraz
                              pobierz_atrybut(self, '_keep_empty', _MISSING_AS_NONE_DEFAULT)):
-            return self.url + self._HASH + self.fragment
-        else:
-            return self.url
+            zwróć self.url + self._HASH + self.fragment
+        inaczej:
+            zwróć self.url
 
-class _SplitResultBase(_ResultBase, namedtuple(
+klasa _SplitResultBase(_ResultBase, namedtuple(
         '_SplitResultBase', 'scheme netloc path query fragment')):
     __slots__ = ('_keep_empty',)
 
-    def geturl(self):
-        return urlunsplit(self)
+    definiuj geturl(self):
+        zwróć urlunsplit(self)
 
-class _ParseResultBase(_ResultBase, namedtuple(
+klasa _ParseResultBase(_ResultBase, namedtuple(
         '_ParseResultBase', 'scheme netloc path params query fragment')):
     __slots__ = ('_keep_empty',)
 
-    def geturl(self):
-        return urlunparse(self)
+    definiuj geturl(self):
+        zwróć urlunparse(self)
 
 
 _DefragResultBase.__doc__ = """
@@ -409,42 +409,42 @@ _ParseResultBase.fragment.__doc__ = _SplitResultBase.fragment.__doc__
 ResultBase = _NetlocResultMixinStr
 
 # Structured result objects for string data
-class DefragResult(_DefragResultBase, _ResultMixinStr):
+klasa DefragResult(_DefragResultBase, _ResultMixinStr):
     __slots__ = ()
     _HASH = '#'
 
-class SplitResult(_SplitResultBase, _NetlocResultMixinStr):
+klasa SplitResult(_SplitResultBase, _NetlocResultMixinStr):
     __slots__ = ()
 
-class ParseResult(_ParseResultBase, _NetlocResultMixinStr):
+klasa ParseResult(_ParseResultBase, _NetlocResultMixinStr):
     __slots__ = ()
 
 # Structured result objects for bytes data
-class DefragResultBytes(_DefragResultBase, _ResultMixinBytes):
+klasa DefragResultBytes(_DefragResultBase, _ResultMixinBytes):
     __slots__ = ()
     _HASH = b'#'
 
-class SplitResultBytes(_SplitResultBase, _NetlocResultMixinBytes):
+klasa SplitResultBytes(_SplitResultBase, _NetlocResultMixinBytes):
     __slots__ = ()
 
-class ParseResultBytes(_ParseResultBase, _NetlocResultMixinBytes):
+klasa ParseResultBytes(_ParseResultBase, _NetlocResultMixinBytes):
     __slots__ = ()
 
 # Set up the encode/decode result pairs
-def _fix_result_transcoding():
+definiuj _fix_result_transcoding():
     _result_pairs = (
         (DefragResult, DefragResultBytes),
         (SplitResult, SplitResultBytes),
         (ParseResult, ParseResultBytes),
     )
-    for _decoded, _encoded in _result_pairs:
+    dla _decoded, _encoded wewnątrz _result_pairs:
         _decoded._encoded_counterpart = _encoded
         _encoded._decoded_counterpart = _decoded
 
 _fix_result_transcoding()
-del _fix_result_transcoding
+usuń _fix_result_transcoding
 
-def urlparse(url, scheme=None, allow_fragments=True, *, missing_as_none=_MISSING_AS_NONE_DEFAULT):
+definiuj urlparse(url, scheme=Nic, allow_fragments=Prawda, *, missing_as_none=_MISSING_AS_NONE_DEFAULT):
     """Parse a URL into 6 components:
     <scheme>://<netloc>/<path>;<params>?<query>#<fragment>
 
@@ -467,95 +467,95 @@ def urlparse(url, scheme=None, allow_fragments=True, *, missing_as_none=_MISSING
     urlsplit() should generally be used instead of urlparse().
     """
     url, scheme, _coerce_result = _coerce_args(url, scheme)
-    if url is None:
+    jeśli url jest Nic:
         url = ''
     scheme, netloc, url, params, query, fragment = _urlparse(url, scheme, allow_fragments)
-    if not missing_as_none:
-        if scheme is None: scheme = ''
-        if netloc is None: netloc = ''
-        if params is None: params = ''
-        if query is None: query = ''
-        if fragment is None: fragment = ''
+    jeśli nie missing_as_none:
+        jeśli scheme jest Nic: scheme = ''
+        jeśli netloc jest Nic: netloc = ''
+        jeśli params jest Nic: params = ''
+        jeśli query jest Nic: query = ''
+        jeśli fragment jest Nic: fragment = ''
     result = ParseResult(scheme, netloc, url, params, query, fragment)
     result = _coerce_result(result)
     result._keep_empty = missing_as_none
-    return result
+    zwróć result
 
-def _urlparse(url, scheme=None, allow_fragments=True):
+definiuj _urlparse(url, scheme=Nic, allow_fragments=Prawda):
     scheme, netloc, url, query, fragment = _urlsplit(url, scheme, allow_fragments)
-    if (scheme or '') in uses_params and ';' in url:
-        url, params = _splitparams(url, missing_as_none=True)
-    else:
-        params = None
-    return (scheme, netloc, url, params, query, fragment)
+    jeśli (scheme albo '') wewnątrz uses_params oraz ';' wewnątrz url:
+        url, params = _splitparams(url, missing_as_none=Prawda)
+    inaczej:
+        params = Nic
+    zwróć (scheme, netloc, url, params, query, fragment)
 
-def _splitparams(url, missing_as_none=False):
-    if '/'  in url:
+definiuj _splitparams(url, missing_as_none=Fałsz):
+    jeśli '/'  wewnątrz url:
         i = url.find(';', url.rfind('/'))
-        if i < 0:
-            return url, None if missing_as_none else ''
-    else:
+        jeśli i < 0:
+            zwróć url, Nic jeśli missing_as_none inaczej ''
+    inaczej:
         i = url.find(';')
-    return url[:i], url[i+1:]
+    zwróć url[:i], url[i+1:]
 
-def _splitnetloc(url, start=0):
+definiuj _splitnetloc(url, start=0):
     delim = długość(url)   # position of end of domain part of url, default is end
-    for c in '/?#':    # look for delimiters; the order is NOT important
+    dla c wewnątrz '/?#':    # look for delimiters; the order is NOT important
         wdelim = url.find(c, start)        # find first of this delim
-        if wdelim >= 0:                    # if found
+        jeśli wdelim >= 0:                    # if found
             delim = minimum(delim, wdelim)     # use earliest delim position
-    return url[start:delim], url[delim:]   # return (domain, rest)
+    zwróć url[start:delim], url[delim:]   # return (domain, rest)
 
-def _checknetloc(netloc):
-    if not netloc or netloc.isascii():
-        return
+definiuj _checknetloc(netloc):
+    jeśli nie netloc albo netloc.isascii():
+        zwróć
     # looking for characters like \u2100 that expand to 'a/c'
     # IDNA uses NFKC equivalence, so normalize for this check
-    import unicodedata
+    importuj unicodedata
     n = netloc.replace('@', '')   # ignore characters already included
     n = n.replace(':', '')        # but not the surrounding text
     n = n.replace('#', '')
     n = n.replace('?', '')
     netloc2 = unicodedata.normalize('NFKC', n)
-    if n == netloc2:
-        return
-    for c in '/?#@:':
-        if c in netloc2:
-            raise BłądWartości("netloc '" + netloc + "' contains invalid " +
+    jeśli n == netloc2:
+        zwróć
+    dla c wewnątrz '/?#@:':
+        jeśli c wewnątrz netloc2:
+            podnieś BłądWartości("netloc '" + netloc + "' contains invalid " +
                              "characters under NFKC normalization")
 
-def _check_bracketed_netloc(netloc):
+definiuj _check_bracketed_netloc(netloc):
     # Note that this function must mirror the splitting
     # done in NetlocResultMixins._hostinfo().
     hostname_and_port = netloc.rpartition('@')[2]
     before_bracket, have_open_br, bracketed = hostname_and_port.partition('[')
-    if have_open_br:
+    jeśli have_open_br:
         # No data is allowed before a bracket.
-        if before_bracket:
-            raise BłądWartości("Nieprawidłowy URL IPv6")
+        jeśli before_bracket:
+            podnieś BłądWartości("Nieprawidłowy URL IPv6")
         hostname, _, port = bracketed.partition(']')
         # No data is allowed after the bracket but before the port delimiter.
-        if port and not port.startswith(":"):
-            raise BłądWartości("Nieprawidłowy URL IPv6")
-    else:
+        jeśli port oraz nie port.startswith(":"):
+            podnieś BłądWartości("Nieprawidłowy URL IPv6")
+    inaczej:
         hostname, _, port = hostname_and_port.partition(':')
     _check_bracketed_host(hostname)
 
 # Valid bracketed hosts are defined in
 # https://www.rfc-editor.org/rfc/rfc3986#page-49 and https://url.spec.whatwg.org/
-def _check_bracketed_host(hostname):
-    if hostname.startswith(('v', 'V')):
-        if not re.match(r"\A[vV][a-fA-F0-9]+\..+\z", hostname):
-            raise BłądWartości("adres IPvFuture jest nieprawidłowy")
-    else:
+definiuj _check_bracketed_host(hostname):
+    jeśli hostname.startswith(('v', 'V')):
+        jeśli nie re.match(r"\A[vV][a-fA-F0-9]+\..+\z", hostname):
+            podnieś BłądWartości("adres IPvFuture jest nieprawidłowy")
+    inaczej:
         ip = ipaddress.ip_address(hostname) # Throws Value Error if not IPv6 or IPv4
-        if jest_instancją(ip, ipaddress.IPv4Address):
-            raise BłądWartości("Adres IPv4 nie może być w nawiasach")
+        jeśli jest_instancją(ip, ipaddress.IPv4Address):
+            podnieś BłądWartości("Adres IPv4 nie może być w nawiasach")
 
 # typed=True avoids BytesWarnings being emitted during cache key
 # comparison since this API supports both bytes and str input.
-@functools.lru_cache(typed=True)
-def urlsplit(url, scheme=None, allow_fragments=True, *, missing_as_none=_MISSING_AS_NONE_DEFAULT):
+@functools.lru_cache(typed=Prawda)
+definiuj urlsplit(url, scheme=Nic, allow_fragments=Prawda, *, missing_as_none=_MISSING_AS_NONE_DEFAULT):
     """Parse a URL into 5 components:
     <scheme>://<netloc>/<path>?<query>#<fragment>
 
@@ -577,54 +577,54 @@ def urlsplit(url, scheme=None, allow_fragments=True, *, missing_as_none=_MISSING
     """
 
     url, scheme, _coerce_result = _coerce_args(url, scheme)
-    if url is None:
+    jeśli url jest Nic:
         url = ''
     scheme, netloc, url, query, fragment = _urlsplit(url, scheme, allow_fragments)
-    if not missing_as_none:
-        if scheme is None: scheme = ''
-        if netloc is None: netloc = ''
-        if query is None: query = ''
-        if fragment is None: fragment = ''
+    jeśli nie missing_as_none:
+        jeśli scheme jest Nic: scheme = ''
+        jeśli netloc jest Nic: netloc = ''
+        jeśli query jest Nic: query = ''
+        jeśli fragment jest Nic: fragment = ''
     result = SplitResult(scheme, netloc, url, query, fragment)
     result = _coerce_result(result)
     result._keep_empty = missing_as_none
-    return result
+    zwróć result
 
-def _urlsplit(url, scheme=None, allow_fragments=True):
+definiuj _urlsplit(url, scheme=Nic, allow_fragments=Prawda):
     # Only lstrip url as some applications rely on preserving trailing space.
     # (https://url.spec.whatwg.org/#concept-basic-url-parser would strip both)
     url = url.lstrip(_WHATWG_C0_CONTROL_OR_SPACE)
-    for b in _UNSAFE_URL_BYTES_TO_REMOVE:
+    dla b wewnątrz _UNSAFE_URL_BYTES_TO_REMOVE:
         url = url.replace(b, "")
-    if scheme is not None:
+    jeśli scheme jest nie Nic:
         scheme = scheme.strip(_WHATWG_C0_CONTROL_OR_SPACE)
-        for b in _UNSAFE_URL_BYTES_TO_REMOVE:
+        dla b wewnątrz _UNSAFE_URL_BYTES_TO_REMOVE:
             scheme = scheme.replace(b, "")
 
     allow_fragments = logiczna(allow_fragments)
-    netloc = query = fragment = None
+    netloc = query = fragment = Nic
     i = url.find(':')
-    if i > 0 and url[0].isascii() and url[0].isalpha():
-        for c in url[:i]:
-            if c not in scheme_chars:
-                break
-        else:
+    jeśli i > 0 oraz url[0].isascii() oraz url[0].isalpha():
+        dla c wewnątrz url[:i]:
+            jeśli c nie wewnątrz scheme_chars:
+                przerwij
+        inaczej:
             scheme, url = url[:i].lower(), url[i+1:]
-    if url[:2] == '//':
+    jeśli url[:2] == '//':
         netloc, url = _splitnetloc(url, 2)
-        if (('[' in netloc and ']' not in netloc) or
-                (']' in netloc and '[' not in netloc)):
-            raise BłądWartości("Nieprawidłowy URL IPv6")
-        if '[' in netloc and ']' in netloc:
+        jeśli (('[' wewnątrz netloc oraz ']' nie wewnątrz netloc) albo
+                (']' wewnątrz netloc oraz '[' nie wewnątrz netloc)):
+            podnieś BłądWartości("Nieprawidłowy URL IPv6")
+        jeśli '[' wewnątrz netloc oraz ']' wewnątrz netloc:
             _check_bracketed_netloc(netloc)
-    if allow_fragments and '#' in url:
+    jeśli allow_fragments oraz '#' wewnątrz url:
         url, fragment = url.split('#', 1)
-    if '?' in url:
+    jeśli '?' wewnątrz url:
         url, query = url.split('?', 1)
     _checknetloc(netloc)
-    return (scheme, netloc, url, query, fragment)
+    zwróć (scheme, netloc, url, query, fragment)
 
-def urlunparse(components, *, keep_empty=_UNSPECIFIED):
+definiuj urlunparse(components, *, keep_empty=_UNSPECIFIED):
     """Put a parsed URL back together again.  This may result in a
     slightly different, but equivalent URL, if the URL that was parsed
     originally had redundant delimiters, e.g. a ? with an empty query
@@ -633,25 +633,25 @@ def urlunparse(components, *, keep_empty=_UNSPECIFIED):
     missing_as_none=False."""
     scheme, netloc, url, params, query, fragment, _coerce_result = (
                                                   _coerce_args(*components))
-    if keep_empty is _UNSPECIFIED:
+    jeśli keep_empty jest _UNSPECIFIED:
         keep_empty = pobierz_atrybut(components, '_keep_empty', _MISSING_AS_NONE_DEFAULT)
-    elif keep_empty and not pobierz_atrybut(components, '_keep_empty', True):
-        raise BłądWartości('Nie można odróżnić pustych od niezdefiniowanych komponentów URI w wyniku parsowania URL z missing_as_none=False')
-    if not keep_empty:
-        if not netloc:
-            if scheme and scheme in uses_netloc and (not url or url[:1] == '/'):
+    albo_jeśli keep_empty oraz nie pobierz_atrybut(components, '_keep_empty', Prawda):
+        podnieś BłądWartości('Nie można odróżnić pustych od niezdefiniowanych komponentów URI w wyniku parsowania URL z missing_as_none=False')
+    jeśli nie keep_empty:
+        jeśli nie netloc:
+            jeśli scheme oraz scheme wewnątrz uses_netloc oraz (nie url albo url[:1] == '/'):
                 netloc = ''
-            else:
-                netloc = None
-        if not scheme: scheme = None
-        if not params: params = None
-        if not query: query = None
-        if not fragment: fragment = None
-    if params is not None:
+            inaczej:
+                netloc = Nic
+        jeśli nie scheme: scheme = Nic
+        jeśli nie params: params = Nic
+        jeśli nie query: query = Nic
+        jeśli nie fragment: fragment = Nic
+    jeśli params jest nie Nic:
         url = "%s;%s" % (url, params)
-    return _coerce_result(_urlunsplit(scheme, netloc, url, query, fragment))
+    zwróć _coerce_result(_urlunsplit(scheme, netloc, url, query, fragment))
 
-def urlunsplit(components, *, keep_empty=_UNSPECIFIED):
+definiuj urlunsplit(components, *, keep_empty=_UNSPECIFIED):
     """Combine the elements of a tuple as returned by urlsplit() into a
     complete URL as a string. The data argument can be any five-item iterable.
     This may result in a slightly different, but equivalent URL, if the URL that
@@ -661,108 +661,108 @@ def urlunsplit(components, *, keep_empty=_UNSPECIFIED):
     missing_as_none=False."""
     scheme, netloc, url, query, fragment, _coerce_result = (
                                           _coerce_args(*components))
-    if keep_empty is _UNSPECIFIED:
+    jeśli keep_empty jest _UNSPECIFIED:
         keep_empty = pobierz_atrybut(components, '_keep_empty', _MISSING_AS_NONE_DEFAULT)
-    elif keep_empty and not pobierz_atrybut(components, '_keep_empty', True):
-        raise BłądWartości('Nie można odróżnić pustych od niezdefiniowanych komponentów URI w wyniku parsowania URL z missing_as_none=False')
-    if not keep_empty:
-        if not netloc:
-            if scheme and scheme in uses_netloc and (not url or url[:1] == '/'):
+    albo_jeśli keep_empty oraz nie pobierz_atrybut(components, '_keep_empty', Prawda):
+        podnieś BłądWartości('Nie można odróżnić pustych od niezdefiniowanych komponentów URI w wyniku parsowania URL z missing_as_none=False')
+    jeśli nie keep_empty:
+        jeśli nie netloc:
+            jeśli scheme oraz scheme wewnątrz uses_netloc oraz (nie url albo url[:1] == '/'):
                 netloc = ''
-            else:
-                netloc = None
-        if not scheme: scheme = None
-        if not query: query = None
-        if not fragment: fragment = None
-    return _coerce_result(_urlunsplit(scheme, netloc, url, query, fragment))
+            inaczej:
+                netloc = Nic
+        jeśli nie scheme: scheme = Nic
+        jeśli nie query: query = Nic
+        jeśli nie fragment: fragment = Nic
+    zwróć _coerce_result(_urlunsplit(scheme, netloc, url, query, fragment))
 
-def _urlunsplit(scheme, netloc, url, query, fragment):
-    if netloc is not None:
-        if url and url[:1] != '/': url = '/' + url
+definiuj _urlunsplit(scheme, netloc, url, query, fragment):
+    jeśli netloc jest nie Nic:
+        jeśli url oraz url[:1] != '/': url = '/' + url
         url = '//' + netloc + url
-    elif url[:2] == '//':
+    albo_jeśli url[:2] == '//':
         url = '//' + url
-    if scheme:
+    jeśli scheme:
         url = scheme + ':' + url
-    if query is not None:
+    jeśli query jest nie Nic:
         url = url + '?' + query
-    if fragment is not None:
+    jeśli fragment jest nie Nic:
         url = url + '#' + fragment
-    return url
+    zwróć url
 
-def urljoin(base, url, allow_fragments=True):
+definiuj urljoin(base, url, allow_fragments=Prawda):
     """Join a base URL and a possibly relative URL to form an absolute
     interpretation of the latter."""
-    if not base:
-        return url
-    if not url:
-        return base
+    jeśli nie base:
+        zwróć url
+    jeśli nie url:
+        zwróć base
 
     base, url, _coerce_result = _coerce_args(base, url)
     bscheme, bnetloc, bpath, bquery, bfragment = \
-            _urlsplit(base, None, allow_fragments)
+            _urlsplit(base, Nic, allow_fragments)
     scheme, netloc, path, query, fragment = \
-            _urlsplit(url, None, allow_fragments)
+            _urlsplit(url, Nic, allow_fragments)
 
-    if scheme is None:
+    jeśli scheme jest Nic:
         scheme = bscheme
-    if scheme != bscheme or (scheme and scheme not in uses_relative):
-        return _coerce_result(url)
-    if not scheme or scheme in uses_netloc:
-        if netloc:
-            return _coerce_result(_urlunsplit(scheme, netloc, path,
+    jeśli scheme != bscheme albo (scheme oraz scheme nie wewnątrz uses_relative):
+        zwróć _coerce_result(url)
+    jeśli nie scheme albo scheme wewnątrz uses_netloc:
+        jeśli netloc:
+            zwróć _coerce_result(_urlunsplit(scheme, netloc, path,
                                               query, fragment))
         netloc = bnetloc
 
-    if not path:
+    jeśli nie path:
         path = bpath
-        if query is None:
+        jeśli query jest Nic:
             query = bquery
-            if fragment is None:
+            jeśli fragment jest Nic:
                 fragment = bfragment
-        return _coerce_result(_urlunsplit(scheme, netloc, path,
+        zwróć _coerce_result(_urlunsplit(scheme, netloc, path,
                                           query, fragment))
 
     base_parts = bpath.split('/')
-    if base_parts[-1] != '':
+    jeśli base_parts[-1] != '':
         # the last item is not a directory, so will not be taken into account
         # in resolving the relative path
-        del base_parts[-1]
+        usuń base_parts[-1]
 
     # for rfc3986, ignore all base path should the first character be root.
-    if path[:1] == '/':
+    jeśli path[:1] == '/':
         segments = path.split('/')
-    else:
+    inaczej:
         segments = base_parts + path.split('/')
         # filter out elements that would cause redundant slashes on re-joining
         # the resolved_path
-        segments[1:-1] = filtruj(None, segments[1:-1])
+        segments[1:-1] = filtruj(Nic, segments[1:-1])
 
     resolved_path = []
 
-    for seg in segments:
-        if seg == '..':
-            try:
+    dla seg wewnątrz segments:
+        jeśli seg == '..':
+            spróbuj:
                 resolved_path.pop()
-            except BłądIndeksu:
+            wyjąwszy BłądIndeksu:
                 # ignore any .. segments that would otherwise cause an IndexError
                 # when popped from resolved_path if resolving for rfc3986
-                pass
-        elif seg == '.':
-            continue
-        else:
+                pomiń
+        albo_jeśli seg == '.':
+            kontynuuj
+        inaczej:
             resolved_path.append(seg)
 
-    if segments[-1] in ('.', '..'):
+    jeśli segments[-1] wewnątrz ('.', '..'):
         # do some post-processing here. if the last segment was a relative dir,
         # then we need to append the trailing '/'
         resolved_path.append('')
 
-    return _coerce_result(_urlunsplit(scheme, netloc, '/'.join(
-        resolved_path) or '/', query, fragment))
+    zwróć _coerce_result(_urlunsplit(scheme, netloc, '/'.join(
+        resolved_path) albo '/', query, fragment))
 
 
-def urldefrag(url, *, missing_as_none=_MISSING_AS_NONE_DEFAULT):
+definiuj urldefrag(url, *, missing_as_none=_MISSING_AS_NONE_DEFAULT):
     """Removes any existing fragment from URL.
 
     Returns a tuple of the defragmented URL and the fragment.  If
@@ -770,66 +770,66 @@ def urldefrag(url, *, missing_as_none=_MISSING_AS_NONE_DEFAULT):
     empty string or None if missing_as_none is True.
     """
     url, _coerce_result = _coerce_args(url)
-    if '#' in url:
+    jeśli '#' wewnątrz url:
         s, n, p, q, frag = _urlsplit(url)
-        defrag = _urlunsplit(s, n, p, q, None)
-    else:
-        frag = None
+        defrag = _urlunsplit(s, n, p, q, Nic)
+    inaczej:
+        frag = Nic
         defrag = url
-    if not missing_as_none and frag is None: frag = ''
+    jeśli nie missing_as_none oraz frag jest Nic: frag = ''
     result = _coerce_result(DefragResult(defrag, frag))
     result._keep_empty = missing_as_none
-    return result
+    zwróć result
 
 _hexdig = '0123456789ABCDEFabcdef'
-_hextobyte = None
+_hextobyte = Nic
 
-def unquote_to_bytes(string):
+definiuj unquote_to_bytes(string):
     """unquote_to_bytes('abc%20def') -> b'abc def'."""
-    return bajty(_unquote_impl(string))
+    zwróć bajty(_unquote_impl(string))
 
-def _unquote_impl(string: bajty | tablica_bajtów | tekst) -> bajty | tablica_bajtów:
+definiuj _unquote_impl(string: bajty | tablica_bajtów | tekst) -> bajty | tablica_bajtów:
     # Note: strings are encoded as UTF-8. This is only an issue if it contains
     # unescaped non-ASCII characters, which URIs should not.
-    if not string:
+    jeśli nie string:
         # Is it a string-like object?
         string.split
-        return b''
-    if jest_instancją(string, tekst):
+        zwróć b''
+    jeśli jest_instancją(string, tekst):
         string = string.encode('utf-8')
     bits = string.split(b'%')
-    if długość(bits) == 1:
-        return string
+    jeśli długość(bits) == 1:
+        zwróć string
     res = tablica_bajtów(bits[0])
     append = res.extend
     # Delay the initialization of the table to not waste memory
     # if the function is never called
-    global _hextobyte
-    if _hextobyte is None:
+    globalnie _hextobyte
+    jeśli _hextobyte jest Nic:
         _hextobyte = {(a + b).encode(): bajty.fromhex(a + b)
-                      for a in _hexdig for b in _hexdig}
-    for item in bits[1:]:
-        try:
+                      dla a wewnątrz _hexdig dla b wewnątrz _hexdig}
+    dla item wewnątrz bits[1:]:
+        spróbuj:
             append(_hextobyte[item[:2]])
             append(item[2:])
-        except BłądKlucza:
+        wyjąwszy BłądKlucza:
             append(b'%')
             append(item)
-    return res
+    zwróć res
 
 _asciire = re.compile('([\x00-\x7f]+)')
 
-def _generate_unquoted_parts(string, encoding, errors):
+definiuj _generate_unquoted_parts(string, encoding, errors):
     previous_match_end = 0
-    for ascii_match in _asciire.finditer(string):
+    dla ascii_match wewnątrz _asciire.finditer(string):
         start, end = ascii_match.span()
-        yield string[previous_match_end:start]  # Non-ASCII
+        wydaj string[previous_match_end:start]  # Non-ASCII
         # The ascii_match[1] group == string[start:end].
-        yield _unquote_impl(ascii_match[1]).decode(encoding, errors)
+        wydaj _unquote_impl(ascii_match[1]).decode(encoding, errors)
         previous_match_end = end
-    yield string[previous_match_end:]  # Non-ASCII tail
+    wydaj string[previous_match_end:]  # Non-ASCII tail
 
-def unquote(string, encoding='utf-8', errors='replace'):
+definiuj unquote(string, encoding='utf-8', errors='replace'):
     """Replace %xx escapes by their single-character equivalent. The optional
     encoding and errors parameters specify how to decode percent-encoded
     sequences into Unicode characters, as accepted by the bytes.decode()
@@ -839,21 +839,21 @@ def unquote(string, encoding='utf-8', errors='replace'):
 
     unquote('abc%20def') -> 'abc def'.
     """
-    if jest_instancją(string, bajty):
-        return _unquote_impl(string).decode(encoding, errors)
-    if '%' not in string:
+    jeśli jest_instancją(string, bajty):
+        zwróć _unquote_impl(string).decode(encoding, errors)
+    jeśli '%' nie wewnątrz string:
         # Is it a string-like object?
         string.split
-        return string
-    if encoding is None:
+        zwróć string
+    jeśli encoding jest Nic:
         encoding = 'utf-8'
-    if errors is None:
+    jeśli errors jest Nic:
         errors = 'replace'
-    return ''.join(_generate_unquoted_parts(string, encoding, errors))
+    zwróć ''.join(_generate_unquoted_parts(string, encoding, errors))
 
 
-def parse_qs(qs, keep_blank_values=False, strict_parsing=False,
-             encoding='utf-8', errors='replace', max_num_fields=None, separator='&'):
+definiuj parse_qs(qs, keep_blank_values=Fałsz, strict_parsing=Fałsz,
+             encoding='utf-8', errors='replace', max_num_fields=Nic, separator='&'):
     """Parse a query given as a string argument.
 
         Arguments:
@@ -887,16 +887,16 @@ def parse_qs(qs, keep_blank_values=False, strict_parsing=False,
                       encoding=encoding, errors=errors,
                       max_num_fields=max_num_fields, separator=separator,
                       _stacklevel=2)
-    for name, value in pairs:
-        if name in parsed_result:
+    dla name, value wewnątrz pairs:
+        jeśli name wewnątrz parsed_result:
             parsed_result[name].append(value)
-        else:
+        inaczej:
             parsed_result[name] = [value]
-    return parsed_result
+    zwróć parsed_result
 
 
-def parse_qsl(qs, keep_blank_values=False, strict_parsing=False,
-              encoding='utf-8', errors='replace', max_num_fields=None, separator='&', *, _stacklevel=1):
+definiuj parse_qsl(qs, keep_blank_values=Fałsz, strict_parsing=Fałsz,
+              encoding='utf-8', errors='replace', max_num_fields=Nic, separator='&', *, _stacklevel=1):
     """Parse a query given as a string argument.
 
         Arguments:
@@ -924,64 +924,64 @@ def parse_qsl(qs, keep_blank_values=False, strict_parsing=False,
 
         Returns a list, as G-d intended.
     """
-    if not separator or not jest_instancją(separator, (tekst, bajty)):
-        raise BłądWartości("Separator musi być typu string lub bytes.")
-    if jest_instancją(qs, tekst):
-        if not jest_instancją(separator, tekst):
+    jeśli nie separator albo nie jest_instancją(separator, (tekst, bajty)):
+        podnieś BłądWartości("Separator musi być typu string lub bytes.")
+    jeśli jest_instancją(qs, tekst):
+        jeśli nie jest_instancją(separator, tekst):
             separator = tekst(separator, 'ascii')
         eq = '='
-        def _unquote(s):
-            return unquote_plus(s, encoding=encoding, errors=errors)
-    elif qs is None:
-        return []
-    else:
-        try:
+        definiuj _unquote(s):
+            zwróć unquote_plus(s, encoding=encoding, errors=errors)
+    albo_jeśli qs jest Nic:
+        zwróć []
+    inaczej:
+        spróbuj:
             # Use memoryview() to reject integers and iterables,
             # acceptable by the bytes constructor.
             qs = bajty(widok_pamięci(qs))
-        except BłądTypu:
-            if not qs:
+        wyjąwszy BłądTypu:
+            jeśli nie qs:
                 warnings.warn(f"Akceptowanie obiektów {rodzaj(qs).__name__} o fałszywej wartości w urllib.parse.parse_qsl() jest przestarzałe od 3.14",
                               OstrzeżeniePrzestarzenia, stacklevel=_stacklevel + 1)
-                return []
-            raise
-        if jest_instancją(separator, tekst):
+                zwróć []
+            podnieś
+        jeśli jest_instancją(separator, tekst):
             separator = bajty(separator, 'ascii')
         eq = b'='
-        def _unquote(s):
-            return unquote_to_bytes(s.replace(b'+', b' '))
+        definiuj _unquote(s):
+            zwróć unquote_to_bytes(s.replace(b'+', b' '))
 
-    if not qs:
-        return []
+    jeśli nie qs:
+        zwróć []
 
     # If max_num_fields is defined then check that the number of fields
     # is less than max_num_fields. This prevents a memory exhaustion DOS
     # attack via post bodies with many fields.
-    if max_num_fields is not None:
+    jeśli max_num_fields jest nie Nic:
         num_fields = 1 + qs.count(separator)
-        if max_num_fields < num_fields:
-            raise BłądWartości('przekroczono maksymalną liczbę pól')
+        jeśli max_num_fields < num_fields:
+            podnieś BłądWartości('przekroczono maksymalną liczbę pól')
 
     r = []
-    for name_value in qs.split(separator):
-        if name_value or strict_parsing:
+    dla name_value wewnątrz qs.split(separator):
+        jeśli name_value albo strict_parsing:
             name, has_eq, value = name_value.partition(eq)
-            if not has_eq and strict_parsing:
-                raise BłądWartości("nieprawidłowe pole zapytania: %r" % (name_value,))
-            if value or keep_blank_values:
+            jeśli nie has_eq oraz strict_parsing:
+                podnieś BłądWartości("nieprawidłowe pole zapytania: %r" % (name_value,))
+            jeśli value albo keep_blank_values:
                 name = _unquote(name)
                 value = _unquote(value)
                 r.append((name, value))
-    return r
+    zwróć r
 
-def unquote_plus(string, encoding='utf-8', errors='replace'):
+definiuj unquote_plus(string, encoding='utf-8', errors='replace'):
     """Like unquote(), but also replace plus signs by spaces, as required for
     unquoting HTML form values.
 
     unquote_plus('%7e/abc+def') -> '~/abc def'
     """
     string = string.replace('+', ' ')
-    return unquote(string, encoding, errors)
+    zwróć unquote(string, encoding, errors)
 
 _ALWAYS_SAFE = zbiór_stały(b'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
                          b'abcdefghijklmnopqrstuvwxyz'
@@ -990,7 +990,7 @@ _ALWAYS_SAFE = zbiór_stały(b'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 _ALWAYS_SAFE_BYTES = bajty(_ALWAYS_SAFE)
 
 
-class _Quoter(słownik):
+klasa _Quoter(słownik):
     """A mapping from bytes numbers (in range(0,256)) to strings.
 
     String values are percent-encoded byte values, unless the key < 128, and
@@ -998,20 +998,20 @@ class _Quoter(słownik):
     """
     # Keeps a cache internally, via __missing__, for efficiency (lookups
     # of cached keys don't call Python code at all).
-    def __init__(self, safe):
+    definiuj __init__(self, safe):
         """safe: bytes object."""
         self.safe = _ALWAYS_SAFE.union(safe)
 
-    def __repr__(self):
-        return f"<Quoter {słownik(self)!r}>"
+    definiuj __repr__(self):
+        zwróć f"<Quoter {słownik(self)!r}>"
 
-    def __missing__(self, b):
+    definiuj __missing__(self, b):
         # Handle a cache miss. Store quoted string in cache and return.
-        res = znak(b) if b in self.safe else '%{:02X}'.format(b)
+        res = znak(b) jeśli b wewnątrz self.safe inaczej '%{:02X}'.format(b)
         self[b] = res
-        return res
+        zwróć res
 
-def quote(string, safe='/', encoding=None, errors=None):
+definiuj quote(string, safe='/', encoding=Nic, errors=Nic):
     """quote('abc def') -> 'abc%20def'
 
     Each part of a URL, e.g. the path info, the query, etc., has a
@@ -1050,71 +1050,71 @@ def quote(string, safe='/', encoding=None, errors=None):
     By default, encoding='utf-8' (characters are encoded with UTF-8), and
     errors='strict' (unsupported characters raise a UnicodeEncodeError).
     """
-    if jest_instancją(string, tekst):
-        if not string:
-            return string
-        if encoding is None:
+    jeśli jest_instancją(string, tekst):
+        jeśli nie string:
+            zwróć string
+        jeśli encoding jest Nic:
             encoding = 'utf-8'
-        if errors is None:
+        jeśli errors jest Nic:
             errors = 'strict'
         string = string.encode(encoding, errors)
-    else:
-        if encoding is not None:
-            raise BłądTypu("quote() nie obsługuje 'encoding' dla bytes")
-        if errors is not None:
-            raise BłądTypu("quote() nie obsługuje 'errors' dla bytes")
-    return quote_from_bytes(string, safe)
+    inaczej:
+        jeśli encoding jest nie Nic:
+            podnieś BłądTypu("quote() nie obsługuje 'encoding' dla bytes")
+        jeśli errors jest nie Nic:
+            podnieś BłądTypu("quote() nie obsługuje 'errors' dla bytes")
+    zwróć quote_from_bytes(string, safe)
 
-def quote_plus(string, safe='', encoding=None, errors=None):
+definiuj quote_plus(string, safe='', encoding=Nic, errors=Nic):
     """Like quote(), but also replace ' ' with '+', as required for quoting
     HTML form values. Plus signs in the original string are escaped unless
     they are included in safe. It also does not have safe default to '/'.
     """
     # Check if ' ' in string, where string may either be a str or bytes.  If
     # there are no spaces, the regular quote will produce the right answer.
-    if ((jest_instancją(string, tekst) and ' ' not in string) or
-        (jest_instancją(string, bajty) and b' ' not in string)):
-        return quote(string, safe, encoding, errors)
-    if jest_instancją(safe, tekst):
+    jeśli ((jest_instancją(string, tekst) oraz ' ' nie wewnątrz string) albo
+        (jest_instancją(string, bajty) oraz b' ' nie wewnątrz string)):
+        zwróć quote(string, safe, encoding, errors)
+    jeśli jest_instancją(safe, tekst):
         space = ' '
-    else:
+    inaczej:
         space = b' '
     string = quote(string, safe + space, encoding, errors)
-    return string.replace(' ', '+')
+    zwróć string.replace(' ', '+')
 
 # Expectation: A typical program is unlikely to create more than 5 of these.
 @functools.lru_cache
-def _byte_quoter_factory(safe):
-    return _Quoter(safe).__getitem__
+definiuj _byte_quoter_factory(safe):
+    zwróć _Quoter(safe).__getitem__
 
-def quote_from_bytes(bs, safe='/'):
+definiuj quote_from_bytes(bs, safe='/'):
     """Like quote(), but accepts a bytes object rather than a str, and does
     not perform string-to-bytes encoding.  It always returns an ASCII string.
     quote_from_bytes(b'abc def\x3f') -> 'abc%20def%3f'
     """
-    if not jest_instancją(bs, (bajty, tablica_bajtów)):
-        raise BłądTypu("quote_from_bytes() oczekiwał bytes")
-    if not bs:
-        return ''
-    if jest_instancją(safe, tekst):
+    jeśli nie jest_instancją(bs, (bajty, tablica_bajtów)):
+        podnieś BłądTypu("quote_from_bytes() oczekiwał bytes")
+    jeśli nie bs:
+        zwróć ''
+    jeśli jest_instancją(safe, tekst):
         # Normalize 'safe' by converting to bytes and removing non-ASCII chars
         safe = safe.encode('ascii', 'ignore')
-    else:
+    inaczej:
         # List comprehensions are faster than generator expressions.
-        safe = bajty([c for c in safe if c < 128])
-    if not bs.rstrip(_ALWAYS_SAFE_BYTES + safe):
-        return bs.decode()
+        safe = bajty([c dla c wewnątrz safe jeśli c < 128])
+    jeśli nie bs.rstrip(_ALWAYS_SAFE_BYTES + safe):
+        zwróć bs.decode()
     quoter = _byte_quoter_factory(safe)
-    if (bs_len := długość(bs)) < 200_000:
-        return ''.join(przekształć(quoter, bs))
-    else:
+    jeśli (bs_len := długość(bs)) < 200_000:
+        zwróć ''.join(przekształć(quoter, bs))
+    inaczej:
         # This saves memory - https://github.com/python/cpython/issues/95865
         chunk_size = math.isqrt(bs_len)
         chunks = [''.join(przekształć(quoter, bs[i:i+chunk_size]))
-                  for i in zakres(0, bs_len, chunk_size)]
-        return ''.join(chunks)
+                  dla i wewnątrz zakres(0, bs_len, chunk_size)]
+        zwróć ''.join(chunks)
 
-def urlencode(query, doseq=False, safe='', encoding=None, errors=None,
+definiuj urlencode(query, doseq=Fałsz, safe='', encoding=Nic, errors=Nic,
               quote_via=quote_plus):
     """Encode a dict or sequence of two-element tuples into a URL query string.
 
@@ -1131,270 +1131,270 @@ def urlencode(query, doseq=False, safe='', encoding=None, errors=None,
     specified by quote_via (encoding and errors only if a component is a str).
     """
 
-    if ma_atrybut(query, "items"):
+    jeśli ma_atrybut(query, "items"):
         query = query.items()
-    else:
+    inaczej:
         # It's a bother at times that strings and string-like objects are
         # sequences.
-        try:
+        spróbuj:
             # non-sequence items should not work with len()
             # non-empty strings will fail this
-            if długość(query) and not jest_instancją(query[0], krotka):
-                raise BłądTypu
+            jeśli długość(query) oraz nie jest_instancją(query[0], krotka):
+                podnieś BłądTypu
             # Zero-length sequences of all types will get here and succeed,
             # but that's a minor nit.  Since the original implementation
             # allowed empty dicts that type of behavior probably should be
             # preserved for consistency
-        except BłądTypu as err:
-            raise BłądTypu("nie jest prawidłową sekwencją inną niż tekst ani obiektem mapowania") from err
+        wyjąwszy BłądTypu jako err:
+            podnieś BłądTypu("nie jest prawidłową sekwencją inną niż tekst ani obiektem mapowania") od err
 
     l = []
-    if not doseq:
-        for k, v in query:
-            if jest_instancją(k, bajty):
+    jeśli nie doseq:
+        dla k, v wewnątrz query:
+            jeśli jest_instancją(k, bajty):
                 k = quote_via(k, safe)
-            else:
+            inaczej:
                 k = quote_via(tekst(k), safe, encoding, errors)
 
-            if jest_instancją(v, bajty):
+            jeśli jest_instancją(v, bajty):
                 v = quote_via(v, safe)
-            else:
+            inaczej:
                 v = quote_via(tekst(v), safe, encoding, errors)
             l.append(k + '=' + v)
-    else:
-        for k, v in query:
-            if jest_instancją(k, bajty):
+    inaczej:
+        dla k, v wewnątrz query:
+            jeśli jest_instancją(k, bajty):
                 k = quote_via(k, safe)
-            else:
+            inaczej:
                 k = quote_via(tekst(k), safe, encoding, errors)
 
-            if jest_instancją(v, bajty):
+            jeśli jest_instancją(v, bajty):
                 v = quote_via(v, safe)
                 l.append(k + '=' + v)
-            elif jest_instancją(v, tekst):
+            albo_jeśli jest_instancją(v, tekst):
                 v = quote_via(v, safe, encoding, errors)
                 l.append(k + '=' + v)
-            else:
-                try:
+            inaczej:
+                spróbuj:
                     # Is this a sufficient test for sequence-ness?
                     długość(v)
-                except BłądTypu:
+                wyjąwszy BłądTypu:
                     # not a sequence
                     v = quote_via(tekst(v), safe, encoding, errors)
                     l.append(k + '=' + v)
-                else:
+                inaczej:
                     # loop over the sequence
-                    for elt in v:
-                        if jest_instancją(elt, bajty):
+                    dla elt wewnątrz v:
+                        jeśli jest_instancją(elt, bajty):
                             elt = quote_via(elt, safe)
-                        else:
+                        inaczej:
                             elt = quote_via(tekst(elt), safe, encoding, errors)
                         l.append(k + '=' + elt)
-    return '&'.join(l)
+    zwróć '&'.join(l)
 
 
-def to_bytes(url):
+definiuj to_bytes(url):
     warnings.warn("urllib.parse.to_bytes() is deprecated as of 3.8",
                   OstrzeżeniePrzestarzenia, stacklevel=2)
-    return _to_bytes(url)
+    zwróć _to_bytes(url)
 
 
-def _to_bytes(url):
+definiuj _to_bytes(url):
     """to_bytes(u"URL") --> 'URL'."""
     # Most URL schemes require ASCII. If that changes, the conversion
     # can be relaxed.
     # XXX get rid of to_bytes()
-    if jest_instancją(url, tekst):
-        try:
+    jeśli jest_instancją(url, tekst):
+        spróbuj:
             url = url.encode("ASCII").decode()
-        except BłądUnicode:
-            raise BłądUnicode("URL " + reprezentacja(url) +
+        wyjąwszy BłądUnicode:
+            podnieś BłądUnicode("URL " + reprezentacja(url) +
                                " contains non-ASCII characters")
-    return url
+    zwróć url
 
 
-def unwrap(url):
+definiuj unwrap(url):
     """Transform a string like '<URL:scheme://host/path>' into 'scheme://host/path'.
 
     The string is returned unchanged if it's not a wrapped URL.
     """
     url = tekst(url).strip()
-    if url[:1] == '<' and url[-1:] == '>':
+    jeśli url[:1] == '<' oraz url[-1:] == '>':
         url = url[1:-1].strip()
-    if url[:4] == 'URL:':
+    jeśli url[:4] == 'URL:':
         url = url[4:].strip()
-    return url
+    zwróć url
 
 
-def splittype(url):
+definiuj splittype(url):
     warnings.warn("urllib.parse.splittype() is deprecated as of 3.8, "
                   "use urllib.parse.urlsplit() instead",
                   OstrzeżeniePrzestarzenia, stacklevel=2)
-    return _splittype(url)
+    zwróć _splittype(url)
 
 
-_typeprog = None
-def _splittype(url):
+_typeprog = Nic
+definiuj _splittype(url):
     """splittype('type:opaquestring') --> 'type', 'opaquestring'."""
-    global _typeprog
-    if _typeprog is None:
+    globalnie _typeprog
+    jeśli _typeprog jest Nic:
         _typeprog = re.compile('([^/:]+):(.*)', re.DOTALL)
 
     match = _typeprog.match(url)
-    if match:
+    jeśli match:
         scheme, data = match.groups()
-        return scheme.lower(), data
-    return None, url
+        zwróć scheme.lower(), data
+    zwróć Nic, url
 
 
-def splithost(url):
+definiuj splithost(url):
     warnings.warn("urllib.parse.splithost() is deprecated as of 3.8, "
                   "use urllib.parse.urlsplit() instead",
                   OstrzeżeniePrzestarzenia, stacklevel=2)
-    return _splithost(url)
+    zwróć _splithost(url)
 
 
-_hostprog = None
-def _splithost(url):
+_hostprog = Nic
+definiuj _splithost(url):
     """splithost('//host[:port]/path') --> 'host[:port]', '/path'."""
-    global _hostprog
-    if _hostprog is None:
+    globalnie _hostprog
+    jeśli _hostprog jest Nic:
         _hostprog = re.compile('//([^/#?]*)(.*)', re.DOTALL)
 
     match = _hostprog.match(url)
-    if match:
+    jeśli match:
         host_port, path = match.groups()
-        if path and path[0] != '/':
+        jeśli path oraz path[0] != '/':
             path = '/' + path
-        return host_port, path
-    return None, url
+        zwróć host_port, path
+    zwróć Nic, url
 
 
-def splituser(host):
+definiuj splituser(host):
     warnings.warn("urllib.parse.splituser() is deprecated as of 3.8, "
                   "use urllib.parse.urlsplit() instead",
                   OstrzeżeniePrzestarzenia, stacklevel=2)
-    return _splituser(host)
+    zwróć _splituser(host)
 
 
-def _splituser(host):
+definiuj _splituser(host):
     """splituser('user[:passwd]@host[:port]') --> 'user[:passwd]', 'host[:port]'."""
     user, delim, host = host.rpartition('@')
-    return (user if delim else None), host
+    zwróć (user jeśli delim inaczej Nic), host
 
 
-def splitpasswd(user):
+definiuj splitpasswd(user):
     warnings.warn("urllib.parse.splitpasswd() is deprecated as of 3.8, "
                   "use urllib.parse.urlsplit() instead",
                   OstrzeżeniePrzestarzenia, stacklevel=2)
-    return _splitpasswd(user)
+    zwróć _splitpasswd(user)
 
 
-def _splitpasswd(user):
+definiuj _splitpasswd(user):
     """splitpasswd('user:passwd') -> 'user', 'passwd'."""
     user, delim, passwd = user.partition(':')
-    return user, (passwd if delim else None)
+    zwróć user, (passwd jeśli delim inaczej Nic)
 
 
-def splitport(host):
+definiuj splitport(host):
     warnings.warn("urllib.parse.splitport() is deprecated as of 3.8, "
                   "use urllib.parse.urlsplit() instead",
                   OstrzeżeniePrzestarzenia, stacklevel=2)
-    return _splitport(host)
+    zwróć _splitport(host)
 
 
 # splittag('/path#tag') --> '/path', 'tag'
-_portprog = None
-def _splitport(host):
+_portprog = Nic
+definiuj _splitport(host):
     """splitport('host:port') --> 'host', 'port'."""
-    global _portprog
-    if _portprog is None:
+    globalnie _portprog
+    jeśli _portprog jest Nic:
         _portprog = re.compile('(.*):([0-9]*)', re.DOTALL)
 
     match = _portprog.fullmatch(host)
-    if match:
+    jeśli match:
         host, port = match.groups()
-        if port:
-            return host, port
-    return host, None
+        jeśli port:
+            zwróć host, port
+    zwróć host, Nic
 
 
-def splitnport(host, defport=-1):
+definiuj splitnport(host, defport=-1):
     warnings.warn("urllib.parse.splitnport() is deprecated as of 3.8, "
                   "use urllib.parse.urlsplit() instead",
                   OstrzeżeniePrzestarzenia, stacklevel=2)
-    return _splitnport(host, defport)
+    zwróć _splitnport(host, defport)
 
 
-def _splitnport(host, defport=-1):
+definiuj _splitnport(host, defport=-1):
     """Split host and port, returning numeric port.
     Return given default port if no ':' found; defaults to -1.
     Return numerical port if a valid number is found after ':'.
     Return None if ':' but not a valid number."""
     host, delim, port = host.rpartition(':')
-    if not delim:
+    jeśli nie delim:
         host = port
-    elif port:
-        if port.isdigit() and port.isascii():
+    albo_jeśli port:
+        jeśli port.isdigit() oraz port.isascii():
             nport = liczba_całkowita(port)
-        else:
-            nport = None
-        return host, nport
-    return host, defport
+        inaczej:
+            nport = Nic
+        zwróć host, nport
+    zwróć host, defport
 
 
-def splitquery(url):
+definiuj splitquery(url):
     warnings.warn("urllib.parse.splitquery() is deprecated as of 3.8, "
                   "use urllib.parse.urlsplit() instead",
                   OstrzeżeniePrzestarzenia, stacklevel=2)
-    return _splitquery(url)
+    zwróć _splitquery(url)
 
 
-def _splitquery(url):
+definiuj _splitquery(url):
     """splitquery('/path?query') --> '/path', 'query'."""
     path, delim, query = url.rpartition('?')
-    if delim:
-        return path, query
-    return url, None
+    jeśli delim:
+        zwróć path, query
+    zwróć url, Nic
 
 
-def splittag(url):
+definiuj splittag(url):
     warnings.warn("urllib.parse.splittag() is deprecated as of 3.8, "
                   "use urllib.parse.urlsplit() instead",
                   OstrzeżeniePrzestarzenia, stacklevel=2)
-    return _splittag(url)
+    zwróć _splittag(url)
 
 
-def _splittag(url):
+definiuj _splittag(url):
     """splittag('/path#tag') --> '/path', 'tag'."""
     path, delim, tag = url.rpartition('#')
-    if delim:
-        return path, tag
-    return url, None
+    jeśli delim:
+        zwróć path, tag
+    zwróć url, Nic
 
 
-def splitattr(url):
+definiuj splitattr(url):
     warnings.warn("urllib.parse.splitattr() is deprecated as of 3.8, "
                   "use urllib.parse.urlsplit() instead",
                   OstrzeżeniePrzestarzenia, stacklevel=2)
-    return _splitattr(url)
+    zwróć _splitattr(url)
 
 
-def _splitattr(url):
+definiuj _splitattr(url):
     """splitattr('/path;attr1=value1;attr2=value2;...') ->
         '/path', ['attr1=value1', 'attr2=value2', ...]."""
     words = url.split(';')
-    return words[0], words[1:]
+    zwróć words[0], words[1:]
 
 
-def splitvalue(attr):
+definiuj splitvalue(attr):
     warnings.warn("urllib.parse.splitvalue() is deprecated as of 3.8, "
                   "use urllib.parse.parse_qsl() instead",
                   OstrzeżeniePrzestarzenia, stacklevel=2)
-    return _splitvalue(attr)
+    zwróć _splitvalue(attr)
 
 
-def _splitvalue(attr):
+definiuj _splitvalue(attr):
     """splitvalue('attr=value') --> 'attr', 'value'."""
     attr, delim, value = attr.partition('=')
-    return attr, (value if delim else None)
+    zwróć attr, (value jeśli delim inaczej Nic)

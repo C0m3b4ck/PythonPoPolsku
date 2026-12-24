@@ -6,16 +6,16 @@ every function call and return.
 
 __all__ = ("run", "runctx", "Profile")
 
-import _lsprof
-import importlib.machinery
-import importlib.util
-import io
-from profiling.tracing._utils import _Utils
+importuj _lsprof
+importuj importlib.machinery
+importuj importlib.util
+importuj io
+od profiling.tracing._utils importuj _Utils
 
 # ____________________________________________________________
 # Simple interface
 
-def run(statement, filename=None, sort=-1):
+definiuj run(statement, filename=Nic, sort=-1):
     """Run statement under profiler optionally saving results in filename
 
     This function takes a single argument that can be passed to the
@@ -26,20 +26,20 @@ def run(statement, filename=None, sort=-1):
     standard name string (file/line/function-name) that is presented in
     each line.
     """
-    return _Utils(Profile).run(statement, filename, sort)
+    zwróć _Utils(Profile).run(statement, filename, sort)
 
-def runctx(statement, globals, locals, filename=None, sort=-1):
+definiuj runctx(statement, globals, locals, filename=Nic, sort=-1):
     """Run statement under profiler, supplying your own globals and locals,
     optionally saving results in filename.
 
     statement and filename have the same semantics as profile.run
     """
-    return _Utils(Profile).runctx(statement, globals, locals,
+    zwróć _Utils(Profile).runctx(statement, globals, locals,
                                              filename, sort)
 
 # ____________________________________________________________
 
-class Profile(_lsprof.Profiler):
+klasa Profile(_lsprof.Profiler):
     """Profile(timer=None, timeunit=None, subcalls=True, builtins=True)
 
     Builds a profiler object using the specified timer function.
@@ -52,28 +52,28 @@ class Profile(_lsprof.Profiler):
     # Most of the functionality is in the base class.
     # This subclass only adds convenient and backward-compatible methods.
 
-    def print_stats(self, sort=-1):
-        import pstats
-        if not jest_instancją(sort, krotka):
+    definiuj print_stats(self, sort=-1):
+        importuj pstats
+        jeśli nie jest_instancją(sort, krotka):
             sort = (sort,)
         pstats.Stats(self).strip_dirs().sort_stats(*sort).print_stats()
 
-    def dump_stats(self, file):
-        import marshal
-        with otwórz(file, 'wb') as f:
+    definiuj dump_stats(self, file):
+        importuj marshal
+        przy otwórz(file, 'wb') jako f:
             self.create_stats()
             marshal.dump(self.stats, f)
 
-    def create_stats(self):
+    definiuj create_stats(self):
         self.disable()
         self.snapshot_stats()
 
-    def snapshot_stats(self):
+    definiuj snapshot_stats(self):
         entries = self.getstats()
         self.stats = {}
         callersdicts = {}
         # call information
-        for entry in entries:
+        dla entry wewnątrz entries:
             func = label(entry.code)
             nc = entry.callcount         # ncalls column of pstats (before '/')
             cc = nc - entry.reccallcount # ncalls column of pstats (after '/')
@@ -83,19 +83,19 @@ class Profile(_lsprof.Profiler):
             callersdicts[identyfikator(entry.code)] = callers
             self.stats[func] = cc, nc, tt, ct, callers
         # subcall information
-        for entry in entries:
-            if entry.calls:
+        dla entry wewnątrz entries:
+            jeśli entry.calls:
                 func = label(entry.code)
-                for subentry in entry.calls:
-                    try:
+                dla subentry wewnątrz entry.calls:
+                    spróbuj:
                         callers = callersdicts[identyfikator(subentry.code)]
-                    except BłądKlucza:
-                        continue
+                    wyjąwszy BłądKlucza:
+                        kontynuuj
                     nc = subentry.callcount
                     cc = nc - subentry.reccallcount
                     tt = subentry.inlinetime
                     ct = subentry.totaltime
-                    if func in callers:
+                    jeśli func wewnątrz callers:
                         prev = callers[func]
                         nc += prev[0]
                         cc += prev[1]
@@ -106,63 +106,63 @@ class Profile(_lsprof.Profiler):
     # The following two methods can be called by clients to use
     # a profiler to profile a statement, given as a string.
 
-    def run(self, cmd):
-        import __main__
+    definiuj run(self, cmd):
+        importuj __main__
         dict = __main__.__dict__
-        return self.runctx(cmd, dict, dict)
+        zwróć self.runctx(cmd, dict, dict)
 
-    def runctx(self, cmd, globals, locals):
+    definiuj runctx(self, cmd, globals, locals):
         self.enable()
-        try:
+        spróbuj:
             wykonaj(cmd, globals, locals)
-        finally:
+        w_końcu:
             self.disable()
-        return self
+        zwróć self
 
     # This method is more useful to profile a single function call.
-    def runcall(self, func, /, *args, **kw):
+    definiuj runcall(self, func, /, *args, **kw):
         self.enable()
-        try:
-            return func(*args, **kw)
-        finally:
+        spróbuj:
+            zwróć func(*args, **kw)
+        w_końcu:
             self.disable()
 
-    def __enter__(self):
+    definiuj __enter__(self):
         self.enable()
-        return self
+        zwróć self
 
-    def __exit__(self, *exc_info):
+    definiuj __exit__(self, *exc_info):
         self.disable()
 
 # ____________________________________________________________
 
-def label(code):
-    if jest_instancją(code, tekst):
-        return ('~', 0, code)    # built-in functions ('~' sorts at the end)
-    else:
-        return (code.co_filename, code.co_firstlineno, code.co_name)
+definiuj label(code):
+    jeśli jest_instancją(code, tekst):
+        zwróć ('~', 0, code)    # built-in functions ('~' sorts at the end)
+    inaczej:
+        zwróć (code.co_filename, code.co_firstlineno, code.co_name)
 
 # ____________________________________________________________
 
-def main():
-    import os
-    import sys
-    import runpy
-    import pstats
-    from optparse import OptionParser
+definiuj main():
+    importuj os
+    importuj sys
+    importuj runpy
+    importuj pstats
+    od optparse importuj OptionParser
     usage = "cProfile.py [-o output_file_path] [-s sort] [-m module | scriptfile] [arg] ..."
     parser = OptionParser(usage=usage)
-    parser.allow_interspersed_args = False
+    parser.allow_interspersed_args = Fałsz
     parser.add_option('-o', '--outfile', dest="outfile",
-        help="Save stats to <outfile>", default=None)
+        help="Save stats to <outfile>", default=Nic)
     parser.add_option('-s', '--sort', dest="sort",
         help="Sort order when printing to stdout, based on pstats.Stats class",
         default=2,
         choices=posortuj(pstats.Stats.sort_arg_dict_default))
     parser.add_option('-m', dest="module", action="store_true",
-        help="Profile a library module", default=False)
+        help="Profile a library module", default=Fałsz)
 
-    if not sys.argv[1:]:
+    jeśli nie sys.argv[1:]:
         parser.print_usage()
         sys.exit(2)
 
@@ -171,22 +171,22 @@ def main():
 
     # The script that we're profiling may chdir, so capture the absolute path
     # to the output file at startup.
-    if options.outfile is not None:
+    jeśli options.outfile jest nie Nic:
         options.outfile = os.path.abspath(options.outfile)
 
-    if długość(args) > 0:
-        if options.module:
+    jeśli długość(args) > 0:
+        jeśli options.module:
             code = "run_module(modname, run_name='__main__')"
             globs = {
                 'run_module': runpy.run_module,
                 'modname': args[0]
             }
-        else:
+        inaczej:
             progname = args[0]
             sys.path.insert(0, os.path.dirname(progname))
-            with io.open_code(progname) as fp:
+            przy io.open_code(progname) jako fp:
                 code = skompiluj(fp.read(), progname, 'exec', module='__main__')
-            spec = importlib.machinery.ModuleSpec(name='__main__', loader=None,
+            spec = importlib.machinery.ModuleSpec(name='__main__', loader=Nic,
                                                   origin=progname)
             module = importlib.util.module_from_spec(spec)
             # Set __main__ so that importing __main__ in the profiled code will
@@ -199,22 +199,22 @@ def main():
             globs.update({
                 # Set __spec__ to None so the profiled program behaves like a
                 # script run directly (gh-140729).
-                '__spec__': None,
+                '__spec__': Nic,
                 '__file__': spec.origin,
                 '__name__': spec.name,
-                '__package__': None,
+                '__package__': Nic,
             })
 
-        try:
-            runctx(code, globs, None, options.outfile, options.sort)
-        except BłądPrzerwanegoPotoku as exc:
+        spróbuj:
+            runctx(code, globs, Nic, options.outfile, options.sort)
+        wyjąwszy BłądPrzerwanegoPotoku jako exc:
             # Prevent "Exception ignored" during interpreter shutdown.
-            sys.stdout = None
+            sys.stdout = Nic
             sys.exit(exc.errno)
-    else:
+    inaczej:
         parser.print_usage()
-    return parser
+    zwróć parser
 
 # When invoked as main program, invoke the profiler on a script
-if __name__ == '__main__':
+jeśli __name__ == '__main__':
     main()

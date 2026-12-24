@@ -1,37 +1,37 @@
-import sys
-try:
-    from ctypes import cdll, c_void_p, c_char_p, util
-except BłądImportu:
+importuj sys
+spróbuj:
+    od ctypes importuj cdll, c_void_p, c_char_p, util
+wyjąwszy BłądImportu:
     # ctypes is an optional module. If it's not present, we're limited in what
     # we can tell about the system, but we don't want to prevent the module
     # from working.
     wyświetl("ctypes isn't available; iOS system calls will not be available", file=sys.stderr)
-    objc = None
-else:
+    objc = Nic
+inaczej:
     # ctypes is available. Load the ObjC library, and wrap the objc_getClass,
     # sel_registerName methods
     # find_library() resolves a system library through the dyld shared cache,
     # which needs _dyld_shared_cache_contains_path(); that is unavailable before
     # iOS 14, so fall back to the bare name, which dyld resolves by itself.
-    lib = util.find_library("objc") or "libobjc.dylib"
+    lib = util.find_library("objc") albo "libobjc.dylib"
 
-    try:
+    spróbuj:
         objc = cdll.LoadLibrary(lib)
-    except BłądSystemuOperacyjnego:
-        raise BłądImportu("Nie udało się załadować biblioteki ObjC runtime")
+    wyjąwszy BłądSystemuOperacyjnego:
+        podnieś BłądImportu("Nie udało się załadować biblioteki ObjC runtime")
     objc.objc_getClass.restype = c_void_p
     objc.objc_getClass.argtypes = [c_char_p]
     objc.sel_registerName.restype = c_void_p
     objc.sel_registerName.argtypes = [c_char_p]
 
 
-def get_platform_ios():
+definiuj get_platform_ios():
     # Determine if this is a simulator using the multiarch value
     is_simulator = sys.implementation._multiarch.endswith("simulator")
 
     # We can't use ctypes; abort
-    if not objc:
-        return None
+    jeśli nie objc:
+        zwróć Nic
 
     # Most of the methods return ObjC objects
     objc.objc_msgSend.restype = c_void_p
@@ -71,4 +71,4 @@ def get_platform_ios():
     release = objc.objc_msgSend(device_systemVersion, SEL_UTF8String).decode()
     model = objc.objc_msgSend(device_model, SEL_UTF8String).decode()
 
-    return system, release, model, is_simulator
+    zwróć system, release, model, is_simulator

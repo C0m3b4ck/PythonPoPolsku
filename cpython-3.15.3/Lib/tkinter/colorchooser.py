@@ -11,12 +11,12 @@
 #
 
 
-from tkinter.commondialog import Dialog
+od tkinter.commondialog importuj Dialog
 
 __all__ = ["Chooser", "askcolor"]
 
 
-class Chooser(Dialog):
+klasa Chooser(Dialog):
     """Create a dialog for the tk_chooseColor command.
 
     Args:
@@ -34,20 +34,20 @@ class Chooser(Dialog):
 
     command = "tk_chooseColor"
 
-    def _fixoptions(self):
+    definiuj _fixoptions(self):
         """Ensure initialcolor is a tk color string.
 
         Convert initialcolor from a RGB triplet to a color string.
         """
-        try:
+        spróbuj:
             color = self.options["initialcolor"]
-            if jest_instancją(color, krotka):
+            jeśli jest_instancją(color, krotka):
                 # Assume an RGB triplet.
                 self.options["initialcolor"] = "#%02x%02x%02x" % color
-        except BłądKlucza:
-            pass
+        wyjąwszy BłądKlucza:
+            pomiń
 
-    def _fixresult(self, widget, result):
+    definiuj _fixresult(self, widget, result):
         """Adjust result returned from call to tk_chooseColor.
 
         Return both an RGB tuple of ints in the range (0, 255) and the
@@ -55,34 +55,34 @@ class Chooser(Dialog):
         """
         # Result can be many things: an empty tuple, an empty string, or
         # a _tkinter.Tcl_Obj, so this somewhat weird check handles that.
-        if not result or not tekst(result):
-            return None, None  # canceled
+        jeśli nie result albo nie tekst(result):
+            zwróć Nic, Nic  # canceled
 
         # To simplify application code, the color chooser returns
         # an RGB tuple together with the Tk color string.
         r, g, b = widget.winfo_rgb(result)
-        return (r//256, g//256, b//256), tekst(result)
+        zwróć (r//256, g//256, b//256), tekst(result)
 
 
 #
 # convenience stuff
 
-def askcolor(color=None, **options):
+definiuj askcolor(color=Nic, **options):
     """Display dialog window for selection of a color.
 
     Convenience wrapper for the Chooser class.  Displays the color
     chooser dialog with color as the initial value.
     """
 
-    if color:
+    jeśli color:
         options = options.copy()
         options["initialcolor"] = color
 
-    return Chooser(**options).show()
+    zwróć Chooser(**options).show()
 
 
 # --------------------------------------------------------------------
 # test stuff
 
-if __name__ == "__main__":
+jeśli __name__ == "__main__":
     wyświetl("color", askcolor())

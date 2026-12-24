@@ -6,15 +6,15 @@
 
 __all__ = ['MIMEAudio']
 
-from email import encoders
-from email.mime.nonmultipart import MIMENonMultipart
+od email importuj encoders
+od email.mime.nonmultipart importuj MIMENonMultipart
 
 
-class MIMEAudio(MIMENonMultipart):
+klasa MIMEAudio(MIMENonMultipart):
     """Class for generating audio/* MIME documents."""
 
-    def __init__(self, _audiodata, _subtype=None,
-                 _encoder=encoders.encode_base64, *, policy=None, **_params):
+    definiuj __init__(self, _audiodata, _subtype=Nic,
+                 _encoder=encoders.encode_base64, *, policy=Nic, **_params):
         """Create an audio/* type MIME document.
 
         _audiodata contains the bytes for the raw audio data.  If this data
@@ -35,10 +35,10 @@ class MIMEAudio(MIMENonMultipart):
         constructor, which turns them into parameters on the Content-Type
         header.
         """
-        if _subtype is None:
+        jeśli _subtype jest Nic:
             _subtype = _what(_audiodata)
-        if _subtype is None:
-            raise BłądTypu('Nie udało się znaleźć podtypu MIME audio')
+        jeśli _subtype jest Nic:
+            podnieś BłądTypu('Nie udało się znaleźć podtypu MIME audio')
         MIMENonMultipart.__init__(self, 'audio', _subtype, policy=policy,
                                   **_params)
         self.set_payload(_audiodata)
@@ -52,46 +52,46 @@ _rules = []
 #
 # There are others in sndhdr that don't have MIME types. :(
 # Additional ones to be added to sndhdr? midi, mp3, realaudio, wma??
-def _what(data):
+definiuj _what(data):
     # Try to identify a sound file type.
     #
     # sndhdr.what() had a pretty cruddy interface, unfortunately.  This is why
     # we re-do it here.  It would be easier to reverse engineer the Unix 'file'
     # command and use the standard 'magic' file, as shipped with a modern Unix.
-    for testfn in _rules:
-        if res := testfn(data):
-            return res
-    else:
-        return None
+    dla testfn wewnątrz _rules:
+        jeśli res := testfn(data):
+            zwróć res
+    inaczej:
+        zwróć Nic
 
 
-def rule(rulefunc):
+definiuj rule(rulefunc):
     _rules.append(rulefunc)
-    return rulefunc
+    zwróć rulefunc
 
 
 @rule
-def _aiff(h):
-    if not h.startswith(b'FORM'):
-        return None
-    if h[8:12] in {b'AIFC', b'AIFF'}:
-        return 'x-aiff'
-    else:
-        return None
+definiuj _aiff(h):
+    jeśli nie h.startswith(b'FORM'):
+        zwróć Nic
+    jeśli h[8:12] wewnątrz {b'AIFC', b'AIFF'}:
+        zwróć 'x-aiff'
+    inaczej:
+        zwróć Nic
 
 
 @rule
-def _au(h):
-    if h.startswith(b'.snd'):
-        return 'basic'
-    else:
-        return None
+definiuj _au(h):
+    jeśli h.startswith(b'.snd'):
+        zwróć 'basic'
+    inaczej:
+        zwróć Nic
 
 
 @rule
-def _wav(h):
+definiuj _wav(h):
     # 'RIFF' <len> 'WAVE' 'fmt ' <len>
-    if not h.startswith(b'RIFF') or h[8:12] != b'WAVE' or h[12:16] != b'fmt ':
-        return None
-    else:
-        return "x-wav"
+    jeśli nie h.startswith(b'RIFF') albo h[8:12] != b'WAVE' albo h[12:16] != b'fmt ':
+        zwróć Nic
+    inaczej:
+        zwróć "x-wav"

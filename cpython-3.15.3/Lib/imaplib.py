@@ -21,15 +21,15 @@ Public functions:       Internaldate2tuple
 # GET/SETANNOTATION contributed by Tomas Lindroos <skitta@abo.fi> June 2005.
 # IDLE contributed by Forest <forestix@nom.one> August 2024.
 
-import binascii, errno, random, re, socket, subprocess, sys, time, calendar
-from datetime import datetime, timezone, timedelta
-from io import DEFAULT_BUFFER_SIZE
+importuj binascii, errno, random, re, socket, subprocess, sys, time, calendar
+od datetime importuj datetime, timezone, timedelta
+od io importuj DEFAULT_BUFFER_SIZE
 
-try:
-    import ssl
-    HAVE_SSL = True
-except BłądImportu:
-    HAVE_SSL = False
+spróbuj:
+    importuj ssl
+    HAVE_SSL = Prawda
+wyjąwszy BłądImportu:
+    HAVE_SSL = Fałsz
 
 __all__ = ["IMAP4", "IMAP4_stream", "Internaldate2tuple",
            "Int2AP", "ParseFlags", "Time2Internaldate"]
@@ -137,13 +137,13 @@ _non_list_char = re.compile(br'[(){ \x00-\x1f\x7f-\xff\\"]')
 _quoted = re.compile(br'"(?:[^"\\]|\\.)*+"')
 
 
-def _paren_depth(data, depth=0):
+definiuj _paren_depth(data, depth=0):
     # Net parenthesis nesting of data, ignoring parentheses in quoted strings.
     data = _quoted.sub(b'', data)
-    return depth + data.count(b'(') - data.count(b')')
+    zwróć depth + data.count(b'(') - data.count(b')')
 
 
-class IMAP4:
+klasa IMAP4:
 
     r"""IMAP4 client class.
 
@@ -192,23 +192,23 @@ class IMAP4:
     most IMAP servers implement a sub-set of the commands available here.
     """
 
-    class error(Wyjątek): pass    # Logical errors - debug required
-    class abort(error): pass        # Service errors - close and retry
-    class readonly(abort): pass     # Mailbox status changed to READ-ONLY
-    class _responsetimeout(PrzekroczonoCzas): pass # No response during IDLE
+    klasa error(Wyjątek): pomiń    # Logical errors - debug required
+    klasa abort(error): pomiń        # Service errors - close and retry
+    klasa readonly(abort): pomiń     # Mailbox status changed to READ-ONLY
+    klasa _responsetimeout(PrzekroczonoCzas): pomiń # No response during IDLE
 
-    def __init__(self, host='', port=IMAP4_PORT, timeout=None):
+    definiuj __init__(self, host='', port=IMAP4_PORT, timeout=Nic):
         self.debug = Debug
         self.state = 'LOGOUT'
-        self.literal = None             # A literal argument to a command
+        self.literal = Nic             # A literal argument to a command
         self.tagged_commands = {}       # Tagged commands awaiting response
         self.untagged_responses = {}    # {typ: [data, ...], ...}
         self.continuation_response = '' # Last continuation response
         self._idle_responses = []       # Response queue for idle iteration
-        self._idle_capture = False      # Whether to queue responses for idle
-        self.is_readonly = False        # READ-ONLY desired state
+        self._idle_capture = Fałsz      # Whether to queue responses for idle
+        self.is_readonly = Fałsz        # READ-ONLY desired state
         self.tagnum = 0
-        self._tls_established = False
+        self._tls_established = Fałsz
         self._mode_ascii()
         self._readbuf = []
 
@@ -216,30 +216,30 @@ class IMAP4:
 
         self.open(host, port, timeout)
 
-        try:
+        spróbuj:
             self._connect()
-        except Wyjątek:
-            try:
+        wyjąwszy Wyjątek:
+            spróbuj:
                 self.shutdown()
-            except BłądSystemuOperacyjnego:
-                pass
-            raise
+            wyjąwszy BłądSystemuOperacyjnego:
+                pomiń
+            podnieś
 
-    def _mode_ascii(self):
-        self.utf8_enabled = False
+    definiuj _mode_ascii(self):
+        self.utf8_enabled = Fałsz
         self._encoding = 'ascii'
         self.Literal = re.compile(_Literal, re.ASCII)
         self.Untagged_status = re.compile(_Untagged_status, re.ASCII)
 
 
-    def _mode_utf8(self):
-        self.utf8_enabled = True
+    definiuj _mode_utf8(self):
+        self.utf8_enabled = Prawda
         self._encoding = 'utf-8'
         self.Literal = re.compile(_Literal)
         self.Untagged_status = re.compile(_Untagged_status)
 
 
-    def _connect(self):
+    definiuj _connect(self):
         # Create unique tag for this session,
         # and compile tagged response matcher.
 
@@ -251,76 +251,76 @@ class IMAP4:
         # Get server welcome message,
         # request and store CAPABILITY response.
 
-        if __debug__:
+        jeśli __debug__:
             self._cmd_log_len = 10
             self._cmd_log_idx = 0
             self._cmd_log = {}           # Last '_cmd_log_len' interactions
-            if self.debug >= 1:
+            jeśli self.debug >= 1:
                 self._mesg('new IMAP4 connection, tag=%s' % self.tagpre)
 
         self.welcome = self._get_response()
-        if 'PREAUTH' in self.untagged_responses:
+        jeśli 'PREAUTH' wewnątrz self.untagged_responses:
             self.state = 'AUTH'
-        elif 'OK' in self.untagged_responses:
+        albo_jeśli 'OK' wewnątrz self.untagged_responses:
             self.state = 'NONAUTH'
-        else:
+        inaczej:
             # A continuation ('+') greeting is returned as None; report its
             # raw line, still held by the last match (gh-108280).
-            greeting = (self.welcome or self.mo.string).decode(
+            greeting = (self.welcome albo self.mo.string).decode(
                 self._encoding, 'replace')
-            raise self.error('invalid greeting: ' + greeting)
+            podnieś self.error('invalid greeting: ' + greeting)
 
         # The greeting is not a response to a command.
-        self._refresh_capabilities(consume=True)
-        if __debug__:
-            if self.debug >= 3:
+        self._refresh_capabilities(consume=Prawda)
+        jeśli __debug__:
+            jeśli self.debug >= 3:
                 self._mesg('CAPABILITIES: %r' % (self.capabilities,))
 
-        for version in AllowedVersions:
-            if not version in self.capabilities:
-                continue
+        dla version wewnątrz AllowedVersions:
+            jeśli nie version wewnątrz self.capabilities:
+                kontynuuj
             self.PROTOCOL_VERSION = version
-            return
+            zwróć
 
-        raise self.error('serwer niezgodny z IMAP4')
+        podnieś self.error('serwer niezgodny z IMAP4')
 
 
-    def __getattr__(self, attr):
+    definiuj __getattr__(self, attr):
         #       Allow UPPERCASE variants of IMAP4 command methods.
-        if attr in Commands:
-            return pobierz_atrybut(self, attr.lower())
-        raise BłądAtrybutu("Nieznane polecenie IMAP4: '%s'" % attr)
+        jeśli attr wewnątrz Commands:
+            zwróć pobierz_atrybut(self, attr.lower())
+        podnieś BłądAtrybutu("Nieznane polecenie IMAP4: '%s'" % attr)
 
-    def __enter__(self):
-        return self
+    definiuj __enter__(self):
+        zwróć self
 
-    def __exit__(self, *args):
-        if self.state == "LOGOUT":
-            return
+    definiuj __exit__(self, *args):
+        jeśli self.state == "LOGOUT":
+            zwróć
 
-        try:
+        spróbuj:
             self.logout()
-        except BłądSystemuOperacyjnego:
-            pass
+        wyjąwszy BłądSystemuOperacyjnego:
+            pomiń
 
 
     #       Overridable methods
 
 
-    def _create_socket(self, timeout):
+    definiuj _create_socket(self, timeout):
         # Default value of IMAP4.host is '', but socket.getaddrinfo()
         # (which is used by socket.create_connection()) expects None
         # as a default value for host.
-        if timeout is not None and not timeout:
-            raise BłądWartości('Gniazdo nieblokujące (timeout=0) nie jest obsługiwane')
-        host = None if not self.host else self.host
+        jeśli timeout jest nie Nic oraz nie timeout:
+            podnieś BłądWartości('Gniazdo nieblokujące (timeout=0) nie jest obsługiwane')
+        host = Nic jeśli nie self.host inaczej self.host
         sys.audit("imaplib.open", self, self.host, self.port)
         address = (host, self.port)
-        if timeout is not None:
-            return socket.create_connection(address, timeout)
-        return socket.create_connection(address)
+        jeśli timeout jest nie Nic:
+            zwróć socket.create_connection(address, timeout)
+        zwróć socket.create_connection(address)
 
-    def open(self, host='', port=IMAP4_PORT, timeout=None):
+    definiuj open(self, host='', port=IMAP4_PORT, timeout=Nic):
         """Setup connection to remote server on "host:port"
             (default: localhost:standard IMAP4 port).
         This connection will be used by the routines:
@@ -335,14 +335,14 @@ class IMAP4:
         self._imaplib_file = self.sock.makefile('rb')
 
     @właściwość
-    def file(self):
-        import warnings
+    definiuj file(self):
+        importuj warnings
         warnings._deprecated("IMAP4.file", remove=(3, 19))
-        return self._imaplib_file
+        zwróć self._imaplib_file
 
     @file.setter
-    def file(self, value):
-        import warnings
+    definiuj file(self, value):
+        importuj warnings
         warnings._deprecated("IMAP4.file", remove=(3, 19))
         # Ideally, we would want to close the previous file,
         # but since we do not know how subclasses will use
@@ -350,15 +350,15 @@ class IMAP4:
         # the caller.
         self._imaplib_file = value
 
-    def _close_imaplib_file(self):
+    definiuj _close_imaplib_file(self):
         file = self._imaplib_file
-        if file is not None:
-            try:
+        jeśli file jest nie Nic:
+            spróbuj:
                 file.close()
-            except BłądSystemuOperacyjnego:
-                pass
+            wyjąwszy BłądSystemuOperacyjnego:
+                pomiń
 
-    def read(self, size):
+    definiuj read(self, size):
         """Read 'size' bytes from remote."""
         # We need buffered read() to continue working after socket timeouts,
         # since we use them during IDLE. Unfortunately, the standard library's
@@ -375,30 +375,30 @@ class IMAP4:
 
         parts = []
 
-        while size > 0:
+        dopóki size > 0:
 
-            if długość(parts) < długość(self._readbuf):
+            jeśli długość(parts) < długość(self._readbuf):
                 buf = self._readbuf[długość(parts)]
-            else:
-                try:
+            inaczej:
+                spróbuj:
                     buf = self.sock.recv(DEFAULT_BUFFER_SIZE)
-                except BłądPołączenia:
-                    break
-                if not buf:
-                    break
+                wyjąwszy BłądPołączenia:
+                    przerwij
+                jeśli nie buf:
+                    przerwij
                 self._readbuf.append(buf)
 
-            if długość(buf) >= size:
+            jeśli długość(buf) >= size:
                 parts.append(buf[:size])
                 self._readbuf = [buf[size:]] + self._readbuf[długość(parts):]
-                break
+                przerwij
             parts.append(buf)
             size -= długość(buf)
 
-        return b''.join(parts)
+        zwróć b''.join(parts)
 
 
-    def readline(self):
+    definiuj readline(self):
         """Read line from remote."""
         # The comment in read() explains why we implement our own readline().
 
@@ -406,69 +406,69 @@ class IMAP4:
         parts = []
         length = 0
 
-        while length < _MAXLINE:
+        dopóki length < _MAXLINE:
 
-            if długość(parts) < długość(self._readbuf):
+            jeśli długość(parts) < długość(self._readbuf):
                 buf = self._readbuf[długość(parts)]
-            else:
-                try:
+            inaczej:
+                spróbuj:
                     buf = self.sock.recv(DEFAULT_BUFFER_SIZE)
-                except BłądPołączenia:
-                    break
-                if not buf:
-                    break
+                wyjąwszy BłądPołączenia:
+                    przerwij
+                jeśli nie buf:
+                    przerwij
                 self._readbuf.append(buf)
 
             pos = buf.find(LF)
-            if pos != -1:
+            jeśli pos != -1:
                 pos += 1
                 parts.append(buf[:pos])
                 self._readbuf = [buf[pos:]] + self._readbuf[długość(parts):]
-                break
+                przerwij
             parts.append(buf)
             length += długość(buf)
 
         line = b''.join(parts)
-        if długość(line) > _MAXLINE:
-            raise self.error("otrzymano więcej niż %d bajtów" % _MAXLINE)
-        return line
+        jeśli długość(line) > _MAXLINE:
+            podnieś self.error("otrzymano więcej niż %d bajtów" % _MAXLINE)
+        zwróć line
 
 
-    def send(self, data):
+    definiuj send(self, data):
         """Send data to remote."""
         sys.audit("imaplib.send", self, data)
         self.sock.sendall(data)
 
 
-    def shutdown(self):
+    definiuj shutdown(self):
         """Close I/O established in "open"."""
         self._close_imaplib_file()
-        try:
+        spróbuj:
             self.sock.shutdown(socket.SHUT_RDWR)
-        except BłądSystemuOperacyjnego as exc:
+        wyjąwszy BłądSystemuOperacyjnego jako exc:
             # The server might already have closed the connection.
             # On Windows, this may result in WSAEINVAL (error 10022):
             # An invalid operation was attempted.
-            if (exc.errno != errno.ENOTCONN
-               and pobierz_atrybut(exc, 'winerror', 0) != 10022):
-                raise
-        finally:
+            jeśli (exc.errno != errno.ENOTCONN
+               oraz pobierz_atrybut(exc, 'winerror', 0) != 10022):
+                podnieś
+        w_końcu:
             self.sock.close()
 
 
-    def socket(self):
+    definiuj socket(self):
         """Return socket instance used to connect to IMAP4 server.
 
         socket = <instance>.socket()
         """
-        return self.sock
+        zwróć self.sock
 
 
 
     #       Utility methods
 
 
-    def recent(self):
+    definiuj recent(self):
         """Return most recent 'RECENT' responses if any exist,
         else prompt server for an update using the 'NOOP' command.
 
@@ -478,28 +478,28 @@ class IMAP4:
         else list of RECENT responses, most recent last.
         """
         name = 'RECENT'
-        typ, dat = self._untagged_response('OK', [None], name)
-        if dat[-1]:
-            return typ, dat
+        typ, dat = self._untagged_response('OK', [Nic], name)
+        jeśli dat[-1]:
+            zwróć typ, dat
         typ, dat = self.noop()  # Prod server for response
-        return self._untagged_response(typ, dat, name)
+        zwróć self._untagged_response(typ, dat, name)
 
 
-    def response(self, code):
+    definiuj response(self, code):
         """Return data for response 'code' if received, or None.
 
         Old value for response 'code' is cleared.
 
         (code, [data]) = <instance>.response(code)
         """
-        return self._untagged_response(code, [None], code.upper())
+        zwróć self._untagged_response(code, [Nic], code.upper())
 
 
 
     #       IMAP4 commands
 
 
-    def append(self, mailbox, flags, date_time, message):
+    definiuj append(self, mailbox, flags, date_time, message):
         """Append message to named mailbox.
 
         (typ, [data]) = <instance>.append(mailbox, flags, date_time, message)
@@ -507,22 +507,22 @@ class IMAP4:
                 All args except 'message' can be None.
         """
         name = 'APPEND'
-        if not mailbox:
+        jeśli nie mailbox:
             mailbox = 'INBOX'
-        if flags:
+        jeśli flags:
             flags = self._set_quote(flags)
-        else:
-            flags = None
-        if date_time:
+        inaczej:
+            flags = Nic
+        jeśli date_time:
             date_time = Time2Internaldate(date_time)
-        else:
-            date_time = None
+        inaczej:
+            date_time = Nic
         literal = MapCRLF.sub(CRLF, message)
         self.literal = literal
-        return self._simple_command(name, self._astring(mailbox), flags, date_time)
+        zwróć self._simple_command(name, self._astring(mailbox), flags, date_time)
 
 
-    def authenticate(self, mechanism, authobject):
+    definiuj authenticate(self, mechanism, authobject):
         """Authenticate command - requires response processing.
 
         'mechanism' specifies which authentication mechanism is to
@@ -545,31 +545,31 @@ class IMAP4:
         #    raise self.error("Server doesn't allow %s authentication." % mech)
         self.literal = _Authenticator(authobject).process
         typ, dat = self._simple_command('AUTHENTICATE', self._atom(mech))
-        if typ != 'OK':
-            raise self.error(dat[-1].decode('utf-8', 'replace'))
+        jeśli typ != 'OK':
+            podnieś self.error(dat[-1].decode('utf-8', 'replace'))
         self.state = 'AUTH'
         self._refresh_capabilities()
-        return typ, dat
+        zwróć typ, dat
 
 
-    def capability(self):
+    definiuj capability(self):
         """(typ, [data]) = <instance>.capability()
         Fetch capabilities list from server."""
 
         name = 'CAPABILITY'
         typ, dat = self._simple_command(name)
-        return self._untagged_response(typ, dat, name)
+        zwróć self._untagged_response(typ, dat, name)
 
 
-    def check(self):
+    definiuj check(self):
         """Checkpoint mailbox on server.
 
         (typ, [data]) = <instance>.check()
         """
-        return self._simple_command('CHECK')
+        zwróć self._simple_command('CHECK')
 
 
-    def close(self):
+    definiuj close(self):
         """Close currently selected mailbox.
 
         Deleted messages are removed from writable mailbox.
@@ -577,58 +577,58 @@ class IMAP4:
 
         (typ, [data]) = <instance>.close()
         """
-        try:
+        spróbuj:
             typ, dat = self._simple_command('CLOSE')
-        finally:
+        w_końcu:
             self.state = 'AUTH'
-        return typ, dat
+        zwróć typ, dat
 
 
-    def copy(self, message_set, new_mailbox):
+    definiuj copy(self, message_set, new_mailbox):
         """Copy 'message_set' messages onto end of 'new_mailbox'.
 
         (typ, [data]) = <instance>.copy(message_set, new_mailbox)
         """
-        return self._simple_command('COPY', self._sequence_set(message_set),
+        zwróć self._simple_command('COPY', self._sequence_set(message_set),
                                     self._astring(new_mailbox))
 
 
-    def create(self, mailbox):
+    definiuj create(self, mailbox):
         """Create new mailbox.
 
         (typ, [data]) = <instance>.create(mailbox)
         """
-        return self._simple_command('CREATE', self._astring(mailbox))
+        zwróć self._simple_command('CREATE', self._astring(mailbox))
 
 
-    def delete(self, mailbox):
+    definiuj delete(self, mailbox):
         """Delete old mailbox.
 
         (typ, [data]) = <instance>.delete(mailbox)
         """
-        return self._simple_command('DELETE', self._astring(mailbox))
+        zwróć self._simple_command('DELETE', self._astring(mailbox))
 
-    def deleteacl(self, mailbox, who):
+    definiuj deleteacl(self, mailbox, who):
         """Delete the ACLs (remove any rights) set for who on mailbox.
 
         (typ, [data]) = <instance>.deleteacl(mailbox, who)
         """
-        return self._simple_command('DELETEACL', self._astring(mailbox),
+        zwróć self._simple_command('DELETEACL', self._astring(mailbox),
                                     self._astring(who))
 
-    def enable(self, capability):
+    definiuj enable(self, capability):
         """Send an RFC5161 enable string to the server.
 
         (typ, [data]) = <instance>.enable(capability)
         """
-        if 'ENABLE' not in self.capabilities:
-            raise IMAP4.error("Serwer nie obsługuje ENABLE")
+        jeśli 'ENABLE' nie wewnątrz self.capabilities:
+            podnieś IMAP4.error("Serwer nie obsługuje ENABLE")
         typ, data = self._simple_command('ENABLE', capability)
-        if typ == 'OK' and 'UTF8=ACCEPT' in capability.upper():
+        jeśli typ == 'OK' oraz 'UTF8=ACCEPT' wewnątrz capability.upper():
             self._mode_utf8()
-        return typ, data
+        zwróć typ, data
 
-    def expunge(self):
+    definiuj expunge(self):
         """Permanently remove deleted items from selected mailbox.
 
         Generates 'EXPUNGE' response for each deleted message.
@@ -639,10 +639,10 @@ class IMAP4:
         """
         name = 'EXPUNGE'
         typ, dat = self._simple_command(name)
-        return self._untagged_response(typ, dat, name)
+        zwróć self._untagged_response(typ, dat, name)
 
 
-    def fetch(self, message_set, message_parts):
+    definiuj fetch(self, message_set, message_parts):
         """Fetch (parts of) messages.
 
         (typ, [data, ...]) = <instance>.fetch(message_set, message_parts)
@@ -655,28 +655,28 @@ class IMAP4:
         name = 'FETCH'
         typ, dat = self._simple_command(name, self._sequence_set(message_set),
                                         self._fetch_parts(message_parts))
-        return self._untagged_response(typ, dat, name)
+        zwróć self._untagged_response(typ, dat, name)
 
 
-    def getacl(self, mailbox):
+    definiuj getacl(self, mailbox):
         """Get the ACLs for a mailbox.
 
         (typ, [data]) = <instance>.getacl(mailbox)
         """
         typ, dat = self._simple_command('GETACL', self._astring(mailbox))
-        return self._untagged_response(typ, dat, 'ACL')
+        zwróć self._untagged_response(typ, dat, 'ACL')
 
 
-    def getannotation(self, mailbox, entry, attribute):
+    definiuj getannotation(self, mailbox, entry, attribute):
         """(typ, [data]) = <instance>.getannotation(mailbox, entry, attribute)
         Retrieve ANNOTATIONs."""
 
         typ, dat = self._simple_command('GETANNOTATION', self._astring(mailbox),
                                         entry, attribute)
-        return self._untagged_response(typ, dat, 'ANNOTATION')
+        zwróć self._untagged_response(typ, dat, 'ANNOTATION')
 
 
-    def getquota(self, root):
+    definiuj getquota(self, root):
         """Get the quota root's resource usage and limits.
 
         Part of the IMAP4 QUOTA extension defined in rfc2087.
@@ -684,10 +684,10 @@ class IMAP4:
         (typ, [data]) = <instance>.getquota(root)
         """
         typ, dat = self._simple_command('GETQUOTA', self._astring(root))
-        return self._untagged_response(typ, dat, 'QUOTA')
+        zwróć self._untagged_response(typ, dat, 'QUOTA')
 
 
-    def getquotaroot(self, mailbox):
+    definiuj getquotaroot(self, mailbox):
         """Get the list of quota roots for the named mailbox.
 
         (typ, [[QUOTAROOT responses...], [QUOTA responses]]) = <instance>.getquotaroot(mailbox)
@@ -695,10 +695,10 @@ class IMAP4:
         typ, dat = self._simple_command('GETQUOTAROOT', self._astring(mailbox))
         typ, quota = self._untagged_response(typ, dat, 'QUOTA')
         typ, quotaroot = self._untagged_response(typ, dat, 'QUOTAROOT')
-        return typ, [quotaroot, quota]
+        zwróć typ, [quotaroot, quota]
 
 
-    def idle(self, duration=None):
+    definiuj idle(self, duration=Nic):
         """Return an iterable IDLE context manager producing untagged responses.
         If the argument is not None, limit iteration to 'duration' seconds.
 
@@ -708,10 +708,10 @@ class IMAP4:
 
         Note: 'duration' requires a socket connection (not IMAP4_stream).
         """
-        return Idler(self, duration)
+        zwróć Idler(self, duration)
 
 
-    def list(self, directory='', pattern='*'):
+    definiuj list(self, directory='', pattern='*'):
         """List mailbox names in directory matching pattern.
 
         (typ, [data]) = <instance>.list(directory='', pattern='*')
@@ -721,10 +721,10 @@ class IMAP4:
         name = 'LIST'
         typ, dat = self._simple_command(name, self._astring(directory),
                                         self._list_mailbox(pattern))
-        return self._untagged_response(typ, dat, name)
+        zwróć self._untagged_response(typ, dat, name)
 
 
-    def login(self, user, password):
+    definiuj login(self, user, password):
         """Identify client using plaintext password.
 
         (typ, [data]) = <instance>.login(user, password)
@@ -733,39 +733,39 @@ class IMAP4:
         """
         typ, dat = self._simple_command('LOGIN', self._astring(user),
                                         self._quote(password))
-        if typ != 'OK':
-            raise self.error(dat[-1].decode('UTF-8', 'replace'))
+        jeśli typ != 'OK':
+            podnieś self.error(dat[-1].decode('UTF-8', 'replace'))
         self.state = 'AUTH'
         self._refresh_capabilities()
-        return typ, dat
+        zwróć typ, dat
 
 
-    def login_cram_md5(self, user, password):
+    definiuj login_cram_md5(self, user, password):
         """ Force use of CRAM-MD5 authentication.
 
         (typ, [data]) = <instance>.login_cram_md5(user, password)
         """
         self.user, self.password = user, password
-        return self.authenticate('CRAM-MD5', self._CRAM_MD5_AUTH)
+        zwróć self.authenticate('CRAM-MD5', self._CRAM_MD5_AUTH)
 
 
-    def _CRAM_MD5_AUTH(self, challenge):
+    definiuj _CRAM_MD5_AUTH(self, challenge):
         """ Authobject to use with CRAM-MD5 authentication. """
-        import hmac
+        importuj hmac
 
-        if jest_instancją(self.password, tekst):
+        jeśli jest_instancją(self.password, tekst):
             password = self.password.encode('utf-8')
-        else:
+        inaczej:
             password = self.password
 
-        try:
+        spróbuj:
             authcode = hmac.HMAC(password, challenge, 'md5')
-        except BłądWartości:  # HMAC-MD5 is not available
-            raise self.error("Uwierzytelnianie CRAM-MD5 nie jest obsługiwane")
-        return f"{self.user} {authcode.hexdigest()}"
+        wyjąwszy BłądWartości:  # HMAC-MD5 is not available
+            podnieś self.error("Uwierzytelnianie CRAM-MD5 nie jest obsługiwane")
+        zwróć f"{self.user} {authcode.hexdigest()}"
 
 
-    def logout(self):
+    definiuj logout(self):
         """Shutdown connection to server.
 
         (typ, [data]) = <instance>.logout()
@@ -775,10 +775,10 @@ class IMAP4:
         self.state = 'LOGOUT'
         typ, dat = self._simple_command('LOGOUT')
         self.shutdown()
-        return typ, dat
+        zwróć typ, dat
 
 
-    def lsub(self, directory='', pattern='*'):
+    definiuj lsub(self, directory='', pattern='*'):
         """List 'subscribed' mailbox names in directory matching pattern.
 
         (typ, [data, ...]) = <instance>.lsub(directory='', pattern='*')
@@ -788,38 +788,38 @@ class IMAP4:
         name = 'LSUB'
         typ, dat = self._simple_command(name, self._astring(directory),
                                         self._list_mailbox(pattern))
-        return self._untagged_response(typ, dat, name)
+        zwróć self._untagged_response(typ, dat, name)
 
-    def myrights(self, mailbox):
+    definiuj myrights(self, mailbox):
         """Show my ACLs for a mailbox (i.e. the rights that I have on mailbox).
 
         (typ, [data]) = <instance>.myrights(mailbox)
         """
         typ,dat = self._simple_command('MYRIGHTS', self._astring(mailbox))
-        return self._untagged_response(typ, dat, 'MYRIGHTS')
+        zwróć self._untagged_response(typ, dat, 'MYRIGHTS')
 
-    def namespace(self):
+    definiuj namespace(self):
         """ Returns IMAP namespaces ala rfc2342
 
         (typ, [data, ...]) = <instance>.namespace()
         """
         name = 'NAMESPACE'
         typ, dat = self._simple_command(name)
-        return self._untagged_response(typ, dat, name)
+        zwróć self._untagged_response(typ, dat, name)
 
 
-    def noop(self):
+    definiuj noop(self):
         """Send NOOP command.
 
         (typ, [data]) = <instance>.noop()
         """
-        if __debug__:
-            if self.debug >= 3:
+        jeśli __debug__:
+            jeśli self.debug >= 3:
                 self._dump_ur(self.untagged_responses)
-        return self._simple_command('NOOP')
+        zwróć self._simple_command('NOOP')
 
 
-    def partial(self, message_num, message_part, start, length):
+    definiuj partial(self, message_num, message_part, start, length):
         """Fetch truncated part of a message.
 
         (typ, [data, ...]) = <instance>.partial(message_num, message_part, start, length)
@@ -828,10 +828,10 @@ class IMAP4:
         """
         name = 'PARTIAL'
         typ, dat = self._simple_command(name, message_num, message_part, start, length)
-        return self._untagged_response(typ, dat, 'FETCH')
+        zwróć self._untagged_response(typ, dat, 'FETCH')
 
 
-    def proxyauth(self, user):
+    definiuj proxyauth(self, user):
         """Assume authentication as "user".
 
         Allows an authorised administrator to proxy into any user's
@@ -841,19 +841,19 @@ class IMAP4:
         """
 
         name = 'PROXYAUTH'
-        return self._simple_command(name, self._astring(user))
+        zwróć self._simple_command(name, self._astring(user))
 
 
-    def rename(self, oldmailbox, newmailbox):
+    definiuj rename(self, oldmailbox, newmailbox):
         """Rename old mailbox name to new.
 
         (typ, [data]) = <instance>.rename(oldmailbox, newmailbox)
         """
-        return self._simple_command('RENAME', self._astring(oldmailbox),
+        zwróć self._simple_command('RENAME', self._astring(oldmailbox),
                                     self._astring(newmailbox))
 
 
-    def search(self, charset, *criteria):
+    definiuj search(self, charset, *criteria):
         """Search mailbox for matching messages.
 
         (typ, [data]) = <instance>.search(charset, criterion, ...)
@@ -862,17 +862,17 @@ class IMAP4:
         If UTF8 is enabled, charset MUST be None.
         """
         name = 'SEARCH'
-        if charset is not None:
-            if self.utf8_enabled:
-                raise IMAP4.error("Kodowanie inne niż None nie jest prawidłowe w trybie UTF8")
+        jeśli charset jest nie Nic:
+            jeśli self.utf8_enabled:
+                podnieś IMAP4.error("Kodowanie inne niż None nie jest prawidłowe w trybie UTF8")
             typ, dat = self._simple_command(name,
                     'CHARSET', self._astring(charset), *criteria)
-        else:
+        inaczej:
             typ, dat = self._simple_command(name, *criteria)
-        return self._untagged_response(typ, dat, name)
+        zwróć self._untagged_response(typ, dat, name)
 
 
-    def select(self, mailbox='INBOX', readonly=False):
+    definiuj select(self, mailbox='INBOX', readonly=Fałsz):
         """Select a mailbox.
 
         Flush all untagged responses.
@@ -886,52 +886,52 @@ class IMAP4:
         """
         self.untagged_responses = {}    # Flush old responses.
         self.is_readonly = readonly
-        if readonly:
+        jeśli readonly:
             name = 'EXAMINE'
-        else:
+        inaczej:
             name = 'SELECT'
         typ, dat = self._simple_command(name, self._astring(mailbox))
-        if typ != 'OK':
+        jeśli typ != 'OK':
             self.state = 'AUTH'     # Might have been 'SELECTED'
-            return typ, dat
+            zwróć typ, dat
         self.state = 'SELECTED'
-        if 'READ-ONLY' in self.untagged_responses \
-                and not readonly:
-            if __debug__:
-                if self.debug >= 1:
+        jeśli 'READ-ONLY' wewnątrz self.untagged_responses \
+                oraz nie readonly:
+            jeśli __debug__:
+                jeśli self.debug >= 1:
                     self._dump_ur(self.untagged_responses)
-            raise self.readonly('%r nie jest zapisywalny' % (mailbox,))
-        return typ, self.untagged_responses.get('EXISTS', [None])
+            podnieś self.readonly('%r nie jest zapisywalny' % (mailbox,))
+        zwróć typ, self.untagged_responses.get('EXISTS', [Nic])
 
 
-    def setacl(self, mailbox, who, what):
+    definiuj setacl(self, mailbox, who, what):
         """Set a mailbox acl.
 
         (typ, [data]) = <instance>.setacl(mailbox, who, what)
         """
-        return self._simple_command('SETACL', self._astring(mailbox),
+        zwróć self._simple_command('SETACL', self._astring(mailbox),
                                     self._astring(who), self._astring(what))
 
 
-    def setannotation(self, mailbox, *args):
+    definiuj setannotation(self, mailbox, *args):
         """(typ, [data]) = <instance>.setannotation(mailbox[, entry, attribute]+)
         Set ANNOTATIONs."""
 
         typ, dat = self._simple_command('SETANNOTATION', self._astring(mailbox), *args)
-        return self._untagged_response(typ, dat, 'ANNOTATION')
+        zwróć self._untagged_response(typ, dat, 'ANNOTATION')
 
 
-    def setquota(self, root, limits):
+    definiuj setquota(self, root, limits):
         """Set the quota root's resource limits.
 
         (typ, [data]) = <instance>.setquota(root, limits)
         """
         typ, dat = self._simple_command('SETQUOTA', self._astring(root),
                                         self._set_quote(limits))
-        return self._untagged_response(typ, dat, 'QUOTA')
+        zwróć self._untagged_response(typ, dat, 'QUOTA')
 
 
-    def sort(self, sort_criteria, charset, *search_criteria):
+    definiuj sort(self, sort_criteria, charset, *search_criteria):
         """IMAP4rev1 extension SORT command.
 
         (typ, [data]) = <instance>.sort(sort_criteria, charset, search_criteria, ...)
@@ -940,27 +940,27 @@ class IMAP4:
         #if not name in self.capabilities:      # Let the server decide!
         #       raise self.error('unimplemented extension command: %s' % name)
         sort_criteria = self._set_quote(sort_criteria)
-        if charset is not None:
+        jeśli charset jest nie Nic:
             charset = self._astring(charset)
         typ, dat = self._simple_command(name, sort_criteria, charset, *search_criteria)
-        return self._untagged_response(typ, dat, name)
+        zwróć self._untagged_response(typ, dat, name)
 
 
-    def starttls(self, ssl_context=None):
+    definiuj starttls(self, ssl_context=Nic):
         name = 'STARTTLS'
-        if not HAVE_SSL:
-            raise self.error('Brak obsługi SSL')
-        if self._tls_established:
-            raise self.abort('Sesja TLS już nawiązana')
-        if name not in self.capabilities:
-            raise self.abort('TLS nie jest obsługiwany przez serwer')
+        jeśli nie HAVE_SSL:
+            podnieś self.error('Brak obsługi SSL')
+        jeśli self._tls_established:
+            podnieś self.abort('Sesja TLS już nawiązana')
+        jeśli name nie wewnątrz self.capabilities:
+            podnieś self.abort('TLS nie jest obsługiwany przez serwer')
         # Generate a default SSL context if none was passed.
-        if ssl_context is None:
+        jeśli ssl_context jest Nic:
             ssl_context = ssl._create_stdlib_context()
         typ, dat = self._simple_command(name)
-        if typ == 'OK':
-            if którakolwiek(self._readbuf):
-                raise self.abort('nieoczekiwane dane po odpowiedzi STARTTLS')
+        jeśli typ == 'OK':
+            jeśli którakolwiek(self._readbuf):
+                podnieś self.abort('nieoczekiwane dane po odpowiedzi STARTTLS')
             # Discard received state before TLS was established
             # since data could have been injected by a MITM.
             self._readbuf = []
@@ -969,14 +969,14 @@ class IMAP4:
             self.sock = ssl_context.wrap_socket(self.sock,
                                                 server_hostname=self.host)
             self._imaplib_file = self.sock.makefile('rb')
-            self._tls_established = True
+            self._tls_established = Prawda
             self._get_capabilities()
-        else:
-            raise self.error("Nie można nawiązać sesji TLS")
-        return self._untagged_response(typ, dat, name)
+        inaczej:
+            podnieś self.error("Nie można nawiązać sesji TLS")
+        zwróć self._untagged_response(typ, dat, name)
 
 
-    def status(self, mailbox, names):
+    definiuj status(self, mailbox, names):
         """Request named status conditions for mailbox.
 
         (typ, [data]) = <instance>.status(mailbox, names)
@@ -986,10 +986,10 @@ class IMAP4:
         #    raise self.error('%s unimplemented in IMAP4 (obtain IMAP4rev1 server, or re-code)' % name)
         typ, dat = self._simple_command(name, self._astring(mailbox),
                                         self._set_quote(names))
-        return self._untagged_response(typ, dat, name)
+        zwróć self._untagged_response(typ, dat, name)
 
 
-    def store(self, message_set, command, flags):
+    definiuj store(self, message_set, command, flags):
         """Alters flag dispositions for messages in mailbox.
 
         (typ, [data]) = <instance>.store(message_set, command, flags)
@@ -997,31 +997,31 @@ class IMAP4:
         flags = self._set_quote(flags)
         typ, dat = self._simple_command('STORE', self._sequence_set(message_set),
                                         command, flags)
-        return self._untagged_response(typ, dat, 'FETCH')
+        zwróć self._untagged_response(typ, dat, 'FETCH')
 
 
-    def subscribe(self, mailbox):
+    definiuj subscribe(self, mailbox):
         """Subscribe to new mailbox.
 
         (typ, [data]) = <instance>.subscribe(mailbox)
         """
-        return self._simple_command('SUBSCRIBE', self._astring(mailbox))
+        zwróć self._simple_command('SUBSCRIBE', self._astring(mailbox))
 
 
-    def thread(self, threading_algorithm, charset, *search_criteria):
+    definiuj thread(self, threading_algorithm, charset, *search_criteria):
         """IMAPrev1 extension THREAD command.
 
         (type, [data]) = <instance>.thread(threading_algorithm, charset, search_criteria, ...)
         """
         name = 'THREAD'
-        if charset is not None:
+        jeśli charset jest nie Nic:
             charset = self._astring(charset)
         typ, dat = self._simple_command(name, self._atom(threading_algorithm),
                                         charset, *search_criteria)
-        return self._untagged_response(typ, dat, name)
+        zwróć self._untagged_response(typ, dat, name)
 
 
-    def uid(self, command, *args):
+    definiuj uid(self, command, *args):
         """Execute "command arg ..." with messages identified by UID,
                 rather than message number.
 
@@ -1030,54 +1030,54 @@ class IMAP4:
         Returns response appropriate to 'command'.
         """
         command = command.upper()
-        if not command in Commands:
-            raise self.error("Nieznane polecenie IMAP4 UID: %r" % (command,))
-        if self.state not in Commands[command]:
-            raise self.error("polecenie %s niedozwolone w stanie %s, dozwolone tylko w stanach %s" %
+        jeśli nie command wewnątrz Commands:
+            podnieś self.error("Nieznane polecenie IMAP4 UID: %r" % (command,))
+        jeśli self.state nie wewnątrz Commands[command]:
+            podnieś self.error("polecenie %s niedozwolone w stanie %s, dozwolone tylko w stanach %s" %
                              (command, self.state,
                               ', '.join(Commands[command])))
         name = 'UID'
-        if command == 'COPY':
+        jeśli command == 'COPY':
             message_set, new_mailbox = args
             args = (self._sequence_set(message_set),
                     self._astring(new_mailbox))
-        elif command == 'FETCH':
+        albo_jeśli command == 'FETCH':
             message_set, message_parts = args
             args = (self._sequence_set(message_set),
                     self._fetch_parts(message_parts))
-        elif command == 'STORE':
+        albo_jeśli command == 'STORE':
             message_set, op, flags = args
             args = (self._sequence_set(message_set), op,
                     self._set_quote(flags))
-        elif command == 'SORT':
+        albo_jeśli command == 'SORT':
             sort_criteria, charset, *search_criteria = args
-            if charset is not None:
+            jeśli charset jest nie Nic:
                 charset = self._astring(charset)
             args = (self._set_quote(sort_criteria), charset,
                     *search_criteria)
-        elif command == 'THREAD':
+        albo_jeśli command == 'THREAD':
             threading_algorithm, charset, *search_criteria = args
-            if charset is not None:
+            jeśli charset jest nie Nic:
                 charset = self._astring(charset)
             args = (self._atom(threading_algorithm), charset,
                     *search_criteria)
         typ, dat = self._simple_command(name, self._atom(command), *args)
-        if command in ('SEARCH', 'SORT', 'THREAD'):
+        jeśli command wewnątrz ('SEARCH', 'SORT', 'THREAD'):
             name = command
-        else:
+        inaczej:
             name = 'FETCH'
-        return self._untagged_response(typ, dat, name)
+        zwróć self._untagged_response(typ, dat, name)
 
 
-    def unsubscribe(self, mailbox):
+    definiuj unsubscribe(self, mailbox):
         """Unsubscribe from old mailbox.
 
         (typ, [data]) = <instance>.unsubscribe(mailbox)
         """
-        return self._simple_command('UNSUBSCRIBE', self._astring(mailbox))
+        zwróć self._simple_command('UNSUBSCRIBE', self._astring(mailbox))
 
 
-    def unselect(self):
+    definiuj unselect(self):
         """Free server's resources associated with the selected mailbox
         and returns the server to the authenticated state.
         This command performs the same actions as CLOSE, except
@@ -1086,14 +1086,14 @@ class IMAP4:
 
         (typ, [data]) = <instance>.unselect()
         """
-        try:
+        spróbuj:
             typ, data = self._simple_command('UNSELECT')
-        finally:
+        w_końcu:
             self.state = 'AUTH'
-        return typ, data
+        zwróć typ, data
 
 
-    def xatom(self, name, *args):
+    definiuj xatom(self, name, *args):
         """Allow simple extension commands
                 notified by server in CAPABILITY response.
 
@@ -1106,176 +1106,176 @@ class IMAP4:
         name = name.upper()
         #if not name in self.capabilities:      # Let the server decide!
         #    raise self.error('unknown extension command: %s' % name)
-        if not name in Commands:
+        jeśli nie name wewnątrz Commands:
             Commands[name] = (self.state,)
-        return self._simple_command(name, *args)
+        zwróć self._simple_command(name, *args)
 
 
 
     #       Private methods
 
 
-    def _append_untagged(self, typ, dat):
-        if dat is None:
+    definiuj _append_untagged(self, typ, dat):
+        jeśli dat jest Nic:
             dat = b''
 
         # During idle, queue untagged responses for delivery via iteration
-        if self._idle_capture:
+        jeśli self._idle_capture:
             # Responses containing literal strings are passed to us one data
             # fragment at a time, while others arrive in a single call.
-            if (not self._idle_responses or
+            jeśli (nie self._idle_responses albo
                 jest_instancją(self._idle_responses[-1][1][-1], bajty)):
                 # We are not continuing a fragmented response; start a new one
                 self._idle_responses.append((typ, [dat]))
-            else:
+            inaczej:
                 # We are continuing a fragmented response; append the fragment
                 response = self._idle_responses[-1]
-                assert response[0] == typ
+                zapewnij response[0] == typ
                 response[1].append(dat)
-            if __debug__ and self.debug >= 5:
+            jeśli __debug__ oraz self.debug >= 5:
                 self._mesg(f'idle: queue untagged {typ} {dat!r}')
-            return
+            zwróć
 
         ur = self.untagged_responses
-        if __debug__:
-            if self.debug >= 5:
+        jeśli __debug__:
+            jeśli self.debug >= 5:
                 self._mesg('untagged_responses[%s] %s += ["%r"]' %
                         (typ, długość(ur.get(typ,'')), dat))
-        if typ in ur:
+        jeśli typ wewnątrz ur:
             ur[typ].append(dat)
-        else:
+        inaczej:
             ur[typ] = [dat]
 
 
-    def _check_bye(self):
+    definiuj _check_bye(self):
         bye = self.untagged_responses.get('BYE')
-        if bye:
-            raise self.abort(bye[-1].decode(self._encoding, 'replace'))
+        jeśli bye:
+            podnieś self.abort(bye[-1].decode(self._encoding, 'replace'))
 
 
-    def _command(self, name, *args):
+    definiuj _command(self, name, *args):
 
-        if self.state not in Commands[name]:
-            self.literal = None
-            raise self.error("polecenie %s niedozwolone w stanie %s, dozwolone tylko w stanach %s" %
+        jeśli self.state nie wewnątrz Commands[name]:
+            self.literal = Nic
+            podnieś self.error("polecenie %s niedozwolone w stanie %s, dozwolone tylko w stanach %s" %
                              (name, self.state,
                               ', '.join(Commands[name])))
 
-        for typ in ('OK', 'NO', 'BAD'):
-            if typ in self.untagged_responses:
-                del self.untagged_responses[typ]
+        dla typ wewnątrz ('OK', 'NO', 'BAD'):
+            jeśli typ wewnątrz self.untagged_responses:
+                usuń self.untagged_responses[typ]
 
-        if 'READ-ONLY' in self.untagged_responses \
-        and not self.is_readonly:
-            raise self.readonly('stan skrzynki zmieniony na READ-ONLY')
+        jeśli 'READ-ONLY' wewnątrz self.untagged_responses \
+        oraz nie self.is_readonly:
+            podnieś self.readonly('stan skrzynki zmieniony na READ-ONLY')
 
         tag = self._new_tag()
         name = bajty(name, self._encoding)
         data = tag + b' ' + name
-        for arg in args:
-            if arg is None: continue
-            if jest_instancją(arg, tekst):
+        dla arg wewnątrz args:
+            jeśli arg jest Nic: kontynuuj
+            jeśli jest_instancją(arg, tekst):
                 arg = bajty(arg, self._encoding)
-            if _control_chars.search(arg):
-                raise BłądWartości("NUL, CR i LF niedozwolone w komendach")
+            jeśli _control_chars.search(arg):
+                podnieś BłądWartości("NUL, CR i LF niedozwolone w komendach")
             data = data + b' ' + arg
 
         literal = self.literal
-        if literal is not None:
-            self.literal = None
-            if rodzaj(literal) is rodzaj(self._command):
+        jeśli literal jest nie Nic:
+            self.literal = Nic
+            jeśli rodzaj(literal) jest rodzaj(self._command):
                 literator = literal
-            else:
-                literator = None
-                if self.utf8_enabled:
+            inaczej:
+                literator = Nic
+                jeśli self.utf8_enabled:
                     data = data + bajty(' UTF8 (~{%s}' % długość(literal), self._encoding)
                     literal = literal + b')'
-                else:
+                inaczej:
                     data = data + bajty(' {%s}' % długość(literal), self._encoding)
 
-        if __debug__:
-            if self.debug >= 4:
+        jeśli __debug__:
+            jeśli self.debug >= 4:
                 self._mesg('> %r' % data)
-            else:
+            inaczej:
                 self._log('> %r' % data)
 
-        try:
+        spróbuj:
             self.send(data + CRLF)
-        except BłądSystemuOperacyjnego as val:
-            raise self.abort('błąd gniazda: %s' % val)
+        wyjąwszy BłądSystemuOperacyjnego jako val:
+            podnieś self.abort('błąd gniazda: %s' % val)
 
-        if literal is None:
-            return tag
+        jeśli literal jest Nic:
+            zwróć tag
 
-        while 1:
+        dopóki 1:
             # Wait for continuation response
 
-            while self._get_response():
-                if self.tagged_commands[tag]:   # BAD/NO?
-                    return tag
+            dopóki self._get_response():
+                jeśli self.tagged_commands[tag]:   # BAD/NO?
+                    zwróć tag
 
             # Send literal
 
-            if literator:
+            jeśli literator:
                 literal = literator(self.continuation_response)
 
-            if __debug__:
-                if self.debug >= 4:
+            jeśli __debug__:
+                jeśli self.debug >= 4:
                     self._mesg('write literal size %s' % długość(literal))
 
-            try:
+            spróbuj:
                 self.send(literal)
                 self.send(CRLF)
-            except BłądSystemuOperacyjnego as val:
-                raise self.abort('błąd gniazda: %s' % val)
+            wyjąwszy BłądSystemuOperacyjnego jako val:
+                podnieś self.abort('błąd gniazda: %s' % val)
 
-            if not literator:
-                break
+            jeśli nie literator:
+                przerwij
 
-        return tag
+        zwróć tag
 
 
-    def _command_complete(self, name, tag):
+    definiuj _command_complete(self, name, tag):
         logout = (name == 'LOGOUT')
         # BYE is expected after LOGOUT
-        if not logout:
+        jeśli nie logout:
             self._check_bye()
-        try:
+        spróbuj:
             typ, data = self._get_tagged_response(tag, expect_bye=logout)
-        except self.abort as val:
-            raise self.abort('polecenie: %s => %s' % (name, val))
-        except self.error as val:
-            raise self.error('polecenie: %s => %s' % (name, val))
-        if not logout:
+        wyjąwszy self.abort jako val:
+            podnieś self.abort('polecenie: %s => %s' % (name, val))
+        wyjąwszy self.error jako val:
+            podnieś self.error('polecenie: %s => %s' % (name, val))
+        jeśli nie logout:
             self._check_bye()
-        if typ == 'BAD':
-            raise self.error('błąd polecenia %s: %s %s' % (name, typ, data))
-        return typ, data
+        jeśli typ == 'BAD':
+            podnieś self.error('błąd polecenia %s: %s %s' % (name, typ, data))
+        zwróć typ, data
 
 
-    def _get_capabilities(self):
+    definiuj _get_capabilities(self):
         typ, dat = self.capability()
-        if dat == [None]:
-            raise self.error('brak odpowiedzi CAPABILITY od serwera')
+        jeśli dat == [Nic]:
+            podnieś self.error('brak odpowiedzi CAPABILITY od serwera')
         dat = tekst(dat[-1], self._encoding)
         dat = dat.upper()
         self.capabilities = krotka(dat.split())
 
 
-    def _refresh_capabilities(self, consume=False):
+    definiuj _refresh_capabilities(self, consume=Fałsz):
         # Use a CAPABILITY response sent by the server, or ask for it.
         # Unless it is consumed, the response can still be read with
         # response('CAPABILITY').
-        if 'CAPABILITY' in self.untagged_responses:
+        jeśli 'CAPABILITY' wewnątrz self.untagged_responses:
             dat = self.untagged_responses['CAPABILITY'][-1]
-            if consume:
-                del self.untagged_responses['CAPABILITY']
+            jeśli consume:
+                usuń self.untagged_responses['CAPABILITY']
             self.capabilities = krotka(tekst(dat, self._encoding).upper().split())
-        else:
+        inaczej:
             self._get_capabilities()
 
 
-    def _get_response(self, start_timeout=False):
+    definiuj _get_response(self, start_timeout=Fałsz):
 
         # Read response and store.
         #
@@ -1286,69 +1286,69 @@ class IMAP4:
         # timeout while waiting for the start of a response, raising
         # _responsetimeout if one doesn't arrive. (Used by Idler.)
 
-        if start_timeout is not False and self.sock:
-            assert start_timeout is None or start_timeout > 0
+        jeśli start_timeout jest nie Fałsz oraz self.sock:
+            zapewnij start_timeout jest Nic albo start_timeout > 0
             saved_timeout = self.sock.gettimeout()
             self.sock.settimeout(start_timeout)
-            try:
+            spróbuj:
                 resp = self._get_line()
-            except PrzekroczonoCzas as err:
-                raise self._responsetimeout from err
-            finally:
+            wyjąwszy PrzekroczonoCzas jako err:
+                podnieś self._responsetimeout od err
+            w_końcu:
                 self.sock.settimeout(saved_timeout)
-        else:
+        inaczej:
             resp = self._get_line()
 
         # Skip spurious blank lines between responses (some servers send one
         # after a literal that ends a response).
-        while resp == b'':
+        dopóki resp == b'':
             resp = self._get_line()
 
         # Command completion response?
 
-        if self._match(self.tagre, resp):
+        jeśli self._match(self.tagre, resp):
             tag = self.mo.group('tag')
-            if not tag in self.tagged_commands:
-                raise self.abort('nieoczekiwana odpowiedź z tagiem: %r' % resp)
+            jeśli nie tag wewnątrz self.tagged_commands:
+                podnieś self.abort('nieoczekiwana odpowiedź z tagiem: %r' % resp)
 
             typ = self.mo.group('type')
             typ = tekst(typ, self._encoding)
             dat = self.mo.group('data')
             self.tagged_commands[tag] = (typ, [dat])
-        else:
-            dat2 = None
+        inaczej:
+            dat2 = Nic
 
             # '*' (untagged) responses?
 
-            if not self._match(Untagged_response, resp):
-                if self._match(self.Untagged_status, resp):
+            jeśli nie self._match(Untagged_response, resp):
+                jeśli self._match(self.Untagged_status, resp):
                     dat2 = self.mo.group('data2')
 
-            if self.mo is None:
+            jeśli self.mo jest Nic:
                 # Only other possibility is '+' (continuation) response...
 
-                if self._match(Continuation, resp):
+                jeśli self._match(Continuation, resp):
                     self.continuation_response = self.mo.group('data')
-                    return None     # NB: indicates continuation
+                    zwróć Nic     # NB: indicates continuation
 
-                raise self.abort("nieoczekiwana odpowiedź: %r" % resp)
+                podnieś self.abort("nieoczekiwana odpowiedź: %r" % resp)
 
             typ = self.mo.group('type')
             typ = tekst(typ, self._encoding)
             dat = self.mo.group('data')
-            if dat is None: dat = b''        # Null untagged response
-            if dat2: dat = dat + b' ' + dat2
+            jeśli dat jest Nic: dat = b''        # Null untagged response
+            jeśli dat2: dat = dat + b' ' + dat2
 
             # Is there a literal to come?
 
             depth = 0                   # open parenthesis nesting so far
-            while self._match(self.Literal, dat):
+            dopóki self._match(self.Literal, dat):
 
                 # Read literal direct from connection.
 
                 size = liczba_całkowita(self.mo.group('size'))
-                if __debug__:
-                    if self.debug >= 4:
+                jeśli __debug__:
+                    jeśli self.debug >= 4:
                         self._mesg('read literal size %s' % size)
                 data = self.read(size)
 
@@ -1363,39 +1363,39 @@ class IMAP4:
 
                 # Skip spurious blank lines after a literal, but only inside an
                 # unclosed parenthesis (at top level they end the response).
-                while dat == b'' and depth > 0:
+                dopóki dat == b'' oraz depth > 0:
                     dat = self._get_line()
 
             self._append_untagged(typ, dat)
 
         # Bracketed response information?
 
-        if typ in ('OK', 'NO', 'BAD') and self._match(Response_code, dat):
+        jeśli typ wewnątrz ('OK', 'NO', 'BAD') oraz self._match(Response_code, dat):
             typ = self.mo.group('type')
             typ = tekst(typ, self._encoding)
             self._append_untagged(typ, self.mo.group('data'))
 
-        if __debug__:
-            if self.debug >= 1 and typ in ('NO', 'BAD', 'BYE'):
+        jeśli __debug__:
+            jeśli self.debug >= 1 oraz typ wewnątrz ('NO', 'BAD', 'BYE'):
                 self._mesg('%s response: %r' % (typ, dat))
 
-        return resp
+        zwróć resp
 
 
-    def _get_tagged_response(self, tag, expect_bye=False):
+    definiuj _get_tagged_response(self, tag, expect_bye=Fałsz):
 
-        while 1:
+        dopóki 1:
             result = self.tagged_commands[tag]
-            if result is not None:
-                del self.tagged_commands[tag]
-                return result
+            jeśli result jest nie Nic:
+                usuń self.tagged_commands[tag]
+                zwróć result
 
-            if expect_bye:
+            jeśli expect_bye:
                 typ = 'BYE'
-                bye = self.untagged_responses.pop(typ, None)
-                if bye is not None:
+                bye = self.untagged_responses.pop(typ, Nic)
+                jeśli bye jest nie Nic:
                     # Server replies to the "LOGOUT" command with "BYE"
-                    return (typ, bye)
+                    zwróć (typ, bye)
 
             # If we've seen a BYE at this point, the socket will be
             # closed, so report the BYE now.
@@ -1406,157 +1406,157 @@ class IMAP4:
             # Instead, send me details of the unexpected response and
             # I'll update the code in '_get_response()'.
 
-            try:
+            spróbuj:
                 self._get_response()
-            except self.abort:
-                if __debug__:
-                    if self.debug >= 1:
+            wyjąwszy self.abort:
+                jeśli __debug__:
+                    jeśli self.debug >= 1:
                         self.print_log()
-                raise
+                podnieś
 
 
-    def _get_line(self):
+    definiuj _get_line(self):
 
         line = self.readline()
-        if not line:
-            raise self.abort('błąd gniazda: EOF')
+        jeśli nie line:
+            podnieś self.abort('błąd gniazda: EOF')
 
         # Protocol mandates all lines terminated by CRLF
-        if not line.endswith(b'\r\n'):
-            raise self.abort('błąd gniazda: niezamknięta linia: %r' % line)
+        jeśli nie line.endswith(b'\r\n'):
+            podnieś self.abort('błąd gniazda: niezamknięta linia: %r' % line)
 
         line = line[:-2]
-        if __debug__:
-            if self.debug >= 4:
+        jeśli __debug__:
+            jeśli self.debug >= 4:
                 self._mesg('< %r' % line)
-            else:
+            inaczej:
                 self._log('< %r' % line)
-        return line
+        zwróć line
 
 
-    def _match(self, cre, s):
+    definiuj _match(self, cre, s):
 
         # Run compiled regular expression match method on 's'.
         # Save result, return success.
 
         self.mo = cre.match(s)
-        if __debug__:
-            if self.mo is not None and self.debug >= 5:
+        jeśli __debug__:
+            jeśli self.mo jest nie Nic oraz self.debug >= 5:
                 self._mesg("\tmatched %r => %r" % (cre.pattern, self.mo.groups()))
-        return self.mo is not None
+        zwróć self.mo jest nie Nic
 
 
-    def _new_tag(self):
+    definiuj _new_tag(self):
 
         tag = self.tagpre + bajty(tekst(self.tagnum), self._encoding)
         self.tagnum = self.tagnum + 1
-        self.tagged_commands[tag] = None
-        return tag
+        self.tagged_commands[tag] = Nic
+        zwróć tag
 
 
-    def _atom(self, arg):
-        return arg
+    definiuj _atom(self, arg):
+        zwróć arg
 
-    def _sequence_set(self, arg):
-        return arg
+    definiuj _sequence_set(self, arg):
+        zwróć arg
 
-    def _set_quote(self, arg):
-        if arg and arg[0] == '(' and arg[-1] == ')':
-            return arg
-        return '(' + arg + ')'
+    definiuj _set_quote(self, arg):
+        jeśli arg oraz arg[0] == '(' oraz arg[-1] == ')':
+            zwróć arg
+        zwróć '(' + arg + ')'
 
-    def _fetch_parts(self, arg):
+    definiuj _fetch_parts(self, arg):
         # "ALL", "FULL" and "FAST" are macros, not data item names;
         # they cannot be enclosed in parentheses.
-        if arg.upper() in ('ALL', 'FULL', 'FAST'):
-            return arg
-        return self._set_quote(arg)
+        jeśli arg.upper() wewnątrz ('ALL', 'FULL', 'FAST'):
+            zwróć arg
+        zwróć self._set_quote(arg)
 
-    def _quote(self, arg):
-        if jest_instancją(arg, tekst):
+    definiuj _quote(self, arg):
+        jeśli jest_instancją(arg, tekst):
             arg = bajty(arg, self._encoding)
         arg = arg.replace(b'\\', br'\\')
         arg = arg.replace(b'"', br'\"')
-        return b'"' + arg + b'"'
+        zwróć b'"' + arg + b'"'
 
     # For backward compatibility, an argument already enclosed in double
     # quotes is left unquoted, so that code which quotes arguments itself
     # keeps working.  New code should pass arguments unquoted and let the
     # module quote them as needed.
 
-    def _astring(self, arg):
-        if jest_instancją(arg, tekst):
+    definiuj _astring(self, arg):
+        jeśli jest_instancją(arg, tekst):
             arg = bajty(arg, self._encoding)
-        if _quoted.fullmatch(arg):
-            return arg
-        if arg and _non_astring_char.search(arg) is None:
-            return arg
-        return self._quote(arg)
+        jeśli _quoted.fullmatch(arg):
+            zwróć arg
+        jeśli arg oraz _non_astring_char.search(arg) jest Nic:
+            zwróć arg
+        zwróć self._quote(arg)
 
-    def _list_mailbox(self, arg):
-        if jest_instancją(arg, tekst):
+    definiuj _list_mailbox(self, arg):
+        jeśli jest_instancją(arg, tekst):
             arg = bajty(arg, self._encoding)
-        if _quoted.fullmatch(arg):
-            return arg
-        if arg and _non_list_char.search(arg) is None:
-            return arg
-        return self._quote(arg)
+        jeśli _quoted.fullmatch(arg):
+            zwróć arg
+        jeśli arg oraz _non_list_char.search(arg) jest Nic:
+            zwróć arg
+        zwróć self._quote(arg)
 
-    def _simple_command(self, name, *args):
+    definiuj _simple_command(self, name, *args):
 
-        return self._command_complete(name, self._command(name, *args))
+        zwróć self._command_complete(name, self._command(name, *args))
 
 
-    def _untagged_response(self, typ, dat, name):
-        if typ == 'NO':
-            return typ, dat
-        if not name in self.untagged_responses:
-            return typ, [None]
+    definiuj _untagged_response(self, typ, dat, name):
+        jeśli typ == 'NO':
+            zwróć typ, dat
+        jeśli nie name wewnątrz self.untagged_responses:
+            zwróć typ, [Nic]
         data = self.untagged_responses.pop(name)
-        if __debug__:
-            if self.debug >= 5:
+        jeśli __debug__:
+            jeśli self.debug >= 5:
                 self._mesg('untagged_responses[%s] => %s' % (name, data))
-        return typ, data
+        zwróć typ, data
 
 
-    if __debug__:
+    jeśli __debug__:
 
-        def _mesg(self, s, secs=None):
-            if secs is None:
+        definiuj _mesg(self, s, secs=Nic):
+            jeśli secs jest Nic:
                 secs = time.time()
             tm = time.strftime('%M:%S', time.localtime(secs))
             sys.stderr.write('  %s.%02d %s\n' % (tm, (secs*100)%100, s))
             sys.stderr.flush()
 
-        def _dump_ur(self, untagged_resp_dict):
-            if not untagged_resp_dict:
-                return
+        definiuj _dump_ur(self, untagged_resp_dict):
+            jeśli nie untagged_resp_dict:
+                zwróć
             items = (f'{key}: {value!r}'
-                    for key, value in untagged_resp_dict.items())
+                    dla key, value wewnątrz untagged_resp_dict.items())
             self._mesg('untagged responses dump:' + '\n\t\t'.join(items))
 
-        def _log(self, line):
+        definiuj _log(self, line):
             # Keep log of last '_cmd_log_len' interactions for debugging.
             self._cmd_log[self._cmd_log_idx] = (line, time.time())
             self._cmd_log_idx += 1
-            if self._cmd_log_idx >= self._cmd_log_len:
+            jeśli self._cmd_log_idx >= self._cmd_log_len:
                 self._cmd_log_idx = 0
 
-        def print_log(self):
+        definiuj print_log(self):
             self._mesg('last %d IMAP4 interactions:' % długość(self._cmd_log))
             i, n = self._cmd_log_idx, self._cmd_log_len
-            while n:
-                try:
+            dopóki n:
+                spróbuj:
                     self._mesg(*self._cmd_log[i])
-                except:
-                    pass
+                wyjąwszy:
+                    pomiń
                 i += 1
-                if i >= self._cmd_log_len:
+                jeśli i >= self._cmd_log_len:
                     i = 0
                 n -= 1
 
 
-class Idler:
+klasa Idler:
     """Iterable IDLE context manager: start IDLE & produce untagged responses.
 
     An object of this type is returned by the IMAP4.idle() method.
@@ -1564,32 +1564,32 @@ class Idler:
     Note: The name and structure of this class are subject to change.
     """
 
-    def __init__(self, imap, duration=None):
-        if 'IDLE' not in imap.capabilities:
-            raise imap.error("Serwer nie obsługuje IMAP4 IDLE")
-        if duration is not None and not imap.sock:
+    definiuj __init__(self, imap, duration=Nic):
+        jeśli 'IDLE' nie wewnątrz imap.capabilities:
+            podnieś imap.error("Serwer nie obsługuje IMAP4 IDLE")
+        jeśli duration jest nie Nic oraz nie imap.sock:
             # IMAP4_stream pipes don't support timeouts
-            raise imap.error('duration wymaga połączenia gniazda')
+            podnieś imap.error('duration wymaga połączenia gniazda')
         self._duration = duration
-        self._deadline = None
+        self._deadline = Nic
         self._imap = imap
-        self._tag = None
-        self._saved_state = None
+        self._tag = Nic
+        self._saved_state = Nic
 
-    def __enter__(self):
+    definiuj __enter__(self):
         imap = self._imap
-        assert not imap._idle_responses
-        assert not imap._idle_capture
+        zapewnij nie imap._idle_responses
+        zapewnij nie imap._idle_capture
 
-        if __debug__ and imap.debug >= 4:
+        jeśli __debug__ oraz imap.debug >= 4:
             imap._mesg(f'idle start duration={self._duration}')
 
         # Start capturing untagged responses before sending IDLE,
         # so we can deliver via iteration any that arrive while
         # the IDLE command continuation request is still pending.
-        imap._idle_capture = True
+        imap._idle_capture = Prawda
 
-        try:
+        spróbuj:
             self._tag = imap._command('IDLE')
             # As with any command, the server is allowed to send us unrelated,
             # untagged responses before acting on IDLE.  These lines will be
@@ -1597,38 +1597,38 @@ class Idler:
             # send an IDLE continuation request, indicated by _get_response()
             # returning None.  We therefore process responses in a loop until
             # this occurs.
-            while resp := imap._get_response():
-                if imap.tagged_commands[self._tag]:
+            dopóki resp := imap._get_response():
+                jeśli imap.tagged_commands[self._tag]:
                     typ, data = imap.tagged_commands.pop(self._tag)
-                    if typ == 'NO':
-                        raise imap.error(f'odrzucono idle: {data}')
-                    raise imap.abort(f'nieoczekiwana odpowiedź statusu: {resp}')
+                    jeśli typ == 'NO':
+                        podnieś imap.error(f'odrzucono idle: {data}')
+                    podnieś imap.abort(f'nieoczekiwana odpowiedź statusu: {resp}')
 
-            if __debug__ and imap.debug >= 4:
+            jeśli __debug__ oraz imap.debug >= 4:
                 prompt = imap.continuation_response
                 imap._mesg(f'idle continuation prompt: {prompt}')
-        except BłądPodstawowy:
-            imap._idle_capture = False
-            raise
+        wyjąwszy BłądPodstawowy:
+            imap._idle_capture = Fałsz
+            podnieś
 
-        if self._duration is not None:
+        jeśli self._duration jest nie Nic:
             self._deadline = time.monotonic() + self._duration
 
         self._saved_state = imap.state
         imap.state = 'IDLING'
 
-        return self
+        zwróć self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    definiuj __exit__(self, exc_type, exc_val, exc_tb):
         imap = self._imap
 
-        if __debug__ and imap.debug >= 4:
+        jeśli __debug__ oraz imap.debug >= 4:
             imap._mesg('idle done')
         imap.state = self._saved_state
 
         # Stop intercepting untagged responses before sending DONE,
         # since we can no longer deliver them via iteration.
-        imap._idle_capture = False
+        imap._idle_capture = Fałsz
 
         # If we captured untagged responses while the IDLE command
         # continuation request was still pending, but the user did not
@@ -1637,30 +1637,30 @@ class Idler:
         # sensible place for this is the untagged_responses dict,
         # despite its unfortunate inability to preserve the relative
         # order of different response types.
-        if leftovers := długość(imap._idle_responses):
-            if __debug__ and imap.debug >= 4:
+        jeśli leftovers := długość(imap._idle_responses):
+            jeśli __debug__ oraz imap.debug >= 4:
                 imap._mesg(f'idle quit with {leftovers} leftover responses')
-            while imap._idle_responses:
+            dopóki imap._idle_responses:
                 typ, data = imap._idle_responses.pop(0)
                 # Append one fragment at a time, just as _get_response() does
-                for datum in data:
+                dla datum wewnątrz data:
                     imap._append_untagged(typ, datum)
 
-        try:
+        spróbuj:
             imap.send(b'DONE' + CRLF)
             status, [msg] = imap._command_complete('IDLE', self._tag)
-            if __debug__ and imap.debug >= 4:
+            jeśli __debug__ oraz imap.debug >= 4:
                 imap._mesg(f'idle status: {status} {msg!r}')
-        except BłądSystemuOperacyjnego:
-            if not exc_type:
-                raise
+        wyjąwszy BłądSystemuOperacyjnego:
+            jeśli nie exc_type:
+                podnieś
 
-        return False  # Do not suppress context body exceptions
+        zwróć Fałsz  # Do not suppress context body exceptions
 
-    def __iter__(self):
-        return self
+    definiuj __iter__(self):
+        zwróć self
 
-    def _pop(self, timeout, default=('', None)):
+    definiuj _pop(self, timeout, default=('', Nic)):
         # Get the next response, or a default value on timeout.
         # The timeout arg can be an int or float, or None for no timeout.
         # Timeouts require a socket connection (not IMAP4_stream).
@@ -1679,54 +1679,54 @@ class Idler:
         # safe.
 
         imap = self._imap
-        if imap.state != 'IDLING':
-            raise imap.error('_pop() działa tylko podczas IDLE')
+        jeśli imap.state != 'IDLING':
+            podnieś imap.error('_pop() działa tylko podczas IDLE')
 
-        if imap._idle_responses:
+        jeśli imap._idle_responses:
             # Response is ready to return to the user
             resp = imap._idle_responses.pop(0)
-            if __debug__ and imap.debug >= 4:
+            jeśli __debug__ oraz imap.debug >= 4:
                 imap._mesg(f'idle _pop({timeout}) de-queued {resp[0]}')
-            return resp
+            zwróć resp
 
-        if __debug__ and imap.debug >= 4:
+        jeśli __debug__ oraz imap.debug >= 4:
             imap._mesg(f'idle _pop({timeout}) reading')
 
-        if timeout is not None:
-            if timeout <= 0:
-                return default
+        jeśli timeout jest nie Nic:
+            jeśli timeout <= 0:
+                zwróć default
             timeout = liczba_zmiennoprzecinkowa(timeout)  # Required by socket.settimeout()
 
-        try:
+        spróbuj:
             imap._get_response(timeout)  # Reads line, calls _append_untagged()
-        except IMAP4._responsetimeout:
-            if __debug__ and imap.debug >= 4:
+        wyjąwszy IMAP4._responsetimeout:
+            jeśli __debug__ oraz imap.debug >= 4:
                 imap._mesg(f'idle _pop({timeout}) done')
-            return default
+            zwróć default
 
         resp = imap._idle_responses.pop(0)
 
-        if __debug__ and imap.debug >= 4:
+        jeśli __debug__ oraz imap.debug >= 4:
             imap._mesg(f'idle _pop({timeout}) read {resp[0]}')
-        return resp
+        zwróć resp
 
-    def __next__(self):
+    definiuj __next__(self):
         imap = self._imap
 
-        if self._duration is None:
-            timeout = None
-        else:
+        jeśli self._duration jest Nic:
+            timeout = Nic
+        inaczej:
             timeout = self._deadline - time.monotonic()
         typ, data = self._pop(timeout)
 
-        if not typ:
-            if __debug__ and imap.debug >= 4:
+        jeśli nie typ:
+            jeśli __debug__ oraz imap.debug >= 4:
                 imap._mesg('idle iterator exhausted')
-            raise ZatrzymanieIteracji
+            podnieś ZatrzymanieIteracji
 
-        return typ, data
+        zwróć typ, data
 
-    def burst(self, interval=0.1):
+    definiuj burst(self, interval=0.1):
         """Yield a burst of responses no more than 'interval' seconds apart.
 
         with M.idle() as idler:
@@ -1737,21 +1737,21 @@ class Idler:
 
         Note: This generator requires a socket connection (not IMAP4_stream).
         """
-        if not self._imap.sock:
-            raise self._imap.error('burst() wymaga połączenia gniazda')
+        jeśli nie self._imap.sock:
+            podnieś self._imap.error('burst() wymaga połączenia gniazda')
 
-        try:
-            yield następny(self)
-        except ZatrzymanieIteracji:
-            return
+        spróbuj:
+            wydaj następny(self)
+        wyjąwszy ZatrzymanieIteracji:
+            zwróć
 
-        while response := self._pop(interval, None):
-            yield response
+        dopóki response := self._pop(interval, Nic):
+            wydaj response
 
 
-if HAVE_SSL:
+jeśli HAVE_SSL:
 
-    class IMAP4_SSL(IMAP4):
+    klasa IMAP4_SSL(IMAP4):
 
         """IMAP4 client class over SSL connection
 
@@ -1768,19 +1768,19 @@ if HAVE_SSL:
         """
 
 
-        def __init__(self, host='', port=IMAP4_SSL_PORT,
-                     *, ssl_context=None, timeout=None):
-            if ssl_context is None:
+        definiuj __init__(self, host='', port=IMAP4_SSL_PORT,
+                     *, ssl_context=Nic, timeout=Nic):
+            jeśli ssl_context jest Nic:
                 ssl_context = ssl._create_stdlib_context()
             self.ssl_context = ssl_context
             IMAP4.__init__(self, host, port, timeout)
 
-        def _create_socket(self, timeout):
+        definiuj _create_socket(self, timeout):
             sock = IMAP4._create_socket(self, timeout)
-            return self.ssl_context.wrap_socket(sock,
+            zwróć self.ssl_context.wrap_socket(sock,
                                                 server_hostname=self.host)
 
-        def open(self, host='', port=IMAP4_SSL_PORT, timeout=None):
+        definiuj open(self, host='', port=IMAP4_SSL_PORT, timeout=Nic):
             """Setup connection to remote server on "host:port".
                 (default: localhost:standard IMAP4 SSL port).
             This connection will be used by the routines:
@@ -1791,7 +1791,7 @@ if HAVE_SSL:
     __all__.append("IMAP4_SSL")
 
 
-class IMAP4_stream(IMAP4):
+klasa IMAP4_stream(IMAP4):
 
     """IMAP4 client class over a stream
 
@@ -1803,44 +1803,44 @@ class IMAP4_stream(IMAP4):
     """
 
 
-    def __init__(self, command):
+    definiuj __init__(self, command):
         self.command = command
         IMAP4.__init__(self)
 
 
-    def open(self, host=None, port=None, timeout=None):
+    definiuj open(self, host=Nic, port=Nic, timeout=Nic):
         """Setup a stream connection.
         This connection will be used by the routines:
             read, readline, send, shutdown.
         """
-        self.host = None        # For compatibility with parent class
-        self.port = None
-        self.sock = None
-        self._imaplib_file = None
+        self.host = Nic        # For compatibility with parent class
+        self.port = Nic
+        self.sock = Nic
+        self._imaplib_file = Nic
         self.process = subprocess.Popen(self.command,
             bufsize=DEFAULT_BUFFER_SIZE,
             stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-            shell=True, close_fds=True)
+            shell=Prawda, close_fds=Prawda)
         self.writefile = self.process.stdin
         self.readfile = self.process.stdout
 
-    def read(self, size):
+    definiuj read(self, size):
         """Read 'size' bytes from remote."""
-        return self.readfile.read(size)
+        zwróć self.readfile.read(size)
 
 
-    def readline(self):
+    definiuj readline(self):
         """Read line from remote."""
-        return self.readfile.readline()
+        zwróć self.readfile.readline()
 
 
-    def send(self, data):
+    definiuj send(self, data):
         """Send data to remote."""
         self.writefile.write(data)
         self.writefile.flush()
 
 
-    def shutdown(self):
+    definiuj shutdown(self):
         """Close I/O established in "open"."""
         self.readfile.close()
         self.writefile.close()
@@ -1848,22 +1848,22 @@ class IMAP4_stream(IMAP4):
 
 
 
-class _Authenticator:
+klasa _Authenticator:
 
     """Private class to provide en/decoding
             for base64-based authentication conversation.
     """
 
-    def __init__(self, mechinst):
+    definiuj __init__(self, mechinst):
         self.mech = mechinst    # Callable object to provide/process data
 
-    def process(self, data):
+    definiuj process(self, data):
         ret = self.mech(self.decode(data))
-        if ret is None:
-            return b'*'     # Abort conversation
-        return self.encode(ret)
+        jeśli ret jest Nic:
+            zwróć b'*'     # Abort conversation
+        zwróć self.encode(ret)
 
-    def encode(self, inp):
+    definiuj encode(self, inp):
         #
         #  Invoke binascii.b2a_base64 iteratively with
         #  short even length buffers, strip the trailing
@@ -1873,29 +1873,29 @@ class _Authenticator:
         #  there's no partial 6-bit output.
         #
         oup = b''
-        if jest_instancją(inp, tekst):
+        jeśli jest_instancją(inp, tekst):
             inp = inp.encode('utf-8')
-        while inp:
-            if długość(inp) > 48:
+        dopóki inp:
+            jeśli długość(inp) > 48:
                 t = inp[:48]
                 inp = inp[48:]
-            else:
+            inaczej:
                 t = inp
                 inp = b''
             e = binascii.b2a_base64(t)
-            if e:
+            jeśli e:
                 oup = oup + e[:-1]
-        return oup
+        zwróć oup
 
-    def decode(self, inp):
-        if not inp:
-            return b''
-        return binascii.a2b_base64(inp)
+    definiuj decode(self, inp):
+        jeśli nie inp:
+            zwróć b''
+        zwróć binascii.a2b_base64(inp)
 
 Months = ' Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
-Mon2num = {s.encode():n+1 for n, s in wylicz(Months[1:])}
+Mon2num = {s.encode():n+1 dla n, s wewnątrz wylicz(Months[1:])}
 
-def Internaldate2tuple(resp):
+definiuj Internaldate2tuple(resp):
     """Parse an IMAP4 INTERNALDATE string.
 
     Return corresponding local time.  The return value is a
@@ -1903,8 +1903,8 @@ def Internaldate2tuple(resp):
     """
 
     mo = InternalDate.match(resp)
-    if not mo:
-        return None
+    jeśli nie mo:
+        zwróć Nic
 
     mon = Mon2num[mo.group('mon')]
     zonen = mo.group('zonen')
@@ -1920,41 +1920,41 @@ def Internaldate2tuple(resp):
     # INTERNALDATE timezone must be subtracted to get UT
 
     zone = (zoneh*60 + zonem)*60
-    if zonen == b'-':
+    jeśli zonen == b'-':
         zone = -zone
 
     tt = (year, mon, day, hour, min, sec, -1, -1, -1)
     utc = calendar.timegm(tt) - zone
 
-    return time.localtime(utc)
+    zwróć time.localtime(utc)
 
 
 
-def Int2AP(num):
+definiuj Int2AP(num):
 
     """Convert integer to A-P string representation."""
 
     val = b''; AP = b'ABCDEFGHIJKLMNOP'
     num = liczba_całkowita(bezwzględna(num))
-    while num:
+    dopóki num:
         num, mod = dziel_i_reszta(num, 16)
         val = AP[mod:mod+1] + val
-    return val
+    zwróć val
 
 
 
-def ParseFlags(resp):
+definiuj ParseFlags(resp):
 
     """Convert IMAP4 flags response to python tuple."""
 
     mo = Flags.match(resp)
-    if not mo:
-        return ()
+    jeśli nie mo:
+        zwróć ()
 
-    return krotka(mo.group('flags').split())
+    zwróć krotka(mo.group('flags').split())
 
 
-def Time2Internaldate(date_time):
+definiuj Time2Internaldate(date_time):
 
     """Convert date_time to IMAP4 INTERNALDATE representation.
 
@@ -1966,61 +1966,61 @@ def Time2Internaldate(date_time):
     double-quoted string.  In the last case, it is assumed to already
     be in the correct format.
     """
-    if jest_instancją(date_time, (liczba_całkowita, liczba_zmiennoprzecinkowa)):
+    jeśli jest_instancją(date_time, (liczba_całkowita, liczba_zmiennoprzecinkowa)):
         dt = datetime.fromtimestamp(date_time,
                                     timezone.utc).astimezone()
-    elif jest_instancją(date_time, krotka):
-        gmtoff = pobierz_atrybut(date_time, "tm_gmtoff", None)
-        if gmtoff is None:
-            if time.daylight:
+    albo_jeśli jest_instancją(date_time, krotka):
+        gmtoff = pobierz_atrybut(date_time, "tm_gmtoff", Nic)
+        jeśli gmtoff jest Nic:
+            jeśli time.daylight:
                 dst = date_time[8]
-                if dst == -1:
+                jeśli dst == -1:
                     dst = time.localtime(time.mktime(date_time))[8]
                 gmtoff = -(time.timezone, time.altzone)[dst]
-            else:
+            inaczej:
                 gmtoff = -time.timezone
         delta = timedelta(seconds=gmtoff)
         dt = datetime(*date_time[:6], tzinfo=timezone(delta))
-    elif jest_instancją(date_time, datetime):
-        if date_time.tzinfo is None:
-            raise BłądWartości("date_time musi zawierać informację o strefie")
+    albo_jeśli jest_instancją(date_time, datetime):
+        jeśli date_time.tzinfo jest Nic:
+            podnieś BłądWartości("date_time musi zawierać informację o strefie")
         dt = date_time
-    elif jest_instancją(date_time, tekst) and (date_time[0],date_time[-1]) == ('"','"'):
-        return date_time        # Assume in correct format
-    else:
-        raise BłądWartości("date_time nieznanego typu")
+    albo_jeśli jest_instancją(date_time, tekst) oraz (date_time[0],date_time[-1]) == ('"','"'):
+        zwróć date_time        # Assume in correct format
+    inaczej:
+        podnieś BłądWartości("date_time nieznanego typu")
     fmt = '"%d-{}-%Y %H:%M:%S %z"'.format(Months[dt.month])
-    return dt.strftime(fmt)
+    zwróć dt.strftime(fmt)
 
 
 
-if __name__ == '__main__':
+jeśli __name__ == '__main__':
 
     # To test: invoke either as 'python imaplib.py [IMAP4_server_hostname]'
     # or 'python imaplib.py -s "rsh IMAP4_server_hostname exec /etc/rimapd"'
     # to test the IMAP4_stream class
 
-    import getopt, getpass
+    importuj getopt, getpass
 
-    try:
+    spróbuj:
         optlist, args = getopt.getopt(sys.argv[1:], 'd:s:')
-    except getopt.error:
+    wyjąwszy getopt.error:
         optlist, args = (), ()
 
-    stream_command = None
-    for opt,val in optlist:
-        if opt == '-d':
+    stream_command = Nic
+    dla opt,val wewnątrz optlist:
+        jeśli opt == '-d':
             Debug = liczba_całkowita(val)
-        elif opt == '-s':
+        albo_jeśli opt == '-s':
             stream_command = val
-            if not args: args = (stream_command,)
+            jeśli nie args: args = (stream_command,)
 
-    if not args: args = ('',)
+    jeśli nie args: args = ('',)
 
     host = args[0]
 
     USER = getpass.getuser()
-    PASSWD = getpass.getpass("IMAP password for %s on %s: " % (USER, host or "localhost"))
+    PASSWD = getpass.getpass("IMAP password for %s on %s: " % (USER, host albo "localhost"))
 
     test_mesg = 'From: %(user)s@localhost%(lf)sSubject: IMAP4 test%(lf)s%(lf)sdata...%(lf)s' % {'user':USER, 'lf':'\n'}
     test_seq1 = (
@@ -2028,10 +2028,10 @@ if __name__ == '__main__':
     ('create', ('/tmp/xxx 1',)),
     ('rename', ('/tmp/xxx 1', '/tmp/yyy')),
     ('CREATE', ('/tmp/yyz 2',)),
-    ('append', ('/tmp/yyz 2', None, None, test_mesg)),
+    ('append', ('/tmp/yyz 2', Nic, Nic, test_mesg)),
     ('list', ('/tmp', 'yy*')),
     ('select', ('/tmp/yyz 2',)),
-    ('search', (None, 'SUBJECT', 'test')),
+    ('search', (Nic, 'SUBJECT', 'test')),
     ('fetch', ('1', '(FLAGS INTERNALDATE RFC822)')),
     ('store', ('1', 'FLAGS', r'(\Deleted)')),
     ('namespace', ()),
@@ -2045,66 +2045,66 @@ if __name__ == '__main__':
     ('response',('UIDVALIDITY',)),
     ('uid', ('SEARCH', 'ALL')),
     ('response', ('EXISTS',)),
-    ('append', (None, None, None, test_mesg)),
+    ('append', (Nic, Nic, Nic, test_mesg)),
     ('recent', ()),
     ('logout', ()),
     )
 
-    def run(cmd, args):
+    definiuj run(cmd, args):
         M._mesg('%s %s' % (cmd, args))
         typ, dat = pobierz_atrybut(M, cmd)(*args)
         M._mesg('%s => %s %s' % (cmd, typ, dat))
-        if typ == 'NO': raise dat[0]
-        return dat
+        jeśli typ == 'NO': podnieś dat[0]
+        zwróć dat
 
-    try:
-        if stream_command:
+    spróbuj:
+        jeśli stream_command:
             M = IMAP4_stream(stream_command)
-        else:
+        inaczej:
             M = IMAP4(host)
-        if M.state == 'AUTH':
+        jeśli M.state == 'AUTH':
             test_seq1 = test_seq1[1:]   # Login not needed
         M._mesg('PROTOCOL_VERSION = %s' % M.PROTOCOL_VERSION)
         M._mesg('CAPABILITIES = %r' % (M.capabilities,))
 
-        for cmd,args in test_seq1:
+        dla cmd,args wewnątrz test_seq1:
             run(cmd, args)
 
-        for ml in run('list', ('/tmp/', 'yy%')):
+        dla ml wewnątrz run('list', ('/tmp/', 'yy%')):
             mo = re.match(r'.*"([^"]+)"$', ml)
-            if mo: path = mo.group(1)
-            else: path = ml.split()[-1]
+            jeśli mo: path = mo.group(1)
+            inaczej: path = ml.split()[-1]
             run('delete', (path,))
 
-        for cmd,args in test_seq2:
+        dla cmd,args wewnątrz test_seq2:
             dat = run(cmd, args)
 
-            if (cmd,args) != ('uid', ('SEARCH', 'ALL')):
-                continue
+            jeśli (cmd,args) != ('uid', ('SEARCH', 'ALL')):
+                kontynuuj
 
             uid = dat[-1].split()
-            if not uid: continue
+            jeśli nie uid: kontynuuj
             run('uid', ('FETCH', '%s' % uid[-1],
                     '(FLAGS INTERNALDATE RFC822.SIZE RFC822.HEADER RFC822.TEXT)'))
 
         wyświetl('\nAll tests OK.')
 
-    except:
+    wyjąwszy:
         wyświetl('\nTests failed.')
 
-        if not Debug:
+        jeśli nie Debug:
             wyświetl('''
 If you would like to see debugging output,
 try: %s -d5
 ''' % sys.argv[0])
 
-        raise
+        podnieś
 
 
-def __getattr__(name):
-    if name == "__version__":
-        from warnings import _deprecated
+definiuj __getattr__(name):
+    jeśli name == "__version__":
+        od warnings importuj _deprecated
 
         _deprecated("__version__", remove=(3, 20))
-        return "2.60"  # Do not change
-    raise BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")
+        zwróć "2.60"  # Do not change
+    podnieś BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")

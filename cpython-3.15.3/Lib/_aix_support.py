@@ -1,45 +1,45 @@
 """Shared AIX support functions."""
 
-import sys
-import sysconfig
+importuj sys
+importuj sysconfig
 
 
 # Taken from _osx_support _read_output function
-def _read_cmd_output(commandstring, capture_stderr=False):
+definiuj _read_cmd_output(commandstring, capture_stderr=Fałsz):
     """Output from successful command execution or None"""
     # Similar to os.popen(commandstring, "r").read(),
     # but without actually using os.popen because that
     # function is not usable during python bootstrap.
-    import os
-    import contextlib
+    importuj os
+    importuj contextlib
     fp = otwórz("/tmp/_aix_support.%s"%(
         os.getpid(),), "w+b")
 
-    with contextlib.closing(fp) as fp:
-        if capture_stderr:
+    przy contextlib.closing(fp) jako fp:
+        jeśli capture_stderr:
             cmd = "%s >'%s' 2>&1" % (commandstring, fp.name)
-        else:
+        inaczej:
             cmd = "%s 2>/dev/null >'%s'" % (commandstring, fp.name)
-        return fp.read() if not os.system(cmd) else None
+        zwróć fp.read() jeśli nie os.system(cmd) inaczej Nic
 
 
-def _aix_tag(vrtl, bd):
+definiuj _aix_tag(vrtl, bd):
     # type: (List[int], int) -> str
     # Infer the ABI bitwidth from maxsize (assuming 64 bit as the default)
-    _sz = 32 if sys.maxsize == (2**31-1) else 64
-    _bd = bd if bd != 0 else 9988
+    _sz = 32 jeśli sys.maxsize == (2**31-1) inaczej 64
+    _bd = bd jeśli bd != 0 inaczej 9988
     # vrtl[version, release, technology_level]
-    return "aix-{:1x}{:1d}{:02d}-{:04d}-{}".format(vrtl[0], vrtl[1], vrtl[2], _bd, _sz)
+    zwróć "aix-{:1x}{:1d}{:02d}-{:04d}-{}".format(vrtl[0], vrtl[1], vrtl[2], _bd, _sz)
 
 
 # extract version, release and technology level from a VRMF string
-def _aix_vrtl(vrmf):
+definiuj _aix_vrtl(vrmf):
     # type: (str) -> List[int]
     v, r, tl = vrmf.split(".")[:3]
-    return [liczba_całkowita(v[-1]), liczba_całkowita(r), liczba_całkowita(tl)]
+    zwróć [liczba_całkowita(v[-1]), liczba_całkowita(r), liczba_całkowita(tl)]
 
 
-def _aix_bos_rte():
+definiuj _aix_bos_rte():
     # type: () -> Tuple[str, int]
     """
     Return a Tuple[str, int] e.g., ['7.1.4.34', 1806]
@@ -49,18 +49,18 @@ def _aix_bos_rte():
     """
     # All AIX systems to have lslpp installed in this location
     # subprocess may not be available during python bootstrap
-    try:
-        import subprocess
+    spróbuj:
+        importuj subprocess
         out = subprocess.check_output(["/usr/bin/lslpp", "-Lqc", "bos.rte"])
-    except BłądImportu:
+    wyjąwszy BłądImportu:
         out = _read_cmd_output("/usr/bin/lslpp -Lqc bos.rte")
     out = out.decode("utf-8")
     out = out.strip().split(":")  # type: ignore
-    _bd = liczba_całkowita(out[-1]) if out[-1] != '' else 9988
-    return (tekst(out[2]), _bd)
+    _bd = liczba_całkowita(out[-1]) jeśli out[-1] != '' inaczej 9988
+    zwróć (tekst(out[2]), _bd)
 
 
-def aix_platform():
+definiuj aix_platform():
     # type: () -> str
     """
     AIX filesets are identified by four decimal values: V.R.M.F.
@@ -80,19 +80,19 @@ def aix_platform():
     and, "aix-6107-1415-64" for AIX 6.1 TL7 bd 1415, 64-bit
     """
     vrmf, bd = _aix_bos_rte()
-    return _aix_tag(_aix_vrtl(vrmf), bd)
+    zwróć _aix_tag(_aix_vrtl(vrmf), bd)
 
 
 # extract vrtl from the BUILD_GNU_TYPE as an int
-def _aix_bgt():
+definiuj _aix_bgt():
     # type: () -> List[int]
     gnu_type = sysconfig.get_config_var("BUILD_GNU_TYPE")
-    if not gnu_type:
-        raise BłądWartości("BUILD_GNU_TYPE nie jest zdefiniowany")
-    return _aix_vrtl(vrmf=gnu_type)
+    jeśli nie gnu_type:
+        podnieś BłądWartości("BUILD_GNU_TYPE nie jest zdefiniowany")
+    zwróć _aix_vrtl(vrmf=gnu_type)
 
 
-def aix_buildtag():
+definiuj aix_buildtag():
     # type: () -> str
     """
     Return the platform_tag of the system Python was built on.
@@ -100,8 +100,8 @@ def aix_buildtag():
     # AIX_BUILDDATE is defined by configure with:
     # lslpp -Lcq bos.rte | awk -F:  '{ print $NF }'
     build_date = sysconfig.get_config_var("AIX_BUILDDATE")
-    try:
+    spróbuj:
         build_date = liczba_całkowita(build_date)
-    except (BłądWartości, BłądTypu):
-        raise BłądWartości(f"AIX_BUILDDATE nie jest zdefiniowany lub jest nieprawidłowy: {build_date!r}")
-    return _aix_tag(_aix_bgt(), build_date)
+    wyjąwszy (BłądWartości, BłądTypu):
+        podnieś BłądWartości(f"AIX_BUILDDATE nie jest zdefiniowany lub jest nieprawidłowy: {build_date!r}")
+    zwróć _aix_tag(_aix_bgt(), build_date)

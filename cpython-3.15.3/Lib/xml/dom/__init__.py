@@ -15,7 +15,7 @@ pulldom -- DOM builder supporting on-demand tree-building for selected
 """
 
 
-class Node:
+klasa Node:
     """Class giving the NodeType constants."""
     __slots__ = ()
 
@@ -59,69 +59,69 @@ INVALID_ACCESS_ERR             = 15
 VALIDATION_ERR                 = 16
 
 
-class DOMException(Wyjątek):
+klasa DOMException(Wyjątek):
     """Abstract base class for DOM exceptions.
     Exceptions with specific codes are specializations of this class."""
 
-    def __init__(self, *args, **kw):
-        if self.__class__ is DOMException:
-            raise BłądWykonania(
+    definiuj __init__(self, *args, **kw):
+        jeśli self.__class__ jest DOMException:
+            podnieś BłądWykonania(
                 "nie należy tworzyć DOMException bezpośrednio")
         Wyjątek.__init__(self, *args, **kw)
 
-    def _get_code(self):
-        return self.code
+    definiuj _get_code(self):
+        zwróć self.code
 
 
-class IndexSizeErr(DOMException):
+klasa IndexSizeErr(DOMException):
     code = INDEX_SIZE_ERR
 
-class DomstringSizeErr(DOMException):
+klasa DomstringSizeErr(DOMException):
     code = DOMSTRING_SIZE_ERR
 
-class HierarchyRequestErr(DOMException):
+klasa HierarchyRequestErr(DOMException):
     code = HIERARCHY_REQUEST_ERR
 
-class WrongDocumentErr(DOMException):
+klasa WrongDocumentErr(DOMException):
     code = WRONG_DOCUMENT_ERR
 
-class InvalidCharacterErr(DOMException):
+klasa InvalidCharacterErr(DOMException):
     code = INVALID_CHARACTER_ERR
 
-class NoDataAllowedErr(DOMException):
+klasa NoDataAllowedErr(DOMException):
     code = NO_DATA_ALLOWED_ERR
 
-class NoModificationAllowedErr(DOMException):
+klasa NoModificationAllowedErr(DOMException):
     code = NO_MODIFICATION_ALLOWED_ERR
 
-class NotFoundErr(DOMException):
+klasa NotFoundErr(DOMException):
     code = NOT_FOUND_ERR
 
-class NotSupportedErr(DOMException):
+klasa NotSupportedErr(DOMException):
     code = NOT_SUPPORTED_ERR
 
-class InuseAttributeErr(DOMException):
+klasa InuseAttributeErr(DOMException):
     code = INUSE_ATTRIBUTE_ERR
 
-class InvalidStateErr(DOMException):
+klasa InvalidStateErr(DOMException):
     code = INVALID_STATE_ERR
 
-class SyntaxErr(DOMException):
+klasa SyntaxErr(DOMException):
     code = SYNTAX_ERR
 
-class InvalidModificationErr(DOMException):
+klasa InvalidModificationErr(DOMException):
     code = INVALID_MODIFICATION_ERR
 
-class NamespaceErr(DOMException):
+klasa NamespaceErr(DOMException):
     code = NAMESPACE_ERR
 
-class InvalidAccessErr(DOMException):
+klasa InvalidAccessErr(DOMException):
     code = INVALID_ACCESS_ERR
 
-class ValidationErr(DOMException):
+klasa ValidationErr(DOMException):
     code = VALIDATION_ERR
 
-class UserDataHandler:
+klasa UserDataHandler:
     """Class giving the operation constants for UserDataHandler.handle()."""
 
     # Based on DOM Level 3 (WD 9 April 2002)
@@ -134,7 +134,7 @@ class UserDataHandler:
 XML_NAMESPACE = "http://www.w3.org/XML/1998/namespace"
 XMLNS_NAMESPACE = "http://www.w3.org/2000/xmlns/"
 XHTML_NAMESPACE = "http://www.w3.org/1999/xhtml"
-EMPTY_NAMESPACE = None
-EMPTY_PREFIX = None
+EMPTY_NAMESPACE = Nic
+EMPTY_PREFIX = Nic
 
-from .domreg import getDOMImplementation, registerDOMImplementation  # noqa: F401
+od .domreg importuj getDOMImplementation, registerDOMImplementation  # noqa: F401

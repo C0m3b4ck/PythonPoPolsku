@@ -1,29 +1,29 @@
 """About Dialog for IDLE
 
 """
-import os
-import sys
-import webbrowser
-from platform import python_version, architecture
+importuj os
+importuj sys
+importuj webbrowser
+od platform importuj python_version, architecture
 
-from tkinter import Toplevel, Frame, Label, Button, PhotoImage
-from tkinter import SUNKEN, TOP, BOTTOM, LEFT, X, BOTH, W, EW, NSEW, E
+od tkinter importuj Toplevel, Frame, Label, Button, PhotoImage
+od tkinter importuj SUNKEN, TOP, BOTTOM, LEFT, X, BOTH, W, EW, NSEW, E
 
-from idlelib import textview
+od idlelib importuj textview
 
 pyver = python_version()
 
-if sys.platform == 'darwin':
-    bits = '64' if sys.maxsize > 2**32 else '32'
-else:
+jeśli sys.platform == 'darwin':
+    bits = '64' jeśli sys.maxsize > 2**32 inaczej '32'
+inaczej:
     bits = architecture()[0][:2]
 
 
-class AboutDialog(Toplevel):
+klasa AboutDialog(Toplevel):
     """Modal about dialog for idle
 
     """
-    def __init__(self, parent, title=None, *, _htest=False, _utest=False):
+    definiuj __init__(self, parent, title=Nic, *, _htest=Fałsz, _utest=Fałsz):
         """Create popup, do not return until tk widget destroyed.
 
         parent - parent of this dialog
@@ -36,12 +36,12 @@ class AboutDialog(Toplevel):
         # place dialog below parent if running htest
         self.geometry("+%d+%d" % (
                         parent.winfo_rootx()+30,
-                        parent.winfo_rooty()+(30 if not _htest else 100)))
+                        parent.winfo_rooty()+(30 jeśli nie _htest inaczej 100)))
         self.bg = "#bbbbbb"
         self.fg = "#000000"
         self.create_widgets()
-        self.resizable(height=False, width=False)
-        self.title(title or
+        self.resizable(height=Fałsz, width=Fałsz)
+        self.title(title albo
                    f'About IDLE {pyver} ({bits} bit)')
         self.transient(parent)
         self.grab_set()
@@ -50,31 +50,31 @@ class AboutDialog(Toplevel):
         self.button_ok.focus_set()
         self.bind('<Return>', self.ok)  # dismiss dialog
         self.bind('<Escape>', self.ok)  # dismiss dialog
-        self._current_textview = None
+        self._current_textview = Nic
         self._utest = _utest
 
-        if not _utest:
+        jeśli nie _utest:
             self.deiconify()
             self.wait_window()
 
-    def create_widgets(self):
+    definiuj create_widgets(self):
         frame = Frame(self, borderwidth=2, relief=SUNKEN)
         frame_buttons = Frame(self)
         frame_buttons.pack(side=BOTTOM, fill=X)
-        frame.pack(side=TOP, expand=True, fill=BOTH)
+        frame.pack(side=TOP, expand=Prawda, fill=BOTH)
         self.button_ok = Button(frame_buttons, text='Close',
                                 command=self.ok)
         self.button_ok.pack(padx=5, pady=5)
 
         frame_background = Frame(frame, bg=self.bg)
-        frame_background.pack(expand=True, fill=BOTH)
+        frame_background.pack(expand=Prawda, fill=BOTH)
 
         header = Label(frame_background, text='IDLE', fg=self.fg,
                        bg=self.bg, font=('courier', 24, 'bold'))
         header.grid(row=0, column=0, sticky=E, padx=10, pady=10)
 
         tkpatch = self._root().getvar('tk_patchLevel')
-        ext = '.png' if tkpatch >= '8.6' else '.gif'
+        ext = '.png' jeśli tkpatch >= '8.6' inaczej '.gif'
         icon = os.path.join(os.path.abspath(os.path.dirname(__file__)),
                             'Icons', f'idle_48{ext}')
         self.icon_image = PhotoImage(master=self._root(), file=icon)
@@ -106,7 +106,7 @@ class AboutDialog(Toplevel):
                                          columnspan=3, padx=5, pady=5)
 
         tclver = tekst(self.info_patchlevel())
-        tkver = ' and ' + tkpatch if tkpatch != tclver else ''
+        tkver = ' and ' + tkpatch jeśli tkpatch != tclver inaczej ''
         versions = f"Python {pyver} with tcl/tk {tclver}{tkver}"
         vers = Label(frame_background, text=versions, fg=self.fg, bg=self.bg)
         vers.grid(row=9, column=0, sticky=W, padx=10, pady=0)
@@ -147,33 +147,33 @@ class AboutDialog(Toplevel):
         self.idle_credits.pack(side=LEFT, padx=10, pady=10)
 
     # License, copyright, and credits are of type _sitebuiltins._Printer
-    def show_py_license(self):
+    definiuj show_py_license(self):
         "Handle License button event."
         self.display_printer_text('About - License', licencja)
 
-    def show_py_copyright(self):
+    definiuj show_py_copyright(self):
         "Handle Copyright button event."
         self.display_printer_text('About - Copyright', prawa_autorskie)
 
-    def show_py_credits(self):
+    definiuj show_py_credits(self):
         "Handle Python Credits button event."
         self.display_printer_text('About - Python Credits', autorzy)
 
     # Encode CREDITS.txt to utf-8 for proper version of Loewis.
     # Specify others as ascii until need utf-8, so catch errors.
-    def show_idle_credits(self):
+    definiuj show_idle_credits(self):
         "Handle Idle Credits button event."
         self.display_file_text('About - Credits', 'CREDITS.txt', 'utf-8')
 
-    def show_readme(self):
+    definiuj show_readme(self):
         "Handle Readme button event."
         self.display_file_text('About - Readme', 'README.txt', 'ascii')
 
-    def show_idle_news(self):
+    definiuj show_idle_news(self):
         "Handle News button event."
         self.display_file_text('About - News', 'News3.txt', 'utf-8')
 
-    def display_printer_text(self, title, printer):
+    definiuj display_printer_text(self, title, printer):
         """Create textview for built-in constants.
 
         Built-in constants have type _sitebuiltins._Printer.  The
@@ -186,7 +186,7 @@ class AboutDialog(Toplevel):
         self._current_textview = textview.view_text(
             self, title, text, _utest=self._utest)
 
-    def display_file_text(self, title, filename, encoding=None):
+    definiuj display_file_text(self, title, filename, encoding=Nic):
         """Create textview for filename.
 
         The filename needs to be in the current directory.  The path
@@ -197,15 +197,15 @@ class AboutDialog(Toplevel):
         self._current_textview = textview.view_file(
             self, title, fn, encoding, _utest=self._utest)
 
-    def ok(self, event=None):
+    definiuj ok(self, event=Nic):
         "Dismiss help_about dialog."
         self.grab_release()
         self.destroy()
 
 
-if __name__ == '__main__':
-    from unittest import main
-    main('idlelib.idle_test.test_help_about', verbosity=2, exit=False)
+jeśli __name__ == '__main__':
+    od unittest importuj main
+    main('idlelib.idle_test.test_help_about', verbosity=2, exit=Fałsz)
 
-    from idlelib.idle_test.htest import run
+    od idlelib.idle_test.htest importuj run
     run(AboutDialog)

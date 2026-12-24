@@ -7,13 +7,13 @@ https://github.com/python/importlib_metadata/wiki/Development-Methodology
 for more detail.
 """
 
-from ._common import (
+od ._common importuj (
     Anchor,
     Package,
     as_file,
     files,
 )
-from ._functional import (
+od ._functional importuj (
     contents,
     is_resource,
     open_binary,
@@ -22,7 +22,7 @@ from ._functional import (
     read_binary,
     read_text,
 )
-from .abc import ResourceReader
+od .abc importuj ResourceReader
 
 __all__ = [
     'Package',

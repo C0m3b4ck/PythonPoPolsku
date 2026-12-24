@@ -1,29 +1,29 @@
 """Command-line interface for the sampling profiler."""
 
-import argparse
-import importlib.util
-import locale
-import os
-import re
-import selectors
-import socket
-import subprocess
-import sys
-import time
-import webbrowser
-from contextlib import nullcontext
+importuj argparse
+importuj importlib.util
+importuj locale
+importuj os
+importuj re
+importuj selectors
+importuj socket
+importuj subprocess
+importuj sys
+importuj time
+importuj webbrowser
+od contextlib importuj nullcontext
 
-from .errors import SamplingUnknownProcessError, SamplingModuleNotFoundError, SamplingScriptNotFoundError
-from .sample import sample, sample_live, dump_stack, _is_process_running
-from .dump import print_stack_dump
-from .pstats_collector import PstatsCollector
-from .stack_collector import CollapsedStackCollector, FlamegraphCollector, DiffFlamegraphCollector
-from .heatmap_collector import HeatmapCollector
-from .gecko_collector import GeckoCollector
-from .jsonl_collector import JsonlCollector
-from .binary_collector import BinaryCollector
-from .binary_reader import BinaryReader
-from .constants import (
+od .errors importuj SamplingUnknownProcessError, SamplingModuleNotFoundError, SamplingScriptNotFoundError
+od .sample importuj sample, sample_live, dump_stack, _is_process_running
+od .dump importuj print_stack_dump
+od .pstats_collector importuj PstatsCollector
+od .stack_collector importuj CollapsedStackCollector, FlamegraphCollector, DiffFlamegraphCollector
+od .heatmap_collector importuj HeatmapCollector
+od .gecko_collector importuj GeckoCollector
+od .jsonl_collector importuj JsonlCollector
+od .binary_collector importuj BinaryCollector
+od .binary_reader importuj BinaryReader
+od .constants importuj (
     MICROSECONDS_PER_SECOND,
     PROFILING_MODE_ALL,
     PROFILING_MODE_WALL,
@@ -38,29 +38,29 @@ from .constants import (
     SORT_MODE_NSAMPLES_CUMUL,
 )
 
-try:
-    from ._child_monitor import ChildProcessMonitor
-except BłądImportu:
+spróbuj:
+    od ._child_monitor importuj ChildProcessMonitor
+wyjąwszy BłądImportu:
     # _remote_debugging module not available on this platform (e.g., WASI)
-    ChildProcessMonitor = None
+    ChildProcessMonitor = Nic
 
-try:
-    from .live_collector import LiveStatsCollector
-except BłądImportu:
-    LiveStatsCollector = None
+spróbuj:
+    od .live_collector importuj LiveStatsCollector
+wyjąwszy BłądImportu:
+    LiveStatsCollector = Nic
 
 
-class CustomFormatter(
+klasa CustomFormatter(
     argparse.ArgumentDefaultsHelpFormatter,
     argparse.RawDescriptionHelpFormatter,
 ):
     """Custom formatter that combines default values display with raw description formatting."""
-    pass
+    pomiń
 
 
-class DiffFlamegraphAction(argparse.Action):
+klasa DiffFlamegraphAction(argparse.Action):
     """Custom action for --diff-flamegraph that sets both format and baseline path."""
-    def __call__(self, parser, namespace, values, option_string=None):
+    definiuj __call__(self, parser, namespace, values, option_string=Nic):
         namespace.format = 'diff_flamegraph'
         namespace.diff_baseline = values
 
@@ -121,89 +121,89 @@ COLLECTOR_MAP = {
 BROWSER_COMPATIBLE_FORMATS = ("flamegraph", "diff_flamegraph", "heatmap")
 
 
-def _setup_child_monitor(args, parent_pid):
+definiuj _setup_child_monitor(args, parent_pid):
     # Build CLI args for child profilers (excluding --subprocesses to avoid recursion)
     child_cli_args = _build_child_profiler_args(args)
 
     # Build output pattern
     output_pattern = _build_output_pattern(args)
 
-    return ChildProcessMonitor(
+    zwróć ChildProcessMonitor(
         pid=parent_pid,
         cli_args=child_cli_args,
         output_pattern=output_pattern,
     )
 
 
-def _get_child_monitor_context(args, pid):
-    if pobierz_atrybut(args, 'subprocesses', False):
-        return _setup_child_monitor(args, pid)
-    return nullcontext()
+definiuj _get_child_monitor_context(args, pid):
+    jeśli pobierz_atrybut(args, 'subprocesses', Fałsz):
+        zwróć _setup_child_monitor(args, pid)
+    zwróć nullcontext()
 
 
-def _build_child_profiler_args(args):
+definiuj _build_child_profiler_args(args):
     child_args = []
 
     # Sampling options
     hz = MICROSECONDS_PER_SECOND // args.sample_interval_usec
     child_args.extend(["-r", tekst(hz)])
-    if args.duration is not None:
+    jeśli args.duration jest nie Nic:
         child_args.extend(["-d", tekst(args.duration)])
-    if args.all_threads:
+    jeśli args.all_threads:
         child_args.append("-a")
-    if args.realtime_stats:
+    jeśli args.realtime_stats:
         child_args.append("--realtime-stats")
-    if args.native:
+    jeśli args.native:
         child_args.append("--native")
-    if not args.gc:
+    jeśli nie args.gc:
         child_args.append("--no-gc")
-    if args.opcodes:
+    jeśli args.opcodes:
         child_args.append("--opcodes")
-    if args.async_aware:
+    jeśli args.async_aware:
         child_args.append("--async-aware")
         async_mode = pobierz_atrybut(args, 'async_mode', 'running')
-        if async_mode != "running":
+        jeśli async_mode != "running":
             child_args.extend(["--async-mode", async_mode])
 
     # Mode options
     mode = pobierz_atrybut(args, 'mode', 'wall')
-    if mode != "wall":
+    jeśli mode != "wall":
         child_args.extend(["--mode", mode])
 
     # Format options (skip pstats as it's the default)
-    if args.format == "diff_flamegraph":
+    jeśli args.format == "diff_flamegraph":
         child_args.extend(["--diff-flamegraph", args.diff_baseline])
-    elif args.format != "pstats":
+    albo_jeśli args.format != "pstats":
         child_args.append(f"--{args.format}")
 
-    return child_args
+    zwróć child_args
 
 
-def _build_output_pattern(args):
+definiuj _build_output_pattern(args):
     """Build output filename pattern for child profilers.
 
     The pattern uses {pid} as a placeholder which will be replaced with the
     actual child PID using str.replace(), so user filenames with braces are safe.
     """
-    if args.outfile:
+    jeśli args.outfile:
         # User specified output - add PID to filename
         base, ext = os.path.splitext(args.outfile)
-        if ext:
-            return f"{base}_{{pid}}{ext}"
-        else:
-            return f"{args.outfile}_{{pid}}"
-    else:
+        jeśli ext:
+            zwróć f"{base}_{{pid}}{ext}"
+        inaczej:
+            zwróć f"{args.outfile}_{{pid}}"
+    inaczej:
         # Use default pattern based on format (consistent _ separator)
         extension = FORMAT_EXTENSIONS.get(args.format, "txt")
-        if args.format == "heatmap":
-            return "heatmap_{pid}"
-        if args.format == "pstats":
+        jeśli args.format == "heatmap":
+            zwróć "heatmap_{pid}"
+        jeśli args.format == "pstats":
             # pstats defaults to stdout, but for subprocesses we need files
-            return "profile_{pid}.pstats"
-        return f"{args.format}_{{pid}}.{extension}"
+            zwróć "profile_{pid}.pstats"
+        zwróć f"{args.format}_{{pid}}.{extension}"
 
 
-def _parse_mode(mode_string):
+definiuj _parse_mode(mode_string):
     """Convert mode string to mode constant."""
     mode_map = {
         "wall": PROFILING_MODE_WALL,
@@ -211,70 +211,70 @@ def _parse_mode(mode_string):
         "gil": PROFILING_MODE_GIL,
         "exception": PROFILING_MODE_EXCEPTION,
     }
-    return mode_map[mode_string]
+    zwróć mode_map[mode_string]
 
 
-def _skip_idle_for_mode(mode):
+definiuj _skip_idle_for_mode(mode):
     """Return whether collectors should discard idle threads for a mode."""
-    return mode not in (
+    zwróć mode nie wewnątrz (
         PROFILING_MODE_WALL,
         PROFILING_MODE_ALL,
         PROFILING_MODE_EXCEPTION,
     )
 
 
-def _check_process_died(process):
+definiuj _check_process_died(process):
     """Check if process died and raise an error with stderr if available."""
-    if process.poll() is None:
-        return
+    jeśli process.poll() jest Nic:
+        zwróć
 
     # Process died - try to get stderr for error message
     stderr_msg = ""
-    if process.stderr:
-        try:
+    jeśli process.stderr:
+        spróbuj:
             stderr_msg = process.stderr.read().decode().strip()
-        except (BłądSystemuOperacyjnego, BłądDekodowaniaUnicode):
-            pass
+        wyjąwszy (BłądSystemuOperacyjnego, BłądDekodowaniaUnicode):
+            pomiń
 
-    if stderr_msg:
-        raise BłądWykonania(stderr_msg)
-    raise BłądWykonania(f"Proces zakończył się z kodem {process.returncode}")
+    jeśli stderr_msg:
+        podnieś BłądWykonania(stderr_msg)
+    podnieś BłądWykonania(f"Proces zakończył się z kodem {process.returncode}")
 
 
-def _wait_for_ready_signal(sync_sock, process, timeout):
+definiuj _wait_for_ready_signal(sync_sock, process, timeout):
     """Wait for the ready signal from the subprocess, checking for early death."""
     deadline = time.monotonic() + timeout
     sel = selectors.DefaultSelector()
     sel.register(sync_sock, selectors.EVENT_READ)
 
-    try:
-        while True:
+    spróbuj:
+        dopóki Prawda:
             _check_process_died(process)
 
             remaining = deadline - time.monotonic()
-            if remaining <= 0:
-                raise socket.timeout("upłynął czas oczekiwania")
+            jeśli remaining <= 0:
+                podnieś socket.timeout("upłynął czas oczekiwania")
 
-            if not sel.select(timeout=minimum(0.1, remaining)):
-                continue
+            jeśli nie sel.select(timeout=minimum(0.1, remaining)):
+                kontynuuj
 
             conn, _ = sync_sock.accept()
-            try:
+            spróbuj:
                 ready_signal = conn.recv(_RECV_BUFFER_SIZE)
-            finally:
+            w_końcu:
                 conn.close()
 
-            if ready_signal != _READY_MESSAGE:
-                raise BłądWykonania(f"Otrzymano nieprawidłowy sygnał gotowości: {ready_signal!r}")
-            return
-    finally:
+            jeśli ready_signal != _READY_MESSAGE:
+                podnieś BłądWykonania(f"Otrzymano nieprawidłowy sygnał gotowości: {ready_signal!r}")
+            zwróć
+    w_końcu:
         sel.close()
 
 
-def _run_with_sync(original_cmd, suppress_output=False):
+definiuj _run_with_sync(original_cmd, suppress_output=Fałsz):
     """Run a command with socket-based synchronization and return the process."""
     # Create a TCP socket for synchronization with better socket options
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sync_sock:
+    przy socket.socket(socket.AF_INET, socket.SOCK_STREAM) jako sync_sock:
         # Set SO_REUSEADDR to avoid "Address already in use" errors
         sync_sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         sync_sock.bind(("127.0.0.1", 0))  # Let OS choose a free port
@@ -301,29 +301,29 @@ def _run_with_sync(original_cmd, suppress_output=False):
         # When suppress_output=False (normal mode), let stderr inherit so
         # script errors print to the terminal.
         popen_kwargs = {}
-        if suppress_output:
+        jeśli suppress_output:
             popen_kwargs["stdin"] = subprocess.DEVNULL
             popen_kwargs["stdout"] = subprocess.DEVNULL
             popen_kwargs["stderr"] = subprocess.PIPE
 
         process = subprocess.Popen(cmd, **popen_kwargs)
 
-        try:
+        spróbuj:
             _wait_for_ready_signal(sync_sock, process, _SYNC_TIMEOUT_SEC)
-        except socket.timeout:
+        wyjąwszy socket.timeout:
             # If we timeout, kill the process and raise an error
-            if process.poll() is None:
+            jeśli process.poll() jest Nic:
                 process.terminate()
-                try:
+                spróbuj:
                     process.wait(timeout=_PROCESS_KILL_TIMEOUT_SEC)
-                except subprocess.TimeoutExpired:
+                wyjąwszy subprocess.TimeoutExpired:
                     process.kill()
                     process.wait()
-            raise BłądWykonania(
+            podnieś BłądWykonania(
                 "Proces nie sygnalizował gotowości w zadanym czasie"
             )
 
-        return process
+        zwróć process
 
 
 _RATE_PATTERN = re.compile(r'''
@@ -341,19 +341,19 @@ _RATE_PATTERN = re.compile(r'''
   ''', re.VERBOSE | re.IGNORECASE)
 
 
-def _parse_sampling_rate(rate_str: tekst) -> liczba_całkowita:
+definiuj _parse_sampling_rate(rate_str: tekst) -> liczba_całkowita:
     """Parse sampling rate string to microseconds."""
     rate_str = rate_str.strip().lower()
 
     match = _RATE_PATTERN.match(rate_str)
-    if not match:
-        raise argparse.ArgumentTypeError(
+    jeśli nie match:
+        podnieś argparse.ArgumentTypeError(
             f"Nieprawidłowy format częstotliwości próbkowania: {rate_str}. "
             "Oczekiwano: liczby z opcjonalnym przyrostkiem (hz, khz, k) bez spacji (np. 10khz)"
         )
 
     number_part = match.group(1)
-    suffix = match.group(2) or ''
+    suffix = match.group(2) albo ''
 
     # Determine multiplier based on suffix
     suffix_map = {
@@ -363,17 +363,17 @@ def _parse_sampling_rate(rate_str: tekst) -> liczba_całkowita:
     }
     multiplier = suffix_map.get(suffix, 1)
     hz = liczba_zmiennoprzecinkowa(number_part) * multiplier
-    if hz <= 0:
-        raise argparse.ArgumentTypeError(f"Częstotliwość próbkowania musi być dodatnia: {rate_str}")
+    jeśli hz <= 0:
+        podnieś argparse.ArgumentTypeError(f"Częstotliwość próbkowania musi być dodatnia: {rate_str}")
 
     interval_usec = liczba_całkowita(MICROSECONDS_PER_SECOND / hz)
-    if interval_usec < 1:
-        raise argparse.ArgumentTypeError(f"Częstotliwość próbkowania zbyt wysoka: {rate_str}")
+    jeśli interval_usec < 1:
+        podnieś argparse.ArgumentTypeError(f"Częstotliwość próbkowania zbyt wysoka: {rate_str}")
 
-    return interval_usec
+    zwróć interval_usec
 
 
-def _add_sampling_options(parser):
+definiuj _add_sampling_options(parser):
     """Add sampling configuration options to a parser."""
     sampling_group = parser.add_argument_group("Sampling configuration")
     sampling_group.add_argument(
@@ -389,7 +389,7 @@ def _add_sampling_options(parser):
         "-d",
         "--duration",
         type=liczba_całkowita,
-        default=None,
+        default=Nic,
         metavar="SECONDS",
         help="Sampling duration (default: run to completion)",
     )
@@ -440,7 +440,7 @@ def _add_sampling_options(parser):
     )
 
 
-def _add_mode_options(parser):
+definiuj _add_mode_options(parser):
     """Add mode options to a parser."""
     mode_group = parser.add_argument_group("Mode options")
     mode_group.add_argument(
@@ -461,7 +461,7 @@ def _add_mode_options(parser):
     )
 
 
-def _add_format_options(parser, include_compression=True, include_binary=True):
+definiuj _add_format_options(parser, include_compression=Prawda, include_binary=Prawda):
     """Add output format options to a parser."""
     output_group = parser.add_argument_group("Output options")
     format_group = output_group.add_mutually_exclusive_group()
@@ -513,7 +513,7 @@ def _add_format_options(parser, include_compression=True, include_binary=True):
         dest="format",
         help="Generate newline-delimited JSON (JSONL) for programmatic consumers",
     )
-    if include_binary:
+    jeśli include_binary:
         format_group.add_argument(
             "--binary",
             action="store_const",
@@ -521,9 +521,9 @@ def _add_format_options(parser, include_compression=True, include_binary=True):
             dest="format",
             help="Generate high-performance binary format (use `replay` command to convert)",
         )
-    parser.set_defaults(format="pstats", diff_baseline=None)
+    parser.set_defaults(format="pstats", diff_baseline=Nic)
 
-    if include_compression:
+    jeśli include_compression:
         output_group.add_argument(
             "--compression",
             choices=["auto", "zstd", "none"],
@@ -543,14 +543,14 @@ def _add_format_options(parser, include_compression=True, include_binary=True):
         action="store_true",
         help=(
             "Automatically open HTML output "
-            f"({', '.join('--' + f.replace('_', '-') for f in BROWSER_COMPATIBLE_FORMATS)}) "
+            f"({', '.join('--' + f.replace('_', '-') dla f wewnątrz BROWSER_COMPATIBLE_FORMATS)}) "
             "in browser. "
             "When using `--subprocesses`, only the main process opens the browser"
         ),
     )
 
 
-def _add_pstats_options(parser):
+definiuj _add_pstats_options(parser):
     """Add pstats-specific display options to a parser."""
     pstats_group = parser.add_argument_group("pstats format options")
     pstats_group.add_argument(
@@ -564,14 +564,14 @@ def _add_pstats_options(parser):
             "nsamples-cumul",
             "name",
         ],
-        default=None,
+        default=Nic,
         help="Sort order for pstats output (default: nsamples)",
     )
     pstats_group.add_argument(
         "-l",
         "--limit",
         type=liczba_całkowita,
-        default=None,
+        default=Nic,
         help="Limit the number of rows in the output (default: 15)",
     )
     pstats_group.add_argument(
@@ -581,7 +581,7 @@ def _add_pstats_options(parser):
     )
 
 
-def _add_dump_options(parser):
+definiuj _add_dump_options(parser):
     """Add one-shot stack dump options to a parser."""
     dump_group = parser.add_argument_group("Dump options")
     dump_group.add_argument(
@@ -626,7 +626,7 @@ def _add_dump_options(parser):
     )
 
 
-def _sort_to_mode(sort_choice):
+definiuj _sort_to_mode(sort_choice):
     """Convert sort choice string to SORT_MODE constant."""
     sort_map = {
         "nsamples": SORT_MODE_NSAMPLES,
@@ -637,11 +637,11 @@ def _sort_to_mode(sort_choice):
         "nsamples-cumul": SORT_MODE_NSAMPLES_CUMUL,
         "name": -1,
     }
-    return sort_map.get(sort_choice, SORT_MODE_NSAMPLES)
+    zwróć sort_map.get(sort_choice, SORT_MODE_NSAMPLES)
 
 
-def _capture_config_from_args(args):
-    return {
+definiuj _capture_config_from_args(args):
+    zwróć {
         "all_threads": args.all_threads,
         "native": args.native,
         "gc": args.gc,
@@ -650,9 +650,9 @@ def _capture_config_from_args(args):
     }
 
 
-def _create_collector(format_type, sample_interval_usec, skip_idle, opcodes=False,
-                      mode=None, output_file=None, compression='auto',
-                      diff_baseline=None, capture_config=None):
+definiuj _create_collector(format_type, sample_interval_usec, skip_idle, opcodes=Fałsz,
+                      mode=Nic, output_file=Nic, compression='auto',
+                      diff_baseline=Nic, capture_config=Nic):
     """Create the appropriate collector based on format type.
 
     Args:
@@ -672,15 +672,15 @@ def _create_collector(format_type, sample_interval_usec, skip_idle, opcodes=Fals
         A collector instance of the appropriate type
     """
     collector_class = COLLECTOR_MAP.get(format_type)
-    if collector_class is None:
-        raise BłądWartości(f"Nieznany format: {format_type}")
+    jeśli collector_class jest Nic:
+        podnieś BłądWartości(f"Nieznany format: {format_type}")
 
-    if format_type == "diff_flamegraph":
-        if diff_baseline is None:
-            raise BłądWartości("Flamegraph różnicowy wymaga pliku bazowego")
-        if not os.path.exists(diff_baseline):
-            raise BłądWartości(f"Nie znaleziono pliku bazowego: {diff_baseline}")
-        return collector_class(
+    jeśli format_type == "diff_flamegraph":
+        jeśli diff_baseline jest Nic:
+            podnieś BłądWartości("Flamegraph różnicowy wymaga pliku bazowego")
+        jeśli nie os.path.exists(diff_baseline):
+            podnieś BłądWartości(f"Nie znaleziono pliku bazowego: {diff_baseline}")
+        zwróć collector_class(
             sample_interval_usec,
             baseline_binary_path=diff_baseline,
             skip_idle=skip_idle,
@@ -689,28 +689,28 @@ def _create_collector(format_type, sample_interval_usec, skip_idle, opcodes=Fals
         )
 
     # Binary format requires output file and compression
-    if format_type == "binary":
-        if output_file is None:
-            raise BłądWartości("Format binarny wymaga pliku wyjściowego")
-        return collector_class(output_file, sample_interval_usec, skip_idle=skip_idle,
+    jeśli format_type == "binary":
+        jeśli output_file jest Nic:
+            podnieś BłądWartości("Format binarny wymaga pliku wyjściowego")
+        zwróć collector_class(output_file, sample_interval_usec, skip_idle=skip_idle,
                               compression=compression, mode=mode,
                               capture_config=capture_config)
 
     # Gecko format never skips idle (it needs both GIL and CPU data)
     # and is the only format that uses opcodes for interval markers
-    if format_type == "gecko":
-        skip_idle = False
-        return collector_class(sample_interval_usec, skip_idle=skip_idle, opcodes=opcodes)
+    jeśli format_type == "gecko":
+        skip_idle = Fałsz
+        zwróć collector_class(sample_interval_usec, skip_idle=skip_idle, opcodes=opcodes)
 
-    if format_type == "jsonl":
-        return collector_class(
+    jeśli format_type == "jsonl":
+        zwróć collector_class(
             sample_interval_usec, skip_idle=skip_idle, mode=mode
         )
 
-    return collector_class(sample_interval_usec, skip_idle=skip_idle)
+    zwróć collector_class(sample_interval_usec, skip_idle=skip_idle)
 
 
-def _generate_output_filename(format_type, pid):
+definiuj _generate_output_filename(format_type, pid):
     """Generate output filename based on format and PID.
 
     Args:
@@ -722,12 +722,12 @@ def _generate_output_filename(format_type, pid):
     """
     extension = FORMAT_EXTENSIONS.get(format_type, "txt")
     # For heatmap, use cleaner directory name without extension
-    if format_type == "heatmap":
-        return f"heatmap_{pid}"
-    return f"{format_type}_{pid}.{extension}"
+    jeśli format_type == "heatmap":
+        zwróć f"heatmap_{pid}"
+    zwróć f"{format_type}_{pid}.{extension}"
 
 
-def _open_in_browser(path):
+definiuj _open_in_browser(path):
     """Open a file or directory in the default web browser.
 
     Args:
@@ -738,32 +738,32 @@ def _open_in_browser(path):
     abs_path = os.path.abspath(path)
 
     # For heatmap directories, open the index.html file
-    if os.path.isdir(abs_path):
+    jeśli os.path.isdir(abs_path):
         index_path = os.path.join(abs_path, 'index.html')
-        if os.path.exists(index_path):
+        jeśli os.path.exists(index_path):
             abs_path = index_path
-        else:
+        inaczej:
             wyświetl(f"Warning: Could not find index.html in {path}", file=sys.stderr)
-            return
+            zwróć
 
     file_url = f"file://{abs_path}"
-    try:
+    spróbuj:
         webbrowser.open(file_url)
-    except Wyjątek as e:
+    wyjąwszy Wyjątek jako e:
         wyświetl(f"Warning: Could not open browser: {e}", file=sys.stderr)
 
 
-def _validate_replay_input_file(filename):
+definiuj _validate_replay_input_file(filename):
     """Validate that the replay input looks like a sampling binary profile."""
-    try:
-        with otwórz(filename, "rb") as file:
+    spróbuj:
+        przy otwórz(filename, "rb") jako file:
             header = file.read(_BINARY_PROFILE_HEADER_SIZE)
-    except BłądSystemuOperacyjnego as exc:
+    wyjąwszy BłądSystemuOperacyjnego jako exc:
         sys.exit(f"Error: Could not read input file {filename}: {exc}")
 
-    if (
+    jeśli (
         długość(header) < _BINARY_PROFILE_HEADER_SIZE
-        or header[:4] not in _BINARY_PROFILE_MAGICS
+        albo header[:4] nie wewnątrz _BINARY_PROFILE_MAGICS
     ):
         sys.exit(
             "Error: Input file is not a binary sampling profile. "
@@ -771,7 +771,7 @@ def _validate_replay_input_file(filename):
         )
 
 
-def _replay_with_reader(args, reader):
+definiuj _replay_with_reader(args, reader):
     """Replay samples from an open binary reader."""
     info = reader.get_info()
     interval = info['sample_interval_us']
@@ -780,18 +780,18 @@ def _replay_with_reader(args, reader):
     wyświetl(f"  Sample interval: {interval} us")
     wyświetl(
         "  Compression: "
-        f"{'zstd' if info.get('compression_type', 0) == 1 else 'none'}"
+        f"{'zstd' jeśli info.get('compression_type', 0) == 1 inaczej 'none'}"
     )
 
     collector = _create_collector(
-        args.format, interval, skip_idle=False,
+        args.format, interval, skip_idle=Fałsz,
         mode=info.get("mode"),
         diff_baseline=args.diff_baseline,
         capture_config=info.get("capture_config"),
     )
 
-    def progress_callback(current, total):
-        if total > 0:
+    definiuj progress_callback(current, total):
+        jeśli total > 0:
             pct = current / total
             bar_width = 40
             filled = liczba_całkowita(bar_width * pct)
@@ -799,49 +799,49 @@ def _replay_with_reader(args, reader):
             wyświetl(
                 f"\r  [{bar}] {pct*100:5.1f}% ({current:,}/{total:,})",
                 end="",
-                flush=True,
+                flush=Prawda,
             )
 
     count = reader.replay_samples(collector, progress_callback)
-    if ma_atrybut(collector, "set_replay_stats"):
+    jeśli ma_atrybut(collector, "set_replay_stats"):
         collector.set_replay_stats(info)
-    if ma_atrybut(collector, "set_mode"):
+    jeśli ma_atrybut(collector, "set_mode"):
         collector.set_mode(info.get("mode"))
     wyświetl()
 
-    if args.format == "pstats":
-        if args.outfile:
+    jeśli args.format == "pstats":
+        jeśli args.outfile:
             collector.export(args.outfile)
-        else:
+        inaczej:
             sort_choice = (
-                args.sort if args.sort is not None else "nsamples"
+                args.sort jeśli args.sort jest nie Nic inaczej "nsamples"
             )
-            limit = args.limit if args.limit is not None else 15
+            limit = args.limit jeśli args.limit jest nie Nic inaczej 15
             sort_mode = _sort_to_mode(sort_choice)
             collector.print_stats(
-                sort_mode, limit, not args.no_summary,
-                info.get("mode") if info.get("mode") is not None
-                else PROFILING_MODE_WALL
+                sort_mode, limit, nie args.no_summary,
+                info.get("mode") jeśli info.get("mode") jest nie Nic
+                inaczej PROFILING_MODE_WALL
             )
-    else:
+    inaczej:
         filename = (
             args.outfile
-            or _generate_output_filename(args.format, os.getpid())
+            albo _generate_output_filename(args.format, os.getpid())
         )
         export_ok = collector.export(filename)
 
         # Auto-open browser for HTML output if --browser flag is set
-        if (
+        jeśli (
             export_ok
-            and args.format in BROWSER_COMPATIBLE_FORMATS
-            and pobierz_atrybut(args, 'browser', False)
+            oraz args.format wewnątrz BROWSER_COMPATIBLE_FORMATS
+            oraz pobierz_atrybut(args, 'browser', Fałsz)
         ):
             _open_in_browser(filename)
 
     wyświetl(f"Replayed {count} samples")
 
 
-def _handle_output(collector, args, pid, mode):
+definiuj _handle_output(collector, args, pid, mode):
     """Handle output for the collector based on format and arguments.
 
     Args:
@@ -850,106 +850,106 @@ def _handle_output(collector, args, pid, mode):
         pid: Process ID (for generating filenames)
         mode: Profiling mode used
     """
-    if args.format == "binary":
+    jeśli args.format == "binary":
         # Binary format already wrote to file incrementally, just finalize
-        collector.export(None)
+        collector.export(Nic)
         filename = collector.filename
         wyświetl(f"Binary profile written to {filename} ({collector.total_samples} samples)")
-    elif args.format == "pstats":
-        if args.outfile:
+    albo_jeśli args.format == "pstats":
+        jeśli args.outfile:
             # If outfile is a directory, generate filename inside it
-            if os.path.isdir(args.outfile):
+            jeśli os.path.isdir(args.outfile):
                 filename = os.path.join(args.outfile, _generate_output_filename(args.format, pid))
                 collector.export(filename)
-            else:
+            inaczej:
                 collector.export(args.outfile)
-        else:
+        inaczej:
             # Print to stdout with defaults applied
-            sort_choice = args.sort if args.sort is not None else "nsamples"
-            limit = args.limit if args.limit is not None else 15
+            sort_choice = args.sort jeśli args.sort jest nie Nic inaczej "nsamples"
+            limit = args.limit jeśli args.limit jest nie Nic inaczej 15
             sort_mode = _sort_to_mode(sort_choice)
             collector.print_stats(
-                sort_mode, limit, not args.no_summary, mode
+                sort_mode, limit, nie args.no_summary, mode
             )
-    else:
+    inaczej:
         # Export to file
-        if args.outfile and os.path.isdir(args.outfile):
+        jeśli args.outfile oraz os.path.isdir(args.outfile):
             # If outfile is a directory, generate filename inside it
             filename = os.path.join(args.outfile, _generate_output_filename(args.format, pid))
-        else:
-            filename = args.outfile or _generate_output_filename(args.format, pid)
+        inaczej:
+            filename = args.outfile albo _generate_output_filename(args.format, pid)
         export_ok = collector.export(filename)
 
         # Auto-open browser for HTML output if --browser flag is set
-        if (
+        jeśli (
             export_ok
-            and args.format in BROWSER_COMPATIBLE_FORMATS
-            and pobierz_atrybut(args, 'browser', False)
+            oraz args.format wewnątrz BROWSER_COMPATIBLE_FORMATS
+            oraz pobierz_atrybut(args, 'browser', Fałsz)
         ):
             _open_in_browser(filename)
 
 
-def _validate_args(args, parser):
+definiuj _validate_args(args, parser):
     """Validate format-specific options and live mode requirements.
 
     Args:
         args: Parsed command-line arguments
         parser: ArgumentParser instance for error reporting
     """
-    command = pobierz_atrybut(args, 'command', None)
+    command = pobierz_atrybut(args, 'command', Nic)
 
-    if command == "replay":
-        return
+    jeśli command == "replay":
+        zwróć
 
     # Check if live mode is available
-    if ma_atrybut(args, 'live') and args.live and LiveStatsCollector is None:
+    jeśli ma_atrybut(args, 'live') oraz args.live oraz LiveStatsCollector jest Nic:
         parser.error(
             "Live mode requires the curses module, which is not available."
         )
 
     # --subprocesses is incompatible with --live
-    if ma_atrybut(args, 'subprocesses') and args.subprocesses:
-        if ChildProcessMonitor is None:
+    jeśli ma_atrybut(args, 'subprocesses') oraz args.subprocesses:
+        jeśli ChildProcessMonitor jest Nic:
             parser.error(
                 "--subprocesses is not available on this platform "
                 "(requires _remote_debugging module)."
             )
-        if ma_atrybut(args, 'live') and args.live:
+        jeśli ma_atrybut(args, 'live') oraz args.live:
             parser.error("--subprocesses is incompatible with --live mode.")
 
     # Async-aware mode is incompatible with options that need thread data.
-    if pobierz_atrybut(args, 'async_aware', False):
+    jeśli pobierz_atrybut(args, 'async_aware', Fałsz):
         issues = []
-        if pobierz_atrybut(args, 'native', False):
+        jeśli pobierz_atrybut(args, 'native', Fałsz):
             issues.append("--native")
-        if not pobierz_atrybut(args, 'gc', True):
+        jeśli nie pobierz_atrybut(args, 'gc', Prawda):
             issues.append("--no-gc")
-        if pobierz_atrybut(args, 'format', None) == "binary":
+        jeśli pobierz_atrybut(args, 'format', Nic) == "binary":
             issues.append("--binary")
-        if ma_atrybut(args, 'mode') and args.mode != "wall":
+        jeśli ma_atrybut(args, 'mode') oraz args.mode != "wall":
             issues.append(f"--mode={args.mode}")
-        if ma_atrybut(args, 'all_threads') and args.all_threads:
+        jeśli ma_atrybut(args, 'all_threads') oraz args.all_threads:
             issues.append("--all-threads")
-        if issues:
+        jeśli issues:
             parser.error(
                 f"Options {', '.join(issues)} are incompatible with --async-aware. "
                 "Async-aware profiling uses task-based stack reconstruction."
             )
 
     # --async-mode requires --async-aware when explicitly set
-    if not pobierz_atrybut(args, 'async_aware', False):
-        if command == "dump":
+    jeśli nie pobierz_atrybut(args, 'async_aware', Fałsz):
+        jeśli command == "dump":
             # dump uses SUPPRESS default, so attr only exists if user passed it
-            if ma_atrybut(args, 'async_mode'):
+            jeśli ma_atrybut(args, 'async_mode'):
                 parser.error("--async-mode requires --async-aware to be enabled.")
-        elif ma_atrybut(args, 'async_mode') and args.async_mode != "running":
+        albo_jeśli ma_atrybut(args, 'async_mode') oraz args.async_mode != "running":
             parser.error("--async-mode requires --async-aware to be enabled.")
 
-    if command == "dump":
-        return
+    jeśli command == "dump":
+        zwróć
 
     # Warn about blocking mode with aggressive sampling intervals
-    if args.blocking and args.sample_interval_usec < 100:
+    jeśli args.blocking oraz args.sample_interval_usec < 100:
         wyświetl(
             f"Warning: --blocking with a {args.sample_interval_usec} µs interval will stop all threads "
             f"{1_000_000 // args.sample_interval_usec} times per second. "
@@ -958,8 +958,8 @@ def _validate_args(args, parser):
         )
 
     # Live mode is incompatible with format options
-    if ma_atrybut(args, 'live') and args.live:
-        if args.format != "pstats":
+    jeśli ma_atrybut(args, 'live') oraz args.live:
+        jeśli args.format != "pstats":
             format_flag = f"--{args.format}"
             parser.error(
                 f"--live is incompatible with {format_flag}. Live mode uses a TUI interface."
@@ -967,22 +967,22 @@ def _validate_args(args, parser):
 
         # Live mode is also incompatible with pstats-specific options
         issues = []
-        if args.sort is not None:
+        jeśli args.sort jest nie Nic:
             issues.append("--sort")
-        if args.limit is not None:
+        jeśli args.limit jest nie Nic:
             issues.append("--limit")
-        if args.no_summary:
+        jeśli args.no_summary:
             issues.append("--no-summary")
 
-        if issues:
+        jeśli issues:
             parser.error(
                 f"Options {', '.join(issues)} are incompatible with --live. "
                 "Live mode uses a TUI interface with its own controls."
             )
-        return
+        zwróć
 
     # Validate gecko mode doesn't use non-wall mode
-    if args.format == "gecko" and pobierz_atrybut(args, 'mode', 'wall') != "wall":
+    jeśli args.format == "gecko" oraz pobierz_atrybut(args, 'mode', 'wall') != "wall":
         parser.error(
             "--mode option is incompatible with --gecko. "
             "Gecko format automatically includes both GIL-holding and CPU status analysis."
@@ -990,40 +990,40 @@ def _validate_args(args, parser):
 
     # Validate --opcodes is only used with compatible formats
     opcodes_compatible_formats = ("live", "gecko", "flamegraph", "diff_flamegraph", "heatmap", "binary")
-    if pobierz_atrybut(args, 'opcodes', False) and args.format not in opcodes_compatible_formats:
+    jeśli pobierz_atrybut(args, 'opcodes', Fałsz) oraz args.format nie wewnątrz opcodes_compatible_formats:
         parser.error(
-            f"--opcodes is only compatible with {', '.join('--' + f for f in opcodes_compatible_formats)}."
+            f"--opcodes is only compatible with {', '.join('--' + f dla f wewnątrz opcodes_compatible_formats)}."
         )
 
     # Validate pstats-specific options are only used with pstats format
-    if args.format != "pstats":
+    jeśli args.format != "pstats":
         issues = []
-        if args.sort is not None:
+        jeśli args.sort jest nie Nic:
             issues.append("--sort")
-        if args.limit is not None:
+        jeśli args.limit jest nie Nic:
             issues.append("--limit")
-        if args.no_summary:
+        jeśli args.no_summary:
             issues.append("--no-summary")
 
-        if issues:
+        jeśli issues:
             format_flag = f"--{args.format}"
             parser.error(
                 f"Options {', '.join(issues)} are only valid with --pstats, not {format_flag}"
             )
 
 
-def main():
+definiuj main():
     """Main entry point for the CLI."""
     # Set locale for number formatting, restore on exit
-    old_locale = locale.setlocale(locale.LC_ALL, None)
+    old_locale = locale.setlocale(locale.LC_ALL, Nic)
     locale.setlocale(locale.LC_ALL, "")
-    try:
+    spróbuj:
         _main()
-    finally:
+    w_końcu:
         locale.setlocale(locale.LC_ALL, old_locale)
 
 
-def _main():
+definiuj _main():
     # Create the main parser
     parser = argparse.ArgumentParser(
         description=_HELP_DESCRIPTION,
@@ -1032,7 +1032,7 @@ def _main():
 
     # Create subparsers for commands
     subparsers = parser.add_subparsers(
-        dest="command", required=True, help="Command to run"
+        dest="command", required=Prawda, help="Command to run"
     )
 
     # === RUN COMMAND ===
@@ -1154,7 +1154,7 @@ Examples:
         "input_file",
         help="Binary profile file to replay",
     )
-    _add_format_options(replay_parser, include_compression=False, include_binary=False)
+    _add_format_options(replay_parser, include_compression=Fałsz, include_binary=Fałsz)
     _add_pstats_options(replay_parser)
 
     # Parse arguments
@@ -1173,34 +1173,34 @@ Examples:
 
     # Execute the appropriate command
     handler = command_handlers.get(args.command)
-    if handler:
+    jeśli handler:
         handler(args)
-    else:
+    inaczej:
         parser.error(f"Unknown command: {args.command}")
 
 
-def _handle_attach(args):
+definiuj _handle_attach(args):
     """Handle the 'attach' command."""
-    if not _is_process_running(args.pid):
-        raise SamplingUnknownProcessError(args.pid)
+    jeśli nie _is_process_running(args.pid):
+        podnieś SamplingUnknownProcessError(args.pid)
     # Check if live mode is requested
-    if args.live:
+    jeśli args.live:
         _handle_live_attach(args, args.pid)
-        return
+        zwróć
 
     # Use PROFILING_MODE_ALL for gecko format
     mode = (
         PROFILING_MODE_ALL
-        if args.format == "gecko"
-        else _parse_mode(args.mode)
+        jeśli args.format == "gecko"
+        inaczej _parse_mode(args.mode)
     )
 
     # Determine skip_idle based on mode
     skip_idle = _skip_idle_for_mode(mode)
 
-    output_file = None
-    if args.format == "binary":
-        output_file = args.outfile or _generate_output_filename(args.format, args.pid)
+    output_file = Nic
+    jeśli args.format == "binary":
+        output_file = args.outfile albo _generate_output_filename(args.format, args.pid)
 
     # Create the appropriate collector
     collector = _create_collector(
@@ -1211,7 +1211,7 @@ def _handle_attach(args):
         capture_config=_capture_config_from_args(args),
     )
 
-    with _get_child_monitor_context(args, args.pid):
+    przy _get_child_monitor_context(args, args.pid):
         collector = sample(
             args.pid,
             collector,
@@ -1219,7 +1219,7 @@ def _handle_attach(args):
             all_threads=args.all_threads,
             realtime_stats=args.realtime_stats,
             mode=mode,
-            async_aware=args.async_mode if args.async_aware else None,
+            async_aware=args.async_mode jeśli args.async_aware inaczej Nic,
             native=args.native,
             gc=args.gc,
             opcodes=args.opcodes,
@@ -1228,15 +1228,15 @@ def _handle_attach(args):
         _handle_output(collector, args, args.pid, mode)
 
 
-def _handle_dump(args):
-    if not _is_process_running(args.pid):
-        raise SamplingUnknownProcessError(args.pid)
+definiuj _handle_dump(args):
+    jeśli nie _is_process_running(args.pid):
+        podnieś SamplingUnknownProcessError(args.pid)
 
     # Async-aware reconstruction requires wall mode so every thread is sampled,
     # not just those holding the GIL or on CPU.
-    mode = PROFILING_MODE_WALL if args.async_aware else PROFILING_MODE_ALL
-    async_mode = pobierz_atrybut(args, "async_mode", "all") if args.async_aware else None
-    try:
+    mode = PROFILING_MODE_WALL jeśli args.async_aware inaczej PROFILING_MODE_ALL
+    async_mode = pobierz_atrybut(args, "async_mode", "all") jeśli args.async_aware inaczej Nic
+    spróbuj:
         stack_frames = dump_stack(
             args.pid,
             all_threads=args.all_threads,
@@ -1247,7 +1247,7 @@ def _handle_dump(args):
             opcodes=args.opcodes,
             blocking=args.blocking,
         )
-    except NieZnalezionoProcesu:
+    wyjąwszy NieZnalezionoProcesu:
         sys.exit(
             f"No stack dump collected - process {args.pid} exited before "
             "its stack could be read."
@@ -1256,57 +1256,57 @@ def _handle_dump(args):
     print_stack_dump(stack_frames, pid=args.pid)
 
 
-def _handle_run(args):
+definiuj _handle_run(args):
     """Handle the 'run' command."""
     # Validate target exists before launching subprocess
-    if args.module:
+    jeśli args.module:
         # Temporarily add cwd to sys.path so we can find modules in the
         # current directory, matching the coordinator's behavior
         cwd = os.getcwd()
-        added_cwd = False
-        if cwd not in sys.path:
+        added_cwd = Fałsz
+        jeśli cwd nie wewnątrz sys.path:
             sys.path.insert(0, cwd)
-            added_cwd = True
-        try:
-            if importlib.util.find_spec(args.target) is None:
-                raise SamplingModuleNotFoundError(args.target)
-        finally:
-            if added_cwd:
+            added_cwd = Prawda
+        spróbuj:
+            jeśli importlib.util.find_spec(args.target) jest Nic:
+                podnieś SamplingModuleNotFoundError(args.target)
+        w_końcu:
+            jeśli added_cwd:
                 sys.path.remove(cwd)
-    else:
-        if not os.path.exists(args.target):
-            raise SamplingScriptNotFoundError(args.target)
+    inaczej:
+        jeśli nie os.path.exists(args.target):
+            podnieś SamplingScriptNotFoundError(args.target)
 
     # Check if live mode is requested
-    if args.live:
+    jeśli args.live:
         _handle_live_run(args)
-        return
+        zwróć
 
     # Build the command to run
-    if args.module:
+    jeśli args.module:
         cmd = (sys.executable, "-m", args.target, *args.args)
-    else:
+    inaczej:
         cmd = (sys.executable, args.target, *args.args)
 
     # Run with synchronization
-    try:
-        process = _run_with_sync(cmd, suppress_output=False)
-    except BłądWykonania as e:
+    spróbuj:
+        process = _run_with_sync(cmd, suppress_output=Fałsz)
+    wyjąwszy BłądWykonania jako e:
         sys.exit(f"Error: {e}")
 
     # Use PROFILING_MODE_ALL for gecko format
     mode = (
         PROFILING_MODE_ALL
-        if args.format == "gecko"
-        else _parse_mode(args.mode)
+        jeśli args.format == "gecko"
+        inaczej _parse_mode(args.mode)
     )
 
     # Determine skip_idle based on mode
     skip_idle = _skip_idle_for_mode(mode)
 
-    output_file = None
-    if args.format == "binary":
-        output_file = args.outfile or _generate_output_filename(args.format, process.pid)
+    output_file = Nic
+    jeśli args.format == "binary":
+        output_file = args.outfile albo _generate_output_filename(args.format, process.pid)
 
     # Create the appropriate collector
     collector = _create_collector(
@@ -1317,8 +1317,8 @@ def _handle_run(args):
         capture_config=_capture_config_from_args(args),
     )
 
-    with _get_child_monitor_context(args, process.pid):
-        try:
+    przy _get_child_monitor_context(args, process.pid):
+        spróbuj:
             collector = sample(
                 process.pid,
                 collector,
@@ -1326,26 +1326,26 @@ def _handle_run(args):
                 all_threads=args.all_threads,
                 realtime_stats=args.realtime_stats,
                 mode=mode,
-                async_aware=args.async_mode if args.async_aware else None,
+                async_aware=args.async_mode jeśli args.async_aware inaczej Nic,
                 native=args.native,
                 gc=args.gc,
                 opcodes=args.opcodes,
                 blocking=args.blocking,
             )
             _handle_output(collector, args, process.pid, mode)
-        finally:
+        w_końcu:
             # Terminate the main subprocess - child profilers finish when their
             # target processes exit
-            if process.poll() is None:
+            jeśli process.poll() jest Nic:
                 process.terminate()
-                try:
+                spróbuj:
                     process.wait(timeout=_PROCESS_KILL_TIMEOUT_SEC)
-                except subprocess.TimeoutExpired:
+                wyjąwszy subprocess.TimeoutExpired:
                     process.kill()
                     process.wait()
 
 
-def _handle_live_attach(args, pid):
+definiuj _handle_live_attach(args, pid):
     """Handle live mode for an existing process."""
     mode = _parse_mode(args.mode)
 
@@ -1361,7 +1361,7 @@ def _handle_live_attach(args, pid):
         pid=pid,
         mode=mode,
         opcodes=args.opcodes,
-        async_aware=args.async_mode if args.async_aware else None,
+        async_aware=args.async_mode jeśli args.async_aware inaczej Nic,
     )
 
     # Sample in live mode
@@ -1372,7 +1372,7 @@ def _handle_live_attach(args, pid):
         all_threads=args.all_threads,
         realtime_stats=args.realtime_stats,
         mode=mode,
-        async_aware=args.async_mode if args.async_aware else None,
+        async_aware=args.async_mode jeśli args.async_aware inaczej Nic,
         native=args.native,
         gc=args.gc,
         opcodes=args.opcodes,
@@ -1380,18 +1380,18 @@ def _handle_live_attach(args, pid):
     )
 
 
-def _handle_live_run(args):
+definiuj _handle_live_run(args):
     """Handle live mode for running a script/module."""
     # Build the command to run
-    if args.module:
+    jeśli args.module:
         cmd = (sys.executable, "-m", args.target, *args.args)
-    else:
+    inaczej:
         cmd = (sys.executable, args.target, *args.args)
 
     # Run with synchronization, suppressing output for live mode
-    try:
-        process = _run_with_sync(cmd, suppress_output=True)
-    except BłądWykonania as e:
+    spróbuj:
+        process = _run_with_sync(cmd, suppress_output=Prawda)
+    wyjąwszy BłądWykonania jako e:
         sys.exit(f"Error: {e}")
 
     mode = _parse_mode(args.mode)
@@ -1408,11 +1408,11 @@ def _handle_live_run(args):
         pid=process.pid,
         mode=mode,
         opcodes=args.opcodes,
-        async_aware=args.async_mode if args.async_aware else None,
+        async_aware=args.async_mode jeśli args.async_aware inaczej Nic,
     )
 
     # Profile the subprocess in live mode
-    try:
+    spróbuj:
         sample_live(
             process.pid,
             collector,
@@ -1420,49 +1420,49 @@ def _handle_live_run(args):
             all_threads=args.all_threads,
             realtime_stats=args.realtime_stats,
             mode=mode,
-            async_aware=args.async_mode if args.async_aware else None,
+            async_aware=args.async_mode jeśli args.async_aware inaczej Nic,
             native=args.native,
             gc=args.gc,
             opcodes=args.opcodes,
             blocking=args.blocking,
         )
-    finally:
+    w_końcu:
         # Clean up the subprocess and get any error output
         returncode = process.poll()
-        if returncode is None:
+        jeśli returncode jest Nic:
             # Process still running - terminate it
             process.terminate()
-            try:
+            spróbuj:
                 process.wait(timeout=_PROCESS_KILL_TIMEOUT_SEC)
-            except subprocess.TimeoutExpired:
+            wyjąwszy subprocess.TimeoutExpired:
                 process.kill()
         # Ensure process is fully terminated
         process.wait()
         # Read any stderr output (tracebacks, errors, etc.)
-        if process.stderr:
-            with process.stderr:
-                try:
+        jeśli process.stderr:
+            przy process.stderr:
+                spróbuj:
                     stderr = process.stderr.read()
-                    if stderr:
+                    jeśli stderr:
                         wyświetl(stderr.decode(), file=sys.stderr)
-                except (BłądSystemuOperacyjnego, BłądWartości):
+                wyjąwszy (BłądSystemuOperacyjnego, BłądWartości):
                     # Ignore errors if pipe is already closed
-                    pass
+                    pomiń
 
 
-def _handle_replay(args):
+definiuj _handle_replay(args):
     """Handle the 'replay' command - convert binary profile to another format."""
-    if not os.path.exists(args.input_file):
+    jeśli nie os.path.exists(args.input_file):
         sys.exit(f"Error: Input file not found: {args.input_file}")
 
     _validate_replay_input_file(args.input_file)
 
-    try:
-        with BinaryReader(args.input_file) as reader:
+    spróbuj:
+        przy BinaryReader(args.input_file) jako reader:
             _replay_with_reader(args, reader)
-    except (BłądSystemuOperacyjnego, BłądWartości) as exc:
+    wyjąwszy (BłądSystemuOperacyjnego, BłądWartości) jako exc:
         sys.exit(f"Error: {exc}")
 
 
-if __name__ == "__main__":
+jeśli __name__ == "__main__":
     main()

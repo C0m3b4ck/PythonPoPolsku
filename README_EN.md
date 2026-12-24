@@ -13,7 +13,7 @@ Supports the same operating systems as normal Python:
 Currently none.
 # To-do:
 * ~~translate Python syntax to Polish~~ — done: keywords, builtins, types, constants and exceptions have Polish names
-* translate the standard library — error messages and templates: waves 1–25/25b done in `Lib/`; C-level messages and the remaining message waves pending; keywords inside `Lib/` bodies pending
+* translate the standard library — error messages and templates: waves 1–25/25b done in `Lib/`; C-level messages and the remaining message waves pending; keywords inside `Lib/` bodies done (faza 3: 670 files, 135 119 replacements, keyword checker = 0)
 * running test of the new translated version — in progress: syntax, scenario and audit tests are all green (`narzedzia/`, 268 assertions); the full CPython suite is not a meaningful check here because `Lib/test` stays English while the interpreter has Polish-only builtins
 * automating the translation process in order to support past and future versions
 # Author

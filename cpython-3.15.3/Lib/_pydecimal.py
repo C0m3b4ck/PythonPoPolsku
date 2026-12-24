@@ -59,14 +59,14 @@ SPEC_VERSION = '1.70'   # Highest version of the spec this complies with
                         # See https://speleotrove.com/decimal/decarith.html
 __libmpdec_version__ = "2.4.2" # compatible libmpdec version
 
-import math as _math
-import numbers as _numbers
-import sys
+importuj math jako _math
+importuj numbers jako _numbers
+importuj sys
 
-try:
-    from collections import namedtuple as _namedtuple
+spróbuj:
+    od collections importuj namedtuple jako _namedtuple
     DecimalTuple = _namedtuple('DecimalTuple', 'sign digits exponent', module='decimal')
-except BłądImportu:
+wyjąwszy BłądImportu:
     DecimalTuple = lambda *args: args
 
 # Rounding
@@ -80,14 +80,14 @@ ROUND_HALF_DOWN = 'ROUND_HALF_DOWN'
 ROUND_05UP = 'ROUND_05UP'
 
 # Compatibility with the C version
-HAVE_THREADS = True
-HAVE_CONTEXTVAR = True
-if sys.maxsize == 2**63-1:
+HAVE_THREADS = Prawda
+HAVE_CONTEXTVAR = Prawda
+jeśli sys.maxsize == 2**63-1:
     MAX_PREC = 999999999999999999
     MAX_EMAX = 999999999999999999
     MIN_EMIN = -999999999999999999
     IEEE_CONTEXT_MAX_BITS = 512
-else:
+inaczej:
     MAX_PREC = 425000000
     MAX_EMAX = 425000000
     MIN_EMIN = -425000000
@@ -97,7 +97,7 @@ MIN_ETINY = MIN_EMIN - (MAX_PREC-1)
 
 # Errors
 
-class DecimalException(BłądArytmetyczny):
+klasa DecimalException(BłądArytmetyczny):
     """Base exception class.
 
     Used exceptions derive from this.
@@ -116,11 +116,11 @@ class DecimalException(BłądArytmetyczny):
     To define a new exception, it should be sufficient to have it derive
     from DecimalException.
     """
-    def handle(self, context, *args):
-        pass
+    definiuj handle(self, context, *args):
+        pomiń
 
 
-class Clamped(DecimalException):
+klasa Clamped(DecimalException):
     """Exponent of a 0 changed to fit bounds.
 
     This occurs and signals clamped if the exponent of a result has been
@@ -132,7 +132,7 @@ class Clamped(DecimalException):
     number of zero digits are appended to the coefficient ("fold-down").
     """
 
-class InvalidOperation(DecimalException):
+klasa InvalidOperation(DecimalException):
     """An invalid operation was performed.
 
     Various bad things cause this:
@@ -155,23 +155,23 @@ class InvalidOperation(DecimalException):
     also a quiet NaN, but with the original sign, and an optional
     diagnostic information.
     """
-    def handle(self, context, *args):
-        if args:
-            ans = _dec_from_triple(args[0]._sign, args[0]._int, 'n', True)
-            return ans._fix_nan(context)
-        return _NaN
+    definiuj handle(self, context, *args):
+        jeśli args:
+            ans = _dec_from_triple(args[0]._sign, args[0]._int, 'n', Prawda)
+            zwróć ans._fix_nan(context)
+        zwróć _NaN
 
-class ConversionSyntax(InvalidOperation):
+klasa ConversionSyntax(InvalidOperation):
     """Trying to convert badly formed string.
 
     This occurs and signals invalid-operation if a string is being
     converted to a number and it does not conform to the numeric string
     syntax.  The result is [0,qNaN].
     """
-    def handle(self, context, *args):
-        return _NaN
+    definiuj handle(self, context, *args):
+        zwróć _NaN
 
-class DivisionByZero(DecimalException, BłądDzieleniaPrzezZero):
+klasa DivisionByZero(DecimalException, BłądDzieleniaPrzezZero):
     """Division by 0.
 
     This occurs and signals division-by-zero if division of a finite number
@@ -184,10 +184,10 @@ class DivisionByZero(DecimalException, BłądDzieleniaPrzezZero):
     -0, for power.
     """
 
-    def handle(self, context, sign, *args):
-        return _SignedInfinity[sign]
+    definiuj handle(self, context, sign, *args):
+        zwróć _SignedInfinity[sign]
 
-class DivisionImpossible(InvalidOperation):
+klasa DivisionImpossible(InvalidOperation):
     """Cannot perform the division adequately.
 
     This occurs and signals invalid-operation if the integer result of a
@@ -195,10 +195,10 @@ class DivisionImpossible(InvalidOperation):
     longer than precision).  The result is [0,qNaN].
     """
 
-    def handle(self, context, *args):
-        return _NaN
+    definiuj handle(self, context, *args):
+        zwróć _NaN
 
-class DivisionUndefined(InvalidOperation, BłądDzieleniaPrzezZero):
+klasa DivisionUndefined(InvalidOperation, BłądDzieleniaPrzezZero):
     """Undefined result of division.
 
     This occurs and signals invalid-operation if division by zero was
@@ -206,10 +206,10 @@ class DivisionUndefined(InvalidOperation, BłądDzieleniaPrzezZero):
     the dividend is also zero.  The result is [0,qNaN].
     """
 
-    def handle(self, context, *args):
-        return _NaN
+    definiuj handle(self, context, *args):
+        zwróć _NaN
 
-class Inexact(DecimalException):
+klasa Inexact(DecimalException):
     """Had to round, losing information.
 
     This occurs and signals inexact whenever the result of an operation is
@@ -221,7 +221,7 @@ class Inexact(DecimalException):
     operation (or sequence of operations) was inexact.
     """
 
-class InvalidContext(InvalidOperation):
+klasa InvalidContext(InvalidOperation):
     """Invalid context.  Unknown rounding, for example.
 
     This occurs and signals invalid-operation if an invalid context was
@@ -233,10 +233,10 @@ class InvalidContext(InvalidOperation):
     [0,qNaN].
     """
 
-    def handle(self, context, *args):
-        return _NaN
+    definiuj handle(self, context, *args):
+        zwróć _NaN
 
-class Rounded(DecimalException):
+klasa Rounded(DecimalException):
     """Number got rounded (not  necessarily changed during rounding).
 
     This occurs and signals rounded whenever the result of an operation is
@@ -248,7 +248,7 @@ class Rounded(DecimalException):
     operation (or sequence of operations) caused a loss of precision.
     """
 
-class Subnormal(DecimalException):
+klasa Subnormal(DecimalException):
     """Exponent < Emin before rounding.
 
     This occurs and signals subnormal whenever the result of a conversion or
@@ -259,7 +259,7 @@ class Subnormal(DecimalException):
     or operation (or sequence of operations) yielded a subnormal result.
     """
 
-class Overflow(Inexact, Rounded):
+klasa Overflow(Inexact, Rounded):
     """Numerical overflow.
 
     This occurs and signals overflow if the adjusted exponent of a result
@@ -281,23 +281,23 @@ class Overflow(Inexact, Rounded):
     will also be raised.
     """
 
-    def handle(self, context, sign, *args):
-        if context.rounding in (ROUND_HALF_UP, ROUND_HALF_EVEN,
+    definiuj handle(self, context, sign, *args):
+        jeśli context.rounding wewnątrz (ROUND_HALF_UP, ROUND_HALF_EVEN,
                                 ROUND_HALF_DOWN, ROUND_UP):
-            return _SignedInfinity[sign]
-        if sign == 0:
-            if context.rounding == ROUND_CEILING:
-                return _SignedInfinity[sign]
-            return _dec_from_triple(sign, '9'*context.prec,
+            zwróć _SignedInfinity[sign]
+        jeśli sign == 0:
+            jeśli context.rounding == ROUND_CEILING:
+                zwróć _SignedInfinity[sign]
+            zwróć _dec_from_triple(sign, '9'*context.prec,
                             context.Emax-context.prec+1)
-        if sign == 1:
-            if context.rounding == ROUND_FLOOR:
-                return _SignedInfinity[sign]
-            return _dec_from_triple(sign, '9'*context.prec,
+        jeśli sign == 1:
+            jeśli context.rounding == ROUND_FLOOR:
+                zwróć _SignedInfinity[sign]
+            zwróć _dec_from_triple(sign, '9'*context.prec,
                              context.Emax-context.prec+1)
 
 
-class Underflow(Inexact, Rounded, Subnormal):
+klasa Underflow(Inexact, Rounded, Subnormal):
     """Numerical underflow with result rounded to 0.
 
     This occurs and signals underflow if a result is inexact and the
@@ -312,7 +312,7 @@ class Underflow(Inexact, Rounded, Subnormal):
     In all cases, Inexact, Rounded, and Subnormal will also be raised.
     """
 
-class FloatOperation(DecimalException, BłądTypu):
+klasa FloatOperation(DecimalException, BłądTypu):
     """Enable stricter semantics for mixing floats and Decimals.
 
     If the signal is not trapped (default), mixing floats and Decimals is
@@ -347,7 +347,7 @@ _rounding_modes = (ROUND_DOWN, ROUND_HALF_UP, ROUND_HALF_EVEN, ROUND_CEILING,
 # The getcontext() and setcontext() function manage access to a thread-local
 # current context.
 
-import contextvars
+importuj contextvars
 
 _current_context_var = contextvars.ContextVar('decimal_context')
 
@@ -355,30 +355,30 @@ _context_attributes = zbiór_stały(
     ['prec', 'Emin', 'Emax', 'capitals', 'clamp', 'rounding', 'flags', 'traps']
 )
 
-def getcontext():
+definiuj getcontext():
     """Returns this thread's context.
 
     If this thread does not yet have a context, returns
     a new context and sets this thread's context.
     New contexts are copies of DefaultContext.
     """
-    try:
-        return _current_context_var.get()
-    except BłądWyszukiwania:
+    spróbuj:
+        zwróć _current_context_var.get()
+    wyjąwszy BłądWyszukiwania:
         context = Context()
         _current_context_var.set(context)
-        return context
+        zwróć context
 
-def setcontext(context):
+definiuj setcontext(context):
     """Set this thread's context to context."""
-    if context in (DefaultContext, BasicContext, ExtendedContext):
+    jeśli context wewnątrz (DefaultContext, BasicContext, ExtendedContext):
         context = context.copy()
         context.clear_flags()
     _current_context_var.set(context)
 
-del contextvars        # Don't contaminate the namespace
+usuń contextvars        # Don't contaminate the namespace
 
-def localcontext(ctx=None, **kwargs):
+definiuj localcontext(ctx=Nic, **kwargs):
     """Return a context manager for a copy of the supplied context
 
     Uses a copy of the current context if no context is specified
@@ -414,24 +414,24 @@ def localcontext(ctx=None, **kwargs):
     >>> print(getcontext().prec)
     28
     """
-    if ctx is None:
+    jeśli ctx jest Nic:
         ctx = getcontext()
     ctx_manager = _ContextManager(ctx)
-    for key, value in kwargs.items():
-        if key not in _context_attributes:
-            raise BłądTypu(f"'{key}' jest nieprawidłowym argumentem nazwanym dla tej funkcji")
+    dla key, value wewnątrz kwargs.items():
+        jeśli key nie wewnątrz _context_attributes:
+            podnieś BłądTypu(f"'{key}' jest nieprawidłowym argumentem nazwanym dla tej funkcji")
         ustaw_atrybut(ctx_manager.new_context, key, value)
-    return ctx_manager
+    zwróć ctx_manager
 
 
-def IEEEContext(bits, /):
+definiuj IEEEContext(bits, /):
     """
     Return a context object initialized to the proper values for one of the
     IEEE interchange formats.  The argument must be a multiple of 32 and less
     than IEEE_CONTEXT_MAX_BITS.
     """
-    if bits <= 0 or bits > IEEE_CONTEXT_MAX_BITS or bits % 32:
-        raise BłądWartości(f"argument musi być wielokrotnością 32, z maksimum {IEEE_CONTEXT_MAX_BITS}")
+    jeśli bits <= 0 albo bits > IEEE_CONTEXT_MAX_BITS albo bits % 32:
+        podnieś BłądWartości(f"argument musi być wielokrotnością 32, z maksimum {IEEE_CONTEXT_MAX_BITS}")
 
     ctx = Context()
     ctx.prec = 9 * (bits//32) - 2
@@ -439,9 +439,9 @@ def IEEEContext(bits, /):
     ctx.Emin = 1 - ctx.Emax
     ctx.rounding = ROUND_HALF_EVEN
     ctx.clamp = 1
-    ctx.traps = słownik.fromkeys(_signals, False)
+    ctx.traps = słownik.fromkeys(_signals, Fałsz)
 
-    return ctx
+    zwróć ctx
 
 
 ##### Decimal class #######################################################
@@ -455,18 +455,18 @@ def IEEEContext(bits, /):
 # See https://github.com/python/cpython/issues/140036 for details.
 
 _LOG_10_BASE_2_LO = liczba_zmiennoprzecinkowa.fromhex('0x1.a934f0979a371p+1')
-assert potęga(2, _LOG_10_BASE_2_LO) < 10
+zapewnij potęga(2, _LOG_10_BASE_2_LO) < 10
 
 _LOG_10_BASE_2_HI = liczba_zmiennoprzecinkowa.fromhex('0x1.a934f0979a372p+1')
-assert potęga(2, _LOG_10_BASE_2_HI) > 10
+zapewnij potęga(2, _LOG_10_BASE_2_HI) > 10
 
 
-def _tento(n):
+definiuj _tento(n):
     """Compute 10 ** n with 1 base-5 exponentiation and 1 bit-shift."""
-    return (5 ** n) << n
+    zwróć (5 ** n) << n
 
 
-def _is_less_than_pow10a_use_str(q, a):
+definiuj _is_less_than_pow10a_use_str(q, a):
     """Try to efficiently check len(str(q)) <= a, or equivalently q < 10**a.
 
     If the comparison cannot be obtained from q.bit_length(),
@@ -474,21 +474,21 @@ def _is_less_than_pow10a_use_str(q, a):
 
     Return (len(str(q)) <= a, None) or (len(str(q)) <= a, str(q)).
     """
-    if q.bit_length() < a * _LOG_10_BASE_2_LO:
+    jeśli q.bit_length() < a * _LOG_10_BASE_2_LO:
         # Claim: If 0 < z <= log2(10) and q.bit_length() < a*z, then q < 10**a.
         # Proof: By contradiction, q >= 10**a. By definition,
         #   log2(q) >= a*log2(10) >= a*z > q.bit_length().
         # In particular, q > 2**q.bit_length(), which is impossible.
 
         # assert q < 10 ** a
-        return True, None
-    elif q.bit_length() >= 1 + a * _LOG_10_BASE_2_HI:
+        zwróć Prawda, Nic
+    albo_jeśli q.bit_length() >= 1 + a * _LOG_10_BASE_2_HI:
         # Claim: If z > log2(10) and q.bit_length() >= 1 + a*z, then q > 10**a.
         # Proof: Since q >= 2**(q.bit_length()-1), we have
         #   q >= 2**(q.bit_length()-1) >= 2**(a*z) > 2**(a*log2(10)) = 10**a.
 
         # assert q > 10 ** a
-        return False, None
+        zwróć Fałsz, Nic
     # Handle cases that fail due to floating point precision loss
     # when computing _LOG_10_BASE_2_LO and _LOG_10_BASE_2_HI, or
     # that cannot be distinguished with (q.bit_length(), a) only.
@@ -497,10 +497,10 @@ def _is_less_than_pow10a_use_str(q, a):
     # different results but q1.bit_length() == q2.bit_length() == 7.
     str_q = tekst(q)  # can raise a ValueError
     is_valid = długość(str_q) <= a
-    return is_valid, str_q
+    zwróć is_valid, str_q
 
 
-def _is_less_than_pow10a(q, a, *, exact=True, ulp_order=20):
+definiuj _is_less_than_pow10a(q, a, *, exact=Prawda, ulp_order=20):
     """Check that len(str(q)) <= a without computing str(q).
 
     When *exact* is false, computing len(str(q)) is replaced by f(q):
@@ -513,33 +513,33 @@ def _is_less_than_pow10a(q, a, *, exact=True, ulp_order=20):
     When *exact* is true, computing len(str(q)) requires one bigint
     exponentiation that only depends on q.
     """
-    if q < 10:
-        return a >= 1
+    jeśli q < 10:
+        zwróć a >= 1
 
     z = _math.log10(q)
     t = _math.ulp(z) * ulp_order
 
-    if exact:
+    jeśli exact:
         intlo = liczba_całkowita(z - t)
         inthi = liczba_całkowita(z + t)
         diff = inthi - intlo
-        assert diff in (0, 1)
-        if diff == 1:
+        zapewnij diff wewnątrz (0, 1)
+        jeśli diff == 1:
             lo = _tento(inthi)  # may be slow
-            if q < lo:
+            jeśli q < lo:
                 inthi -= 1
-                assert q >= (lo // 10)
+                zapewnij q >= (lo // 10)
         ndigits = inthi + 1
-    else:
+    inaczej:
         ndigits = liczba_całkowita(z + t + 1.0)
-    return ndigits <= a
+    zwróć ndigits <= a
 
 
 # Do not subclass Decimal from numbers.Real and do not register it as such
 # (because Decimals are not interoperable with floats).  See the notes in
 # numbers.py for more detail.
 
-class Decimal(obiekt):
+klasa Decimal(obiekt):
     """Floating-point class for decimal arithmetic."""
 
     __slots__ = ('_exp','_int','_sign', '_is_special')
@@ -548,7 +548,7 @@ class Decimal(obiekt):
     # Special values are signified by _is_special == True
 
     # We're immutable, so use __new__ not __init__
-    def __new__(cls, value="0", context=None):
+    definiuj __new__(cls, value="0", context=Nic):
         """Create a decimal point instance.
 
         >>> Decimal('3.14')              # string input
@@ -575,108 +575,108 @@ class Decimal(obiekt):
 
         # From a string
         # REs insist on real strings, so we can too.
-        if jest_instancją(value, tekst):
+        jeśli jest_instancją(value, tekst):
             m = _parser(value.strip().replace("_", ""))
-            if m is None:
-                if context is None:
+            jeśli m jest Nic:
+                jeśli context jest Nic:
                     context = getcontext()
-                return context._raise_error(ConversionSyntax,
+                zwróć context._raise_error(ConversionSyntax,
                                 "Invalid literal for Decimal: %r" % value)
 
-            if m.group('sign') == "-":
+            jeśli m.group('sign') == "-":
                 self._sign = 1
-            else:
+            inaczej:
                 self._sign = 0
             intpart = m.group('int')
-            if intpart is not None:
+            jeśli intpart jest nie Nic:
                 # finite number
-                fracpart = m.group('frac') or ''
-                exp = liczba_całkowita(m.group('exp') or '0')
+                fracpart = m.group('frac') albo ''
+                exp = liczba_całkowita(m.group('exp') albo '0')
                 self._int = tekst(liczba_całkowita(intpart+fracpart))
                 self._exp = exp - długość(fracpart)
-                self._is_special = False
-            else:
+                self._is_special = Fałsz
+            inaczej:
                 diag = m.group('diag')
-                if diag is not None:
+                jeśli diag jest nie Nic:
                     # NaN
-                    self._int = tekst(liczba_całkowita(diag or '0')).lstrip('0')
-                    if m.group('signal'):
+                    self._int = tekst(liczba_całkowita(diag albo '0')).lstrip('0')
+                    jeśli m.group('signal'):
                         self._exp = 'N'
-                    else:
+                    inaczej:
                         self._exp = 'n'
-                else:
+                inaczej:
                     # infinity
                     self._int = '0'
                     self._exp = 'F'
-                self._is_special = True
-            return self
+                self._is_special = Prawda
+            zwróć self
 
         # From an integer
-        if jest_instancją(value, liczba_całkowita):
-            if value >= 0:
+        jeśli jest_instancją(value, liczba_całkowita):
+            jeśli value >= 0:
                 self._sign = 0
-            else:
+            inaczej:
                 self._sign = 1
             self._exp = 0
             self._int = tekst(bezwzględna(value))
-            self._is_special = False
-            return self
+            self._is_special = Fałsz
+            zwróć self
 
         # From another decimal
-        if jest_instancją(value, Decimal):
+        jeśli jest_instancją(value, Decimal):
             self._exp  = value._exp
             self._sign = value._sign
             self._int  = value._int
             self._is_special  = value._is_special
-            return self
+            zwróć self
 
         # From an internal working value
-        if jest_instancją(value, _WorkRep):
+        jeśli jest_instancją(value, _WorkRep):
             self._sign = value.sign
             self._int = tekst(value.int)
             self._exp = liczba_całkowita(value.exp)
-            self._is_special = False
-            return self
+            self._is_special = Fałsz
+            zwróć self
 
         # tuple/list conversion (possibly from as_tuple())
-        if jest_instancją(value, (lista,krotka)):
-            if długość(value) != 3:
-                raise BłądWartości('Nieprawidłowy rozmiar krotki podczas tworzenia Decimal z listy lub krotki.  Lista lub krotka powinna mieć dokładnie trzy elementy.')
+        jeśli jest_instancją(value, (lista,krotka)):
+            jeśli długość(value) != 3:
+                podnieś BłądWartości('Nieprawidłowy rozmiar krotki podczas tworzenia Decimal z listy lub krotki.  Lista lub krotka powinna mieć dokładnie trzy elementy.')
             # process sign.  The isinstance test rejects floats
-            if not (jest_instancją(value[0], liczba_całkowita) and value[0] in (0,1)):
-                raise BłądWartości("Nieprawidłowy znak.  Pierwszą wartością w krotce powinna być liczba całkowita: 0 dla liczby dodatniej albo 1 dla liczby ujemnej.")
+            jeśli nie (jest_instancją(value[0], liczba_całkowita) oraz value[0] wewnątrz (0,1)):
+                podnieś BłądWartości("Nieprawidłowy znak.  Pierwszą wartością w krotce powinna być liczba całkowita: 0 dla liczby dodatniej albo 1 dla liczby ujemnej.")
             self._sign = value[0]
-            if value[2] == 'F':
+            jeśli value[2] == 'F':
                 # infinity: value[1] is ignored
                 self._int = '0'
                 self._exp = value[2]
-                self._is_special = True
-            else:
+                self._is_special = Prawda
+            inaczej:
                 # process and validate the digits in value[1]
                 digits = []
-                for digit in value[1]:
-                    if jest_instancją(digit, liczba_całkowita) and 0 <= digit <= 9:
+                dla digit wewnątrz value[1]:
+                    jeśli jest_instancją(digit, liczba_całkowita) oraz 0 <= digit <= 9:
                         # skip leading zeros
-                        if digits or digit != 0:
+                        jeśli digits albo digit != 0:
                             digits.append(digit)
-                    else:
-                        raise BłądWartości("Druga wartość w krotce musi składać się z liczb całkowitych z zakresu od 0 do 9.")
-                if value[2] in ('n', 'N'):
+                    inaczej:
+                        podnieś BłądWartości("Druga wartość w krotce musi składać się z liczb całkowitych z zakresu od 0 do 9.")
+                jeśli value[2] wewnątrz ('n', 'N'):
                     # NaN: digits form the diagnostic
                     self._int = ''.join(przekształć(tekst, digits))
                     self._exp = value[2]
-                    self._is_special = True
-                elif jest_instancją(value[2], liczba_całkowita):
+                    self._is_special = Prawda
+                albo_jeśli jest_instancją(value[2], liczba_całkowita):
                     # finite number: digits give the coefficient
-                    self._int = ''.join(przekształć(tekst, digits or [0]))
+                    self._int = ''.join(przekształć(tekst, digits albo [0]))
                     self._exp = value[2]
-                    self._is_special = False
-                else:
-                    raise BłądWartości("Trzecia wartość w krotce musi być liczbą całkowitą albo jednym z tekstów 'F', 'n', 'N'.")
-            return self
+                    self._is_special = Fałsz
+                inaczej:
+                    podnieś BłądWartości("Trzecia wartość w krotce musi być liczbą całkowitą albo jednym z tekstów 'F', 'n', 'N'.")
+            zwróć self
 
-        if jest_instancją(value, liczba_zmiennoprzecinkowa):
-            if context is None:
+        jeśli jest_instancją(value, liczba_zmiennoprzecinkowa):
+            jeśli context jest Nic:
                 context = getcontext()
             context._raise_error(FloatOperation,
                 "strict semantics for mixing floats and Decimals are "
@@ -686,12 +686,12 @@ class Decimal(obiekt):
             self._sign = value._sign
             self._int  = value._int
             self._is_special  = value._is_special
-            return self
+            zwróć self
 
-        raise BłądTypu("Nie można przekonwertować %r na Decimal" % value)
+        podnieś BłądTypu("Nie można przekonwertować %r na Decimal" % value)
 
     @metoda_klasowa
-    def from_number(cls, number):
+    definiuj from_number(cls, number):
         """Converts a real number to a decimal number, exactly.
 
         >>> Decimal.from_number(314)              # int
@@ -701,12 +701,12 @@ class Decimal(obiekt):
         >>> Decimal.from_number(Decimal('3.14'))  # another decimal instance
         Decimal('3.14')
         """
-        if jest_instancją(number, (liczba_całkowita, Decimal, liczba_zmiennoprzecinkowa)):
-            return cls(number)
-        raise BłądTypu("Nie można przekonwertować %r na Decimal" % number)
+        jeśli jest_instancją(number, (liczba_całkowita, Decimal, liczba_zmiennoprzecinkowa)):
+            zwróć cls(number)
+        podnieś BłądTypu("Nie można przekonwertować %r na Decimal" % number)
 
     @metoda_klasowa
-    def from_float(cls, f):
+    definiuj from_float(cls, f):
         """Converts a float to a decimal number, exactly.
 
         Note that Decimal.from_float(0.1) is not the same as Decimal('0.1').
@@ -727,58 +727,58 @@ class Decimal(obiekt):
         Decimal('-0')
 
         """
-        if jest_instancją(f, liczba_całkowita):                # handle integer inputs
-            sign = 0 if f >= 0 else 1
+        jeśli jest_instancją(f, liczba_całkowita):                # handle integer inputs
+            sign = 0 jeśli f >= 0 inaczej 1
             k = 0
             coeff = tekst(bezwzględna(f))
-        elif jest_instancją(f, liczba_zmiennoprzecinkowa):
-            if _math.isinf(f) or _math.isnan(f):
-                return cls(reprezentacja(f))
-            if _math.copysign(1.0, f) == 1.0:
+        albo_jeśli jest_instancją(f, liczba_zmiennoprzecinkowa):
+            jeśli _math.isinf(f) albo _math.isnan(f):
+                zwróć cls(reprezentacja(f))
+            jeśli _math.copysign(1.0, f) == 1.0:
                 sign = 0
-            else:
+            inaczej:
                 sign = 1
             n, d = bezwzględna(f).as_integer_ratio()
             k = d.bit_length() - 1
             coeff = tekst(n*5**k)
-        else:
-            raise BłądTypu("argument musi być int lub float.")
+        inaczej:
+            podnieś BłądTypu("argument musi być int lub float.")
 
         result = _dec_from_triple(sign, coeff, -k)
-        if cls is Decimal:
-            return result
-        else:
-            return cls(result)
+        jeśli cls jest Decimal:
+            zwróć result
+        inaczej:
+            zwróć cls(result)
 
-    def _isnan(self):
+    definiuj _isnan(self):
         """Returns whether the number is not actually one.
 
         0 if a number
         1 if NaN
         2 if sNaN
         """
-        if self._is_special:
+        jeśli self._is_special:
             exp = self._exp
-            if exp == 'n':
-                return 1
-            elif exp == 'N':
-                return 2
-        return 0
+            jeśli exp == 'n':
+                zwróć 1
+            albo_jeśli exp == 'N':
+                zwróć 2
+        zwróć 0
 
-    def _isinfinity(self):
+    definiuj _isinfinity(self):
         """Returns whether the number is infinite
 
         0 if finite or not a number
         1 if +INF
         -1 if -INF
         """
-        if self._exp == 'F':
-            if self._sign:
-                return -1
-            return 1
-        return 0
+        jeśli self._exp == 'F':
+            jeśli self._sign:
+                zwróć -1
+            zwróć 1
+        zwróć 0
 
-    def _check_nans(self, other=None, context=None):
+    definiuj _check_nans(self, other=Nic, context=Nic):
         """Returns whether the number is not actually one.
 
         if self, other are sNaN, signal
@@ -789,28 +789,28 @@ class Decimal(obiekt):
         """
 
         self_is_nan = self._isnan()
-        if other is None:
-            other_is_nan = False
-        else:
+        jeśli other jest Nic:
+            other_is_nan = Fałsz
+        inaczej:
             other_is_nan = other._isnan()
 
-        if self_is_nan or other_is_nan:
-            if context is None:
+        jeśli self_is_nan albo other_is_nan:
+            jeśli context jest Nic:
                 context = getcontext()
 
-            if self_is_nan == 2:
-                return context._raise_error(InvalidOperation, 'sNaN',
+            jeśli self_is_nan == 2:
+                zwróć context._raise_error(InvalidOperation, 'sNaN',
                                         self)
-            if other_is_nan == 2:
-                return context._raise_error(InvalidOperation, 'sNaN',
+            jeśli other_is_nan == 2:
+                zwróć context._raise_error(InvalidOperation, 'sNaN',
                                         other)
-            if self_is_nan:
-                return self._fix_nan(context)
+            jeśli self_is_nan:
+                zwróć self._fix_nan(context)
 
-            return other._fix_nan(context)
-        return 0
+            zwróć other._fix_nan(context)
+        zwróć 0
 
-    def _compare_check_nans(self, other, context):
+    definiuj _compare_check_nans(self, other, context):
         """Version of _check_nans used for the signaling comparisons
         compare_signal, __le__, __lt__, __ge__, __gt__.
 
@@ -821,81 +821,81 @@ class Decimal(obiekt):
         Return 0 if neither operand is a NaN.
 
         """
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
 
-        if self._is_special or other._is_special:
-            if self.is_snan():
-                return context._raise_error(InvalidOperation,
+        jeśli self._is_special albo other._is_special:
+            jeśli self.is_snan():
+                zwróć context._raise_error(InvalidOperation,
                                             'comparison involving sNaN',
                                             self)
-            elif other.is_snan():
-                return context._raise_error(InvalidOperation,
+            albo_jeśli other.is_snan():
+                zwróć context._raise_error(InvalidOperation,
                                             'comparison involving sNaN',
                                             other)
-            elif self.is_qnan():
-                return context._raise_error(InvalidOperation,
+            albo_jeśli self.is_qnan():
+                zwróć context._raise_error(InvalidOperation,
                                             'comparison involving NaN',
                                             self)
-            elif other.is_qnan():
-                return context._raise_error(InvalidOperation,
+            albo_jeśli other.is_qnan():
+                zwróć context._raise_error(InvalidOperation,
                                             'comparison involving NaN',
                                             other)
-        return 0
+        zwróć 0
 
-    def __bool__(self):
+    definiuj __bool__(self):
         """Return True if self is nonzero; otherwise return False.
 
         NaNs and infinities are considered nonzero.
         """
-        return self._is_special or self._int != '0'
+        zwróć self._is_special albo self._int != '0'
 
-    def _cmp(self, other):
+    definiuj _cmp(self, other):
         """Compare the two non-NaN decimal instances self and other.
 
         Returns -1 if self < other, 0 if self == other and 1
         if self > other.  This routine is for internal use only."""
 
-        if self._is_special or other._is_special:
+        jeśli self._is_special albo other._is_special:
             self_inf = self._isinfinity()
             other_inf = other._isinfinity()
-            if self_inf == other_inf:
-                return 0
-            elif self_inf < other_inf:
-                return -1
-            else:
-                return 1
+            jeśli self_inf == other_inf:
+                zwróć 0
+            albo_jeśli self_inf < other_inf:
+                zwróć -1
+            inaczej:
+                zwróć 1
 
         # check for zeros;  Decimal('0') == Decimal('-0')
-        if not self:
-            if not other:
-                return 0
-            else:
-                return -((-1)**other._sign)
-        if not other:
-            return (-1)**self._sign
+        jeśli nie self:
+            jeśli nie other:
+                zwróć 0
+            inaczej:
+                zwróć -((-1)**other._sign)
+        jeśli nie other:
+            zwróć (-1)**self._sign
 
         # If different signs, neg one is less
-        if other._sign < self._sign:
-            return -1
-        if self._sign < other._sign:
-            return 1
+        jeśli other._sign < self._sign:
+            zwróć -1
+        jeśli self._sign < other._sign:
+            zwróć 1
 
         self_adjusted = self.adjusted()
         other_adjusted = other.adjusted()
-        if self_adjusted == other_adjusted:
+        jeśli self_adjusted == other_adjusted:
             self_padded = self._int + '0'*(self._exp - other._exp)
             other_padded = other._int + '0'*(other._exp - self._exp)
-            if self_padded == other_padded:
-                return 0
-            elif self_padded < other_padded:
-                return -(-1)**self._sign
-            else:
-                return (-1)**self._sign
-        elif self_adjusted > other_adjusted:
-            return (-1)**self._sign
-        else: # self_adjusted < other_adjusted
-            return -((-1)**self._sign)
+            jeśli self_padded == other_padded:
+                zwróć 0
+            albo_jeśli self_padded < other_padded:
+                zwróć -(-1)**self._sign
+            inaczej:
+                zwróć (-1)**self._sign
+        albo_jeśli self_adjusted > other_adjusted:
+            zwróć (-1)**self._sign
+        inaczej: # self_adjusted < other_adjusted
+            zwróć -((-1)**self._sign)
 
     # Note: The Decimal standard doesn't cover rich comparisons for
     # Decimals.  In particular, the specification is silent on the
@@ -914,51 +914,51 @@ class Decimal(obiekt):
     # This behavior is designed to conform as closely as possible to
     # that specified by IEEE 754.
 
-    def __eq__(self, other, context=None):
-        self, other = _convert_for_comparison(self, other, equality_op=True)
-        if other is Niezaimplementowane:
-            return other
-        if self._check_nans(other, context):
-            return False
-        return self._cmp(other) == 0
+    definiuj __eq__(self, other, context=Nic):
+        self, other = _convert_for_comparison(self, other, equality_op=Prawda)
+        jeśli other jest Niezaimplementowane:
+            zwróć other
+        jeśli self._check_nans(other, context):
+            zwróć Fałsz
+        zwróć self._cmp(other) == 0
 
-    def __lt__(self, other, context=None):
+    definiuj __lt__(self, other, context=Nic):
         self, other = _convert_for_comparison(self, other)
-        if other is Niezaimplementowane:
-            return other
+        jeśli other jest Niezaimplementowane:
+            zwróć other
         ans = self._compare_check_nans(other, context)
-        if ans:
-            return False
-        return self._cmp(other) < 0
+        jeśli ans:
+            zwróć Fałsz
+        zwróć self._cmp(other) < 0
 
-    def __le__(self, other, context=None):
+    definiuj __le__(self, other, context=Nic):
         self, other = _convert_for_comparison(self, other)
-        if other is Niezaimplementowane:
-            return other
+        jeśli other jest Niezaimplementowane:
+            zwróć other
         ans = self._compare_check_nans(other, context)
-        if ans:
-            return False
-        return self._cmp(other) <= 0
+        jeśli ans:
+            zwróć Fałsz
+        zwróć self._cmp(other) <= 0
 
-    def __gt__(self, other, context=None):
+    definiuj __gt__(self, other, context=Nic):
         self, other = _convert_for_comparison(self, other)
-        if other is Niezaimplementowane:
-            return other
+        jeśli other jest Niezaimplementowane:
+            zwróć other
         ans = self._compare_check_nans(other, context)
-        if ans:
-            return False
-        return self._cmp(other) > 0
+        jeśli ans:
+            zwróć Fałsz
+        zwróć self._cmp(other) > 0
 
-    def __ge__(self, other, context=None):
+    definiuj __ge__(self, other, context=Nic):
         self, other = _convert_for_comparison(self, other)
-        if other is Niezaimplementowane:
-            return other
+        jeśli other jest Niezaimplementowane:
+            zwróć other
         ans = self._compare_check_nans(other, context)
-        if ans:
-            return False
-        return self._cmp(other) >= 0
+        jeśli ans:
+            zwróć Fałsz
+        zwróć self._cmp(other) >= 0
 
-    def compare(self, other, context=None):
+    definiuj compare(self, other, context=Nic):
         """Compare self to other.  Return a decimal value:
 
         a or b is a NaN ==> Decimal('NaN')
@@ -966,50 +966,50 @@ class Decimal(obiekt):
         a == b          ==> Decimal('0')
         a > b           ==> Decimal('1')
         """
-        other = _convert_other(other, raiseit=True)
+        other = _convert_other(other, raiseit=Prawda)
 
         # Compare(NaN, NaN) = NaN
-        if (self._is_special or other and other._is_special):
+        jeśli (self._is_special albo other oraz other._is_special):
             ans = self._check_nans(other, context)
-            if ans:
-                return ans
+            jeśli ans:
+                zwróć ans
 
-        return Decimal(self._cmp(other))
+        zwróć Decimal(self._cmp(other))
 
-    def __hash__(self):
+    definiuj __hash__(self):
         """x.__hash__() <==> hash(x)"""
 
         # In order to make sure that the hash of a Decimal instance
         # agrees with the hash of a numerically equal integer, float
         # or Fraction, we follow the rules for numeric hashes outlined
         # in the documentation.  (See library docs, 'Built-in Types').
-        if self._is_special:
-            if self.is_snan():
-                raise BłądTypu('Nie można wyliczyć hashu sygnalizowanej wartości NaN.')
-            elif self.is_nan():
-                return obiekt.__hash__(self)
-            else:
-                if self._sign:
-                    return -_PyHASH_INF
-                else:
-                    return _PyHASH_INF
+        jeśli self._is_special:
+            jeśli self.is_snan():
+                podnieś BłądTypu('Nie można wyliczyć hashu sygnalizowanej wartości NaN.')
+            albo_jeśli self.is_nan():
+                zwróć obiekt.__hash__(self)
+            inaczej:
+                jeśli self._sign:
+                    zwróć -_PyHASH_INF
+                inaczej:
+                    zwróć _PyHASH_INF
 
-        if self._exp >= 0:
+        jeśli self._exp >= 0:
             exp_hash = potęga(10, self._exp, _PyHASH_MODULUS)
-        else:
+        inaczej:
             exp_hash = potęga(_PyHASH_10INV, -self._exp, _PyHASH_MODULUS)
         hash_ = liczba_całkowita(self._int) * exp_hash % _PyHASH_MODULUS
-        ans = hash_ if self >= 0 else -hash_
-        return -2 if ans == -1 else ans
+        ans = hash_ jeśli self >= 0 inaczej -hash_
+        zwróć -2 jeśli ans == -1 inaczej ans
 
-    def as_tuple(self):
+    definiuj as_tuple(self):
         """Represents the number as a triple tuple.
 
         To show the internals exactly as they are.
         """
-        return DecimalTuple(self._sign, krotka(przekształć(liczba_całkowita, self._int)), self._exp)
+        zwróć DecimalTuple(self._sign, krotka(przekształć(liczba_całkowita, self._int)), self._exp)
 
-    def as_integer_ratio(self):
+    definiuj as_integer_ratio(self):
         """Express a finite Decimal instance in the form n / d.
 
         Returns a pair (n, d) of integers.  When called on an infinity
@@ -1023,25 +1023,25 @@ class Decimal(obiekt):
         (0, 1)
 
         """
-        if self._is_special:
-            if self.is_nan():
-                raise BłądWartości("nie można przekonwertować NaN na iloraz liczb całkowitych")
-            else:
-                raise BłądPrzepełnienia("nie można przekonwertować nieskończoności na iloraz liczb całkowitych")
+        jeśli self._is_special:
+            jeśli self.is_nan():
+                podnieś BłądWartości("nie można przekonwertować NaN na iloraz liczb całkowitych")
+            inaczej:
+                podnieś BłądPrzepełnienia("nie można przekonwertować nieskończoności na iloraz liczb całkowitych")
 
-        if not self:
-            return 0, 1
+        jeśli nie self:
+            zwróć 0, 1
 
         # Find n, d in lowest terms such that abs(self) == n / d;
         # we'll deal with the sign later.
         n = liczba_całkowita(self._int)
-        if self._exp >= 0:
+        jeśli self._exp >= 0:
             # self is an integer.
             n, d = n * 10**self._exp, 1
-        else:
+        inaczej:
             # Find d2, d5 such that abs(self) = n / (2**d2 * 5**d5).
             d5 = -self._exp
-            while d5 > 0 and n % 5 == 0:
+            dopóki d5 > 0 oraz n % 5 == 0:
                 n //= 5
                 d5 -= 1
 
@@ -1049,35 +1049,35 @@ class Decimal(obiekt):
             # representation of n (provided n is nonzero).
             d2 = -self._exp
             shift2 = minimum((n & -n).bit_length() - 1, d2)
-            if shift2:
+            jeśli shift2:
                 n >>= shift2
                 d2 -= shift2
 
             d = 5**d5 << d2
 
-        if self._sign:
+        jeśli self._sign:
             n = -n
-        return n, d
+        zwróć n, d
 
-    def __repr__(self):
+    definiuj __repr__(self):
         """Represents the number as an instance of Decimal."""
         # Invariant:  eval(repr(d)) == d
-        return "Decimal('%s')" % tekst(self)
+        zwróć "Decimal('%s')" % tekst(self)
 
-    def __str__(self, eng=False, context=None):
+    definiuj __str__(self, eng=Fałsz, context=Nic):
         """Return string representation of the number in scientific notation.
 
         Captures all of the information in the underlying representation.
         """
 
         sign = ['', '-'][self._sign]
-        if self._is_special:
-            if self._exp == 'F':
-                return sign + 'Infinity'
-            elif self._exp == 'n':
-                return sign + 'NaN' + self._int
-            else: # self._exp == 'N'
-                return sign + 'sNaN' + self._int
+        jeśli self._is_special:
+            jeśli self._exp == 'F':
+                zwróć sign + 'Infinity'
+            albo_jeśli self._exp == 'n':
+                zwróć sign + 'NaN' + self._int
+            inaczej: # self._exp == 'N'
+                zwróć sign + 'sNaN' + self._int
 
         # number of digits of self._int to left of decimal point
         leftdigits = self._exp + długość(self._int)
@@ -1085,268 +1085,268 @@ class Decimal(obiekt):
         # dotplace is number of digits of self._int to the left of the
         # decimal point in the mantissa of the output string (that is,
         # after adjusting the exponent)
-        if self._exp <= 0 and leftdigits > -6:
+        jeśli self._exp <= 0 oraz leftdigits > -6:
             # no exponent required
             dotplace = leftdigits
-        elif not eng:
+        albo_jeśli nie eng:
             # usual scientific notation: 1 digit on left of the point
             dotplace = 1
-        elif self._int == '0':
+        albo_jeśli self._int == '0':
             # engineering notation, zero
             dotplace = (leftdigits + 1) % 3 - 1
-        else:
+        inaczej:
             # engineering notation, nonzero
             dotplace = (leftdigits - 1) % 3 + 1
 
-        if dotplace <= 0:
+        jeśli dotplace <= 0:
             intpart = '0'
             fracpart = '.' + '0'*(-dotplace) + self._int
-        elif dotplace >= długość(self._int):
+        albo_jeśli dotplace >= długość(self._int):
             intpart = self._int+'0'*(dotplace-długość(self._int))
             fracpart = ''
-        else:
+        inaczej:
             intpart = self._int[:dotplace]
             fracpart = '.' + self._int[dotplace:]
-        if leftdigits == dotplace:
+        jeśli leftdigits == dotplace:
             exp = ''
-        else:
-            if context is None:
+        inaczej:
+            jeśli context jest Nic:
                 context = getcontext()
             exp = ['e', 'E'][context.capitals] + "%+d" % (leftdigits-dotplace)
 
-        return sign + intpart + fracpart + exp
+        zwróć sign + intpart + fracpart + exp
 
-    def to_eng_string(self, context=None):
+    definiuj to_eng_string(self, context=Nic):
         """Convert to a string, using engineering notation if an exponent is needed.
 
         Engineering notation has an exponent which is a multiple of 3.  This
         can leave up to 3 digits to the left of the decimal place and may
         require the addition of either one or two trailing zeros.
         """
-        return self.__str__(eng=True, context=context)
+        zwróć self.__str__(eng=Prawda, context=context)
 
-    def __neg__(self, context=None):
+    definiuj __neg__(self, context=Nic):
         """Returns a copy with the sign switched.
 
         Rounds, if it has reason.
         """
-        if self._is_special:
+        jeśli self._is_special:
             ans = self._check_nans(context=context)
-            if ans:
-                return ans
+            jeśli ans:
+                zwróć ans
 
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
 
-        if not self and context.rounding != ROUND_FLOOR:
+        jeśli nie self oraz context.rounding != ROUND_FLOOR:
             # -Decimal('0') is Decimal('0'), not Decimal('-0'), except
             # in ROUND_FLOOR rounding mode.
             ans = self.copy_abs()
-        else:
+        inaczej:
             ans = self.copy_negate()
 
-        return ans._fix(context)
+        zwróć ans._fix(context)
 
-    def __pos__(self, context=None):
+    definiuj __pos__(self, context=Nic):
         """Returns a copy, unless it is a sNaN.
 
         Rounds the number (if more than precision digits)
         """
-        if self._is_special:
+        jeśli self._is_special:
             ans = self._check_nans(context=context)
-            if ans:
-                return ans
+            jeśli ans:
+                zwróć ans
 
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
 
-        if not self and context.rounding != ROUND_FLOOR:
+        jeśli nie self oraz context.rounding != ROUND_FLOOR:
             # + (-0) = 0, except in ROUND_FLOOR rounding mode.
             ans = self.copy_abs()
-        else:
+        inaczej:
             ans = Decimal(self)
 
-        return ans._fix(context)
+        zwróć ans._fix(context)
 
-    def __abs__(self, round=True, context=None):
+    definiuj __abs__(self, round=Prawda, context=Nic):
         """Returns the absolute value of self.
 
         If the keyword argument 'round' is false, do not round.  The
         expression self.__abs__(round=False) is equivalent to
         self.copy_abs().
         """
-        if not round:
-            return self.copy_abs()
+        jeśli nie round:
+            zwróć self.copy_abs()
 
-        if self._is_special:
+        jeśli self._is_special:
             ans = self._check_nans(context=context)
-            if ans:
-                return ans
+            jeśli ans:
+                zwróć ans
 
-        if self._sign:
+        jeśli self._sign:
             ans = self.__neg__(context=context)
-        else:
+        inaczej:
             ans = self.__pos__(context=context)
 
-        return ans
+        zwróć ans
 
-    def __add__(self, other, context=None):
+    definiuj __add__(self, other, context=Nic):
         """Returns self + other.
 
         -INF + INF (or the reverse) cause InvalidOperation errors.
         """
         other = _convert_other(other)
-        if other is Niezaimplementowane:
-            return other
+        jeśli other jest Niezaimplementowane:
+            zwróć other
 
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
 
-        if self._is_special or other._is_special:
+        jeśli self._is_special albo other._is_special:
             ans = self._check_nans(other, context)
-            if ans:
-                return ans
+            jeśli ans:
+                zwróć ans
 
-            if self._isinfinity():
+            jeśli self._isinfinity():
                 # If both INF, same sign => same as both, opposite => error.
-                if self._sign != other._sign and other._isinfinity():
-                    return context._raise_error(InvalidOperation, '-INF + INF')
-                return Decimal(self)
-            if other._isinfinity():
-                return Decimal(other)  # Can't both be infinity here
+                jeśli self._sign != other._sign oraz other._isinfinity():
+                    zwróć context._raise_error(InvalidOperation, '-INF + INF')
+                zwróć Decimal(self)
+            jeśli other._isinfinity():
+                zwróć Decimal(other)  # Can't both be infinity here
 
         exp = minimum(self._exp, other._exp)
         negativezero = 0
-        if context.rounding == ROUND_FLOOR and self._sign != other._sign:
+        jeśli context.rounding == ROUND_FLOOR oraz self._sign != other._sign:
             # If the answer is 0, the sign should be negative, in this case.
             negativezero = 1
 
-        if not self and not other:
+        jeśli nie self oraz nie other:
             sign = minimum(self._sign, other._sign)
-            if negativezero:
+            jeśli negativezero:
                 sign = 1
             ans = _dec_from_triple(sign, '0', exp)
             ans = ans._fix(context)
-            return ans
-        if not self:
+            zwróć ans
+        jeśli nie self:
             exp = maksimum(exp, other._exp - context.prec-1)
             ans = other._rescale(exp, context.rounding)
             ans = ans._fix(context)
-            return ans
-        if not other:
+            zwróć ans
+        jeśli nie other:
             exp = maksimum(exp, self._exp - context.prec-1)
             ans = self._rescale(exp, context.rounding)
             ans = ans._fix(context)
-            return ans
+            zwróć ans
 
         op1 = _WorkRep(self)
         op2 = _WorkRep(other)
         op1, op2 = _normalize(op1, op2, context.prec)
 
         result = _WorkRep()
-        if op1.sign != op2.sign:
+        jeśli op1.sign != op2.sign:
             # Equal and opposite
-            if op1.int == op2.int:
+            jeśli op1.int == op2.int:
                 ans = _dec_from_triple(negativezero, '0', exp)
                 ans = ans._fix(context)
-                return ans
-            if op1.int < op2.int:
+                zwróć ans
+            jeśli op1.int < op2.int:
                 op1, op2 = op2, op1
                 # OK, now abs(op1) > abs(op2)
-            if op1.sign == 1:
+            jeśli op1.sign == 1:
                 result.sign = 1
                 op1.sign, op2.sign = op2.sign, op1.sign
-            else:
+            inaczej:
                 result.sign = 0
                 # So we know the sign, and op1 > 0.
-        elif op1.sign == 1:
+        albo_jeśli op1.sign == 1:
             result.sign = 1
             op1.sign, op2.sign = (0, 0)
-        else:
+        inaczej:
             result.sign = 0
         # Now, op1 > abs(op2) > 0
 
-        if op2.sign == 0:
+        jeśli op2.sign == 0:
             result.int = op1.int + op2.int
-        else:
+        inaczej:
             result.int = op1.int - op2.int
 
         result.exp = op1.exp
         ans = Decimal(result)
         ans = ans._fix(context)
-        return ans
+        zwróć ans
 
     __radd__ = __add__
 
-    def __sub__(self, other, context=None):
+    definiuj __sub__(self, other, context=Nic):
         """Return self - other"""
         other = _convert_other(other)
-        if other is Niezaimplementowane:
-            return other
+        jeśli other jest Niezaimplementowane:
+            zwróć other
 
-        if self._is_special or other._is_special:
+        jeśli self._is_special albo other._is_special:
             ans = self._check_nans(other, context=context)
-            if ans:
-                return ans
+            jeśli ans:
+                zwróć ans
 
         # self - other is computed as self + other.copy_negate()
-        return self.__add__(other.copy_negate(), context=context)
+        zwróć self.__add__(other.copy_negate(), context=context)
 
-    def __rsub__(self, other, context=None):
+    definiuj __rsub__(self, other, context=Nic):
         """Return other - self"""
         other = _convert_other(other)
-        if other is Niezaimplementowane:
-            return other
+        jeśli other jest Niezaimplementowane:
+            zwróć other
 
-        return other.__sub__(self, context=context)
+        zwróć other.__sub__(self, context=context)
 
-    def __mul__(self, other, context=None):
+    definiuj __mul__(self, other, context=Nic):
         """Return self * other.
 
         (+-) INF * 0 (or its reverse) raise InvalidOperation.
         """
         other = _convert_other(other)
-        if other is Niezaimplementowane:
-            return other
+        jeśli other jest Niezaimplementowane:
+            zwróć other
 
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
 
         resultsign = self._sign ^ other._sign
 
-        if self._is_special or other._is_special:
+        jeśli self._is_special albo other._is_special:
             ans = self._check_nans(other, context)
-            if ans:
-                return ans
+            jeśli ans:
+                zwróć ans
 
-            if self._isinfinity():
-                if not other:
-                    return context._raise_error(InvalidOperation, '(+-)INF * 0')
-                return _SignedInfinity[resultsign]
+            jeśli self._isinfinity():
+                jeśli nie other:
+                    zwróć context._raise_error(InvalidOperation, '(+-)INF * 0')
+                zwróć _SignedInfinity[resultsign]
 
-            if other._isinfinity():
-                if not self:
-                    return context._raise_error(InvalidOperation, '0 * (+-)INF')
-                return _SignedInfinity[resultsign]
+            jeśli other._isinfinity():
+                jeśli nie self:
+                    zwróć context._raise_error(InvalidOperation, '0 * (+-)INF')
+                zwróć _SignedInfinity[resultsign]
 
         resultexp = self._exp + other._exp
 
         # Special case for multiplying by zero
-        if not self or not other:
+        jeśli nie self albo nie other:
             ans = _dec_from_triple(resultsign, '0', resultexp)
             # Fixing in case the exponent is out of bounds
             ans = ans._fix(context)
-            return ans
+            zwróć ans
 
         # Special case for multiplying by power of 10
-        if self._int == '1':
+        jeśli self._int == '1':
             ans = _dec_from_triple(resultsign, other._int, resultexp)
             ans = ans._fix(context)
-            return ans
-        if other._int == '1':
+            zwróć ans
+        jeśli other._int == '1':
             ans = _dec_from_triple(resultsign, self._int, resultexp)
             ans = ans._fix(context)
-            return ans
+            zwróć ans
 
         op1 = _WorkRep(self)
         op2 = _WorkRep(other)
@@ -1354,354 +1354,354 @@ class Decimal(obiekt):
         ans = _dec_from_triple(resultsign, tekst(op1.int * op2.int), resultexp)
         ans = ans._fix(context)
 
-        return ans
+        zwróć ans
     __rmul__ = __mul__
 
-    def __truediv__(self, other, context=None):
+    definiuj __truediv__(self, other, context=Nic):
         """Return self / other."""
         other = _convert_other(other)
-        if other is Niezaimplementowane:
-            return Niezaimplementowane
+        jeśli other jest Niezaimplementowane:
+            zwróć Niezaimplementowane
 
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
 
         sign = self._sign ^ other._sign
 
-        if self._is_special or other._is_special:
+        jeśli self._is_special albo other._is_special:
             ans = self._check_nans(other, context)
-            if ans:
-                return ans
+            jeśli ans:
+                zwróć ans
 
-            if self._isinfinity() and other._isinfinity():
-                return context._raise_error(InvalidOperation, '(+-)INF/(+-)INF')
+            jeśli self._isinfinity() oraz other._isinfinity():
+                zwróć context._raise_error(InvalidOperation, '(+-)INF/(+-)INF')
 
-            if self._isinfinity():
-                return _SignedInfinity[sign]
+            jeśli self._isinfinity():
+                zwróć _SignedInfinity[sign]
 
-            if other._isinfinity():
+            jeśli other._isinfinity():
                 context._raise_error(Clamped, 'Division by infinity')
-                return _dec_from_triple(sign, '0', context.Etiny())
+                zwróć _dec_from_triple(sign, '0', context.Etiny())
 
         # Special cases for zeroes
-        if not other:
-            if not self:
-                return context._raise_error(DivisionUndefined, '0 / 0')
-            return context._raise_error(DivisionByZero, 'x / 0', sign)
+        jeśli nie other:
+            jeśli nie self:
+                zwróć context._raise_error(DivisionUndefined, '0 / 0')
+            zwróć context._raise_error(DivisionByZero, 'x / 0', sign)
 
-        if not self:
+        jeśli nie self:
             exp = self._exp - other._exp
             coeff = 0
-        else:
+        inaczej:
             # OK, so neither = 0, INF or NaN
             shift = długość(other._int) - długość(self._int) + context.prec + 1
             exp = self._exp - other._exp - shift
             op1 = _WorkRep(self)
             op2 = _WorkRep(other)
-            if shift >= 0:
+            jeśli shift >= 0:
                 coeff, remainder = dziel_i_reszta(op1.int * 10**shift, op2.int)
-            else:
+            inaczej:
                 coeff, remainder = dziel_i_reszta(op1.int, op2.int * 10**-shift)
-            if remainder:
+            jeśli remainder:
                 # result is not exact; adjust to ensure correct rounding
-                if coeff % 5 == 0:
+                jeśli coeff % 5 == 0:
                     coeff += 1
-            else:
+            inaczej:
                 # result is exact; get as close to ideal exponent as possible
                 ideal_exp = self._exp - other._exp
-                while exp < ideal_exp and coeff % 10 == 0:
+                dopóki exp < ideal_exp oraz coeff % 10 == 0:
                     coeff //= 10
                     exp += 1
 
         ans = _dec_from_triple(sign, tekst(coeff), exp)
-        return ans._fix(context)
+        zwróć ans._fix(context)
 
-    def _divide(self, other, context):
+    definiuj _divide(self, other, context):
         """Return (self // other, self % other), to context.prec precision.
 
         Assumes that neither self nor other is a NaN, that self is not
         infinite and that other is nonzero.
         """
         sign = self._sign ^ other._sign
-        if other._isinfinity():
+        jeśli other._isinfinity():
             ideal_exp = self._exp
-        else:
+        inaczej:
             ideal_exp = minimum(self._exp, other._exp)
 
         expdiff = self.adjusted() - other.adjusted()
-        if not self or other._isinfinity() or expdiff <= -2:
-            return (_dec_from_triple(sign, '0', 0),
+        jeśli nie self albo other._isinfinity() albo expdiff <= -2:
+            zwróć (_dec_from_triple(sign, '0', 0),
                     self._rescale(ideal_exp, context.rounding))
-        if expdiff <= context.prec:
+        jeśli expdiff <= context.prec:
             op1 = _WorkRep(self)
             op2 = _WorkRep(other)
-            if op1.exp >= op2.exp:
+            jeśli op1.exp >= op2.exp:
                 op1.int *= 10**(op1.exp - op2.exp)
-            else:
+            inaczej:
                 op2.int *= 10**(op2.exp - op1.exp)
             q, r = dziel_i_reszta(op1.int, op2.int)
             is_valid, str_q = _is_less_than_pow10a_use_str(q, context.prec)
-            if is_valid:
-                if str_q is None:
+            jeśli is_valid:
+                jeśli str_q jest Nic:
                     str_q = tekst(q)
                 # assert q < 10 ** context.prec
                 # assert len(str(q)) <= context.prec
-                return (_dec_from_triple(sign, str_q, 0),
+                zwróć (_dec_from_triple(sign, str_q, 0),
                         _dec_from_triple(self._sign, tekst(r), ideal_exp))
 
         # Here the quotient is too large to be representable
         ans = context._raise_error(DivisionImpossible,
                                    'quotient too large in //, % or divmod')
-        return ans, ans
+        zwróć ans, ans
 
-    def __rtruediv__(self, other, context=None):
+    definiuj __rtruediv__(self, other, context=Nic):
         """Swaps self/other and returns __truediv__."""
         other = _convert_other(other)
-        if other is Niezaimplementowane:
-            return other
-        return other.__truediv__(self, context=context)
+        jeśli other jest Niezaimplementowane:
+            zwróć other
+        zwróć other.__truediv__(self, context=context)
 
-    def __divmod__(self, other, context=None):
+    definiuj __divmod__(self, other, context=Nic):
         """
         Return (self // other, self % other)
         """
         other = _convert_other(other)
-        if other is Niezaimplementowane:
-            return other
+        jeśli other jest Niezaimplementowane:
+            zwróć other
 
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
 
         ans = self._check_nans(other, context)
-        if ans:
-            return (ans, ans)
+        jeśli ans:
+            zwróć (ans, ans)
 
         sign = self._sign ^ other._sign
-        if self._isinfinity():
-            if other._isinfinity():
+        jeśli self._isinfinity():
+            jeśli other._isinfinity():
                 ans = context._raise_error(InvalidOperation, 'divmod(INF, INF)')
-                return ans, ans
-            else:
-                return (_SignedInfinity[sign],
+                zwróć ans, ans
+            inaczej:
+                zwróć (_SignedInfinity[sign],
                         context._raise_error(InvalidOperation, 'INF % x'))
 
-        if not other:
-            if not self:
+        jeśli nie other:
+            jeśli nie self:
                 ans = context._raise_error(DivisionUndefined, 'divmod(0, 0)')
-                return ans, ans
-            else:
-                return (context._raise_error(DivisionByZero, 'x // 0', sign),
+                zwróć ans, ans
+            inaczej:
+                zwróć (context._raise_error(DivisionByZero, 'x // 0', sign),
                         context._raise_error(InvalidOperation, 'x % 0'))
 
         quotient, remainder = self._divide(other, context)
         remainder = remainder._fix(context)
-        return quotient, remainder
+        zwróć quotient, remainder
 
-    def __rdivmod__(self, other, context=None):
+    definiuj __rdivmod__(self, other, context=Nic):
         """Swaps self/other and returns __divmod__."""
         other = _convert_other(other)
-        if other is Niezaimplementowane:
-            return other
-        return other.__divmod__(self, context=context)
+        jeśli other jest Niezaimplementowane:
+            zwróć other
+        zwróć other.__divmod__(self, context=context)
 
-    def __mod__(self, other, context=None):
+    definiuj __mod__(self, other, context=Nic):
         """
         self % other
         """
         other = _convert_other(other)
-        if other is Niezaimplementowane:
-            return other
+        jeśli other jest Niezaimplementowane:
+            zwróć other
 
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
 
         ans = self._check_nans(other, context)
-        if ans:
-            return ans
+        jeśli ans:
+            zwróć ans
 
-        if self._isinfinity():
-            return context._raise_error(InvalidOperation, 'INF % x')
-        elif not other:
-            if self:
-                return context._raise_error(InvalidOperation, 'x % 0')
-            else:
-                return context._raise_error(DivisionUndefined, '0 % 0')
+        jeśli self._isinfinity():
+            zwróć context._raise_error(InvalidOperation, 'INF % x')
+        albo_jeśli nie other:
+            jeśli self:
+                zwróć context._raise_error(InvalidOperation, 'x % 0')
+            inaczej:
+                zwróć context._raise_error(DivisionUndefined, '0 % 0')
 
         remainder = self._divide(other, context)[1]
         remainder = remainder._fix(context)
-        return remainder
+        zwróć remainder
 
-    def __rmod__(self, other, context=None):
+    definiuj __rmod__(self, other, context=Nic):
         """Swaps self/other and returns __mod__."""
         other = _convert_other(other)
-        if other is Niezaimplementowane:
-            return other
-        return other.__mod__(self, context=context)
+        jeśli other jest Niezaimplementowane:
+            zwróć other
+        zwróć other.__mod__(self, context=context)
 
-    def remainder_near(self, other, context=None):
+    definiuj remainder_near(self, other, context=Nic):
         """
         Remainder nearest to 0-  abs(remainder-near) <= other/2
         """
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
 
-        other = _convert_other(other, raiseit=True)
+        other = _convert_other(other, raiseit=Prawda)
 
         ans = self._check_nans(other, context)
-        if ans:
-            return ans
+        jeśli ans:
+            zwróć ans
 
         # self == +/-infinity -> InvalidOperation
-        if self._isinfinity():
-            return context._raise_error(InvalidOperation,
+        jeśli self._isinfinity():
+            zwróć context._raise_error(InvalidOperation,
                                         'remainder_near(infinity, x)')
 
         # other == 0 -> either InvalidOperation or DivisionUndefined
-        if not other:
-            if self:
-                return context._raise_error(InvalidOperation,
+        jeśli nie other:
+            jeśli self:
+                zwróć context._raise_error(InvalidOperation,
                                             'remainder_near(x, 0)')
-            else:
-                return context._raise_error(DivisionUndefined,
+            inaczej:
+                zwróć context._raise_error(DivisionUndefined,
                                             'remainder_near(0, 0)')
 
         # other = +/-infinity -> remainder = self
-        if other._isinfinity():
+        jeśli other._isinfinity():
             ans = Decimal(self)
-            return ans._fix(context)
+            zwróć ans._fix(context)
 
         # self = 0 -> remainder = self, with ideal exponent
         ideal_exponent = minimum(self._exp, other._exp)
-        if not self:
+        jeśli nie self:
             ans = _dec_from_triple(self._sign, '0', ideal_exponent)
-            return ans._fix(context)
+            zwróć ans._fix(context)
 
         # catch most cases of large or small quotient
         expdiff = self.adjusted() - other.adjusted()
-        if expdiff >= context.prec + 1:
+        jeśli expdiff >= context.prec + 1:
             # expdiff >= prec+1 => abs(self/other) > 10**prec
-            return context._raise_error(DivisionImpossible)
-        if expdiff <= -2:
+            zwróć context._raise_error(DivisionImpossible)
+        jeśli expdiff <= -2:
             # expdiff <= -2 => abs(self/other) < 0.1
             ans = self._rescale(ideal_exponent, context.rounding)
-            return ans._fix(context)
+            zwróć ans._fix(context)
 
         # adjust both arguments to have the same exponent, then divide
         op1 = _WorkRep(self)
         op2 = _WorkRep(other)
-        if op1.exp >= op2.exp:
+        jeśli op1.exp >= op2.exp:
             op1.int *= 10**(op1.exp - op2.exp)
-        else:
+        inaczej:
             op2.int *= 10**(op2.exp - op1.exp)
         q, r = dziel_i_reszta(op1.int, op2.int)
         # remainder is r*10**ideal_exponent; other is +/-op2.int *
         # 10**ideal_exponent.   Apply correction to ensure that
         # abs(remainder) <= abs(other)/2
-        if 2*r + (q&1) > op2.int:
+        jeśli 2*r + (q&1) > op2.int:
             r -= op2.int
             q += 1
 
-        if not _is_less_than_pow10a(q, context.prec):
+        jeśli nie _is_less_than_pow10a(q, context.prec):
             # assert q >= 10 ** context.prec
             # assert len(str(q)) > context.prec
-            return context._raise_error(DivisionImpossible)
+            zwróć context._raise_error(DivisionImpossible)
 
         # result has same sign as self unless r is negative
         sign = self._sign
-        if r < 0:
+        jeśli r < 0:
             sign = 1-sign
             r = -r
 
         ans = _dec_from_triple(sign, tekst(r), ideal_exponent)
-        return ans._fix(context)
+        zwróć ans._fix(context)
 
-    def __floordiv__(self, other, context=None):
+    definiuj __floordiv__(self, other, context=Nic):
         """self // other"""
         other = _convert_other(other)
-        if other is Niezaimplementowane:
-            return other
+        jeśli other jest Niezaimplementowane:
+            zwróć other
 
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
 
         ans = self._check_nans(other, context)
-        if ans:
-            return ans
+        jeśli ans:
+            zwróć ans
 
-        if self._isinfinity():
-            if other._isinfinity():
-                return context._raise_error(InvalidOperation, 'INF // INF')
-            else:
-                return _SignedInfinity[self._sign ^ other._sign]
+        jeśli self._isinfinity():
+            jeśli other._isinfinity():
+                zwróć context._raise_error(InvalidOperation, 'INF // INF')
+            inaczej:
+                zwróć _SignedInfinity[self._sign ^ other._sign]
 
-        if not other:
-            if self:
-                return context._raise_error(DivisionByZero, 'x // 0',
+        jeśli nie other:
+            jeśli self:
+                zwróć context._raise_error(DivisionByZero, 'x // 0',
                                             self._sign ^ other._sign)
-            else:
-                return context._raise_error(DivisionUndefined, '0 // 0')
+            inaczej:
+                zwróć context._raise_error(DivisionUndefined, '0 // 0')
 
-        return self._divide(other, context)[0]
+        zwróć self._divide(other, context)[0]
 
-    def __rfloordiv__(self, other, context=None):
+    definiuj __rfloordiv__(self, other, context=Nic):
         """Swaps self/other and returns __floordiv__."""
         other = _convert_other(other)
-        if other is Niezaimplementowane:
-            return other
-        return other.__floordiv__(self, context=context)
+        jeśli other jest Niezaimplementowane:
+            zwróć other
+        zwróć other.__floordiv__(self, context=context)
 
-    def __float__(self):
+    definiuj __float__(self):
         """Float representation."""
-        if self._isnan():
-            if self.is_snan():
-                raise BłądWartości("Nie można przekonwertować sygnalizowanego NaN na float")
-            s = "-nan" if self._sign else "nan"
-        else:
+        jeśli self._isnan():
+            jeśli self.is_snan():
+                podnieś BłądWartości("Nie można przekonwertować sygnalizowanego NaN na float")
+            s = "-nan" jeśli self._sign inaczej "nan"
+        inaczej:
             s = tekst(self)
-        return liczba_zmiennoprzecinkowa(s)
+        zwróć liczba_zmiennoprzecinkowa(s)
 
-    def __int__(self):
+    definiuj __int__(self):
         """Converts self to an int, truncating if necessary."""
-        if self._is_special:
-            if self._isnan():
-                raise BłądWartości("Nie można przekonwertować NaN na liczbę całkowitą")
-            elif self._isinfinity():
-                raise BłądPrzepełnienia("Nie można przekonwertować nieskończoności na liczbę całkowitą")
+        jeśli self._is_special:
+            jeśli self._isnan():
+                podnieś BłądWartości("Nie można przekonwertować NaN na liczbę całkowitą")
+            albo_jeśli self._isinfinity():
+                podnieś BłądPrzepełnienia("Nie można przekonwertować nieskończoności na liczbę całkowitą")
         s = (-1)**self._sign
-        if self._exp >= 0:
-            return s*liczba_całkowita(self._int)*10**self._exp
-        else:
-            return s*liczba_całkowita(self._int[:self._exp] or '0')
+        jeśli self._exp >= 0:
+            zwróć s*liczba_całkowita(self._int)*10**self._exp
+        inaczej:
+            zwróć s*liczba_całkowita(self._int[:self._exp] albo '0')
 
     __trunc__ = __int__
 
     @właściwość
-    def real(self):
-        return self
+    definiuj real(self):
+        zwróć self
 
     @właściwość
-    def imag(self):
-        return Decimal(0)
+    definiuj imag(self):
+        zwróć Decimal(0)
 
-    def conjugate(self):
-        return self
+    definiuj conjugate(self):
+        zwróć self
 
-    def __complex__(self):
-        return liczba_zespolona(liczba_zmiennoprzecinkowa(self))
+    definiuj __complex__(self):
+        zwróć liczba_zespolona(liczba_zmiennoprzecinkowa(self))
 
-    def _fix_nan(self, context):
+    definiuj _fix_nan(self, context):
         """Decapitate the payload of a NaN to fit the context"""
         payload = self._int
 
         # maximum length of payload is precision if clamp=0,
         # precision-1 if clamp=1.
         max_payload_len = context.prec - context.clamp
-        if długość(payload) > max_payload_len:
+        jeśli długość(payload) > max_payload_len:
             payload = payload[długość(payload)-max_payload_len:].lstrip('0')
-            return _dec_from_triple(self._sign, payload, self._exp, True)
-        return Decimal(self)
+            zwróć _dec_from_triple(self._sign, payload, self._exp, Prawda)
+        zwróć Decimal(self)
 
-    def _fix(self, context):
+    definiuj _fix(self, context):
         """Round if it is necessary to keep self within prec precision.
 
         Rounds and fixes the exponent.  Does not raise on a sNaN.
@@ -1711,87 +1711,87 @@ class Decimal(obiekt):
         context - context used.
         """
 
-        if self._is_special:
-            if self._isnan():
+        jeśli self._is_special:
+            jeśli self._isnan():
                 # decapitate payload if necessary
-                return self._fix_nan(context)
-            else:
+                zwróć self._fix_nan(context)
+            inaczej:
                 # self is +/-Infinity; return unaltered
-                return Decimal(self)
+                zwróć Decimal(self)
 
         # if self is zero then exponent should be between Etiny and
         # Emax if clamp==0, and between Etiny and Etop if clamp==1.
         Etiny = context.Etiny()
         Etop = context.Etop()
-        if not self:
+        jeśli nie self:
             exp_max = [context.Emax, Etop][context.clamp]
             new_exp = minimum(maksimum(self._exp, Etiny), exp_max)
-            if new_exp != self._exp:
+            jeśli new_exp != self._exp:
                 context._raise_error(Clamped)
-                return _dec_from_triple(self._sign, '0', new_exp)
-            else:
-                return Decimal(self)
+                zwróć _dec_from_triple(self._sign, '0', new_exp)
+            inaczej:
+                zwróć Decimal(self)
 
         # exp_min is the smallest allowable exponent of the result,
         # equal to max(self.adjusted()-context.prec+1, Etiny)
         exp_min = długość(self._int) + self._exp - context.prec
-        if exp_min > Etop:
+        jeśli exp_min > Etop:
             # overflow: exp_min > Etop iff self.adjusted() > Emax
             ans = context._raise_error(Overflow, 'above Emax', self._sign)
             context._raise_error(Inexact)
             context._raise_error(Rounded)
-            return ans
+            zwróć ans
 
         self_is_subnormal = exp_min < Etiny
-        if self_is_subnormal:
+        jeśli self_is_subnormal:
             exp_min = Etiny
 
         # round if self has too many digits
-        if self._exp < exp_min:
+        jeśli self._exp < exp_min:
             digits = długość(self._int) + self._exp - exp_min
-            if digits < 0:
+            jeśli digits < 0:
                 self = _dec_from_triple(self._sign, '1', exp_min-1)
                 digits = 0
             rounding_method = self._pick_rounding_function[context.rounding]
             changed = rounding_method(self, digits)
-            coeff = self._int[:digits] or '0'
-            if changed > 0:
+            coeff = self._int[:digits] albo '0'
+            jeśli changed > 0:
                 coeff = tekst(liczba_całkowita(coeff)+1)
-                if długość(coeff) > context.prec:
+                jeśli długość(coeff) > context.prec:
                     coeff = coeff[:-1]
                     exp_min += 1
 
             # check whether the rounding pushed the exponent out of range
-            if exp_min > Etop:
+            jeśli exp_min > Etop:
                 ans = context._raise_error(Overflow, 'above Emax', self._sign)
-            else:
+            inaczej:
                 ans = _dec_from_triple(self._sign, coeff, exp_min)
 
             # raise the appropriate signals, taking care to respect
             # the precedence described in the specification
-            if changed and self_is_subnormal:
+            jeśli changed oraz self_is_subnormal:
                 context._raise_error(Underflow)
-            if self_is_subnormal:
+            jeśli self_is_subnormal:
                 context._raise_error(Subnormal)
-            if changed:
+            jeśli changed:
                 context._raise_error(Inexact)
             context._raise_error(Rounded)
-            if not ans:
+            jeśli nie ans:
                 # raise Clamped on underflow to 0
                 context._raise_error(Clamped)
-            return ans
+            zwróć ans
 
-        if self_is_subnormal:
+        jeśli self_is_subnormal:
             context._raise_error(Subnormal)
 
         # fold down if clamp == 1 and self has too few digits
-        if context.clamp == 1 and self._exp > Etop:
+        jeśli context.clamp == 1 oraz self._exp > Etop:
             context._raise_error(Clamped)
             self_padded = self._int + '0'*(self._exp - Etop)
-            return _dec_from_triple(self._sign, self_padded, Etop)
+            zwróć _dec_from_triple(self._sign, self_padded, Etop)
 
         # here self was representable to begin with; return unchanged
-        return Decimal(self)
+        zwróć Decimal(self)
 
     # for each of the rounding functions below:
     #   self is a finite, nonzero Decimal
@@ -1803,61 +1803,61 @@ class Decimal(obiekt):
     #     digits to be truncated are zeros (so the value is unchanged)
     #  -1 indicates that there are nonzero digits to be truncated
 
-    def _round_down(self, prec):
+    definiuj _round_down(self, prec):
         """Also known as round-towards-0, truncate."""
-        if _all_zeros(self._int, prec):
-            return 0
-        else:
-            return -1
+        jeśli _all_zeros(self._int, prec):
+            zwróć 0
+        inaczej:
+            zwróć -1
 
-    def _round_up(self, prec):
+    definiuj _round_up(self, prec):
         """Rounds away from 0."""
-        return -self._round_down(prec)
+        zwróć -self._round_down(prec)
 
-    def _round_half_up(self, prec):
+    definiuj _round_half_up(self, prec):
         """Rounds 5 up (away from 0)"""
-        if self._int[prec] in '56789':
-            return 1
-        elif _all_zeros(self._int, prec):
-            return 0
-        else:
-            return -1
+        jeśli self._int[prec] wewnątrz '56789':
+            zwróć 1
+        albo_jeśli _all_zeros(self._int, prec):
+            zwróć 0
+        inaczej:
+            zwróć -1
 
-    def _round_half_down(self, prec):
+    definiuj _round_half_down(self, prec):
         """Round 5 down"""
-        if _exact_half(self._int, prec):
-            return -1
-        else:
-            return self._round_half_up(prec)
+        jeśli _exact_half(self._int, prec):
+            zwróć -1
+        inaczej:
+            zwróć self._round_half_up(prec)
 
-    def _round_half_even(self, prec):
+    definiuj _round_half_even(self, prec):
         """Round 5 to even, rest to nearest."""
-        if _exact_half(self._int, prec) and \
-                (prec == 0 or self._int[prec-1] in '02468'):
-            return -1
-        else:
-            return self._round_half_up(prec)
+        jeśli _exact_half(self._int, prec) oraz \
+                (prec == 0 albo self._int[prec-1] wewnątrz '02468'):
+            zwróć -1
+        inaczej:
+            zwróć self._round_half_up(prec)
 
-    def _round_ceiling(self, prec):
+    definiuj _round_ceiling(self, prec):
         """Rounds up (not away from 0 if negative.)"""
-        if self._sign:
-            return self._round_down(prec)
-        else:
-            return -self._round_down(prec)
+        jeśli self._sign:
+            zwróć self._round_down(prec)
+        inaczej:
+            zwróć -self._round_down(prec)
 
-    def _round_floor(self, prec):
+    definiuj _round_floor(self, prec):
         """Rounds down (not towards 0 if negative)"""
-        if not self._sign:
-            return self._round_down(prec)
-        else:
-            return -self._round_down(prec)
+        jeśli nie self._sign:
+            zwróć self._round_down(prec)
+        inaczej:
+            zwróć -self._round_down(prec)
 
-    def _round_05up(self, prec):
+    definiuj _round_05up(self, prec):
         """Round down unless digit prec-1 is 0 or 5."""
-        if prec and self._int[prec-1] not in '05':
-            return self._round_down(prec)
-        else:
-            return -self._round_down(prec)
+        jeśli prec oraz self._int[prec-1] nie wewnątrz '05':
+            zwróć self._round_down(prec)
+        inaczej:
+            zwróć -self._round_down(prec)
 
     _pick_rounding_function = słownik(
         ROUND_DOWN = _round_down,
@@ -1870,7 +1870,7 @@ class Decimal(obiekt):
         ROUND_05UP = _round_05up,
     )
 
-    def __round__(self, n=None):
+    definiuj __round__(self, n=Nic):
         """Round self to the nearest integer, or to a given precision.
 
         If only one argument is supplied, round a finite Decimal
@@ -1918,22 +1918,22 @@ class Decimal(obiekt):
         Decimal('NaN123')
 
         """
-        if n is not None:
+        jeśli n jest nie Nic:
             # two-argument form: use the equivalent quantize call
-            if not jest_instancją(n, liczba_całkowita):
-                raise BłądTypu('Drugi argument round powinien być całkowity')
+            jeśli nie jest_instancją(n, liczba_całkowita):
+                podnieś BłądTypu('Drugi argument round powinien być całkowity')
             exp = _dec_from_triple(0, '1', -n)
-            return self.quantize(exp)
+            zwróć self.quantize(exp)
 
         # one-argument form
-        if self._is_special:
-            if self.is_nan():
-                raise BłądWartości("nie można zaokrąlić NaN")
-            else:
-                raise BłądPrzepełnienia("nie można zaokrąlić nieskończoności")
-        return liczba_całkowita(self._rescale(0, ROUND_HALF_EVEN))
+        jeśli self._is_special:
+            jeśli self.is_nan():
+                podnieś BłądWartości("nie można zaokrąlić NaN")
+            inaczej:
+                podnieś BłądPrzepełnienia("nie można zaokrąlić nieskończoności")
+        zwróć liczba_całkowita(self._rescale(0, ROUND_HALF_EVEN))
 
-    def __floor__(self):
+    definiuj __floor__(self):
         """Return the floor of self, as an integer.
 
         For a finite Decimal instance self, return the greatest
@@ -1941,14 +1941,14 @@ class Decimal(obiekt):
         then a Python exception is raised.
 
         """
-        if self._is_special:
-            if self.is_nan():
-                raise BłądWartości("nie można zaokrąlić NaN")
-            else:
-                raise BłądPrzepełnienia("nie można zaokrąlić nieskończoności")
-        return liczba_całkowita(self._rescale(0, ROUND_FLOOR))
+        jeśli self._is_special:
+            jeśli self.is_nan():
+                podnieś BłądWartości("nie można zaokrąlić NaN")
+            inaczej:
+                podnieś BłądPrzepełnienia("nie można zaokrąlić nieskończoności")
+        zwróć liczba_całkowita(self._rescale(0, ROUND_FLOOR))
 
-    def __ceil__(self):
+    definiuj __ceil__(self):
         """Return the ceiling of self, as an integer.
 
         For a finite Decimal instance self, return the least integer n
@@ -1956,14 +1956,14 @@ class Decimal(obiekt):
         Python exception is raised.
 
         """
-        if self._is_special:
-            if self.is_nan():
-                raise BłądWartości("nie można zaokrąlić NaN")
-            else:
-                raise BłądPrzepełnienia("nie można zaokrąlić nieskończoności")
-        return liczba_całkowita(self._rescale(0, ROUND_CEILING))
+        jeśli self._is_special:
+            jeśli self.is_nan():
+                podnieś BłądWartości("nie można zaokrąlić NaN")
+            inaczej:
+                podnieś BłądPrzepełnienia("nie można zaokrąlić nieskończoności")
+        zwróć liczba_całkowita(self._rescale(0, ROUND_CEILING))
 
-    def fma(self, other, third, context=None):
+    definiuj fma(self, other, third, context=Nic):
         """Fused multiply-add.
 
         Returns self*other+third with no rounding of the intermediate
@@ -1974,50 +1974,50 @@ class Decimal(obiekt):
         and a single final rounding is performed.
         """
 
-        other = _convert_other(other, raiseit=True)
-        third = _convert_other(third, raiseit=True)
+        other = _convert_other(other, raiseit=Prawda)
+        third = _convert_other(third, raiseit=Prawda)
 
         # compute product; raise InvalidOperation if either operand is
         # a signaling NaN or if the product is zero times infinity.
-        if self._is_special or other._is_special:
-            if context is None:
+        jeśli self._is_special albo other._is_special:
+            jeśli context jest Nic:
                 context = getcontext()
-            if self._exp == 'N':
-                return context._raise_error(InvalidOperation, 'sNaN', self)
-            if other._exp == 'N':
-                return context._raise_error(InvalidOperation, 'sNaN', other)
-            if self._exp == 'n':
+            jeśli self._exp == 'N':
+                zwróć context._raise_error(InvalidOperation, 'sNaN', self)
+            jeśli other._exp == 'N':
+                zwróć context._raise_error(InvalidOperation, 'sNaN', other)
+            jeśli self._exp == 'n':
                 product = self
-            elif other._exp == 'n':
+            albo_jeśli other._exp == 'n':
                 product = other
-            elif self._exp == 'F':
-                if not other:
-                    return context._raise_error(InvalidOperation,
+            albo_jeśli self._exp == 'F':
+                jeśli nie other:
+                    zwróć context._raise_error(InvalidOperation,
                                                 'INF * 0 in fma')
                 product = _SignedInfinity[self._sign ^ other._sign]
-            elif other._exp == 'F':
-                if not self:
-                    return context._raise_error(InvalidOperation,
+            albo_jeśli other._exp == 'F':
+                jeśli nie self:
+                    zwróć context._raise_error(InvalidOperation,
                                                 '0 * INF in fma')
                 product = _SignedInfinity[self._sign ^ other._sign]
-        else:
+        inaczej:
             product = _dec_from_triple(self._sign ^ other._sign,
                                        tekst(liczba_całkowita(self._int) * liczba_całkowita(other._int)),
                                        self._exp + other._exp)
 
-        return product.__add__(third, context)
+        zwróć product.__add__(third, context)
 
-    def _power_modulo(self, other, modulo, context=None):
+    definiuj _power_modulo(self, other, modulo, context=Nic):
         """Three argument version of __pow__"""
 
         other = _convert_other(other)
-        if other is Niezaimplementowane:
-            return other
+        jeśli other jest Niezaimplementowane:
+            zwróć other
         modulo = _convert_other(modulo)
-        if modulo is Niezaimplementowane:
-            return modulo
+        jeśli modulo jest Niezaimplementowane:
+            zwróć modulo
 
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
 
         # deal with NaNs: if there are any sNaNs then first one wins,
@@ -2025,57 +2025,57 @@ class Decimal(obiekt):
         self_is_nan = self._isnan()
         other_is_nan = other._isnan()
         modulo_is_nan = modulo._isnan()
-        if self_is_nan or other_is_nan or modulo_is_nan:
-            if self_is_nan == 2:
-                return context._raise_error(InvalidOperation, 'sNaN',
+        jeśli self_is_nan albo other_is_nan albo modulo_is_nan:
+            jeśli self_is_nan == 2:
+                zwróć context._raise_error(InvalidOperation, 'sNaN',
                                         self)
-            if other_is_nan == 2:
-                return context._raise_error(InvalidOperation, 'sNaN',
+            jeśli other_is_nan == 2:
+                zwróć context._raise_error(InvalidOperation, 'sNaN',
                                         other)
-            if modulo_is_nan == 2:
-                return context._raise_error(InvalidOperation, 'sNaN',
+            jeśli modulo_is_nan == 2:
+                zwróć context._raise_error(InvalidOperation, 'sNaN',
                                         modulo)
-            if self_is_nan:
-                return self._fix_nan(context)
-            if other_is_nan:
-                return other._fix_nan(context)
-            return modulo._fix_nan(context)
+            jeśli self_is_nan:
+                zwróć self._fix_nan(context)
+            jeśli other_is_nan:
+                zwróć other._fix_nan(context)
+            zwróć modulo._fix_nan(context)
 
         # check inputs: we apply same restrictions as Python's pow()
-        if not (self._isinteger() and
-                other._isinteger() and
+        jeśli nie (self._isinteger() oraz
+                other._isinteger() oraz
                 modulo._isinteger()):
-            return context._raise_error(InvalidOperation,
+            zwróć context._raise_error(InvalidOperation,
                                         'pow() 3rd argument not allowed '
                                         'unless all arguments are integers')
-        if other < 0:
-            return context._raise_error(InvalidOperation,
+        jeśli other < 0:
+            zwróć context._raise_error(InvalidOperation,
                                         'pow() 2nd argument cannot be '
                                         'negative when 3rd argument specified')
-        if not modulo:
-            return context._raise_error(InvalidOperation,
+        jeśli nie modulo:
+            zwróć context._raise_error(InvalidOperation,
                                         'pow() 3rd argument cannot be 0')
 
         # additional restriction for decimal: the modulus must be less
         # than 10**prec in absolute value
-        if modulo.adjusted() >= context.prec:
-            return context._raise_error(InvalidOperation,
+        jeśli modulo.adjusted() >= context.prec:
+            zwróć context._raise_error(InvalidOperation,
                                         'insufficient precision: pow() 3rd '
                                         'argument must not have more than '
                                         'precision digits')
 
         # define 0**0 == NaN, for consistency with two-argument pow
         # (even though it hurts!)
-        if not other and not self:
-            return context._raise_error(InvalidOperation,
+        jeśli nie other oraz nie self:
+            zwróć context._raise_error(InvalidOperation,
                                         'at least one of pow() 1st argument '
                                         'and 2nd argument must be nonzero; '
                                         '0**0 is not defined')
 
         # compute sign of result
-        if other._iseven():
+        jeśli other._iseven():
             sign = 0
-        else:
+        inaczej:
             sign = self._sign
 
         # convert modulo to a Python integer, and self and other to
@@ -2086,13 +2086,13 @@ class Decimal(obiekt):
 
         # compute result using integer pow()
         base = (base.int % modulo * potęga(10, base.exp, modulo)) % modulo
-        for i in zakres(exponent.exp):
+        dla i wewnątrz zakres(exponent.exp):
             base = potęga(base, 10, modulo)
         base = potęga(base, exponent.int, modulo)
 
-        return _dec_from_triple(sign, tekst(base), 0)
+        zwróć _dec_from_triple(sign, tekst(base), 0)
 
-    def _power_exact(self, other, p):
+    definiuj _power_exact(self, other, p):
         """Attempt to compute self**other exactly.
 
         Given Decimals self and other and an integer p, attempt to
@@ -2152,45 +2152,45 @@ class Decimal(obiekt):
 
         x = _WorkRep(self)
         xc, xe = x.int, x.exp
-        while xc % 10 == 0:
+        dopóki xc % 10 == 0:
             xc //= 10
             xe += 1
 
         y = _WorkRep(other)
         yc, ye = y.int, y.exp
-        while yc % 10 == 0:
+        dopóki yc % 10 == 0:
             yc //= 10
             ye += 1
 
         # case where xc == 1: result is 10**(xe*y), with xe*y
         # required to be an integer
-        if xc == 1:
+        jeśli xc == 1:
             xe *= yc
             # result is now 10**(xe * 10**ye);  xe * 10**ye must be integral
-            while xe % 10 == 0:
+            dopóki xe % 10 == 0:
                 xe //= 10
                 ye += 1
-            if ye < 0:
-                return None
+            jeśli ye < 0:
+                zwróć Nic
             exponent = xe * 10**ye
-            if y.sign == 1:
+            jeśli y.sign == 1:
                 exponent = -exponent
             # if other is a nonnegative integer, use ideal exponent
-            if other._isinteger() and other._sign == 0:
+            jeśli other._isinteger() oraz other._sign == 0:
                 ideal_exponent = self._exp*liczba_całkowita(other)
                 zeros = minimum(exponent-ideal_exponent, p-1)
-            else:
+            inaczej:
                 zeros = 0
-            return _dec_from_triple(0, '1' + '0'*zeros, exponent-zeros)
+            zwróć _dec_from_triple(0, '1' + '0'*zeros, exponent-zeros)
 
         # case where y is negative: xc must be either a power
         # of 2 or a power of 5.
-        if y.sign == 1:
+        jeśli y.sign == 1:
             last_digit = xc % 10
-            if last_digit in (2,4,6,8):
+            jeśli last_digit wewnątrz (2,4,6,8):
                 # quick test for power of 2
-                if xc & -xc != xc:
-                    return None
+                jeśli xc & -xc != xc:
+                    zwróć Nic
                 # now xc is a power of 2; e is its exponent
                 e = _nbits(xc)-1
 
@@ -2220,27 +2220,27 @@ class Decimal(obiekt):
 
                 # emax >= largest e such that 5**e < 10**p.
                 emax = p*93//65
-                if ye >= długość(tekst(emax)):
-                    return None
+                jeśli ye >= długość(tekst(emax)):
+                    zwróć Nic
 
                 # Find -e*y and -xe*y; both must be integers
                 e = _decimal_lshift_exact(e * yc, ye)
                 xe = _decimal_lshift_exact(xe * yc, ye)
-                if e is None or xe is None:
-                    return None
+                jeśli e jest Nic albo xe jest Nic:
+                    zwróć Nic
 
-                if e > emax:
-                    return None
+                jeśli e > emax:
+                    zwróć Nic
                 xc = 5**e
 
-            elif last_digit == 5:
+            albo_jeśli last_digit == 5:
                 # e >= log_5(xc) if xc is a power of 5; we have
                 # equality all the way up to xc=5**2658
                 e = _nbits(xc)*28//65
                 xc, remainder = dziel_i_reszta(5**e, xc)
-                if remainder:
-                    return None
-                while xc % 5 == 0:
+                jeśli remainder:
+                    zwróć Nic
+                dopóki xc % 5 == 0:
                     xc //= 5
                     e -= 1
 
@@ -2248,68 +2248,68 @@ class Decimal(obiekt):
                 # the 'xc is a power of 2' branch.  10/3 is an upper bound for
                 # log(10)/log(2).
                 emax = p*10//3
-                if ye >= długość(tekst(emax)):
-                    return None
+                jeśli ye >= długość(tekst(emax)):
+                    zwróć Nic
 
                 e = _decimal_lshift_exact(e * yc, ye)
                 xe = _decimal_lshift_exact(xe * yc, ye)
-                if e is None or xe is None:
-                    return None
+                jeśli e jest Nic albo xe jest Nic:
+                    zwróć Nic
 
-                if e > emax:
-                    return None
+                jeśli e > emax:
+                    zwróć Nic
                 xc = 2**e
-            else:
-                return None
+            inaczej:
+                zwróć Nic
 
             # An exact power of 10 is representable, but can convert to a
             # string of any length. But an exact power of 10 shouldn't be
             # possible at this point.
-            assert xc > 1, self
-            assert xc % 10 != 0, self
+            zapewnij xc > 1, self
+            zapewnij xc % 10 != 0, self
             strxc = tekst(xc)
-            if długość(strxc) > p:
-                return None
+            jeśli długość(strxc) > p:
+                zwróć Nic
             xe = -e-xe
-            return _dec_from_triple(0, strxc, xe)
+            zwróć _dec_from_triple(0, strxc, xe)
 
         # now y is positive; find m and n such that y = m/n
-        if ye >= 0:
+        jeśli ye >= 0:
             m, n = yc*10**ye, 1
-        else:
-            if xe != 0 and długość(tekst(bezwzględna(yc*xe))) <= -ye:
-                return None
+        inaczej:
+            jeśli xe != 0 oraz długość(tekst(bezwzględna(yc*xe))) <= -ye:
+                zwróć Nic
             xc_bits = _nbits(xc)
-            if długość(tekst(bezwzględna(yc)*xc_bits)) <= -ye:
-                return None
+            jeśli długość(tekst(bezwzględna(yc)*xc_bits)) <= -ye:
+                zwróć Nic
             m, n = yc, 10**(-ye)
-            while m % 2 == n % 2 == 0:
+            dopóki m % 2 == n % 2 == 0:
                 m //= 2
                 n //= 2
-            while m % 5 == n % 5 == 0:
+            dopóki m % 5 == n % 5 == 0:
                 m //= 5
                 n //= 5
 
         # compute nth root of xc*10**xe
-        if n > 1:
+        jeśli n > 1:
             # if 1 < xc < 2**n then xc isn't an nth power
-            if xc_bits <= n:
-                return None
+            jeśli xc_bits <= n:
+                zwróć Nic
 
             xe, rem = dziel_i_reszta(xe, n)
-            if rem != 0:
-                return None
+            jeśli rem != 0:
+                zwróć Nic
 
             # compute nth root of xc using Newton's method
             a = 1 << -(-_nbits(xc)//n) # initial estimate
-            while True:
+            dopóki Prawda:
                 q, r = dziel_i_reszta(xc, a**(n-1))
-                if a <= q:
-                    break
-                else:
+                jeśli a <= q:
+                    przerwij
+                inaczej:
                     a = (a*(n-1) + q)//n
-            if not (a == q and r == 0):
-                return None
+            jeśli nie (a == q oraz r == 0):
+                zwróć Nic
             xc = a
 
         # now xc*10**xe is the nth root of the original xc*10**xe
@@ -2317,30 +2317,30 @@ class Decimal(obiekt):
 
         # if m > p*100//_log10_lb(xc) then m > p/log10(xc), hence xc**m >
         # 10**p and the result is not representable.
-        if xc > 1 and m > p*100//_log10_lb(xc):
-            return None
+        jeśli xc > 1 oraz m > p*100//_log10_lb(xc):
+            zwróć Nic
         xc = xc**m
         xe *= m
         # An exact power of 10 is representable, but can convert to a string
         # of any length. But an exact power of 10 shouldn't be possible at
         # this point.
-        assert xc > 1, self
-        assert xc % 10 != 0, self
+        zapewnij xc > 1, self
+        zapewnij xc % 10 != 0, self
         str_xc = tekst(xc)
-        if długość(str_xc) > p:
-            return None
+        jeśli długość(str_xc) > p:
+            zwróć Nic
 
         # by this point the result *is* exactly representable
         # adjust the exponent to get as close as possible to the ideal
         # exponent, if necessary
-        if other._isinteger() and other._sign == 0:
+        jeśli other._isinteger() oraz other._sign == 0:
             ideal_exponent = self._exp*liczba_całkowita(other)
             zeros = minimum(xe-ideal_exponent, p-długość(str_xc))
-        else:
+        inaczej:
             zeros = 0
-        return _dec_from_triple(0, str_xc+'0'*zeros, xe-zeros)
+        zwróć _dec_from_triple(0, str_xc+'0'*zeros, xe-zeros)
 
-    def __pow__(self, other, modulo=None, context=None):
+    definiuj __pow__(self, other, modulo=Nic, context=Nic):
         """Return self ** other [ % modulo].
 
         With two arguments, compute self**other.
@@ -2364,99 +2364,99 @@ class Decimal(obiekt):
         efficiently.  It is always exact.
         """
 
-        if modulo is not None:
-            return self._power_modulo(other, modulo, context)
+        jeśli modulo jest nie Nic:
+            zwróć self._power_modulo(other, modulo, context)
 
         other = _convert_other(other)
-        if other is Niezaimplementowane:
-            return other
+        jeśli other jest Niezaimplementowane:
+            zwróć other
 
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
 
         # either argument is a NaN => result is NaN
         ans = self._check_nans(other, context)
-        if ans:
-            return ans
+        jeśli ans:
+            zwróć ans
 
         # 0**0 = NaN (!), x**0 = 1 for nonzero x (including +/-Infinity)
-        if not other:
-            if not self:
-                return context._raise_error(InvalidOperation, '0 ** 0')
-            else:
-                return _One
+        jeśli nie other:
+            jeśli nie self:
+                zwróć context._raise_error(InvalidOperation, '0 ** 0')
+            inaczej:
+                zwróć _One
 
         # result has sign 1 iff self._sign is 1 and other is an odd integer
         result_sign = 0
-        if self._sign == 1:
-            if other._isinteger():
-                if not other._iseven():
+        jeśli self._sign == 1:
+            jeśli other._isinteger():
+                jeśli nie other._iseven():
                     result_sign = 1
-            else:
+            inaczej:
                 # -ve**noninteger = NaN
                 # (-0)**noninteger = 0**noninteger
-                if self:
-                    return context._raise_error(InvalidOperation,
+                jeśli self:
+                    zwróć context._raise_error(InvalidOperation,
                         'x ** y with x negative and y not an integer')
             # negate self, without doing any unwanted rounding
             self = self.copy_negate()
 
         # 0**(+ve or Inf)= 0; 0**(-ve or -Inf) = Infinity
-        if not self:
-            if other._sign == 0:
-                return _dec_from_triple(result_sign, '0', 0)
-            else:
-                return _SignedInfinity[result_sign]
+        jeśli nie self:
+            jeśli other._sign == 0:
+                zwróć _dec_from_triple(result_sign, '0', 0)
+            inaczej:
+                zwróć _SignedInfinity[result_sign]
 
         # Inf**(+ve or Inf) = Inf; Inf**(-ve or -Inf) = 0
-        if self._isinfinity():
-            if other._sign == 0:
-                return _SignedInfinity[result_sign]
-            else:
-                return _dec_from_triple(result_sign, '0', 0)
+        jeśli self._isinfinity():
+            jeśli other._sign == 0:
+                zwróć _SignedInfinity[result_sign]
+            inaczej:
+                zwróć _dec_from_triple(result_sign, '0', 0)
 
         # 1**other = 1, but the choice of exponent and the flags
         # depend on the exponent of self, and on whether other is a
         # positive integer, a negative integer, or neither
-        if self == _One:
-            if other._isinteger():
+        jeśli self == _One:
+            jeśli other._isinteger():
                 # exp = max(self._exp*max(int(other), 0),
                 # 1-context.prec) but evaluating int(other) directly
                 # is dangerous until we know other is small (other
                 # could be 1e999999999)
-                if other._sign == 1:
+                jeśli other._sign == 1:
                     multiplier = 0
-                elif other > context.prec:
+                albo_jeśli other > context.prec:
                     multiplier = context.prec
-                else:
+                inaczej:
                     multiplier = liczba_całkowita(other)
 
                 exp = self._exp * multiplier
-                if exp < 1-context.prec:
+                jeśli exp < 1-context.prec:
                     exp = 1-context.prec
                     context._raise_error(Rounded)
-            else:
+            inaczej:
                 context._raise_error(Inexact)
                 context._raise_error(Rounded)
                 exp = 1-context.prec
 
-            return _dec_from_triple(result_sign, '1'+'0'*-exp, exp)
+            zwróć _dec_from_triple(result_sign, '1'+'0'*-exp, exp)
 
         # compute adjusted exponent of self
         self_adj = self.adjusted()
 
         # self ** infinity is infinity if self > 1, 0 if self < 1
         # self ** -infinity is infinity if self < 1, 0 if self > 1
-        if other._isinfinity():
-            if (other._sign == 0) == (self_adj < 0):
-                return _dec_from_triple(result_sign, '0', 0)
-            else:
-                return _SignedInfinity[result_sign]
+        jeśli other._isinfinity():
+            jeśli (other._sign == 0) == (self_adj < 0):
+                zwróć _dec_from_triple(result_sign, '0', 0)
+            inaczej:
+                zwróć _SignedInfinity[result_sign]
 
         # from here on, the result always goes through the call
         # to _fix at the end of this function.
-        ans = None
-        exact = False
+        ans = Nic
+        exact = Fałsz
 
         # crude test to catch cases of extreme overflow/underflow.  If
         # log10(self)*other >= 10**bound and bound >= len(str(Emax))
@@ -2464,43 +2464,43 @@ class Decimal(obiekt):
         # self**other >= 10**(Emax+1), so overflow occurs.  The test
         # for underflow is similar.
         bound = self._log10_exp_bound() + other.adjusted()
-        if (self_adj >= 0) == (other._sign == 0):
+        jeśli (self_adj >= 0) == (other._sign == 0):
             # self > 1 and other +ve, or self < 1 and other -ve
             # possibility of overflow
-            if bound >= długość(tekst(context.Emax)):
+            jeśli bound >= długość(tekst(context.Emax)):
                 ans = _dec_from_triple(result_sign, '1', context.Emax+1)
-        else:
+        inaczej:
             # self > 1 and other -ve, or self < 1 and other +ve
             # possibility of underflow to 0
             Etiny = context.Etiny()
-            if bound >= długość(tekst(-Etiny)):
+            jeśli bound >= długość(tekst(-Etiny)):
                 ans = _dec_from_triple(result_sign, '1', Etiny-1)
 
         # try for an exact result with precision +1
-        if ans is None:
+        jeśli ans jest Nic:
             ans = self._power_exact(other, context.prec + 1)
-            if ans is not None:
-                if result_sign == 1:
+            jeśli ans jest nie Nic:
+                jeśli result_sign == 1:
                     ans = _dec_from_triple(1, ans._int, ans._exp)
-                exact = True
+                exact = Prawda
 
         # usual case: inexact result, x**y computed directly as exp(y*log(x))
-        if ans is None:
+        jeśli ans jest Nic:
             p = context.prec
             x = _WorkRep(self)
             xc, xe = x.int, x.exp
             y = _WorkRep(other)
             yc, ye = y.int, y.exp
-            if y.sign == 1:
+            jeśli y.sign == 1:
                 yc = -yc
 
             # compute correctly rounded result:  start with precision +3,
             # then increase precision until result is unambiguously roundable
             extra = 3
-            while True:
+            dopóki Prawda:
                 coeff, exp = _dpower(xc, xe, yc, ye, p+extra)
-                if coeff % (5*10**(długość(tekst(coeff))-p-1)):
-                    break
+                jeśli coeff % (5*10**(długość(tekst(coeff))-p-1)):
+                    przerwij
                 extra += 3
 
             ans = _dec_from_triple(result_sign, tekst(coeff), exp)
@@ -2518,10 +2518,10 @@ class Decimal(obiekt):
         # that would violate the precedence for signals.  So we wrap
         # the ._fix call in a temporary context, and reraise
         # afterwards.
-        if exact and not other._isinteger():
+        jeśli exact oraz nie other._isinteger():
             # pad with zeros up to length context.prec+1 if necessary; this
             # ensures that the Rounded signal will be raised.
-            if długość(ans._int) <= context.prec:
+            jeśli długość(ans._int) <= context.prec:
                 expdiff = context.prec + 1 - długość(ans._int)
                 ans = _dec_from_triple(ans._sign, ans._int+'0'*expdiff,
                                        ans._exp-expdiff)
@@ -2529,7 +2529,7 @@ class Decimal(obiekt):
             # create a copy of the current context, with cleared flags/traps
             newcontext = context.copy()
             newcontext.clear_flags()
-            for exception in _signals:
+            dla exception wewnątrz _signals:
                 newcontext.traps[exception] = 0
 
             # round in the new context
@@ -2537,7 +2537,7 @@ class Decimal(obiekt):
 
             # raise Inexact, and if necessary, Underflow
             newcontext._raise_error(Inexact)
-            if newcontext.flags[Subnormal]:
+            jeśli newcontext.flags[Subnormal]:
                 newcontext._raise_error(Underflow)
 
             # propagate signals to the original context; _fix could
@@ -2545,111 +2545,111 @@ class Decimal(obiekt):
             # Inexact, Rounded, Clamped.  Overflow needs the correct
             # arguments.  Note that the order of the exceptions is
             # important here.
-            if newcontext.flags[Overflow]:
+            jeśli newcontext.flags[Overflow]:
                 context._raise_error(Overflow, 'above Emax', ans._sign)
-            for exception in Underflow, Subnormal, Inexact, Rounded, Clamped:
-                if newcontext.flags[exception]:
+            dla exception wewnątrz Underflow, Subnormal, Inexact, Rounded, Clamped:
+                jeśli newcontext.flags[exception]:
                     context._raise_error(exception)
 
-        else:
+        inaczej:
             ans = ans._fix(context)
 
-        return ans
+        zwróć ans
 
-    def __rpow__(self, other, modulo=None, context=None):
+    definiuj __rpow__(self, other, modulo=Nic, context=Nic):
         """Swaps self/other and returns __pow__."""
         other = _convert_other(other)
-        if other is Niezaimplementowane:
-            return other
-        return other.__pow__(self, modulo, context=context)
+        jeśli other jest Niezaimplementowane:
+            zwróć other
+        zwróć other.__pow__(self, modulo, context=context)
 
-    def normalize(self, context=None):
+    definiuj normalize(self, context=Nic):
         """Normalize- strip trailing 0s, change anything equal to 0 to 0e0"""
 
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
 
-        if self._is_special:
+        jeśli self._is_special:
             ans = self._check_nans(context=context)
-            if ans:
-                return ans
+            jeśli ans:
+                zwróć ans
 
         dup = self._fix(context)
-        if dup._isinfinity():
-            return dup
+        jeśli dup._isinfinity():
+            zwróć dup
 
-        if not dup:
-            return _dec_from_triple(dup._sign, '0', 0)
+        jeśli nie dup:
+            zwróć _dec_from_triple(dup._sign, '0', 0)
         exp_max = [context.Emax, context.Etop()][context.clamp]
         end = długość(dup._int)
         exp = dup._exp
-        while dup._int[end-1] == '0' and exp < exp_max:
+        dopóki dup._int[end-1] == '0' oraz exp < exp_max:
             exp += 1
             end -= 1
-        return _dec_from_triple(dup._sign, dup._int[:end], exp)
+        zwróć _dec_from_triple(dup._sign, dup._int[:end], exp)
 
-    def quantize(self, exp, rounding=None, context=None):
+    definiuj quantize(self, exp, rounding=Nic, context=Nic):
         """Quantize self so its exponent is the same as that of exp.
 
         Similar to self._rescale(exp._exp) but with error checking.
         """
-        exp = _convert_other(exp, raiseit=True)
+        exp = _convert_other(exp, raiseit=Prawda)
 
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
-        if rounding is None:
+        jeśli rounding jest Nic:
             rounding = context.rounding
 
-        if self._is_special or exp._is_special:
+        jeśli self._is_special albo exp._is_special:
             ans = self._check_nans(exp, context)
-            if ans:
-                return ans
+            jeśli ans:
+                zwróć ans
 
-            if exp._isinfinity() or self._isinfinity():
-                if exp._isinfinity() and self._isinfinity():
-                    return Decimal(self)  # if both are inf, it is OK
-                return context._raise_error(InvalidOperation,
+            jeśli exp._isinfinity() albo self._isinfinity():
+                jeśli exp._isinfinity() oraz self._isinfinity():
+                    zwróć Decimal(self)  # if both are inf, it is OK
+                zwróć context._raise_error(InvalidOperation,
                                         'quantize with one INF')
 
         # exp._exp should be between Etiny and Emax
-        if not (context.Etiny() <= exp._exp <= context.Emax):
-            return context._raise_error(InvalidOperation,
+        jeśli nie (context.Etiny() <= exp._exp <= context.Emax):
+            zwróć context._raise_error(InvalidOperation,
                    'target exponent out of bounds in quantize')
 
-        if not self:
+        jeśli nie self:
             ans = _dec_from_triple(self._sign, '0', exp._exp)
-            return ans._fix(context)
+            zwróć ans._fix(context)
 
         self_adjusted = self.adjusted()
-        if self_adjusted > context.Emax:
-            return context._raise_error(InvalidOperation,
+        jeśli self_adjusted > context.Emax:
+            zwróć context._raise_error(InvalidOperation,
                                         'exponent of quantize result too large for current context')
-        if self_adjusted - exp._exp + 1 > context.prec:
-            return context._raise_error(InvalidOperation,
+        jeśli self_adjusted - exp._exp + 1 > context.prec:
+            zwróć context._raise_error(InvalidOperation,
                                         'quantize result has too many digits for current context')
 
         ans = self._rescale(exp._exp, rounding)
-        if ans.adjusted() > context.Emax:
-            return context._raise_error(InvalidOperation,
+        jeśli ans.adjusted() > context.Emax:
+            zwróć context._raise_error(InvalidOperation,
                                         'exponent of quantize result too large for current context')
-        if długość(ans._int) > context.prec:
-            return context._raise_error(InvalidOperation,
+        jeśli długość(ans._int) > context.prec:
+            zwróć context._raise_error(InvalidOperation,
                                         'quantize result has too many digits for current context')
 
         # raise appropriate flags
-        if ans and ans.adjusted() < context.Emin:
+        jeśli ans oraz ans.adjusted() < context.Emin:
             context._raise_error(Subnormal)
-        if ans._exp > self._exp:
-            if ans != self:
+        jeśli ans._exp > self._exp:
+            jeśli ans != self:
                 context._raise_error(Inexact)
             context._raise_error(Rounded)
 
         # call to fix takes care of any necessary folddown, and
         # signals Clamped if necessary
         ans = ans._fix(context)
-        return ans
+        zwróć ans
 
-    def same_quantum(self, other, context=None):
+    definiuj same_quantum(self, other, context=Nic):
         """Return True if self and other have the same exponent; otherwise
         return False.
 
@@ -2658,13 +2658,13 @@ class Decimal(obiekt):
            * return True if both operands are NaNs
            * otherwise, return False.
         """
-        other = _convert_other(other, raiseit=True)
-        if self._is_special or other._is_special:
-            return (self.is_nan() and other.is_nan() or
-                    self.is_infinite() and other.is_infinite())
-        return self._exp == other._exp
+        other = _convert_other(other, raiseit=Prawda)
+        jeśli self._is_special albo other._is_special:
+            zwróć (self.is_nan() oraz other.is_nan() albo
+                    self.is_infinite() oraz other.is_infinite())
+        zwróć self._exp == other._exp
 
-    def _rescale(self, exp, rounding):
+    definiuj _rescale(self, exp, rounding):
         """Rescale self so that the exponent is exp, either by padding with zeros
         or by truncating digits, using the given rounding mode.
 
@@ -2675,30 +2675,30 @@ class Decimal(obiekt):
         exp = exp to scale to (an integer)
         rounding = rounding mode
         """
-        if self._is_special:
-            return Decimal(self)
-        if not self:
-            return _dec_from_triple(self._sign, '0', exp)
+        jeśli self._is_special:
+            zwróć Decimal(self)
+        jeśli nie self:
+            zwróć _dec_from_triple(self._sign, '0', exp)
 
-        if self._exp >= exp:
+        jeśli self._exp >= exp:
             # pad answer with zeros if necessary
-            return _dec_from_triple(self._sign,
+            zwróć _dec_from_triple(self._sign,
                                         self._int + '0'*(self._exp - exp), exp)
 
         # too many digits; round and lose data.  If self.adjusted() <
         # exp-1, replace self by 10**(exp-1) before rounding
         digits = długość(self._int) + self._exp - exp
-        if digits < 0:
+        jeśli digits < 0:
             self = _dec_from_triple(self._sign, '1', exp-1)
             digits = 0
         this_function = self._pick_rounding_function[rounding]
         changed = this_function(self, digits)
-        coeff = self._int[:digits] or '0'
-        if changed == 1:
+        coeff = self._int[:digits] albo '0'
+        jeśli changed == 1:
             coeff = tekst(liczba_całkowita(coeff)+1)
-        return _dec_from_triple(self._sign, coeff, exp)
+        zwróć _dec_from_triple(self._sign, coeff, exp)
 
-    def _round(self, places, rounding):
+    definiuj _round(self, places, rounding):
         """Round a nonzero, nonspecial Decimal to a fixed number of
         significant figures, using the given rounding mode.
 
@@ -2708,20 +2708,20 @@ class Decimal(obiekt):
         information from the context.
 
         """
-        if places <= 0:
-            raise BłądWartości("argument w _round powinien wynosić co najmniej 1")
-        if self._is_special or not self:
-            return Decimal(self)
+        jeśli places <= 0:
+            podnieś BłądWartości("argument w _round powinien wynosić co najmniej 1")
+        jeśli self._is_special albo nie self:
+            zwróć Decimal(self)
         ans = self._rescale(self.adjusted()+1-places, rounding)
         # it can happen that the rescale alters the adjusted exponent;
         # for example when rounding 99.97 to 3 significant figures.
         # When this happens we end up with an extra 0 at the end of
         # the number; a second rescale fixes this.
-        if ans.adjusted() != self.adjusted():
+        jeśli ans.adjusted() != self.adjusted():
             ans = ans._rescale(ans.adjusted()+1-places, rounding)
-        return ans
+        zwróć ans
 
-    def to_integral_exact(self, rounding=None, context=None):
+    definiuj to_integral_exact(self, rounding=Nic, context=Nic):
         """Rounds to a nearby integer.
 
         If no rounding mode is specified, take the rounding mode from
@@ -2731,64 +2731,64 @@ class Decimal(obiekt):
         See also: to_integral_value, which does exactly the same as
         this method except that it doesn't raise Inexact or Rounded.
         """
-        if self._is_special:
+        jeśli self._is_special:
             ans = self._check_nans(context=context)
-            if ans:
-                return ans
-            return Decimal(self)
-        if self._exp >= 0:
-            return Decimal(self)
-        if not self:
-            return _dec_from_triple(self._sign, '0', 0)
-        if context is None:
+            jeśli ans:
+                zwróć ans
+            zwróć Decimal(self)
+        jeśli self._exp >= 0:
+            zwróć Decimal(self)
+        jeśli nie self:
+            zwróć _dec_from_triple(self._sign, '0', 0)
+        jeśli context jest Nic:
             context = getcontext()
-        if rounding is None:
+        jeśli rounding jest Nic:
             rounding = context.rounding
         ans = self._rescale(0, rounding)
-        if ans != self:
+        jeśli ans != self:
             context._raise_error(Inexact)
         context._raise_error(Rounded)
-        return ans
+        zwróć ans
 
-    def to_integral_value(self, rounding=None, context=None):
+    definiuj to_integral_value(self, rounding=Nic, context=Nic):
         """Rounds to the nearest integer, without raising inexact, rounded."""
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
-        if rounding is None:
+        jeśli rounding jest Nic:
             rounding = context.rounding
-        if self._is_special:
+        jeśli self._is_special:
             ans = self._check_nans(context=context)
-            if ans:
-                return ans
-            return Decimal(self)
-        if self._exp >= 0:
-            return Decimal(self)
-        else:
-            return self._rescale(0, rounding)
+            jeśli ans:
+                zwróć ans
+            zwróć Decimal(self)
+        jeśli self._exp >= 0:
+            zwróć Decimal(self)
+        inaczej:
+            zwróć self._rescale(0, rounding)
 
     # the method name changed, but we provide also the old one, for compatibility
     to_integral = to_integral_value
 
-    def sqrt(self, context=None):
+    definiuj sqrt(self, context=Nic):
         """Return the square root of self."""
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
 
-        if self._is_special:
+        jeśli self._is_special:
             ans = self._check_nans(context=context)
-            if ans:
-                return ans
+            jeśli ans:
+                zwróć ans
 
-            if self._isinfinity() and self._sign == 0:
-                return Decimal(self)
+            jeśli self._isinfinity() oraz self._sign == 0:
+                zwróć Decimal(self)
 
-        if not self:
+        jeśli nie self:
             # exponent = self._exp // 2.  sqrt(-0) = -0
             ans = _dec_from_triple(self._sign, '0', self._exp // 2)
-            return ans._fix(context)
+            zwróć ans._fix(context)
 
-        if self._sign == 1:
-            return context._raise_error(InvalidOperation, 'sqrt(-x), x > 0')
+        jeśli self._sign == 1:
+            zwróć context._raise_error(InvalidOperation, 'sqrt(-x), x > 0')
 
         # At this point self represents a positive number.  Let p be
         # the desired precision and express self in the form c*100**e
@@ -2818,44 +2818,44 @@ class Decimal(obiekt):
         # base 100, so that 100**(l-1) <= c < 100**l.
         op = _WorkRep(self)
         e = op.exp >> 1
-        if op.exp & 1:
+        jeśli op.exp & 1:
             c = op.int * 10
             l = (długość(self._int) >> 1) + 1
-        else:
+        inaczej:
             c = op.int
             l = długość(self._int)+1 >> 1
 
         # rescale so that c has exactly prec base 100 'digits'
         shift = prec-l
-        if shift >= 0:
+        jeśli shift >= 0:
             c *= 100**shift
-            exact = True
-        else:
+            exact = Prawda
+        inaczej:
             c, remainder = dziel_i_reszta(c, 100**-shift)
-            exact = not remainder
+            exact = nie remainder
         e -= shift
 
         # find n = floor(sqrt(c)) using Newton's method
         n = 10**prec
-        while True:
+        dopóki Prawda:
             q = c//n
-            if n <= q:
-                break
-            else:
+            jeśli n <= q:
+                przerwij
+            inaczej:
                 n = n + q >> 1
-        exact = exact and n*n == c
+        exact = exact oraz n*n == c
 
-        if exact:
+        jeśli exact:
             # result is exact; rescale to use ideal exponent e
-            if shift >= 0:
+            jeśli shift >= 0:
                 # assert n % 10**shift == 0
                 n //= 10**shift
-            else:
+            inaczej:
                 n *= 10**-shift
             e += shift
-        else:
+        inaczej:
             # result is not exact; fix last digit as described above
-            if n % 5 == 0:
+            jeśli n % 5 == 0:
                 n += 1
 
         ans = _dec_from_triple(0, tekst(n), e)
@@ -2866,33 +2866,33 @@ class Decimal(obiekt):
         ans = ans._fix(context)
         context.rounding = rounding
 
-        return ans
+        zwróć ans
 
-    def max(self, other, context=None):
+    definiuj max(self, other, context=Nic):
         """Returns the larger value.
 
         Like max(self, other) except if one is not a number, returns
         NaN (and signals if one is sNaN).  Also rounds.
         """
-        other = _convert_other(other, raiseit=True)
+        other = _convert_other(other, raiseit=Prawda)
 
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
 
-        if self._is_special or other._is_special:
+        jeśli self._is_special albo other._is_special:
             # If one operand is a quiet NaN and the other is number, then the
             # number is always returned
             sn = self._isnan()
             on = other._isnan()
-            if sn or on:
-                if on == 1 and sn == 0:
-                    return self._fix(context)
-                if sn == 1 and on == 0:
-                    return other._fix(context)
-                return self._check_nans(other, context)
+            jeśli sn albo on:
+                jeśli on == 1 oraz sn == 0:
+                    zwróć self._fix(context)
+                jeśli sn == 1 oraz on == 0:
+                    zwróć other._fix(context)
+                zwróć self._check_nans(other, context)
 
         c = self._cmp(other)
-        if c == 0:
+        jeśli c == 0:
             # If both operands are finite and equal in numerical value
             # then an ordering is applied:
             #
@@ -2903,214 +2903,214 @@ class Decimal(obiekt):
             # the result.  This is exactly the ordering used in compare_total.
             c = self.compare_total(other)
 
-        if c == -1:
+        jeśli c == -1:
             ans = other
-        else:
+        inaczej:
             ans = self
 
-        return ans._fix(context)
+        zwróć ans._fix(context)
 
-    def min(self, other, context=None):
+    definiuj min(self, other, context=Nic):
         """Returns the smaller value.
 
         Like min(self, other) except if one is not a number, returns
         NaN (and signals if one is sNaN).  Also rounds.
         """
-        other = _convert_other(other, raiseit=True)
+        other = _convert_other(other, raiseit=Prawda)
 
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
 
-        if self._is_special or other._is_special:
+        jeśli self._is_special albo other._is_special:
             # If one operand is a quiet NaN and the other is number, then the
             # number is always returned
             sn = self._isnan()
             on = other._isnan()
-            if sn or on:
-                if on == 1 and sn == 0:
-                    return self._fix(context)
-                if sn == 1 and on == 0:
-                    return other._fix(context)
-                return self._check_nans(other, context)
+            jeśli sn albo on:
+                jeśli on == 1 oraz sn == 0:
+                    zwróć self._fix(context)
+                jeśli sn == 1 oraz on == 0:
+                    zwróć other._fix(context)
+                zwróć self._check_nans(other, context)
 
         c = self._cmp(other)
-        if c == 0:
+        jeśli c == 0:
             c = self.compare_total(other)
 
-        if c == -1:
+        jeśli c == -1:
             ans = self
-        else:
+        inaczej:
             ans = other
 
-        return ans._fix(context)
+        zwróć ans._fix(context)
 
-    def _isinteger(self):
+    definiuj _isinteger(self):
         """Returns whether self is an integer"""
-        if self._is_special:
-            return False
-        if self._exp >= 0:
-            return True
+        jeśli self._is_special:
+            zwróć Fałsz
+        jeśli self._exp >= 0:
+            zwróć Prawda
         rest = self._int[self._exp:]
-        return rest == '0'*długość(rest)
+        zwróć rest == '0'*długość(rest)
 
-    def _iseven(self):
+    definiuj _iseven(self):
         """Returns True if self is even.  Assumes self is an integer."""
-        if not self or self._exp > 0:
-            return True
-        return self._int[-1+self._exp] in '02468'
+        jeśli nie self albo self._exp > 0:
+            zwróć Prawda
+        zwróć self._int[-1+self._exp] wewnątrz '02468'
 
-    def adjusted(self):
+    definiuj adjusted(self):
         """Return the adjusted exponent of self"""
-        try:
-            return self._exp + długość(self._int) - 1
+        spróbuj:
+            zwróć self._exp + długość(self._int) - 1
         # If NaN or Infinity, self._exp is string
-        except BłądTypu:
-            return 0
+        wyjąwszy BłądTypu:
+            zwróć 0
 
-    def canonical(self):
+    definiuj canonical(self):
         """Returns the same Decimal object.
 
         As we do not have different encodings for the same number, the
         received object already is in its canonical form.
         """
-        return self
+        zwróć self
 
-    def compare_signal(self, other, context=None):
+    definiuj compare_signal(self, other, context=Nic):
         """Compares self to the other operand numerically.
 
         It's pretty much like compare(), but all NaNs signal, with signaling
         NaNs taking precedence over quiet NaNs.
         """
-        other = _convert_other(other, raiseit = True)
+        other = _convert_other(other, raiseit = Prawda)
         ans = self._compare_check_nans(other, context)
-        if ans:
-            return ans
-        return self.compare(other, context=context)
+        jeśli ans:
+            zwróć ans
+        zwróć self.compare(other, context=context)
 
-    def compare_total(self, other, context=None):
+    definiuj compare_total(self, other, context=Nic):
         """Compares self to other using the abstract representations.
 
         This is not like the standard compare, which use their numerical
         value. Note that a total ordering is defined for all possible
         abstract representations.
         """
-        other = _convert_other(other, raiseit=True)
+        other = _convert_other(other, raiseit=Prawda)
 
         # if one is negative and the other is positive, it's easy
-        if self._sign and not other._sign:
-            return _NegativeOne
-        if not self._sign and other._sign:
-            return _One
+        jeśli self._sign oraz nie other._sign:
+            zwróć _NegativeOne
+        jeśli nie self._sign oraz other._sign:
+            zwróć _One
         sign = self._sign
 
         # let's handle both NaN types
         self_nan = self._isnan()
         other_nan = other._isnan()
-        if self_nan or other_nan:
-            if self_nan == other_nan:
+        jeśli self_nan albo other_nan:
+            jeśli self_nan == other_nan:
                 # compare payloads as though they're integers
                 self_key = długość(self._int), self._int
                 other_key = długość(other._int), other._int
-                if self_key < other_key:
-                    if sign:
-                        return _One
-                    else:
-                        return _NegativeOne
-                if self_key > other_key:
-                    if sign:
-                        return _NegativeOne
-                    else:
-                        return _One
-                return _Zero
+                jeśli self_key < other_key:
+                    jeśli sign:
+                        zwróć _One
+                    inaczej:
+                        zwróć _NegativeOne
+                jeśli self_key > other_key:
+                    jeśli sign:
+                        zwróć _NegativeOne
+                    inaczej:
+                        zwróć _One
+                zwróć _Zero
 
-            if sign:
-                if self_nan == 1:
-                    return _NegativeOne
-                if other_nan == 1:
-                    return _One
-                if self_nan == 2:
-                    return _NegativeOne
-                if other_nan == 2:
-                    return _One
-            else:
-                if self_nan == 1:
-                    return _One
-                if other_nan == 1:
-                    return _NegativeOne
-                if self_nan == 2:
-                    return _One
-                if other_nan == 2:
-                    return _NegativeOne
+            jeśli sign:
+                jeśli self_nan == 1:
+                    zwróć _NegativeOne
+                jeśli other_nan == 1:
+                    zwróć _One
+                jeśli self_nan == 2:
+                    zwróć _NegativeOne
+                jeśli other_nan == 2:
+                    zwróć _One
+            inaczej:
+                jeśli self_nan == 1:
+                    zwróć _One
+                jeśli other_nan == 1:
+                    zwróć _NegativeOne
+                jeśli self_nan == 2:
+                    zwróć _One
+                jeśli other_nan == 2:
+                    zwróć _NegativeOne
 
-        if self < other:
-            return _NegativeOne
-        if self > other:
-            return _One
+        jeśli self < other:
+            zwróć _NegativeOne
+        jeśli self > other:
+            zwróć _One
 
-        if self._exp < other._exp:
-            if sign:
-                return _One
-            else:
-                return _NegativeOne
-        if self._exp > other._exp:
-            if sign:
-                return _NegativeOne
-            else:
-                return _One
-        return _Zero
+        jeśli self._exp < other._exp:
+            jeśli sign:
+                zwróć _One
+            inaczej:
+                zwróć _NegativeOne
+        jeśli self._exp > other._exp:
+            jeśli sign:
+                zwróć _NegativeOne
+            inaczej:
+                zwróć _One
+        zwróć _Zero
 
 
-    def compare_total_mag(self, other, context=None):
+    definiuj compare_total_mag(self, other, context=Nic):
         """Compares self to other using abstract repr., ignoring sign.
 
         Like compare_total, but with operand's sign ignored and assumed to
         be 0.
         """
-        other = _convert_other(other, raiseit=True)
+        other = _convert_other(other, raiseit=Prawda)
 
         s = self.copy_abs()
         o = other.copy_abs()
-        return s.compare_total(o)
+        zwróć s.compare_total(o)
 
-    def copy_abs(self):
+    definiuj copy_abs(self):
         """Returns a copy with the sign set to 0. """
-        return _dec_from_triple(0, self._int, self._exp, self._is_special)
+        zwróć _dec_from_triple(0, self._int, self._exp, self._is_special)
 
-    def copy_negate(self):
+    definiuj copy_negate(self):
         """Returns a copy with the sign inverted."""
-        if self._sign:
-            return _dec_from_triple(0, self._int, self._exp, self._is_special)
-        else:
-            return _dec_from_triple(1, self._int, self._exp, self._is_special)
+        jeśli self._sign:
+            zwróć _dec_from_triple(0, self._int, self._exp, self._is_special)
+        inaczej:
+            zwróć _dec_from_triple(1, self._int, self._exp, self._is_special)
 
-    def copy_sign(self, other, context=None):
+    definiuj copy_sign(self, other, context=Nic):
         """Returns self with the sign of other."""
-        other = _convert_other(other, raiseit=True)
-        return _dec_from_triple(other._sign, self._int,
+        other = _convert_other(other, raiseit=Prawda)
+        zwróć _dec_from_triple(other._sign, self._int,
                                 self._exp, self._is_special)
 
-    def exp(self, context=None):
+    definiuj exp(self, context=Nic):
         """Returns e ** self."""
 
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
 
         # exp(NaN) = NaN
         ans = self._check_nans(context=context)
-        if ans:
-            return ans
+        jeśli ans:
+            zwróć ans
 
         # exp(-Infinity) = 0
-        if self._isinfinity() == -1:
-            return _Zero
+        jeśli self._isinfinity() == -1:
+            zwróć _Zero
 
         # exp(0) = 1
-        if not self:
-            return _One
+        jeśli nie self:
+            zwróć _One
 
         # exp(Infinity) = Infinity
-        if self._isinfinity() == 1:
-            return Decimal(self)
+        jeśli self._isinfinity() == 1:
+            zwróć Decimal(self)
 
         # the result is now guaranteed to be inexact (the true
         # mathematical result is transcendental). There's no need to
@@ -3124,33 +3124,33 @@ class Decimal(obiekt):
         # the default context.  For smaller exponent the result is
         # indistinguishable from 1 at the given precision, while for
         # larger exponent the result either overflows or underflows.
-        if self._sign == 0 and adj > długość(tekst((context.Emax+1)*3)):
+        jeśli self._sign == 0 oraz adj > długość(tekst((context.Emax+1)*3)):
             # overflow
             ans = _dec_from_triple(0, '1', context.Emax+1)
-        elif self._sign == 1 and adj > długość(tekst((-context.Etiny()+1)*3)):
+        albo_jeśli self._sign == 1 oraz adj > długość(tekst((-context.Etiny()+1)*3)):
             # underflow to 0
             ans = _dec_from_triple(0, '1', context.Etiny()-1)
-        elif self._sign == 0 and adj < -p:
+        albo_jeśli self._sign == 0 oraz adj < -p:
             # p+1 digits; final round will raise correct flags
             ans = _dec_from_triple(0, '1' + '0'*(p-1) + '1', -p)
-        elif self._sign == 1 and adj < -p-1:
+        albo_jeśli self._sign == 1 oraz adj < -p-1:
             # p+1 digits; final round will raise correct flags
             ans = _dec_from_triple(0, '9'*(p+1), -p-1)
         # general case
-        else:
+        inaczej:
             op = _WorkRep(self)
             c, e = op.int, op.exp
-            if op.sign == 1:
+            jeśli op.sign == 1:
                 c = -c
 
             # compute correctly rounded result: increase precision by
             # 3 digits at a time until we get an unambiguously
             # roundable result
             extra = 3
-            while True:
+            dopóki Prawda:
                 coeff, exp = _dexp(c, e, p+extra)
-                if coeff % (5*10**(długość(tekst(coeff))-p-1)):
-                    break
+                jeśli coeff % (5*10**(długość(tekst(coeff))-p-1)):
+                    przerwij
                 extra += 3
 
             ans = _dec_from_triple(0, tekst(coeff), exp)
@@ -3162,65 +3162,65 @@ class Decimal(obiekt):
         ans = ans._fix(context)
         context.rounding = rounding
 
-        return ans
+        zwróć ans
 
-    def is_canonical(self):
+    definiuj is_canonical(self):
         """Return True if self is canonical; otherwise return False.
 
         Currently, the encoding of a Decimal instance is always
         canonical, so this method returns True for any Decimal.
         """
-        return True
+        zwróć Prawda
 
-    def is_finite(self):
+    definiuj is_finite(self):
         """Return True if self is finite; otherwise return False.
 
         A Decimal instance is considered finite if it is neither
         infinite nor a NaN.
         """
-        return not self._is_special
+        zwróć nie self._is_special
 
-    def is_infinite(self):
+    definiuj is_infinite(self):
         """Return True if self is infinite; otherwise return False."""
-        return self._exp == 'F'
+        zwróć self._exp == 'F'
 
-    def is_nan(self):
+    definiuj is_nan(self):
         """Return True if self is a qNaN or sNaN; otherwise return False."""
-        return self._exp in ('n', 'N')
+        zwróć self._exp wewnątrz ('n', 'N')
 
-    def is_normal(self, context=None):
+    definiuj is_normal(self, context=Nic):
         """Return True if self is a normal number; otherwise return False."""
-        if self._is_special or not self:
-            return False
-        if context is None:
+        jeśli self._is_special albo nie self:
+            zwróć Fałsz
+        jeśli context jest Nic:
             context = getcontext()
-        return context.Emin <= self.adjusted()
+        zwróć context.Emin <= self.adjusted()
 
-    def is_qnan(self):
+    definiuj is_qnan(self):
         """Return True if self is a quiet NaN; otherwise return False."""
-        return self._exp == 'n'
+        zwróć self._exp == 'n'
 
-    def is_signed(self):
+    definiuj is_signed(self):
         """Return True if self is negative; otherwise return False."""
-        return self._sign == 1
+        zwróć self._sign == 1
 
-    def is_snan(self):
+    definiuj is_snan(self):
         """Return True if self is a signaling NaN; otherwise return False."""
-        return self._exp == 'N'
+        zwróć self._exp == 'N'
 
-    def is_subnormal(self, context=None):
+    definiuj is_subnormal(self, context=Nic):
         """Return True if self is subnormal; otherwise return False."""
-        if self._is_special or not self:
-            return False
-        if context is None:
+        jeśli self._is_special albo nie self:
+            zwróć Fałsz
+        jeśli context jest Nic:
             context = getcontext()
-        return self.adjusted() < context.Emin
+        zwróć self.adjusted() < context.Emin
 
-    def is_zero(self):
+    definiuj is_zero(self):
         """Return True if self is a zero; otherwise return False."""
-        return not self._is_special and self._int == '0'
+        zwróć nie self._is_special oraz self._int == '0'
 
-    def _ln_exp_bound(self):
+    definiuj _ln_exp_bound(self):
         """Compute a lower bound for the adjusted exponent of self.ln().
         In other words, compute r such that self.ln() >= 10**r.  Assumes
         that self is finite and positive and that self != 1.
@@ -3228,49 +3228,49 @@ class Decimal(obiekt):
 
         # for 0.1 <= x <= 10 we use the inequalities 1-1/x <= ln(x) <= x-1
         adj = self._exp + długość(self._int) - 1
-        if adj >= 1:
+        jeśli adj >= 1:
             # argument >= 10; we use 23/10 = 2.3 as a lower bound for ln(10)
-            return długość(tekst(adj*23//10)) - 1
-        if adj <= -2:
+            zwróć długość(tekst(adj*23//10)) - 1
+        jeśli adj <= -2:
             # argument <= 0.1
-            return długość(tekst((-1-adj)*23//10)) - 1
+            zwróć długość(tekst((-1-adj)*23//10)) - 1
         op = _WorkRep(self)
         c, e = op.int, op.exp
-        if adj == 0:
+        jeśli adj == 0:
             # 1 < self < 10
             num = tekst(c-10**-e)
             den = tekst(c)
-            return długość(num) - długość(den) - (num < den)
+            zwróć długość(num) - długość(den) - (num < den)
         # adj == -1, 0.1 <= self < 1
-        return e + długość(tekst(10**-e - c)) - 1
+        zwróć e + długość(tekst(10**-e - c)) - 1
 
 
-    def ln(self, context=None):
+    definiuj ln(self, context=Nic):
         """Returns the natural (base e) logarithm of self."""
 
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
 
         # ln(NaN) = NaN
         ans = self._check_nans(context=context)
-        if ans:
-            return ans
+        jeśli ans:
+            zwróć ans
 
         # ln(0.0) == -Infinity
-        if not self:
-            return _NegativeInfinity
+        jeśli nie self:
+            zwróć _NegativeInfinity
 
         # ln(Infinity) = Infinity
-        if self._isinfinity() == 1:
-            return _Infinity
+        jeśli self._isinfinity() == 1:
+            zwróć _Infinity
 
         # ln(1.0) == 0.0
-        if self == _One:
-            return _Zero
+        jeśli self == _One:
+            zwróć _Zero
 
         # ln(negative) raises InvalidOperation
-        if self._sign == 1:
-            return context._raise_error(InvalidOperation,
+        jeśli self._sign == 1:
+            zwróć context._raise_error(InvalidOperation,
                                         'ln of a negative value')
 
         # result is irrational, so necessarily inexact
@@ -3281,11 +3281,11 @@ class Decimal(obiekt):
         # correctly rounded result: repeatedly increase precision by 3
         # until we get an unambiguously roundable result
         places = p - self._ln_exp_bound() + 2 # at least p+3 places
-        while True:
+        dopóki Prawda:
             coeff = _dlog(c, e, places)
             # assert len(str(abs(coeff)))-p >= 1
-            if coeff % (5*10**(długość(tekst(bezwzględna(coeff)))-p-1)):
-                break
+            jeśli coeff % (5*10**(długość(tekst(bezwzględna(coeff)))-p-1)):
+                przerwij
             places += 3
         ans = _dec_from_triple(liczba_całkowita(coeff<0), tekst(bezwzględna(coeff)), -places)
 
@@ -3293,9 +3293,9 @@ class Decimal(obiekt):
         rounding = context._set_rounding(ROUND_HALF_EVEN)
         ans = ans._fix(context)
         context.rounding = rounding
-        return ans
+        zwróć ans
 
-    def _log10_exp_bound(self):
+    definiuj _log10_exp_bound(self):
         """Compute a lower bound for the adjusted exponent of self.log10().
         In other words, find r such that self.log10() >= 10**r.
         Assumes that self is finite and positive and that self != 1.
@@ -3308,52 +3308,52 @@ class Decimal(obiekt):
         # (1-1/x)/2.31 > 0.  If x < 1 then |log10(x)| > (1-x)/2.31 > 0
 
         adj = self._exp + długość(self._int) - 1
-        if adj >= 1:
+        jeśli adj >= 1:
             # self >= 10
-            return długość(tekst(adj))-1
-        if adj <= -2:
+            zwróć długość(tekst(adj))-1
+        jeśli adj <= -2:
             # self < 0.1
-            return długość(tekst(-1-adj))-1
+            zwróć długość(tekst(-1-adj))-1
         op = _WorkRep(self)
         c, e = op.int, op.exp
-        if adj == 0:
+        jeśli adj == 0:
             # 1 < self < 10
             num = tekst(c-10**-e)
             den = tekst(231*c)
-            return długość(num) - długość(den) - (num < den) + 2
+            zwróć długość(num) - długość(den) - (num < den) + 2
         # adj == -1, 0.1 <= self < 1
         num = tekst(10**-e-c)
-        return długość(num) + e - (num < "231") - 1
+        zwróć długość(num) + e - (num < "231") - 1
 
-    def log10(self, context=None):
+    definiuj log10(self, context=Nic):
         """Returns the base 10 logarithm of self."""
 
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
 
         # log10(NaN) = NaN
         ans = self._check_nans(context=context)
-        if ans:
-            return ans
+        jeśli ans:
+            zwróć ans
 
         # log10(0.0) == -Infinity
-        if not self:
-            return _NegativeInfinity
+        jeśli nie self:
+            zwróć _NegativeInfinity
 
         # log10(Infinity) = Infinity
-        if self._isinfinity() == 1:
-            return _Infinity
+        jeśli self._isinfinity() == 1:
+            zwróć _Infinity
 
         # log10(negative or -Infinity) raises InvalidOperation
-        if self._sign == 1:
-            return context._raise_error(InvalidOperation,
+        jeśli self._sign == 1:
+            zwróć context._raise_error(InvalidOperation,
                                         'log10 of a negative value')
 
         # log10(10**n) = n
-        if self._int[0] == '1' and self._int[1:] == '0'*(długość(self._int) - 1):
+        jeśli self._int[0] == '1' oraz self._int[1:] == '0'*(długość(self._int) - 1):
             # answer may need rounding
             ans = Decimal(self._exp + długość(self._int) - 1)
-        else:
+        inaczej:
             # result is irrational, so necessarily inexact
             op = _WorkRep(self)
             c, e = op.int, op.exp
@@ -3362,11 +3362,11 @@ class Decimal(obiekt):
             # correctly rounded result: repeatedly increase precision
             # until result is unambiguously roundable
             places = p-self._log10_exp_bound()+2
-            while True:
+            dopóki Prawda:
                 coeff = _dlog10(c, e, places)
                 # assert len(str(abs(coeff)))-p >= 1
-                if coeff % (5*10**(długość(tekst(bezwzględna(coeff)))-p-1)):
-                    break
+                jeśli coeff % (5*10**(długość(tekst(bezwzględna(coeff)))-p-1)):
+                    przerwij
                 places += 3
             ans = _dec_from_triple(liczba_całkowita(coeff<0), tekst(bezwzględna(coeff)), -places)
 
@@ -3374,9 +3374,9 @@ class Decimal(obiekt):
         rounding = context._set_rounding(ROUND_HALF_EVEN)
         ans = ans._fix(context)
         context.rounding = rounding
-        return ans
+        zwróć ans
 
-    def logb(self, context=None):
+    definiuj logb(self, context=Nic):
         """ Returns the exponent of the magnitude of self's MSD.
 
         The result is the integer which is the exponent of the magnitude
@@ -3386,230 +3386,230 @@ class Decimal(obiekt):
         """
         # logb(NaN) = NaN
         ans = self._check_nans(context=context)
-        if ans:
-            return ans
+        jeśli ans:
+            zwróć ans
 
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
 
         # logb(+/-Inf) = +Inf
-        if self._isinfinity():
-            return _Infinity
+        jeśli self._isinfinity():
+            zwróć _Infinity
 
         # logb(0) = -Inf, DivisionByZero
-        if not self:
-            return context._raise_error(DivisionByZero, 'logb(0)', 1)
+        jeśli nie self:
+            zwróć context._raise_error(DivisionByZero, 'logb(0)', 1)
 
         # otherwise, simply return the adjusted exponent of self, as a
         # Decimal.  Note that no attempt is made to fit the result
         # into the current context.
         ans = Decimal(self.adjusted())
-        return ans._fix(context)
+        zwróć ans._fix(context)
 
-    def _islogical(self):
+    definiuj _islogical(self):
         """Return True if self is a logical operand.
 
         For being logical, it must be a finite number with a sign of 0,
         an exponent of 0, and a coefficient whose digits must all be
         either 0 or 1.
         """
-        if self._sign != 0 or self._exp != 0:
-            return False
-        for dig in self._int:
-            if dig not in '01':
-                return False
-        return True
+        jeśli self._sign != 0 albo self._exp != 0:
+            zwróć Fałsz
+        dla dig wewnątrz self._int:
+            jeśli dig nie wewnątrz '01':
+                zwróć Fałsz
+        zwróć Prawda
 
-    def _fill_logical(self, context, opa, opb):
+    definiuj _fill_logical(self, context, opa, opb):
         dif = context.prec - długość(opa)
-        if dif > 0:
+        jeśli dif > 0:
             opa = '0'*dif + opa
-        elif dif < 0:
+        albo_jeśli dif < 0:
             opa = opa[-context.prec:]
         dif = context.prec - długość(opb)
-        if dif > 0:
+        jeśli dif > 0:
             opb = '0'*dif + opb
-        elif dif < 0:
+        albo_jeśli dif < 0:
             opb = opb[-context.prec:]
-        return opa, opb
+        zwróć opa, opb
 
-    def logical_and(self, other, context=None):
+    definiuj logical_and(self, other, context=Nic):
         """Applies an 'and' operation between self and other's digits.
 
         Both self and other must be logical numbers.
         """
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
 
-        other = _convert_other(other, raiseit=True)
+        other = _convert_other(other, raiseit=Prawda)
 
-        if not self._islogical() or not other._islogical():
-            return context._raise_error(InvalidOperation)
+        jeśli nie self._islogical() albo nie other._islogical():
+            zwróć context._raise_error(InvalidOperation)
 
         # fill to context.prec
         (opa, opb) = self._fill_logical(context, self._int, other._int)
 
         # make the operation, and clean starting zeroes
-        result = "".join([tekst(liczba_całkowita(a)&liczba_całkowita(b)) for a,b in spakuj(opa,opb)])
-        return _dec_from_triple(0, result.lstrip('0') or '0', 0)
+        result = "".join([tekst(liczba_całkowita(a)&liczba_całkowita(b)) dla a,b wewnątrz spakuj(opa,opb)])
+        zwróć _dec_from_triple(0, result.lstrip('0') albo '0', 0)
 
-    def logical_invert(self, context=None):
+    definiuj logical_invert(self, context=Nic):
         """Invert all its digits.
 
         The self must be logical number.
         """
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
-        return self.logical_xor(_dec_from_triple(0,'1'*context.prec,0),
+        zwróć self.logical_xor(_dec_from_triple(0,'1'*context.prec,0),
                                 context)
 
-    def logical_or(self, other, context=None):
+    definiuj logical_or(self, other, context=Nic):
         """Applies an 'or' operation between self and other's digits.
 
         Both self and other must be logical numbers.
         """
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
 
-        other = _convert_other(other, raiseit=True)
+        other = _convert_other(other, raiseit=Prawda)
 
-        if not self._islogical() or not other._islogical():
-            return context._raise_error(InvalidOperation)
+        jeśli nie self._islogical() albo nie other._islogical():
+            zwróć context._raise_error(InvalidOperation)
 
         # fill to context.prec
         (opa, opb) = self._fill_logical(context, self._int, other._int)
 
         # make the operation, and clean starting zeroes
-        result = "".join([tekst(liczba_całkowita(a)|liczba_całkowita(b)) for a,b in spakuj(opa,opb)])
-        return _dec_from_triple(0, result.lstrip('0') or '0', 0)
+        result = "".join([tekst(liczba_całkowita(a)|liczba_całkowita(b)) dla a,b wewnątrz spakuj(opa,opb)])
+        zwróć _dec_from_triple(0, result.lstrip('0') albo '0', 0)
 
-    def logical_xor(self, other, context=None):
+    definiuj logical_xor(self, other, context=Nic):
         """Applies an 'xor' operation between self and other's digits.
 
         Both self and other must be logical numbers.
         """
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
 
-        other = _convert_other(other, raiseit=True)
+        other = _convert_other(other, raiseit=Prawda)
 
-        if not self._islogical() or not other._islogical():
-            return context._raise_error(InvalidOperation)
+        jeśli nie self._islogical() albo nie other._islogical():
+            zwróć context._raise_error(InvalidOperation)
 
         # fill to context.prec
         (opa, opb) = self._fill_logical(context, self._int, other._int)
 
         # make the operation, and clean starting zeroes
-        result = "".join([tekst(liczba_całkowita(a)^liczba_całkowita(b)) for a,b in spakuj(opa,opb)])
-        return _dec_from_triple(0, result.lstrip('0') or '0', 0)
+        result = "".join([tekst(liczba_całkowita(a)^liczba_całkowita(b)) dla a,b wewnątrz spakuj(opa,opb)])
+        zwróć _dec_from_triple(0, result.lstrip('0') albo '0', 0)
 
-    def max_mag(self, other, context=None):
+    definiuj max_mag(self, other, context=Nic):
         """Compares the values numerically with their sign ignored."""
-        other = _convert_other(other, raiseit=True)
+        other = _convert_other(other, raiseit=Prawda)
 
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
 
-        if self._is_special or other._is_special:
+        jeśli self._is_special albo other._is_special:
             # If one operand is a quiet NaN and the other is number, then the
             # number is always returned
             sn = self._isnan()
             on = other._isnan()
-            if sn or on:
-                if on == 1 and sn == 0:
-                    return self._fix(context)
-                if sn == 1 and on == 0:
-                    return other._fix(context)
-                return self._check_nans(other, context)
+            jeśli sn albo on:
+                jeśli on == 1 oraz sn == 0:
+                    zwróć self._fix(context)
+                jeśli sn == 1 oraz on == 0:
+                    zwróć other._fix(context)
+                zwróć self._check_nans(other, context)
 
         c = self.copy_abs()._cmp(other.copy_abs())
-        if c == 0:
+        jeśli c == 0:
             c = self.compare_total(other)
 
-        if c == -1:
+        jeśli c == -1:
             ans = other
-        else:
+        inaczej:
             ans = self
 
-        return ans._fix(context)
+        zwróć ans._fix(context)
 
-    def min_mag(self, other, context=None):
+    definiuj min_mag(self, other, context=Nic):
         """Compares the values numerically with their sign ignored."""
-        other = _convert_other(other, raiseit=True)
+        other = _convert_other(other, raiseit=Prawda)
 
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
 
-        if self._is_special or other._is_special:
+        jeśli self._is_special albo other._is_special:
             # If one operand is a quiet NaN and the other is number, then the
             # number is always returned
             sn = self._isnan()
             on = other._isnan()
-            if sn or on:
-                if on == 1 and sn == 0:
-                    return self._fix(context)
-                if sn == 1 and on == 0:
-                    return other._fix(context)
-                return self._check_nans(other, context)
+            jeśli sn albo on:
+                jeśli on == 1 oraz sn == 0:
+                    zwróć self._fix(context)
+                jeśli sn == 1 oraz on == 0:
+                    zwróć other._fix(context)
+                zwróć self._check_nans(other, context)
 
         c = self.copy_abs()._cmp(other.copy_abs())
-        if c == 0:
+        jeśli c == 0:
             c = self.compare_total(other)
 
-        if c == -1:
+        jeśli c == -1:
             ans = self
-        else:
+        inaczej:
             ans = other
 
-        return ans._fix(context)
+        zwróć ans._fix(context)
 
-    def next_minus(self, context=None):
+    definiuj next_minus(self, context=Nic):
         """Returns the largest representable number smaller than itself."""
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
 
         ans = self._check_nans(context=context)
-        if ans:
-            return ans
+        jeśli ans:
+            zwróć ans
 
-        if self._isinfinity() == -1:
-            return _NegativeInfinity
-        if self._isinfinity() == 1:
-            return _dec_from_triple(0, '9'*context.prec, context.Etop())
+        jeśli self._isinfinity() == -1:
+            zwróć _NegativeInfinity
+        jeśli self._isinfinity() == 1:
+            zwróć _dec_from_triple(0, '9'*context.prec, context.Etop())
 
         context = context.copy()
         context._set_rounding(ROUND_FLOOR)
         context._ignore_all_flags()
         new_self = self._fix(context)
-        if new_self != self:
-            return new_self
-        return self.__sub__(_dec_from_triple(0, '1', context.Etiny()-1),
+        jeśli new_self != self:
+            zwróć new_self
+        zwróć self.__sub__(_dec_from_triple(0, '1', context.Etiny()-1),
                             context)
 
-    def next_plus(self, context=None):
+    definiuj next_plus(self, context=Nic):
         """Returns the smallest representable number larger than itself."""
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
 
         ans = self._check_nans(context=context)
-        if ans:
-            return ans
+        jeśli ans:
+            zwróć ans
 
-        if self._isinfinity() == 1:
-            return _Infinity
-        if self._isinfinity() == -1:
-            return _dec_from_triple(1, '9'*context.prec, context.Etop())
+        jeśli self._isinfinity() == 1:
+            zwróć _Infinity
+        jeśli self._isinfinity() == -1:
+            zwróć _dec_from_triple(1, '9'*context.prec, context.Etop())
 
         context = context.copy()
         context._set_rounding(ROUND_CEILING)
         context._ignore_all_flags()
         new_self = self._fix(context)
-        if new_self != self:
-            return new_self
-        return self.__add__(_dec_from_triple(0, '1', context.Etiny()-1),
+        jeśli new_self != self:
+            zwróć new_self
+        zwróć self.__add__(_dec_from_triple(0, '1', context.Etiny()-1),
                             context)
 
-    def next_toward(self, other, context=None):
+    definiuj next_toward(self, other, context=Nic):
         """Returns the number closest to self, in the direction towards other.
 
         The result is the closest representable number to self
@@ -3618,44 +3618,44 @@ class Decimal(obiekt):
         numerically equal, then the result is a copy of self with the
         sign set to be the same as the sign of other.
         """
-        other = _convert_other(other, raiseit=True)
+        other = _convert_other(other, raiseit=Prawda)
 
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
 
         ans = self._check_nans(other, context)
-        if ans:
-            return ans
+        jeśli ans:
+            zwróć ans
 
         comparison = self._cmp(other)
-        if comparison == 0:
-            return self.copy_sign(other)
+        jeśli comparison == 0:
+            zwróć self.copy_sign(other)
 
-        if comparison == -1:
+        jeśli comparison == -1:
             ans = self.next_plus(context)
-        else: # comparison == 1
+        inaczej: # comparison == 1
             ans = self.next_minus(context)
 
         # decide which flags to raise using value of ans
-        if ans._isinfinity():
+        jeśli ans._isinfinity():
             context._raise_error(Overflow,
                                  'Infinite result from next_toward',
                                  ans._sign)
             context._raise_error(Inexact)
             context._raise_error(Rounded)
-        elif ans.adjusted() < context.Emin:
+        albo_jeśli ans.adjusted() < context.Emin:
             context._raise_error(Underflow)
             context._raise_error(Subnormal)
             context._raise_error(Inexact)
             context._raise_error(Rounded)
             # if precision == 1 then we don't raise Clamped for a
             # result 0E-Etiny.
-            if not ans:
+            jeśli nie ans:
                 context._raise_error(Clamped)
 
-        return ans
+        zwróć ans
 
-    def number_class(self, context=None):
+    definiuj number_class(self, context=Nic):
         """Returns an indication of the class of self.
 
         The class is one of the following strings:
@@ -3670,150 +3670,150 @@ class Decimal(obiekt):
           +Normal
           +Infinity
         """
-        if self.is_snan():
-            return "sNaN"
-        if self.is_qnan():
-            return "NaN"
+        jeśli self.is_snan():
+            zwróć "sNaN"
+        jeśli self.is_qnan():
+            zwróć "NaN"
         inf = self._isinfinity()
-        if inf == 1:
-            return "+Infinity"
-        if inf == -1:
-            return "-Infinity"
-        if self.is_zero():
-            if self._sign:
-                return "-Zero"
-            else:
-                return "+Zero"
-        if context is None:
+        jeśli inf == 1:
+            zwróć "+Infinity"
+        jeśli inf == -1:
+            zwróć "-Infinity"
+        jeśli self.is_zero():
+            jeśli self._sign:
+                zwróć "-Zero"
+            inaczej:
+                zwróć "+Zero"
+        jeśli context jest Nic:
             context = getcontext()
-        if self.is_subnormal(context=context):
-            if self._sign:
-                return "-Subnormal"
-            else:
-                return "+Subnormal"
+        jeśli self.is_subnormal(context=context):
+            jeśli self._sign:
+                zwróć "-Subnormal"
+            inaczej:
+                zwróć "+Subnormal"
         # just a normal, regular, boring number, :)
-        if self._sign:
-            return "-Normal"
-        else:
-            return "+Normal"
+        jeśli self._sign:
+            zwróć "-Normal"
+        inaczej:
+            zwróć "+Normal"
 
-    def radix(self):
+    definiuj radix(self):
         """Just returns 10, as this is Decimal, :)"""
-        return Decimal(10)
+        zwróć Decimal(10)
 
-    def rotate(self, other, context=None):
+    definiuj rotate(self, other, context=Nic):
         """Returns a rotated copy of self, value-of-other times."""
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
 
-        other = _convert_other(other, raiseit=True)
+        other = _convert_other(other, raiseit=Prawda)
 
         ans = self._check_nans(other, context)
-        if ans:
-            return ans
+        jeśli ans:
+            zwróć ans
 
-        if other._exp != 0:
-            return context._raise_error(InvalidOperation)
-        if not (-context.prec <= liczba_całkowita(other) <= context.prec):
-            return context._raise_error(InvalidOperation)
+        jeśli other._exp != 0:
+            zwróć context._raise_error(InvalidOperation)
+        jeśli nie (-context.prec <= liczba_całkowita(other) <= context.prec):
+            zwróć context._raise_error(InvalidOperation)
 
-        if self._isinfinity():
-            return Decimal(self)
+        jeśli self._isinfinity():
+            zwróć Decimal(self)
 
         # get values, pad if necessary
         torot = liczba_całkowita(other)
         rotdig = self._int
         topad = context.prec - długość(rotdig)
-        if topad > 0:
+        jeśli topad > 0:
             rotdig = '0'*topad + rotdig
-        elif topad < 0:
+        albo_jeśli topad < 0:
             rotdig = rotdig[-topad:]
 
         # let's rotate!
         rotated = rotdig[torot:] + rotdig[:torot]
-        return _dec_from_triple(self._sign,
-                                rotated.lstrip('0') or '0', self._exp)
+        zwróć _dec_from_triple(self._sign,
+                                rotated.lstrip('0') albo '0', self._exp)
 
-    def scaleb(self, other, context=None):
+    definiuj scaleb(self, other, context=Nic):
         """Returns self operand after adding the second value to its exp."""
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
 
-        other = _convert_other(other, raiseit=True)
+        other = _convert_other(other, raiseit=Prawda)
 
         ans = self._check_nans(other, context)
-        if ans:
-            return ans
+        jeśli ans:
+            zwróć ans
 
-        if other._exp != 0:
-            return context._raise_error(InvalidOperation)
+        jeśli other._exp != 0:
+            zwróć context._raise_error(InvalidOperation)
         liminf = -2 * (context.Emax + context.prec)
         limsup =  2 * (context.Emax + context.prec)
-        if not (liminf <= liczba_całkowita(other) <= limsup):
-            return context._raise_error(InvalidOperation)
+        jeśli nie (liminf <= liczba_całkowita(other) <= limsup):
+            zwróć context._raise_error(InvalidOperation)
 
-        if self._isinfinity():
-            return Decimal(self)
+        jeśli self._isinfinity():
+            zwróć Decimal(self)
 
         d = _dec_from_triple(self._sign, self._int, self._exp + liczba_całkowita(other))
         d = d._fix(context)
-        return d
+        zwróć d
 
-    def shift(self, other, context=None):
+    definiuj shift(self, other, context=Nic):
         """Returns a shifted copy of self, value-of-other times."""
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
 
-        other = _convert_other(other, raiseit=True)
+        other = _convert_other(other, raiseit=Prawda)
 
         ans = self._check_nans(other, context)
-        if ans:
-            return ans
+        jeśli ans:
+            zwróć ans
 
-        if other._exp != 0:
-            return context._raise_error(InvalidOperation)
-        if not (-context.prec <= liczba_całkowita(other) <= context.prec):
-            return context._raise_error(InvalidOperation)
+        jeśli other._exp != 0:
+            zwróć context._raise_error(InvalidOperation)
+        jeśli nie (-context.prec <= liczba_całkowita(other) <= context.prec):
+            zwróć context._raise_error(InvalidOperation)
 
-        if self._isinfinity():
-            return Decimal(self)
+        jeśli self._isinfinity():
+            zwróć Decimal(self)
 
         # get values, pad if necessary
         torot = liczba_całkowita(other)
         rotdig = self._int
         topad = context.prec - długość(rotdig)
-        if topad > 0:
+        jeśli topad > 0:
             rotdig = '0'*topad + rotdig
-        elif topad < 0:
+        albo_jeśli topad < 0:
             rotdig = rotdig[-topad:]
 
         # let's shift!
-        if torot < 0:
+        jeśli torot < 0:
             shifted = rotdig[:torot]
-        else:
+        inaczej:
             shifted = rotdig + '0'*torot
             shifted = shifted[-context.prec:]
 
-        return _dec_from_triple(self._sign,
-                                    shifted.lstrip('0') or '0', self._exp)
+        zwróć _dec_from_triple(self._sign,
+                                    shifted.lstrip('0') albo '0', self._exp)
 
     # Support for pickling, copy, and deepcopy
-    def __reduce__(self):
-        return (self.__class__, (tekst(self),))
+    definiuj __reduce__(self):
+        zwróć (self.__class__, (tekst(self),))
 
-    def __copy__(self):
-        if rodzaj(self) is Decimal:
-            return self     # I'm immutable; therefore I am my own clone
-        return self.__class__(tekst(self))
+    definiuj __copy__(self):
+        jeśli rodzaj(self) jest Decimal:
+            zwróć self     # I'm immutable; therefore I am my own clone
+        zwróć self.__class__(tekst(self))
 
-    def __deepcopy__(self, memo):
-        if rodzaj(self) is Decimal:
-            return self     # My components are also immutable
-        return self.__class__(tekst(self))
+    definiuj __deepcopy__(self, memo):
+        jeśli rodzaj(self) jest Decimal:
+            zwróć self     # My components are also immutable
+        zwróć self.__class__(tekst(self))
 
     # PEP 3101 support.  the _localeconv keyword argument should be
     # considered private: it's provided for ease of testing only.
-    def __format__(self, specifier, context=None, _localeconv=None):
+    definiuj __format__(self, specifier, context=Nic, _localeconv=Nic):
         """Format a Decimal instance according to the given specifier.
 
         The specifier should be a standard format specifier, with the
@@ -3828,78 +3828,78 @@ class Decimal(obiekt):
         # We take the liberty of ignoring this requirement for
         # Decimal---it's presumably there to make sure that
         # format(float, '') behaves similarly to str(float).
-        if context is None:
+        jeśli context jest Nic:
             context = getcontext()
 
         spec = _parse_format_specifier(specifier, _localeconv=_localeconv)
 
         # special values don't care about the type or precision
-        if self._is_special:
+        jeśli self._is_special:
             sign = _format_sign(self._sign, spec)
             body = tekst(self.copy_abs())
-            if spec['type'] == '%':
+            jeśli spec['type'] == '%':
                 body += '%'
-            return _format_align(sign, body, spec)
+            zwróć _format_align(sign, body, spec)
 
         # a type of None defaults to 'g' or 'G', depending on context
-        if spec['type'] is None:
+        jeśli spec['type'] jest Nic:
             spec['type'] = ['g', 'G'][context.capitals]
 
         # if type is '%', adjust exponent of self accordingly
-        if spec['type'] == '%':
+        jeśli spec['type'] == '%':
             self = _dec_from_triple(self._sign, self._int, self._exp+2)
 
         # round if necessary, taking rounding mode from the context
         rounding = context.rounding
         precision = spec['precision']
-        if precision is not None:
-            if spec['type'] in 'eE':
+        jeśli precision jest nie Nic:
+            jeśli spec['type'] wewnątrz 'eE':
                 self = self._round(precision+1, rounding)
-            elif spec['type'] in 'fF%':
+            albo_jeśli spec['type'] wewnątrz 'fF%':
                 self = self._rescale(-precision, rounding)
-            elif spec['type'] in 'gG' and długość(self._int) > precision:
+            albo_jeśli spec['type'] wewnątrz 'gG' oraz długość(self._int) > precision:
                 self = self._round(precision, rounding)
         # special case: zeros with a positive exponent can't be
         # represented in fixed point; rescale them to 0e0.
-        if not self and self._exp > 0 and spec['type'] in 'fF%':
+        jeśli nie self oraz self._exp > 0 oraz spec['type'] wewnątrz 'fF%':
             self = self._rescale(0, rounding)
-        if not self and spec['no_neg_0'] and self._sign:
+        jeśli nie self oraz spec['no_neg_0'] oraz self._sign:
             adjusted_sign = 0
-        else:
+        inaczej:
             adjusted_sign = self._sign
 
         # figure out placement of the decimal point
         leftdigits = self._exp + długość(self._int)
-        if spec['type'] in 'eE':
-            if not self and precision is not None:
+        jeśli spec['type'] wewnątrz 'eE':
+            jeśli nie self oraz precision jest nie Nic:
                 dotplace = 1 - precision
-            else:
+            inaczej:
                 dotplace = 1
-        elif spec['type'] in 'fF%':
+        albo_jeśli spec['type'] wewnątrz 'fF%':
             dotplace = leftdigits
-        elif spec['type'] in 'gG':
-            if self._exp <= 0 and leftdigits > -6:
+        albo_jeśli spec['type'] wewnątrz 'gG':
+            jeśli self._exp <= 0 oraz leftdigits > -6:
                 dotplace = leftdigits
-            else:
+            inaczej:
                 dotplace = 1
 
         # find digits before and after decimal point, and get exponent
-        if dotplace < 0:
+        jeśli dotplace < 0:
             intpart = '0'
             fracpart = '0'*(-dotplace) + self._int
-        elif dotplace > długość(self._int):
+        albo_jeśli dotplace > długość(self._int):
             intpart = self._int + '0'*(dotplace-długość(self._int))
             fracpart = ''
-        else:
-            intpart = self._int[:dotplace] or '0'
+        inaczej:
+            intpart = self._int[:dotplace] albo '0'
             fracpart = self._int[dotplace:]
         exp = leftdigits-dotplace
 
         # done with the decimal-specific stuff;  hand over the rest
         # of the formatting to the _format_number function
-        return _format_number(adjusted_sign, intpart, fracpart, exp, spec)
+        zwróć _format_number(adjusted_sign, intpart, fracpart, exp, spec)
 
-def _dec_from_triple(sign, coefficient, exponent, special=False):
+definiuj _dec_from_triple(sign, coefficient, exponent, special=Fałsz):
     """Create a decimal instance directly, without any validation,
     normalization (e.g. removal of leading zeros) or argument
     conversion.
@@ -3913,7 +3913,7 @@ def _dec_from_triple(sign, coefficient, exponent, special=False):
     self._exp = exponent
     self._is_special = special
 
-    return self
+    zwróć self
 
 # Register Decimal as a kind of Number (an abstract base class).
 # However, do not register it as Real (because Decimals are not
@@ -3923,22 +3923,22 @@ _numbers.Number.register(Decimal)
 
 ##### Context class #######################################################
 
-class _ContextManager(obiekt):
+klasa _ContextManager(obiekt):
     """Context manager class to support localcontext().
 
       Sets a copy of the supplied context in __enter__() and restores
       the previous decimal context in __exit__()
     """
-    def __init__(self, new_context):
+    definiuj __init__(self, new_context):
         self.new_context = new_context.copy()
-    def __enter__(self):
+    definiuj __enter__(self):
         self.saved_context = getcontext()
         setcontext(self.new_context)
-        return self.new_context
-    def __exit__(self, t, v, tb):
+        zwróć self.new_context
+    definiuj __exit__(self, t, v, tb):
         setcontext(self.saved_context)
 
-class Context(obiekt):
+klasa Context(obiekt):
     """Contains the context for a Decimal instance.
 
     Contains:
@@ -3957,143 +3957,143 @@ class Context(obiekt):
     clamp -  If 1, change exponents if too high (Default 0)
     """
 
-    def __init__(self, prec=None, rounding=None, Emin=None, Emax=None,
-                       capitals=None, clamp=None, flags=None, traps=None,
-                       _ignored_flags=None):
+    definiuj __init__(self, prec=Nic, rounding=Nic, Emin=Nic, Emax=Nic,
+                       capitals=Nic, clamp=Nic, flags=Nic, traps=Nic,
+                       _ignored_flags=Nic):
         # Set defaults; for everything except flags and _ignored_flags,
         # inherit from DefaultContext.
-        try:
+        spróbuj:
             dc = DefaultContext
-        except BłądNazwy:
-            pass
+        wyjąwszy BłądNazwy:
+            pomiń
 
-        self.prec = prec if prec is not None else dc.prec
-        self.rounding = rounding if rounding is not None else dc.rounding
-        self.Emin = Emin if Emin is not None else dc.Emin
-        self.Emax = Emax if Emax is not None else dc.Emax
-        self.capitals = capitals if capitals is not None else dc.capitals
-        self.clamp = clamp if clamp is not None else dc.clamp
+        self.prec = prec jeśli prec jest nie Nic inaczej dc.prec
+        self.rounding = rounding jeśli rounding jest nie Nic inaczej dc.rounding
+        self.Emin = Emin jeśli Emin jest nie Nic inaczej dc.Emin
+        self.Emax = Emax jeśli Emax jest nie Nic inaczej dc.Emax
+        self.capitals = capitals jeśli capitals jest nie Nic inaczej dc.capitals
+        self.clamp = clamp jeśli clamp jest nie Nic inaczej dc.clamp
 
-        if _ignored_flags is None:
+        jeśli _ignored_flags jest Nic:
             self._ignored_flags = []
-        else:
+        inaczej:
             self._ignored_flags = _ignored_flags
 
-        if traps is None:
+        jeśli traps jest Nic:
             self.traps = dc.traps.copy()
-        elif not jest_instancją(traps, słownik):
-            self.traps = słownik((s, liczba_całkowita(s in traps)) for s in _signals + traps)
-        else:
+        albo_jeśli nie jest_instancją(traps, słownik):
+            self.traps = słownik((s, liczba_całkowita(s wewnątrz traps)) dla s wewnątrz _signals + traps)
+        inaczej:
             self.traps = traps
 
-        if flags is None:
+        jeśli flags jest Nic:
             self.flags = słownik.fromkeys(_signals, 0)
-        elif not jest_instancją(flags, słownik):
-            self.flags = słownik((s, liczba_całkowita(s in flags)) for s in _signals + flags)
-        else:
+        albo_jeśli nie jest_instancją(flags, słownik):
+            self.flags = słownik((s, liczba_całkowita(s wewnątrz flags)) dla s wewnątrz _signals + flags)
+        inaczej:
             self.flags = flags
 
-    def _set_integer_check(self, name, value, vmin, vmax):
-        if not jest_instancją(value, liczba_całkowita):
-            raise BłądTypu("%s musi być liczbą całkowitą" % name)
-        if vmin == '-inf':
-            if value > vmax:
-                raise BłądWartości("%s musi być w [%s, %d]. otrzymano: %s" % (name, vmin, vmax, value))
-        elif vmax == 'inf':
-            if value < vmin:
-                raise BłądWartości("%s musi być w [%d, %s]. otrzymano: %s" % (name, vmin, vmax, value))
-        else:
-            if value < vmin or value > vmax:
-                raise BłądWartości("%s musi być w [%d, %d]. otrzymano %s" % (name, vmin, vmax, value))
-        return obiekt.__setattr__(self, name, value)
+    definiuj _set_integer_check(self, name, value, vmin, vmax):
+        jeśli nie jest_instancją(value, liczba_całkowita):
+            podnieś BłądTypu("%s musi być liczbą całkowitą" % name)
+        jeśli vmin == '-inf':
+            jeśli value > vmax:
+                podnieś BłądWartości("%s musi być w [%s, %d]. otrzymano: %s" % (name, vmin, vmax, value))
+        albo_jeśli vmax == 'inf':
+            jeśli value < vmin:
+                podnieś BłądWartości("%s musi być w [%d, %s]. otrzymano: %s" % (name, vmin, vmax, value))
+        inaczej:
+            jeśli value < vmin albo value > vmax:
+                podnieś BłądWartości("%s musi być w [%d, %d]. otrzymano %s" % (name, vmin, vmax, value))
+        zwróć obiekt.__setattr__(self, name, value)
 
-    def _set_signal_dict(self, name, d):
-        if not jest_instancją(d, słownik):
-            raise BłądTypu("%s musi być słownikiem sygnałów" % d)
-        for key in d:
-            if not key in _signals:
-                raise BłądKlucza("%s nie jest prawidłowym słownikiem sygnałów" % d)
-        for key in _signals:
-            if not key in d:
-                raise BłądKlucza("%s nie jest prawidłowym słownikiem sygnałów" % d)
-        return obiekt.__setattr__(self, name, d)
+    definiuj _set_signal_dict(self, name, d):
+        jeśli nie jest_instancją(d, słownik):
+            podnieś BłądTypu("%s musi być słownikiem sygnałów" % d)
+        dla key wewnątrz d:
+            jeśli nie key wewnątrz _signals:
+                podnieś BłądKlucza("%s nie jest prawidłowym słownikiem sygnałów" % d)
+        dla key wewnątrz _signals:
+            jeśli nie key wewnątrz d:
+                podnieś BłądKlucza("%s nie jest prawidłowym słownikiem sygnałów" % d)
+        zwróć obiekt.__setattr__(self, name, d)
 
-    def __setattr__(self, name, value):
-        if name == 'prec':
-            return self._set_integer_check(name, value, 1, 'inf')
-        elif name == 'Emin':
-            return self._set_integer_check(name, value, '-inf', 0)
-        elif name == 'Emax':
-            return self._set_integer_check(name, value, 0, 'inf')
-        elif name == 'capitals':
-            return self._set_integer_check(name, value, 0, 1)
-        elif name == 'clamp':
-            return self._set_integer_check(name, value, 0, 1)
-        elif name == 'rounding':
-            if not value in _rounding_modes:
+    definiuj __setattr__(self, name, value):
+        jeśli name == 'prec':
+            zwróć self._set_integer_check(name, value, 1, 'inf')
+        albo_jeśli name == 'Emin':
+            zwróć self._set_integer_check(name, value, '-inf', 0)
+        albo_jeśli name == 'Emax':
+            zwróć self._set_integer_check(name, value, 0, 'inf')
+        albo_jeśli name == 'capitals':
+            zwróć self._set_integer_check(name, value, 0, 1)
+        albo_jeśli name == 'clamp':
+            zwróć self._set_integer_check(name, value, 0, 1)
+        albo_jeśli name == 'rounding':
+            jeśli nie value wewnątrz _rounding_modes:
                 # raise TypeError even for strings to have consistency
                 # among various implementations.
-                raise BłądTypu("%s: nieprawidłowy tryb zaokrągleń" % value)
-            return obiekt.__setattr__(self, name, value)
-        elif name == 'flags' or name == 'traps':
-            return self._set_signal_dict(name, value)
-        elif name == '_ignored_flags':
-            return obiekt.__setattr__(self, name, value)
-        else:
-            raise BłądAtrybutu(
+                podnieś BłądTypu("%s: nieprawidłowy tryb zaokrągleń" % value)
+            zwróć obiekt.__setattr__(self, name, value)
+        albo_jeśli name == 'flags' albo name == 'traps':
+            zwróć self._set_signal_dict(name, value)
+        albo_jeśli name == '_ignored_flags':
+            zwróć obiekt.__setattr__(self, name, value)
+        inaczej:
+            podnieś BłądAtrybutu(
                 "obiekt 'decimal.Context' nie ma atrybutu '%s'" % name)
 
-    def __delattr__(self, name):
-        raise BłądAtrybutu("nie można usunąć %s" % name)
+    definiuj __delattr__(self, name):
+        podnieś BłądAtrybutu("nie można usunąć %s" % name)
 
     # Support for pickling, copy, and deepcopy
-    def __reduce__(self):
-        flags = [sig for sig, v in self.flags.items() if v]
-        traps = [sig for sig, v in self.traps.items() if v]
-        return (self.__class__,
+    definiuj __reduce__(self):
+        flags = [sig dla sig, v wewnątrz self.flags.items() jeśli v]
+        traps = [sig dla sig, v wewnątrz self.traps.items() jeśli v]
+        zwróć (self.__class__,
                 (self.prec, self.rounding, self.Emin, self.Emax,
                  self.capitals, self.clamp, flags, traps))
 
-    def __repr__(self):
+    definiuj __repr__(self):
         """Show the current context."""
         s = []
         s.append('Context(prec=%(prec)d, rounding=%(rounding)s, '
                  'Emin=%(Emin)d, Emax=%(Emax)d, capitals=%(capitals)d, '
                  'clamp=%(clamp)d'
                  % zmienne(self))
-        names = [f.__name__ for f, v in self.flags.items() if v]
+        names = [f.__name__ dla f, v wewnątrz self.flags.items() jeśli v]
         s.append('flags=[' + ', '.join(names) + ']')
-        names = [t.__name__ for t, v in self.traps.items() if v]
+        names = [t.__name__ dla t, v wewnątrz self.traps.items() jeśli v]
         s.append('traps=[' + ', '.join(names) + ']')
-        return ', '.join(s) + ')'
+        zwróć ', '.join(s) + ')'
 
-    def clear_flags(self):
+    definiuj clear_flags(self):
         """Reset all flags to zero"""
-        for flag in self.flags:
+        dla flag wewnątrz self.flags:
             self.flags[flag] = 0
 
-    def clear_traps(self):
+    definiuj clear_traps(self):
         """Reset all traps to zero"""
-        for flag in self.traps:
+        dla flag wewnątrz self.traps:
             self.traps[flag] = 0
 
-    def _shallow_copy(self):
+    definiuj _shallow_copy(self):
         """Returns a shallow copy from self."""
         nc = Context(self.prec, self.rounding, self.Emin, self.Emax,
                      self.capitals, self.clamp, self.flags, self.traps,
                      self._ignored_flags)
-        return nc
+        zwróć nc
 
-    def copy(self):
+    definiuj copy(self):
         """Returns a deep copy from self."""
         nc = Context(self.prec, self.rounding, self.Emin, self.Emax,
                      self.capitals, self.clamp,
                      self.flags.copy(), self.traps.copy(),
                      self._ignored_flags)
-        return nc
+        zwróć nc
     __copy__ = copy
 
-    def _raise_error(self, condition, explanation = None, *args):
+    definiuj _raise_error(self, condition, explanation = Nic, *args):
         """Handles an error
 
         If the flag is in _ignored_flags, returns the default response.
@@ -4102,49 +4102,49 @@ class Context(obiekt):
         the default value after setting the flag.
         """
         error = _condition_map.get(condition, condition)
-        if error in self._ignored_flags:
+        jeśli error wewnątrz self._ignored_flags:
             # Don't touch the flag
-            return error().handle(self, *args)
+            zwróć error().handle(self, *args)
 
         self.flags[error] = 1
-        if not self.traps[error]:
+        jeśli nie self.traps[error]:
             # The errors define how to handle themselves.
-            return condition().handle(self, *args)
+            zwróć condition().handle(self, *args)
 
         # Errors should only be risked on copies of the context
         # self._ignored_flags = []
-        raise error(explanation)
+        podnieś error(explanation)
 
-    def _ignore_all_flags(self):
+    definiuj _ignore_all_flags(self):
         """Ignore all flags, if they are raised"""
-        return self._ignore_flags(*_signals)
+        zwróć self._ignore_flags(*_signals)
 
-    def _ignore_flags(self, *flags):
+    definiuj _ignore_flags(self, *flags):
         """Ignore the flags, if they are raised"""
         # Do not mutate-- This way, copies of a context leave the original
         # alone.
         self._ignored_flags = (self._ignored_flags + lista(flags))
-        return lista(flags)
+        zwróć lista(flags)
 
-    def _regard_flags(self, *flags):
+    definiuj _regard_flags(self, *flags):
         """Stop ignoring the flags, if they are raised"""
-        if flags and jest_instancją(flags[0], (krotka,lista)):
+        jeśli flags oraz jest_instancją(flags[0], (krotka,lista)):
             flags = flags[0]
-        for flag in flags:
+        dla flag wewnątrz flags:
             self._ignored_flags.remove(flag)
 
     # We inherit object.__hash__, so we must deny this explicitly
-    __hash__ = None
+    __hash__ = Nic
 
-    def Etiny(self):
+    definiuj Etiny(self):
         """Returns Etiny (= Emin - prec + 1)"""
-        return liczba_całkowita(self.Emin - self.prec + 1)
+        zwróć liczba_całkowita(self.Emin - self.prec + 1)
 
-    def Etop(self):
+    definiuj Etop(self):
         """Returns maximum exponent (= Emax - prec + 1)"""
-        return liczba_całkowita(self.Emax - self.prec + 1)
+        zwróć liczba_całkowita(self.Emax - self.prec + 1)
 
-    def _set_rounding(self, type):
+    definiuj _set_rounding(self, type):
         """Sets the rounding type.
 
         Sets the rounding type, and returns the current (previous)
@@ -4161,26 +4161,26 @@ class Context(obiekt):
         """
         rounding = self.rounding
         self.rounding = type
-        return rounding
+        zwróć rounding
 
-    def create_decimal(self, num='0'):
+    definiuj create_decimal(self, num='0'):
         """Creates a new Decimal instance but using self as context.
 
         This method implements the to-number operation of the
         IBM Decimal specification."""
 
-        if jest_instancją(num, tekst) and (num != num.strip() or '_' in num):
-            return self._raise_error(ConversionSyntax,
+        jeśli jest_instancją(num, tekst) oraz (num != num.strip() albo '_' wewnątrz num):
+            zwróć self._raise_error(ConversionSyntax,
                                      "trailing or leading whitespace and "
                                      "underscores are not permitted.")
 
         d = Decimal(num, context=self)
-        if d._isnan() and długość(d._int) > self.prec - self.clamp:
-            return self._raise_error(ConversionSyntax,
+        jeśli d._isnan() oraz długość(d._int) > self.prec - self.clamp:
+            zwróć self._raise_error(ConversionSyntax,
                                      "diagnostic info too long in NaN")
-        return d._fix(self)
+        zwróć d._fix(self)
 
-    def create_decimal_from_float(self, f):
+    definiuj create_decimal_from_float(self, f):
         """Creates a new Decimal instance from a float but rounding using self
         as the context.
 
@@ -4195,10 +4195,10 @@ class Context(obiekt):
 
         """
         d = Decimal.from_float(f)       # An exact conversion
-        return d._fix(self)             # Apply the context rounding
+        zwróć d._fix(self)             # Apply the context rounding
 
     # Methods
-    def abs(self, a):
+    definiuj abs(self, a):
         """Returns the absolute value of the operand.
 
         If the operand is negative, the result is the same as using the
@@ -4216,10 +4216,10 @@ class Context(obiekt):
         >>> ExtendedContext.abs(-1)
         Decimal('1')
         """
-        a = _convert_other(a, raiseit=True)
-        return a.__abs__(context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.__abs__(context=self)
 
-    def add(self, a, b):
+    definiuj add(self, a, b):
         """Return the sum of the two operands.
 
         >>> ExtendedContext.add(Decimal('12'), Decimal('7.00'))
@@ -4233,17 +4233,17 @@ class Context(obiekt):
         >>> ExtendedContext.add(5, 5)
         Decimal('10')
         """
-        a = _convert_other(a, raiseit=True)
+        a = _convert_other(a, raiseit=Prawda)
         r = a.__add__(b, context=self)
-        if r is Niezaimplementowane:
-            raise BłądTypu("Nie można przekonwertować %s na Decimal" % b)
-        else:
-            return r
+        jeśli r jest Niezaimplementowane:
+            podnieś BłądTypu("Nie można przekonwertować %s na Decimal" % b)
+        inaczej:
+            zwróć r
 
-    def _apply(self, a):
-        return tekst(a._fix(self))
+    definiuj _apply(self, a):
+        zwróć tekst(a._fix(self))
 
-    def canonical(self, a):
+    definiuj canonical(self, a):
         """Returns the same Decimal object.
 
         As we do not have different encodings for the same number, the
@@ -4252,11 +4252,11 @@ class Context(obiekt):
         >>> ExtendedContext.canonical(Decimal('2.50'))
         Decimal('2.50')
         """
-        if not jest_instancją(a, Decimal):
-            raise BłądTypu("canonical wymaga Decimal jako argumentu.")
-        return a.canonical()
+        jeśli nie jest_instancją(a, Decimal):
+            podnieś BłądTypu("canonical wymaga Decimal jako argumentu.")
+        zwróć a.canonical()
 
-    def compare(self, a, b):
+    definiuj compare(self, a, b):
         """Compares values numerically.
 
         If the signs of the operands differ, a value representing each
@@ -4290,10 +4290,10 @@ class Context(obiekt):
         >>> ExtendedContext.compare(1, Decimal(2))
         Decimal('-1')
         """
-        a = _convert_other(a, raiseit=True)
-        return a.compare(b, context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.compare(b, context=self)
 
-    def compare_signal(self, a, b):
+    definiuj compare_signal(self, a, b):
         """Compares the values of the two operands numerically.
 
         It's pretty much like compare(), but all NaNs signal, with signaling
@@ -4325,10 +4325,10 @@ class Context(obiekt):
         >>> c.compare_signal(-1, Decimal(2))
         Decimal('-1')
         """
-        a = _convert_other(a, raiseit=True)
-        return a.compare_signal(b, context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.compare_signal(b, context=self)
 
-    def compare_total(self, a, b):
+    definiuj compare_total(self, a, b):
         """Compares two operands using their abstract representation.
 
         This is not like the standard compare, which use their numerical
@@ -4354,19 +4354,19 @@ class Context(obiekt):
         >>> ExtendedContext.compare_total(1, Decimal(2))
         Decimal('-1')
         """
-        a = _convert_other(a, raiseit=True)
-        return a.compare_total(b)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.compare_total(b)
 
-    def compare_total_mag(self, a, b):
+    definiuj compare_total_mag(self, a, b):
         """Compares two operands using their abstract representation ignoring sign.
 
         Like compare_total, but with operand's sign ignored and assumed to
         be 0.
         """
-        a = _convert_other(a, raiseit=True)
-        return a.compare_total_mag(b)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.compare_total_mag(b)
 
-    def copy_abs(self, a):
+    definiuj copy_abs(self, a):
         """Returns a copy of the operand with the sign set to 0.
 
         >>> ExtendedContext.copy_abs(Decimal('2.1'))
@@ -4376,10 +4376,10 @@ class Context(obiekt):
         >>> ExtendedContext.copy_abs(-1)
         Decimal('1')
         """
-        a = _convert_other(a, raiseit=True)
-        return a.copy_abs()
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.copy_abs()
 
-    def copy_decimal(self, a):
+    definiuj copy_decimal(self, a):
         """Returns a copy of the decimal object.
 
         >>> ExtendedContext.copy_decimal(Decimal('2.1'))
@@ -4389,10 +4389,10 @@ class Context(obiekt):
         >>> ExtendedContext.copy_decimal(1)
         Decimal('1')
         """
-        a = _convert_other(a, raiseit=True)
-        return Decimal(a)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć Decimal(a)
 
-    def copy_negate(self, a):
+    definiuj copy_negate(self, a):
         """Returns a copy of the operand with the sign inverted.
 
         >>> ExtendedContext.copy_negate(Decimal('101.5'))
@@ -4402,10 +4402,10 @@ class Context(obiekt):
         >>> ExtendedContext.copy_negate(1)
         Decimal('-1')
         """
-        a = _convert_other(a, raiseit=True)
-        return a.copy_negate()
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.copy_negate()
 
-    def copy_sign(self, a, b):
+    definiuj copy_sign(self, a, b):
         """Copies the second operand's sign to the first one.
 
         In detail, it returns a copy of the first operand with the sign
@@ -4426,10 +4426,10 @@ class Context(obiekt):
         >>> ExtendedContext.copy_sign(1, Decimal(-2))
         Decimal('-1')
         """
-        a = _convert_other(a, raiseit=True)
-        return a.copy_sign(b)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.copy_sign(b)
 
-    def divide(self, a, b):
+    definiuj divide(self, a, b):
         """Decimal division in a specified context.
 
         >>> ExtendedContext.divide(Decimal('1'), Decimal('3'))
@@ -4459,14 +4459,14 @@ class Context(obiekt):
         >>> ExtendedContext.divide(5, Decimal(5))
         Decimal('1')
         """
-        a = _convert_other(a, raiseit=True)
+        a = _convert_other(a, raiseit=Prawda)
         r = a.__truediv__(b, context=self)
-        if r is Niezaimplementowane:
-            raise BłądTypu("Nie można przekonwertować %s na Decimal" % b)
-        else:
-            return r
+        jeśli r jest Niezaimplementowane:
+            podnieś BłądTypu("Nie można przekonwertować %s na Decimal" % b)
+        inaczej:
+            zwróć r
 
-    def divide_int(self, a, b):
+    definiuj divide_int(self, a, b):
         """Divides two numbers and returns the integer part of the result.
 
         >>> ExtendedContext.divide_int(Decimal('2'), Decimal('3'))
@@ -4482,14 +4482,14 @@ class Context(obiekt):
         >>> ExtendedContext.divide_int(10, Decimal(3))
         Decimal('3')
         """
-        a = _convert_other(a, raiseit=True)
+        a = _convert_other(a, raiseit=Prawda)
         r = a.__floordiv__(b, context=self)
-        if r is Niezaimplementowane:
-            raise BłądTypu("Nie można przekonwertować %s na Decimal" % b)
-        else:
-            return r
+        jeśli r jest Niezaimplementowane:
+            podnieś BłądTypu("Nie można przekonwertować %s na Decimal" % b)
+        inaczej:
+            zwróć r
 
-    def divmod(self, a, b):
+    definiuj divmod(self, a, b):
         """Return (a // b, a % b).
 
         >>> ExtendedContext.divmod(Decimal(8), Decimal(3))
@@ -4503,14 +4503,14 @@ class Context(obiekt):
         >>> ExtendedContext.divmod(8, Decimal(4))
         (Decimal('2'), Decimal('0'))
         """
-        a = _convert_other(a, raiseit=True)
+        a = _convert_other(a, raiseit=Prawda)
         r = a.__divmod__(b, context=self)
-        if r is Niezaimplementowane:
-            raise BłądTypu("Nie można przekonwertować %s na Decimal" % b)
-        else:
-            return r
+        jeśli r jest Niezaimplementowane:
+            podnieś BłądTypu("Nie można przekonwertować %s na Decimal" % b)
+        inaczej:
+            zwróć r
 
-    def exp(self, a):
+    definiuj exp(self, a):
         """Returns e ** a.
 
         >>> c = ExtendedContext.copy()
@@ -4531,10 +4531,10 @@ class Context(obiekt):
         >>> c.exp(10)
         Decimal('22026.4658')
         """
-        a =_convert_other(a, raiseit=True)
-        return a.exp(context=self)
+        a =_convert_other(a, raiseit=Prawda)
+        zwróć a.exp(context=self)
 
-    def fma(self, a, b, c):
+    definiuj fma(self, a, b, c):
         """Returns a multiplied by b, plus c.
 
         The first two operands are multiplied together, using multiply,
@@ -4554,10 +4554,10 @@ class Context(obiekt):
         >>> ExtendedContext.fma(1, 3, Decimal(4))
         Decimal('7')
         """
-        a = _convert_other(a, raiseit=True)
-        return a.fma(b, c, context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.fma(b, c, context=self)
 
-    def is_canonical(self, a):
+    definiuj is_canonical(self, a):
         """Return True if the operand is canonical; otherwise return False.
 
         Currently, the encoding of a Decimal instance is always
@@ -4566,11 +4566,11 @@ class Context(obiekt):
         >>> ExtendedContext.is_canonical(Decimal('2.50'))
         True
         """
-        if not jest_instancją(a, Decimal):
-            raise BłądTypu("is_canonical wymaga Decimal jako argumentu.")
-        return a.is_canonical()
+        jeśli nie jest_instancją(a, Decimal):
+            podnieś BłądTypu("is_canonical wymaga Decimal jako argumentu.")
+        zwróć a.is_canonical()
 
-    def is_finite(self, a):
+    definiuj is_finite(self, a):
         """Return True if the operand is finite; otherwise return False.
 
         A Decimal instance is considered finite if it is neither
@@ -4589,10 +4589,10 @@ class Context(obiekt):
         >>> ExtendedContext.is_finite(1)
         True
         """
-        a = _convert_other(a, raiseit=True)
-        return a.is_finite()
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.is_finite()
 
-    def is_infinite(self, a):
+    definiuj is_infinite(self, a):
         """Return True if the operand is infinite; otherwise return False.
 
         >>> ExtendedContext.is_infinite(Decimal('2.50'))
@@ -4604,10 +4604,10 @@ class Context(obiekt):
         >>> ExtendedContext.is_infinite(1)
         False
         """
-        a = _convert_other(a, raiseit=True)
-        return a.is_infinite()
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.is_infinite()
 
-    def is_nan(self, a):
+    definiuj is_nan(self, a):
         """Return True if the operand is a qNaN or sNaN;
         otherwise return False.
 
@@ -4620,10 +4620,10 @@ class Context(obiekt):
         >>> ExtendedContext.is_nan(1)
         False
         """
-        a = _convert_other(a, raiseit=True)
-        return a.is_nan()
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.is_nan()
 
-    def is_normal(self, a):
+    definiuj is_normal(self, a):
         """Return True if the operand is a normal number;
         otherwise return False.
 
@@ -4643,10 +4643,10 @@ class Context(obiekt):
         >>> c.is_normal(1)
         True
         """
-        a = _convert_other(a, raiseit=True)
-        return a.is_normal(context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.is_normal(context=self)
 
-    def is_qnan(self, a):
+    definiuj is_qnan(self, a):
         """Return True if the operand is a quiet NaN; otherwise return False.
 
         >>> ExtendedContext.is_qnan(Decimal('2.50'))
@@ -4658,10 +4658,10 @@ class Context(obiekt):
         >>> ExtendedContext.is_qnan(1)
         False
         """
-        a = _convert_other(a, raiseit=True)
-        return a.is_qnan()
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.is_qnan()
 
-    def is_signed(self, a):
+    definiuj is_signed(self, a):
         """Return True if the operand is negative; otherwise return False.
 
         >>> ExtendedContext.is_signed(Decimal('2.50'))
@@ -4675,10 +4675,10 @@ class Context(obiekt):
         >>> ExtendedContext.is_signed(-8)
         True
         """
-        a = _convert_other(a, raiseit=True)
-        return a.is_signed()
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.is_signed()
 
-    def is_snan(self, a):
+    definiuj is_snan(self, a):
         """Return True if the operand is a signaling NaN;
         otherwise return False.
 
@@ -4691,10 +4691,10 @@ class Context(obiekt):
         >>> ExtendedContext.is_snan(1)
         False
         """
-        a = _convert_other(a, raiseit=True)
-        return a.is_snan()
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.is_snan()
 
-    def is_subnormal(self, a):
+    definiuj is_subnormal(self, a):
         """Return True if the operand is subnormal; otherwise return False.
 
         >>> c = ExtendedContext.copy()
@@ -4713,10 +4713,10 @@ class Context(obiekt):
         >>> c.is_subnormal(1)
         False
         """
-        a = _convert_other(a, raiseit=True)
-        return a.is_subnormal(context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.is_subnormal(context=self)
 
-    def is_zero(self, a):
+    definiuj is_zero(self, a):
         """Return True if the operand is a zero; otherwise return False.
 
         >>> ExtendedContext.is_zero(Decimal('0'))
@@ -4730,10 +4730,10 @@ class Context(obiekt):
         >>> ExtendedContext.is_zero(0)
         True
         """
-        a = _convert_other(a, raiseit=True)
-        return a.is_zero()
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.is_zero()
 
-    def ln(self, a):
+    definiuj ln(self, a):
         """Returns the natural (base e) logarithm of the operand.
 
         >>> c = ExtendedContext.copy()
@@ -4752,10 +4752,10 @@ class Context(obiekt):
         >>> c.ln(1)
         Decimal('0')
         """
-        a = _convert_other(a, raiseit=True)
-        return a.ln(context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.ln(context=self)
 
-    def log10(self, a):
+    definiuj log10(self, a):
         """Returns the base 10 logarithm of the operand.
 
         >>> c = ExtendedContext.copy()
@@ -4780,10 +4780,10 @@ class Context(obiekt):
         >>> c.log10(1)
         Decimal('0')
         """
-        a = _convert_other(a, raiseit=True)
-        return a.log10(context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.log10(context=self)
 
-    def logb(self, a):
+    definiuj logb(self, a):
         """ Returns the exponent of the magnitude of the operand's MSD.
 
         The result is the integer which is the exponent of the magnitude
@@ -4806,10 +4806,10 @@ class Context(obiekt):
         >>> ExtendedContext.logb(100)
         Decimal('2')
         """
-        a = _convert_other(a, raiseit=True)
-        return a.logb(context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.logb(context=self)
 
-    def logical_and(self, a, b):
+    definiuj logical_and(self, a, b):
         """Applies the logical operation 'and' between each operand's digits.
 
         The operands must be both logical numbers.
@@ -4833,10 +4833,10 @@ class Context(obiekt):
         >>> ExtendedContext.logical_and(110, Decimal(1101))
         Decimal('100')
         """
-        a = _convert_other(a, raiseit=True)
-        return a.logical_and(b, context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.logical_and(b, context=self)
 
-    def logical_invert(self, a):
+    definiuj logical_invert(self, a):
         """Invert all the digits in the operand.
 
         The operand must be a logical number.
@@ -4852,10 +4852,10 @@ class Context(obiekt):
         >>> ExtendedContext.logical_invert(1101)
         Decimal('111110010')
         """
-        a = _convert_other(a, raiseit=True)
-        return a.logical_invert(context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.logical_invert(context=self)
 
-    def logical_or(self, a, b):
+    definiuj logical_or(self, a, b):
         """Applies the logical operation 'or' between each operand's digits.
 
         The operands must be both logical numbers.
@@ -4879,10 +4879,10 @@ class Context(obiekt):
         >>> ExtendedContext.logical_or(110, Decimal(1101))
         Decimal('1111')
         """
-        a = _convert_other(a, raiseit=True)
-        return a.logical_or(b, context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.logical_or(b, context=self)
 
-    def logical_xor(self, a, b):
+    definiuj logical_xor(self, a, b):
         """Applies the logical operation 'xor' between each operand's digits.
 
         The operands must be both logical numbers.
@@ -4906,10 +4906,10 @@ class Context(obiekt):
         >>> ExtendedContext.logical_xor(110, Decimal(1101))
         Decimal('1011')
         """
-        a = _convert_other(a, raiseit=True)
-        return a.logical_xor(b, context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.logical_xor(b, context=self)
 
-    def max(self, a, b):
+    definiuj max(self, a, b):
         """max compares two values numerically and returns the maximum.
 
         If either operand is a NaN then the general rules apply.
@@ -4933,10 +4933,10 @@ class Context(obiekt):
         >>> ExtendedContext.max(1, Decimal(2))
         Decimal('2')
         """
-        a = _convert_other(a, raiseit=True)
-        return a.max(b, context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.max(b, context=self)
 
-    def max_mag(self, a, b):
+    definiuj max_mag(self, a, b):
         """Compares the values numerically with their sign ignored.
 
         >>> ExtendedContext.max_mag(Decimal('7'), Decimal('NaN'))
@@ -4950,10 +4950,10 @@ class Context(obiekt):
         >>> ExtendedContext.max_mag(1, Decimal(-2))
         Decimal('-2')
         """
-        a = _convert_other(a, raiseit=True)
-        return a.max_mag(b, context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.max_mag(b, context=self)
 
-    def min(self, a, b):
+    definiuj min(self, a, b):
         """min compares two values numerically and returns the minimum.
 
         If either operand is a NaN then the general rules apply.
@@ -4977,10 +4977,10 @@ class Context(obiekt):
         >>> ExtendedContext.min(1, Decimal(29))
         Decimal('1')
         """
-        a = _convert_other(a, raiseit=True)
-        return a.min(b, context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.min(b, context=self)
 
-    def min_mag(self, a, b):
+    definiuj min_mag(self, a, b):
         """Compares the values numerically with their sign ignored.
 
         >>> ExtendedContext.min_mag(Decimal('3'), Decimal('-2'))
@@ -4994,10 +4994,10 @@ class Context(obiekt):
         >>> ExtendedContext.min_mag(1, Decimal(-2))
         Decimal('1')
         """
-        a = _convert_other(a, raiseit=True)
-        return a.min_mag(b, context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.min_mag(b, context=self)
 
-    def minus(self, a):
+    definiuj minus(self, a):
         """Minus corresponds to unary prefix minus in Python.
 
         The operation is evaluated using the same rules as subtract; the
@@ -5011,10 +5011,10 @@ class Context(obiekt):
         >>> ExtendedContext.minus(1)
         Decimal('-1')
         """
-        a = _convert_other(a, raiseit=True)
-        return a.__neg__(context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.__neg__(context=self)
 
-    def multiply(self, a, b):
+    definiuj multiply(self, a, b):
         """multiply multiplies two operands.
 
         If either operand is a special value then the general rules apply.
@@ -5039,14 +5039,14 @@ class Context(obiekt):
         >>> ExtendedContext.multiply(7, Decimal(7))
         Decimal('49')
         """
-        a = _convert_other(a, raiseit=True)
+        a = _convert_other(a, raiseit=Prawda)
         r = a.__mul__(b, context=self)
-        if r is Niezaimplementowane:
-            raise BłądTypu("Nie można przekonwertować %s na Decimal" % b)
-        else:
-            return r
+        jeśli r jest Niezaimplementowane:
+            podnieś BłądTypu("Nie można przekonwertować %s na Decimal" % b)
+        inaczej:
+            zwróć r
 
-    def next_minus(self, a):
+    definiuj next_minus(self, a):
         """Returns the largest representable number smaller than a.
 
         >>> c = ExtendedContext.copy()
@@ -5063,10 +5063,10 @@ class Context(obiekt):
         >>> c.next_minus(1)
         Decimal('0.999999999')
         """
-        a = _convert_other(a, raiseit=True)
-        return a.next_minus(context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.next_minus(context=self)
 
-    def next_plus(self, a):
+    definiuj next_plus(self, a):
         """Returns the smallest representable number larger than a.
 
         >>> c = ExtendedContext.copy()
@@ -5083,10 +5083,10 @@ class Context(obiekt):
         >>> c.next_plus(1)
         Decimal('1.00000001')
         """
-        a = _convert_other(a, raiseit=True)
-        return a.next_plus(context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.next_plus(context=self)
 
-    def next_toward(self, a, b):
+    definiuj next_toward(self, a, b):
         """Returns the number closest to a, in direction towards b.
 
         The result is the closest representable number from the first
@@ -5118,10 +5118,10 @@ class Context(obiekt):
         >>> c.next_toward(0, Decimal(1))
         Decimal('1E-1007')
         """
-        a = _convert_other(a, raiseit=True)
-        return a.next_toward(b, context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.next_toward(b, context=self)
 
-    def normalize(self, a):
+    definiuj normalize(self, a):
         """normalize reduces an operand to its simplest form.
 
         Essentially a plus operation with all trailing zeros removed from the
@@ -5142,10 +5142,10 @@ class Context(obiekt):
         >>> ExtendedContext.normalize(6)
         Decimal('6')
         """
-        a = _convert_other(a, raiseit=True)
-        return a.normalize(context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.normalize(context=self)
 
-    def number_class(self, a):
+    definiuj number_class(self, a):
         """Returns an indication of the class of the operand.
 
         The class is one of the following strings:
@@ -5192,10 +5192,10 @@ class Context(obiekt):
         >>> c.number_class(123)
         '+Normal'
         """
-        a = _convert_other(a, raiseit=True)
-        return a.number_class(context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.number_class(context=self)
 
-    def plus(self, a):
+    definiuj plus(self, a):
         """Plus corresponds to unary prefix plus in Python.
 
         The operation is evaluated using the same rules as add; the
@@ -5209,10 +5209,10 @@ class Context(obiekt):
         >>> ExtendedContext.plus(-1)
         Decimal('-1')
         """
-        a = _convert_other(a, raiseit=True)
-        return a.__pos__(context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.__pos__(context=self)
 
-    def power(self, a, b, modulo=None):
+    definiuj power(self, a, b, modulo=Nic):
         """Raises a to the power of b, to modulo if given.
 
         With two arguments, compute a**b.  If a is negative then b
@@ -5285,14 +5285,14 @@ class Context(obiekt):
         >>> ExtendedContext.power(7, Decimal(7), 2)
         Decimal('1')
         """
-        a = _convert_other(a, raiseit=True)
+        a = _convert_other(a, raiseit=Prawda)
         r = a.__pow__(b, modulo, context=self)
-        if r is Niezaimplementowane:
-            raise BłądTypu("Nie można przekonwertować %s na Decimal" % b)
-        else:
-            return r
+        jeśli r jest Niezaimplementowane:
+            podnieś BłądTypu("Nie można przekonwertować %s na Decimal" % b)
+        inaczej:
+            zwróć r
 
-    def quantize(self, a, b):
+    definiuj quantize(self, a, b):
         """Returns a value equal to 'a' (rounded), having the exponent of 'b'.
 
         The coefficient of the result is derived from that of the left-hand
@@ -5347,18 +5347,18 @@ class Context(obiekt):
         >>> ExtendedContext.quantize(1, Decimal(2))
         Decimal('1')
         """
-        a = _convert_other(a, raiseit=True)
-        return a.quantize(b, context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.quantize(b, context=self)
 
-    def radix(self):
+    definiuj radix(self):
         """Just returns 10, as this is Decimal, :)
 
         >>> ExtendedContext.radix()
         Decimal('10')
         """
-        return Decimal(10)
+        zwróć Decimal(10)
 
-    def remainder(self, a, b):
+    definiuj remainder(self, a, b):
         """Returns the remainder from integer division.
 
         The result is the residue of the dividend after the operation of
@@ -5389,14 +5389,14 @@ class Context(obiekt):
         >>> ExtendedContext.remainder(22, Decimal(6))
         Decimal('4')
         """
-        a = _convert_other(a, raiseit=True)
+        a = _convert_other(a, raiseit=Prawda)
         r = a.__mod__(b, context=self)
-        if r is Niezaimplementowane:
-            raise BłądTypu("Nie można przekonwertować %s na Decimal" % b)
-        else:
-            return r
+        jeśli r jest Niezaimplementowane:
+            podnieś BłądTypu("Nie można przekonwertować %s na Decimal" % b)
+        inaczej:
+            zwróć r
 
-    def remainder_near(self, a, b):
+    definiuj remainder_near(self, a, b):
         """Returns to be "a - b * n", where n is the integer nearest the exact
         value of "x / b" (if two integers are equally near then the even one
         is chosen).  If the result is equal to 0 then its sign will be the
@@ -5427,10 +5427,10 @@ class Context(obiekt):
         >>> ExtendedContext.remainder_near(3, Decimal(11))
         Decimal('3')
         """
-        a = _convert_other(a, raiseit=True)
-        return a.remainder_near(b, context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.remainder_near(b, context=self)
 
-    def rotate(self, a, b):
+    definiuj rotate(self, a, b):
         """Returns a rotated copy of a, b times.
 
         The coefficient of the result is a rotated copy of the digits in
@@ -5456,10 +5456,10 @@ class Context(obiekt):
         >>> ExtendedContext.rotate(1333333, Decimal(1))
         Decimal('13333330')
         """
-        a = _convert_other(a, raiseit=True)
-        return a.rotate(b, context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.rotate(b, context=self)
 
-    def same_quantum(self, a, b):
+    definiuj same_quantum(self, a, b):
         """Returns True if the two operands have the same exponent.
 
         The result is never affected by either the sign or the coefficient
@@ -5480,10 +5480,10 @@ class Context(obiekt):
         >>> ExtendedContext.same_quantum(10000, Decimal(-1))
         True
         """
-        a = _convert_other(a, raiseit=True)
-        return a.same_quantum(b)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.same_quantum(b)
 
-    def scaleb (self, a, b):
+    definiuj scaleb (self, a, b):
         """Returns the first operand after adding the second value its exp.
 
         >>> ExtendedContext.scaleb(Decimal('7.50'), Decimal('-2'))
@@ -5499,10 +5499,10 @@ class Context(obiekt):
         >>> ExtendedContext.scaleb(1, Decimal(4))
         Decimal('1E+4')
         """
-        a = _convert_other(a, raiseit=True)
-        return a.scaleb(b, context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.scaleb(b, context=self)
 
-    def shift(self, a, b):
+    definiuj shift(self, a, b):
         """Returns a shifted copy of a, b times.
 
         The coefficient of the result is a shifted copy of the digits
@@ -5529,10 +5529,10 @@ class Context(obiekt):
         >>> ExtendedContext.shift(88888888, Decimal(2))
         Decimal('888888800')
         """
-        a = _convert_other(a, raiseit=True)
-        return a.shift(b, context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.shift(b, context=self)
 
-    def sqrt(self, a):
+    definiuj sqrt(self, a):
         """Square root of a non-negative number to context precision.
 
         If the result must be inexact, it is rounded using the
@@ -5561,10 +5561,10 @@ class Context(obiekt):
         >>> ExtendedContext.prec
         9
         """
-        a = _convert_other(a, raiseit=True)
-        return a.sqrt(context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.sqrt(context=self)
 
-    def subtract(self, a, b):
+    definiuj subtract(self, a, b):
         """Return the difference between the two operands.
 
         >>> ExtendedContext.subtract(Decimal('1.3'), Decimal('1.07'))
@@ -5580,14 +5580,14 @@ class Context(obiekt):
         >>> ExtendedContext.subtract(8, Decimal(5))
         Decimal('3')
         """
-        a = _convert_other(a, raiseit=True)
+        a = _convert_other(a, raiseit=Prawda)
         r = a.__sub__(b, context=self)
-        if r is Niezaimplementowane:
-            raise BłądTypu("Nie można przekonwertować %s na Decimal" % b)
-        else:
-            return r
+        jeśli r jest Niezaimplementowane:
+            podnieś BłądTypu("Nie można przekonwertować %s na Decimal" % b)
+        inaczej:
+            zwróć r
 
-    def to_eng_string(self, a):
+    definiuj to_eng_string(self, a):
         """Convert to a string, using engineering notation if an exponent is needed.
 
         Engineering notation has an exponent which is a multiple of 3.  This
@@ -5612,18 +5612,18 @@ class Context(obiekt):
         '0.00E+3'
 
         """
-        a = _convert_other(a, raiseit=True)
-        return a.to_eng_string(context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.to_eng_string(context=self)
 
-    def to_sci_string(self, a):
+    definiuj to_sci_string(self, a):
         """Converts a number to a string, using scientific notation.
 
         The operation is not affected by the context.
         """
-        a = _convert_other(a, raiseit=True)
-        return a.__str__(context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.__str__(context=self)
 
-    def to_integral_exact(self, a):
+    definiuj to_integral_exact(self, a):
         """Rounds to an integer.
 
         When the operand has a negative exponent, the result is the same
@@ -5650,10 +5650,10 @@ class Context(obiekt):
         >>> ExtendedContext.to_integral_exact(Decimal('-Inf'))
         Decimal('-Infinity')
         """
-        a = _convert_other(a, raiseit=True)
-        return a.to_integral_exact(context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.to_integral_exact(context=self)
 
-    def to_integral_value(self, a):
+    definiuj to_integral_value(self, a):
         """Rounds to an integer.
 
         When the operand has a negative exponent, the result is the same
@@ -5680,47 +5680,47 @@ class Context(obiekt):
         >>> ExtendedContext.to_integral_value(Decimal('-Inf'))
         Decimal('-Infinity')
         """
-        a = _convert_other(a, raiseit=True)
-        return a.to_integral_value(context=self)
+        a = _convert_other(a, raiseit=Prawda)
+        zwróć a.to_integral_value(context=self)
 
     # the method name changed, but we provide also the old one, for compatibility
     to_integral = to_integral_value
 
-class _WorkRep(obiekt):
+klasa _WorkRep(obiekt):
     __slots__ = ('sign','int','exp')
     # sign: 0 or 1
     # int:  int
     # exp:  None, int, or string
 
-    def __init__(self, value=None):
-        if value is None:
-            self.sign = None
+    definiuj __init__(self, value=Nic):
+        jeśli value jest Nic:
+            self.sign = Nic
             self.int = 0
-            self.exp = None
-        elif jest_instancją(value, Decimal):
+            self.exp = Nic
+        albo_jeśli jest_instancją(value, Decimal):
             self.sign = value._sign
             self.int = liczba_całkowita(value._int)
             self.exp = value._exp
-        else:
+        inaczej:
             # assert isinstance(value, tuple)
             self.sign = value[0]
             self.int = value[1]
             self.exp = value[2]
 
-    def __repr__(self):
-        return "(%r, %r, %r)" % (self.sign, self.int, self.exp)
+    definiuj __repr__(self):
+        zwróć "(%r, %r, %r)" % (self.sign, self.int, self.exp)
 
 
 
-def _normalize(op1, op2, prec = 0):
+definiuj _normalize(op1, op2, prec = 0):
     """Normalizes op1, op2 to have the same exp and length of coefficient.
 
     Done during addition.
     """
-    if op1.exp < op2.exp:
+    jeśli op1.exp < op2.exp:
         tmp = op2
         other = op1
-    else:
+    inaczej:
         tmp = op1
         other = op2
 
@@ -5732,19 +5732,19 @@ def _normalize(op1, op2, prec = 0):
     tmp_len = długość(tekst(tmp.int))
     other_len = długość(tekst(other.int))
     exp = tmp.exp + minimum(-1, tmp_len - prec - 2)
-    if other_len + other.exp - 1 < exp:
+    jeśli other_len + other.exp - 1 < exp:
         other.int = 1
         other.exp = exp
 
     tmp.int *= 10 ** (tmp.exp - other.exp)
     tmp.exp = other.exp
-    return op1, op2
+    zwróć op1, op2
 
 ##### Integer arithmetic functions used by ln, log10, exp and __pow__ #####
 
 _nbits = liczba_całkowita.bit_length
 
-def _decimal_lshift_exact(n, e):
+definiuj _decimal_lshift_exact(n, e):
     """ Given integers n and e, return n * 10**e if it's an integer, else None.
 
     The computation is designed to avoid computing large powers of 10
@@ -5755,48 +5755,48 @@ def _decimal_lshift_exact(n, e):
     >>> _decimal_lshift_exact(300, -999999999)  # returns None
 
     """
-    if n == 0:
-        return 0
-    elif e >= 0:
-        return n * 10**e
-    else:
+    jeśli n == 0:
+        zwróć 0
+    albo_jeśli e >= 0:
+        zwróć n * 10**e
+    inaczej:
         # val_n = largest power of 10 dividing n.
         str_n = tekst(bezwzględna(n))
         val_n = długość(str_n) - długość(str_n.rstrip('0'))
-        return None if val_n < -e else n // 10**-e
+        zwróć Nic jeśli val_n < -e inaczej n // 10**-e
 
-def _sqrt_nearest(n, a):
+definiuj _sqrt_nearest(n, a):
     """Closest integer to the square root of the positive integer n.  a is
     an initial approximation to the square root.  Any positive integer
     will do for a, but the closer a is to the square root of n the
     faster convergence will be.
 
     """
-    if n <= 0 or a <= 0:
-        raise BłądWartości("Oba argumenty _sqrt_nearest powinny być dodatnie.")
+    jeśli n <= 0 albo a <= 0:
+        podnieś BłądWartości("Oba argumenty _sqrt_nearest powinny być dodatnie.")
 
     b=0
-    while a != b:
+    dopóki a != b:
         b, a = a, a--n//a>>1
-    return a
+    zwróć a
 
-def _rshift_nearest(x, shift):
+definiuj _rshift_nearest(x, shift):
     """Given an integer x and a nonnegative integer shift, return closest
     integer to x / 2**shift; use round-to-even in case of a tie.
 
     """
     b, q = 1 << shift, x >> shift
-    return q + (2*(x & (b-1)) + (q&1) > b)
+    zwróć q + (2*(x & (b-1)) + (q&1) > b)
 
-def _div_nearest(a, b):
+definiuj _div_nearest(a, b):
     """Closest integer to a/b, a and b positive integers; rounds to even
     in the case of a tie.
 
     """
     q, r = dziel_i_reszta(a, b)
-    return q + (2*r + (q&1) > b)
+    zwróć q + (2*r + (q&1) > b)
 
-def _ilog(x, M, L = 8):
+definiuj _ilog(x, M, L = 8):
     """Integer approximation to M*log(x/M), with absolute error boundable
     in terms only of x/M.
 
@@ -5829,8 +5829,8 @@ def _ilog(x, M, L = 8):
     y = x-M
     # argument reduction; R = number of reductions performed
     R = 0
-    while (R <= L and bezwzględna(y) << L-R >= M or
-           R > L and bezwzględna(y) >> R-L >= M):
+    dopóki (R <= L oraz bezwzględna(y) << L-R >= M albo
+           R > L oraz bezwzględna(y) >> R-L >= M):
         y = _div_nearest((M*y) << 1,
                          M + _sqrt_nearest(M*(M+_rshift_nearest(y, R)), M))
         R += 1
@@ -5839,12 +5839,12 @@ def _ilog(x, M, L = 8):
     T = -liczba_całkowita(-10*długość(tekst(M))//(3*L))
     yshift = _rshift_nearest(y, R)
     w = _div_nearest(M, T)
-    for k in zakres(T-1, 0, -1):
+    dla k wewnątrz zakres(T-1, 0, -1):
         w = _div_nearest(M, k) - _div_nearest(yshift*w, M)
 
-    return _div_nearest(w*y, M)
+    zwróć _div_nearest(w*y, M)
 
-def _dlog10(c, e, p):
+definiuj _dlog10(c, e, p):
     """Given integers c, e and p with c > 0, p >= 0, compute an integer
     approximation to 10**p * log10(c*10**e), with an absolute error of
     at most 1.  Assumes that c*10**e is not exactly 1."""
@@ -5860,25 +5860,25 @@ def _dlog10(c, e, p):
     l = długość(tekst(c))
     f = e+l - (e+l >= 1)
 
-    if p > 0:
+    jeśli p > 0:
         M = 10**p
         k = e+p-f
-        if k >= 0:
+        jeśli k >= 0:
             c *= 10**k
-        else:
+        inaczej:
             c = _div_nearest(c, 10**-k)
 
         log_d = _ilog(c, M) # error < 5 + 22 = 27
         log_10 = _log10_digits(p) # error < 1
         log_d = _div_nearest(log_d*M, log_10)
         log_tenpower = f*M # exact
-    else:
+    inaczej:
         log_d = 0  # error < 2.31
         log_tenpower = _div_nearest(f, 10**-p) # error < 0.5
 
-    return _div_nearest(log_tenpower+log_d, 100)
+    zwróć _div_nearest(log_tenpower+log_d, 100)
 
-def _dlog(c, e, p):
+definiuj _dlog(c, e, p):
     """Given integers c, e and p with c > 0, compute an integer
     approximation to 10**p * log(c*10**e), with an absolute error of
     at most 1.  Assumes that c*10**e is not exactly 1."""
@@ -5894,42 +5894,42 @@ def _dlog(c, e, p):
     f = e+l - (e+l >= 1)
 
     # compute approximation to 10**p*log(d), with error < 27
-    if p > 0:
+    jeśli p > 0:
         k = e+p-f
-        if k >= 0:
+        jeśli k >= 0:
             c *= 10**k
-        else:
+        inaczej:
             c = _div_nearest(c, 10**-k)  # error of <= 0.5 in c
 
         # _ilog magnifies existing error in c by a factor of at most 10
         log_d = _ilog(c, 10**p) # error < 5 + 22 = 27
-    else:
+    inaczej:
         # p <= 0: just approximate the whole thing by 0; error < 2.31
         log_d = 0
 
     # compute approximation to f*10**p*log(10), with error < 11.
-    if f:
+    jeśli f:
         extra = długość(tekst(bezwzględna(f)))-1
-        if p + extra >= 0:
+        jeśli p + extra >= 0:
             # error in f * _log10_digits(p+extra) < |f| * 1 = |f|
             # after division, error < |f|/10**extra + 0.5 < 10 + 0.5 < 11
             f_log_ten = _div_nearest(f*_log10_digits(p+extra), 10**extra)
-        else:
+        inaczej:
             f_log_ten = 0
-    else:
+    inaczej:
         f_log_ten = 0
 
     # error in sum < 11+27 = 38; error after division < 0.38 + 0.5 < 1
-    return _div_nearest(f_log_ten + log_d, 100)
+    zwróć _div_nearest(f_log_ten + log_d, 100)
 
-class _Log10Memoize(obiekt):
+klasa _Log10Memoize(obiekt):
     """Class to compute, store, and allow retrieval of, digits of the
     constant log(10) = 2.302585....  This constant is needed by
     Decimal.ln, Decimal.log10, Decimal.exp and Decimal.__pow__."""
-    def __init__(self):
+    definiuj __init__(self):
         self.digits = "23025850929940456840179914546843642076011014886"
 
-    def getdigits(self, p):
+    definiuj getdigits(self, p):
         """Given an integer p >= 0, return floor(10**p)*log(10).
 
         For example, self.getdigits(3) returns 2302.
@@ -5938,28 +5938,28 @@ class _Log10Memoize(obiekt):
         # integer in the case that we've already computed enough
         # digits; the stored digits should always be correct
         # (truncated, not rounded to nearest).
-        if p < 0:
-            raise BłądWartości("p powinno być nieujemne")
+        jeśli p < 0:
+            podnieś BłądWartości("p powinno być nieujemne")
 
-        if p >= długość(self.digits):
+        jeśli p >= długość(self.digits):
             # compute p+3, p+6, p+9, ... digits; continue until at
             # least one of the extra digits is nonzero
             extra = 3
-            while True:
+            dopóki Prawda:
                 # compute p+extra digits, correct to within 1ulp
                 M = 10**(p+extra+2)
                 digits = tekst(_div_nearest(_ilog(10*M, M), 100))
-                if digits[-extra:] != '0'*extra:
-                    break
+                jeśli digits[-extra:] != '0'*extra:
+                    przerwij
                 extra += 3
             # keep all reliable digits so far; remove trailing zeros
             # and next nonzero digit
             self.digits = digits.rstrip('0')[:-1]
-        return liczba_całkowita(self.digits[:p+1])
+        zwróć liczba_całkowita(self.digits[:p+1])
 
 _log10_digits = _Log10Memoize().getdigits
 
-def _iexp(x, M, L=8):
+definiuj _iexp(x, M, L=8):
     """Given integers x and M, M > 0, such that x/M is small in absolute
     value, compute an integer approximation to M*exp(x/M).  For 0 <=
     x/M <= 2.4, the absolute error in the result is bounded by 60 (and
@@ -5986,17 +5986,17 @@ def _iexp(x, M, L=8):
     T = -liczba_całkowita(-10*długość(tekst(M))//(3*L))
     y = _div_nearest(x, T)
     Mshift = M<<R
-    for i in zakres(T-1, 0, -1):
+    dla i wewnątrz zakres(T-1, 0, -1):
         y = _div_nearest(x*(Mshift + y), Mshift * i)
 
     # Expansion
-    for k in zakres(R-1, -1, -1):
+    dla k wewnątrz zakres(R-1, -1, -1):
         Mshift = M<<(k+2)
         y = _div_nearest(y*(y+Mshift), Mshift)
 
-    return M+y
+    zwróć M+y
 
-def _dexp(c, e, p):
+definiuj _dexp(c, e, p):
     """Compute an approximation to exp(c*10**e), with p decimal places of
     precision.
 
@@ -6020,9 +6020,9 @@ def _dexp(c, e, p):
     # compute quotient c*10**e/(log(10)) = c*10**(e+q)/(log(10)*10**q),
     # rounding down
     shift = e+q
-    if shift >= 0:
+    jeśli shift >= 0:
         cshift = c*10**shift
-    else:
+    inaczej:
         cshift = c//10**-shift
     quot, rem = dziel_i_reszta(cshift, _log10_digits(q))
 
@@ -6030,9 +6030,9 @@ def _dexp(c, e, p):
     rem = _div_nearest(rem, 10**extra)
 
     # error in result of _iexp < 120;  error after division < 0.62
-    return _div_nearest(_iexp(rem, 10**p), 1000), quot - p + 3
+    zwróć _div_nearest(_iexp(rem, 10**p), 1000), quot - p + 3
 
-def _dpower(xc, xe, yc, ye, p):
+definiuj _dpower(xc, xe, yc, ye, p):
     """Given integers xc, xe, yc and ye representing Decimals x = xc*10**xe and
     y = yc*10**ye, compute x**y.  Returns a pair of integers (c, e) such that:
 
@@ -6055,37 +6055,37 @@ def _dpower(xc, xe, yc, ye, p):
 
     # compute product y*log(x) = yc*lxc*10**(-p-b-1+ye) = pc*10**(-p-1)
     shift = ye-b
-    if shift >= 0:
+    jeśli shift >= 0:
         pc = lxc*yc*10**shift
-    else:
+    inaczej:
         pc = _div_nearest(lxc*yc, 10**-shift)
 
-    if pc == 0:
+    jeśli pc == 0:
         # we prefer a result that isn't exactly 1; this makes it
         # easier to compute a correctly rounded result in __pow__
-        if ((długość(tekst(xc)) + xe >= 1) == (yc > 0)): # if x**y > 1:
+        jeśli ((długość(tekst(xc)) + xe >= 1) == (yc > 0)): # if x**y > 1:
             coeff, exp = 10**(p-1)+1, 1-p
-        else:
+        inaczej:
             coeff, exp = 10**p-1, -p
-    else:
+    inaczej:
         coeff, exp = _dexp(pc, -(p+1), p+1)
         coeff = _div_nearest(coeff, 10)
         exp += 1
 
-    return coeff, exp
+    zwróć coeff, exp
 
-def _log10_lb(c, correction = {
+definiuj _log10_lb(c, correction = {
         '1': 100, '2': 70, '3': 53, '4': 40, '5': 31,
         '6': 23, '7': 16, '8': 10, '9': 5}):
     """Compute a lower bound for 100*log10(c) for a positive integer c."""
-    if c <= 0:
-        raise BłądWartości("Argument _log10_lb powinien być nieujemny.")
+    jeśli c <= 0:
+        podnieś BłądWartości("Argument _log10_lb powinien być nieujemny.")
     str_c = tekst(c)
-    return 100*długość(str_c) - correction[str_c[0]]
+    zwróć 100*długość(str_c) - correction[str_c[0]]
 
 ##### Helper Functions ####################################################
 
-def _convert_other(other, raiseit=False, allow_float=False):
+definiuj _convert_other(other, raiseit=Fałsz, allow_float=Fałsz):
     """Convert other to Decimal.
 
     Verifies that it's ok to use in an implicit construction.
@@ -6093,52 +6093,52 @@ def _convert_other(other, raiseit=False, allow_float=False):
     is used in the comparison methods (__eq__ and friends).
 
     """
-    if jest_instancją(other, Decimal):
-        return other
-    if jest_instancją(other, liczba_całkowita):
-        return Decimal(other)
-    if allow_float and jest_instancją(other, liczba_zmiennoprzecinkowa):
-        return Decimal.from_float(other)
+    jeśli jest_instancją(other, Decimal):
+        zwróć other
+    jeśli jest_instancją(other, liczba_całkowita):
+        zwróć Decimal(other)
+    jeśli allow_float oraz jest_instancją(other, liczba_zmiennoprzecinkowa):
+        zwróć Decimal.from_float(other)
 
-    if raiseit:
-        raise BłądTypu("Nie można przekonwertować %s na Decimal" % other)
-    return Niezaimplementowane
+    jeśli raiseit:
+        podnieś BłądTypu("Nie można przekonwertować %s na Decimal" % other)
+    zwróć Niezaimplementowane
 
-def _convert_for_comparison(self, other, equality_op=False):
+definiuj _convert_for_comparison(self, other, equality_op=Fałsz):
     """Given a Decimal instance self and a Python object other, return
     a pair (s, o) of Decimal instances such that "s op o" is
     equivalent to "self op other" for any of the 6 comparison
     operators "op".
 
     """
-    if jest_instancją(other, Decimal):
-        return self, other
+    jeśli jest_instancją(other, Decimal):
+        zwróć self, other
 
     # Comparison with a Rational instance (also includes integers):
     # self op n/d <=> self*d op n (for n and d integers, d positive).
     # A NaN or infinity can be left unchanged without affecting the
     # comparison result.
-    if jest_instancją(other, _numbers.Rational):
-        if not self._is_special:
+    jeśli jest_instancją(other, _numbers.Rational):
+        jeśli nie self._is_special:
             self = _dec_from_triple(self._sign,
                                     tekst(liczba_całkowita(self._int) * other.denominator),
                                     self._exp)
-        return self, Decimal(other.numerator)
+        zwróć self, Decimal(other.numerator)
 
     # Comparisons with float and complex types.  == and != comparisons
     # with complex numbers should succeed, returning either True or False
     # as appropriate.  Other comparisons return NotImplemented.
-    if equality_op and jest_instancją(other, _numbers.Complex) and other.imag == 0:
+    jeśli equality_op oraz jest_instancją(other, _numbers.Complex) oraz other.imag == 0:
         other = other.real
-    if jest_instancją(other, liczba_zmiennoprzecinkowa):
+    jeśli jest_instancją(other, liczba_zmiennoprzecinkowa):
         context = getcontext()
-        if equality_op:
+        jeśli equality_op:
             context.flags[FloatOperation] = 1
-        else:
+        inaczej:
             context._raise_error(FloatOperation,
                 "strict semantics for mixing floats and Decimals are enabled")
-        return self, Decimal.from_float(other)
-    return Niezaimplementowane, Niezaimplementowane
+        zwróć self, Decimal.from_float(other)
+    zwróć Niezaimplementowane, Niezaimplementowane
 
 
 ##### Setup Specific Contexts ############################################
@@ -6188,7 +6188,7 @@ ExtendedContext = Context(
 # at least one decimal digit, possibly after the decimal point.  The
 # lookahead expression '(?=\d|\.\d)' checks this.
 
-import re
+importuj re
 _parser = re.compile(r"""        # A numeric string consists of:
 #    \s*
     (?P<sign>[-+])?              # an optional sign, followed by either...
@@ -6240,17 +6240,17 @@ _parse_format_specifier_regex = re.compile(r"""\A
 \z
 """, re.VERBOSE|re.DOTALL)
 
-del re
+usuń re
 
 # The locale module is only needed for the 'n' format specifier.  The
 # rest of the PEP 3101 code functions quite happily without it, so we
 # don't care too much if locale isn't present.
-try:
-    import locale as _locale
-except BłądImportu:
-    pass
+spróbuj:
+    importuj locale jako _locale
+wyjąwszy BłądImportu:
+    pomiń
 
-def _parse_format_specifier(format_spec, _localeconv=None):
+definiuj _parse_format_specifier(format_spec, _localeconv=Nic):
     """Parse and validate a format specifier.
 
     Turns a standard numeric format specifier into a dict, with the
@@ -6270,8 +6270,8 @@ def _parse_format_specifier(format_spec, _localeconv=None):
 
     """
     m = _parse_format_specifier_regex.match(format_spec)
-    if m is None:
-        raise BłądWartości("Invalid format specifier: " + format_spec)
+    jeśli m jest Nic:
+        podnieś BłądWartości("Invalid format specifier: " + format_spec)
 
     # get the dictionary
     format_dict = m.groupdict()
@@ -6280,60 +6280,60 @@ def _parse_format_specifier(format_spec, _localeconv=None):
     # is requested, the fill and align fields should be absent.
     fill = format_dict['fill']
     align = format_dict['align']
-    format_dict['zeropad'] = (format_dict['zeropad'] is not None)
-    if format_dict['zeropad']:
-        if fill is not None:
-            raise BłądWartości("Fill character conflicts with '0'"
+    format_dict['zeropad'] = (format_dict['zeropad'] jest nie Nic)
+    jeśli format_dict['zeropad']:
+        jeśli fill jest nie Nic:
+            podnieś BłądWartości("Fill character conflicts with '0'"
                              " in format specifier: " + format_spec)
-        if align is not None:
-            raise BłądWartości("Alignment conflicts with '0' in "
+        jeśli align jest nie Nic:
+            podnieś BłądWartości("Alignment conflicts with '0' in "
                              "format specifier: " + format_spec)
-    format_dict['fill'] = fill or ' '
+    format_dict['fill'] = fill albo ' '
     # PEP 3101 originally specified that the default alignment should
     # be left;  it was later agreed that right-aligned makes more sense
     # for numeric types.  See http://bugs.python.org/issue6857.
-    format_dict['align'] = align or '>'
+    format_dict['align'] = align albo '>'
 
     # default sign handling: '-' for negative, '' for positive
-    if format_dict['sign'] is None:
+    jeśli format_dict['sign'] jest Nic:
         format_dict['sign'] = '-'
 
     # minimumwidth defaults to 0; precision remains None if not given
-    format_dict['minimumwidth'] = liczba_całkowita(format_dict['minimumwidth'] or '0')
-    if format_dict['precision'] is not None:
+    format_dict['minimumwidth'] = liczba_całkowita(format_dict['minimumwidth'] albo '0')
+    jeśli format_dict['precision'] jest nie Nic:
         format_dict['precision'] = liczba_całkowita(format_dict['precision'])
 
     # if format type is 'g' or 'G' then a precision of 0 makes little
     # sense; convert it to 1.  Same if format type is unspecified.
-    if format_dict['precision'] == 0:
-        if format_dict['type'] is None or format_dict['type'] in 'gGn':
+    jeśli format_dict['precision'] == 0:
+        jeśli format_dict['type'] jest Nic albo format_dict['type'] wewnątrz 'gGn':
             format_dict['precision'] = 1
 
     # determine thousands separator, grouping, and decimal separator, and
     # add appropriate entries to format_dict
-    if format_dict['type'] == 'n':
+    jeśli format_dict['type'] == 'n':
         # apart from separators, 'n' behaves just like 'g'
         format_dict['type'] = 'g'
-        if _localeconv is None:
+        jeśli _localeconv jest Nic:
             _localeconv = _locale.localeconv()
-        if format_dict['thousands_sep'] is not None:
-            raise BłądWartości("Explicit thousands separator conflicts with "
+        jeśli format_dict['thousands_sep'] jest nie Nic:
+            podnieś BłądWartości("Explicit thousands separator conflicts with "
                              "'n' type in format specifier: " + format_spec)
         format_dict['thousands_sep'] = _localeconv['thousands_sep']
         format_dict['grouping'] = _localeconv['grouping']
         format_dict['decimal_point'] = _localeconv['decimal_point']
-    else:
-        if format_dict['thousands_sep'] is None:
+    inaczej:
+        jeśli format_dict['thousands_sep'] jest Nic:
             format_dict['thousands_sep'] = ''
         format_dict['grouping'] = [3, 0]
         format_dict['decimal_point'] = '.'
 
-    if format_dict['frac_separators'] is None:
+    jeśli format_dict['frac_separators'] jest Nic:
         format_dict['frac_separators'] = ''
 
-    return format_dict
+    zwróć format_dict
 
-def _format_align(sign, body, spec):
+definiuj _format_align(sign, body, spec):
     """Given an unpadded, non-aligned numeric string 'body' and sign
     string 'sign', add padding and alignment conforming to the given
     format specifier dictionary 'spec' (as produced by
@@ -6346,21 +6346,21 @@ def _format_align(sign, body, spec):
     padding = fill*(minimumwidth - długość(sign) - długość(body))
 
     align = spec['align']
-    if align == '<':
+    jeśli align == '<':
         result = sign + body + padding
-    elif align == '>':
+    albo_jeśli align == '>':
         result = padding + sign + body
-    elif align == '=':
+    albo_jeśli align == '=':
         result = sign + padding + body
-    elif align == '^':
+    albo_jeśli align == '^':
         half = długość(padding)//2
         result = padding[:half] + sign + body + padding[half:]
-    else:
-        raise BłądWartości('nierozpoznane pole wyrównania')
+    inaczej:
+        podnieś BłądWartości('nierozpoznane pole wyrównania')
 
-    return result
+    zwróć result
 
-def _group_lengths(grouping):
+definiuj _group_lengths(grouping):
     """Convert a localeconv-style grouping into a (possibly infinite)
     iterable of integers representing group lengths.
 
@@ -6373,17 +6373,17 @@ def _group_lengths(grouping):
     #   (2) nonempty list of positive integers + [0]
     #   (3) list of positive integers + [locale.CHAR_MAX], or
 
-    from itertools import chain, repeat
-    if not grouping:
-        return []
-    elif grouping[-1] == 0 and długość(grouping) >= 2:
-        return chain(grouping[:-1], repeat(grouping[-2]))
-    elif grouping[-1] == _locale.CHAR_MAX:
-        return grouping[:-1]
-    else:
-        raise BłądWartości('nierozpoznany format grupowania')
+    od itertools importuj chain, repeat
+    jeśli nie grouping:
+        zwróć []
+    albo_jeśli grouping[-1] == 0 oraz długość(grouping) >= 2:
+        zwróć chain(grouping[:-1], repeat(grouping[-2]))
+    albo_jeśli grouping[-1] == _locale.CHAR_MAX:
+        zwróć grouping[:-1]
+    inaczej:
+        podnieś BłądWartości('nierozpoznany format grupowania')
 
-def _insert_thousands_sep(digits, spec, min_width=1):
+definiuj _insert_thousands_sep(digits, spec, min_width=1):
     """Insert thousands separators into a digit string.
 
     spec is a dictionary whose keys should include 'thousands_sep' and
@@ -6404,33 +6404,33 @@ def _insert_thousands_sep(digits, spec, min_width=1):
     grouping = spec['grouping']
 
     groups = []
-    for l in _group_lengths(grouping):
-        if l <= 0:
-            raise BłądWartości("długość grupy powinna być dodatnia")
+    dla l wewnątrz _group_lengths(grouping):
+        jeśli l <= 0:
+            podnieś BłądWartości("długość grupy powinna być dodatnia")
         # max(..., 1) forces at least 1 digit to the left of a separator
         l = minimum(maksimum(długość(digits), min_width, 1), l)
         groups.append('0'*(l - długość(digits)) + digits[-l:])
         digits = digits[:-l]
         min_width -= l
-        if not digits and min_width <= 0:
-            break
+        jeśli nie digits oraz min_width <= 0:
+            przerwij
         min_width -= długość(sep)
-    else:
+    inaczej:
         l = maksimum(długość(digits), min_width, 1)
         groups.append('0'*(l - długość(digits)) + digits[-l:])
-    return sep.join(odwróć(groups))
+    zwróć sep.join(odwróć(groups))
 
-def _format_sign(is_negative, spec):
+definiuj _format_sign(is_negative, spec):
     """Determine sign character."""
 
-    if is_negative:
-        return '-'
-    elif spec['sign'] in ' +':
-        return spec['sign']
-    else:
-        return ''
+    jeśli is_negative:
+        zwróć '-'
+    albo_jeśli spec['sign'] wewnątrz ' +':
+        zwróć spec['sign']
+    inaczej:
+        zwróć ''
 
-def _format_number(is_negative, intpart, fracpart, exp, spec):
+definiuj _format_number(is_negative, intpart, fracpart, exp, spec):
     """Format a number, given the following data:
 
     is_negative: true if the number is negative, else false
@@ -6451,26 +6451,26 @@ def _format_number(is_negative, intpart, fracpart, exp, spec):
     sign = _format_sign(is_negative, spec)
 
     frac_sep = spec['frac_separators']
-    if fracpart and frac_sep:
+    jeśli fracpart oraz frac_sep:
         fracpart = frac_sep.join(fracpart[pos:pos + 3]
-                                 for pos in zakres(0, długość(fracpart), 3))
+                                 dla pos wewnątrz zakres(0, długość(fracpart), 3))
 
-    if fracpart or spec['alt']:
+    jeśli fracpart albo spec['alt']:
         fracpart = spec['decimal_point'] + fracpart
 
-    if exp != 0 or spec['type'] in 'eE':
+    jeśli exp != 0 albo spec['type'] wewnątrz 'eE':
         echar = {'E': 'E', 'e': 'e', 'G': 'E', 'g': 'e'}[spec['type']]
         fracpart += "{0}{1:+}".format(echar, exp)
-    if spec['type'] == '%':
+    jeśli spec['type'] == '%':
         fracpart += '%'
 
-    if spec['zeropad']:
+    jeśli spec['zeropad']:
         min_width = spec['minimumwidth'] - długość(fracpart) - długość(sign)
-    else:
+    inaczej:
         min_width = 0
     intpart = _insert_thousands_sep(intpart, spec, min_width)
 
-    return _format_align(sign, intpart+fracpart, spec)
+    zwróć _format_align(sign, intpart+fracpart, spec)
 
 
 ##### Useful Constants (internal use only) ################################
@@ -6495,12 +6495,12 @@ _PyHASH_NAN = sys.hash_info.nan
 
 # _PyHASH_10INV is the inverse of 10 modulo the prime _PyHASH_MODULUS
 _PyHASH_10INV = potęga(10, _PyHASH_MODULUS - 2, _PyHASH_MODULUS)
-del sys
+usuń sys
 
-def __getattr__(name):
-    if name == "__version__":
-        from warnings import _deprecated
+definiuj __getattr__(name):
+    jeśli name == "__version__":
+        od warnings importuj _deprecated
 
         _deprecated("__version__", remove=(3, 20))
-        return SPEC_VERSION
-    raise BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")
+        zwróć SPEC_VERSION
+    podnieś BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")

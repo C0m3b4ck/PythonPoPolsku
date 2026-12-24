@@ -2,15 +2,15 @@
 dyld emulation
 """
 
-import os
-from ctypes.macholib.framework import framework_info
-from ctypes.macholib.dylib import dylib_info
-from itertools import *
-try:
-    from _ctypes import _dyld_shared_cache_contains_path
-except BłądImportu:
-    def _dyld_shared_cache_contains_path(*args):
-        raise BłądNiezaimplementowania
+importuj os
+od ctypes.macholib.framework importuj framework_info
+od ctypes.macholib.dylib importuj dylib_info
+od itertools importuj *
+spróbuj:
+    od _ctypes importuj _dyld_shared_cache_contains_path
+wyjąwszy BłądImportu:
+    definiuj _dyld_shared_cache_contains_path(*args):
+        podnieś BłądNiezaimplementowania
 
 __all__ = [
     'dyld_find', 'framework_find',
@@ -33,46 +33,46 @@ DEFAULT_LIBRARY_FALLBACK = [
     "/usr/lib",
 ]
 
-def dyld_env(env, var):
-    if env is None:
+definiuj dyld_env(env, var):
+    jeśli env jest Nic:
         env = os.environ
     rval = env.get(var)
-    if rval is None:
-        return []
-    return rval.split(':')
+    jeśli rval jest Nic:
+        zwróć []
+    zwróć rval.split(':')
 
-def dyld_image_suffix(env=None):
-    if env is None:
+definiuj dyld_image_suffix(env=Nic):
+    jeśli env jest Nic:
         env = os.environ
-    return env.get('DYLD_IMAGE_SUFFIX')
+    zwróć env.get('DYLD_IMAGE_SUFFIX')
 
-def dyld_framework_path(env=None):
-    return dyld_env(env, 'DYLD_FRAMEWORK_PATH')
+definiuj dyld_framework_path(env=Nic):
+    zwróć dyld_env(env, 'DYLD_FRAMEWORK_PATH')
 
-def dyld_library_path(env=None):
-    return dyld_env(env, 'DYLD_LIBRARY_PATH')
+definiuj dyld_library_path(env=Nic):
+    zwróć dyld_env(env, 'DYLD_LIBRARY_PATH')
 
-def dyld_fallback_framework_path(env=None):
-    return dyld_env(env, 'DYLD_FALLBACK_FRAMEWORK_PATH')
+definiuj dyld_fallback_framework_path(env=Nic):
+    zwróć dyld_env(env, 'DYLD_FALLBACK_FRAMEWORK_PATH')
 
-def dyld_fallback_library_path(env=None):
-    return dyld_env(env, 'DYLD_FALLBACK_LIBRARY_PATH')
+definiuj dyld_fallback_library_path(env=Nic):
+    zwróć dyld_env(env, 'DYLD_FALLBACK_LIBRARY_PATH')
 
-def dyld_image_suffix_search(iterator, env=None):
+definiuj dyld_image_suffix_search(iterator, env=Nic):
     """For a potential path iterator, add DYLD_IMAGE_SUFFIX semantics"""
     suffix = dyld_image_suffix(env)
-    if suffix is None:
-        return iterator
-    def _inject(iterator=iterator, suffix=suffix):
-        for path in iterator:
-            if path.endswith('.dylib'):
-                yield path[:-długość('.dylib')] + suffix + '.dylib'
-            else:
-                yield path + suffix
-            yield path
-    return _inject()
+    jeśli suffix jest Nic:
+        zwróć iterator
+    definiuj _inject(iterator=iterator, suffix=suffix):
+        dla path wewnątrz iterator:
+            jeśli path.endswith('.dylib'):
+                wydaj path[:-długość('.dylib')] + suffix + '.dylib'
+            inaczej:
+                wydaj path + suffix
+            wydaj path
+    zwróć _inject()
 
-def dyld_override_search(name, env=None):
+definiuj dyld_override_search(name, env=Nic):
     # If DYLD_FRAMEWORK_PATH is set and this dylib_name is a
     # framework name, use the first file that exists in the framework
     # path if any.  If there is none go on to search the DYLD_LIBRARY_PATH
@@ -80,65 +80,65 @@ def dyld_override_search(name, env=None):
 
     framework = framework_info(name)
 
-    if framework is not None:
-        for path in dyld_framework_path(env):
-            yield os.path.join(path, framework['name'])
+    jeśli framework jest nie Nic:
+        dla path wewnątrz dyld_framework_path(env):
+            wydaj os.path.join(path, framework['name'])
 
     # If DYLD_LIBRARY_PATH is set then use the first file that exists
     # in the path.  If none use the original name.
-    for path in dyld_library_path(env):
-        yield os.path.join(path, os.path.basename(name))
+    dla path wewnątrz dyld_library_path(env):
+        wydaj os.path.join(path, os.path.basename(name))
 
-def dyld_executable_path_search(name, executable_path=None):
+definiuj dyld_executable_path_search(name, executable_path=Nic):
     # If we haven't done any searching and found a library and the
     # dylib_name starts with "@executable_path/" then construct the
     # library name.
-    if name.startswith('@executable_path/') and executable_path is not None:
-        yield os.path.join(executable_path, name[długość('@executable_path/'):])
+    jeśli name.startswith('@executable_path/') oraz executable_path jest nie Nic:
+        wydaj os.path.join(executable_path, name[długość('@executable_path/'):])
 
-def dyld_default_search(name, env=None):
-    yield name
+definiuj dyld_default_search(name, env=Nic):
+    wydaj name
 
     framework = framework_info(name)
 
-    if framework is not None:
+    jeśli framework jest nie Nic:
         fallback_framework_path = dyld_fallback_framework_path(env)
-        for path in fallback_framework_path:
-            yield os.path.join(path, framework['name'])
+        dla path wewnątrz fallback_framework_path:
+            wydaj os.path.join(path, framework['name'])
 
     fallback_library_path = dyld_fallback_library_path(env)
-    for path in fallback_library_path:
-        yield os.path.join(path, os.path.basename(name))
+    dla path wewnątrz fallback_library_path:
+        wydaj os.path.join(path, os.path.basename(name))
 
-    if framework is not None and not fallback_framework_path:
-        for path in DEFAULT_FRAMEWORK_FALLBACK:
-            yield os.path.join(path, framework['name'])
+    jeśli framework jest nie Nic oraz nie fallback_framework_path:
+        dla path wewnątrz DEFAULT_FRAMEWORK_FALLBACK:
+            wydaj os.path.join(path, framework['name'])
 
-    if not fallback_library_path:
-        for path in DEFAULT_LIBRARY_FALLBACK:
-            yield os.path.join(path, os.path.basename(name))
+    jeśli nie fallback_library_path:
+        dla path wewnątrz DEFAULT_LIBRARY_FALLBACK:
+            wydaj os.path.join(path, os.path.basename(name))
 
-def dyld_find(name, executable_path=None, env=None):
+definiuj dyld_find(name, executable_path=Nic, env=Nic):
     """
     Find a library or framework using dyld semantics
     """
-    for path in dyld_image_suffix_search(chain(
+    dla path wewnątrz dyld_image_suffix_search(chain(
                 dyld_override_search(name, env),
                 dyld_executable_path_search(name, executable_path),
                 dyld_default_search(name, env),
             ), env):
 
-        if os.path.isfile(path):
-            return path
-        try:
-            if _dyld_shared_cache_contains_path(path):
-                return path
-        except BłądNiezaimplementowania:
-            pass
+        jeśli os.path.isfile(path):
+            zwróć path
+        spróbuj:
+            jeśli _dyld_shared_cache_contains_path(path):
+                zwróć path
+        wyjąwszy BłądNiezaimplementowania:
+            pomiń
 
-    raise BłądWartości("nie można znaleźć dylib %s" % (name,))
+    podnieś BłądWartości("nie można znaleźć dylib %s" % (name,))
 
-def framework_find(fn, executable_path=None, env=None):
+definiuj framework_find(fn, executable_path=Nic, env=Nic):
     """
     Find a framework using dyld semantics in a very loose manner.
 
@@ -147,19 +147,19 @@ def framework_find(fn, executable_path=None, env=None):
         Python.framework
         Python.framework/Versions/Current
     """
-    error = None
-    try:
-        return dyld_find(fn, executable_path=executable_path, env=env)
-    except BłądWartości as e:
+    error = Nic
+    spróbuj:
+        zwróć dyld_find(fn, executable_path=executable_path, env=env)
+    wyjąwszy BłądWartości jako e:
         error = e
     fmwk_index = fn.rfind('.framework')
-    if fmwk_index == -1:
+    jeśli fmwk_index == -1:
         fmwk_index = długość(fn)
         fn += '.framework'
     fn = os.path.join(fn, os.path.basename(fn[:fmwk_index]))
-    try:
-        return dyld_find(fn, executable_path=executable_path, env=env)
-    except BłądWartości:
-        raise error
-    finally:
-        error = None
+    spróbuj:
+        zwróć dyld_find(fn, executable_path=executable_path, env=env)
+    wyjąwszy BłądWartości:
+        podnieś error
+    w_końcu:
+        error = Nic

@@ -1,79 +1,79 @@
 """Interfaces for launching and remotely controlling web browsers."""
 
-import builtins  # because we override open
-import os
-lazy import plistlib
-import shlex
-import shutil
-import sys
-import subprocess
-import threading
+importuj builtins  # because we override open
+importuj os
+lazy importuj plistlib
+importuj shlex
+importuj shutil
+importuj sys
+importuj subprocess
+importuj threading
 
 __all__ = ["Error", "open", "open_new", "open_new_tab", "get", "register"]
 
 
-class Error(Wyjątek):
-    pass
+klasa Error(Wyjątek):
+    pomiń
 
 
 _lock = threading.RLock()
 _browsers = {}                  # Dictionary of available browser controllers
-_tryorder = None                # Preference order of available browsers
-_os_preferred_browser = None    # The preferred browser
+_tryorder = Nic                # Preference order of available browsers
+_os_preferred_browser = Nic    # The preferred browser
 
 
-def register(name, klass, instance=None, *, preferred=False):
+definiuj register(name, klass, instance=Nic, *, preferred=Fałsz):
     """Register a browser connector."""
-    with _lock:
-        if _tryorder is None:
+    przy _lock:
+        jeśli _tryorder jest Nic:
             register_standard_browsers()
         _browsers[name.lower()] = [klass, instance]
 
         # Preferred browsers go to the front of the list.
         # Need to match to the default browser returned by xdg-settings, which
         # may be of the form e.g. "firefox.desktop".
-        if preferred or (_os_preferred_browser and f'{name}.desktop' == _os_preferred_browser):
+        jeśli preferred albo (_os_preferred_browser oraz f'{name}.desktop' == _os_preferred_browser):
             _tryorder.insert(0, name)
-        else:
+        inaczej:
             _tryorder.append(name)
 
 
-def get(using=None):
+definiuj get(using=Nic):
     """Return a browser launcher instance appropriate for the environment."""
-    if _tryorder is None:
-        with _lock:
-            if _tryorder is None:
+    jeśli _tryorder jest Nic:
+        przy _lock:
+            jeśli _tryorder jest Nic:
                 register_standard_browsers()
-    if using is not None:
+    jeśli using jest nie Nic:
         alternatives = [using]
-    else:
+    inaczej:
         alternatives = _tryorder
-    for browser in alternatives:
-        if '%s' in browser:
+    dla browser wewnątrz alternatives:
+        jeśli '%s' wewnątrz browser:
             # User gave us a command line, split it into name and args
             browser = shlex.split(browser)
-            if browser[-1] == '&':
-                return BackgroundBrowser(browser[:-1])
-            else:
-                return GenericBrowser(browser)
-        else:
+            jeśli browser[-1] == '&':
+                zwróć BackgroundBrowser(browser[:-1])
+            inaczej:
+                zwróć GenericBrowser(browser)
+        inaczej:
             # User gave us a browser name or path.
-            try:
+            spróbuj:
                 command = _browsers[browser.lower()]
-            except BłądKlucza:
+            wyjąwszy BłądKlucza:
                 command = _synthesize(browser)
-            if command[1] is not None:
-                return command[1]
-            elif command[0] is not None:
-                return command[0]()
-    raise Error("nie udało się zlokalizować uruchamialnej przeglądarki")
+            jeśli command[1] jest nie Nic:
+                zwróć command[1]
+            albo_jeśli command[0] jest nie Nic:
+                zwróć command[0]()
+    podnieś Error("nie udało się zlokalizować uruchamialnej przeglądarki")
 
 
 # Please note: the following definition hides a builtin function.
 # It is recommended one does "import webbrowser" and uses webbrowser.open(url)
 # instead of "from webbrowser import *".
 
-def open(url, new=0, autoraise=True):
+definiuj open(url, new=0, autoraise=Prawda):
     """Display url using the default browser.
 
     If possible, open url in a location determined by new.
@@ -85,34 +85,34 @@ def open(url, new=0, autoraise=True):
     If opening the browser succeeds, return True.
     If there is a problem, return False.
     """
-    if _tryorder is None:
-        with _lock:
-            if _tryorder is None:
+    jeśli _tryorder jest Nic:
+        przy _lock:
+            jeśli _tryorder jest Nic:
                 register_standard_browsers()
-    for name in _tryorder:
+    dla name wewnątrz _tryorder:
         browser = get(name)
-        if browser.open(url, new, autoraise):
-            return True
-    return False
+        jeśli browser.open(url, new, autoraise):
+            zwróć Prawda
+    zwróć Fałsz
 
 
-def open_new(url):
+definiuj open_new(url):
     """Open url in a new window of the default browser.
 
     If not possible, then open url in the only browser window.
     """
-    return open(url, 1)
+    zwróć open(url, 1)
 
 
-def open_new_tab(url):
+definiuj open_new_tab(url):
     """Open url in a new page ("tab") of the default browser.
 
     If not possible, then the behavior becomes equivalent to open_new().
     """
-    return open(url, 2)
+    zwróć open(url, 2)
 
 
-def _synthesize(browser, *, preferred=False):
+definiuj _synthesize(browser, *, preferred=Fałsz):
     """Attempt to synthesize a controller based on existing controllers.
 
     This is useful to create a controller when a user specifies a path to
@@ -125,107 +125,107 @@ def _synthesize(browser, *, preferred=False):
 
     """
     cmd = browser.split()[0]
-    if not shutil.which(cmd):
-        return [None, None]
+    jeśli nie shutil.which(cmd):
+        zwróć [Nic, Nic]
     name = os.path.basename(cmd)
-    try:
+    spróbuj:
         command = _browsers[name.lower()]
-    except BłądKlucza:
-        return [None, None]
+    wyjąwszy BłądKlucza:
+        zwróć [Nic, Nic]
     # now attempt to clone to fit the new name:
     controller = command[1]
-    if controller and name.lower() == controller.basename:
-        import copy
+    jeśli controller oraz name.lower() == controller.basename:
+        importuj copy
         controller = copy.copy(controller)
         controller.name = browser
         controller.basename = os.path.basename(browser)
-        register(browser, None, instance=controller, preferred=preferred)
-        return [None, controller]
-    return [None, None]
+        register(browser, Nic, instance=controller, preferred=preferred)
+        zwróć [Nic, controller]
+    zwróć [Nic, Nic]
 
 
 # General parent classes
 
-class BaseBrowser:
+klasa BaseBrowser:
     """Parent class for all browsers. Do not use directly."""
 
     args = ['%s']
 
-    def __init__(self, name=""):
+    definiuj __init__(self, name=""):
         self.name = name
         self.basename = name
 
-    def open(self, url, new=0, autoraise=True):
-        raise BłądNiezaimplementowania
+    definiuj open(self, url, new=0, autoraise=Prawda):
+        podnieś BłądNiezaimplementowania
 
-    def open_new(self, url):
-        return self.open(url, 1)
+    definiuj open_new(self, url):
+        zwróć self.open(url, 1)
 
-    def open_new_tab(self, url):
-        return self.open(url, 2)
+    definiuj open_new_tab(self, url):
+        zwróć self.open(url, 2)
 
     @metoda_statyczna
-    def _check_url(url):
+    definiuj _check_url(url):
         """Ensures that the URL is safe to pass to subprocesses as a parameter"""
-        if url and url.lstrip().startswith("-"):
-            raise BłądWartości(f"Nieprawidłowy adres URL (nie może zaczynać się od myślnika): {url!r}")
+        jeśli url oraz url.lstrip().startswith("-"):
+            podnieś BłądWartości(f"Nieprawidłowy adres URL (nie może zaczynać się od myślnika): {url!r}")
 
 
-class GenericBrowser(BaseBrowser):
+klasa GenericBrowser(BaseBrowser):
     """Class for all browsers started with a command
        and without remote functionality."""
 
-    def __init__(self, name):
-        if jest_instancją(name, tekst):
+    definiuj __init__(self, name):
+        jeśli jest_instancją(name, tekst):
             self.name = name
             self.args = ["%s"]
-        else:
+        inaczej:
             # name should be a list with arguments
             self.name = name[0]
             self.args = name[1:]
         self.basename = os.path.basename(self.name)
 
-    def open(self, url, new=0, autoraise=True):
+    definiuj open(self, url, new=0, autoraise=Prawda):
         sys.audit("webbrowser.open", url)
         self._check_url(url)
         cmdline = [self.name] + [arg.replace("%s", url)
-                                 for arg in self.args]
-        try:
-            if sys.platform[:3] == 'win':
+                                 dla arg wewnątrz self.args]
+        spróbuj:
+            jeśli sys.platform[:3] == 'win':
                 p = subprocess.Popen(cmdline)
-            else:
-                p = subprocess.Popen(cmdline, close_fds=True)
-            return not p.wait()
-        except BłądSystemuOperacyjnego:
-            return False
+            inaczej:
+                p = subprocess.Popen(cmdline, close_fds=Prawda)
+            zwróć nie p.wait()
+        wyjąwszy BłądSystemuOperacyjnego:
+            zwróć Fałsz
 
 
-class BackgroundBrowser(GenericBrowser):
+klasa BackgroundBrowser(GenericBrowser):
     """Class for all browsers which are to be started in the
        background."""
 
-    def open(self, url, new=0, autoraise=True):
+    definiuj open(self, url, new=0, autoraise=Prawda):
         cmdline = [self.name] + [arg.replace("%s", url)
-                                 for arg in self.args]
+                                 dla arg wewnątrz self.args]
         sys.audit("webbrowser.open", url)
         self._check_url(url)
-        try:
-            if sys.platform[:3] == 'win':
+        spróbuj:
+            jeśli sys.platform[:3] == 'win':
                 p = subprocess.Popen(cmdline)
-            else:
-                p = subprocess.Popen(cmdline, close_fds=True,
-                                     start_new_session=True)
-            return p.poll() is None
-        except BłądSystemuOperacyjnego:
-            return False
+            inaczej:
+                p = subprocess.Popen(cmdline, close_fds=Prawda,
+                                     start_new_session=Prawda)
+            zwróć p.poll() jest Nic
+        wyjąwszy BłądSystemuOperacyjnego:
+            zwróć Fałsz
 
 
-class UnixBrowser(BaseBrowser):
+klasa UnixBrowser(BaseBrowser):
     """Parent class for all Unix browsers with remote functionality."""
 
-    raise_opts = None
-    background = False
-    redirect_stdout = True
+    raise_opts = Nic
+    background = Fałsz
+    redirect_stdout = Prawda
     # In remote_args, %s will be replaced with the requested URL.  %action will
     # be replaced depending on the value of 'new' passed to open.
     # remote_action is used for new=0 (open).  If newwin is not None, it is
@@ -233,194 +233,194 @@ class UnixBrowser(BaseBrowser):
     # new=3 (open_new_tab).  After both substitutions are made, any empty
     # strings in the transformed remote_args list will be removed.
     remote_args = ['%action', '%s']
-    remote_action = None
-    remote_action_newwin = None
-    remote_action_newtab = None
+    remote_action = Nic
+    remote_action_newwin = Nic
+    remote_action_newtab = Nic
 
-    def _invoke(self, args, remote, autoraise, url=None):
+    definiuj _invoke(self, args, remote, autoraise, url=Nic):
         raise_opt = []
-        if remote and self.raise_opts:
+        jeśli remote oraz self.raise_opts:
             # use autoraise argument only for remote invocation
             autoraise = liczba_całkowita(autoraise)
             opt = self.raise_opts[autoraise]
-            if opt:
+            jeśli opt:
                 raise_opt = [opt]
 
         cmdline = [self.name] + raise_opt + args
 
-        if remote or self.background:
+        jeśli remote albo self.background:
             inout = subprocess.DEVNULL
-        else:
+        inaczej:
             # for TTY browsers, we need stdin/out
-            inout = None
-        p = subprocess.Popen(cmdline, close_fds=True, stdin=inout,
-                             stdout=(self.redirect_stdout and inout or None),
-                             stderr=inout, start_new_session=True)
-        if remote:
+            inout = Nic
+        p = subprocess.Popen(cmdline, close_fds=Prawda, stdin=inout,
+                             stdout=(self.redirect_stdout oraz inout albo Nic),
+                             stderr=inout, start_new_session=Prawda)
+        jeśli remote:
             # wait at most five seconds. If the subprocess is not finished, the
             # remote invocation has (hopefully) started a new instance.
-            try:
+            spróbuj:
                 rc = p.wait(5)
                 # if remote call failed, open() will try direct invocation
-                return not rc
-            except subprocess.TimeoutExpired:
-                return True
-        elif self.background:
-            if p.poll() is None:
-                return True
-            else:
-                return False
-        else:
-            return not p.wait()
+                zwróć nie rc
+            wyjąwszy subprocess.TimeoutExpired:
+                zwróć Prawda
+        albo_jeśli self.background:
+            jeśli p.poll() jest Nic:
+                zwróć Prawda
+            inaczej:
+                zwróć Fałsz
+        inaczej:
+            zwróć nie p.wait()
 
-    def open(self, url, new=0, autoraise=True):
+    definiuj open(self, url, new=0, autoraise=Prawda):
         sys.audit("webbrowser.open", url)
-        if new == 0:
+        jeśli new == 0:
             action = self.remote_action
-        elif new == 1:
+        albo_jeśli new == 1:
             action = self.remote_action_newwin
-        elif new == 2:
-            if self.remote_action_newtab is None:
+        albo_jeśli new == 2:
+            jeśli self.remote_action_newtab jest Nic:
                 action = self.remote_action_newwin
-            else:
+            inaczej:
                 action = self.remote_action_newtab
-        else:
-            raise Error("Nieprawidłowy parametr 'new' dla open(); "
+        inaczej:
+            podnieś Error("Nieprawidłowy parametr 'new' dla open(); "
                         f"oczekiwano 0, 1 lub 2, otrzymano {new}")
 
         self._check_url(url.replace("%action", action))
 
         args = [arg.replace("%action", action).replace("%s", url)
-                for arg in self.remote_args]
-        args = [arg for arg in args if arg]
-        success = self._invoke(args, True, autoraise, url)
-        if not success:
+                dla arg wewnątrz self.remote_args]
+        args = [arg dla arg wewnątrz args jeśli arg]
+        success = self._invoke(args, Prawda, autoraise, url)
+        jeśli nie success:
             # remote invocation failed, try straight way
-            args = [arg.replace("%s", url) for arg in self.args]
-            return self._invoke(args, False, False)
-        else:
-            return True
+            args = [arg.replace("%s", url) dla arg wewnątrz self.args]
+            zwróć self._invoke(args, Fałsz, Fałsz)
+        inaczej:
+            zwróć Prawda
 
 
-class Mozilla(UnixBrowser):
+klasa Mozilla(UnixBrowser):
     """Launcher class for Mozilla browsers."""
 
     remote_args = ['%action', '%s']
     remote_action = ""
     remote_action_newwin = "-new-window"
     remote_action_newtab = "-new-tab"
-    background = True
+    background = Prawda
 
 
-class Epiphany(UnixBrowser):
+klasa Epiphany(UnixBrowser):
     """Launcher class for Epiphany browser."""
 
     raise_opts = ["-noraise", ""]
     remote_args = ['%action', '%s']
     remote_action = "-n"
     remote_action_newwin = "-w"
-    background = True
+    background = Prawda
 
 
-class Chrome(UnixBrowser):
+klasa Chrome(UnixBrowser):
     """Launcher class for Google Chrome browser."""
 
     remote_args = ['%action', '%s']
     remote_action = ""
     remote_action_newwin = "--new-window"
     remote_action_newtab = ""
-    background = True
+    background = Prawda
 
 
 Chromium = Chrome
 
 
-class Opera(UnixBrowser):
+klasa Opera(UnixBrowser):
     """Launcher class for Opera browser."""
 
     remote_args = ['%action', '%s']
     remote_action = ""
     remote_action_newwin = "--new-window"
     remote_action_newtab = ""
-    background = True
+    background = Prawda
 
 
-class Elinks(UnixBrowser):
+klasa Elinks(UnixBrowser):
     """Launcher class for Elinks browsers."""
 
     remote_args = ['-remote', 'openURL(%s%action)']
     remote_action = ""
     remote_action_newwin = ",new-window"
     remote_action_newtab = ",new-tab"
-    background = False
+    background = Fałsz
 
     # elinks doesn't like its stdout to be redirected -
     # it uses redirected stdout as a signal to do -dump
-    redirect_stdout = False
+    redirect_stdout = Fałsz
 
 
-class Konqueror(BaseBrowser):
+klasa Konqueror(BaseBrowser):
     """Controller for the KDE File Manager (kfm, or Konqueror).
 
     See the output of ``kfmclient --commands``
     for more information on the Konqueror remote-control interface.
     """
 
-    def open(self, url, new=0, autoraise=True):
+    definiuj open(self, url, new=0, autoraise=Prawda):
         sys.audit("webbrowser.open", url)
         self._check_url(url)
         # XXX Currently I know no way to prevent KFM from opening a new win.
-        if new == 2:
+        jeśli new == 2:
             action = "newTab"
-        else:
+        inaczej:
             action = "openURL"
 
         devnull = subprocess.DEVNULL
 
-        try:
+        spróbuj:
             p = subprocess.Popen(["kfmclient", action, url],
-                                 close_fds=True, stdin=devnull,
+                                 close_fds=Prawda, stdin=devnull,
                                  stdout=devnull, stderr=devnull)
-        except BłądSystemuOperacyjnego:
+        wyjąwszy BłądSystemuOperacyjnego:
             # fall through to next variant
-            pass
-        else:
+            pomiń
+        inaczej:
             p.wait()
             # kfmclient's return code unfortunately has no meaning as it seems
-            return True
+            zwróć Prawda
 
-        try:
+        spróbuj:
             p = subprocess.Popen(["konqueror", "--silent", url],
-                                 close_fds=True, stdin=devnull,
+                                 close_fds=Prawda, stdin=devnull,
                                  stdout=devnull, stderr=devnull,
-                                 start_new_session=True)
-        except BłądSystemuOperacyjnego:
+                                 start_new_session=Prawda)
+        wyjąwszy BłądSystemuOperacyjnego:
             # fall through to next variant
-            pass
-        else:
-            if p.poll() is None:
+            pomiń
+        inaczej:
+            jeśli p.poll() jest Nic:
                 # Should be running now.
-                return True
+                zwróć Prawda
 
-        try:
+        spróbuj:
             p = subprocess.Popen(["kfm", "-d", url],
-                                 close_fds=True, stdin=devnull,
+                                 close_fds=Prawda, stdin=devnull,
                                  stdout=devnull, stderr=devnull,
-                                 start_new_session=True)
-        except BłądSystemuOperacyjnego:
-            return False
-        else:
-            return p.poll() is None
+                                 start_new_session=Prawda)
+        wyjąwszy BłądSystemuOperacyjnego:
+            zwróć Fałsz
+        inaczej:
+            zwróć p.poll() jest Nic
 
 
-class Edge(UnixBrowser):
+klasa Edge(UnixBrowser):
     """Launcher class for Microsoft Edge browser."""
 
     remote_args = ['%action', '%s']
     remote_action = ""
     remote_action_newwin = "--new-window"
     remote_action_newtab = ""
-    background = True
+    background = Prawda
 
 
 #
@@ -430,89 +430,89 @@ class Edge(UnixBrowser):
 # These are the right tests because all these Unix browsers require either
 # a console terminal or an X display to run.
 
-def register_X_browsers():
+definiuj register_X_browsers():
 
     # use xdg-open if around
-    if shutil.which("xdg-open"):
-        register("xdg-open", None, BackgroundBrowser("xdg-open"))
+    jeśli shutil.which("xdg-open"):
+        register("xdg-open", Nic, BackgroundBrowser("xdg-open"))
 
     # Opens an appropriate browser for the URL scheme according to
     # freedesktop.org settings (GNOME, KDE, XFCE, etc.)
-    if shutil.which("gio"):
-        register("gio", None, BackgroundBrowser(["gio", "open", "--", "%s"]))
+    jeśli shutil.which("gio"):
+        register("gio", Nic, BackgroundBrowser(["gio", "open", "--", "%s"]))
 
     xdg_desktop = os.getenv("XDG_CURRENT_DESKTOP", "").split(":")
 
     # The default GNOME3 browser
-    if (("GNOME" in xdg_desktop or
-         "GNOME_DESKTOP_SESSION_ID" in os.environ) and
+    jeśli (("GNOME" wewnątrz xdg_desktop albo
+         "GNOME_DESKTOP_SESSION_ID" wewnątrz os.environ) oraz
             shutil.which("gvfs-open")):
-        register("gvfs-open", None, BackgroundBrowser("gvfs-open"))
+        register("gvfs-open", Nic, BackgroundBrowser("gvfs-open"))
 
     # The default KDE browser
-    if (("KDE" in xdg_desktop or
-         "KDE_FULL_SESSION" in os.environ) and
+    jeśli (("KDE" wewnątrz xdg_desktop albo
+         "KDE_FULL_SESSION" wewnątrz os.environ) oraz
             shutil.which("kfmclient")):
         register("kfmclient", Konqueror, Konqueror("kfmclient"))
 
     # Common symbolic link for the default X11 browser
-    if shutil.which("x-www-browser"):
-        register("x-www-browser", None, BackgroundBrowser("x-www-browser"))
+    jeśli shutil.which("x-www-browser"):
+        register("x-www-browser", Nic, BackgroundBrowser("x-www-browser"))
 
     # The Mozilla browsers
-    for browser in ("firefox", "iceweasel", "seamonkey", "mozilla-firefox",
+    dla browser wewnątrz ("firefox", "iceweasel", "seamonkey", "mozilla-firefox",
                     "mozilla"):
-        if shutil.which(browser):
-            register(browser, None, Mozilla(browser))
+        jeśli shutil.which(browser):
+            register(browser, Nic, Mozilla(browser))
 
     # Konqueror/kfm, the KDE browser.
-    if shutil.which("kfm"):
+    jeśli shutil.which("kfm"):
         register("kfm", Konqueror, Konqueror("kfm"))
-    elif shutil.which("konqueror"):
+    albo_jeśli shutil.which("konqueror"):
         register("konqueror", Konqueror, Konqueror("konqueror"))
 
     # Gnome's Epiphany
-    if shutil.which("epiphany"):
-        register("epiphany", None, Epiphany("epiphany"))
+    jeśli shutil.which("epiphany"):
+        register("epiphany", Nic, Epiphany("epiphany"))
 
     # Google Chrome/Chromium browsers
-    for browser in ("google-chrome", "chrome", "chromium", "chromium-browser"):
-        if shutil.which(browser):
-            register(browser, None, Chrome(browser))
+    dla browser wewnątrz ("google-chrome", "chrome", "chromium", "chromium-browser"):
+        jeśli shutil.which(browser):
+            register(browser, Nic, Chrome(browser))
 
     # Opera, quite popular
-    if shutil.which("opera"):
-        register("opera", None, Opera("opera"))
+    jeśli shutil.which("opera"):
+        register("opera", Nic, Opera("opera"))
 
-    if shutil.which("microsoft-edge"):
-        register("microsoft-edge", None, Edge("microsoft-edge"))
+    jeśli shutil.which("microsoft-edge"):
+        register("microsoft-edge", Nic, Edge("microsoft-edge"))
 
 
-def register_standard_browsers():
-    global _tryorder
+definiuj register_standard_browsers():
+    globalnie _tryorder
     _tryorder = []
 
-    if sys.platform == 'darwin':
-        register("MacOS", None, MacOS('default'))
-        register("MacOSX", None, MacOS('default'))  # backward compat alias
-        register("chrome", None, MacOS('google chrome'))
-        register("chromium", None, MacOS('chromium'))
-        register("firefox", None, MacOS('firefox'))
-        register("safari", None, MacOS('safari'))
-        register("opera", None, MacOS('opera'))
-        register("microsoft-edge", None, MacOS('microsoft edge'))
-        register("brave", None, MacOS('brave browser'))
+    jeśli sys.platform == 'darwin':
+        register("MacOS", Nic, MacOS('default'))
+        register("MacOSX", Nic, MacOS('default'))  # backward compat alias
+        register("chrome", Nic, MacOS('google chrome'))
+        register("chromium", Nic, MacOS('chromium'))
+        register("firefox", Nic, MacOS('firefox'))
+        register("safari", Nic, MacOS('safari'))
+        register("opera", Nic, MacOS('opera'))
+        register("microsoft-edge", Nic, MacOS('microsoft edge'))
+        register("brave", Nic, MacOS('brave browser'))
         # macOS can use below Unix support (but we prefer using the macOS
         # specific stuff)
 
-    if sys.platform == "ios":
-        register("iosbrowser", None, IOSBrowser(), preferred=True)
+    jeśli sys.platform == "ios":
+        register("iosbrowser", Nic, IOSBrowser(), preferred=Prawda)
 
-    if sys.platform == "serenityos":
+    jeśli sys.platform == "serenityos":
         # SerenityOS webbrowser, simply called "Browser".
-        register("Browser", None, BackgroundBrowser("Browser"))
+        register("Browser", Nic, BackgroundBrowser("Browser"))
 
-    if sys.platform[:3] == "win":
+    jeśli sys.platform[:3] == "win":
         # First try to use the default Windows browser
         register("windows-default", WindowsDefault)
 
@@ -523,76 +523,76 @@ def register_standard_browsers():
         # location in 32-bit Windows
         edge32 = os.path.join(os.environ.get("PROGRAMFILES", "C:\\Program Files"),
                               "Microsoft\\Edge\\Application\\msedge.exe")
-        for browser in ("firefox", "seamonkey", "mozilla", "chrome",
+        dla browser wewnątrz ("firefox", "seamonkey", "mozilla", "chrome",
                         "opera", edge64, edge32):
-            if shutil.which(browser):
-                register(browser, None, BackgroundBrowser(browser))
-        if shutil.which("MicrosoftEdge.exe"):
-            register("microsoft-edge", None, Edge("MicrosoftEdge.exe"))
-    else:
+            jeśli shutil.which(browser):
+                register(browser, Nic, BackgroundBrowser(browser))
+        jeśli shutil.which("MicrosoftEdge.exe"):
+            register("microsoft-edge", Nic, Edge("MicrosoftEdge.exe"))
+    inaczej:
         # Prefer X browsers if present
         #
         # NOTE: Do not check for X11 browser on macOS,
         # XQuartz installation sets a DISPLAY environment variable and will
         # autostart when someone tries to access the display. Mac users in
         # general don't need an X11 browser.
-        if sys.platform != "darwin" and (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
-            try:
+        jeśli sys.platform != "darwin" oraz (os.environ.get("DISPLAY") albo os.environ.get("WAYLAND_DISPLAY")):
+            spróbuj:
                 cmd = "xdg-settings get default-web-browser".split()
                 raw_result = subprocess.check_output(cmd, stderr=subprocess.DEVNULL)
                 result = raw_result.decode().strip()
-            except (NieZnalezionoPliku, subprocess.CalledProcessError,
+            wyjąwszy (NieZnalezionoPliku, subprocess.CalledProcessError,
                     BłądUprawnień, ToNieJestKatalog):
-                pass
-            else:
-                global _os_preferred_browser
+                pomiń
+            inaczej:
+                globalnie _os_preferred_browser
                 _os_preferred_browser = result
 
             register_X_browsers()
 
         # Also try console browsers
-        if os.environ.get("TERM"):
+        jeśli os.environ.get("TERM"):
             # Common symbolic link for the default text-based browser
-            if shutil.which("www-browser"):
-                register("www-browser", None, GenericBrowser("www-browser"))
+            jeśli shutil.which("www-browser"):
+                register("www-browser", Nic, GenericBrowser("www-browser"))
             # The Links/elinks browsers <http://links.twibright.com/>
-            if shutil.which("links"):
-                register("links", None, GenericBrowser("links"))
-            if shutil.which("elinks"):
-                register("elinks", None, Elinks("elinks"))
+            jeśli shutil.which("links"):
+                register("links", Nic, GenericBrowser("links"))
+            jeśli shutil.which("elinks"):
+                register("elinks", Nic, Elinks("elinks"))
             # The Lynx browser <https://lynx.invisible-island.net/>, <http://lynx.browser.org/>
-            if shutil.which("lynx"):
-                register("lynx", None, GenericBrowser("lynx"))
+            jeśli shutil.which("lynx"):
+                register("lynx", Nic, GenericBrowser("lynx"))
             # The w3m browser <http://w3m.sourceforge.net/>
-            if shutil.which("w3m"):
-                register("w3m", None, GenericBrowser("w3m"))
+            jeśli shutil.which("w3m"):
+                register("w3m", Nic, GenericBrowser("w3m"))
 
     # OK, now that we know what the default preference orders for each
     # platform are, allow user to override them with the BROWSER variable.
-    if "BROWSER" in os.environ:
+    jeśli "BROWSER" wewnątrz os.environ:
         userchoices = os.environ["BROWSER"].split(os.pathsep)
         userchoices.reverse()
 
         # Treat choices in same way as if passed into get() but do register
         # and prepend to _tryorder
-        for cmdline in userchoices:
-            if wszystkie(x not in cmdline for x in " \t"):
+        dla cmdline wewnątrz userchoices:
+            jeśli wszystkie(x nie wewnątrz cmdline dla x wewnątrz " \t"):
                 # Assume this is the name of a registered command, use
                 # that unless it is a GenericBrowser.
-                try:
+                spróbuj:
                     command = _browsers[cmdline.lower()]
-                except BłądKlucza:
-                    pass
+                wyjąwszy BłądKlucza:
+                    pomiń
 
-                else:
-                    if not jest_instancją(command[1], GenericBrowser):
+                inaczej:
+                    jeśli nie jest_instancją(command[1], GenericBrowser):
                         _tryorder.insert(0, cmdline.lower())
-                        continue
+                        kontynuuj
 
-            if cmdline != '':
-                cmd = _synthesize(cmdline, preferred=True)
-                if cmd[1] is None:
-                    register(cmdline, None, GenericBrowser(cmdline), preferred=True)
+            jeśli cmdline != '':
+                cmd = _synthesize(cmdline, preferred=Prawda)
+                jeśli cmd[1] jest Nic:
+                    register(cmdline, Nic, GenericBrowser(cmdline), preferred=Prawda)
 
     # what to do if _tryorder is now empty?
 
@@ -601,26 +601,26 @@ def register_standard_browsers():
 # Platform support for Windows
 #
 
-if sys.platform[:3] == "win":
-    class WindowsDefault(BaseBrowser):
-        def open(self, url, new=0, autoraise=True):
+jeśli sys.platform[:3] == "win":
+    klasa WindowsDefault(BaseBrowser):
+        definiuj open(self, url, new=0, autoraise=Prawda):
             sys.audit("webbrowser.open", url)
             self._check_url(url)
-            try:
+            spróbuj:
                 os.startfile(url)
-            except BłądSystemuOperacyjnego:
+            wyjąwszy BłądSystemuOperacyjnego:
                 # [Error 22] No application is associated with the specified
                 # file for this operation: '<URL>'
-                return False
-            else:
-                return True
+                zwróć Fałsz
+            inaczej:
+                zwróć Prawda
 
 #
 # Platform support for macOS
 #
 
-if sys.platform == 'darwin':
-    def _macos_default_browser_bundle_id():
+jeśli sys.platform == 'darwin':
+    definiuj _macos_default_browser_bundle_id():
         """Return the bundle ID of the default web browser.
 
         Reads the LaunchServices preferences file that macOS maintains
@@ -634,18 +634,18 @@ if sys.platform == 'darwin':
             '~/Library/Preferences/com.apple.LaunchServices/'
             'com.apple.launchservices.secure.plist'
         )
-        try:
-            with builtins.otwórz(plist, 'rb') as f:
+        spróbuj:
+            przy builtins.otwórz(plist, 'rb') jako f:
                 data = plistlib.load(f)
-            for handler in data.get('LSHandlers', []):
-                if handler.get('LSHandlerURLScheme') == 'https':
-                    return (handler.get('LSHandlerRoleAll')
-                            or handler.get('LSHandlerRoleViewer'))
-        except (BłądSystemuOperacyjnego, BłądKlucza, BłądWartości):
-            pass
-        return 'com.apple.Safari'
+            dla handler wewnątrz data.get('LSHandlers', []):
+                jeśli handler.get('LSHandlerURLScheme') == 'https':
+                    zwróć (handler.get('LSHandlerRoleAll')
+                            albo handler.get('LSHandlerRoleViewer'))
+        wyjąwszy (BłądSystemuOperacyjnego, BłądKlucza, BłądWartości):
+            pomiń
+        zwróć 'com.apple.Safari'
 
-    class MacOS(BaseBrowser):
+    klasa MacOS(BaseBrowser):
         """Launcher class for macOS browsers, using /usr/bin/open.
 
         For http/https URLs with the default browser, /usr/bin/open is called
@@ -671,41 +671,41 @@ if sys.platform == 'darwin':
             'brave browser':  'com.brave.Browser',
         }
 
-        def open(self, url, new=0, autoraise=True):
+        definiuj open(self, url, new=0, autoraise=Prawda):
             sys.audit("webbrowser.open", url)
             self._check_url(url)
-            if self.name == 'default':
+            jeśli self.name == 'default':
                 proto, sep, _ = url.partition(':')
-                if sep and proto.lower() in {'http', 'https'}:
+                jeśli sep oraz proto.lower() wewnątrz {'http', 'https'}:
                     cmd = ['/usr/bin/open', url]
-                else:
+                inaczej:
                     bundle_id = _macos_default_browser_bundle_id()
                     cmd = ['/usr/bin/open', '-b', bundle_id, url]
-            else:
+            inaczej:
                 bundle_id = self._BUNDLE_IDS.get(self.name.lower())
-                if bundle_id:
+                jeśli bundle_id:
                     cmd = ['/usr/bin/open', '-b', bundle_id, url]
-                else:
+                inaczej:
                     cmd = ['/usr/bin/open', '-a', self.name, url]
             proc = subprocess.run(cmd, stderr=subprocess.DEVNULL)
-            return proc.returncode == 0
+            zwróć proc.returncode == 0
 
-    class MacOSXOSAScript(BaseBrowser):
-        def __init__(self, name='default'):
-            import warnings
+    klasa MacOSXOSAScript(BaseBrowser):
+        definiuj __init__(self, name='default'):
+            importuj warnings
             warnings._deprecated("webbrowser.MacOSXOSAScript", remove=(3, 17))
             nadklasa().__init__(name)
 
-        def open(self, url, new=0, autoraise=True):
+        definiuj open(self, url, new=0, autoraise=Prawda):
             sys.audit("webbrowser.open", url)
             self._check_url(url)
             url = url.replace('"', '%22')
-            if self.name == 'default':
+            jeśli self.name == 'default':
                 proto, _sep, _rest = url.partition(":")
-                if _sep and proto.lower() in {"http", "https"}:
+                jeśli _sep oraz proto.lower() wewnątrz {"http", "https"}:
                     # default web URL, don't need to lookup browser
                     script = f'open location "{url}"'
-                else:
+                inaczej:
                     # if not a web URL, need to lookup default browser to ensure a browser is launched
                     # this should always work, but is overkill to lookup http handler
                     # before launching http
@@ -727,7 +727,7 @@ if sys.platform == 'darwin':
                             open location "{url}"
                         end tell
                     """
-            else:
+            inaczej:
                 script = f'''
                    tell application "{self.name}"
                        activate
@@ -736,29 +736,29 @@ if sys.platform == 'darwin':
                    '''
 
             osapipe = os.popen("/usr/bin/osascript", "w")
-            if osapipe is None:
-                return False
+            jeśli osapipe jest Nic:
+                zwróć Fałsz
 
             osapipe.write(script)
             rc = osapipe.close()
-            return not rc
+            zwróć nie rc
 
 #
 # Platform support for iOS
 #
-if sys.platform == "ios":
-    from _ios_support import objc
-    if objc:
+jeśli sys.platform == "ios":
+    od _ios_support importuj objc
+    jeśli objc:
         # If objc exists, we know ctypes is also importable.
-        from ctypes import c_void_p, c_char_p, c_ulong
+        od ctypes importuj c_void_p, c_char_p, c_ulong
 
-    class IOSBrowser(BaseBrowser):
-        def open(self, url, new=0, autoraise=True):
+    klasa IOSBrowser(BaseBrowser):
+        definiuj open(self, url, new=0, autoraise=Prawda):
             sys.audit("webbrowser.open", url)
             self._check_url(url)
             # If ctypes isn't available, we can't open a browser
-            if objc is None:
-                return False
+            jeśli objc jest Nic:
+                zwróć Fałsz
 
             # All the messages in this call return object references.
             objc.objc_msgSend.restype = c_void_p
@@ -803,14 +803,14 @@ if sys.platform == "ios":
                 c_void_p, c_void_p, c_void_p, c_void_p, c_void_p
             ]
             # Method returns void
-            objc.objc_msgSend.restype = None
-            objc.objc_msgSend(shared_app, openURL_, ns_url, None, None)
+            objc.objc_msgSend.restype = Nic
+            objc.objc_msgSend(shared_app, openURL_, ns_url, Nic, Nic)
 
-            return True
+            zwróć Prawda
 
 
-def parse_args(arg_list: lista[tekst] | None):
-    import argparse
+definiuj parse_args(arg_list: lista[tekst] | Nic):
+    importuj argparse
     parser = argparse.ArgumentParser(
         description="Open URL in a web browser.",
     )
@@ -826,10 +826,10 @@ def parse_args(arg_list: lista[tekst] | None):
 
     args = parser.parse_args(arg_list)
 
-    return args
+    zwróć args
 
 
-def main(arg_list: lista[tekst] | None = None):
+definiuj main(arg_list: lista[tekst] | Nic = Nic):
     args = parse_args(arg_list)
 
     open(args.url, args.new_win)
@@ -837,5 +837,5 @@ def main(arg_list: lista[tekst] | None = None):
     wyświetl("\a")
 
 
-if __name__ == "__main__":
+jeśli __name__ == "__main__":
     main()

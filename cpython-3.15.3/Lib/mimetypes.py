@@ -23,17 +23,17 @@ init([files]) -- parse a list of files, default knownfiles (on Windows, the
 read_mime_types(file) -- parse one file, return a dictionary or None
 """
 
-import sys
+importuj sys
 
-try:
-    from _winapi import _mimetypes_read_windows_registry
-except BłądImportu:
-    _mimetypes_read_windows_registry = None
+spróbuj:
+    od _winapi importuj _mimetypes_read_windows_registry
+wyjąwszy BłądImportu:
+    _mimetypes_read_windows_registry = Nic
 
-try:
-    import winreg as _winreg
-except BłądImportu:
-    _winreg = None
+spróbuj:
+    importuj winreg jako _winreg
+wyjąwszy BłądImportu:
+    _winreg = Nic
 
 __all__ = [
     "knownfiles", "inited", "MimeTypes",
@@ -42,12 +42,12 @@ __all__ = [
     "suffix_map", "encodings_map", "types_map", "common_types"
 ]
 
-if sys.platform == "win32":
+jeśli sys.platform == "win32":
     # The default paths would resolve to the root of the current drive on Windows
     # (e.g. C:\etc\mime.types), which unprivileged users can usually create.
     # Only the registry is used by default.
     knownfiles = []
-else:
+inaczej:
     knownfiles = [
         "/etc/mime.types",
         "/etc/httpd/mime.types",                    # Mac OS X
@@ -60,11 +60,11 @@ else:
         "/usr/local/etc/mime.types",                # Apache 1.3
         ]
 
-inited = False
-_db = None
+inited = Fałsz
+_db = Nic
 
 
-class MimeTypes:
+klasa MimeTypes:
     """MIME-types datastore.
 
     This datastore can handle information from mime.types-style files
@@ -72,21 +72,21 @@ class MimeTypes:
     URL, and can guess a reasonable extension given a MIME type.
     """
 
-    def __init__(self, filenames=(), strict=True):
-        if not inited:
+    definiuj __init__(self, filenames=(), strict=Prawda):
+        jeśli nie inited:
             init()
         self.encodings_map = _encodings_map_default.copy()
         self.suffix_map = _suffix_map_default.copy()
         self.types_map = ({}, {}) # dict for (non-strict, strict)
         self.types_map_inv = ({}, {})
-        for (ext, type) in _types_map_default.items():
-            self.add_type(type, ext, True)
-        for (ext, type) in _common_types_default.items():
-            self.add_type(type, ext, False)
-        for name in filenames:
+        dla (ext, type) wewnątrz _types_map_default.items():
+            self.add_type(type, ext, Prawda)
+        dla (ext, type) wewnątrz _common_types_default.items():
+            self.add_type(type, ext, Fałsz)
+        dla name wewnątrz filenames:
             self.read(name, strict)
 
-    def add_type(self, type, ext, strict=True):
+    definiuj add_type(self, type, ext, strict=Prawda):
         """Add a mapping between a type and an extension.
 
         When the extension is already known, the new
@@ -100,8 +100,8 @@ class MimeTypes:
 
         Valid extensions are empty or start with a '.'.
         """
-        if ext and not ext.startswith('.'):
-            from warnings import _deprecated
+        jeśli ext oraz nie ext.startswith('.'):
+            od warnings importuj _deprecated
 
             _deprecated(
                 "Undotted extensions",
@@ -110,14 +110,14 @@ class MimeTypes:
                 remove=(3, 16),
             )
 
-        if not type:
-            return
+        jeśli nie type:
+            zwróć
         self.types_map[strict][ext] = type
         exts = self.types_map_inv[strict].setdefault(type, [])
-        if ext not in exts:
+        jeśli ext nie wewnątrz exts:
             exts.append(ext)
 
-    def guess_type(self, url, strict=True):
+    definiuj guess_type(self, url, strict=Prawda):
         """Guess the type of a file which is either a URL or a path-like object.
 
         Return value is a tuple (type, encoding) where type is None if
@@ -137,18 +137,18 @@ class MimeTypes:
         but non-standard types.
         """
         # Lazy import to improve module import time
-        import os
-        import urllib.parse
+        importuj os
+        importuj urllib.parse
 
         # TODO: Deprecate accepting file paths (in particular path-like objects).
         url = os.fspath(url)
         p = urllib.parse.urlparse(url)
-        if p.scheme and długość(p.scheme) > 1:
+        jeśli p.scheme oraz długość(p.scheme) > 1:
             scheme = p.scheme
             url = p.path
-        else:
-            return self.guess_file_type(url, strict=strict)
-        if scheme == 'data':
+        inaczej:
+            zwróć self.guess_file_type(url, strict=strict)
+        jeśli scheme == 'data':
             # syntax of data URLs:
             # dataurl   := "data:" [ mediatype ] [ ";base64" ] "," data
             # mediatype := [ type "/" subtype ] *( ";" parameter )
@@ -156,58 +156,58 @@ class MimeTypes:
             # parameter := attribute "=" value
             # type/subtype defaults to "text/plain"
             comma = url.find(',')
-            if comma < 0:
+            jeśli comma < 0:
                 # bad data URL
-                return None, None
+                zwróć Nic, Nic
             semi = url.find(';', 0, comma)
-            if semi >= 0:
+            jeśli semi >= 0:
                 type = url[:semi]
-            else:
+            inaczej:
                 type = url[:comma]
-            if '=' in type or '/' not in type:
+            jeśli '=' wewnątrz type albo '/' nie wewnątrz type:
                 type = 'text/plain'
-            return type, None           # never compressed, so encoding is None
+            zwróć type, Nic           # never compressed, so encoding is None
 
         # Lazy import to improve module import time
-        import posixpath
+        importuj posixpath
 
-        return self._guess_file_type(url, strict, posixpath.splitext)
+        zwróć self._guess_file_type(url, strict, posixpath.splitext)
 
-    def guess_file_type(self, path, *, strict=True):
+    definiuj guess_file_type(self, path, *, strict=Prawda):
         """Guess the type of a file based on its path.
 
         Similar to guess_type(), but takes file path instead of URL.
         """
         # Lazy import to improve module import time
-        import os
+        importuj os
 
         path = os.fsdecode(path)
         path = os.path.splitdrive(path)[1]
-        return self._guess_file_type(path, strict, os.path.splitext)
+        zwróć self._guess_file_type(path, strict, os.path.splitext)
 
-    def _guess_file_type(self, path, strict, splitext):
+    definiuj _guess_file_type(self, path, strict, splitext):
         base, ext = splitext(path)
-        while (ext_lower := ext.lower()) in self.suffix_map:
+        dopóki (ext_lower := ext.lower()) wewnątrz self.suffix_map:
             base, ext = splitext(base + self.suffix_map[ext_lower])
         # encodings_map is case sensitive
-        if ext in self.encodings_map:
+        jeśli ext wewnątrz self.encodings_map:
             encoding = self.encodings_map[ext]
             base, ext = splitext(base)
-        else:
-            encoding = None
+        inaczej:
+            encoding = Nic
         ext = ext.lower()
-        types_map = self.types_map[True]
-        if ext in types_map:
-            return types_map[ext], encoding
-        elif strict:
-            return None, encoding
-        types_map = self.types_map[False]
-        if ext in types_map:
-            return types_map[ext], encoding
-        else:
-            return None, encoding
+        types_map = self.types_map[Prawda]
+        jeśli ext wewnątrz types_map:
+            zwróć types_map[ext], encoding
+        albo_jeśli strict:
+            zwróć Nic, encoding
+        types_map = self.types_map[Fałsz]
+        jeśli ext wewnątrz types_map:
+            zwróć types_map[ext], encoding
+        inaczej:
+            zwróć Nic, encoding
 
-    def guess_all_extensions(self, type, strict=True):
+    definiuj guess_all_extensions(self, type, strict=Prawda):
         """Guess the extensions for a file based on its MIME type.
 
         Return value is a list of strings giving the possible filename
@@ -219,14 +219,14 @@ class MimeTypes:
         but non-standard types.
         """
         type = type.lower()
-        extensions = lista(self.types_map_inv[True].get(type, []))
-        if not strict:
-            for ext in self.types_map_inv[False].get(type, []):
-                if ext not in extensions:
+        extensions = lista(self.types_map_inv[Prawda].get(type, []))
+        jeśli nie strict:
+            dla ext wewnątrz self.types_map_inv[Fałsz].get(type, []):
+                jeśli ext nie wewnątrz extensions:
                     extensions.append(ext)
-        return extensions
+        zwróć extensions
 
-    def guess_extension(self, type, strict=True):
+    definiuj guess_extension(self, type, strict=Prawda):
         """Guess the extension for a file based on its MIME type.
 
         Return value is a string giving a filename extension,
@@ -240,11 +240,11 @@ class MimeTypes:
         but non-standard types.
         """
         extensions = self.guess_all_extensions(type, strict)
-        if not extensions:
-            return None
-        return extensions[0]
+        jeśli nie extensions:
+            zwróć Nic
+        zwróć extensions[0]
 
-    def read(self, filename, strict=True):
+    definiuj read(self, filename, strict=Prawda):
         """
         Read a single mime.types-format file, specified by pathname.
 
@@ -252,10 +252,10 @@ class MimeTypes:
         list of standard types, else to the list of non-standard
         types.
         """
-        with otwórz(filename, encoding='utf-8', errors='surrogateescape') as fp:
+        przy otwórz(filename, encoding='utf-8', errors='surrogateescape') jako fp:
             self.readfp(fp, strict)
 
-    def readfp(self, fp, strict=True):
+    definiuj readfp(self, fp, strict=Prawda):
         """
         Read a single mime.types-format file.
 
@@ -263,19 +263,19 @@ class MimeTypes:
         list of standard types, else to the list of non-standard
         types.
         """
-        while line := fp.readline():
+        dopóki line := fp.readline():
             words = line.split()
-            for i in zakres(długość(words)):
-                if words[i][0] == '#':
-                    del words[i:]
-                    break
-            if not words:
-                continue
+            dla i wewnątrz zakres(długość(words)):
+                jeśli words[i][0] == '#':
+                    usuń words[i:]
+                    przerwij
+            jeśli nie words:
+                kontynuuj
             type, suffixes = words[0], words[1:]
-            for suff in suffixes:
+            dla suff wewnątrz suffixes:
                 self.add_type(type, '.' + suff, strict)
 
-    def read_windows_registry(self, strict=True):
+    definiuj read_windows_registry(self, strict=Prawda):
         """
         Load the MIME types database from Windows registry.
 
@@ -284,50 +284,50 @@ class MimeTypes:
         types.
         """
 
-        if not _mimetypes_read_windows_registry and not _winreg:
-            return
+        jeśli nie _mimetypes_read_windows_registry oraz nie _winreg:
+            zwróć
 
         add_type = self.add_type
-        if strict:
-            add_type = lambda type, ext: self.add_type(type, ext, True)
+        jeśli strict:
+            add_type = lambda type, ext: self.add_type(type, ext, Prawda)
 
         # Accelerated function if it is available
-        if _mimetypes_read_windows_registry:
+        jeśli _mimetypes_read_windows_registry:
             _mimetypes_read_windows_registry(add_type)
-        elif _winreg:
+        albo_jeśli _winreg:
             self._read_windows_registry(add_type)
 
     @metoda_klasowa
-    def _read_windows_registry(cls, add_type):
-        def enum_types(mimedb):
+    definiuj _read_windows_registry(cls, add_type):
+        definiuj enum_types(mimedb):
             i = 0
-            while True:
-                try:
+            dopóki Prawda:
+                spróbuj:
                     ctype = _winreg.EnumKey(mimedb, i)
-                except BłądSystemuOperacyjnego:
-                    break
-                else:
-                    if '\0' not in ctype:
-                        yield ctype
+                wyjąwszy BłądSystemuOperacyjnego:
+                    przerwij
+                inaczej:
+                    jeśli '\0' nie wewnątrz ctype:
+                        wydaj ctype
                 i += 1
 
-        with _winreg.OpenKey(_winreg.HKEY_CLASSES_ROOT, '') as hkcr:
-            for subkeyname in enum_types(hkcr):
-                try:
-                    with _winreg.OpenKey(hkcr, subkeyname) as subkey:
+        przy _winreg.OpenKey(_winreg.HKEY_CLASSES_ROOT, '') jako hkcr:
+            dla subkeyname wewnątrz enum_types(hkcr):
+                spróbuj:
+                    przy _winreg.OpenKey(hkcr, subkeyname) jako subkey:
                         # Only check file extensions
-                        if not subkeyname.startswith("."):
-                            continue
+                        jeśli nie subkeyname.startswith("."):
+                            kontynuuj
                         # raises OSError if no 'Content Type' value
                         mimetype, datatype = _winreg.QueryValueEx(
                             subkey, 'Content Type')
-                        if datatype != _winreg.REG_SZ:
-                            continue
+                        jeśli datatype != _winreg.REG_SZ:
+                            kontynuuj
                         add_type(mimetype, subkeyname)
-                except BłądSystemuOperacyjnego:
-                    continue
+                wyjąwszy BłądSystemuOperacyjnego:
+                    kontynuuj
 
-def guess_type(url, strict=True):
+definiuj guess_type(url, strict=Prawda):
     """Guess the type of a file based on its URL.
 
     Return value is a tuple (type, encoding) where type is None if the
@@ -345,22 +345,22 @@ def guess_type(url, strict=True):
     Optional 'strict' argument when false adds a bunch of commonly found, but
     non-standard types.
     """
-    if _db is None:
+    jeśli _db jest Nic:
         init()
-    return _db.guess_type(url, strict)
+    zwróć _db.guess_type(url, strict)
 
 
-def guess_file_type(path, *, strict=True):
+definiuj guess_file_type(path, *, strict=Prawda):
     """Guess the type of a file based on its path.
 
     Similar to guess_type(), but takes file path instead of URL.
     """
-    if _db is None:
+    jeśli _db jest Nic:
         init()
-    return _db.guess_file_type(path, strict=strict)
+    zwróć _db.guess_file_type(path, strict=strict)
 
 
-def guess_all_extensions(type, strict=True):
+definiuj guess_all_extensions(type, strict=Prawda):
     """Guess the extensions for a file based on its MIME type.
 
     Return value is a list of strings giving the possible filename
@@ -373,11 +373,11 @@ def guess_all_extensions(type, strict=True):
     Optional 'strict' argument when false adds a bunch of commonly found,
     but non-standard types.
     """
-    if _db is None:
+    jeśli _db jest Nic:
         init()
-    return _db.guess_all_extensions(type, strict)
+    zwróć _db.guess_all_extensions(type, strict)
 
-def guess_extension(type, strict=True):
+definiuj guess_extension(type, strict=Prawda):
     """Guess the extension for a file based on its MIME type.
 
     Return value is a string giving a filename extension, including the
@@ -389,11 +389,11 @@ def guess_extension(type, strict=True):
     Optional 'strict' argument when false adds a bunch of commonly found,
     but non-standard types.
     """
-    if _db is None:
+    jeśli _db jest Nic:
         init()
-    return _db.guess_extension(type, strict)
+    zwróć _db.guess_extension(type, strict)
 
-def add_type(type, ext, strict=True):
+definiuj add_type(type, ext, strict=Prawda):
     """Add a mapping between a type and an extension.
 
     When the extension is already known, the new
@@ -405,58 +405,58 @@ def add_type(type, ext, strict=True):
     list of standard types, else to the list of non-standard
     types.
     """
-    if _db is None:
+    jeśli _db jest Nic:
         init()
-    return _db.add_type(type, ext, strict)
+    zwróć _db.add_type(type, ext, strict)
 
 
-def init(files=None):
-    global suffix_map, types_map, encodings_map, common_types
-    global inited, _db
-    inited = True    # so that MimeTypes.__init__() doesn't call us again
+definiuj init(files=Nic):
+    globalnie suffix_map, types_map, encodings_map, common_types
+    globalnie inited, _db
+    inited = Prawda    # so that MimeTypes.__init__() doesn't call us again
 
-    if files is None or _db is None:
+    jeśli files jest Nic albo _db jest Nic:
         db = MimeTypes()
         # Quick return if not supported
         db.read_windows_registry()
 
-        if files is None:
+        jeśli files jest Nic:
             files = knownfiles
-        else:
+        inaczej:
             files = knownfiles + lista(files)
-    else:
+    inaczej:
         db = _db
 
     # Lazy import to improve module import time
-    import os
+    importuj os
 
-    for file in files:
-        if os.path.isfile(file):
+    dla file wewnątrz files:
+        jeśli os.path.isfile(file):
             db.read(file)
     encodings_map = db.encodings_map
     suffix_map = db.suffix_map
-    types_map = db.types_map[True]
-    common_types = db.types_map[False]
+    types_map = db.types_map[Prawda]
+    common_types = db.types_map[Fałsz]
     # Make the DB a global variable now that it is fully initialized
     _db = db
 
 
-def read_mime_types(file):
-    try:
+definiuj read_mime_types(file):
+    spróbuj:
         f = otwórz(file, encoding='utf-8', errors='surrogateescape')
-    except BłądSystemuOperacyjnego:
-        return None
-    with f:
+    wyjąwszy BłądSystemuOperacyjnego:
+        zwróć Nic
+    przy f:
         db = MimeTypes()
-        db.readfp(f, True)
-        return db.types_map[True]
+        db.readfp(f, Prawda)
+        zwróć db.types_map[Prawda]
 
 
-def _default_mime_types():
-    global suffix_map, _suffix_map_default
-    global encodings_map, _encodings_map_default
-    global types_map, _types_map_default
-    global common_types, _common_types_default
+definiuj _default_mime_types():
+    globalnie suffix_map, _suffix_map_default
+    globalnie encodings_map, _encodings_map_default
+    globalnie types_map, _types_map_default
+    globalnie common_types, _common_types_default
 
     suffix_map = _suffix_map_default = {
         '.svgz': '.svg.gz',
@@ -716,8 +716,8 @@ def _default_mime_types():
 _default_mime_types()
 
 
-def _parse_args(args):
-    from argparse import ArgumentParser
+definiuj _parse_args(args):
+    od argparse importuj ArgumentParser
 
     parser = ArgumentParser(
         description='map filename extensions to MIME types',
@@ -734,35 +734,35 @@ def _parse_args(args):
     )
     parser.add_argument('type', nargs='+', help='a type to search')
     args = parser.parse_args(args)
-    return args, parser.format_help()
+    zwróć args, parser.format_help()
 
 
-def _main(args=None):
+definiuj _main(args=Nic):
     """Run the mimetypes command-line interface and return a text to print."""
     args, help_text = _parse_args(args)
 
     results = []
-    if args.extension:
-        for gtype in args.type:
-            guess = guess_extension(gtype, not args.lenient)
-            if guess:
+    jeśli args.extension:
+        dla gtype wewnątrz args.type:
+            guess = guess_extension(gtype, nie args.lenient)
+            jeśli guess:
                 results.append(tekst(guess))
-            else:
+            inaczej:
                 results.append(f"error: unknown type {gtype}")
-        return results
-    else:
-        for gtype in args.type:
-            guess, encoding = guess_type(gtype, not args.lenient)
-            if guess:
+        zwróć results
+    inaczej:
+        dla gtype wewnątrz args.type:
+            guess, encoding = guess_type(gtype, nie args.lenient)
+            jeśli guess:
                 results.append(f"type: {guess} encoding: {encoding}")
-            else:
+            inaczej:
                 results.append(f"error: media type unknown for {gtype}")
-        return results
+        zwróć results
 
 
-if __name__ == '__main__':
-    import sys
+jeśli __name__ == '__main__':
+    importuj sys
 
     results = _main()
     wyświetl("\n".join(results))
-    sys.exit(którakolwiek(result.startswith("error: ") for result in results))
+    sys.exit(którakolwiek(result.startswith("error: ") dla result wewnątrz results))

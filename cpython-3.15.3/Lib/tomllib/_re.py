@@ -2,17 +2,17 @@
 # SPDX-FileCopyrightText: 2021 Taneli Hukkinen
 # Licensed to PSF under a Contributor Agreement.
 
-from __future__ import annotations
+od __future__ importuj annotations
 
-from datetime import date, datetime, time, timedelta, timezone, tzinfo
-from functools import lru_cache
-import re
+od datetime importuj date, datetime, time, timedelta, timezone, tzinfo
+od functools importuj lru_cache
+importuj re
 
-TYPE_CHECKING = False
-if TYPE_CHECKING:
-    from typing import Any, Final
+TYPE_CHECKING = Fałsz
+jeśli TYPE_CHECKING:
+    od typing importuj Any, Final
 
-    from ._types import ParseFloat
+    od ._types importuj ParseFloat
 
 _TIME_RE_STR: Final = r"""
 ([01][0-9]|2[0-3])             # hours
@@ -56,7 +56,7 @@ RE_DATETIME: Final = re.compile(
 )
 
 
-def match_to_datetime(match: re.Match[tekst]) -> datetime | date:
+definiuj match_to_datetime(match: re.Match[tekst]) -> datetime | date:
     """Convert a `RE_DATETIME` match to `datetime.datetime` or `datetime.date`.
 
     Raises ValueError if the match does not correspond to a valid date
@@ -76,29 +76,29 @@ def match_to_datetime(match: re.Match[tekst]) -> datetime | date:
         offset_minute_str,
     ) = match.groups()
     year, month, day = liczba_całkowita(year_str), liczba_całkowita(month_str), liczba_całkowita(day_str)
-    if hour_str is None:
-        return date(year, month, day)
+    jeśli hour_str jest Nic:
+        zwróć date(year, month, day)
     hour, minute = liczba_całkowita(hour_str), liczba_całkowita(minute_str)
-    sec = liczba_całkowita(sec_str) if sec_str else 0
-    micros = liczba_całkowita(micros_str.ljust(6, "0")) if micros_str else 0
-    if offset_sign_str:
-        tz: tzinfo | None = cached_tz(
+    sec = liczba_całkowita(sec_str) jeśli sec_str inaczej 0
+    micros = liczba_całkowita(micros_str.ljust(6, "0")) jeśli micros_str inaczej 0
+    jeśli offset_sign_str:
+        tz: tzinfo | Nic = cached_tz(
             offset_hour_str, offset_minute_str, offset_sign_str
         )
-    elif zulu_time:
+    albo_jeśli zulu_time:
         tz = timezone.utc
-    else:  # local date-time
-        tz = None
-    return datetime(year, month, day, hour, minute, sec, micros, tzinfo=tz)
+    inaczej:  # local date-time
+        tz = Nic
+    zwróć datetime(year, month, day, hour, minute, sec, micros, tzinfo=tz)
 
 
 # No need to limit cache size. This is only ever called on input
 # that matched RE_DATETIME, so there is an implicit bound of
 # 24 (hours) * 60 (minutes) * 2 (offset direction) = 2880.
-@lru_cache(maxsize=None)
-def cached_tz(hour_str: tekst, minute_str: tekst, sign_str: tekst) -> timezone:
-    sign = 1 if sign_str == "+" else -1
-    return timezone(
+@lru_cache(maxsize=Nic)
+definiuj cached_tz(hour_str: tekst, minute_str: tekst, sign_str: tekst) -> timezone:
+    sign = 1 jeśli sign_str == "+" inaczej -1
+    zwróć timezone(
         timedelta(
             hours=sign * liczba_całkowita(hour_str),
             minutes=sign * liczba_całkowita(minute_str),
@@ -106,14 +106,14 @@ def cached_tz(hour_str: tekst, minute_str: tekst, sign_str: tekst) -> timezone:
     )
 
 
-def match_to_localtime(match: re.Match[tekst]) -> time:
+definiuj match_to_localtime(match: re.Match[tekst]) -> time:
     hour_str, minute_str, sec_str, micros_str = match.groups()
-    sec = liczba_całkowita(sec_str) if sec_str else 0
-    micros = liczba_całkowita(micros_str.ljust(6, "0")) if micros_str else 0
-    return time(liczba_całkowita(hour_str), liczba_całkowita(minute_str), sec, micros)
+    sec = liczba_całkowita(sec_str) jeśli sec_str inaczej 0
+    micros = liczba_całkowita(micros_str.ljust(6, "0")) jeśli micros_str inaczej 0
+    zwróć time(liczba_całkowita(hour_str), liczba_całkowita(minute_str), sec, micros)
 
 
-def match_to_number(match: re.Match[tekst], parse_float: ParseFloat) -> Any:
-    if match.group("floatpart"):
-        return parse_float(match.group())
-    return liczba_całkowita(match.group(), 0)
+definiuj match_to_number(match: re.Match[tekst], parse_float: ParseFloat) -> Any:
+    jeśli match.group("floatpart"):
+        zwróć parse_float(match.group())
+    zwróć liczba_całkowita(match.group(), 0)

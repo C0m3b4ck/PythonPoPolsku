@@ -3,7 +3,7 @@ This module exists so that pathlib objects pickled under Python 3.13 can be
 unpickled in 3.14+.
 """
 
-from pathlib import *
+od pathlib importuj *
 
 __all__ = [
     "UnsupportedOperation",

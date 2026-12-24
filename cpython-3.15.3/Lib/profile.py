@@ -23,12 +23,12 @@
 # governing permissions and limitations under the License.
 
 
-import importlib.machinery
-import io
-import sys
-import time
-import marshal
-import warnings
+importuj importlib.machinery
+importuj io
+importuj sys
+importuj time
+importuj marshal
+importuj warnings
 
 __all__ = ["run", "runctx", "Profile"]
 
@@ -48,37 +48,37 @@ warnings.warn(
 #       return i_count
 #itimes = integer_timer # replace with C coded timer returning integers
 
-class _Utils:
+klasa _Utils:
     """Support class for utility functions which are shared by
     profile.py and cProfile.py modules.
     Not supposed to be used directly.
     """
 
-    def __init__(self, profiler):
+    definiuj __init__(self, profiler):
         self.profiler = profiler
 
-    def run(self, statement, filename, sort):
+    definiuj run(self, statement, filename, sort):
         prof = self.profiler()
-        try:
+        spróbuj:
             prof.run(statement)
-        except WyjścieSystemowe:
-            pass
-        finally:
+        wyjąwszy WyjścieSystemowe:
+            pomiń
+        w_końcu:
             self._show(prof, filename, sort)
 
-    def runctx(self, statement, globals, locals, filename, sort):
+    definiuj runctx(self, statement, globals, locals, filename, sort):
         prof = self.profiler()
-        try:
+        spróbuj:
             prof.runctx(statement, globals, locals)
-        except WyjścieSystemowe:
-            pass
-        finally:
+        wyjąwszy WyjścieSystemowe:
+            pomiń
+        w_końcu:
             self._show(prof, filename, sort)
 
-    def _show(self, prof, filename, sort):
-        if filename is not None:
+    definiuj _show(self, prof, filename, sort):
+        jeśli filename jest nie Nic:
             prof.dump_stats(filename)
-        else:
+        inaczej:
             prof.print_stats(sort)
 
 
@@ -87,7 +87,7 @@ class _Utils:
 # Note that an instance of Profile() is *not* needed to call them.
 #**************************************************************************
 
-def run(statement, filename=None, sort=-1):
+definiuj run(statement, filename=Nic, sort=-1):
     """Run statement under profiler optionally saving results in filename
 
     This function takes a single argument that can be passed to the
@@ -98,18 +98,18 @@ def run(statement, filename=None, sort=-1):
     standard name string (file/line/function-name) that is presented in
     each line.
     """
-    return _Utils(Profile).run(statement, filename, sort)
+    zwróć _Utils(Profile).run(statement, filename, sort)
 
-def runctx(statement, globals, locals, filename=None, sort=-1):
+definiuj runctx(statement, globals, locals, filename=Nic, sort=-1):
     """Run statement under profiler, supplying your own globals and locals,
     optionally saving results in filename.
 
     statement and filename have the same semantics as profile.run
     """
-    return _Utils(Profile).runctx(statement, globals, locals, filename, sort)
+    zwróć _Utils(Profile).runctx(statement, globals, locals, filename, sort)
 
 
-class Profile:
+klasa Profile:
     """Profiler class.
 
     self.cur is always a tuple.  Each such tuple corresponds to a stack
@@ -150,102 +150,102 @@ class Profile:
 
     bias = 0  # calibration constant
 
-    def __init__(self, timer=None, bias=None):
+    definiuj __init__(self, timer=Nic, bias=Nic):
         self.timings = {}
-        self.cur = None
+        self.cur = Nic
         self.cmd = ""
         self.c_func_name = ""
 
-        if bias is None:
+        jeśli bias jest Nic:
             bias = self.bias
         self.bias = bias     # Materialize in local dict for lookup speed.
 
-        if not timer:
+        jeśli nie timer:
             self.timer = self.get_time = time.process_time
             self.dispatcher = self.trace_dispatch_i
-        else:
+        inaczej:
             self.timer = timer
             t = self.timer() # test out timer function
-            try:
+            spróbuj:
                 length = długość(t)
-            except BłądTypu:
+            wyjąwszy BłądTypu:
                 self.get_time = timer
                 self.dispatcher = self.trace_dispatch_i
-            else:
-                if length == 2:
+            inaczej:
+                jeśli length == 2:
                     self.dispatcher = self.trace_dispatch
-                else:
+                inaczej:
                     self.dispatcher = self.trace_dispatch_l
                 # This get_time() implementation needs to be defined
                 # here to capture the passed-in timer in the parameter
                 # list (for performance).  Note that we can't assume
                 # the timer() result contains two values in all
                 # cases.
-                def get_time_timer(timer=timer, sum=suma):
-                    return sum(timer())
+                definiuj get_time_timer(timer=timer, sum=suma):
+                    zwróć sum(timer())
                 self.get_time = get_time_timer
         self.t = self.get_time()
         self.simulate_call('profiler')
 
     # Heavily optimized dispatch routine for time.process_time() timer
 
-    def trace_dispatch(self, frame, event, arg):
+    definiuj trace_dispatch(self, frame, event, arg):
         timer = self.timer
         t = timer()
         t = t[0] + t[1] - self.t - self.bias
 
-        if event == "c_call":
+        jeśli event == "c_call":
             self.c_func_name = arg.__name__
 
-        if self.dispatch[event](self, frame,t):
+        jeśli self.dispatch[event](self, frame,t):
             t = timer()
             self.t = t[0] + t[1]
-        else:
+        inaczej:
             r = timer()
             self.t = r[0] + r[1] - t # put back unrecorded delta
 
     # Dispatch routine for best timer program (return = scalar, fastest if
     # an integer but float works too -- and time.process_time() relies on that).
 
-    def trace_dispatch_i(self, frame, event, arg):
+    definiuj trace_dispatch_i(self, frame, event, arg):
         timer = self.timer
         t = timer() - self.t - self.bias
 
-        if event == "c_call":
+        jeśli event == "c_call":
             self.c_func_name = arg.__name__
 
-        if self.dispatch[event](self, frame, t):
+        jeśli self.dispatch[event](self, frame, t):
             self.t = timer()
-        else:
+        inaczej:
             self.t = timer() - t  # put back unrecorded delta
 
     # Dispatch routine for macintosh (timer returns time in ticks of
     # 1/60th second)
 
-    def trace_dispatch_mac(self, frame, event, arg):
+    definiuj trace_dispatch_mac(self, frame, event, arg):
         timer = self.timer
         t = timer()/60.0 - self.t - self.bias
 
-        if event == "c_call":
+        jeśli event == "c_call":
             self.c_func_name = arg.__name__
 
-        if self.dispatch[event](self, frame, t):
+        jeśli self.dispatch[event](self, frame, t):
             self.t = timer()/60.0
-        else:
+        inaczej:
             self.t = timer()/60.0 - t  # put back unrecorded delta
 
     # SLOW generic dispatch routine for timer returning lists of numbers
 
-    def trace_dispatch_l(self, frame, event, arg):
+    definiuj trace_dispatch_l(self, frame, event, arg):
         get_time = self.get_time
         t = get_time() - self.t - self.bias
 
-        if event == "c_call":
+        jeśli event == "c_call":
             self.c_func_name = arg.__name__
 
-        if self.dispatch[event](self, frame, t):
+        jeśli self.dispatch[event](self, frame, t):
             self.t = get_time()
-        else:
+        inaczej:
             self.t = get_time() - t # put back unrecorded delta
 
     # In the event handlers, the first 3 elements of self.cur are unpacked
@@ -255,50 +255,50 @@ class Profile:
     #     _it  self.cur[1] "internal time" time spent directly in the function
     #     _et  self.cur[2] "external time" time spent in subfunctions
 
-    def trace_dispatch_exception(self, frame, t):
+    definiuj trace_dispatch_exception(self, frame, t):
         rpt, rit, ret, rfn, rframe, rcur = self.cur
-        if (rframe is not frame) and rcur:
-            return self.trace_dispatch_return(rframe, t)
+        jeśli (rframe jest nie frame) oraz rcur:
+            zwróć self.trace_dispatch_return(rframe, t)
         self.cur = rpt, rit+t, ret, rfn, rframe, rcur
-        return 1
+        zwróć 1
 
 
-    def trace_dispatch_call(self, frame, t):
-        if self.cur and frame.f_back is not self.cur[-2]:
+    definiuj trace_dispatch_call(self, frame, t):
+        jeśli self.cur oraz frame.f_back jest nie self.cur[-2]:
             rpt, rit, ret, rfn, rframe, rcur = self.cur
-            if not jest_instancją(rframe, Profile.fake_frame):
-                assert rframe.f_back is frame.f_back, ("Bad call", rfn,
+            jeśli nie jest_instancją(rframe, Profile.fake_frame):
+                zapewnij rframe.f_back jest frame.f_back, ("Bad call", rfn,
                                                        rframe, rframe.f_back,
                                                        frame, frame.f_back)
                 self.trace_dispatch_return(rframe, 0)
-                assert (self.cur is None or \
-                        frame.f_back is self.cur[-2]), ("Bad call",
+                zapewnij (self.cur jest Nic albo \
+                        frame.f_back jest self.cur[-2]), ("Bad call",
                                                         self.cur[-3])
         fcode = frame.f_code
         fn = (fcode.co_filename, fcode.co_firstlineno, fcode.co_name)
         self.cur = (t, 0, 0, fn, frame, self.cur)
         timings = self.timings
-        if fn in timings:
+        jeśli fn wewnątrz timings:
             cc, ns, tt, ct, callers = timings[fn]
             timings[fn] = cc, ns + 1, tt, ct, callers
-        else:
+        inaczej:
             timings[fn] = 0, 0, 0, 0, {}
-        return 1
+        zwróć 1
 
-    def trace_dispatch_c_call (self, frame, t):
+    definiuj trace_dispatch_c_call (self, frame, t):
         fn = ("", 0, self.c_func_name)
         self.cur = (t, 0, 0, fn, frame, self.cur)
         timings = self.timings
-        if fn in timings:
+        jeśli fn wewnątrz timings:
             cc, ns, tt, ct, callers = timings[fn]
             timings[fn] = cc, ns+1, tt, ct, callers
-        else:
+        inaczej:
             timings[fn] = 0, 0, 0, 0, {}
-        return 1
+        zwróć 1
 
-    def trace_dispatch_return(self, frame, t):
-        if frame is not self.cur[-2]:
-            assert frame is self.cur[-2].f_back, ("Bad return", self.cur[-3])
+    definiuj trace_dispatch_return(self, frame, t):
+        jeśli frame jest nie self.cur[-2]:
+            zapewnij frame jest self.cur[-2].f_back, ("Bad return", self.cur[-3])
             self.trace_dispatch_return(self.cur[-2], 0)
 
         # Prefix "r" means part of the Returning or exiting frame.
@@ -313,7 +313,7 @@ class Profile:
 
         timings = self.timings
         cc, ns, tt, ct, callers = timings[rfn]
-        if not ns:
+        jeśli nie ns:
             # This is the only occurrence of the function on the stack.
             # Else this is a (directly or indirectly) recursive call, and
             # its cumulative time will get updated when the topmost call to
@@ -321,17 +321,17 @@ class Profile:
             ct = ct + frame_total
             cc = cc + 1
 
-        if pfn in callers:
+        jeśli pfn wewnątrz callers:
             callers[pfn] = callers[pfn] + 1  # hack: gather more
             # stats such as the amount of time added to ct courtesy
             # of this specific call, and the contribution to cc
             # courtesy of this call.
-        else:
+        inaczej:
             callers[pfn] = 1
 
         timings[rfn] = cc, ns - 1, tt + rit, ct, callers
 
-        return 1
+        zwróć 1
 
 
     dispatch = {
@@ -350,42 +350,42 @@ class Profile:
     # We use self.cmd as that string, and the resulting stats look
     # very nice :-).
 
-    def set_cmd(self, cmd):
-        if self.cur[-1]: return   # already set
+    definiuj set_cmd(self, cmd):
+        jeśli self.cur[-1]: zwróć   # already set
         self.cmd = cmd
         self.simulate_call(cmd)
 
-    class fake_code:
-        def __init__(self, filename, line, name):
+    klasa fake_code:
+        definiuj __init__(self, filename, line, name):
             self.co_filename = filename
             self.co_line = line
             self.co_name = name
             self.co_firstlineno = 0
 
-        def __repr__(self):
-            return reprezentacja((self.co_filename, self.co_line, self.co_name))
+        definiuj __repr__(self):
+            zwróć reprezentacja((self.co_filename, self.co_line, self.co_name))
 
-    class fake_frame:
-        def __init__(self, code, prior):
+    klasa fake_frame:
+        definiuj __init__(self, code, prior):
             self.f_code = code
             self.f_back = prior
 
-    def simulate_call(self, name):
+    definiuj simulate_call(self, name):
         code = self.fake_code('profile', 0, name)
-        if self.cur:
+        jeśli self.cur:
             pframe = self.cur[-2]
-        else:
-            pframe = None
+        inaczej:
+            pframe = Nic
         frame = self.fake_frame(code, pframe)
         self.dispatch['call'](self, frame, 0)
 
     # collect stats from pending stack, including getting final
     # timings for self.cmd frame.
 
-    def simulate_cmd_complete(self):
+    definiuj simulate_cmd_complete(self):
         get_time = self.get_time
         t = get_time() - self.t
-        while self.cur[-1]:
+        dopóki self.cur[-1]:
             # We *can* cause assertion errors here if
             # dispatch_trace_return checks for a frame match!
             self.dispatch['return'](self, self.cur[-2], t)
@@ -393,27 +393,27 @@ class Profile:
         self.t = get_time() - t
 
 
-    def print_stats(self, sort=-1):
-        import pstats
-        if not jest_instancją(sort, krotka):
+    definiuj print_stats(self, sort=-1):
+        importuj pstats
+        jeśli nie jest_instancją(sort, krotka):
             sort = (sort,)
         pstats.Stats(self).strip_dirs().sort_stats(*sort).print_stats()
 
-    def dump_stats(self, file):
-        with otwórz(file, 'wb') as f:
+    definiuj dump_stats(self, file):
+        przy otwórz(file, 'wb') jako f:
             self.create_stats()
             marshal.dump(self.stats, f)
 
-    def create_stats(self):
+    definiuj create_stats(self):
         self.simulate_cmd_complete()
         self.snapshot_stats()
 
-    def snapshot_stats(self):
+    definiuj snapshot_stats(self):
         self.stats = {}
-        for func, (cc, ns, tt, ct, callers) in self.timings.items():
+        dla func, (cc, ns, tt, ct, callers) wewnątrz self.timings.items():
             callers = callers.copy()
             nc = 0
-            for callcnt in callers.values():
+            dla callcnt wewnątrz callers.values():
                 nc += callcnt
             self.stats[func] = cc, nc, tt, ct, callers
 
@@ -421,28 +421,28 @@ class Profile:
     # The following two methods can be called by clients to use
     # a profiler to profile a statement, given as a string.
 
-    def run(self, cmd):
-        import __main__
+    definiuj run(self, cmd):
+        importuj __main__
         dict = __main__.__dict__
-        return self.runctx(cmd, dict, dict)
+        zwróć self.runctx(cmd, dict, dict)
 
-    def runctx(self, cmd, globals, locals):
+    definiuj runctx(self, cmd, globals, locals):
         self.set_cmd(cmd)
         sys.setprofile(self.dispatcher)
-        try:
+        spróbuj:
             wykonaj(cmd, globals, locals)
-        finally:
-            sys.setprofile(None)
-        return self
+        w_końcu:
+            sys.setprofile(Nic)
+        zwróć self
 
     # This method is more useful to profile a single function call.
-    def runcall(self, func, /, *args, **kw):
+    definiuj runcall(self, func, /, *args, **kw):
         self.set_cmd(reprezentacja(func))
         sys.setprofile(self.dispatcher)
-        try:
-            return func(*args, **kw)
-        finally:
-            sys.setprofile(None)
+        spróbuj:
+            zwróć func(*args, **kw)
+        w_końcu:
+            sys.setprofile(Nic)
 
 
     #******************************************************************
@@ -485,18 +485,18 @@ class Profile:
     # low "value added" feature.)
     #**************************************************************
 
-    def calibrate(self, m, verbose=0):
-        if self.__class__ is not Profile:
-            raise BłądTypu("Klasy pochodne muszą przesłaniać .calibrate().")
+    definiuj calibrate(self, m, verbose=0):
+        jeśli self.__class__ jest nie Profile:
+            podnieś BłądTypu("Klasy pochodne muszą przesłaniać .calibrate().")
 
         saved_bias = self.bias
         self.bias = 0
-        try:
-            return self._calibrate_inner(m, verbose)
-        finally:
+        spróbuj:
+            zwróć self._calibrate_inner(m, verbose)
+        w_końcu:
             self.bias = saved_bias
 
-    def _calibrate_inner(self, m, verbose):
+    definiuj _calibrate_inner(self, m, verbose):
         get_time = self.get_time
 
         # Set up a test case to be run with and without profiling.  Include
@@ -505,12 +505,12 @@ class Profile:
         # exactly how many profile events are generated (one call event, +
         # one return event, per Python-level call).
 
-        def f1(n):
-            for i in zakres(n):
+        definiuj f1(n):
+            dla i wewnątrz zakres(n):
                 x = 1
 
-        def f(m, f1=f1):
-            for i in zakres(m):
+        definiuj f(m, f1=f1):
+            dla i wewnątrz zakres(m):
                 f1(100)
 
         f(m)    # warm up the cache
@@ -520,7 +520,7 @@ class Profile:
         f(m)
         t1 = get_time()
         elapsed_noprofile = t1 - t0
-        if verbose:
+        jeśli verbose:
             wyświetl("elapsed time without profiling =", elapsed_noprofile)
 
         # elapsed_profile <- time f(m) takes with profiling.  The difference
@@ -531,51 +531,51 @@ class Profile:
         p.runctx('f(m)', zmienne_globalne(), zmienne_lokalne())
         t1 = get_time()
         elapsed_profile = t1 - t0
-        if verbose:
+        jeśli verbose:
             wyświetl("elapsed time with profiling =", elapsed_profile)
 
         # reported_time <- "CPU seconds" the profiler charged to f and f1.
         total_calls = 0.0
         reported_time = 0.0
-        for (filename, line, funcname), (cc, ns, tt, ct, callers) in \
+        dla (filename, line, funcname), (cc, ns, tt, ct, callers) wewnątrz \
                 p.timings.items():
-            if funcname in ("f", "f1"):
+            jeśli funcname wewnątrz ("f", "f1"):
                 total_calls += cc
                 reported_time += tt
 
-        if verbose:
+        jeśli verbose:
             wyświetl("'CPU seconds' profiler reported =", reported_time)
             wyświetl("total # calls =", total_calls)
-        if total_calls != m + 1:
-            raise BłądWartości("błąd wewnętrzny: suma wywołań = %d" % total_calls)
+        jeśli total_calls != m + 1:
+            podnieś BłądWartości("błąd wewnętrzny: suma wywołań = %d" % total_calls)
 
         # reported_time - elapsed_noprofile = overhead the profiler wasn't
         # able to measure.  Divide by twice the number of calls (since there
         # are two profiler events per call in this test) to get the hidden
         # overhead per event.
         mean = (reported_time - elapsed_noprofile) / 2.0 / total_calls
-        if verbose:
+        jeśli verbose:
             wyświetl("mean stopwatch overhead per profile event =", mean)
-        return mean
+        zwróć mean
 
 #****************************************************************************
 
-def main():
-    import os
-    from optparse import OptionParser
+definiuj main():
+    importuj os
+    od optparse importuj OptionParser
 
     usage = "profile.py [-o output_file_path] [-s sort] [-m module | scriptfile] [arg] ..."
     parser = OptionParser(usage=usage)
-    parser.allow_interspersed_args = False
+    parser.allow_interspersed_args = Fałsz
     parser.add_option('-o', '--outfile', dest="outfile",
-        help="Save stats to <outfile>", default=None)
+        help="Save stats to <outfile>", default=Nic)
     parser.add_option('-m', dest="module", action="store_true",
-        help="Profile a library module.", default=False)
+        help="Profile a library module.", default=Fałsz)
     parser.add_option('-s', '--sort', dest="sort",
         help="Sort order when printing to stdout, based on pstats.Stats class",
         default=-1)
 
-    if not sys.argv[1:]:
+    jeśli nie sys.argv[1:]:
         parser.print_usage()
         sys.exit(2)
 
@@ -584,40 +584,40 @@ def main():
 
     # The script that we're profiling may chdir, so capture the absolute path
     # to the output file at startup.
-    if options.outfile is not None:
+    jeśli options.outfile jest nie Nic:
         options.outfile = os.path.abspath(options.outfile)
 
-    if długość(args) > 0:
-        if options.module:
-            import runpy
+    jeśli długość(args) > 0:
+        jeśli options.module:
+            importuj runpy
             code = "run_module(modname, run_name='__main__')"
             globs = {
                 'run_module': runpy.run_module,
                 'modname': args[0]
             }
-        else:
+        inaczej:
             progname = args[0]
             sys.path.insert(0, os.path.dirname(progname))
-            with io.open_code(progname) as fp:
+            przy io.open_code(progname) jako fp:
                 code = skompiluj(fp.read(), progname, 'exec')
-            spec = importlib.machinery.ModuleSpec(name='__main__', loader=None,
+            spec = importlib.machinery.ModuleSpec(name='__main__', loader=Nic,
                                                   origin=progname)
             globs = {
                 '__spec__': spec,
                 '__file__': spec.origin,
                 '__name__': spec.name,
-                '__package__': None,
+                '__package__': Nic,
             }
-        try:
-            runctx(code, globs, None, options.outfile, options.sort)
-        except BłądPrzerwanegoPotoku as exc:
+        spróbuj:
+            runctx(code, globs, Nic, options.outfile, options.sort)
+        wyjąwszy BłądPrzerwanegoPotoku jako exc:
             # Prevent "Exception ignored" during interpreter shutdown.
-            sys.stdout = None
+            sys.stdout = Nic
             sys.exit(exc.errno)
-    else:
+    inaczej:
         parser.print_usage()
-    return parser
+    zwróć parser
 
 # When invoked as main program, invoke the profiler on a script
-if __name__ == '__main__':
+jeśli __name__ == '__main__':
     main()

@@ -3,11 +3,11 @@
 Allows fine grained feature control of how the package parses and emits data.
 """
 
-import abc
-import re
-from email import header
-from email import charset as _charset
-from email.utils import _has_surrogates
+importuj abc
+importuj re
+od email importuj header
+od email importuj charset jako _charset
+od email.utils importuj _has_surrogates
 
 __all__ = [
     'Policy',
@@ -18,13 +18,13 @@ __all__ = [
 # validation regex from RFC 5322, equivalent to pattern re.compile("[!-9;-~]+$")
 valid_header_name_re = re.compile("[\041-\071\073-\176]+$")
 
-def validate_header_name(name):
+definiuj validate_header_name(name):
     # Validate header name according to RFC 5322
-    if not valid_header_name_re.match(name):
-        raise BłądWartości(
+    jeśli nie valid_header_name_re.match(name):
+        podnieś BłądWartości(
             f"Nazwa pola nagłówka zawiera nieprawidłowe znaki: {name!r}")
 
-class _PolicyBase:
+klasa _PolicyBase:
 
     """Policy Object basic framework.
 
@@ -47,26 +47,26 @@ class _PolicyBase:
 
     """
 
-    def __init__(self, **kw):
+    definiuj __init__(self, **kw):
         """Create new Policy, possibly overriding some defaults.
 
         See class docstring for a list of overridable attributes.
 
         """
-        for name, value in kw.items():
-            if ma_atrybut(self, name):
+        dla name, value wewnątrz kw.items():
+            jeśli ma_atrybut(self, name):
                 nadklasa(_PolicyBase,self).__setattr__(name, value)
-            else:
-                raise BłądTypu(
+            inaczej:
+                podnieś BłądTypu(
                     "{!r} jest nieprawidłowym argumentem nazwanym dla {}".format(
                         name, self.__class__.__name__))
 
-    def __repr__(self):
+    definiuj __repr__(self):
         args = [ "{}={!r}".format(name, value)
-                 for name, value in self.__dict__.items() ]
-        return "{}({})".format(self.__class__.__name__, ', '.join(args))
+                 dla name, value wewnątrz self.__dict__.items() ]
+        zwróć "{}({})".format(self.__class__.__name__, ', '.join(args))
 
-    def clone(self, **kw):
+    definiuj clone(self, **kw):
         """Return a new instance with specified attributes changed.
 
         The new instance has the same attribute values as the current object,
@@ -74,51 +74,51 @@ class _PolicyBase:
 
         """
         newpolicy = self.__class__.__new__(self.__class__)
-        for attr, value in self.__dict__.items():
+        dla attr, value wewnątrz self.__dict__.items():
             obiekt.__setattr__(newpolicy, attr, value)
-        for attr, value in kw.items():
-            if not ma_atrybut(self, attr):
-                raise BłądTypu(
+        dla attr, value wewnątrz kw.items():
+            jeśli nie ma_atrybut(self, attr):
+                podnieś BłądTypu(
                     "{!r} jest nieprawidłowym argumentem nazwanym dla {}".format(
                         attr, self.__class__.__name__))
             obiekt.__setattr__(newpolicy, attr, value)
-        return newpolicy
+        zwróć newpolicy
 
-    def __setattr__(self, name, value):
-        if ma_atrybut(self, name):
+    definiuj __setattr__(self, name, value):
+        jeśli ma_atrybut(self, name):
             msg = "{!r} object attribute {!r} is read-only"
-        else:
+        inaczej:
             msg = "{!r} object has no attribute {!r}"
-        raise BłądAtrybutu(msg.format(self.__class__.__name__, name))
+        podnieś BłądAtrybutu(msg.format(self.__class__.__name__, name))
 
-    def __add__(self, other):
+    definiuj __add__(self, other):
         """Non-default values from right operand override those from left.
 
         The object returned is a new instance of the subclass.
 
         """
-        return self.clone(**other.__dict__)
+        zwróć self.clone(**other.__dict__)
 
 
-def _append_doc(doc, added_doc):
+definiuj _append_doc(doc, added_doc):
     doc = doc.rsplit('\n', 1)[0]
     added_doc = added_doc.split('\n', 1)[1]
-    return doc + '\n' + added_doc
+    zwróć doc + '\n' + added_doc
 
-def _extend_docstrings(cls):
-    if cls.__doc__ and cls.__doc__.startswith('+'):
+definiuj _extend_docstrings(cls):
+    jeśli cls.__doc__ oraz cls.__doc__.startswith('+'):
         cls.__doc__ = _append_doc(cls.__bases__[0].__doc__, cls.__doc__)
-    for name, attr in cls.__dict__.items():
-        if attr.__doc__ and attr.__doc__.startswith('+'):
-            for c in (c for base in cls.__bases__ for c in base.mro()):
+    dla name, attr wewnątrz cls.__dict__.items():
+        jeśli attr.__doc__ oraz attr.__doc__.startswith('+'):
+            dla c wewnątrz (c dla base wewnątrz cls.__bases__ dla c wewnątrz base.mro()):
                 doc = pobierz_atrybut(pobierz_atrybut(c, name), '__doc__')
-                if doc:
+                jeśli doc:
                     attr.__doc__ = _append_doc(doc, attr.__doc__)
-                    break
-    return cls
+                    przerwij
+    zwróć cls
 
 
-class Policy(_PolicyBase, metaclass=abc.ABCMeta):
+klasa Policy(_PolicyBase, metaclass=abc.ABCMeta):
 
     r"""Controls for how messages are interpreted and formatted.
 
@@ -175,15 +175,15 @@ class Policy(_PolicyBase, metaclass=abc.ABCMeta):
                            implementations.
     """
 
-    raise_on_defect = False
+    raise_on_defect = Fałsz
     linesep = '\n'
     cte_type = '8bit'
     max_line_length = 78
-    mangle_from_ = False
-    message_factory = None
-    verify_generated_headers = True
+    mangle_from_ = Fałsz
+    message_factory = Nic
+    verify_generated_headers = Prawda
 
-    def handle_defect(self, obj, defect):
+    definiuj handle_defect(self, obj, defect):
         """Based on policy, either raise defect or call register_defect.
 
             handle_defect(obj, defect)
@@ -198,11 +198,11 @@ class Policy(_PolicyBase, metaclass=abc.ABCMeta):
         The email package parsers always call it with Defect instances.
 
         """
-        if self.raise_on_defect:
-            raise defect
+        jeśli self.raise_on_defect:
+            podnieś defect
         self.register_defect(obj, defect)
 
-    def register_defect(self, obj, defect):
+    definiuj register_defect(self, obj, defect):
         """Record 'defect' on 'obj'.
 
         Called by handle_defect if raise_on_defect is False.  This method is
@@ -215,7 +215,7 @@ class Policy(_PolicyBase, metaclass=abc.ABCMeta):
         """
         obj.defects.append(defect)
 
-    def header_max_count(self, name):
+    definiuj header_max_count(self, name):
         """Return the maximum allowed number of headers named 'name'.
 
         Called when a header is added to a Message object.  If the returned
@@ -232,27 +232,27 @@ class Policy(_PolicyBase, metaclass=abc.ABCMeta):
 
         The default implementation returns None for all header names.
         """
-        return None
+        zwróć Nic
 
     @abc.abstractmethod
-    def header_source_parse(self, sourcelines):
+    definiuj header_source_parse(self, sourcelines):
         """Given a list of linesep terminated strings constituting the lines of
         a single header, return the (name, value) tuple that should be stored
         in the model.  The input lines should retain their terminating linesep
         characters.  The lines passed in by the email package may contain
         surrogateescaped binary data.
         """
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abc.abstractmethod
-    def header_store_parse(self, name, value):
+    definiuj header_store_parse(self, name, value):
         """Given the header name and the value provided by the application
         program, return the (name, value) that should be stored in the model.
         """
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abc.abstractmethod
-    def header_fetch_parse(self, name, value):
+    definiuj header_fetch_parse(self, name, value):
         """Given the header name and the value from the model, return the value
         to be returned to the application program that is requesting that
         header.  The value passed in by the email package may contain
@@ -260,10 +260,10 @@ class Policy(_PolicyBase, metaclass=abc.ABCMeta):
         The returned value should not contain any surrogateescaped data.
 
         """
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abc.abstractmethod
-    def fold(self, name, value):
+    definiuj fold(self, name, value):
         """Given the header name and the value from the model, return a string
         containing linesep characters that implement the folding of the header
         according to the policy controls.  The value passed in by the email
@@ -272,42 +272,42 @@ class Policy(_PolicyBase, metaclass=abc.ABCMeta):
         surrogateescaped data.
 
         """
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abc.abstractmethod
-    def fold_binary(self, name, value):
+    definiuj fold_binary(self, name, value):
         """Given the header name and the value from the model, return binary
         data containing linesep characters that implement the folding of the
         header according to the policy controls.  The value passed in by the
         email package may contain surrogateescaped binary data.
 
         """
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
 
 @_extend_docstrings
-class Compat32(Policy):
+klasa Compat32(Policy):
 
     """+
     This particular policy is the backward compatibility Policy.  It
     replicates the behavior of the email package version 5.1.
     """
 
-    mangle_from_ = True
+    mangle_from_ = Prawda
 
-    def _sanitize_header(self, name, value):
+    definiuj _sanitize_header(self, name, value):
         # If the header value contains surrogates, return a Header using
         # the unknown-8bit charset to encode the bytes as encoded words.
-        if not jest_instancją(value, tekst):
+        jeśli nie jest_instancją(value, tekst):
             # Assume it is already a header object
-            return value
-        if _has_surrogates(value):
-            return header.Header(value, charset=_charset.UNKNOWN8BIT,
+            zwróć value
+        jeśli _has_surrogates(value):
+            zwróć header.Header(value, charset=_charset.UNKNOWN8BIT,
                                  header_name=name)
-        else:
-            return value
+        inaczej:
+            zwróć value
 
-    def header_source_parse(self, sourcelines):
+    definiuj header_source_parse(self, sourcelines):
         """+
         The name is parsed as everything up to the ':' and returned unmodified.
         The value is determined by stripping leading whitespace off the
@@ -317,23 +317,23 @@ class Compat32(Policy):
         """
         name, value = sourcelines[0].split(':', 1)
         value = ''.join((value, *sourcelines[1:])).lstrip(' \t\r\n')
-        return (name, value.rstrip('\r\n'))
+        zwróć (name, value.rstrip('\r\n'))
 
-    def header_store_parse(self, name, value):
+    definiuj header_store_parse(self, name, value):
         """+
         The name and value are returned unmodified.
         """
         validate_header_name(name)
-        return (name, value)
+        zwróć (name, value)
 
-    def header_fetch_parse(self, name, value):
+    definiuj header_fetch_parse(self, name, value):
         """+
         If the value contains binary data, it is converted into a Header object
         using the unknown-8bit charset.  Otherwise it is returned unmodified.
         """
-        return self._sanitize_header(name, value)
+        zwróć self._sanitize_header(name, value)
 
-    def fold(self, name, value):
+    definiuj fold(self, name, value):
         """+
         Headers are folded using the Header folding algorithm, which preserves
         existing line breaks in the value, and wraps each resulting line to the
@@ -341,9 +341,9 @@ class Compat32(Policy):
         unknown-8bit charset.
 
         """
-        return self._fold(name, value, sanitize=True)
+        zwróć self._fold(name, value, sanitize=Prawda)
 
-    def fold_binary(self, name, value):
+    definiuj fold_binary(self, name, value):
         """+
         Headers are folded using the Header folding algorithm, which preserves
         existing line breaks in the value, and wraps each resulting line to the
@@ -353,18 +353,18 @@ class Compat32(Policy):
 
         """
         folded = self._fold(name, value, sanitize=self.cte_type=='7bit')
-        return folded.encode('ascii', 'surrogateescape')
+        zwróć folded.encode('ascii', 'surrogateescape')
 
-    def _fold(self, name, value, sanitize):
+    definiuj _fold(self, name, value, sanitize):
         parts = []
         parts.append('%s: ' % name)
-        if jest_instancją(value, tekst):
-            if _has_surrogates(value):
-                if sanitize:
+        jeśli jest_instancją(value, tekst):
+            jeśli _has_surrogates(value):
+                jeśli sanitize:
                     h = header.Header(value,
                                       charset=_charset.UNKNOWN8BIT,
                                       header_name=name)
-                else:
+                inaczej:
                     # If we have raw 8bit data in a string, we have no idea
                     # what the encoding is.  There is no safe way to split this
                     # string.  If it's ascii-subset, then we could do a normal
@@ -372,21 +372,21 @@ class Compat32(Policy):
                     # string.  There's no way to know so the least harm seems to
                     # be to not split the string and risk it being too long.
                     parts.append(value)
-                    h = None
-            else:
+                    h = Nic
+            inaczej:
                 h = header.Header(value, header_name=name)
-        else:
+        inaczej:
             # Assume it is a Header-like object.
             h = value
-        if h is not None:
+        jeśli h jest nie Nic:
             # The Header class interprets a value of None for maxlinelen as the
             # default value of 78, as recommended by RFC 5322 section 2.1.1.
             maxlinelen = 0
-            if self.max_line_length is not None:
+            jeśli self.max_line_length jest nie Nic:
                 maxlinelen = self.max_line_length
             parts.append(h.encode(linesep=self.linesep, maxlinelen=maxlinelen))
         parts.append(self.linesep)
-        return ''.join(parts)
+        zwróć ''.join(parts)
 
 
 compat32 = Compat32()

@@ -123,10 +123,10 @@ backward compatibility.
 
 """
 
-import enum
-from . import _compiler, _parser
-import functools
-import _sre
+importuj enum
+od . importuj _compiler, _parser
+importuj functools
+importuj _sre
 
 
 # public symbols
@@ -140,7 +140,7 @@ __all__ = [
 
 @enum.global_enum
 @enum._simple_enum(enum.IntFlag, boundary=enum.KEEP)
-class RegexFlag:
+klasa RegexFlag:
     NOFLAG = 0
     ASCII = A = _compiler.SRE_FLAG_ASCII # assume ascii "locale"
     IGNORECASE = I = _compiler.SRE_FLAG_IGNORECASE # ignore case
@@ -160,56 +160,56 @@ PatternError = error = _compiler.PatternError
 # --------------------------------------------------------------------
 # public interface
 
-def prefixmatch(pattern, string, flags=0):
+definiuj prefixmatch(pattern, string, flags=0):
     """Try to apply the pattern at the start of the string, returning
     a Match object, or None if no match was found."""
-    return _compile(pattern, flags).prefixmatch(string)
+    zwróć _compile(pattern, flags).prefixmatch(string)
 
 # Our original name which was less explicitly clear about the behavior for prefixmatch.
 match = prefixmatch
 
-def fullmatch(pattern, string, flags=0):
+definiuj fullmatch(pattern, string, flags=0):
     """Try to apply the pattern to all of the string, returning
     a Match object, or None if no match was found."""
-    return _compile(pattern, flags).fullmatch(string)
+    zwróć _compile(pattern, flags).fullmatch(string)
 
-def search(pattern, string, flags=0):
+definiuj search(pattern, string, flags=0):
     """Scan through string looking for a match to the pattern, returning
     a Match object, or None if no match was found."""
-    return _compile(pattern, flags).search(string)
+    zwróć _compile(pattern, flags).search(string)
 
-class _ZeroSentinel(liczba_całkowita):
-    pass
+klasa _ZeroSentinel(liczba_całkowita):
+    pomiń
 _zero_sentinel = _ZeroSentinel()
 
-def sub(pattern, repl, string, *args, count=_zero_sentinel, flags=_zero_sentinel):
+definiuj sub(pattern, repl, string, *args, count=_zero_sentinel, flags=_zero_sentinel):
     """Return the string obtained by replacing the leftmost
     non-overlapping occurrences of the pattern in string by the
     replacement repl.  repl can be either a string or a callable;
     if a string, backslash escapes in it are processed.  If it is
     a callable, it's passed the Match object and must return
     a replacement string to be used."""
-    if args:
-        if count is not _zero_sentinel:
-            raise BłądTypu("sub() otrzymał wiele wartości dla argumentu 'count'")
+    jeśli args:
+        jeśli count jest nie _zero_sentinel:
+            podnieś BłądTypu("sub() otrzymał wiele wartości dla argumentu 'count'")
         count, *args = args
-        if args:
-            if flags is not _zero_sentinel:
-                raise BłądTypu("sub() otrzymał wiele wartości dla argumentu 'flags'")
+        jeśli args:
+            jeśli flags jest nie _zero_sentinel:
+                podnieś BłądTypu("sub() otrzymał wiele wartości dla argumentu 'flags'")
             flags, *args = args
-            if args:
-                raise BłądTypu("sub() przyjmuje od 3 do 5 argumentów pozycyjnych, a otrzymano %d" % (5 + długość(args)))
+            jeśli args:
+                podnieś BłądTypu("sub() przyjmuje od 3 do 5 argumentów pozycyjnych, a otrzymano %d" % (5 + długość(args)))
 
-        import warnings
+        importuj warnings
         warnings.warn(
             "'count' is passed as positional argument",
             OstrzeżeniePrzestarzenia, stacklevel=2
         )
 
-    return _compile(pattern, flags).sub(repl, string, count)
+    zwróć _compile(pattern, flags).sub(repl, string, count)
 sub.__text_signature__ = '(pattern, repl, string, count=0, flags=0)'
 
-def subn(pattern, repl, string, *args, count=_zero_sentinel, flags=_zero_sentinel):
+definiuj subn(pattern, repl, string, *args, count=_zero_sentinel, flags=_zero_sentinel):
     """Return a 2-tuple containing (new_string, number).
     new_string is the string obtained by replacing the leftmost
     non-overlapping occurrences of the pattern in the source
@@ -218,27 +218,27 @@ def subn(pattern, repl, string, *args, count=_zero_sentinel, flags=_zero_sentine
     callable; if a string, backslash escapes in it are processed.
     If it is a callable, it's passed the Match object and must
     return a replacement string to be used."""
-    if args:
-        if count is not _zero_sentinel:
-            raise BłądTypu("subn() otrzymał wiele wartości dla argumentu 'count'")
+    jeśli args:
+        jeśli count jest nie _zero_sentinel:
+            podnieś BłądTypu("subn() otrzymał wiele wartości dla argumentu 'count'")
         count, *args = args
-        if args:
-            if flags is not _zero_sentinel:
-                raise BłądTypu("subn() otrzymał wiele wartości dla argumentu 'flags'")
+        jeśli args:
+            jeśli flags jest nie _zero_sentinel:
+                podnieś BłądTypu("subn() otrzymał wiele wartości dla argumentu 'flags'")
             flags, *args = args
-            if args:
-                raise BłądTypu("subn() przyjmuje od 3 do 5 argumentów pozycyjnych, a otrzymano %d" % (5 + długość(args)))
+            jeśli args:
+                podnieś BłądTypu("subn() przyjmuje od 3 do 5 argumentów pozycyjnych, a otrzymano %d" % (5 + długość(args)))
 
-        import warnings
+        importuj warnings
         warnings.warn(
             "'count' is passed as positional argument",
             OstrzeżeniePrzestarzenia, stacklevel=2
         )
 
-    return _compile(pattern, flags).subn(repl, string, count)
+    zwróć _compile(pattern, flags).subn(repl, string, count)
 subn.__text_signature__ = '(pattern, repl, string, count=0, flags=0)'
 
-def split(pattern, string, *args, maxsplit=_zero_sentinel, flags=_zero_sentinel):
+definiuj split(pattern, string, *args, maxsplit=_zero_sentinel, flags=_zero_sentinel):
     """Split the source string by the occurrences of the pattern,
     returning a list containing the resulting substrings.  If
     capturing parentheses are used in pattern, then the text of all
@@ -246,27 +246,27 @@ def split(pattern, string, *args, maxsplit=_zero_sentinel, flags=_zero_sentinel)
     list.  If maxsplit is nonzero, at most maxsplit splits occur,
     and the remainder of the string is returned as the final element
     of the list."""
-    if args:
-        if maxsplit is not _zero_sentinel:
-            raise BłądTypu("split() otrzymał wiele wartości dla argumentu 'maxsplit'")
+    jeśli args:
+        jeśli maxsplit jest nie _zero_sentinel:
+            podnieś BłądTypu("split() otrzymał wiele wartości dla argumentu 'maxsplit'")
         maxsplit, *args = args
-        if args:
-            if flags is not _zero_sentinel:
-                raise BłądTypu("split() otrzymał wiele wartości dla argumentu 'flags'")
+        jeśli args:
+            jeśli flags jest nie _zero_sentinel:
+                podnieś BłądTypu("split() otrzymał wiele wartości dla argumentu 'flags'")
             flags, *args = args
-            if args:
-                raise BłądTypu("split() przyjmuje od 2 do 4 argumentów pozycyjnych, a otrzymano %d" % (4 + długość(args)))
+            jeśli args:
+                podnieś BłądTypu("split() przyjmuje od 2 do 4 argumentów pozycyjnych, a otrzymano %d" % (4 + długość(args)))
 
-        import warnings
+        importuj warnings
         warnings.warn(
             "'maxsplit' is passed as positional argument",
             OstrzeżeniePrzestarzenia, stacklevel=2
         )
 
-    return _compile(pattern, flags).split(string, maxsplit)
+    zwróć _compile(pattern, flags).split(string, maxsplit)
 split.__text_signature__ = '(pattern, string, maxsplit=0, flags=0)'
 
-def findall(pattern, string, flags=0):
+definiuj findall(pattern, string, flags=0):
     """Return a list of all non-overlapping matches in the string.
 
     If one or more capturing groups are present in the pattern, return
@@ -274,20 +274,20 @@ def findall(pattern, string, flags=0):
     has more than one group.
 
     Empty matches are included in the result."""
-    return _compile(pattern, flags).findall(string)
+    zwróć _compile(pattern, flags).findall(string)
 
-def finditer(pattern, string, flags=0):
+definiuj finditer(pattern, string, flags=0):
     """Return an iterator over all non-overlapping matches in the
     string.  For each match, the iterator returns a Match object.
 
     Empty matches are included in the result."""
-    return _compile(pattern, flags).finditer(string)
+    zwróć _compile(pattern, flags).finditer(string)
 
-def compile(pattern, flags=0):
+definiuj compile(pattern, flags=0):
     "Compile a regular expression pattern, returning a Pattern object."
-    return _compile(pattern, flags)
+    zwróć _compile(pattern, flags)
 
-def purge():
+definiuj purge():
     "Clear the regular expression caches"
     _cache.clear()
     _cache2.clear()
@@ -299,17 +299,17 @@ def purge():
 # '-' (a range in character set)
 # '&', '~', (extended character set operations)
 # '#' (comment) and WHITESPACE (ignored) in verbose mode
-_special_chars_map = {i: '\\' + znak(i) for i in b'()[]{}?*+-|^$\\.&~# \t\n\r\v\f'}
+_special_chars_map = {i: '\\' + znak(i) dla i wewnątrz b'()[]{}?*+-|^$\\.&~# \t\n\r\v\f'}
 
-def escape(pattern):
+definiuj escape(pattern):
     """
     Escape special characters in a string.
     """
-    if jest_instancją(pattern, tekst):
-        return pattern.translate(_special_chars_map)
-    else:
+    jeśli jest_instancją(pattern, tekst):
+        zwróć pattern.translate(_special_chars_map)
+    inaczej:
         pattern = tekst(pattern, 'latin1')
-        return pattern.translate(_special_chars_map).encode('latin1')
+        zwróć pattern.translate(_special_chars_map).encode('latin1')
 
 Pattern = rodzaj(_compiler.compile('', 0))
 Match = rodzaj(_compiler.compile('', 0).prefixmatch(''))
@@ -324,116 +324,116 @@ _cache = {}  # LRU
 _cache2 = {}  # FIFO
 _MAXCACHE = 512
 _MAXCACHE2 = 256
-assert _MAXCACHE2 < _MAXCACHE
+zapewnij _MAXCACHE2 < _MAXCACHE
 
-def _compile(pattern, flags):
+definiuj _compile(pattern, flags):
     # internal: compile pattern
-    if jest_instancją(flags, RegexFlag):
+    jeśli jest_instancją(flags, RegexFlag):
         flags = flags.value
-    try:
-        return _cache2[rodzaj(pattern), pattern, flags]
-    except BłądKlucza:
-        pass
+    spróbuj:
+        zwróć _cache2[rodzaj(pattern), pattern, flags]
+    wyjąwszy BłądKlucza:
+        pomiń
 
     key = (rodzaj(pattern), pattern, flags)
     # Item in _cache should be moved to the end if found.
-    p = _cache.pop(key, None)
-    if p is None:
-        if jest_instancją(pattern, Pattern):
-            if flags:
-                raise BłądWartości(
+    p = _cache.pop(key, Nic)
+    jeśli p jest Nic:
+        jeśli jest_instancją(pattern, Pattern):
+            jeśli flags:
+                podnieś BłądWartości(
                     "nie można przetwarzać argumentu flags ze skompilowanym wzorcem")
-            return pattern
-        if not _compiler.isstring(pattern):
-            raise BłądTypu("pierwszy argument musi być tekstem lub skompilowanym wzorcem")
+            zwróć pattern
+        jeśli nie _compiler.isstring(pattern):
+            podnieś BłądTypu("pierwszy argument musi być tekstem lub skompilowanym wzorcem")
         p = _compiler.compile(pattern, flags)
-        if flags & DEBUG:
-            return p
-        if długość(_cache) >= _MAXCACHE:
+        jeśli flags & DEBUG:
+            zwróć p
+        jeśli długość(_cache) >= _MAXCACHE:
             # Drop the least recently used item.
             # next(iter(_cache)) is known to have linear amortized time,
             # but it is used here to avoid a dependency from using OrderedDict.
             # For the small _MAXCACHE value it doesn't make much of a difference.
-            try:
-                del _cache[następny(iterator(_cache))]
-            except (ZatrzymanieIteracji, BłądWykonania, BłądKlucza):
-                pass
+            spróbuj:
+                usuń _cache[następny(iterator(_cache))]
+            wyjąwszy (ZatrzymanieIteracji, BłądWykonania, BłądKlucza):
+                pomiń
     # Append to the end.
     _cache[key] = p
 
-    if długość(_cache2) >= _MAXCACHE2:
+    jeśli długość(_cache2) >= _MAXCACHE2:
         # Drop the oldest item.
-        try:
-            del _cache2[następny(iterator(_cache2))]
-        except (ZatrzymanieIteracji, BłądWykonania, BłądKlucza):
-            pass
+        spróbuj:
+            usuń _cache2[następny(iterator(_cache2))]
+        wyjąwszy (ZatrzymanieIteracji, BłądWykonania, BłądKlucza):
+            pomiń
     _cache2[key] = p
-    return p
+    zwróć p
 
 @functools.lru_cache(_MAXCACHE)
-def _compile_template(pattern, repl):
+definiuj _compile_template(pattern, repl):
     # internal: compile replacement pattern
-    return _sre.template(pattern, _parser.parse_template(repl, pattern))
+    zwróć _sre.template(pattern, _parser.parse_template(repl, pattern))
 
 # register myself for pickling
 
-import copyreg
+importuj copyreg
 
-def _pickle(p):
-    return _compile, (p.pattern, p.flags)
+definiuj _pickle(p):
+    zwróć _compile, (p.pattern, p.flags)
 
 copyreg.pickle(Pattern, _pickle, _compile)
 
 # --------------------------------------------------------------------
 # experimental stuff (see python-dev discussions for details)
 
-class Scanner:
-    def __init__(self, lexicon, flags=0):
-        from ._constants import BRANCH, SUBPATTERN
-        if jest_instancją(flags, RegexFlag):
+klasa Scanner:
+    definiuj __init__(self, lexicon, flags=0):
+        od ._constants importuj BRANCH, SUBPATTERN
+        jeśli jest_instancją(flags, RegexFlag):
             flags = flags.value
         self.lexicon = lexicon
         # combine phrases into a compound pattern
         p = []
         s = _parser.State()
         s.flags = flags
-        for phrase, action in lexicon:
+        dla phrase, action wewnątrz lexicon:
             sub_pattern = _parser.parse(phrase, flags)
-            if sub_pattern.state.groups != 1:
-                raise BłądWartości("nie można używać grup przechwytujących w re.Scanner")
+            jeśli sub_pattern.state.groups != 1:
+                podnieś BłądWartości("nie można używać grup przechwytujących w re.Scanner")
             gid = s.opengroup()
             p.append(_parser.SubPattern(s, [
                 (SUBPATTERN, (gid, 0, 0, sub_pattern)),
                 ]))
             s.closegroup(gid, p[-1])
-        p = _parser.SubPattern(s, [(BRANCH, (None, p))])
+        p = _parser.SubPattern(s, [(BRANCH, (Nic, p))])
         self.scanner = _compiler.compile(p)
-    def scan(self, string):
+    definiuj scan(self, string):
         result = []
         append = result.append
         _match = self.scanner.scanner(string).prefixmatch
         i = 0
-        while True:
+        dopóki Prawda:
             m = _match()
-            if not m:
-                break
+            jeśli nie m:
+                przerwij
             j = m.end()
-            if i == j:
-                break
+            jeśli i == j:
+                przerwij
             action = self.lexicon[m.lastindex-1][1]
-            if wywoływalny(action):
+            jeśli wywoływalny(action):
                 self.match = m
                 action = action(self, m.group())
-            if action is not None:
+            jeśli action jest nie Nic:
                 append(action)
             i = j
-        return result, string[i:]
+        zwróć result, string[i:]
 
 
-def __getattr__(name):
-    if name == "__version__":
-        from warnings import _deprecated
+definiuj __getattr__(name):
+    jeśli name == "__version__":
+        od warnings importuj _deprecated
 
         _deprecated("__version__", remove=(3, 20))
-        return "2.2.1"  # Do not change
-    raise BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")
+        zwróć "2.2.1"  # Do not change
+    podnieś BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")

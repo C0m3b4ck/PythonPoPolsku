@@ -1,28 +1,28 @@
 """Test case implementation"""
 
-import sys
-import functools
-import difflib
-import pprint
-import re
-import warnings
-import collections
-import contextlib
-import traceback
-import time
-import types
+importuj sys
+importuj functools
+importuj difflib
+importuj pprint
+importuj re
+importuj warnings
+importuj collections
+importuj contextlib
+importuj traceback
+importuj time
+importuj types
 
-from . import result
-from .util import (strclass, safe_repr, _count_diff_all_purpose,
+od . importuj result
+od .util importuj (strclass, safe_repr, _count_diff_all_purpose,
                    _count_diff_hashable, _common_shorten_repr)
 
-__unittest = True
+__unittest = Prawda
 
 _subtest_msg_sentinel = obiekt()
 
 DIFF_OMITTED = ('\nDiff ma długość %s znaków. Ustaw self.maxDiff na None, aby go zobaczyć.')
 
-class SkipTest(Wyjątek):
+klasa SkipTest(Wyjątek):
     """
     Raise this exception in a test to skip it.
 
@@ -30,365 +30,365 @@ class SkipTest(Wyjątek):
     instead of raising this directly.
     """
 
-class _ShouldStop(Wyjątek):
+klasa _ShouldStop(Wyjątek):
     """
     The test should stop.
     """
 
-class _UnexpectedSuccess(Wyjątek):
+klasa _UnexpectedSuccess(Wyjątek):
     """
     The test was supposed to fail, but it didn't!
     """
 
 
-class _Outcome(obiekt):
-    def __init__(self, result=None):
-        self.expecting_failure = False
+klasa _Outcome(obiekt):
+    definiuj __init__(self, result=Nic):
+        self.expecting_failure = Fałsz
         self.result = result
         self.result_supports_subtests = ma_atrybut(result, "addSubTest")
-        self.success = True
-        self.expectedFailure = None
+        self.success = Prawda
+        self.expectedFailure = Nic
 
     @contextlib.contextmanager
-    def testPartExecutor(self, test_case, subTest=False):
+    definiuj testPartExecutor(self, test_case, subTest=Fałsz):
         old_success = self.success
-        self.success = True
-        try:
-            yield
-        except PrzerwanieKlawiatury:
-            raise
-        except SkipTest as e:
-            self.success = False
+        self.success = Prawda
+        spróbuj:
+            wydaj
+        wyjąwszy PrzerwanieKlawiatury:
+            podnieś
+        wyjąwszy SkipTest jako e:
+            self.success = Fałsz
             _addSkip(self.result, test_case, tekst(e))
-        except _ShouldStop:
-            pass
-        except:
+        wyjąwszy _ShouldStop:
+            pomiń
+        wyjąwszy:
             exc_info = sys.exc_info()
-            if self.expecting_failure:
+            jeśli self.expecting_failure:
                 self.expectedFailure = exc_info
-            else:
-                self.success = False
-                if subTest:
+            inaczej:
+                self.success = Fałsz
+                jeśli subTest:
                     self.result.addSubTest(test_case.test_case, test_case, exc_info)
-                else:
+                inaczej:
                     _addError(self.result, test_case, exc_info)
             # explicitly break a reference cycle:
             # exc_info -> frame -> exc_info
-            exc_info = None
-        else:
-            if subTest and self.success:
-                self.result.addSubTest(test_case.test_case, test_case, None)
-        finally:
-            self.success = self.success and old_success
+            exc_info = Nic
+        inaczej:
+            jeśli subTest oraz self.success:
+                self.result.addSubTest(test_case.test_case, test_case, Nic)
+        w_końcu:
+            self.success = self.success oraz old_success
 
 
-def _addSkip(result, test_case, reason):
-    addSkip = pobierz_atrybut(result, 'addSkip', None)
-    if addSkip is not None:
+definiuj _addSkip(result, test_case, reason):
+    addSkip = pobierz_atrybut(result, 'addSkip', Nic)
+    jeśli addSkip jest nie Nic:
         addSkip(test_case, reason)
-    else:
+    inaczej:
         warnings.warn("TestResult has no addSkip method, skips not reported",
                       OstrzeżenieWykonania, 2)
         result.addSuccess(test_case)
 
-def _addError(result, test, exc_info):
-    if result is not None and exc_info is not None:
-        if jest_podklasą(exc_info[0], test.failureException):
+definiuj _addError(result, test, exc_info):
+    jeśli result jest nie Nic oraz exc_info jest nie Nic:
+        jeśli jest_podklasą(exc_info[0], test.failureException):
             result.addFailure(test, exc_info)
-        else:
+        inaczej:
             result.addError(test, exc_info)
 
-def _id(obj):
-    return obj
+definiuj _id(obj):
+    zwróć obj
 
 
-def _enter_context(cm, addcleanup):
+definiuj _enter_context(cm, addcleanup):
     # We look up the special methods on the type to match the with
     # statement.
     cls = rodzaj(cm)
-    try:
+    spróbuj:
         enter = cls.__enter__
         exit = cls.__exit__
-    except BłądAtrybutu:
+    wyjąwszy BłądAtrybutu:
         msg = (f"'{cls.__module__}.{cls.__qualname__}' object does "
                "not support the context manager protocol")
-        try:
+        spróbuj:
             cls.__aenter__
             cls.__aexit__
-        except BłądAtrybutu:
-            pass
-        else:
+        wyjąwszy BłądAtrybutu:
+            pomiń
+        inaczej:
             msg += (" but it supports the asynchronous context manager "
                     "protocol. Did you mean to use enterAsyncContext()?")
-        raise BłądTypu(msg) from None
+        podnieś BłądTypu(msg) od Nic
     result = enter(cm)
-    addcleanup(exit, cm, None, None, None)
-    return result
+    addcleanup(exit, cm, Nic, Nic, Nic)
+    zwróć result
 
 
 _module_cleanups = []
-def addModuleCleanup(function, /, *args, **kwargs):
+definiuj addModuleCleanup(function, /, *args, **kwargs):
     """Same as addCleanup, except the cleanup items are called even if
     setUpModule fails (unlike tearDownModule)."""
     _module_cleanups.append((function, args, kwargs))
 
-def enterModuleContext(cm):
+definiuj enterModuleContext(cm):
     """Same as enterContext, but module-wide."""
-    return _enter_context(cm, addModuleCleanup)
+    zwróć _enter_context(cm, addModuleCleanup)
 
 
-def doModuleCleanups():
+definiuj doModuleCleanups():
     """Execute all module cleanup functions. Normally called for you after
     tearDownModule."""
     exceptions = []
-    while _module_cleanups:
+    dopóki _module_cleanups:
         function, args, kwargs = _module_cleanups.pop()
-        try:
+        spróbuj:
             function(*args, **kwargs)
-        except Wyjątek as exc:
+        wyjąwszy Wyjątek jako exc:
             exceptions.append(exc)
-    if exceptions:
-        raise GrupaWyjątków('czyszczenie modułu nie powiodło się', exceptions)
+    jeśli exceptions:
+        podnieś GrupaWyjątków('czyszczenie modułu nie powiodło się', exceptions)
 
 
-def skip(reason):
+definiuj skip(reason):
     """
     Unconditionally skip a test.
     """
-    def decorator(test_item):
-        if not jest_instancją(test_item, rodzaj):
+    definiuj decorator(test_item):
+        jeśli nie jest_instancją(test_item, rodzaj):
             @functools.wraps(test_item)
-            def skip_wrapper(*args, **kwargs):
-                raise SkipTest(reason)
+            definiuj skip_wrapper(*args, **kwargs):
+                podnieś SkipTest(reason)
             test_item = skip_wrapper
 
-        test_item.__unittest_skip__ = True
+        test_item.__unittest_skip__ = Prawda
         test_item.__unittest_skip_why__ = reason
-        return test_item
-    if jest_instancją(reason, types.FunctionType):
+        zwróć test_item
+    jeśli jest_instancją(reason, types.FunctionType):
         test_item = reason
         reason = ''
-        return decorator(test_item)
-    return decorator
+        zwróć decorator(test_item)
+    zwróć decorator
 
-def skipIf(condition, reason):
+definiuj skipIf(condition, reason):
     """
     Skip a test if the condition is true.
     """
-    if condition:
-        return skip(reason)
-    return _id
+    jeśli condition:
+        zwróć skip(reason)
+    zwróć _id
 
-def skipUnless(condition, reason):
+definiuj skipUnless(condition, reason):
     """
     Skip a test unless the condition is true.
     """
-    if not condition:
-        return skip(reason)
-    return _id
+    jeśli nie condition:
+        zwróć skip(reason)
+    zwróć _id
 
-def expectedFailure(test_item):
-    test_item.__unittest_expecting_failure__ = True
-    return test_item
+definiuj expectedFailure(test_item):
+    test_item.__unittest_expecting_failure__ = Prawda
+    zwróć test_item
 
-def _is_subtype(expected, basetype):
-    if jest_instancją(expected, krotka):
-        return wszystkie(_is_subtype(e, basetype) for e in expected)
-    return jest_instancją(expected, rodzaj) and jest_podklasą(expected, basetype)
+definiuj _is_subtype(expected, basetype):
+    jeśli jest_instancją(expected, krotka):
+        zwróć wszystkie(_is_subtype(e, basetype) dla e wewnątrz expected)
+    zwróć jest_instancją(expected, rodzaj) oraz jest_podklasą(expected, basetype)
 
-class _BaseTestCaseContext:
+klasa _BaseTestCaseContext:
 
-    def __init__(self, test_case):
+    definiuj __init__(self, test_case):
         self.test_case = test_case
 
-    def _raiseFailure(self, standardMsg):
+    definiuj _raiseFailure(self, standardMsg):
         msg = self.test_case._formatMessage(self.msg, standardMsg)
-        raise self.test_case.failureException(msg)
+        podnieś self.test_case.failureException(msg)
 
-class _AssertRaisesBaseContext(_BaseTestCaseContext):
+klasa _AssertRaisesBaseContext(_BaseTestCaseContext):
 
-    def __init__(self, expected, test_case, expected_regex=None):
+    definiuj __init__(self, expected, test_case, expected_regex=Nic):
         _BaseTestCaseContext.__init__(self, test_case)
         self.expected = expected
         self.test_case = test_case
-        if expected_regex is not None:
+        jeśli expected_regex jest nie Nic:
             expected_regex = re.compile(expected_regex)
         self.expected_regex = expected_regex
-        self.obj_name = None
-        self.msg = None
+        self.obj_name = Nic
+        self.msg = Nic
 
-    def handle(self, name, args, kwargs):
+    definiuj handle(self, name, args, kwargs):
         """
         If args is empty, assertRaises/Warns is being used as a
         context manager, so check for a 'msg' kwarg and return self.
         If args is not empty, call a callable passing positional and keyword
         arguments.
         """
-        try:
-            if not _is_subtype(self.expected, self._base_type):
-                raise BłądTypu('argument 1 dla %s() musi być %s' %
+        spróbuj:
+            jeśli nie _is_subtype(self.expected, self._base_type):
+                podnieś BłądTypu('argument 1 dla %s() musi być %s' %
                                 (name, self._base_type_str))
-            if not args:
-                self.msg = kwargs.pop('msg', None)
-                if kwargs:
-                    raise BłądTypu('%r jest nieprawidłowym argumentem nazwanym dla tej funkcji' % (następny(iterator(kwargs)),))
-                return self
+            jeśli nie args:
+                self.msg = kwargs.pop('msg', Nic)
+                jeśli kwargs:
+                    podnieś BłądTypu('%r jest nieprawidłowym argumentem nazwanym dla tej funkcji' % (następny(iterator(kwargs)),))
+                zwróć self
 
             callable_obj, *args = args
-            try:
+            spróbuj:
                 self.obj_name = callable_obj.__name__
-            except BłądAtrybutu:
+            wyjąwszy BłądAtrybutu:
                 self.obj_name = tekst(callable_obj)
-            with self:
+            przy self:
                 callable_obj(*args, **kwargs)
-        finally:
+        w_końcu:
             # bpo-23890: manually break a reference cycle
-            self = None
+            self = Nic
 
 
-class _AssertRaisesContext(_AssertRaisesBaseContext):
+klasa _AssertRaisesContext(_AssertRaisesBaseContext):
     """A context manager used to implement TestCase.assertRaises* methods."""
 
     _base_type = BłądPodstawowy
     _base_type_str = 'typem wyjątku lub krotką typów wyjątków'
 
-    def __enter__(self):
-        return self
+    definiuj __enter__(self):
+        zwróć self
 
-    def __exit__(self, exc_type, exc_value, tb):
-        if exc_type is None:
-            try:
+    definiuj __exit__(self, exc_type, exc_value, tb):
+        jeśli exc_type jest Nic:
+            spróbuj:
                 exc_name = self.expected.__name__
-            except BłądAtrybutu:
+            wyjąwszy BłądAtrybutu:
                 exc_name = tekst(self.expected)
-            if self.obj_name:
+            jeśli self.obj_name:
                 self._raiseFailure("{} not raised by {}".format(exc_name,
                                                                 self.obj_name))
-            else:
+            inaczej:
                 self._raiseFailure("{} not raised".format(exc_name))
-        else:
+        inaczej:
             traceback.clear_frames(tb)
-        if not jest_podklasą(exc_type, self.expected):
+        jeśli nie jest_podklasą(exc_type, self.expected):
             # let unexpected exceptions pass through
-            return False
+            zwróć Fałsz
         # store exception, without traceback, for later retrieval
-        self.exception = exc_value.with_traceback(None)
-        if self.expected_regex is None:
-            return True
+        self.exception = exc_value.with_traceback(Nic)
+        jeśli self.expected_regex jest Nic:
+            zwróć Prawda
 
         expected_regex = self.expected_regex
-        if not expected_regex.search(tekst(exc_value)):
+        jeśli nie expected_regex.search(tekst(exc_value)):
             self._raiseFailure('"{}" does not match "{}"'.format(
                      expected_regex.pattern, tekst(exc_value)))
-        return True
+        zwróć Prawda
 
     __class_getitem__ = metoda_klasowa(types.GenericAlias)
 
 
-class _AssertWarnsContext(_AssertRaisesBaseContext):
+klasa _AssertWarnsContext(_AssertRaisesBaseContext):
     """A context manager used to implement TestCase.assertWarns* methods."""
 
     _base_type = Ostrzeżenie
     _base_type_str = 'typem ostrzeżenia lub krotką typów ostrzeżeń'
 
-    def __enter__(self):
+    definiuj __enter__(self):
         # The __warningregistry__'s need to be in a pristine state for tests
         # to work properly.
-        for v in lista(sys.modules.values()):
-            if pobierz_atrybut(v, '__warningregistry__', None):
+        dla v wewnątrz lista(sys.modules.values()):
+            jeśli pobierz_atrybut(v, '__warningregistry__', Nic):
                 v.__warningregistry__ = {}
-        self.warnings_manager = warnings.catch_warnings(record=True)
+        self.warnings_manager = warnings.catch_warnings(record=Prawda)
         self.warnings = self.warnings_manager.__enter__()
         warnings.simplefilter("always")
-        return self
+        zwróć self
 
-    def __exit__(self, exc_type, exc_value, tb):
+    definiuj __exit__(self, exc_type, exc_value, tb):
         self.warnings_manager.__exit__(exc_type, exc_value, tb)
-        if exc_type is not None:
+        jeśli exc_type jest nie Nic:
             # let unexpected exceptions pass through
-            return
-        try:
+            zwróć
+        spróbuj:
             exc_name = self.expected.__name__
-        except BłądAtrybutu:
+        wyjąwszy BłądAtrybutu:
             exc_name = tekst(self.expected)
-        first_matching = None
-        matched = False
+        first_matching = Nic
+        matched = Fałsz
         non_matching_warnings = []
-        for m in self.warnings:
+        dla m wewnątrz self.warnings:
             w = m.message
-            if not jest_instancją(w, self.expected):
+            jeśli nie jest_instancją(w, self.expected):
                 non_matching_warnings.append(m)
-                continue
-            if first_matching is None:
+                kontynuuj
+            jeśli first_matching jest Nic:
                 first_matching = w
-            if (self.expected_regex is not None and
-                not self.expected_regex.search(tekst(w))):
+            jeśli (self.expected_regex jest nie Nic oraz
+                nie self.expected_regex.search(tekst(w))):
                 non_matching_warnings.append(m)
-                continue
-            if matched:
-                continue
-            matched = True
+                kontynuuj
+            jeśli matched:
+                kontynuuj
+            matched = Prawda
             # store warning for later retrieval
             self.warning = w
             self.filename = m.filename
             self.lineno = m.lineno
-        for m in non_matching_warnings:
+        dla m wewnątrz non_matching_warnings:
             module = m.module
-            module_globals = None
-            registry = None
-            if module is not None:
-                try:
+            module_globals = Nic
+            registry = Nic
+            jeśli module jest nie Nic:
+                spróbuj:
                     module_globals = zmienne(sys.modules[module])
-                except (BłądKlucza, BłądTypu):
+                wyjąwszy (BłądKlucza, BłądTypu):
                     # module == "<string>" or sys.modules[module] is None
-                    pass
-                else:
+                    pomiń
+                inaczej:
                     registry = module_globals.setdefault("__warningregistry__", {})
             warnings.warn_explicit(m.message, m.category, m.filename, m.lineno,
                                    module=module,
                                    registry=registry,
                                    module_globals=module_globals,
                                    source=m.source)
-        if matched:
-            return
+        jeśli matched:
+            zwróć
         # Now we simply try to choose a helpful failure message
-        if first_matching is not None:
+        jeśli first_matching jest nie Nic:
             self._raiseFailure('"{}" does not match "{}"'.format(
                      self.expected_regex.pattern, tekst(first_matching)))
-        if self.obj_name:
+        jeśli self.obj_name:
             self._raiseFailure("{} not triggered by {}".format(exc_name,
                                                                self.obj_name))
-        else:
+        inaczej:
             self._raiseFailure("{} not triggered".format(exc_name))
 
-class _AssertNotWarnsContext(_AssertWarnsContext):
+klasa _AssertNotWarnsContext(_AssertWarnsContext):
 
-    def __exit__(self, exc_type, exc_value, tb):
+    definiuj __exit__(self, exc_type, exc_value, tb):
         self.warnings_manager.__exit__(exc_type, exc_value, tb)
-        if exc_type is not None:
+        jeśli exc_type jest nie Nic:
             # let unexpected exceptions pass through
-            return
-        try:
+            zwróć
+        spróbuj:
             exc_name = self.expected.__name__
-        except BłądAtrybutu:
+        wyjąwszy BłądAtrybutu:
             exc_name = tekst(self.expected)
-        for m in self.warnings:
+        dla m wewnątrz self.warnings:
             w = m.message
-            if jest_instancją(w, self.expected):
+            jeśli jest_instancją(w, self.expected):
                 self._raiseFailure(f"{exc_name} triggered")
 
 
-class _OrderedChainMap(collections.ChainMap):
-    def __iter__(self):
+klasa _OrderedChainMap(collections.ChainMap):
+    definiuj __iter__(self):
         seen = zbiór()
-        for mapping in self.maps:
-            for k in mapping:
-                if k not in seen:
+        dla mapping wewnątrz self.maps:
+            dla k wewnątrz mapping:
+                jeśli k nie wewnątrz seen:
                     seen.add(k)
-                    yield k
+                    wydaj k
 
 
-class TestCase(obiekt):
+klasa TestCase(obiekt):
     """A class whose instances are single test cases.
 
     By default, the test code itself should be placed in a method named
@@ -423,7 +423,7 @@ class TestCase(obiekt):
 
     failureException = BłądWarunku
 
-    longMessage = True
+    longMessage = Prawda
 
     maxDiff = 80*8
 
@@ -431,32 +431,32 @@ class TestCase(obiekt):
     # of difflib.  See #11763.
     _diffThreshold = 2**16
 
-    def __init_subclass__(cls, *args, **kwargs):
+    definiuj __init_subclass__(cls, *args, **kwargs):
         # Attribute used by TestSuite for classSetUp
-        cls._classSetupFailed = False
+        cls._classSetupFailed = Fałsz
         cls._class_cleanups = []
         nadklasa().__init_subclass__(*args, **kwargs)
 
-    def __init__(self, methodName='runTest'):
+    definiuj __init__(self, methodName='runTest'):
         """Create an instance of the class that will use the named test
            method when executed. Raises a ValueError if the instance does
            not have a method with the specified name.
         """
         self._testMethodName = methodName
-        self._outcome = None
+        self._outcome = Nic
         self._testMethodDoc = 'No test'
-        try:
+        spróbuj:
             testMethod = pobierz_atrybut(self, methodName)
-        except BłądAtrybutu:
-            if methodName != 'runTest':
+        wyjąwszy BłądAtrybutu:
+            jeśli methodName != 'runTest':
                 # we allow instantiation with no explicit method name
                 # but not an *incorrect* or missing method name
-                raise BłądWartości("nie ma takiej metody testu w %s: %s" %
+                podnieś BłądWartości("nie ma takiej metody testu w %s: %s" %
                       (self.__class__, methodName))
-        else:
+        inaczej:
             self._testMethodDoc = testMethod.__doc__
         self._cleanups = []
-        self._subtest = None
+        self._subtest = Nic
 
         # Map types to custom assertEqual functions that will compare
         # instances of said type in more detail to generate a more useful
@@ -469,7 +469,7 @@ class TestCase(obiekt):
         self.addTypeEqualityFunc(zbiór_stały, 'assertSetEqual')
         self.addTypeEqualityFunc(tekst, 'assertMultiLineEqual')
 
-    def addTypeEqualityFunc(self, typeobj, function):
+    definiuj addTypeEqualityFunc(self, typeobj, function):
         """Add a type specific assertEqual style function to compare a type.
 
         This method is for use by TestCase subclasses that need to register
@@ -484,7 +484,7 @@ class TestCase(obiekt):
         """
         self._type_equality_funcs[typeobj] = function
 
-    def addCleanup(self, function, /, *args, **kwargs):
+    definiuj addCleanup(self, function, /, *args, **kwargs):
         """Add a function, with arguments, to be called when the test is
         completed. Functions added are called on a LIFO basis and are
         called after tearDown on test failure or success.
@@ -492,48 +492,48 @@ class TestCase(obiekt):
         Cleanup items are called even if setUp fails (unlike tearDown)."""
         self._cleanups.append((function, args, kwargs))
 
-    def enterContext(self, cm):
+    definiuj enterContext(self, cm):
         """Enters the supplied context manager.
 
         If successful, also adds its __exit__ method as a cleanup
         function and returns the result of the __enter__ method.
         """
-        return _enter_context(cm, self.addCleanup)
+        zwróć _enter_context(cm, self.addCleanup)
 
     @metoda_klasowa
-    def addClassCleanup(cls, function, /, *args, **kwargs):
+    definiuj addClassCleanup(cls, function, /, *args, **kwargs):
         """Same as addCleanup, except the cleanup items are called even if
         setUpClass fails (unlike tearDownClass)."""
         cls._class_cleanups.append((function, args, kwargs))
 
     @metoda_klasowa
-    def enterClassContext(cls, cm):
+    definiuj enterClassContext(cls, cm):
         """Same as enterContext, but class-wide."""
-        return _enter_context(cm, cls.addClassCleanup)
+        zwróć _enter_context(cm, cls.addClassCleanup)
 
-    def setUp(self):
+    definiuj setUp(self):
         "Hook method for setting up the test fixture before exercising it."
-        pass
+        pomiń
 
-    def tearDown(self):
+    definiuj tearDown(self):
         "Hook method for deconstructing the test fixture after testing it."
-        pass
+        pomiń
 
     @metoda_klasowa
-    def setUpClass(cls):
+    definiuj setUpClass(cls):
         "Hook method for setting up class fixture before running tests in the class."
 
     @metoda_klasowa
-    def tearDownClass(cls):
+    definiuj tearDownClass(cls):
         "Hook method for deconstructing the class fixture after running all tests in the class."
 
-    def countTestCases(self):
-        return 1
+    definiuj countTestCases(self):
+        zwróć 1
 
-    def defaultTestResult(self):
-        return result.TestResult()
+    definiuj defaultTestResult(self):
+        zwróć result.TestResult()
 
-    def shortDescription(self):
+    definiuj shortDescription(self):
         """Returns a one-line description of the test, or None if no
         description has been provided.
 
@@ -541,247 +541,247 @@ class TestCase(obiekt):
         the specified test method's docstring.
         """
         doc = self._testMethodDoc
-        return doc.strip().split("\n")[0].strip() if doc else None
+        zwróć doc.strip().split("\n")[0].strip() jeśli doc inaczej Nic
 
 
-    def id(self):
-        return "%s.%s" % (strclass(self.__class__), self._testMethodName)
+    definiuj id(self):
+        zwróć "%s.%s" % (strclass(self.__class__), self._testMethodName)
 
-    def __eq__(self, other):
-        if rodzaj(self) is not rodzaj(other):
-            return Niezaimplementowane
+    definiuj __eq__(self, other):
+        jeśli rodzaj(self) jest nie rodzaj(other):
+            zwróć Niezaimplementowane
 
-        return self._testMethodName == other._testMethodName
+        zwróć self._testMethodName == other._testMethodName
 
-    def __hash__(self):
-        return skrót((rodzaj(self), self._testMethodName))
+    definiuj __hash__(self):
+        zwróć skrót((rodzaj(self), self._testMethodName))
 
-    def __str__(self):
-        return "%s (%s.%s)" % (self._testMethodName, strclass(self.__class__), self._testMethodName)
+    definiuj __str__(self):
+        zwróć "%s (%s.%s)" % (self._testMethodName, strclass(self.__class__), self._testMethodName)
 
-    def __repr__(self):
-        return "<%s testMethod=%s>" % \
+    definiuj __repr__(self):
+        zwróć "<%s testMethod=%s>" % \
                (strclass(self.__class__), self._testMethodName)
 
     @contextlib.contextmanager
-    def subTest(self, msg=_subtest_msg_sentinel, **params):
+    definiuj subTest(self, msg=_subtest_msg_sentinel, **params):
         """Return a context manager that will return the enclosed block
         of code in a subtest identified by the optional message and
         keyword parameters.  A failure in the subtest marks the test
         case as failed but resumes execution at the end of the enclosed
         block, allowing further test code to be executed.
         """
-        if self._outcome is None or not self._outcome.result_supports_subtests:
-            yield
-            return
+        jeśli self._outcome jest Nic albo nie self._outcome.result_supports_subtests:
+            wydaj
+            zwróć
         parent = self._subtest
-        if parent is None:
+        jeśli parent jest Nic:
             params_map = _OrderedChainMap(params)
-        else:
+        inaczej:
             params_map = parent.params.new_child(params)
         self._subtest = _SubTest(self, msg, params_map)
-        try:
-            with self._outcome.testPartExecutor(self._subtest, subTest=True):
-                yield
-            if not self._outcome.success:
+        spróbuj:
+            przy self._outcome.testPartExecutor(self._subtest, subTest=Prawda):
+                wydaj
+            jeśli nie self._outcome.success:
                 result = self._outcome.result
-                if result is not None and result.failfast:
-                    raise _ShouldStop
-            elif self._outcome.expectedFailure:
+                jeśli result jest nie Nic oraz result.failfast:
+                    podnieś _ShouldStop
+            albo_jeśli self._outcome.expectedFailure:
                 # If the test is expecting a failure, we really want to
                 # stop now and register the expected failure.
-                raise _ShouldStop
-        finally:
+                podnieś _ShouldStop
+        w_końcu:
             self._subtest = parent
 
-    def _addExpectedFailure(self, result, exc_info):
-        try:
+    definiuj _addExpectedFailure(self, result, exc_info):
+        spróbuj:
             addExpectedFailure = result.addExpectedFailure
-        except BłądAtrybutu:
+        wyjąwszy BłądAtrybutu:
             warnings.warn("TestResult has no addExpectedFailure method, reporting as passes",
                           OstrzeżenieWykonania)
             result.addSuccess(self)
-        else:
+        inaczej:
             addExpectedFailure(self, exc_info)
 
-    def _addUnexpectedSuccess(self, result):
-        try:
+    definiuj _addUnexpectedSuccess(self, result):
+        spróbuj:
             addUnexpectedSuccess = result.addUnexpectedSuccess
-        except BłądAtrybutu:
+        wyjąwszy BłądAtrybutu:
             warnings.warn("TestResult has no addUnexpectedSuccess method, reporting as failure",
                           OstrzeżenieWykonania)
             # We need to pass an actual exception and traceback to addFailure,
             # otherwise the legacy result can choke.
-            try:
-                raise _UnexpectedSuccess from None
-            except _UnexpectedSuccess:
+            spróbuj:
+                podnieś _UnexpectedSuccess od Nic
+            wyjąwszy _UnexpectedSuccess:
                 result.addFailure(self, sys.exc_info())
-        else:
+        inaczej:
             addUnexpectedSuccess(self)
 
-    def _addDuration(self, result, elapsed):
-        try:
+    definiuj _addDuration(self, result, elapsed):
+        spróbuj:
             addDuration = result.addDuration
-        except BłądAtrybutu:
+        wyjąwszy BłądAtrybutu:
             warnings.warn("TestResult has no addDuration method",
                           OstrzeżenieWykonania)
-        else:
+        inaczej:
             addDuration(self, elapsed)
 
-    def _callSetUp(self):
+    definiuj _callSetUp(self):
         self.setUp()
 
-    def _callTestMethod(self, method):
+    definiuj _callTestMethod(self, method):
         result = method()
-        if result is not None:
-            import inspect
+        jeśli result jest nie Nic:
+            importuj inspect
             msg = (
                 f'It is deprecated to return a value that is not None '
                 f'from a test case ({method} returned {rodzaj(result).__name__!r})'
             )
-            if inspect.iscoroutine(result):
+            jeśli inspect.iscoroutine(result):
                 msg += (
                     '. Maybe you forgot to use IsolatedAsyncioTestCase as the base class?'
                 )
             warnings.warn(msg, OstrzeżeniePrzestarzenia, stacklevel=3)
 
-    def _callTearDown(self):
+    definiuj _callTearDown(self):
         self.tearDown()
 
-    def _callCleanup(self, function, /, *args, **kwargs):
+    definiuj _callCleanup(self, function, /, *args, **kwargs):
         function(*args, **kwargs)
 
-    def run(self, result=None):
-        if result is None:
+    definiuj run(self, result=Nic):
+        jeśli result jest Nic:
             result = self.defaultTestResult()
-            startTestRun = pobierz_atrybut(result, 'startTestRun', None)
-            stopTestRun = pobierz_atrybut(result, 'stopTestRun', None)
-            if startTestRun is not None:
+            startTestRun = pobierz_atrybut(result, 'startTestRun', Nic)
+            stopTestRun = pobierz_atrybut(result, 'stopTestRun', Nic)
+            jeśli startTestRun jest nie Nic:
                 startTestRun()
-        else:
-            stopTestRun = None
+        inaczej:
+            stopTestRun = Nic
 
         result.startTest(self)
-        try:
+        spróbuj:
             testMethod = pobierz_atrybut(self, self._testMethodName)
-            if (pobierz_atrybut(self.__class__, "__unittest_skip__", False) or
-                pobierz_atrybut(testMethod, "__unittest_skip__", False)):
+            jeśli (pobierz_atrybut(self.__class__, "__unittest_skip__", Fałsz) albo
+                pobierz_atrybut(testMethod, "__unittest_skip__", Fałsz)):
                 # If the class or method was skipped.
                 skip_why = (pobierz_atrybut(self.__class__, '__unittest_skip_why__', '')
-                            or pobierz_atrybut(testMethod, '__unittest_skip_why__', ''))
+                            albo pobierz_atrybut(testMethod, '__unittest_skip_why__', ''))
                 _addSkip(result, self, skip_why)
-                return result
+                zwróć result
 
             expecting_failure = (
-                pobierz_atrybut(self, "__unittest_expecting_failure__", False) or
-                pobierz_atrybut(testMethod, "__unittest_expecting_failure__", False)
+                pobierz_atrybut(self, "__unittest_expecting_failure__", Fałsz) albo
+                pobierz_atrybut(testMethod, "__unittest_expecting_failure__", Fałsz)
             )
             outcome = _Outcome(result)
             start_time = time.perf_counter()
-            try:
+            spróbuj:
                 self._outcome = outcome
 
-                with outcome.testPartExecutor(self):
+                przy outcome.testPartExecutor(self):
                     self._callSetUp()
-                if outcome.success:
+                jeśli outcome.success:
                     outcome.expecting_failure = expecting_failure
-                    with outcome.testPartExecutor(self):
+                    przy outcome.testPartExecutor(self):
                         self._callTestMethod(testMethod)
-                    outcome.expecting_failure = False
-                    with outcome.testPartExecutor(self):
+                    outcome.expecting_failure = Fałsz
+                    przy outcome.testPartExecutor(self):
                         self._callTearDown()
                 self.doCleanups()
                 self._addDuration(result, (time.perf_counter() - start_time))
 
-                if outcome.success:
-                    if expecting_failure:
-                        if outcome.expectedFailure:
+                jeśli outcome.success:
+                    jeśli expecting_failure:
+                        jeśli outcome.expectedFailure:
                             self._addExpectedFailure(result, outcome.expectedFailure)
-                        else:
+                        inaczej:
                             self._addUnexpectedSuccess(result)
-                    else:
+                    inaczej:
                         result.addSuccess(self)
-                return result
-            finally:
+                zwróć result
+            w_końcu:
                 # explicitly break reference cycle:
                 # outcome.expectedFailure -> frame -> outcome -> outcome.expectedFailure
-                outcome.expectedFailure = None
-                outcome = None
+                outcome.expectedFailure = Nic
+                outcome = Nic
 
                 # clear the outcome, no more needed
-                self._outcome = None
+                self._outcome = Nic
 
-        finally:
+        w_końcu:
             result.stopTest(self)
-            if stopTestRun is not None:
+            jeśli stopTestRun jest nie Nic:
                 stopTestRun()
 
-    def doCleanups(self):
+    definiuj doCleanups(self):
         """Execute all cleanup functions. Normally called for you after
         tearDown."""
-        outcome = self._outcome or _Outcome()
-        while self._cleanups:
+        outcome = self._outcome albo _Outcome()
+        dopóki self._cleanups:
             function, args, kwargs = self._cleanups.pop()
-            with outcome.testPartExecutor(self):
+            przy outcome.testPartExecutor(self):
                 self._callCleanup(function, *args, **kwargs)
 
         # return this for backwards compatibility
         # even though we no longer use it internally
-        return outcome.success
+        zwróć outcome.success
 
     @metoda_klasowa
-    def doClassCleanups(cls):
+    definiuj doClassCleanups(cls):
         """Execute all class cleanup functions. Normally called for you after
         tearDownClass."""
         cls.tearDown_exceptions = []
-        while cls._class_cleanups:
+        dopóki cls._class_cleanups:
             function, args, kwargs = cls._class_cleanups.pop()
-            try:
+            spróbuj:
                 function(*args, **kwargs)
-            except Wyjątek:
+            wyjąwszy Wyjątek:
                 cls.tearDown_exceptions.append(sys.exc_info())
 
-    def __call__(self, *args, **kwds):
-        return self.run(*args, **kwds)
+    definiuj __call__(self, *args, **kwds):
+        zwróć self.run(*args, **kwds)
 
-    def debug(self):
+    definiuj debug(self):
         """Run the test without collecting errors in a TestResult"""
         testMethod = pobierz_atrybut(self, self._testMethodName)
-        if (pobierz_atrybut(self.__class__, "__unittest_skip__", False) or
-            pobierz_atrybut(testMethod, "__unittest_skip__", False)):
+        jeśli (pobierz_atrybut(self.__class__, "__unittest_skip__", Fałsz) albo
+            pobierz_atrybut(testMethod, "__unittest_skip__", Fałsz)):
             # If the class or method was skipped.
             skip_why = (pobierz_atrybut(self.__class__, '__unittest_skip_why__', '')
-                        or pobierz_atrybut(testMethod, '__unittest_skip_why__', ''))
-            raise SkipTest(skip_why)
+                        albo pobierz_atrybut(testMethod, '__unittest_skip_why__', ''))
+            podnieś SkipTest(skip_why)
 
         self._callSetUp()
         self._callTestMethod(testMethod)
         self._callTearDown()
-        while self._cleanups:
+        dopóki self._cleanups:
             function, args, kwargs = self._cleanups.pop()
             self._callCleanup(function, *args, **kwargs)
 
-    def skipTest(self, reason):
+    definiuj skipTest(self, reason):
         """Skip this test."""
-        raise SkipTest(reason)
+        podnieś SkipTest(reason)
 
-    def fail(self, msg=None):
+    definiuj fail(self, msg=Nic):
         """Fail immediately, with the given message."""
-        raise self.failureException(msg)
+        podnieś self.failureException(msg)
 
-    def assertFalse(self, expr, msg=None):
+    definiuj assertFalse(self, expr, msg=Nic):
         """Check that the expression is false."""
-        if expr:
+        jeśli expr:
             msg = self._formatMessage(msg, "%s is not false" % safe_repr(expr))
-            raise self.failureException(msg)
+            podnieś self.failureException(msg)
 
-    def assertTrue(self, expr, msg=None):
+    definiuj assertTrue(self, expr, msg=Nic):
         """Check that the expression is true."""
-        if not expr:
+        jeśli nie expr:
             msg = self._formatMessage(msg, "%s is not true" % safe_repr(expr))
-            raise self.failureException(msg)
+            podnieś self.failureException(msg)
 
-    def _formatMessage(self, msg, standardMsg):
+    definiuj _formatMessage(self, msg, standardMsg):
         """Honour the longMessage attribute when generating failure messages.
         If longMessage is False this means:
         * Use only an explicit message if it is provided
@@ -791,18 +791,18 @@ class TestCase(obiekt):
         * Use the standard message
         * If an explicit message is provided, plus ' : ' and the explicit message
         """
-        if not self.longMessage:
-            return msg or standardMsg
-        if msg is None:
-            return standardMsg
-        try:
+        jeśli nie self.longMessage:
+            zwróć msg albo standardMsg
+        jeśli msg jest Nic:
+            zwróć standardMsg
+        spróbuj:
             # don't switch to '{}' formatting in Python 2.X
             # it changes the way unicode input is handled
-            return '%s : %s' % (standardMsg, msg)
-        except BłądDekodowaniaUnicode:
-            return  '%s : %s' % (safe_repr(standardMsg), safe_repr(msg))
+            zwróć '%s : %s' % (standardMsg, msg)
+        wyjąwszy BłądDekodowaniaUnicode:
+            zwróć  '%s : %s' % (safe_repr(standardMsg), safe_repr(msg))
 
-    def assertRaises(self, expected_exception, *args, **kwargs):
+    definiuj assertRaises(self, expected_exception, *args, **kwargs):
         """Fail unless an exception of class expected_exception is raised
            by the callable when invoked with specified positional and
            keyword arguments. If a different type of exception is
@@ -829,13 +829,13 @@ class TestCase(obiekt):
                self.assertEqual(the_exception.error_code, 3)
         """
         context = _AssertRaisesContext(expected_exception, self)
-        try:
-            return context.handle('assertRaises', args, kwargs)
-        finally:
+        spróbuj:
+            zwróć context.handle('assertRaises', args, kwargs)
+        w_końcu:
             # bpo-23890: manually break a reference cycle
-            context = None
+            context = Nic
 
-    def assertWarns(self, expected_warning, *args, **kwargs):
+    definiuj assertWarns(self, expected_warning, *args, **kwargs):
         """Fail unless a warning of class warnClass is triggered
            by the callable when invoked with specified positional and
            keyword arguments.  If a different type of warning is
@@ -864,14 +864,14 @@ class TestCase(obiekt):
                self.assertEqual(the_warning.some_attribute, 147)
         """
         context = _AssertWarnsContext(expected_warning, self)
-        return context.handle('assertWarns', args, kwargs)
+        zwróć context.handle('assertWarns', args, kwargs)
 
-    def _assertNotWarns(self, expected_warning, *args, **kwargs):
+    definiuj _assertNotWarns(self, expected_warning, *args, **kwargs):
         """The opposite of assertWarns. Private due to low demand."""
         context = _AssertNotWarnsContext(expected_warning, self)
-        return context.handle('_assertNotWarns', args, kwargs)
+        zwróć context.handle('_assertNotWarns', args, kwargs)
 
-    def assertLogs(self, logger=None, level=None, formatter=None):
+    definiuj assertLogs(self, logger=Nic, level=Nic, formatter=Nic):
         """Fail unless a log message of level *level* or higher is emitted
         on *logger_name* or its children.  If omitted, *level* defaults to
         INFO and *logger* defaults to the root logger.
@@ -894,19 +894,19 @@ class TestCase(obiekt):
                                          'ERROR:foo.bar:second message'])
         """
         # Lazy import to avoid importing logging if it is not needed.
-        from ._log import _AssertLogsContext
-        return _AssertLogsContext(self, logger, level, no_logs=False, formatter=formatter)
+        od ._log importuj _AssertLogsContext
+        zwróć _AssertLogsContext(self, logger, level, no_logs=Fałsz, formatter=formatter)
 
-    def assertNoLogs(self, logger=None, level=None):
+    definiuj assertNoLogs(self, logger=Nic, level=Nic):
         """ Fail unless no log messages of level *level* or higher are emitted
         on *logger_name* or its children.
 
         This method must be used as a context manager.
         """
-        from ._log import _AssertLogsContext
-        return _AssertLogsContext(self, logger, level, no_logs=True)
+        od ._log importuj _AssertLogsContext
+        zwróć _AssertLogsContext(self, logger, level, no_logs=Prawda)
 
-    def _getAssertEqualityFunc(self, first, second):
+    definiuj _getAssertEqualityFunc(self, first, second):
         """Get a detailed comparison function for the types of the two args.
 
         Returns: A callable accepting (first, second, msg=None) that will
@@ -923,40 +923,40 @@ class TestCase(obiekt):
         # subclasses if the detailed comparison is desired and appropriate.
         # See the discussion in http://bugs.python.org/issue2578.
         #
-        if rodzaj(first) is rodzaj(second):
+        jeśli rodzaj(first) jest rodzaj(second):
             asserter = self._type_equality_funcs.get(rodzaj(first))
-            if asserter is not None:
-                if jest_instancją(asserter, tekst):
+            jeśli asserter jest nie Nic:
+                jeśli jest_instancją(asserter, tekst):
                     asserter = pobierz_atrybut(self, asserter)
-                return asserter
+                zwróć asserter
 
-        return self._baseAssertEqual
+        zwróć self._baseAssertEqual
 
-    def _baseAssertEqual(self, first, second, msg=None):
+    definiuj _baseAssertEqual(self, first, second, msg=Nic):
         """The default assertEqual implementation, not type specific."""
-        if not first == second:
+        jeśli nie first == second:
             standardMsg = '%s != %s' % _common_shorten_repr(first, second)
             msg = self._formatMessage(msg, standardMsg)
-            raise self.failureException(msg)
+            podnieś self.failureException(msg)
 
-    def assertEqual(self, first, second, msg=None):
+    definiuj assertEqual(self, first, second, msg=Nic):
         """Fail if the two objects are unequal as determined by the '=='
            operator.
         """
         assertion_func = self._getAssertEqualityFunc(first, second)
         assertion_func(first, second, msg=msg)
 
-    def assertNotEqual(self, first, second, msg=None):
+    definiuj assertNotEqual(self, first, second, msg=Nic):
         """Fail if the two objects are equal as determined by the '!='
            operator.
         """
-        if not first != second:
+        jeśli nie first != second:
             msg = self._formatMessage(msg, '%s == %s' % (safe_repr(first),
                                                           safe_repr(second)))
-            raise self.failureException(msg)
+            podnieś self.failureException(msg)
 
-    def assertAlmostEqual(self, first, second, places=None, msg=None,
-                          delta=None):
+    definiuj assertAlmostEqual(self, first, second, places=Nic, msg=Nic,
+                          delta=Nic):
         """Fail if the two objects are unequal as determined by their
            difference rounded to the given number of decimal places
            (default 7) and comparing to zero, or by comparing that the
@@ -969,28 +969,28 @@ class TestCase(obiekt):
            If the two objects compare equal then they will automatically
            compare almost equal.
         """
-        if first == second:
+        jeśli first == second:
             # shortcut
-            return
-        if delta is not None and places is not None:
-            raise BłądTypu("podaj delta albo places, nie oba naraz")
+            zwróć
+        jeśli delta jest nie Nic oraz places jest nie Nic:
+            podnieś BłądTypu("podaj delta albo places, nie oba naraz")
 
         diff = bezwzględna(first - second)
-        if delta is not None:
-            if diff <= delta:
-                return
+        jeśli delta jest nie Nic:
+            jeśli diff <= delta:
+                zwróć
 
             standardMsg = '%s != %s within %s delta (%s difference)' % (
                 safe_repr(first),
                 safe_repr(second),
                 safe_repr(delta),
                 safe_repr(diff))
-        else:
-            if places is None:
+        inaczej:
+            jeśli places jest Nic:
                 places = 7
 
-            if zaokrąglij(diff, places) == 0:
-                return
+            jeśli zaokrąglij(diff, places) == 0:
+                zwróć
 
             standardMsg = '%s != %s within %r places (%s difference)' % (
                 safe_repr(first),
@@ -998,10 +998,10 @@ class TestCase(obiekt):
                 places,
                 safe_repr(diff))
         msg = self._formatMessage(msg, standardMsg)
-        raise self.failureException(msg)
+        podnieś self.failureException(msg)
 
-    def assertNotAlmostEqual(self, first, second, places=None, msg=None,
-                             delta=None):
+    definiuj assertNotAlmostEqual(self, first, second, places=Nic, msg=Nic,
+                             delta=Nic):
         """Fail if the two objects are equal as determined by their
            difference rounded to the given number of decimal places
            (default 7) and comparing to zero, or by comparing that the
@@ -1012,30 +1012,30 @@ class TestCase(obiekt):
 
            Objects that are equal automatically fail.
         """
-        if delta is not None and places is not None:
-            raise BłądTypu("podaj delta albo places, nie oba naraz")
+        jeśli delta jest nie Nic oraz places jest nie Nic:
+            podnieś BłądTypu("podaj delta albo places, nie oba naraz")
         diff = bezwzględna(first - second)
-        if delta is not None:
-            if not (first == second) and diff > delta:
-                return
+        jeśli delta jest nie Nic:
+            jeśli nie (first == second) oraz diff > delta:
+                zwróć
             standardMsg = '%s == %s within %s delta (%s difference)' % (
                 safe_repr(first),
                 safe_repr(second),
                 safe_repr(delta),
                 safe_repr(diff))
-        else:
-            if places is None:
+        inaczej:
+            jeśli places jest Nic:
                 places = 7
-            if not (first == second) and zaokrąglij(diff, places) != 0:
-                return
+            jeśli nie (first == second) oraz zaokrąglij(diff, places) != 0:
+                zwróć
             standardMsg = '%s == %s within %r places' % (safe_repr(first),
                                                          safe_repr(second),
                                                          places)
 
         msg = self._formatMessage(msg, standardMsg)
-        raise self.failureException(msg)
+        podnieś self.failureException(msg)
 
-    def assertSequenceEqual(self, seq1, seq2, msg=None, seq_type=None):
+    definiuj assertSequenceEqual(self, seq1, seq2, msg=Nic, seq_type=Nic):
         """An equality assertion for ordered sequences (like lists and tuples).
 
         For the purposes of this function, a valid ordered sequence type is one
@@ -1049,80 +1049,80 @@ class TestCase(obiekt):
             msg: Optional message to use on failure instead of a list of
                     differences.
         """
-        if seq_type is not None:
+        jeśli seq_type jest nie Nic:
             seq_type_name = seq_type.__name__
-            if not jest_instancją(seq1, seq_type):
-                raise self.failureException('Pierwsza sekwencja nie jest %s: %s'
+            jeśli nie jest_instancją(seq1, seq_type):
+                podnieś self.failureException('Pierwsza sekwencja nie jest %s: %s'
                                         % (seq_type_name, safe_repr(seq1)))
-            if not jest_instancją(seq2, seq_type):
-                raise self.failureException('Druga sekwencja nie jest %s: %s'
+            jeśli nie jest_instancją(seq2, seq_type):
+                podnieś self.failureException('Druga sekwencja nie jest %s: %s'
                                         % (seq_type_name, safe_repr(seq2)))
-        else:
+        inaczej:
             seq_type_name = "sequence"
 
-        differing = None
-        try:
+        differing = Nic
+        spróbuj:
             len1 = długość(seq1)
-        except (BłądTypu, BłądNiezaimplementowania):
+        wyjąwszy (BłądTypu, BłądNiezaimplementowania):
             differing = 'First %s has no length.    Non-sequence?' % (
                     seq_type_name)
 
-        if differing is None:
-            try:
+        jeśli differing jest Nic:
+            spróbuj:
                 len2 = długość(seq2)
-            except (BłądTypu, BłądNiezaimplementowania):
+            wyjąwszy (BłądTypu, BłądNiezaimplementowania):
                 differing = 'Second %s has no length.    Non-sequence?' % (
                         seq_type_name)
 
-        if differing is None:
-            if seq1 == seq2:
-                return
+        jeśli differing jest Nic:
+            jeśli seq1 == seq2:
+                zwróć
 
             differing = '%ss differ: %s != %s\n' % (
                     (seq_type_name.capitalize(),) +
                     _common_shorten_repr(seq1, seq2))
 
-            for i in zakres(minimum(len1, len2)):
-                try:
+            dla i wewnątrz zakres(minimum(len1, len2)):
+                spróbuj:
                     item1 = seq1[i]
-                except (BłądTypu, BłądIndeksu, BłądNiezaimplementowania):
+                wyjąwszy (BłądTypu, BłądIndeksu, BłądNiezaimplementowania):
                     differing += ('\nUnable to index element %d of first %s\n' %
                                  (i, seq_type_name))
-                    break
+                    przerwij
 
-                try:
+                spróbuj:
                     item2 = seq2[i]
-                except (BłądTypu, BłądIndeksu, BłądNiezaimplementowania):
+                wyjąwszy (BłądTypu, BłądIndeksu, BłądNiezaimplementowania):
                     differing += ('\nUnable to index element %d of second %s\n' %
                                  (i, seq_type_name))
-                    break
+                    przerwij
 
-                if item1 != item2:
+                jeśli item1 != item2:
                     differing += ('\nFirst differing element %d:\n%s\n%s\n' %
                                  ((i,) + _common_shorten_repr(item1, item2)))
-                    break
-            else:
-                if (len1 == len2 and seq_type is None and
+                    przerwij
+            inaczej:
+                jeśli (len1 == len2 oraz seq_type jest Nic oraz
                     rodzaj(seq1) != rodzaj(seq2)):
                     # The sequences are the same, but have differing types.
-                    return
+                    zwróć
 
-            if len1 > len2:
+            jeśli len1 > len2:
                 differing += ('\nFirst %s contains %d additional '
                              'elements.\n' % (seq_type_name, len1 - len2))
-                try:
+                spróbuj:
                     differing += ('First extra element %d:\n%s\n' %
                                   (len2, safe_repr(seq1[len2])))
-                except (BłądTypu, BłądIndeksu, BłądNiezaimplementowania):
+                wyjąwszy (BłądTypu, BłądIndeksu, BłądNiezaimplementowania):
                     differing += ('Unable to index element %d '
                                   'of first %s\n' % (len2, seq_type_name))
-            elif len1 < len2:
+            albo_jeśli len1 < len2:
                 differing += ('\nSecond %s contains %d additional '
                              'elements.\n' % (seq_type_name, len2 - len1))
-                try:
+                spróbuj:
                     differing += ('First extra element %d:\n%s\n' %
                                   (len1, safe_repr(seq2[len1])))
-                except (BłądTypu, BłądIndeksu, BłądNiezaimplementowania):
+                wyjąwszy (BłądTypu, BłądIndeksu, BłądNiezaimplementowania):
                     differing += ('Unable to index element %d '
                                   'of second %s\n' % (len1, seq_type_name))
         standardMsg = differing
@@ -1134,13 +1134,13 @@ class TestCase(obiekt):
         msg = self._formatMessage(msg, standardMsg)
         self.fail(msg)
 
-    def _truncateMessage(self, message, diff):
+    definiuj _truncateMessage(self, message, diff):
         max_diff = self.maxDiff
-        if max_diff is None or długość(diff) <= max_diff:
-            return message + diff
-        return message + (DIFF_OMITTED % długość(diff))
+        jeśli max_diff jest Nic albo długość(diff) <= max_diff:
+            zwróć message + diff
+        zwróć message + (DIFF_OMITTED % długość(diff))
 
-    def assertListEqual(self, list1, list2, msg=None):
+    definiuj assertListEqual(self, list1, list2, msg=Nic):
         """A list-specific equality assertion.
 
         Args:
@@ -1152,7 +1152,7 @@ class TestCase(obiekt):
         """
         self.assertSequenceEqual(list1, list2, msg, seq_type=lista)
 
-    def assertTupleEqual(self, tuple1, tuple2, msg=None):
+    definiuj assertTupleEqual(self, tuple1, tuple2, msg=Nic):
         """A tuple-specific equality assertion.
 
         Args:
@@ -1163,7 +1163,7 @@ class TestCase(obiekt):
         """
         self.assertSequenceEqual(tuple1, tuple2, msg, seq_type=krotka)
 
-    def assertSetEqual(self, set1, set2, msg=None):
+    definiuj assertSetEqual(self, set1, set2, msg=Nic):
         """A set-specific equality assertion.
 
         Args:
@@ -1176,68 +1176,68 @@ class TestCase(obiekt):
         is optimized for sets specifically (parameters must support a
         difference method).
         """
-        try:
+        spróbuj:
             difference1 = set1.difference(set2)
-        except BłądTypu as e:
+        wyjąwszy BłądTypu jako e:
             self.fail('invalid type when attempting set difference: %s' % e)
-        except BłądAtrybutu as e:
+        wyjąwszy BłądAtrybutu jako e:
             self.fail('first argument does not support set difference: %s' % e)
 
-        try:
+        spróbuj:
             difference2 = set2.difference(set1)
-        except BłądTypu as e:
+        wyjąwszy BłądTypu jako e:
             self.fail('invalid type when attempting set difference: %s' % e)
-        except BłądAtrybutu as e:
+        wyjąwszy BłądAtrybutu jako e:
             self.fail('second argument does not support set difference: %s' % e)
 
-        if not (difference1 or difference2):
-            return
+        jeśli nie (difference1 albo difference2):
+            zwróć
 
         lines = []
-        if difference1:
+        jeśli difference1:
             lines.append('Items in the first set but not the second:')
-            for item in difference1:
+            dla item wewnątrz difference1:
                 lines.append(reprezentacja(item))
-        if difference2:
+        jeśli difference2:
             lines.append('Items in the second set but not the first:')
-            for item in difference2:
+            dla item wewnątrz difference2:
                 lines.append(reprezentacja(item))
 
         standardMsg = '\n'.join(lines)
         self.fail(self._formatMessage(msg, standardMsg))
 
-    def assertIn(self, member, container, msg=None):
+    definiuj assertIn(self, member, container, msg=Nic):
         """Just like self.assertTrue(a in b), but with a nicer default message."""
-        if member not in container:
+        jeśli member nie wewnątrz container:
             standardMsg = '%s not found in %s' % (safe_repr(member),
                                                   safe_repr(container))
             self.fail(self._formatMessage(msg, standardMsg))
 
-    def assertNotIn(self, member, container, msg=None):
+    definiuj assertNotIn(self, member, container, msg=Nic):
         """Just like self.assertTrue(a not in b), but with a nicer default message."""
-        if member in container:
+        jeśli member wewnątrz container:
             standardMsg = '%s unexpectedly found in %s' % (safe_repr(member),
                                                         safe_repr(container))
             self.fail(self._formatMessage(msg, standardMsg))
 
-    def assertIs(self, expr1, expr2, msg=None):
+    definiuj assertIs(self, expr1, expr2, msg=Nic):
         """Just like self.assertTrue(a is b), but with a nicer default message."""
-        if expr1 is not expr2:
+        jeśli expr1 jest nie expr2:
             standardMsg = '%s is not %s' % (safe_repr(expr1),
                                              safe_repr(expr2))
             self.fail(self._formatMessage(msg, standardMsg))
 
-    def assertIsNot(self, expr1, expr2, msg=None):
+    definiuj assertIsNot(self, expr1, expr2, msg=Nic):
         """Just like self.assertTrue(a is not b), but with a nicer default message."""
-        if expr1 is expr2:
+        jeśli expr1 jest expr2:
             standardMsg = 'unexpectedly identical: %s' % (safe_repr(expr1),)
             self.fail(self._formatMessage(msg, standardMsg))
 
-    def assertDictEqual(self, d1, d2, msg=None):
+    definiuj assertDictEqual(self, d1, d2, msg=Nic):
         self.assertIsInstance(d1, słownik, 'First argument is not a dictionary')
         self.assertIsInstance(d2, słownik, 'Second argument is not a dictionary')
 
-        if d1 != d2:
+        jeśli d1 != d2:
             standardMsg = '%s != %s' % _common_shorten_repr(d1, d2)
             diff = ('\n' + '\n'.join(difflib.ndiff(
                            pprint.pformat(d1).splitlines(),
@@ -1245,7 +1245,7 @@ class TestCase(obiekt):
             standardMsg = self._truncateMessage(standardMsg, diff)
             self.fail(self._formatMessage(msg, standardMsg))
 
-    def assertCountEqual(self, first, second, msg=None):
+    definiuj assertCountEqual(self, first, second, msg=Nic):
         """Asserts that two iterables have the same elements, the same number of
         times, without regard to order.
 
@@ -1258,33 +1258,33 @@ class TestCase(obiekt):
 
         """
         first_seq, second_seq = lista(first), lista(second)
-        try:
+        spróbuj:
             first = collections.Counter(first_seq)
             second = collections.Counter(second_seq)
-        except BłądTypu:
+        wyjąwszy BłądTypu:
             # Handle case with unhashable elements
             differences = _count_diff_all_purpose(first_seq, second_seq)
-        else:
-            if first == second:
-                return
+        inaczej:
+            jeśli first == second:
+                zwróć
             differences = _count_diff_hashable(first_seq, second_seq)
 
-        if differences:
+        jeśli differences:
             standardMsg = 'Element counts were not equal:\n'
-            lines = ['First has %d, Second has %d:  %r' % diff for diff in differences]
+            lines = ['First has %d, Second has %d:  %r' % diff dla diff wewnątrz differences]
             diffMsg = '\n'.join(lines)
             standardMsg = self._truncateMessage(standardMsg, diffMsg)
             msg = self._formatMessage(msg, standardMsg)
             self.fail(msg)
 
-    def assertMultiLineEqual(self, first, second, msg=None):
+    definiuj assertMultiLineEqual(self, first, second, msg=Nic):
         """Assert that two multi-line strings are equal."""
         self.assertIsInstance(first, tekst, "First argument is not a string")
         self.assertIsInstance(second, tekst, "Second argument is not a string")
 
-        if first != second:
+        jeśli first != second:
             # Don't use difflib if the strings are too long
-            if (długość(first) > self._diffThreshold or
+            jeśli (długość(first) > self._diffThreshold albo
                 długość(second) > self._diffThreshold):
                 self._baseAssertEqual(first, second, msg)
 
@@ -1294,17 +1294,17 @@ class TestCase(obiekt):
             # \n should be added
             first_presplit = first
             second_presplit = second
-            if first and second:
-                if first[-1] != '\n' or second[-1] != '\n':
+            jeśli first oraz second:
+                jeśli first[-1] != '\n' albo second[-1] != '\n':
                     first_presplit += '\n'
                     second_presplit += '\n'
-            elif second and second[-1] != '\n':
+            albo_jeśli second oraz second[-1] != '\n':
                 second_presplit += '\n'
-            elif first and first[-1] != '\n':
+            albo_jeśli first oraz first[-1] != '\n':
                 first_presplit += '\n'
 
-            firstlines = first_presplit.splitlines(keepends=True)
-            secondlines = second_presplit.splitlines(keepends=True)
+            firstlines = first_presplit.splitlines(keepends=Prawda)
+            secondlines = second_presplit.splitlines(keepends=Prawda)
 
             # Generate the message and diff, then raise the exception
             standardMsg = '%s != %s' % _common_shorten_repr(first, second)
@@ -1312,114 +1312,114 @@ class TestCase(obiekt):
             standardMsg = self._truncateMessage(standardMsg, diff)
             self.fail(self._formatMessage(msg, standardMsg))
 
-    def assertLess(self, a, b, msg=None):
+    definiuj assertLess(self, a, b, msg=Nic):
         """Just like self.assertTrue(a < b), but with a nicer default message."""
-        if not a < b:
+        jeśli nie a < b:
             standardMsg = '%s not less than %s' % (safe_repr(a), safe_repr(b))
             self.fail(self._formatMessage(msg, standardMsg))
 
-    def assertLessEqual(self, a, b, msg=None):
+    definiuj assertLessEqual(self, a, b, msg=Nic):
         """Just like self.assertTrue(a <= b), but with a nicer default message."""
-        if not a <= b:
+        jeśli nie a <= b:
             standardMsg = '%s not less than or equal to %s' % (safe_repr(a), safe_repr(b))
             self.fail(self._formatMessage(msg, standardMsg))
 
-    def assertGreater(self, a, b, msg=None):
+    definiuj assertGreater(self, a, b, msg=Nic):
         """Just like self.assertTrue(a > b), but with a nicer default message."""
-        if not a > b:
+        jeśli nie a > b:
             standardMsg = '%s not greater than %s' % (safe_repr(a), safe_repr(b))
             self.fail(self._formatMessage(msg, standardMsg))
 
-    def assertGreaterEqual(self, a, b, msg=None):
+    definiuj assertGreaterEqual(self, a, b, msg=Nic):
         """Just like self.assertTrue(a >= b), but with a nicer default message."""
-        if not a >= b:
+        jeśli nie a >= b:
             standardMsg = '%s not greater than or equal to %s' % (safe_repr(a), safe_repr(b))
             self.fail(self._formatMessage(msg, standardMsg))
 
-    def assertIsNone(self, obj, msg=None):
+    definiuj assertIsNone(self, obj, msg=Nic):
         """Same as self.assertTrue(obj is None), with a nicer default message."""
-        if obj is not None:
+        jeśli obj jest nie Nic:
             standardMsg = '%s is not None' % (safe_repr(obj),)
             self.fail(self._formatMessage(msg, standardMsg))
 
-    def assertIsNotNone(self, obj, msg=None):
+    definiuj assertIsNotNone(self, obj, msg=Nic):
         """Included for symmetry with assertIsNone."""
-        if obj is None:
+        jeśli obj jest Nic:
             standardMsg = 'unexpectedly None'
             self.fail(self._formatMessage(msg, standardMsg))
 
-    def assertIsInstance(self, obj, cls, msg=None):
+    definiuj assertIsInstance(self, obj, cls, msg=Nic):
         """Same as self.assertTrue(isinstance(obj, cls)), with a nicer
         default message."""
-        if not jest_instancją(obj, cls):
-            if jest_instancją(cls, krotka):
+        jeśli nie jest_instancją(obj, cls):
+            jeśli jest_instancją(cls, krotka):
                 standardMsg = f'{safe_repr(obj)} is not an instance of any of {cls!r}'
-            else:
+            inaczej:
                 standardMsg = f'{safe_repr(obj)} is not an instance of {cls!r}'
             self.fail(self._formatMessage(msg, standardMsg))
 
-    def assertNotIsInstance(self, obj, cls, msg=None):
+    definiuj assertNotIsInstance(self, obj, cls, msg=Nic):
         """Included for symmetry with assertIsInstance."""
-        if jest_instancją(obj, cls):
-            if jest_instancją(cls, krotka):
-                for x in cls:
-                    if jest_instancją(obj, x):
+        jeśli jest_instancją(obj, cls):
+            jeśli jest_instancją(cls, krotka):
+                dla x wewnątrz cls:
+                    jeśli jest_instancją(obj, x):
                         cls = x
-                        break
+                        przerwij
             standardMsg = f'{safe_repr(obj)} is an instance of {cls!r}'
             self.fail(self._formatMessage(msg, standardMsg))
 
-    def assertIsSubclass(self, cls, superclass, msg=None):
-        try:
-            if jest_podklasą(cls, superclass):
-                return
-        except BłądTypu:
-            if not jest_instancją(cls, rodzaj):
+    definiuj assertIsSubclass(self, cls, superclass, msg=Nic):
+        spróbuj:
+            jeśli jest_podklasą(cls, superclass):
+                zwróć
+        wyjąwszy BłądTypu:
+            jeśli nie jest_instancją(cls, rodzaj):
                 self.fail(self._formatMessage(msg, f'{cls!r} is not a class'))
-            raise
-        if jest_instancją(superclass, krotka):
+            podnieś
+        jeśli jest_instancją(superclass, krotka):
             standardMsg = f'{cls!r} is not a subclass of any of {superclass!r}'
-        else:
+        inaczej:
             standardMsg = f'{cls!r} is not a subclass of {superclass!r}'
         self.fail(self._formatMessage(msg, standardMsg))
 
-    def assertNotIsSubclass(self, cls, superclass, msg=None):
-        try:
-            if not jest_podklasą(cls, superclass):
-                return
-        except BłądTypu:
-            if not jest_instancją(cls, rodzaj):
+    definiuj assertNotIsSubclass(self, cls, superclass, msg=Nic):
+        spróbuj:
+            jeśli nie jest_podklasą(cls, superclass):
+                zwróć
+        wyjąwszy BłądTypu:
+            jeśli nie jest_instancją(cls, rodzaj):
                 self.fail(self._formatMessage(msg, f'{cls!r} is not a class'))
-            raise
-        if jest_instancją(superclass, krotka):
-            for x in superclass:
-                if jest_podklasą(cls, x):
+            podnieś
+        jeśli jest_instancją(superclass, krotka):
+            dla x wewnątrz superclass:
+                jeśli jest_podklasą(cls, x):
                     superclass = x
-                    break
+                    przerwij
         standardMsg = f'{cls!r} is a subclass of {superclass!r}'
         self.fail(self._formatMessage(msg, standardMsg))
 
-    def assertHasAttr(self, obj, name, msg=None):
-        if not ma_atrybut(obj, name):
-            if jest_instancją(obj, types.ModuleType):
+    definiuj assertHasAttr(self, obj, name, msg=Nic):
+        jeśli nie ma_atrybut(obj, name):
+            jeśli jest_instancją(obj, types.ModuleType):
                 standardMsg = f'module {obj.__name__!r} has no attribute {name!r}'
-            elif jest_instancją(obj, rodzaj):
+            albo_jeśli jest_instancją(obj, rodzaj):
                 standardMsg = f'type object {obj.__name__!r} has no attribute {name!r}'
-            else:
+            inaczej:
                 standardMsg = f'{rodzaj(obj).__name__!r} object has no attribute {name!r}'
             self.fail(self._formatMessage(msg, standardMsg))
 
-    def assertNotHasAttr(self, obj, name, msg=None):
-        if ma_atrybut(obj, name):
-            if jest_instancją(obj, types.ModuleType):
+    definiuj assertNotHasAttr(self, obj, name, msg=Nic):
+        jeśli ma_atrybut(obj, name):
+            jeśli jest_instancją(obj, types.ModuleType):
                 standardMsg = f'module {obj.__name__!r} has unexpected attribute {name!r}'
-            elif jest_instancją(obj, rodzaj):
+            albo_jeśli jest_instancją(obj, rodzaj):
                 standardMsg = f'type object {obj.__name__!r} has unexpected attribute {name!r}'
-            else:
+            inaczej:
                 standardMsg = f'{rodzaj(obj).__name__!r} object has unexpected attribute {name!r}'
             self.fail(self._formatMessage(msg, standardMsg))
 
-    def assertRaisesRegex(self, expected_exception, expected_regex,
+    definiuj assertRaisesRegex(self, expected_exception, expected_regex,
                           *args, **kwargs):
         """Asserts that the message in a raised exception matches a regex.
 
@@ -1433,9 +1433,9 @@ class TestCase(obiekt):
                     when assertRaisesRegex is used as a context manager.
         """
         context = _AssertRaisesContext(expected_exception, self, expected_regex)
-        return context.handle('assertRaisesRegex', args, kwargs)
+        zwróć context.handle('assertRaisesRegex', args, kwargs)
 
-    def assertWarnsRegex(self, expected_warning, expected_regex,
+    definiuj assertWarnsRegex(self, expected_warning, expected_regex,
                          *args, **kwargs):
         """Asserts that the message in a triggered warning matches a regexp.
         Basic functioning is similar to assertWarns() with the addition
@@ -1452,111 +1452,111 @@ class TestCase(obiekt):
                     when assertWarnsRegex is used as a context manager.
         """
         context = _AssertWarnsContext(expected_warning, self, expected_regex)
-        return context.handle('assertWarnsRegex', args, kwargs)
+        zwróć context.handle('assertWarnsRegex', args, kwargs)
 
-    def assertRegex(self, text, expected_regex, msg=None):
+    definiuj assertRegex(self, text, expected_regex, msg=Nic):
         """Fail the test unless the text matches the regular expression."""
-        if jest_instancją(expected_regex, (tekst, bajty)):
-            assert expected_regex, "expected_regex must not be empty."
+        jeśli jest_instancją(expected_regex, (tekst, bajty)):
+            zapewnij expected_regex, "expected_regex must not be empty."
             expected_regex = re.compile(expected_regex)
-        if not expected_regex.search(text):
+        jeśli nie expected_regex.search(text):
             standardMsg = "Regex didn't match: %r not found in %r" % (
                 expected_regex.pattern, text)
             # _formatMessage ensures the longMessage option is respected
             msg = self._formatMessage(msg, standardMsg)
-            raise self.failureException(msg)
+            podnieś self.failureException(msg)
 
-    def assertNotRegex(self, text, unexpected_regex, msg=None):
+    definiuj assertNotRegex(self, text, unexpected_regex, msg=Nic):
         """Fail the test if the text matches the regular expression."""
-        if jest_instancją(unexpected_regex, (tekst, bajty)):
+        jeśli jest_instancją(unexpected_regex, (tekst, bajty)):
             unexpected_regex = re.compile(unexpected_regex)
         match = unexpected_regex.search(text)
-        if match:
+        jeśli match:
             standardMsg = 'Regex matched: %r matches %r in %r' % (
                 text[match.start() : match.end()],
                 unexpected_regex.pattern,
                 text)
             # _formatMessage ensures the longMessage option is respected
             msg = self._formatMessage(msg, standardMsg)
-            raise self.failureException(msg)
+            podnieś self.failureException(msg)
 
-    def _tail_type_check(self, s, tails, msg):
-        if not jest_instancją(tails, krotka):
+    definiuj _tail_type_check(self, s, tails, msg):
+        jeśli nie jest_instancją(tails, krotka):
             tails = (tails,)
-        for tail in tails:
-            if jest_instancją(tail, tekst):
-                if not jest_instancją(s, tekst):
+        dla tail wewnątrz tails:
+            jeśli jest_instancją(tail, tekst):
+                jeśli nie jest_instancją(s, tekst):
                     self.fail(self._formatMessage(msg,
                             f'Expected str, not {rodzaj(s).__name__}'))
-            elif jest_instancją(tail, (bajty, tablica_bajtów)):
-                if not jest_instancją(s, (bajty, tablica_bajtów)):
+            albo_jeśli jest_instancją(tail, (bajty, tablica_bajtów)):
+                jeśli nie jest_instancją(s, (bajty, tablica_bajtów)):
                     self.fail(self._formatMessage(msg,
                             f'Expected bytes, not {rodzaj(s).__name__}'))
 
-    def assertStartsWith(self, s, prefix, msg=None):
-        try:
-            if s.startswith(prefix):
-                return
-        except (BłądAtrybutu, BłądTypu):
+    definiuj assertStartsWith(self, s, prefix, msg=Nic):
+        spróbuj:
+            jeśli s.startswith(prefix):
+                zwróć
+        wyjąwszy (BłądAtrybutu, BłądTypu):
             self._tail_type_check(s, prefix, msg)
-            raise
-        a = safe_repr(s, short=True)
+            podnieś
+        a = safe_repr(s, short=Prawda)
         b = safe_repr(prefix)
-        if jest_instancją(prefix, krotka):
+        jeśli jest_instancją(prefix, krotka):
             standardMsg = f"{a} doesn't start with any of {b}"
-        else:
+        inaczej:
             standardMsg = f"{a} doesn't start with {b}"
         self.fail(self._formatMessage(msg, standardMsg))
 
-    def assertNotStartsWith(self, s, prefix, msg=None):
-        try:
-            if not s.startswith(prefix):
-                return
-        except (BłądAtrybutu, BłądTypu):
+    definiuj assertNotStartsWith(self, s, prefix, msg=Nic):
+        spróbuj:
+            jeśli nie s.startswith(prefix):
+                zwróć
+        wyjąwszy (BłądAtrybutu, BłądTypu):
             self._tail_type_check(s, prefix, msg)
-            raise
-        if jest_instancją(prefix, krotka):
-            for x in prefix:
-                if s.startswith(x):
+            podnieś
+        jeśli jest_instancją(prefix, krotka):
+            dla x wewnątrz prefix:
+                jeśli s.startswith(x):
                     prefix = x
-                    break
-        a = safe_repr(s, short=True)
+                    przerwij
+        a = safe_repr(s, short=Prawda)
         b = safe_repr(prefix)
         self.fail(self._formatMessage(msg, f"{a} starts with {b}"))
 
-    def assertEndsWith(self, s, suffix, msg=None):
-        try:
-            if s.endswith(suffix):
-                return
-        except (BłądAtrybutu, BłądTypu):
+    definiuj assertEndsWith(self, s, suffix, msg=Nic):
+        spróbuj:
+            jeśli s.endswith(suffix):
+                zwróć
+        wyjąwszy (BłądAtrybutu, BłądTypu):
             self._tail_type_check(s, suffix, msg)
-            raise
-        a = safe_repr(s, short=True)
+            podnieś
+        a = safe_repr(s, short=Prawda)
         b = safe_repr(suffix)
-        if jest_instancją(suffix, krotka):
+        jeśli jest_instancją(suffix, krotka):
             standardMsg = f"{a} doesn't end with any of {b}"
-        else:
+        inaczej:
             standardMsg = f"{a} doesn't end with {b}"
         self.fail(self._formatMessage(msg, standardMsg))
 
-    def assertNotEndsWith(self, s, suffix, msg=None):
-        try:
-            if not s.endswith(suffix):
-                return
-        except (BłądAtrybutu, BłądTypu):
+    definiuj assertNotEndsWith(self, s, suffix, msg=Nic):
+        spróbuj:
+            jeśli nie s.endswith(suffix):
+                zwróć
+        wyjąwszy (BłądAtrybutu, BłądTypu):
             self._tail_type_check(s, suffix, msg)
-            raise
-        if jest_instancją(suffix, krotka):
-            for x in suffix:
-                if s.endswith(x):
+            podnieś
+        jeśli jest_instancją(suffix, krotka):
+            dla x wewnątrz suffix:
+                jeśli s.endswith(x):
                     suffix = x
-                    break
-        a = safe_repr(s, short=True)
+                    przerwij
+        a = safe_repr(s, short=Prawda)
         b = safe_repr(suffix)
         self.fail(self._formatMessage(msg, f"{a} ends with {b}"))
 
 
-class FunctionTestCase(TestCase):
+klasa FunctionTestCase(TestCase):
     """A test case that wraps a test function.
 
     This is useful for slipping pre-existing test functions into the
@@ -1565,86 +1565,86 @@ class FunctionTestCase(TestCase):
     always be called if the set-up ('setUp') function ran successfully.
     """
 
-    def __init__(self, testFunc, setUp=None, tearDown=None, description=None):
+    definiuj __init__(self, testFunc, setUp=Nic, tearDown=Nic, description=Nic):
         nadklasa(FunctionTestCase, self).__init__()
         self._setUpFunc = setUp
         self._tearDownFunc = tearDown
         self._testFunc = testFunc
         self._description = description
 
-    def setUp(self):
-        if self._setUpFunc is not None:
+    definiuj setUp(self):
+        jeśli self._setUpFunc jest nie Nic:
             self._setUpFunc()
 
-    def tearDown(self):
-        if self._tearDownFunc is not None:
+    definiuj tearDown(self):
+        jeśli self._tearDownFunc jest nie Nic:
             self._tearDownFunc()
 
-    def runTest(self):
+    definiuj runTest(self):
         self._testFunc()
 
-    def id(self):
-        return self._testFunc.__name__
+    definiuj id(self):
+        zwróć self._testFunc.__name__
 
-    def __eq__(self, other):
-        if not jest_instancją(other, self.__class__):
-            return Niezaimplementowane
+    definiuj __eq__(self, other):
+        jeśli nie jest_instancją(other, self.__class__):
+            zwróć Niezaimplementowane
 
-        return self._setUpFunc == other._setUpFunc and \
-               self._tearDownFunc == other._tearDownFunc and \
-               self._testFunc == other._testFunc and \
+        zwróć self._setUpFunc == other._setUpFunc oraz \
+               self._tearDownFunc == other._tearDownFunc oraz \
+               self._testFunc == other._testFunc oraz \
                self._description == other._description
 
-    def __hash__(self):
-        return skrót((rodzaj(self), self._setUpFunc, self._tearDownFunc,
+    definiuj __hash__(self):
+        zwróć skrót((rodzaj(self), self._setUpFunc, self._tearDownFunc,
                      self._testFunc, self._description))
 
-    def __str__(self):
-        return "%s (%s)" % (strclass(self.__class__),
+    definiuj __str__(self):
+        zwróć "%s (%s)" % (strclass(self.__class__),
                             self._testFunc.__name__)
 
-    def __repr__(self):
-        return "<%s tec=%s>" % (strclass(self.__class__),
+    definiuj __repr__(self):
+        zwróć "<%s tec=%s>" % (strclass(self.__class__),
                                      self._testFunc)
 
-    def shortDescription(self):
-        if self._description is not None:
-            return self._description
+    definiuj shortDescription(self):
+        jeśli self._description jest nie Nic:
+            zwróć self._description
         doc = self._testFunc.__doc__
-        return doc and doc.split("\n")[0].strip() or None
+        zwróć doc oraz doc.split("\n")[0].strip() albo Nic
 
 
-class _SubTest(TestCase):
+klasa _SubTest(TestCase):
 
-    def __init__(self, test_case, message, params):
+    definiuj __init__(self, test_case, message, params):
         nadklasa().__init__()
         self._message = message
         self.test_case = test_case
         self.params = params
         self.failureException = test_case.failureException
 
-    def runTest(self):
-        raise BłądNiezaimplementowania("subtestów nie można uruchamiać bezpośrednio")
+    definiuj runTest(self):
+        podnieś BłądNiezaimplementowania("subtestów nie można uruchamiać bezpośrednio")
 
-    def _subDescription(self):
+    definiuj _subDescription(self):
         parts = []
-        if self._message is not _subtest_msg_sentinel:
+        jeśli self._message jest nie _subtest_msg_sentinel:
             parts.append("[{}]".format(self._message))
-        if self.params:
+        jeśli self.params:
             params_desc = ', '.join(
                 "{}={!r}".format(k, v)
-                for (k, v) in self.params.items())
+                dla (k, v) wewnątrz self.params.items())
             parts.append("({})".format(params_desc))
-        return " ".join(parts) or '(<subtest>)'
+        zwróć " ".join(parts) albo '(<subtest>)'
 
-    def id(self):
-        return "{} {}".format(self.test_case.id(), self._subDescription())
+    definiuj id(self):
+        zwróć "{} {}".format(self.test_case.id(), self._subDescription())
 
-    def shortDescription(self):
+    definiuj shortDescription(self):
         """Returns a one-line description of the subtest, or None if no
         description has been provided.
         """
-        return self.test_case.shortDescription()
+        zwróć self.test_case.shortDescription()
 
-    def __str__(self):
-        return "{} {}".format(self.test_case, self._subDescription())
+    definiuj __str__(self):
+        zwróć "{} {}".format(self.test_case, self._subDescription())

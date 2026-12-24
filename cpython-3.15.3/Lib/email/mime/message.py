@@ -6,14 +6,14 @@
 
 __all__ = ['MIMEMessage']
 
-from email import message
-from email.mime.nonmultipart import MIMENonMultipart
+od email importuj message
+od email.mime.nonmultipart importuj MIMENonMultipart
 
 
-class MIMEMessage(MIMENonMultipart):
+klasa MIMEMessage(MIMENonMultipart):
     """Class representing message/* MIME documents."""
 
-    def __init__(self, _msg, _subtype='rfc822', *, policy=None):
+    definiuj __init__(self, _msg, _subtype='rfc822', *, policy=Nic):
         """Create a message/* type MIME document.
 
         _msg is a message object and must be an instance of Message, or a
@@ -24,8 +24,8 @@ class MIMEMessage(MIMENonMultipart):
         the term "rfc822" is technically outdated by RFC 2822).
         """
         MIMENonMultipart.__init__(self, 'message', _subtype, policy=policy)
-        if not jest_instancją(_msg, message.Message):
-            raise BłądTypu('Argument nie jest instancją Message')
+        jeśli nie jest_instancją(_msg, message.Message):
+            podnieś BłądTypu('Argument nie jest instancją Message')
         # It's convenient to use this base class method.  We need to do it
         # this way or we'll get an exception
         message.Message.attach(self, _msg)

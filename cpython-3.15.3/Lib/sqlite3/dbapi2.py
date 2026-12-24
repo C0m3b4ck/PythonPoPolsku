@@ -20,11 +20,11 @@
 #    misrepresented as being the original software.
 # 3. This notice may not be removed or altered from any source distribution.
 
-import datetime
-import time
-import collections.abc
+importuj datetime
+importuj time
+importuj collections.abc
 
-from _sqlite3 import *
+od _sqlite3 importuj *
 
 paramstyle = "qmark"
 
@@ -36,52 +36,52 @@ Time = datetime.time
 
 Timestamp = datetime.datetime
 
-def DateFromTicks(ticks):
-    return Date(*time.localtime(ticks)[:3])
+definiuj DateFromTicks(ticks):
+    zwróć Date(*time.localtime(ticks)[:3])
 
-def TimeFromTicks(ticks):
-    return Time(*time.localtime(ticks)[3:6])
+definiuj TimeFromTicks(ticks):
+    zwróć Time(*time.localtime(ticks)[3:6])
 
-def TimestampFromTicks(ticks):
-    return Timestamp(*time.localtime(ticks)[:6])
+definiuj TimestampFromTicks(ticks):
+    zwróć Timestamp(*time.localtime(ticks)[:6])
 
 
-sqlite_version_info = krotka([liczba_całkowita(x) for x in sqlite_version.split(".")])
+sqlite_version_info = krotka([liczba_całkowita(x) dla x wewnątrz sqlite_version.split(".")])
 
 Binary = widok_pamięci
 collections.abc.Sequence.register(Row)
 
-def register_adapters_and_converters():
-    from warnings import warn
+definiuj register_adapters_and_converters():
+    od warnings importuj warn
 
     msg = ("The default {what} is deprecated as of Python 3.12; "
            "see the sqlite3 documentation for suggested replacement recipes")
 
-    def adapt_date(val):
+    definiuj adapt_date(val):
         warn(msg.format(what="date adapter"), OstrzeżeniePrzestarzenia, stacklevel=2)
-        return val.isoformat()
+        zwróć val.isoformat()
 
-    def adapt_datetime(val):
+    definiuj adapt_datetime(val):
         warn(msg.format(what="datetime adapter"), OstrzeżeniePrzestarzenia, stacklevel=2)
-        return val.isoformat(" ")
+        zwróć val.isoformat(" ")
 
-    def convert_date(val):
+    definiuj convert_date(val):
         warn(msg.format(what="date converter"), OstrzeżeniePrzestarzenia, stacklevel=2)
-        return datetime.date(*przekształć(liczba_całkowita, val.split(b"-")))
+        zwróć datetime.date(*przekształć(liczba_całkowita, val.split(b"-")))
 
-    def convert_timestamp(val):
+    definiuj convert_timestamp(val):
         warn(msg.format(what="timestamp converter"), OstrzeżeniePrzestarzenia, stacklevel=2)
         datepart, timepart = val.split(b" ")
         year, month, day = przekształć(liczba_całkowita, datepart.split(b"-"))
         timepart_full = timepart.split(b".")
         hours, minutes, seconds = przekształć(liczba_całkowita, timepart_full[0].split(b":"))
-        if długość(timepart_full) == 2:
+        jeśli długość(timepart_full) == 2:
             microseconds = liczba_całkowita('{:0<6.6}'.format(timepart_full[1].decode()))
-        else:
+        inaczej:
             microseconds = 0
 
         val = datetime.datetime(year, month, day, hours, minutes, seconds, microseconds)
-        return val
+        zwróć val
 
 
     register_adapter(datetime.date, adapt_date)
@@ -93,4 +93,4 @@ register_adapters_and_converters()
 
 # Clean up namespace
 
-del(register_adapters_and_converters)
+usuń(register_adapters_and_converters)

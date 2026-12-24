@@ -1,9 +1,9 @@
 """Base classes for server/gateway implementations"""
 
-from .util import FileWrapper, guess_scheme, is_hop_by_hop
-from .headers import Headers, _name_disallowed_re
+od .util importuj FileWrapper, guess_scheme, is_hop_by_hop
+od .headers importuj Headers, _name_disallowed_re
 
-import sys, os, time
+importuj sys, os, time
 
 __all__ = [
     'BaseHandler', 'SimpleHandler', 'BaseCGIHandler', 'CGIHandler',
@@ -12,13 +12,13 @@ __all__ = [
 
 # Weekday and month names for HTTP date/time formatting; always English!
 _weekdayname = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-_monthname = [None, # Dummy so we can use 1-based month numbers
+_monthname = [Nic, # Dummy so we can use 1-based month numbers
               "Jan", "Feb", "Mar", "Apr", "May", "Jun",
               "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
-def format_date_time(timestamp):
+definiuj format_date_time(timestamp):
     year, month, day, hh, mm, ss, wd, y, z = time.gmtime(timestamp)
-    return "%s, %02d %3s %4d %02d:%02d:%02d GMT" % (
+    zwróć "%s, %02d %3s %4d %02d:%02d:%02d GMT" % (
         _weekdayname[wd], day, _monthname[month], year, hh, mm, ss
     )
 
@@ -27,29 +27,29 @@ _is_request = {
     'CONTENT_TYPE', 'CONTENT_LENGTH', 'HTTPS', 'REMOTE_USER', 'REMOTE_IDENT',
 }.__contains__
 
-def _needs_transcode(k):
-    return _is_request(k) or k.startswith('HTTP_') or k.startswith('SSL_') \
-        or (k.startswith('REDIRECT_') and _needs_transcode(k[9:]))
+definiuj _needs_transcode(k):
+    zwróć _is_request(k) albo k.startswith('HTTP_') albo k.startswith('SSL_') \
+        albo (k.startswith('REDIRECT_') oraz _needs_transcode(k[9:]))
 
-def read_environ():
+definiuj read_environ():
     """Read environment, fixing HTTP variables"""
     enc = sys.getfilesystemencoding()
     esc = 'surrogateescape'
-    try:
+    spróbuj:
         ''.encode('utf-8', esc)
-    except BłądWyszukiwania:
+    wyjąwszy BłądWyszukiwania:
         esc = 'replace'
     environ = {}
 
     # Take the basic environment from native-unicode os.environ. Attempt to
     # fix up the variables that come from the HTTP request to compensate for
     # the bytes->unicode decoding step that will already have taken place.
-    for k, v in os.environ.items():
-        if _needs_transcode(k):
+    dla k, v wewnątrz os.environ.items():
+        jeśli _needs_transcode(k):
 
             # On win32, the os.environ is natively Unicode. Different servers
             # decode the request bytes using different encodings.
-            if sys.platform == 'win32':
+            jeśli sys.platform == 'win32':
                 software = os.environ.get('SERVER_SOFTWARE', '').lower()
 
                 # On IIS, the HTTP request will be decoded as UTF-8 as long
@@ -59,51 +59,51 @@ def read_environ():
                 # encoding, and mbcs is inherently unreliable (an mbcs string
                 # that happens to be valid UTF-8 will not be decoded as mbcs)
                 # always recreate the original bytes as UTF-8.
-                if software.startswith('microsoft-iis/'):
+                jeśli software.startswith('microsoft-iis/'):
                     v = v.encode('utf-8').decode('iso-8859-1')
 
                 # Apache mod_cgi writes bytes-as-unicode (as if ISO-8859-1) direct
                 # to the Unicode environ. No modification needed.
-                elif software.startswith('apache/'):
-                    pass
+                albo_jeśli software.startswith('apache/'):
+                    pomiń
 
                 # Python 3's http.server.CGIHTTPRequestHandler decodes
                 # using the urllib.unquote default of UTF-8, amongst other
                 # issues. While the CGI handler is removed in 3.15, this
                 # is kept for legacy reasons.
-                elif (
+                albo_jeśli (
                     software.startswith('simplehttp/')
-                    and 'python/3' in software
+                    oraz 'python/3' wewnątrz software
                 ):
                     v = v.encode('utf-8').decode('iso-8859-1')
 
                 # For other servers, guess that they have written bytes to
                 # the environ using stdio byte-oriented interfaces, ending up
                 # with the system code page.
-                else:
+                inaczej:
                     v = v.encode(enc, 'replace').decode('iso-8859-1')
 
             # Recover bytes from unicode environ, using surrogate escapes
             # where available (Python 3.1+).
-            else:
+            inaczej:
                 v = v.encode(enc, esc).decode('iso-8859-1')
 
         environ[k] = v
-    return environ
+    zwróć environ
 
 
-class BaseHandler:
+klasa BaseHandler:
     """Manage the invocation of a WSGI application"""
 
     # Configuration parameters; can override per-subclass or per-instance
     wsgi_version = (1,0)
-    wsgi_multithread = True
-    wsgi_multiprocess = True
-    wsgi_run_once = False
+    wsgi_multithread = Prawda
+    wsgi_multiprocess = Prawda
+    wsgi_run_once = Fałsz
 
-    origin_server = True    # We are transmitting direct to client
+    origin_server = Prawda    # We are transmitting direct to client
     http_version  = "1.0"   # Version that should be used for response
-    server_software = None  # String name of server software, if any
+    server_software = Nic  # String name of server software, if any
 
     # os_environ is used to supply configuration from the OS environment:
     # by default it's a copy of 'os.environ' as of import time, but you can
@@ -115,42 +115,42 @@ class BaseHandler:
     headers_class = Headers             # must be a Headers-like class
 
     # Error handling (also per-subclass or per-instance)
-    traceback_limit = None  # Print entire traceback to self.get_stderr()
+    traceback_limit = Nic  # Print entire traceback to self.get_stderr()
     error_status = "500 Internal Server Error"
     error_headers = [('Content-Type','text/plain')]
     error_body = b"A server error occurred.  Please contact the administrator."
 
     # State variables (don't mess with these)
-    status = result = None
-    headers_sent = False
-    headers = None
+    status = result = Nic
+    headers_sent = Fałsz
+    headers = Nic
     bytes_sent = 0
 
-    def run(self, application):
+    definiuj run(self, application):
         """Invoke the application"""
         # Note to self: don't move the close()!  Asynchronous servers shouldn't
         # call close() from finish_response(), so if you close() anywhere but
         # the double-error branch here, you'll break asynchronous servers by
         # prematurely closing.  Async servers must return from 'run()' without
         # closing if there might still be output to iterate over.
-        try:
+        spróbuj:
             self.setup_environ()
             self.result = application(self.environ, self.start_response)
             self.finish_response()
-        except (BłądPrzerwanegoPołączenia, BłądPrzerwanegoPotoku, BłądZerwanegoPołączenia):
+        wyjąwszy (BłądPrzerwanegoPołączenia, BłądPrzerwanegoPotoku, BłądZerwanegoPołączenia):
             # We expect the client to close the connection abruptly from time
             # to time.
-            return
-        except:
-            try:
+            zwróć
+        wyjąwszy:
+            spróbuj:
                 self.handle_error()
-            except:
+            wyjąwszy:
                 # If we get an error handling an error, just give up already!
                 self.close()
-                raise   # ...and let the actual server figure it out.
+                podnieś   # ...and let the actual server figure it out.
 
 
-    def setup_environ(self):
+    definiuj setup_environ(self):
         """Set up the environment for one request"""
 
         env = self.environ = self.os_environ.copy()
@@ -164,14 +164,14 @@ class BaseHandler:
         env['wsgi.multithread']  = self.wsgi_multithread
         env['wsgi.multiprocess'] = self.wsgi_multiprocess
 
-        if self.wsgi_file_wrapper is not None:
+        jeśli self.wsgi_file_wrapper jest nie Nic:
             env['wsgi.file_wrapper'] = self.wsgi_file_wrapper
 
-        if self.origin_server and self.server_software:
+        jeśli self.origin_server oraz self.server_software:
             env.setdefault('SERVER_SOFTWARE',self.server_software)
 
 
-    def finish_response(self):
+    definiuj finish_response(self):
         """Send any iterable data, then close self and the iterable
 
         Subclasses intended for use in asynchronous servers will
@@ -179,122 +179,122 @@ class BaseHandler:
         in the event loop to iterate over the data, and to call
         'self.close()' once the response is finished.
         """
-        try:
-            if not self.result_is_file() or not self.sendfile():
-                for data in self.result:
+        spróbuj:
+            jeśli nie self.result_is_file() albo nie self.sendfile():
+                dla data wewnątrz self.result:
                     self.write(data)
                 self.finish_content()
-        except:
+        wyjąwszy:
             # Call close() on the iterable returned by the WSGI application
             # in case of an exception.
-            if ma_atrybut(self.result, 'close'):
+            jeśli ma_atrybut(self.result, 'close'):
                 self.result.close()
-            raise
-        else:
+            podnieś
+        inaczej:
             # We only call close() when no exception is raised, because it
             # will set status, result, headers, and environ fields to None.
             # See bpo-29183 for more details.
             self.close()
 
 
-    def get_scheme(self):
+    definiuj get_scheme(self):
         """Return the URL scheme being used"""
-        return guess_scheme(self.environ)
+        zwróć guess_scheme(self.environ)
 
 
-    def set_content_length(self):
+    definiuj set_content_length(self):
         """Compute Content-Length or switch to chunked encoding if possible"""
-        try:
+        spróbuj:
             blocks = długość(self.result)
-        except (BłądTypu,BłądAtrybutu,BłądNiezaimplementowania):
-            pass
-        else:
-            if blocks==1:
+        wyjąwszy (BłądTypu,BłądAtrybutu,BłądNiezaimplementowania):
+            pomiń
+        inaczej:
+            jeśli blocks==1:
                 self.headers['Content-Length'] = tekst(self.bytes_sent)
-                return
+                zwróć
         # XXX Try for chunked encoding if origin server and client is 1.1
 
 
-    def cleanup_headers(self):
+    definiuj cleanup_headers(self):
         """Make any necessary header changes or defaults
 
         Subclasses can extend this to add other defaults.
         """
-        if 'Content-Length' not in self.headers:
+        jeśli 'Content-Length' nie wewnątrz self.headers:
             self.set_content_length()
 
-    def start_response(self, status, headers,exc_info=None):
+    definiuj start_response(self, status, headers,exc_info=Nic):
         """'start_response()' callable as specified by PEP 3333"""
 
-        if exc_info:
-            try:
-                if self.headers_sent:
-                    raise
-            finally:
-                exc_info = None        # avoid dangling circular ref
-        elif self.headers is not None:
-            raise BłądWarunku("Nagłówki są już ustawione!")
+        jeśli exc_info:
+            spróbuj:
+                jeśli self.headers_sent:
+                    podnieś
+            w_końcu:
+                exc_info = Nic        # avoid dangling circular ref
+        albo_jeśli self.headers jest nie Nic:
+            podnieś BłądWarunku("Nagłówki są już ustawione!")
 
         self.status = status
         self.headers = self.headers_class(headers)
         status = self._convert_string_type(status, "Status")
         self._validate_status(status)
 
-        if __debug__:
-            for name, val in headers:
+        jeśli __debug__:
+            dla name, val wewnątrz headers:
                 name = self._convert_string_type(name, "Header name")
                 val = self._convert_string_type(val, "Header value")
-                assert not is_hop_by_hop(name),\
+                zapewnij nie is_hop_by_hop(name),\
                        f"Hop-by-hop header, '{name}: {val}', not allowed"
 
-        return self.write
+        zwróć self.write
 
-    def _validate_status(self, status):
-        if _name_disallowed_re.search(status):
-            raise BłądWartości("znaki sterujące nie są dozwolone w statusie")
-        if długość(status) < 4:
-            raise BłądWarunku("Status musi mieć co najmniej 4 znaki")
-        if not status[:3].isdigit():
-            raise BłądWarunku("Komunikat statusu musi zaczynać się od 3-cyfrowego kodu")
-        if status[3] != " ":
-            raise BłądWarunku("Komunikat statusu musi mieć spację po kodzie")
+    definiuj _validate_status(self, status):
+        jeśli _name_disallowed_re.search(status):
+            podnieś BłądWartości("znaki sterujące nie są dozwolone w statusie")
+        jeśli długość(status) < 4:
+            podnieś BłądWarunku("Status musi mieć co najmniej 4 znaki")
+        jeśli nie status[:3].isdigit():
+            podnieś BłądWarunku("Komunikat statusu musi zaczynać się od 3-cyfrowego kodu")
+        jeśli status[3] != " ":
+            podnieś BłądWarunku("Komunikat statusu musi mieć spację po kodzie")
 
-    def _convert_string_type(self, value, title):
+    definiuj _convert_string_type(self, value, title):
         """Convert/check value type."""
-        if rodzaj(value) is tekst:
-            return value
-        raise BłądWarunku(
+        jeśli rodzaj(value) jest tekst:
+            zwróć value
+        podnieś BłądWarunku(
             "{0} musi być tekstem (otrzymano {1})".format(title, reprezentacja(value))
         )
 
-    def send_preamble(self):
+    definiuj send_preamble(self):
         """Transmit version/status/date/server, via self._write()"""
-        if self.origin_server:
-            if self.client_is_modern():
+        jeśli self.origin_server:
+            jeśli self.client_is_modern():
                 self._write(('HTTP/%s %s\r\n' % (self.http_version,self.status)).encode('iso-8859-1'))
-                if 'Date' not in self.headers:
+                jeśli 'Date' nie wewnątrz self.headers:
                     self._write(
                         ('Date: %s\r\n' % format_date_time(time.time())).encode('iso-8859-1')
                     )
-                if self.server_software and 'Server' not in self.headers:
+                jeśli self.server_software oraz 'Server' nie wewnątrz self.headers:
                     self._write(('Server: %s\r\n' % self.server_software).encode('iso-8859-1'))
-        else:
+        inaczej:
             self._write(('Status: %s\r\n' % self.status).encode('iso-8859-1'))
 
-    def write(self, data):
+    definiuj write(self, data):
         """'write()' callable as specified by PEP 3333"""
 
-        assert rodzaj(data) is bajty, \
+        zapewnij rodzaj(data) jest bajty, \
             "write() argument must be a bytes instance"
 
-        if not self.status:
-            raise BłądWarunku("write() przed start_response()")
+        jeśli nie self.status:
+            podnieś BłądWarunku("write() przed start_response()")
 
-        elif not self.headers_sent:
+        albo_jeśli nie self.headers_sent:
             # Before the first output, send the stored headers
             self.bytes_sent = długość(data)    # make sure we know content-length
             self.send_headers()
-        else:
+        inaczej:
             self.bytes_sent += długość(data)
 
         # XXX check Content-Length and truncate if too many bytes written?
@@ -302,7 +302,7 @@ class BaseHandler:
         self._flush()
 
 
-    def sendfile(self):
+    definiuj sendfile(self):
         """Platform-specific file transmission
 
         Override this method in subclasses to support platform-specific
@@ -320,77 +320,77 @@ class BaseHandler:
         'self.headers_sent' is false and it is going to attempt direct
         transmission of the file.
         """
-        return False   # No platform-specific transmission by default
+        zwróć Fałsz   # No platform-specific transmission by default
 
 
-    def finish_content(self):
+    definiuj finish_content(self):
         """Ensure headers and content have both been sent"""
-        if not self.headers_sent:
+        jeśli nie self.headers_sent:
             # Only zero Content-Length if not set by the application (so
             # that HEAD requests can be satisfied properly, see #3839)
             self.headers.setdefault('Content-Length', "0")
             self.send_headers()
-        else:
-            pass # XXX check if content-length was too short?
+        inaczej:
+            pomiń # XXX check if content-length was too short?
 
-    def close(self):
+    definiuj close(self):
         """Close the iterable (if needed) and reset all instance vars
 
         Subclasses may want to also drop the client connection.
         """
-        try:
-            if ma_atrybut(self.result,'close'):
+        spróbuj:
+            jeśli ma_atrybut(self.result,'close'):
                 self.result.close()
-        finally:
-            self.result = self.headers = self.status = self.environ = None
-            self.bytes_sent = 0; self.headers_sent = False
+        w_końcu:
+            self.result = self.headers = self.status = self.environ = Nic
+            self.bytes_sent = 0; self.headers_sent = Fałsz
 
 
-    def send_headers(self):
+    definiuj send_headers(self):
         """Transmit headers to the client, via self._write()"""
         self.cleanup_headers()
-        self.headers_sent = True
-        if not self.origin_server or self.client_is_modern():
+        self.headers_sent = Prawda
+        jeśli nie self.origin_server albo self.client_is_modern():
             self.send_preamble()
             self._write(bajty(self.headers))
 
 
-    def result_is_file(self):
+    definiuj result_is_file(self):
         """True if 'self.result' is an instance of 'self.wsgi_file_wrapper'"""
         wrapper = self.wsgi_file_wrapper
-        return wrapper is not None and jest_instancją(self.result,wrapper)
+        zwróć wrapper jest nie Nic oraz jest_instancją(self.result,wrapper)
 
 
-    def client_is_modern(self):
+    definiuj client_is_modern(self):
         """True if client can accept status and headers"""
-        return self.environ['SERVER_PROTOCOL'].upper() != 'HTTP/0.9'
+        zwróć self.environ['SERVER_PROTOCOL'].upper() != 'HTTP/0.9'
 
 
-    def log_exception(self,exc_info):
+    definiuj log_exception(self,exc_info):
         """Log the 'exc_info' tuple in the server log
 
         Subclasses may override to retarget the output or change its format.
         """
-        try:
-            from traceback import print_exception
+        spróbuj:
+            od traceback importuj print_exception
             stderr = self.get_stderr()
             print_exception(
                 exc_info[0], exc_info[1], exc_info[2],
                 self.traceback_limit, stderr
             )
             stderr.flush()
-        finally:
-            exc_info = None
+        w_końcu:
+            exc_info = Nic
 
-    def handle_error(self):
+    definiuj handle_error(self):
         """Log current error, and send error output to client if possible"""
         self.log_exception(sys.exc_info())
-        if not self.headers_sent:
+        jeśli nie self.headers_sent:
             self.result = self.error_output(self.environ, self.start_response)
             self.finish_response()
         # XXX else: attempt advanced recovery techniques for HTML or text?
 
-    def error_output(self, environ, start_response):
+    definiuj error_output(self, environ, start_response):
         """WSGI mini-app to create error output
 
         By default, this just uses the 'error_status', 'error_headers',
@@ -404,42 +404,42 @@ class BaseHandler:
         include any here!
         """
         start_response(self.error_status,self.error_headers[:],sys.exc_info())
-        return [self.error_body]
+        zwróć [self.error_body]
 
 
     # Pure abstract methods; *must* be overridden in subclasses
 
-    def _write(self,data):
+    definiuj _write(self,data):
         """Override in subclass to buffer data for send to client
 
         It's okay if this method actually transmits the data; BaseHandler
         just separates write and flush operations for greater efficiency
         when the underlying system actually has such a distinction.
         """
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
-    def _flush(self):
+    definiuj _flush(self):
         """Override in subclass to force sending of recent '_write()' calls
 
         It's okay if this method is a no-op (i.e., if '_write()' actually
         sends the data.
         """
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
-    def get_stdin(self):
+    definiuj get_stdin(self):
         """Override in subclass to return suitable 'wsgi.input'"""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
-    def get_stderr(self):
+    definiuj get_stderr(self):
         """Override in subclass to return suitable 'wsgi.errors'"""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
-    def add_cgi_vars(self):
+    definiuj add_cgi_vars(self):
         """Override in subclass to insert CGI variables in 'self.environ'"""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
 
-class SimpleHandler(BaseHandler):
+klasa SimpleHandler(BaseHandler):
     """Handler that's just initialized with streams, environment, etc.
 
     This handler subclass is intended for synchronous HTTP/1.0 origin servers,
@@ -452,8 +452,8 @@ class SimpleHandler(BaseHandler):
         )
         handler.run(app)"""
 
-    def __init__(self,stdin,stdout,stderr,environ,
-        multithread=True, multiprocess=False
+    definiuj __init__(self,stdin,stdout,stderr,environ,
+        multithread=Prawda, multiprocess=Fałsz
     ):
         self.stdin = stdin
         self.stdout = stdout
@@ -462,31 +462,31 @@ class SimpleHandler(BaseHandler):
         self.wsgi_multithread = multithread
         self.wsgi_multiprocess = multiprocess
 
-    def get_stdin(self):
-        return self.stdin
+    definiuj get_stdin(self):
+        zwróć self.stdin
 
-    def get_stderr(self):
-        return self.stderr
+    definiuj get_stderr(self):
+        zwróć self.stderr
 
-    def add_cgi_vars(self):
+    definiuj add_cgi_vars(self):
         self.environ.update(self.base_env)
 
-    def _write(self,data):
+    definiuj _write(self,data):
         result = self.stdout.write(data)
-        if result is None or result == długość(data):
-            return
-        from warnings import warn
+        jeśli result jest Nic albo result == długość(data):
+            zwróć
+        od warnings importuj warn
         warn("SimpleHandler.stdout.write() should not do partial writes",
             OstrzeżeniePrzestarzenia)
-        while data := data[result:]:
+        dopóki data := data[result:]:
             result = self.stdout.write(data)
 
-    def _flush(self):
+    definiuj _flush(self):
         self.stdout.flush()
         self._flush = self.stdout.flush
 
 
-class BaseCGIHandler(SimpleHandler):
+klasa BaseCGIHandler(SimpleHandler):
 
     """CGI-like systems using input/output/error streams and environ mapping
 
@@ -507,10 +507,10 @@ class BaseCGIHandler(SimpleHandler):
     False.
     """
 
-    origin_server = False
+    origin_server = Fałsz
 
 
-class CGIHandler(BaseCGIHandler):
+klasa CGIHandler(BaseCGIHandler):
 
     """CGI-based invocation via sys.stdin/stdout/stderr and os.environ
 
@@ -527,27 +527,27 @@ class CGIHandler(BaseCGIHandler):
     instead.
     """
 
-    wsgi_run_once = True
+    wsgi_run_once = Prawda
     # Do not allow os.environ to leak between requests in Google App Engine
     # and other multi-run CGI use cases.  This is not easily testable.
     # See http://bugs.python.org/issue7250
     os_environ = {}
 
-    def __init__(self):
+    definiuj __init__(self):
         BaseCGIHandler.__init__(
             self, sys.stdin.buffer, sys.stdout.buffer, sys.stderr,
-            read_environ(), multithread=False, multiprocess=True
+            read_environ(), multithread=Fałsz, multiprocess=Prawda
         )
 
 
-class IISCGIHandler(BaseCGIHandler):
+klasa IISCGIHandler(BaseCGIHandler):
     """CGI-based invocation with workaround for IIS path bug
 
     This handler should be used in preference to CGIHandler when deploying on
     Microsoft IIS without having set the config allowPathInfo option (IIS>=7)
     or metabase allowPathInfoForScriptMappings (IIS<7).
     """
-    wsgi_run_once = True
+    wsgi_run_once = Prawda
     os_environ = {}
 
     # By default, IIS gives a PATH_INFO that duplicates the SCRIPT_NAME at
@@ -564,13 +564,13 @@ class IISCGIHandler(BaseCGIHandler):
 
     # There is no way for CGI code to tell whether the option was set, so a
     # separate handler class is provided.
-    def __init__(self):
+    definiuj __init__(self):
         environ= read_environ()
         path = environ.get('PATH_INFO', '')
         script = environ.get('SCRIPT_NAME', '')
-        if (path+'/').startswith(script+'/'):
+        jeśli (path+'/').startswith(script+'/'):
             environ['PATH_INFO'] = path[długość(script):]
         BaseCGIHandler.__init__(
             self, sys.stdin.buffer, sys.stdout.buffer, sys.stderr,
-            environ, multithread=False, multiprocess=True
+            environ, multithread=Fałsz, multiprocess=Prawda
         )

@@ -1,41 +1,41 @@
 """Utility code for constructing importers, etc."""
-from ._abc import Loader
-from ._bootstrap import module_from_spec
-from ._bootstrap import _resolve_name
-from ._bootstrap import spec_from_loader
-from ._bootstrap import _find_spec
-from ._bootstrap_external import MAGIC_NUMBER
-from ._bootstrap_external import cache_from_source
-from ._bootstrap_external import decode_source
-from ._bootstrap_external import source_from_cache
-from ._bootstrap_external import spec_from_file_location
+od ._abc importuj Loader
+od ._bootstrap importuj module_from_spec
+od ._bootstrap importuj _resolve_name
+od ._bootstrap importuj spec_from_loader
+od ._bootstrap importuj _find_spec
+od ._bootstrap_external importuj MAGIC_NUMBER
+od ._bootstrap_external importuj cache_from_source
+od ._bootstrap_external importuj decode_source
+od ._bootstrap_external importuj source_from_cache
+od ._bootstrap_external importuj spec_from_file_location
 
-import _imp
-import sys
-import types
+importuj _imp
+importuj sys
+importuj types
 
 
-def source_hash(source_bytes):
+definiuj source_hash(source_bytes):
     "Return the hash of *source_bytes* as used in hash-based pyc files."
-    return _imp.source_hash(_imp.pyc_magic_number_token, source_bytes)
+    zwróć _imp.source_hash(_imp.pyc_magic_number_token, source_bytes)
 
 
-def resolve_name(name, package):
+definiuj resolve_name(name, package):
     """Resolve a relative module name to an absolute one."""
-    if not name.startswith('.'):
-        return name
-    elif not package:
-        raise BłądImportu(f'nie podano pakietu dla {reprezentacja(name)} '
+    jeśli nie name.startswith('.'):
+        zwróć name
+    albo_jeśli nie package:
+        podnieś BłądImportu(f'nie podano pakietu dla {reprezentacja(name)} '
                           '(wymagane dla względnych nazw modułów)')
     level = 0
-    for character in name:
-        if character != '.':
-            break
+    dla character wewnątrz name:
+        jeśli character != '.':
+            przerwij
         level += 1
-    return _resolve_name(name[level:], package, level)
+    zwróć _resolve_name(name[level:], package, level)
 
 
-def _find_spec_from_path(name, path=None):
+definiuj _find_spec_from_path(name, path=Nic):
     """Return the spec for the specified module.
 
     First, sys.modules is checked to see if the module was already imported. If
@@ -50,23 +50,23 @@ def _find_spec_from_path(name, path=None):
     order for a submodule to get the correct spec.
 
     """
-    if name not in sys.modules:
-        return _find_spec(name, path)
-    else:
+    jeśli name nie wewnątrz sys.modules:
+        zwróć _find_spec(name, path)
+    inaczej:
         module = sys.modules[name]
-        if module is None:
-            return None
-        try:
+        jeśli module jest Nic:
+            zwróć Nic
+        spróbuj:
             spec = module.__spec__
-        except BłądAtrybutu:
-            raise BłądWartości(f'{name}.__spec__ nie jest ustawiony') from None
-        else:
-            if spec is None:
-                raise BłądWartości(f'{name}.__spec__ to None')
-            return spec
+        wyjąwszy BłądAtrybutu:
+            podnieś BłądWartości(f'{name}.__spec__ nie jest ustawiony') od Nic
+        inaczej:
+            jeśli spec jest Nic:
+                podnieś BłądWartości(f'{name}.__spec__ to None')
+            zwróć spec
 
 
-def find_spec(name, package=None):
+definiuj find_spec(name, package=Nic):
     """Return the spec for the specified module.
 
     First, sys.modules is checked to see if the module was already imported. If
@@ -83,39 +83,39 @@ def find_spec(name, package=None):
     In other words, relative module names (with leading dots) work.
 
     """
-    fullname = resolve_name(name, package) if name.startswith('.') else name
-    if fullname not in sys.modules:
+    fullname = resolve_name(name, package) jeśli name.startswith('.') inaczej name
+    jeśli fullname nie wewnątrz sys.modules:
         parent_name = fullname.rpartition('.')[0]
-        if parent_name:
+        jeśli parent_name:
             parent = __import__(parent_name, fromlist=['__path__'])
-            try:
+            spróbuj:
                 parent_path = parent.__path__
-            except BłądAtrybutu as e:
-                raise NieZnalezionoModułu(
+            wyjąwszy BłądAtrybutu jako e:
+                podnieś NieZnalezionoModułu(
                     f"nie znaleziono atrybutu __path__ w {parent_name!r} "
-                    f"podczas próby znalezienia {fullname!r}", name=fullname) from e
-        else:
-            parent_path = None
-        return _find_spec(fullname, parent_path)
-    else:
+                    f"podczas próby znalezienia {fullname!r}", name=fullname) od e
+        inaczej:
+            parent_path = Nic
+        zwróć _find_spec(fullname, parent_path)
+    inaczej:
         module = sys.modules[fullname]
-        if module is None:
-            return None
-        try:
+        jeśli module jest Nic:
+            zwróć Nic
+        spróbuj:
             spec = module.__spec__
-        except BłądAtrybutu:
-            raise BłądWartości(f'{name}.__spec__ nie jest ustawiony') from None
-        else:
-            if spec is None:
-                raise BłądWartości(f'{name}.__spec__ to None')
-            return spec
+        wyjąwszy BłądAtrybutu:
+            podnieś BłądWartości(f'{name}.__spec__ nie jest ustawiony') od Nic
+        inaczej:
+            jeśli spec jest Nic:
+                podnieś BłądWartości(f'{name}.__spec__ to None')
+            zwróć spec
 
 
 # Normally we would use contextlib.contextmanager.  However, this module
 # is imported by runpy, which means we want to avoid any unnecessary
 # dependencies.  Thus we use a class.
 
-class _incompatible_extension_module_restrictions:
+klasa _incompatible_extension_module_restrictions:
     """A context manager that can temporarily skip the compatibility check.
 
     NOTE: This function is meant to accommodate an unusual case; one
@@ -147,44 +147,44 @@ class _incompatible_extension_module_restrictions:
     support for multiple interpreters (or per-interpreter GIL).
     """
 
-    def __init__(self, *, disable_check):
+    definiuj __init__(self, *, disable_check):
         self.disable_check = logiczna(disable_check)
 
-    def __enter__(self):
+    definiuj __enter__(self):
         self.old = _imp._override_multi_interp_extensions_check(self.override)
-        return self
+        zwróć self
 
-    def __exit__(self, *args):
+    definiuj __exit__(self, *args):
         old = self.old
-        del self.old
+        usuń self.old
         _imp._override_multi_interp_extensions_check(old)
 
     @właściwość
-    def override(self):
-        return -1 if self.disable_check else 1
+    definiuj override(self):
+        zwróć -1 jeśli self.disable_check inaczej 1
 
 
-class _LazyModule(types.ModuleType):
+klasa _LazyModule(types.ModuleType):
 
     """A subclass of the module type which triggers loading upon attribute access."""
 
-    def __getattribute__(self, attr):
+    definiuj __getattribute__(self, attr):
         """Trigger the load of the module and return the attribute."""
         __spec__ = obiekt.__getattribute__(self, '__spec__')
         loader_state = __spec__.loader_state
-        with loader_state['lock']:
+        przy loader_state['lock']:
             # Only the first thread to get the lock should trigger the load
             # and reset the module's class. The rest can now getattr().
-            if obiekt.__getattribute__(self, '__class__') is _LazyModule:
+            jeśli obiekt.__getattribute__(self, '__class__') jest _LazyModule:
                 __class__ = loader_state['__class__']
 
                 # Reentrant calls from the same thread must be allowed to proceed without
                 # triggering the load again.
                 # exec_module() and self-referential imports are the primary ways this can
                 # happen, but in any case we must return something to avoid deadlock.
-                if loader_state['is_loading']:
-                    return __class__.__getattribute__(self, attr)
-                loader_state['is_loading'] = True
+                jeśli loader_state['is_loading']:
+                    zwróć __class__.__getattribute__(self, attr)
+                loader_state['is_loading'] = Prawda
 
                 __dict__ = __class__.__getattribute__(self, '__dict__')
 
@@ -198,19 +198,19 @@ class _LazyModule(types.ModuleType):
                 attrs_then = loader_state['__dict__']
                 attrs_now = __dict__
                 attrs_updated = {}
-                for key, value in attrs_now.items():
+                dla key, value wewnątrz attrs_now.items():
                     # Code that set an attribute may have kept a reference to the
                     # assigned object, making identity more important than equality.
-                    if key not in attrs_then:
+                    jeśli key nie wewnątrz attrs_then:
                         attrs_updated[key] = value
-                    elif identyfikator(attrs_now[key]) != identyfikator(attrs_then[key]):
+                    albo_jeśli identyfikator(attrs_now[key]) != identyfikator(attrs_then[key]):
                         attrs_updated[key] = value
                 __spec__.loader.exec_module(self)
                 # If exec_module() was used directly there is no guarantee the module
                 # object was put into sys.modules.
-                if original_name in sys.modules:
-                    if identyfikator(self) != identyfikator(sys.modules[original_name]):
-                        raise BłądWartości(f"obiekt modułu dla {original_name!r} "
+                jeśli original_name wewnątrz sys.modules:
+                    jeśli identyfikator(self) != identyfikator(sys.modules[original_name]):
+                        podnieś BłądWartości(f"obiekt modułu dla {original_name!r} "
                                           "podstawiony w sys.modules podczas leniwego "
                                           "ładowania")
                 # Update after loading since that's what would happen in an eager
@@ -218,12 +218,12 @@ class _LazyModule(types.ModuleType):
                 __dict__.update(attrs_updated)
                 # Finally, stop triggering this method, if the module did not
                 # already update its own __class__.
-                if jest_instancją(self, _LazyModule):
+                jeśli jest_instancją(self, _LazyModule):
                     obiekt.__setattr__(self, '__class__', __class__)
 
-        return pobierz_atrybut(self, attr)
+        zwróć pobierz_atrybut(self, attr)
 
-    def __delattr__(self, attr):
+    definiuj __delattr__(self, attr):
         """Trigger the load and then perform the deletion."""
         # To trigger the load and raise an exception if the attribute
         # doesn't exist.
@@ -231,33 +231,33 @@ class _LazyModule(types.ModuleType):
         usuń_atrybut(self, attr)
 
 
-class LazyLoader(Loader):
+klasa LazyLoader(Loader):
 
     """A loader that creates a module which defers loading until attribute access."""
 
     @metoda_statyczna
-    def __check_eager_loader(loader):
-        if not ma_atrybut(loader, 'exec_module'):
-            raise BłądTypu('loader musi definiować exec_module()')
+    definiuj __check_eager_loader(loader):
+        jeśli nie ma_atrybut(loader, 'exec_module'):
+            podnieś BłądTypu('loader musi definiować exec_module()')
 
     @metoda_klasowa
-    def factory(cls, loader):
+    definiuj factory(cls, loader):
         """Construct a callable which returns the eager loader made lazy."""
         cls.__check_eager_loader(loader)
-        return lambda *args, **kwargs: cls(loader(*args, **kwargs))
+        zwróć lambda *args, **kwargs: cls(loader(*args, **kwargs))
 
-    def __init__(self, loader):
+    definiuj __init__(self, loader):
         self.__check_eager_loader(loader)
         self.loader = loader
 
-    def create_module(self, spec):
-        return self.loader.create_module(spec)
+    definiuj create_module(self, spec):
+        zwróć self.loader.create_module(spec)
 
-    def exec_module(self, module):
+    definiuj exec_module(self, module):
         """Make the module load lazily."""
         # Threading is only needed for lazy loading, and importlib.util can
         # be pulled in at interpreter startup, so defer until needed.
-        import threading
+        importuj threading
         module.__spec__.loader = self.loader
         module.__loader__ = self.loader
         # Don't need to worry about deep-copying as trying to set an attribute
@@ -268,7 +268,7 @@ class LazyLoader(Loader):
         loader_state['__dict__'] = module.__dict__.copy()
         loader_state['__class__'] = module.__class__
         loader_state['lock'] = threading.RLock()
-        loader_state['is_loading'] = False
+        loader_state['is_loading'] = Fałsz
         module.__spec__.loader_state = loader_state
         module.__class__ = _LazyModule
 

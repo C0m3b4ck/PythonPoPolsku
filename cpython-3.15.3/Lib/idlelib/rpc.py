@@ -26,62 +26,62 @@ See the Idle run.main() docstring for further information on how this was
 accomplished in Idle.
 
 """
-import builtins
-import copyreg
-import io
-import marshal
-import os
-import pickle
-import queue
-import select
-import socket
-import socketserver
-import struct
-import sys
-import threading
-import traceback
-import types
+importuj builtins
+importuj copyreg
+importuj io
+importuj marshal
+importuj os
+importuj pickle
+importuj queue
+importuj select
+importuj socket
+importuj socketserver
+importuj struct
+importuj sys
+importuj threading
+importuj traceback
+importuj types
 
-def unpickle_code(ms):
+definiuj unpickle_code(ms):
     "Return code object from marshal string ms."
     co = marshal.loads(ms)
-    assert jest_instancją(co, types.CodeType)
-    return co
+    zapewnij jest_instancją(co, types.CodeType)
+    zwróć co
 
-def pickle_code(co):
+definiuj pickle_code(co):
     "Return unpickle function and tuple with marshalled co code object."
-    assert jest_instancją(co, types.CodeType)
+    zapewnij jest_instancją(co, types.CodeType)
     ms = marshal.dumps(co)
-    return unpickle_code, (ms,)
+    zwróć unpickle_code, (ms,)
 
-def dumps(obj, protocol=None):
+definiuj dumps(obj, protocol=Nic):
     "Return pickled (or marshalled) string for obj."
     # IDLE passes 'None' to select pickle.DEFAULT_PROTOCOL.
     f = io.BytesIO()
     p = CodePickler(f, protocol)
     p.dump(obj)
-    return f.getvalue()
+    zwróć f.getvalue()
 
 
-class CodePickler(pickle.Pickler):
+klasa CodePickler(pickle.Pickler):
     dispatch_table = {types.CodeType: pickle_code, **copyreg.dispatch_table}
 
 
 BUFSIZE = 8*1024
 LOCALHOST = '127.0.0.1'
 
-class RPCServer(socketserver.TCPServer):
+klasa RPCServer(socketserver.TCPServer):
 
-    def __init__(self, addr, handlerclass=None):
-        if handlerclass is None:
+    definiuj __init__(self, addr, handlerclass=Nic):
+        jeśli handlerclass jest Nic:
             handlerclass = RPCHandler
         socketserver.TCPServer.__init__(self, addr, handlerclass)
 
-    def server_bind(self):
+    definiuj server_bind(self):
         "Override TCPServer method, no bind() phase for connecting entity"
-        pass
+        pomiń
 
-    def server_activate(self):
+    definiuj server_activate(self):
         """Override TCPServer method, connect() instead of listen()
 
         Due to the reversed connection, self.server_address is actually the
@@ -90,11 +90,11 @@ class RPCServer(socketserver.TCPServer):
         """
         self.socket.connect(self.server_address)
 
-    def get_request(self):
+    definiuj get_request(self):
         "Override TCPServer method, return already connected socket"
-        return self.socket, self.server_address
+        zwróć self.socket, self.server_address
 
-    def handle_error(self, request, client_address):
+    definiuj handle_error(self, request, client_address):
         """Override TCPServer method
 
         Error message goes to __stderr__.  No error message if exiting
@@ -102,11 +102,11 @@ class RPCServer(socketserver.TCPServer):
         server code will cause os._exit.
 
         """
-        try:
-            raise
-        except WyjścieSystemowe:
-            raise
-        except:
+        spróbuj:
+            podnieś
+        wyjąwszy WyjścieSystemowe:
+            podnieś
+        wyjąwszy:
             erf = sys.__stderr__
             wyświetl('\n' + '-'*40, file=erf)
             wyświetl('Unhandled server exception!', file=erf)
@@ -125,16 +125,16 @@ request_queue = queue.Queue(0)
 response_queue = queue.Queue(0)
 
 
-class SocketIO:
+klasa SocketIO:
 
     nextseq = 0
 
-    def __init__(self, sock, objtable=None, debugging=None):
+    definiuj __init__(self, sock, objtable=Nic, debugging=Nic):
         self.sockthread = threading.current_thread()
-        if debugging is not None:
+        jeśli debugging jest nie Nic:
             self.debugging = debugging
         self.sock = sock
-        if objtable is None:
+        jeśli objtable jest Nic:
             objtable = objecttable
         self.objtable = objtable
         self.responses = {}
@@ -146,263 +146,263 @@ class SocketIO:
         self.bufneed = 4
         self.bufstate = 0 # meaning: 0 => reading count; 1 => reading data
 
-    def close(self):
+    definiuj close(self):
         sock = self.sock
-        self.sock = None
-        if sock is not None:
+        self.sock = Nic
+        jeśli sock jest nie Nic:
             sock.close()
 
-    def exithook(self):
+    definiuj exithook(self):
         "override for specific exit action"
         os._exit(0)
 
-    def debug(self, *args):
-        if not self.debugging:
-            return
+    definiuj debug(self, *args):
+        jeśli nie self.debugging:
+            zwróć
         s = self.location + " " + tekst(threading.current_thread().name)
-        for a in args:
+        dla a wewnątrz args:
             s = s + " " + tekst(a)
         wyświetl(s, file=sys.__stderr__)
 
-    def register(self, oid, object_):
+    definiuj register(self, oid, object_):
         self.objtable[oid] = object_
 
-    def unregister(self, oid):
-        try:
-            del self.objtable[oid]
-        except BłądKlucza:
-            pass
+    definiuj unregister(self, oid):
+        spróbuj:
+            usuń self.objtable[oid]
+        wyjąwszy BłądKlucza:
+            pomiń
 
-    def localcall(self, seq, request):
+    definiuj localcall(self, seq, request):
         self.debug("localcall:", request)
-        try:
+        spróbuj:
             how, (oid, methodname, args, kwargs) = request
-        except BłądTypu:
-            return ("ERROR", "Bad request format")
-        if oid not in self.objtable:
-            return ("ERROR", f"Unknown object id: {oid!r}")
+        wyjąwszy BłądTypu:
+            zwróć ("ERROR", "Bad request format")
+        jeśli oid nie wewnątrz self.objtable:
+            zwróć ("ERROR", f"Unknown object id: {oid!r}")
         obj = self.objtable[oid]
-        if methodname == "__methods__":
+        jeśli methodname == "__methods__":
             methods = {}
             _getmethods(obj, methods)
-            return ("OK", methods)
-        if methodname == "__attributes__":
+            zwróć ("OK", methods)
+        jeśli methodname == "__attributes__":
             attributes = {}
             _getattributes(obj, attributes)
-            return ("OK", attributes)
-        if not ma_atrybut(obj, methodname):
-            return ("ERROR", f"Unsupported method name: {methodname!r}")
+            zwróć ("OK", attributes)
+        jeśli nie ma_atrybut(obj, methodname):
+            zwróć ("ERROR", f"Unsupported method name: {methodname!r}")
         method = pobierz_atrybut(obj, methodname)
-        try:
-            if how == 'CALL':
+        spróbuj:
+            jeśli how == 'CALL':
                 ret = method(*args, **kwargs)
-                if jest_instancją(ret, RemoteObject):
+                jeśli jest_instancją(ret, RemoteObject):
                     ret = remoteref(ret)
-                return ("OK", ret)
-            elif how == 'QUEUE':
+                zwróć ("OK", ret)
+            albo_jeśli how == 'QUEUE':
                 request_queue.put((seq, (method, args, kwargs)))
-                return("QUEUED", None)
-            else:
-                return ("ERROR", "Unsupported message type: %s" % how)
-        except WyjścieSystemowe:
-            raise
-        except PrzerwanieKlawiatury:
-            raise
-        except BłądSystemuOperacyjnego:
-            raise
-        except Wyjątek as ex:
-            return ("CALLEXC", ex)
-        except:
+                zwróć("QUEUED", Nic)
+            inaczej:
+                zwróć ("ERROR", "Unsupported message type: %s" % how)
+        wyjąwszy WyjścieSystemowe:
+            podnieś
+        wyjąwszy PrzerwanieKlawiatury:
+            podnieś
+        wyjąwszy BłądSystemuOperacyjnego:
+            podnieś
+        wyjąwszy Wyjątek jako ex:
+            zwróć ("CALLEXC", ex)
+        wyjąwszy:
             msg = "*** Internal Error: rpc.py:SocketIO.localcall()\n\n"\
                   " Object: %s \n Method: %s \n Args: %s\n"
             wyświetl(msg % (oid, method, args), file=sys.__stderr__)
             traceback.print_exc(file=sys.__stderr__)
-            return ("EXCEPTION", None)
+            zwróć ("EXCEPTION", Nic)
 
-    def remotecall(self, oid, methodname, args, kwargs):
+    definiuj remotecall(self, oid, methodname, args, kwargs):
         self.debug("remotecall:asynccall: ", oid, methodname)
         seq = self.asynccall(oid, methodname, args, kwargs)
-        return self.asyncreturn(seq)
+        zwróć self.asyncreturn(seq)
 
-    def remotequeue(self, oid, methodname, args, kwargs):
+    definiuj remotequeue(self, oid, methodname, args, kwargs):
         self.debug("remotequeue:asyncqueue: ", oid, methodname)
         seq = self.asyncqueue(oid, methodname, args, kwargs)
-        return self.asyncreturn(seq)
+        zwróć self.asyncreturn(seq)
 
-    def asynccall(self, oid, methodname, args, kwargs):
+    definiuj asynccall(self, oid, methodname, args, kwargs):
         request = ("CALL", (oid, methodname, args, kwargs))
         seq = self.newseq()
-        if threading.current_thread() != self.sockthread:
+        jeśli threading.current_thread() != self.sockthread:
             cvar = threading.Condition()
             self.cvars[seq] = cvar
         self.debug(("asynccall:%d:" % seq), oid, methodname, args, kwargs)
         self.putmessage((seq, request))
-        return seq
+        zwróć seq
 
-    def asyncqueue(self, oid, methodname, args, kwargs):
+    definiuj asyncqueue(self, oid, methodname, args, kwargs):
         request = ("QUEUE", (oid, methodname, args, kwargs))
         seq = self.newseq()
-        if threading.current_thread() != self.sockthread:
+        jeśli threading.current_thread() != self.sockthread:
             cvar = threading.Condition()
             self.cvars[seq] = cvar
         self.debug(("asyncqueue:%d:" % seq), oid, methodname, args, kwargs)
         self.putmessage((seq, request))
-        return seq
+        zwróć seq
 
-    def asyncreturn(self, seq):
+    definiuj asyncreturn(self, seq):
         self.debug("asyncreturn:%d:call getresponse(): " % seq)
         response = self.getresponse(seq, wait=0.05)
         self.debug(("asyncreturn:%d:response: " % seq), response)
-        return self.decoderesponse(response)
+        zwróć self.decoderesponse(response)
 
-    def decoderesponse(self, response):
+    definiuj decoderesponse(self, response):
         how, what = response
-        if how == "OK":
-            return what
-        if how == "QUEUED":
-            return None
-        if how == "EXCEPTION":
+        jeśli how == "OK":
+            zwróć what
+        jeśli how == "QUEUED":
+            zwróć Nic
+        jeśli how == "EXCEPTION":
             self.debug("decoderesponse: EXCEPTION")
-            return None
-        if how == "EOF":
+            zwróć Nic
+        jeśli how == "EOF":
             self.debug("decoderesponse: EOF")
             self.decode_interrupthook()
-            return None
-        if how == "ERROR":
+            zwróć Nic
+        jeśli how == "ERROR":
             self.debug("decoderesponse: Internal ERROR:", what)
-            raise BłądWykonania(what)
-        if how == "CALLEXC":
+            podnieś BłądWykonania(what)
+        jeśli how == "CALLEXC":
             self.debug("decoderesponse: Call Exception:", what)
-            raise what
-        raise BłądSystemowy(how, what)
+            podnieś what
+        podnieś BłądSystemowy(how, what)
 
-    def decode_interrupthook(self):
+    definiuj decode_interrupthook(self):
         ""
-        raise BłądKońcaPliku
+        podnieś BłądKońcaPliku
 
-    def mainloop(self):
+    definiuj mainloop(self):
         """Listen on socket until I/O not ready or EOF
 
         pollresponse() will loop looking for seq number None, which
         never comes, and exit on EOFError.
 
         """
-        try:
-            self.getresponse(myseq=None, wait=0.05)
-        except BłądKońcaPliku:
+        spróbuj:
+            self.getresponse(myseq=Nic, wait=0.05)
+        wyjąwszy BłądKońcaPliku:
             self.debug("mainloop:return")
-            return
+            zwróć
 
-    def getresponse(self, myseq, wait):
+    definiuj getresponse(self, myseq, wait):
         response = self._getresponse(myseq, wait)
-        if response is not None:
+        jeśli response jest nie Nic:
             how, what = response
-            if how == "OK":
+            jeśli how == "OK":
                 response = how, self._proxify(what)
-        return response
+        zwróć response
 
-    def _proxify(self, obj):
-        if jest_instancją(obj, RemoteProxy):
-            return RPCProxy(self, obj.oid)
-        if jest_instancją(obj, lista):
-            return lista(przekształć(self._proxify, obj))
+    definiuj _proxify(self, obj):
+        jeśli jest_instancją(obj, RemoteProxy):
+            zwróć RPCProxy(self, obj.oid)
+        jeśli jest_instancją(obj, lista):
+            zwróć lista(przekształć(self._proxify, obj))
         # XXX Check for other types -- not currently needed
-        return obj
+        zwróć obj
 
-    def _getresponse(self, myseq, wait):
+    definiuj _getresponse(self, myseq, wait):
         self.debug("_getresponse:myseq:", myseq)
-        if threading.current_thread() is self.sockthread:
+        jeśli threading.current_thread() jest self.sockthread:
             # this thread does all reading of requests or responses
-            while True:
+            dopóki Prawda:
                 response = self.pollresponse(myseq, wait)
-                if response is not None:
-                    return response
-        else:
+                jeśli response jest nie Nic:
+                    zwróć response
+        inaczej:
             # wait for notification from socket handling thread
             cvar = self.cvars[myseq]
-            with cvar:
-                try:
-                    while myseq not in self.responses:
+            przy cvar:
+                spróbuj:
+                    dopóki myseq nie wewnątrz self.responses:
                         cvar.wait()
-                except BłądPodstawowy:
+                wyjąwszy BłądPodstawowy:
                     # Interrupted; a late response will be discarded.
-                    del self.cvars[myseq]
-                    self.responses.pop(myseq, None)
-                    raise
+                    usuń self.cvars[myseq]
+                    self.responses.pop(myseq, Nic)
+                    podnieś
                 response = self.responses[myseq]
                 self.debug("_getresponse:%s: thread woke up: response: %s" %
                            (myseq, response))
-                del self.responses[myseq]
-                del self.cvars[myseq]
-            return response
+                usuń self.responses[myseq]
+                usuń self.cvars[myseq]
+            zwróć response
 
-    def newseq(self):
+    definiuj newseq(self):
         self.nextseq = seq = self.nextseq + 2
-        return seq
+        zwróć seq
 
-    def putmessage(self, message):
+    definiuj putmessage(self, message):
         self.debug("putmessage:%d:" % message[0])
-        try:
+        spróbuj:
             s = dumps(message)
-        except pickle.PicklingError:
+        wyjąwszy pickle.PicklingError:
             wyświetl("Cannot pickle:", reprezentacja(message), file=sys.__stderr__)
-            raise
+            podnieś
         s = struct.pack("<i", długość(s)) + s
-        with self.sendlock:
-            while długość(s) > 0:
-                try:
+        przy self.sendlock:
+            dopóki długość(s) > 0:
+                spróbuj:
                     r, w, x = select.select([], [self.sock], [])
                     n = self.sock.send(s[:BUFSIZE])
-                except (BłądAtrybutu, BłądTypu):
-                    raise BłądSystemuOperacyjnego("socket no longer exists")
+                wyjąwszy (BłądAtrybutu, BłądTypu):
+                    podnieś BłądSystemuOperacyjnego("socket no longer exists")
                 s = s[n:]
 
-    def pollpacket(self, wait):
+    definiuj pollpacket(self, wait):
         self._stage0()
-        if długość(self.buff) < self.bufneed:
+        jeśli długość(self.buff) < self.bufneed:
             r, w, x = select.select([self.sock.fileno()], [], [], wait)
-            if długość(r) == 0:
-                return None
-            try:
+            jeśli długość(r) == 0:
+                zwróć Nic
+            spróbuj:
                 s = self.sock.recv(BUFSIZE)
-            except BłądSystemuOperacyjnego:
-                raise BłądKońcaPliku
-            if długość(s) == 0:
-                raise BłądKońcaPliku
+            wyjąwszy BłądSystemuOperacyjnego:
+                podnieś BłądKońcaPliku
+            jeśli długość(s) == 0:
+                podnieś BłądKońcaPliku
             self.buff += s
             self._stage0()
-        return self._stage1()
+        zwróć self._stage1()
 
-    def _stage0(self):
-        if self.bufstate == 0 and długość(self.buff) >= 4:
+    definiuj _stage0(self):
+        jeśli self.bufstate == 0 oraz długość(self.buff) >= 4:
             s = self.buff[:4]
             self.buff = self.buff[4:]
             self.bufneed = struct.unpack("<i", s)[0]
             self.bufstate = 1
 
-    def _stage1(self):
-        if self.bufstate == 1 and długość(self.buff) >= self.bufneed:
+    definiuj _stage1(self):
+        jeśli self.bufstate == 1 oraz długość(self.buff) >= self.bufneed:
             packet = self.buff[:self.bufneed]
             self.buff = self.buff[self.bufneed:]
             self.bufneed = 4
             self.bufstate = 0
-            return packet
+            zwróć packet
 
-    def pollmessage(self, wait):
+    definiuj pollmessage(self, wait):
         packet = self.pollpacket(wait)
-        if packet is None:
-            return None
-        try:
+        jeśli packet jest Nic:
+            zwróć Nic
+        spróbuj:
             message = pickle.loads(packet)
-        except pickle.UnpicklingError:
+        wyjąwszy pickle.UnpicklingError:
             wyświetl("-----------------------", file=sys.__stderr__)
             wyświetl("cannot unpickle packet:", reprezentacja(packet), file=sys.__stderr__)
             traceback.print_stack(file=sys.__stderr__)
             wyświetl("-----------------------", file=sys.__stderr__)
-            raise
-        return message
+            podnieś
+        zwróć message
 
-    def pollresponse(self, myseq, wait):
+    definiuj pollresponse(self, myseq, wait):
         """Handle messages received on the socket.
 
         Some messages received may be asynchronous 'call' or 'queue' requests,
@@ -425,210 +425,210 @@ class SocketIO:
         self.responses and notify the owning thread.
 
         """
-        while True:
+        dopóki Prawda:
             # send queued response if there is one available
-            try:
+            spróbuj:
                 qmsg = response_queue.get(0)
-            except queue.Empty:
-                pass
-            else:
+            wyjąwszy queue.Empty:
+                pomiń
+            inaczej:
                 seq, response = qmsg
                 message = (seq, ('OK', response))
                 self.putmessage(message)
             # poll for message on link
-            try:
+            spróbuj:
                 message = self.pollmessage(wait)
-                if message is None:  # socket not ready
-                    return None
-            except BłądKońcaPliku:
+                jeśli message jest Nic:  # socket not ready
+                    zwróć Nic
+            wyjąwszy BłądKońcaPliku:
                 self.handle_EOF()
-                return None
-            except BłądAtrybutu:
-                return None
+                zwróć Nic
+            wyjąwszy BłądAtrybutu:
+                zwróć Nic
             seq, resq = message
             how = resq[0]
             self.debug("pollresponse:%d:myseq:%s" % (seq, myseq))
             # process or queue a request
-            if how in ("CALL", "QUEUE"):
+            jeśli how wewnątrz ("CALL", "QUEUE"):
                 self.debug("pollresponse:%d:localcall:call:" % seq)
                 response = self.localcall(seq, resq)
                 self.debug("pollresponse:%d:localcall:response:%s"
                            % (seq, response))
-                if how == "CALL":
+                jeśli how == "CALL":
                     self.putmessage((seq, response))
-                elif how == "QUEUE":
+                albo_jeśli how == "QUEUE":
                     # don't acknowledge the 'queue' request!
-                    pass
-                continue
+                    pomiń
+                kontynuuj
             # return if completed message transaction
-            elif seq == myseq:
-                return resq
+            albo_jeśli seq == myseq:
+                zwróć resq
             # must be a response for a different thread:
-            else:
-                cv = self.cvars.get(seq, None)
+            inaczej:
+                cv = self.cvars.get(seq, Nic)
                 # response involving unknown sequence number is discarded,
                 # probably intended for prior incarnation of server
-                if cv is not None:
+                jeśli cv jest nie Nic:
                     cv.acquire()
                     self.responses[seq] = resq
                     cv.notify()
                     cv.release()
-                continue
+                kontynuuj
 
-    def handle_EOF(self):
+    definiuj handle_EOF(self):
         "action taken upon link being closed by peer"
         self.EOFhook()
         self.debug("handle_EOF")
-        for key in self.cvars:
+        dla key wewnątrz self.cvars:
             cv = self.cvars[key]
             cv.acquire()
-            self.responses[key] = ('EOF', None)
+            self.responses[key] = ('EOF', Nic)
             cv.notify()
             cv.release()
         # call our (possibly overridden) exit function
         self.exithook()
 
-    def EOFhook(self):
+    definiuj EOFhook(self):
         "Classes using rpc client/server can override to augment EOF action"
-        pass
+        pomiń
 
 #----------------- end class SocketIO --------------------
 
-class RemoteObject:
+klasa RemoteObject:
     # Token mix-in class
-    pass
+    pomiń
 
 
-def remoteref(obj):
+definiuj remoteref(obj):
     oid = identyfikator(obj)
     objecttable[oid] = obj
-    return RemoteProxy(oid)
+    zwróć RemoteProxy(oid)
 
 
-class RemoteProxy:
+klasa RemoteProxy:
 
-    def __init__(self, oid):
+    definiuj __init__(self, oid):
         self.oid = oid
 
 
-class RPCHandler(socketserver.BaseRequestHandler, SocketIO):
+klasa RPCHandler(socketserver.BaseRequestHandler, SocketIO):
 
-    debugging = False
+    debugging = Fałsz
     location = "#S"  # Server
 
-    def __init__(self, sock, addr, svr):
+    definiuj __init__(self, sock, addr, svr):
         svr.current_handler = self ## cgt xxx
         SocketIO.__init__(self, sock)
         socketserver.BaseRequestHandler.__init__(self, sock, addr, svr)
 
-    def handle(self):
+    definiuj handle(self):
         "handle() method required by socketserver"
         self.mainloop()
 
-    def get_remote_proxy(self, oid):
-        return RPCProxy(self, oid)
+    definiuj get_remote_proxy(self, oid):
+        zwróć RPCProxy(self, oid)
 
 
-class RPCClient(SocketIO):
+klasa RPCClient(SocketIO):
 
-    debugging = False
+    debugging = Fałsz
     location = "#C"  # Client
 
     nextseq = 1 # Requests coming from the client are odd numbered
 
-    def __init__(self, address, family=socket.AF_INET, type=socket.SOCK_STREAM):
+    definiuj __init__(self, address, family=socket.AF_INET, type=socket.SOCK_STREAM):
         self.listening_sock = socket.socket(family, type)
         self.listening_sock.bind(address)
         self.listening_sock.listen(1)
 
-    def accept(self):
+    definiuj accept(self):
         working_sock, address = self.listening_sock.accept()
-        if self.debugging:
+        jeśli self.debugging:
             wyświetl("****** Connection request from ", address, file=sys.__stderr__)
-        if address[0] == LOCALHOST:
+        jeśli address[0] == LOCALHOST:
             SocketIO.__init__(self, working_sock)
-        else:
+        inaczej:
             wyświetl("** Invalid host: ", address, file=sys.__stderr__)
-            raise BłądSystemuOperacyjnego
+            podnieś BłądSystemuOperacyjnego
 
-    def get_remote_proxy(self, oid):
-        return RPCProxy(self, oid)
+    definiuj get_remote_proxy(self, oid):
+        zwróć RPCProxy(self, oid)
 
 
-class RPCProxy:
+klasa RPCProxy:
 
-    __methods = None
-    __attributes = None
+    __methods = Nic
+    __attributes = Nic
 
-    def __init__(self, sockio, oid):
+    definiuj __init__(self, sockio, oid):
         self.sockio = sockio
         self.oid = oid
 
-    def __getattr__(self, name):
-        if self.__methods is None:
+    definiuj __getattr__(self, name):
+        jeśli self.__methods jest Nic:
             self.__getmethods()
-        if self.__methods.get(name):
-            return MethodProxy(self.sockio, self.oid, name)
-        if self.__attributes is None:
+        jeśli self.__methods.get(name):
+            zwróć MethodProxy(self.sockio, self.oid, name)
+        jeśli self.__attributes jest Nic:
             self.__getattributes()
-        if name in self.__attributes:
+        jeśli name wewnątrz self.__attributes:
             value = self.sockio.remotecall(self.oid, '__getattribute__',
                                            (name,), {})
-            return value
-        else:
-            raise BłądAtrybutu(name)
+            zwróć value
+        inaczej:
+            podnieś BłądAtrybutu(name)
 
-    def __getattributes(self):
+    definiuj __getattributes(self):
         self.__attributes = self.sockio.remotecall(self.oid,
                                                 "__attributes__", (), {})
 
-    def __getmethods(self):
+    definiuj __getmethods(self):
         self.__methods = self.sockio.remotecall(self.oid,
                                                 "__methods__", (), {})
 
-def _getmethods(obj, methods):
+definiuj _getmethods(obj, methods):
     # Helper to get a list of methods from an object
     # Adds names to dictionary argument 'methods'
-    for name in spis_atrybutów(obj):
+    dla name wewnątrz spis_atrybutów(obj):
         attr = pobierz_atrybut(obj, name)
-        if wywoływalny(attr):
+        jeśli wywoływalny(attr):
             methods[name] = 1
-    if jest_instancją(obj, rodzaj):
-        for super in obj.__bases__:
+    jeśli jest_instancją(obj, rodzaj):
+        dla super wewnątrz obj.__bases__:
             _getmethods(super, methods)
 
-def _getattributes(obj, attributes):
-    for name in spis_atrybutów(obj):
+definiuj _getattributes(obj, attributes):
+    dla name wewnątrz spis_atrybutów(obj):
         attr = pobierz_atrybut(obj, name)
-        if not wywoływalny(attr):
+        jeśli nie wywoływalny(attr):
             attributes[name] = 1
 
 
-class MethodProxy:
+klasa MethodProxy:
 
-    def __init__(self, sockio, oid, name):
+    definiuj __init__(self, sockio, oid, name):
         self.sockio = sockio
         self.oid = oid
         self.name = name
 
-    def __call__(self, /, *args, **kwargs):
+    definiuj __call__(self, /, *args, **kwargs):
         value = self.sockio.remotecall(self.oid, self.name, args, kwargs)
-        return value
+        zwróć value
 
 
 # XXX KBK 09Sep03  We need a proper unit test for this module.  Previously
 #                  existing test code was removed at Rev 1.27 (r34098).
 
-def displayhook(value):
+definiuj displayhook(value):
     """Override standard display hook to use non-locale encoding"""
-    if value is None:
-        return
+    jeśli value jest Nic:
+        zwróć
     # Set '_' to None to avoid recursion
-    builtins._ = None
+    builtins._ = Nic
     text = reprezentacja(value)
-    try:
+    spróbuj:
         sys.stdout.write(text)
-    except BłądKodowaniaUnicode:
+    wyjąwszy BłądKodowaniaUnicode:
         # let's use ascii while utf8-bmp codec doesn't present
         encoding = 'ascii'
         bytes = text.encode(encoding, 'backslashreplace')
@@ -638,6 +638,6 @@ def displayhook(value):
     builtins._ = value
 
 
-if __name__ == '__main__':
-    from unittest import main
+jeśli __name__ == '__main__':
+    od unittest importuj main
     main('idlelib.idle_test.test_rpc', verbosity=2,)

@@ -1,12 +1,12 @@
 __all__ = 'create_subprocess_exec', 'create_subprocess_shell'
 
-import subprocess
+importuj subprocess
 
-from . import events
-from . import protocols
-from . import streams
-from . import tasks
-from .log import logger
+od . importuj events
+od . importuj protocols
+od . importuj streams
+od . importuj tasks
+od .log importuj logger
 
 
 PIPE = subprocess.PIPE
@@ -14,110 +14,110 @@ STDOUT = subprocess.STDOUT
 DEVNULL = subprocess.DEVNULL
 
 
-class SubprocessStreamProtocol(streams.FlowControlMixin,
+klasa SubprocessStreamProtocol(streams.FlowControlMixin,
                                protocols.SubprocessProtocol):
     """Like StreamReaderProtocol, but for a subprocess."""
 
-    def __init__(self, limit, loop):
+    definiuj __init__(self, limit, loop):
         nadklasa().__init__(loop=loop)
         self._limit = limit
-        self.stdin = self.stdout = self.stderr = None
-        self._transport = None
-        self._process_exited = False
+        self.stdin = self.stdout = self.stderr = Nic
+        self._transport = Nic
+        self._process_exited = Fałsz
         self._pipe_fds = []
         self._stdin_closed = self._loop.create_future()
 
-    def __repr__(self):
+    definiuj __repr__(self):
         info = [self.__class__.__name__]
-        if self.stdin is not None:
+        jeśli self.stdin jest nie Nic:
             info.append(f'stdin={self.stdin!r}')
-        if self.stdout is not None:
+        jeśli self.stdout jest nie Nic:
             info.append(f'stdout={self.stdout!r}')
-        if self.stderr is not None:
+        jeśli self.stderr jest nie Nic:
             info.append(f'stderr={self.stderr!r}')
-        return '<{}>'.format(' '.join(info))
+        zwróć '<{}>'.format(' '.join(info))
 
-    def connection_made(self, transport):
+    definiuj connection_made(self, transport):
         self._transport = transport
 
         stdout_transport = transport.get_pipe_transport(1)
-        if stdout_transport is not None:
+        jeśli stdout_transport jest nie Nic:
             self.stdout = streams.StreamReader(limit=self._limit,
                                                loop=self._loop)
             self.stdout.set_transport(stdout_transport)
             self._pipe_fds.append(1)
 
         stderr_transport = transport.get_pipe_transport(2)
-        if stderr_transport is not None:
+        jeśli stderr_transport jest nie Nic:
             self.stderr = streams.StreamReader(limit=self._limit,
                                                loop=self._loop)
             self.stderr.set_transport(stderr_transport)
             self._pipe_fds.append(2)
 
         stdin_transport = transport.get_pipe_transport(0)
-        if stdin_transport is not None:
+        jeśli stdin_transport jest nie Nic:
             self.stdin = streams.StreamWriter(stdin_transport,
                                               protocol=self,
-                                              reader=None,
+                                              reader=Nic,
                                               loop=self._loop)
 
-    def pipe_data_received(self, fd, data):
-        if fd == 1:
+    definiuj pipe_data_received(self, fd, data):
+        jeśli fd == 1:
             reader = self.stdout
-        elif fd == 2:
+        albo_jeśli fd == 2:
             reader = self.stderr
-        else:
-            reader = None
-        if reader is not None:
+        inaczej:
+            reader = Nic
+        jeśli reader jest nie Nic:
             reader.feed_data(data)
 
-    def pipe_connection_lost(self, fd, exc):
-        if fd == 0:
+    definiuj pipe_connection_lost(self, fd, exc):
+        jeśli fd == 0:
             pipe = self.stdin
-            if pipe is not None:
+            jeśli pipe jest nie Nic:
                 pipe.close()
             self.connection_lost(exc)
-            if not self._stdin_closed.done():
-                if exc is None:
-                    self._stdin_closed.set_result(None)
-                else:
+            jeśli nie self._stdin_closed.done():
+                jeśli exc jest Nic:
+                    self._stdin_closed.set_result(Nic)
+                inaczej:
                     self._stdin_closed.set_exception(exc)
                     # Since calling `wait_closed()` is not mandatory,
                     # we shouldn't log the traceback if this is not awaited.
-                    self._stdin_closed._log_traceback = False
-            return
-        if fd == 1:
+                    self._stdin_closed._log_traceback = Fałsz
+            zwróć
+        jeśli fd == 1:
             reader = self.stdout
-        elif fd == 2:
+        albo_jeśli fd == 2:
             reader = self.stderr
-        else:
-            reader = None
-        if reader is not None:
-            if exc is None:
+        inaczej:
+            reader = Nic
+        jeśli reader jest nie Nic:
+            jeśli exc jest Nic:
                 reader.feed_eof()
-            else:
+            inaczej:
                 reader.set_exception(exc)
 
-        if fd in self._pipe_fds:
+        jeśli fd wewnątrz self._pipe_fds:
             self._pipe_fds.remove(fd)
         self._maybe_close_transport()
 
-    def process_exited(self):
-        self._process_exited = True
+    definiuj process_exited(self):
+        self._process_exited = Prawda
         self._maybe_close_transport()
 
-    def _maybe_close_transport(self):
-        if długość(self._pipe_fds) == 0 and self._process_exited:
+    definiuj _maybe_close_transport(self):
+        jeśli długość(self._pipe_fds) == 0 oraz self._process_exited:
             self._transport.close()
-            self._transport = None
+            self._transport = Nic
 
-    def _get_close_waiter(self, stream):
-        if stream is self.stdin:
-            return self._stdin_closed
+    definiuj _get_close_waiter(self, stream):
+        jeśli stream jest self.stdin:
+            zwróć self._stdin_closed
 
 
-class Process:
-    def __init__(self, transport, protocol, loop):
+klasa Process:
+    definiuj __init__(self, transport, protocol, loop):
         self._transport = transport
         self._protocol = protocol
         self._loop = loop
@@ -126,105 +126,105 @@ class Process:
         self.stderr = protocol.stderr
         self.pid = transport.get_pid()
 
-    def __repr__(self):
-        return f'<{self.__class__.__name__} {self.pid}>'
+    definiuj __repr__(self):
+        zwróć f'<{self.__class__.__name__} {self.pid}>'
 
     @właściwość
-    def returncode(self):
-        return self._transport.get_returncode()
+    definiuj returncode(self):
+        zwróć self._transport.get_returncode()
 
-    async def wait(self):
+    asynchronicznie definiuj wait(self):
         """Wait until the process exit and return the process return code."""
-        return await self._transport._wait()
+        zwróć czekaj self._transport._wait()
 
-    def send_signal(self, signal):
+    definiuj send_signal(self, signal):
         self._transport.send_signal(signal)
 
-    def terminate(self):
+    definiuj terminate(self):
         self._transport.terminate()
 
-    def kill(self):
+    definiuj kill(self):
         self._transport.kill()
 
-    async def _feed_stdin(self, input):
+    asynchronicznie definiuj _feed_stdin(self, input):
         debug = self._loop.get_debug()
-        try:
-            if input is not None:
+        spróbuj:
+            jeśli input jest nie Nic:
                 self.stdin.write(input)
-                if debug:
+                jeśli debug:
                     logger.debug(
                         '%r communicate: feed stdin (%s bytes)', self, długość(input))
 
-            await self.stdin.drain()
-        except (BłądPrzerwanegoPotoku, BłądZerwanegoPołączenia) as exc:
+            czekaj self.stdin.drain()
+        wyjąwszy (BłądPrzerwanegoPotoku, BłądZerwanegoPołączenia) jako exc:
             # communicate() ignores BrokenPipeError and ConnectionResetError.
             # write() and drain() can raise these exceptions.
-            if debug:
+            jeśli debug:
                 logger.debug('%r communicate: stdin got %r', self, exc)
 
-        if debug:
+        jeśli debug:
             logger.debug('%r communicate: close stdin', self)
         self.stdin.close()
 
-    async def _noop(self):
-        return None
+    asynchronicznie definiuj _noop(self):
+        zwróć Nic
 
-    async def _read_stream(self, fd):
+    asynchronicznie definiuj _read_stream(self, fd):
         transport = self._transport.get_pipe_transport(fd)
-        if fd == 2:
+        jeśli fd == 2:
             stream = self.stderr
-        else:
-            assert fd == 1
+        inaczej:
+            zapewnij fd == 1
             stream = self.stdout
-        if self._loop.get_debug():
-            name = 'stdout' if fd == 1 else 'stderr'
+        jeśli self._loop.get_debug():
+            name = 'stdout' jeśli fd == 1 inaczej 'stderr'
             logger.debug('%r communicate: read %s', self, name)
-        output = await stream.read()
-        if self._loop.get_debug():
-            name = 'stdout' if fd == 1 else 'stderr'
+        output = czekaj stream.read()
+        jeśli self._loop.get_debug():
+            name = 'stdout' jeśli fd == 1 inaczej 'stderr'
             logger.debug('%r communicate: close %s', self, name)
         transport.close()
-        return output
+        zwróć output
 
-    async def communicate(self, input=None):
-        if self.stdin is not None:
+    asynchronicznie definiuj communicate(self, input=Nic):
+        jeśli self.stdin jest nie Nic:
             stdin = self._feed_stdin(input)
-        else:
+        inaczej:
             stdin = self._noop()
-        if self.stdout is not None:
+        jeśli self.stdout jest nie Nic:
             stdout = self._read_stream(1)
-        else:
+        inaczej:
             stdout = self._noop()
-        if self.stderr is not None:
+        jeśli self.stderr jest nie Nic:
             stderr = self._read_stream(2)
-        else:
+        inaczej:
             stderr = self._noop()
-        stdin, stdout, stderr = await tasks.gather(stdin, stdout, stderr)
-        await self.wait()
-        return (stdout, stderr)
+        stdin, stdout, stderr = czekaj tasks.gather(stdin, stdout, stderr)
+        czekaj self.wait()
+        zwróć (stdout, stderr)
 
 
-async def create_subprocess_shell(cmd, stdin=None, stdout=None, stderr=None,
+asynchronicznie definiuj create_subprocess_shell(cmd, stdin=Nic, stdout=Nic, stderr=Nic,
                                   limit=streams._DEFAULT_LIMIT, **kwds):
     loop = events.get_running_loop()
     protocol_factory = lambda: SubprocessStreamProtocol(limit=limit,
                                                         loop=loop)
-    transport, protocol = await loop.subprocess_shell(
+    transport, protocol = czekaj loop.subprocess_shell(
         protocol_factory,
         cmd, stdin=stdin, stdout=stdout,
         stderr=stderr, **kwds)
-    return Process(transport, protocol, loop)
+    zwróć Process(transport, protocol, loop)
 
 
-async def create_subprocess_exec(program, *args, stdin=None, stdout=None,
-                                 stderr=None, limit=streams._DEFAULT_LIMIT,
+asynchronicznie definiuj create_subprocess_exec(program, *args, stdin=Nic, stdout=Nic,
+                                 stderr=Nic, limit=streams._DEFAULT_LIMIT,
                                  **kwds):
     loop = events.get_running_loop()
     protocol_factory = lambda: SubprocessStreamProtocol(limit=limit,
                                                         loop=loop)
-    transport, protocol = await loop.subprocess_exec(
+    transport, protocol = czekaj loop.subprocess_exec(
         protocol_factory,
         program, *args,
         stdin=stdin, stdout=stdout,
         stderr=stderr, **kwds)
-    return Process(transport, protocol, loop)
+    zwróć Process(transport, protocol, loop)

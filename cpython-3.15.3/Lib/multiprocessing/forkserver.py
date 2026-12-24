@@ -1,21 +1,21 @@
-import atexit
-import errno
-import os
-import selectors
-import signal
-import socket
-import struct
-import sys
-import threading
-import warnings
+importuj atexit
+importuj errno
+importuj os
+importuj selectors
+importuj signal
+importuj socket
+importuj struct
+importuj sys
+importuj threading
+importuj warnings
 
-from . import AuthenticationError
-from . import connection
-from . import process
-from .context import reduction
-from . import resource_tracker
-from . import spawn
-from . import util
+od . importuj AuthenticationError
+od . importuj connection
+od . importuj process
+od .context importuj reduction
+od . importuj resource_tracker
+od . importuj spawn
+od . importuj util
 
 __all__ = ['ensure_running', 'get_inherited_fds', 'connect_to_new_process',
            'set_forkserver_preload']
@@ -32,64 +32,64 @@ _AUTHKEY_LEN = 32  # <= PIPEBUF so it fits a single write to an empty pipe.
 # Forkserver class
 #
 
-class ForkServer(obiekt):
+klasa ForkServer(obiekt):
 
-    def __init__(self):
-        self._forkserver_authkey = None
-        self._forkserver_address = None
-        self._forkserver_alive_fd = None
-        self._forkserver_pid = None
-        self._inherited_fds = None
+    definiuj __init__(self):
+        self._forkserver_authkey = Nic
+        self._forkserver_address = Nic
+        self._forkserver_alive_fd = Nic
+        self._forkserver_pid = Nic
+        self._inherited_fds = Nic
         self._lock = threading.Lock()
         self._preload_modules = ['__main__']
         self._preload_on_error = 'ignore'
 
-    def _stop(self):
+    definiuj _stop(self):
         # Method used by unit tests to stop the server
-        with self._lock:
+        przy self._lock:
             self._stop_unlocked()
 
-    def _stop_unlocked(self):
-        if self._forkserver_pid is None:
-            return
+    definiuj _stop_unlocked(self):
+        jeśli self._forkserver_pid jest Nic:
+            zwróć
 
         # close the "alive" file descriptor asks the server to stop
         os.close(self._forkserver_alive_fd)
-        self._forkserver_alive_fd = None
+        self._forkserver_alive_fd = Nic
 
         os.waitpid(self._forkserver_pid, 0)
-        self._forkserver_pid = None
+        self._forkserver_pid = Nic
 
-        if not util.is_abstract_socket_namespace(self._forkserver_address):
+        jeśli nie util.is_abstract_socket_namespace(self._forkserver_address):
             os.unlink(self._forkserver_address)
-        self._forkserver_address = None
-        self._forkserver_authkey = None
+        self._forkserver_address = Nic
+        self._forkserver_authkey = Nic
 
-    def set_forkserver_preload(self, modules_names, *, on_error='ignore'):
+    definiuj set_forkserver_preload(self, modules_names, *, on_error='ignore'):
         '''Set list of module names to try to load in forkserver process.
 
         The on_error parameter controls how import failures are handled:
         "ignore" (default) silently ignores failures, "warn" emits warnings,
         and "fail" raises exceptions breaking the forkserver context.
         '''
-        if not wszystkie(rodzaj(mod) is tekst for mod in modules_names):
-            raise BłądTypu('module_names musi być listą łańcuchów')
-        if on_error not in ('ignore', 'warn', 'fail'):
-            raise BłądWartości(
+        jeśli nie wszystkie(rodzaj(mod) jest tekst dla mod wewnątrz modules_names):
+            podnieś BłądTypu('module_names musi być listą łańcuchów')
+        jeśli on_error nie wewnątrz ('ignore', 'warn', 'fail'):
+            podnieś BłądWartości(
                 f"on_error musi być 'ignore', 'warn' lub 'fail', nie {on_error!r}"
             )
         self._preload_modules = modules_names
         self._preload_on_error = on_error
 
-    def get_inherited_fds(self):
+    definiuj get_inherited_fds(self):
         '''Return list of fds inherited from parent process.
 
         This returns None if the current process was not started by fork
         server.
         '''
-        return self._inherited_fds
+        zwróć self._inherited_fds
 
-    def connect_to_new_process(self, fds):
+    definiuj connect_to_new_process(self, fds):
         '''Request forkserver to create a child process.
 
         Returns a pair of fds (status_r, data_w).  The calling process can read
@@ -98,68 +98,68 @@ class ForkServer(obiekt):
         process data.
         '''
         self.ensure_running()
-        assert self._forkserver_authkey
-        if długość(fds) + 4 >= MAXFDS_TO_SEND:
-            raise BłądWartości('za dużo deskryptorów')
-        with socket.socket(socket.AF_UNIX) as client:
+        zapewnij self._forkserver_authkey
+        jeśli długość(fds) + 4 >= MAXFDS_TO_SEND:
+            podnieś BłądWartości('za dużo deskryptorów')
+        przy socket.socket(socket.AF_UNIX) jako client:
             client.connect(self._forkserver_address)
             parent_r, child_w = os.pipe()
             child_r, parent_w = os.pipe()
             allfds = [child_r, child_w, self._forkserver_alive_fd,
                       resource_tracker.getfd()]
             allfds += fds
-            try:
-                client.setblocking(True)
+            spróbuj:
+                client.setblocking(Prawda)
                 wrapped_client = connection.Connection(client.fileno())
                 # The other side of this exchange happens in the child as
                 # implemented in main().
-                try:
+                spróbuj:
                     connection.answer_challenge(
                             wrapped_client, self._forkserver_authkey)
                     connection.deliver_challenge(
                             wrapped_client, self._forkserver_authkey)
-                except (BłądKońcaPliku, BłądPołączenia, BłądPrzerwanegoPotoku) as exc:
-                    if (self._preload_modules and
+                wyjąwszy (BłądKońcaPliku, BłądPołączenia, BłądPrzerwanegoPotoku) jako exc:
+                    jeśli (self._preload_modules oraz
                         self._preload_on_error == 'fail'):
                         exc.add_note(
                             "Forkserver process may have crashed during module "
                             "preloading. Check stderr."
                         )
-                    raise
-                finally:
+                    podnieś
+                w_końcu:
                     wrapped_client._detach()
-                    del wrapped_client
+                    usuń wrapped_client
                 reduction.sendfds(client, allfds)
-                return parent_r, parent_w
-            except:
+                zwróć parent_r, parent_w
+            wyjąwszy:
                 os.close(parent_r)
                 os.close(parent_w)
-                raise
-            finally:
+                podnieś
+            w_końcu:
                 os.close(child_r)
                 os.close(child_w)
 
-    def ensure_running(self):
+    definiuj ensure_running(self):
         '''Make sure that a fork server is running.
 
         This can be called from any process.  Note that usually a child
         process will just reuse the forkserver started by its parent, so
         ensure_running() will do nothing.
         '''
-        with self._lock:
+        przy self._lock:
             resource_tracker.ensure_running()
-            if self._forkserver_pid is not None:
+            jeśli self._forkserver_pid jest nie Nic:
                 # forkserver was launched before, is it still running?
                 pid, status = os.waitpid(self._forkserver_pid, os.WNOHANG)
-                if not pid:
+                jeśli nie pid:
                     # still alive
-                    return
+                    zwróć
                 # dead, launch it again
                 os.close(self._forkserver_alive_fd)
-                self._forkserver_authkey = None
-                self._forkserver_address = None
-                self._forkserver_alive_fd = None
-                self._forkserver_pid = None
+                self._forkserver_authkey = Nic
+                self._forkserver_address = Nic
+                self._forkserver_alive_fd = Nic
+                self._forkserver_pid = Nic
 
             # gh-144503: sys_argv is passed as real argv elements after the
             # ``-c cmd`` rather than repr'd into main_kws so that a large
@@ -171,22 +171,22 @@ class ForkServer(obiekt):
                    'main(%d, %d, %r, sys_argv=sys.argv[1:], **%r)')
 
             main_kws = {}
-            sys_argv = None
-            if self._preload_modules:
+            sys_argv = Nic
+            jeśli self._preload_modules:
                 data = spawn.get_preparation_data('ignore')
-                if 'sys_path' in data:
+                jeśli 'sys_path' wewnątrz data:
                     main_kws['sys_path'] = data['sys_path']
-                if 'init_main_from_path' in data:
+                jeśli 'init_main_from_path' wewnątrz data:
                     main_kws['main_path'] = data['init_main_from_path']
-                if 'sys_argv' in data:
+                jeśli 'sys_argv' wewnątrz data:
                     sys_argv = data['sys_argv']
-                if self._preload_on_error != 'ignore':
+                jeśli self._preload_on_error != 'ignore':
                     main_kws['on_error'] = self._preload_on_error
 
-            with socket.socket(socket.AF_UNIX) as listener:
+            przy socket.socket(socket.AF_UNIX) jako listener:
                 address = connection.arbitrary_address('AF_UNIX')
                 listener.bind(address)
-                if not util.is_abstract_socket_namespace(address):
+                jeśli nie util.is_abstract_socket_namespace(address):
                     os.chmod(address, 0o600)
                 listener.listen()
 
@@ -195,7 +195,7 @@ class ForkServer(obiekt):
                 alive_r, alive_w = os.pipe()
                 # A short lived pipe to initialize the forkserver authkey.
                 authkey_r, authkey_w = os.pipe()
-                try:
+                spróbuj:
                     fds_to_pass = [listener.fileno(), alive_r, authkey_r]
                     main_kws['authkey_r'] = authkey_r
                     cmd %= (listener.fileno(), alive_r, self._preload_modules,
@@ -203,22 +203,22 @@ class ForkServer(obiekt):
                     exe = spawn.get_executable()
                     args = [exe] + util._args_from_interpreter_flags()
                     args += ['-c', cmd]
-                    if sys_argv is not None:
+                    jeśli sys_argv jest nie Nic:
                         args += sys_argv
                     pid = util.spawnv_passfds(exe, args, fds_to_pass)
-                except:
+                wyjąwszy:
                     os.close(alive_w)
                     os.close(authkey_w)
-                    raise
-                finally:
+                    podnieś
+                w_końcu:
                     os.close(alive_r)
                     os.close(authkey_r)
                 # Authenticate our control socket to prevent access from
                 # processes we have not shared this key with.
-                try:
+                spróbuj:
                     self._forkserver_authkey = os.urandom(_AUTHKEY_LEN)
                     os.write(authkey_w, self._forkserver_authkey)
-                finally:
+                w_końcu:
                     os.close(authkey_w)
                 self._forkserver_address = address
                 self._forkserver_alive_fd = alive_w
@@ -228,11 +228,11 @@ class ForkServer(obiekt):
 #
 #
 
-def _handle_import_error(on_error, modinfo, exc, *, warn_stacklevel):
+definiuj _handle_import_error(on_error, modinfo, exc, *, warn_stacklevel):
     """Handle an import error according to the on_error policy."""
     match on_error:
         case 'fail':
-            raise
+            podnieś
         case 'warn':
             warnings.warn(
                 f"Nie udało się załadować wstępnie {modinfo}: {exc}",
@@ -240,10 +240,10 @@ def _handle_import_error(on_error, modinfo, exc, *, warn_stacklevel):
                 stacklevel=warn_stacklevel + 1
             )
         case 'ignore':
-            pass
+            pomiń
 
 
-def _handle_preload(preload, main_path=None, sys_path=None, sys_argv=None,
+definiuj _handle_preload(preload, main_path=Nic, sys_path=Nic, sys_argv=Nic,
                     on_error='ignore'):
     """Handle module preloading with configurable error handling.
 
@@ -254,32 +254,32 @@ def _handle_preload(preload, main_path=None, sys_path=None, sys_argv=None,
         sys_argv: sys.argv to use (None means use current).
         on_error: How to handle import errors ("ignore", "warn", or "fail").
     """
-    if not preload:
-        return
+    jeśli nie preload:
+        zwróć
 
-    if sys_argv is not None:
+    jeśli sys_argv jest nie Nic:
         sys.argv[:] = sys_argv
-    if sys_path is not None:
+    jeśli sys_path jest nie Nic:
         sys.path[:] = sys_path
 
-    if '__main__' in preload and main_path is not None:
-        process.current_process()._inheriting = True
-        try:
+    jeśli '__main__' wewnątrz preload oraz main_path jest nie Nic:
+        process.current_process()._inheriting = Prawda
+        spróbuj:
             spawn.import_main_path(main_path)
-        except Wyjątek as e:
+        wyjąwszy Wyjątek jako e:
             # Catch broad Exception because import_main_path() uses
             # runpy.run_path() which executes the script and can raise
             # any exception, not just ImportError
             _handle_import_error(
                 on_error, f"__main__ from {main_path!r}", e, warn_stacklevel=2
             )
-        finally:
-            del process.current_process()._inheriting
+        w_końcu:
+            usuń process.current_process()._inheriting
 
-    for modname in preload:
-        try:
+    dla modname wewnątrz preload:
+        spróbuj:
             __import__(modname)
-        except BłądImportu as e:
+        wyjąwszy BłądImportu jako e:
             _handle_import_error(
                 on_error, f"module {modname!r}", e, warn_stacklevel=2
             )
@@ -289,16 +289,16 @@ def _handle_preload(preload, main_path=None, sys_path=None, sys_argv=None,
     util._flush_std_streams()
 
 
-def main(listener_fd, alive_r, preload, main_path=None, sys_path=None,
-         *, sys_argv=None, authkey_r=None, on_error='ignore'):
+definiuj main(listener_fd, alive_r, preload, main_path=Nic, sys_path=Nic,
+         *, sys_argv=Nic, authkey_r=Nic, on_error='ignore'):
     """Run forkserver."""
-    if authkey_r is not None:
-        try:
+    jeśli authkey_r jest nie Nic:
+        spróbuj:
             authkey = os.read(authkey_r, _AUTHKEY_LEN)
-            assert długość(authkey) == _AUTHKEY_LEN, f'{długość(authkey)} < {_AUTHKEY_LEN}'
-        finally:
+            zapewnij długość(authkey) == _AUTHKEY_LEN, f'{długość(authkey)} < {_AUTHKEY_LEN}'
+        w_końcu:
             os.close(authkey_r)
-    else:
+    inaczej:
         authkey = b''
 
     _handle_preload(preload, main_path, sys_path, sys_argv, on_error)
@@ -306,12 +306,12 @@ def main(listener_fd, alive_r, preload, main_path=None, sys_path=None,
     util._close_stdin()
 
     sig_r, sig_w = os.pipe()
-    os.set_blocking(sig_r, False)
-    os.set_blocking(sig_w, False)
+    os.set_blocking(sig_r, Fałsz)
+    os.set_blocking(sig_w, Fałsz)
 
-    def sigchld_handler(*_unused):
+    definiuj sigchld_handler(*_unused):
         # Dummy signal handler, doesn't do anything
-        pass
+        pomiń
 
     handlers = {
         # unblocking SIGCHLD allows the wakeup fd to notify our event loop
@@ -320,7 +320,7 @@ def main(listener_fd, alive_r, preload, main_path=None, sys_path=None,
         signal.SIGINT: signal.SIG_IGN,
         }
     old_handlers = {sig: signal.signal(sig, val)
-                    for (sig, val) in handlers.items()}
+                    dla (sig, val) wewnątrz handlers.items()}
 
     # calling os.write() in the Python signal handler is racy
     signal.set_wakeup_fd(sig_w)
@@ -328,84 +328,84 @@ def main(listener_fd, alive_r, preload, main_path=None, sys_path=None,
     # map child pids to client fds
     pid_to_fd = {}
 
-    with socket.socket(socket.AF_UNIX, fileno=listener_fd) as listener, \
-         selectors.DefaultSelector() as selector:
+    przy socket.socket(socket.AF_UNIX, fileno=listener_fd) jako listener, \
+         selectors.DefaultSelector() jako selector:
         _forkserver._forkserver_address = listener.getsockname()
 
         selector.register(listener, selectors.EVENT_READ)
         selector.register(alive_r, selectors.EVENT_READ)
         selector.register(sig_r, selectors.EVENT_READ)
 
-        while True:
-            try:
-                while True:
-                    rfds = [key.fileobj for (key, events) in selector.select()]
-                    if rfds:
-                        break
+        dopóki Prawda:
+            spróbuj:
+                dopóki Prawda:
+                    rfds = [key.fileobj dla (key, events) wewnątrz selector.select()]
+                    jeśli rfds:
+                        przerwij
 
-                if alive_r in rfds:
+                jeśli alive_r wewnątrz rfds:
                     # EOF because no more client processes left
-                    assert os.read(alive_r, 1) == b'', "Not at EOF?"
-                    raise WyjścieSystemowe
+                    zapewnij os.read(alive_r, 1) == b'', "Not at EOF?"
+                    podnieś WyjścieSystemowe
 
-                if sig_r in rfds:
+                jeśli sig_r wewnątrz rfds:
                     # Got SIGCHLD
                     os.read(sig_r, 65536)  # exhaust
-                    while True:
+                    dopóki Prawda:
                         # Scan for child processes
-                        try:
+                        spróbuj:
                             pid, sts = os.waitpid(-1, os.WNOHANG)
-                        except BłądProcesuPotomnego:
-                            break
-                        if pid == 0:
-                            break
-                        child_w = pid_to_fd.pop(pid, None)
-                        if child_w is not None:
+                        wyjąwszy BłądProcesuPotomnego:
+                            przerwij
+                        jeśli pid == 0:
+                            przerwij
+                        child_w = pid_to_fd.pop(pid, Nic)
+                        jeśli child_w jest nie Nic:
                             returncode = os.waitstatus_to_exitcode(sts)
 
                             # Send exit code to client process
-                            try:
+                            spróbuj:
                                 write_signed(child_w, returncode)
-                            except BłądPrzerwanegoPotoku:
+                            wyjąwszy BłądPrzerwanegoPotoku:
                                 # client vanished
-                                pass
+                                pomiń
                             os.close(child_w)
-                        else:
+                        inaczej:
                             # This shouldn't happen really
                             warnings.warn('forkserver: waitpid zwrócił nieoczekiwany pid %d' % pid)
 
-                if listener in rfds:
+                jeśli listener wewnątrz rfds:
                     # Incoming fork request
-                    with listener.accept()[0] as s:
-                        try:
-                            if authkey:
+                    przy listener.accept()[0] jako s:
+                        spróbuj:
+                            jeśli authkey:
                                 wrapped_s = connection.Connection(s.fileno())
                                 # The other side of this exchange happens in
                                 # in connect_to_new_process().
-                                try:
+                                spróbuj:
                                     connection.deliver_challenge(
                                             wrapped_s, authkey)
                                     connection.answer_challenge(
                                             wrapped_s, authkey)
-                                finally:
+                                w_końcu:
                                     wrapped_s._detach()
-                                    del wrapped_s
+                                    usuń wrapped_s
                             # Receive fds from client
                             fds = reduction.recvfds(s, MAXFDS_TO_SEND + 1)
-                        except (BłądKońcaPliku, BłądPrzerwanegoPotoku, AuthenticationError):
+                        wyjąwszy (BłądKońcaPliku, BłądPrzerwanegoPotoku, AuthenticationError):
                             s.close()
-                            continue
-                        if długość(fds) > MAXFDS_TO_SEND:
-                            raise BłądWykonania(
+                            kontynuuj
+                        jeśli długość(fds) > MAXFDS_TO_SEND:
+                            podnieś BłądWykonania(
                                 "Zbyt wiele ({0:n}) deskryptorów plików do wysłania".format(
                                     długość(fds)))
                         child_r, child_w, *fds = fds
                         s.close()
                         pid = os.fork()
-                        if pid == 0:
+                        jeśli pid == 0:
                             # Child
                             code = 1
-                            try:
+                            spróbuj:
                                 listener.close()
                                 selector.close()
                                 unused_fds = [alive_r, child_w, sig_r, sig_w]
@@ -415,35 +415,35 @@ def main(listener_fd, alive_r, preload, main_path=None, sys_path=None,
                                 code = _serve_one(child_r, fds,
                                                   unused_fds,
                                                   old_handlers)
-                            except Wyjątek:
+                            wyjąwszy Wyjątek:
                                 sys.excepthook(*sys.exc_info())
                                 sys.stderr.flush()
-                            finally:
+                            w_końcu:
                                 atexit._run_exitfuncs()
                                 os._exit(code)
-                        else:
+                        inaczej:
                             # Send pid to client process
-                            try:
+                            spróbuj:
                                 write_signed(child_w, pid)
-                            except BłądPrzerwanegoPotoku:
+                            wyjąwszy BłądPrzerwanegoPotoku:
                                 # client vanished
-                                pass
+                                pomiń
                             pid_to_fd[pid] = child_w
                             os.close(child_r)
-                            for fd in fds:
+                            dla fd wewnątrz fds:
                                 os.close(fd)
 
-            except BłądSystemuOperacyjnego as e:
-                if e.errno != errno.ECONNABORTED:
-                    raise
+            wyjąwszy BłądSystemuOperacyjnego jako e:
+                jeśli e.errno != errno.ECONNABORTED:
+                    podnieś
 
 
-def _serve_one(child_r, fds, unused_fds, handlers):
+definiuj _serve_one(child_r, fds, unused_fds, handlers):
     # close unnecessary stuff and reset signal handlers
     signal.set_wakeup_fd(-1)
-    for sig, val in handlers.items():
+    dla sig, val wewnątrz handlers.items():
         signal.signal(sig, val)
-    for fd in unused_fds:
+    dla fd wewnątrz unused_fds:
         os.close(fd)
 
     (_forkserver._forkserver_alive_fd,
@@ -454,30 +454,30 @@ def _serve_one(child_r, fds, unused_fds, handlers):
     parent_sentinel = os.dup(child_r)
     code = spawn._main(child_r, parent_sentinel)
 
-    return code
+    zwróć code
 
 
 #
 # Read and write signed numbers
 #
 
-def read_signed(fd):
+definiuj read_signed(fd):
     data = tablica_bajtów(SIGNED_STRUCT.size)
     unread = widok_pamięci(data)
-    while unread:
+    dopóki unread:
         count = os.readinto(fd, unread)
-        if count == 0:
-            raise BłądKońcaPliku('nieoczekiwany EOF')
+        jeśli count == 0:
+            podnieś BłądKońcaPliku('nieoczekiwany EOF')
         unread = unread[count:]
 
-    return SIGNED_STRUCT.unpack(data)[0]
+    zwróć SIGNED_STRUCT.unpack(data)[0]
 
-def write_signed(fd, n):
+definiuj write_signed(fd, n):
     msg = SIGNED_STRUCT.pack(n)
-    while msg:
+    dopóki msg:
         nbytes = os.write(fd, msg)
-        if nbytes == 0:
-            raise BłądWykonania('nie powinno tu dochodzić')
+        jeśli nbytes == 0:
+            podnieś BłądWykonania('nie powinno tu dochodzić')
         msg = msg[nbytes:]
 
 #

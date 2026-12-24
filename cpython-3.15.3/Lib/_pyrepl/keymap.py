@@ -101,113 +101,113 @@ _keynames = {
 }
 
 
-class KeySpecError(Wyjątek):
-    pass
+klasa KeySpecError(Wyjątek):
+    pomiń
 
 
-def parse_keys(keys: tekst) -> lista[tekst]:
+definiuj parse_keys(keys: tekst) -> lista[tekst]:
     """Parse keys in keyspec format to a sequence of keys."""
     s = 0
     r: lista[tekst] = []
-    while s < długość(keys):
+    dopóki s < długość(keys):
         k, s = _parse_single_key_sequence(keys, s)
         r.extend(k)
-    return r
+    zwróć r
 
 
-def _parse_single_key_sequence(key: tekst, s: liczba_całkowita) -> krotka[lista[tekst], liczba_całkowita]:
+definiuj _parse_single_key_sequence(key: tekst, s: liczba_całkowita) -> krotka[lista[tekst], liczba_całkowita]:
     ctrl = 0
     meta = 0
     ret = ""
-    while not ret and s < długość(key):
-        if key[s] == "\\":
+    dopóki nie ret oraz s < długość(key):
+        jeśli key[s] == "\\":
             c = key[s + 1].lower()
-            if c in _escapes:
+            jeśli c wewnątrz _escapes:
                 ret = _escapes[c]
                 s += 2
-            elif c == "c":
-                if key[s + 2] != "-":
-                    raise KeySpecError(
+            albo_jeśli c == "c":
+                jeśli key[s + 2] != "-":
+                    podnieś KeySpecError(
                         "Po \\C musi wystąpić `-' (znak %d z %s)"
                         % (s + 2, reprezentacja(key))
                     )
-                if ctrl:
-                    raise KeySpecError(
+                jeśli ctrl:
+                    podnieś KeySpecError(
                         "zduplikowane \\C- (znak %d z %s)" % (s + 1, reprezentacja(key))
                     )
                 ctrl = 1
                 s += 3
-            elif c == "m":
-                if key[s + 2] != "-":
-                    raise KeySpecError(
+            albo_jeśli c == "m":
+                jeśli key[s + 2] != "-":
+                    podnieś KeySpecError(
                         "Po \\M musi wystąpić `-' (znak %d z %s)"
                         % (s + 2, reprezentacja(key))
                     )
-                if meta:
-                    raise KeySpecError(
+                jeśli meta:
+                    podnieś KeySpecError(
                         "zduplikowane \\M- (znak %d z %s)" % (s + 1, reprezentacja(key))
                     )
                 meta = 1
                 s += 3
-            elif c.isdigit():
+            albo_jeśli c.isdigit():
                 n = key[s + 1 : s + 4]
                 ret = znak(liczba_całkowita(n, 8))
                 s += 4
-            elif c == "x":
+            albo_jeśli c == "x":
                 n = key[s + 2 : s + 4]
                 ret = znak(liczba_całkowita(n, 16))
                 s += 4
-            elif c == "<":
+            albo_jeśli c == "<":
                 t = key.find(">", s)
-                if t == -1:
-                    raise KeySpecError(
+                jeśli t == -1:
+                    podnieś KeySpecError(
                         "niezamknięte \\< począwszy od znaku %d z %s"
                         % (s + 1, reprezentacja(key))
                     )
                 ret = key[s + 2 : t].lower()
-                if ret not in _keynames:
-                    raise KeySpecError(
+                jeśli ret nie wewnątrz _keynames:
+                    podnieś KeySpecError(
                         "nerozpoznana nazwa klawisza `%s' na znaku %d z %s"
                         % (ret, s + 2, reprezentacja(key))
                     )
                 ret = _keynames[ret]
                 s = t + 1
-            else:
-                raise KeySpecError(
+            inaczej:
+                podnieś KeySpecError(
                     "nieznana sekwencja ucieczki %s na znaku %d z %s"
                     % (reprezentacja(c), s + 2, reprezentacja(key))
                 )
-        else:
+        inaczej:
             ret = key[s]
             s += 1
-    if ctrl:
-        if długość(ret) == 1:
+    jeśli ctrl:
+        jeśli długość(ret) == 1:
             ret = znak(kod_znaku(ret) & 0x1F)  # curses.ascii.ctrl()
-        elif ret in {"left", "right"}:
+        albo_jeśli ret wewnątrz {"left", "right"}:
             ret = f"ctrl {ret}"
-        else:
-            raise KeySpecError("po \\C- następuje nieprawidłowy klawisz")
+        inaczej:
+            podnieś KeySpecError("po \\C- następuje nieprawidłowy klawisz")
 
     result = [ret], s
-    if meta:
+    jeśli meta:
         result[0].insert(0, "\033")
-    return result
+    zwróć result
 
 
-def compile_keymap(keymap, empty=b""):
+definiuj compile_keymap(keymap, empty=b""):
     r = {}
-    for key, value in keymap.items():
-        if jest_instancją(key, bajty):
+    dla key, value wewnątrz keymap.items():
+        jeśli jest_instancją(key, bajty):
             first = key[:1]
-        else:
+        inaczej:
             first = key[0]
         r.setdefault(first, {})[key[1:]] = value
-    for key, value in r.items():
-        if empty in value:
-            if długość(value) != 1:
-                raise KeySpecError("definicje klawiszy dla %s kolidują" % (value.values(),))
-            else:
+    dla key, value wewnątrz r.items():
+        jeśli empty wewnątrz value:
+            jeśli długość(value) != 1:
+                podnieś KeySpecError("definicje klawiszy dla %s kolidują" % (value.values(),))
+            inaczej:
                 r[key] = value[empty]
-        else:
+        inaczej:
             r[key] = compile_keymap(value, empty)
-    return r
+    zwróć r

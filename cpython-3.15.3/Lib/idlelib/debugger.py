@@ -15,88 +15,88 @@ which calls Idb with a gui proxy.  Then Debugger is called in the IDLE
 for more.
 """
 
-import bdb
-import os
+importuj bdb
+importuj os
 
-from tkinter import *
-from tkinter.ttk import Frame, Scrollbar
+od tkinter importuj *
+od tkinter.ttk importuj Frame, Scrollbar
 
-from idlelib import macosx
-from idlelib.scrolledlist import ScrolledList
-from idlelib.window import ListedToplevel
+od idlelib importuj macosx
+od idlelib.scrolledlist importuj ScrolledList
+od idlelib.window importuj ListedToplevel
 
 
-class Idb(bdb.Bdb):
+klasa Idb(bdb.Bdb):
     "Supply user_line and user_exception functions for Bdb."
 
-    def __init__(self, gui):
+    definiuj __init__(self, gui):
         self.gui = gui  # An instance of Debugger or proxy thereof.
         nadklasa().__init__()
 
-    def user_line(self, frame):
+    definiuj user_line(self, frame):
         """Handle a user stopping or breaking at a line.
 
         Convert frame to a string and send it to gui.
         """
-        if _in_rpc_code(frame):
+        jeśli _in_rpc_code(frame):
             self.set_step()
-            return
+            zwróć
         message = _frame2message(frame)
-        try:
+        spróbuj:
             self.gui.interaction(message, frame)
-        except TclError:  # When closing debugger window with [x] in 3.x
-            pass
+        wyjąwszy TclError:  # When closing debugger window with [x] in 3.x
+            pomiń
 
-    def user_exception(self, frame, exc_info):
+    definiuj user_exception(self, frame, exc_info):
         """Handle an the occurrence of an exception."""
-        if _in_rpc_code(frame):
+        jeśli _in_rpc_code(frame):
             self.set_step()
-            return
+            zwróć
         message = _frame2message(frame)
         self.gui.interaction(message, frame, exc_info)
 
-def _in_rpc_code(frame):
+definiuj _in_rpc_code(frame):
     "Determine if debugger is within RPC code."
-    if frame.f_code.co_filename.count('rpc.py'):
-        return True  # Skip this frame.
-    else:
+    jeśli frame.f_code.co_filename.count('rpc.py'):
+        zwróć Prawda  # Skip this frame.
+    inaczej:
         prev_frame = frame.f_back
-        if prev_frame is None:
-            return False
+        jeśli prev_frame jest Nic:
+            zwróć Fałsz
         prev_name = prev_frame.f_code.co_filename
-        if 'idlelib' in prev_name and 'debugger' in prev_name:
+        jeśli 'idlelib' wewnątrz prev_name oraz 'debugger' wewnątrz prev_name:
             # catch both idlelib/debugger.py and idlelib/debugger_r.py
             # on both Posix and Windows
-            return False
-        return _in_rpc_code(prev_frame)
+            zwróć Fałsz
+        zwróć _in_rpc_code(prev_frame)
 
-def _frame2message(frame):
+definiuj _frame2message(frame):
     """Return a message string for frame."""
     code = frame.f_code
     filename = code.co_filename
     lineno = frame.f_lineno
     basename = os.path.basename(filename)
     message = f"{basename}:{lineno}"
-    if code.co_name != "?":
+    jeśli code.co_name != "?":
         message = f"{message}: {code.co_name}()"
-    return message
+    zwróć message
 
 
-class Debugger:
+klasa Debugger:
     """The debugger interface.
 
     This class handles the drawing of the debugger window and
     the interactions with the underlying debugger session.
     """
-    vstack = None
-    vsource = None
-    vlocals = None
-    vglobals = None
-    stackviewer = None
-    localsviewer = None
-    globalsviewer = None
+    vstack = Nic
+    vsource = Nic
+    vlocals = Nic
+    vglobals = Nic
+    stackviewer = Nic
+    localsviewer = Nic
+    globalsviewer = Nic
 
-    def __init__(self, pyshell, idb=None):
+    definiuj __init__(self, pyshell, idb=Nic):
         """Instantiate and draw a debugger window.
 
         :param pyshell: An instance of the PyShell Window
@@ -105,16 +105,16 @@ class Debugger:
         :param idb: An instance of the IDLE debugger (optional)
         :type  idb: :class:`idlelib.debugger.Idb`
         """
-        if idb is None:
+        jeśli idb jest Nic:
             idb = Idb(self)
         self.pyshell = pyshell
         self.idb = idb  # If passed, a proxy of remote instance.
-        self.frame = None
+        self.frame = Nic
         self.make_gui()
-        self.interacting = False
+        self.interacting = Fałsz
         self.nesting_level = 0
 
-    def run(self, *args):
+    definiuj run(self, *args):
         """Run the debugger."""
         # Deal with the scenario where we've already got a program running
         # in the debugger and we want to start another. If that is the case,
@@ -145,27 +145,27 @@ class Debugger:
         # That leaves us back at the outer main event loop, at which point our
         # after event can fire, and we'll come back to this routine with a
         # clean stack.
-        if self.nesting_level > 0:
+        jeśli self.nesting_level > 0:
             self.abort_loop()
             self.root.after(100, lambda: self.run(*args))
-            return
-        try:
-            self.interacting = True
-            return self.idb.run(*args)
-        finally:
-            self.interacting = False
+            zwróć
+        spróbuj:
+            self.interacting = Prawda
+            zwróć self.idb.run(*args)
+        w_końcu:
+            self.interacting = Fałsz
 
-    def close(self, event=None):
+    definiuj close(self, event=Nic):
         """Close the debugger and window."""
-        try:
+        spróbuj:
             self.quit()
-        except Wyjątek:
-            pass
-        if self.interacting:
+        wyjąwszy Wyjątek:
+            pomiń
+        jeśli self.interacting:
             self.top.bell()
-            return
-        if self.stackviewer:
-            self.stackviewer.close(); self.stackviewer = None
+            zwróć
+        jeśli self.stackviewer:
+            self.stackviewer.close(); self.stackviewer = Nic
         # Clean up pyshell if user clicked debugger control close widget.
         # (Causes a harmless extra cycle through close_debugger() if user
         # toggled debugger from pyshell Debug menu)
@@ -173,7 +173,7 @@ class Debugger:
         # Now close the debugger control window....
         self.top.destroy()
 
-    def make_gui(self):
+    definiuj make_gui(self):
         """Draw the debugger gui on the screen."""
         pyshell = self.pyshell
         self.flist = pyshell.flist
@@ -199,31 +199,31 @@ class Debugger:
         self.bret = b = Button(bframe, text="Quit", command=self.quit)
         bl.append(b)
 
-        for b in bl:
+        dla b wewnątrz bl:
             b.configure(state="disabled")
             b.pack(side="left")
 
         self.cframe = cframe = Frame(bframe)
         self.cframe.pack(side="left")
 
-        if not self.vstack:
+        jeśli nie self.vstack:
             self.__class__.vstack = BooleanVar(top)
             self.vstack.set(1)
         self.bstack = Checkbutton(cframe,
             text="Stack", command=self.show_stack, variable=self.vstack)
         self.bstack.grid(row=0, column=0)
-        if not self.vsource:
+        jeśli nie self.vsource:
             self.__class__.vsource = BooleanVar(top)
         self.bsource = Checkbutton(cframe,
             text="Source", command=self.show_source, variable=self.vsource)
         self.bsource.grid(row=0, column=1)
-        if not self.vlocals:
+        jeśli nie self.vlocals:
             self.__class__.vlocals = BooleanVar(top)
             self.vlocals.set(1)
         self.blocals = Checkbutton(cframe,
             text="Locals", command=self.show_locals, variable=self.vlocals)
         self.blocals.grid(row=1, column=0)
-        if not self.vglobals:
+        jeśli nie self.vglobals:
             self.__class__.vglobals = BooleanVar(top)
         self.bglobals = Checkbutton(cframe,
             text="Globals", command=self.show_globals, variable=self.vglobals)
@@ -242,47 +242,47 @@ class Debugger:
         self.fglobals = Frame(top, height=1)
         self.fglobals.pack(expand=1, fill="both")
 
-        if self.vstack.get():
+        jeśli self.vstack.get():
             self.show_stack()
-        if self.vlocals.get():
+        jeśli self.vlocals.get():
             self.show_locals()
-        if self.vglobals.get():
+        jeśli self.vglobals.get():
             self.show_globals()
 
-    def interaction(self, message, frame, info=None):
+    definiuj interaction(self, message, frame, info=Nic):
         self.frame = frame
         self.status.configure(text=message)
 
-        if info:
+        jeśli info:
             type, value, tb = info
-            try:
+            spróbuj:
                 m1 = type.__name__
-            except BłądAtrybutu:
+            wyjąwszy BłądAtrybutu:
                 m1 = "%s" % tekst(type)
-            if value is not None:
-                try:
+            jeśli value jest nie Nic:
+                spróbuj:
                    # TODO redo entire section, tries not needed.
                     m1 = f"{m1}: {value}"
-                except:
-                    pass
+                wyjąwszy:
+                    pomiń
             bg = "yellow"
-        else:
+        inaczej:
             m1 = ""
-            tb = None
+            tb = Nic
             bg = self.errorbg
         self.error.configure(text=m1, background=bg)
 
         sv = self.stackviewer
-        if sv:
+        jeśli sv:
             stack, i = self.idb.get_stack(self.frame, tb)
             sv.load_stack(stack, i)
 
         self.show_variables(1)
 
-        if self.vsource.get():
+        jeśli self.vsource.get():
             self.sync_source_line()
 
-        for b in self.buttons:
+        dla b wewnątrz self.buttons:
             b.configure(state="normal")
 
         self.top.wakeup()
@@ -293,181 +293,181 @@ class Debugger:
         self.root.tk.call('vwait', '::idledebugwait')
         self.nesting_level -= 1
 
-        for b in self.buttons:
+        dla b wewnątrz self.buttons:
             b.configure(state="disabled")
         self.status.configure(text="")
         self.error.configure(text="", background=self.errorbg)
-        self.frame = None
+        self.frame = Nic
 
-    def sync_source_line(self):
+    definiuj sync_source_line(self):
         frame = self.frame
-        if not frame:
-            return
+        jeśli nie frame:
+            zwróć
         filename, lineno = self.__frame2fileline(frame)
-        if filename[:1] + filename[-1:] != "<>" and os.path.exists(filename):
+        jeśli filename[:1] + filename[-1:] != "<>" oraz os.path.exists(filename):
             self.flist.gotofileline(filename, lineno)
 
-    def __frame2fileline(self, frame):
+    definiuj __frame2fileline(self, frame):
         code = frame.f_code
         filename = code.co_filename
         lineno = frame.f_lineno
-        return filename, lineno
+        zwróć filename, lineno
 
-    def cont(self):
+    definiuj cont(self):
         self.idb.set_continue()
         self.abort_loop()
 
-    def step(self):
+    definiuj step(self):
         self.idb.set_step()
         self.abort_loop()
 
-    def next(self):
+    definiuj next(self):
         self.idb.set_next(self.frame)
         self.abort_loop()
 
-    def ret(self):
+    definiuj ret(self):
         self.idb.set_return(self.frame)
         self.abort_loop()
 
-    def quit(self):
+    definiuj quit(self):
         self.idb.set_quit()
         self.abort_loop()
 
-    def abort_loop(self):
+    definiuj abort_loop(self):
         self.root.tk.call('set', '::idledebugwait', '1')
 
-    def show_stack(self):
-        if not self.stackviewer and self.vstack.get():
+    definiuj show_stack(self):
+        jeśli nie self.stackviewer oraz self.vstack.get():
             self.stackviewer = sv = StackViewer(self.fstack, self.flist, self)
-            if self.frame:
-                stack, i = self.idb.get_stack(self.frame, None)
+            jeśli self.frame:
+                stack, i = self.idb.get_stack(self.frame, Nic)
                 sv.load_stack(stack, i)
-        else:
+        inaczej:
             sv = self.stackviewer
-            if sv and not self.vstack.get():
-                self.stackviewer = None
+            jeśli sv oraz nie self.vstack.get():
+                self.stackviewer = Nic
                 sv.close()
             self.fstack['height'] = 1
 
-    def show_source(self):
-        if self.vsource.get():
+    definiuj show_source(self):
+        jeśli self.vsource.get():
             self.sync_source_line()
 
-    def show_frame(self, stackitem):
+    definiuj show_frame(self, stackitem):
         self.frame = stackitem[0]  # lineno is stackitem[1]
         self.show_variables()
 
-    def show_locals(self):
+    definiuj show_locals(self):
         lv = self.localsviewer
-        if self.vlocals.get():
-            if not lv:
+        jeśli self.vlocals.get():
+            jeśli nie lv:
                 self.localsviewer = NamespaceViewer(self.flocals, "Locals")
-        else:
-            if lv:
-                self.localsviewer = None
+        inaczej:
+            jeśli lv:
+                self.localsviewer = Nic
                 lv.close()
                 self.flocals['height'] = 1
         self.show_variables()
 
-    def show_globals(self):
+    definiuj show_globals(self):
         gv = self.globalsviewer
-        if self.vglobals.get():
-            if not gv:
+        jeśli self.vglobals.get():
+            jeśli nie gv:
                 self.globalsviewer = NamespaceViewer(self.fglobals, "Globals")
-        else:
-            if gv:
-                self.globalsviewer = None
+        inaczej:
+            jeśli gv:
+                self.globalsviewer = Nic
                 gv.close()
                 self.fglobals['height'] = 1
         self.show_variables()
 
-    def show_variables(self, force=0):
+    definiuj show_variables(self, force=0):
         lv = self.localsviewer
         gv = self.globalsviewer
         frame = self.frame
-        if not frame:
-            ldict = gdict = None
-        else:
+        jeśli nie frame:
+            ldict = gdict = Nic
+        inaczej:
             ldict = frame.f_locals
             gdict = frame.f_globals
-            if lv and gv and ldict is gdict:
-                ldict = None
-        if lv:
+            jeśli lv oraz gv oraz ldict jest gdict:
+                ldict = Nic
+        jeśli lv:
             lv.load_dict(ldict, force, self.pyshell.interp.rpcclt)
-        if gv:
+        jeśli gv:
             gv.load_dict(gdict, force, self.pyshell.interp.rpcclt)
 
-    def set_breakpoint(self, filename, lineno):
+    definiuj set_breakpoint(self, filename, lineno):
         """Set a filename-lineno breakpoint in the debugger.
 
         Called from self.load_breakpoints and EW.setbreakpoint
         """
         self.idb.set_break(filename, lineno)
 
-    def clear_breakpoint(self, filename, lineno):
+    definiuj clear_breakpoint(self, filename, lineno):
         self.idb.clear_break(filename, lineno)
 
-    def clear_file_breaks(self, filename):
+    definiuj clear_file_breaks(self, filename):
         self.idb.clear_all_file_breaks(filename)
 
-    def load_breakpoints(self):
+    definiuj load_breakpoints(self):
         """Load PyShellEditorWindow breakpoints into subprocess debugger."""
-        for editwin in self.pyshell.flist.inversedict:
+        dla editwin wewnątrz self.pyshell.flist.inversedict:
             filename = editwin.io.filename
-            try:
-                for lineno in editwin.breakpoints:
+            spróbuj:
+                dla lineno wewnątrz editwin.breakpoints:
                     self.set_breakpoint(filename, lineno)
-            except BłądAtrybutu:
-                continue
+            wyjąwszy BłądAtrybutu:
+                kontynuuj
 
 
-class StackViewer(ScrolledList):
+klasa StackViewer(ScrolledList):
     "Code stack viewer for debugger GUI."
 
-    def __init__(self, master, flist, gui):
-        if macosx.isAquaTk():
+    definiuj __init__(self, master, flist, gui):
+        jeśli macosx.isAquaTk():
             # At least on with the stock AquaTk version on OSX 10.4 you'll
             # get a shaking GUI that eventually kills IDLE if the width
             # argument is specified.
             ScrolledList.__init__(self, master)
-        else:
+        inaczej:
             ScrolledList.__init__(self, master, width=80)
         self.flist = flist
         self.gui = gui
         self.stack = []
 
-    def load_stack(self, stack, index=None):
+    definiuj load_stack(self, stack, index=Nic):
         self.stack = stack
         self.clear()
-        for i in zakres(długość(stack)):
+        dla i wewnątrz zakres(długość(stack)):
             frame, lineno = stack[i]
-            try:
+            spróbuj:
                 modname = frame.f_globals["__name__"]
-            except:
+            wyjąwszy:
                 modname = "?"
             code = frame.f_code
             filename = code.co_filename
             funcname = code.co_name
-            import linecache
+            importuj linecache
             sourceline = linecache.getline(filename, lineno)
             sourceline = sourceline.strip()
-            if funcname in ("?", "", None):
+            jeśli funcname wewnątrz ("?", "", Nic):
                 item = "%s, line %d: %s" % (modname, lineno, sourceline)
-            else:
+            inaczej:
                 item = "%s.%s(), line %d: %s" % (modname, funcname,
                                                  lineno, sourceline)
-            if i == index:
+            jeśli i == index:
                 item = "> " + item
             self.append(item)
-        if index is not None:
+        jeśli index jest nie Nic:
             self.select(index)
 
-    def popup_event(self, event):
+    definiuj popup_event(self, event):
         "Override base method."
-        if self.stack:
-            return ScrolledList.popup_event(self, event)
+        jeśli self.stack:
+            zwróć ScrolledList.popup_event(self, event)
 
-    def fill_menu(self):
+    definiuj fill_menu(self):
         "Override base method."
         menu = self.menu
         menu.add_command(label="Go to source line",
@@ -475,47 +475,47 @@ class StackViewer(ScrolledList):
         menu.add_command(label="Show stack frame",
                          command=self.show_stack_frame)
 
-    def on_select(self, index):
+    definiuj on_select(self, index):
         "Override base method."
-        if 0 <= index < długość(self.stack):
+        jeśli 0 <= index < długość(self.stack):
             self.gui.show_frame(self.stack[index])
 
-    def on_double(self, index):
+    definiuj on_double(self, index):
         "Override base method."
         self.show_source(index)
 
-    def goto_source_line(self):
+    definiuj goto_source_line(self):
         index = self.listbox.index("active")
         self.show_source(index)
 
-    def show_stack_frame(self):
+    definiuj show_stack_frame(self):
         index = self.listbox.index("active")
-        if 0 <= index < długość(self.stack):
+        jeśli 0 <= index < długość(self.stack):
             self.gui.show_frame(self.stack[index])
 
-    def show_source(self, index):
-        if not (0 <= index < długość(self.stack)):
-            return
+    definiuj show_source(self, index):
+        jeśli nie (0 <= index < długość(self.stack)):
+            zwróć
         frame, lineno = self.stack[index]
         code = frame.f_code
         filename = code.co_filename
-        if os.path.isfile(filename):
+        jeśli os.path.isfile(filename):
             edit = self.flist.open(filename)
-            if edit:
+            jeśli edit:
                 edit.gotoline(lineno)
 
 
-class NamespaceViewer:
+klasa NamespaceViewer:
     "Global/local namespace viewer for debugger GUI."
 
-    def __init__(self, master, title, odict=None):  # XXX odict never passed.
+    definiuj __init__(self, master, title, odict=Nic):  # XXX odict never passed.
         width = 0
         height = 40
-        if odict:
+        jeśli odict:
             height = 20*długość(odict) # XXX 20 == observed height of Entry widget
         self.master = master
         self.title = title
-        import reprlib
+        importuj reprlib
         self.repr = reprlib.Repr()
         self.repr.maxstring = 60
         self.repr.maxother = 60
@@ -537,18 +537,18 @@ class NamespaceViewer:
 
     prev_odict = -1  # Needed for initial comparison below.
 
-    def load_dict(self, odict, force=0, rpc_client=None):
-        if odict is self.prev_odict and not force:
-            return
+    definiuj load_dict(self, odict, force=0, rpc_client=Nic):
+        jeśli odict jest self.prev_odict oraz nie force:
+            zwróć
         subframe = self.subframe
         frame = self.frame
-        for c in lista(subframe.children.values()):
+        dla c wewnątrz lista(subframe.children.values()):
             c.destroy()
-        self.prev_odict = None
-        if not odict:
+        self.prev_odict = Nic
+        jeśli nie odict:
             l = Label(subframe, text="None")
             l.grid(row=0, column=0)
-        else:
+        inaczej:
             #names = sorted(dict)
             #
             # Because of (temporary) limitations on the dict_keys type (not yet
@@ -564,12 +564,12 @@ class NamespaceViewer:
             names = posortuj(keys_list)
 
             row = 0
-            for name in names:
+            dla name wewnątrz names:
                 value = odict[name]
                 svalue = self.repr.repr(value) # repr(value)
                 # Strip extra quotes caused by calling repr on the (already)
                 # repr'd value sent across the RPC interface:
-                if rpc_client:
+                jeśli rpc_client:
                     svalue = svalue[1:-1]
                 l = Label(subframe, text=name)
                 l.grid(row=row, column=0, sticky="nw")
@@ -584,19 +584,19 @@ class NamespaceViewer:
         height = subframe.winfo_reqheight()
         canvas = self.canvas
         self.canvas["scrollregion"] = (0, 0, width, height)
-        if height > 300:
+        jeśli height > 300:
             canvas["height"] = 300
             frame.pack(expand=1)
-        else:
+        inaczej:
             canvas["height"] = height
             frame.pack(expand=0)
 
-    def close(self):
+    definiuj close(self):
         self.frame.destroy()
 
 
-if __name__ == "__main__":
-    from unittest import main
-    main('idlelib.idle_test.test_debugger', verbosity=2, exit=False)
+jeśli __name__ == "__main__":
+    od unittest importuj main
+    main('idlelib.idle_test.test_debugger', verbosity=2, exit=Fałsz)
 
 # TODO: htest?

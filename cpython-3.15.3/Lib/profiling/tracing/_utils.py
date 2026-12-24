@@ -1,32 +1,32 @@
-class _Utils:
+klasa _Utils:
     """Support class for utility functions which are shared by
     profile.py and cProfile.py modules.
     Not supposed to be used directly.
     """
 
-    def __init__(self, profiler):
+    definiuj __init__(self, profiler):
         self.profiler = profiler
 
-    def run(self, statement, filename, sort):
+    definiuj run(self, statement, filename, sort):
         prof = self.profiler()
-        try:
+        spróbuj:
             prof.run(statement)
-        except WyjścieSystemowe:
-            pass
-        finally:
+        wyjąwszy WyjścieSystemowe:
+            pomiń
+        w_końcu:
             self._show(prof, filename, sort)
 
-    def runctx(self, statement, globals, locals, filename, sort):
+    definiuj runctx(self, statement, globals, locals, filename, sort):
         prof = self.profiler()
-        try:
+        spróbuj:
             prof.runctx(statement, globals, locals)
-        except WyjścieSystemowe:
-            pass
-        finally:
+        wyjąwszy WyjścieSystemowe:
+            pomiń
+        w_końcu:
             self._show(prof, filename, sort)
 
-    def _show(self, prof, filename, sort):
-        if filename is not None:
+    definiuj _show(self, prof, filename, sort):
+        jeśli filename jest nie Nic:
             prof.dump_stats(filename)
-        else:
+        inaczej:
             prof.print_stats(sort)

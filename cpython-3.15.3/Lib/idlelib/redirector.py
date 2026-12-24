@@ -1,6 +1,6 @@
-from tkinter import TclError
+od tkinter importuj TclError
 
-class WidgetRedirector:
+klasa WidgetRedirector:
     """Support for redirecting arbitrary widget subcommands.
 
     Some Tk operations don't normally pass through tkinter.  For example, if a
@@ -24,7 +24,7 @@ class WidgetRedirector:
     of a Percolator chain.  At the bottom of the chain is a call to the
     original Tk widget operation.
     """
-    def __init__(self, widget):
+    definiuj __init__(self, widget):
         '''Initialize attributes and setup redirection.
 
         _operations: dict mapping operation name to new function.
@@ -46,13 +46,13 @@ class WidgetRedirector:
         # whose action is to dispatch on the operation passed to the widget:
         tk.createcommand(w, self.dispatch)
 
-    def __repr__(self):
+    definiuj __repr__(self):
         w = self.widget
-        return f"{self.__class__.__name__}({w.__class__.__name__}<{w._w}>)"
+        zwróć f"{self.__class__.__name__}({w.__class__.__name__}<{w._w}>)"
 
-    def close(self):
+    definiuj close(self):
         "Unregister operations and revert redirection created by .__init__."
-        for operation in lista(self._operations):
+        dla operation wewnątrz lista(self._operations):
             self.unregister(operation)
         widget = self.widget
         tk = widget.tk
@@ -60,10 +60,10 @@ class WidgetRedirector:
         # Restore the original widget Tcl command.
         tk.deletecommand(w)
         tk.call("rename", self.orig, w)
-        del self.widget, self.tk  # Should not be needed
+        usuń self.widget, self.tk  # Should not be needed
         # if instance is deleted after close, as in Percolator.
 
-    def register(self, operation, function):
+    definiuj register(self, operation, function):
         '''Return OriginalCommand(operation) after registering function.
 
         Registration adds an operation: function pair to ._operations.
@@ -76,25 +76,25 @@ class WidgetRedirector:
         '''
         self._operations[operation] = function
         ustaw_atrybut(self.widget, operation, function)
-        return OriginalCommand(self, operation)
+        zwróć OriginalCommand(self, operation)
 
-    def unregister(self, operation):
+    definiuj unregister(self, operation):
         '''Return the function for the operation, or None.
 
         Deleting the instance attribute unmasks the class attribute.
         '''
-        if operation in self._operations:
+        jeśli operation wewnątrz self._operations:
             function = self._operations[operation]
-            del self._operations[operation]
-            try:
+            usuń self._operations[operation]
+            spróbuj:
                 usuń_atrybut(self.widget, operation)
-            except BłądAtrybutu:
-                pass
-            return function
-        else:
-            return None
+            wyjąwszy BłądAtrybutu:
+                pomiń
+            zwróć function
+        inaczej:
+            zwróć Nic
 
-    def dispatch(self, operation, *args):
+    definiuj dispatch(self, operation, *args):
         '''Callback from Tcl which runs when the widget is referenced.
 
         If an operation has been registered in self._operations, apply the
@@ -108,16 +108,16 @@ class WidgetRedirector:
         '''
         operation = tekst(operation)  # can be a Tcl_Obj
         m = self._operations.get(operation)
-        try:
-            if m:
-                return m(*args)
-            else:
-                return self.tk.call((self.orig, operation) + args)
-        except TclError:
-            return ""
+        spróbuj:
+            jeśli m:
+                zwróć m(*args)
+            inaczej:
+                zwróć self.tk.call((self.orig, operation) + args)
+        wyjąwszy TclError:
+            zwróć ""
 
 
-class OriginalCommand:
+klasa OriginalCommand:
     '''Callable for original tk command that has been redirected.
 
     Returned by .register; can be used in the function registered.
@@ -128,7 +128,7 @@ class OriginalCommand:
     original_insert = redir.register("insert", my_insert)
     '''
 
-    def __init__(self, redir, operation):
+    definiuj __init__(self, redir, operation):
         '''Create .tk_call and .orig_and_operation for .__call__ method.
 
         .redir and .operation store the input args for __repr__.
@@ -142,15 +142,15 @@ class OriginalCommand:
         self.tk_call = redir.tk.call
         self.orig_and_operation = (redir.orig, operation)
 
-    def __repr__(self):
-        return f"{self.__class__.__name__}({self.redir!r}, {self.operation!r})"
+    definiuj __repr__(self):
+        zwróć f"{self.__class__.__name__}({self.redir!r}, {self.operation!r})"
 
-    def __call__(self, *args):
-        return self.tk_call(self.orig_and_operation + args)
+    definiuj __call__(self, *args):
+        zwróć self.tk_call(self.orig_and_operation + args)
 
 
-def _widget_redirector(parent):  # htest #
-    from tkinter import Toplevel, Text
+definiuj _widget_redirector(parent):  # htest #
+    od tkinter importuj Toplevel, Text
 
     top = Toplevel(parent)
     top.title("Test WidgetRedirector")
@@ -160,15 +160,15 @@ def _widget_redirector(parent):  # htest #
     text.pack()
     text.focus_set()
     redir = WidgetRedirector(text)
-    def my_insert(*args):
+    definiuj my_insert(*args):
         wyświetl("insert", args)
         original_insert(*args)
     original_insert = redir.register("insert", my_insert)
 
 
-if __name__ == "__main__":
-    from unittest import main
-    main('idlelib.idle_test.test_redirector', verbosity=2, exit=False)
+jeśli __name__ == "__main__":
+    od unittest importuj main
+    main('idlelib.idle_test.test_redirector', verbosity=2, exit=Fałsz)
 
-    from idlelib.idle_test.htest import run
+    od idlelib.idle_test.htest importuj run
     run(_widget_redirector)

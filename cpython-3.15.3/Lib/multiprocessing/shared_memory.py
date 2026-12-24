@@ -8,22 +8,22 @@ documentation for details.
 __all__ = [ 'SharedMemory', 'ShareableList' ]
 
 
-from functools import partial
-import mmap
-import os
-import errno
-import struct
-import secrets
-import types
+od functools importuj partial
+importuj mmap
+importuj os
+importuj errno
+importuj struct
+importuj secrets
+importuj types
 
-if os.name == "nt":
-    import _winapi
-    _USE_POSIX = False
-else:
-    import _posixshmem
-    _USE_POSIX = True
+jeśli os.name == "nt":
+    importuj _winapi
+    _USE_POSIX = Fałsz
+inaczej:
+    importuj _posixshmem
+    _USE_POSIX = Prawda
 
-from . import resource_tracker
+od . importuj resource_tracker
 
 _O_CREX = os.O_CREAT | os.O_EXCL
 
@@ -31,23 +31,23 @@ _O_CREX = os.O_CREAT | os.O_EXCL
 _SHM_SAFE_NAME_LENGTH = 14
 
 # Shared memory block name prefix
-if _USE_POSIX:
+jeśli _USE_POSIX:
     _SHM_NAME_PREFIX = '/psm_'
-else:
+inaczej:
     _SHM_NAME_PREFIX = 'wnsm_'
 
 
-def _make_filename():
+definiuj _make_filename():
     "Create a random filename for the shared memory object."
     # number of random bytes to use for name
     nbytes = (_SHM_SAFE_NAME_LENGTH - długość(_SHM_NAME_PREFIX)) // 2
-    assert nbytes >= 2, '_SHM_NAME_PREFIX too long'
+    zapewnij nbytes >= 2, '_SHM_NAME_PREFIX too long'
     name = _SHM_NAME_PREFIX + secrets.token_hex(nbytes)
-    assert długość(name) <= _SHM_SAFE_NAME_LENGTH
-    return name
+    zapewnij długość(name) <= _SHM_SAFE_NAME_LENGTH
+    zwróć name
 
 
-class SharedMemory:
+klasa SharedMemory:
     """Creates a new shared memory block or attaches to an existing
     shared memory block.
 
@@ -64,70 +64,70 @@ class SharedMemory:
     unlink() method should be called to ensure proper cleanup."""
 
     # Defaults; enables close() and unlink() to run without errors.
-    _name = None
+    _name = Nic
     _fd = -1
-    _mmap = None
-    _buf = None
+    _mmap = Nic
+    _buf = Nic
     _flags = os.O_RDWR
     _mode = 0o600
-    _prepend_leading_slash = True if _USE_POSIX else False
-    _track = True
+    _prepend_leading_slash = Prawda jeśli _USE_POSIX inaczej Fałsz
+    _track = Prawda
 
-    def __init__(self, name=None, create=False, size=0, *, track=True):
-        if not size >= 0:
-            raise BłądWartości("'size' musi być dodatnią liczbą całkowitą")
-        if create:
+    definiuj __init__(self, name=Nic, create=Fałsz, size=0, *, track=Prawda):
+        jeśli nie size >= 0:
+            podnieś BłądWartości("'size' musi być dodatnią liczbą całkowitą")
+        jeśli create:
             self._flags = _O_CREX | os.O_RDWR
-            if size == 0:
-                raise BłądWartości("'size' musi być dodatnią liczbą różną od zera")
-        if name is None and not self._flags & os.O_EXCL:
-            raise BłądWartości("'name' może wynosić None tylko gdy create=True")
+            jeśli size == 0:
+                podnieś BłądWartości("'size' musi być dodatnią liczbą różną od zera")
+        jeśli name jest Nic oraz nie self._flags & os.O_EXCL:
+            podnieś BłądWartości("'name' może wynosić None tylko gdy create=True")
 
         self._track = track
-        if _USE_POSIX:
+        jeśli _USE_POSIX:
 
             # POSIX Shared Memory
 
-            if name is None:
-                while True:
+            jeśli name jest Nic:
+                dopóki Prawda:
                     name = _make_filename()
-                    try:
+                    spróbuj:
                         self._fd = _posixshmem.shm_open(
                             name,
                             self._flags,
                             mode=self._mode
                         )
-                    except PlikIstnieje:
-                        continue
+                    wyjąwszy PlikIstnieje:
+                        kontynuuj
                     self._name = name
-                    break
-            else:
-                name = "/" + name if self._prepend_leading_slash else name
+                    przerwij
+            inaczej:
+                name = "/" + name jeśli self._prepend_leading_slash inaczej name
                 self._fd = _posixshmem.shm_open(
                     name,
                     self._flags,
                     mode=self._mode
                 )
                 self._name = name
-            try:
-                if create and size:
+            spróbuj:
+                jeśli create oraz size:
                     os.ftruncate(self._fd, size)
                 stats = os.fstat(self._fd)
                 size = stats.st_size
                 self._mmap = mmap.mmap(self._fd, size)
-            except BłądSystemuOperacyjnego:
+            wyjąwszy BłądSystemuOperacyjnego:
                 self.unlink()
-                raise
-            if self._track:
+                podnieś
+            jeśli self._track:
                 resource_tracker.register(self._name, "shared_memory")
 
-        else:
+        inaczej:
 
             # Windows Named Shared Memory
 
-            if create:
-                while True:
-                    temp_name = _make_filename() if name is None else name
+            jeśli create:
+                dopóki Prawda:
+                    temp_name = _make_filename() jeśli name jest Nic inaczej name
                     # Create and reserve shared memory block with this name
                     # until it can be attached to by mmap.
                     h_map = _winapi.CreateFileMapping(
@@ -138,34 +138,34 @@ class SharedMemory:
                         size & 0xFFFFFFFF,
                         temp_name
                     )
-                    try:
+                    spróbuj:
                         last_error_code = _winapi.GetLastError()
-                        if last_error_code == _winapi.ERROR_ALREADY_EXISTS:
-                            if name is not None:
-                                raise PlikIstnieje(
+                        jeśli last_error_code == _winapi.ERROR_ALREADY_EXISTS:
+                            jeśli name jest nie Nic:
+                                podnieś PlikIstnieje(
                                     errno.EEXIST,
                                     os.strerror(errno.EEXIST),
                                     name,
                                     _winapi.ERROR_ALREADY_EXISTS
                                 )
-                            else:
-                                continue
+                            inaczej:
+                                kontynuuj
                         self._mmap = mmap.mmap(-1, size, tagname=temp_name)
-                    finally:
+                    w_końcu:
                         _winapi.CloseHandle(h_map)
                     self._name = temp_name
-                    break
+                    przerwij
 
-            else:
+            inaczej:
                 self._name = name
                 # Dynamically determine the existing named shared memory
                 # block's size which is likely a multiple of mmap.PAGESIZE.
                 h_map = _winapi.OpenFileMapping(
                     _winapi.FILE_MAP_READ,
-                    False,
+                    Fałsz,
                     name
                 )
-                try:
+                spróbuj:
                     p_buf = _winapi.MapViewOfFile(
                         h_map,
                         _winapi.FILE_MAP_READ,
@@ -173,72 +173,72 @@ class SharedMemory:
                         0,
                         0
                     )
-                finally:
+                w_końcu:
                     _winapi.CloseHandle(h_map)
-                try:
+                spróbuj:
                     size = _winapi.VirtualQuerySize(p_buf)
-                finally:
+                w_końcu:
                     _winapi.UnmapViewOfFile(p_buf)
                 self._mmap = mmap.mmap(-1, size, tagname=name)
 
         self._size = size
         self._buf = widok_pamięci(self._mmap)
 
-    def __del__(self):
-        try:
+    definiuj __del__(self):
+        spróbuj:
             self._closefd()
-        except BłądSystemuOperacyjnego:
-            pass
+        wyjąwszy BłądSystemuOperacyjnego:
+            pomiń
 
-    def __reduce__(self):
-        return (
+    definiuj __reduce__(self):
+        zwróć (
             self.__class__,
             (
                 self.name,
-                False,
+                Fałsz,
                 self.size,
             ),
         )
 
-    def __repr__(self):
-        return f'{self.__class__.__name__}({self.name!r}, size={self.size})'
+    definiuj __repr__(self):
+        zwróć f'{self.__class__.__name__}({self.name!r}, size={self.size})'
 
     @właściwość
-    def buf(self):
+    definiuj buf(self):
         "A memoryview of contents of the shared memory block."
-        return self._buf
+        zwróć self._buf
 
     @właściwość
-    def name(self):
+    definiuj name(self):
         "Unique name that identifies the shared memory block."
         reported_name = self._name
-        if _USE_POSIX and self._prepend_leading_slash:
-            if self._name.startswith("/"):
+        jeśli _USE_POSIX oraz self._prepend_leading_slash:
+            jeśli self._name.startswith("/"):
                 reported_name = self._name[1:]
-        return reported_name
+        zwróć reported_name
 
     @właściwość
-    def size(self):
+    definiuj size(self):
         "Size in bytes."
-        return self._size
+        zwróć self._size
 
-    def _closefd(self):
-        if _USE_POSIX and self._fd >= 0:
+    definiuj _closefd(self):
+        jeśli _USE_POSIX oraz self._fd >= 0:
             os.close(self._fd)
             self._fd = -1
 
-    def close(self):
+    definiuj close(self):
         """Closes access to the shared memory from this instance but does
         not destroy the shared memory block."""
-        if self._buf is not None:
+        jeśli self._buf jest nie Nic:
             self._buf.release()
-            self._buf = None
-        if self._mmap is not None:
+            self._buf = Nic
+        jeśli self._mmap jest nie Nic:
             self._mmap.close()
-            self._mmap = None
+            self._mmap = Nic
         self._closefd()
 
-    def unlink(self):
+    definiuj unlink(self):
         """Requests that the underlying shared memory block be destroyed.
 
         Unlink should be called once (and only once) across all handles
@@ -251,15 +251,15 @@ class SharedMemory:
         This method has no effect on Windows, where the only way to
         delete a shared memory block is to close all handles."""
 
-        if _USE_POSIX and self._name:
+        jeśli _USE_POSIX oraz self._name:
             _posixshmem.shm_unlink(self._name)
-            if self._track:
+            jeśli self._track:
                 resource_tracker.unregister(self._name, "shared_memory")
 
 
 _encoding = "utf8"
 
-class ShareableList:
+klasa ShareableList:
     """Pattern for a mutable list-like object shareable via a shared
     memory block.  It differs from the built-in list type in that these
     lists can not change their overall length (i.e. no append, insert,
@@ -284,60 +284,60 @@ class ShareableList:
         logiczna: "xxxxxxx?",
         tekst: "%ds",
         bajty: "%ds",
-        None.__class__: "xxxxxx?x",
+        Nic.__class__: "xxxxxx?x",
     }
     _alignment = 8
     _back_transforms_mapping = {
         0: lambda value: value,                   # int, float, bool
         1: lambda value: value.rstrip(b'\x00').decode(_encoding),  # str
         2: lambda value: value.rstrip(b'\x00'),   # bytes
-        3: lambda _value: None,                   # None
+        3: lambda _value: Nic,                   # None
     }
 
     @metoda_statyczna
-    def _extract_recreation_code(value):
+    definiuj _extract_recreation_code(value):
         """Used in concert with _back_transforms_mapping to convert values
         into the appropriate Python objects when retrieving them from
         the list as well as when storing them."""
-        if not jest_instancją(value, (tekst, bajty, None.__class__)):
-            return 0
-        elif jest_instancją(value, tekst):
-            return 1
-        elif jest_instancją(value, bajty):
-            return 2
-        else:
-            return 3  # NoneType
+        jeśli nie jest_instancją(value, (tekst, bajty, Nic.__class__)):
+            zwróć 0
+        albo_jeśli jest_instancją(value, tekst):
+            zwróć 1
+        albo_jeśli jest_instancją(value, bajty):
+            zwróć 2
+        inaczej:
+            zwróć 3  # NoneType
 
     @metoda_statyczna
-    def _encode_value(value):
-        if not jest_instancją(value, tekst):
-            return value
-        else:
-            return value.encode(_encoding)
+    definiuj _encode_value(value):
+        jeśli nie jest_instancją(value, tekst):
+            zwróć value
+        inaczej:
+            zwróć value.encode(_encoding)
 
-    def __init__(self, sequence=None, *, name=None):
-        if name is None or sequence is not None:
-            sequence = sequence or ()
+    definiuj __init__(self, sequence=Nic, *, name=Nic):
+        jeśli name jest Nic albo sequence jest nie Nic:
+            sequence = sequence albo ()
             _formats = [
                 self._types_mapping[rodzaj(item)]
-                    if not jest_instancją(item, (tekst, bajty))
-                    else self._types_mapping[rodzaj(item)] % (
+                    jeśli nie jest_instancją(item, (tekst, bajty))
+                    inaczej self._types_mapping[rodzaj(item)] % (
                         self._alignment * ((długość(self._encode_value(item)) - 1) // self._alignment + 1),
                     )
-                for item in sequence
+                dla item wewnątrz sequence
             ]
             self._list_len = długość(_formats)
-            assert suma(długość(fmt) <= 8 for fmt in _formats) == self._list_len
+            zapewnij suma(długość(fmt) <= 8 dla fmt wewnątrz _formats) == self._list_len
             offset = 0
             # The offsets of each list element into the shared memory's
             # data area (0 meaning the start of the data area, not the start
             # of the shared memory area).
             self._allocated_offsets = [0]
-            for fmt in _formats:
-                offset += self._alignment if fmt[-1] != "s" else liczba_całkowita(fmt[:-1])
+            dla fmt wewnątrz _formats:
+                offset += self._alignment jeśli fmt[-1] != "s" inaczej liczba_całkowita(fmt[:-1])
                 self._allocated_offsets.append(offset)
             _recreation_codes = [
-                self._extract_recreation_code(item) for item in sequence
+                self._extract_recreation_code(item) dla item wewnątrz sequence
             ]
             requested_size = struct.calcsize(
                 "q" + self._format_size_metainfo +
@@ -346,13 +346,13 @@ class ShareableList:
                 self._format_back_transform_codes
             )
 
-            self.shm = SharedMemory(name, create=True, size=requested_size)
-        else:
+            self.shm = SharedMemory(name, create=Prawda, size=requested_size)
+        inaczej:
             self.shm = SharedMemory(name)
 
-        if sequence is not None:
+        jeśli sequence jest nie Nic:
             _enc = _encoding
-            try:
+            spróbuj:
                 struct.pack_into(
                     "q" + self._format_size_metainfo,
                     self.shm.buf,
@@ -364,13 +364,13 @@ class ShareableList:
                     "".join(_formats),
                     self.shm.buf,
                     self._offset_data_start,
-                    *(self._encode_value(v) for v in sequence)
+                    *(self._encode_value(v) dla v wewnątrz sequence)
                 )
                 struct.pack_into(
                     self._format_packing_metainfo,
                     self.shm.buf,
                     self._offset_packing_formats,
-                    *(v.encode(_enc) for v in _formats)
+                    *(v.encode(_enc) dla v wewnątrz _formats)
                 )
                 struct.pack_into(
                     self._format_back_transform_codes,
@@ -378,16 +378,16 @@ class ShareableList:
                     self._offset_back_transform_codes,
                     *(_recreation_codes)
                 )
-            except BłądPodstawowy:
+            wyjąwszy BłądPodstawowy:
                 # A value of a supported type may still be unpackable, such as
                 # an int outside the signed 64-bit range.  The block was created
                 # above and the caller gets no object to release it with, so
                 # destroy it here.
                 self.shm.close()
                 self.shm.unlink()
-                raise
+                podnieś
 
-        else:
+        inaczej:
             self._list_len = długość(self)  # Obtains size from offset 0 in buffer.
             self._allocated_offsets = lista(
                 struct.unpack_from(
@@ -397,11 +397,11 @@ class ShareableList:
                 )
             )
 
-    def _get_packing_format(self, position):
+    definiuj _get_packing_format(self, position):
         "Gets the packing format for a single value stored in the list."
-        position = position if position >= 0 else position + self._list_len
-        if (position >= self._list_len) or (self._list_len < 0):
-            raise BłądIndeksu("żądana pozycja poza zakresem.")
+        position = position jeśli position >= 0 inaczej position + self._list_len
+        jeśli (position >= self._list_len) albo (self._list_len < 0):
+            podnieś BłądIndeksu("żądana pozycja poza zakresem.")
 
         v = struct.unpack_from(
             "8s",
@@ -411,13 +411,13 @@ class ShareableList:
         fmt = v.rstrip(b'\x00')
         fmt_as_str = fmt.decode(_encoding)
 
-        return fmt_as_str
+        zwróć fmt_as_str
 
-    def _get_back_transform(self, position):
+    definiuj _get_back_transform(self, position):
         "Gets the back transformation function for a single value."
 
-        if (position >= self._list_len) or (self._list_len < 0):
-            raise BłądIndeksu("żądana pozycja poza zakresem.")
+        jeśli (position >= self._list_len) albo (self._list_len < 0):
+            podnieś BłądIndeksu("żądana pozycja poza zakresem.")
 
         transform_code = struct.unpack_from(
             "b",
@@ -426,14 +426,14 @@ class ShareableList:
         )[0]
         transform_function = self._back_transforms_mapping[transform_code]
 
-        return transform_function
+        zwróć transform_function
 
-    def _set_packing_format_and_transform(self, position, fmt_as_str, value):
+    definiuj _set_packing_format_and_transform(self, position, fmt_as_str, value):
         """Sets the packing format and back transformation code for a
         single value in the list at the specified position."""
 
-        if (position >= self._list_len) or (self._list_len < 0):
-            raise BłądIndeksu("żądana pozycja poza zakresem.")
+        jeśli (position >= self._list_len) albo (self._list_len < 0):
+            podnieś BłądIndeksu("żądana pozycja poza zakresem.")
 
         struct.pack_into(
             "8s",
@@ -450,44 +450,44 @@ class ShareableList:
             transform_code
         )
 
-    def __getitem__(self, position):
-        position = position if position >= 0 else position + self._list_len
-        try:
+    definiuj __getitem__(self, position):
+        position = position jeśli position >= 0 inaczej position + self._list_len
+        spróbuj:
             offset = self._offset_data_start + self._allocated_offsets[position]
             (v,) = struct.unpack_from(
                 self._get_packing_format(position),
                 self.shm.buf,
                 offset
             )
-        except BłądIndeksu:
-            raise BłądIndeksu("indeks poza zakresem")
+        wyjąwszy BłądIndeksu:
+            podnieś BłądIndeksu("indeks poza zakresem")
 
         back_transform = self._get_back_transform(position)
         v = back_transform(v)
 
-        return v
+        zwróć v
 
-    def __setitem__(self, position, value):
-        position = position if position >= 0 else position + self._list_len
-        try:
+    definiuj __setitem__(self, position, value):
+        position = position jeśli position >= 0 inaczej position + self._list_len
+        spróbuj:
             item_offset = self._allocated_offsets[position]
             offset = self._offset_data_start + item_offset
             current_format = self._get_packing_format(position)
-        except BłądIndeksu:
-            raise BłądIndeksu("indeks przypisania poza zakresem")
+        wyjąwszy BłądIndeksu:
+            podnieś BłądIndeksu("indeks przypisania poza zakresem")
 
-        if not jest_instancją(value, (tekst, bajty)):
+        jeśli nie jest_instancją(value, (tekst, bajty)):
             new_format = self._types_mapping[rodzaj(value)]
             encoded_value = value
-        else:
+        inaczej:
             allocated_length = self._allocated_offsets[position + 1] - item_offset
 
             encoded_value = self._encode_value(value)
-            if długość(encoded_value) > allocated_length:
-                raise BłądWartości("element bytes/str przekracza dostępną pamięć")
-            if current_format[-1] == "s":
+            jeśli długość(encoded_value) > allocated_length:
+                podnieś BłądWartości("element bytes/str przekracza dostępną pamięć")
+            jeśli current_format[-1] == "s":
                 new_format = current_format
-            else:
+            inaczej:
                 new_format = self._types_mapping[tekst] % (
                     allocated_length,
                 )
@@ -499,64 +499,64 @@ class ShareableList:
         )
         struct.pack_into(new_format, self.shm.buf, offset, encoded_value)
 
-    def __reduce__(self):
-        return partial(self.__class__, name=self.shm.name), ()
+    definiuj __reduce__(self):
+        zwróć partial(self.__class__, name=self.shm.name), ()
 
-    def __len__(self):
-        return struct.unpack_from("q", self.shm.buf, 0)[0]
+    definiuj __len__(self):
+        zwróć struct.unpack_from("q", self.shm.buf, 0)[0]
 
-    def __repr__(self):
-        return f'{self.__class__.__name__}({lista(self)}, name={self.shm.name!r})'
+    definiuj __repr__(self):
+        zwróć f'{self.__class__.__name__}({lista(self)}, name={self.shm.name!r})'
 
     @właściwość
-    def format(self):
+    definiuj format(self):
         "The struct packing format used by all currently stored items."
-        return "".join(
-            self._get_packing_format(i) for i in zakres(self._list_len)
+        zwróć "".join(
+            self._get_packing_format(i) dla i wewnątrz zakres(self._list_len)
         )
 
     @właściwość
-    def _format_size_metainfo(self):
+    definiuj _format_size_metainfo(self):
         "The struct packing format used for the items' storage offsets."
-        return "q" * (self._list_len + 1)
+        zwróć "q" * (self._list_len + 1)
 
     @właściwość
-    def _format_packing_metainfo(self):
+    definiuj _format_packing_metainfo(self):
         "The struct packing format used for the items' packing formats."
-        return "8s" * self._list_len
+        zwróć "8s" * self._list_len
 
     @właściwość
-    def _format_back_transform_codes(self):
+    definiuj _format_back_transform_codes(self):
         "The struct packing format used for the items' back transforms."
-        return "b" * self._list_len
+        zwróć "b" * self._list_len
 
     @właściwość
-    def _offset_data_start(self):
+    definiuj _offset_data_start(self):
         # - 8 bytes for the list length
         # - (N + 1) * 8 bytes for the element offsets
-        return (self._list_len + 2) * 8
+        zwróć (self._list_len + 2) * 8
 
     @właściwość
-    def _offset_packing_formats(self):
-        return self._offset_data_start + self._allocated_offsets[-1]
+    definiuj _offset_packing_formats(self):
+        zwróć self._offset_data_start + self._allocated_offsets[-1]
 
     @właściwość
-    def _offset_back_transform_codes(self):
-        return self._offset_packing_formats + self._list_len * 8
+    definiuj _offset_back_transform_codes(self):
+        zwróć self._offset_packing_formats + self._list_len * 8
 
-    def count(self, value):
+    definiuj count(self, value):
         "L.count(value) -> integer -- return number of occurrences of value."
 
-        return suma(value == entry for entry in self)
+        zwróć suma(value == entry dla entry wewnątrz self)
 
-    def index(self, value):
+    definiuj index(self, value):
         """L.index(value) -> integer -- return first index of value.
         Raises ValueError if the value is not present."""
 
-        for position, entry in wylicz(self):
-            if value == entry:
-                return position
-        else:
-            raise BłądWartości("ShareableList.index(x): x nie znajduje się w liście")
+        dla position, entry wewnątrz wylicz(self):
+            jeśli value == entry:
+                zwróć position
+        inaczej:
+            podnieś BłądWartości("ShareableList.index(x): x nie znajduje się w liście")
 
     __class_getitem__ = metoda_klasowa(types.GenericAlias)

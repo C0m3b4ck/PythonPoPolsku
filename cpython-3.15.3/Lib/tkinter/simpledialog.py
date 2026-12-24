@@ -23,24 +23,24 @@ askfloat -- get a float from the user
 askstring -- get a string from the user
 """
 
-from tkinter import Button, Entry, Frame, Label, Message, Tk, Toplevel
-from tkinter import _get_temp_root, _destroy_temp_root
-from tkinter import messagebox
-from tkinter.constants import ACTIVE, BOTH, END, LEFT, RIDGE, W, E
+od tkinter importuj Button, Entry, Frame, Label, Message, Tk, Toplevel
+od tkinter importuj _get_temp_root, _destroy_temp_root
+od tkinter importuj messagebox
+od tkinter.constants importuj ACTIVE, BOTH, END, LEFT, RIDGE, W, E
 
 __all__ = ["SimpleDialog", "Dialog", "askinteger", "askfloat", "askstring"]
 
 
-class SimpleDialog:
+klasa SimpleDialog:
 
-    def __init__(self, master,
-                 text='', buttons=[], default=None, cancel=None,
-                 title=None, class_=None):
-        if class_:
+    definiuj __init__(self, master,
+                 text='', buttons=[], default=Nic, cancel=Nic,
+                 title=Nic, class_=Nic):
+        jeśli class_:
             self.root = Toplevel(master, class_=class_)
-        else:
+        inaczej:
             self.root = Toplevel(master)
-        if title:
+        jeśli title:
             self.root.title(title)
             self.root.iconname(title)
 
@@ -54,49 +54,49 @@ class SimpleDialog:
         self.cancel = cancel
         self.default = default
         self.root.bind('<Return>', self.return_event)
-        for num in zakres(długość(buttons)):
+        dla num wewnątrz zakres(długość(buttons)):
             s = buttons[num]
             b = Button(self.frame, text=s,
                        command=(lambda self=self, num=num: self.done(num)))
-            if num == default:
+            jeśli num == default:
                 b.config(relief=RIDGE, borderwidth=8)
             b.pack(side=LEFT, fill=BOTH, expand=1)
         self.root.protocol('WM_DELETE_WINDOW', self.wm_delete_window)
         self.root.transient(master)
         _place_window(self.root, master)
 
-    def go(self):
+    definiuj go(self):
         self.root.wait_visibility()
         self.root.grab_set()
         self.root.mainloop()
         self.root.destroy()
-        return self.num
+        zwróć self.num
 
-    def return_event(self, event):
-        if self.default is None:
+    definiuj return_event(self, event):
+        jeśli self.default jest Nic:
             self.root.bell()
-        else:
+        inaczej:
             self.done(self.default)
 
-    def wm_delete_window(self):
-        if self.cancel is None:
+    definiuj wm_delete_window(self):
+        jeśli self.cancel jest Nic:
             self.root.bell()
-        else:
+        inaczej:
             self.done(self.cancel)
 
-    def done(self, num):
+    definiuj done(self, num):
         self.num = num
         self.root.quit()
 
 
-class Dialog(Toplevel):
+klasa Dialog(Toplevel):
 
     '''Class to open dialogs.
 
     This class is intended as a base class for custom dialogs
     '''
 
-    def __init__(self, parent, title = None):
+    definiuj __init__(self, parent, title = Nic):
         '''Initialize a dialog.
 
         Arguments:
@@ -106,7 +106,7 @@ class Dialog(Toplevel):
             title -- the dialog title
         '''
         master = parent
-        if master is None:
+        jeśli master jest Nic:
             master = _get_temp_root()
 
         Toplevel.__init__(self, master)
@@ -115,17 +115,17 @@ class Dialog(Toplevel):
         # If the parent is not viewable, don't
         # make the child transient, or else it
         # would be opened withdrawn
-        if parent is not None and parent.winfo_viewable():
+        jeśli parent jest nie Nic oraz parent.winfo_viewable():
             self.transient(parent)
 
-        if title:
+        jeśli title:
             self.title(title)
 
         _setup_dialog(self)
 
         self.parent = parent
 
-        self.result = None
+        self.result = Nic
 
         body = Frame(self)
         self.initial_focus = self.body(body)
@@ -133,7 +133,7 @@ class Dialog(Toplevel):
 
         self.buttonbox()
 
-        if self.initial_focus is None:
+        jeśli self.initial_focus jest Nic:
             self.initial_focus = self
 
         self.protocol("WM_DELETE_WINDOW", self.cancel)
@@ -147,25 +147,25 @@ class Dialog(Toplevel):
         self.grab_set()
         self.wait_window(self)
 
-    def destroy(self):
+    definiuj destroy(self):
         '''Destroy the window'''
-        self.initial_focus = None
+        self.initial_focus = Nic
         Toplevel.destroy(self)
         _destroy_temp_root(self.master)
 
     #
     # construction hooks
 
-    def body(self, master):
+    definiuj body(self, master):
         '''create dialog body.
 
         return widget that should have initial focus.
         This method should be overridden, and is called
         by the __init__ method.
         '''
-        pass
+        pomiń
 
-    def buttonbox(self):
+    definiuj buttonbox(self):
         '''add standard button box.
 
         override if you do not want the standard buttons
@@ -186,52 +186,52 @@ class Dialog(Toplevel):
     #
     # standard button semantics
 
-    def ok(self, event=None):
+    definiuj ok(self, event=Nic):
 
-        if not self.validate():
+        jeśli nie self.validate():
             self.initial_focus.focus_set() # put focus back
-            return
+            zwróć
 
         self.withdraw()
         self.update_idletasks()
 
-        try:
+        spróbuj:
             self.apply()
-        finally:
+        w_końcu:
             self.cancel()
 
-    def cancel(self, event=None):
+    definiuj cancel(self, event=Nic):
 
         # put focus back to the parent window
-        if self.parent is not None:
+        jeśli self.parent jest nie Nic:
             self.parent.focus_set()
         self.destroy()
 
     #
     # command hooks
 
-    def validate(self):
+    definiuj validate(self):
         '''validate the data
 
         This method is called automatically to validate the data before the
         dialog is destroyed. By default, it always validates OK.
         '''
 
-        return 1 # override
+        zwróć 1 # override
 
-    def apply(self):
+    definiuj apply(self):
         '''process the data
 
         This method is called automatically to process the data, *after*
         the dialog is destroyed. By default, it does nothing.
         '''
 
-        pass # override
+        pomiń # override
 
 
 # Place a toplevel window at the center of parent or screen
 # It is a Python implementation of ::tk::PlaceWindow.
-def _place_window(w, parent=None):
+definiuj _place_window(w, parent=Nic):
     w.wm_withdraw() # Remain invisible while we figure out the geometry
     w.update_idletasks() # Actualize geometry information
 
@@ -239,7 +239,7 @@ def _place_window(w, parent=None):
     minheight = w.winfo_reqheight()
     maxwidth = w.winfo_vrootwidth()
     maxheight = w.winfo_vrootheight()
-    if parent is not None and parent.winfo_ismapped():
+    jeśli parent jest nie Nic oraz parent.winfo_ismapped():
         x = parent.winfo_rootx() + (parent.winfo_width() - minwidth) // 2
         y = parent.winfo_rooty() + (parent.winfo_height() - minheight) // 2
         vrootx = w.winfo_vrootx()
@@ -248,10 +248,10 @@ def _place_window(w, parent=None):
         x = maksimum(x, vrootx)
         y = minimum(y, vrooty + maxheight - minheight)
         y = maksimum(y, vrooty)
-        if w._windowingsystem == 'aqua':
+        jeśli w._windowingsystem == 'aqua':
             # Avoid the native menu bar which sits on top of everything.
             y = maksimum(y, 22)
-    else:
+    inaczej:
         x = (w.winfo_screenwidth() - minwidth) // 2
         y = (w.winfo_screenheight() - minheight) // 2
 
@@ -260,25 +260,25 @@ def _place_window(w, parent=None):
     w.wm_deiconify() # Become visible at the desired location
 
 
-def _setup_dialog(w):
-    if w._windowingsystem == "aqua":
-        if w.info_patchlevel() >= (9, 1):
+definiuj _setup_dialog(w):
+    jeśli w._windowingsystem == "aqua":
+        jeśli w.info_patchlevel() >= (9, 1):
             w.wm_attributes(stylemask='titled')
-        else:
+        inaczej:
             w.tk.call('::tk::unsupported::MacWindowStyle', 'style',
                       w, 'moveableModal', '')
-    elif w._windowingsystem == "x11":
+    albo_jeśli w._windowingsystem == "x11":
         w.wm_attributes(type="dialog")
 
 # --------------------------------------------------------------------
 # convenience dialogues
 
-class _QueryDialog(Dialog):
+klasa _QueryDialog(Dialog):
 
-    def __init__(self, title, prompt,
-                 initialvalue=None,
-                 minvalue = None, maxvalue = None,
-                 parent = None):
+    definiuj __init__(self, title, prompt,
+                 initialvalue=Nic,
+                 minvalue = Nic, maxvalue = Nic,
+                 parent = Nic):
 
         self.prompt   = prompt
         self.minvalue = minvalue
@@ -288,11 +288,11 @@ class _QueryDialog(Dialog):
 
         Dialog.__init__(self, parent, title)
 
-    def destroy(self):
-        self.entry = None
+    definiuj destroy(self):
+        self.entry = Nic
         Dialog.destroy(self)
 
-    def body(self, master):
+    definiuj body(self, master):
 
         w = Label(master, text=self.prompt, justify=LEFT)
         w.grid(row=0, padx=5, sticky=W)
@@ -300,54 +300,54 @@ class _QueryDialog(Dialog):
         self.entry = Entry(master, name="entry")
         self.entry.grid(row=1, padx=5, sticky=W+E)
 
-        if self.initialvalue is not None:
+        jeśli self.initialvalue jest nie Nic:
             self.entry.insert(0, self.initialvalue)
             self.entry.select_range(0, END)
 
-        return self.entry
+        zwróć self.entry
 
-    def validate(self):
-        try:
+    definiuj validate(self):
+        spróbuj:
             result = self.getresult()
-        except BłądWartości:
+        wyjąwszy BłądWartości:
             messagebox.showwarning(
                 "Illegal value",
                 self.errormessage + "\nPlease try again",
                 parent = self
             )
-            return 0
+            zwróć 0
 
-        if self.minvalue is not None and result < self.minvalue:
+        jeśli self.minvalue jest nie Nic oraz result < self.minvalue:
             messagebox.showwarning(
                 "Too small",
                 "The allowed minimum value is %s. "
                 "Please try again." % self.minvalue,
                 parent = self
             )
-            return 0
+            zwróć 0
 
-        if self.maxvalue is not None and result > self.maxvalue:
+        jeśli self.maxvalue jest nie Nic oraz result > self.maxvalue:
             messagebox.showwarning(
                 "Too large",
                 "The allowed maximum value is %s. "
                 "Please try again." % self.maxvalue,
                 parent = self
             )
-            return 0
+            zwróć 0
 
         self.result = result
 
-        return 1
+        zwróć 1
 
 
-class _QueryInteger(_QueryDialog):
+klasa _QueryInteger(_QueryDialog):
     errormessage = "Not an integer."
 
-    def getresult(self):
-        return self.getint(self.entry.get())
+    definiuj getresult(self):
+        zwróć self.getint(self.entry.get())
 
 
-def askinteger(title, prompt, **kw):
+definiuj askinteger(title, prompt, **kw):
     '''get an integer from the user
 
     Arguments:
@@ -359,17 +359,17 @@ def askinteger(title, prompt, **kw):
     Return value is an integer
     '''
     d = _QueryInteger(title, prompt, **kw)
-    return d.result
+    zwróć d.result
 
 
-class _QueryFloat(_QueryDialog):
+klasa _QueryFloat(_QueryDialog):
     errormessage = "Not a floating-point value."
 
-    def getresult(self):
-        return self.getdouble(self.entry.get())
+    definiuj getresult(self):
+        zwróć self.getdouble(self.entry.get())
 
 
-def askfloat(title, prompt, **kw):
+definiuj askfloat(title, prompt, **kw):
     '''get a float from the user
 
     Arguments:
@@ -381,29 +381,29 @@ def askfloat(title, prompt, **kw):
     Return value is a float
     '''
     d = _QueryFloat(title, prompt, **kw)
-    return d.result
+    zwróć d.result
 
 
-class _QueryString(_QueryDialog):
-    def __init__(self, *args, **kw):
-        if "show" in kw:
+klasa _QueryString(_QueryDialog):
+    definiuj __init__(self, *args, **kw):
+        jeśli "show" wewnątrz kw:
             self.__show = kw["show"]
-            del kw["show"]
-        else:
-            self.__show = None
+            usuń kw["show"]
+        inaczej:
+            self.__show = Nic
         _QueryDialog.__init__(self, *args, **kw)
 
-    def body(self, master):
+    definiuj body(self, master):
         entry = _QueryDialog.body(self, master)
-        if self.__show is not None:
+        jeśli self.__show jest nie Nic:
             entry.configure(show=self.__show)
-        return entry
+        zwróć entry
 
-    def getresult(self):
-        return self.entry.get()
+    definiuj getresult(self):
+        zwróć self.entry.get()
 
 
-def askstring(title, prompt, **kw):
+definiuj askstring(title, prompt, **kw):
     '''get a string from the user
 
     Arguments:
@@ -415,14 +415,14 @@ def askstring(title, prompt, **kw):
     Return value is a string
     '''
     d = _QueryString(title, prompt, **kw)
-    return d.result
+    zwróć d.result
 
 
-if __name__ == '__main__':
+jeśli __name__ == '__main__':
 
-    def test():
+    definiuj test():
         root = Tk()
-        def doit(root=root):
+        definiuj doit(root=root):
             d = SimpleDialog(root,
                          text="This is a test dialog.  "
                               "Would this have been an actual dialog, "

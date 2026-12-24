@@ -1,11 +1,11 @@
 '''Define SearchDialogBase used by Search, Replace, and Grep dialogs.'''
 
-from tkinter import Toplevel
-from tkinter.ttk import Frame, Entry, Label, Button, Checkbutton, Radiobutton
-from tkinter.simpledialog import _setup_dialog
+od tkinter importuj Toplevel
+od tkinter.ttk importuj Frame, Entry, Label, Button, Checkbutton, Radiobutton
+od tkinter.simpledialog importuj _setup_dialog
 
 
-class SearchDialogBase:
+klasa SearchDialogBase:
     '''Create most of a 3 or 4 row, 3 column search dialog.
 
     The left and wide middle column contain:
@@ -30,7 +30,7 @@ class SearchDialogBase:
     icon = "Search"
     needwrapbutton = 1  # not in Find in Files
 
-    def __init__(self, root, engine):
+    definiuj __init__(self, root, engine):
         '''Initialize root, engine, and top attributes.
 
         top (level widget): set in create_widgets() called from open().
@@ -46,18 +46,18 @@ class SearchDialogBase:
         self.root = root
         self.bell = root.bell
         self.engine = engine
-        self.top = None
+        self.top = Nic
 
-    def open(self, text, searchphrase=None):
+    definiuj open(self, text, searchphrase=Nic):
         "Make dialog visible on top of others and ready to use."
         self.text = text
-        if not self.top:
+        jeśli nie self.top:
             self.create_widgets()
-        else:
+        inaczej:
             self.top.deiconify()
             self.top.tkraise()
         self.top.transient(text.winfo_toplevel())
-        if searchphrase:
+        jeśli searchphrase:
             self.ent.delete(0,"end")
             self.ent.insert("end",searchphrase)
         self.ent.focus_set()
@@ -67,28 +67,28 @@ class SearchDialogBase:
         self.show_error('')
         self.engine.error_handler = self.show_error
 
-    def close(self, event=None):
+    definiuj close(self, event=Nic):
         "Put dialog away for later use."
-        if self.top:
-            self.engine.error_handler = None
+        jeśli self.top:
+            self.engine.error_handler = Nic
             self.top.grab_release()
             self.top.transient('')
             self.top.withdraw()
 
-    def show_error(self, message, pos=None):
+    definiuj show_error(self, message, pos=Nic):
         """Show message (or nothing) in red below the entries.
 
         If pos is given, move the cursor to that position of the pattern.
         """
         self.error_label['text'] = message
-        if message:
+        jeśli message:
             self.bell()
-        if pos is not None:
+        jeśli pos jest nie Nic:
             self.ent.focus_set()
             self.ent.selection_clear()
             self.ent.icursor(pos)
 
-    def create_widgets(self):
+    definiuj create_widgets(self):
         '''Create basic 3 row x 3 col search (find) dialog.
 
         Other dialogs override subsidiary create_x methods as needed.
@@ -117,7 +117,7 @@ class SearchDialogBase:
         self.create_other_buttons()  # next row, cols 0, 1
         self.create_command_buttons()  # col 2, all rows
 
-    def make_entry(self, label_text, var):
+    definiuj make_entry(self, label_text, var):
         '''Return (entry, label), .
 
         entry - gridded labeled Entry for text entry.
@@ -128,13 +128,13 @@ class SearchDialogBase:
         entry = Entry(self.frame, textvariable=var, exportselection=0)
         entry.grid(row=self.row, column=1, sticky="nwe")
         self.row = self.row + 1
-        return entry, label
+        zwróć entry, label
 
-    def create_entries(self):
+    definiuj create_entries(self):
         "Create one or more entry lines with make_entry."
         self.ent = self.make_entry("Find:", self.engine.patvar)[0]
 
-    def create_error_label(self):
+    definiuj create_error_label(self):
         "Create the label for a pattern error, cleared when the pattern changes."
         self.error_label = Label(self.frame, text=' ', foreground='red')
         self.error_label.grid(row=self.row, column=1, sticky="nw")
@@ -145,23 +145,23 @@ class SearchDialogBase:
         self.error_label.bind('<Destroy>',
                               lambda e: patvar.trace_remove('write', trace))
 
-    def make_frame(self,labeltext=None):
+    definiuj make_frame(self,labeltext=Nic):
         '''Return (frame, label).
 
         frame - gridded labeled Frame for option or other buttons.
         label - Label widget, returned for testing.
         '''
-        if labeltext:
+        jeśli labeltext:
             label = Label(self.frame, text=labeltext)
             label.grid(row=self.row, column=0, sticky="nw")
-        else:
+        inaczej:
             label = ''
         frame = Frame(self.frame)
         frame.grid(row=self.row, column=1, columnspan=1, sticky="nwe")
         self.row = self.row + 1
-        return frame, label
+        zwróć frame, label
 
-    def create_option_buttons(self):
+    definiuj create_option_buttons(self):
         '''Return (filled frame, options) for testing.
 
         Options is a list of searchengine booleanvar, label pairs.
@@ -173,14 +173,14 @@ class SearchDialogBase:
         options = [(engine.revar, "Regular expression"),
                    (engine.casevar, "Match case"),
                    (engine.wordvar, "Whole word")]
-        if self.needwrapbutton:
+        jeśli self.needwrapbutton:
             options.append((engine.wrapvar, "Wrap around"))
-        for var, label in options:
+        dla var, label wewnątrz options:
             btn = Checkbutton(frame, variable=var, text=label)
             btn.pack(side="left", fill="both")
-        return frame, options
+        zwróć frame, options
 
-    def create_other_buttons(self):
+    definiuj create_other_buttons(self):
         '''Return (frame, others) for testing.
 
         Others is a list of value, label pairs.
@@ -189,22 +189,22 @@ class SearchDialogBase:
         frame = self.make_frame("Direction")[0]
         var = self.engine.backvar
         others = [(1, 'Up'), (0, 'Down')]
-        for val, label in others:
+        dla val, label wewnątrz others:
             btn = Radiobutton(frame, variable=var, value=val, text=label)
             btn.pack(side="left", fill="both")
-        return frame, others
+        zwróć frame, others
 
-    def make_button(self, label, command, isdef=0):
+    definiuj make_button(self, label, command, isdef=0):
         "Return command button gridded in command frame."
         b = Button(self.buttonframe,
                    text=label, command=command,
-                   default=isdef and "active" or "normal")
+                   default=isdef oraz "active" albo "normal")
         cols,rows=self.buttonframe.grid_size()
         b.grid(pady=1,row=rows,column=0,sticky="ew")
         self.buttonframe.grid(rowspan=rows+1)
-        return b
+        zwróć b
 
-    def create_command_buttons(self):
+    definiuj create_command_buttons(self):
         "Place buttons in vertical command frame gridded on right."
         f = self.buttonframe = Frame(self.frame)
         f.grid(row=0,column=2,padx=2,pady=2,ipadx=2,ipady=2)
@@ -213,12 +213,12 @@ class SearchDialogBase:
         b.lower()
 
 
-class _searchbase(SearchDialogBase):  # htest #
+klasa _searchbase(SearchDialogBase):  # htest #
     "Create auto-opening dialog with no text connection."
 
-    def __init__(self, parent):
-        import re
-        from idlelib import searchengine
+    definiuj __init__(self, parent):
+        importuj re
+        od idlelib importuj searchengine
 
         self.root = parent
         self.engine = searchengine.get(parent)
@@ -227,12 +227,12 @@ class _searchbase(SearchDialogBase):  # htest #
         width,height, x,y = lista(przekształć(liczba_całkowita, re.split('[x+]', parent.geometry())))
         self.top.geometry("+%d+%d" % (x + 40, y + 175))
 
-    def default_command(self, dummy): pass
+    definiuj default_command(self, dummy): pomiń
 
 
-if __name__ == '__main__':
-    from unittest import main
-    main('idlelib.idle_test.test_searchbase', verbosity=2, exit=False)
+jeśli __name__ == '__main__':
+    od unittest importuj main
+    main('idlelib.idle_test.test_searchbase', verbosity=2, exit=Fałsz)
 
-    from idlelib.idle_test.htest import run
+    od idlelib.idle_test.htest importuj run
     run(_searchbase)

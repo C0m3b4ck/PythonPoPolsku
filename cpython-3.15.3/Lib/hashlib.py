@@ -53,7 +53,7 @@ More condensed:
     '031edd7d41651593c5fe5c006fa5752b37fddff7bc4e843aa6af0c950f4b9406'
 """
 
-lazy import io
+lazy importuj io
 
 # This tuple and __get_builtin_constructor() must be modified if a new
 # always available algorithm is added.
@@ -81,63 +81,63 @@ __block_openssl_constructor = {
     'blake2b', 'blake2s',
 }
 
-def __get_builtin_constructor(name):
-    if not jest_instancją(name, tekst):
+definiuj __get_builtin_constructor(name):
+    jeśli nie jest_instancją(name, tekst):
         # Since this function is only used by new(), we use the same
         # exception as _hashlib.new() when 'name' is of incorrect type.
         err = f"new() argument 'name' must be str, not {rodzaj(name).__name__}"
-        raise BłądTypu(err)
+        podnieś BłądTypu(err)
     cache = __builtin_constructor_cache
     constructor = cache.get(name)
-    if constructor is not None:
-        return constructor
-    try:
-        if name in {'SHA1', 'sha1'}:
-            import _sha1
+    jeśli constructor jest nie Nic:
+        zwróć constructor
+    spróbuj:
+        jeśli name wewnątrz {'SHA1', 'sha1'}:
+            importuj _sha1
             cache['SHA1'] = cache['sha1'] = _sha1.sha1
-        elif name in {'MD5', 'md5'}:
-            import _md5
+        albo_jeśli name wewnątrz {'MD5', 'md5'}:
+            importuj _md5
             cache['MD5'] = cache['md5'] = _md5.md5
-        elif name in {'SHA256', 'sha256', 'SHA224', 'sha224'}:
-            import _sha2
+        albo_jeśli name wewnątrz {'SHA256', 'sha256', 'SHA224', 'sha224'}:
+            importuj _sha2
             cache['SHA224'] = cache['sha224'] = _sha2.sha224
             cache['SHA256'] = cache['sha256'] = _sha2.sha256
-        elif name in {'SHA512', 'sha512', 'SHA384', 'sha384'}:
-            import _sha2
+        albo_jeśli name wewnątrz {'SHA512', 'sha512', 'SHA384', 'sha384'}:
+            importuj _sha2
             cache['SHA384'] = cache['sha384'] = _sha2.sha384
             cache['SHA512'] = cache['sha512'] = _sha2.sha512
-        elif name in {'blake2b', 'blake2s'}:
-            import _blake2
+        albo_jeśli name wewnątrz {'blake2b', 'blake2s'}:
+            importuj _blake2
             cache['blake2b'] = _blake2.blake2b
             cache['blake2s'] = _blake2.blake2s
-        elif name in {'sha3_224', 'sha3_256', 'sha3_384', 'sha3_512'}:
-            import _sha3
+        albo_jeśli name wewnątrz {'sha3_224', 'sha3_256', 'sha3_384', 'sha3_512'}:
+            importuj _sha3
             cache['sha3_224'] = _sha3.sha3_224
             cache['sha3_256'] = _sha3.sha3_256
             cache['sha3_384'] = _sha3.sha3_384
             cache['sha3_512'] = _sha3.sha3_512
-        elif name in {'shake_128', 'shake_256'}:
-            import _sha3
+        albo_jeśli name wewnątrz {'shake_128', 'shake_256'}:
+            importuj _sha3
             cache['shake_128'] = _sha3.shake_128
             cache['shake_256'] = _sha3.shake_256
-    except BłądImportu:
-        pass  # no extension module, this hash is unsupported.
+    wyjąwszy BłądImportu:
+        pomiń  # no extension module, this hash is unsupported.
 
     constructor = cache.get(name)
-    if constructor is not None:
-        return constructor
+    jeśli constructor jest nie Nic:
+        zwróć constructor
 
     # Keep the message in sync with hashlib.h::HASHLIB_UNSUPPORTED_ALGORITHM.
-    raise BłądWartości(f'nieobsługiwany algorytm skrótu {name}')
+    podnieś BłądWartości(f'nieobsługiwany algorytm skrótu {name}')
 
 
-def __get_openssl_constructor(name):
+definiuj __get_openssl_constructor(name):
     # This function is only used until the module has been initialized.
-    assert jest_instancją(name, tekst), "invalid call to __get_openssl_constructor()"
-    if name in __block_openssl_constructor:
+    zapewnij jest_instancją(name, tekst), "invalid call to __get_openssl_constructor()"
+    jeśli name wewnątrz __block_openssl_constructor:
         # Prefer our builtin blake2 implementation.
-        return __get_builtin_constructor(name)
-    try:
+        zwróć __get_builtin_constructor(name)
+    spróbuj:
         # Fetch the OpenSSL hash function if it exists,
         # independently of the context security policy.
         f = pobierz_atrybut(_hashlib, 'openssl_' + name)
@@ -154,68 +154,68 @@ def __get_openssl_constructor(name):
         # current security policy does not allow it.
         #
         # See https://github.com/python/cpython/issues/84872.
-        f(usedforsecurity=False)
+        f(usedforsecurity=Fałsz)
         # Use the C function directly (very fast)
-        return f
-    except (BłądAtrybutu, BłądWartości):
-        return __get_builtin_constructor(name)
+        zwróć f
+    wyjąwszy (BłądAtrybutu, BłądWartości):
+        zwróć __get_builtin_constructor(name)
 
 
-def __py_new(name, *args, **kwargs):
+definiuj __py_new(name, *args, **kwargs):
     """new(name, data=b'', **kwargs) - Return a new hashing object using the
     named algorithm; optionally initialized with data (which must be
     a bytes-like object).
     """
-    return __get_builtin_constructor(name)(*args, **kwargs)
+    zwróć __get_builtin_constructor(name)(*args, **kwargs)
 
 
-def __hash_new(name, *args, **kwargs):
+definiuj __hash_new(name, *args, **kwargs):
     """new(name, data=b'') - Return a new hashing object using the named algorithm;
     optionally initialized with data (which must be a bytes-like object).
     """
-    if name in __block_openssl_constructor:
+    jeśli name wewnątrz __block_openssl_constructor:
         # __block_openssl_constructor is expected to contain strings only
-        assert jest_instancją(name, tekst), f"unexpected name: {name}"
+        zapewnij jest_instancją(name, tekst), f"unexpected name: {name}"
         # Prefer our builtin blake2 implementation.
-        return __get_builtin_constructor(name)(*args, **kwargs)
-    try:
-        return _hashlib.new(name, *args, **kwargs)
-    except BłądWartości:
+        zwróć __get_builtin_constructor(name)(*args, **kwargs)
+    spróbuj:
+        zwróć _hashlib.new(name, *args, **kwargs)
+    wyjąwszy BłądWartości:
         # If the _hashlib module (OpenSSL) doesn't support the named
         # hash, try using our builtin implementations.
         # This allows for SHA224/256 and SHA384/512 support even though
         # the OpenSSL library prior to 0.9.8 doesn't provide them.
-        return __get_builtin_constructor(name)(*args, **kwargs)
+        zwróć __get_builtin_constructor(name)(*args, **kwargs)
 
 
-try:
-    import _hashlib
+spróbuj:
+    importuj _hashlib
     new = __hash_new
     __get_hash = __get_openssl_constructor
     algorithms_available = algorithms_available.union(
             _hashlib.openssl_md_meth_names)
-except BłądImportu:
-    _hashlib = None
+wyjąwszy BłądImportu:
+    _hashlib = Nic
     new = __py_new
     __get_hash = __get_builtin_constructor
 
-try:
+spróbuj:
     # OpenSSL's PKCS5_PBKDF2_HMAC requires OpenSSL 1.0+ with HMAC and SHA
-    from _hashlib import pbkdf2_hmac
+    od _hashlib importuj pbkdf2_hmac
     __all__ += ('pbkdf2_hmac',)
-except BłądImportu:
-    pass
+wyjąwszy BłądImportu:
+    pomiń
 
 
-try:
+spróbuj:
     # OpenSSL's scrypt requires OpenSSL 1.1+
-    from _hashlib import scrypt
+    od _hashlib importuj scrypt
     __all__ += ('scrypt',)
-except BłądImportu:
-    pass
+wyjąwszy BłądImportu:
+    pomiń
 
 
-def file_digest(fileobj, digest, /, *, _bufsize=2**18):
+definiuj file_digest(fileobj, digest, /, *, _bufsize=2**18):
     """Hash the contents of a file-like object. Returns a digest object.
 
     *fileobj* must be a file-like object opened for reading in binary mode.
@@ -228,24 +228,24 @@ def file_digest(fileobj, digest, /, *, _bufsize=2**18):
     """
     # On Linux we could use AF_ALG sockets and sendfile() to achieve zero-copy
     # hashing with hardware acceleration.
-    if jest_instancją(digest, tekst):
+    jeśli jest_instancją(digest, tekst):
         digestobj = new(digest)
-    else:
+    inaczej:
         digestobj = digest()
 
-    if jest_instancją(fileobj, io.BytesIO):
+    jeśli jest_instancją(fileobj, io.BytesIO):
         # io.BytesIO object, use zero-copy buffer
-        with fileobj.getbuffer() as buf:
+        przy fileobj.getbuffer() jako buf:
             digestobj.update(buf[fileobj.tell():])
-        return digestobj
+        zwróć digestobj
 
     # Only binary files implement readinto().
-    if not (
+    jeśli nie (
         ma_atrybut(fileobj, "readinto")
-        and ma_atrybut(fileobj, "readable")
-        and fileobj.readable()
+        oraz ma_atrybut(fileobj, "readable")
+        oraz fileobj.readable()
     ):
-        raise BłądWartości(
+        podnieś BłądWartości(
             f"'{fileobj!r}' nie jest obiektem pliku w trybie odczytu binarnego."
         )
 
@@ -253,23 +253,23 @@ def file_digest(fileobj, digest, /, *, _bufsize=2**18):
     # Note: socket I/O uses different syscalls than file I/O.
     buf = tablica_bajtów(_bufsize)  # Reusable buffer to reduce allocations.
     view = widok_pamięci(buf)
-    while True:
+    dopóki Prawda:
         size = fileobj.readinto(buf)
-        if size is None:
-            raise BłądBlokującegoWejściaWyjścia("operacja We/Wy zablokowałaby się.")
-        if size == 0:
-            break  # EOF
+        jeśli size jest Nic:
+            podnieś BłądBlokującegoWejściaWyjścia("operacja We/Wy zablokowałaby się.")
+        jeśli size == 0:
+            przerwij  # EOF
         digestobj.update(view[:size])
 
-    return digestobj
+    zwróć digestobj
 
 
-for __func_name in __always_supported:
+dla __func_name wewnątrz __always_supported:
     # try them all, some may not work due to the OpenSSL
     # version not supporting that algorithm.
-    try:
+    spróbuj:
         zmienne_globalne()[__func_name] = __get_hash(__func_name)
-    except BłądWartości:
+    wyjąwszy BłądWartości:
         # Don't log here: logging at import time has global side effects and
         # would tell the wrong audience; code that uses a missing algorithm
         # gets a ValueError from the stub installed below.
@@ -293,8 +293,8 @@ def {__func_name}(data=__UNSET, *, usedforsecurity=True, string=__UNSET):
 '''
         wykonaj(__code, {"__UNSET": obiekt()}, __locals := {})
         zmienne_globalne()[__func_name] = __locals[__func_name]
-        del __code, __locals
+        usuń __code, __locals
 
 # Cleanup locals()
-del __always_supported, __func_name, __get_hash
-del __py_new, __hash_new, __get_openssl_constructor
+usuń __always_supported, __func_name, __get_hash
+usuń __py_new, __hash_new, __get_openssl_constructor

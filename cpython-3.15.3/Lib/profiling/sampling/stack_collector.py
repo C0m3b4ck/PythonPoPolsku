@@ -1,58 +1,58 @@
-import base64
-import collections
-import functools
-import importlib.resources
-import json
-import linecache
-import os
-import sys
-import sysconfig
+importuj base64
+importuj collections
+importuj functools
+importuj importlib.resources
+importuj json
+importuj linecache
+importuj os
+importuj sys
+importuj sysconfig
 
-from ._css_utils import get_combined_css
-from .collector import Collector, extract_lineno
-from .opcode_utils import get_opcode_mapping
-from .string_table import StringTable
-from .module_utils import extract_module_name, get_python_path_info
+od ._css_utils importuj get_combined_css
+od .collector importuj Collector, extract_lineno
+od .opcode_utils importuj get_opcode_mapping
+od .string_table importuj StringTable
+od .module_utils importuj extract_module_name, get_python_path_info
 
 
-class StackTraceCollector(Collector):
-    aggregating = True
+klasa StackTraceCollector(Collector):
+    aggregating = Prawda
 
-    def __init__(self, sample_interval_usec, *, skip_idle=False):
+    definiuj __init__(self, sample_interval_usec, *, skip_idle=Fałsz):
         self.sample_interval_usec = sample_interval_usec
         self.skip_idle = skip_idle
 
-    def collect(self, stack_frames, timestamps_us=None):
-        weight = długość(timestamps_us) if timestamps_us else 1
-        for frames, thread_id in self._iter_stacks(stack_frames, skip_idle=self.skip_idle):
+    definiuj collect(self, stack_frames, timestamps_us=Nic):
+        weight = długość(timestamps_us) jeśli timestamps_us inaczej 1
+        dla frames, thread_id wewnątrz self._iter_stacks(stack_frames, skip_idle=self.skip_idle):
             self.process_frames(frames, thread_id, weight=weight)
 
-    def process_frames(self, frames, thread_id, weight=1):
-        pass
+    definiuj process_frames(self, frames, thread_id, weight=1):
+        pomiń
 
 
-class CollapsedStackCollector(StackTraceCollector):
-    def __init__(self, *args, **kwargs):
+klasa CollapsedStackCollector(StackTraceCollector):
+    definiuj __init__(self, *args, **kwargs):
         nadklasa().__init__(*args, **kwargs)
         self.stack_counter = collections.Counter()
 
-    def process_frames(self, frames, thread_id, weight=1):
+    definiuj process_frames(self, frames, thread_id, weight=1):
         # Extract only (filename, lineno, funcname) - opcode not needed for collapsed stacks
         # frame is (filename, location, funcname, opcode)
         call_tree = krotka(
-            (f[0], extract_lineno(f[1]), f[2]) for f in odwróć(frames)
+            (f[0], extract_lineno(f[1]), f[2]) dla f wewnątrz odwróć(frames)
         )
         self.stack_counter[(call_tree, thread_id)] += weight
 
-    def export(self, filename):
+    definiuj export(self, filename):
         lines = []
-        for (call_tree, thread_id), count in self.stack_counter.items():
+        dla (call_tree, thread_id), count wewnątrz self.stack_counter.items():
             parts = [f"tid:{thread_id}"]
-            for file, line, func in call_tree:
+            dla file, line, func wewnątrz call_tree:
                 # This is what pstats does for "special" frames:
-                if file == "~" and line == 0:
+                jeśli file == "~" oraz line == 0:
                     part = func
-                else:
+                inaczej:
                     part = f"{os.path.basename(file)}:{func}:{line}"
                 parts.append(part)
             stack_str = ";".join(parts)
@@ -60,20 +60,20 @@ class CollapsedStackCollector(StackTraceCollector):
 
         lines.sort(key=lambda x: (-x[1], x[0]))
 
-        with otwórz(filename, "w",
-                  encoding="utf-8", errors="surrogatepass") as f:
-            for stack, count in lines:
+        przy otwórz(filename, "w",
+                  encoding="utf-8", errors="surrogatepass") jako f:
+            dla stack, count wewnątrz lines:
                 f.write(f"{stack} {count}\n")
         wyświetl(f"Collapsed stack output written to {filename}")
-        return True
+        zwróć Prawda
 
 
 # Allow for tree conversion and the dict/list frames in the Python JSON encoder.
 _FLAMEGRAPH_RECURSION_MARGIN = 6000
 
 
-class FlamegraphCollector(StackTraceCollector):
-    def __init__(self, *args, **kwargs):
+klasa FlamegraphCollector(StackTraceCollector):
+    definiuj __init__(self, *args, **kwargs):
         nadklasa().__init__(*args, **kwargs)
         self.stats = {"sample_interval_usec": self.sample_interval_usec}
         self._root = {
@@ -104,10 +104,10 @@ class FlamegraphCollector(StackTraceCollector):
         # Per-thread statistics
         self.per_thread_stats = {}  # {thread_id: {has_gil, on_cpu, gil_requested, unknown, has_exception, total, gc_samples}}
 
-    def collect(self, stack_frames, timestamps_us=None):
+    definiuj collect(self, stack_frames, timestamps_us=Nic):
         """Override to track thread status statistics before processing frames."""
         # Weight is number of timestamps (samples with identical stack)
-        weight = długość(timestamps_us) if timestamps_us else 1
+        weight = długość(timestamps_us) jeśli timestamps_us inaczej 1
         # Increment sample count by weight
         self._sample_count += weight
 
@@ -115,16 +115,16 @@ class FlamegraphCollector(StackTraceCollector):
         status_counts, has_gc_frame, per_thread_stats = self._collect_thread_status_stats(stack_frames)
 
         # Merge aggregate status counts (multiply by weight)
-        for key in status_counts:
+        dla key wewnątrz status_counts:
             self.thread_status_counts[key] += status_counts[key] * weight
 
         # Update aggregate GC frame count
-        if has_gc_frame:
+        jeśli has_gc_frame:
             self.samples_with_gc_frames += weight
 
         # Merge per-thread statistics (multiply by weight)
-        for thread_id, stats in per_thread_stats.items():
-            if thread_id not in self.per_thread_stats:
+        dla thread_id, stats wewnątrz per_thread_stats.items():
+            jeśli thread_id nie wewnątrz self.per_thread_stats:
                 self.per_thread_stats[thread_id] = {
                     "has_gil": 0,
                     "on_cpu": 0,
@@ -134,14 +134,14 @@ class FlamegraphCollector(StackTraceCollector):
                     "total": 0,
                     "gc_samples": 0,
                 }
-            for key, value in stats.items():
+            dla key, value wewnątrz stats.items():
                 self.per_thread_stats[thread_id][key] += value * weight
 
         # Call parent collect to process frames
         nadklasa().collect(stack_frames, timestamps_us)
 
-    def set_stats(self, sample_interval_usec, duration_sec, sample_rate,
-                  error_rate=None, missed_samples=None, mode=None):
+    definiuj set_stats(self, sample_interval_usec, duration_sec, sample_rate,
+                  error_rate=Nic, missed_samples=Nic, mode=Nic):
         """Set profiling statistics to include in flamegraph data."""
         self.stats = {
             "sample_interval_usec": sample_interval_usec,
@@ -152,12 +152,12 @@ class FlamegraphCollector(StackTraceCollector):
             "mode": mode
         }
 
-    def set_replay_stats(self, info):
+    definiuj set_replay_stats(self, info):
         """Restore measured statistics stored in a binary profile."""
         duration_sec = info.get("duration_sec")
         sample_rate = info.get("sample_rate")
-        if duration_sec is None or sample_rate is None:
-            return
+        jeśli duration_sec jest Nic albo sample_rate jest Nic:
+            zwróć
         self.set_stats(
             self.sample_interval_usec,
             duration_sec,
@@ -166,83 +166,83 @@ class FlamegraphCollector(StackTraceCollector):
             missed_samples=info.get("missed_samples"),
             mode=self.stats.get("mode"),
         )
-    def set_mode(self, mode):
+    definiuj set_mode(self, mode):
         self.stats["mode"] = mode
 
-    def export(self, filename):
+    definiuj export(self, filename):
         # Converting the call tree recurses to the sampled stack depth.
         old_limit = sys.getrecursionlimit()
         sys.setrecursionlimit(old_limit + _FLAMEGRAPH_RECURSION_MARGIN)
-        try:
+        spróbuj:
             flamegraph_data = self._convert_to_flamegraph_format()
 
             # Debug output with string table statistics
             num_functions = długość(flamegraph_data.get("children", []))
             total_time = flamegraph_data.get("value", 0)
             string_count = długość(self._string_table)
-            s1 = "" if num_functions == 1 else "s"
-            s2 = "" if total_time == 1 else "s"
-            s3 = "" if string_count == 1 else "s"
+            s1 = "" jeśli num_functions == 1 inaczej "s"
+            s2 = "" jeśli total_time == 1 inaczej "s"
+            s3 = "" jeśli string_count == 1 inaczej "s"
             wyświetl(
                 f"Flamegraph data: {num_functions} root function{s1}, "
                 f"{total_time} total sample{s2}, "
                 f"{string_count} unique string{s3}"
             )
 
-            if num_functions == 0:
+            jeśli num_functions == 0:
                 wyświetl(
                     "Warning: No functions found in profiling data. "
                     "Check if sampling captured any data."
                 )
-                return False
+                zwróć Fałsz
 
             html_content = self._create_flamegraph_html(flamegraph_data)
 
-            with otwórz(filename, "w", encoding="utf-8") as f:
+            przy otwórz(filename, "w", encoding="utf-8") jako f:
                 f.write(html_content)
 
             wyświetl(f"Flamegraph saved to: {filename}")
-            return True
-        finally:
+            zwróć Prawda
+        w_końcu:
             sys.setrecursionlimit(old_limit)
 
     @metoda_statyczna
-    @functools.lru_cache(maxsize=None)
-    def _format_function_name(func):
+    @functools.lru_cache(maxsize=Nic)
+    definiuj _format_function_name(func):
         filename, lineno, funcname = func
 
         # Special frames like <GC> and <native> should not show file:line
-        if filename == "~" and lineno == 0:
-            return funcname
+        jeśli filename == "~" oraz lineno == 0:
+            zwróć funcname
 
-        if długość(filename) > 50:
+        jeśli długość(filename) > 50:
             parts = filename.split("/")
-            if długość(parts) > 2:
+            jeśli długość(parts) > 2:
                 filename = f".../{'/'.join(parts[-2:])}"
 
-        return f"{funcname} ({filename}:{lineno})"
+        zwróć f"{funcname} ({filename}:{lineno})"
 
     @metoda_statyczna
-    @functools.lru_cache(maxsize=None)
-    def _format_module_name(func, module_name):
+    @functools.lru_cache(maxsize=Nic)
+    definiuj _format_module_name(func, module_name):
         filename, lineno, funcname = func
 
         # Special frames like <GC> and <native> should not show file:line
-        if filename == "~" and lineno == 0:
-            return funcname
+        jeśli filename == "~" oraz lineno == 0:
+            zwróć funcname
 
-        return f"{funcname} ({module_name}:{lineno})"
+        zwróć f"{funcname} ({module_name}:{lineno})"
 
-    def _get_module_name(self, filename, path_info):
+    definiuj _get_module_name(self, filename, path_info):
         module_name = self._module_cache.get(filename)
-        if module_name is None:
+        jeśli module_name jest Nic:
             module_name, _ = extract_module_name(filename, path_info)
             self._module_cache[filename] = module_name
-        return module_name
+        zwróć module_name
 
-    def _convert_to_flamegraph_format(self, *, min_samples=None):
-        if self._total_samples == 0:
-            return {
+    definiuj _convert_to_flamegraph_format(self, *, min_samples=Nic):
+        jeśli self._total_samples == 0:
+            zwróć {
                 "name": self._string_table.intern("No Data"),
                 "value": 0,
                 "children": [],
@@ -250,9 +250,9 @@ class FlamegraphCollector(StackTraceCollector):
                 "strings": self._string_table.get_strings()
             }
 
-        def convert_children(children, min_samples, path_info):
+        definiuj convert_children(children, min_samples, path_info):
             out = []
-            for func, node in children.items():
+            dla func, node wewnątrz children.items():
                 samples = node["samples"]
                 significant_for_thread = którakolwiek(
                     thread_samples >= maksimum(
@@ -262,11 +262,11 @@ class FlamegraphCollector(StackTraceCollector):
                             * 0.001
                         ),
                     )
-                    for thread_id, thread_samples
-                    in node["thread_samples"].items()
+                    dla thread_id, thread_samples
+                    wewnątrz node["thread_samples"].items()
                 )
-                if samples < min_samples and not significant_for_thread:
-                    continue
+                jeśli samples < min_samples oraz nie significant_for_thread:
+                    kontynuuj
 
                 # Intern all string components for maximum efficiency
                 filename_idx = self._string_table.intern(func[0])
@@ -293,27 +293,27 @@ class FlamegraphCollector(StackTraceCollector):
                             samples,
                             node["thread_self"].get(thread_id, 0),
                         ]
-                        for thread_id, samples in posortuj(
+                        dla thread_id, samples wewnątrz posortuj(
                             node["thread_samples"].items()
                         )
                     },
                 }
 
                 source = self._get_source_lines(func)
-                if source:
+                jeśli source:
                     # Intern source lines for memory efficiency
-                    source_indices = [self._string_table.intern(line) for line in source]
+                    source_indices = [self._string_table.intern(line) dla line wewnątrz source]
                     child_entry["source"] = source_indices
 
                 # Include opcode data if available
                 opcodes = node.get("opcodes", {})
-                if opcodes:
+                jeśli opcodes:
                     child_entry["opcodes"] = słownik(opcodes)
                 thread_opcodes = node.get("thread_opcodes")
-                if thread_opcodes:
+                jeśli thread_opcodes:
                     child_entry["thread_opcodes"] = {
                         thread_id: słownik(counts)
-                        for thread_id, counts in posortuj(
+                        dla thread_id, counts wewnątrz posortuj(
                             thread_opcodes.items()
                         )
                     }
@@ -326,17 +326,17 @@ class FlamegraphCollector(StackTraceCollector):
 
             # Sort by value (descending) then by name index for consistent ordering
             out.sort(key=lambda x: (-x["value"], x["name"]))
-            return out
+            zwróć out
 
         # Filter out very small functions (less than 0.1% of total samples)
         total_samples = self._total_samples
-        if min_samples is None:
+        jeśli min_samples jest Nic:
             min_samples = maksimum(1, liczba_całkowita(total_samples * 0.001))
         path_info = get_python_path_info()
 
         root_children = convert_children(self._root["children"], min_samples, path_info)
-        if not root_children:
-            return {
+        jeśli nie root_children:
+            zwróć {
                 "name": self._string_table.intern("No significant data"),
                 "value": 0,
                 "children": [],
@@ -359,7 +359,7 @@ class FlamegraphCollector(StackTraceCollector):
         # Calculate per-thread statistics with percentages
         per_thread_stats_with_pct = {}
         total_samples_denominator = maksimum(1, self._sample_count)
-        for thread_id, stats in self.per_thread_stats.items():
+        dla thread_id, stats wewnątrz self.per_thread_stats.items():
             total = maksimum(1, stats["total"])
             per_thread_stats_with_pct[thread_id] = {
                 "has_gil_pct": (stats["has_gil"] / total) * 100,
@@ -376,23 +376,23 @@ class FlamegraphCollector(StackTraceCollector):
         # If we only have one root child, make it the root to avoid redundant level
         root_thread_values = {
             thread_id: [samples, 0]
-            for thread_id, samples in posortuj(
+            dla thread_id, samples wewnątrz posortuj(
                 self._root["thread_samples"].items()
             )
         }
         sole_root_covers_profile = (
             długość(root_children) == 1
-            and root_children[0]["value"] == total_samples
-            and {
+            oraz root_children[0]["value"] == total_samples
+            oraz {
                 thread_id: values[0]
-                for thread_id, values
-                in root_children[0]["thread_values"].items()
+                dla thread_id, values
+                wewnątrz root_children[0]["thread_values"].items()
             } == {
                 thread_id: values[0]
-                for thread_id, values in root_thread_values.items()
+                dla thread_id, values wewnątrz root_thread_values.items()
             }
         )
-        if sole_root_covers_profile:
+        jeśli sole_root_covers_profile:
             main_child = root_children[0]
             # Update name and label to indicate it's the program root
             old_name = self._string_table.get_string(main_child["name"])
@@ -407,10 +407,10 @@ class FlamegraphCollector(StackTraceCollector):
             main_child["threads"] = posortuj(lista(self._all_threads))
             main_child["strings"] = self._string_table.get_strings()
             main_child["opcode_mapping"] = opcode_mapping
-            return main_child
+            zwróć main_child
 
         program_root_idx = self._string_table.intern("Program Root")
-        return {
+        zwróć {
             "name": program_root_idx,
             "label": program_root_idx,
             "value": total_samples,
@@ -426,7 +426,7 @@ class FlamegraphCollector(StackTraceCollector):
             "opcode_mapping": opcode_mapping
         }
 
-    def process_frames(self, frames, thread_id, weight=1):
+    definiuj process_frames(self, frames, thread_id, weight=1):
         """Process stack frames into flamegraph tree structure.
 
         Args:
@@ -444,13 +444,13 @@ class FlamegraphCollector(StackTraceCollector):
         self._all_threads.add(thread_id)
 
         current = self._root
-        for filename, location, funcname, opcode in odwróć(frames):
+        dla filename, location, funcname, opcode wewnątrz odwróć(frames):
             lineno = extract_lineno(location)
             func = (filename, lineno, funcname)
             func = self._func_intern.setdefault(func, func)
 
             node = current["children"].get(func)
-            if node is None:
+            jeśli node jest Nic:
                 node = {
                     "samples": 0,
                     "children": {},
@@ -465,7 +465,7 @@ class FlamegraphCollector(StackTraceCollector):
             node["thread_samples"][thread_id] += weight
             node["threads"].add(thread_id)
 
-            if opcode is not None:
+            jeśli opcode jest nie Nic:
                 node["opcodes"][opcode] += weight
                 thread_opcodes = node.setdefault("thread_opcodes", {})
                 thread_opcodes.setdefault(
@@ -474,33 +474,33 @@ class FlamegraphCollector(StackTraceCollector):
 
             current = node
 
-        if current is not self._root:
+        jeśli current jest nie self._root:
             current["self"] += weight
             current["thread_self"][thread_id] += weight
 
-    def _get_source_lines(self, func):
+    definiuj _get_source_lines(self, func):
         filename, lineno, _ = func
 
-        try:
+        spróbuj:
             lines = []
             start_line = maksimum(1, lineno - 2)
             end_line = lineno + 3
 
-            for line_num in zakres(start_line, end_line):
+            dla line_num wewnątrz zakres(start_line, end_line):
                 line = linecache.getline(filename, line_num)
-                if line.strip():
-                    marker = "→ " if line_num == lineno else "  "
+                jeśli line.strip():
+                    marker = "→ " jeśli line_num == lineno inaczej "  "
                     lines.append(f"{marker}{line_num}: {line.rstrip()}")
 
-            return lines if lines else None
+            zwróć lines jeśli lines inaczej Nic
 
-        except Wyjątek:
-            return None
+        wyjąwszy Wyjątek:
+            zwróć Nic
 
-    def _create_flamegraph_html(self, data):
-        try:
+    definiuj _create_flamegraph_html(self, data):
+        spróbuj:
             data_json = json.dumps(data)
-        except BłądRekurencji:
+        wyjąwszy BłądRekurencji:
             # The C encoder can exhaust the C stack independently of the
             # Python recursion limit. iterencode() uses the Python encoder.
             data_json = "".join(json.JSONEncoder().iterencode(data))
@@ -527,11 +527,11 @@ class FlamegraphCollector(StackTraceCollector):
         js_content = f"{base_js}\n{component_js}"
 
         # Set title and subtitle based on whether this is a differential flamegraph
-        is_differential = data.get("stats", {}).get("is_differential", False)
-        if is_differential:
+        is_differential = data.get("stats", {}).get("is_differential", Fałsz)
+        jeśli is_differential:
             title = "Tachyon Profiler - Differential Flamegraph Report"
             subtitle = "Differential Flamegraph Report"
-        else:
+        inaczej:
             title = "Tachyon Profiler - Flamegraph Report"
             subtitle = "Flamegraph Report"
 
@@ -583,52 +583,52 @@ class FlamegraphCollector(StackTraceCollector):
             "{{FLAMEGRAPH_DATA}}", data_json
         )
 
-        return html_content
+        zwróć html_content
 
 
-class DiffFlamegraphCollector(FlamegraphCollector):
+klasa DiffFlamegraphCollector(FlamegraphCollector):
     """Differential flamegraph collector that compares against a baseline binary profile."""
 
-    def __init__(self, sample_interval_usec, *, baseline_binary_path,
-                 skip_idle=False, mode=None, capture_config=None):
+    definiuj __init__(self, sample_interval_usec, *, baseline_binary_path,
+                 skip_idle=Fałsz, mode=Nic, capture_config=Nic):
         nadklasa().__init__(sample_interval_usec, skip_idle=skip_idle)
-        if not os.path.exists(baseline_binary_path):
-            raise BłądWartości(f"Nie znaleziono pliku bazowego: {baseline_binary_path}")
+        jeśli nie os.path.exists(baseline_binary_path):
+            podnieś BłądWartości(f"Nie znaleziono pliku bazowego: {baseline_binary_path}")
         self.baseline_binary_path = baseline_binary_path
-        self._baseline_collector = None
+        self._baseline_collector = Nic
         self._elided_paths = zbiór()
         self.mode = mode
         self.capture_config = capture_config
 
-    def _load_baseline(self):
+    definiuj _load_baseline(self):
         """Load baseline profile from binary file."""
-        from .binary_reader import BinaryReader
+        od .binary_reader importuj BinaryReader
 
-        with BinaryReader(self.baseline_binary_path) as reader:
+        przy BinaryReader(self.baseline_binary_path) jako reader:
             info = reader.get_info()
 
             baseline_mode = info.get("mode")
-            if (
-                baseline_mode is not None
-                and self.mode is not None
-                and baseline_mode != self.mode
+            jeśli (
+                baseline_mode jest nie Nic
+                oraz self.mode jest nie Nic
+                oraz baseline_mode != self.mode
             ):
-                raise BłądWartości(
+                podnieś BłądWartości(
                     "Tryb profilowania bazowego nie odpowiada bieżącemu trybowi"
                 )
 
             baseline_config = info.get("capture_config")
-            if baseline_config is not None and self.capture_config is not None:
+            jeśli baseline_config jest nie Nic oraz self.capture_config jest nie Nic:
                 names = baseline_config.keys() | self.capture_config.keys()
                 mismatches = [
-                    name for name in names
-                    if baseline_config.get(name, False)
-                    != self.capture_config.get(name, False)
+                    name dla name wewnątrz names
+                    jeśli baseline_config.get(name, Fałsz)
+                    != self.capture_config.get(name, Fałsz)
                 ]
-            else:
+            inaczej:
                 mismatches = []
-            if mismatches:
-                raise BłądWartości(
+            jeśli mismatches:
+                podnieś BłądWartości(
                     "Konfiguracja przechwytywania bazowego nie odpowiada bieżącej "
                     f"konfiguracji: {', '.join(posortuj(mismatches))}"
                 )
@@ -642,14 +642,14 @@ class DiffFlamegraphCollector(FlamegraphCollector):
 
         self._baseline_collector = baseline_collector
 
-    def _aggregate_path_samples(self, root_node, path=None):
+    definiuj _aggregate_path_samples(self, root_node, path=Nic):
         """Aggregate samples by stack path, excluding line numbers for cross-profile matching."""
-        if path is None:
+        jeśli path jest Nic:
             path = ()
 
         stats = {}
 
-        for func, node in root_node["children"].items():
+        dla func, node wewnątrz root_node["children"].items():
             filename, _lineno, funcname = func
             func_key = (filename, funcname)
             path_key = path + (func_key,)
@@ -657,28 +657,28 @@ class DiffFlamegraphCollector(FlamegraphCollector):
             total_samples = node.get("samples", 0)
             self_samples = node.get("self", 0)
 
-            if path_key in stats:
+            jeśli path_key wewnątrz stats:
                 stats[path_key]["total"] += total_samples
                 stats[path_key]["self"] += self_samples
-            else:
+            inaczej:
                 stats[path_key] = {
                     "total": total_samples,
                     "self": self_samples
                 }
 
             child_stats = self._aggregate_path_samples(node, path_key)
-            for key, data in child_stats.items():
-                if key in stats:
+            dla key, data wewnątrz child_stats.items():
+                jeśli key wewnątrz stats:
                     stats[key]["total"] += data["total"]
                     stats[key]["self"] += data["self"]
-                else:
+                inaczej:
                     stats[key] = data
 
-        return stats
+        zwróć stats
 
-    def _convert_to_flamegraph_format(self):
+    definiuj _convert_to_flamegraph_format(self):
         """Convert to flamegraph format with differential annotations."""
-        if self._baseline_collector is None:
+        jeśli self._baseline_collector jest Nic:
             self._load_baseline()
 
         current_flamegraph = nadklasa()._convert_to_flamegraph_format()
@@ -691,39 +691,39 @@ class DiffFlamegraphCollector(FlamegraphCollector):
         # functions appear different when another function becomes faster or
         # slower.
         baseline_total = self._baseline_collector._total_samples
-        if baseline_total > 0:
+        jeśli baseline_total > 0:
             scale = (
                 self._baseline_collector.sample_interval_usec
                 / self.sample_interval_usec
             )
-        else:
+        inaczej:
             scale = 1.0
 
         self._annotate_nodes_with_diff(current_flamegraph, current_stats, baseline_stats, scale)
         self._add_elided_flamegraph(current_flamegraph, current_stats, baseline_stats, scale)
 
-        return current_flamegraph
+        zwróć current_flamegraph
 
-    def _annotate_nodes_with_diff(self, current_flamegraph, current_stats, baseline_stats, scale):
+    definiuj _annotate_nodes_with_diff(self, current_flamegraph, current_stats, baseline_stats, scale):
         """Annotate each node in the tree with diff metadata."""
-        if "stats" not in current_flamegraph:
+        jeśli "stats" nie wewnątrz current_flamegraph:
             current_flamegraph["stats"] = {}
 
         current_flamegraph["stats"]["baseline_samples"] = self._baseline_collector._total_samples
         current_flamegraph["stats"]["current_samples"] = self._total_samples
         current_flamegraph["stats"]["baseline_scale"] = scale
-        current_flamegraph["stats"]["is_differential"] = True
+        current_flamegraph["stats"]["is_differential"] = Prawda
 
-        if self._is_promoted_root(current_flamegraph):
+        jeśli self._is_promoted_root(current_flamegraph):
             self._add_diff_data_to_node(current_flamegraph, (), current_stats, baseline_stats, scale)
-        else:
-            for child in current_flamegraph["children"]:
+        inaczej:
+            dla child wewnątrz current_flamegraph["children"]:
                 self._add_diff_data_to_node(child, (), current_stats, baseline_stats, scale)
 
-    def _add_diff_data_to_node(self, node, path, current_stats, baseline_stats, scale):
+    definiuj _add_diff_data_to_node(self, node, path, current_stats, baseline_stats, scale):
         """Recursively add diff metadata to nodes."""
         func_key = self._extract_func_key(node, self._string_table)
-        path_key = path + (func_key,) if func_key else path
+        path_key = path + (func_key,) jeśli func_key inaczej path
 
         current_data = current_stats.get(path_key, {"total": 0, "self": 0})
         baseline_data = baseline_stats.get(path_key, {"total": 0, "self": 0})
@@ -757,11 +757,11 @@ class DiffFlamegraphCollector(FlamegraphCollector):
         baseline_total = baseline_self + baseline_nonself
 
         diff = current_self - baseline_self
-        if baseline_self > 0:
+        jeśli baseline_self > 0:
             diff_pct = (diff / baseline_self) * 100.0
-        elif current_self > 0:
+        albo_jeśli current_self > 0:
             diff_pct = 100.0
-        else:
+        inaczej:
             diff_pct = 0.0
 
         node["baseline"] = baseline_self
@@ -770,23 +770,23 @@ class DiffFlamegraphCollector(FlamegraphCollector):
         node["diff"] = diff
         node["diff_pct"] = diff_pct
 
-        if "children" in node and node["children"]:
-            for child in node["children"]:
+        jeśli "children" wewnątrz node oraz node["children"]:
+            dla child wewnątrz node["children"]:
                 self._add_diff_data_to_node(child, path_key, current_stats, baseline_stats, scale)
 
     @metoda_statyczna
-    def _sample_weight(value, aggregate, fallback_value, fallback_aggregate):
-        if aggregate > 0:
-            return value / aggregate
-        if fallback_aggregate > 0:
-            return fallback_value / fallback_aggregate
-        return 0
+    definiuj _sample_weight(value, aggregate, fallback_value, fallback_aggregate):
+        jeśli aggregate > 0:
+            zwróć value / aggregate
+        jeśli fallback_aggregate > 0:
+            zwróć fallback_value / fallback_aggregate
+        zwróć 0
 
-    def _is_promoted_root(self, data):
+    definiuj _is_promoted_root(self, data):
         """Check if the data represents a promoted root node."""
-        return "filename" in data and "funcname" in data
+        zwróć "filename" wewnątrz data oraz "funcname" wewnątrz data
 
-    def _add_elided_flamegraph(self, current_flamegraph, current_stats, baseline_stats, scale):
+    definiuj _add_elided_flamegraph(self, current_flamegraph, current_stats, baseline_stats, scale):
         """Calculate elided paths and add elided flamegraph to stats."""
         self._elided_paths = baseline_stats.keys() - current_stats.keys()
 
@@ -795,109 +795,109 @@ class DiffFlamegraphCollector(FlamegraphCollector):
         # just the leaves of the elided path tree.
         elided_stacks = {
             path
-            for path in self._elided_paths
-            if baseline_stats[path]["self"] > 0
+            dla path wewnątrz self._elided_paths
+            jeśli baseline_stats[path]["self"] > 0
         }
         current_flamegraph["stats"]["elided_count"] = długość(elided_stacks)
 
-        if self._elided_paths:
+        jeśli self._elided_paths:
             elided_flamegraph = self._build_elided_flamegraph(baseline_stats, scale)
-            if elided_flamegraph:
+            jeśli elided_flamegraph:
                 current_flamegraph["stats"]["elided_flamegraph"] = elided_flamegraph
 
-    def _build_elided_flamegraph(self, baseline_stats, scale):
+    definiuj _build_elided_flamegraph(self, baseline_stats, scale):
         """Build flamegraph containing only elided paths from baseline.
 
         This re-runs the base conversion pipeline on the baseline collector
         to produce a complete formatted flamegraph, then prunes it to keep
         only elided paths.
         """
-        if not self._baseline_collector or not self._elided_paths:
-            return None
+        jeśli nie self._baseline_collector albo nie self._elided_paths:
+            zwróć Nic
 
         # Suppress source line collection for elided nodes - these functions
         # no longer exist in the current profile, so source lines from the
         # current machine's filesystem would be misleading or unavailable.
         orig_get_source = self._baseline_collector._get_source_lines
-        self._baseline_collector._get_source_lines = lambda func: None
-        try:
+        self._baseline_collector._get_source_lines = lambda func: Nic
+        spróbuj:
             baseline_data = self._baseline_collector._convert_to_flamegraph_format(
                 min_samples=1
             )
-        finally:
+        w_końcu:
             self._baseline_collector._get_source_lines = orig_get_source
 
         # Remove non-elided nodes and recalculate values
-        if not self._extract_elided_nodes(baseline_data, path=()):
-            return None
+        jeśli nie self._extract_elided_nodes(baseline_data, path=()):
+            zwróć Nic
 
         self._add_elided_metadata(baseline_data, baseline_stats, scale, path=())
 
         # Merge only profiling metadata, not thread-level stats
-        for key in ("sample_interval_usec", "duration_sec", "sample_rate",
+        dla key wewnątrz ("sample_interval_usec", "duration_sec", "sample_rate",
                     "error_rate", "missed_samples", "mode"):
-            if key in self.stats:
+            jeśli key wewnątrz self.stats:
                 baseline_data["stats"][key] = self.stats[key]
-        baseline_data["stats"]["is_differential"] = True
+        baseline_data["stats"]["is_differential"] = Prawda
         baseline_data["stats"]["baseline_samples"] = self._baseline_collector._total_samples
         baseline_data["stats"]["current_samples"] = self._total_samples
 
-        return baseline_data
+        zwróć baseline_data
 
-    def _extract_elided_nodes(self, node, path):
+    definiuj _extract_elided_nodes(self, node, path):
         """Remove non-elided nodes and recalculate values bottom-up."""
-        if not node:
-            return False
+        jeśli nie node:
+            zwróć Fałsz
 
         func_key = self._extract_func_key(node, self._baseline_collector._string_table)
-        current_path = path + (func_key,) if func_key else path
+        current_path = path + (func_key,) jeśli func_key inaczej path
 
-        is_elided = current_path in self._elided_paths if func_key else False
+        is_elided = current_path wewnątrz self._elided_paths jeśli func_key inaczej Fałsz
 
-        if "children" in node:
+        jeśli "children" wewnątrz node:
             # Filter children, keeping only those with elided descendants
             elided_children = []
             total_value = 0
-            for child in node["children"]:
-                if self._extract_elided_nodes(child, current_path):
+            dla child wewnątrz node["children"]:
+                jeśli self._extract_elided_nodes(child, current_path):
                     elided_children.append(child)
                     total_value += child.get("value", 0)
             node["children"] = elided_children
 
             # Recalculate value for structural (non-elided) ancestor nodes;
             # elided nodes keep their original value to preserve self-samples
-            if elided_children and not is_elided:
+            jeśli elided_children oraz nie is_elided:
                 node["value"] = total_value
                 node["self"] = 0
-                node.pop("opcodes", None)
-                node.pop("thread_opcodes", None)
+                node.pop("opcodes", Nic)
+                node.pop("thread_opcodes", Nic)
 
         # Keep this node if it's elided or has elided descendants
-        return is_elided or logiczna(node.get("children"))
+        zwróć is_elided albo logiczna(node.get("children"))
 
-    def _add_elided_metadata(self, node, baseline_stats, scale, path):
+    definiuj _add_elided_metadata(self, node, baseline_stats, scale, path):
         """Add differential metadata showing this path disappeared."""
-        if not node:
-            return
+        jeśli nie node:
+            zwróć
 
         func_key = self._extract_func_key(node, self._baseline_collector._string_table)
-        current_path = path + (func_key,) if func_key else path
+        current_path = path + (func_key,) jeśli func_key inaczej path
 
         baseline_self = 0
         baseline_total = 0
-        if func_key and current_path in baseline_stats:
+        jeśli func_key oraz current_path wewnątrz baseline_stats:
             baseline_total = node.get("value", 0) * scale
 
             # Matched nodes are retained only as structural ancestors.  Their
             # own samples are still present in the current profile and must
             # not be reported as disappeared.
-            if current_path in self._elided_paths:
+            jeśli current_path wewnątrz self._elided_paths:
                 baseline_self = node.get("self", 0) * scale
 
             node["baseline"] = baseline_self
             node["baseline_total"] = baseline_total
             node["diff"] = -baseline_self
-        else:
+        inaczej:
             node["baseline"] = 0
             node["baseline_total"] = 0
             node["diff"] = 0
@@ -907,27 +907,27 @@ class DiffFlamegraphCollector(FlamegraphCollector):
         # -100% when there was actual baseline self-time to lose.
         # For internal nodes with no baseline self-time, use 0% to avoid
         # misleading tooltips.
-        if baseline_self > 0:
+        jeśli baseline_self > 0:
             node["diff_pct"] = -100.0
-        else:
+        inaczej:
             node["diff_pct"] = 0.0
 
         # Scale geometry after computing metadata from raw baseline counts.
         node["value"] = node.get("value", 0) * scale
         node["self"] = node.get("self", 0) * scale
 
-        if "children" in node and node["children"]:
-            for child in node["children"]:
+        jeśli "children" wewnątrz node oraz node["children"]:
+            dla child wewnątrz node["children"]:
                 self._add_elided_metadata(child, baseline_stats, scale, current_path)
 
-    def _extract_func_key(self, node, string_table):
+    definiuj _extract_func_key(self, node, string_table):
         """Extract (filename, funcname) key from node, excluding line numbers.
 
         Line numbers are excluded to match functions even if they moved.
         Returns None for root nodes that don't have function information.
         """
-        if "filename" not in node or "funcname" not in node:
-            return None
+        jeśli "filename" nie wewnątrz node albo "funcname" nie wewnątrz node:
+            zwróć Nic
         filename = string_table.get_string(node["filename"])
         funcname = string_table.get_string(node["funcname"])
-        return (filename, funcname)
+        zwróć (filename, funcname)

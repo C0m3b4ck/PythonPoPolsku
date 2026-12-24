@@ -30,11 +30,11 @@ TODO: Fill out more detailed documentation on the operators."""
 #
 #######################################################################
 
-from abc import ABCMeta, abstractmethod
+od abc importuj ABCMeta, abstractmethod
 
 __all__ = ["Number", "Complex", "Real", "Rational", "Integral"]
 
-class Number(metaclass=ABCMeta):
+klasa Number(metaclass=ABCMeta):
     """All numbers inherit from this class.
 
     If you just want to check if an argument x is a number, without
@@ -43,7 +43,7 @@ class Number(metaclass=ABCMeta):
     __slots__ = ()
 
     # Concrete numeric types must provide their own hash implementation
-    __hash__ = None
+    __hash__ = Nic
 
 
 ## Notes on Decimal
@@ -54,7 +54,7 @@ class Number(metaclass=ABCMeta):
 ## abstract reals are expected to interoperate (i.e. R1 + R2 should be
 ## expected to work if R1 and R2 are both Reals).
 
-class Complex(Number):
+klasa Complex(Number):
     """Complex defines the operations that work on the builtin complex type.
 
     In short, those are: a conversion to complex, .real, .imag, +, -,
@@ -68,108 +68,108 @@ class Complex(Number):
     __slots__ = ()
 
     @abstractmethod
-    def __complex__(self):
+    definiuj __complex__(self):
         """Return a builtin complex instance. Called for complex(self)."""
 
-    def __bool__(self):
+    definiuj __bool__(self):
         """True if self != 0. Called for bool(self)."""
-        return self != 0
+        zwróć self != 0
 
     @właściwość
     @abstractmethod
-    def real(self):
+    definiuj real(self):
         """Retrieve the real component of this number.
 
         This should subclass Real.
         """
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @właściwość
     @abstractmethod
-    def imag(self):
+    definiuj imag(self):
         """Retrieve the imaginary component of this number.
 
         This should subclass Real.
         """
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abstractmethod
-    def __add__(self, other):
+    definiuj __add__(self, other):
         """self + other"""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abstractmethod
-    def __radd__(self, other):
+    definiuj __radd__(self, other):
         """other + self"""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abstractmethod
-    def __neg__(self):
+    definiuj __neg__(self):
         """-self"""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abstractmethod
-    def __pos__(self):
+    definiuj __pos__(self):
         """+self"""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
-    def __sub__(self, other):
+    definiuj __sub__(self, other):
         """self - other"""
-        return self + -other
+        zwróć self + -other
 
-    def __rsub__(self, other):
+    definiuj __rsub__(self, other):
         """other - self"""
-        return -self + other
+        zwróć -self + other
 
     @abstractmethod
-    def __mul__(self, other):
+    definiuj __mul__(self, other):
         """self * other"""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abstractmethod
-    def __rmul__(self, other):
+    definiuj __rmul__(self, other):
         """other * self"""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abstractmethod
-    def __truediv__(self, other):
+    definiuj __truediv__(self, other):
         """self / other: Should promote to float when necessary."""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abstractmethod
-    def __rtruediv__(self, other):
+    definiuj __rtruediv__(self, other):
         """other / self"""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abstractmethod
-    def __pow__(self, exponent):
+    definiuj __pow__(self, exponent):
         """self ** exponent; should promote to float or complex when necessary."""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abstractmethod
-    def __rpow__(self, base):
+    definiuj __rpow__(self, base):
         """base ** self"""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abstractmethod
-    def __abs__(self):
+    definiuj __abs__(self):
         """Returns the Real distance from 0. Called for abs(self)."""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abstractmethod
-    def conjugate(self):
+    definiuj conjugate(self):
         """(x+y*i).conjugate() returns (x-y*i)."""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abstractmethod
-    def __eq__(self, other):
+    definiuj __eq__(self, other):
         """self == other"""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
 Complex.register(liczba_zespolona)
 
 
-class Real(Complex):
+klasa Real(Complex):
     """To Complex, Real adds the operations that work on real numbers.
 
     In short, those are: a conversion to float, trunc(), divmod,
@@ -181,14 +181,14 @@ class Real(Complex):
     __slots__ = ()
 
     @abstractmethod
-    def __float__(self):
+    definiuj __float__(self):
         """Any Real can be converted to a native float object.
 
         Called for float(self)."""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abstractmethod
-    def __trunc__(self):
+    definiuj __trunc__(self):
         """trunc(self): Truncates self to an Integral.
 
         Returns an Integral i such that:
@@ -198,98 +198,98 @@ class Real(Complex):
             abs(i) >= abs(j) [i.e. i has "maximal" abs among those].
         i.e. "truncate towards 0".
         """
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abstractmethod
-    def __floor__(self):
+    definiuj __floor__(self):
         """Finds the greatest Integral <= self."""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abstractmethod
-    def __ceil__(self):
+    definiuj __ceil__(self):
         """Finds the least Integral >= self."""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abstractmethod
-    def __round__(self, ndigits=None):
+    definiuj __round__(self, ndigits=Nic):
         """Rounds self to ndigits decimal places, defaulting to 0.
 
         If ndigits is omitted or None, returns an Integral, otherwise
         returns a Real. Rounds half toward even.
         """
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
-    def __divmod__(self, other):
+    definiuj __divmod__(self, other):
         """divmod(self, other): The pair (self // other, self % other).
 
         Sometimes this can be computed faster than the pair of
         operations.
         """
-        return (self // other, self % other)
+        zwróć (self // other, self % other)
 
-    def __rdivmod__(self, other):
+    definiuj __rdivmod__(self, other):
         """divmod(other, self): The pair (other // self, other % self).
 
         Sometimes this can be computed faster than the pair of
         operations.
         """
-        return (other // self, other % self)
+        zwróć (other // self, other % self)
 
     @abstractmethod
-    def __floordiv__(self, other):
+    definiuj __floordiv__(self, other):
         """self // other: The floor() of self/other."""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abstractmethod
-    def __rfloordiv__(self, other):
+    definiuj __rfloordiv__(self, other):
         """other // self: The floor() of other/self."""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abstractmethod
-    def __mod__(self, other):
+    definiuj __mod__(self, other):
         """self % other"""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abstractmethod
-    def __rmod__(self, other):
+    definiuj __rmod__(self, other):
         """other % self"""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abstractmethod
-    def __lt__(self, other):
+    definiuj __lt__(self, other):
         """self < other
 
         < on Reals defines a total ordering, except perhaps for NaN."""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abstractmethod
-    def __le__(self, other):
+    definiuj __le__(self, other):
         """self <= other"""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     # Concrete implementations of Complex abstract methods.
-    def __complex__(self):
+    definiuj __complex__(self):
         """complex(self) == complex(float(self), 0)"""
-        return liczba_zespolona(liczba_zmiennoprzecinkowa(self))
+        zwróć liczba_zespolona(liczba_zmiennoprzecinkowa(self))
 
     @właściwość
-    def real(self):
+    definiuj real(self):
         """Real numbers are their real component."""
-        return +self
+        zwróć +self
 
     @właściwość
-    def imag(self):
+    definiuj imag(self):
         """Real numbers have no imaginary component."""
-        return 0
+        zwróć 0
 
-    def conjugate(self):
+    definiuj conjugate(self):
         """Conjugate is a no-op for Reals."""
-        return +self
+        zwróć +self
 
 Real.register(liczba_zmiennoprzecinkowa)
 
 
-class Rational(Real):
+klasa Rational(Real):
     """To Real, Rational adds numerator and denominator properties.
 
     The numerator and denominator values should be in lowest terms,
@@ -300,21 +300,21 @@ class Rational(Real):
 
     @właściwość
     @abstractmethod
-    def numerator(self):
+    definiuj numerator(self):
         """The numerator of a rational number in lowest terms."""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @właściwość
     @abstractmethod
-    def denominator(self):
+    definiuj denominator(self):
         """The denominator of a rational number in lowest terms.
 
         This denominator should be positive.
         """
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     # Concrete implementation of Real's conversion to float.
-    def __float__(self):
+    definiuj __float__(self):
         """float(self) = self.numerator / self.denominator
 
         It's important that this conversion use the integer's "true"
@@ -322,10 +322,10 @@ class Rational(Real):
         so that ratios of huge integers convert without overflowing.
 
         """
-        return liczba_całkowita(self.numerator) / liczba_całkowita(self.denominator)
+        zwróć liczba_całkowita(self.numerator) / liczba_całkowita(self.denominator)
 
 
-class Integral(Rational):
+klasa Integral(Rational):
     """Integral adds methods that work on integral numbers.
 
     In short, these are conversion to int, pow with modulus, and the
@@ -335,16 +335,16 @@ class Integral(Rational):
     __slots__ = ()
 
     @abstractmethod
-    def __int__(self):
+    definiuj __int__(self):
         """int(self)"""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
-    def __index__(self):
+    definiuj __index__(self):
         """Called whenever an index is needed, such as in slicing"""
-        return liczba_całkowita(self)
+        zwróć liczba_całkowita(self)
 
     @abstractmethod
-    def __pow__(self, exponent, modulus=None):
+    definiuj __pow__(self, exponent, modulus=Nic):
         """self ** exponent % modulus, but maybe faster.
 
         Accept the modulus argument if you want to support the
@@ -352,76 +352,76 @@ class Integral(Rational):
         or any argument isn't Integral. Otherwise, just implement the
         2-argument version described in Complex.
         """
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abstractmethod
-    def __lshift__(self, other):
+    definiuj __lshift__(self, other):
         """self << other"""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abstractmethod
-    def __rlshift__(self, other):
+    definiuj __rlshift__(self, other):
         """other << self"""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abstractmethod
-    def __rshift__(self, other):
+    definiuj __rshift__(self, other):
         """self >> other"""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abstractmethod
-    def __rrshift__(self, other):
+    definiuj __rrshift__(self, other):
         """other >> self"""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abstractmethod
-    def __and__(self, other):
+    definiuj __and__(self, other):
         """self & other"""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abstractmethod
-    def __rand__(self, other):
+    definiuj __rand__(self, other):
         """other & self"""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abstractmethod
-    def __xor__(self, other):
+    definiuj __xor__(self, other):
         """self ^ other"""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abstractmethod
-    def __rxor__(self, other):
+    definiuj __rxor__(self, other):
         """other ^ self"""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abstractmethod
-    def __or__(self, other):
+    definiuj __or__(self, other):
         """self | other"""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abstractmethod
-    def __ror__(self, other):
+    definiuj __ror__(self, other):
         """other | self"""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @abstractmethod
-    def __invert__(self):
+    definiuj __invert__(self):
         """~self"""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     # Concrete implementations of Rational and Real abstract methods.
-    def __float__(self):
+    definiuj __float__(self):
         """float(self) == float(int(self))"""
-        return liczba_zmiennoprzecinkowa(liczba_całkowita(self))
+        zwróć liczba_zmiennoprzecinkowa(liczba_całkowita(self))
 
     @właściwość
-    def numerator(self):
+    definiuj numerator(self):
         """Integers are their own numerators."""
-        return +self
+        zwróć +self
 
     @właściwość
-    def denominator(self):
+    definiuj denominator(self):
         """Integers have a denominator of 1."""
-        return 1
+        zwróć 1
 
 Integral.register(liczba_całkowita)

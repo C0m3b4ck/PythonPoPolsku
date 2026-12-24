@@ -1,17 +1,17 @@
 # This module contains ``ast.unparse()``, defined here
 # to improve the import time for the ``ast`` module.
-import sys
-from _ast import *
-from ast import NodeVisitor
-from contextlib import contextmanager, nullcontext
-from enum import IntEnum, auto, _simple_enum
+importuj sys
+od _ast importuj *
+od ast importuj NodeVisitor
+od contextlib importuj contextmanager, nullcontext
+od enum importuj IntEnum, auto, _simple_enum
 
 # Large float and imaginary literals get turned into infinities in the AST.
 # We unparse those infinities to INFSTR.
 _INFSTR = "1e" + reprezentacja(sys.float_info.max_10_exp + 1)
 
 @_simple_enum(IntEnum)
-class _Precedence:
+klasa _Precedence:
     """Precedence table that originated from python grammar."""
 
     NAMED_EXPR = auto()      # <target> := <expr1>
@@ -35,190 +35,190 @@ class _Precedence:
     AWAIT = auto()           # 'await'
     ATOM = auto()
 
-    def next(self):
-        try:
-            return self.__class__(self + 1)
-        except BłądWartości:
-            return self
+    definiuj next(self):
+        spróbuj:
+            zwróć self.__class__(self + 1)
+        wyjąwszy BłądWartości:
+            zwróć self
 
 
 _SINGLE_QUOTES = ("'", '"')
 _MULTI_QUOTES = ('"""', "'''")
 _ALL_QUOTES = (*_SINGLE_QUOTES, *_MULTI_QUOTES)
 
-class Unparser(NodeVisitor):
+klasa Unparser(NodeVisitor):
     """Methods in this class recursively traverse an AST and
     output source code for the abstract syntax; original formatting
     is disregarded."""
 
-    def __init__(self):
+    definiuj __init__(self):
         self._source = []
         self._precedences = {}
         self._type_ignores = {}
         self._indent = 0
-        self._in_try_star = False
-        self._in_interactive = False
+        self._in_try_star = Fałsz
+        self._in_interactive = Fałsz
 
-    def interleave(self, inter, f, seq):
+    definiuj interleave(self, inter, f, seq):
         """Call f on each item in seq, calling inter() in between."""
         seq = iterator(seq)
-        try:
+        spróbuj:
             f(następny(seq))
-        except ZatrzymanieIteracji:
-            pass
-        else:
-            for x in seq:
+        wyjąwszy ZatrzymanieIteracji:
+            pomiń
+        inaczej:
+            dla x wewnątrz seq:
                 inter()
                 f(x)
 
-    def items_view(self, traverser, items):
+    definiuj items_view(self, traverser, items):
         """Traverse and separate the given *items* with a comma and append it to
         the buffer. If *items* is a single item sequence, a trailing comma
         will be added."""
-        if długość(items) == 1:
+        jeśli długość(items) == 1:
             traverser(items[0])
             self.write(",")
-        else:
+        inaczej:
             self.interleave(lambda: self.write(", "), traverser, items)
 
-    def maybe_newline(self):
+    definiuj maybe_newline(self):
         """Adds a newline if it isn't the start of generated source"""
-        if self._source:
+        jeśli self._source:
             self.write("\n")
 
-    def maybe_semicolon(self):
+    definiuj maybe_semicolon(self):
         """Adds a "; " delimiter if it isn't the start of generated source"""
-        if self._source:
+        jeśli self._source:
             self.write("; ")
 
-    def fill(self, text="", *, allow_semicolon=True):
+    definiuj fill(self, text="", *, allow_semicolon=Prawda):
         """Indent a piece of text and append it, according to the current
         indentation level, or only delineate with semicolon if applicable"""
-        if self._in_interactive and not self._indent and allow_semicolon:
+        jeśli self._in_interactive oraz nie self._indent oraz allow_semicolon:
             self.maybe_semicolon()
             self.write(text)
-        else:
+        inaczej:
             self.maybe_newline()
             self.write("    " * self._indent + text)
 
-    def write(self, *text):
+    definiuj write(self, *text):
         """Add new source parts"""
         self._source.extend(text)
 
     @contextmanager
-    def buffered(self, buffer = None):
-        if buffer is None:
+    definiuj buffered(self, buffer = Nic):
+        jeśli buffer jest Nic:
             buffer = []
 
         original_source = self._source
         self._source = buffer
-        yield buffer
+        wydaj buffer
         self._source = original_source
 
     @contextmanager
-    def block(self, *, extra = None):
+    definiuj block(self, *, extra = Nic):
         """A context manager for preparing the source for blocks. It adds
         the character':', increases the indentation on enter and decreases
         the indentation on exit. If *extra* is given, it will be directly
         appended after the colon character.
         """
         self.write(":")
-        if extra:
+        jeśli extra:
             self.write(extra)
         self._indent += 1
-        yield
+        wydaj
         self._indent -= 1
 
     @contextmanager
-    def delimit(self, start, end):
+    definiuj delimit(self, start, end):
         """A context manager for preparing the source for expressions. It adds
         *start* to the buffer and enters, after exit it adds *end*."""
 
         self.write(start)
-        yield
+        wydaj
         self.write(end)
 
-    def delimit_if(self, start, end, condition):
-        if condition:
-            return self.delimit(start, end)
-        else:
-            return nullcontext()
+    definiuj delimit_if(self, start, end, condition):
+        jeśli condition:
+            zwróć self.delimit(start, end)
+        inaczej:
+            zwróć nullcontext()
 
-    def require_parens(self, precedence, node):
+    definiuj require_parens(self, precedence, node):
         """Shortcut to adding precedence related parens"""
-        return self.delimit_if("(", ")", self.get_precedence(node) > precedence)
+        zwróć self.delimit_if("(", ")", self.get_precedence(node) > precedence)
 
-    def get_precedence(self, node):
-        return self._precedences.get(node, _Precedence.TEST)
+    definiuj get_precedence(self, node):
+        zwróć self._precedences.get(node, _Precedence.TEST)
 
-    def set_precedence(self, precedence, *nodes):
-        for node in nodes:
+    definiuj set_precedence(self, precedence, *nodes):
+        dla node wewnątrz nodes:
             self._precedences[node] = precedence
 
-    def get_raw_docstring(self, node):
+    definiuj get_raw_docstring(self, node):
         """If a docstring node is found in the body of the *node* parameter,
         return that docstring node, None otherwise.
 
         Logic mirrored from ``_PyAST_GetDocString``."""
-        if not jest_instancją(
+        jeśli nie jest_instancją(
             node, (AsyncFunctionDef, FunctionDef, ClassDef, Module)
-        ) or długość(node.body) < 1:
-            return None
+        ) albo długość(node.body) < 1:
+            zwróć Nic
         node = node.body[0]
-        if not jest_instancją(node, Expr):
-            return None
+        jeśli nie jest_instancją(node, Expr):
+            zwróć Nic
         node = node.value
-        if jest_instancją(node, Constant) and jest_instancją(node.value, tekst):
-            return node
+        jeśli jest_instancją(node, Constant) oraz jest_instancją(node.value, tekst):
+            zwróć node
 
-    def get_type_comment(self, node):
-        comment = self._type_ignores.get(node.lineno) or node.type_comment
-        if comment is not None:
-            return f" # type: {comment}"
+    definiuj get_type_comment(self, node):
+        comment = self._type_ignores.get(node.lineno) albo node.type_comment
+        jeśli comment jest nie Nic:
+            zwróć f" # type: {comment}"
 
-    def traverse(self, node):
-        if jest_instancją(node, lista):
-            for item in node:
+    definiuj traverse(self, node):
+        jeśli jest_instancją(node, lista):
+            dla item wewnątrz node:
                 self.traverse(item)
-        else:
+        inaczej:
             nadklasa().visit(node)
 
     # Note: as visit() resets the output text, do NOT rely on
     # NodeVisitor.generic_visit to handle any nodes (as it calls back in to
     # the subclass visit() method, which resets self._source to an empty list)
-    def visit(self, node):
+    definiuj visit(self, node):
         """Outputs a source code string that, if converted back to an ast
         (using ast.parse) will generate an AST equivalent to *node*"""
         self._source = []
         self.traverse(node)
-        return "".join(self._source)
+        zwróć "".join(self._source)
 
-    def _write_docstring_and_traverse_body(self, node):
-        if (docstring := self.get_raw_docstring(node)):
+    definiuj _write_docstring_and_traverse_body(self, node):
+        jeśli (docstring := self.get_raw_docstring(node)):
             self._write_docstring(docstring)
             self.traverse(node.body[1:])
-        else:
+        inaczej:
             self.traverse(node.body)
 
-    def visit_Module(self, node):
+    definiuj visit_Module(self, node):
         self._type_ignores = {
             ignore.lineno: f"ignore{ignore.tag}"
-            for ignore in node.type_ignores
+            dla ignore wewnątrz node.type_ignores
         }
-        try:
+        spróbuj:
             self._write_docstring_and_traverse_body(node)
-        finally:
+        w_końcu:
             self._type_ignores.clear()
 
-    def visit_Interactive(self, node):
-        self._in_interactive = True
-        try:
+    definiuj visit_Interactive(self, node):
+        self._in_interactive = Prawda
+        spróbuj:
             self._write_docstring_and_traverse_body(node)
-        finally:
-            self._in_interactive = False
+        w_końcu:
+            self._in_interactive = Fałsz
 
-    def visit_FunctionType(self, node):
-        with self.delimit("(", ")"):
+    definiuj visit_FunctionType(self, node):
+        przy self.delimit("(", ")"):
             self.interleave(
                 lambda: self.write(", "), self.traverse, node.argtypes
             )
@@ -226,388 +226,388 @@ class Unparser(NodeVisitor):
         self.write(" -> ")
         self.traverse(node.returns)
 
-    def visit_Expr(self, node):
+    definiuj visit_Expr(self, node):
         self.fill()
         self.set_precedence(_Precedence.YIELD, node.value)
         self.traverse(node.value)
 
-    def visit_NamedExpr(self, node):
-        with self.require_parens(_Precedence.NAMED_EXPR, node):
+    definiuj visit_NamedExpr(self, node):
+        przy self.require_parens(_Precedence.NAMED_EXPR, node):
             self.set_precedence(_Precedence.ATOM, node.target, node.value)
             self.traverse(node.target)
             self.write(" := ")
             self.traverse(node.value)
 
-    def visit_Import(self, node):
-        self.fill("lazy import " if node.is_lazy else "import ")
+    definiuj visit_Import(self, node):
+        self.fill("lazy import " jeśli node.is_lazy inaczej "import ")
         self.interleave(lambda: self.write(", "), self.traverse, node.names)
 
-    def visit_ImportFrom(self, node):
-        self.fill("lazy from " if node.is_lazy else "from ")
-        self.write("." * (node.level or 0))
-        if node.module:
+    definiuj visit_ImportFrom(self, node):
+        self.fill("lazy from " jeśli node.is_lazy inaczej "from ")
+        self.write("." * (node.level albo 0))
+        jeśli node.module:
             self.write(node.module)
         self.write(" import ")
         self.interleave(lambda: self.write(", "), self.traverse, node.names)
 
-    def visit_Assign(self, node):
+    definiuj visit_Assign(self, node):
         self.fill()
-        for target in node.targets:
+        dla target wewnątrz node.targets:
             self.set_precedence(_Precedence.TUPLE, target)
             self.traverse(target)
             self.write(" = ")
         self.traverse(node.value)
-        if type_comment := self.get_type_comment(node):
+        jeśli type_comment := self.get_type_comment(node):
             self.write(type_comment)
 
-    def visit_AugAssign(self, node):
+    definiuj visit_AugAssign(self, node):
         self.fill()
         self.traverse(node.target)
         self.write(" " + self.binop[node.op.__class__.__name__] + "= ")
         self.traverse(node.value)
 
-    def visit_AnnAssign(self, node):
+    definiuj visit_AnnAssign(self, node):
         self.fill()
-        with self.delimit_if("(", ")", not node.simple and jest_instancją(node.target, Name)):
+        przy self.delimit_if("(", ")", nie node.simple oraz jest_instancją(node.target, Name)):
             self.traverse(node.target)
         self.write(": ")
         self.traverse(node.annotation)
-        if node.value:
+        jeśli node.value:
             self.write(" = ")
             self.traverse(node.value)
 
-    def visit_Return(self, node):
+    definiuj visit_Return(self, node):
         self.fill("return")
-        if node.value:
+        jeśli node.value:
             self.write(" ")
             self.traverse(node.value)
 
-    def visit_Pass(self, node):
+    definiuj visit_Pass(self, node):
         self.fill("pass")
 
-    def visit_Break(self, node):
+    definiuj visit_Break(self, node):
         self.fill("break")
 
-    def visit_Continue(self, node):
+    definiuj visit_Continue(self, node):
         self.fill("continue")
 
-    def visit_Delete(self, node):
+    definiuj visit_Delete(self, node):
         self.fill("del ")
         self.interleave(lambda: self.write(", "), self.traverse, node.targets)
 
-    def visit_Assert(self, node):
+    definiuj visit_Assert(self, node):
         self.fill("assert ")
         self.traverse(node.test)
-        if node.msg:
+        jeśli node.msg:
             self.write(", ")
             self.traverse(node.msg)
 
-    def visit_Global(self, node):
+    definiuj visit_Global(self, node):
         self.fill("global ")
         self.interleave(lambda: self.write(", "), self.write, node.names)
 
-    def visit_Nonlocal(self, node):
+    definiuj visit_Nonlocal(self, node):
         self.fill("nonlocal ")
         self.interleave(lambda: self.write(", "), self.write, node.names)
 
-    def visit_Await(self, node):
-        with self.require_parens(_Precedence.AWAIT, node):
+    definiuj visit_Await(self, node):
+        przy self.require_parens(_Precedence.AWAIT, node):
             self.write("await")
-            if node.value:
+            jeśli node.value:
                 self.write(" ")
                 self.set_precedence(_Precedence.ATOM, node.value)
                 self.traverse(node.value)
 
-    def visit_Yield(self, node):
-        with self.require_parens(_Precedence.YIELD, node):
+    definiuj visit_Yield(self, node):
+        przy self.require_parens(_Precedence.YIELD, node):
             self.write("yield")
-            if node.value:
+            jeśli node.value:
                 self.write(" ")
                 self.set_precedence(_Precedence.ATOM, node.value)
                 self.traverse(node.value)
 
-    def visit_YieldFrom(self, node):
-        with self.require_parens(_Precedence.YIELD, node):
+    definiuj visit_YieldFrom(self, node):
+        przy self.require_parens(_Precedence.YIELD, node):
             self.write("yield from ")
-            if not node.value:
-                raise BłądWartości("Węzeł nie może być użyty bez atrybutu value.")
+            jeśli nie node.value:
+                podnieś BłądWartości("Węzeł nie może być użyty bez atrybutu value.")
             self.set_precedence(_Precedence.ATOM, node.value)
             self.traverse(node.value)
 
-    def visit_Raise(self, node):
+    definiuj visit_Raise(self, node):
         self.fill("raise")
-        if not node.exc:
-            if node.cause:
-                raise BłądWartości("Węzeł nie może użyć cause bez wyjątku.")
-            return
+        jeśli nie node.exc:
+            jeśli node.cause:
+                podnieś BłądWartości("Węzeł nie może użyć cause bez wyjątku.")
+            zwróć
         self.write(" ")
         self.traverse(node.exc)
-        if node.cause:
+        jeśli node.cause:
             self.write(" from ")
             self.traverse(node.cause)
 
-    def do_visit_try(self, node):
-        self.fill("try", allow_semicolon=False)
-        with self.block():
+    definiuj do_visit_try(self, node):
+        self.fill("try", allow_semicolon=Fałsz)
+        przy self.block():
             self.traverse(node.body)
-        for ex in node.handlers:
+        dla ex wewnątrz node.handlers:
             self.traverse(ex)
-        if node.orelse:
-            self.fill("else", allow_semicolon=False)
-            with self.block():
+        jeśli node.orelse:
+            self.fill("else", allow_semicolon=Fałsz)
+            przy self.block():
                 self.traverse(node.orelse)
-        if node.finalbody:
-            self.fill("finally", allow_semicolon=False)
-            with self.block():
+        jeśli node.finalbody:
+            self.fill("finally", allow_semicolon=Fałsz)
+            przy self.block():
                 self.traverse(node.finalbody)
 
-    def visit_Try(self, node):
+    definiuj visit_Try(self, node):
         prev_in_try_star = self._in_try_star
-        try:
-            self._in_try_star = False
+        spróbuj:
+            self._in_try_star = Fałsz
             self.do_visit_try(node)
-        finally:
+        w_końcu:
             self._in_try_star = prev_in_try_star
 
-    def visit_TryStar(self, node):
+    definiuj visit_TryStar(self, node):
         prev_in_try_star = self._in_try_star
-        try:
-            self._in_try_star = True
+        spróbuj:
+            self._in_try_star = Prawda
             self.do_visit_try(node)
-        finally:
+        w_końcu:
             self._in_try_star = prev_in_try_star
 
-    def visit_ExceptHandler(self, node):
-        self.fill("except*" if self._in_try_star else "except", allow_semicolon=False)
-        if node.type:
+    definiuj visit_ExceptHandler(self, node):
+        self.fill("except*" jeśli self._in_try_star inaczej "except", allow_semicolon=Fałsz)
+        jeśli node.type:
             self.write(" ")
             self.traverse(node.type)
-        if node.name:
+        jeśli node.name:
             self.write(" as ")
             self.write(node.name)
-        with self.block():
+        przy self.block():
             self.traverse(node.body)
 
-    def visit_ClassDef(self, node):
+    definiuj visit_ClassDef(self, node):
         self.maybe_newline()
-        for deco in node.decorator_list:
-            self.fill("@", allow_semicolon=False)
+        dla deco wewnątrz node.decorator_list:
+            self.fill("@", allow_semicolon=Fałsz)
             self.traverse(deco)
-        self.fill("class " + node.name, allow_semicolon=False)
-        if ma_atrybut(node, "type_params"):
+        self.fill("class " + node.name, allow_semicolon=Fałsz)
+        jeśli ma_atrybut(node, "type_params"):
             self._type_params_helper(node.type_params)
-        with self.delimit_if("(", ")", condition = node.bases or node.keywords):
-            comma = False
-            for e in node.bases:
-                if comma:
+        przy self.delimit_if("(", ")", condition = node.bases albo node.keywords):
+            comma = Fałsz
+            dla e wewnątrz node.bases:
+                jeśli comma:
                     self.write(", ")
-                else:
-                    comma = True
+                inaczej:
+                    comma = Prawda
                 self.traverse(e)
-            for e in node.keywords:
-                if comma:
+            dla e wewnątrz node.keywords:
+                jeśli comma:
                     self.write(", ")
-                else:
-                    comma = True
+                inaczej:
+                    comma = Prawda
                 self.traverse(e)
 
-        with self.block():
+        przy self.block():
             self._write_docstring_and_traverse_body(node)
 
-    def visit_FunctionDef(self, node):
+    definiuj visit_FunctionDef(self, node):
         self._function_helper(node, "def")
 
-    def visit_AsyncFunctionDef(self, node):
+    definiuj visit_AsyncFunctionDef(self, node):
         self._function_helper(node, "async def")
 
-    def _function_helper(self, node, fill_suffix):
+    definiuj _function_helper(self, node, fill_suffix):
         self.maybe_newline()
-        for deco in node.decorator_list:
-            self.fill("@", allow_semicolon=False)
+        dla deco wewnątrz node.decorator_list:
+            self.fill("@", allow_semicolon=Fałsz)
             self.traverse(deco)
         def_str = fill_suffix + " " + node.name
-        self.fill(def_str, allow_semicolon=False)
-        if ma_atrybut(node, "type_params"):
+        self.fill(def_str, allow_semicolon=Fałsz)
+        jeśli ma_atrybut(node, "type_params"):
             self._type_params_helper(node.type_params)
-        with self.delimit("(", ")"):
+        przy self.delimit("(", ")"):
             self.traverse(node.args)
-        if node.returns:
+        jeśli node.returns:
             self.write(" -> ")
             self.traverse(node.returns)
-        with self.block(extra=self.get_type_comment(node)):
+        przy self.block(extra=self.get_type_comment(node)):
             self._write_docstring_and_traverse_body(node)
 
-    def _type_params_helper(self, type_params):
-        if type_params is not None and długość(type_params) > 0:
-            with self.delimit("[", "]"):
+    definiuj _type_params_helper(self, type_params):
+        jeśli type_params jest nie Nic oraz długość(type_params) > 0:
+            przy self.delimit("[", "]"):
                 self.interleave(lambda: self.write(", "), self.traverse, type_params)
 
-    def visit_TypeVar(self, node):
+    definiuj visit_TypeVar(self, node):
         self.write(node.name)
-        if node.bound:
+        jeśli node.bound:
             self.write(": ")
             self.traverse(node.bound)
-        if node.default_value:
+        jeśli node.default_value:
             self.write(" = ")
             self.traverse(node.default_value)
 
-    def visit_TypeVarTuple(self, node):
+    definiuj visit_TypeVarTuple(self, node):
         self.write("*" + node.name)
-        if node.default_value:
+        jeśli node.default_value:
             self.write(" = ")
             self.traverse(node.default_value)
 
-    def visit_ParamSpec(self, node):
+    definiuj visit_ParamSpec(self, node):
         self.write("**" + node.name)
-        if node.default_value:
+        jeśli node.default_value:
             self.write(" = ")
             self.traverse(node.default_value)
 
-    def visit_TypeAlias(self, node):
+    definiuj visit_TypeAlias(self, node):
         self.fill("type ")
         self.traverse(node.name)
         self._type_params_helper(node.type_params)
         self.write(" = ")
         self.traverse(node.value)
 
-    def visit_For(self, node):
+    definiuj visit_For(self, node):
         self._for_helper("for ", node)
 
-    def visit_AsyncFor(self, node):
+    definiuj visit_AsyncFor(self, node):
         self._for_helper("async for ", node)
 
-    def _for_helper(self, fill, node):
-        self.fill(fill, allow_semicolon=False)
+    definiuj _for_helper(self, fill, node):
+        self.fill(fill, allow_semicolon=Fałsz)
         self.set_precedence(_Precedence.TUPLE, node.target)
         self.traverse(node.target)
         self.write(" in ")
         self.traverse(node.iter)
-        with self.block(extra=self.get_type_comment(node)):
+        przy self.block(extra=self.get_type_comment(node)):
             self.traverse(node.body)
-        if node.orelse:
-            self.fill("else", allow_semicolon=False)
-            with self.block():
+        jeśli node.orelse:
+            self.fill("else", allow_semicolon=Fałsz)
+            przy self.block():
                 self.traverse(node.orelse)
 
-    def visit_If(self, node):
-        self.fill("if ", allow_semicolon=False)
+    definiuj visit_If(self, node):
+        self.fill("if ", allow_semicolon=Fałsz)
         self.traverse(node.test)
-        with self.block():
+        przy self.block():
             self.traverse(node.body)
         # collapse nested ifs into equivalent elifs.
-        while node.orelse and długość(node.orelse) == 1 and jest_instancją(node.orelse[0], If):
+        dopóki node.orelse oraz długość(node.orelse) == 1 oraz jest_instancją(node.orelse[0], If):
             node = node.orelse[0]
-            self.fill("elif ", allow_semicolon=False)
+            self.fill("elif ", allow_semicolon=Fałsz)
             self.traverse(node.test)
-            with self.block():
+            przy self.block():
                 self.traverse(node.body)
         # final else
-        if node.orelse:
-            self.fill("else", allow_semicolon=False)
-            with self.block():
+        jeśli node.orelse:
+            self.fill("else", allow_semicolon=Fałsz)
+            przy self.block():
                 self.traverse(node.orelse)
 
-    def visit_While(self, node):
-        self.fill("while ", allow_semicolon=False)
+    definiuj visit_While(self, node):
+        self.fill("while ", allow_semicolon=Fałsz)
         self.traverse(node.test)
-        with self.block():
+        przy self.block():
             self.traverse(node.body)
-        if node.orelse:
-            self.fill("else", allow_semicolon=False)
-            with self.block():
+        jeśli node.orelse:
+            self.fill("else", allow_semicolon=Fałsz)
+            przy self.block():
                 self.traverse(node.orelse)
 
-    def visit_With(self, node):
-        self.fill("with ", allow_semicolon=False)
+    definiuj visit_With(self, node):
+        self.fill("with ", allow_semicolon=Fałsz)
         self.interleave(lambda: self.write(", "), self.traverse, node.items)
-        with self.block(extra=self.get_type_comment(node)):
+        przy self.block(extra=self.get_type_comment(node)):
             self.traverse(node.body)
 
-    def visit_AsyncWith(self, node):
-        self.fill("async with ", allow_semicolon=False)
+    definiuj visit_AsyncWith(self, node):
+        self.fill("async with ", allow_semicolon=Fałsz)
         self.interleave(lambda: self.write(", "), self.traverse, node.items)
-        with self.block(extra=self.get_type_comment(node)):
+        przy self.block(extra=self.get_type_comment(node)):
             self.traverse(node.body)
 
-    def _str_literal_helper(
-        self, string, *, quote_types=_ALL_QUOTES, escape_special_whitespace=False
+    definiuj _str_literal_helper(
+        self, string, *, quote_types=_ALL_QUOTES, escape_special_whitespace=Fałsz
     ):
         """Helper for writing string literals, minimizing escapes.
         Returns the tuple (string literal to write, possible quote types).
         """
-        def escape_char(c):
+        definiuj escape_char(c):
             # \n and \t are non-printable, but we only escape them if
             # escape_special_whitespace is True
-            if not escape_special_whitespace and c in "\n\t":
-                return c
+            jeśli nie escape_special_whitespace oraz c wewnątrz "\n\t":
+                zwróć c
             # Always escape backslashes and other non-printable characters
-            if c == "\\" or not c.isprintable():
-                return c.encode("unicode_escape").decode("ascii")
-            return c
+            jeśli c == "\\" albo nie c.isprintable():
+                zwróć c.encode("unicode_escape").decode("ascii")
+            zwróć c
 
         escaped_string = "".join(przekształć(escape_char, string))
         possible_quotes = quote_types
-        if "\n" in escaped_string:
-            possible_quotes = [q for q in possible_quotes if q in _MULTI_QUOTES]
-        possible_quotes = [q for q in possible_quotes if q not in escaped_string]
-        if not possible_quotes:
+        jeśli "\n" wewnątrz escaped_string:
+            possible_quotes = [q dla q wewnątrz possible_quotes jeśli q wewnątrz _MULTI_QUOTES]
+        possible_quotes = [q dla q wewnątrz possible_quotes jeśli q nie wewnątrz escaped_string]
+        jeśli nie possible_quotes:
             # If there aren't any possible_quotes, fallback to using repr
             # on the original string. Try to use a quote from quote_types,
             # e.g., so that we use triple quotes for docstrings.
             string = reprezentacja(string)
-            quote = następny((q for q in quote_types if string[0] in q), string[0])
-            return string[1:-1], [quote]
-        if escaped_string:
+            quote = następny((q dla q wewnątrz quote_types jeśli string[0] wewnątrz q), string[0])
+            zwróć string[1:-1], [quote]
+        jeśli escaped_string:
             # Sort so that we prefer '''"''' over """\""""
             possible_quotes.sort(key=lambda q: q[0] == escaped_string[-1])
             # If we're using triple quotes and we'd need to escape a final
             # quote, escape it
-            if possible_quotes[0][0] == escaped_string[-1]:
-                assert długość(possible_quotes[0]) == 3
+            jeśli possible_quotes[0][0] == escaped_string[-1]:
+                zapewnij długość(possible_quotes[0]) == 3
                 escaped_string = escaped_string[:-1] + "\\" + escaped_string[-1]
-        return escaped_string, possible_quotes
+        zwróć escaped_string, possible_quotes
 
-    def _write_str_avoiding_backslashes(self, string, *, quote_types=_ALL_QUOTES):
+    definiuj _write_str_avoiding_backslashes(self, string, *, quote_types=_ALL_QUOTES):
         """Write string literal value with a best effort attempt to avoid backslashes."""
         string, quote_types = self._str_literal_helper(string, quote_types=quote_types)
         quote_type = quote_types[0]
         self.write(f"{quote_type}{string}{quote_type}")
 
-    def _ftstring_helper(self, parts):
+    definiuj _ftstring_helper(self, parts):
         new_parts = []
         quote_types = lista(_ALL_QUOTES)
-        fallback_to_repr = False
-        for value, is_constant in parts:
-            if is_constant:
+        fallback_to_repr = Fałsz
+        dla value, is_constant wewnątrz parts:
+            jeśli is_constant:
                 value, new_quote_types = self._str_literal_helper(
                     value,
                     quote_types=quote_types,
-                    escape_special_whitespace=True,
+                    escape_special_whitespace=Prawda,
                 )
-                if zbiór(new_quote_types).isdisjoint(quote_types):
-                    fallback_to_repr = True
-                    break
+                jeśli zbiór(new_quote_types).isdisjoint(quote_types):
+                    fallback_to_repr = Prawda
+                    przerwij
                 quote_types = new_quote_types
-            else:
-                if "\n" in value:
-                    quote_types = [q for q in quote_types if q in _MULTI_QUOTES]
-                    assert quote_types
+            inaczej:
+                jeśli "\n" wewnątrz value:
+                    quote_types = [q dla q wewnątrz quote_types jeśli q wewnątrz _MULTI_QUOTES]
+                    zapewnij quote_types
 
-                new_quote_types = [q for q in quote_types if q not in value]
-                if new_quote_types:
+                new_quote_types = [q dla q wewnątrz quote_types jeśli q nie wewnątrz value]
+                jeśli new_quote_types:
                     quote_types = new_quote_types
             new_parts.append(value)
 
-        if fallback_to_repr:
+        jeśli fallback_to_repr:
             # If we weren't able to find a quote type that works for all parts
             # of the JoinedStr, fallback to using repr and triple single quotes.
             quote_types = ["'''"]
             new_parts.clear()
-            for value, is_constant in parts:
-                if is_constant:
+            dla value, is_constant wewnątrz parts:
+                jeśli is_constant:
                     value = reprezentacja('"' + value)  # force repr to use single quotes
                     expected_prefix = "'\""
-                    assert value.startswith(expected_prefix), reprezentacja(value)
+                    zapewnij value.startswith(expected_prefix), reprezentacja(value)
                     value = value[długość(expected_prefix):-1]
                 new_parts.append(value)
 
@@ -615,85 +615,85 @@ class Unparser(NodeVisitor):
         quote_type = quote_types[0]
         self.write(f"{quote_type}{value}{quote_type}")
 
-    def _write_ftstring(self, values, prefix):
+    definiuj _write_ftstring(self, values, prefix):
         self.write(prefix)
         fstring_parts = []
-        for value in values:
-            with self.buffered() as buffer:
+        dla value wewnątrz values:
+            przy self.buffered() jako buffer:
                 self._write_ftstring_inner(value)
             fstring_parts.append(
                 ("".join(buffer), jest_instancją(value, Constant))
             )
         self._ftstring_helper(fstring_parts)
 
-    def visit_JoinedStr(self, node):
+    definiuj visit_JoinedStr(self, node):
         self._write_ftstring(node.values, "f")
 
-    def visit_TemplateStr(self, node):
+    definiuj visit_TemplateStr(self, node):
         self._write_ftstring(node.values, "t")
 
-    def _write_ftstring_inner(self, node, is_format_spec=False):
-        if jest_instancją(node, JoinedStr):
+    definiuj _write_ftstring_inner(self, node, is_format_spec=Fałsz):
+        jeśli jest_instancją(node, JoinedStr):
             # for both the f-string itself, and format_spec
-            for value in node.values:
+            dla value wewnątrz node.values:
                 self._write_ftstring_inner(value, is_format_spec=is_format_spec)
-        elif jest_instancją(node, Constant) and jest_instancją(node.value, tekst):
+        albo_jeśli jest_instancją(node, Constant) oraz jest_instancją(node.value, tekst):
             value = node.value
-            if is_format_spec:
+            jeśli is_format_spec:
                 value = value.replace("\\", "\\\\")
                 value = value.replace("{", "\\x7b").replace("}", "\\x7d")
                 value = value.replace("'", "\\'")
                 value = value.replace('"', '\\"')
                 value = value.replace("\n", "\\n")
-            else:
+            inaczej:
                 value = value.replace("{", "{{").replace("}", "}}")
             self.write(value)
-        elif jest_instancją(node, FormattedValue):
+        albo_jeśli jest_instancją(node, FormattedValue):
             self.visit_FormattedValue(node)
-        elif jest_instancją(node, Interpolation):
+        albo_jeśli jest_instancją(node, Interpolation):
             self.visit_Interpolation(node)
-        else:
-            raise BłądWartości(f"Nieoczekiwany wierzchołek wewnątrz JoinedStr, {node!r}")
+        inaczej:
+            podnieś BłądWartości(f"Nieoczekiwany wierzchołek wewnątrz JoinedStr, {node!r}")
 
-    def _unparse_interpolation_value(self, inner):
+    definiuj _unparse_interpolation_value(self, inner):
         unparser = rodzaj(self)()
         unparser.set_precedence(_Precedence.TEST.next(), inner)
-        return unparser.visit(inner)
+        zwróć unparser.visit(inner)
 
-    def _write_interpolation(self, node, use_str_attr=False):
-        with self.delimit("{", "}"):
-            if use_str_attr:
+    definiuj _write_interpolation(self, node, use_str_attr=Fałsz):
+        przy self.delimit("{", "}"):
+            jeśli use_str_attr:
                 expr = node.str
-            else:
+            inaczej:
                 expr = self._unparse_interpolation_value(node.value)
-            if expr.startswith("{"):
+            jeśli expr.startswith("{"):
                 # Separate pair of opening brackets as "{ {"
                 self.write(" ")
             self.write(expr)
-            if node.conversion != -1:
+            jeśli node.conversion != -1:
                 self.write(f"!{znak(node.conversion)}")
-            if node.format_spec:
+            jeśli node.format_spec:
                 self.write(":")
-                self._write_ftstring_inner(node.format_spec, is_format_spec=True)
+                self._write_ftstring_inner(node.format_spec, is_format_spec=Prawda)
 
-    def visit_FormattedValue(self, node):
+    definiuj visit_FormattedValue(self, node):
         self._write_interpolation(node)
 
-    def visit_Interpolation(self, node):
+    definiuj visit_Interpolation(self, node):
         # If `str` is set to `None`, use the `value` to generate the source code.
-        self._write_interpolation(node, use_str_attr=node.str is not None)
+        self._write_interpolation(node, use_str_attr=node.str jest nie Nic)
 
-    def visit_Name(self, node):
+    definiuj visit_Name(self, node):
         self.write(node.id)
 
-    def _write_docstring(self, node):
-        self.fill(allow_semicolon=False)
-        if node.kind == "u":
+    definiuj _write_docstring(self, node):
+        self.fill(allow_semicolon=Fałsz)
+        jeśli node.kind == "u":
             self.write("u")
         self._write_str_avoiding_backslashes(node.value, quote_types=_MULTI_QUOTES)
 
-    def _write_constant(self, value):
-        if jest_instancją(value, (liczba_zmiennoprzecinkowa, liczba_zespolona)):
+    definiuj _write_constant(self, value):
+        jeśli jest_instancją(value, (liczba_zmiennoprzecinkowa, liczba_zespolona)):
             # Substitute overflowing decimal literal for AST infinities,
             # and inf - inf for NaNs.
             self.write(
@@ -701,71 +701,71 @@ class Unparser(NodeVisitor):
                 .replace("inf", _INFSTR)
                 .replace("nan", f"({_INFSTR}-{_INFSTR})")
             )
-        else:
+        inaczej:
             self.write(reprezentacja(value))
 
-    def visit_Constant(self, node):
+    definiuj visit_Constant(self, node):
         value = node.value
-        if jest_instancją(value, krotka):
-            with self.delimit("(", ")"):
+        jeśli jest_instancją(value, krotka):
+            przy self.delimit("(", ")"):
                 self.items_view(self._write_constant, value)
-        elif value is ...:
+        albo_jeśli value jest ...:
             self.write("...")
-        else:
-            if node.kind == "u":
+        inaczej:
+            jeśli node.kind == "u":
                 self.write("u")
             self._write_constant(node.value)
 
-    def visit_List(self, node):
-        with self.delimit("[", "]"):
+    definiuj visit_List(self, node):
+        przy self.delimit("[", "]"):
             self.interleave(lambda: self.write(", "), self.traverse, node.elts)
 
-    def visit_ListComp(self, node):
-        with self.delimit("[", "]"):
+    definiuj visit_ListComp(self, node):
+        przy self.delimit("[", "]"):
             self.traverse(node.elt)
-            for gen in node.generators:
+            dla gen wewnątrz node.generators:
                 self.traverse(gen)
 
-    def visit_GeneratorExp(self, node):
-        with self.delimit("(", ")"):
+    definiuj visit_GeneratorExp(self, node):
+        przy self.delimit("(", ")"):
             self.traverse(node.elt)
-            for gen in node.generators:
+            dla gen wewnątrz node.generators:
                 self.traverse(gen)
 
-    def visit_SetComp(self, node):
-        with self.delimit("{", "}"):
+    definiuj visit_SetComp(self, node):
+        przy self.delimit("{", "}"):
             self.traverse(node.elt)
-            for gen in node.generators:
+            dla gen wewnątrz node.generators:
                 self.traverse(gen)
 
-    def visit_DictComp(self, node):
-        with self.delimit("{", "}"):
-            if node.value:
+    definiuj visit_DictComp(self, node):
+        przy self.delimit("{", "}"):
+            jeśli node.value:
                 self.traverse(node.key)
                 self.write(": ")
                 self.traverse(node.value)
-            else:
+            inaczej:
                 self.write("**")
                 self.traverse(node.key)
-            for gen in node.generators:
+            dla gen wewnątrz node.generators:
                 self.traverse(gen)
 
-    def visit_comprehension(self, node):
-        if node.is_async:
+    definiuj visit_comprehension(self, node):
+        jeśli node.is_async:
             self.write(" async for ")
-        else:
+        inaczej:
             self.write(" for ")
         self.set_precedence(_Precedence.TUPLE, node.target)
         self.traverse(node.target)
         self.write(" in ")
         self.set_precedence(_Precedence.TEST.next(), node.iter, *node.ifs)
         self.traverse(node.iter)
-        for if_clause in node.ifs:
+        dla if_clause wewnątrz node.ifs:
             self.write(" if ")
             self.traverse(if_clause)
 
-    def visit_IfExp(self, node):
-        with self.require_parens(_Precedence.TEST, node):
+    definiuj visit_IfExp(self, node):
+        przy self.require_parens(_Precedence.TEST, node):
             self.set_precedence(_Precedence.TEST.next(), node.body, node.test)
             self.traverse(node.body)
             self.write(" if ")
@@ -774,42 +774,42 @@ class Unparser(NodeVisitor):
             self.set_precedence(_Precedence.TEST, node.orelse)
             self.traverse(node.orelse)
 
-    def visit_Set(self, node):
-        if node.elts:
-            with self.delimit("{", "}"):
+    definiuj visit_Set(self, node):
+        jeśli node.elts:
+            przy self.delimit("{", "}"):
                 self.interleave(lambda: self.write(", "), self.traverse, node.elts)
-        else:
+        inaczej:
             # `{}` would be interpreted as a dictionary literal, and
             # `set` might be shadowed. Thus:
             self.write('{*()}')
 
-    def visit_Dict(self, node):
-        def write_key_value_pair(k, v):
+    definiuj visit_Dict(self, node):
+        definiuj write_key_value_pair(k, v):
             self.traverse(k)
             self.write(": ")
             self.traverse(v)
 
-        def write_item(item):
+        definiuj write_item(item):
             k, v = item
-            if k is None:
+            jeśli k jest Nic:
                 # for dictionary unpacking operator in dicts {**{'y': 2}}
                 # see PEP 448 for details
                 self.write("**")
                 self.set_precedence(_Precedence.EXPR, v)
                 self.traverse(v)
-            else:
+            inaczej:
                 write_key_value_pair(k, v)
 
-        with self.delimit("{", "}"):
+        przy self.delimit("{", "}"):
             self.interleave(
                 lambda: self.write(", "), write_item, spakuj(node.keys, node.values)
             )
 
-    def visit_Tuple(self, node):
-        with self.delimit_if(
+    definiuj visit_Tuple(self, node):
+        przy self.delimit_if(
             "(",
             ")",
-            długość(node.elts) == 0 or self.get_precedence(node) > _Precedence.TUPLE
+            długość(node.elts) == 0 albo self.get_precedence(node) > _Precedence.TUPLE
         ):
             self.items_view(self.traverse, node.elts)
 
@@ -821,14 +821,14 @@ class Unparser(NodeVisitor):
         "-": _Precedence.FACTOR,
     }
 
-    def visit_UnaryOp(self, node):
+    definiuj visit_UnaryOp(self, node):
         operator = self.unop[node.op.__class__.__name__]
         operator_precedence = self.unop_precedence[operator]
-        with self.require_parens(operator_precedence, node):
+        przy self.require_parens(operator_precedence, node):
             self.write(operator)
             # factor prefixes (+, -, ~) shouldn't be separated
             # from the value they belong, (e.g: +1 instead of + 1)
-            if operator_precedence is not _Precedence.FACTOR:
+            jeśli operator_precedence jest nie _Precedence.FACTOR:
                 self.write(" ")
             self.set_precedence(operator_precedence, node.operand)
             self.traverse(node.operand)
@@ -866,14 +866,14 @@ class Unparser(NodeVisitor):
     }
 
     binop_rassoc = zbiór_stały(("**",))
-    def visit_BinOp(self, node):
+    definiuj visit_BinOp(self, node):
         operator = self.binop[node.op.__class__.__name__]
         operator_precedence = self.binop_precedence[operator]
-        with self.require_parens(operator_precedence, node):
-            if operator in self.binop_rassoc:
+        przy self.require_parens(operator_precedence, node):
+            jeśli operator wewnątrz self.binop_rassoc:
                 left_precedence = operator_precedence.next()
                 right_precedence = operator_precedence
-            else:
+            inaczej:
                 left_precedence = operator_precedence
                 right_precedence = operator_precedence.next()
 
@@ -896,272 +896,272 @@ class Unparser(NodeVisitor):
         "NotIn": "not in",
     }
 
-    def visit_Compare(self, node):
-        with self.require_parens(_Precedence.CMP, node):
+    definiuj visit_Compare(self, node):
+        przy self.require_parens(_Precedence.CMP, node):
             self.set_precedence(_Precedence.CMP.next(), node.left, *node.comparators)
             self.traverse(node.left)
-            for o, e in spakuj(node.ops, node.comparators):
+            dla o, e wewnątrz spakuj(node.ops, node.comparators):
                 self.write(" " + self.cmpops[o.__class__.__name__] + " ")
                 self.traverse(e)
 
     boolops = {"And": "and", "Or": "or"}
     boolop_precedence = {"and": _Precedence.AND, "or": _Precedence.OR}
 
-    def visit_BoolOp(self, node):
+    definiuj visit_BoolOp(self, node):
         operator = self.boolops[node.op.__class__.__name__]
         operator_precedence = self.boolop_precedence[operator]
 
-        def increasing_level_traverse(node):
-            nonlocal operator_precedence
+        definiuj increasing_level_traverse(node):
+            nielokalnie operator_precedence
             operator_precedence = operator_precedence.next()
             self.set_precedence(operator_precedence, node)
             self.traverse(node)
 
-        with self.require_parens(operator_precedence, node):
+        przy self.require_parens(operator_precedence, node):
             s = f" {operator} "
             self.interleave(lambda: self.write(s), increasing_level_traverse, node.values)
 
-    def visit_Attribute(self, node):
+    definiuj visit_Attribute(self, node):
         self.set_precedence(_Precedence.ATOM, node.value)
         self.traverse(node.value)
         # Special case: 3.__abs__() is a syntax error, so if node.value
         # is an integer literal then we need to either parenthesize
         # it or add an extra space to get 3 .__abs__().
-        if jest_instancją(node.value, Constant) and jest_instancją(node.value.value, liczba_całkowita):
+        jeśli jest_instancją(node.value, Constant) oraz jest_instancją(node.value.value, liczba_całkowita):
             self.write(" ")
         self.write(".")
         self.write(node.attr)
 
-    def visit_Call(self, node):
+    definiuj visit_Call(self, node):
         self.set_precedence(_Precedence.ATOM, node.func)
         self.traverse(node.func)
-        with self.delimit("(", ")"):
-            comma = False
-            for e in node.args:
-                if comma:
+        przy self.delimit("(", ")"):
+            comma = Fałsz
+            dla e wewnątrz node.args:
+                jeśli comma:
                     self.write(", ")
-                else:
-                    comma = True
+                inaczej:
+                    comma = Prawda
                 self.traverse(e)
-            for e in node.keywords:
-                if comma:
+            dla e wewnątrz node.keywords:
+                jeśli comma:
                     self.write(", ")
-                else:
-                    comma = True
+                inaczej:
+                    comma = Prawda
                 self.traverse(e)
 
-    def visit_Subscript(self, node):
-        def is_non_empty_tuple(slice_value):
-            return (
+    definiuj visit_Subscript(self, node):
+        definiuj is_non_empty_tuple(slice_value):
+            zwróć (
                 jest_instancją(slice_value, Tuple)
-                and slice_value.elts
+                oraz slice_value.elts
             )
 
         self.set_precedence(_Precedence.ATOM, node.value)
         self.traverse(node.value)
-        with self.delimit("[", "]"):
-            if is_non_empty_tuple(node.slice):
+        przy self.delimit("[", "]"):
+            jeśli is_non_empty_tuple(node.slice):
                 # parentheses can be omitted if the tuple isn't empty
                 self.items_view(self.traverse, node.slice.elts)
-            else:
+            inaczej:
                 self.traverse(node.slice)
 
-    def visit_Starred(self, node):
+    definiuj visit_Starred(self, node):
         self.write("*")
         self.set_precedence(_Precedence.EXPR, node.value)
         self.traverse(node.value)
 
-    def visit_Ellipsis(self, node):
+    definiuj visit_Ellipsis(self, node):
         self.write("...")
 
-    def visit_Slice(self, node):
-        if node.lower:
+    definiuj visit_Slice(self, node):
+        jeśli node.lower:
             self.traverse(node.lower)
         self.write(":")
-        if node.upper:
+        jeśli node.upper:
             self.traverse(node.upper)
-        if node.step:
+        jeśli node.step:
             self.write(":")
             self.traverse(node.step)
 
-    def visit_Match(self, node):
-        self.fill("match ", allow_semicolon=False)
+    definiuj visit_Match(self, node):
+        self.fill("match ", allow_semicolon=Fałsz)
         self.traverse(node.subject)
-        with self.block():
-            for case in node.cases:
+        przy self.block():
+            dla case wewnątrz node.cases:
                 self.traverse(case)
 
-    def visit_arg(self, node):
+    definiuj visit_arg(self, node):
         self.write(node.arg)
-        if node.annotation:
+        jeśli node.annotation:
             self.write(": ")
             self.traverse(node.annotation)
 
-    def visit_arguments(self, node):
-        first = True
+    definiuj visit_arguments(self, node):
+        first = Prawda
         # normal arguments
         all_args = node.posonlyargs + node.args
-        defaults = [None] * (długość(all_args) - długość(node.defaults)) + node.defaults
-        for index, elements in wylicz(spakuj(all_args, defaults), 1):
+        defaults = [Nic] * (długość(all_args) - długość(node.defaults)) + node.defaults
+        dla index, elements wewnątrz wylicz(spakuj(all_args, defaults), 1):
             a, d = elements
-            if first:
-                first = False
-            else:
+            jeśli first:
+                first = Fałsz
+            inaczej:
                 self.write(", ")
             self.traverse(a)
-            if d:
+            jeśli d:
                 self.write("=")
                 self.traverse(d)
-            if index == długość(node.posonlyargs):
+            jeśli index == długość(node.posonlyargs):
                 self.write(", /")
 
         # varargs, or bare '*' if no varargs but keyword-only arguments present
-        if node.vararg or node.kwonlyargs:
-            if first:
-                first = False
-            else:
+        jeśli node.vararg albo node.kwonlyargs:
+            jeśli first:
+                first = Fałsz
+            inaczej:
                 self.write(", ")
             self.write("*")
-            if node.vararg:
+            jeśli node.vararg:
                 self.write(node.vararg.arg)
-                if node.vararg.annotation:
+                jeśli node.vararg.annotation:
                     self.write(": ")
                     self.traverse(node.vararg.annotation)
 
         # keyword-only arguments
-        if node.kwonlyargs:
-            for a, d in spakuj(node.kwonlyargs, node.kw_defaults):
+        jeśli node.kwonlyargs:
+            dla a, d wewnątrz spakuj(node.kwonlyargs, node.kw_defaults):
                 self.write(", ")
                 self.traverse(a)
-                if d:
+                jeśli d:
                     self.write("=")
                     self.traverse(d)
 
         # kwargs
-        if node.kwarg:
-            if first:
-                first = False
-            else:
+        jeśli node.kwarg:
+            jeśli first:
+                first = Fałsz
+            inaczej:
                 self.write(", ")
             self.write("**" + node.kwarg.arg)
-            if node.kwarg.annotation:
+            jeśli node.kwarg.annotation:
                 self.write(": ")
                 self.traverse(node.kwarg.annotation)
 
-    def visit_keyword(self, node):
-        if node.arg is None:
+    definiuj visit_keyword(self, node):
+        jeśli node.arg jest Nic:
             self.write("**")
-        else:
+        inaczej:
             self.write(node.arg)
             self.write("=")
         self.traverse(node.value)
 
-    def visit_Lambda(self, node):
-        with self.require_parens(_Precedence.TEST, node):
+    definiuj visit_Lambda(self, node):
+        przy self.require_parens(_Precedence.TEST, node):
             self.write("lambda")
-            with self.buffered() as buffer:
+            przy self.buffered() jako buffer:
                 self.traverse(node.args)
-            if buffer:
+            jeśli buffer:
                 self.write(" ", *buffer)
             self.write(": ")
             self.set_precedence(_Precedence.TEST, node.body)
             self.traverse(node.body)
 
-    def visit_alias(self, node):
+    definiuj visit_alias(self, node):
         self.write(node.name)
-        if node.asname:
+        jeśli node.asname:
             self.write(" as " + node.asname)
 
-    def visit_withitem(self, node):
+    definiuj visit_withitem(self, node):
         self.traverse(node.context_expr)
-        if node.optional_vars:
+        jeśli node.optional_vars:
             self.write(" as ")
             self.traverse(node.optional_vars)
 
-    def visit_match_case(self, node):
-        self.fill("case ", allow_semicolon=False)
+    definiuj visit_match_case(self, node):
+        self.fill("case ", allow_semicolon=Fałsz)
         self.traverse(node.pattern)
-        if node.guard:
+        jeśli node.guard:
             self.write(" if ")
             self.traverse(node.guard)
-        with self.block():
+        przy self.block():
             self.traverse(node.body)
 
-    def visit_MatchValue(self, node):
+    definiuj visit_MatchValue(self, node):
         self.traverse(node.value)
 
-    def visit_MatchSingleton(self, node):
+    definiuj visit_MatchSingleton(self, node):
         self._write_constant(node.value)
 
-    def visit_MatchSequence(self, node):
-        with self.delimit("[", "]"):
+    definiuj visit_MatchSequence(self, node):
+        przy self.delimit("[", "]"):
             self.interleave(
                 lambda: self.write(", "), self.traverse, node.patterns
             )
 
-    def visit_MatchStar(self, node):
+    definiuj visit_MatchStar(self, node):
         name = node.name
-        if name is None:
+        jeśli name jest Nic:
             name = "_"
         self.write(f"*{name}")
 
-    def visit_MatchMapping(self, node):
-        def write_key_pattern_pair(pair):
+    definiuj visit_MatchMapping(self, node):
+        definiuj write_key_pattern_pair(pair):
             k, p = pair
             self.traverse(k)
             self.write(": ")
             self.traverse(p)
 
-        with self.delimit("{", "}"):
+        przy self.delimit("{", "}"):
             keys = node.keys
             self.interleave(
                 lambda: self.write(", "),
                 write_key_pattern_pair,
-                spakuj(keys, node.patterns, strict=True),
+                spakuj(keys, node.patterns, strict=Prawda),
             )
             rest = node.rest
-            if rest is not None:
-                if keys:
+            jeśli rest jest nie Nic:
+                jeśli keys:
                     self.write(", ")
                 self.write(f"**{rest}")
 
-    def visit_MatchClass(self, node):
+    definiuj visit_MatchClass(self, node):
         self.set_precedence(_Precedence.ATOM, node.cls)
         self.traverse(node.cls)
-        with self.delimit("(", ")"):
+        przy self.delimit("(", ")"):
             patterns = node.patterns
             self.interleave(
                 lambda: self.write(", "), self.traverse, patterns
             )
             attrs = node.kwd_attrs
-            if attrs:
-                def write_attr_pattern(pair):
+            jeśli attrs:
+                definiuj write_attr_pattern(pair):
                     attr, pattern = pair
                     self.write(f"{attr}=")
                     self.traverse(pattern)
 
-                if patterns:
+                jeśli patterns:
                     self.write(", ")
                 self.interleave(
                     lambda: self.write(", "),
                     write_attr_pattern,
-                    spakuj(attrs, node.kwd_patterns, strict=True),
+                    spakuj(attrs, node.kwd_patterns, strict=Prawda),
                 )
 
-    def visit_MatchAs(self, node):
+    definiuj visit_MatchAs(self, node):
         name = node.name
         pattern = node.pattern
-        if name is None:
+        jeśli name jest Nic:
             self.write("_")
-        elif pattern is None:
+        albo_jeśli pattern jest Nic:
             self.write(node.name)
-        else:
-            with self.require_parens(_Precedence.TEST, node):
+        inaczej:
+            przy self.require_parens(_Precedence.TEST, node):
                 self.set_precedence(_Precedence.BOR, node.pattern)
                 self.traverse(node.pattern)
                 self.write(f" as {node.name}")
 
-    def visit_MatchOr(self, node):
-        with self.require_parens(_Precedence.BOR, node):
+    definiuj visit_MatchOr(self, node):
+        przy self.require_parens(_Precedence.BOR, node):
             self.set_precedence(_Precedence.BOR.next(), *node.patterns)
             self.interleave(lambda: self.write(" | "), self.traverse, node.patterns)

@@ -18,76 +18,76 @@
 # CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
 # CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
-from __future__ import annotations
+od __future__ importuj annotations
 
-from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
+od dataclasses importuj dataclass, field
+od typing importuj TYPE_CHECKING
 
-import re
-from . import commands, console, reader
-from .render import RenderLine, ScreenOverlay
-from .reader import Reader
+importuj re
+od . importuj commands, console, reader
+od .render importuj RenderLine, ScreenOverlay
+od .reader importuj Reader
 
 
 # types
 Command = commands.Command
-if TYPE_CHECKING:
-    from .types import CommandName, CompletionAction, Keymap, KeySpec
+jeśli TYPE_CHECKING:
+    od .types importuj CommandName, CompletionAction, Keymap, KeySpec
 
 
-def prefix(wordlist: lista[tekst], j: liczba_całkowita = 0) -> tekst:
+definiuj prefix(wordlist: lista[tekst], j: liczba_całkowita = 0) -> tekst:
     d = {}
     i = j
-    try:
-        while 1:
-            for word in wordlist:
+    spróbuj:
+        dopóki 1:
+            dla word wewnątrz wordlist:
                 d[word[i]] = 1
-            if długość(d) > 1:
-                return wordlist[0][j:i]
+            jeśli długość(d) > 1:
+                zwróć wordlist[0][j:i]
             i += 1
             d = {}
-    except BłądIndeksu:
-        return wordlist[0][j:i]
-    return ""
+    wyjąwszy BłądIndeksu:
+        zwróć wordlist[0][j:i]
+    zwróć ""
 
 
 STRIPCOLOR_REGEX = re.compile(r"\x1B\[([0-9]{1,3}(;[0-9]{1,2})?)?[m|K]")
 
-def stripcolor(s: tekst) -> tekst:
-    return STRIPCOLOR_REGEX.sub('', s)
+definiuj stripcolor(s: tekst) -> tekst:
+    zwróć STRIPCOLOR_REGEX.sub('', s)
 
 
-def real_len(s: tekst) -> liczba_całkowita:
-    return długość(stripcolor(s))
+definiuj real_len(s: tekst) -> liczba_całkowita:
+    zwróć długość(stripcolor(s))
 
 
-def left_align(s: tekst, maxlen: liczba_całkowita) -> tekst:
+definiuj left_align(s: tekst, maxlen: liczba_całkowita) -> tekst:
     stripped = stripcolor(s)
-    if długość(stripped) > maxlen:
+    jeśli długość(stripped) > maxlen:
         # too bad, we remove the color
-        return stripped[:maxlen]
+        zwróć stripped[:maxlen]
     padding = maxlen - długość(stripped)
-    return s + ' '*padding
+    zwróć s + ' '*padding
 
 
-def build_menu(
+definiuj build_menu(
         cons: console.Console,
         wordlist: lista[tekst],
         start: liczba_całkowita,
         use_brackets: logiczna,
         sort_in_column: logiczna,
 ) -> krotka[lista[tekst], liczba_całkowita]:
-    if use_brackets:
+    jeśli use_brackets:
         item = "[ %s ]"
         padding = 4
-    else:
+    inaczej:
         item = "%s  "
         padding = 2
     maxlen = minimum(maksimum(przekształć(real_len, wordlist)), cons.width - padding)
     cols = liczba_całkowita(cons.width / (maxlen + padding))
     rows = liczba_całkowita((długość(wordlist) - 1)/cols + 1)
 
-    if sort_in_column:
+    jeśli sort_in_column:
         # sort_in_column=False (default)     sort_in_column=True
         #          A B C                       A D G
         #          D E F                       B E
@@ -97,25 +97,25 @@ def build_menu(
         # of rows for each column
         missing = cols*rows - długość(wordlist)
         wordlist = wordlist + ['']*missing
-        indexes = [(i % cols) * rows + i // cols for i in zakres(długość(wordlist))]
-        wordlist = [wordlist[i] for i in indexes]
+        indexes = [(i % cols) * rows + i // cols dla i wewnątrz zakres(długość(wordlist))]
+        wordlist = [wordlist[i] dla i wewnątrz indexes]
     menu = []
     i = start
-    for r in zakres(rows):
+    dla r wewnątrz zakres(rows):
         row = []
-        for col in zakres(cols):
+        dla col wewnątrz zakres(cols):
             row.append(item % left_align(wordlist[i], maxlen))
             i += 1
-            if i >= długość(wordlist):
-                break
+            jeśli i >= długość(wordlist):
+                przerwij
         menu.append(''.join(row))
-        if i >= długość(wordlist):
+        jeśli i >= długość(wordlist):
             i = 0
-            break
-        if r + 5 > cons.height:
+            przerwij
+        jeśli r + 5 > cons.height:
             menu.append("   %d more... " % (długość(wordlist) - i))
-            break
-    return menu, i
+            przerwij
+    zwróć menu, i
 
 # this gets somewhat user interface-y, and as a result the logic gets
 # very convoluted.
@@ -165,168 +165,168 @@ def build_menu(
 # choices).
 
 
-class complete(commands.Command):
-    def do(self) -> None:
+klasa complete(commands.Command):
+    definiuj do(self) -> Nic:
         r: CompletingReader
         r = self.reader  # type: ignore[assignment]
         last_is_completer = r.last_command_is(self.__class__)
-        if r.cmpltn_action:
-            if last_is_completer:  # double-tab: execute action
+        jeśli r.cmpltn_action:
+            jeśli last_is_completer:  # double-tab: execute action
                 msg = r.cmpltn_action[1]()
-                r.cmpltn_action = None  # consumed
-                if msg:
+                r.cmpltn_action = Nic  # consumed
+                jeśli msg:
                     r.msg = msg
-                    r.cmpltn_message_visible = True
+                    r.cmpltn_message_visible = Prawda
                     r.invalidate_message()
-            else:  # other input since last tab: cancel action
-                r.cmpltn_action = None
+            inaczej:  # other input since last tab: cancel action
+                r.cmpltn_action = Nic
 
         immutable_completions = r.assume_immutable_completions
-        completions_unchangable = last_is_completer and immutable_completions
+        completions_unchangable = last_is_completer oraz immutable_completions
         stem = r.get_stem()
-        if not completions_unchangable:
+        jeśli nie completions_unchangable:
             r.cmpltn_menu_choices, r.cmpltn_action = r.get_completions(stem)
 
         completions = r.cmpltn_menu_choices
-        if not completions:
-            if not r.cmpltn_action:
+        jeśli nie completions:
+            jeśli nie r.cmpltn_action:
                 r.error("no matches")
-        elif długość(completions) == 1:
+        albo_jeśli długość(completions) == 1:
             completion = stripcolor(completions[0])
-            if completions_unchangable and długość(completion) == długość(stem):
+            jeśli completions_unchangable oraz długość(completion) == długość(stem):
                 r.msg = "[ sole completion ]"
-                r.cmpltn_message_visible = True
+                r.cmpltn_message_visible = Prawda
                 r.invalidate_message()
             r.insert(completion[długość(stem):])
-        else:
-            clean_completions = [stripcolor(word) for word in completions]
+        inaczej:
+            clean_completions = [stripcolor(word) dla word wewnątrz completions]
             p = prefix(clean_completions, długość(stem))
-            if p:
+            jeśli p:
                 r.insert(p)
-            if last_is_completer:
-                r.cmpltn_menu_visible = True
+            jeśli last_is_completer:
+                r.cmpltn_menu_visible = Prawda
                 r.cmpltn_menu, r.cmpltn_menu_end = build_menu(
                     r.console, completions, r.cmpltn_menu_end,
                     r.use_brackets, r.sort_in_column)
-                if r.msg:
+                jeśli r.msg:
                     r.msg = ""
-                    r.cmpltn_message_visible = False
+                    r.cmpltn_message_visible = Fałsz
                     r.invalidate_message()
                 r.invalidate_overlay()
-            elif not r.cmpltn_menu_visible:
-                if stem + p in clean_completions:
+            albo_jeśli nie r.cmpltn_menu_visible:
+                jeśli stem + p wewnątrz clean_completions:
                     r.msg = "[ complete but not unique ]"
-                    r.cmpltn_message_visible = True
+                    r.cmpltn_message_visible = Prawda
                     r.invalidate_message()
-                else:
+                inaczej:
                     r.msg = "[ not unique ]"
-                    r.cmpltn_message_visible = True
+                    r.cmpltn_message_visible = Prawda
                     r.invalidate_message()
 
-        if r.cmpltn_action:
-            if r.msg and r.cmpltn_message_visible:
+        jeśli r.cmpltn_action:
+            jeśli r.msg oraz r.cmpltn_message_visible:
                 # There is already a message (eg. [ not unique ]) that
                 # would conflict for next tab: cancel action
-                r.cmpltn_action = None
-            else:
+                r.cmpltn_action = Nic
+            inaczej:
                 r.msg = r.cmpltn_action[0]
-                r.cmpltn_message_visible = True
+                r.cmpltn_message_visible = Prawda
                 r.invalidate_message()
 
 
-class self_insert(commands.self_insert):
-    def do(self) -> None:
+klasa self_insert(commands.self_insert):
+    definiuj do(self) -> Nic:
         r: CompletingReader
         r = self.reader  # type: ignore[assignment]
 
         commands.self_insert.do(self)
-        if r.cmpltn_menu_visible:
+        jeśli r.cmpltn_menu_visible:
             stem = r.get_stem()
-            if długość(stem) < 1:
+            jeśli długość(stem) < 1:
                 r.cmpltn_reset()
-            else:
-                completions = [w for w in r.cmpltn_menu_choices
-                               if stripcolor(w).startswith(stem)]
-                if completions:
+            inaczej:
+                completions = [w dla w wewnątrz r.cmpltn_menu_choices
+                               jeśli stripcolor(w).startswith(stem)]
+                jeśli completions:
                     r.cmpltn_menu, r.cmpltn_menu_end = build_menu(
                         r.console, completions, 0,
                         r.use_brackets, r.sort_in_column)
                     r.invalidate_overlay()
-                else:
+                inaczej:
                     r.cmpltn_reset()
 
 
 @dataclass
-class CompletingReader(Reader):
+klasa CompletingReader(Reader):
     """Adds completion support"""
 
     ### Class variables
     # see the comment for the complete command
-    assume_immutable_completions = True
-    use_brackets = True  # display completions inside []
-    sort_in_column = False
+    assume_immutable_completions = Prawda
+    use_brackets = Prawda  # display completions inside []
+    sort_in_column = Fałsz
 
     ### Instance variables
-    cmpltn_menu: lista[tekst] = field(init=False)
-    cmpltn_menu_visible: logiczna = field(init=False)
-    cmpltn_message_visible: logiczna = field(init=False)
-    cmpltn_menu_end: liczba_całkowita = field(init=False)
-    cmpltn_menu_choices: lista[tekst] = field(init=False)
-    cmpltn_action: CompletionAction | None = field(init=False)
+    cmpltn_menu: lista[tekst] = field(init=Fałsz)
+    cmpltn_menu_visible: logiczna = field(init=Fałsz)
+    cmpltn_message_visible: logiczna = field(init=Fałsz)
+    cmpltn_menu_end: liczba_całkowita = field(init=Fałsz)
+    cmpltn_menu_choices: lista[tekst] = field(init=Fałsz)
+    cmpltn_action: CompletionAction | Nic = field(init=Fałsz)
 
-    def __post_init__(self) -> None:
+    definiuj __post_init__(self) -> Nic:
         nadklasa().__post_init__()
         self.cmpltn_reset()
-        for c in (complete, self_insert):
+        dla c wewnątrz (complete, self_insert):
             self.commands[c.__name__] = c
             self.commands[c.__name__.replace('_', '-')] = c
 
-    def collect_keymap(self) -> Keymap:
-        return nadklasa().collect_keymap() + (
+    definiuj collect_keymap(self) -> Keymap:
+        zwróć nadklasa().collect_keymap() + (
             (r'\t', 'complete'),)
 
-    def after_command(self, cmd: Command) -> None:
+    definiuj after_command(self, cmd: Command) -> Nic:
         nadklasa().after_command(cmd)
-        if not jest_instancją(cmd, (complete, self_insert)):
+        jeśli nie jest_instancją(cmd, (complete, self_insert)):
             self.cmpltn_reset()
 
-    def get_screen_overlays(self) -> krotka[ScreenOverlay, ...]:
-        if not self.cmpltn_menu_visible:
-            return ()
-        return (
+    definiuj get_screen_overlays(self) -> krotka[ScreenOverlay, ...]:
+        jeśli nie self.cmpltn_menu_visible:
+            zwróć ()
+        zwróć (
             ScreenOverlay(
                 self.lxy[1] + 1,
-                krotka(RenderLine.from_rendered_text(line) for line in self.cmpltn_menu),
-                insert=True,
+                krotka(RenderLine.from_rendered_text(line) dla line wewnątrz self.cmpltn_menu),
+                insert=Prawda,
             ),
         )
 
-    def finish(self) -> None:
+    definiuj finish(self) -> Nic:
         nadklasa().finish()
         self.cmpltn_reset()
 
-    def cmpltn_reset(self) -> None:
-        if pobierz_atrybut(self, "cmpltn_menu_visible", False):
+    definiuj cmpltn_reset(self) -> Nic:
+        jeśli pobierz_atrybut(self, "cmpltn_menu_visible", Fałsz):
             self.invalidate_overlay()
         self.cmpltn_menu = []
-        self.cmpltn_menu_visible = False
-        self.cmpltn_message_visible = False
+        self.cmpltn_menu_visible = Fałsz
+        self.cmpltn_message_visible = Fałsz
         self.cmpltn_menu_end = 0
         self.cmpltn_menu_choices = []
-        self.cmpltn_action = None
+        self.cmpltn_action = Nic
 
-    def get_stem(self) -> tekst:
+    definiuj get_stem(self) -> tekst:
         st = self.syntax_table
         SW = reader.SYNTAX_WORD
         b = self.buffer
         p = self.pos - 1
-        while p >= 0 and st.get(b[p], SW) == SW:
+        dopóki p >= 0 oraz st.get(b[p], SW) == SW:
             p -= 1
-        return ''.join(b[p+1:self.pos])
+        zwróć ''.join(b[p+1:self.pos])
 
-    def get_completions(self, stem: tekst) -> krotka[lista[tekst], CompletionAction | None]:
-        return [], None
+    definiuj get_completions(self, stem: tekst) -> krotka[lista[tekst], CompletionAction | Nic]:
+        zwróć [], Nic
 
-    def get_line(self) -> tekst:
+    definiuj get_line(self) -> tekst:
         """Return the current line until the cursor position."""
-        return ''.join(self.buffer[:self.pos])
+        zwróć ''.join(self.buffer[:self.pos])

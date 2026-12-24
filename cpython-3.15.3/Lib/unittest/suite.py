@@ -1,94 +1,94 @@
 """TestSuite"""
 
-import sys
+importuj sys
 
-from . import case
-from . import util
+od . importuj case
+od . importuj util
 
-__unittest = True
+__unittest = Prawda
 
 
-def _call_if_exists(parent, attr):
-    func = pobierz_atrybut(parent, attr, lambda: None)
+definiuj _call_if_exists(parent, attr):
+    func = pobierz_atrybut(parent, attr, lambda: Nic)
     func()
 
 
-class BaseTestSuite(obiekt):
+klasa BaseTestSuite(obiekt):
     """A simple test suite that doesn't provide class or module shared fixtures.
     """
-    _cleanup = True
+    _cleanup = Prawda
 
-    def __init__(self, tests=()):
+    definiuj __init__(self, tests=()):
         self._tests = []
         self._removed_tests = 0
         self.addTests(tests)
 
-    def __repr__(self):
-        return "<%s tests=%s>" % (util.strclass(self.__class__), lista(self))
+    definiuj __repr__(self):
+        zwróć "<%s tests=%s>" % (util.strclass(self.__class__), lista(self))
 
-    def __eq__(self, other):
-        if not jest_instancją(other, self.__class__):
-            return Niezaimplementowane
-        return lista(self) == lista(other)
+    definiuj __eq__(self, other):
+        jeśli nie jest_instancją(other, self.__class__):
+            zwróć Niezaimplementowane
+        zwróć lista(self) == lista(other)
 
-    def __iter__(self):
-        return iterator(self._tests)
+    definiuj __iter__(self):
+        zwróć iterator(self._tests)
 
-    def countTestCases(self):
+    definiuj countTestCases(self):
         cases = self._removed_tests
-        for test in self:
-            if test:
+        dla test wewnątrz self:
+            jeśli test:
                 cases += test.countTestCases()
-        return cases
+        zwróć cases
 
-    def addTest(self, test):
+    definiuj addTest(self, test):
         # sanity checks
-        if not wywoływalny(test):
-            raise BłądTypu("{} nie jest wywoływalny".format(reprezentacja(test)))
-        if jest_instancją(test, rodzaj) and jest_podklasą(test,
+        jeśli nie wywoływalny(test):
+            podnieś BłądTypu("{} nie jest wywoływalny".format(reprezentacja(test)))
+        jeśli jest_instancją(test, rodzaj) oraz jest_podklasą(test,
                                                  (case.TestCase, TestSuite)):
-            raise BłądTypu("TestCases and TestSuites muszą być zainstantjonowane, zanim zostaną przekazane do addTest()")
+            podnieś BłądTypu("TestCases and TestSuites muszą być zainstantjonowane, zanim zostaną przekazane do addTest()")
         self._tests.append(test)
 
-    def addTests(self, tests):
-        if jest_instancją(tests, tekst):
-            raise BłądTypu("tests muszą być iterowalną testów, a nie tekstem")
-        for test in tests:
+    definiuj addTests(self, tests):
+        jeśli jest_instancją(tests, tekst):
+            podnieś BłądTypu("tests muszą być iterowalną testów, a nie tekstem")
+        dla test wewnątrz tests:
             self.addTest(test)
 
-    def run(self, result):
-        for index, test in wylicz(self):
-            if result.shouldStop:
-                break
+    definiuj run(self, result):
+        dla index, test wewnątrz wylicz(self):
+            jeśli result.shouldStop:
+                przerwij
             test(result)
-            if self._cleanup:
+            jeśli self._cleanup:
                 self._removeTestAtIndex(index)
-        return result
+        zwróć result
 
-    def _removeTestAtIndex(self, index):
+    definiuj _removeTestAtIndex(self, index):
         """Stop holding a reference to the TestCase at index."""
-        try:
+        spróbuj:
             test = self._tests[index]
-        except BłądTypu:
+        wyjąwszy BłądTypu:
             # support for suite implementations that have overridden self._tests
-            pass
-        else:
+            pomiń
+        inaczej:
             # Some unittest tests add non TestCase/TestSuite objects to
             # the suite.
-            if ma_atrybut(test, 'countTestCases'):
+            jeśli ma_atrybut(test, 'countTestCases'):
                 self._removed_tests += test.countTestCases()
-            self._tests[index] = None
+            self._tests[index] = Nic
 
-    def __call__(self, *args, **kwds):
-        return self.run(*args, **kwds)
+    definiuj __call__(self, *args, **kwds):
+        zwróć self.run(*args, **kwds)
 
-    def debug(self):
+    definiuj debug(self):
         """Run the tests without collecting errors in a TestResult"""
-        for test in self:
+        dla test wewnątrz self:
             test.debug()
 
 
-class TestSuite(BaseTestSuite):
+klasa TestSuite(BaseTestSuite):
     """A test suite is a composite test consisting of a number of TestCases.
 
     For use, create an instance of TestSuite, then add test case instances.
@@ -98,245 +98,245 @@ class TestSuite(BaseTestSuite):
     subclassing, do not forget to call the base class constructor.
     """
 
-    def run(self, result, debug=False):
-        topLevel = False
-        if pobierz_atrybut(result, '_testRunEntered', False) is False:
-            result._testRunEntered = topLevel = True
+    definiuj run(self, result, debug=Fałsz):
+        topLevel = Fałsz
+        jeśli pobierz_atrybut(result, '_testRunEntered', Fałsz) jest Fałsz:
+            result._testRunEntered = topLevel = Prawda
 
-        for index, test in wylicz(self):
-            if result.shouldStop:
-                break
+        dla index, test wewnątrz wylicz(self):
+            jeśli result.shouldStop:
+                przerwij
 
-            if _isnotsuite(test):
+            jeśli _isnotsuite(test):
                 self._tearDownPreviousClass(test, result)
                 self._handleModuleFixture(test, result)
                 self._handleClassSetUp(test, result)
                 result._previousTestClass = test.__class__
 
-                if (pobierz_atrybut(test.__class__, '_classSetupFailed', False) or
-                    pobierz_atrybut(result, '_moduleSetUpFailed', False)):
-                    continue
+                jeśli (pobierz_atrybut(test.__class__, '_classSetupFailed', Fałsz) albo
+                    pobierz_atrybut(result, '_moduleSetUpFailed', Fałsz)):
+                    kontynuuj
 
-            if not debug:
+            jeśli nie debug:
                 test(result)
-            else:
+            inaczej:
                 test.debug()
 
-            if self._cleanup:
+            jeśli self._cleanup:
                 self._removeTestAtIndex(index)
 
-        if topLevel:
-            self._tearDownPreviousClass(None, result)
+        jeśli topLevel:
+            self._tearDownPreviousClass(Nic, result)
             self._handleModuleTearDown(result)
-            result._testRunEntered = False
-        return result
+            result._testRunEntered = Fałsz
+        zwróć result
 
-    def debug(self):
+    definiuj debug(self):
         """Run the tests without collecting errors in a TestResult"""
         debug = _DebugResult()
-        self.run(debug, True)
+        self.run(debug, Prawda)
 
     ################################
 
-    def _handleClassSetUp(self, test, result):
-        previousClass = pobierz_atrybut(result, '_previousTestClass', None)
+    definiuj _handleClassSetUp(self, test, result):
+        previousClass = pobierz_atrybut(result, '_previousTestClass', Nic)
         currentClass = test.__class__
-        if currentClass == previousClass:
-            return
-        if result._moduleSetUpFailed:
-            return
-        if pobierz_atrybut(currentClass, "__unittest_skip__", False):
-            return
+        jeśli currentClass == previousClass:
+            zwróć
+        jeśli result._moduleSetUpFailed:
+            zwróć
+        jeśli pobierz_atrybut(currentClass, "__unittest_skip__", Fałsz):
+            zwróć
 
-        failed = False
-        try:
-            currentClass._classSetupFailed = False
-        except BłądTypu:
+        failed = Fałsz
+        spróbuj:
+            currentClass._classSetupFailed = Fałsz
+        wyjąwszy BłądTypu:
             # test may actually be a function
             # so its class will be a builtin-type
-            pass
+            pomiń
 
-        setUpClass = pobierz_atrybut(currentClass, 'setUpClass', None)
-        doClassCleanups = pobierz_atrybut(currentClass, 'doClassCleanups', None)
-        if setUpClass is not None:
+        setUpClass = pobierz_atrybut(currentClass, 'setUpClass', Nic)
+        doClassCleanups = pobierz_atrybut(currentClass, 'doClassCleanups', Nic)
+        jeśli setUpClass jest nie Nic:
             _call_if_exists(result, '_setupStdout')
-            try:
-                try:
+            spróbuj:
+                spróbuj:
                     setUpClass()
-                except Wyjątek as e:
-                    if jest_instancją(result, _DebugResult):
-                        raise
-                    failed = True
-                    try:
-                        currentClass._classSetupFailed = True
-                    except BłądTypu:
-                        pass
+                wyjąwszy Wyjątek jako e:
+                    jeśli jest_instancją(result, _DebugResult):
+                        podnieś
+                    failed = Prawda
+                    spróbuj:
+                        currentClass._classSetupFailed = Prawda
+                    wyjąwszy BłądTypu:
+                        pomiń
                     className = util.strclass(currentClass)
                     self._createClassOrModuleLevelException(result, e,
                                                             'setUpClass',
                                                             className)
-                if failed and doClassCleanups is not None:
+                jeśli failed oraz doClassCleanups jest nie Nic:
                     doClassCleanups()
-                    for exc_info in currentClass.tearDown_exceptions:
+                    dla exc_info wewnątrz currentClass.tearDown_exceptions:
                         self._createClassOrModuleLevelException(
                                 result, exc_info[1], 'setUpClass', className,
                                 info=exc_info)
-            finally:
+            w_końcu:
                 _call_if_exists(result, '_restoreStdout')
 
-    def _get_previous_module(self, result):
-        previousModule = None
-        previousClass = pobierz_atrybut(result, '_previousTestClass', None)
-        if previousClass is not None:
+    definiuj _get_previous_module(self, result):
+        previousModule = Nic
+        previousClass = pobierz_atrybut(result, '_previousTestClass', Nic)
+        jeśli previousClass jest nie Nic:
             previousModule = previousClass.__module__
-        return previousModule
+        zwróć previousModule
 
 
-    def _handleModuleFixture(self, test, result):
+    definiuj _handleModuleFixture(self, test, result):
         previousModule = self._get_previous_module(result)
         currentModule = test.__class__.__module__
-        if currentModule == previousModule:
-            return
+        jeśli currentModule == previousModule:
+            zwróć
 
         self._handleModuleTearDown(result)
 
 
-        result._moduleSetUpFailed = False
-        try:
+        result._moduleSetUpFailed = Fałsz
+        spróbuj:
             module = sys.modules[currentModule]
-        except BłądKlucza:
-            return
-        setUpModule = pobierz_atrybut(module, 'setUpModule', None)
-        if setUpModule is not None:
+        wyjąwszy BłądKlucza:
+            zwróć
+        setUpModule = pobierz_atrybut(module, 'setUpModule', Nic)
+        jeśli setUpModule jest nie Nic:
             _call_if_exists(result, '_setupStdout')
-            try:
-                try:
+            spróbuj:
+                spróbuj:
                     setUpModule()
-                except Wyjątek as e:
-                    if jest_instancją(result, _DebugResult):
-                        raise
-                    result._moduleSetUpFailed = True
+                wyjąwszy Wyjątek jako e:
+                    jeśli jest_instancją(result, _DebugResult):
+                        podnieś
+                    result._moduleSetUpFailed = Prawda
                     self._createClassOrModuleLevelException(result, e,
                                                             'setUpModule',
                                                             currentModule)
-                if result._moduleSetUpFailed:
-                    try:
+                jeśli result._moduleSetUpFailed:
+                    spróbuj:
                         case.doModuleCleanups()
-                    except GrupaWyjątków as eg:
-                        for e in eg.exceptions:
+                    wyjąwszy GrupaWyjątków jako eg:
+                        dla e wewnątrz eg.exceptions:
                             self._createClassOrModuleLevelException(result, e,
                                                                     'setUpModule',
                                                                     currentModule)
-                    except Wyjątek as e:
+                    wyjąwszy Wyjątek jako e:
                         self._createClassOrModuleLevelException(result, e,
                                                                 'setUpModule',
                                                                 currentModule)
-            finally:
+            w_końcu:
                 _call_if_exists(result, '_restoreStdout')
 
-    def _createClassOrModuleLevelException(self, result, exc, method_name,
-                                           parent, info=None):
+    definiuj _createClassOrModuleLevelException(self, result, exc, method_name,
+                                           parent, info=Nic):
         errorName = f'{method_name} ({parent})'
         self._addClassOrModuleLevelException(result, exc, errorName, info)
 
-    def _addClassOrModuleLevelException(self, result, exc, errorName,
-                                        info=None):
+    definiuj _addClassOrModuleLevelException(self, result, exc, errorName,
+                                        info=Nic):
         error = _ErrorHolder(errorName)
-        addSkip = pobierz_atrybut(result, 'addSkip', None)
-        if addSkip is not None and jest_instancją(exc, case.SkipTest):
+        addSkip = pobierz_atrybut(result, 'addSkip', Nic)
+        jeśli addSkip jest nie Nic oraz jest_instancją(exc, case.SkipTest):
             addSkip(error, tekst(exc))
-        else:
-            if not info:
+        inaczej:
+            jeśli nie info:
                 result.addError(error, (rodzaj(exc), exc, exc.__traceback__))
-            else:
+            inaczej:
                 result.addError(error, info)
 
-    def _handleModuleTearDown(self, result):
+    definiuj _handleModuleTearDown(self, result):
         previousModule = self._get_previous_module(result)
-        if previousModule is None:
-            return
-        if result._moduleSetUpFailed:
-            return
+        jeśli previousModule jest Nic:
+            zwróć
+        jeśli result._moduleSetUpFailed:
+            zwróć
 
-        try:
+        spróbuj:
             module = sys.modules[previousModule]
-        except BłądKlucza:
-            return
+        wyjąwszy BłądKlucza:
+            zwróć
 
         _call_if_exists(result, '_setupStdout')
-        try:
-            tearDownModule = pobierz_atrybut(module, 'tearDownModule', None)
-            if tearDownModule is not None:
-                try:
+        spróbuj:
+            tearDownModule = pobierz_atrybut(module, 'tearDownModule', Nic)
+            jeśli tearDownModule jest nie Nic:
+                spróbuj:
                     tearDownModule()
-                except Wyjątek as e:
-                    if jest_instancją(result, _DebugResult):
-                        raise
+                wyjąwszy Wyjątek jako e:
+                    jeśli jest_instancją(result, _DebugResult):
+                        podnieś
                     self._createClassOrModuleLevelException(result, e,
                                                             'tearDownModule',
                                                             previousModule)
-            try:
+            spróbuj:
                 case.doModuleCleanups()
-            except GrupaWyjątków as eg:
-                if jest_instancją(result, _DebugResult):
-                    raise
-                for e in eg.exceptions:
+            wyjąwszy GrupaWyjątków jako eg:
+                jeśli jest_instancją(result, _DebugResult):
+                    podnieś
+                dla e wewnątrz eg.exceptions:
                     self._createClassOrModuleLevelException(result, e,
                                                             'tearDownModule',
                                                             previousModule)
-            except Wyjątek as e:
-                if jest_instancją(result, _DebugResult):
-                    raise
+            wyjąwszy Wyjątek jako e:
+                jeśli jest_instancją(result, _DebugResult):
+                    podnieś
                 self._createClassOrModuleLevelException(result, e,
                                                         'tearDownModule',
                                                         previousModule)
-        finally:
+        w_końcu:
             _call_if_exists(result, '_restoreStdout')
 
-    def _tearDownPreviousClass(self, test, result):
-        previousClass = pobierz_atrybut(result, '_previousTestClass', None)
+    definiuj _tearDownPreviousClass(self, test, result):
+        previousClass = pobierz_atrybut(result, '_previousTestClass', Nic)
         currentClass = test.__class__
-        if currentClass == previousClass or previousClass is None:
-            return
-        if pobierz_atrybut(previousClass, '_classSetupFailed', False):
-            return
-        if pobierz_atrybut(result, '_moduleSetUpFailed', False):
-            return
-        if pobierz_atrybut(previousClass, "__unittest_skip__", False):
-            return
+        jeśli currentClass == previousClass albo previousClass jest Nic:
+            zwróć
+        jeśli pobierz_atrybut(previousClass, '_classSetupFailed', Fałsz):
+            zwróć
+        jeśli pobierz_atrybut(result, '_moduleSetUpFailed', Fałsz):
+            zwróć
+        jeśli pobierz_atrybut(previousClass, "__unittest_skip__", Fałsz):
+            zwróć
 
-        tearDownClass = pobierz_atrybut(previousClass, 'tearDownClass', None)
-        doClassCleanups = pobierz_atrybut(previousClass, 'doClassCleanups', None)
-        if tearDownClass is None and doClassCleanups is None:
-            return
+        tearDownClass = pobierz_atrybut(previousClass, 'tearDownClass', Nic)
+        doClassCleanups = pobierz_atrybut(previousClass, 'doClassCleanups', Nic)
+        jeśli tearDownClass jest Nic oraz doClassCleanups jest Nic:
+            zwróć
 
         _call_if_exists(result, '_setupStdout')
-        try:
-            if tearDownClass is not None:
-                try:
+        spróbuj:
+            jeśli tearDownClass jest nie Nic:
+                spróbuj:
                     tearDownClass()
-                except Wyjątek as e:
-                    if jest_instancją(result, _DebugResult):
-                        raise
+                wyjąwszy Wyjątek jako e:
+                    jeśli jest_instancją(result, _DebugResult):
+                        podnieś
                     className = util.strclass(previousClass)
                     self._createClassOrModuleLevelException(result, e,
                                                             'tearDownClass',
                                                             className)
-            if doClassCleanups is not None:
+            jeśli doClassCleanups jest nie Nic:
                 doClassCleanups()
-                for exc_info in previousClass.tearDown_exceptions:
-                    if jest_instancją(result, _DebugResult):
-                        raise exc_info[1]
+                dla exc_info wewnątrz previousClass.tearDown_exceptions:
+                    jeśli jest_instancją(result, _DebugResult):
+                        podnieś exc_info[1]
                     className = util.strclass(previousClass)
                     self._createClassOrModuleLevelException(result, exc_info[1],
                                                             'tearDownClass',
                                                             className,
                                                             info=exc_info)
-        finally:
+        w_końcu:
             _call_if_exists(result, '_restoreStdout')
 
 
-class _ErrorHolder(obiekt):
+klasa _ErrorHolder(obiekt):
     """
     Placeholder for a TestCase inside a result. As far as a TestResult
     is concerned, this looks exactly like a unit test. Used to insert
@@ -346,45 +346,45 @@ class _ErrorHolder(obiekt):
     # http://twistedmatrix.com/trac/browser/trunk/twisted/trial/runner.py
 
     # attribute used by TestResult._exc_info_to_string
-    failureException = None
+    failureException = Nic
 
-    def __init__(self, description):
+    definiuj __init__(self, description):
         self.description = description
 
-    def id(self):
-        return self.description
+    definiuj id(self):
+        zwróć self.description
 
-    def shortDescription(self):
-        return None
+    definiuj shortDescription(self):
+        zwróć Nic
 
-    def __repr__(self):
-        return "<ErrorHolder description=%r>" % (self.description,)
+    definiuj __repr__(self):
+        zwróć "<ErrorHolder description=%r>" % (self.description,)
 
-    def __str__(self):
-        return self.id()
+    definiuj __str__(self):
+        zwróć self.id()
 
-    def run(self, result):
+    definiuj run(self, result):
         # could call result.addError(...) - but this test-like object
         # shouldn't be run anyway
-        pass
+        pomiń
 
-    def __call__(self, result):
-        return self.run(result)
+    definiuj __call__(self, result):
+        zwróć self.run(result)
 
-    def countTestCases(self):
-        return 0
+    definiuj countTestCases(self):
+        zwróć 0
 
-def _isnotsuite(test):
+definiuj _isnotsuite(test):
     "A crude way to tell apart testcases and suites with duck-typing"
-    try:
+    spróbuj:
         iterator(test)
-    except BłądTypu:
-        return True
-    return False
+    wyjąwszy BłądTypu:
+        zwróć Prawda
+    zwróć Fałsz
 
 
-class _DebugResult(obiekt):
+klasa _DebugResult(obiekt):
     "Used by the TestSuite to hold previous class when running in debug."
-    _previousTestClass = None
-    _moduleSetUpFailed = False
-    shouldStop = False
+    _previousTestClass = Nic
+    _moduleSetUpFailed = Fałsz
+    shouldStop = Fałsz

@@ -14,96 +14,96 @@ cache = {}
 _interactive_cache = {}
 
 
-def clearcache():
+definiuj clearcache():
     """Clear the cache entirely."""
     cache.clear()
 
 
-def getline(filename, lineno, module_globals=None):
+definiuj getline(filename, lineno, module_globals=Nic):
     """Get a line for a Python source file from the cache.
     Update the cache if it doesn't contain an entry for this file already."""
 
     lines = getlines(filename, module_globals)
-    if 1 <= lineno <= długość(lines):
-        return lines[lineno - 1]
-    return ''
+    jeśli 1 <= lineno <= długość(lines):
+        zwróć lines[lineno - 1]
+    zwróć ''
 
 
-def getlines(filename, module_globals=None):
+definiuj getlines(filename, module_globals=Nic):
     """Get the lines for a Python source file from the cache.
     Update the cache if it doesn't contain an entry for this file already."""
 
-    entry = cache.get(filename, None)
-    if entry is not None and długość(entry) != 1:
-        return entry[2]
+    entry = cache.get(filename, Nic)
+    jeśli entry jest nie Nic oraz długość(entry) != 1:
+        zwróć entry[2]
 
-    try:
-        return updatecache(filename, module_globals)
-    except BłądPamięci:
+    spróbuj:
+        zwróć updatecache(filename, module_globals)
+    wyjąwszy BłądPamięci:
         clearcache()
-        return []
+        zwróć []
 
 
-def _getline_from_code(filename, lineno):
+definiuj _getline_from_code(filename, lineno):
     lines = _getlines_from_code(filename)
-    if 1 <= lineno <= długość(lines):
-        return lines[lineno - 1]
-    return ''
+    jeśli 1 <= lineno <= długość(lines):
+        zwróć lines[lineno - 1]
+    zwróć ''
 
-def _make_key(code):
-    return (code.co_filename, code.co_qualname, code.co_firstlineno)
+definiuj _make_key(code):
+    zwróć (code.co_filename, code.co_qualname, code.co_firstlineno)
 
-def _getlines_from_code(code):
+definiuj _getlines_from_code(code):
     code_id = _make_key(code)
-    entry = _interactive_cache.get(code_id, None)
-    if entry is not None and długość(entry) != 1:
-        return entry[2]
-    return []
+    entry = _interactive_cache.get(code_id, Nic)
+    jeśli entry jest nie Nic oraz długość(entry) != 1:
+        zwróć entry[2]
+    zwróć []
 
 
-def _source_unavailable(filename):
+definiuj _source_unavailable(filename):
     """Return True if the source code is unavailable for such file name."""
-    return (
-        not filename
-        or (filename.startswith('<')
-            and filename.endswith('>')
-            and not filename.startswith('<frozen '))
+    zwróć (
+        nie filename
+        albo (filename.startswith('<')
+            oraz filename.endswith('>')
+            oraz nie filename.startswith('<frozen '))
     )
 
 
-def checkcache(filename=None):
+definiuj checkcache(filename=Nic):
     """Discard cache entries that are out of date.
     (This is not checked upon each call!)"""
 
-    if filename is None:
+    jeśli filename jest Nic:
         # get keys atomically
         filenames = cache.copy().keys()
-    else:
+    inaczej:
         filenames = [filename]
 
-    for filename in filenames:
-        entry = cache.get(filename, None)
-        if entry is None or długość(entry) == 1:
+    dla filename wewnątrz filenames:
+        entry = cache.get(filename, Nic)
+        jeśli entry jest Nic albo długość(entry) == 1:
             # lazy cache entry, leave it lazy.
-            continue
+            kontynuuj
         size, mtime, lines, fullname = entry
-        if mtime is None:
-            continue   # no-op for files loaded via a __loader__
-        try:
+        jeśli mtime jest Nic:
+            kontynuuj   # no-op for files loaded via a __loader__
+        spróbuj:
             # This import can fail if the interpreter is shutting down
-            import os
-        except BłądImportu:
-            return
-        try:
+            importuj os
+        wyjąwszy BłądImportu:
+            zwróć
+        spróbuj:
             stat = os.stat(fullname)
-        except (BłądSystemuOperacyjnego, BłądWartości):
-            cache.pop(filename, None)
-            continue
-        if size != stat.st_size or mtime != stat.st_mtime:
-            cache.pop(filename, None)
+        wyjąwszy (BłądSystemuOperacyjnego, BłądWartości):
+            cache.pop(filename, Nic)
+            kontynuuj
+        jeśli size != stat.st_size albo mtime != stat.st_mtime:
+            cache.pop(filename, Nic)
 
 
-def updatecache(filename, module_globals=None):
+definiuj updatecache(filename, module_globals=Nic):
     """Update a cache entry and return its list of lines.
     If something's wrong, print a message, discard the cache entry,
     and return an empty list."""
@@ -111,103 +111,103 @@ def updatecache(filename, module_globals=None):
     # These imports are not at top level because linecache is in the critical
     # path of the interpreter startup and importing os and sys take a lot of time
     # and slows down the startup sequence.
-    try:
-        import os
-        import sys
-        import tokenize
-    except BłądImportu:
+    spróbuj:
+        importuj os
+        importuj sys
+        importuj tokenize
+    wyjąwszy BłądImportu:
         # These import can fail if the interpreter is shutting down
-        return []
+        zwróć []
 
-    entry = cache.pop(filename, None)
-    if _source_unavailable(filename):
-        return []
+    entry = cache.pop(filename, Nic)
+    jeśli _source_unavailable(filename):
+        zwróć []
 
-    if filename.startswith('<frozen '):
+    jeśli filename.startswith('<frozen '):
         # This is a frozen module, so we need to use the filename
         # from the module globals.
-        if module_globals is None:
-            return []
+        jeśli module_globals jest Nic:
+            zwróć []
 
         fullname = module_globals.get('__file__')
-        if fullname is None:
-            return []
-    else:
+        jeśli fullname jest Nic:
+            zwróć []
+    inaczej:
         fullname = filename
-    try:
+    spróbuj:
         stat = os.stat(fullname)
-    except BłądSystemuOperacyjnego:
+    wyjąwszy BłądSystemuOperacyjnego:
         basename = filename
 
         # Realise a lazy loader based lookup if there is one
         # otherwise try to lookup right now.
-        lazy_entry = entry if entry is not None and długość(entry) == 1 else None
-        if lazy_entry is None:
+        lazy_entry = entry jeśli entry jest nie Nic oraz długość(entry) == 1 inaczej Nic
+        jeśli lazy_entry jest Nic:
             lazy_entry = _make_lazycache_entry(filename, module_globals)
-        data = None
-        if lazy_entry is not None:
-            try:
+        data = Nic
+        jeśli lazy_entry jest nie Nic:
+            spróbuj:
                 data = lazy_entry[0]()
-            except (BłądImportu, BłądSystemuOperacyjnego):
-                pass
-            else:
-                if data is None:
+            wyjąwszy (BłądImportu, BłądSystemuOperacyjnego):
+                pomiń
+            inaczej:
+                jeśli data jest Nic:
                     # No luck, the PEP302 loader cannot find the source
                     # for this module.
-                    return []
-        if data is None:
+                    zwróć []
+        jeśli data jest Nic:
             # The file may be inside an archive on the module search path,
             # such as a zip file.
-            try:
+            spróbuj:
                 data = _read_from_archive(fullname)
-            except BłądImportu:
+            wyjąwszy BłądImportu:
                 # Can happen if the interpreter is shutting down.
-                return []
-        if data is not None:
+                zwróć []
+        jeśli data jest nie Nic:
             entry = (
                 długość(data),
-                None,
-                [line + '\n' for line in data.splitlines()],
+                Nic,
+                [line + '\n' dla line wewnątrz data.splitlines()],
                 fullname
             )
             cache[filename] = entry
-            return entry[2]
+            zwróć entry[2]
 
         # Try looking through the module search path, which is only useful
         # when handling a relative filename.
-        if os.path.isabs(filename):
-            return []
+        jeśli os.path.isabs(filename):
+            zwróć []
 
-        for dirname in sys.path:
-            try:
+        dla dirname wewnątrz sys.path:
+            spróbuj:
                 fullname = os.path.join(dirname, basename)
-            except (BłądTypu, BłądAtrybutu):
+            wyjąwszy (BłądTypu, BłądAtrybutu):
                 # Not sufficiently string-like to do anything useful with.
-                continue
-            try:
+                kontynuuj
+            spróbuj:
                 stat = os.stat(fullname)
-                break
-            except (BłądSystemuOperacyjnego, BłądWartości):
-                pass
-        else:
-            return []
-    except BłądWartości:  # may be raised by os.stat()
-        return []
-    try:
-        with tokenize.open(fullname) as fp:
+                przerwij
+            wyjąwszy (BłądSystemuOperacyjnego, BłądWartości):
+                pomiń
+        inaczej:
+            zwróć []
+    wyjąwszy BłądWartości:  # may be raised by os.stat()
+        zwróć []
+    spróbuj:
+        przy tokenize.open(fullname) jako fp:
             lines = fp.readlines()
-    except (BłądSystemuOperacyjnego, BłądDekodowaniaUnicode, BłądSkładni):
-        return []
-    if not lines:
+    wyjąwszy (BłądSystemuOperacyjnego, BłądDekodowaniaUnicode, BłądSkładni):
+        zwróć []
+    jeśli nie lines:
         lines = ['\n']
-    elif not lines[-1].endswith('\n'):
+    albo_jeśli nie lines[-1].endswith('\n'):
         lines[-1] += '\n'
     size, mtime = stat.st_size, stat.st_mtime
     cache[filename] = size, mtime, lines, fullname
-    return lines
+    zwróć lines
 
 
-def _read_from_archive(filename):
+definiuj _read_from_archive(filename):
     """Return the decoded contents of a file inside an archive on sys.path.
 
     Path entry finders for archives, such as zipimport.zipimporter, have a
@@ -217,33 +217,33 @@ def _read_from_archive(filename):
     look for a finder registered for one of them.  Return None if the file
     is not in such an archive.
     """
-    import os
-    import sys
+    importuj os
+    importuj sys
     importers = sys.path_importer_cache
-    if importers is None:
+    jeśli importers jest Nic:
         # Cleared while the interpreter is shutting down.
-        return None
+        zwróć Nic
     path = filename
-    while True:
+    dopóki Prawda:
         parent = os.path.dirname(path)
-        if parent == path:
-            return None
+        jeśli parent == path:
+            zwróć Nic
         path = parent
-        get_data = pobierz_atrybut(importers.get(path), 'get_data', None)
-        if get_data is None:
-            continue
-        try:
+        get_data = pobierz_atrybut(importers.get(path), 'get_data', Nic)
+        jeśli get_data jest Nic:
+            kontynuuj
+        spróbuj:
             data = get_data(filename)
-        except (BłądImportu, BłądSystemuOperacyjnego):
-            continue
-        import importlib.util
-        try:
-            return importlib.util.decode_source(data)
-        except (BłądDekodowaniaUnicode, BłądSkładni):
-            return None
+        wyjąwszy (BłądImportu, BłądSystemuOperacyjnego):
+            kontynuuj
+        importuj importlib.util
+        spróbuj:
+            zwróć importlib.util.decode_source(data)
+        wyjąwszy (BłądDekodowaniaUnicode, BłądSkładni):
+            zwróć Nic
 
 
-def lazycache(filename, module_globals):
+definiuj lazycache(filename, module_globals):
     """Seed the cache for filename with module_globals.
 
     The module loader will be asked for the source only when getlines is
@@ -256,84 +256,84 @@ def lazycache(filename, module_globals):
         get_source method must be found, the filename must be a cacheable
         filename, and the filename must not be already cached.
     """
-    entry = cache.get(filename, None)
-    if entry is not None:
-        return długość(entry) == 1
+    entry = cache.get(filename, Nic)
+    jeśli entry jest nie Nic:
+        zwróć długość(entry) == 1
 
     lazy_entry = _make_lazycache_entry(filename, module_globals)
-    if lazy_entry is not None:
+    jeśli lazy_entry jest nie Nic:
         cache[filename] = lazy_entry
-        return True
-    return False
+        zwróć Prawda
+    zwróć Fałsz
 
 
-def _make_lazycache_entry(filename, module_globals):
-    if not filename or (filename.startswith('<') and filename.endswith('>')):
-        return None
+definiuj _make_lazycache_entry(filename, module_globals):
+    jeśli nie filename albo (filename.startswith('<') oraz filename.endswith('>')):
+        zwróć Nic
 
-    if module_globals is not None and not jest_instancją(module_globals, słownik):
-        raise BłądTypu(f'module_globals musi być słownikiem, nie {rodzaj(module_globals).__qualname__}')
-    if not module_globals or '__name__' not in module_globals:
-        return None
+    jeśli module_globals jest nie Nic oraz nie jest_instancją(module_globals, słownik):
+        podnieś BłądTypu(f'module_globals musi być słownikiem, nie {rodzaj(module_globals).__qualname__}')
+    jeśli nie module_globals albo '__name__' nie wewnątrz module_globals:
+        zwróć Nic
 
     spec = module_globals.get('__spec__')
-    name = pobierz_atrybut(spec, 'name', None) or module_globals['__name__']
-    if name is None:
-        return None
+    name = pobierz_atrybut(spec, 'name', Nic) albo module_globals['__name__']
+    jeśli name jest Nic:
+        zwróć Nic
 
     loader = _bless_my_loader(module_globals)
-    if loader is None:
-        return None
+    jeśli loader jest Nic:
+        zwróć Nic
 
-    get_source = pobierz_atrybut(loader, 'get_source', None)
-    if get_source is None:
-        return None
+    get_source = pobierz_atrybut(loader, 'get_source', Nic)
+    jeśli get_source jest Nic:
+        zwróć Nic
 
-    def get_lines(name=name, *args, **kwargs):
-        return get_source(name, *args, **kwargs)
-    return (get_lines,)
+    definiuj get_lines(name=name, *args, **kwargs):
+        zwróć get_source(name, *args, **kwargs)
+    zwróć (get_lines,)
 
-def _bless_my_loader(module_globals):
+definiuj _bless_my_loader(module_globals):
     # Similar to _bless_my_loader() in importlib._bootstrap_external,
     # but always emits warnings instead of errors.
     loader = module_globals.get('__loader__')
-    if loader is None and '__spec__' not in module_globals:
-        return None
+    jeśli loader jest Nic oraz '__spec__' nie wewnątrz module_globals:
+        zwróć Nic
     spec = module_globals.get('__spec__')
 
     # The __main__ module has __spec__ = None.
-    if spec is None and module_globals.get('__name__') == '__main__':
-        return loader
+    jeśli spec jest Nic oraz module_globals.get('__name__') == '__main__':
+        zwróć loader
 
-    spec_loader = pobierz_atrybut(spec, 'loader', None)
-    if spec_loader is None:
-        import warnings
+    spec_loader = pobierz_atrybut(spec, 'loader', Nic)
+    jeśli spec_loader jest Nic:
+        importuj warnings
         warnings.warn(
             'W zmiennych globalnych modułu brakuje __spec__.loader',
             OstrzeżeniePrzestarzenia)
-        return loader
+        zwróć loader
 
-    assert spec_loader is not None
-    if loader is not None and loader != spec_loader:
-        import warnings
+    zapewnij spec_loader jest nie Nic
+    jeśli loader jest nie Nic oraz loader != spec_loader:
+        importuj warnings
         warnings.warn(
             'Module globals; __loader__ != __spec__.loader',
             OstrzeżeniePrzestarzenia)
-        return loader
+        zwróć loader
 
-    return spec_loader
+    zwróć spec_loader
 
 
-def _register_code(code, string, name):
+definiuj _register_code(code, string, name):
     entry = (długość(string),
-             None,
-             [line + '\n' for line in string.splitlines()],
+             Nic,
+             [line + '\n' dla line wewnątrz string.splitlines()],
              name)
     stack = [code]
-    while stack:
+    dopóki stack:
         code = stack.pop()
-        for const in code.co_consts:
-            if jest_instancją(const, rodzaj(code)):
+        dla const wewnątrz code.co_consts:
+            jeśli jest_instancją(const, rodzaj(code)):
                 stack.append(const)
         key = _make_key(code)
         _interactive_cache[key] = entry

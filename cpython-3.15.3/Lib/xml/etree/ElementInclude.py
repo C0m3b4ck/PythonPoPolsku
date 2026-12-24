@@ -48,9 +48,9 @@
 # Limited XInclude support for the ElementTree package.
 ##
 
-import copy
-from . import ElementTree
-from urllib.parse import urljoin
+importuj copy
+od . importuj ElementTree
+od urllib.parse importuj urljoin
 
 XINCLUDE = "{http://www.w3.org/2001/XInclude}"
 
@@ -64,12 +64,12 @@ DEFAULT_MAX_INCLUSION_DEPTH = 6
 ##
 # Fatal include error.
 
-class FatalIncludeError(BłądSkładni):
-    pass
+klasa FatalIncludeError(BłądSkładni):
+    pomiń
 
 
-class LimitedRecursiveIncludeError(FatalIncludeError):
-    pass
+klasa LimitedRecursiveIncludeError(FatalIncludeError):
+    pomiń
 
 
 ##
@@ -84,16 +84,16 @@ class LimitedRecursiveIncludeError(FatalIncludeError):
 #    or raise an OSError exception.
 # @throws OSError If the loader fails to load the resource.
 
-def default_loader(href, parse, encoding=None):
-    if parse == "xml":
-        with otwórz(href, 'rb') as file:
+definiuj default_loader(href, parse, encoding=Nic):
+    jeśli parse == "xml":
+        przy otwórz(href, 'rb') jako file:
             data = ElementTree.parse(file).getroot()
-    else:
-        if not encoding:
+    inaczej:
+        jeśli nie encoding:
             encoding = 'UTF-8'
-        with otwórz(href, 'r', encoding=encoding) as file:
+        przy otwórz(href, 'r', encoding=encoding) jako file:
             data = file.read()
-    return data
+    zwróć data
 
 ##
 # Expand XInclude directives.
@@ -114,73 +114,73 @@ def default_loader(href, parse, encoding=None):
 # @throws ValueError If negative {@link max_depth} is passed.
 # @returns None. Modifies tree pointed by {@link elem}
 
-def include(elem, loader=None, base_url=None,
+definiuj include(elem, loader=Nic, base_url=Nic,
             max_depth=DEFAULT_MAX_INCLUSION_DEPTH):
-    if max_depth is None:
+    jeśli max_depth jest Nic:
         max_depth = -1
-    elif max_depth < 0:
-        raise BłądWartości("oczekiwano nieujemnej głębokości lub None dla 'max_depth', otrzymano %r" % max_depth)
+    albo_jeśli max_depth < 0:
+        podnieś BłądWartości("oczekiwano nieujemnej głębokości lub None dla 'max_depth', otrzymano %r" % max_depth)
 
-    if ma_atrybut(elem, 'getroot'):
+    jeśli ma_atrybut(elem, 'getroot'):
         elem = elem.getroot()
-    if loader is None:
+    jeśli loader jest Nic:
         loader = default_loader
 
     _include(elem, loader, base_url, max_depth, zbiór())
 
 
-def _include(elem, loader, base_url, max_depth, _parent_hrefs):
+definiuj _include(elem, loader, base_url, max_depth, _parent_hrefs):
     # look for xinclude elements
     i = 0
-    while i < długość(elem):
+    dopóki i < długość(elem):
         e = elem[i]
-        if e.tag == XINCLUDE_INCLUDE:
+        jeśli e.tag == XINCLUDE_INCLUDE:
             # process xinclude directive
             href = e.get("href")
-            if base_url:
+            jeśli base_url:
                 href = urljoin(base_url, href)
             parse = e.get("parse", "xml")
-            if parse == "xml":
-                if href in _parent_hrefs:
-                    raise FatalIncludeError("rekurencyjne dołączanie %s" % href)
-                if max_depth == 0:
-                    raise LimitedRecursiveIncludeError(
+            jeśli parse == "xml":
+                jeśli href wewnątrz _parent_hrefs:
+                    podnieś FatalIncludeError("rekurencyjne dołączanie %s" % href)
+                jeśli max_depth == 0:
+                    podnieś LimitedRecursiveIncludeError(
                         "osiągnięto maksymalną głębokość xinclude podczas dołączania pliku %s" % href)
                 _parent_hrefs.add(href)
                 node = loader(href, parse)
-                if node is None:
-                    raise FatalIncludeError(
+                jeśli node jest Nic:
+                    podnieś FatalIncludeError(
                         "nie można załadować %r jako %r" % (href, parse)
                         )
                 node = copy.copy(node)  # FIXME: this makes little sense with recursive includes
                 _include(node, loader, href, max_depth - 1, _parent_hrefs)
                 _parent_hrefs.remove(href)
-                if e.tail:
-                    node.tail = (node.tail or "") + e.tail
+                jeśli e.tail:
+                    node.tail = (node.tail albo "") + e.tail
                 elem[i] = node
-            elif parse == "text":
+            albo_jeśli parse == "text":
                 text = loader(href, parse, e.get("encoding"))
-                if text is None:
-                    raise FatalIncludeError(
+                jeśli text jest Nic:
+                    podnieś FatalIncludeError(
                         "nie można załadować %r jako %r" % (href, parse)
                         )
-                if e.tail:
+                jeśli e.tail:
                     text += e.tail
-                if i:
+                jeśli i:
                     node = elem[i-1]
-                    node.tail = (node.tail or "") + text
-                else:
-                    elem.text = (elem.text or "") + text
-                del elem[i]
-                continue
-            else:
-                raise FatalIncludeError(
+                    node.tail = (node.tail albo "") + text
+                inaczej:
+                    elem.text = (elem.text albo "") + text
+                usuń elem[i]
+                kontynuuj
+            inaczej:
+                podnieś FatalIncludeError(
                     "nieznany typ parsowania w tagu xi:include (%r)" % parse
                 )
-        elif e.tag == XINCLUDE_FALLBACK:
-            raise FatalIncludeError(
+        albo_jeśli e.tag == XINCLUDE_FALLBACK:
+            podnieś FatalIncludeError(
                 "tag xi:fallback musi być elementem podrzędnym xi:include (%r)" % e.tag
                 )
-        else:
+        inaczej:
             _include(e, loader, base_url, max_depth, _parent_hrefs)
         i += 1

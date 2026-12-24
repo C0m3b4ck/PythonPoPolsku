@@ -4,57 +4,57 @@ Call Tips are floating windows which display function, class, and method
 parameter and docstring information when you type an opening parenthesis, and
 which disappear when you type a closing parenthesis.
 """
-import __main__
-import inspect
-import re
-import sys
-import textwrap
-import types
+importuj __main__
+importuj inspect
+importuj re
+importuj sys
+importuj textwrap
+importuj types
 
-from idlelib import calltip_w
-from idlelib.hyperparser import HyperParser
+od idlelib importuj calltip_w
+od idlelib.hyperparser importuj HyperParser
 
 
-class Calltip:
+klasa Calltip:
 
-    def __init__(self, editwin=None):
-        if editwin is None:  # subprocess and test
-            self.editwin = None
-        else:
+    definiuj __init__(self, editwin=Nic):
+        jeśli editwin jest Nic:  # subprocess and test
+            self.editwin = Nic
+        inaczej:
             self.editwin = editwin
             self.text = editwin.text
-            self.active_calltip = None
+            self.active_calltip = Nic
             self._calltip_window = self._make_tk_calltip_window
 
-    def close(self):
-        self._calltip_window = None
+    definiuj close(self):
+        self._calltip_window = Nic
 
-    def _make_tk_calltip_window(self):
+    definiuj _make_tk_calltip_window(self):
         # See __init__ for usage
-        return calltip_w.CalltipWindow(self.text)
+        zwróć calltip_w.CalltipWindow(self.text)
 
-    def remove_calltip_window(self, event=None):
-        if self.active_calltip:
+    definiuj remove_calltip_window(self, event=Nic):
+        jeśli self.active_calltip:
             self.active_calltip.hidetip()
-            self.active_calltip = None
+            self.active_calltip = Nic
 
-    def force_open_calltip_event(self, event):
+    definiuj force_open_calltip_event(self, event):
         "The user selected the menu entry or hotkey, open the tip."
-        self.open_calltip(True)
-        return "break"
+        self.open_calltip(Prawda)
+        zwróć "break"
 
-    def try_open_calltip_event(self, event):
+    definiuj try_open_calltip_event(self, event):
         """Happens when it would be nice to open a calltip, but not really
         necessary, for example after an opening bracket, so function calls
         won't be made.
         """
-        self.open_calltip(False)
+        self.open_calltip(Fałsz)
 
-    def refresh_calltip_event(self, event):
-        if self.active_calltip and self.active_calltip.tipwindow:
-            self.open_calltip(False)
+    definiuj refresh_calltip_event(self, event):
+        jeśli self.active_calltip oraz self.active_calltip.tipwindow:
+            self.open_calltip(Fałsz)
 
-    def open_calltip(self, evalfuncs):
+    definiuj open_calltip(self, evalfuncs):
         """Maybe close an existing calltip and maybe open a new calltip.
 
         Called from (force_open|try_open|refresh)_calltip_event functions.
@@ -63,30 +63,30 @@ class Calltip:
         sur_paren = hp.get_surrounding_brackets('(')
 
         # If not inside parentheses, no calltip.
-        if not sur_paren:
+        jeśli nie sur_paren:
             self.remove_calltip_window()
-            return
+            zwróć
 
         # If a calltip is shown for the current parentheses, do
         # nothing.
-        if self.active_calltip:
+        jeśli self.active_calltip:
             opener_line, opener_col = przekształć(liczba_całkowita, sur_paren[0].split('.'))
-            if (
+            jeśli (
                 (opener_line, opener_col) ==
                 (self.active_calltip.parenline, self.active_calltip.parencol)
             ):
-                return
+                zwróć
 
         hp.set_index(sur_paren[0])
-        try:
+        spróbuj:
             expression = hp.get_expression()
-        except BłądWartości:
-            expression = None
-        if not expression:
+        wyjąwszy BłądWartości:
+            expression = Nic
+        jeśli nie expression:
             # No expression before the opening parenthesis, e.g.
             # because it's in a string or the opener for a tuple:
             # Do nothing.
-            return
+            zwróć
 
         # At this point, the current index is after an opening
         # parenthesis, in a section of code, preceded by a valid
@@ -96,16 +96,16 @@ class Calltip:
 
         # Simple, fast heuristic: If the preceding expression includes
         # an opening parenthesis, it likely includes a function call.
-        if not evalfuncs and (expression.find('(') != -1):
-            return
+        jeśli nie evalfuncs oraz (expression.find('(') != -1):
+            zwróć
 
         argspec = self.fetch_tip(expression)
-        if not argspec:
-            return
+        jeśli nie argspec:
+            zwróć
         self.active_calltip = self._calltip_window()
         self.active_calltip.showtip(argspec, sur_paren[0], sur_paren[1])
 
-    def fetch_tip(self, expression):
+    definiuj fetch_tip(self, expression):
         """Return the argument list and docstring of a function or class.
 
         If there is a Python subprocess, get the calltip there.  Otherwise,
@@ -119,29 +119,29 @@ class Calltip:
         To find methods, fetch_tip must be fed a fully qualified name.
 
         """
-        try:
+        spróbuj:
             rpcclt = self.editwin.flist.pyshell.interp.rpcclt
-        except BłądAtrybutu:
-            rpcclt = None
-        if rpcclt:
-            return rpcclt.remotecall("exec", "get_the_calltip",
+        wyjąwszy BłądAtrybutu:
+            rpcclt = Nic
+        jeśli rpcclt:
+            zwróć rpcclt.remotecall("exec", "get_the_calltip",
                                      (expression,), {})
-        else:
-            return get_argspec(get_entity(expression))
+        inaczej:
+            zwróć get_argspec(get_entity(expression))
 
 
-def get_entity(expression):
+definiuj get_entity(expression):
     """Return the object corresponding to expression evaluated
     in a namespace spanning sys.modules and __main.dict__.
     """
-    if expression:
+    jeśli expression:
         namespace = {**sys.modules, **__main__.__dict__}
-        try:
-            return oblicz(expression, namespace)  # Only protect user code.
-        except BłądPodstawowy:
+        spróbuj:
+            zwróć oblicz(expression, namespace)  # Only protect user code.
+        wyjąwszy BłądPodstawowy:
             # An uncaught exception closes idle, and eval can raise any
             # exception, especially if user classes are involved.
-            return None
+            zwróć Nic
 
 # The following are used in get_argspec and some in tests
 _MAX_COLS = 85
@@ -151,7 +151,7 @@ _first_param = re.compile(r'(?<=\()\w*\,?\s*')
 _default_callable_argspec = "See source or doc"
 _invalid_method = "invalid method signature"
 
-def get_argspec(ob):
+definiuj get_argspec(ob):
     '''Return a string describing the signature of a callable object, or ''.
 
     For Python-coded functions and methods, the first line is introspected.
@@ -161,45 +161,45 @@ def get_argspec(ob):
     the arguments in addition to the return value.
     '''
     # Determine function object fob to inspect.
-    try:
+    spróbuj:
         ob_call = ob.__call__
-    except BłądPodstawowy:  # Buggy user object could raise anything.
-        return ''  # No popup for non-callables.
+    wyjąwszy BłądPodstawowy:  # Buggy user object could raise anything.
+        zwróć ''  # No popup for non-callables.
     # For Get_argspecTest.test_buggy_getattr_class, CallA() & CallB().
-    fob = ob_call if jest_instancją(ob_call, types.MethodType) else ob
+    fob = ob_call jeśli jest_instancją(ob_call, types.MethodType) inaczej ob
 
     # Initialize argspec and wrap it to get lines.
-    try:
+    spróbuj:
         argspec = tekst(inspect.signature(fob))
-    except Wyjątek as err:
+    wyjąwszy Wyjątek jako err:
         msg = tekst(err)
-        if msg.startswith(_invalid_method):
-            return _invalid_method
-        else:
+        jeśli msg.startswith(_invalid_method):
+            zwróć _invalid_method
+        inaczej:
             argspec = ''
 
-    if jest_instancją(fob, rodzaj) and argspec == '()':
+    jeśli jest_instancją(fob, rodzaj) oraz argspec == '()':
         # If fob has no argument, use default callable argspec.
         argspec = _default_callable_argspec
 
     lines = (textwrap.wrap(argspec, _MAX_COLS, subsequent_indent=_INDENT)
-             if długość(argspec) > _MAX_COLS else [argspec] if argspec else [])
+             jeśli długość(argspec) > _MAX_COLS inaczej [argspec] jeśli argspec inaczej [])
 
     # Augment lines from docstring, if any, and join to get argspec.
     doc = inspect.getdoc(ob)
-    if doc:
-        for line in doc.split('\n', _MAX_LINES)[:_MAX_LINES]:
+    jeśli doc:
+        dla line wewnątrz doc.split('\n', _MAX_LINES)[:_MAX_LINES]:
             line = line.strip()
-            if not line:
-                break
-            if długość(line) > _MAX_COLS:
+            jeśli nie line:
+                przerwij
+            jeśli długość(line) > _MAX_COLS:
                 line = line[: _MAX_COLS - 3] + '...'
             lines.append(line)
     argspec = '\n'.join(lines)
 
-    return argspec or _default_callable_argspec
+    zwróć argspec albo _default_callable_argspec
 
 
-if __name__ == '__main__':
-    from unittest import main
+jeśli __name__ == '__main__':
+    od unittest importuj main
     main('idlelib.idle_test.test_calltip', verbosity=2)

@@ -6,206 +6,206 @@ proactor is only implemented on Windows with IOCP.
 
 __all__ = 'BaseProactorEventLoop',
 
-import io
-import os
-import socket
-import warnings
-import signal
-import threading
-import collections
+importuj io
+importuj os
+importuj socket
+importuj warnings
+importuj signal
+importuj threading
+importuj collections
 
-from . import base_events
-from . import constants
-from . import futures
-from . import exceptions
-from . import protocols
-from . import sslproto
-from . import transports
-from . import trsock
-from .log import logger
+od . importuj base_events
+od . importuj constants
+od . importuj futures
+od . importuj exceptions
+od . importuj protocols
+od . importuj sslproto
+od . importuj transports
+od . importuj trsock
+od .log importuj logger
 
 
-def _set_socket_extra(transport, sock):
+definiuj _set_socket_extra(transport, sock):
     transport._extra['socket'] = trsock.TransportSocket(sock)
 
-    try:
+    spróbuj:
         transport._extra['sockname'] = sock.getsockname()
-    except socket.error:
-        if transport._loop.get_debug():
+    wyjąwszy socket.error:
+        jeśli transport._loop.get_debug():
             logger.warning(
-                "getsockname() failed on %r", sock, exc_info=True)
+                "getsockname() failed on %r", sock, exc_info=Prawda)
 
-    if 'peername' not in transport._extra:
-        try:
+    jeśli 'peername' nie wewnątrz transport._extra:
+        spróbuj:
             transport._extra['peername'] = sock.getpeername()
-        except socket.error:
+        wyjąwszy socket.error:
             # UDP sockets may not have a peer name
-            transport._extra['peername'] = None
+            transport._extra['peername'] = Nic
 
 
-class _ProactorBasePipeTransport(transports._FlowControlMixin,
+klasa _ProactorBasePipeTransport(transports._FlowControlMixin,
                                  transports.BaseTransport):
     """Base class for pipe and socket transports."""
 
-    def __init__(self, loop, sock, protocol, waiter=None,
-                 extra=None, server=None):
+    definiuj __init__(self, loop, sock, protocol, waiter=Nic,
+                 extra=Nic, server=Nic):
         nadklasa().__init__(extra, loop)
         self._set_extra(sock)
         self._sock = sock
         self.set_protocol(protocol)
         self._server = server
-        self._buffer = None  # None or bytearray.
-        self._read_fut = None
-        self._write_fut = None
+        self._buffer = Nic  # None or bytearray.
+        self._read_fut = Nic
+        self._write_fut = Nic
         self._pending_write = 0
         self._conn_lost = 0
-        self._closing = False  # Set when close() called.
-        self._called_connection_lost = False
-        self._eof_written = False
-        self._empty_waiter = None
-        if self._server is not None:
+        self._closing = Fałsz  # Set when close() called.
+        self._called_connection_lost = Fałsz
+        self._eof_written = Fałsz
+        self._empty_waiter = Nic
+        jeśli self._server jest nie Nic:
             self._server._attach(self)
         self._loop.call_soon(self._protocol.connection_made, self)
-        if waiter is not None:
+        jeśli waiter jest nie Nic:
             # only wake up the waiter when connection_made() has been called
             self._loop.call_soon(futures._set_result_unless_cancelled,
-                                 waiter, None)
+                                 waiter, Nic)
 
-    def __repr__(self):
+    definiuj __repr__(self):
         info = [self.__class__.__name__]
-        if self._sock is None:
+        jeśli self._sock jest Nic:
             info.append('closed')
-        elif self._closing:
+        albo_jeśli self._closing:
             info.append('closing')
-        if self._sock is not None:
+        jeśli self._sock jest nie Nic:
             info.append(f'fd={self._sock.fileno()}')
-        if self._read_fut is not None:
+        jeśli self._read_fut jest nie Nic:
             info.append(f'read={self._read_fut!r}')
-        if self._write_fut is not None:
+        jeśli self._write_fut jest nie Nic:
             info.append(f'write={self._write_fut!r}')
-        if self._buffer:
+        jeśli self._buffer:
             info.append(f'write_bufsize={długość(self._buffer)}')
-        if self._eof_written:
+        jeśli self._eof_written:
             info.append('EOF written')
-        return '<{}>'.format(' '.join(info))
+        zwróć '<{}>'.format(' '.join(info))
 
-    def _set_extra(self, sock):
+    definiuj _set_extra(self, sock):
         self._extra['pipe'] = sock
 
-    def set_protocol(self, protocol):
+    definiuj set_protocol(self, protocol):
         self._protocol = protocol
 
-    def get_protocol(self):
-        return self._protocol
+    definiuj get_protocol(self):
+        zwróć self._protocol
 
-    def is_closing(self):
-        return self._closing
+    definiuj is_closing(self):
+        zwróć self._closing
 
-    def close(self):
-        if self._closing:
-            return
-        self._closing = True
-        if not self._buffer and self._write_fut is None:
+    definiuj close(self):
+        jeśli self._closing:
+            zwróć
+        self._closing = Prawda
+        jeśli nie self._buffer oraz self._write_fut jest Nic:
             # Nothing left to flush: no more data will be sent.
             self._conn_lost += 1
-            self._loop.call_soon(self._call_connection_lost, None)
-        if self._read_fut is not None:
+            self._loop.call_soon(self._call_connection_lost, Nic)
+        jeśli self._read_fut jest nie Nic:
             self._read_fut.cancel()
-            self._read_fut = None
+            self._read_fut = Nic
 
-    def __del__(self, _warn=warnings.warn):
-        if self._sock is not None:
+    definiuj __del__(self, _warn=warnings.warn):
+        jeśli self._sock jest nie Nic:
             _warn(f"unclosed transport {self!r}", OstrzeżenieZasobów, source=self)
             self._sock.close()
 
-    def _fatal_error(self, exc, message='Fatal error on pipe transport'):
-        try:
-            if jest_instancją(exc, BłądSystemuOperacyjnego):
-                if self._loop.get_debug():
-                    logger.debug("%r: %s", self, message, exc_info=True)
-            else:
+    definiuj _fatal_error(self, exc, message='Fatal error on pipe transport'):
+        spróbuj:
+            jeśli jest_instancją(exc, BłądSystemuOperacyjnego):
+                jeśli self._loop.get_debug():
+                    logger.debug("%r: %s", self, message, exc_info=Prawda)
+            inaczej:
                 self._loop.call_exception_handler({
                     'message': message,
                     'exception': exc,
                     'transport': self,
                     'protocol': self._protocol,
                 })
-        finally:
+        w_końcu:
             self._force_close(exc)
 
-    def _force_close(self, exc):
-        if self._empty_waiter is not None and not self._empty_waiter.done():
-            if exc is None:
-                self._empty_waiter.set_result(None)
-            else:
+    definiuj _force_close(self, exc):
+        jeśli self._empty_waiter jest nie Nic oraz nie self._empty_waiter.done():
+            jeśli exc jest Nic:
+                self._empty_waiter.set_result(Nic)
+            inaczej:
                 self._empty_waiter.set_exception(exc)
-        if self._closing and self._called_connection_lost:
-            return
-        self._closing = True
+        jeśli self._closing oraz self._called_connection_lost:
+            zwróć
+        self._closing = Prawda
         self._conn_lost += 1
-        if self._write_fut:
+        jeśli self._write_fut:
             self._write_fut.cancel()
-            self._write_fut = None
-        if self._read_fut:
+            self._write_fut = Nic
+        jeśli self._read_fut:
             self._read_fut.cancel()
-            self._read_fut = None
+            self._read_fut = Nic
         self._pending_write = 0
-        self._buffer = None
+        self._buffer = Nic
         self._loop.call_soon(self._call_connection_lost, exc)
 
-    def _call_connection_lost(self, exc):
-        if self._called_connection_lost:
-            return
-        try:
+    definiuj _call_connection_lost(self, exc):
+        jeśli self._called_connection_lost:
+            zwróć
+        spróbuj:
             self._protocol.connection_lost(exc)
-        finally:
+        w_końcu:
             # XXX If there is a pending overlapped read on the other
             # end then it may fail with ERROR_NETNAME_DELETED if we
             # just close our end.  First calling shutdown() seems to
             # cure it, but maybe using DisconnectEx() would be better.
-            if ma_atrybut(self._sock, 'shutdown') and self._sock.fileno() != -1:
-                try:
+            jeśli ma_atrybut(self._sock, 'shutdown') oraz self._sock.fileno() != -1:
+                spróbuj:
                     self._sock.shutdown(socket.SHUT_RDWR)
-                except BłądPołączenia:
+                wyjąwszy BłądPołączenia:
                     # The connection is already gone.
                     # The peer has already reset the connection.
-                    pass
+                    pomiń
             self._sock.close()
-            self._sock = None
+            self._sock = Nic
             server = self._server
-            if server is not None:
+            jeśli server jest nie Nic:
                 server._detach(self)
-                self._server = None
-            self._called_connection_lost = True
+                self._server = Nic
+            self._called_connection_lost = Prawda
 
-    def get_write_buffer_size(self):
+    definiuj get_write_buffer_size(self):
         size = self._pending_write
-        if self._buffer is not None:
+        jeśli self._buffer jest nie Nic:
             size += długość(self._buffer)
-        return size
+        zwróć size
 
 
-class _ProactorReadPipeTransport(_ProactorBasePipeTransport,
+klasa _ProactorReadPipeTransport(_ProactorBasePipeTransport,
                                  transports.ReadTransport):
     """Transport for read pipes."""
 
-    def __init__(self, loop, sock, protocol, waiter=None,
-                 extra=None, server=None, buffer_size=65536):
+    definiuj __init__(self, loop, sock, protocol, waiter=Nic,
+                 extra=Nic, server=Nic, buffer_size=65536):
         self._pending_data_length = -1
-        self._paused = True
+        self._paused = Prawda
         nadklasa().__init__(loop, sock, protocol, waiter, extra, server)
 
         self._data = tablica_bajtów(buffer_size)
         self._loop.call_soon(self._loop_reading)
-        self._paused = False
+        self._paused = Fałsz
 
-    def is_reading(self):
-        return not self._paused and not self._closing
+    definiuj is_reading(self):
+        zwróć nie self._paused oraz nie self._closing
 
-    def pause_reading(self):
-        if self._closing or self._paused:
-            return
-        self._paused = True
+    definiuj pause_reading(self):
+        jeśli self._closing albo self._paused:
+            zwróć
+        self._paused = Prawda
 
         # bpo-33694: Don't cancel self._read_fut because cancelling an
         # overlapped WSASend() loss silently data with the current proactor
@@ -218,143 +218,143 @@ class _ProactorReadPipeTransport(_ProactorBasePipeTransport,
         # completion I/O event and so not read the result of the overlapped
         # WSARecv().
 
-        if self._loop.get_debug():
+        jeśli self._loop.get_debug():
             logger.debug("%r pauses reading", self)
 
-    def resume_reading(self):
-        if self._closing or not self._paused:
-            return
+    definiuj resume_reading(self):
+        jeśli self._closing albo nie self._paused:
+            zwróć
 
-        self._paused = False
-        if self._read_fut is None:
-            self._loop.call_soon(self._loop_reading, None)
+        self._paused = Fałsz
+        jeśli self._read_fut jest Nic:
+            self._loop.call_soon(self._loop_reading, Nic)
 
         length = self._pending_data_length
         self._pending_data_length = -1
-        if length > -1:
+        jeśli length > -1:
             # Call the protocol method after calling _loop_reading(),
             # since the protocol can decide to pause reading again.
             self._loop.call_soon(self._data_received, self._data[:length], length)
 
-        if self._loop.get_debug():
+        jeśli self._loop.get_debug():
             logger.debug("%r resumes reading", self)
 
-    def _eof_received(self):
-        if self._loop.get_debug():
+    definiuj _eof_received(self):
+        jeśli self._loop.get_debug():
             logger.debug("%r received EOF", self)
 
-        try:
+        spróbuj:
             keep_open = self._protocol.eof_received()
-        except (WyjścieSystemowe, PrzerwanieKlawiatury):
-            raise
-        except BłądPodstawowy as exc:
+        wyjąwszy (WyjścieSystemowe, PrzerwanieKlawiatury):
+            podnieś
+        wyjąwszy BłądPodstawowy jako exc:
             self._fatal_error(
                 exc, 'Fatal error: protocol.eof_received() call failed.')
-            return
+            zwróć
 
-        if not keep_open:
+        jeśli nie keep_open:
             self.close()
 
-    def _data_received(self, data, length):
-        if self._paused:
+    definiuj _data_received(self, data, length):
+        jeśli self._paused:
             # Don't call any protocol method while reading is paused.
             # The protocol will be called on resume_reading().
-            assert self._pending_data_length == -1
+            zapewnij self._pending_data_length == -1
             self._pending_data_length = length
-            return
+            zwróć
 
-        if length == 0:
+        jeśli length == 0:
             self._eof_received()
-            return
+            zwróć
 
-        if jest_instancją(self._protocol, protocols.BufferedProtocol):
-            try:
+        jeśli jest_instancją(self._protocol, protocols.BufferedProtocol):
+            spróbuj:
                 protocols._feed_data_to_buffered_proto(self._protocol, data)
-            except (WyjścieSystemowe, PrzerwanieKlawiatury):
-                raise
-            except BłądPodstawowy as exc:
+            wyjąwszy (WyjścieSystemowe, PrzerwanieKlawiatury):
+                podnieś
+            wyjąwszy BłądPodstawowy jako exc:
                 self._fatal_error(exc,
                                   'Fatal error: protocol.buffer_updated() '
                                   'call failed.')
-                return
-        else:
+                zwróć
+        inaczej:
             self._protocol.data_received(data)
 
-    def _loop_reading(self, fut=None):
+    definiuj _loop_reading(self, fut=Nic):
         length = -1
-        data = None
-        try:
-            if fut is not None:
-                assert self._read_fut is fut or (self._read_fut is None and
+        data = Nic
+        spróbuj:
+            jeśli fut jest nie Nic:
+                zapewnij self._read_fut jest fut albo (self._read_fut jest Nic oraz
                                                  self._closing)
-                self._read_fut = None
-                if fut.done():
+                self._read_fut = Nic
+                jeśli fut.done():
                     # deliver data later in "finally" clause
                     length = fut.result()
-                    if length == 0:
+                    jeśli length == 0:
                         # we got end-of-file so no need to reschedule a new read
-                        return
+                        zwróć
 
                     # It's a new slice so make it immutable so protocols upstream don't have problems
                     data = bajty(widok_pamięci(self._data)[:length])
-                else:
+                inaczej:
                     # the future will be replaced by next proactor.recv call
                     fut.cancel()
 
-            if self._closing:
+            jeśli self._closing:
                 # since close() has been called we ignore any read data
-                return
+                zwróć
 
             # bpo-33694: buffer_updated() has currently no fast path because of
             # a data loss issue caused by overlapped WSASend() cancellation.
 
-            if not self._paused:
+            jeśli nie self._paused:
                 # reschedule a new read
                 self._read_fut = self._loop._proactor.recv_into(self._sock, self._data)
-        except BłądPrzerwanegoPołączenia as exc:
-            if not self._closing:
+        wyjąwszy BłądPrzerwanegoPołączenia jako exc:
+            jeśli nie self._closing:
                 self._fatal_error(exc, 'Fatal read error on pipe transport')
-            elif self._loop.get_debug():
+            albo_jeśli self._loop.get_debug():
                 logger.debug("Read error on pipe transport while closing",
-                             exc_info=True)
-        except BłądZerwanegoPołączenia as exc:
+                             exc_info=Prawda)
+        wyjąwszy BłądZerwanegoPołączenia jako exc:
             self._force_close(exc)
-        except BłądSystemuOperacyjnego as exc:
+        wyjąwszy BłądSystemuOperacyjnego jako exc:
             self._fatal_error(exc, 'Fatal read error on pipe transport')
-        except exceptions.CancelledError:
-            if not self._closing:
-                raise
-        else:
-            if not self._paused:
+        wyjąwszy exceptions.CancelledError:
+            jeśli nie self._closing:
+                podnieś
+        inaczej:
+            jeśli nie self._paused:
                 self._read_fut.add_done_callback(self._loop_reading)
-        finally:
-            if length > -1:
+        w_końcu:
+            jeśli length > -1:
                 self._data_received(data, length)
 
 
-class _ProactorBaseWritePipeTransport(_ProactorBasePipeTransport,
+klasa _ProactorBaseWritePipeTransport(_ProactorBasePipeTransport,
                                       transports.WriteTransport):
     """Transport for write pipes."""
 
-    _start_tls_compatible = True
+    _start_tls_compatible = Prawda
 
-    def write(self, data):
-        if not jest_instancją(data, (bajty, tablica_bajtów, widok_pamięci)):
-            raise BłądTypu(
+    definiuj write(self, data):
+        jeśli nie jest_instancją(data, (bajty, tablica_bajtów, widok_pamięci)):
+            podnieś BłądTypu(
                 f"argument data musi być obiektem przypominającym bajty, nie {rodzaj(data).__name__}")
-        if self._eof_written:
-            raise BłądWykonania('write_eof() już wywołane')
-        if self._empty_waiter is not None:
-            raise BłądWykonania('nie można pisać; sendfile jest w toku')
+        jeśli self._eof_written:
+            podnieś BłądWykonania('write_eof() już wywołane')
+        jeśli self._empty_waiter jest nie Nic:
+            podnieś BłądWykonania('nie można pisać; sendfile jest w toku')
 
-        if not data:
-            return
+        jeśli nie data:
+            zwróć
 
-        if self._conn_lost:
-            if self._conn_lost >= constants.LOG_THRESHOLD_FOR_CONNLOST_WRITES:
+        jeśli self._conn_lost:
+            jeśli self._conn_lost >= constants.LOG_THRESHOLD_FOR_CONNLOST_WRITES:
                 logger.warning('socket.send() raised exception.')
             self._conn_lost += 1
-            return
+            zwróć
 
         # Observable states:
         # 1. IDLE: _write_fut and _buffer both None
@@ -362,38 +362,38 @@ class _ProactorBaseWritePipeTransport(_ProactorBasePipeTransport,
         # 3. BACKED UP: _write_fut set; _buffer a bytearray
         # We always copy the data, so the caller can't modify it
         # while we're still waiting for the I/O to happen.
-        if self._write_fut is None:  # IDLE -> WRITING
-            assert self._buffer is None
+        jeśli self._write_fut jest Nic:  # IDLE -> WRITING
+            zapewnij self._buffer jest Nic
             # Pass a copy, except if it's already immutable.
             self._loop_writing(data=bajty(data))
-        elif not self._buffer:  # WRITING -> BACKED UP
+        albo_jeśli nie self._buffer:  # WRITING -> BACKED UP
             # Make a mutable copy which we can extend.
             self._buffer = tablica_bajtów(data)
             self._maybe_pause_protocol()
-        else:  # BACKED UP
+        inaczej:  # BACKED UP
             # Append to buffer (also copies).
             self._buffer.extend(data)
             self._maybe_pause_protocol()
 
-    def _loop_writing(self, f=None, data=None):
-        try:
-            if f is not None and self._write_fut is None and self._closing:
+    definiuj _loop_writing(self, f=Nic, data=Nic):
+        spróbuj:
+            jeśli f jest nie Nic oraz self._write_fut jest Nic oraz self._closing:
                 # XXX most likely self._force_close() has been called, and
                 # it has set self._write_fut to None.
-                return
-            assert f is self._write_fut
-            self._write_fut = None
+                zwróć
+            zapewnij f jest self._write_fut
+            self._write_fut = Nic
             self._pending_write = 0
-            if f:
+            jeśli f:
                 f.result()
-            if data is None:
+            jeśli data jest Nic:
                 data = self._buffer
-                self._buffer = None
-            if not data:
-                if self._closing:
+                self._buffer = Nic
+            jeśli nie data:
+                jeśli self._closing:
                     self._conn_lost += 1
-                    self._loop.call_soon(self._call_connection_lost, None)
-                if self._eof_written:
+                    self._loop.call_soon(self._call_connection_lost, Nic)
+                jeśli self._eof_written:
                     self._sock.shutdown(socket.SHUT_WR)
                 # Now that we've reduced the buffer size, tell the
                 # protocol to resume writing if it was paused.  Note that
@@ -401,72 +401,72 @@ class _ProactorBaseWritePipeTransport(_ProactorBasePipeTransport,
                 # and it may add more data to the buffer (even causing the
                 # protocol to be paused again).
                 self._maybe_resume_protocol()
-            else:
+            inaczej:
                 self._write_fut = self._loop._proactor.send(self._sock, data)
-                if not self._write_fut.done():
-                    assert self._pending_write == 0
+                jeśli nie self._write_fut.done():
+                    zapewnij self._pending_write == 0
                     self._pending_write = długość(data)
                     self._write_fut.add_done_callback(self._loop_writing)
                     self._maybe_pause_protocol()
-                else:
+                inaczej:
                     self._write_fut.add_done_callback(self._loop_writing)
-            if self._empty_waiter is not None and self._write_fut is None:
-                self._empty_waiter.set_result(None)
-        except BłądZerwanegoPołączenia as exc:
+            jeśli self._empty_waiter jest nie Nic oraz self._write_fut jest Nic:
+                self._empty_waiter.set_result(Nic)
+        wyjąwszy BłądZerwanegoPołączenia jako exc:
             self._force_close(exc)
-        except BłądSystemuOperacyjnego as exc:
+        wyjąwszy BłądSystemuOperacyjnego jako exc:
             self._fatal_error(exc, 'Fatal write error on pipe transport')
 
-    def can_write_eof(self):
-        return True
+    definiuj can_write_eof(self):
+        zwróć Prawda
 
-    def write_eof(self):
+    definiuj write_eof(self):
         self.close()
 
-    def abort(self):
-        self._force_close(None)
+    definiuj abort(self):
+        self._force_close(Nic)
 
-    def _make_empty_waiter(self):
-        if self._empty_waiter is not None:
-            raise BłądWykonania("pusty waiter jest już ustawiony")
+    definiuj _make_empty_waiter(self):
+        jeśli self._empty_waiter jest nie Nic:
+            podnieś BłądWykonania("pusty waiter jest już ustawiony")
         self._empty_waiter = self._loop.create_future()
-        if self._write_fut is None:
-            self._empty_waiter.set_result(None)
-        return self._empty_waiter
+        jeśli self._write_fut jest Nic:
+            self._empty_waiter.set_result(Nic)
+        zwróć self._empty_waiter
 
-    def _reset_empty_waiter(self):
-        self._empty_waiter = None
+    definiuj _reset_empty_waiter(self):
+        self._empty_waiter = Nic
 
 
-class _ProactorWritePipeTransport(_ProactorBaseWritePipeTransport):
-    def __init__(self, *args, **kw):
+klasa _ProactorWritePipeTransport(_ProactorBaseWritePipeTransport):
+    definiuj __init__(self, *args, **kw):
         nadklasa().__init__(*args, **kw)
         self._read_fut = self._loop._proactor.recv(self._sock, 16)
         self._read_fut.add_done_callback(self._pipe_closed)
 
-    def _pipe_closed(self, fut):
-        if fut.cancelled():
+    definiuj _pipe_closed(self, fut):
+        jeśli fut.cancelled():
             # the transport has been closed
-            return
-        assert fut.result() == b''
-        if self._closing:
-            assert self._read_fut is None
-            return
-        assert fut is self._read_fut, (fut, self._read_fut)
-        self._read_fut = None
-        if self._write_fut is not None:
+            zwróć
+        zapewnij fut.result() == b''
+        jeśli self._closing:
+            zapewnij self._read_fut jest Nic
+            zwróć
+        zapewnij fut jest self._read_fut, (fut, self._read_fut)
+        self._read_fut = Nic
+        jeśli self._write_fut jest nie Nic:
             self._force_close(BłądPrzerwanegoPotoku())
-        else:
+        inaczej:
             self.close()
 
 
-class _ProactorDatagramTransport(_ProactorBasePipeTransport,
+klasa _ProactorDatagramTransport(_ProactorBasePipeTransport,
                                  transports.DatagramTransport):
     max_size = 256 * 1024
     _header_size = 8
 
-    def __init__(self, loop, sock, protocol, address=None,
-                 waiter=None, extra=None):
+    definiuj __init__(self, loop, sock, protocol, address=Nic,
+                 waiter=Nic, extra=Nic):
         self._address = address
         self._buffer_size = 0
         # We don't need to call _protocol.connection_made() since our base
@@ -477,212 +477,212 @@ class _ProactorDatagramTransport(_ProactorBasePipeTransport,
         self._buffer = collections.deque()
         self._loop.call_soon(self._loop_reading)
 
-    def _set_extra(self, sock):
+    definiuj _set_extra(self, sock):
         _set_socket_extra(self, sock)
 
-    def get_write_buffer_size(self):
-        return self._buffer_size
+    definiuj get_write_buffer_size(self):
+        zwróć self._buffer_size
 
-    def abort(self):
-        self._force_close(None)
+    definiuj abort(self):
+        self._force_close(Nic)
 
-    def _force_close(self, exc):
+    definiuj _force_close(self, exc):
         # The base class drops the buffer; the size is tracked separately.
         self._buffer_size = 0
         nadklasa()._force_close(exc)
 
-    def sendto(self, data, addr=None):
-        if not jest_instancją(data, (bajty, tablica_bajtów, widok_pamięci)):
-            raise BłądTypu(f'argument data musi być obiektem przypominającym bajty, nie {rodzaj(data).__name__!r}')
+    definiuj sendto(self, data, addr=Nic):
+        jeśli nie jest_instancją(data, (bajty, tablica_bajtów, widok_pamięci)):
+            podnieś BłądTypu(f'argument data musi być obiektem przypominającym bajty, nie {rodzaj(data).__name__!r}')
 
-        if self._address is not None and addr not in (None, self._address):
-            raise BłądWartości(
+        jeśli self._address jest nie Nic oraz addr nie wewnątrz (Nic, self._address):
+            podnieś BłądWartości(
                 f'Nieprawidłowy adres: musi być None albo {self._address}')
 
-        if self._conn_lost and self._address:
-            if self._conn_lost >= constants.LOG_THRESHOLD_FOR_CONNLOST_WRITES:
+        jeśli self._conn_lost oraz self._address:
+            jeśli self._conn_lost >= constants.LOG_THRESHOLD_FOR_CONNLOST_WRITES:
                 logger.warning('socket.sendto() raised exception.')
             self._conn_lost += 1
-            return
+            zwróć
 
         # Ensure that what we buffer is immutable.
         self._buffer.append((bajty(data), addr))
         self._buffer_size += długość(data) + self._header_size
 
-        if self._write_fut is None:
+        jeśli self._write_fut jest Nic:
             # No current write operations are active, kick one off
             self._loop_writing()
         # else: A write operation is already kicked off
 
         self._maybe_pause_protocol()
 
-    def _loop_writing(self, fut=None):
-        try:
-            if self._conn_lost:
+    definiuj _loop_writing(self, fut=Nic):
+        spróbuj:
+            jeśli self._conn_lost:
                 # No more data will be sent: either everything buffered has
                 # already been flushed, or _force_close() dropped it.
-                return
+                zwróć
 
-            assert fut is self._write_fut
-            self._write_fut = None
-            if fut:
+            zapewnij fut jest self._write_fut
+            self._write_fut = Nic
+            jeśli fut:
                 # We are in a _loop_writing() done callback, get the result
                 fut.result()
 
-            if not self._buffer:
+            jeśli nie self._buffer:
                 # Everything buffered has been sent
-                if self._closing:
+                jeśli self._closing:
                     self._conn_lost += 1
-                    self._loop.call_soon(self._call_connection_lost, None)
-                return
+                    self._loop.call_soon(self._call_connection_lost, Nic)
+                zwróć
 
             data, addr = self._buffer.popleft()
             self._buffer_size -= długość(data) + self._header_size
-            if self._address is not None:
+            jeśli self._address jest nie Nic:
                 self._write_fut = self._loop._proactor.send(self._sock,
                                                             data)
-            else:
+            inaczej:
                 self._write_fut = self._loop._proactor.sendto(self._sock,
                                                               data,
                                                               addr=addr)
-        except BłądSystemuOperacyjnego as exc:
+        wyjąwszy BłądSystemuOperacyjnego jako exc:
             self._protocol.error_received(exc)
             # error_received() is arbitrary protocol code: it may have sent
             # (scheduling a write of its own, directly or via call_soon()),
             # closed, or aborted the transport.
-            if self._buffer or self._closing:
+            jeśli self._buffer albo self._closing:
                 # Either data is still queued, or a close() is waiting on
                 # the write loop to drain it and call connection_lost().
                 # This write failed, so there is no completion callback
                 # pending to re-enter the loop -- schedule one (gh-156698).
-                def write_next():
+                definiuj write_next():
                     # error_received() may have scheduled a write of its own,
                     # directly or with call_soon(); its completion callback
                     # will drain the rest of the buffer.
-                    if self._write_fut is None:
+                    jeśli self._write_fut jest Nic:
                         self._loop_writing()
 
                 self._loop.call_soon(write_next)
-            else:
+            inaczej:
                 # Nothing left to write, so a paused protocol has to be
                 # resumed here: the next entry into _loop_writing() returns
                 # early on an empty buffer without doing it.
                 self._maybe_resume_protocol()
-        except Wyjątek as exc:
+        wyjąwszy Wyjątek jako exc:
             self._fatal_error(exc, 'Fatal write error on datagram transport')
-        else:
+        inaczej:
             self._write_fut.add_done_callback(self._loop_writing)
             self._maybe_resume_protocol()
 
-    def _loop_reading(self, fut=None):
-        data = None
-        try:
-            if self._closing:
-                return
+    definiuj _loop_reading(self, fut=Nic):
+        data = Nic
+        spróbuj:
+            jeśli self._closing:
+                zwróć
 
-            assert self._read_fut is fut
+            zapewnij self._read_fut jest fut
 
-            self._read_fut = None
-            if fut is not None:
+            self._read_fut = Nic
+            jeśli fut jest nie Nic:
                 res = fut.result()
 
-                if self._address is not None:
+                jeśli self._address jest nie Nic:
                     data, addr = res, self._address
-                else:
+                inaczej:
                     data, addr = res
 
-            if self._address is not None:
+            jeśli self._address jest nie Nic:
                 self._read_fut = self._loop._proactor.recv(self._sock,
                                                            self.max_size)
-            else:
+            inaczej:
                 self._read_fut = self._loop._proactor.recvfrom(self._sock,
                                                                self.max_size)
-        except BłądZerwanegoPołączenia as exc:
+        wyjąwszy BłądZerwanegoPołączenia jako exc:
             # WSARecvFrom() reports a stale ICMP port unreachable
             # notification as a synchronous ConnectionResetError when the
             # same socket was used to send to an address that is not
             # listening.  This is transient, so reschedule the read loop
             # instead of leaving it dead.
             self._protocol.error_received(exc)
-            if not self._closing:
+            jeśli nie self._closing:
                 self._loop.call_soon(self._loop_reading)
-        except BłądSystemuOperacyjnego as exc:
+        wyjąwszy BłądSystemuOperacyjnego jako exc:
             self._protocol.error_received(exc)
-        except exceptions.CancelledError:
-            if not self._closing:
-                raise
-        else:
-            if self._read_fut is not None:
+        wyjąwszy exceptions.CancelledError:
+            jeśli nie self._closing:
+                podnieś
+        inaczej:
+            jeśli self._read_fut jest nie Nic:
                 self._read_fut.add_done_callback(self._loop_reading)
-        finally:
-            if data:
+        w_końcu:
+            jeśli data:
                 self._protocol.datagram_received(data, addr)
 
 
-class _ProactorDuplexPipeTransport(_ProactorReadPipeTransport,
+klasa _ProactorDuplexPipeTransport(_ProactorReadPipeTransport,
                                    _ProactorBaseWritePipeTransport,
                                    transports.Transport):
     """Transport for duplex pipes."""
 
-    def can_write_eof(self):
-        return False
+    definiuj can_write_eof(self):
+        zwróć Fałsz
 
-    def write_eof(self):
-        raise BłądNiezaimplementowania
+    definiuj write_eof(self):
+        podnieś BłądNiezaimplementowania
 
 
-class _ProactorSocketTransport(_ProactorReadPipeTransport,
+klasa _ProactorSocketTransport(_ProactorReadPipeTransport,
                                _ProactorBaseWritePipeTransport,
                                transports.Transport):
     """Transport for connected sockets."""
 
     _sendfile_compatible = constants._SendfileMode.TRY_NATIVE
 
-    def __init__(self, loop, sock, protocol, waiter=None,
-                 extra=None, server=None):
+    definiuj __init__(self, loop, sock, protocol, waiter=Nic,
+                 extra=Nic, server=Nic):
         nadklasa().__init__(loop, sock, protocol, waiter, extra, server)
         base_events._set_nodelay(sock)
 
-    def _set_extra(self, sock):
+    definiuj _set_extra(self, sock):
         _set_socket_extra(self, sock)
 
-    def can_write_eof(self):
-        return True
+    definiuj can_write_eof(self):
+        zwróć Prawda
 
-    def write_eof(self):
-        if self._closing or self._eof_written:
-            return
-        self._eof_written = True
-        if self._write_fut is None:
+    definiuj write_eof(self):
+        jeśli self._closing albo self._eof_written:
+            zwróć
+        self._eof_written = Prawda
+        jeśli self._write_fut jest Nic:
             self._sock.shutdown(socket.SHUT_WR)
 
 
-class BaseProactorEventLoop(base_events.BaseEventLoop):
+klasa BaseProactorEventLoop(base_events.BaseEventLoop):
 
-    def __init__(self, proactor):
+    definiuj __init__(self, proactor):
         nadklasa().__init__()
         logger.debug('Using proactor: %s', proactor.__class__.__name__)
         self._proactor = proactor
         self._selector = proactor   # convenient alias
-        self._self_reading_future = None
+        self._self_reading_future = Nic
         self._accept_futures = {}   # socket file descriptor => Future
         proactor.set_loop(self)
         self._make_self_pipe()
-        if threading.current_thread() is threading.main_thread():
+        jeśli threading.current_thread() jest threading.main_thread():
             # wakeup fd can only be installed to a file descriptor from the main thread
             signal.set_wakeup_fd(self._csock.fileno())
 
-    def _make_socket_transport(self, sock, protocol, waiter=None,
-                               extra=None, server=None, context=None):
-        return _ProactorSocketTransport(self, sock, protocol, waiter,
+    definiuj _make_socket_transport(self, sock, protocol, waiter=Nic,
+                               extra=Nic, server=Nic, context=Nic):
+        zwróć _ProactorSocketTransport(self, sock, protocol, waiter,
                                         extra, server)
 
-    def _make_ssl_transport(
-            self, rawsock, protocol, sslcontext, waiter=None,
-            *, server_side=False, server_hostname=None,
-            extra=None, server=None,
-            ssl_handshake_timeout=None,
-            ssl_shutdown_timeout=None, context=None):
+    definiuj _make_ssl_transport(
+            self, rawsock, protocol, sslcontext, waiter=Nic,
+            *, server_side=Fałsz, server_hostname=Nic,
+            extra=Nic, server=Nic,
+            ssl_handshake_timeout=Nic,
+            ssl_shutdown_timeout=Nic, context=Nic):
         ssl_protocol = sslproto.SSLProtocol(
                 self, protocol, sslcontext, waiter,
                 server_side, server_hostname,
@@ -690,35 +690,35 @@ class BaseProactorEventLoop(base_events.BaseEventLoop):
                 ssl_shutdown_timeout=ssl_shutdown_timeout)
         _ProactorSocketTransport(self, rawsock, ssl_protocol,
                                  extra=extra, server=server)
-        return ssl_protocol._app_transport
+        zwróć ssl_protocol._app_transport
 
-    def _make_datagram_transport(self, sock, protocol,
-                                 address=None, waiter=None, extra=None):
-        return _ProactorDatagramTransport(self, sock, protocol, address,
+    definiuj _make_datagram_transport(self, sock, protocol,
+                                 address=Nic, waiter=Nic, extra=Nic):
+        zwróć _ProactorDatagramTransport(self, sock, protocol, address,
                                           waiter, extra)
 
-    def _make_duplex_pipe_transport(self, sock, protocol, waiter=None,
-                                    extra=None):
-        return _ProactorDuplexPipeTransport(self,
+    definiuj _make_duplex_pipe_transport(self, sock, protocol, waiter=Nic,
+                                    extra=Nic):
+        zwróć _ProactorDuplexPipeTransport(self,
                                             sock, protocol, waiter, extra)
 
-    def _make_read_pipe_transport(self, sock, protocol, waiter=None,
-                                  extra=None):
-        return _ProactorReadPipeTransport(self, sock, protocol, waiter, extra)
+    definiuj _make_read_pipe_transport(self, sock, protocol, waiter=Nic,
+                                  extra=Nic):
+        zwróć _ProactorReadPipeTransport(self, sock, protocol, waiter, extra)
 
-    def _make_write_pipe_transport(self, sock, protocol, waiter=None,
-                                   extra=None):
+    definiuj _make_write_pipe_transport(self, sock, protocol, waiter=Nic,
+                                   extra=Nic):
         # We want connection_lost() to be called when other end closes
-        return _ProactorWritePipeTransport(self,
+        zwróć _ProactorWritePipeTransport(self,
                                            sock, protocol, waiter, extra)
 
-    def close(self):
-        if self.is_running():
-            raise BłądWykonania("nie można zamknąć działającej pętli zdarzeń")
-        if self.is_closed():
-            return
+    definiuj close(self):
+        jeśli self.is_running():
+            podnieś BłądWykonania("nie można zamknąć działającej pętli zdarzeń")
+        jeśli self.is_closed():
+            zwróć
 
-        if threading.current_thread() is threading.main_thread():
+        jeśli threading.current_thread() jest threading.main_thread():
             signal.set_wakeup_fd(-1)
         # Call these methods before closing the event loop (before calling
         # BaseEventLoop.close), because they can schedule callbacks with
@@ -726,213 +726,213 @@ class BaseProactorEventLoop(base_events.BaseEventLoop):
         self._stop_accept_futures()
         self._close_self_pipe()
         self._proactor.close()
-        self._proactor = None
-        self._selector = None
+        self._proactor = Nic
+        self._selector = Nic
 
         # Close the event loop
         nadklasa().close()
 
-    async def sock_recv(self, sock, n):
-        return await self._proactor.recv(sock, n)
+    asynchronicznie definiuj sock_recv(self, sock, n):
+        zwróć czekaj self._proactor.recv(sock, n)
 
-    async def sock_recv_into(self, sock, buf):
-        return await self._proactor.recv_into(sock, buf)
+    asynchronicznie definiuj sock_recv_into(self, sock, buf):
+        zwróć czekaj self._proactor.recv_into(sock, buf)
 
-    async def sock_recvfrom(self, sock, bufsize):
-        return await self._proactor.recvfrom(sock, bufsize)
+    asynchronicznie definiuj sock_recvfrom(self, sock, bufsize):
+        zwróć czekaj self._proactor.recvfrom(sock, bufsize)
 
-    async def sock_recvfrom_into(self, sock, buf, nbytes=0):
-        if not nbytes:
+    asynchronicznie definiuj sock_recvfrom_into(self, sock, buf, nbytes=0):
+        jeśli nie nbytes:
             nbytes = długość(buf)
 
-        return await self._proactor.recvfrom_into(sock, buf, nbytes)
+        zwróć czekaj self._proactor.recvfrom_into(sock, buf, nbytes)
 
-    async def sock_sendall(self, sock, data):
-        return await self._proactor.send(sock, data)
+    asynchronicznie definiuj sock_sendall(self, sock, data):
+        zwróć czekaj self._proactor.send(sock, data)
 
-    async def sock_sendto(self, sock, data, address):
-        return await self._proactor.sendto(sock, data, 0, address)
+    asynchronicznie definiuj sock_sendto(self, sock, data, address):
+        zwróć czekaj self._proactor.sendto(sock, data, 0, address)
 
-    async def sock_connect(self, sock, address):
-        if self._debug and sock.gettimeout() != 0:
-            raise BłądWartości("gniazdo musi być nieblokujące")
-        return await self._proactor.connect(sock, address)
+    asynchronicznie definiuj sock_connect(self, sock, address):
+        jeśli self._debug oraz sock.gettimeout() != 0:
+            podnieś BłądWartości("gniazdo musi być nieblokujące")
+        zwróć czekaj self._proactor.connect(sock, address)
 
-    async def sock_accept(self, sock):
-        return await self._proactor.accept(sock)
+    asynchronicznie definiuj sock_accept(self, sock):
+        zwróć czekaj self._proactor.accept(sock)
 
-    async def _sock_sendfile_native(self, sock, file, offset, count):
-        try:
+    asynchronicznie definiuj _sock_sendfile_native(self, sock, file, offset, count):
+        spróbuj:
             fileno = file.fileno()
-        except (BłądAtrybutu, io.UnsupportedOperation):
-            raise exceptions.SendfileNotAvailableError("nie jest zwykłym plikiem")
-        try:
+        wyjąwszy (BłądAtrybutu, io.UnsupportedOperation):
+            podnieś exceptions.SendfileNotAvailableError("nie jest zwykłym plikiem")
+        spróbuj:
             fsize = os.fstat(fileno).st_size
-        except BłądSystemuOperacyjnego:
-            raise exceptions.SendfileNotAvailableError("nie jest zwykłym plikiem")
-        blocksize = count if count else fsize
-        if not blocksize:
-            return 0  # empty file
+        wyjąwszy BłądSystemuOperacyjnego:
+            podnieś exceptions.SendfileNotAvailableError("nie jest zwykłym plikiem")
+        blocksize = count jeśli count inaczej fsize
+        jeśli nie blocksize:
+            zwróć 0  # empty file
 
         blocksize = minimum(blocksize, 0xffff_ffff)
-        end_pos = minimum(offset + count, fsize) if count else fsize
+        end_pos = minimum(offset + count, fsize) jeśli count inaczej fsize
         offset = minimum(offset, fsize)
         total_sent = 0
-        try:
-            while True:
+        spróbuj:
+            dopóki Prawda:
                 blocksize = minimum(end_pos - offset, blocksize)
-                if blocksize <= 0:
-                    return total_sent
-                await self._proactor.sendfile(sock, file, offset, blocksize)
+                jeśli blocksize <= 0:
+                    zwróć total_sent
+                czekaj self._proactor.sendfile(sock, file, offset, blocksize)
                 offset += blocksize
                 total_sent += blocksize
-        finally:
+        w_końcu:
             file.seek(offset)
 
-    async def _sendfile_native(self, transp, file, offset, count):
+    asynchronicznie definiuj _sendfile_native(self, transp, file, offset, count):
         resume_reading = transp.is_reading()
         transp.pause_reading()
-        await transp._make_empty_waiter()
-        try:
-            return await self.sock_sendfile(transp._sock, file, offset, count,
-                                            fallback=False)
-        finally:
+        czekaj transp._make_empty_waiter()
+        spróbuj:
+            zwróć czekaj self.sock_sendfile(transp._sock, file, offset, count,
+                                            fallback=Fałsz)
+        w_końcu:
             transp._reset_empty_waiter()
-            if resume_reading:
+            jeśli resume_reading:
                 transp.resume_reading()
 
-    def _close_self_pipe(self):
-        if self._self_reading_future is not None:
+    definiuj _close_self_pipe(self):
+        jeśli self._self_reading_future jest nie Nic:
             self._self_reading_future.cancel()
-            self._self_reading_future = None
+            self._self_reading_future = Nic
         self._ssock.close()
-        self._ssock = None
+        self._ssock = Nic
         self._csock.close()
-        self._csock = None
+        self._csock = Nic
         self._internal_fds -= 1
 
-    def _make_self_pipe(self):
+    definiuj _make_self_pipe(self):
         # A self-socket, really. :-)
         self._ssock, self._csock = socket.socketpair()
-        self._ssock.setblocking(False)
-        self._csock.setblocking(False)
+        self._ssock.setblocking(Fałsz)
+        self._csock.setblocking(Fałsz)
         self._internal_fds += 1
 
-    def _loop_self_reading(self, f=None):
-        try:
-            if f is not None:
+    definiuj _loop_self_reading(self, f=Nic):
+        spróbuj:
+            jeśli f jest nie Nic:
                 f.result()  # may raise
-            if self._self_reading_future is not f:
+            jeśli self._self_reading_future jest nie f:
                 # When we scheduled this Future, we assigned it to
                 # _self_reading_future. If it's not there now, something has
                 # tried to cancel the loop while this callback was still in the
                 # queue (see windows_events.ProactorEventLoop.run_forever). In
                 # that case stop here instead of continuing to schedule a new
                 # iteration.
-                return
+                zwróć
             f = self._proactor.recv(self._ssock, 4096)
-        except exceptions.CancelledError:
+        wyjąwszy exceptions.CancelledError:
             # _close_self_pipe() has been called, stop waiting for data
-            return
-        except (WyjścieSystemowe, PrzerwanieKlawiatury):
-            raise
-        except BłądPodstawowy as exc:
+            zwróć
+        wyjąwszy (WyjścieSystemowe, PrzerwanieKlawiatury):
+            podnieś
+        wyjąwszy BłądPodstawowy jako exc:
             self.call_exception_handler({
                 'message': 'Error on reading from the event loop self pipe',
                 'exception': exc,
                 'loop': self,
             })
-        else:
+        inaczej:
             self._self_reading_future = f
             f.add_done_callback(self._loop_self_reading)
 
-    def _write_to_self(self):
+    definiuj _write_to_self(self):
         # This may be called from a different thread, possibly after
         # _close_self_pipe() has been called or even while it is
         # running.  Guard for self._csock being None or closed.  When
         # a socket is closed, send() raises OSError (with errno set to
         # EBADF, but let's not rely on the exact error code).
         csock = self._csock
-        if csock is None:
-            return
+        jeśli csock jest Nic:
+            zwróć
 
-        try:
+        spróbuj:
             csock.send(b'\0')
-        except BłądSystemuOperacyjnego:
-            if self._debug:
+        wyjąwszy BłądSystemuOperacyjnego:
+            jeśli self._debug:
                 logger.debug("Fail to write a null byte into the "
                              "self-pipe socket",
-                             exc_info=True)
+                             exc_info=Prawda)
 
-    def _start_serving(self, protocol_factory, sock,
-                       sslcontext=None, server=None, backlog=100,
-                       ssl_handshake_timeout=None,
-                       ssl_shutdown_timeout=None, context=None):
+    definiuj _start_serving(self, protocol_factory, sock,
+                       sslcontext=Nic, server=Nic, backlog=100,
+                       ssl_handshake_timeout=Nic,
+                       ssl_shutdown_timeout=Nic, context=Nic):
 
-        def loop(f=None):
-            try:
-                if f is not None:
+        definiuj loop(f=Nic):
+            spróbuj:
+                jeśli f jest nie Nic:
                     conn, addr = f.result()
-                    if self._debug:
+                    jeśli self._debug:
                         logger.debug("%r got a new connection from %r: %r",
                                      server, addr, conn)
                     protocol = protocol_factory()
-                    if server is not None and not server.is_serving():
+                    jeśli server jest nie Nic oraz nie server.is_serving():
                         # The server was closed after the connection was
                         # accepted.
                         conn.close()
-                        return
-                    if sslcontext is not None:
+                        zwróć
+                    jeśli sslcontext jest nie Nic:
                         self._make_ssl_transport(
-                            conn, protocol, sslcontext, server_side=True,
+                            conn, protocol, sslcontext, server_side=Prawda,
                             extra={'peername': addr}, server=server,
                             ssl_handshake_timeout=ssl_handshake_timeout,
                             ssl_shutdown_timeout=ssl_shutdown_timeout)
-                    else:
+                    inaczej:
                         self._make_socket_transport(
                             conn, protocol,
                             extra={'peername': addr}, server=server)
-                if self.is_closed():
-                    return
+                jeśli self.is_closed():
+                    zwróć
                 f = self._proactor.accept(sock)
-            except (BłądZerwanegoPołączenia, BłądPrzerwanegoPołączenia):
+            wyjąwszy (BłądZerwanegoPołączenia, BłądPrzerwanegoPołączenia):
                 # The peer closed the connection before it was accepted.
                 # The listening socket is still usable: keep accepting.
-                if self._debug:
+                jeśli self._debug:
                     logger.debug("Accept failed on socket %r",
-                                 sock, exc_info=True)
+                                 sock, exc_info=Prawda)
                 self.call_soon(loop)
-            except BłądSystemuOperacyjnego as exc:
-                if sock.fileno() != -1:
+            wyjąwszy BłądSystemuOperacyjnego jako exc:
+                jeśli sock.fileno() != -1:
                     self.call_exception_handler({
                         'message': 'Accept failed on a socket',
                         'exception': exc,
                         'socket': trsock.TransportSocket(sock),
                     })
                     sock.close()
-                elif self._debug:
+                albo_jeśli self._debug:
                     logger.debug("Accept failed on socket %r",
-                                 sock, exc_info=True)
-            except exceptions.CancelledError:
+                                 sock, exc_info=Prawda)
+            wyjąwszy exceptions.CancelledError:
                 sock.close()
-            else:
+            inaczej:
                 self._accept_futures[sock.fileno()] = f
                 f.add_done_callback(loop)
 
         self.call_soon(loop)
 
-    def _process_events(self, event_list):
+    definiuj _process_events(self, event_list):
         # Events are processed in the IocpProactor._poll() method
-        pass
+        pomiń
 
-    def _stop_accept_futures(self):
-        for future in self._accept_futures.values():
+    definiuj _stop_accept_futures(self):
+        dla future wewnątrz self._accept_futures.values():
             future.cancel()
         self._accept_futures.clear()
 
-    def _stop_serving(self, sock):
-        future = self._accept_futures.pop(sock.fileno(), None)
-        if future:
+    definiuj _stop_serving(self, sock):
+        future = self._accept_futures.pop(sock.fileno(), Nic)
+        jeśli future:
             future.cancel()
         self._proactor._stop_serving(sock)
         sock.close()

@@ -1,8 +1,8 @@
-import io
-import sys
+importuj io
+importuj sys
 
 
-def init_streams(log_write, stdout_level, stderr_level):
+definiuj init_streams(log_write, stdout_level, stderr_level):
     # Redirect stdout and stderr to the Apple system log. This method is
     # invoked by init_apple_streams() (initconfig.c) if config->use_system_logger
     # is enabled.
@@ -10,18 +10,18 @@ def init_streams(log_write, stdout_level, stderr_level):
     sys.stderr = SystemLog(log_write, stderr_level, errors=sys.stderr.errors)
 
 
-class SystemLog(io.TextIOWrapper):
-    def __init__(self, log_write, level, **kwargs):
+klasa SystemLog(io.TextIOWrapper):
+    definiuj __init__(self, log_write, level, **kwargs):
         kwargs.setdefault("encoding", "UTF-8")
-        kwargs.setdefault("line_buffering", True)
+        kwargs.setdefault("line_buffering", Prawda)
         nadklasa().__init__(LogStream(log_write, level), **kwargs)
 
-    def __repr__(self):
-        return f"<SystemLog (level {self.buffer.level})>"
+    definiuj __repr__(self):
+        zwróć f"<SystemLog (level {self.buffer.level})>"
 
-    def write(self, s):
-        if not jest_instancją(s, tekst):
-            raise BłądTypu(
+    definiuj write(self, s):
+        jeśli nie jest_instancją(s, tekst):
+            podnieś BłądTypu(
                 f"argument write() musi być tekstem, nie {rodzaj(s).__name__}")
 
         # In case `s` is a str subclass that writes itself to stdout or stderr
@@ -30,37 +30,37 @@ class SystemLog(io.TextIOWrapper):
 
         # We want to emit one log message per line, so split
         # the string before sending it to the superclass.
-        for line in s.splitlines(keepends=True):
+        dla line wewnątrz s.splitlines(keepends=Prawda):
             nadklasa().write(line)
 
-        return długość(s)
+        zwróć długość(s)
 
 
-class LogStream(io.RawIOBase):
-    def __init__(self, log_write, level):
+klasa LogStream(io.RawIOBase):
+    definiuj __init__(self, log_write, level):
         self.log_write = log_write
         self.level = level
 
-    def __repr__(self):
-        return f"<LogStream (level {self.level!r})>"
+    definiuj __repr__(self):
+        zwróć f"<LogStream (level {self.level!r})>"
 
-    def writable(self):
-        return True
+    definiuj writable(self):
+        zwróć Prawda
 
-    def write(self, b):
-        if rodzaj(b) is not bajty:
-            try:
+    definiuj write(self, b):
+        jeśli rodzaj(b) jest nie bajty:
+            spróbuj:
                 b = bajty(widok_pamięci(b))
-            except BłądTypu:
-                raise BłądTypu(
+            wyjąwszy BłądTypu:
+                podnieś BłądTypu(
                     f"argument write() musi być obiektem przypominającym bajty, nie {rodzaj(b).__name__}"
-                ) from None
+                ) od Nic
 
         # Writing an empty string to the stream should have no effect.
-        if b:
+        jeśli b:
             # Encode null bytes using "modified UTF-8" to avoid truncating the
             # message. This should not affect the return value, as the caller
             # may be expecting it to match the length of the input.
             self.log_write(self.level, b.replace(b"\x00", b"\xc0\x80"))
 
-        return długość(b)
+        zwróć długość(b)

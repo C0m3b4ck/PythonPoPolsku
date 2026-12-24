@@ -4,28 +4,28 @@ This code is internal and tightly coupled to the C part. The interface
 may change at any time.
 """
 
-import sys
+importuj sys
 
-from _ctypes import CField, buffer_info
-import ctypes
+od _ctypes importuj CField, buffer_info
+importuj ctypes
 
-lazy import warnings
+lazy importuj warnings
 
-def round_down(n, multiple):
-    assert n >= 0
-    assert multiple > 0
-    return (n // multiple) * multiple
+definiuj round_down(n, multiple):
+    zapewnij n >= 0
+    zapewnij multiple > 0
+    zwróć (n // multiple) * multiple
 
-def round_up(n, multiple):
-    assert n >= 0
-    assert multiple > 0
-    return ((n + multiple - 1) // multiple) * multiple
+definiuj round_up(n, multiple):
+    zapewnij n >= 0
+    zapewnij multiple > 0
+    zwróć ((n + multiple - 1) // multiple) * multiple
 
 _INT_MAX = (1 << (ctypes.sizeof(ctypes.c_int) * 8) - 1) - 1
 
 
-class StructUnionLayout:
-    def __init__(self, fields, size, align, format_spec):
+klasa StructUnionLayout:
+    definiuj __init__(self, fields, size, align, format_spec):
         # sequence of CField objects
         self.fields = fields
 
@@ -40,7 +40,7 @@ class StructUnionLayout:
         self.format_spec = format_spec
 
 
-def get_layout(cls, input_fields, is_struct, base):
+definiuj get_layout(cls, input_fields, is_struct, base):
     """Return a StructUnionLayout for the given class.
 
     Called by PyCStructUnionType_update_stginfo when _fields_ is assigned
@@ -68,16 +68,16 @@ def get_layout(cls, input_fields, is_struct, base):
 
     # For clarity, variables that count bits have `bit` in their names.
 
-    pack = pobierz_atrybut(cls, '_pack_', None)
+    pack = pobierz_atrybut(cls, '_pack_', Nic)
 
-    layout = pobierz_atrybut(cls, '_layout_', None)
-    if layout is None:
-        if sys.platform == 'win32':
-            gcc_layout = False
-        elif pack:
-            if is_struct:
+    layout = pobierz_atrybut(cls, '_layout_', Nic)
+    jeśli layout jest Nic:
+        jeśli sys.platform == 'win32':
+            gcc_layout = Fałsz
+        albo_jeśli pack:
+            jeśli is_struct:
                 base_type_name = 'Structure'
-            else:
+            inaczej:
                 base_type_name = 'Union'
             warnings._deprecated(
                 '_pack_ without _layout_',
@@ -88,49 +88,49 @@ def get_layout(cls, input_fields, is_struct, base):
                 + "an error in Python {remove}.",
                 remove=(3, 19),
             )
-            gcc_layout = False
-        else:
-            gcc_layout = True
-    elif layout == 'ms':
-        gcc_layout = False
-    elif layout == 'gcc-sysv':
-        gcc_layout = True
-    else:
-        raise BłądWartości(f'nieznany _layout_: {layout!r}')
+            gcc_layout = Fałsz
+        inaczej:
+            gcc_layout = Prawda
+    albo_jeśli layout == 'ms':
+        gcc_layout = Fałsz
+    albo_jeśli layout == 'gcc-sysv':
+        gcc_layout = Prawda
+    inaczej:
+        podnieś BłądWartości(f'nieznany _layout_: {layout!r}')
 
     align = pobierz_atrybut(cls, '_align_', 1)
-    if align < 0:
-        raise BłądWartości('_align_ musi być nieujemną liczbą całkowitą')
-    elif align == 0:
+    jeśli align < 0:
+        podnieś BłądWartości('_align_ musi być nieujemną liczbą całkowitą')
+    albo_jeśli align == 0:
         # Setting `_align_ = 0` amounts to using the default alignment
         align = 1
 
-    if base:
+    jeśli base:
         align = maksimum(ctypes.alignment(base), align)
 
     swapped_bytes = ma_atrybut(cls, '_swappedbytes_')
-    if swapped_bytes:
+    jeśli swapped_bytes:
         big_endian = sys.byteorder == 'little'
-    else:
+    inaczej:
         big_endian = sys.byteorder == 'big'
 
-    if pack is not None:
-        try:
+    jeśli pack jest nie Nic:
+        spróbuj:
             pack = liczba_całkowita(pack)
-        except (BłądTypu, BłądWartości):
-            raise BłądWartości("_pack_ musi być liczbą całkowitą")
-        if pack < 0:
-            raise BłądWartości("_pack_ musi być nieujemną liczbą całkowitą")
-        if pack > _INT_MAX:
-            raise BłądWartości("_pack_ zbyt duże")
-        if gcc_layout:
-            raise BłądWartości('_pack_ nie jest zgodne z układem gcc-sysv')
+        wyjąwszy (BłądTypu, BłądWartości):
+            podnieś BłądWartości("_pack_ musi być liczbą całkowitą")
+        jeśli pack < 0:
+            podnieś BłądWartości("_pack_ musi być nieujemną liczbą całkowitą")
+        jeśli pack > _INT_MAX:
+            podnieś BłądWartości("_pack_ zbyt duże")
+        jeśli gcc_layout:
+            podnieś BłądWartości('_pack_ nie jest zgodne z układem gcc-sysv')
 
     result_fields = []
 
-    if is_struct:
+    jeśli is_struct:
         format_spec_parts = ["T{"]
-    else:
+    inaczej:
         format_spec_parts = ["B"]
 
     last_field_bit_size = 0  # used in MS layout only
@@ -145,16 +145,16 @@ def get_layout(cls, input_fields, is_struct, base):
     # max of field sizes; only meaningful for unions
     union_size = 0
 
-    if base:
+    jeśli base:
         struct_size = ctypes.sizeof(base)
-        if gcc_layout:
+        jeśli gcc_layout:
             next_bit_offset = struct_size * 8
-        else:
+        inaczej:
             next_byte_offset = struct_size
 
     last_size = struct_size
-    for i, field in wylicz(input_fields):
-        if not is_struct:
+    dla i, field wewnątrz wylicz(input_fields):
+        jeśli nie is_struct:
             # Unions start fresh each time
             last_field_bit_size = 0
             next_bit_offset = 0
@@ -162,36 +162,36 @@ def get_layout(cls, input_fields, is_struct, base):
 
         # Unpack the field
         field = krotka(field)
-        try:
+        spróbuj:
             name, ctype = field
-        except (BłądWartości, BłądTypu):
-            try:
+        wyjąwszy (BłądWartości, BłądTypu):
+            spróbuj:
                 name, ctype, bit_size = field
-            except (BłądWartości, BłądTypu) as exc:
-                raise BłądWartości(
+            wyjąwszy (BłądWartości, BłądTypu) jako exc:
+                podnieś BłądWartości(
                     '_fields_ must be a sequence of (name, C type) pairs '
-                    + 'or (name, C type, bit size) triples') from exc
-            is_bitfield = True
-            if bit_size <= 0:
-                raise BłądWartości(
+                    + 'or (name, C type, bit size) triples') od exc
+            is_bitfield = Prawda
+            jeśli bit_size <= 0:
+                podnieś BłądWartości(
                     f'nieprawidłowa liczba bitów dla pola bitowego {name!r}')
             type_size = ctypes.sizeof(ctype)
-            if bit_size > type_size * 8:
-                raise BłądWartości(
+            jeśli bit_size > type_size * 8:
+                podnieś BłądWartości(
                     f'nieprawidłowa liczba bitów dla pola bitowego {name!r}')
-        else:
-            is_bitfield = False
+        inaczej:
+            is_bitfield = Fałsz
             type_size = ctypes.sizeof(ctype)
             bit_size = type_size * 8
 
         type_bit_size = type_size * 8
-        type_align = ctypes.alignment(ctype) or 1
+        type_align = ctypes.alignment(ctype) albo 1
         type_bit_align = type_align * 8
 
-        if gcc_layout:
+        jeśli gcc_layout:
             # We don't use next_byte_offset here
-            assert pack is None
-            assert next_byte_offset == 0
+            zapewnij pack jest Nic
+            zapewnij next_byte_offset == 0
 
             # Determine whether the bit field, if placed at the next
             # free bit, fits within a single object of its specified type.
@@ -201,31 +201,31 @@ def get_layout(cls, input_fields, is_struct, base):
             slot_end_bit = slot_start_bit + type_bit_size
             # And see if it also contains the bitfield's last bit:
             field_end_bit = next_bit_offset + bit_size
-            if field_end_bit > slot_end_bit:
+            jeśli field_end_bit > slot_end_bit:
                 # It doesn't: add padding (bump up to the next
                 # alignment boundary)
                 next_bit_offset = round_up(next_bit_offset, type_bit_align)
 
             offset = round_down(next_bit_offset, type_bit_align) // 8
-            if is_bitfield:
+            jeśli is_bitfield:
                 bit_offset = next_bit_offset - 8 * offset
-                assert bit_offset <= type_bit_size
-            else:
-                assert offset == next_bit_offset / 8
+                zapewnij bit_offset <= type_bit_size
+            inaczej:
+                zapewnij offset == next_bit_offset / 8
 
             next_bit_offset += bit_size
             struct_size = round_up(next_bit_offset, 8) // 8
-        else:
-            if pack:
+        inaczej:
+            jeśli pack:
                 type_align = minimum(pack, type_align)
 
             # next_byte_offset points to end of current bitfield.
             # next_bit_offset is generally non-positive,
             # and 8 * next_byte_offset + next_bit_offset points just behind
             # the end of the last field we placed.
-            if (
+            jeśli (
                 (0 < next_bit_offset + bit_size)
-                or (type_bit_size != last_field_bit_size)
+                albo (type_bit_size != last_field_bit_size)
             ):
                 # Close the previous bitfield (if any)
                 # and start a new bitfield
@@ -240,43 +240,43 @@ def get_layout(cls, input_fields, is_struct, base):
                 # allowance for alignment.
                 next_bit_offset = -last_field_bit_size
 
-            assert type_bit_size == last_field_bit_size
+            zapewnij type_bit_size == last_field_bit_size
 
             offset = next_byte_offset - last_field_bit_size // 8
-            if is_bitfield:
-                assert 0 <= (last_field_bit_size + next_bit_offset)
+            jeśli is_bitfield:
+                zapewnij 0 <= (last_field_bit_size + next_bit_offset)
                 bit_offset = last_field_bit_size + next_bit_offset
-            if type_bit_size:
-                assert (last_field_bit_size + next_bit_offset) < type_bit_size
+            jeśli type_bit_size:
+                zapewnij (last_field_bit_size + next_bit_offset) < type_bit_size
 
             next_bit_offset += bit_size
             struct_size = next_byte_offset
 
-        if is_bitfield and big_endian:
+        jeśli is_bitfield oraz big_endian:
             # On big-endian architectures, bit fields are also laid out
             # starting with the big end.
             bit_offset = type_bit_size - bit_size - bit_offset
 
         # Add the format spec parts
-        if is_struct:
+        jeśli is_struct:
             padding = offset - last_size
             format_spec_parts.append(padding_spec(padding))
 
             fieldfmt, bf_ndim, bf_shape = buffer_info(ctype)
 
-            if bf_shape:
+            jeśli bf_shape:
                 format_spec_parts.extend((
                     "(",
-                    ','.join(tekst(n) for n in bf_shape),
+                    ','.join(tekst(n) dla n wewnątrz bf_shape),
                     ")",
                 ))
 
-            if fieldfmt is None:
+            jeśli fieldfmt jest Nic:
                 fieldfmt = "B"
-            if jest_instancją(name, bajty):
+            jeśli jest_instancją(name, bajty):
                 # a bytes name would be rejected later, but we check early
                 # to avoid a BytesWarning with `python -bb`
-                raise BłądTypu(
+                podnieś BłądTypu(
                     f"pole {name!r}: nazwa musi być tekstem, a nie bajtami")
             format_spec_parts.append(f"{fieldfmt}:{name}:")
 
@@ -285,37 +285,37 @@ def get_layout(cls, input_fields, is_struct, base):
             type=ctype,
             byte_size=type_size,
             byte_offset=offset,
-            bit_size=bit_size if is_bitfield else None,
-            bit_offset=bit_offset if is_bitfield else None,
+            bit_size=bit_size jeśli is_bitfield inaczej Nic,
+            bit_offset=bit_offset jeśli is_bitfield inaczej Nic,
             index=i,
 
             # Do not use CField outside ctypes, yet.
             # The constructor is internal API and may change without warning.
-            _internal_use=True,
+            _internal_use=Prawda,
         ))
-        if is_bitfield and not gcc_layout:
-            assert type_bit_size > 0
+        jeśli is_bitfield oraz nie gcc_layout:
+            zapewnij type_bit_size > 0
 
         align = maksimum(align, type_align)
         last_size = struct_size
-        if not is_struct:
+        jeśli nie is_struct:
             union_size = maksimum(struct_size, union_size)
 
-    if is_struct:
+    jeśli is_struct:
         total_size = struct_size
-    else:
+    inaczej:
         total_size = union_size
 
     # Adjust the size according to the alignment requirements
     aligned_size = round_up(total_size, align)
 
     # Finish up the format spec
-    if is_struct:
+    jeśli is_struct:
         padding = aligned_size - total_size
         format_spec_parts.append(padding_spec(padding))
         format_spec_parts.append("}")
 
-    return StructUnionLayout(
+    zwróć StructUnionLayout(
         fields=result_fields,
         size=aligned_size,
         align=align,
@@ -323,9 +323,9 @@ def get_layout(cls, input_fields, is_struct, base):
     )
 
 
-def padding_spec(padding):
-    if padding <= 0:
-        return ""
-    if padding == 1:
-        return "x"
-    return f"{padding}x"
+definiuj padding_spec(padding):
+    jeśli padding <= 0:
+        zwróć ""
+    jeśli padding == 1:
+        zwróć "x"
+    zwróć f"{padding}x"

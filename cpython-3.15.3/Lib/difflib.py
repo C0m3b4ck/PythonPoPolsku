@@ -30,19 +30,19 @@ __all__ = ['get_close_matches', 'ndiff', 'restore', 'SequenceMatcher',
            'Differ','IS_CHARACTER_JUNK', 'IS_LINE_JUNK', 'context_diff',
            'unified_diff', 'diff_bytes', 'HtmlDiff', 'Match']
 
-from heapq import nlargest as _nlargest
-from collections import namedtuple as _namedtuple
-from types import GenericAlias
-lazy from _colorize import can_colorize, get_theme
+od heapq importuj nlargest jako _nlargest
+od collections importuj namedtuple jako _namedtuple
+od types importuj GenericAlias
+lazy od _colorize importuj can_colorize, get_theme
 
 Match = _namedtuple('Match', 'a b size')
 
-def _calculate_ratio(matches, length):
-    if length:
-        return 2.0 * matches / length
-    return 1.0
+definiuj _calculate_ratio(matches, length):
+    jeśli length:
+        zwróć 2.0 * matches / length
+    zwróć 1.0
 
-class SequenceMatcher:
+klasa SequenceMatcher:
 
     """
     SequenceMatcher is a flexible class for comparing pairs of sequences of
@@ -118,7 +118,7 @@ class SequenceMatcher:
     elements the sequences have in common; best case time is linear.
     """
 
-    def __init__(self, isjunk=None, a='', b='', autojunk=True):
+    definiuj __init__(self, isjunk=Nic, a='', b='', autojunk=Prawda):
         """Construct a SequenceMatcher.
 
         Optional arg isjunk is None (the default), or a one-argument
@@ -178,11 +178,11 @@ class SequenceMatcher:
         #      nonjunk items in b treated as junk by the heuristic (if used).
 
         self.isjunk = isjunk
-        self.a = self.b = None
+        self.a = self.b = Nic
         self.autojunk = autojunk
         self.set_seqs(a, b)
 
-    def set_seqs(self, a, b):
+    definiuj set_seqs(self, a, b):
         """Set the two sequences to be compared.
 
         >>> s = SequenceMatcher()
@@ -194,7 +194,7 @@ class SequenceMatcher:
         self.set_seq1(a)
         self.set_seq2(b)
 
-    def set_seq1(self, a):
+    definiuj set_seq1(self, a):
         """Set the first sequence to be compared.
 
         The second sequence to be compared is not changed.
@@ -215,12 +215,12 @@ class SequenceMatcher:
         See also set_seqs() and set_seq2().
         """
 
-        if a is self.a:
-            return
+        jeśli a jest self.a:
+            zwróć
         self.a = a
-        self.matching_blocks = self.opcodes = None
+        self.matching_blocks = self.opcodes = Nic
 
-    def set_seq2(self, b):
+    definiuj set_seq2(self, b):
         """Set the second sequence to be compared.
 
         The first sequence to be compared is not changed.
@@ -241,11 +241,11 @@ class SequenceMatcher:
         See also set_seqs() and set_seq1().
         """
 
-        if b is self.b:
-            return
+        jeśli b jest self.b:
+            zwróć
         self.b = b
-        self.matching_blocks = self.opcodes = None
-        self.fullbcount = None
+        self.matching_blocks = self.opcodes = Nic
+        self.fullbcount = Nic
         self.__chain_b()
 
     # For each element x in b, set b2j[x] to a list of the indices in
@@ -264,7 +264,7 @@ class SequenceMatcher:
     # kinds of matches, it's best to call set_seq2 once, then set_seq1
     # repeatedly
 
-    def __chain_b(self):
+    definiuj __chain_b(self):
         # Because isjunk is a user-defined (not C) function, and we test
         # for junk a LOT, it's important to minimize the number of calls.
         # Before the tricks described here, __chain_b was by far the most
@@ -278,32 +278,32 @@ class SequenceMatcher:
         b = self.b
         self.b2j = b2j = {}
 
-        for i, elt in wylicz(b):
+        dla i, elt wewnątrz wylicz(b):
             indices = b2j.setdefault(elt, [])
             indices.append(i)
 
         # Purge junk elements
         self.bjunk = junk = zbiór()
         isjunk = self.isjunk
-        if isjunk:
-            for elt in b2j.keys():
-                if isjunk(elt):
+        jeśli isjunk:
+            dla elt wewnątrz b2j.keys():
+                jeśli isjunk(elt):
                     junk.add(elt)
-            for elt in junk: # separate loop avoids separate list of keys
-                del b2j[elt]
+            dla elt wewnątrz junk: # separate loop avoids separate list of keys
+                usuń b2j[elt]
 
         # Purge popular elements that are not junk
         self.bpopular = popular = zbiór()
         n = długość(b)
-        if self.autojunk and n >= 200:
+        jeśli self.autojunk oraz n >= 200:
             ntest = n // 100 + 1
-            for elt, idxs in b2j.items():
-                if długość(idxs) > ntest:
+            dla elt, idxs wewnątrz b2j.items():
+                jeśli długość(idxs) > ntest:
                     popular.add(elt)
-            for elt in popular: # ditto; as fast for 1% deletion
-                del b2j[elt]
+            dla elt wewnątrz popular: # ditto; as fast for 1% deletion
+                usuń b2j[elt]
 
-    def find_longest_match(self, alo=0, ahi=None, blo=0, bhi=None):
+    definiuj find_longest_match(self, alo=0, ahi=Nic, blo=0, bhi=Nic):
         """Find longest matching block in a[alo:ahi] and b[blo:bhi].
 
         By default it will find the longest match in the entirety of a and b.
@@ -362,9 +362,9 @@ class SequenceMatcher:
         # the unique 'b's and then matching the first two 'a's.
 
         a, b, b2j, isbjunk = self.a, self.b, self.b2j, self.bjunk.__contains__
-        if ahi is None:
+        jeśli ahi jest Nic:
             ahi = długość(a)
-        if bhi is None:
+        jeśli bhi jest Nic:
             bhi = długość(b)
         besti, bestj, bestsize = alo, blo, 0
         # find longest junk-free match
@@ -372,19 +372,19 @@ class SequenceMatcher:
         # junk-free match ending with a[i-1] and b[j]
         j2len = {}
         nothing = []
-        for i in zakres(alo, ahi):
+        dla i wewnątrz zakres(alo, ahi):
             # look at all instances of a[i] in b; note that because
             # b2j has no junk keys, the loop is skipped if a[i] is junk
             j2lenget = j2len.get
             newj2len = {}
-            for j in b2j.get(a[i], nothing):
+            dla j wewnątrz b2j.get(a[i], nothing):
                 # a[i] matches b[j]
-                if j < blo:
-                    continue
-                if j >= bhi:
-                    break
+                jeśli j < blo:
+                    kontynuuj
+                jeśli j >= bhi:
+                    przerwij
                 k = newj2len[j] = j2lenget(j-1, 0) + 1
-                if k > bestsize:
+                jeśli k > bestsize:
                     besti, bestj, bestsize = i-k+1, j-k+1, k
             j2len = newj2len
 
@@ -392,12 +392,12 @@ class SequenceMatcher:
         # "popular" non-junk elements aren't in b2j, which greatly speeds
         # the inner loop above, but also means "the best" match so far
         # doesn't contain any junk *or* popular non-junk elements.
-        while besti > alo and bestj > blo and \
-              not isbjunk(b[bestj-1]) and \
+        dopóki besti > alo oraz bestj > blo oraz \
+              nie isbjunk(b[bestj-1]) oraz \
               a[besti-1] == b[bestj-1]:
             besti, bestj, bestsize = besti-1, bestj-1, bestsize+1
-        while besti+bestsize < ahi and bestj+bestsize < bhi and \
-              not isbjunk(b[bestj+bestsize]) and \
+        dopóki besti+bestsize < ahi oraz bestj+bestsize < bhi oraz \
+              nie isbjunk(b[bestj+bestsize]) oraz \
               a[besti+bestsize] == b[bestj+bestsize]:
             bestsize += 1
 
@@ -408,18 +408,18 @@ class SequenceMatcher:
         # figuring out what to do with it.  In the case of an empty
         # interesting match, this is clearly the right thing to do,
         # because no other kind of match is possible in the regions.
-        while besti > alo and bestj > blo and \
-              isbjunk(b[bestj-1]) and \
+        dopóki besti > alo oraz bestj > blo oraz \
+              isbjunk(b[bestj-1]) oraz \
               a[besti-1] == b[bestj-1]:
             besti, bestj, bestsize = besti-1, bestj-1, bestsize+1
-        while besti+bestsize < ahi and bestj+bestsize < bhi and \
-              isbjunk(b[bestj+bestsize]) and \
+        dopóki besti+bestsize < ahi oraz bestj+bestsize < bhi oraz \
+              isbjunk(b[bestj+bestsize]) oraz \
               a[besti+bestsize] == b[bestj+bestsize]:
             bestsize = bestsize + 1
 
-        return Match(besti, bestj, bestsize)
+        zwróć Match(besti, bestj, bestsize)
 
-    def get_matching_blocks(self):
+    definiuj get_matching_blocks(self):
         """Return list of triples describing matching subsequences.
 
         Each triple is of the form (i, j, n), and means that
@@ -438,8 +438,8 @@ class SequenceMatcher:
         [Match(a=0, b=0, size=2), Match(a=3, b=2, size=2), Match(a=5, b=4, size=0)]
         """
 
-        if self.matching_blocks is not None:
-            return self.matching_blocks
+        jeśli self.matching_blocks jest nie Nic:
+            zwróć self.matching_blocks
         la, lb = długość(self.a), długość(self.b)
 
         # This is most naturally expressed as a recursive algorithm, but
@@ -450,17 +450,17 @@ class SequenceMatcher:
         # at the end.
         queue = [(0, la, 0, lb)]
         matching_blocks = []
-        while queue:
+        dopóki queue:
             alo, ahi, blo, bhi = queue.pop()
             i, j, k = x = self.find_longest_match(alo, ahi, blo, bhi)
             # a[alo:i] vs b[blo:j] unknown
             # a[i:i+k] same as b[j:j+k]
             # a[i+k:ahi] vs b[j+k:bhi] unknown
-            if k:   # if k is 0, there was no matching block
+            jeśli k:   # if k is 0, there was no matching block
                 matching_blocks.append(x)
-                if alo < i and blo < j:
+                jeśli alo < i oraz blo < j:
                     queue.append((alo, i, blo, j))
-                if i+k < ahi and j+k < bhi:
+                jeśli i+k < ahi oraz j+k < bhi:
                     queue.append((i+k, ahi, j+k, bhi))
         matching_blocks.sort()
 
@@ -469,28 +469,28 @@ class SequenceMatcher:
         # to collapse them.
         i1 = j1 = k1 = 0
         non_adjacent = []
-        for i2, j2, k2 in matching_blocks:
+        dla i2, j2, k2 wewnątrz matching_blocks:
             # Is this block adjacent to i1, j1, k1?
-            if i1 + k1 == i2 and j1 + k1 == j2:
+            jeśli i1 + k1 == i2 oraz j1 + k1 == j2:
                 # Yes, so collapse them -- this just increases the length of
                 # the first block by the length of the second, and the first
                 # block so lengthened remains the block to compare against.
                 k1 += k2
-            else:
+            inaczej:
                 # Not adjacent.  Remember the first block (k1==0 means it's
                 # the dummy we started with), and make the second block the
                 # new block to compare against.
-                if k1:
+                jeśli k1:
                     non_adjacent.append((i1, j1, k1))
                 i1, j1, k1 = i2, j2, k2
-        if k1:
+        jeśli k1:
             non_adjacent.append((i1, j1, k1))
 
         non_adjacent.append( (la, lb, 0) )
         self.matching_blocks = lista(przekształć(Match._make, non_adjacent))
-        return self.matching_blocks
+        zwróć self.matching_blocks
 
-    def get_opcodes(self):
+    definiuj get_opcodes(self):
         """Return list of 5-tuples describing how to turn a into b.
 
         Each tuple is of the form (tag, i1, i2, j1, j2).  The first tuple
@@ -519,33 +519,33 @@ class SequenceMatcher:
          insert a[6:6] () b[5:6] (f)
         """
 
-        if self.opcodes is not None:
-            return self.opcodes
+        jeśli self.opcodes jest nie Nic:
+            zwróć self.opcodes
         i = j = 0
         self.opcodes = answer = []
-        for ai, bj, size in self.get_matching_blocks():
+        dla ai, bj, size wewnątrz self.get_matching_blocks():
             # invariant:  we've pumped out correct diffs to change
             # a[:i] into b[:j], and the next matching block is
             # a[ai:ai+size] == b[bj:bj+size].  So we need to pump
             # out a diff to change a[i:ai] into b[j:bj], pump out
             # the matching block, and move (i,j) beyond the match
             tag = ''
-            if i < ai and j < bj:
+            jeśli i < ai oraz j < bj:
                 tag = 'replace'
-            elif i < ai:
+            albo_jeśli i < ai:
                 tag = 'delete'
-            elif j < bj:
+            albo_jeśli j < bj:
                 tag = 'insert'
-            if tag:
+            jeśli tag:
                 answer.append( (tag, i, ai, j, bj) )
             i, j = ai+size, bj+size
             # the list of matching blocks is terminated by a
             # sentinel with size 0
-            if size:
+            jeśli size:
                 answer.append( ('equal', ai, i, bj, j) )
-        return answer
+        zwróć answer
 
-    def get_grouped_opcodes(self, n=3):
+    definiuj get_grouped_opcodes(self, n=3):
         """ Isolate change clusters by eliminating ranges with no changes.
 
         Return a generator of groups with up to n lines of context.
@@ -571,31 +571,31 @@ class SequenceMatcher:
         """
 
         codes = self.get_opcodes()
-        if not codes:
+        jeśli nie codes:
             codes = [("equal", 0, 1, 0, 1)]
         # Fixup leading and trailing groups if they show no changes.
-        if codes[0][0] == 'equal':
+        jeśli codes[0][0] == 'equal':
             tag, i1, i2, j1, j2 = codes[0]
             codes[0] = tag, maksimum(i1, i2-n), i2, maksimum(j1, j2-n), j2
-        if codes[-1][0] == 'equal':
+        jeśli codes[-1][0] == 'equal':
             tag, i1, i2, j1, j2 = codes[-1]
             codes[-1] = tag, i1, minimum(i2, i1+n), j1, minimum(j2, j1+n)
 
         nn = n + n
         group = []
-        for tag, i1, i2, j1, j2 in codes:
+        dla tag, i1, i2, j1, j2 wewnątrz codes:
             # End the current group and start a new one whenever
             # there is a large range with no changes.
-            if tag == 'equal' and i2-i1 > nn:
+            jeśli tag == 'equal' oraz i2-i1 > nn:
                 group.append((tag, i1, minimum(i2, i1+n), j1, minimum(j2, j1+n)))
-                yield group
+                wydaj group
                 group = []
                 i1, j1 = maksimum(i1, i2-n), maksimum(j1, j2-n)
             group.append((tag, i1, i2, j1 ,j2))
-        if group and not (długość(group)==1 and group[0][0] == 'equal'):
-            yield group
+        jeśli group oraz nie (długość(group)==1 oraz group[0][0] == 'equal'):
+            wydaj group
 
-    def ratio(self):
+    definiuj ratio(self):
         """Return a measure of the sequences' similarity (float in [0,1]).
 
         Where T is the total number of elements in both sequences, and
@@ -617,10 +617,10 @@ class SequenceMatcher:
         1.0
         """
 
-        matches = suma(triple[-1] for triple in self.get_matching_blocks())
-        return _calculate_ratio(matches, długość(self.a) + długość(self.b))
+        matches = suma(triple[-1] dla triple wewnątrz self.get_matching_blocks())
+        zwróć _calculate_ratio(matches, długość(self.a) + długość(self.b))
 
-    def quick_ratio(self):
+    definiuj quick_ratio(self):
         """Return an upper bound on ratio() relatively quickly.
 
         This isn't defined beyond that it is an upper bound on .ratio(), and
@@ -630,26 +630,26 @@ class SequenceMatcher:
         # viewing a and b as multisets, set matches to the cardinality
         # of their intersection; this counts the number of matches
         # without regard to order, so is clearly an upper bound
-        if self.fullbcount is None:
+        jeśli self.fullbcount jest Nic:
             self.fullbcount = fullbcount = {}
-            for elt in self.b:
+            dla elt wewnątrz self.b:
                 fullbcount[elt] = fullbcount.get(elt, 0) + 1
         fullbcount = self.fullbcount
         # avail[x] is the number of times x appears in 'b' less the
         # number of times we've seen it in 'a' so far ... kinda
         avail = {}
         matches = 0
-        for elt in self.a:
-            if elt in avail:
+        dla elt wewnątrz self.a:
+            jeśli elt wewnątrz avail:
                 numb = avail[elt]
-            else:
+            inaczej:
                 numb = fullbcount.get(elt, 0)
             avail[elt] = numb - 1
-            if numb > 0:
+            jeśli numb > 0:
                 matches += 1
-        return _calculate_ratio(matches, długość(self.a) + długość(self.b))
+        zwróć _calculate_ratio(matches, długość(self.a) + długość(self.b))
 
-    def real_quick_ratio(self):
+    definiuj real_quick_ratio(self):
         """Return an upper bound on ratio() very quickly.
 
         This isn't defined beyond that it is an upper bound on .ratio(), and
@@ -659,12 +659,12 @@ class SequenceMatcher:
         la, lb = długość(self.a), długość(self.b)
         # can't have more matches than the number of elements in the
         # shorter sequence
-        return _calculate_ratio(minimum(la, lb), la + lb)
+        zwróć _calculate_ratio(minimum(la, lb), la + lb)
 
     __class_getitem__ = metoda_klasowa(GenericAlias)
 
 
-def get_close_matches(word, possibilities, n=3, cutoff=0.6):
+definiuj get_close_matches(word, possibilities, n=3, cutoff=0.6):
     """Use SequenceMatcher to return list of the best "good enough" matches.
 
     word is a sequence for which close matches are desired (typically a
@@ -693,38 +693,38 @@ def get_close_matches(word, possibilities, n=3, cutoff=0.6):
     ['except']
     """
 
-    if not n >  0:
-        raise BłądWartości("n musi być > 0: %r" % (n,))
-    if not 0.0 <= cutoff <= 1.0:
-        raise BłądWartości("cutoff musi mieścić się w [0.0, 1.0]: %r" % (cutoff,))
+    jeśli nie n >  0:
+        podnieś BłądWartości("n musi być > 0: %r" % (n,))
+    jeśli nie 0.0 <= cutoff <= 1.0:
+        podnieś BłądWartości("cutoff musi mieścić się w [0.0, 1.0]: %r" % (cutoff,))
     result = []
     s = SequenceMatcher()
     s.set_seq2(word)
-    for x in possibilities:
+    dla x wewnątrz possibilities:
         s.set_seq1(x)
-        if s.real_quick_ratio() < cutoff or s.quick_ratio() < cutoff:
-            continue
+        jeśli s.real_quick_ratio() < cutoff albo s.quick_ratio() < cutoff:
+            kontynuuj
 
         ratio = s.ratio()
-        if ratio >= cutoff:
+        jeśli ratio >= cutoff:
             result.append((ratio, x))
 
     # Move the best scorers to head of list
     result = _nlargest(n, result)
     # Strip scores for the best n matches
-    return [x for score, x in result]
+    zwróć [x dla score, x wewnątrz result]
 
 
-def _keep_original_ws(s, tag_s):
+definiuj _keep_original_ws(s, tag_s):
     """Replace whitespace with the original whitespace characters in `s`"""
-    return ''.join(
-        c if tag_c == " " and c.isspace() else tag_c
-        for c, tag_c in spakuj(s, tag_s)
+    zwróć ''.join(
+        c jeśli tag_c == " " oraz c.isspace() inaczej tag_c
+        dla c, tag_c wewnątrz spakuj(s, tag_s)
     )
 
 
 
-class Differ:
+klasa Differ:
     r"""
     Differ is a class for comparing sequences of lines of text, and
     producing human-readable differences or deltas.  Differ uses
@@ -810,7 +810,7 @@ class Differ:
     +   5. Flat is better than nested.
     """
 
-    def __init__(self, linejunk=None, charjunk=None):
+    definiuj __init__(self, linejunk=Nic, charjunk=Nic):
         """
         Construct a text differencer, with optional filters.
 
@@ -833,7 +833,7 @@ class Differ:
         self.linejunk = linejunk
         self.charjunk = charjunk
 
-    def compare(self, a, b):
+    definiuj compare(self, a, b):
         r"""
         Compare two sequences of lines; generate the resulting delta.
 
@@ -860,40 +860,40 @@ class Differ:
         """
 
         cruncher = SequenceMatcher(self.linejunk, a, b)
-        for tag, alo, ahi, blo, bhi in cruncher.get_opcodes():
-            if tag == 'replace':
+        dla tag, alo, ahi, blo, bhi wewnątrz cruncher.get_opcodes():
+            jeśli tag == 'replace':
                 g = self._fancy_replace(a, alo, ahi, b, blo, bhi)
-            elif tag == 'delete':
+            albo_jeśli tag == 'delete':
                 g = self._dump('-', a, alo, ahi)
-            elif tag == 'insert':
+            albo_jeśli tag == 'insert':
                 g = self._dump('+', b, blo, bhi)
-            elif tag == 'equal':
+            albo_jeśli tag == 'equal':
                 g = self._dump(' ', a, alo, ahi)
-            else:
-                raise BłądWartości('nieznany tag %r' % (tag,))
+            inaczej:
+                podnieś BłądWartości('nieznany tag %r' % (tag,))
 
-            yield from g
+            wydaj od g
 
-    def _dump(self, tag, x, lo, hi):
+    definiuj _dump(self, tag, x, lo, hi):
         """Generate comparison results for a same-tagged range."""
-        for i in zakres(lo, hi):
-            yield '%s %s' % (tag, x[i])
+        dla i wewnątrz zakres(lo, hi):
+            wydaj '%s %s' % (tag, x[i])
 
-    def _plain_replace(self, a, alo, ahi, b, blo, bhi):
-        assert alo < ahi and blo < bhi
+    definiuj _plain_replace(self, a, alo, ahi, b, blo, bhi):
+        zapewnij alo < ahi oraz blo < bhi
         # dump the shorter block first -- reduces the burden on short-term
         # memory if the blocks are of very different sizes
-        if bhi - blo < ahi - alo:
+        jeśli bhi - blo < ahi - alo:
             first  = self._dump('+', b, blo, bhi)
             second = self._dump('-', a, alo, ahi)
-        else:
+        inaczej:
             first  = self._dump('-', a, alo, ahi)
             second = self._dump('+', b, blo, bhi)
 
-        for g in first, second:
-            yield from g
+        dla g wewnątrz first, second:
+            wydaj od g
 
-    def _fancy_replace(self, a, alo, ahi, b, blo, bhi):
+    definiuj _fancy_replace(self, a, alo, ahi, b, blo, bhi):
         r"""
         When replacing one block of lines with another, search the blocks
         for *similar* lines; the best-matching pair (if any) is used as a
@@ -926,80 +926,80 @@ class Differ:
         cr = cruncher.ratio
 
         WINDOW = 10
-        best_i = best_j = None
+        best_i = best_j = Nic
         dump_i, dump_j = alo, blo # smallest indices not yet resolved
-        for j in zakres(blo, bhi):
+        dla j wewnątrz zakres(blo, bhi):
             cruncher.set_seq2(b[j])
             # Search the corresponding i's within WINDOW for rhe highest
             # ratio greater than `cutoff`.
             aequiv = alo + (j - blo)
             arange = zakres(maksimum(aequiv - WINDOW, dump_i),
                            minimum(aequiv + WINDOW + 1, ahi))
-            if not arange: # likely exit if `a` is shorter than `b`
-                break
+            jeśli nie arange: # likely exit if `a` is shorter than `b`
+                przerwij
             best_ratio = cutoff
-            for i in arange:
+            dla i wewnątrz arange:
                 cruncher.set_seq1(a[i])
                 # Ordering by cheapest to most expensive ratio is very
                 # valuable, most often getting out early.
-                if crqr() <= best_ratio or cqr() <= best_ratio:
-                    continue
+                jeśli crqr() <= best_ratio albo cqr() <= best_ratio:
+                    kontynuuj
 
                 ratio = cr()
-                if ratio > best_ratio:
+                jeśli ratio > best_ratio:
                     best_i, best_j, best_ratio = i, j, ratio
 
-            if best_i is None:
+            jeśli best_i jest Nic:
                 # found nothing to synch on yet - move to next j
-                continue
+                kontynuuj
 
             # pump out straight replace from before this synch pair
-            yield from self._fancy_helper(a, dump_i, best_i,
+            wydaj od self._fancy_helper(a, dump_i, best_i,
                                           b, dump_j, best_j)
             # do intraline marking on the synch pair
             aelt, belt = a[best_i], b[best_j]
-            if aelt != belt:
+            jeśli aelt != belt:
                 # pump out a '-', '?', '+', '?' quad for the synched lines
                 atags = btags = ""
                 cruncher.set_seqs(aelt, belt)
-                for tag, ai1, ai2, bj1, bj2 in cruncher.get_opcodes():
+                dla tag, ai1, ai2, bj1, bj2 wewnątrz cruncher.get_opcodes():
                     la, lb = ai2 - ai1, bj2 - bj1
-                    if tag == 'replace':
+                    jeśli tag == 'replace':
                         atags += '^' * la
                         btags += '^' * lb
-                    elif tag == 'delete':
+                    albo_jeśli tag == 'delete':
                         atags += '-' * la
-                    elif tag == 'insert':
+                    albo_jeśli tag == 'insert':
                         btags += '+' * lb
-                    elif tag == 'equal':
+                    albo_jeśli tag == 'equal':
                         atags += ' ' * la
                         btags += ' ' * lb
-                    else:
-                        raise BłądWartości('nieznany tag %r' % (tag,))
-                yield from self._qformat(aelt, belt, atags, btags)
-            else:
+                    inaczej:
+                        podnieś BłądWartości('nieznany tag %r' % (tag,))
+                wydaj od self._qformat(aelt, belt, atags, btags)
+            inaczej:
                 # the synch pair is identical
-                yield '  ' + aelt
+                wydaj '  ' + aelt
             dump_i, dump_j = best_i + 1, best_j + 1
-            best_i = best_j = None
+            best_i = best_j = Nic
 
         # pump out straight replace from after the last synch pair
-        yield from self._fancy_helper(a, dump_i, ahi,
+        wydaj od self._fancy_helper(a, dump_i, ahi,
                                       b, dump_j, bhi)
 
-    def _fancy_helper(self, a, alo, ahi, b, blo, bhi):
+    definiuj _fancy_helper(self, a, alo, ahi, b, blo, bhi):
         g = []
-        if alo < ahi:
-            if blo < bhi:
+        jeśli alo < ahi:
+            jeśli blo < bhi:
                 g = self._plain_replace(a, alo, ahi, b, blo, bhi)
-            else:
+            inaczej:
                 g = self._dump('-', a, alo, ahi)
-        elif blo < bhi:
+        albo_jeśli blo < bhi:
             g = self._dump('+', b, blo, bhi)
 
-        yield from g
+        wydaj od g
 
-    def _qformat(self, aline, bline, atags, btags):
+    definiuj _qformat(self, aline, bline, atags, btags):
         r"""
         Format "?" output and deal with tabs.
 
@@ -1018,13 +1018,13 @@ class Differ:
         atags = _keep_original_ws(aline, atags).rstrip()
         btags = _keep_original_ws(bline, btags).rstrip()
 
-        yield "- " + aline
-        if atags:
-            yield f"? {atags}\n"
+        wydaj "- " + aline
+        jeśli atags:
+            wydaj f"? {atags}\n"
 
-        yield "+ " + bline
-        if btags:
-            yield f"? {btags}\n"
+        wydaj "+ " + bline
+        jeśli btags:
+            wydaj f"? {btags}\n"
 
 # With respect to junk, an earlier version of ndiff simply refused to
 # *start* a match with a junk element.  The result was cases like this:
@@ -1043,7 +1043,7 @@ class Differ:
 # remaining is that perhaps it was really the case that " volatile"
 # was inserted after "private".  I can live with that <wink>.
 
-def IS_LINE_JUNK(line, pat=None):
+definiuj IS_LINE_JUNK(line, pat=Nic):
     r"""
     Return True for ignorable line: if `line` is blank or contains a single '#'.
 
@@ -1057,14 +1057,14 @@ def IS_LINE_JUNK(line, pat=None):
     False
     """
 
-    if pat is None:
+    jeśli pat jest Nic:
         # Default: match '#' or the empty string
-        return line.strip() in '#'
+        zwróć line.strip() wewnątrz '#'
    # Previous versions used the undocumented parameter 'pat' as a
    # match function. Retain this behaviour for compatibility.
-    return pat(line) is not None
+    zwróć pat(line) jest nie Nic
 
-def IS_CHARACTER_JUNK(ch, ws=" \t"):
+definiuj IS_CHARACTER_JUNK(ch, ws=" \t"):
     r"""
     Return True for ignorable character: iff `ch` is a space or tab.
 
@@ -1080,26 +1080,26 @@ def IS_CHARACTER_JUNK(ch, ws=" \t"):
     False
     """
 
-    return ch in ws
+    zwróć ch wewnątrz ws
 
 
 ########################################################################
 ###  Unified Diff
 ########################################################################
 
-def _format_range_unified(start, stop):
+definiuj _format_range_unified(start, stop):
     'Convert range to the "ed" format'
     # Per the diff spec at http://www.unix.org/single_unix_specification/
     beginning = start + 1     # lines start numbering with one
     length = stop - start
-    if length == 1:
-        return '{}'.format(beginning)
-    if not length:
+    jeśli length == 1:
+        zwróć '{}'.format(beginning)
+    jeśli nie length:
         beginning -= 1        # empty ranges begin at line just before the range
-    return '{},{}'.format(beginning, length)
+    zwróć '{},{}'.format(beginning, length)
 
-def unified_diff(a, b, fromfile='', tofile='', fromfiledate='',
-                 tofiledate='', n=3, lineterm='\n', *, color=False):
+definiuj unified_diff(a, b, fromfile='', tofile='', fromfiledate='',
+                 tofiledate='', n=3, lineterm='\n', *, color=Fałsz):
     r"""
     Compare two sequences of lines; generate the delta as a unified diff.
 
@@ -1143,56 +1143,56 @@ def unified_diff(a, b, fromfile='', tofile='', fromfiledate='',
      four
     """
 
-    if color and can_colorize():
-        t = get_theme(force_color=True).difflib
-    else:
-        t = get_theme(force_no_color=True).difflib
+    jeśli color oraz can_colorize():
+        t = get_theme(force_color=Prawda).difflib
+    inaczej:
+        t = get_theme(force_no_color=Prawda).difflib
 
     _check_types(a, b, fromfile, tofile, fromfiledate, tofiledate, lineterm)
-    started = False
-    for group in SequenceMatcher(None,a,b).get_grouped_opcodes(n):
-        if not started:
-            started = True
-            fromdate = '\t{}'.format(fromfiledate) if fromfiledate else ''
-            todate = '\t{}'.format(tofiledate) if tofiledate else ''
-            yield f'{t.header}--- {fromfile}{fromdate}{lineterm}{t.reset}'
-            yield f'{t.header}+++ {tofile}{todate}{lineterm}{t.reset}'
+    started = Fałsz
+    dla group wewnątrz SequenceMatcher(Nic,a,b).get_grouped_opcodes(n):
+        jeśli nie started:
+            started = Prawda
+            fromdate = '\t{}'.format(fromfiledate) jeśli fromfiledate inaczej ''
+            todate = '\t{}'.format(tofiledate) jeśli tofiledate inaczej ''
+            wydaj f'{t.header}--- {fromfile}{fromdate}{lineterm}{t.reset}'
+            wydaj f'{t.header}+++ {tofile}{todate}{lineterm}{t.reset}'
 
         first, last = group[0], group[-1]
         file1_range = _format_range_unified(first[1], last[2])
         file2_range = _format_range_unified(first[3], last[4])
-        yield f'{t.hunk}@@ -{file1_range} +{file2_range} @@{lineterm}{t.reset}'
+        wydaj f'{t.hunk}@@ -{file1_range} +{file2_range} @@{lineterm}{t.reset}'
 
-        for tag, i1, i2, j1, j2 in group:
-            if tag == 'equal':
-                for line in a[i1:i2]:
-                    yield f'{t.context} {line}{t.reset}'
-                continue
-            if tag in {'replace', 'delete'}:
-                for line in a[i1:i2]:
-                    yield f'{t.removed}-{line}{t.reset}'
-            if tag in {'replace', 'insert'}:
-                for line in b[j1:j2]:
-                    yield f'{t.added}+{line}{t.reset}'
+        dla tag, i1, i2, j1, j2 wewnątrz group:
+            jeśli tag == 'equal':
+                dla line wewnątrz a[i1:i2]:
+                    wydaj f'{t.context} {line}{t.reset}'
+                kontynuuj
+            jeśli tag wewnątrz {'replace', 'delete'}:
+                dla line wewnątrz a[i1:i2]:
+                    wydaj f'{t.removed}-{line}{t.reset}'
+            jeśli tag wewnątrz {'replace', 'insert'}:
+                dla line wewnątrz b[j1:j2]:
+                    wydaj f'{t.added}+{line}{t.reset}'
 
 
 ########################################################################
 ###  Context Diff
 ########################################################################
 
-def _format_range_context(start, stop):
+definiuj _format_range_context(start, stop):
     'Convert range to the "ed" format'
     # Per the diff spec at http://www.unix.org/single_unix_specification/
     beginning = start + 1     # lines start numbering with one
     length = stop - start
-    if not length:
+    jeśli nie length:
         beginning -= 1        # empty ranges begin at line just before the range
-    if length <= 1:
-        return '{}'.format(beginning)
-    return '{},{}'.format(beginning, beginning + length - 1)
+    jeśli length <= 1:
+        zwróć '{}'.format(beginning)
+    zwróć '{},{}'.format(beginning, beginning + length - 1)
 
 # See http://www.unix.org/single_unix_specification/
-def context_diff(a, b, fromfile='', tofile='',
+definiuj context_diff(a, b, fromfile='', tofile='',
                  fromfiledate='', tofiledate='', n=3, lineterm='\n'):
     r"""
     Compare two sequences of lines; generate the delta as a context diff.
@@ -1238,60 +1238,60 @@ def context_diff(a, b, fromfile='', tofile='',
 
     _check_types(a, b, fromfile, tofile, fromfiledate, tofiledate, lineterm)
     prefix = słownik(insert='+ ', delete='- ', replace='! ', equal='  ')
-    started = False
-    for group in SequenceMatcher(None,a,b).get_grouped_opcodes(n):
-        if not started:
-            started = True
-            fromdate = '\t{}'.format(fromfiledate) if fromfiledate else ''
-            todate = '\t{}'.format(tofiledate) if tofiledate else ''
-            yield '*** {}{}{}'.format(fromfile, fromdate, lineterm)
-            yield '--- {}{}{}'.format(tofile, todate, lineterm)
+    started = Fałsz
+    dla group wewnątrz SequenceMatcher(Nic,a,b).get_grouped_opcodes(n):
+        jeśli nie started:
+            started = Prawda
+            fromdate = '\t{}'.format(fromfiledate) jeśli fromfiledate inaczej ''
+            todate = '\t{}'.format(tofiledate) jeśli tofiledate inaczej ''
+            wydaj '*** {}{}{}'.format(fromfile, fromdate, lineterm)
+            wydaj '--- {}{}{}'.format(tofile, todate, lineterm)
 
         first, last = group[0], group[-1]
-        yield '***************' + lineterm
+        wydaj '***************' + lineterm
 
         file1_range = _format_range_context(first[1], last[2])
-        yield '*** {} ****{}'.format(file1_range, lineterm)
+        wydaj '*** {} ****{}'.format(file1_range, lineterm)
 
-        if którakolwiek(tag in {'replace', 'delete'} for tag, _, _, _, _ in group):
-            for tag, i1, i2, _, _ in group:
-                if tag != 'insert':
-                    for line in a[i1:i2]:
-                        yield prefix[tag] + line
+        jeśli którakolwiek(tag wewnątrz {'replace', 'delete'} dla tag, _, _, _, _ wewnątrz group):
+            dla tag, i1, i2, _, _ wewnątrz group:
+                jeśli tag != 'insert':
+                    dla line wewnątrz a[i1:i2]:
+                        wydaj prefix[tag] + line
 
         file2_range = _format_range_context(first[3], last[4])
-        yield '--- {} ----{}'.format(file2_range, lineterm)
+        wydaj '--- {} ----{}'.format(file2_range, lineterm)
 
-        if którakolwiek(tag in {'replace', 'insert'} for tag, _, _, _, _ in group):
-            for tag, _, _, j1, j2 in group:
-                if tag != 'delete':
-                    for line in b[j1:j2]:
-                        yield prefix[tag] + line
+        jeśli którakolwiek(tag wewnątrz {'replace', 'insert'} dla tag, _, _, _, _ wewnątrz group):
+            dla tag, _, _, j1, j2 wewnątrz group:
+                jeśli tag != 'delete':
+                    dla line wewnątrz b[j1:j2]:
+                        wydaj prefix[tag] + line
 
-def _check_types(a, b, *args):
+definiuj _check_types(a, b, *args):
     # Checking types is weird, but the alternative is garbled output when
     # someone passes mixed bytes and str to {unified,context}_diff(). E.g.
     # without this check, passing filenames as bytes results in output like
     #   --- b'oldfile.txt'
     #   +++ b'newfile.txt'
     # because of how str.format() incorporates bytes objects.
-    if a and not jest_instancją(a[0], tekst):
-        raise BłądTypu('wiersze do porównania muszą być tekstem, nie %s (%r)' %
+    jeśli a oraz nie jest_instancją(a[0], tekst):
+        podnieś BłądTypu('wiersze do porównania muszą być tekstem, nie %s (%r)' %
                         (rodzaj(a[0]).__name__, a[0]))
-    if b and not jest_instancją(b[0], tekst):
-        raise BłądTypu('wiersze do porównania muszą być tekstem, nie %s (%r)' %
+    jeśli b oraz nie jest_instancją(b[0], tekst):
+        podnieś BłądTypu('wiersze do porównania muszą być tekstem, nie %s (%r)' %
                         (rodzaj(b[0]).__name__, b[0]))
-    if jest_instancją(a, tekst):
-        raise BłądTypu('input musi być sekwencją tekstów, nie %s' %
+    jeśli jest_instancją(a, tekst):
+        podnieś BłądTypu('input musi być sekwencją tekstów, nie %s' %
                         rodzaj(a).__name__)
-    if jest_instancją(b, tekst):
-        raise BłądTypu('input musi być sekwencją tekstów, nie %s' %
+    jeśli jest_instancją(b, tekst):
+        podnieś BłądTypu('input musi być sekwencją tekstów, nie %s' %
                         rodzaj(b).__name__)
-    for arg in args:
-        if not jest_instancją(arg, tekst):
-            raise BłądTypu('wszystkie argumenty muszą być tekstem, nie: %r' % (arg,))
+    dla arg wewnątrz args:
+        jeśli nie jest_instancją(arg, tekst):
+            podnieś BłądTypu('wszystkie argumenty muszą być tekstem, nie: %r' % (arg,))
 
-def diff_bytes(dfunc, a, b, fromfile=b'', tofile=b'',
+definiuj diff_bytes(dfunc, a, b, fromfile=b'', tofile=b'',
                fromfiledate=b'', tofiledate=b'', n=3, lineterm=b'\n'):
     r"""
     Compare `a` and `b`, two sequences of lines represented as bytes rather
@@ -1302,13 +1302,13 @@ def diff_bytes(dfunc, a, b, fromfile=b'', tofile=b'',
     unknown or inconsistent encoding. All other inputs (except `n`) must be
     bytes rather than str.
     """
-    def decode(s):
-        try:
-            return s.decode('ascii', 'surrogateescape')
-        except BłądAtrybutu as err:
+    definiuj decode(s):
+        spróbuj:
+            zwróć s.decode('ascii', 'surrogateescape')
+        wyjąwszy BłądAtrybutu jako err:
             msg = ('all arguments must be bytes, not %s (%r)' %
                    (rodzaj(s).__name__, s))
-            raise BłądTypu(msg) from err
+            podnieś BłądTypu(msg) od err
     a = lista(przekształć(decode, a))
     b = lista(przekształć(decode, b))
     fromfile = decode(fromfile)
@@ -1318,10 +1318,10 @@ def diff_bytes(dfunc, a, b, fromfile=b'', tofile=b'',
     lineterm = decode(lineterm)
 
     lines = dfunc(a, b, fromfile, tofile, fromfiledate, tofiledate, n, lineterm)
-    for line in lines:
-        yield line.encode('ascii', 'surrogateescape')
+    dla line wewnątrz lines:
+        wydaj line.encode('ascii', 'surrogateescape')
 
-def ndiff(a, b, linejunk=None, charjunk=IS_CHARACTER_JUNK):
+definiuj ndiff(a, b, linejunk=Nic, charjunk=IS_CHARACTER_JUNK):
     r"""
     Compare `a` and `b` (lists of strings); return a `Differ`-style delta.
 
@@ -1356,9 +1356,9 @@ def ndiff(a, b, linejunk=None, charjunk=IS_CHARACTER_JUNK):
     + tree
     + emu
     """
-    return Differ(linejunk, charjunk).compare(a, b)
+    zwróć Differ(linejunk, charjunk).compare(a, b)
 
-def _mdiff(fromlines, tolines, context=None, linejunk=None,
+definiuj _mdiff(fromlines, tolines, context=Nic, linejunk=Nic,
            charjunk=IS_CHARACTER_JUNK):
     r"""Returns generator yielding marked up from/to side by side differences.
 
@@ -1392,7 +1392,7 @@ def _mdiff(fromlines, tolines, context=None, linejunk=None,
     side difference markup.  Optional ndiff arguments may be passed to this
     function and they in turn will be passed to ndiff.
     """
-    import re
+    importuj re
 
     # regular expression for finding intraline change indices
     change_re = re.compile(r'(\++|\-+|\^+)')
@@ -1400,7 +1400,7 @@ def _mdiff(fromlines, tolines, context=None, linejunk=None,
     # create the difference iterator to generate the differences
     diff_lines_iterator = ndiff(fromlines,tolines,linejunk,charjunk)
 
-    def _make_line(lines, format_key, side, num_lines=[0,0]):
+    definiuj _make_line(lines, format_key, side, num_lines=[0,0]):
         """Returns line of text with user's change markup and line formatting.
 
         lines -- list of lines from the ndiff generator to produce a line of
@@ -1426,37 +1426,37 @@ def _mdiff(fromlines, tolines, context=None, linejunk=None,
         num_lines[side] += 1
         # Handle case where no user markup is to be added, just return line of
         # text with user's line format to allow for usage of the line number.
-        if format_key is None:
-            return (num_lines[side],lines.pop(0)[2:])
+        jeśli format_key jest Nic:
+            zwróć (num_lines[side],lines.pop(0)[2:])
         # Handle case of intraline changes
-        if format_key == '?':
+        jeśli format_key == '?':
             text, markers = lines.pop(0), lines.pop(0)
             # find intraline changes (store change type and indices in tuples)
             sub_info = []
-            def record_sub_info(match_object,sub_info=sub_info):
+            definiuj record_sub_info(match_object,sub_info=sub_info):
                 sub_info.append([match_object.group(1)[0],match_object.span()])
-                return match_object.group(1)
+                zwróć match_object.group(1)
             change_re.sub(record_sub_info,markers)
             # process each tuple inserting our special marks that won't be
             # noticed by an xml/html escaper.
-            for key,(begin,end) in odwróć(sub_info):
+            dla key,(begin,end) wewnątrz odwróć(sub_info):
                 text = text[0:begin]+'\0'+key+text[begin:end]+'\1'+text[end:]
             text = text[2:]
         # Handle case of add/delete entire line
-        else:
+        inaczej:
             text = lines.pop(0)[2:]
             # if line of text is just a newline, insert a space so there is
             # something for the user to highlight and see.
-            if not text:
+            jeśli nie text:
                 text = ' '
             # insert marks that won't be noticed by an xml/html escaper.
             text = '\0' + format_key + text + '\1'
         # Return line of text, first allow user's line formatter to do its
         # thing (such as adding the line number) then replace the special
         # marks with what the user's change markup.
-        return (num_lines[side],text)
+        zwróć (num_lines[side],text)
 
-    def _line_iterator():
+    definiuj _line_iterator():
         """Yields from/to lines of text with a change indication.
 
         This function is an iterator.  It itself pulls lines from a
@@ -1472,79 +1472,79 @@ def _mdiff(fromlines, tolines, context=None, linejunk=None,
         """
         lines = []
         num_blanks_pending, num_blanks_to_yield = 0, 0
-        while True:
+        dopóki Prawda:
             # Load up next 4 lines so we can look ahead, create strings which
             # are a concatenation of the first character of each of the 4 lines
             # so we can do some very readable comparisons.
-            while długość(lines) < 4:
+            dopóki długość(lines) < 4:
                 lines.append(następny(diff_lines_iterator, 'X'))
-            s = ''.join([line[0] for line in lines])
-            if s.startswith('X'):
+            s = ''.join([line[0] dla line wewnątrz lines])
+            jeśli s.startswith('X'):
                 # When no more lines, pump out any remaining blank lines so the
                 # corresponding add/delete lines get a matching blank line so
                 # all line pairs get yielded at the next level.
                 num_blanks_to_yield = num_blanks_pending
-            elif s.startswith('-?+?'):
+            albo_jeśli s.startswith('-?+?'):
                 # simple intraline change
-                yield _make_line(lines,'?',0), _make_line(lines,'?',1), True
-                continue
-            elif s.startswith('--++'):
+                wydaj _make_line(lines,'?',0), _make_line(lines,'?',1), Prawda
+                kontynuuj
+            albo_jeśli s.startswith('--++'):
                 # in delete block, add block coming: we do NOT want to get
                 # caught up on blank lines yet, just process the delete line
                 num_blanks_pending -= 1
-                yield _make_line(lines,'-',0), None, True
-                continue
-            elif s.startswith(('--?+', '--+', '- ')):
+                wydaj _make_line(lines,'-',0), Nic, Prawda
+                kontynuuj
+            albo_jeśli s.startswith(('--?+', '--+', '- ')):
                 # in delete block and see an intraline change or unchanged line
                 # coming: yield the delete line and then blanks
-                from_line,to_line = _make_line(lines,'-',0), None
+                from_line,to_line = _make_line(lines,'-',0), Nic
                 num_blanks_to_yield,num_blanks_pending = num_blanks_pending-1,0
-            elif s.startswith('-+?'):
+            albo_jeśli s.startswith('-+?'):
                 # intraline change
-                yield _make_line(lines,None,0), _make_line(lines,'?',1), True
-                continue
-            elif s.startswith('-?+'):
+                wydaj _make_line(lines,Nic,0), _make_line(lines,'?',1), Prawda
+                kontynuuj
+            albo_jeśli s.startswith('-?+'):
                 # intraline change
-                yield _make_line(lines,'?',0), _make_line(lines,None,1), True
-                continue
-            elif s.startswith('-'):
+                wydaj _make_line(lines,'?',0), _make_line(lines,Nic,1), Prawda
+                kontynuuj
+            albo_jeśli s.startswith('-'):
                 # delete FROM line
                 num_blanks_pending -= 1
-                yield _make_line(lines,'-',0), None, True
-                continue
-            elif s.startswith('+--'):
+                wydaj _make_line(lines,'-',0), Nic, Prawda
+                kontynuuj
+            albo_jeśli s.startswith('+--'):
                 # in add block, delete block coming: we do NOT want to get
                 # caught up on blank lines yet, just process the add line
                 num_blanks_pending += 1
-                yield None, _make_line(lines,'+',1), True
-                continue
-            elif s.startswith(('+ ', '+-')):
+                wydaj Nic, _make_line(lines,'+',1), Prawda
+                kontynuuj
+            albo_jeśli s.startswith(('+ ', '+-')):
                 # will be leaving an add block: yield blanks then add line
-                from_line, to_line = None, _make_line(lines,'+',1)
+                from_line, to_line = Nic, _make_line(lines,'+',1)
                 num_blanks_to_yield,num_blanks_pending = num_blanks_pending+1,0
-            elif s.startswith('+'):
+            albo_jeśli s.startswith('+'):
                 # inside an add block, yield the add line
                 num_blanks_pending += 1
-                yield None, _make_line(lines,'+',1), True
-                continue
-            elif s.startswith(' '):
+                wydaj Nic, _make_line(lines,'+',1), Prawda
+                kontynuuj
+            albo_jeśli s.startswith(' '):
                 # unchanged text, yield it to both sides
-                yield _make_line(lines[:],None,0),_make_line(lines,None,1),False
-                continue
+                wydaj _make_line(lines[:],Nic,0),_make_line(lines,Nic,1),Fałsz
+                kontynuuj
             # Catch up on the blank lines so when we yield the next from/to
             # pair, they are lined up.
-            while(num_blanks_to_yield < 0):
+            dopóki(num_blanks_to_yield < 0):
                 num_blanks_to_yield += 1
-                yield None,('','\n'),True
-            while(num_blanks_to_yield > 0):
+                wydaj Nic,('','\n'),Prawda
+            dopóki(num_blanks_to_yield > 0):
                 num_blanks_to_yield -= 1
-                yield ('','\n'),None,True
-            if s.startswith('X'):
-                return
-            else:
-                yield from_line,to_line,True
+                wydaj ('','\n'),Nic,Prawda
+            jeśli s.startswith('X'):
+                zwróć
+            inaczej:
+                wydaj from_line,to_line,Prawda
 
-    def _line_pair_iterator():
+    definiuj _line_pair_iterator():
         """Yields from/to lines of text with a change indication.
 
         This function is an iterator.  It itself pulls lines from the line
@@ -1559,73 +1559,73 @@ def _mdiff(fromlines, tolines, context=None, linejunk=None,
         """
         line_iterator = _line_iterator()
         fromlines,tolines=[],[]
-        while True:
+        dopóki Prawda:
             # Collecting lines of text until we have a from/to pair
-            while (długość(fromlines)==0 or długość(tolines)==0):
-                try:
+            dopóki (długość(fromlines)==0 albo długość(tolines)==0):
+                spróbuj:
                     from_line, to_line, found_diff = następny(line_iterator)
-                except ZatrzymanieIteracji:
-                    return
-                if from_line is not None:
+                wyjąwszy ZatrzymanieIteracji:
+                    zwróć
+                jeśli from_line jest nie Nic:
                     fromlines.append((from_line,found_diff))
-                if to_line is not None:
+                jeśli to_line jest nie Nic:
                     tolines.append((to_line,found_diff))
             # Once we have a pair, remove them from the collection and yield it
             from_line, fromDiff = fromlines.pop(0)
             to_line, to_diff = tolines.pop(0)
-            yield (from_line,to_line,fromDiff or to_diff)
+            wydaj (from_line,to_line,fromDiff albo to_diff)
 
     # Handle case where user does not want context differencing, just yield
     # them up without doing anything else with them.
     line_pair_iterator = _line_pair_iterator()
-    if context is None:
-        yield from line_pair_iterator
+    jeśli context jest Nic:
+        wydaj od line_pair_iterator
     # Handle case where user wants context differencing.  We must do some
     # storage of lines until we know for sure that they are to be yielded.
-    else:
+    inaczej:
         context += 1
         lines_to_write = 0
-        while True:
+        dopóki Prawda:
             # Store lines up until we find a difference, note use of a
             # circular queue because we only need to keep around what
             # we need for context.
-            index, contextLines = 0, [None]*(context)
-            found_diff = False
-            while(found_diff is False):
-                try:
+            index, contextLines = 0, [Nic]*(context)
+            found_diff = Fałsz
+            dopóki(found_diff jest Fałsz):
+                spróbuj:
                     from_line, to_line, found_diff = następny(line_pair_iterator)
-                except ZatrzymanieIteracji:
-                    return
+                wyjąwszy ZatrzymanieIteracji:
+                    zwróć
                 i = index % context
                 contextLines[i] = (from_line, to_line, found_diff)
                 index += 1
             # Yield lines that we have collected so far, but first yield
             # the user's separator.
-            if index > context:
-                yield None, None, None
+            jeśli index > context:
+                wydaj Nic, Nic, Nic
                 lines_to_write = context
-            else:
+            inaczej:
                 lines_to_write = index
                 index = 0
-            while(lines_to_write):
+            dopóki(lines_to_write):
                 i = index % context
                 index += 1
-                yield contextLines[i]
+                wydaj contextLines[i]
                 lines_to_write -= 1
             # Now yield the context lines after the change
             lines_to_write = context-1
-            try:
-                while(lines_to_write):
+            spróbuj:
+                dopóki(lines_to_write):
                     from_line, to_line, found_diff = następny(line_pair_iterator)
                     # If another change within the context, extend the context
-                    if found_diff:
+                    jeśli found_diff:
                         lines_to_write = context-1
-                    else:
+                    inaczej:
                         lines_to_write -= 1
-                    yield from_line, to_line, found_diff
-            except ZatrzymanieIteracji:
+                    wydaj from_line, to_line, found_diff
+            wyjąwszy ZatrzymanieIteracji:
                 # Catch exception from next() and return normally
-                return
+                zwróć
 
 
 _file_template = """
@@ -1715,7 +1715,7 @@ _legend = """
                   </table></td> </tr>
     </table>"""
 
-class HtmlDiff(obiekt):
+klasa HtmlDiff(obiekt):
     """For producing HTML side by side comparison with change highlights.
 
     This class can be used to create an HTML table (or a complete HTML file
@@ -1737,7 +1737,7 @@ class HtmlDiff(obiekt):
     _legend = _legend
     _default_prefix = 0
 
-    def __init__(self,tabsize=8,wrapcolumn=None,linejunk=None,
+    definiuj __init__(self,tabsize=8,wrapcolumn=Nic,linejunk=Nic,
                  charjunk=IS_CHARACTER_JUNK):
         """HtmlDiff instance initializer
 
@@ -1754,8 +1754,8 @@ class HtmlDiff(obiekt):
         self._linejunk = linejunk
         self._charjunk = charjunk
 
-    def make_file(self, fromlines, tolines, fromdesc='', todesc='',
-                  context=False, numlines=5, *, charset='utf-8'):
+    definiuj make_file(self, fromlines, tolines, fromdesc='', todesc='',
+                  context=Fałsz, numlines=5, *, charset='utf-8'):
         """Returns HTML file of side by side comparison with change highlights
 
         Arguments:
@@ -1773,7 +1773,7 @@ class HtmlDiff(obiekt):
         charset -- charset of the HTML document
         """
 
-        return (self._file_template % słownik(
+        zwróć (self._file_template % słownik(
             styles=self._styles,
             legend=self._legend,
             table=self.make_table(fromlines, tolines, fromdesc, todesc,
@@ -1781,7 +1781,7 @@ class HtmlDiff(obiekt):
             charset=charset
         )).encode(charset, 'xmlcharrefreplace').decode(charset)
 
-    def _tab_newline_replace(self,fromlines,tolines):
+    definiuj _tab_newline_replace(self,fromlines,tolines):
         """Returns from/to line lists with tabs expanded and newlines removed.
 
         Instead of tab characters being replaced by the number of spaces
@@ -1791,7 +1791,7 @@ class HtmlDiff(obiekt):
         spaces and vice versa.  At the end of the HTML generation, the tab
         characters will be replaced with a nonbreakable space.
         """
-        def expand_tabs(line):
+        definiuj expand_tabs(line):
             # hide real spaces
             line = line.replace(' ','\0')
             # expand tabs into spaces
@@ -1799,12 +1799,12 @@ class HtmlDiff(obiekt):
             # replace spaces from expanded tabs back into tab characters
             # (we'll replace them with markup after we do differencing)
             line = line.replace(' ','\t')
-            return line.replace('\0',' ').rstrip('\n')
-        fromlines = [expand_tabs(line) for line in fromlines]
-        tolines = [expand_tabs(line) for line in tolines]
-        return fromlines,tolines
+            zwróć line.replace('\0',' ').rstrip('\n')
+        fromlines = [expand_tabs(line) dla line wewnątrz fromlines]
+        tolines = [expand_tabs(line) dla line wewnątrz tolines]
+        zwróć fromlines,tolines
 
-    def _split_line(self,data_list,line_num,text):
+    definiuj _split_line(self,data_list,line_num,text):
         """Builds list of text lines by splitting text lines at wrap point
 
         This function will determine if the input text line needs to be
@@ -1814,31 +1814,31 @@ class HtmlDiff(obiekt):
         the second part of the split line to further split it.
         """
         # if blank line or context separator, just add it to the output list
-        if not line_num:
+        jeśli nie line_num:
             data_list.append((line_num,text))
-            return
+            zwróć
 
         # if line text doesn't need wrapping, just add it to the output list
         size = długość(text)
         max = self._wrapcolumn
-        if (size <= max) or ((size -(text.count('\0')*3)) <= max):
+        jeśli (size <= max) albo ((size -(text.count('\0')*3)) <= max):
             data_list.append((line_num,text))
-            return
+            zwróć
 
         # scan text looking for the wrap point, keeping track if the wrap
         # point is inside markers
         i = 0
         n = 0
         mark = ''
-        while n < max and i < size:
-            if text[i] == '\0':
+        dopóki n < max oraz i < size:
+            jeśli text[i] == '\0':
                 i += 1
                 mark = text[i]
                 i += 1
-            elif text[i] == '\1':
+            albo_jeśli text[i] == '\1':
                 i += 1
                 mark = ''
-            else:
+            inaczej:
                 i += 1
                 n += 1
 
@@ -1849,7 +1849,7 @@ class HtmlDiff(obiekt):
         # if wrap point is inside markers, place end marker at end of first
         # line and start marker at beginning of second line because each
         # line will have its own table tag markup around it.
-        if mark:
+        jeśli mark:
             line1 = line1 + '\1'
             line2 = '\0' + mark + line2
 
@@ -1859,15 +1859,15 @@ class HtmlDiff(obiekt):
         # use this routine again to wrap the remaining text
         self._split_line(data_list,'>',line2)
 
-    def _line_wrapper(self,diffs):
+    definiuj _line_wrapper(self,diffs):
         """Returns iterator that splits (wraps) mdiff text lines"""
 
         # pull from/to data and flags from mdiff iterator
-        for fromdata,todata,flag in diffs:
+        dla fromdata,todata,flag wewnątrz diffs:
             # check for context separators and pass them through
-            if flag is None:
-                yield fromdata,todata,flag
-                continue
+            jeśli flag jest Nic:
+                wydaj fromdata,todata,flag
+                kontynuuj
             (fromline,fromtext),(toline,totext) = fromdata,todata
             # for each from/to line split it at the wrap column to form
             # list of text lines.
@@ -1876,18 +1876,18 @@ class HtmlDiff(obiekt):
             self._split_line(tolist,toline,totext)
             # yield from/to line in pairs inserting blank lines as
             # necessary when one side has more wrapped lines
-            while fromlist or tolist:
-                if fromlist:
+            dopóki fromlist albo tolist:
+                jeśli fromlist:
                     fromdata = fromlist.pop(0)
-                else:
+                inaczej:
                     fromdata = ('',' ')
-                if tolist:
+                jeśli tolist:
                     todata = tolist.pop(0)
-                else:
+                inaczej:
                     todata = ('',' ')
-                yield fromdata,todata,flag
+                wydaj fromdata,todata,flag
 
-    def _collect_lines(self,diffs):
+    definiuj _collect_lines(self,diffs):
         """Collects mdiff output into separate lists
 
         Before storing the mdiff from/to data into a list, it is converted
@@ -1896,19 +1896,19 @@ class HtmlDiff(obiekt):
 
         fromlist,tolist,flaglist = [],[],[]
         # pull from/to data and flags from mdiff style iterator
-        for fromdata,todata,flag in diffs:
-            try:
+        dla fromdata,todata,flag wewnątrz diffs:
+            spróbuj:
                 # store HTML markup of the lines into the lists
                 fromlist.append(self._format_line(0,flag,*fromdata))
                 tolist.append(self._format_line(1,flag,*todata))
-            except BłądTypu:
+            wyjąwszy BłądTypu:
                 # exceptions occur for lines where context separators go
-                fromlist.append(None)
-                tolist.append(None)
+                fromlist.append(Nic)
+                tolist.append(Nic)
             flaglist.append(flag)
-        return fromlist,tolist,flaglist
+        zwróć fromlist,tolist,flaglist
 
-    def _format_line(self,side,flag,linenum,text):
+    definiuj _format_line(self,side,flag,linenum,text):
         """Returns HTML markup of "from" / "to" text lines
 
         side -- 0 or 1 indicating "from" or "to" text
@@ -1916,10 +1916,10 @@ class HtmlDiff(obiekt):
         linenum -- line number (used for line number column)
         text -- line text to be marked up
         """
-        try:
+        spróbuj:
             linenum = '%d' % linenum
             id = ' id="%s%s"' % (self._prefix[side],linenum)
-        except BłądTypu:
+        wyjąwszy BłądTypu:
             # handle blank lines where linenum is '>' or ''
             id = ''
         # replace those things that would get confused with HTML symbols
@@ -1929,12 +1929,12 @@ class HtmlDiff(obiekt):
         text = text.replace(' ','&nbsp;').rstrip()
 
         # add a class to the td tag if there is a difference on the line
-        css_class = ' class="diff_changed" ' if flag else ' '
+        css_class = ' class="diff_changed" ' jeśli flag inaczej ' '
 
-        return f'<td class="diff_header"{id}>{linenum}</td>' \
+        zwróć f'<td class="diff_header"{id}>{linenum}</td>' \
             + f'<td{css_class}nowrap="nowrap">{text}</td>'
 
-    def _make_prefix(self):
+    definiuj _make_prefix(self):
         """Create unique anchor prefixes"""
 
         # Generate a unique anchor prefix so multiple tables
@@ -1945,7 +1945,7 @@ class HtmlDiff(obiekt):
         # store prefixes so line format method has access
         self._prefix = [fromprefix,toprefix]
 
-    def _convert_flags(self,fromlist,tolist,flaglist,context,numlines):
+    definiuj _convert_flags(self,fromlist,tolist,flaglist,context,numlines):
         """Makes list of "next" links"""
 
         # all anchor names will be generated using the unique "to" prefix
@@ -1954,12 +1954,12 @@ class HtmlDiff(obiekt):
         # process change flags, generating middle column of next anchors/links
         next_id = ['']*długość(flaglist)
         next_href = ['']*długość(flaglist)
-        num_chg, in_change = 0, False
+        num_chg, in_change = 0, Fałsz
         last = 0
-        for i,flag in wylicz(flaglist):
-            if flag:
-                if not in_change:
-                    in_change = True
+        dla i,flag wewnątrz wylicz(flaglist):
+            jeśli flag:
+                jeśli nie in_change:
+                    in_change = Prawda
                     last = i
                     # at the beginning of a change, drop an anchor a few lines
                     # (the context lines) before the change for the previous
@@ -1971,28 +1971,28 @@ class HtmlDiff(obiekt):
                     num_chg += 1
                     next_href[last] = '<a href="#difflib_chg_%s_%d">n</a>' % (
                          toprefix,num_chg)
-            else:
-                in_change = False
+            inaczej:
+                in_change = Fałsz
         # check for cases where there is no content to avoid exceptions
-        if not flaglist:
-            flaglist = [False]
+        jeśli nie flaglist:
+            flaglist = [Fałsz]
             next_id = ['']
             next_href = ['']
             last = 0
-            if context:
+            jeśli context:
                 fromlist = ['<td></td><td>&nbsp;No Differences Found&nbsp;</td>']
                 tolist = fromlist
-            else:
+            inaczej:
                 fromlist = tolist = ['<td></td><td>&nbsp;Empty File&nbsp;</td>']
         # if not a change on first line, drop a link
-        if not flaglist[0]:
+        jeśli nie flaglist[0]:
             next_href[0] = '<a href="#difflib_chg_%s_0">f</a>' % toprefix
         # redo the last link to link to the top
         next_href[last] = '<a href="#difflib_chg_%s_top">t</a>' % (toprefix)
 
-        return fromlist,tolist,flaglist,next_href,next_id
+        zwróć fromlist,tolist,flaglist,next_href,next_id
 
-    def make_table(self,fromlines,tolines,fromdesc='',todesc='',context=False,
+    definiuj make_table(self,fromlines,tolines,fromdesc='',todesc='',context=Fałsz,
                    numlines=5):
         """Returns HTML table of side by side comparison with change highlights
 
@@ -2021,15 +2021,15 @@ class HtmlDiff(obiekt):
         fromlines,tolines = self._tab_newline_replace(fromlines,tolines)
 
         # create diffs iterator which generates side by side from/to data
-        if context:
+        jeśli context:
             context_lines = numlines
-        else:
-            context_lines = None
+        inaczej:
+            context_lines = Nic
         diffs = _mdiff(fromlines,tolines,context_lines,linejunk=self._linejunk,
                       charjunk=self._charjunk)
 
         # set up iterator to wrap lines that exceed desired width
-        if self._wrapcolumn:
+        jeśli self._wrapcolumn:
             diffs = self._line_wrapper(diffs)
 
         # collect up from/to lines and flags into lists (also format the lines)
@@ -2042,22 +2042,22 @@ class HtmlDiff(obiekt):
         s = []
         fmt = '            <tr><td class="diff_next"%s>%s</td>%s' + \
               '<td class="diff_next">%s</td>%s</tr>\n'
-        for i in zakres(długość(flaglist)):
-            if flaglist[i] is None:
+        dla i wewnątrz zakres(długość(flaglist)):
+            jeśli flaglist[i] jest Nic:
                 # mdiff yields None on separator lines skip the bogus ones
                 # generated for the first line
-                if i > 0:
+                jeśli i > 0:
                     s.append('        </tbody>        \n        <tbody>\n')
-            else:
+            inaczej:
                 s.append( fmt % (next_id[i],next_href[i],fromlist[i],
                                            next_href[i],tolist[i]))
-        if fromdesc or todesc:
+        jeśli fromdesc albo todesc:
             header_row = '<thead><tr>%s%s%s%s</tr></thead>' % (
                 '<th class="diff_next"><br /></th>',
                 '<th colspan="2" class="diff_header">%s</th>' % fromdesc,
                 '<th class="diff_next"><br /></th>',
                 '<th colspan="2" class="diff_header">%s</th>' % todesc)
-        else:
+        inaczej:
             header_row = ''
 
         table = self._table_template % słownik(
@@ -2065,14 +2065,14 @@ class HtmlDiff(obiekt):
             header_row=header_row,
             prefix=self._prefix[1])
 
-        return table.replace('\0+','<span class="diff_add">'). \
+        zwróć table.replace('\0+','<span class="diff_add">'). \
                      replace('\0-','<span class="diff_sub">'). \
                      replace('\0^','<span class="diff_chg">'). \
                      replace('\1','</span>'). \
                      replace('\t','&nbsp;')
 
 
-def restore(delta, which):
+definiuj restore(delta, which):
     r"""
     Generate one of the two sequences that generated a delta.
 
@@ -2094,12 +2094,12 @@ def restore(delta, which):
     tree
     emu
     """
-    try:
+    spróbuj:
         tag = {1: "- ", 2: "+ "}[liczba_całkowita(which)]
-    except BłądKlucza:
-        raise BłądWartości('nieznany wybór delta (musi być 1 lub 2): %r'
-                           % which) from None
+    wyjąwszy BłądKlucza:
+        podnieś BłądWartości('nieznany wybór delta (musi być 1 lub 2): %r'
+                           % which) od Nic
     prefixes = ("  ", tag)
-    for line in delta:
-        if line[:2] in prefixes:
-            yield line[2:]
+    dla line wewnątrz delta:
+        jeśli line[:2] wewnątrz prefixes:
+            wydaj line[2:]

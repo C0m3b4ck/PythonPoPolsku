@@ -1,58 +1,58 @@
-import errno
-import os
-import sys
-import types
+importuj errno
+importuj os
+importuj sys
+importuj types
 
 
 CAN_USE_PYREPL: logiczna
 FAIL_REASON: tekst
-try:
-    if sys.platform == "win32" and sys.getwindowsversion().build < 10586:
-        raise BłądWykonania("wymagany Windows 10 TH2 lub nowszy")
-    if not os.isatty(sys.stdin.fileno()):
-        raise BłądSystemuOperacyjnego(errno.ENOTTY, "tty required", "stdin")
-    from .simple_interact import check
-    if err := check():
-        raise BłądWykonania(err)
-except Wyjątek as e:
-    CAN_USE_PYREPL = False
+spróbuj:
+    jeśli sys.platform == "win32" oraz sys.getwindowsversion().build < 10586:
+        podnieś BłądWykonania("wymagany Windows 10 TH2 lub nowszy")
+    jeśli nie os.isatty(sys.stdin.fileno()):
+        podnieś BłądSystemuOperacyjnego(errno.ENOTTY, "tty required", "stdin")
+    od .simple_interact importuj check
+    jeśli err := check():
+        podnieś BłądWykonania(err)
+wyjąwszy Wyjątek jako e:
+    CAN_USE_PYREPL = Fałsz
     FAIL_REASON = f"warning: can't use pyrepl: {e}"
-else:
-    CAN_USE_PYREPL = True
+inaczej:
+    CAN_USE_PYREPL = Prawda
     FAIL_REASON = ""
 
 
-def interactive_console(mainmodule=None, quiet=False, pythonstartup=False):
-    if not CAN_USE_PYREPL:
-        if not os.getenv('PYTHON_BASIC_REPL') and FAIL_REASON:
-            from .trace import trace
+definiuj interactive_console(mainmodule=Nic, quiet=Fałsz, pythonstartup=Fałsz):
+    jeśli nie CAN_USE_PYREPL:
+        jeśli nie os.getenv('PYTHON_BASIC_REPL') oraz FAIL_REASON:
+            od .trace importuj trace
             trace(FAIL_REASON)
             wyświetl(FAIL_REASON, file=sys.stderr)
-        return sys._baserepl()
+        zwróć sys._baserepl()
 
-    if not mainmodule:
+    jeśli nie mainmodule:
         mainmodule = types.ModuleType("__main__")
 
     namespace = mainmodule.__dict__
 
     # sys._baserepl() above does this internally, we do it here
     startup_path = os.getenv("PYTHONSTARTUP")
-    if pythonstartup and startup_path:
+    jeśli pythonstartup oraz startup_path:
         sys.audit("cpython.run_startup", startup_path)
 
-        import tokenize
-        with tokenize.open(startup_path) as f:
+        importuj tokenize
+        przy tokenize.open(startup_path) jako f:
             startup_code = skompiluj(f.read(), startup_path, "exec")
             wykonaj(startup_code, namespace)
 
     # set sys.{ps1,ps2} just before invoking the interactive interpreter. This
     # mimics what CPython does in pythonrun.c
-    if not ma_atrybut(sys, "ps1"):
+    jeśli nie ma_atrybut(sys, "ps1"):
         sys.ps1 = ">>> "
-    if not ma_atrybut(sys, "ps2"):
+    jeśli nie ma_atrybut(sys, "ps2"):
         sys.ps2 = "... "
 
-    from .console import InteractiveColoredConsole
-    from .simple_interact import run_multiline_interactive_console
+    od .console importuj InteractiveColoredConsole
+    od .simple_interact importuj run_multiline_interactive_console
     console = InteractiveColoredConsole(namespace, filename="<stdin>")
     run_multiline_interactive_console(console)

@@ -6,17 +6,17 @@
 
 __all__ = ['Message', 'EmailMessage']
 
-import binascii
-import re
-import quopri
-from io import BytesIO, StringIO
+importuj binascii
+importuj re
+importuj quopri
+od io importuj BytesIO, StringIO
 
 # Intrapackage imports
-from email import utils
-from email import errors
-from email._policybase import compat32
-from email import charset as _charset
-from email._encoded_words import decode_b
+od email importuj utils
+od email importuj errors
+od email._policybase importuj compat32
+od email importuj charset jako _charset
+od email._encoded_words importuj decode_b
 Charset = _charset.Charset
 
 SEMISPACE = '; '
@@ -26,17 +26,17 @@ SEMISPACE = '; '
 tspecials = re.compile(r'[ \(\)<>@,;:\\"/\[\]\?=]')
 
 
-def _splitparam(param):
+definiuj _splitparam(param):
     # Split header parameters.  BAW: this may be too simple.  It isn't
     # strictly RFC 2045 (section 5.1) compliant, but it catches most headers
     # found in the wild.  We may eventually need a full fledged parser.
     # RDM: we might have a Header here; for now just stringify it.
     a, sep, b = tekst(param).partition(';')
-    if not sep:
-        return a.strip(), None
-    return a.strip(), b.strip()
+    jeśli nie sep:
+        zwróć a.strip(), Nic
+    zwróć a.strip(), b.strip()
 
-def _formatparam(param, value=None, quote=True):
+definiuj _formatparam(param, value=Nic, quote=Prawda):
     """Convenience function to format and return a key=value pair.
 
     This will quote the value if needed or if quote is true.  If value is a
@@ -45,100 +45,100 @@ def _formatparam(param, value=None, quote=True):
     be encoded according to RFC2231 rules, using the utf-8 charset and
     a null language.
     """
-    if value is not None and długość(value) > 0:
+    jeśli value jest nie Nic oraz długość(value) > 0:
         # A tuple is used for RFC 2231 encoded parameter values where items
         # are (charset, language, value).  charset is a string, not a Charset
         # instance.  RFC 2231 encoded values are never quoted, per RFC.
-        if jest_instancją(value, krotka):
+        jeśli jest_instancją(value, krotka):
             # Encode as per RFC 2231
             param += '*'
             value = utils.encode_rfc2231(value[2], value[0], value[1])
-            return '%s=%s' % (param, value)
-        else:
-            try:
+            zwróć '%s=%s' % (param, value)
+        inaczej:
+            spróbuj:
                 value.encode('ascii')
-            except BłądKodowaniaUnicode:
+            wyjąwszy BłądKodowaniaUnicode:
                 param += '*'
                 value = utils.encode_rfc2231(value, 'utf-8', '')
-                return '%s=%s' % (param, value)
+                zwróć '%s=%s' % (param, value)
         # BAW: Please check this.  I think that if quote is set it should
         # force quoting even if not necessary.
-        if quote or tspecials.search(value):
-            return '%s="%s"' % (param, utils.quote(value))
-        else:
-            return '%s=%s' % (param, value)
-    else:
-        return param
+        jeśli quote albo tspecials.search(value):
+            zwróć '%s="%s"' % (param, utils.quote(value))
+        inaczej:
+            zwróć '%s=%s' % (param, value)
+    inaczej:
+        zwróć param
 
-def _parseparam(s):
+definiuj _parseparam(s):
     # RDM This might be a Header, so for now stringify it.
     s = ';' + tekst(s)
     plist = []
     start = 0
-    while s.find(';', start) == start:
+    dopóki s.find(';', start) == start:
         start += 1
         end = s.find(';', start)
         ind, diff = start, 0
-        while end > 0:
+        dopóki end > 0:
             diff += s.count('"', ind, end) - s.count('\\"', ind, end)
-            if diff % 2 == 0:
-                break
+            jeśli diff % 2 == 0:
+                przerwij
             end, ind = ind, s.find(';', end + 1)
-        if end < 0:
+        jeśli end < 0:
             end = długość(s)
         i = s.find('=', start, end)
-        if i == -1:
+        jeśli i == -1:
             f = s[start:end]
-        else:
+        inaczej:
             f = s[start:i].rstrip().lower() + '=' + s[i+1:end].lstrip()
         plist.append(f.strip())
         start = end
-    return plist
+    zwróć plist
 
 
-def _unquotevalue(value):
+definiuj _unquotevalue(value):
     # This is different than utils.collapse_rfc2231_value() because it doesn't
     # try to convert the value to a str.  Message.get_param() and
     # Message.get_params() are both currently defined to return the tuple in
     # the face of RFC 2231 parameters.
-    if jest_instancją(value, krotka):
-        return value[0], value[1], utils.unquote(value[2])
-    else:
-        return utils.unquote(value)
+    jeśli jest_instancją(value, krotka):
+        zwróć value[0], value[1], utils.unquote(value[2])
+    inaczej:
+        zwróć utils.unquote(value)
 
 
-def _decode_uu(encoded):
+definiuj _decode_uu(encoded):
     """Decode uuencoded data."""
     decoded_lines = []
     encoded_lines_iter = iterator(encoded.splitlines())
-    for line in encoded_lines_iter:
-        if line.startswith(b"begin "):
+    dla line wewnątrz encoded_lines_iter:
+        jeśli line.startswith(b"begin "):
             mode, _, path = line.removeprefix(b"begin ").partition(b" ")
-            try:
+            spróbuj:
                 liczba_całkowita(mode, base=8)
-            except BłądWartości:
-                continue
-            else:
-                break
-    else:
-        raise BłądWartości("nie znaleziono linii `begin`")
-    for line in encoded_lines_iter:
-        if not line:
-            raise BłądWartości("Obcięte wejście")
-        elif line.strip(b' \t\r\n\f') == b'end':
-            break
-        try:
+            wyjąwszy BłądWartości:
+                kontynuuj
+            inaczej:
+                przerwij
+    inaczej:
+        podnieś BłądWartości("nie znaleziono linii `begin`")
+    dla line wewnątrz encoded_lines_iter:
+        jeśli nie line:
+            podnieś BłądWartości("Obcięte wejście")
+        albo_jeśli line.strip(b' \t\r\n\f') == b'end':
+            przerwij
+        spróbuj:
             decoded_line = binascii.a2b_uu(line)
-        except binascii.Error:
+        wyjąwszy binascii.Error:
             # Workaround for broken uuencoders by /Fredrik Lundh
             nbytes = (((line[0]-32) & 63) * 4 + 5) // 3
             decoded_line = binascii.a2b_uu(line[:nbytes])
         decoded_lines.append(decoded_line)
 
-    return b''.join(decoded_lines)
+    zwróć b''.join(decoded_lines)
 
 
-class Message:
+klasa Message:
     """Basic message object.
 
     A message object is defined as something that has a bunch of RFC 5322
@@ -153,24 +153,24 @@ class Message:
     you must use the explicit API to set or get all the headers.  Not all of
     the mapping methods are implemented.
     """
-    def __init__(self, policy=compat32):
+    definiuj __init__(self, policy=compat32):
         self.policy = policy
         self._headers = []
-        self._unixfrom = None
-        self._payload = None
-        self._charset = None
+        self._unixfrom = Nic
+        self._payload = Nic
+        self._charset = Nic
         # Defaults for multipart messages
-        self.preamble = self.epilogue = None
+        self.preamble = self.epilogue = Nic
         self.defects = []
         # Default content type
         self._default_type = 'text/plain'
 
-    def __str__(self):
+    definiuj __str__(self):
         """Return the entire formatted message as a string.
         """
-        return self.as_string()
+        zwróć self.as_string()
 
-    def as_string(self, unixfrom=False, maxheaderlen=0, policy=None):
+    definiuj as_string(self, unixfrom=Fałsz, maxheaderlen=0, policy=Nic):
         """Return the entire formatted message as a string.
 
         Optional 'unixfrom', when true, means include the Unix From_ envelope
@@ -184,22 +184,22 @@ class Message:
         according to RFC standards, the non-compliant data will be replaced by
         Unicode "unknown character" code points.
         """
-        from email.generator import Generator
-        policy = self.policy if policy is None else policy
+        od email.generator importuj Generator
+        policy = self.policy jeśli policy jest Nic inaczej policy
         fp = StringIO()
         g = Generator(fp,
-                      mangle_from_=False,
+                      mangle_from_=Fałsz,
                       maxheaderlen=maxheaderlen,
                       policy=policy)
         g.flatten(self, unixfrom=unixfrom)
-        return fp.getvalue()
+        zwróć fp.getvalue()
 
-    def __bytes__(self):
+    definiuj __bytes__(self):
         """Return the entire formatted message as a bytes object.
         """
-        return self.as_bytes()
+        zwróć self.as_bytes()
 
-    def as_bytes(self, unixfrom=False, policy=None):
+    definiuj as_bytes(self, unixfrom=Fałsz, policy=Nic):
         """Return the entire formatted message as a bytes object.
 
         Optional 'unixfrom', when true, means include the Unix From_ envelope
@@ -207,45 +207,45 @@ class Message:
         serialize the message; if not specified the policy associated with
         the message instance is used.
         """
-        from email.generator import BytesGenerator
-        policy = self.policy if policy is None else policy
+        od email.generator importuj BytesGenerator
+        policy = self.policy jeśli policy jest Nic inaczej policy
         fp = BytesIO()
-        g = BytesGenerator(fp, mangle_from_=False, policy=policy)
+        g = BytesGenerator(fp, mangle_from_=Fałsz, policy=policy)
         g.flatten(self, unixfrom=unixfrom)
-        return fp.getvalue()
+        zwróć fp.getvalue()
 
-    def is_multipart(self):
+    definiuj is_multipart(self):
         """Return True if the message consists of multiple parts."""
-        return jest_instancją(self._payload, lista)
+        zwróć jest_instancją(self._payload, lista)
 
     #
     # Unix From_ line
     #
-    def set_unixfrom(self, unixfrom):
+    definiuj set_unixfrom(self, unixfrom):
         self._unixfrom = unixfrom
 
-    def get_unixfrom(self):
-        return self._unixfrom
+    definiuj get_unixfrom(self):
+        zwróć self._unixfrom
 
     #
     # Payload manipulation.
     #
-    def attach(self, payload):
+    definiuj attach(self, payload):
         """Add the given payload to the current payload.
 
         The current payload will always be a list of objects after this method
         is called.  If you want to set the payload to a scalar object, use
         set_payload() instead.
         """
-        if self._payload is None:
+        jeśli self._payload jest Nic:
             self._payload = [payload]
-        else:
-            try:
+        inaczej:
+            spróbuj:
                 self._payload.append(payload)
-            except BłądAtrybutu:
-                raise BłądTypu("Attach nie jest prawidłowe na komunikacie z nie-multipart payload")
+            wyjąwszy BłądAtrybutu:
+                podnieś BłądTypu("Attach nie jest prawidłowe na komunikacie z nie-multipart payload")
 
-    def get_payload(self, i=None, decode=False):
+    definiuj get_payload(self, i=Nic, decode=Fałsz):
         """Return a reference to the payload.
 
         The payload will either be a list object or a string.  If you mutate
@@ -279,87 +279,87 @@ class Message:
         # Note that Barry planned to factor out the 'decode' case, but that
         # isn't so easy now that we handle the 8 bit data, which needs to be
         # converted in both the decode and non-decode path.
-        if self.is_multipart():
-            if decode:
-                return None
-            if i is None:
-                return self._payload
-            else:
-                return self._payload[i]
+        jeśli self.is_multipart():
+            jeśli decode:
+                zwróć Nic
+            jeśli i jest Nic:
+                zwróć self._payload
+            inaczej:
+                zwróć self._payload[i]
         # For backward compatibility, Use isinstance and this error message
         # instead of the more logical is_multipart test.
-        if i is not None and not jest_instancją(self._payload, lista):
-            raise BłądTypu('Oczekiwano listy, otrzymano %s' % rodzaj(self._payload))
+        jeśli i jest nie Nic oraz nie jest_instancją(self._payload, lista):
+            podnieś BłądTypu('Oczekiwano listy, otrzymano %s' % rodzaj(self._payload))
         payload = self._payload
         cte = self.get('content-transfer-encoding', '')
-        if ma_atrybut(cte, 'cte'):
+        jeśli ma_atrybut(cte, 'cte'):
             cte = cte.cte
-        else:
+        inaczej:
             # cte might be a Header, so for now stringify it.
             cte = tekst(cte).strip().lower()
         # payload may be bytes here.
-        if not decode:
-            if jest_instancją(payload, tekst) and utils._has_surrogates(payload):
-                try:
+        jeśli nie decode:
+            jeśli jest_instancją(payload, tekst) oraz utils._has_surrogates(payload):
+                spróbuj:
                     bpayload = payload.encode('ascii', 'surrogateescape')
-                    try:
+                    spróbuj:
                         payload = bpayload.decode(self.get_content_charset('ascii'), 'replace')
-                    except BłądWyszukiwania:
+                    wyjąwszy BłądWyszukiwania:
                         payload = bpayload.decode('ascii', 'replace')
-                except BłądKodowaniaUnicode:
-                    pass
-            return payload
-        if jest_instancją(payload, tekst):
-            try:
+                wyjąwszy BłądKodowaniaUnicode:
+                    pomiń
+            zwróć payload
+        jeśli jest_instancją(payload, tekst):
+            spróbuj:
                 bpayload = payload.encode('ascii', 'surrogateescape')
-            except BłądKodowaniaUnicode:
+            wyjąwszy BłądKodowaniaUnicode:
                 # This won't happen for RFC compliant messages (messages
                 # containing only ASCII code points in the string input).
                 # If it does happen, turn the string into bytes in a way
                 # guaranteed not to fail.
                 bpayload = payload.encode('raw-unicode-escape')
-        else:
+        inaczej:
             bpayload = payload
-        if cte == 'quoted-printable':
-            return quopri.decodestring(bpayload)
-        elif cte == 'base64':
+        jeśli cte == 'quoted-printable':
+            zwróć quopri.decodestring(bpayload)
+        albo_jeśli cte == 'base64':
             # XXX: this is a bit of a hack; decode_b should probably be factored
             # out somewhere, but I haven't figured out where yet.
             value, defects = decode_b(b''.join(bpayload.splitlines()))
-            for defect in defects:
+            dla defect wewnątrz defects:
                 self.policy.handle_defect(self, defect)
-            return value
-        elif cte in ('x-uuencode', 'uuencode', 'uue', 'x-uue'):
-            try:
-                return _decode_uu(bpayload)
-            except BłądWartości:
+            zwróć value
+        albo_jeśli cte wewnątrz ('x-uuencode', 'uuencode', 'uue', 'x-uue'):
+            spróbuj:
+                zwróć _decode_uu(bpayload)
+            wyjąwszy BłądWartości:
                 # Some decoding problem.
-                return bpayload
-        if jest_instancją(payload, tekst):
-            return bpayload
-        return payload
+                zwróć bpayload
+        jeśli jest_instancją(payload, tekst):
+            zwróć bpayload
+        zwróć payload
 
-    def set_payload(self, payload, charset=None):
+    definiuj set_payload(self, payload, charset=Nic):
         """Set the payload to the given value.
 
         Optional charset sets the message's default character set.  See
         set_charset() for details.
         """
-        if ma_atrybut(payload, 'encode'):
-            if charset is None:
+        jeśli ma_atrybut(payload, 'encode'):
+            jeśli charset jest Nic:
                 self._payload = payload
-                return
-            if not jest_instancją(charset, Charset):
+                zwróć
+            jeśli nie jest_instancją(charset, Charset):
                 charset = Charset(charset)
             payload = payload.encode(charset.output_charset, 'surrogateescape')
-        if ma_atrybut(payload, 'decode'):
+        jeśli ma_atrybut(payload, 'decode'):
             self._payload = payload.decode('ascii', 'surrogateescape')
-        else:
+        inaczej:
             self._payload = payload
-        if charset is not None:
+        jeśli charset jest nie Nic:
             self.set_charset(charset)
 
-    def set_charset(self, charset):
+    definiuj set_charset(self, charset):
         """Set the charset of the payload to a given character set.
 
         charset can be a Charset instance, a string naming a character set, or
@@ -373,52 +373,52 @@ class Message:
         representation of the message.  MIME headers (MIME-Version,
         Content-Type, Content-Transfer-Encoding) will be added as needed.
         """
-        if charset is None:
+        jeśli charset jest Nic:
             self.del_param('charset')
-            self._charset = None
-            return
-        if not jest_instancją(charset, Charset):
+            self._charset = Nic
+            zwróć
+        jeśli nie jest_instancją(charset, Charset):
             charset = Charset(charset)
         self._charset = charset
-        if 'MIME-Version' not in self:
+        jeśli 'MIME-Version' nie wewnątrz self:
             self.add_header('MIME-Version', '1.0')
-        if 'Content-Type' not in self:
+        jeśli 'Content-Type' nie wewnątrz self:
             self.add_header('Content-Type', 'text/plain',
                             charset=charset.get_output_charset())
-        else:
+        inaczej:
             self.set_param('charset', charset.get_output_charset())
-        if charset != charset.get_output_charset():
+        jeśli charset != charset.get_output_charset():
             self._payload = charset.body_encode(self._payload)
-        if 'Content-Transfer-Encoding' not in self:
+        jeśli 'Content-Transfer-Encoding' nie wewnątrz self:
             cte = charset.get_body_encoding()
-            try:
+            spróbuj:
                 cte(self)
-            except BłądTypu:
+            wyjąwszy BłądTypu:
                 # This 'if' is for backward compatibility, it allows str
                 # through even though that won't work correctly if the
                 # message is serialized.
                 payload = self._payload
-                if payload:
-                    try:
+                jeśli payload:
+                    spróbuj:
                         payload = payload.encode('ascii', 'surrogateescape')
-                    except BłądUnicode:
+                    wyjąwszy BłądUnicode:
                         payload = payload.encode(charset.output_charset)
                 self._payload = charset.body_encode(payload)
                 self.add_header('Content-Transfer-Encoding', cte)
 
-    def get_charset(self):
+    definiuj get_charset(self):
         """Return the Charset instance associated with the message's payload.
         """
-        return self._charset
+        zwróć self._charset
 
     #
     # MAPPING INTERFACE (partial)
     #
-    def __len__(self):
+    definiuj __len__(self):
         """Return the total number of headers, including duplicates."""
-        return długość(self._headers)
+        zwróć długość(self._headers)
 
-    def __getitem__(self, name):
+    definiuj __getitem__(self, name):
         """Get a header value.
 
         Return None if the header is missing instead of raising an exception.
@@ -427,49 +427,49 @@ class Message:
         occurrence gets returned is undefined.  Use get_all() to get all
         the values matching a header field name.
         """
-        return self.get(name)
+        zwróć self.get(name)
 
-    def __setitem__(self, name, val):
+    definiuj __setitem__(self, name, val):
         """Set the value of a header.
 
         Note: this does not overwrite an existing header with the same field
         name.  Use __delitem__() first to delete any existing headers.
         """
         max_count = self.policy.header_max_count(name)
-        if max_count:
+        jeśli max_count:
             lname = name.lower()
             found = 0
-            for k, v in self._headers:
-                if k.lower() == lname:
+            dla k, v wewnątrz self._headers:
+                jeśli k.lower() == lname:
                     found += 1
-                    if found >= max_count:
-                        raise BłądWartości("W wiadomości może być co najwyżej {} {} nagłówków".format(max_count, name))
+                    jeśli found >= max_count:
+                        podnieś BłądWartości("W wiadomości może być co najwyżej {} {} nagłówków".format(max_count, name))
         self._headers.append(self.policy.header_store_parse(name, val))
 
-    def __delitem__(self, name):
+    definiuj __delitem__(self, name):
         """Delete all occurrences of a header, if present.
 
         Does not raise an exception if the header is missing.
         """
         name = name.lower()
         newheaders = []
-        for k, v in self._headers:
-            if k.lower() != name:
+        dla k, v wewnątrz self._headers:
+            jeśli k.lower() != name:
                 newheaders.append((k, v))
         self._headers = newheaders
 
-    def __contains__(self, name):
+    definiuj __contains__(self, name):
         name_lower = name.lower()
-        for k, v in self._headers:
-            if name_lower == k.lower():
-                return True
-        return False
+        dla k, v wewnątrz self._headers:
+            jeśli name_lower == k.lower():
+                zwróć Prawda
+        zwróć Fałsz
 
-    def __iter__(self):
-        for field, value in self._headers:
-            yield field
+    definiuj __iter__(self):
+        dla field, value wewnątrz self._headers:
+            wydaj field
 
-    def keys(self):
+    definiuj keys(self):
         """Return a list of all the message's header field names.
 
         These will be sorted in the order they appeared in the original
@@ -477,9 +477,9 @@ class Message:
         Any fields deleted and re-inserted are always appended to the header
         list.
         """
-        return [k for k, v in self._headers]
+        zwróć [k dla k, v wewnątrz self._headers]
 
-    def values(self):
+    definiuj values(self):
         """Return a list of all the message's header values.
 
         These will be sorted in the order they appeared in the original
@@ -487,10 +487,10 @@ class Message:
         Any fields deleted and re-inserted are always appended to the header
         list.
         """
-        return [self.policy.header_fetch_parse(k, v)
-                for k, v in self._headers]
+        zwróć [self.policy.header_fetch_parse(k, v)
+                dla k, v wewnątrz self._headers]
 
-    def items(self):
+    definiuj items(self):
         """Get all the message's header fields and values.
 
         These will be sorted in the order they appeared in the original
@@ -498,45 +498,45 @@ class Message:
         Any fields deleted and re-inserted are always appended to the header
         list.
         """
-        return [(k, self.policy.header_fetch_parse(k, v))
-                for k, v in self._headers]
+        zwróć [(k, self.policy.header_fetch_parse(k, v))
+                dla k, v wewnątrz self._headers]
 
-    def get(self, name, failobj=None):
+    definiuj get(self, name, failobj=Nic):
         """Get a header value.
 
         Like __getitem__() but return failobj instead of None when the field
         is missing.
         """
         name = name.lower()
-        for k, v in self._headers:
-            if k.lower() == name:
-                return self.policy.header_fetch_parse(k, v)
-        return failobj
+        dla k, v wewnątrz self._headers:
+            jeśli k.lower() == name:
+                zwróć self.policy.header_fetch_parse(k, v)
+        zwróć failobj
 
     #
     # "Internal" methods (public API, but only intended for use by a parser
     # or generator, not normal application code.
     #
 
-    def set_raw(self, name, value):
+    definiuj set_raw(self, name, value):
         """Store name and value in the model without modification.
 
         This is an "internal" API, intended only for use by a parser.
         """
         self._headers.append((name, value))
 
-    def raw_items(self):
+    definiuj raw_items(self):
         """Return the (name, value) header pairs without modification.
 
         This is an "internal" API, intended only for use by a generator.
         """
-        return iterator(self._headers.copy())
+        zwróć iterator(self._headers.copy())
 
     #
     # Additional useful stuff
     #
 
-    def get_all(self, name, failobj=None):
+    definiuj get_all(self, name, failobj=Nic):
         """Return a list of all the values for the named field.
 
         These will be sorted in the order they appeared in the original
@@ -547,14 +547,14 @@ class Message:
         """
         values = []
         name = name.lower()
-        for k, v in self._headers:
-            if k.lower() == name:
+        dla k, v wewnątrz self._headers:
+            jeśli k.lower() == name:
                 values.append(self.policy.header_fetch_parse(k, v))
-        if not values:
-            return failobj
-        return values
+        jeśli nie values:
+            zwróć failobj
+        zwróć values
 
-    def add_header(self, _name, _value, **_params):
+    definiuj add_header(self, _name, _value, **_params):
         """Extended header setting.
 
         name is the header field to add.  keyword arguments can be used to set
@@ -575,16 +575,16 @@ class Message:
                        filename='Fußballer.ppt'))
         """
         parts = []
-        for k, v in _params.items():
-            if v is None:
+        dla k, v wewnątrz _params.items():
+            jeśli v jest Nic:
                 parts.append(k.replace('_', '-'))
-            else:
+            inaczej:
                 parts.append(_formatparam(k.replace('_', '-'), v))
-        if _value is not None:
+        jeśli _value jest nie Nic:
             parts.insert(0, _value)
         self[_name] = SEMISPACE.join(parts)
 
-    def replace_header(self, _name, _value):
+    definiuj replace_header(self, _name, _value):
         """Replace a header.
 
         Replace the first matching header found in the message, retaining
@@ -592,18 +592,18 @@ class Message:
         raised.
         """
         _name = _name.lower()
-        for i, (k, v) in spakuj(zakres(długość(self._headers)), self._headers):
-            if k.lower() == _name:
+        dla i, (k, v) wewnątrz spakuj(zakres(długość(self._headers)), self._headers):
+            jeśli k.lower() == _name:
                 self._headers[i] = self.policy.header_store_parse(k, _value)
-                break
-        else:
-            raise BłądKlucza(_name)
+                przerwij
+        inaczej:
+            podnieś BłądKlucza(_name)
 
     #
     # Use these three methods instead of the three above.
     #
 
-    def get_content_type(self):
+    definiuj get_content_type(self):
         """Return the message's content type.
 
         The returned string is coerced to lower case of the form
@@ -618,43 +618,43 @@ class Message:
         """
         missing = obiekt()
         value = self.get('content-type', missing)
-        if value is missing:
+        jeśli value jest missing:
             # This should have no parameters
-            return self.get_default_type()
+            zwróć self.get_default_type()
         ctype = _splitparam(value)[0].lower()
         # RFC 2045, section 5.2 says if its invalid, use text/plain
-        if ctype.count('/') != 1:
-            return 'text/plain'
-        return ctype
+        jeśli ctype.count('/') != 1:
+            zwróć 'text/plain'
+        zwróć ctype
 
-    def get_content_maintype(self):
+    definiuj get_content_maintype(self):
         """Return the message's main content type.
 
         This is the 'maintype' part of the string returned by
         get_content_type().
         """
         ctype = self.get_content_type()
-        return ctype.split('/')[0]
+        zwróć ctype.split('/')[0]
 
-    def get_content_subtype(self):
+    definiuj get_content_subtype(self):
         """Returns the message's sub-content type.
 
         This is the 'subtype' part of the string returned by
         get_content_type().
         """
         ctype = self.get_content_type()
-        return ctype.split('/')[1]
+        zwróć ctype.split('/')[1]
 
-    def get_default_type(self):
+    definiuj get_default_type(self):
         """Return the 'default' content type.
 
         Most messages have a default content type of text/plain, except for
         messages that are subparts of multipart/digest containers.  Such
         subparts have a default content type of message/rfc822.
         """
-        return self._default_type
+        zwróć self._default_type
 
-    def set_default_type(self, ctype):
+    definiuj set_default_type(self, ctype):
         """Set the 'default' content type.
 
         ctype should be either "text/plain" or "message/rfc822", although this
@@ -663,28 +663,28 @@ class Message:
         """
         self._default_type = ctype
 
-    def _get_params_preserve(self, failobj, header):
+    definiuj _get_params_preserve(self, failobj, header):
         # Like get_params() but preserves the quoting of values.  BAW:
         # should this be part of the public interface?
         missing = obiekt()
         value = self.get(header, missing)
-        if value is missing:
-            return failobj
+        jeśli value jest missing:
+            zwróć failobj
         params = []
-        for p in _parseparam(value):
-            try:
+        dla p wewnątrz _parseparam(value):
+            spróbuj:
                 name, val = p.split('=', 1)
                 name = name.strip()
                 val = val.strip()
-            except BłądWartości:
+            wyjąwszy BłądWartości:
                 # Must have been a bare attribute
                 name = p.strip()
                 val = ''
             params.append((name, val))
         params = utils.decode_params(params)
-        return params
+        zwróć params
 
-    def get_params(self, failobj=None, header='content-type', unquote=True):
+    definiuj get_params(self, failobj=Nic, header='content-type', unquote=Prawda):
         """Return the message's Content-Type parameters, as a list.
 
         The elements of the returned list are 2-tuples of key/value pairs, as
@@ -699,15 +699,15 @@ class Message:
         """
         missing = obiekt()
         params = self._get_params_preserve(missing, header)
-        if params is missing:
-            return failobj
-        if unquote:
-            return [(k, _unquotevalue(v)) for k, v in params]
-        else:
-            return params
+        jeśli params jest missing:
+            zwróć failobj
+        jeśli unquote:
+            zwróć [(k, _unquotevalue(v)) dla k, v wewnątrz params]
+        inaczej:
+            zwróć params
 
-    def get_param(self, param, failobj=None, header='content-type',
-                  unquote=True):
+    definiuj get_param(self, param, failobj=Nic, header='content-type',
+                  unquote=Prawda):
         """Return the parameter value if found in the Content-Type header.
 
         Optional failobj is the object to return if there is no Content-Type
@@ -730,18 +730,18 @@ class Message:
             param = email.utils.collapse_rfc2231_value(rawparam)
 
         """
-        if header not in self:
-            return failobj
-        for k, v in self._get_params_preserve(failobj, header):
-            if k.lower() == param.lower():
-                if unquote:
-                    return _unquotevalue(v)
-                else:
-                    return v
-        return failobj
+        jeśli header nie wewnątrz self:
+            zwróć failobj
+        dla k, v wewnątrz self._get_params_preserve(failobj, header):
+            jeśli k.lower() == param.lower():
+                jeśli unquote:
+                    zwróć _unquotevalue(v)
+                inaczej:
+                    zwróć v
+        zwróć failobj
 
-    def set_param(self, param, value, header='Content-Type', requote=True,
-                  charset=None, language='', replace=False):
+    definiuj set_param(self, param, value, header='Content-Type', requote=Prawda,
+                  charset=Nic, language='', replace=Fałsz):
         """Set a parameter in the Content-Type header.
 
         If the parameter already exists in the header, its value will be
@@ -758,40 +758,40 @@ class Message:
         2231.  Optional language specifies the RFC 2231 language, defaulting
         to the empty string.  Both charset and language should be strings.
         """
-        if not jest_instancją(value, krotka) and charset:
+        jeśli nie jest_instancją(value, krotka) oraz charset:
             value = (charset, language, value)
 
-        if header not in self and header.lower() == 'content-type':
+        jeśli header nie wewnątrz self oraz header.lower() == 'content-type':
             ctype = 'text/plain'
-        else:
+        inaczej:
             ctype = self.get(header)
-        if not self.get_param(param, header=header):
-            if not ctype:
+        jeśli nie self.get_param(param, header=header):
+            jeśli nie ctype:
                 ctype = _formatparam(param, value, requote)
-            else:
+            inaczej:
                 ctype = SEMISPACE.join(
                     [ctype, _formatparam(param, value, requote)])
-        else:
+        inaczej:
             ctype = ''
-            for old_param, old_value in self.get_params(header=header,
+            dla old_param, old_value wewnątrz self.get_params(header=header,
                                                         unquote=requote):
                 append_param = ''
-                if old_param.lower() == param.lower():
+                jeśli old_param.lower() == param.lower():
                     append_param = _formatparam(param, value, requote)
-                else:
+                inaczej:
                     append_param = _formatparam(old_param, old_value, requote)
-                if not ctype:
+                jeśli nie ctype:
                     ctype = append_param
-                else:
+                inaczej:
                     ctype = SEMISPACE.join([ctype, append_param])
-        if ctype != self.get(header):
-            if replace:
+        jeśli ctype != self.get(header):
+            jeśli replace:
                 self.replace_header(header, ctype)
-            else:
-                del self[header]
+            inaczej:
+                usuń self[header]
                 self[header] = ctype
 
-    def del_param(self, param, header='content-type', requote=True):
+    definiuj del_param(self, param, header='content-type', requote=Prawda):
         """Remove the given parameter completely from the Content-Type header.
 
         The header will be re-written in place without the parameter or its
@@ -799,21 +799,21 @@ class Message:
         False.  Optional header specifies an alternative to the Content-Type
         header.
         """
-        if header not in self:
-            return
+        jeśli header nie wewnątrz self:
+            zwróć
         new_ctype = ''
-        for p, v in self.get_params(header=header, unquote=requote):
-            if p.lower() != param.lower():
-                if not new_ctype:
+        dla p, v wewnątrz self.get_params(header=header, unquote=requote):
+            jeśli p.lower() != param.lower():
+                jeśli nie new_ctype:
                     new_ctype = _formatparam(p, v, requote)
-                else:
+                inaczej:
                     new_ctype = SEMISPACE.join([new_ctype,
                                                 _formatparam(p, v, requote)])
-        if new_ctype != self.get(header):
-            del self[header]
+        jeśli new_ctype != self.get(header):
+            usuń self[header]
             self[header] = new_ctype
 
-    def set_type(self, type, header='Content-Type', requote=True):
+    definiuj set_type(self, type, header='Content-Type', requote=Prawda):
         """Set the main type and subtype for the Content-Type header.
 
         type must be a string in the form "maintype/subtype", otherwise a
@@ -829,23 +829,23 @@ class Message:
         header.
         """
         # BAW: should we be strict?
-        if not type.count('/') == 1:
-            raise BłądWartości
+        jeśli nie type.count('/') == 1:
+            podnieś BłądWartości
         # Set the Content-Type, you get a MIME-Version
-        if header.lower() == 'content-type':
-            del self['mime-version']
+        jeśli header.lower() == 'content-type':
+            usuń self['mime-version']
             self['MIME-Version'] = '1.0'
-        if header not in self:
+        jeśli header nie wewnątrz self:
             self[header] = type
-            return
+            zwróć
         params = self.get_params(header=header, unquote=requote)
-        del self[header]
+        usuń self[header]
         self[header] = type
         # Skip the first param; it's the old type.
-        for p, v in params[1:]:
+        dla p, v wewnątrz params[1:]:
             self.set_param(p, v, header, requote)
 
-    def get_filename(self, failobj=None):
+    definiuj get_filename(self, failobj=Nic):
         """Return the filename associated with the payload if present.
 
         The filename is extracted from the Content-Disposition header's
@@ -855,13 +855,13 @@ class Message:
         """
         missing = obiekt()
         filename = self.get_param('filename', missing, 'content-disposition')
-        if filename is missing:
+        jeśli filename jest missing:
             filename = self.get_param('name', missing, 'content-type')
-        if filename is missing:
-            return failobj
-        return utils.collapse_rfc2231_value(filename).strip()
+        jeśli filename jest missing:
+            zwróć failobj
+        zwróć utils.collapse_rfc2231_value(filename).strip()
 
-    def get_boundary(self, failobj=None):
+    definiuj get_boundary(self, failobj=Nic):
         """Return the boundary associated with the payload if present.
 
         The boundary is extracted from the Content-Type header's 'boundary'
@@ -869,12 +869,12 @@ class Message:
         """
         missing = obiekt()
         boundary = self.get_param('boundary', missing)
-        if boundary is missing:
-            return failobj
+        jeśli boundary jest missing:
+            zwróć failobj
         # RFC 2046 says that boundaries may begin but not end in w/s
-        return utils.collapse_rfc2231_value(boundary).rstrip()
+        zwróć utils.collapse_rfc2231_value(boundary).rstrip()
 
-    def set_boundary(self, boundary):
+    definiuj set_boundary(self, boundary):
         """Set the boundary parameter in Content-Type to 'boundary'.
 
         This is subtly different than deleting the Content-Type header and
@@ -886,41 +886,41 @@ class Message:
         """
         missing = obiekt()
         params = self._get_params_preserve(missing, 'content-type')
-        if params is missing:
+        jeśli params jest missing:
             # There was no Content-Type header, and we don't know what type
             # to set it to, so raise an exception.
-            raise errors.HeaderParseError('Nie znaleziono nagłówka Content-Type')
+            podnieś errors.HeaderParseError('Nie znaleziono nagłówka Content-Type')
         newparams = []
-        foundp = False
-        for pk, pv in params:
-            if pk.lower() == 'boundary':
+        foundp = Fałsz
+        dla pk, pv wewnątrz params:
+            jeśli pk.lower() == 'boundary':
                 newparams.append(('boundary', '"%s"' % boundary))
-                foundp = True
-            else:
+                foundp = Prawda
+            inaczej:
                 newparams.append((pk, pv))
-        if not foundp:
+        jeśli nie foundp:
             # The original Content-Type header had no boundary attribute.
             # Tack one on the end.  BAW: should we raise an exception
             # instead???
             newparams.append(('boundary', '"%s"' % boundary))
         # Replace the existing Content-Type header with the new value
         newheaders = []
-        for h, v in self._headers:
-            if h.lower() == 'content-type':
+        dla h, v wewnątrz self._headers:
+            jeśli h.lower() == 'content-type':
                 parts = []
-                for k, v in newparams:
-                    if v == '':
+                dla k, v wewnątrz newparams:
+                    jeśli v == '':
                         parts.append(k)
-                    else:
+                    inaczej:
                         parts.append('%s=%s' % (k, v))
                 val = SEMISPACE.join(parts)
                 newheaders.append(self.policy.header_store_parse(h, val))
 
-            else:
+            inaczej:
                 newheaders.append((h, v))
         self._headers = newheaders
 
-    def get_content_charset(self, failobj=None):
+    definiuj get_content_charset(self, failobj=Nic):
         """Return the charset parameter of the Content-Type header.
 
         The returned string is always coerced to lower case.  If there is no
@@ -929,28 +929,28 @@ class Message:
         """
         missing = obiekt()
         charset = self.get_param('charset', missing)
-        if charset is missing:
-            return failobj
-        if jest_instancją(charset, krotka):
+        jeśli charset jest missing:
+            zwróć failobj
+        jeśli jest_instancją(charset, krotka):
             # RFC 2231 encoded, so decode it, and it better end up as ascii.
-            pcharset = charset[0] or 'us-ascii'
-            try:
+            pcharset = charset[0] albo 'us-ascii'
+            spróbuj:
                 # LookupError will be raised if the charset isn't known to
                 # Python.  UnicodeError will be raised if the encoded text
                 # contains a character not in the charset.
                 as_bytes = charset[2].encode('raw-unicode-escape')
                 charset = tekst(as_bytes, pcharset)
-            except (BłądWyszukiwania, BłądUnicode):
+            wyjąwszy (BłądWyszukiwania, BłądUnicode):
                 charset = charset[2]
         # charset characters must be in us-ascii range
-        try:
+        spróbuj:
             charset.encode('us-ascii')
-        except BłądUnicode:
-            return failobj
+        wyjąwszy BłądUnicode:
+            zwróć failobj
         # RFC 2046, $4.1.2 says charsets are not case sensitive
-        return charset.lower()
+        zwróć charset.lower()
 
-    def get_charsets(self, failobj=None):
+    definiuj get_charsets(self, failobj=Nic):
         """Return a list containing the charset(s) used in this message.
 
         The returned list of items describes the Content-Type headers'
@@ -966,34 +966,34 @@ class Message:
         one for the container message (i.e. self), so that a non-multipart
         message will still return a list of length 1.
         """
-        return [part.get_content_charset(failobj) for part in self.walk()]
+        zwróć [part.get_content_charset(failobj) dla part wewnątrz self.walk()]
 
-    def get_content_disposition(self):
+    definiuj get_content_disposition(self):
         """Return the message's content-disposition if it exists, or None.
 
         The return values can be either 'inline', 'attachment' or None
         according to the rfc2183.
         """
         value = self.get('content-disposition')
-        if value is None:
-            return None
+        jeśli value jest Nic:
+            zwróć Nic
         c_d = _splitparam(value)[0].lower()
-        return c_d
+        zwróć c_d
 
     # I.e. def walk(self): ...
-    from email.iterators import walk
+    od email.iterators importuj walk
 
 
-class MIMEPart(Message):
+klasa MIMEPart(Message):
 
-    def __init__(self, policy=None):
-        if policy is None:
-            from email.policy import default
+    definiuj __init__(self, policy=Nic):
+        jeśli policy jest Nic:
+            od email.policy importuj default
             policy = default
         nadklasa().__init__(policy)
 
 
-    def as_string(self, unixfrom=False, maxheaderlen=None, policy=None):
+    definiuj as_string(self, unixfrom=Fałsz, maxheaderlen=Nic, policy=Nic):
         """Return the entire formatted message as a string.
 
         Optional 'unixfrom', when true, means include the Unix From_ envelope
@@ -1004,48 +1004,48 @@ class MIMEPart(Message):
         is not specified the policy associated with the message instance is
         used.
         """
-        policy = self.policy if policy is None else policy
-        if maxheaderlen is None:
+        policy = self.policy jeśli policy jest Nic inaczej policy
+        jeśli maxheaderlen jest Nic:
             maxheaderlen = policy.max_line_length
-        return nadklasa().as_string(unixfrom, maxheaderlen, policy)
+        zwróć nadklasa().as_string(unixfrom, maxheaderlen, policy)
 
-    def __str__(self):
-        return self.as_string(policy=self.policy.clone(utf8=True))
+    definiuj __str__(self):
+        zwróć self.as_string(policy=self.policy.clone(utf8=Prawda))
 
-    def is_attachment(self):
+    definiuj is_attachment(self):
         c_d = self.get('content-disposition')
-        return False if c_d is None else c_d.content_disposition == 'attachment'
+        zwróć Fałsz jeśli c_d jest Nic inaczej c_d.content_disposition == 'attachment'
 
-    def _find_body(self, part, preferencelist):
-        if part.is_attachment():
-            return
+    definiuj _find_body(self, part, preferencelist):
+        jeśli part.is_attachment():
+            zwróć
         maintype, subtype = part.get_content_type().split('/')
-        if maintype == 'text':
-            if subtype in preferencelist:
-                yield (preferencelist.index(subtype), part)
-            return
-        if maintype != 'multipart' or not part.is_multipart():
-            return
-        if subtype != 'related':
-            for subpart in part.iter_parts():
-                yield from self._find_body(subpart, preferencelist)
-            return
-        if 'related' in preferencelist:
-            yield (preferencelist.index('related'), part)
-        candidate = None
+        jeśli maintype == 'text':
+            jeśli subtype wewnątrz preferencelist:
+                wydaj (preferencelist.index(subtype), part)
+            zwróć
+        jeśli maintype != 'multipart' albo nie part.is_multipart():
+            zwróć
+        jeśli subtype != 'related':
+            dla subpart wewnątrz part.iter_parts():
+                wydaj od self._find_body(subpart, preferencelist)
+            zwróć
+        jeśli 'related' wewnątrz preferencelist:
+            wydaj (preferencelist.index('related'), part)
+        candidate = Nic
         start = part.get_param('start')
-        if start:
-            for subpart in part.iter_parts():
-                if subpart['content-id'] == start:
+        jeśli start:
+            dla subpart wewnątrz part.iter_parts():
+                jeśli subpart['content-id'] == start:
                     candidate = subpart
-                    break
-        if candidate is None:
+                    przerwij
+        jeśli candidate jest Nic:
             subparts = part.get_payload()
-            candidate = subparts[0] if subparts else None
-        if candidate is not None:
-            yield from self._find_body(candidate, preferencelist)
+            candidate = subparts[0] jeśli subparts inaczej Nic
+        jeśli candidate jest nie Nic:
+            wydaj od self._find_body(candidate, preferencelist)
 
-    def get_body(self, preferencelist=('related', 'html', 'plain')):
+    definiuj get_body(self, preferencelist=('related', 'html', 'plain')):
         """Return best candidate mime part for display as 'body' of message.
 
         Do a depth first search, starting with self, looking for the first part
@@ -1056,20 +1056,20 @@ class MIMEPart(Message):
         match.  Ignore parts with 'Content-Disposition: attachment'.
         """
         best_prio = długość(preferencelist)
-        body = None
-        for prio, part in self._find_body(self, preferencelist):
-            if prio < best_prio:
+        body = Nic
+        dla prio, part wewnątrz self._find_body(self, preferencelist):
+            jeśli prio < best_prio:
                 best_prio = prio
                 body = part
-                if prio == 0:
-                    break
-        return body
+                jeśli prio == 0:
+                    przerwij
+        zwróć body
 
     _body_types = {('text', 'plain'),
                    ('text', 'html'),
                    ('multipart', 'related'),
                    ('multipart', 'alternative')}
-    def iter_attachments(self):
+    definiuj iter_attachments(self):
         """Return an iterator over the non-main parts of a multipart.
 
         Skip the first of each occurrence of text/plain, text/html,
@@ -1081,135 +1081,135 @@ class MIMEPart(Message):
         non-multipart.
         """
         maintype, subtype = self.get_content_type().split('/')
-        if maintype != 'multipart' or subtype == 'alternative':
-            return
+        jeśli maintype != 'multipart' albo subtype == 'alternative':
+            zwróć
         payload = self.get_payload()
         # Certain malformed messages can have content type set to `multipart/*`
         # but still have single part body, in which case payload.copy() can
         # fail with AttributeError.
-        try:
+        spróbuj:
             parts = payload.copy()
-        except BłądAtrybutu:
+        wyjąwszy BłądAtrybutu:
             # payload is not a list, it is most probably a string.
-            return
+            zwróć
 
-        if maintype == 'multipart' and subtype == 'related':
+        jeśli maintype == 'multipart' oraz subtype == 'related':
             # For related, we treat everything but the root as an attachment.
             # The root may be indicated by 'start'; if there's no start or we
             # can't find the named start, treat the first subpart as the root.
             start = self.get_param('start')
-            if start:
-                found = False
+            jeśli start:
+                found = Fałsz
                 attachments = []
-                for part in parts:
-                    if part.get('content-id') == start:
-                        found = True
-                    else:
+                dla part wewnątrz parts:
+                    jeśli part.get('content-id') == start:
+                        found = Prawda
+                    inaczej:
                         attachments.append(part)
-                if found:
-                    yield from attachments
-                    return
+                jeśli found:
+                    wydaj od attachments
+                    zwróć
             parts.pop(0)
-            yield from parts
-            return
+            wydaj od parts
+            zwróć
         # Otherwise we more or less invert the remaining logic in get_body.
         # This only really works in edge cases (ex: non-text related or
         # alternatives) if the sending agent sets content-disposition.
         seen = []   # Only skip the first example of each candidate type.
-        for part in parts:
+        dla part wewnątrz parts:
             maintype, subtype = part.get_content_type().split('/')
-            if ((maintype, subtype) in self._body_types and
-                    not part.is_attachment() and subtype not in seen):
+            jeśli ((maintype, subtype) wewnątrz self._body_types oraz
+                    nie part.is_attachment() oraz subtype nie wewnątrz seen):
                 seen.append(subtype)
-                continue
-            yield part
+                kontynuuj
+            wydaj part
 
-    def iter_parts(self):
+    definiuj iter_parts(self):
         """Return an iterator over all immediate subparts of a multipart.
 
         Return an empty iterator for a non-multipart.
         """
-        if self.is_multipart():
-            yield from self.get_payload()
+        jeśli self.is_multipart():
+            wydaj od self.get_payload()
 
-    def get_content(self, *args, content_manager=None, **kw):
-        if content_manager is None:
+    definiuj get_content(self, *args, content_manager=Nic, **kw):
+        jeśli content_manager jest Nic:
             content_manager = self.policy.content_manager
-        return content_manager.get_content(self, *args, **kw)
+        zwróć content_manager.get_content(self, *args, **kw)
 
-    def set_content(self, *args, content_manager=None, **kw):
-        if content_manager is None:
+    definiuj set_content(self, *args, content_manager=Nic, **kw):
+        jeśli content_manager jest Nic:
             content_manager = self.policy.content_manager
         content_manager.set_content(self, *args, **kw)
 
-    def _make_multipart(self, subtype, disallowed_subtypes, boundary):
-        if self.get_content_maintype() == 'multipart':
+    definiuj _make_multipart(self, subtype, disallowed_subtypes, boundary):
+        jeśli self.get_content_maintype() == 'multipart':
             existing_subtype = self.get_content_subtype()
             disallowed_subtypes = disallowed_subtypes + (subtype,)
-            if existing_subtype in disallowed_subtypes:
-                raise BłądWartości("Nie można przekonwertować {} na {}".format(
+            jeśli existing_subtype wewnątrz disallowed_subtypes:
+                podnieś BłądWartości("Nie można przekonwertować {} na {}".format(
                     existing_subtype, subtype))
         keep_headers = []
         part_headers = []
-        for name, value in self._headers:
-            if name.lower().startswith('content-'):
+        dla name, value wewnątrz self._headers:
+            jeśli name.lower().startswith('content-'):
                 part_headers.append((name, value))
-            else:
+            inaczej:
                 keep_headers.append((name, value))
-        if part_headers:
+        jeśli part_headers:
             # There is existing content, move it to the first subpart.
             part = rodzaj(self)(policy=self.policy)
             part._headers = part_headers
             part._payload = self._payload
             self._payload = [part]
-        else:
+        inaczej:
             self._payload = []
         self._headers = keep_headers
         self['Content-Type'] = 'multipart/' + subtype
-        if boundary is not None:
+        jeśli boundary jest nie Nic:
             self.set_param('boundary', boundary)
 
-    def make_related(self, boundary=None):
+    definiuj make_related(self, boundary=Nic):
         self._make_multipart('related', ('alternative', 'mixed'), boundary)
 
-    def make_alternative(self, boundary=None):
+    definiuj make_alternative(self, boundary=Nic):
         self._make_multipart('alternative', ('mixed',), boundary)
 
-    def make_mixed(self, boundary=None):
+    definiuj make_mixed(self, boundary=Nic):
         self._make_multipart('mixed', (), boundary)
 
-    def _add_multipart(self, _subtype, *args, _disp=None, **kw):
-        if (self.get_content_maintype() != 'multipart' or
+    definiuj _add_multipart(self, _subtype, *args, _disp=Nic, **kw):
+        jeśli (self.get_content_maintype() != 'multipart' albo
                 self.get_content_subtype() != _subtype):
             pobierz_atrybut(self, 'make_' + _subtype)()
         part = rodzaj(self)(policy=self.policy)
         part.set_content(*args, **kw)
-        if _disp and 'content-disposition' not in part:
+        jeśli _disp oraz 'content-disposition' nie wewnątrz part:
             part['Content-Disposition'] = _disp
         self.attach(part)
 
-    def add_related(self, *args, **kw):
+    definiuj add_related(self, *args, **kw):
         self._add_multipart('related', *args, _disp='inline', **kw)
 
-    def add_alternative(self, *args, **kw):
+    definiuj add_alternative(self, *args, **kw):
         self._add_multipart('alternative', *args, **kw)
 
-    def add_attachment(self, *args, **kw):
+    definiuj add_attachment(self, *args, **kw):
         self._add_multipart('mixed', *args, _disp='attachment', **kw)
 
-    def clear(self):
+    definiuj clear(self):
         self._headers = []
-        self._payload = None
+        self._payload = Nic
 
-    def clear_content(self):
-        self._headers = [(n, v) for n, v in self._headers
-                         if not n.lower().startswith('content-')]
-        self._payload = None
+    definiuj clear_content(self):
+        self._headers = [(n, v) dla n, v wewnątrz self._headers
+                         jeśli nie n.lower().startswith('content-')]
+        self._payload = Nic
 
 
-class EmailMessage(MIMEPart):
+klasa EmailMessage(MIMEPart):
 
-    def set_content(self, *args, **kw):
+    definiuj set_content(self, *args, **kw):
         nadklasa().set_content(*args, **kw)
-        if 'MIME-Version' not in self:
+        jeśli 'MIME-Version' nie wewnątrz self:
             self['MIME-Version'] = '1.0'

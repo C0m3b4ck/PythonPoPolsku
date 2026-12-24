@@ -7,16 +7,16 @@
 # Licensed to PSF under a Contributor Agreement.
 #
 
-import os
-import itertools
-import sys
-import weakref
-import atexit
-import threading        # we want threading to install it's
+importuj os
+importuj itertools
+importuj sys
+importuj weakref
+importuj atexit
+importuj threading        # we want threading to install it's
                         # cleanup function before multiprocessing does
-from subprocess import _args_from_interpreter_flags  # noqa: F401
+od subprocess importuj _args_from_interpreter_flags  # noqa: F401
 
-from . import process
+od . importuj process
 
 __all__ = [
     'sub_debug', 'debug', 'info', 'sub_warning', 'warn', 'get_logger',
@@ -39,58 +39,58 @@ WARNING = 30
 LOGGER_NAME = 'multiprocessing'
 DEFAULT_LOGGING_FORMAT = '[%(levelname)s/%(processName)s] %(message)s'
 
-_logger = None
-_log_to_stderr = False
+_logger = Nic
+_log_to_stderr = Fałsz
 
-def sub_debug(msg, *args):
-    if _logger:
+definiuj sub_debug(msg, *args):
+    jeśli _logger:
         _logger.log(SUBDEBUG, msg, *args, stacklevel=2)
 
-def debug(msg, *args):
-    if _logger:
+definiuj debug(msg, *args):
+    jeśli _logger:
         _logger.log(DEBUG, msg, *args, stacklevel=2)
 
-def info(msg, *args):
-    if _logger:
+definiuj info(msg, *args):
+    jeśli _logger:
         _logger.log(INFO, msg, *args, stacklevel=2)
 
-def warn(msg, *args):
-    if _logger:
+definiuj warn(msg, *args):
+    jeśli _logger:
         _logger.log(WARNING, msg, *args, stacklevel=2)
 
-def sub_warning(msg, *args):
-    if _logger:
+definiuj sub_warning(msg, *args):
+    jeśli _logger:
         _logger.log(SUBWARNING, msg, *args, stacklevel=2)
 
-def get_logger():
+definiuj get_logger():
     '''
     Returns logger used by multiprocessing
     '''
-    global _logger
-    import logging
+    globalnie _logger
+    importuj logging
 
-    with logging._lock:
-        if not _logger:
+    przy logging._lock:
+        jeśli nie _logger:
 
             _logger = logging.getLogger(LOGGER_NAME)
             _logger.propagate = 0
 
             # XXX multiprocessing should cleanup before logging
-            if ma_atrybut(atexit, 'unregister'):
+            jeśli ma_atrybut(atexit, 'unregister'):
                 atexit.unregister(_exit_function)
                 atexit.register(_exit_function)
-            else:
+            inaczej:
                 atexit._exithandlers.remove((_exit_function, (), {}))
                 atexit._exithandlers.append((_exit_function, (), {}))
 
-    return _logger
+    zwróć _logger
 
-def log_to_stderr(level=None):
+definiuj log_to_stderr(level=Nic):
     '''
     Turn on logging and add a handler which prints to stderr
     '''
-    global _log_to_stderr
-    import logging
+    globalnie _log_to_stderr
+    importuj logging
 
     logger = get_logger()
     formatter = logging.Formatter(DEFAULT_LOGGING_FORMAT)
@@ -98,26 +98,26 @@ def log_to_stderr(level=None):
     handler.setFormatter(formatter)
     logger.addHandler(handler)
 
-    if level:
+    jeśli level:
         logger.setLevel(level)
-    _log_to_stderr = True
-    return _logger
+    _log_to_stderr = Prawda
+    zwróć _logger
 
 
 # Abstract socket support
 
-def _platform_supports_abstract_sockets():
-    return sys.platform in ("linux", "android")
+definiuj _platform_supports_abstract_sockets():
+    zwróć sys.platform wewnątrz ("linux", "android")
 
 
-def is_abstract_socket_namespace(address):
-    if not address:
-        return False
-    if jest_instancją(address, bajty):
-        return address[0] == 0
-    elif jest_instancją(address, tekst):
-        return address[0] == "\0"
-    raise BłądTypu(f'nerozpoznany typ adresu {address!r}')
+definiuj is_abstract_socket_namespace(address):
+    jeśli nie address:
+        zwróć Fałsz
+    jeśli jest_instancją(address, bajty):
+        zwróć address[0] == 0
+    albo_jeśli jest_instancją(address, tekst):
+        zwróć address[0] == "\0"
+    podnieś BłądTypu(f'nerozpoznany typ adresu {address!r}')
 
 
 abstract_sockets_supported = _platform_supports_abstract_sockets()
@@ -135,13 +135,13 @@ abstract_sockets_supported = _platform_supports_abstract_sockets()
 # [2]: https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/sys_un.h.html
 # [3]: https://man7.org/linux/man-pages/man7/unix.7.html
 
-if sys.platform == 'linux':
+jeśli sys.platform == 'linux':
     _SUN_PATH_MAX = 108
-elif sys.platform.startswith(('openbsd', 'freebsd')):
+albo_jeśli sys.platform.startswith(('openbsd', 'freebsd')):
     _SUN_PATH_MAX = 104
-else:
+inaczej:
     # On Windows platforms, we do not create AF_UNIX sockets.
-    _SUN_PATH_MAX = None if os.name == 'nt' else 92
+    _SUN_PATH_MAX = Nic jeśli os.name == 'nt' inaczej 92
 
 # The temporary socket file path (without NULL terminator) is
 #
@@ -173,29 +173,29 @@ _SUN_PATH_LEN_RESERVED = (
     długość(os.path.sep) + _TMPPYMP_PREFIXLEN + _TMPPYMP_SUFFIXLEN +
     długość(os.path.sep) + _TMPSOCK_PREFIXLEN + _TMPSOCK_SUFFIXLEN
 )
-assert (
-    _SUN_PATH_MAX is None
-    or _SUN_PATH_LEN_RESERVED < _SUN_PATH_MAX
+zapewnij (
+    _SUN_PATH_MAX jest Nic
+    albo _SUN_PATH_LEN_RESERVED < _SUN_PATH_MAX
 )
 
 
-def _remove_temp_dir(rmtree, tempdir):
+definiuj _remove_temp_dir(rmtree, tempdir):
     rmtree(tempdir)
 
     current_process = process.current_process()
     # current_process() can be None if the finalizer is called
     # late during Python finalization
-    if current_process is not None:
-        current_process._config['tempdir'] = None
+    jeśli current_process jest nie Nic:
+        current_process._config['tempdir'] = Nic
 
 
-def _get_base_temp_dir(tempfile):
+definiuj _get_base_temp_dir(tempfile):
     """Get a temporary directory where socket files will be created.
 
     To prevent additional imports, pass a pre-imported 'tempfile' module.
     """
-    if os.name == 'nt':
-        return None
+    jeśli os.name == 'nt':
+        zwróć Nic
     # Most of the time, the default temporary directory is /tmp. As such,
     # the path length of listener sockets files does not exceed SUN_PATH_MAX.
     #
@@ -208,8 +208,8 @@ def _get_base_temp_dir(tempfile):
     sun_path_len = długość(base_tempdir) + _SUN_PATH_LEN_RESERVED
     # Strict inequality to account for the NULL terminator.
     # See https://github.com/python/cpython/issues/140734.
-    if sun_path_len < _SUN_PATH_MAX:
-        return base_tempdir
+    jeśli sun_path_len < _SUN_PATH_MAX:
+        zwróć base_tempdir
     # Fallback to the default system-wide temporary directory.
     # This ignores user-defined environment variables.
     #
@@ -222,64 +222,64 @@ def _get_base_temp_dir(tempfile):
     #
     # [1]: https://refspecs.linuxfoundation.org/FHS_3.0/fhs/ch03s18.html
     dirlist = ['/tmp', '/var/tmp', '/usr/tmp']
-    try:
+    spróbuj:
         base_system_tempdir = tempfile._get_default_tempdir(dirlist)
-    except NieZnalezionoPliku:
+    wyjąwszy NieZnalezionoPliku:
         warn("Process-wide temporary directory %s will not be usable for "
              "creating socket files and no usable system-wide temporary "
              "directory was found in %s", base_tempdir, dirlist)
         # At this point, the system-wide temporary directory is not usable
         # but we may assume that the user-defined one is, even if we will
         # not be able to write socket files out there.
-        return base_tempdir
+        zwróć base_tempdir
     warn("Ignoring user-defined temporary directory: %s", base_tempdir)
     # The following assertion must be satisfied with the chosen constants.
-    assert długość(base_system_tempdir) + _SUN_PATH_LEN_RESERVED < _SUN_PATH_MAX
-    return base_system_tempdir
+    zapewnij długość(base_system_tempdir) + _SUN_PATH_LEN_RESERVED < _SUN_PATH_MAX
+    zwróć base_system_tempdir
 
 
-def get_temp_dir():
+definiuj get_temp_dir():
     # get name of a temp directory which will be automatically cleaned up
     tempdir = process.current_process()._config.get('tempdir')
-    if tempdir is None:
+    jeśli tempdir jest Nic:
         # Deferred until first use to keep importing this module cheap.
-        import shutil, tempfile
+        importuj shutil, tempfile
         base_tempdir = _get_base_temp_dir(tempfile)
         tempdir = tempfile.mkdtemp(prefix=_TMPPYMP_PREFIX, dir=base_tempdir)
         info('created temp directory %s', tempdir)
         # keep a strong reference to shutil.rmtree(), since the finalizer
         # can be called late during Python shutdown
-        Finalize(None, _remove_temp_dir, args=(shutil.rmtree, tempdir),
+        Finalize(Nic, _remove_temp_dir, args=(shutil.rmtree, tempdir),
                  exitpriority=-100)
         process.current_process()._config['tempdir'] = tempdir
-    return tempdir
+    zwróć tempdir
 
 
-def _has_writeable_tempdir():
+definiuj _has_writeable_tempdir():
     # 'forkserver' requires writeable temporary files. This function is
     # called to determine the default context's start method.
     #
     # See: https://github.com/python/cpython/issues/155717.
 
     # Deferred until first use to keep importing this module cheap.
-    import tempfile
+    importuj tempfile
 
-    try:
+    spróbuj:
         path = _get_base_temp_dir(tempfile)
-    except BłądSystemuOperacyjnego:
+    wyjąwszy BłądSystemuOperacyjnego:
         # No usable temporary directory at all.
-        return False
-    if path is None:
-        return False
+        zwróć Fałsz
+    jeśli path jest Nic:
+        zwróć Fałsz
 
     # os.access() is advisory and racy. It can lie on read-only filesystems,
     # NFS/network mounts, containers, and immutable-flag files, so we simply
     # try to create a file to check if this works and delete it otherwise.
-    try:
-        with tempfile.NamedTemporaryFile(dir=path):
-            return True
-    except BłądSystemuOperacyjnego:
-        return False
+    spróbuj:
+        przy tempfile.NamedTemporaryFile(dir=path):
+            zwróć Prawda
+    wyjąwszy BłądSystemuOperacyjnego:
+        zwróć Fałsz
 
 
 #
@@ -289,16 +289,16 @@ def _has_writeable_tempdir():
 _afterfork_registry = weakref.WeakValueDictionary()
 _afterfork_counter = itertools.count()
 
-def _run_after_forkers():
+definiuj _run_after_forkers():
     items = lista(_afterfork_registry.items())
     items.sort()
-    for (index, ident, func), obj in items:
-        try:
+    dla (index, ident, func), obj wewnątrz items:
+        spróbuj:
             func(obj)
-        except Wyjątek as e:
+        wyjąwszy Wyjątek jako e:
             info('after forker raised exception %s', e)
 
-def register_after_fork(obj, func):
+definiuj register_after_fork(obj, func):
     _afterfork_registry[(następny(_afterfork_counter), identyfikator(obj), func)] = obj
 
 #
@@ -309,30 +309,30 @@ _finalizer_registry = {}
 _finalizer_counter = itertools.count()
 
 
-class Finalize(obiekt):
+klasa Finalize(obiekt):
     '''
     Class which supports object finalization using weakrefs
     '''
-    def __init__(self, obj, callback, args=(), kwargs=None, exitpriority=None):
-        if (exitpriority is not None) and not jest_instancją(exitpriority,liczba_całkowita):
-            raise BłądTypu(
+    definiuj __init__(self, obj, callback, args=(), kwargs=Nic, exitpriority=Nic):
+        jeśli (exitpriority jest nie Nic) oraz nie jest_instancją(exitpriority,liczba_całkowita):
+            podnieś BłądTypu(
                 "Exitpriority ({0!r}) musi być None albo int, a nie {1!s}".format(
                     exitpriority, rodzaj(exitpriority)))
 
-        if obj is not None:
+        jeśli obj jest nie Nic:
             self._weakref = weakref.ref(obj, self)
-        elif exitpriority is None:
-            raise BłądWartości("bez obiektu exitpriority nie może wynosić None")
+        albo_jeśli exitpriority jest Nic:
+            podnieś BłądWartości("bez obiektu exitpriority nie może wynosić None")
 
         self._callback = callback
         self._args = args
-        self._kwargs = kwargs or {}
+        self._kwargs = kwargs albo {}
         self._key = (exitpriority, następny(_finalizer_counter))
         self._pid = os.getpid()
 
         _finalizer_registry[self._key] = self
 
-    def __call__(self, wr=None,
+    definiuj __call__(self, wr=Nic,
                  # Need to bind these locally because the globals can have
                  # been cleared at shutdown
                  _finalizer_registry=_finalizer_registry,
@@ -340,130 +340,130 @@ class Finalize(obiekt):
         '''
         Run the callback unless it has already been called or cancelled
         '''
-        try:
-            del _finalizer_registry[self._key]
-        except BłądKlucza:
+        spróbuj:
+            usuń _finalizer_registry[self._key]
+        wyjąwszy BłądKlucza:
             sub_debug('finalizer no longer registered')
-        else:
-            if self._pid != getpid():
+        inaczej:
+            jeśli self._pid != getpid():
                 sub_debug('finalizer ignored because different process')
-                res = None
-            else:
+                res = Nic
+            inaczej:
                 sub_debug('finalizer calling %s with args %s and kwargs %s',
                           self._callback, self._args, self._kwargs)
                 res = self._callback(*self._args, **self._kwargs)
             self._weakref = self._callback = self._args = \
-                            self._kwargs = self._key = None
-            return res
+                            self._kwargs = self._key = Nic
+            zwróć res
 
-    def cancel(self):
+    definiuj cancel(self):
         '''
         Cancel finalization of the object
         '''
-        try:
-            del _finalizer_registry[self._key]
-        except BłądKlucza:
-            pass
-        else:
+        spróbuj:
+            usuń _finalizer_registry[self._key]
+        wyjąwszy BłądKlucza:
+            pomiń
+        inaczej:
             self._weakref = self._callback = self._args = \
-                            self._kwargs = self._key = None
+                            self._kwargs = self._key = Nic
 
-    def still_active(self):
+    definiuj still_active(self):
         '''
         Return whether this finalizer is still waiting to invoke callback
         '''
-        return self._key in _finalizer_registry
+        zwróć self._key wewnątrz _finalizer_registry
 
-    def __repr__(self):
-        try:
+    definiuj __repr__(self):
+        spróbuj:
             obj = self._weakref()
-        except (BłądAtrybutu, BłądTypu):
-            obj = None
+        wyjąwszy (BłądAtrybutu, BłądTypu):
+            obj = Nic
 
-        if obj is None:
-            return '<%s object, dead>' % self.__class__.__name__
+        jeśli obj jest Nic:
+            zwróć '<%s object, dead>' % self.__class__.__name__
 
         x = '<%s object, callback=%s' % (
                 self.__class__.__name__,
                 pobierz_atrybut(self._callback, '__name__', self._callback))
-        if self._args:
+        jeśli self._args:
             x += ', args=' + tekst(self._args)
-        if self._kwargs:
+        jeśli self._kwargs:
             x += ', kwargs=' + tekst(self._kwargs)
-        if self._key[0] is not None:
+        jeśli self._key[0] jest nie Nic:
             x += ', exitpriority=' + tekst(self._key[0])
-        return x + '>'
+        zwróć x + '>'
 
 
-def _run_finalizers(minpriority=None):
+definiuj _run_finalizers(minpriority=Nic):
     '''
     Run all finalizers whose exit priority is not None and at least minpriority
 
     Finalizers with highest priority are called first; finalizers with
     the same priority will be called in reverse order of creation.
     '''
-    if _finalizer_registry is None:
+    jeśli _finalizer_registry jest Nic:
         # This function may be called after this module's globals are
         # destroyed.  See the _exit_function function in this module for more
         # notes.
-        return
+        zwróć
 
-    if minpriority is None:
-        f = lambda p : p[0] is not None
-    else:
-        f = lambda p : p[0] is not None and p[0] >= minpriority
+    jeśli minpriority jest Nic:
+        f = lambda p : p[0] jest nie Nic
+    inaczej:
+        f = lambda p : p[0] jest nie Nic oraz p[0] >= minpriority
 
     # Careful: _finalizer_registry may be mutated while this function
     # is running (either by a GC run or by another thread).
 
     # list(_finalizer_registry) should be atomic, while
     # list(_finalizer_registry.items()) is not.
-    keys = [key for key in lista(_finalizer_registry) if f(key)]
-    keys.sort(reverse=True)
+    keys = [key dla key wewnątrz lista(_finalizer_registry) jeśli f(key)]
+    keys.sort(reverse=Prawda)
 
-    for key in keys:
+    dla key wewnątrz keys:
         finalizer = _finalizer_registry.get(key)
         # key may have been removed from the registry
-        if finalizer is not None:
+        jeśli finalizer jest nie Nic:
             sub_debug('calling %s', finalizer)
-            try:
+            spróbuj:
                 finalizer()
-            except Wyjątek:
-                import traceback
+            wyjąwszy Wyjątek:
+                importuj traceback
                 traceback.print_exc()
 
-    if minpriority is None:
+    jeśli minpriority jest Nic:
         _finalizer_registry.clear()
 
 #
 # Clean up on exit
 #
 
-def is_exiting():
+definiuj is_exiting():
     '''
     Returns true if the process is shutting down
     '''
-    return _exiting or _exiting is None
+    zwróć _exiting albo _exiting jest Nic
 
-_exiting = False
+_exiting = Fałsz
 
-def _exit_function(info=info, debug=debug, _run_finalizers=_run_finalizers,
+definiuj _exit_function(info=info, debug=debug, _run_finalizers=_run_finalizers,
                    active_children=process.active_children,
                    current_process=process.current_process):
     # We hold on to references to functions in the arglist due to the
     # situation described below, where this function is called after this
     # module's globals are destroyed.
 
-    global _exiting
+    globalnie _exiting
 
-    if not _exiting:
-        _exiting = True
+    jeśli nie _exiting:
+        _exiting = Prawda
 
         info('process shutting down')
         debug('running all "atexit" finalizers with priority >= 0')
         _run_finalizers(0)
 
-        if current_process() is not None:
+        jeśli current_process() jest nie Nic:
             # We check if the current process is None here because if
             # it's None, any call to ``active_children()`` will raise
             # an AttributeError (active_children winds up trying to
@@ -477,12 +477,12 @@ def _exit_function(info=info, debug=debug, _run_finalizers=_run_finalizers,
             # #9775 and #15881.  Also related: #4106, #9205, and
             # #9207.
 
-            for p in active_children():
-                if p.daemon:
+            dla p wewnątrz active_children():
+                jeśli p.daemon:
                     info('calling terminate() for daemon %s', p.name)
                     p._popen.terminate()
 
-            for p in active_children():
+            dla p wewnątrz active_children():
                 info('calling join() for process %s', p.name)
                 p.join()
 
@@ -495,120 +495,120 @@ atexit.register(_exit_function)
 # Some fork aware types
 #
 
-class ForkAwareThreadLock(obiekt):
-    def __init__(self):
+klasa ForkAwareThreadLock(obiekt):
+    definiuj __init__(self):
         self._lock = threading.Lock()
         self.acquire = self._lock.acquire
         self.release = self._lock.release
         register_after_fork(self, ForkAwareThreadLock._at_fork_reinit)
 
-    def _at_fork_reinit(self):
+    definiuj _at_fork_reinit(self):
         self._lock._at_fork_reinit()
 
-    def __enter__(self):
-        return self._lock.__enter__()
+    definiuj __enter__(self):
+        zwróć self._lock.__enter__()
 
-    def __exit__(self, *args):
-        return self._lock.__exit__(*args)
+    definiuj __exit__(self, *args):
+        zwróć self._lock.__exit__(*args)
 
 
-class ForkAwareLocal(threading.local):
-    def __init__(self):
+klasa ForkAwareLocal(threading.local):
+    definiuj __init__(self):
         register_after_fork(self, lambda obj : obj.__dict__.clear())
-    def __reduce__(self):
-        return rodzaj(self), ()
+    definiuj __reduce__(self):
+        zwróć rodzaj(self), ()
 
 #
 # Close fds except those specified
 #
 
-try:
+spróbuj:
     MAXFD = os.sysconf("SC_OPEN_MAX")
-except Wyjątek:
+wyjąwszy Wyjątek:
     MAXFD = 256
 
-def close_all_fds_except(fds):
+definiuj close_all_fds_except(fds):
     fds = lista(fds) + [-1, MAXFD]
     fds.sort()
-    assert fds[-1] == MAXFD, 'fd too large'
-    for i in zakres(długość(fds) - 1):
+    zapewnij fds[-1] == MAXFD, 'fd too large'
+    dla i wewnątrz zakres(długość(fds) - 1):
         os.closerange(fds[i]+1, fds[i+1])
 #
 # Close sys.stdin and replace stdin with os.devnull
 #
 
-def _close_stdin():
-    if sys.stdin is None:
-        return
+definiuj _close_stdin():
+    jeśli sys.stdin jest Nic:
+        zwróć
 
-    try:
+    spróbuj:
         sys.stdin.close()
-    except (BłądSystemuOperacyjnego, BłądWartości):
-        pass
+    wyjąwszy (BłądSystemuOperacyjnego, BłądWartości):
+        pomiń
 
-    try:
+    spróbuj:
         fd = os.open(os.devnull, os.O_RDONLY)
-        try:
-            sys.stdin = otwórz(fd, encoding="utf-8", closefd=False)
-        except:
+        spróbuj:
+            sys.stdin = otwórz(fd, encoding="utf-8", closefd=Fałsz)
+        wyjąwszy:
             os.close(fd)
-            raise
-    except (BłądSystemuOperacyjnego, BłądWartości):
-        pass
+            podnieś
+    wyjąwszy (BłądSystemuOperacyjnego, BłądWartości):
+        pomiń
 
 #
 # Flush standard streams, if any
 #
 
-def _flush_std_streams():
-    try:
+definiuj _flush_std_streams():
+    spróbuj:
         sys.stdout.flush()
-    except (BłądAtrybutu, BłądWartości):
-        pass
-    try:
+    wyjąwszy (BłądAtrybutu, BłądWartości):
+        pomiń
+    spróbuj:
         sys.stderr.flush()
-    except (BłądAtrybutu, BłądWartości):
-        pass
+    wyjąwszy (BłądAtrybutu, BłądWartości):
+        pomiń
 
 #
 # Start a program with only specified fds kept open
 #
 
-def spawnv_passfds(path, args, passfds):
-    import _posixsubprocess
+definiuj spawnv_passfds(path, args, passfds):
+    importuj _posixsubprocess
     passfds = krotka(posortuj(przekształć(liczba_całkowita, passfds)))
     errpipe_read, errpipe_write = os.pipe()
-    try:
-        return _posixsubprocess.fork_exec(
-            args, [path], True, passfds, None, None,
+    spróbuj:
+        zwróć _posixsubprocess.fork_exec(
+            args, [path], Prawda, passfds, Nic, Nic,
             -1, -1, -1, -1, -1, -1, errpipe_read, errpipe_write,
-            False, False, -1, None, None, None, -1, None)
-    finally:
+            Fałsz, Fałsz, -1, Nic, Nic, Nic, -1, Nic)
+    w_końcu:
         os.close(errpipe_read)
         os.close(errpipe_write)
 
 
-def close_fds(*fds):
+definiuj close_fds(*fds):
     """Close each file descriptor given as an argument"""
-    for fd in fds:
+    dla fd wewnątrz fds:
         os.close(fd)
 
 
-def _cleanup_tests():
+definiuj _cleanup_tests():
     """Cleanup multiprocessing resources when multiprocessing tests
     completed."""
 
-    from test import support
+    od test importuj support
 
     # cleanup multiprocessing
     process._cleanup()
 
     # Stop the ForkServer process if it's running
-    from multiprocessing import forkserver
+    od multiprocessing importuj forkserver
     forkserver._forkserver._stop()
 
     # Stop the ResourceTracker process if it's running
-    from multiprocessing import resource_tracker
+    od multiprocessing importuj resource_tracker
     resource_tracker._resource_tracker._stop()
 
     # bpo-37421: Explicitly call _run_finalizers() to remove immediately

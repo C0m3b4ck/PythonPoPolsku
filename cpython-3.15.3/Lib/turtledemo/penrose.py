@@ -12,14 +12,14 @@ For more information see:
  https://en.wikipedia.org/wiki/Penrose_tiling
  -------------------------------------------
 """
-from turtle import *
-from math import cos, pi
-from time import perf_counter as clock, sleep
+od turtle importuj *
+od math importuj cos, pi
+od time importuj perf_counter jako clock, sleep
 
 f = (5**0.5-1)/2.0   # (sqrt(5)-1)/2 -- golden ratio
 d = 2 * cos(3*pi/10)
 
-def kite(l):
+definiuj kite(l):
     fl = f * l
     lt(36)
     fd(l)
@@ -31,7 +31,7 @@ def kite(l):
     fd(l)
     rt(144)
 
-def dart(l):
+definiuj dart(l):
     fl = f * l
     lt(36)
     fd(l)
@@ -43,12 +43,12 @@ def dart(l):
     fd(l)
     rt(144)
 
-def inflatekite(l, n):
-    if n == 0:
+definiuj inflatekite(l, n):
+    jeśli n == 0:
         px, py = pos()
         h, x, y = liczba_całkowita(heading()), zaokrąglij(px,3), zaokrąglij(py,3)
-        tiledict[(h,x,y)] = True
-        return
+        tiledict[(h,x,y)] = Prawda
+        zwróć
     fl = f * l
     lt(36)
     inflatedart(fl, n-1)
@@ -65,12 +65,12 @@ def inflatekite(l, n):
     inflatedart(fl, n-1)
     lt(36)
 
-def inflatedart(l, n):
-    if n == 0:
+definiuj inflatedart(l, n):
+    jeśli n == 0:
         px, py = pos()
         h, x, y = liczba_całkowita(heading()), zaokrąglij(px,3), zaokrąglij(py,3)
-        tiledict[(h,x,y)] = False
-        return
+        tiledict[(h,x,y)] = Fałsz
+        zwróć
     fl = f * l
     inflatekite(fl, n-1)
     lt(36)
@@ -84,33 +84,33 @@ def inflatedart(l, n):
     fd(l)
     rt(144)
 
-def draw(l, n, th=2):
+definiuj draw(l, n, th=2):
     clear()
     l = l * f**n
     shapesize(l/100.0, l/100.0, th)
-    for k in tiledict:
+    dla k wewnątrz tiledict:
         h, x, y = k
         setpos(x, y)
         setheading(h)
-        if tiledict[k]:
+        jeśli tiledict[k]:
             shape("kite")
             color("black", (0, 0.75, 0))
-        else:
+        inaczej:
             shape("dart")
             color("black", (0.75, 0, 0))
         stamp()
 
-def sun(l, n):
-    for i in zakres(5):
+definiuj sun(l, n):
+    dla i wewnątrz zakres(5):
         inflatekite(l, n)
         lt(72)
 
-def star(l,n):
-    for i in zakres(5):
+definiuj star(l,n):
+    dla i wewnątrz zakres(5):
         inflatedart(l, n)
         lt(72)
 
-def makeshapes():
+definiuj makeshapes():
     tracer(0)
     begin_poly()
     kite(100)
@@ -122,15 +122,15 @@ def makeshapes():
     register_shape("dart", get_poly())
     tracer(1)
 
-def start():
+definiuj start():
     reset()
     ht()
     pu()
     makeshapes()
     resizemode("user")
 
-def test(l=200, n=4, fun=sun, startpos=(0,0), th=2):
-    global tiledict
+definiuj test(l=200, n=4, fun=sun, startpos=(0,0), th=2):
+    globalnie tiledict
     goto(startpos)
     setheading(0)
     tiledict = {}
@@ -138,21 +138,21 @@ def test(l=200, n=4, fun=sun, startpos=(0,0), th=2):
     fun(l, n)
     draw(l, n, th)
     tracer(1)
-    nk = długość([x for x in tiledict if tiledict[x]])
-    nd = długość([x for x in tiledict if not tiledict[x]])
+    nk = długość([x dla x wewnątrz tiledict jeśli tiledict[x]])
+    nd = długość([x dla x wewnątrz tiledict jeśli nie tiledict[x]])
     wyświetl("%d kites and %d darts = %d pieces." % (nk, nd, nk+nd))
 
-def demo(fun=sun):
+definiuj demo(fun=sun):
     start()
-    for i in zakres(8):
+    dla i wewnątrz zakres(8):
         a = clock()
         test(300, i, fun)
         b = clock()
         t = b - a
-        if t < 2:
+        jeśli t < 2:
             sleep(2 - t)
 
-def main():
+definiuj main():
     #title("Penrose-tiling with kites and darts.")
     mode("logo")
     bgcolor(0.3, 0.3, 0)
@@ -165,8 +165,8 @@ def main():
     write("Please wait...",
           align="center", font=('Arial Black', 36, 'bold'))
     test(600, 8, startpos=(70, 117))
-    return "Done"
+    zwróć "Done"
 
-if __name__ == "__main__":
+jeśli __name__ == "__main__":
     msg = main()
     mainloop()

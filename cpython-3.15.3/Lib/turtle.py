@@ -34,18 +34,18 @@ concepts. It is also a convenient way to produce simple graphical output
 without bringing in external libraries.
 """
 
-import tkinter as TK
-import types
-import math
-import time
-import inspect
-import sys
+importuj tkinter jako TK
+importuj types
+importuj math
+importuj time
+importuj inspect
+importuj sys
 
-from os.path import isfile, split, join
-from pathlib import Path
-from contextlib import contextmanager
-from copy import deepcopy
-from tkinter import simpledialog
+od os.path importuj isfile, split, join
+od pathlib importuj Path
+od contextlib importuj contextmanager
+od copy importuj deepcopy
+od tkinter importuj simpledialog
 
 _tg_classes = ['ScrolledCanvas', 'TurtleScreen', 'Screen',
                'RawTurtle', 'Turtle', 'RawPen', 'Pen', 'Shape', 'Vec2D']
@@ -83,8 +83,8 @@ _CFG = {"width" : 0.5,               # Screen
         "height" : 0.75,
         "canvwidth" : 400,
         "canvheight": 300,
-        "leftright": None,
-        "topbottom": None,
+        "leftright": Nic,
+        "topbottom": Nic,
         "mode": "standard",          # TurtleScreen
         "colormode": 1.0,
         "delay": 10,
@@ -93,44 +93,44 @@ _CFG = {"width" : 0.5,               # Screen
         "pencolor" : "black",
         "fillcolor" : "black",
         "resizemode" : "noresize",
-        "visible" : True,
+        "visible" : Prawda,
         "language": "english",        # docstrings
         "exampleturtle": "turtle",
         "examplescreen": "screen",
         "title": "Python Turtle Graphics",
-        "using_IDLE": False
+        "using_IDLE": Fałsz
        }
 
-def config_dict(filename):
+definiuj config_dict(filename):
     """Convert the content of a config file into a dict."""
-    with otwórz(filename, "r") as f:
+    przy otwórz(filename, "r") jako f:
         cfglines = f.readlines()
     cfgdict = {}
-    for line in cfglines:
+    dla line wewnątrz cfglines:
         line = line.strip()
-        if not line or line.startswith("#"):
-            continue
-        try:
+        jeśli nie line albo line.startswith("#"):
+            kontynuuj
+        spróbuj:
             key, value = line.split("=")
-        except BłądWartości:
+        wyjąwszy BłądWartości:
             wyświetl(f"Bad line in config-file {filename}:\n{line}")
-            continue
+            kontynuuj
         key = key.strip()
         value = value.strip()
-        if value in ["True", "False", "None", "''", '""']:
+        jeśli value wewnątrz ["True", "False", "None", "''", '""']:
             value = oblicz(value)
-        else:
-            try:
-                if "." in value:
+        inaczej:
+            spróbuj:
+                jeśli "." wewnątrz value:
                     value = liczba_zmiennoprzecinkowa(value)
-                else:
+                inaczej:
                     value = liczba_całkowita(value)
-            except BłądWartości:
-                pass # value need not be converted
+            wyjąwszy BłądWartości:
+                pomiń # value need not be converted
         cfgdict[key] = value
-    return cfgdict
+    zwróć cfgdict
 
-def readconfig(cfgdict):
+definiuj readconfig(cfgdict):
     """Read config files and update the configuration dict accordingly.
 
     If there is a turtle.cfg file in the current working directory,
@@ -146,27 +146,27 @@ def readconfig(cfgdict):
     default_cfg = "turtle.cfg"
     cfgdict1 = {}
     cfgdict2 = {}
-    if isfile(default_cfg):
+    jeśli isfile(default_cfg):
         cfgdict1 = config_dict(default_cfg)
-    if "importconfig" in cfgdict1:
+    jeśli "importconfig" wewnątrz cfgdict1:
         default_cfg = "turtle_%s.cfg" % cfgdict1["importconfig"]
-    try:
+    spróbuj:
         head, tail = split(__file__)
         cfg_file2 = join(head, default_cfg)
-    except Wyjątek:
+    wyjąwszy Wyjątek:
         cfg_file2 = ""
-    if isfile(cfg_file2):
+    jeśli isfile(cfg_file2):
         cfgdict2 = config_dict(cfg_file2)
     _CFG.update(cfgdict2)
     _CFG.update(cfgdict1)
 
-try:
+spróbuj:
     readconfig(_CFG)
-except Wyjątek:
+wyjąwszy Wyjątek:
     wyświetl ("No configfile read, reason unknown")
 
 
-class Vec2D(krotka):
+klasa Vec2D(krotka):
     """A two-dimensional vector class, used as a helper class for
     implementing turtle graphics. May be useful for turtle graphics
     programs too. Derived from tuple, so a vector is a tuple!
@@ -180,43 +180,43 @@ class Vec2D(krotka):
        a.rotate(angle): rotation
     """
 
-    def __new__(cls, x, y):
-        return krotka.__new__(cls, (x, y))
+    definiuj __new__(cls, x, y):
+        zwróć krotka.__new__(cls, (x, y))
 
-    def __add__(self, other):
-        return Vec2D(self[0]+other[0], self[1]+other[1])
+    definiuj __add__(self, other):
+        zwróć Vec2D(self[0]+other[0], self[1]+other[1])
 
-    def __mul__(self, other):
-        if jest_instancją(other, Vec2D):
-            return self[0]*other[0]+self[1]*other[1]
-        return Vec2D(self[0]*other, self[1]*other)
+    definiuj __mul__(self, other):
+        jeśli jest_instancją(other, Vec2D):
+            zwróć self[0]*other[0]+self[1]*other[1]
+        zwróć Vec2D(self[0]*other, self[1]*other)
 
-    def __rmul__(self, other):
-        if jest_instancją(other, liczba_całkowita) or jest_instancją(other, liczba_zmiennoprzecinkowa):
-            return Vec2D(self[0]*other, self[1]*other)
-        return Niezaimplementowane
+    definiuj __rmul__(self, other):
+        jeśli jest_instancją(other, liczba_całkowita) albo jest_instancją(other, liczba_zmiennoprzecinkowa):
+            zwróć Vec2D(self[0]*other, self[1]*other)
+        zwróć Niezaimplementowane
 
-    def __sub__(self, other):
-        return Vec2D(self[0]-other[0], self[1]-other[1])
+    definiuj __sub__(self, other):
+        zwróć Vec2D(self[0]-other[0], self[1]-other[1])
 
-    def __neg__(self):
-        return Vec2D(-self[0], -self[1])
+    definiuj __neg__(self):
+        zwróć Vec2D(-self[0], -self[1])
 
-    def __abs__(self):
-        return math.hypot(*self)
+    definiuj __abs__(self):
+        zwróć math.hypot(*self)
 
-    def rotate(self, angle):
+    definiuj rotate(self, angle):
         """Rotate self counterclockwise by angle."""
         perp = Vec2D(-self[1], self[0])
         angle = math.radians(angle)
         c, s = math.cos(angle), math.sin(angle)
-        return Vec2D(self[0]*c+perp[0]*s, self[1]*c+perp[1]*s)
+        zwróć Vec2D(self[0]*c+perp[0]*s, self[1]*c+perp[1]*s)
 
-    def __getnewargs__(self):
-        return (self[0], self[1])
+    definiuj __getnewargs__(self):
+        zwróć (self[0], self[1])
 
-    def __repr__(self):
-        return "(%.2f,%.2f)" % self
+    definiuj __repr__(self):
+        zwróć "(%.2f,%.2f)" % self
 
 
 ##############################################################################
@@ -227,55 +227,55 @@ class Vec2D(krotka):
 ## Helper functions for Scrolled Canvas, to forward Canvas-methods
 ## to ScrolledCanvas class
 
-def __methodDict(cls, _dict):
+definiuj __methodDict(cls, _dict):
     """Helper function for Scrolled Canvas."""
     baseList = lista(cls.__bases__)
     baseList.reverse()
-    for _super in baseList:
+    dla _super wewnątrz baseList:
         __methodDict(_super, _dict)
-    for key, value in cls.__dict__.items():
-        if rodzaj(value) == types.FunctionType:
+    dla key, value wewnątrz cls.__dict__.items():
+        jeśli rodzaj(value) == types.FunctionType:
             _dict[key] = value
 
-def __methods(cls):
+definiuj __methods(cls):
     """Helper function for Scrolled Canvas."""
     _dict = {}
     __methodDict(cls, _dict)
-    return _dict.keys()
+    zwróć _dict.keys()
 
 __stringBody = (
     'def %(method)s(self, *args, **kw): return ' +
     'self.%(attribute)s.%(method)s(*args, **kw)')
 
-def __forwardmethods(fromClass, toClass, toPart, exclude = ()):
+definiuj __forwardmethods(fromClass, toClass, toPart, exclude = ()):
     ### MANY CHANGES ###
     _dict_1 = {}
     __methodDict(toClass, _dict_1)
     _dict = {}
     mfc = __methods(fromClass)
-    for ex in _dict_1.keys():
-        if ex[:1] == '_' or ex[-1:] == '_' or ex in exclude or ex in mfc:
-            pass
-        else:
+    dla ex wewnątrz _dict_1.keys():
+        jeśli ex[:1] == '_' albo ex[-1:] == '_' albo ex wewnątrz exclude albo ex wewnątrz mfc:
+            pomiń
+        inaczej:
             _dict[ex] = _dict_1[ex]
 
-    for method, func in _dict.items():
+    dla method, func wewnątrz _dict.items():
         d = {'method': method, 'func': func}
-        if jest_instancją(toPart, tekst):
+        jeśli jest_instancją(toPart, tekst):
             execString = \
                 __stringBody % {'method' : method, 'attribute' : toPart}
         wykonaj(execString, d)
         ustaw_atrybut(fromClass, method, d[method])   ### NEWU!
 
 
-class ScrolledCanvas(TK.Frame):
+klasa ScrolledCanvas(TK.Frame):
     """Modeled after the scrolled canvas class from Grayson's Tkinter book.
 
     Used as the default canvas, which pops up automatically when
     using turtle graphics functions or the Turtle class.
     """
 
-    def __init__(self, master, width=500, height=350,
+    definiuj __init__(self, master, width=500, height=350,
                                           canvwidth=600, canvheight=500):
         TK.Frame.__init__(self, master, width=width, height=height)
         self._rootwindow = self.winfo_toplevel()
@@ -300,13 +300,13 @@ class ScrolledCanvas(TK.Frame):
         self.reset()
         self._rootwindow.bind('<Configure>', self.onResize)
 
-    def reset(self, canvwidth=None, canvheight=None, bg = None):
+    definiuj reset(self, canvwidth=Nic, canvheight=Nic, bg = Nic):
         """Adjust canvas size, background color and scrollbars."""
-        if canvwidth:
+        jeśli canvwidth:
             self.canvwidth = canvwidth
-        if canvheight:
+        jeśli canvheight:
             self.canvheight = canvheight
-        if bg:
+        jeśli bg:
             self.bg = bg
         self._canvas.config(bg=bg,
                         scrollregion=(-self.canvwidth//2, -self.canvheight//2,
@@ -318,81 +318,81 @@ class ScrolledCanvas(TK.Frame):
         self.adjustScrolls()
 
 
-    def adjustScrolls(self):
+    definiuj adjustScrolls(self):
         """Adjust scrollbars according to window and canvas size."""
         cwidth = self._canvas.winfo_width()
         cheight = self._canvas.winfo_height()
         self._canvas.xview_moveto(0.5*(self.canvwidth-cwidth)/self.canvwidth)
         self._canvas.yview_moveto(0.5*(self.canvheight-cheight)/self.canvheight)
-        if cwidth < self.canvwidth or cheight < self.canvheight:
+        jeśli cwidth < self.canvwidth albo cheight < self.canvheight:
             self.hscroll.grid(padx=1, in_ = self, pady=1, row=1,
                               column=0, rowspan=1, columnspan=1, sticky='news')
             self.vscroll.grid(padx=1, in_ = self, pady=1, row=0,
                               column=1, rowspan=1, columnspan=1, sticky='news')
-        else:
+        inaczej:
             self.hscroll.grid_forget()
             self.vscroll.grid_forget()
 
-    def onResize(self, event):
+    definiuj onResize(self, event):
         """self-explanatory"""
         self.adjustScrolls()
 
-    def bbox(self, *args):
+    definiuj bbox(self, *args):
         """Forward to the canvas method of the same name."""
-        return self._canvas.bbox(*args)
+        zwróć self._canvas.bbox(*args)
 
-    def cget(self, *args, **kwargs):
+    definiuj cget(self, *args, **kwargs):
         """Forward to the canvas method of the same name."""
-        return self._canvas.cget(*args, **kwargs)
+        zwróć self._canvas.cget(*args, **kwargs)
 
-    def config(self, *args, **kwargs):
+    definiuj config(self, *args, **kwargs):
         """Forward to the canvas method of the same name."""
         self._canvas.config(*args, **kwargs)
 
-    def bind(self, *args, **kwargs):
+    definiuj bind(self, *args, **kwargs):
         """Forward to the canvas method of the same name."""
         self._canvas.bind(*args, **kwargs)
 
-    def unbind(self, *args, **kwargs):
+    definiuj unbind(self, *args, **kwargs):
         """Forward to the canvas method of the same name."""
         self._canvas.unbind(*args, **kwargs)
 
-    def focus_force(self):
+    definiuj focus_force(self):
         """Forward to the canvas method of the same name."""
         self._canvas.focus_force()
 
 __forwardmethods(ScrolledCanvas, TK.Canvas, '_canvas')
 
 
-class _Root(TK.Tk):
+klasa _Root(TK.Tk):
     """Root class for Screen based on Tkinter."""
 
-    def __init__(self):
+    definiuj __init__(self):
         TK.Tk.__init__(self)
 
-    def setupcanvas(self, width, height, cwidth, cheight):
+    definiuj setupcanvas(self, width, height, cwidth, cheight):
         self._canvas = ScrolledCanvas(self, width, height, cwidth, cheight)
         self._canvas.pack(expand=1, fill="both")
 
-    def _getcanvas(self):
-        return self._canvas
+    definiuj _getcanvas(self):
+        zwróć self._canvas
 
-    def set_geometry(self, width, height, startx, starty):
+    definiuj set_geometry(self, width, height, startx, starty):
         self.geometry("%dx%d%+d%+d" % (width, height, startx, starty))
 
-    def ondestroy(self, destroy):
+    definiuj ondestroy(self, destroy):
         self.wm_protocol("WM_DELETE_WINDOW", destroy)
 
-    def win_width(self):
-        return self.winfo_screenwidth()
+    definiuj win_width(self):
+        zwróć self.winfo_screenwidth()
 
-    def win_height(self):
-        return self.winfo_screenheight()
+    definiuj win_height(self):
+        zwróć self.winfo_screenheight()
 
 Canvas = TK.Canvas
 
 
-class TurtleScreenBase:
+klasa TurtleScreenBase:
     """Provide the basic graphics functionality.
     Interface between Tkinter and turtle.py.
 
@@ -400,38 +400,38 @@ class TurtleScreenBase:
     a corresponding TurtleScreenBase class must be implemented.
     """
 
-    def _blankimage(self):
+    definiuj _blankimage(self):
         """Return a blank image object."""
         img = TK.PhotoImage(width=1, height=1, master=self.cv)
         img.blank()
-        return img
+        zwróć img
 
-    def _image(self, filename):
+    definiuj _image(self, filename):
         """Return an image object containing the
         imagedata from an image file named filename.
         """
-        return TK.PhotoImage(file=filename, master=self.cv)
+        zwróć TK.PhotoImage(file=filename, master=self.cv)
 
-    def __init__(self, cv):
+    definiuj __init__(self, cv):
         self.cv = cv
-        if jest_instancją(cv, ScrolledCanvas):
+        jeśli jest_instancją(cv, ScrolledCanvas):
             w = self.cv.canvwidth
             h = self.cv.canvheight
-        else:  # expected: ordinary TK.Canvas
+        inaczej:  # expected: ordinary TK.Canvas
             w = liczba_całkowita(self.cv.cget("width"))
             h = liczba_całkowita(self.cv.cget("height"))
             self.cv.config(scrollregion = (-w//2, -h//2, w//2, h//2 ))
         self.canvwidth = w
         self.canvheight = h
         self.xscale = self.yscale = 1.0
-        self._updating = False
+        self._updating = Fałsz
 
-    def _createpoly(self):
+    definiuj _createpoly(self):
         """Create an invisible polygon item on canvas self.cv."""
-        return self.cv.create_polygon((0, 0, 0, 0, 0, 0), fill="", outline="")
+        zwróć self.cv.create_polygon((0, 0, 0, 0, 0, 0), fill="", outline="")
 
-    def _drawpoly(self, polyitem, coordlist, fill=None,
-                  outline=None, width=None, top=False):
+    definiuj _drawpoly(self, polyitem, coordlist, fill=Nic,
+                  outline=Nic, width=Nic, top=Fałsz):
         """Configure polygon item polyitem according to the given arguments.
 
         Arguments:
@@ -444,26 +444,26 @@ class TurtleScreenBase:
                 be covered by other items
         """
         cl = []
-        for x, y in coordlist:
+        dla x, y wewnątrz coordlist:
             cl.append(x * self.xscale)
             cl.append(-y * self.yscale)
         self.cv.coords(polyitem, *cl)
-        if fill is not None:
+        jeśli fill jest nie Nic:
             self.cv.itemconfigure(polyitem, fill=fill)
-        if outline is not None:
+        jeśli outline jest nie Nic:
             self.cv.itemconfigure(polyitem, outline=outline)
-        if width is not None:
+        jeśli width jest nie Nic:
             self.cv.itemconfigure(polyitem, width=width)
-        if top:
+        jeśli top:
             self.cv.tag_raise(polyitem)
 
-    def _createline(self):
+    definiuj _createline(self):
         """Create an invisible line item on canvas self.cv."""
-        return self.cv.create_line(0, 0, 0, 0, fill="", width=2,
+        zwróć self.cv.create_line(0, 0, 0, 0, fill="", width=2,
                                    capstyle = TK.ROUND)
 
-    def _drawline(self, lineitem, coordlist=None,
-                  fill=None, width=None, top=False):
+    definiuj _drawline(self, lineitem, coordlist=Nic,
+                  fill=Nic, width=Nic, top=Fałsz):
         """Configure line item lineitem according to the given arguments.
 
         Arguments:
@@ -474,62 +474,62 @@ class TurtleScreenBase:
                 put on top of the canvas' display list so it will not
                 be covered by other items
         """
-        if coordlist is not None:
+        jeśli coordlist jest nie Nic:
             cl = []
-            for x, y in coordlist:
+            dla x, y wewnątrz coordlist:
                 cl.append(x * self.xscale)
                 cl.append(-y * self.yscale)
             self.cv.coords(lineitem, *cl)
-        if fill is not None:
+        jeśli fill jest nie Nic:
             self.cv.itemconfigure(lineitem, fill=fill)
-        if width is not None:
+        jeśli width jest nie Nic:
             self.cv.itemconfigure(lineitem, width=width)
-        if top:
+        jeśli top:
             self.cv.tag_raise(lineitem)
 
-    def _delete(self, item):
+    definiuj _delete(self, item):
         """Delete graphics item from canvas.
 
         If item is "all", delete all graphics items.
         """
         self.cv.delete(item)
 
-    def _update(self):
+    definiuj _update(self):
         """Redraw graphics items on canvas."""
-        if self._updating:
+        jeśli self._updating:
             # Reentrant call (e.g. a drag handler moving the turtle,
             # gh-50966): flush drawing without reprocessing input.
             self.cv.update_idletasks()
-            return
-        self._updating = True
-        try:
+            zwróć
+        self._updating = Prawda
+        spróbuj:
             self.cv.update()
-        finally:
-            self._updating = False
+        w_końcu:
+            self._updating = Fałsz
 
-    def _delay(self, delay):
+    definiuj _delay(self, delay):
         """Delay subsequent canvas actions for delay ms."""
         self.cv.after(delay)
 
-    def _iscolorstring(self, color):
+    definiuj _iscolorstring(self, color):
         """Check if the string color is a legal Tkinter color string."""
-        try:
+        spróbuj:
             self.cv.winfo_rgb(color)
-            ok = True
-        except TK.TclError:
-            ok = False
-        return ok
+            ok = Prawda
+        wyjąwszy TK.TclError:
+            ok = Fałsz
+        zwróć ok
 
-    def _bgcolor(self, color=None):
+    definiuj _bgcolor(self, color=Nic):
         """Set canvas' backgroundcolor if color is not None,
         else return backgroundcolor."""
-        if color is not None:
+        jeśli color jest nie Nic:
             self.cv.config(bg = color)
             self._update()
-        else:
-            return self.cv.cget("bg")
+        inaczej:
+            zwróć self.cv.cget("bg")
 
-    def _write(self, pos, txt, align, font, pencolor):
+    definiuj _write(self, pos, txt, align, font, pencolor):
         """Write txt at pos on the canvas with specified font and color.
 
         Return text item and x-coord of right bottom corner of text's
@@ -542,40 +542,40 @@ class TurtleScreenBase:
         item = self.cv.create_text(x-1, -y, text = txt, anchor = anchor[align],
                                         fill = pencolor, font = font)
         x0, y0, x1, y1 = self.cv.bbox(item)
-        return item, x1-1
+        zwróć item, x1-1
 
-    def _onclick(self, item, fun, num=1, add=None):
+    definiuj _onclick(self, item, fun, num=1, add=Nic):
         """Bind fun to mouse-click event on turtle.
         fun must be a function with two arguments, the coordinates
         of the clicked point on the canvas.
         num, the number of the mouse-button defaults to 1
         """
-        if fun is None:
+        jeśli fun jest Nic:
             self.cv.tag_unbind(item, f"<Button-{num}>")
-        else:
-            def eventfun(event):
+        inaczej:
+            definiuj eventfun(event):
                 x, y = (self.cv.canvasx(event.x)/self.xscale,
                         -self.cv.canvasy(event.y)/self.yscale)
                 fun(x, y)
             self.cv.tag_bind(item, f"<Button-{num}>", eventfun, add)
 
-    def _onrelease(self, item, fun, num=1, add=None):
+    definiuj _onrelease(self, item, fun, num=1, add=Nic):
         """Bind fun to mouse-button-release event on turtle.
         fun must be a function with two arguments, the coordinates
         of the point on the canvas where mouse button is released.
         num, the number of the mouse-button defaults to 1
         """
-        if fun is None:
+        jeśli fun jest Nic:
             self.cv.tag_unbind(item, f"<Button{num}-ButtonRelease>")
-        else:
-            def eventfun(event):
+        inaczej:
+            definiuj eventfun(event):
                 x, y = (self.cv.canvasx(event.x)/self.xscale,
                         -self.cv.canvasy(event.y)/self.yscale)
                 fun(x, y)
             self.cv.tag_bind(item, f"<Button{num}-ButtonRelease>",
                              eventfun, add)
 
-    def _ondrag(self, item, fun, num=1, add=None):
+    definiuj _ondrag(self, item, fun, num=1, add=Nic):
         """Bind fun to mouse-move-event (with pressed mouse button) on turtle.
         fun must be a function with two arguments, the coordinates of the
         actual mouse position on the canvas.
@@ -584,19 +584,19 @@ class TurtleScreenBase:
         Every sequence of mouse-move-events on a turtle is preceded by a
         mouse-click event on that turtle.
         """
-        if fun is None:
+        jeśli fun jest Nic:
             self.cv.tag_unbind(item, f"<Button{num}-Motion>")
-        else:
-            def eventfun(event):
-                try:
+        inaczej:
+            definiuj eventfun(event):
+                spróbuj:
                     x, y = (self.cv.canvasx(event.x)/self.xscale,
                            -self.cv.canvasy(event.y)/self.yscale)
                     fun(x, y)
-                except Wyjątek:
-                    pass
+                wyjąwszy Wyjątek:
+                    pomiń
             self.cv.tag_bind(item, f"<Button{num}-Motion>", eventfun, add)
 
-    def _onscreenclick(self, fun, num=1, add=None):
+    definiuj _onscreenclick(self, fun, num=1, add=Nic):
         """Bind fun to mouse-click event on canvas.
         fun must be a function with two arguments, the coordinates
         of the clicked point on the canvas.
@@ -605,67 +605,67 @@ class TurtleScreenBase:
         If a turtle is clicked, first _onclick-event will be performed,
         then _onscreenclick-event.
         """
-        if fun is None:
+        jeśli fun jest Nic:
             self.cv.unbind(f"<Button-{num}>")
-        else:
-            def eventfun(event):
+        inaczej:
+            definiuj eventfun(event):
                 x, y = (self.cv.canvasx(event.x)/self.xscale,
                         -self.cv.canvasy(event.y)/self.yscale)
                 fun(x, y)
             self.cv.bind(f"<Button-{num}>", eventfun, add)
 
-    def _onkeyrelease(self, fun, key):
+    definiuj _onkeyrelease(self, fun, key):
         """Bind fun to key-release event of key.
 
         Canvas must have focus. See the listen() method.
         """
-        if fun is None:
-            self.cv.unbind(f"<KeyRelease-{key}>", None)
-        else:
-            def eventfun(event):
+        jeśli fun jest Nic:
+            self.cv.unbind(f"<KeyRelease-{key}>", Nic)
+        inaczej:
+            definiuj eventfun(event):
                 fun()
             self.cv.bind(f"<KeyRelease-{key}>", eventfun)
 
-    def _onkeypress(self, fun, key=None):
+    definiuj _onkeypress(self, fun, key=Nic):
         """If key is given, bind fun to key-press event of key.
         Otherwise bind fun to any key-press.
         Canvas must have focus. See method listen.
         """
-        if fun is None:
-            if key is None:
-                self.cv.unbind("<KeyPress>", None)
-            else:
-                self.cv.unbind(f"<KeyPress-{key}>", None)
-        else:
-            def eventfun(event):
+        jeśli fun jest Nic:
+            jeśli key jest Nic:
+                self.cv.unbind("<KeyPress>", Nic)
+            inaczej:
+                self.cv.unbind(f"<KeyPress-{key}>", Nic)
+        inaczej:
+            definiuj eventfun(event):
                 fun()
-            if key is None:
+            jeśli key jest Nic:
                 self.cv.bind("<KeyPress>", eventfun)
-            else:
+            inaczej:
                 self.cv.bind(f"<KeyPress-{key}>", eventfun)
 
-    def _listen(self):
+    definiuj _listen(self):
         """Set focus on canvas (in order to collect key-events)."""
         self.cv.focus_force()
 
-    def _ontimer(self, fun, t):
+    definiuj _ontimer(self, fun, t):
         """Install a timer, which calls fun after t milliseconds."""
-        if t == 0:
+        jeśli t == 0:
             self.cv.after_idle(fun)
-        else:
+        inaczej:
             self.cv.after(t, fun)
 
-    def _createimage(self, image):
+    definiuj _createimage(self, image):
         """Create and return image item on canvas."""
-        return self.cv.create_image(0, 0, image=image)
+        zwróć self.cv.create_image(0, 0, image=image)
 
-    def _drawimage(self, item, pos, image):
+    definiuj _drawimage(self, item, pos, image):
         """Configure the canvas item to show image at position pos."""
         x, y = pos
         self.cv.coords(item, (x * self.xscale, -y * self.yscale))
         self.cv.itemconfig(item, image=image)
 
-    def _setbgpic(self, item, image):
+    definiuj _setbgpic(self, item, image):
         """Configure image item as to draw image object
         at center of canvas. Set item to the first item
         in the displaylist, so it will be drawn below
@@ -673,11 +673,11 @@ class TurtleScreenBase:
         self.cv.itemconfig(item, image=image)
         self.cv.tag_lower(item)
 
-    def _type(self, item):
+    definiuj _type(self, item):
         """Return 'line' or 'polygon' or 'image' depending on type of item."""
-        return self.cv.type(item)
+        zwróć self.cv.type(item)
 
-    def _pointlist(self, item):
+    definiuj _pointlist(self, item):
         """Return list of coordinate pairs of points of item.
 
         For example:
@@ -686,51 +686,51 @@ class TurtleScreenBase:
             (9.9999999999999982, 0.0)]
         """
         cl = self.cv.coords(item)
-        pl = [(cl[i], -cl[i+1]) for i in zakres(0, długość(cl), 2)]
-        return  pl
+        pl = [(cl[i], -cl[i+1]) dla i wewnątrz zakres(0, długość(cl), 2)]
+        zwróć  pl
 
-    def _setscrollregion(self, srx1, sry1, srx2, sry2):
+    definiuj _setscrollregion(self, srx1, sry1, srx2, sry2):
         self.cv.config(scrollregion=(srx1, sry1, srx2, sry2))
 
-    def _rescale(self, xscalefactor, yscalefactor):
+    definiuj _rescale(self, xscalefactor, yscalefactor):
         items = self.cv.find_all()
-        for item in items:
+        dla item wewnątrz items:
             coordinates = lista(self.cv.coords(item))
             newcoordlist = []
-            while coordinates:
+            dopóki coordinates:
                 x, y = coordinates[:2]
                 newcoordlist.append(x * xscalefactor)
                 newcoordlist.append(y * yscalefactor)
                 coordinates = coordinates[2:]
             self.cv.coords(item, *newcoordlist)
 
-    def _resize(self, canvwidth=None, canvheight=None, bg=None):
+    definiuj _resize(self, canvwidth=Nic, canvheight=Nic, bg=Nic):
         """Resize the canvas the turtles are drawing on.
 
         Does not alter the drawing window.
         """
         # needs amendment
-        if not jest_instancją(self.cv, ScrolledCanvas):
-            return self.canvwidth, self.canvheight
-        if canvwidth is canvheight is bg is None:
-            return self.cv.canvwidth, self.cv.canvheight
-        if canvwidth is not None:
+        jeśli nie jest_instancją(self.cv, ScrolledCanvas):
+            zwróć self.canvwidth, self.canvheight
+        jeśli canvwidth jest canvheight jest bg jest Nic:
+            zwróć self.cv.canvwidth, self.cv.canvheight
+        jeśli canvwidth jest nie Nic:
             self.canvwidth = canvwidth
-        if canvheight is not None:
+        jeśli canvheight jest nie Nic:
             self.canvheight = canvheight
         self.cv.reset(canvwidth, canvheight, bg)
 
-    def _window_size(self):
+    definiuj _window_size(self):
         """Return the width and height of the turtle window."""
         width = self.cv.winfo_width()
-        if width <= 1:  # the window isn't managed by a geometry manager
+        jeśli width <= 1:  # the window isn't managed by a geometry manager
             width = self.cv['width']
         height = self.cv.winfo_height()
-        if height <= 1: # the window isn't managed by a geometry manager
+        jeśli height <= 1: # the window isn't managed by a geometry manager
             height = self.cv['height']
-        return width, height
+        zwróć width, height
 
-    def mainloop(self):
+    definiuj mainloop(self):
         """Start the event loop by calling Tkinter's mainloop method.
 
         Must be the last statement in a turtle graphics program. Must not
@@ -739,7 +739,7 @@ class TurtleScreenBase:
         """
         self.cv.tk.mainloop()
 
-    def textinput(self, title, prompt):
+    definiuj textinput(self, title, prompt):
         """Pop up a dialog window for input of a string.
 
         title is the title of the dialog window and prompt is a text
@@ -753,9 +753,9 @@ class TurtleScreenBase:
         Example (for a TurtleScreen instance named screen):
             >>> screen.textinput("NIM", "Name of first player:")
         """
-        return simpledialog.askstring(title, prompt, parent=self.cv)
+        zwróć simpledialog.askstring(title, prompt, parent=self.cv)
 
-    def numinput(self, title, prompt, default=None, minval=None, maxval=None):
+    definiuj numinput(self, title, prompt, default=Nic, minval=Nic, maxval=Nic):
         """Pop up a dialog window for input of a number.
 
         title is the title of the dialog window and prompt is a text
@@ -777,7 +777,7 @@ class TurtleScreenBase:
             >>> screen.numinput("Poker", "Your stakes:", 1000,
             ...                 minval=10, maxval=10000)
         """
-        return simpledialog.askfloat(title, prompt, initialvalue=default,
+        zwróć simpledialog.askfloat(title, prompt, initialvalue=default,
                                      minvalue=minval, maxvalue=maxval,
                                      parent=self.cv)
 
@@ -787,7 +787,7 @@ class TurtleScreenBase:
 ##############################################################################
 
 
-class Terminator(Wyjątek):
+klasa Terminator(Wyjątek):
     """Raised by turtle commands after the turtle screen has been closed.
 
     This stops the execution of a turtle graphics script. It is mainly
@@ -795,11 +795,11 @@ class Terminator(Wyjątek):
     """
 
 
-class TurtleGraphicsError(Wyjątek):
+klasa TurtleGraphicsError(Wyjątek):
     """Raised for invalid arguments or operations."""
 
 
-class Shape:
+klasa Shape:
     """Data structure modeling shapes.
 
     type_ is one of the strings "polygon", "image" or "compound". What
@@ -809,20 +809,20 @@ class Shape:
     addcomponent method.
     """
 
-    def __init__(self, type_, data=None):
+    definiuj __init__(self, type_, data=Nic):
         self._type = type_
-        if type_ == "polygon":
-            if jest_instancją(data, lista):
+        jeśli type_ == "polygon":
+            jeśli jest_instancją(data, lista):
                 data = krotka(data)
-        elif type_ == "image":
-            assert(jest_instancją(data, TK.PhotoImage))
-        elif type_ == "compound":
+        albo_jeśli type_ == "image":
+            zapewnij(jest_instancją(data, TK.PhotoImage))
+        albo_jeśli type_ == "compound":
             data = []
-        else:
-            raise TurtleGraphicsError(f"Nie ma typu kształtu {type_!r}")
+        inaczej:
+            podnieś TurtleGraphicsError(f"Nie ma typu kształtu {type_!r}")
         self._data = data
 
-    def addcomponent(self, poly, fill, outline=None):
+    definiuj addcomponent(self, poly, fill, outline=Nic):
         """Add a component to a shape of type "compound".
 
         poly is a polygon, a tuple of pairs of numbers. fill is the color
@@ -840,67 +840,67 @@ class Shape:
             >>> s.addcomponent(poly, "red", "blue")
             >>> # ... add more components and then use register_shape()
         """
-        if self._type != "compound":
-            raise TurtleGraphicsError(f"Nie można dodać komponentu do kształtu {self._type!r}")
+        jeśli self._type != "compound":
+            podnieś TurtleGraphicsError(f"Nie można dodać komponentu do kształtu {self._type!r}")
 
-        if outline is None:
+        jeśli outline jest Nic:
             outline = fill
         self._data.append([poly, fill, outline])
 
 
-class Tbuffer:
+klasa Tbuffer:
     """Ring buffer used as undo buffer for RawTurtle objects."""
 
-    def __init__(self, bufsize=10):
+    definiuj __init__(self, bufsize=10):
         self.bufsize = bufsize
-        self.buffer = [[None]] * bufsize
+        self.buffer = [[Nic]] * bufsize
         self.ptr = -1
-        self.cumulate = False
+        self.cumulate = Fałsz
 
-    def reset(self, bufsize=None):
-        if bufsize is None:
-            for i in zakres(self.bufsize):
-                self.buffer[i] = [None]
-        else:
+    definiuj reset(self, bufsize=Nic):
+        jeśli bufsize jest Nic:
+            dla i wewnątrz zakres(self.bufsize):
+                self.buffer[i] = [Nic]
+        inaczej:
             self.bufsize = bufsize
-            self.buffer = [[None]] * bufsize
+            self.buffer = [[Nic]] * bufsize
         self.ptr = -1
 
-    def push(self, item):
-        if self.bufsize > 0:
-            if not self.cumulate:
+    definiuj push(self, item):
+        jeśli self.bufsize > 0:
+            jeśli nie self.cumulate:
                 self.ptr = (self.ptr + 1) % self.bufsize
                 self.buffer[self.ptr] = item
-            else:
+            inaczej:
                 self.buffer[self.ptr].append(item)
 
-    def pop(self):
-        if self.bufsize > 0:
+    definiuj pop(self):
+        jeśli self.bufsize > 0:
             item = self.buffer[self.ptr]
-            if item is None:
-                return None
-            else:
-                self.buffer[self.ptr] = [None]
+            jeśli item jest Nic:
+                zwróć Nic
+            inaczej:
+                self.buffer[self.ptr] = [Nic]
                 self.ptr = (self.ptr - 1) % self.bufsize
-                return (item)
+                zwróć (item)
 
-    def remove(self, item):
-        if item not in self.buffer:
-            return
+    definiuj remove(self, item):
+        jeśli item nie wewnątrz self.buffer:
+            zwróć
         index = self.buffer.index(item)
         self.buffer.remove(item)
-        if index <= self.ptr:
+        jeśli index <= self.ptr:
             self.ptr = (self.ptr - 1) % self.bufsize
-        self.buffer.insert((self.ptr+1) % self.bufsize, [None])
+        self.buffer.insert((self.ptr+1) % self.bufsize, [Nic])
 
-    def nr_of_items(self):
-        return self.bufsize - self.buffer.count([None])
+    definiuj nr_of_items(self):
+        zwróć self.bufsize - self.buffer.count([Nic])
 
-    def __repr__(self):
-        return tekst(self.buffer) + " " + tekst(self.ptr)
+    definiuj __repr__(self):
+        zwróć tekst(self.buffer) + " " + tekst(self.ptr)
 
 
-class TurtleScreen(TurtleScreenBase):
+klasa TurtleScreen(TurtleScreenBase):
     """Provides the screen-oriented methods, such as bgcolor().
 
     Only relies upon the methods of TurtleScreenBase and not upon
@@ -908,9 +908,9 @@ class TurtleScreen(TurtleScreenBase):
     in this case.
     """
 
-    _RUNNING = True
+    _RUNNING = Prawda
 
-    def __init__(self, cv, mode=_CFG["mode"],
+    definiuj __init__(self, cv, mode=_CFG["mode"],
                  colormode=_CFG["colormode"], delay=_CFG["delay"]):
         TurtleScreenBase.__init__(self, cv)
 
@@ -942,18 +942,18 @@ class TurtleScreen(TurtleScreenBase):
         self._colormode = _CFG["colormode"]
         self._keys = []
         self.clear()
-        if sys.platform == 'darwin':
+        jeśli sys.platform == 'darwin':
             # Force Turtle window to the front on OS X. This is needed because
             # the Turtle window will show behind the Terminal window when you
             # start the demo from the command line.
             rootwindow = cv.winfo_toplevel()
-            rootwindow.wm_attributes(topmost=True)
-            rootwindow.wm_attributes(topmost=False)
+            rootwindow.wm_attributes(topmost=Prawda)
+            rootwindow.wm_attributes(topmost=Fałsz)
 
         # A new screen means that turtle graphics is running again.
-        TurtleScreen._RUNNING = True
+        TurtleScreen._RUNNING = Prawda
 
-    def clear(self):
+    definiuj clear(self):
         """Delete all drawings and all turtles from the TurtleScreen.
 
         Aliases: clear | clearscreen
@@ -973,15 +973,15 @@ class TurtleScreen(TurtleScreenBase):
         self._updatecounter = 0
         self._turtles = []
         self.bgcolor("white")
-        for btn in 1, 2, 3:
-            self.onclick(None, btn)
-        self.onkeypress(None)
-        for key in self._keys[:]:
-            self.onkey(None, key)
-            self.onkeypress(None, key)
-        Turtle._pen = None
+        dla btn wewnątrz 1, 2, 3:
+            self.onclick(Nic, btn)
+        self.onkeypress(Nic)
+        dla key wewnątrz self._keys[:]:
+            self.onkey(Nic, key)
+            self.onkeypress(Nic, key)
+        Turtle._pen = Nic
 
-    def mode(self, mode=None):
+    definiuj mode(self, mode=Nic):
         """Set the turtle mode and perform a reset.
 
         mode is one of the strings "standard", "logo" or "world". If mode
@@ -1006,19 +1006,19 @@ class TurtleScreen(TurtleScreenBase):
             >>> screen.mode()
             'logo'
         """
-        if mode is None:
-            return self._mode
+        jeśli mode jest Nic:
+            zwróć self._mode
         mode = mode.lower()
-        if mode not in ["standard", "logo", "world"]:
-            raise TurtleGraphicsError("Brak trybu grafiki żółwia %s" % mode)
+        jeśli mode nie wewnątrz ["standard", "logo", "world"]:
+            podnieś TurtleGraphicsError("Brak trybu grafiki żółwia %s" % mode)
         self._mode = mode
-        if mode in ["standard", "logo"]:
+        jeśli mode wewnątrz ["standard", "logo"]:
             self._setscrollregion(-self.canvwidth//2, -self.canvheight//2,
                                        self.canvwidth//2, self.canvheight//2)
             self.xscale = self.yscale = 1.0
         self.reset()
 
-    def setworldcoordinates(self, llx, lly, urx, ury):
+    definiuj setworldcoordinates(self, llx, lly, urx, ury):
         """Set up a user-defined coordinate system.
 
         llx and lly are the x and y coordinates of the lower left corner of
@@ -1043,7 +1043,7 @@ class TurtleScreen(TurtleScreenBase):
             >>> for _ in range(8):
             ...     left(45); fd(2)   # a regular octagon
         """
-        if self.mode() != "world":
+        jeśli self.mode() != "world":
             self.mode("world")
         xspan = liczba_zmiennoprzecinkowa(urx - llx)
         yspan = liczba_zmiennoprzecinkowa(ury - lly)
@@ -1060,7 +1060,7 @@ class TurtleScreen(TurtleScreenBase):
         self._rescale(self.xscale/oldxscale, self.yscale/oldyscale)
         self.update()
 
-    def register_shape(self, name, shape=None):
+    definiuj register_shape(self, name, shape=Nic):
         """Add a turtle shape to the TurtleScreen's shape list.
 
         Aliases: register_shape | addshape
@@ -1091,16 +1091,16 @@ class TurtleScreen(TurtleScreenBase):
             >>> screen.register_shape("turtle", "turtle.gif")
             >>> screen.register_shape("triangle", ((5,-3), (0,5), (-5,-3)))
         """
-        if shape is None:
+        jeśli shape jest Nic:
             shape = Shape("image", self._image(name))
-        elif jest_instancją(shape, tekst):
+        albo_jeśli jest_instancją(shape, tekst):
             shape = Shape("image", self._image(shape))
-        elif jest_instancją(shape, krotka):
+        albo_jeśli jest_instancją(shape, krotka):
             shape = Shape("polygon", shape)
         ## else shape assumed to be Shape-instance
         self._shapes[name] = shape
 
-    def _colorstr(self, color):
+    definiuj _colorstr(self, color):
         """Return the color string corresponding to color.
 
         color may be a string or a tuple of three numbers, each between 0 and
@@ -1108,35 +1108,35 @@ class TurtleScreen(TurtleScreenBase):
 
         If color doesn't represent a color, an error is raised.
         """
-        if długość(color) == 1:
+        jeśli długość(color) == 1:
             color = color[0]
-        if jest_instancją(color, tekst):
-            if self._iscolorstring(color) or color == "":
-                return color
-            else:
-                raise TurtleGraphicsError("nieprawidłowy napis koloru: %s" % tekst(color))
-        try:
+        jeśli jest_instancją(color, tekst):
+            jeśli self._iscolorstring(color) albo color == "":
+                zwróć color
+            inaczej:
+                podnieś TurtleGraphicsError("nieprawidłowy napis koloru: %s" % tekst(color))
+        spróbuj:
             r, g, b = color
-        except (BłądTypu, BłądWartości):
-            raise TurtleGraphicsError("nieprawidłowe argumenty koloru: %s" % tekst(color))
-        if self._colormode == 1.0:
-            r, g, b = [zaokrąglij(255.0*x) for x in (r, g, b)]
-        if not ((0 <= r <= 255) and (0 <= g <= 255) and (0 <= b <= 255)):
-            raise TurtleGraphicsError("nieprawidłowa sekwencja koloru: %s" % tekst(color))
-        return "#%02x%02x%02x" % (r, g, b)
+        wyjąwszy (BłądTypu, BłądWartości):
+            podnieś TurtleGraphicsError("nieprawidłowe argumenty koloru: %s" % tekst(color))
+        jeśli self._colormode == 1.0:
+            r, g, b = [zaokrąglij(255.0*x) dla x wewnątrz (r, g, b)]
+        jeśli nie ((0 <= r <= 255) oraz (0 <= g <= 255) oraz (0 <= b <= 255)):
+            podnieś TurtleGraphicsError("nieprawidłowa sekwencja koloru: %s" % tekst(color))
+        zwróć "#%02x%02x%02x" % (r, g, b)
 
-    def _color(self, cstr):
-        if not cstr.startswith("#"):
-            return cstr
-        if długość(cstr) == 7:
-            cl = [liczba_całkowita(cstr[i:i+2], 16) for i in (1, 3, 5)]
-        elif długość(cstr) == 4:
-            cl = [16*liczba_całkowita(cstr[h], 16) for h in cstr[1:]]
-        else:
-            raise TurtleGraphicsError("nieprawidłowy napis koloru: %s" % cstr)
-        return krotka(c * self._colormode/255 for c in cl)
+    definiuj _color(self, cstr):
+        jeśli nie cstr.startswith("#"):
+            zwróć cstr
+        jeśli długość(cstr) == 7:
+            cl = [liczba_całkowita(cstr[i:i+2], 16) dla i wewnątrz (1, 3, 5)]
+        albo_jeśli długość(cstr) == 4:
+            cl = [16*liczba_całkowita(cstr[h], 16) dla h wewnątrz cstr[1:]]
+        inaczej:
+            podnieś TurtleGraphicsError("nieprawidłowy napis koloru: %s" % cstr)
+        zwróć krotka(c * self._colormode/255 dla c wewnątrz cl)
 
-    def colormode(self, cmode=None):
+    definiuj colormode(self, cmode=Nic):
         """Return the colormode or set it to 1.0 or 255.
 
         After setting it, the r, g and b values of color triples have to
@@ -1158,14 +1158,14 @@ class TurtleScreen(TurtleScreenBase):
             255
             >>> turtle.pencolor(240,160,80)
         """
-        if cmode is None:
-            return self._colormode
-        if cmode == 1.0:
+        jeśli cmode jest Nic:
+            zwróć self._colormode
+        jeśli cmode == 1.0:
             self._colormode = liczba_zmiennoprzecinkowa(cmode)
-        elif cmode == 255:
+        albo_jeśli cmode == 255:
             self._colormode = liczba_całkowita(cmode)
 
-    def reset(self):
+    definiuj reset(self):
         """Reset all turtles on the screen to their initial state.
 
         Aliases: reset | resetscreen
@@ -1174,20 +1174,20 @@ class TurtleScreen(TurtleScreenBase):
         resetscreen. The function reset is derived from the Turtle method
         reset().
         """
-        for turtle in self._turtles:
+        dla turtle wewnątrz self._turtles:
             turtle._setmode(self._mode)
             turtle.reset()
 
-    def turtles(self):
+    definiuj turtles(self):
         """Return the list of turtles on the screen.
 
         Example (for a TurtleScreen instance named screen):
             >>> for turtle in screen.turtles():
             ...     turtle.color("red")
         """
-        return self._turtles
+        zwróć self._turtles
 
-    def bgcolor(self, *args):
+    definiuj bgcolor(self, *args):
         """Return or set the background color of the TurtleScreen.
 
         Four input formats are allowed:
@@ -1217,16 +1217,16 @@ class TurtleScreen(TurtleScreenBase):
             >>> screen.bgcolor()
             (128.0, 0.0, 128.0)
         """
-        if args:
+        jeśli args:
             color = self._colorstr(args)
-        else:
-            color = None
+        inaczej:
+            color = Nic
         color = self._bgcolor(color)
-        if color is not None:
+        jeśli color jest nie Nic:
             color = self._color(color)
-        return color
+        zwróć color
 
-    def tracer(self, n=None, delay=None):
+    definiuj tracer(self, n=Nic, delay=Nic):
         """Turn turtle animation on or off and set the drawing delay.
 
         If n is given, only every n-th regular screen update is performed,
@@ -1248,16 +1248,16 @@ class TurtleScreen(TurtleScreenBase):
             ...     rt(90)
             ...     dist += 2
         """
-        if n is None:
-            return self._tracing
+        jeśli n jest Nic:
+            zwróć self._tracing
         self._tracing = liczba_całkowita(n)
         self._updatecounter = 0
-        if delay is not None:
+        jeśli delay jest nie Nic:
             self._delayvalue = liczba_całkowita(delay)
-        if self._tracing:
+        jeśli self._tracing:
             self.update()
 
-    def delay(self, delay=None):
+    definiuj delay(self, delay=Nic):
         """Return or set the drawing delay in milliseconds.
 
         This is approximately the time interval between two consecutive
@@ -1274,12 +1274,12 @@ class TurtleScreen(TurtleScreenBase):
             >>> screen.delay()
             5
         """
-        if delay is None:
-            return self._delayvalue
+        jeśli delay jest Nic:
+            zwróć self._delayvalue
         self._delayvalue = liczba_całkowita(delay)
 
     @contextmanager
-    def no_animation(self):
+    definiuj no_animation(self):
         """Temporarily turn off turtle animation.
 
         The code inside the with block is not animated. Once the block is
@@ -1293,53 +1293,53 @@ class TurtleScreen(TurtleScreenBase):
             ...         rt(90)
         """
         tracer = self.tracer()
-        try:
+        spróbuj:
             self.tracer(0)
-            yield
-        finally:
+            wydaj
+        w_końcu:
             self.tracer(tracer)
 
-    def _incrementudc(self):
+    definiuj _incrementudc(self):
         """Increment the update counter."""
-        if not TurtleScreen._RUNNING:
-            TurtleScreen._RUNNING = True
-            raise Terminator
-        if self._tracing > 0:
+        jeśli nie TurtleScreen._RUNNING:
+            TurtleScreen._RUNNING = Prawda
+            podnieś Terminator
+        jeśli self._tracing > 0:
             self._updatecounter += 1
             self._updatecounter %= self._tracing
 
-    def update(self):
+    definiuj update(self):
         """Perform a TurtleScreen update.
 
         To be used when tracer() is turned off.
         """
         tracing = self._tracing
-        self._tracing = True
-        for t in self.turtles():
+        self._tracing = Prawda
+        dla t wewnątrz self.turtles():
             t._update_data()
             t._drawturtle()
         self._tracing = tracing
         self._update()
 
-    def window_width(self):
+    definiuj window_width(self):
         """Return the width of the turtle window.
 
         Example (for a TurtleScreen instance named screen):
             >>> screen.window_width()
             640
         """
-        return self._window_size()[0]
+        zwróć self._window_size()[0]
 
-    def window_height(self):
+    definiuj window_height(self):
         """Return the height of the turtle window.
 
         Example (for a TurtleScreen instance named screen):
             >>> screen.window_height()
             480
         """
-        return self._window_size()[1]
+        zwróć self._window_size()[1]
 
-    def getcanvas(self):
+    definiuj getcanvas(self):
         """Return the Canvas of this TurtleScreen.
 
         Example (for a Screen instance named screen):
@@ -1347,18 +1347,18 @@ class TurtleScreen(TurtleScreenBase):
             >>> cv
             <turtle.ScrolledCanvas object ...>
         """
-        return self.cv
+        zwróć self.cv
 
-    def getshapes(self):
+    definiuj getshapes(self):
         """Return a list of names of all currently available turtle shapes.
 
         Example (for a TurtleScreen instance named screen):
             >>> screen.getshapes()
             ['arrow', 'blank', 'circle', ..., 'turtle']
         """
-        return posortuj(self._shapes.keys())
+        zwróć posortuj(self._shapes.keys())
 
-    def onclick(self, fun, btn=1, add=None):
+    definiuj onclick(self, fun, btn=1, add=Nic):
         """Bind fun to mouse-click events on this screen.
 
         Aliases: onclick | onscreenclick
@@ -1384,7 +1384,7 @@ class TurtleScreen(TurtleScreenBase):
         """
         self._onscreenclick(fun, btn, add)
 
-    def onkey(self, fun, key):
+    definiuj onkey(self, fun, key):
         """Bind fun to the key-release event of key.
 
         Aliases: onkey | onkeyrelease
@@ -1408,14 +1408,14 @@ class TurtleScreen(TurtleScreenBase):
         The turtle can then be moved by repeatedly pressing the up-arrow
         key, drawing a hexagon.
         """
-        if fun is None:
-            if key in self._keys:
+        jeśli fun jest Nic:
+            jeśli key wewnątrz self._keys:
                 self._keys.remove(key)
-        elif key not in self._keys:
+        albo_jeśli key nie wewnątrz self._keys:
             self._keys.append(key)
         self._onkeyrelease(fun, key)
 
-    def onkeypress(self, fun, key=None):
+    definiuj onkeypress(self, fun, key=Nic):
         """Bind fun to the key-press event of key.
 
         key is a key, such as "a", or a key symbol, such as "space". If
@@ -1439,14 +1439,14 @@ class TurtleScreen(TurtleScreenBase):
         The turtle can then be moved by pressing or holding down the
         up-arrow key, drawing a hexagon.
         """
-        if fun is None:
-            if key in self._keys:
+        jeśli fun jest Nic:
+            jeśli key wewnątrz self._keys:
                 self._keys.remove(key)
-        elif key is not None and key not in self._keys:
+        albo_jeśli key jest nie Nic oraz key nie wewnątrz self._keys:
             self._keys.append(key)
         self._onkeypress(fun, key)
 
-    def listen(self, xdummy=None, ydummy=None):
+    definiuj listen(self, xdummy=Nic, ydummy=Nic):
         """Set focus on the TurtleScreen so that it receives key events.
 
         The two dummy arguments are only there so that listen() can be
@@ -1458,7 +1458,7 @@ class TurtleScreen(TurtleScreenBase):
         """
         self._listen()
 
-    def ontimer(self, fun, t=0):
+    definiuj ontimer(self, fun, t=0):
         """Install a timer that calls fun after t milliseconds.
 
         Arguments:
@@ -1478,7 +1478,7 @@ class TurtleScreen(TurtleScreenBase):
         """
         self._ontimer(fun, t)
 
-    def bgpic(self, picname=None):
+    definiuj bgpic(self, picname=Nic):
         """Set the background image or return the name of the current one.
 
         If picname is the name of an image file (PNG, GIF, PGM, and PPM),
@@ -1496,14 +1496,14 @@ class TurtleScreen(TurtleScreenBase):
             >>> screen.bgpic()
             'landscape.gif'
         """
-        if picname is None:
-            return self._bgpicname
-        if picname not in self._bgpics:
+        jeśli picname jest Nic:
+            zwróć self._bgpicname
+        jeśli picname nie wewnątrz self._bgpics:
             self._bgpics[picname] = self._image(picname)
         self._setbgpic(self._bgpic, self._bgpics[picname])
         self._bgpicname = picname
 
-    def screensize(self, canvwidth=None, canvheight=None, bg=None):
+    definiuj screensize(self, canvwidth=Nic, canvheight=Nic, bg=Nic):
         """Resize the canvas the turtles are drawing on.
 
         canvwidth and canvheight are the new width and height of the
@@ -1527,9 +1527,9 @@ class TurtleScreen(TurtleScreenBase):
             >>> screen.screensize()
             (2000, 1500)
         """
-        return self._resize(canvwidth, canvheight, bg)
+        zwróć self._resize(canvwidth, canvheight, bg)
 
-    def save(self, filename, *, overwrite=False):
+    definiuj save(self, filename, *, overwrite=Fałsz):
         """Save the current drawing and the turtles as a PostScript file.
 
         filename is the path of the file to create. It must end with
@@ -1546,18 +1546,18 @@ class TurtleScreen(TurtleScreenBase):
             >>> screen.save("my_drawing.ps", overwrite=True)
         """
         filename = Path(filename)
-        if not filename.parent.exists():
-            raise NieZnalezionoPliku(
+        jeśli nie filename.parent.exists():
+            podnieś NieZnalezionoPliku(
                 f"Katalog '{filename.parent}' nie istnieje."
                 " Nie można do niego zapisywać."
             )
-        if not overwrite and filename.exists():
-            raise PlikIstnieje(
+        jeśli nie overwrite oraz filename.exists():
+            podnieś PlikIstnieje(
                 f"Plik '{filename}' już istnieje. Aby go nadpisać, użyj"
                 " argumentu 'overwrite=True' funkcji save."
             )
-        if (ext := filename.suffix) not in {".ps", ".eps"}:
-            raise BłądWartości(
+        jeśli (ext := filename.suffix) nie wewnątrz {".ps", ".eps"}:
+            podnieś BłądWartości(
                 f"Nieznane rozszerzenie pliku: '{ext}',"
                  " musi być jednym z {'.ps', '.eps'}"
             )
@@ -1574,7 +1574,7 @@ class TurtleScreen(TurtleScreenBase):
     onkeyrelease = onkey
 
 
-class TNavigator:
+klasa TNavigator:
     """The navigation part of RawTurtle.
 
     Implements methods for turtle movement.
@@ -1589,17 +1589,17 @@ class TNavigator:
     DEFAULT_ANGLEOFFSET = 0
     DEFAULT_ANGLEORIENT = 1
 
-    def __init__(self, mode=DEFAULT_MODE):
+    definiuj __init__(self, mode=DEFAULT_MODE):
         self._angleOffset = self.DEFAULT_ANGLEOFFSET
         self._angleOrient = self.DEFAULT_ANGLEORIENT
         self._mode = mode
-        self.undobuffer = None
+        self.undobuffer = Nic
         self.degrees()
-        self._mode = None
+        self._mode = Nic
         self._setmode(mode)
         TNavigator.reset(self)
 
-    def reset(self):
+    definiuj reset(self):
         """Reset the turtle to its initial values.
 
         Will be overwritten by the child class.
@@ -1607,30 +1607,30 @@ class TNavigator:
         self._position = Vec2D(0.0, 0.0)
         self._orient =  TNavigator.START_ORIENTATION[self._mode]
 
-    def _setmode(self, mode=None):
+    definiuj _setmode(self, mode=Nic):
         """Set the turtle's mode to 'standard', 'world' or 'logo'."""
-        if mode is None:
-            return self._mode
-        if mode not in ["standard", "logo", "world"]:
-            return
+        jeśli mode jest Nic:
+            zwróć self._mode
+        jeśli mode nie wewnątrz ["standard", "logo", "world"]:
+            zwróć
         self._mode = mode
-        if mode in ["standard", "world"]:
+        jeśli mode wewnątrz ["standard", "world"]:
             self._angleOffset = 0
             self._angleOrient = 1
-        else: # mode == "logo":
+        inaczej: # mode == "logo":
             self._angleOffset = self._fullcircle/4.
             self._angleOrient = -1
 
-    def _setDegreesPerAU(self, fullcircle):
+    definiuj _setDegreesPerAU(self, fullcircle):
         """Helper function for degrees() and radians()."""
         self._fullcircle = fullcircle
         self._degreesPerAU = 360/fullcircle
-        if self._mode == "standard":
+        jeśli self._mode == "standard":
             self._angleOffset = 0
-        else:
+        inaczej:
             self._angleOffset = fullcircle/4.
 
-    def degrees(self, fullcircle=360.0):
+    definiuj degrees(self, fullcircle=360.0):
         """Set the angle measurement units to degrees.
 
         The number of degrees in a full circle is set to fullcircle, which
@@ -1656,7 +1656,7 @@ class TNavigator:
         """
         self._setDegreesPerAU(fullcircle)
 
-    def radians(self):
+    definiuj radians(self):
         """Set the angle measurement units to radians.
 
         Equivalent to degrees(2 * math.pi).
@@ -1672,44 +1672,44 @@ class TNavigator:
         """
         self._setDegreesPerAU(math.tau)
 
-    def _go(self, distance):
+    definiuj _go(self, distance):
         """Move the turtle forward by the specified distance."""
         ende = self._position + self._orient * distance
         self._goto(ende)
 
-    def _rotate(self, angle):
+    definiuj _rotate(self, angle):
         """Turn the turtle counterclockwise by specified angle, if the angle > 0."""
         angle *= self._degreesPerAU
         self._orient = self._orient.rotate(angle)
 
-    def _goto(self, end):
+    definiuj _goto(self, end):
         """Move the turtle to the end position."""
         self._position = end
 
     @contextmanager
-    def _undo_sequence(self):
+    definiuj _undo_sequence(self):
         """Record the enclosed actions as a single undo step."""
         undobuffer = self.undobuffer
-        if not undobuffer or undobuffer.cumulate:
-            yield
-            return
+        jeśli nie undobuffer albo undobuffer.cumulate:
+            wydaj
+            zwróć
         undobuffer.push(["seq"])
-        undobuffer.cumulate = True
-        try:
-            yield
-        finally:
-            undobuffer.cumulate = False
+        undobuffer.cumulate = Prawda
+        spróbuj:
+            wydaj
+        w_końcu:
+            undobuffer.cumulate = Fałsz
 
-    def teleport(self, x=None, y=None, *, fill_gap: logiczna = False) -> None:
+    definiuj teleport(self, x=Nic, y=Nic, *, fill_gap: logiczna = Fałsz) -> Nic:
         """To be overwritten by the child class RawTurtle.
 
         Includes no TPen references.
         """
-        new_x = x if x is not None else self._position[0]
-        new_y = y if y is not None else self._position[1]
+        new_x = x jeśli x jest nie Nic inaczej self._position[0]
+        new_y = y jeśli y jest nie Nic inaczej self._position[1]
         self._position = Vec2D(new_x, new_y)
 
-    def forward(self, distance):
+    definiuj forward(self, distance):
         """Move the turtle forward by the specified distance.
 
         Aliases: forward | fd
@@ -1731,7 +1731,7 @@ class TNavigator:
         """
         self._go(distance)
 
-    def back(self, distance):
+    definiuj back(self, distance):
         """Move the turtle backward by distance.
 
         Aliases: back | backward | bk
@@ -1751,7 +1751,7 @@ class TNavigator:
         """
         self._go(-distance)
 
-    def right(self, angle):
+    definiuj right(self, angle):
         """Turn the turtle right by the specified angle.
 
         Aliases: right | rt
@@ -1772,7 +1772,7 @@ class TNavigator:
         """
         self._rotate(-angle)
 
-    def left(self, angle):
+    definiuj left(self, angle):
         """Turn the turtle left by the specified angle.
 
         Aliases: left | lt
@@ -1793,7 +1793,7 @@ class TNavigator:
         """
         self._rotate(angle)
 
-    def pos(self):
+    definiuj pos(self):
         """Return the turtle's current location (x,y) as a Vec2D vector.
 
         Aliases: pos | position
@@ -1802,9 +1802,9 @@ class TNavigator:
             >>> turtle.pos()
             (0.00,240.00)
         """
-        return self._position
+        zwróć self._position
 
-    def xcor(self):
+    definiuj xcor(self):
         """Return the turtle's x coordinate.
 
         Example (for a Turtle instance named turtle):
@@ -1814,9 +1814,9 @@ class TNavigator:
             >>> print(round(turtle.xcor(), 5))
             64.27876
         """
-        return self._position[0]
+        zwróć self._position[0]
 
-    def ycor(self):
+    definiuj ycor(self):
         """Return the turtle's y coordinate.
 
         Example (for a Turtle instance named turtle):
@@ -1826,10 +1826,10 @@ class TNavigator:
             >>> print(round(turtle.ycor(), 5))
             86.60254
         """
-        return self._position[1]
+        zwróć self._position[1]
 
 
-    def goto(self, x, y=None):
+    definiuj goto(self, x, y=Nic):
         """Move the turtle to an absolute position.
 
         Aliases: goto | setpos | setposition
@@ -1856,12 +1856,12 @@ class TNavigator:
             >>> turtle.pos()
             (0.00,0.00)
         """
-        if y is None:
+        jeśli y jest Nic:
             self._goto(Vec2D(*x))
-        else:
+        inaczej:
             self._goto(Vec2D(x, y))
 
-    def home(self):
+    definiuj home(self):
         """Move the turtle to the origin, coordinates (0,0).
 
         The turtle's heading is set to its start orientation, which
@@ -1881,7 +1881,7 @@ class TNavigator:
         self.goto(0, 0)
         self.setheading(0)
 
-    def setx(self, x):
+    definiuj setx(self, x):
         """Set the turtle's x coordinate to x.
 
         The y coordinate is unchanged.
@@ -1898,7 +1898,7 @@ class TNavigator:
         """
         self._goto(Vec2D(x, self._position[1]))
 
-    def sety(self, y):
+    definiuj sety(self, y):
         """Set the turtle's y coordinate to y.
 
         The x coordinate is unchanged.
@@ -1915,7 +1915,7 @@ class TNavigator:
         """
         self._goto(Vec2D(self._position[0], y))
 
-    def distance(self, x, y=None):
+    definiuj distance(self, x, y=Nic):
         """Return the distance from the turtle to (x,y) in turtle step units.
 
         If y is None, x must be a pair of coordinates, a Vec2D, for example
@@ -1936,17 +1936,17 @@ class TNavigator:
             >>> turtle.distance(joe)
             77.0
         """
-        if y is not None:
+        jeśli y jest nie Nic:
             pos = Vec2D(x, y)
-        if jest_instancją(x, Vec2D):
+        jeśli jest_instancją(x, Vec2D):
             pos = x
-        elif jest_instancją(x, krotka):
+        albo_jeśli jest_instancją(x, krotka):
             pos = Vec2D(*x)
-        elif jest_instancją(x, TNavigator):
+        albo_jeśli jest_instancją(x, TNavigator):
             pos = x._position
-        return bezwzględna(pos - self._position)
+        zwróć bezwzględna(pos - self._position)
 
-    def towards(self, x, y=None):
+    definiuj towards(self, x, y=Nic):
         """Return the angle of the line from the turtle's position to (x,y).
 
         If y is None, x must be a pair of coordinates, a Vec2D, for example
@@ -1963,20 +1963,20 @@ class TNavigator:
             >>> turtle.towards(0,0)
             225.0
         """
-        if y is not None:
+        jeśli y jest nie Nic:
             pos = Vec2D(x, y)
-        if jest_instancją(x, Vec2D):
+        jeśli jest_instancją(x, Vec2D):
             pos = x
-        elif jest_instancją(x, krotka):
+        albo_jeśli jest_instancją(x, krotka):
             pos = Vec2D(*x)
-        elif jest_instancją(x, TNavigator):
+        albo_jeśli jest_instancją(x, TNavigator):
             pos = x._position
         x, y = pos - self._position
         result = zaokrąglij(math.degrees(math.atan2(y, x)), 10) % 360.0
         result /= self._degreesPerAU
-        return (self._angleOffset + self._angleOrient*result) % self._fullcircle
+        zwróć (self._angleOffset + self._angleOrient*result) % self._fullcircle
 
-    def heading(self):
+    definiuj heading(self):
         """Return the turtle's current heading.
 
         The value depends on the turtle mode, see mode().
@@ -1990,9 +1990,9 @@ class TNavigator:
         x, y = self._orient
         result = zaokrąglij(math.degrees(math.atan2(y, x)), 10) % 360.0
         result /= self._degreesPerAU
-        return (self._angleOffset + self._angleOrient*result) % self._fullcircle
+        zwróć (self._angleOffset + self._angleOrient*result) % self._fullcircle
 
-    def setheading(self, to_angle):
+    definiuj setheading(self, to_angle):
         """Set the turtle's heading to to_angle.
 
         Aliases: setheading | seth
@@ -2019,7 +2019,7 @@ class TNavigator:
         angle = (angle+full/2.)%full - full/2.
         self._rotate(angle)
 
-    def circle(self, radius, extent = None, steps = None):
+    definiuj circle(self, radius, extent = Nic, steps = Nic):
         """Draw a circle with the given radius.
 
         The center is radius units left of the turtle; extent, an angle,
@@ -2045,41 +2045,41 @@ class TNavigator:
             >>> turtle.circle(120, 180)  # draw a semicircle
         """
         speed = self.speed()
-        if extent is None:
+        jeśli extent jest Nic:
             extent = self._fullcircle
-        if steps is None:
+        jeśli steps jest Nic:
             frac = bezwzględna(extent)/self._fullcircle
             steps = 1 + liczba_całkowita(minimum(11 + bezwzględna(radius) / 6.0, 59.0) * frac)
         w = 1.0 * extent / steps
         w2 = 0.5 * w
         l = 2.0 * radius * math.sin(math.radians(w2)*self._degreesPerAU)
-        if radius < 0:
+        jeśli radius < 0:
             l, w, w2 = -l, -w, -w2
         tr = self._tracer()
         dl = self._delay()
-        with self._undo_sequence():
-            if speed == 0:
+        przy self._undo_sequence():
+            jeśli speed == 0:
                 self._tracer(0, 0)
-            else:
+            inaczej:
                 self.speed(0)
             self._rotate(w2)
-            for i in zakres(steps):
+            dla i wewnątrz zakres(steps):
                 self.speed(speed)
                 self._go(l)
                 self.speed(0)
                 self._rotate(w)
             self._rotate(-w2)
-            if speed == 0:
+            jeśli speed == 0:
                 self._tracer(tr, dl)
             self.speed(speed)
 
     # Three dummy methods to be implemented by the child class:
 
-    def speed(self, s=0):
+    definiuj speed(self, s=0):
         """Dummy method - to be overwritten by the child class."""
-    def _tracer(self, a=None, b=None):
+    definiuj _tracer(self, a=Nic, b=Nic):
         """Dummy method - to be overwritten by the child class."""
-    def _delay(self, n=None):
+    definiuj _delay(self, n=Nic):
         """Dummy method - to be overwritten by the child class."""
 
     # Aliases for the commonly used commands:
@@ -2095,24 +2095,24 @@ class TNavigator:
     seth = setheading
 
 
-class TPen:
+klasa TPen:
     """Drawing part of the RawTurtle.
 
     Implements drawing properties.
     """
 
-    def __init__(self, resizemode=_CFG["resizemode"]):
+    definiuj __init__(self, resizemode=_CFG["resizemode"]):
         self._resizemode = resizemode # or "user" or "noresize"
-        self.undobuffer = None
+        self.undobuffer = Nic
         TPen._reset(self)
 
-    def _reset(self, pencolor=_CFG["pencolor"],
+    definiuj _reset(self, pencolor=_CFG["pencolor"],
                      fillcolor=_CFG["fillcolor"]):
         self._pensize = 1
-        self._shown = True
+        self._shown = Prawda
         self._pencolor = pencolor
         self._fillcolor = fillcolor
-        self._drawing = True
+        self._drawing = Prawda
         self._speed = 3
         self._stretchfactor = (1., 1.)
         self._shearfactor = 0.
@@ -2120,7 +2120,7 @@ class TPen:
         self._shapetrafo = (1., 0., 0., 1.)
         self._outlinewidth = 1
 
-    def resizemode(self, rmode=None):
+    definiuj resizemode(self, rmode=Nic):
         """Set the resizemode to "auto", "user" or "noresize".
 
         If rmode is not given, return the current resizemode. The
@@ -2145,13 +2145,13 @@ class TPen:
             >>> turtle.resizemode()
             'auto'
         """
-        if rmode is None:
-            return self._resizemode
+        jeśli rmode jest Nic:
+            zwróć self._resizemode
         rmode = rmode.lower()
-        if rmode in ["auto", "user", "noresize"]:
+        jeśli rmode wewnątrz ["auto", "user", "noresize"]:
             self.pen(resizemode=rmode)
 
-    def pensize(self, width=None):
+    definiuj pensize(self, width=Nic):
         """Return or set the line thickness.
 
         Aliases: pensize | width
@@ -2168,33 +2168,33 @@ class TPen:
             1
             >>> turtle.pensize(10)  # from here on lines of width 10 are drawn
         """
-        if width is None:
-            return self._pensize
+        jeśli width jest Nic:
+            zwróć self._pensize
         self.pen(pensize=width)
 
-    def penup(self):
+    definiuj penup(self):
         """Lift the pen.
 
         Aliases: penup | pu | up
 
         The turtle does not draw when it moves.
         """
-        if not self._drawing:
-            return
-        self.pen(pendown=False)
+        jeśli nie self._drawing:
+            zwróć
+        self.pen(pendown=Fałsz)
 
-    def pendown(self):
+    definiuj pendown(self):
         """Lower the pen.
 
         Aliases: pendown | pd | down
 
         The turtle draws a line when it moves.
         """
-        if self._drawing:
-            return
-        self.pen(pendown=True)
+        jeśli self._drawing:
+            zwróć
+        self.pen(pendown=Prawda)
 
-    def isdown(self):
+    definiuj isdown(self):
         """Return True if the pen is down, False if it's up.
 
         Example (for a Turtle instance named turtle):
@@ -2205,9 +2205,9 @@ class TPen:
             >>> turtle.isdown()
             True
         """
-        return self._drawing
+        zwróć self._drawing
 
-    def speed(self, speed=None):
+    definiuj speed(self, speed=Nic):
         """Return or set the turtle's speed.
 
         If speed is not given, return the current speed. Otherwise set the
@@ -2247,17 +2247,17 @@ class TPen:
             'slowest': 1,
         }
 
-        if speed is None:
-            return self._speed
-        if speed in speed_strings:
+        jeśli speed jest Nic:
+            zwróć self._speed
+        jeśli speed wewnątrz speed_strings:
             speed = speed_strings[speed]
-        elif 0.5 < speed < 10.5:
+        albo_jeśli 0.5 < speed < 10.5:
             speed = liczba_całkowita(zaokrąglij(speed))
-        else:
+        inaczej:
             speed = 0
         self.pen(speed=speed)
 
-    def color(self, *args):
+    definiuj color(self, *args):
         """Return or set the pencolor and fillcolor.
 
         Several input formats are allowed. They use 0 to 3 arguments as follows:
@@ -2285,21 +2285,21 @@ class TPen:
             >>> turtle.color()
             ((40.0, 80.0, 120.0), (160.0, 200.0, 240.0))
         """
-        if args:
+        jeśli args:
             l = długość(args)
-            if l == 1:
+            jeśli l == 1:
                 pcolor = fcolor = args[0]
-            elif l == 2:
+            albo_jeśli l == 2:
                 pcolor, fcolor = args
-            elif l == 3:
+            albo_jeśli l == 3:
                 pcolor = fcolor = args
             pcolor = self._colorstr(pcolor)
             fcolor = self._colorstr(fcolor)
             self.pen(pencolor=pcolor, fillcolor=fcolor)
-        else:
-            return self._color(self._pencolor), self._color(self._fillcolor)
+        inaczej:
+            zwróć self._color(self._pencolor), self._color(self._fillcolor)
 
-    def pencolor(self, *args):
+    definiuj pencolor(self, *args):
         """Return or set the pencolor.
 
         Four input formats are allowed:
@@ -2331,15 +2331,15 @@ class TPen:
             >>> turtle.pencolor()
             (50.0, 193.0, 143.0)
         """
-        if args:
+        jeśli args:
             color = self._colorstr(args)
-            if color == self._pencolor:
-                return
+            jeśli color == self._pencolor:
+                zwróć
             self.pen(pencolor=color)
-        else:
-            return self._color(self._pencolor)
+        inaczej:
+            zwróć self._color(self._pencolor)
 
-    def fillcolor(self, *args):
+    definiuj fillcolor(self, *args):
         """Return or set the fillcolor.
 
         Four input formats are allowed:
@@ -2371,41 +2371,41 @@ class TPen:
             >>> turtle.fillcolor()
             (255.0, 255.0, 255.0)
         """
-        if args:
+        jeśli args:
             color = self._colorstr(args)
-            if color == self._fillcolor:
-                return
+            jeśli color == self._fillcolor:
+                zwróć
             self.pen(fillcolor=color)
-        else:
-            return self._color(self._fillcolor)
+        inaczej:
+            zwróć self._color(self._fillcolor)
 
-    def teleport(self, x=None, y=None, *, fill_gap: logiczna = False) -> None:
+    definiuj teleport(self, x=Nic, y=Nic, *, fill_gap: logiczna = Fałsz) -> Nic:
         """To be overwritten by the child class RawTurtle.
 
         Includes no TNavigator references.
         """
         pendown = self.isdown()
-        if pendown:
-            self.pen(pendown=False)
+        jeśli pendown:
+            self.pen(pendown=Fałsz)
         self.pen(pendown=pendown)
 
-    def showturtle(self):
+    definiuj showturtle(self):
         """Make the turtle visible.
 
         Aliases: showturtle | st
         """
-        self.pen(shown=True)
+        self.pen(shown=Prawda)
 
-    def hideturtle(self):
+    definiuj hideturtle(self):
         """Make the turtle invisible.
 
         Aliases: hideturtle | ht
 
         If the pen is down, movement still draws.
         """
-        self.pen(shown=False)
+        self.pen(shown=Fałsz)
 
-    def isvisible(self):
+    definiuj isvisible(self):
         """Return True if the turtle is visible, False if it's hidden.
 
         Example (for a Turtle instance named turtle):
@@ -2416,9 +2416,9 @@ class TPen:
             >>> turtle.isvisible()
             True
         """
-        return self._shown
+        zwróć self._shown
 
-    def pen(self, pen=None, **pendict):
+    definiuj pen(self, pen=Nic, **pendict):
         """Return or set the pen's attributes.
 
         The attributes are returned as a dictionary with the following
@@ -2476,64 +2476,64 @@ class TPen:
                 "tilt"          : self._tilt
                }
 
-        if not (pen or pendict):
-            return _pd
+        jeśli nie (pen albo pendict):
+            zwróć _pd
 
-        if jest_instancją(pen, słownik):
+        jeśli jest_instancją(pen, słownik):
             p = pen
-        else:
+        inaczej:
             p = {}
         p.update(pendict)
 
         _p_buf = {}
-        for key in p:
+        dla key wewnątrz p:
             _p_buf[key] = _pd[key]
 
-        if self.undobuffer:
+        jeśli self.undobuffer:
             self.undobuffer.push(("pen", _p_buf))
 
-        newLine = False
-        if "pendown" in p:
-            if self._drawing != p["pendown"]:
-                newLine = True
-        if "pencolor" in p:
-            if jest_instancją(p["pencolor"], krotka):
+        newLine = Fałsz
+        jeśli "pendown" wewnątrz p:
+            jeśli self._drawing != p["pendown"]:
+                newLine = Prawda
+        jeśli "pencolor" wewnątrz p:
+            jeśli jest_instancją(p["pencolor"], krotka):
                 p["pencolor"] = self._colorstr((p["pencolor"],))
-            if self._pencolor != p["pencolor"]:
-                newLine = True
-        if "pensize" in p:
-            if self._pensize != p["pensize"]:
-                newLine = True
-        if newLine:
+            jeśli self._pencolor != p["pencolor"]:
+                newLine = Prawda
+        jeśli "pensize" wewnątrz p:
+            jeśli self._pensize != p["pensize"]:
+                newLine = Prawda
+        jeśli newLine:
             self._newLine()
-        if "pendown" in p:
+        jeśli "pendown" wewnątrz p:
             self._drawing = p["pendown"]
-        if "pencolor" in p:
+        jeśli "pencolor" wewnątrz p:
             self._pencolor = p["pencolor"]
-        if "pensize" in p:
+        jeśli "pensize" wewnątrz p:
             self._pensize = p["pensize"]
-        if "fillcolor" in p:
-            if jest_instancją(p["fillcolor"], krotka):
+        jeśli "fillcolor" wewnątrz p:
+            jeśli jest_instancją(p["fillcolor"], krotka):
                 p["fillcolor"] = self._colorstr((p["fillcolor"],))
             self._fillcolor = p["fillcolor"]
-        if "speed" in p:
+        jeśli "speed" wewnątrz p:
             self._speed = p["speed"]
-        if "resizemode" in p:
+        jeśli "resizemode" wewnątrz p:
             self._resizemode = p["resizemode"]
-        if "stretchfactor" in p:
+        jeśli "stretchfactor" wewnątrz p:
             sf = p["stretchfactor"]
-            if jest_instancją(sf, (liczba_całkowita, liczba_zmiennoprzecinkowa)):
+            jeśli jest_instancją(sf, (liczba_całkowita, liczba_zmiennoprzecinkowa)):
                 sf = (sf, sf)
             self._stretchfactor = sf
-        if "shearfactor" in p:
+        jeśli "shearfactor" wewnątrz p:
             self._shearfactor = p["shearfactor"]
-        if "outline" in p:
+        jeśli "outline" wewnątrz p:
             self._outlinewidth = p["outline"]
-        if "shown" in p:
+        jeśli "shown" wewnątrz p:
             self._shown = p["shown"]
-        if "tilt" in p:
+        jeśli "tilt" wewnątrz p:
             self._tilt = p["tilt"]
-        if "stretchfactor" in p or "tilt" in p or "shearfactor" in p:
+        jeśli "stretchfactor" wewnątrz p albo "tilt" wewnątrz p albo "shearfactor" wewnątrz p:
             scx, scy = self._stretchfactor
             shf = self._shearfactor
             sa, ca = math.sin(self._tilt), math.cos(self._tilt)
@@ -2543,13 +2543,13 @@ class TPen:
 
     # Three dummy methods to be implemented by the child class:
 
-    def _newLine(self, usePos = True):
+    definiuj _newLine(self, usePos = Prawda):
         """Dummy method - to be overwritten by the child class."""
-    def _update(self, count=True, forced=False):
+    definiuj _update(self, count=Prawda, forced=Fałsz):
         """Dummy method - to be overwritten by the child class."""
-    def _color(self, args):
+    definiuj _color(self, args):
         """Dummy method - to be overwritten by the child class."""
-    def _colorstr(self, args):
+    definiuj _colorstr(self, args):
         """Dummy method - to be overwritten by the child class."""
 
     # Aliases for the commonly used commands:
@@ -2563,37 +2563,37 @@ class TPen:
     ht = hideturtle
 
 
-class _TurtleImage:
+klasa _TurtleImage:
     """Helper class holding the canvas items that display a turtle's shape."""
 
-    def __init__(self, screen, shapeIndex):
+    definiuj __init__(self, screen, shapeIndex):
         self.screen = screen
-        self._type = None
+        self._type = Nic
         self._setshape(shapeIndex)
 
-    def _setshape(self, shapeIndex):
+    definiuj _setshape(self, shapeIndex):
         screen = self.screen
         self.shapeIndex = shapeIndex
-        if self._type == "polygon" == screen._shapes[shapeIndex]._type:
-            return
-        if self._type == "image" == screen._shapes[shapeIndex]._type:
-            return
-        if self._type in ["image", "polygon"]:
+        jeśli self._type == "polygon" == screen._shapes[shapeIndex]._type:
+            zwróć
+        jeśli self._type == "image" == screen._shapes[shapeIndex]._type:
+            zwróć
+        jeśli self._type wewnątrz ["image", "polygon"]:
             screen._delete(self._item)
-        elif self._type == "compound":
-            for item in self._item:
+        albo_jeśli self._type == "compound":
+            dla item wewnątrz self._item:
                 screen._delete(item)
         self._type = screen._shapes[shapeIndex]._type
-        if self._type == "polygon":
+        jeśli self._type == "polygon":
             self._item = screen._createpoly()
-        elif self._type == "image":
+        albo_jeśli self._type == "image":
             self._item = screen._createimage(screen._shapes["blank"]._data)
-        elif self._type == "compound":
-            self._item = [screen._createpoly() for item in
+        albo_jeśli self._type == "compound":
+            self._item = [screen._createpoly() dla item wewnątrz
                                           screen._shapes[shapeIndex]._data]
 
 
-class RawTurtle(TPen, TNavigator):
+klasa RawTurtle(TPen, TNavigator):
     """A turtle that draws on the given canvas or TurtleScreen.
 
     Combines the navigation part (TNavigator) and the drawing part (TPen)
@@ -2601,26 +2601,26 @@ class RawTurtle(TPen, TNavigator):
     """
     screens = []
 
-    def __init__(self, canvas=None,
+    definiuj __init__(self, canvas=Nic,
                  shape=_CFG["shape"],
                  undobuffersize=_CFG["undobuffersize"],
                  visible=_CFG["visible"]):
-        if jest_instancją(canvas, _Screen):
+        jeśli jest_instancją(canvas, _Screen):
             self.screen = canvas
-        elif jest_instancją(canvas, TurtleScreen):
-            if canvas not in RawTurtle.screens:
+        albo_jeśli jest_instancją(canvas, TurtleScreen):
+            jeśli canvas nie wewnątrz RawTurtle.screens:
                 RawTurtle.screens.append(canvas)
             self.screen = canvas
-        elif jest_instancją(canvas, (ScrolledCanvas, Canvas)):
-            for screen in RawTurtle.screens:
-                if screen.cv == canvas:
+        albo_jeśli jest_instancją(canvas, (ScrolledCanvas, Canvas)):
+            dla screen wewnątrz RawTurtle.screens:
+                jeśli screen.cv == canvas:
                     self.screen = screen
-                    break
-            else:
+                    przerwij
+            inaczej:
                 self.screen = TurtleScreen(canvas)
                 RawTurtle.screens.append(self.screen)
-        else:
-            raise TurtleGraphicsError(f"Nieprawidłowy argument płótna {canvas!r}")
+        inaczej:
+            podnieś TurtleGraphicsError(f"Nieprawidłowy argument płótna {canvas!r}")
 
         screen = self.screen
         TNavigator.__init__(self, screen.mode())
@@ -2628,11 +2628,11 @@ class RawTurtle(TPen, TNavigator):
         screen._turtles.append(self)
         self.drawingLineItem = screen._createline()
         self.turtle = _TurtleImage(screen, shape)
-        self._poly = None
-        self._creatingPoly = False
-        self._fillitem = self._fillpath = None
+        self._poly = Nic
+        self._creatingPoly = Fałsz
+        self._fillitem = self._fillpath = Nic
         self._shown = visible
-        self._hidden_from_screen = False
+        self._hidden_from_screen = Fałsz
         self.currentLineItem = screen._createline()
         self.currentLine = [self._position]
         self.items = [self.currentLineItem]
@@ -2641,7 +2641,7 @@ class RawTurtle(TPen, TNavigator):
         self.undobuffer = Tbuffer(undobuffersize)
         self._update()
 
-    def reset(self):
+    definiuj reset(self):
         """Delete the turtle's drawings and re-center the turtle.
 
         The turtle's settings are restored to their default values.
@@ -2665,7 +2665,7 @@ class RawTurtle(TPen, TNavigator):
         self._drawturtle()
         self._update()
 
-    def setundobuffer(self, size):
+    definiuj setundobuffer(self, size):
         """Set or disable the undo buffer.
 
         If size is an integer, an empty undo buffer of the given size is
@@ -2678,37 +2678,37 @@ class RawTurtle(TPen, TNavigator):
         Example (for a Turtle instance named turtle):
             >>> turtle.setundobuffer(42)
         """
-        if size is None or size <= 0:
-            self.undobuffer = None
-        else:
+        jeśli size jest Nic albo size <= 0:
+            self.undobuffer = Nic
+        inaczej:
             self.undobuffer = Tbuffer(size)
 
-    def undobufferentries(self):
+    definiuj undobufferentries(self):
         """Return the number of entries in the undo buffer.
 
         Example (for a Turtle instance named turtle):
             >>> while turtle.undobufferentries():
             ...     turtle.undo()
         """
-        if self.undobuffer is None:
-            return 0
-        return self.undobuffer.nr_of_items()
+        jeśli self.undobuffer jest Nic:
+            zwróć 0
+        zwróć self.undobuffer.nr_of_items()
 
-    def _clear(self):
+    definiuj _clear(self):
         """Delete all of the pen's drawings."""
-        self._fillitem = self._fillpath = None
-        for item in self.items:
+        self._fillitem = self._fillpath = Nic
+        dla item wewnątrz self.items:
             self.screen._delete(item)
         self.currentLineItem = self.screen._createline()
         self.currentLine = []
-        if self._drawing:
+        jeśli self._drawing:
             self.currentLine.append(self._position)
         self.items = [self.currentLineItem]
         self.clearstamps()
         self.setundobuffer(self._undobuffersize)
 
 
-    def clear(self):
+    definiuj clear(self):
         """Delete the turtle's drawings from the screen.
 
         The state and position of the turtle as well as the drawings of
@@ -2717,56 +2717,56 @@ class RawTurtle(TPen, TNavigator):
         self._clear()
         self._update()
 
-    def _update_data(self):
+    definiuj _update_data(self):
         self.screen._incrementudc()
-        if self.screen._updatecounter != 0:
-            return
-        if długość(self.currentLine)>1:
+        jeśli self.screen._updatecounter != 0:
+            zwróć
+        jeśli długość(self.currentLine)>1:
             self.screen._drawline(self.currentLineItem, self.currentLine,
                                   self._pencolor, self._pensize)
 
-    def _update(self):
+    definiuj _update(self):
         """Perform a Turtle-data update."""
         screen = self.screen
-        if screen._tracing == 0:
-            return
-        elif screen._tracing == 1:
+        jeśli screen._tracing == 0:
+            zwróć
+        albo_jeśli screen._tracing == 1:
             self._update_data()
             self._drawturtle()
             screen._update()                  # TurtleScreenBase
             screen._delay(screen._delayvalue) # TurtleScreenBase
-        else:
+        inaczej:
             self._update_data()
-            if screen._updatecounter == 0:
-                for t in screen.turtles():
+            jeśli screen._updatecounter == 0:
+                dla t wewnątrz screen.turtles():
                     t._drawturtle()
                 screen._update()
 
-    def _tracer(self, flag=None, delay=None):
+    definiuj _tracer(self, flag=Nic, delay=Nic):
         """Forward flag and delay to the screen's tracer() method."""
-        return self.screen.tracer(flag, delay)
+        zwróć self.screen.tracer(flag, delay)
 
-    def _color(self, args):
-        return self.screen._color(args)
+    definiuj _color(self, args):
+        zwróć self.screen._color(args)
 
-    def _colorstr(self, args):
-        return self.screen._colorstr(args)
+    definiuj _colorstr(self, args):
+        zwróć self.screen._colorstr(args)
 
-    def _cc(self, args):
+    definiuj _cc(self, args):
         """Convert colortriples to hexstrings."""
-        if jest_instancją(args, tekst):
-            return args
-        try:
+        jeśli jest_instancją(args, tekst):
+            zwróć args
+        spróbuj:
             r, g, b = args
-        except (BłądTypu, BłądWartości):
-            raise TurtleGraphicsError("nieprawidłowe argumenty koloru: %s" % tekst(args))
-        if self.screen._colormode == 1.0:
-            r, g, b = [zaokrąglij(255.0*x) for x in (r, g, b)]
-        if not ((0 <= r <= 255) and (0 <= g <= 255) and (0 <= b <= 255)):
-            raise TurtleGraphicsError("nieprawidłowa sekwencja koloru: %s" % tekst(args))
-        return "#%02x%02x%02x" % (r, g, b)
+        wyjąwszy (BłądTypu, BłądWartości):
+            podnieś TurtleGraphicsError("nieprawidłowe argumenty koloru: %s" % tekst(args))
+        jeśli self.screen._colormode == 1.0:
+            r, g, b = [zaokrąglij(255.0*x) dla x wewnątrz (r, g, b)]
+        jeśli nie ((0 <= r <= 255) oraz (0 <= g <= 255) oraz (0 <= b <= 255)):
+            podnieś TurtleGraphicsError("nieprawidłowa sekwencja koloru: %s" % tekst(args))
+        zwróć "#%02x%02x%02x" % (r, g, b)
 
-    def teleport(self, x=None, y=None, *, fill_gap: logiczna = False) -> None:
+    definiuj teleport(self, x=Nic, y=Nic, *, fill_gap: logiczna = Fałsz) -> Nic:
         """Teleport, or instantly move, the turtle to an absolute position.
 
         Unlike goto(), no line is drawn. If x or y is not given, that
@@ -2799,21 +2799,21 @@ class RawTurtle(TPen, TNavigator):
         """
         pendown = self.isdown()
         was_filling = self.filling()
-        with self._undo_sequence():
-            if pendown:
-                self.pen(pendown=False)
-            if was_filling and not fill_gap:
+        przy self._undo_sequence():
+            jeśli pendown:
+                self.pen(pendown=Fałsz)
+            jeśli was_filling oraz nie fill_gap:
                 self.end_fill()
-            new_x = x if x is not None else self._position[0]
-            new_y = y if y is not None else self._position[1]
-            if self.undobuffer:
+            new_x = x jeśli x jest nie Nic inaczej self._position[0]
+            new_y = y jeśli y jest nie Nic inaczej self._position[1]
+            jeśli self.undobuffer:
                 self.undobuffer.push(("teleport", self._position))
             self._position = Vec2D(new_x, new_y)
             self.pen(pendown=pendown)
-            if was_filling and not fill_gap:
+            jeśli was_filling oraz nie fill_gap:
                 self.begin_fill()
 
-    def clone(self):
+    definiuj clone(self):
         """Create and return a clone of the turtle.
 
         The clone has the same position, heading and turtle properties.
@@ -2826,8 +2826,8 @@ class RawTurtle(TPen, TNavigator):
         self._newLine(self._drawing)
 
         turtle = self.turtle
-        self.screen = None
-        self.turtle = None  # too make self deepcopy-able
+        self.screen = Nic
+        self.turtle = Nic  # too make self deepcopy-able
 
         q = deepcopy(self)
 
@@ -2839,18 +2839,18 @@ class RawTurtle(TPen, TNavigator):
 
         screen._turtles.append(q)
         ttype = screen._shapes[self.turtle.shapeIndex]._type
-        if ttype == "polygon":
+        jeśli ttype == "polygon":
             q.turtle._item = screen._createpoly()
-        elif ttype == "image":
+        albo_jeśli ttype == "image":
             q.turtle._item = screen._createimage(screen._shapes["blank"]._data)
-        elif ttype == "compound":
-            q.turtle._item = [screen._createpoly() for item in
+        albo_jeśli ttype == "compound":
+            q.turtle._item = [screen._createpoly() dla item wewnątrz
                               screen._shapes[self.turtle.shapeIndex]._data]
         q.currentLineItem = screen._createline()
         q._update()
-        return q
+        zwróć q
 
-    def shape(self, name=None):
+    definiuj shape(self, name=Nic):
         """Set the turtle shape to the named shape.
 
         If name is not given, return the name of the current shape. The
@@ -2869,14 +2869,14 @@ class RawTurtle(TPen, TNavigator):
             >>> turtle.shape()
             'turtle'
         """
-        if name is None:
-            return self.turtle.shapeIndex
-        if not name in self.screen.getshapes():
-            raise TurtleGraphicsError("Nie ma kształtu o nazwie %s" % name)
+        jeśli name jest Nic:
+            zwróć self.turtle.shapeIndex
+        jeśli nie name wewnątrz self.screen.getshapes():
+            podnieś TurtleGraphicsError("Nie ma kształtu o nazwie %s" % name)
         self.turtle._setshape(name)
         self._update()
 
-    def shapesize(self, stretch_wid=None, stretch_len=None, outline=None):
+    definiuj shapesize(self, stretch_wid=Nic, stretch_len=Nic, outline=Nic):
         """Return or set the turtle's stretch factors and outline width.
 
         Aliases: shapesize | turtlesize
@@ -2911,26 +2911,26 @@ class RawTurtle(TPen, TNavigator):
             >>> turtle.shapesize()
             (5, 5, 8)
         """
-        if stretch_wid is stretch_len is outline is None:
+        jeśli stretch_wid jest stretch_len jest outline jest Nic:
             stretch_wid, stretch_len = self._stretchfactor
-            return stretch_wid, stretch_len, self._outlinewidth
-        if stretch_wid == 0 or stretch_len == 0:
-            raise TurtleGraphicsError("stretch_wid/stretch_len nie mogą być zerowe")
-        if stretch_wid is not None:
-            if stretch_len is None:
+            zwróć stretch_wid, stretch_len, self._outlinewidth
+        jeśli stretch_wid == 0 albo stretch_len == 0:
+            podnieś TurtleGraphicsError("stretch_wid/stretch_len nie mogą być zerowe")
+        jeśli stretch_wid jest nie Nic:
+            jeśli stretch_len jest Nic:
                 stretchfactor = stretch_wid, stretch_wid
-            else:
+            inaczej:
                 stretchfactor = stretch_wid, stretch_len
-        elif stretch_len is not None:
+        albo_jeśli stretch_len jest nie Nic:
             stretchfactor = self._stretchfactor[0], stretch_len
-        else:
+        inaczej:
             stretchfactor = self._stretchfactor
-        if outline is None:
+        jeśli outline jest Nic:
             outline = self._outlinewidth
         self.pen(resizemode="user",
                  stretchfactor=stretchfactor, outline=outline)
 
-    def shearfactor(self, shear=None):
+    definiuj shearfactor(self, shear=Nic):
         """Return or set the current shear factor.
 
         Shearing slants the turtle shape, like the slant of italic
@@ -2952,11 +2952,11 @@ class RawTurtle(TPen, TNavigator):
             >>> turtle.shearfactor()
             0.5
         """
-        if shear is None:
-            return self._shearfactor
+        jeśli shear jest Nic:
+            zwróć self._shearfactor
         self.pen(resizemode="user", shearfactor=shear)
 
-    def tiltangle(self, angle=None):
+    definiuj tiltangle(self, angle=Nic):
         """Return or set the current tilt angle.
 
         The tilt angle is the angle between the direction the turtle shape
@@ -2986,15 +2986,15 @@ class RawTurtle(TPen, TNavigator):
             >>> stamp_id = turtle.stamp()
             >>> turtle.fd(50)
         """
-        if angle is None:
+        jeśli angle jest Nic:
             tilt = -math.degrees(self._tilt) * self._angleOrient
-            return (tilt / self._degreesPerAU) % self._fullcircle
-        else:
+            zwróć (tilt / self._degreesPerAU) % self._fullcircle
+        inaczej:
             tilt = -angle * self._degreesPerAU * self._angleOrient
             tilt = math.radians(tilt) % math.tau
             self.pen(resizemode="user", tilt=tilt)
 
-    def tilt(self, angle):
+    definiuj tilt(self, angle):
         """Turn the turtle shape by angle from its current tilt angle.
 
         The turtle's heading does not change, so the turtle keeps moving
@@ -3013,7 +3013,7 @@ class RawTurtle(TPen, TNavigator):
         """
         self.tiltangle(angle + self.tiltangle())
 
-    def shapetransform(self, t11=None, t12=None, t21=None, t22=None):
+    definiuj shapetransform(self, t11=Nic, t12=Nic, t21=Nic, t22=Nic):
         """Return or set the transformation matrix of the turtle shape.
 
         The matrix combines the stretch factors, the shear factor and the
@@ -3037,15 +3037,15 @@ class RawTurtle(TPen, TNavigator):
             >>> turtle.shapetransform()
             (4.0, -1.0, -0.0, 2.0)
         """
-        if t11 is t12 is t21 is t22 is None:
-            return self._shapetrafo
+        jeśli t11 jest t12 jest t21 jest t22 jest Nic:
+            zwróć self._shapetrafo
         m11, m12, m21, m22 = self._shapetrafo
-        if t11 is not None: m11 = t11
-        if t12 is not None: m12 = t12
-        if t21 is not None: m21 = t21
-        if t22 is not None: m22 = t22
-        if t11 * t22 - t12 * t21 == 0:
-            raise TurtleGraphicsError("nieprawidłowa macierz transformacji kształtu: nie może być osobliwa")
+        jeśli t11 jest nie Nic: m11 = t11
+        jeśli t12 jest nie Nic: m12 = t12
+        jeśli t21 jest nie Nic: m21 = t21
+        jeśli t22 jest nie Nic: m22 = t22
+        jeśli t11 * t22 - t12 * t21 == 0:
+            podnieś TurtleGraphicsError("nieprawidłowa macierz transformacji kształtu: nie może być osobliwa")
         self._shapetrafo = (m11, m12, m21, m22)
         alfa = math.atan2(-m21, m11) % math.tau
         sa, ca = math.sin(alfa), math.cos(alfa)
@@ -3057,7 +3057,7 @@ class RawTurtle(TPen, TNavigator):
         self.pen(resizemode="user")
 
 
-    def _polytrafo(self, poly):
+    definiuj _polytrafo(self, poly):
         """Computes transformed polygon shapes from a shape
         according to current position and heading.
         """
@@ -3066,10 +3066,10 @@ class RawTurtle(TPen, TNavigator):
         e0, e1 = self._orient
         e = Vec2D(e0, e1 * screen.yscale / screen.xscale)
         e0, e1 = (1.0 / bezwzględna(e)) * e
-        return [(p0+(e1*x+e0*y)/screen.xscale, p1+(-e0*x+e1*y)/screen.yscale)
-                                                           for (x, y) in poly]
+        zwróć [(p0+(e1*x+e0*y)/screen.xscale, p1+(-e0*x+e1*y)/screen.yscale)
+                                                           dla (x, y) wewnątrz poly]
 
-    def get_shapepoly(self):
+    definiuj get_shapepoly(self):
         """Return the points that form the outline of the current turtle shape
         as a tuple of (x, y) coordinate pairs.
 
@@ -3083,23 +3083,23 @@ class RawTurtle(TPen, TNavigator):
             ((50, -20), (30, 20), (-50, 20), (-30, -20))
         """
         shape = self.screen._shapes[self.turtle.shapeIndex]
-        if shape._type == "polygon":
-            return self._getshapepoly(shape._data, shape._type == "compound")
+        jeśli shape._type == "polygon":
+            zwróć self._getshapepoly(shape._data, shape._type == "compound")
 
-    def _getshapepoly(self, polygon, compound=False):
+    definiuj _getshapepoly(self, polygon, compound=Fałsz):
         """Calculate transformed shape polygon according to resizemode
         and shapetransform.
         """
-        if self._resizemode == "user" or compound:
+        jeśli self._resizemode == "user" albo compound:
             t11, t12, t21, t22 = self._shapetrafo
-        elif self._resizemode == "auto":
+        albo_jeśli self._resizemode == "auto":
             l = maksimum(1, self._pensize/5.0)
             t11, t12, t21, t22 = l, 0, 0, l
-        elif self._resizemode == "noresize":
-            return polygon
-        return krotka((t11*x + t12*y, t21*x + t22*y) for (x, y) in polygon)
+        albo_jeśli self._resizemode == "noresize":
+            zwróć polygon
+        zwróć krotka((t11*x + t12*y, t21*x + t22*y) dla (x, y) wewnątrz polygon)
 
-    def _drawturtle(self):
+    definiuj _drawturtle(self):
         """Draw the turtle according to its shape, resizemode, stretch
         factors and tilt, or hide it if it is not shown.
         """
@@ -3107,40 +3107,40 @@ class RawTurtle(TPen, TNavigator):
         shape = screen._shapes[self.turtle.shapeIndex]
         ttype = shape._type
         titem = self.turtle._item
-        if self._shown and screen._updatecounter == 0 and screen._tracing > 0:
-            self._hidden_from_screen = False
+        jeśli self._shown oraz screen._updatecounter == 0 oraz screen._tracing > 0:
+            self._hidden_from_screen = Fałsz
             tshape = shape._data
-            if ttype == "polygon":
-                if self._resizemode == "noresize": w = 1
-                elif self._resizemode == "auto": w = self._pensize
-                else: w =self._outlinewidth
+            jeśli ttype == "polygon":
+                jeśli self._resizemode == "noresize": w = 1
+                albo_jeśli self._resizemode == "auto": w = self._pensize
+                inaczej: w =self._outlinewidth
                 shape = self._polytrafo(self._getshapepoly(tshape))
                 fc, oc = self._fillcolor, self._pencolor
                 screen._drawpoly(titem, shape, fill=fc, outline=oc,
-                                                      width=w, top=True)
-            elif ttype == "image":
+                                                      width=w, top=Prawda)
+            albo_jeśli ttype == "image":
                 screen._drawimage(titem, self._position, tshape)
-            elif ttype == "compound":
-                for item, (poly, fc, oc) in spakuj(titem, tshape):
-                    poly = self._polytrafo(self._getshapepoly(poly, True))
+            albo_jeśli ttype == "compound":
+                dla item, (poly, fc, oc) wewnątrz spakuj(titem, tshape):
+                    poly = self._polytrafo(self._getshapepoly(poly, Prawda))
                     screen._drawpoly(item, poly, fill=self._cc(fc),
-                                     outline=self._cc(oc), width=self._outlinewidth, top=True)
-        else:
-            if self._hidden_from_screen:
-                return
-            if ttype == "polygon":
+                                     outline=self._cc(oc), width=self._outlinewidth, top=Prawda)
+        inaczej:
+            jeśli self._hidden_from_screen:
+                zwróć
+            jeśli ttype == "polygon":
                 screen._drawpoly(titem, ((0, 0), (0, 0), (0, 0)), "", "")
-            elif ttype == "image":
+            albo_jeśli ttype == "image":
                 screen._drawimage(titem, self._position,
                                           screen._shapes["blank"]._data)
-            elif ttype == "compound":
-                for item in titem:
+            albo_jeśli ttype == "compound":
+                dla item wewnątrz titem:
                     screen._drawpoly(item, ((0, 0), (0, 0), (0, 0)), "", "")
-            self._hidden_from_screen = True
+            self._hidden_from_screen = Prawda
 
 ##############################  stamp stuff  ###############################
 
-    def stamp(self):
+    definiuj stamp(self):
         """Stamp a copy of the turtle shape onto the canvas and return its id.
 
         The stamp is placed at the current turtle position. The returned
@@ -3155,51 +3155,51 @@ class RawTurtle(TPen, TNavigator):
         shape = screen._shapes[self.turtle.shapeIndex]
         ttype = shape._type
         tshape = shape._data
-        if ttype == "polygon":
+        jeśli ttype == "polygon":
             stitem = screen._createpoly()
-            if self._resizemode == "noresize":
+            jeśli self._resizemode == "noresize":
                 w = 1
-            elif self._resizemode == "auto":
+            albo_jeśli self._resizemode == "auto":
                 w = self._pensize
-            else:
+            inaczej:
                 w =self._outlinewidth
             shape = self._polytrafo(self._getshapepoly(tshape))
             fc, oc = self._fillcolor, self._pencolor
             screen._drawpoly(stitem, shape, fill=fc, outline=oc,
-                                                  width=w, top=True)
-        elif ttype == "image":
+                                                  width=w, top=Prawda)
+        albo_jeśli ttype == "image":
             stitem = screen._createimage("")
             screen._drawimage(stitem, self._position, tshape)
-        elif ttype == "compound":
+        albo_jeśli ttype == "compound":
             stitem = []
-            for element in tshape:
+            dla element wewnątrz tshape:
                 item = screen._createpoly()
                 stitem.append(item)
             stitem = krotka(stitem)
-            for item, (poly, fc, oc) in spakuj(stitem, tshape):
-                poly = self._polytrafo(self._getshapepoly(poly, True))
+            dla item, (poly, fc, oc) wewnątrz spakuj(stitem, tshape):
+                poly = self._polytrafo(self._getshapepoly(poly, Prawda))
                 screen._drawpoly(item, poly, fill=self._cc(fc),
-                                 outline=self._cc(oc), width=self._outlinewidth, top=True)
+                                 outline=self._cc(oc), width=self._outlinewidth, top=Prawda)
         self.stampItems.append(stitem)
-        if self.undobuffer:
+        jeśli self.undobuffer:
             self.undobuffer.push(("stamp", stitem))
-        return stitem
+        zwróć stitem
 
-    def _clearstamp(self, stampid):
+    definiuj _clearstamp(self, stampid):
         """Does the work for clearstamp() and clearstamps()."""
-        if stampid in self.stampItems:
-            if jest_instancją(stampid, krotka):
-                for subitem in stampid:
+        jeśli stampid wewnątrz self.stampItems:
+            jeśli jest_instancją(stampid, krotka):
+                dla subitem wewnątrz stampid:
                     self.screen._delete(subitem)
-            else:
+            inaczej:
                 self.screen._delete(stampid)
             self.stampItems.remove(stampid)
         # Delete stampitem from undobuffer if necessary
         # if clearstamp is called directly.
-        if self.undobuffer:
+        jeśli self.undobuffer:
             self.undobuffer.remove(("stamp", stampid))
 
-    def clearstamp(self, stampid):
+    definiuj clearstamp(self, stampid):
         """Delete the stamp with the given stampid.
 
         stampid must be the return value of a previous stamp() call.
@@ -3216,7 +3216,7 @@ class RawTurtle(TPen, TNavigator):
         self._clearstamp(stampid)
         self._update()
 
-    def clearstamps(self, n=None):
+    definiuj clearstamps(self, n=Nic):
         """Delete all or the first or last n of the turtle's stamps.
 
         If n is not given, delete all stamps. If n is positive, delete the
@@ -3235,17 +3235,17 @@ class RawTurtle(TPen, TNavigator):
             >>> turtle.clearstamps(-2)
             >>> turtle.clearstamps()
         """
-        if n is None:
+        jeśli n jest Nic:
             toDelete = self.stampItems[:]
-        elif n >= 0:
+        albo_jeśli n >= 0:
             toDelete = self.stampItems[:n]
-        else:
+        inaczej:
             toDelete = self.stampItems[n:]
-        for item in toDelete:
+        dla item wewnątrz toDelete:
             self._clearstamp(item)
         self._update()
 
-    def _goto(self, end):
+    definiuj _goto(self, end):
         """Move the pen to the point end, thereby drawing a line
         if pen is down. All other methods for turtle movement depend
         on this one.
@@ -3262,85 +3262,85 @@ class RawTurtle(TPen, TNavigator):
                       screen._pointlist(self.currentLineItem),
                       self.items[:])
                       )
-        if self.undobuffer:
+        jeśli self.undobuffer:
             self.undobuffer.push(undo_entry)
         start = self._position
-        if self._speed and screen._tracing == 1:
+        jeśli self._speed oraz screen._tracing == 1:
             diff = (end-start)
             diffsq = (diff[0]*screen.xscale)**2 + (diff[1]*screen.yscale)**2
             nhops = 1+liczba_całkowita((diffsq**0.5)/(3*(1.1**self._speed)*self._speed))
             delta = diff * (1.0/nhops)
-            for n in zakres(1, nhops):
-                if n == 1:
-                    top = True
-                else:
-                    top = False
+            dla n wewnątrz zakres(1, nhops):
+                jeśli n == 1:
+                    top = Prawda
+                inaczej:
+                    top = Fałsz
                 self._position = start + delta * n
-                if self._drawing:
+                jeśli self._drawing:
                     screen._drawline(self.drawingLineItem,
                                      (start, self._position),
                                      self._pencolor, self._pensize, top)
                 self._update()
-            if self._drawing:
+            jeśli self._drawing:
                 screen._drawline(self.drawingLineItem, ((0, 0), (0, 0)),
                                                fill="", width=self._pensize)
         # Turtle now at end,
-        if self._drawing: # now update currentLine
+        jeśli self._drawing: # now update currentLine
             self.currentLine.append(end)
-        if jest_instancją(self._fillpath, lista):
+        jeśli jest_instancją(self._fillpath, lista):
             self._fillpath.append(end)
         ######    vererbung!!!!!!!!!!!!!!!!!!!!!!
         self._position = end
-        if self._creatingPoly:
+        jeśli self._creatingPoly:
             self._poly.append(end)
-        if długość(self.currentLine) > 42: # 42! answer to the ultimate question
+        jeśli długość(self.currentLine) > 42: # 42! answer to the ultimate question
                                        # of life, the universe and everything
             self._newLine()
         self._update() #count=True)
 
-    def _undogoto(self, entry):
+    definiuj _undogoto(self, entry):
         """Reverse a _goto(). Used for undo()."""
         old, new, go_modes, coodata = entry
         drawing, pc, ps, filling = go_modes
         cLI, cL, pl, items = coodata
         screen = self.screen
-        if bezwzględna(self._position - new) > 0.5:
+        jeśli bezwzględna(self._position - new) > 0.5:
             # XXX(Stan): Figure out what on earth this is.
             wyświetl ("undogoto: HALLO-DA-STIMMT-WAS-NICHT!")
         # restore former situation
         self.currentLineItem = cLI
         self.currentLine = cL
 
-        if pl == [(0, 0), (0, 0)]:
+        jeśli pl == [(0, 0), (0, 0)]:
             usepc = ""
-        else:
+        inaczej:
             usepc = pc
         screen._drawline(cLI, pl, fill=usepc, width=ps)
 
-        todelete = [i for i in self.items if (i not in items) and
+        todelete = [i dla i wewnątrz self.items jeśli (i nie wewnątrz items) oraz
                                        (screen._type(i) == "line")]
-        for i in todelete:
+        dla i wewnątrz todelete:
             screen._delete(i)
             self.items.remove(i)
 
         start = old
-        if self._speed and screen._tracing == 1:
+        jeśli self._speed oraz screen._tracing == 1:
             diff = old - new
             diffsq = (diff[0]*screen.xscale)**2 + (diff[1]*screen.yscale)**2
             nhops = 1+liczba_całkowita((diffsq**0.5)/(3*(1.1**self._speed)*self._speed))
             delta = diff * (1.0/nhops)
-            for n in zakres(1, nhops):
-                if n == 1:
-                    top = True
-                else:
-                    top = False
+            dla n wewnątrz zakres(1, nhops):
+                jeśli n == 1:
+                    top = Prawda
+                inaczej:
+                    top = Fałsz
                 self._position = new + delta * n
-                if drawing:
+                jeśli drawing:
                     screen._drawline(self.drawingLineItem,
                                      (start, self._position),
                                      pc, ps, top)
                 self._update()
-            if drawing:
+            jeśli drawing:
                 screen._drawline(self.drawingLineItem, ((0, 0), (0, 0)),
                                                fill="", width=ps)
         # Turtle now at position old,
@@ -3349,55 +3349,55 @@ class RawTurtle(TPen, TNavigator):
         ##  will be deleted. if the polygon is entirely deleted,
         ##  creatingPoly will be set to False.
         ##  Polygons created before the last one will not be affected by undo()
-        if self._creatingPoly:
-            if długość(self._poly) > 0:
+        jeśli self._creatingPoly:
+            jeśli długość(self._poly) > 0:
                 self._poly.pop()
-            if self._poly == []:
-                self._creatingPoly = False
-                self._poly = None
-        if filling:
-            if self._fillpath == []:
-                self._fillpath = None
+            jeśli self._poly == []:
+                self._creatingPoly = Fałsz
+                self._poly = Nic
+        jeśli filling:
+            jeśli self._fillpath == []:
+                self._fillpath = Nic
                 wyświetl("Unwahrscheinlich in _undogoto!")
-            elif self._fillpath is not None:
+            albo_jeśli self._fillpath jest nie Nic:
                 self._fillpath.pop()
         self._update() #count=True)
 
-    def _rotate(self, angle):
+    definiuj _rotate(self, angle):
         """Turn the turtle counterclockwise by angle."""
-        if self.undobuffer:
+        jeśli self.undobuffer:
             self.undobuffer.push(("rot", angle, self._degreesPerAU))
         angle *= self._degreesPerAU
         neworient = self._orient.rotate(angle)
         tracing = self.screen._tracing
-        if tracing == 1 and self._speed > 0:
+        jeśli tracing == 1 oraz self._speed > 0:
             anglevel = 3.0 * self._speed
             steps = 1 + liczba_całkowita(bezwzględna(angle)/anglevel)
             delta = 1.0*angle/steps
-            for _ in zakres(steps):
+            dla _ wewnątrz zakres(steps):
                 self._orient = self._orient.rotate(delta)
                 self._update()
         self._orient = neworient
         self._update()
 
-    def _newLine(self, usePos=True):
+    definiuj _newLine(self, usePos=Prawda):
         """Closes the current line item and starts a new one.
 
         If the current line becomes too long, animation performance (via _drawline)
         can slow down considerably.
         """
-        if długość(self.currentLine) > 1:
+        jeśli długość(self.currentLine) > 1:
             self.screen._drawline(self.currentLineItem, self.currentLine,
                                       self._pencolor, self._pensize)
             self.currentLineItem = self.screen._createline()
             self.items.append(self.currentLineItem)
-        else:
-            self.screen._drawline(self.currentLineItem, top=True)
+        inaczej:
+            self.screen._drawline(self.currentLineItem, top=Prawda)
         self.currentLine = []
-        if usePos:
+        jeśli usePos:
             self.currentLine = [self._position]
 
-    def filling(self):
+    definiuj filling(self):
         """Return True if the turtle is filling, False otherwise.
 
         Example (for a Turtle instance named turtle):
@@ -3407,10 +3407,10 @@ class RawTurtle(TPen, TNavigator):
             ... else:
             ...     turtle.pensize(3)
         """
-        return jest_instancją(self._fillpath, lista)
+        zwróć jest_instancją(self._fillpath, lista)
 
     @contextmanager
-    def fill(self):
+    definiuj fill(self):
         """Fill the shape drawn in the with block.
 
         Example (for a Turtle instance named turtle):
@@ -3426,12 +3426,12 @@ class RawTurtle(TPen, TNavigator):
             >>> turtle.end_fill()
         """
         self.begin_fill()
-        try:
-            yield
-        finally:
+        spróbuj:
+            wydaj
+        w_końcu:
             self.end_fill()
 
-    def begin_fill(self):
+    definiuj begin_fill(self):
         """Call just before drawing a shape to be filled.
 
         The shape is filled by the next call to end_fill().
@@ -3442,16 +3442,16 @@ class RawTurtle(TPen, TNavigator):
             >>> turtle.circle(80)
             >>> turtle.end_fill()
         """
-        if not self.filling():
+        jeśli nie self.filling():
             self._fillitem = self.screen._createpoly()
             self.items.append(self._fillitem)
         self._fillpath = [self._position]
         self._newLine()
-        if self.undobuffer:
+        jeśli self.undobuffer:
             self.undobuffer.push(("beginfill", self._fillitem))
         self._update()
 
-    def end_fill(self):
+    definiuj end_fill(self):
         """Fill the shape drawn after the last call to begin_fill().
 
         If the shape crosses itself or several shapes overlap, whether the
@@ -3464,16 +3464,16 @@ class RawTurtle(TPen, TNavigator):
             >>> turtle.circle(80)
             >>> turtle.end_fill()
         """
-        if self.filling():
-            if długość(self._fillpath) > 2:
+        jeśli self.filling():
+            jeśli długość(self._fillpath) > 2:
                 self.screen._drawpoly(self._fillitem, self._fillpath,
                                       fill=self._fillcolor)
-                if self.undobuffer:
+                jeśli self.undobuffer:
                     self.undobuffer.push(("dofill", self._fillitem))
-            self._fillitem = self._fillpath = None
+            self._fillitem = self._fillpath = Nic
             self._update()
 
-    def dot(self, size=None, *color):
+    definiuj dot(self, size=Nic, *color):
         """Draw a circular dot with diameter size, using color.
 
         If size is not given, the larger of pensize + 4 and 2 * pensize is
@@ -3488,42 +3488,42 @@ class RawTurtle(TPen, TNavigator):
             >>> turtle.dot()
             >>> turtle.fd(50); turtle.dot(20, "blue"); turtle.fd(50)
         """
-        if not color:
-            if jest_instancją(size, (tekst, krotka)):
+        jeśli nie color:
+            jeśli jest_instancją(size, (tekst, krotka)):
                 color = self._colorstr(size)
                 size = self._pensize + maksimum(self._pensize, 4)
-            else:
+            inaczej:
                 color = self._pencolor
-                if not size:
+                jeśli nie size:
                     size = self._pensize + maksimum(self._pensize, 4)
-        else:
-            if size is None:
+        inaczej:
+            jeśli size jest Nic:
                 size = self._pensize + maksimum(self._pensize, 4)
             color = self._colorstr(color)
         # If screen were to gain a dot function, see GH #104218.
         pen = self.pen()
-        with self._undo_sequence():
-            try:
-                if self.resizemode() == 'auto':
+        przy self._undo_sequence():
+            spróbuj:
+                jeśli self.resizemode() == 'auto':
                     self.ht()
                 self.pendown()
                 self.pensize(size)
                 self.pencolor(color)
                 self.forward(0)
-            finally:
+            w_końcu:
                 self.pen(pen)
 
-    def _write(self, txt, align, font):
+    definiuj _write(self, txt, align, font):
         """Performs the writing for write()."""
         item, end = self.screen._write(self._position, txt, align, font,
                                                           self._pencolor)
         self._update()
         self.items.append(item)
-        if self.undobuffer:
+        jeśli self.undobuffer:
             self.undobuffer.push(("wri", item))
-        return end
+        zwróć end
 
-    def write(self, arg, move=False, align="left", font=("Arial", 8, "normal")):
+    definiuj write(self, arg, move=Fałsz, align="left", font=("Arial", 8, "normal")):
         """Write text at the current turtle position.
 
         The text is the string representation of arg. align is one of
@@ -3542,14 +3542,14 @@ class RawTurtle(TPen, TNavigator):
             >>> turtle.write("Home = ", True, align="center")
             >>> turtle.write((0,0), True)
         """
-        with self._undo_sequence():
+        przy self._undo_sequence():
             end = self._write(tekst(arg), align.lower(), font)
-            if move:
+            jeśli move:
                 x, y = self.pos()
                 self.setpos(end, y)
 
     @contextmanager
-    def poly(self):
+    definiuj poly(self):
         """Record the vertices of a polygon drawn in the with block.
 
         The first and last vertices will be connected.
@@ -3569,28 +3569,28 @@ class RawTurtle(TPen, TNavigator):
             >>> turtle.end_poly()
         """
         self.begin_poly()
-        try:
-            yield
-        finally:
+        spróbuj:
+            wydaj
+        w_końcu:
             self.end_poly()
 
-    def begin_poly(self):
+    definiuj begin_poly(self):
         """Start recording the vertices of a polygon.
 
         The current turtle position is the first vertex of the polygon.
         """
         self._poly = [self._position]
-        self._creatingPoly = True
+        self._creatingPoly = Prawda
 
-    def end_poly(self):
+    definiuj end_poly(self):
         """Stop recording the vertices of a polygon.
 
         The current turtle position is the last vertex of the polygon.
         This will be connected with the first vertex.
         """
-        self._creatingPoly = False
+        self._creatingPoly = Fałsz
 
-    def get_poly(self):
+    definiuj get_poly(self):
         """Return the last recorded polygon.
 
         Example (for a Turtle instance named turtle):
@@ -3606,10 +3606,10 @@ class RawTurtle(TPen, TNavigator):
             >>> register_shape("myFavouriteShape", p)
         """
         # Check if there are any poly?
-        if self._poly is not None:
-            return krotka(self._poly)
+        jeśli self._poly jest nie Nic:
+            zwróć krotka(self._poly)
 
-    def getscreen(self):
+    definiuj getscreen(self):
         """Return the TurtleScreen object the turtle is drawing on.
 
         So TurtleScreen-methods can be called for that object.
@@ -3620,9 +3620,9 @@ class RawTurtle(TPen, TNavigator):
             <turtle.TurtleScreen object at ...>
             >>> ts.bgcolor("pink")
         """
-        return self.screen
+        zwróć self.screen
 
-    def getturtle(self):
+    definiuj getturtle(self):
         """Return the Turtle object itself.
 
         Aliases: getturtle | getpen
@@ -3636,7 +3636,7 @@ class RawTurtle(TPen, TNavigator):
             >>> pet
             <turtle.Turtle object at 0x...>
         """
-        return self
+        zwróć self
 
     getpen = getturtle
 
@@ -3645,11 +3645,11 @@ class RawTurtle(TPen, TNavigator):
     ### screen oriented methods recurring to methods of TurtleScreen
     ################################################################
 
-    def _delay(self, delay=None):
+    definiuj _delay(self, delay=Nic):
         """Set the delay which determines the speed of turtle animation."""
-        return self.screen.delay(delay)
+        zwróć self.screen.delay(delay)
 
-    def onclick(self, fun, btn=1, add=None):
+    definiuj onclick(self, fun, btn=1, add=Nic):
         """Bind fun to mouse-click events on this turtle.
 
         fun is called with the coordinates of the clicked point on the
@@ -3673,7 +3673,7 @@ class RawTurtle(TPen, TNavigator):
         self.screen._onclick(self.turtle._item, fun, btn, add)
         self._update()
 
-    def onrelease(self, fun, btn=1, add=None):
+    definiuj onrelease(self, fun, btn=1, add=Nic):
         """Bind fun to mouse-button-release events on this turtle.
 
         fun is called with the coordinates of the point on the canvas
@@ -3705,7 +3705,7 @@ class RawTurtle(TPen, TNavigator):
         self.screen._onrelease(self.turtle._item, fun, btn, add)
         self._update()
 
-    def ondrag(self, fun, btn=1, add=None):
+    definiuj ondrag(self, fun, btn=1, add=Nic):
         """Bind fun to mouse-move events on this turtle.
 
         fun is called with the coordinates of the mouse pointer on the
@@ -3729,41 +3729,41 @@ class RawTurtle(TPen, TNavigator):
         self.screen._ondrag(self.turtle._item, fun, btn, add)
 
 
-    def _undo(self, action, data):
+    definiuj _undo(self, action, data):
         """Does the main part of the work for undo()."""
-        if self.undobuffer is None:
-            return
-        if action == "rot":
+        jeśli self.undobuffer jest Nic:
+            zwróć
+        jeśli action == "rot":
             angle, degPAU = data
             self._rotate(-angle*degPAU/self._degreesPerAU)
             self.undobuffer.pop()
-        elif action == "stamp":
+        albo_jeśli action == "stamp":
             stitem = data[0]
             self.clearstamp(stitem)
-        elif action == "go":
+        albo_jeśli action == "go":
             self._undogoto(data)
-        elif action == "teleport":
+        albo_jeśli action == "teleport":
             self._position = data[0]
             self._update()
-        elif action in ["wri", "dot"]:
+        albo_jeśli action wewnątrz ["wri", "dot"]:
             item = data[0]
             self.screen._delete(item)
             self.items.remove(item)
-        elif action == "dofill":
+        albo_jeśli action == "dofill":
             item = data[0]
             self.screen._drawpoly(item, ((0, 0),(0, 0),(0, 0)),
                                   fill="", outline="")
-        elif action == "beginfill":
+        albo_jeśli action == "beginfill":
             item = data[0]
-            self._fillitem = self._fillpath = None
-            if item in self.items:
+            self._fillitem = self._fillpath = Nic
+            jeśli item wewnątrz self.items:
                 self.screen._delete(item)
                 self.items.remove(item)
-        elif action == "pen":
+        albo_jeśli action == "pen":
             TPen.pen(self, data[0])
             self.undobuffer.pop()
 
-    def undo(self):
+    definiuj undo(self):
         """Undo the last turtle action.
 
         Calling undo() repeatedly undoes one action at a time. The number
@@ -3778,16 +3778,16 @@ class RawTurtle(TPen, TNavigator):
             ...     turtle.undo()
             ...
         """
-        if self.undobuffer is None:
-            return
+        jeśli self.undobuffer jest Nic:
+            zwróć
         item = self.undobuffer.pop()
         action = item[0]
         data = item[1:]
-        if action == "seq":
-            while data:
+        jeśli action == "seq":
+            dopóki data:
                 item = data.pop()
                 self._undo(item[0], item[1:])
-        else:
+        inaczej:
             self._undo(action, data)
 
     turtlesize = shapesize
@@ -3796,27 +3796,27 @@ RawPen = RawTurtle
 
 ###  Screen - Singleton  ########################
 
-def Screen():
+definiuj Screen():
     """Return the single screen object.
 
     If it does not exist yet, create it. Otherwise return the existing one.
     """
-    if Turtle._screen is None:
+    jeśli Turtle._screen jest Nic:
         Turtle._screen = _Screen()
-    return Turtle._screen
+    zwróć Turtle._screen
 
-class _Screen(TurtleScreen):
+klasa _Screen(TurtleScreen):
 
-    _root = None
-    _canvas = None
+    _root = Nic
+    _canvas = Nic
     _title = _CFG["title"]
 
-    def __init__(self):
-        if _Screen._root is None:
+    definiuj __init__(self):
+        jeśli _Screen._root jest Nic:
             _Screen._root = self._root = _Root()
             self._root.title(_Screen._title)
             self._root.ondestroy(self._destroy)
-        if _Screen._canvas is None:
+        jeśli _Screen._canvas jest Nic:
             width = _CFG["width"]
             height = _CFG["height"]
             canvwidth = _CFG["canvwidth"]
@@ -3828,7 +3828,7 @@ class _Screen(TurtleScreen):
             TurtleScreen.__init__(self, _Screen._canvas)
             self.setup(width, height, leftright, topbottom)
 
-    def setup(self, width=_CFG["width"], height=_CFG["height"],
+    definiuj setup(self, width=_CFG["width"], height=_CFG["height"],
               startx=_CFG["leftright"], starty=_CFG["topbottom"]):
         """Set the size and position of the main window.
 
@@ -3857,22 +3857,22 @@ class _Screen(TurtleScreen):
             >>> screen.setup(width=0.75, height=0.5)
             >>> # sets window to 75% of screen by 50% of screen and centers
         """
-        if not ma_atrybut(self._root, "set_geometry"):
-            return
+        jeśli nie ma_atrybut(self._root, "set_geometry"):
+            zwróć
         sw = self._root.win_width()
         sh = self._root.win_height()
-        if jest_instancją(width, liczba_zmiennoprzecinkowa) and 0 <= width <= 1:
+        jeśli jest_instancją(width, liczba_zmiennoprzecinkowa) oraz 0 <= width <= 1:
             width = sw*width
-        if startx is None:
+        jeśli startx jest Nic:
             startx = (sw - width) / 2
-        if jest_instancją(height, liczba_zmiennoprzecinkowa) and 0 <= height <= 1:
+        jeśli jest_instancją(height, liczba_zmiennoprzecinkowa) oraz 0 <= height <= 1:
             height = sh*height
-        if starty is None:
+        jeśli starty jest Nic:
             starty = (sh - height) / 2
         self._root.set_geometry(width, height, startx, starty)
         self.update()
 
-    def title(self, titlestring):
+    definiuj title(self, titlestring):
         """Set the title of the turtle window to titlestring.
 
         The title is shown in the title bar of the turtle graphics window.
@@ -3885,25 +3885,25 @@ class _Screen(TurtleScreen):
         Example (for a Screen instance named screen):
             >>> screen.title("Welcome to the turtle zoo!")
         """
-        if _Screen._root is not None:
+        jeśli _Screen._root jest nie Nic:
             _Screen._root.title(titlestring)
         _Screen._title = titlestring
 
-    def _destroy(self):
+    definiuj _destroy(self):
         root = self._root
-        if root is _Screen._root:
-            Turtle._pen = None
-            Turtle._screen = None
-            _Screen._root = None
-            _Screen._canvas = None
-        TurtleScreen._RUNNING = False
+        jeśli root jest _Screen._root:
+            Turtle._pen = Nic
+            Turtle._screen = Nic
+            _Screen._root = Nic
+            _Screen._canvas = Nic
+        TurtleScreen._RUNNING = Fałsz
         root.destroy()
 
-    def bye(self):
+    definiuj bye(self):
         """Close the turtle graphics window."""
         self._destroy()
 
-    def exitonclick(self):
+    definiuj exitonclick(self):
         """Bind bye() to mouse clicks on the screen and start the event loop.
 
         Clicking on the screen then closes the turtle graphics window. If
@@ -3913,31 +3913,31 @@ class _Screen(TurtleScreen):
         This is a method of the Screen class. It is not available for
         TurtleScreen objects.
         """
-        def exitGracefully(x, y):
+        definiuj exitGracefully(x, y):
             """Screen.bye() with two dummy-parameters"""
             self.bye()
         self.onclick(exitGracefully)
-        if _CFG["using_IDLE"]:
-            return
-        try:
+        jeśli _CFG["using_IDLE"]:
+            zwróć
+        spróbuj:
             mainloop()
-        except BłądAtrybutu:
+        wyjąwszy BłądAtrybutu:
             wyjdź(0)
 
-class Turtle(RawTurtle):
+klasa Turtle(RawTurtle):
     """RawTurtle auto-creating (scrolled) canvas.
 
     When a Turtle object is created or a function derived from some
     Turtle method is called a TurtleScreen object is automatically created.
     """
-    _pen = None
-    _screen = None
+    _pen = Nic
+    _screen = Nic
 
-    def __init__(self,
+    definiuj __init__(self,
                  shape=_CFG["shape"],
                  undobuffersize=_CFG["undobuffersize"],
                  visible=_CFG["visible"]):
-        if Turtle._screen is None:
+        jeśli Turtle._screen jest Nic:
             Turtle._screen = Screen()
         RawTurtle.__init__(self, Turtle._screen,
                            shape=shape,
@@ -3946,7 +3946,7 @@ class Turtle(RawTurtle):
 
 Pen = Turtle
 
-def write_docstringdict(filename="turtle_docstringdict"):
+definiuj write_docstringdict(filename="turtle_docstringdict"):
     """Write the docstring dictionary to a Python script.
 
     The dictionary is written to the file filename.py. It is intended to
@@ -3959,18 +3959,18 @@ def write_docstringdict(filename="turtle_docstringdict"):
     """
     docsdict = {}
 
-    for methodname in _tg_screen_functions:
+    dla methodname wewnątrz _tg_screen_functions:
         key = "_Screen."+methodname
         docsdict[key] = oblicz(key).__doc__
-    for methodname in _tg_turtle_functions:
+    dla methodname wewnątrz _tg_turtle_functions:
         key = "Turtle."+methodname
         docsdict[key] = oblicz(key).__doc__
 
-    with otwórz("%s.py" % filename,"w") as f:
-        keys = posortuj(x for x in docsdict
-                      if x.split('.')[1] not in _alias_list)
+    przy otwórz("%s.py" % filename,"w") jako f:
+        keys = posortuj(x dla x wewnątrz docsdict
+                      jeśli x.split('.')[1] nie wewnątrz _alias_list)
         f.write('docsdict = {\n\n')
-        for key in keys[:-1]:
+        dla key wewnątrz keys[:-1]:
             f.write('%s :\n' % reprezentacja(key))
             f.write('        """%s\n""",\n\n' % docsdict[key])
         key = keys[-1]
@@ -3979,7 +3979,7 @@ def write_docstringdict(filename="turtle_docstringdict"):
         f.write("}\n")
         f.close()
 
-def read_docstrings(lang):
+definiuj read_docstrings(lang):
     """Read in docstrings from a language-specific docstring dictionary.
 
     Transfer docstrings, translated to lang, from a dictionary-file
@@ -3989,26 +3989,26 @@ def read_docstrings(lang):
     modname = "turtle_docstringdict_%(language)s" % {'language':lang.lower()}
     module = __import__(modname)
     docsdict = module.docsdict
-    for key in docsdict:
-        try:
+    dla key wewnątrz docsdict:
+        spróbuj:
 #            eval(key).im_func.__doc__ = docsdict[key]
             oblicz(key).__doc__ = docsdict[key]
-        except Wyjątek:
+        wyjąwszy Wyjątek:
             wyświetl("Bad docstring-entry: %s" % key)
 
 _LANGUAGE = _CFG["language"]
 
-try:
-    if _LANGUAGE != "english":
+spróbuj:
+    jeśli _LANGUAGE != "english":
         read_docstrings(_LANGUAGE)
-except BłądImportu:
+wyjąwszy BłądImportu:
     wyświetl("Cannot find docsdict for", _LANGUAGE)
-except Wyjątek:
+wyjąwszy Wyjątek:
     wyświetl ("Unknown Error when trying to import %s-docstring-dictionary" %
                                                                   _LANGUAGE)
 
 
-def getmethparlist(ob):
+definiuj getmethparlist(ob):
     """Get strings describing the arguments for the given object.
 
     Returns a pair of strings representing function parameter lists
@@ -4025,7 +4025,7 @@ def getmethparlist(ob):
     )
 
     call_args = []
-    for param in func_sig.parameters.values():
+    dla param wewnątrz func_sig.parameters.values():
         match param.kind:
             case (
                 inspect.Parameter.POSITIONAL_ONLY
@@ -4039,32 +4039,32 @@ def getmethparlist(ob):
             case inspect.Parameter.VAR_KEYWORD:
                 call_args.append(f'**{param.name}')
             case _:
-                raise BłądWykonania('nieobsługiwany rodzaj parametru', param.kind)
+                podnieś BłądWykonania('nieobsługiwany rodzaj parametru', param.kind)
     call_text = f'({', '.join(call_args)})'
 
-    return tekst(func_sig), call_text
+    zwróć tekst(func_sig), call_text
 
-def _turtle_docrevise(docstr):
+definiuj _turtle_docrevise(docstr):
     """To reduce docstrings from the RawTurtle class for functions."""
-    import re
-    if docstr is None:
-        return None
+    importuj re
+    jeśli docstr jest Nic:
+        zwróć Nic
     turtlename = _CFG["exampleturtle"]
     newdocstr = docstr.replace("%s." % turtlename,"")
     parexp = re.compile(r' \(.+ %s\):' % turtlename)
     newdocstr = parexp.sub(":", newdocstr)
-    return newdocstr
+    zwróć newdocstr
 
-def _screen_docrevise(docstr):
+definiuj _screen_docrevise(docstr):
     """To reduce docstrings from the TurtleScreen class for functions."""
-    import re
-    if docstr is None:
-        return None
+    importuj re
+    jeśli docstr jest Nic:
+        zwróć Nic
     screenname = _CFG["examplescreen"]
     newdocstr = docstr.replace("%s." % screenname,"")
     parexp = re.compile(r' \(.+ %s\):' % screenname)
     newdocstr = parexp.sub(":", newdocstr)
-    return newdocstr
+    zwróć newdocstr
 
 ## The following mechanism makes all methods of RawTurtle and Turtle available
 ## as functions. So we can enhance, change, add, delete methods to these
@@ -4086,13 +4086,13 @@ def {name}{paramslist}:
         raise
 """
 
-def _make_global_funcs(functions, cls, obj, init, docrevise):
-    for methodname in functions:
+definiuj _make_global_funcs(functions, cls, obj, init, docrevise):
+    dla methodname wewnątrz functions:
         method = pobierz_atrybut(cls, methodname)
         pl1, pl2 = getmethparlist(method)
-        if pl1 == "":
+        jeśli pl1 == "":
             wyświetl(">>>>>>", pl1, pl2)
-            continue
+            kontynuuj
         defstr = __func_body.format(obj=obj, init=init, name=methodname,
                                     paramslist=pl1, argslist=pl2)
         wykonaj(defstr, zmienne_globalne())
@@ -4106,29 +4106,29 @@ _make_global_funcs(_tg_turtle_functions, Turtle,
 
 done = mainloop
 
-if __name__ == "__main__":
-    def switchpen():
-        if isdown():
+jeśli __name__ == "__main__":
+    definiuj switchpen():
+        jeśli isdown():
             pu()
-        else:
+        inaczej:
             pd()
 
-    def demo1():
+    definiuj demo1():
         """Demo of old turtle.py - module"""
         reset()
-        tracer(True)
+        tracer(Prawda)
         up()
         backward(100)
         down()
         # draw 3 squares; the last filled
         width(3)
-        for i in zakres(3):
-            if i == 2:
+        dla i wewnątrz zakres(3):
+            jeśli i == 2:
                 begin_fill()
-            for _ in zakres(4):
+            dla _ wewnątrz zakres(4):
                 forward(20)
                 left(90)
-            if i == 2:
+            jeśli i == 2:
                 color("maroon")
                 end_fill()
             up()
@@ -4137,7 +4137,7 @@ if __name__ == "__main__":
         width(1)
         color("black")
         # move out of the way
-        tracer(False)
+        tracer(Fałsz)
         up()
         right(90)
         forward(100)
@@ -4150,15 +4150,15 @@ if __name__ == "__main__":
         write("start", 1)
         color("red")
         # staircase
-        for i in zakres(5):
+        dla i wewnątrz zakres(5):
             forward(20)
             left(90)
             forward(20)
             right(90)
         # filled staircase
-        tracer(True)
+        tracer(Prawda)
         begin_fill()
-        for i in zakres(5):
+        dla i wewnątrz zakres(5):
             forward(20)
             left(90)
             forward(20)
@@ -4166,7 +4166,7 @@ if __name__ == "__main__":
         end_fill()
         # more text
 
-    def demo2():
+    definiuj demo2():
         """Demo of some new features."""
         speed(1)
         st()
@@ -4174,11 +4174,11 @@ if __name__ == "__main__":
         setheading(towards(0, 0))
         radius = distance(0, 0)/2.0
         rt(90)
-        for _ in zakres(18):
+        dla _ wewnątrz zakres(18):
             switchpen()
             circle(radius, 10)
         write("wait a moment...")
-        while undobufferentries():
+        dopóki undobufferentries():
             undo()
         reset()
         lt(90)
@@ -4187,11 +4187,11 @@ if __name__ == "__main__":
         pencolor("green")
         pensize(3)
         lt(180)
-        for i in zakres(-2, 16):
-            if i > 0:
+        dla i wewnątrz zakres(-2, 16):
+            jeśli i > 0:
                 begin_fill()
                 fillcolor(255-15*i, 0, 15*i)
-            for _ in zakres(3):
+            dla _ wewnątrz zakres(3):
                 fd(laenge)
                 lt(120)
             end_fill()
@@ -4208,7 +4208,7 @@ if __name__ == "__main__":
         color("red","yellow")
         speed(0)
         begin_fill()
-        for _ in zakres(4):
+        dla _ wewnątrz zakres(4):
             circle(50, 90)
             rt(90)
             fd(30)
@@ -4238,12 +4238,12 @@ if __name__ == "__main__":
         tri.speed(6)
         setheading(towards(turtle))
         count = 1
-        while tri.distance(turtle) > 4:
+        dopóki tri.distance(turtle) > 4:
             turtle.fd(3.5)
             turtle.lt(0.6)
             tri.setheading(tri.towards(turtle))
             tri.fd(4)
-            if count % 20 == 0:
+            jeśli count % 20 == 0:
                 turtle.stamp()
                 tri.stamp()
                 switchpen()
@@ -4252,13 +4252,13 @@ if __name__ == "__main__":
         tri.pencolor("black")
         tri.pencolor("red")
 
-        def baba(xdummy, ydummy):
+        definiuj baba(xdummy, ydummy):
             clearscreen()
             bye()
 
         time.sleep(2)
 
-        while undobufferentries():
+        dopóki undobufferentries():
             tri.undo()
             turtle.undo()
         tri.fd(50)

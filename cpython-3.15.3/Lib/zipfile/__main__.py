@@ -1,4 +1,4 @@
-from . import main
+od . importuj main
 
-if __name__ == "__main__":
+jeśli __name__ == "__main__":
     main()

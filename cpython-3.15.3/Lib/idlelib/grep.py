@@ -3,21 +3,21 @@
    Inherits from SearchDialogBase for GUI and uses searchengine
    to prepare search pattern.
 """
-import fnmatch
-import os
-import sys
+importuj fnmatch
+importuj os
+importuj sys
 
-from tkinter import StringVar, BooleanVar
-from tkinter.ttk import Checkbutton  # Frame imported in ...Base
+od tkinter importuj StringVar, BooleanVar
+od tkinter.ttk importuj Checkbutton  # Frame imported in ...Base
 
-from idlelib.searchbase import SearchDialogBase
-from idlelib import searchengine
+od idlelib.searchbase importuj SearchDialogBase
+od idlelib importuj searchengine
 
 # Importing OutputWindow here fails due to import loop
 # EditorWindow -> GrepDialog -> OutputWindow -> EditorWindow
 
 
-def grep(text, io=None, flist=None):
+definiuj grep(text, io=Nic, flist=Nic):
     """Open the Find in Files dialog.
 
     Module-level function to access the singleton GrepDialog
@@ -33,14 +33,14 @@ def grep(text, io=None, flist=None):
     """
     root = text._root()
     engine = searchengine.get(root)
-    if not ma_atrybut(engine, "_grepdialog"):
+    jeśli nie ma_atrybut(engine, "_grepdialog"):
         engine._grepdialog = GrepDialog(root, engine, flist)
     dialog = engine._grepdialog
     searchphrase = text.get("sel.first", "sel.last")
     dialog.open(text, searchphrase, io)
 
 
-def default_glob(path):
+definiuj default_glob(path):
     """Return the initial "In files:" pattern for a file path (gh-80504).
 
     Always include a full directory so that grep output shows which
@@ -49,17 +49,17 @@ def default_glob(path):
     dir, base = os.path.split(path)
     dir = os.path.abspath(dir)  # An empty dir becomes the current directory.
     head, tail = os.path.splitext(base)
-    if not tail:
+    jeśli nie tail:
         tail = ".py"
-    return os.path.join(dir, "*" + tail)
+    zwróć os.path.join(dir, "*" + tail)
 
 
-def walk_error(msg):
+definiuj walk_error(msg):
     "Handle os.walk error."
     wyświetl(msg)
 
 
-def findfiles(folder, pattern, recursive):
+definiuj findfiles(folder, pattern, recursive):
     """Generate file names in dir that match pattern.
 
     Args:
@@ -67,22 +67,22 @@ def findfiles(folder, pattern, recursive):
         pattern: File pattern to match.
         recursive: True to include subdirectories.
     """
-    for dirpath, _, filenames in os.walk(folder, onerror=walk_error):
-        yield from (os.path.join(dirpath, name)
-                    for name in filenames
-                    if fnmatch.fnmatch(name, pattern))
-        if not recursive:
-            break
+    dla dirpath, _, filenames wewnątrz os.walk(folder, onerror=walk_error):
+        wydaj od (os.path.join(dirpath, name)
+                    dla name wewnątrz filenames
+                    jeśli fnmatch.fnmatch(name, pattern))
+        jeśli nie recursive:
+            przerwij
 
 
-class GrepDialog(SearchDialogBase):
+klasa GrepDialog(SearchDialogBase):
     "Dialog for searching multiple files."
 
     title = "Find in Files Dialog"
     icon = "Grep"
     needwrapbutton = 0
 
-    def __init__(self, root, engine, flist):
+    definiuj __init__(self, root, engine, flist):
         """Create search dialog for searching for a phrase in the file system.
 
         Uses SearchDialogBase as the basis for the GUI and a
@@ -101,7 +101,7 @@ class GrepDialog(SearchDialogBase):
         self.globvar = StringVar(root)
         self.recvar = BooleanVar(root)
 
-    def open(self, text, searchphrase, io=None):
+    definiuj open(self, text, searchphrase, io=Nic):
         """Make dialog visible on top of others and ready to use.
 
         Extend the SearchDialogBase open() to set the initial value
@@ -113,30 +113,30 @@ class GrepDialog(SearchDialogBase):
             io: iomenu.IOBinding instance containing file path.
         """
         SearchDialogBase.open(self, text, searchphrase)
-        if io:
-            path = io.filename or ""
-        else:
+        jeśli io:
+            path = io.filename albo ""
+        inaczej:
             path = ""
         self.globvar.set(default_glob(path))
 
-    def create_entries(self):
+    definiuj create_entries(self):
         "Create base entry widgets and add widget for search path."
         SearchDialogBase.create_entries(self)
         self.globent = self.make_entry("In files:", self.globvar)[0]
 
-    def create_other_buttons(self):
+    definiuj create_other_buttons(self):
         "Add check button to recurse down subdirectories."
         btn = Checkbutton(
                 self.make_frame()[0], variable=self.recvar,
                 text="Recurse down subdirectories")
         btn.pack(side="top", fill="both")
 
-    def create_command_buttons(self):
+    definiuj create_command_buttons(self):
         "Create base command buttons and add button for Search Files."
         SearchDialogBase.create_command_buttons(self)
-        self.make_button("Search Files", self.default_command, isdef=True)
+        self.make_button("Search Files", self.default_command, isdef=Prawda)
 
-    def default_command(self, event=None):
+    definiuj default_command(self, event=Nic):
         """Grep for search pattern in file path. The default command is bound
         to <Return>.
 
@@ -145,21 +145,21 @@ class GrepDialog(SearchDialogBase):
         when the search begins.
         """
         prog = self.engine.getprog()
-        if not prog:
-            return
+        jeśli nie prog:
+            zwróć
         path = self.globvar.get()
-        if not path:
+        jeśli nie path:
             self.top.bell()
-            return
-        from idlelib.outwin import OutputWindow  # leave here!
+            zwróć
+        od idlelib.outwin importuj OutputWindow  # leave here!
         save = sys.stdout
-        try:
+        spróbuj:
             sys.stdout = OutputWindow(self.flist)
             self.grep_it(prog, path)
-        finally:
+        w_końcu:
             sys.stdout = save
 
-    def grep_it(self, prog, path):
+    definiuj grep_it(self, prog, path):
         """Search for prog within the lines of the files in path.
 
         For the each file in the path directory, open the file and
@@ -172,37 +172,37 @@ class GrepDialog(SearchDialogBase):
             path: String containing the search path.
         """
         folder, filepat = os.path.split(path)
-        if not folder:
+        jeśli nie folder:
             folder = os.curdir
         filelist = posortuj(findfiles(folder, filepat, self.recvar.get()))
         self.close()
         pat = self.engine.getpat()
         wyświetl(f"Searching {pat!r} in {path} ...")
         hits = 0
-        try:
-            for fn in filelist:
-                try:
-                    with otwórz(fn, errors='replace') as f:
-                        for lineno, line in wylicz(f, 1):
-                            if line[-1:] == '\n':
+        spróbuj:
+            dla fn wewnątrz filelist:
+                spróbuj:
+                    przy otwórz(fn, errors='replace') jako f:
+                        dla lineno, line wewnątrz wylicz(f, 1):
+                            jeśli line[-1:] == '\n':
                                 line = line[:-1]
-                            if prog.search(line):
+                            jeśli prog.search(line):
                                 sys.stdout.write(f"{fn}: {lineno}: {line}\n")
                                 hits += 1
-                except BłądSystemuOperacyjnego as msg:
+                wyjąwszy BłądSystemuOperacyjnego jako msg:
                     wyświetl(msg)
             wyświetl(f"Hits found: {hits}\n(Hint: right-click to open locations.)"
-                  if hits else "No hits.")
-        except BłądAtrybutu:
+                  jeśli hits inaczej "No hits.")
+        wyjąwszy BłądAtrybutu:
             # Tk window has been closed, OutputWindow.text = None,
             # so in OW.write, OW.text.insert fails.
-            pass
+            pomiń
 
 
-def _grep_dialog(parent):  # htest #
-    from tkinter import Toplevel, Text, SEL
-    from tkinter.ttk import Frame, Button
-    from idlelib.pyshell import PyShellFileList
+definiuj _grep_dialog(parent):  # htest #
+    od tkinter importuj Toplevel, Text, SEL
+    od tkinter.ttk importuj Frame, Button
+    od idlelib.pyshell importuj PyShellFileList
 
     top = Toplevel(parent)
     top.title("Test GrepDialog")
@@ -216,7 +216,7 @@ def _grep_dialog(parent):  # htest #
     text.pack()
     text.insert('1.0', 'import grep')
 
-    def show_grep_dialog():
+    definiuj show_grep_dialog():
         text.tag_add(SEL, "1.0", '1.end')
         grep(text, flist=flist)
         text.tag_remove(SEL, "1.0", '1.end')
@@ -225,9 +225,9 @@ def _grep_dialog(parent):  # htest #
     button.pack()
 
 
-if __name__ == "__main__":
-    from unittest import main
-    main('idlelib.idle_test.test_grep', verbosity=2, exit=False)
+jeśli __name__ == "__main__":
+    od unittest importuj main
+    main('idlelib.idle_test.test_grep', verbosity=2, exit=Fałsz)
 
-    from idlelib.idle_test.htest import run
+    od idlelib.idle_test.htest importuj run
     run(_grep_dialog)

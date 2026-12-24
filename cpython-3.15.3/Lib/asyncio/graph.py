@@ -1,14 +1,14 @@
 """Introspection utils for tasks call graphs."""
 
-import dataclasses
-import io
-import operator
-import sys
-import types
+importuj dataclasses
+importuj io
+importuj operator
+importuj sys
+importuj types
 
-from . import events
-from . import futures
-from . import tasks
+od . importuj events
+od . importuj futures
+od . importuj tasks
 
 __all__ = (
     'capture_call_graph',
@@ -26,68 +26,68 @@ __all__ = (
 # top level asyncio namespace, and want to avoid future name clashes.
 
 
-@dataclasses.dataclass(frozen=True, slots=True)
-class FrameCallGraphEntry:
+@dataclasses.dataclass(frozen=Prawda, slots=Prawda)
+klasa FrameCallGraphEntry:
     frame: types.FrameType
 
 
-@dataclasses.dataclass(frozen=True, slots=True)
-class FutureCallGraph:
+@dataclasses.dataclass(frozen=Prawda, slots=Prawda)
+klasa FutureCallGraph:
     future: futures.Future
     call_stack: krotka["FrameCallGraphEntry", ...]
     awaited_by: krotka["FutureCallGraph", ...]
 
 
-def _build_graph_for_future(
+definiuj _build_graph_for_future(
     future: futures.Future,
     *,
-    limit: liczba_całkowita | None = None,
+    limit: liczba_całkowita | Nic = Nic,
 ) -> FutureCallGraph:
-    if not jest_instancją(future, futures.Future):
-        raise BłądTypu(
+    jeśli nie jest_instancją(future, futures.Future):
+        podnieś BłądTypu(
             f"Obiekt {future!r} wygląda na niezgodny z asyncio.Future"
         )
 
-    coro = None
-    if get_coro := pobierz_atrybut(future, 'get_coro', None):
-        coro = get_coro() if limit != 0 else None
+    coro = Nic
+    jeśli get_coro := pobierz_atrybut(future, 'get_coro', Nic):
+        coro = get_coro() jeśli limit != 0 inaczej Nic
 
     st: lista[FrameCallGraphEntry] = []
     awaited_by: lista[FutureCallGraph] = []
 
-    while coro is not None:
-        if ma_atrybut(coro, 'cr_await'):
+    dopóki coro jest nie Nic:
+        jeśli ma_atrybut(coro, 'cr_await'):
             # A native coroutine or duck-type compatible iterator
-            if coro.cr_frame is not None:
+            jeśli coro.cr_frame jest nie Nic:
                 st.append(FrameCallGraphEntry(coro.cr_frame))
             coro = coro.cr_await
-        elif ma_atrybut(coro, 'ag_await'):
+        albo_jeśli ma_atrybut(coro, 'ag_await'):
             # A native async generator or duck-type compatible iterator
             st.append(FrameCallGraphEntry(coro.cr_frame))
             coro = coro.ag_await
-        else:
-            break
+        inaczej:
+            przerwij
 
-    if future._asyncio_awaited_by:
-        for parent in future._asyncio_awaited_by:
+    jeśli future._asyncio_awaited_by:
+        dla parent wewnątrz future._asyncio_awaited_by:
             awaited_by.append(_build_graph_for_future(parent, limit=limit))
 
-    if limit is not None:
-        if limit > 0:
+    jeśli limit jest nie Nic:
+        jeśli limit > 0:
             st = st[:limit]
-        elif limit < 0:
+        albo_jeśli limit < 0:
             st = st[limit:]
     st.reverse()
-    return FutureCallGraph(future, krotka(st), krotka(awaited_by))
+    zwróć FutureCallGraph(future, krotka(st), krotka(awaited_by))
 
 
-def capture_call_graph(
-    future: futures.Future | None = None,
+definiuj capture_call_graph(
+    future: futures.Future | Nic = Nic,
     /,
     *,
     depth: liczba_całkowita = 1,
-    limit: liczba_całkowita | None = None,
-) -> FutureCallGraph | None:
+    limit: liczba_całkowita | Nic = Nic,
+) -> FutureCallGraph | Nic:
     """Capture the async call graph for the current task or the provided Future.
 
     The graph is represented with three data structures:
@@ -124,120 +124,120 @@ def capture_call_graph(
 
     loop = events._get_running_loop()
 
-    if future is not None:
+    jeśli future jest nie Nic:
         # Check if we're in a context of a running event loop;
         # if yes - check if the passed future is the currently
         # running task or not.
-        if loop is None or future is not tasks.current_task(loop=loop):
-            return _build_graph_for_future(future, limit=limit)
+        jeśli loop jest Nic albo future jest nie tasks.current_task(loop=loop):
+            zwróć _build_graph_for_future(future, limit=limit)
         # else: future is the current task, move on.
-    else:
-        if loop is None:
-            raise BłądWykonania(
+    inaczej:
+        jeśli loop jest Nic:
+            podnieś BłądWykonania(
                 'capture_call_graph() wywołano poza działającą pętlą zdarzeń i nie podano *future* do zbadania')
         future = tasks.current_task(loop=loop)
 
-    if future is None:
+    jeśli future jest Nic:
         # This isn't a generic call stack introspection utility. If we
         # can't determine the current task and none was provided, we
         # just return.
-        return None
+        zwróć Nic
 
-    if not jest_instancją(future, futures.Future):
-        raise BłądTypu(
+    jeśli nie jest_instancją(future, futures.Future):
+        podnieś BłądTypu(
             f"Obiekt {future!r} wygląda na niezgodny z asyncio.Future"
         )
 
     call_stack: lista[FrameCallGraphEntry] = []
 
     # gh-161124: find the task boundary before skipping frames
-    f = sys._getframe(0) if limit != 0 else None
-    try:
-        while f is not None:
+    f = sys._getframe(0) jeśli limit != 0 inaczej Nic
+    spróbuj:
+        dopóki f jest nie Nic:
             # gh-156988: sync gen should not clear the call chain
             is_async = jest_instancją(
                 f.f_generator, (types.CoroutineType, types.AsyncGeneratorType))
             call_stack.append(FrameCallGraphEntry(f))
 
-            if is_async:
-                if f.f_back is not None and f.f_back.f_generator is None:
+            jeśli is_async:
+                jeśli f.f_back jest nie Nic oraz f.f_back.f_generator jest Nic:
                     # We've reached the bottom of the coroutine stack, which
                     # must be the Task that runs it.
-                    break
+                    przerwij
 
             f = f.f_back
-    finally:
-        del f
+    w_końcu:
+        usuń f
 
     call_stack = call_stack[maksimum(0, operator.index(depth)):]
 
     awaited_by = []
-    if future._asyncio_awaited_by:
-        for parent in future._asyncio_awaited_by:
+    jeśli future._asyncio_awaited_by:
+        dla parent wewnątrz future._asyncio_awaited_by:
             awaited_by.append(_build_graph_for_future(parent, limit=limit))
 
-    if limit is not None:
+    jeśli limit jest nie Nic:
         limit *= -1
-        if limit > 0:
+        jeśli limit > 0:
             call_stack = call_stack[:limit]
-        elif limit < 0:
+        albo_jeśli limit < 0:
             call_stack = call_stack[limit:]
 
-    return FutureCallGraph(future, krotka(call_stack), krotka(awaited_by))
+    zwróć FutureCallGraph(future, krotka(call_stack), krotka(awaited_by))
 
 
-def format_call_graph(
-    future: futures.Future | None = None,
+definiuj format_call_graph(
+    future: futures.Future | Nic = Nic,
     /,
     *,
     depth: liczba_całkowita = 1,
-    limit: liczba_całkowita | None = None,
+    limit: liczba_całkowita | Nic = Nic,
 ) -> tekst:
     """Return the async call graph as a string for `future`.
 
     If `future` is not provided, format the call graph for the current task.
     """
 
-    def render_level(st: FutureCallGraph, buf: lista[tekst], level: liczba_całkowita) -> None:
-        def add_line(line: tekst) -> None:
+    definiuj render_level(st: FutureCallGraph, buf: lista[tekst], level: liczba_całkowita) -> Nic:
+        definiuj add_line(line: tekst) -> Nic:
             buf.append(level * '    ' + line)
 
-        if jest_instancją(st.future, tasks.Task):
+        jeśli jest_instancją(st.future, tasks.Task):
             add_line(
                 f'* Task(name={st.future.get_name()!r}, id={identyfikator(st.future):#x})'
             )
-        else:
+        inaczej:
             add_line(
                 f'* Future(id={identyfikator(st.future):#x})'
             )
 
-        if st.call_stack:
+        jeśli st.call_stack:
             add_line(
                 f'  + Call stack:'
             )
-            for ste in st.call_stack:
+            dla ste wewnątrz st.call_stack:
                 f = ste.frame
 
-                if f.f_generator is None:
+                jeśli f.f_generator jest Nic:
                     f = ste.frame
                     add_line(
                         f'  |   File {f.f_code.co_filename!r},'
                         f' line {f.f_lineno}, in'
                         f' {f.f_code.co_qualname}()'
                     )
-                else:
+                inaczej:
                     c = f.f_generator
 
-                    try:
+                    spróbuj:
                         f = c.cr_frame
                         code = c.cr_code
                         tag = 'async'
-                    except BłądAtrybutu:
-                        try:
+                    wyjąwszy BłądAtrybutu:
+                        spróbuj:
                             f = c.ag_frame
                             code = c.ag_code
                             tag = 'async generator'
-                        except BłądAtrybutu:
+                        wyjąwszy BłądAtrybutu:
                             f = c.gi_frame
                             code = c.gi_code
                             tag = 'generator'
@@ -248,33 +248,33 @@ def format_call_graph(
                         f' {tag} {code.co_qualname}()'
                     )
 
-        if st.awaited_by:
+        jeśli st.awaited_by:
             add_line(
                 f'  + Awaited by:'
             )
-            for fut in st.awaited_by:
+            dla fut wewnątrz st.awaited_by:
                 render_level(fut, buf, level + 1)
 
     graph = capture_call_graph(future, depth=depth + 1, limit=limit)
-    if graph is None:
-        return ""
+    jeśli graph jest Nic:
+        zwróć ""
 
     buf: lista[tekst] = []
-    try:
+    spróbuj:
         render_level(graph, buf, 0)
-    finally:
+    w_końcu:
         # 'graph' has references to frames so we should
         # make sure it's GC'ed as soon as we don't need it.
-        del graph
-    return '\n'.join(buf)
+        usuń graph
+    zwróć '\n'.join(buf)
 
-def print_call_graph(
-    future: futures.Future | None = None,
+definiuj print_call_graph(
+    future: futures.Future | Nic = Nic,
     /,
     *,
-    file: io.Writer[tekst] | None = None,
+    file: io.Writer[tekst] | Nic = Nic,
     depth: liczba_całkowita = 1,
-    limit: liczba_całkowita | None = None,
-) -> None:
+    limit: liczba_całkowita | Nic = Nic,
+) -> Nic:
     """Print the async call graph for the current task or the provided Future."""
     wyświetl(format_call_graph(future, depth=depth, limit=limit), file=file)

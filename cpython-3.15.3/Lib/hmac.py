@@ -3,74 +3,74 @@
 Implements the HMAC algorithm as described by RFC 2104.
 """
 
-try:
-    import _hashlib as _hashopenssl
-except BłądImportu:
-    _hashopenssl = None
-    _functype = None
-    from _operator import _compare_digest as compare_digest
-else:
+spróbuj:
+    importuj _hashlib jako _hashopenssl
+wyjąwszy BłądImportu:
+    _hashopenssl = Nic
+    _functype = Nic
+    od _operator importuj _compare_digest jako compare_digest
+inaczej:
     compare_digest = _hashopenssl.compare_digest
     _functype = rodzaj(_hashopenssl.openssl_sha256)  # builtin type
 
-try:
-    import _hmac
-except BłądImportu:
-    _hmac = None
+spróbuj:
+    importuj _hmac
+wyjąwszy BłądImportu:
+    _hmac = Nic
 
-trans_5C = bajty((x ^ 0x5C) for x in zakres(256))
-trans_36 = bajty((x ^ 0x36) for x in zakres(256))
+trans_5C = bajty((x ^ 0x5C) dla x wewnątrz zakres(256))
+trans_36 = bajty((x ^ 0x36) dla x wewnątrz zakres(256))
 
 # The size of the digests returned by HMAC depends on the underlying
 # hashing module used.  Use digest_size from the instance of HMAC instead.
-digest_size = None
+digest_size = Nic
 
 
-def _is_shake_constructor(digest_like):
-    if jest_instancją(digest_like, tekst):
+definiuj _is_shake_constructor(digest_like):
+    jeśli jest_instancją(digest_like, tekst):
         name = digest_like
-    else:
-        h = digest_like() if wywoływalny(digest_like) else digest_like.new()
-        if not jest_instancją(name := pobierz_atrybut(h, "name", None), tekst):
-            return False
-    return name.startswith(("shake", "SHAKE"))
+    inaczej:
+        h = digest_like() jeśli wywoływalny(digest_like) inaczej digest_like.new()
+        jeśli nie jest_instancją(name := pobierz_atrybut(h, "name", Nic), tekst):
+            zwróć Fałsz
+    zwróć name.startswith(("shake", "SHAKE"))
 
 
-def _get_digest_constructor(digest_like):
-    if wywoływalny(digest_like):
-        return digest_like
-    if jest_instancją(digest_like, tekst):
-        def digest_wrapper(d=b''):
-            import hashlib
-            return hashlib.new(digest_like, d)
-    else:
-        def digest_wrapper(d=b''):
-            return digest_like.new(d)
-    return digest_wrapper
+definiuj _get_digest_constructor(digest_like):
+    jeśli wywoływalny(digest_like):
+        zwróć digest_like
+    jeśli jest_instancją(digest_like, tekst):
+        definiuj digest_wrapper(d=b''):
+            importuj hashlib
+            zwróć hashlib.new(digest_like, d)
+    inaczej:
+        definiuj digest_wrapper(d=b''):
+            zwróć digest_like.new(d)
+    zwróć digest_wrapper
 
 
-def _select_blocksize(obj, default, stacklevel=3):
-    if ma_atrybut(obj, 'block_size'):
+definiuj _select_blocksize(obj, default, stacklevel=3):
+    jeśli ma_atrybut(obj, 'block_size'):
         blocksize = obj.block_size
-        if blocksize < 16:
-            import warnings
+        jeśli blocksize < 16:
+            importuj warnings
 
             warnings.warn(f"block_size {blocksize} wydaje się zbyt mały; "
                           f"używamy naszego domyślnego: {default}.",
                           OstrzeżenieWykonania, stacklevel=stacklevel)
             blocksize = default
-    else:
-        import warnings
+    inaczej:
+        importuj warnings
 
         warnings.warn("Brak atrybutu block_size w podanym obiekcie digest; "
                       f"Zakładamy {default}.",
                       OstrzeżenieWykonania, stacklevel=stacklevel)
         blocksize = default
-    return blocksize
+    zwróć blocksize
 
 
 
-class HMAC:
+klasa HMAC:
     """RFC 2104 HMAC class.  Also complies with RFC 4231.
 
     This supports the API for Cryptographic Hash Functions (PEP 247).
@@ -84,7 +84,7 @@ class HMAC:
         "_hmac", "_inner", "_outer", "block_size", "digest_size"
     )
 
-    def __init__(self, key, msg=None, digestmod=''):
+    definiuj __init__(self, key, msg=Nic, digestmod=''):
         """Create a new HMAC object.
 
         key: bytes or buffer, key for the keyed hash object.
@@ -98,56 +98,56 @@ class HMAC:
                    recommended, though not required for legacy API reasons.
         """
 
-        if not jest_instancją(key, (bajty, tablica_bajtów)):
-            raise BłądTypu(f"key: oczekiwano bajtów lub bytearray, "
+        jeśli nie jest_instancją(key, (bajty, tablica_bajtów)):
+            podnieś BłądTypu(f"key: oczekiwano bajtów lub bytearray, "
                             f"otrzymano {rodzaj(key).__name__!r}")
 
-        if not digestmod:
-            raise BłądTypu("Brak wymaganego argumentu 'digestmod'.")
+        jeśli nie digestmod:
+            podnieś BłądTypu("Brak wymaganego argumentu 'digestmod'.")
 
         self.__init(key, msg, digestmod)
 
-    def __init(self, key, msg, digestmod):
-        if _hashopenssl and jest_instancją(digestmod, (tekst, _functype)):
-            try:
+    definiuj __init(self, key, msg, digestmod):
+        jeśli _hashopenssl oraz jest_instancją(digestmod, (tekst, _functype)):
+            spróbuj:
                 self._init_openssl_hmac(key, msg, digestmod)
-                return
-            except _hashopenssl.UnsupportedDigestmodError:  # pragma: no cover
-                pass
-        if _hmac and jest_instancją(digestmod, tekst):
-            try:
+                zwróć
+            wyjąwszy _hashopenssl.UnsupportedDigestmodError:  # pragma: no cover
+                pomiń
+        jeśli _hmac oraz jest_instancją(digestmod, tekst):
+            spróbuj:
                 self._init_builtin_hmac(key, msg, digestmod)
-                return
-            except _hmac.UnknownHashError:  # pragma: no cover
-                pass
+                zwróć
+            wyjąwszy _hmac.UnknownHashError:  # pragma: no cover
+                pomiń
         self._init_old(key, msg, digestmod)
 
-    def _init_openssl_hmac(self, key, msg, digestmod):
+    definiuj _init_openssl_hmac(self, key, msg, digestmod):
         self._hmac = _hashopenssl.hmac_new(key, msg, digestmod=digestmod)
-        self._inner = self._outer = None  # because the slots are defined
+        self._inner = self._outer = Nic  # because the slots are defined
         self.digest_size = self._hmac.digest_size
         self.block_size = self._hmac.block_size
 
     _init_hmac = _init_openssl_hmac  # for backward compatibility (if any)
 
-    def _init_builtin_hmac(self, key, msg, digestmod):
+    definiuj _init_builtin_hmac(self, key, msg, digestmod):
         self._hmac = _hmac.new(key, msg, digestmod=digestmod)
-        self._inner = self._outer = None  # because the slots are defined
+        self._inner = self._outer = Nic  # because the slots are defined
         self.digest_size = self._hmac.digest_size
         self.block_size = self._hmac.block_size
 
-    def _init_old(self, key, msg, digestmod):
+    definiuj _init_old(self, key, msg, digestmod):
         digest_cons = _get_digest_constructor(digestmod)
-        if _is_shake_constructor(digest_cons):
-            raise BłądWartości(f"nieobsługiwany algorytm skrótu {digestmod}")
+        jeśli _is_shake_constructor(digest_cons):
+            podnieś BłądWartości(f"nieobsługiwany algorytm skrótu {digestmod}")
 
-        self._hmac = None
+        self._hmac = Nic
         self._outer = digest_cons()
         self._inner = digest_cons()
         self.digest_size = self._inner.digest_size
 
         blocksize = _select_blocksize(self._inner, self.blocksize)
-        if długość(key) > blocksize:
+        jeśli długość(key) > blocksize:
             key = digest_cons(key).digest()
 
         self.block_size = blocksize
@@ -155,22 +155,22 @@ class HMAC:
         key = key.ljust(blocksize, b'\0')
         self._outer.update(key.translate(trans_5C))
         self._inner.update(key.translate(trans_36))
-        if msg is not None:
+        jeśli msg jest nie Nic:
             self.update(msg)
 
     @właściwość
-    def name(self):
-        if self._hmac:
-            return self._hmac.name
-        else:
-            return f"hmac-{self._inner.name}"
+    definiuj name(self):
+        jeśli self._hmac:
+            zwróć self._hmac.name
+        inaczej:
+            zwróć f"hmac-{self._inner.name}"
 
-    def update(self, msg):
+    definiuj update(self, msg):
         """Feed data from msg into this hashing object."""
-        inst = self._hmac or self._inner
+        inst = self._hmac albo self._inner
         inst.update(msg)
 
-    def copy(self):
+    definiuj copy(self):
         """Return a separate copy of this hashing object.
 
         An update to this copy won't affect the original object.
@@ -179,28 +179,28 @@ class HMAC:
         other = self.__class__.__new__(self.__class__)
         other.digest_size = self.digest_size
         other.block_size = self.block_size
-        if self._hmac:
+        jeśli self._hmac:
             other._hmac = self._hmac.copy()
-            other._inner = other._outer = None
-        else:
-            other._hmac = None
+            other._inner = other._outer = Nic
+        inaczej:
+            other._hmac = Nic
             other._inner = self._inner.copy()
             other._outer = self._outer.copy()
-        return other
+        zwróć other
 
-    def _current(self):
+    definiuj _current(self):
         """Return a hash object for the current state.
 
         To be used only internally with digest() and hexdigest().
         """
-        if self._hmac:
-            return self._hmac
-        else:
+        jeśli self._hmac:
+            zwróć self._hmac
+        inaczej:
             h = self._outer.copy()
             h.update(self._inner.digest())
-            return h
+            zwróć h
 
-    def digest(self):
+    definiuj digest(self):
         """Return the hash value of this hashing object.
 
         This returns the hmac value as bytes.  The object is
@@ -208,16 +208,16 @@ class HMAC:
         updating the object after calling this function.
         """
         h = self._current()
-        return h.digest()
+        zwróć h.digest()
 
-    def hexdigest(self):
+    definiuj hexdigest(self):
         """Like digest(), but returns a string of hexadecimal digits instead.
         """
         h = self._current()
-        return h.hexdigest()
+        zwróć h.hexdigest()
 
 
-def new(key, msg=None, digestmod=''):
+definiuj new(key, msg=Nic, digestmod=''):
     """Create a new hashing object and return it.
 
     key: bytes or buffer, The starting key for the hash.
@@ -234,10 +234,10 @@ def new(key, msg=None, digestmod=''):
     method, and can ask for the hash value at any time by calling its digest()
     or hexdigest() methods.
     """
-    return HMAC(key, msg, digestmod)
+    zwróć HMAC(key, msg, digestmod)
 
 
-def digest(key, msg, digest):
+definiuj digest(key, msg, digest):
     """Fast inline implementation of HMAC.
 
     key: bytes or buffer, The key for the keyed hash object.
@@ -246,48 +246,48 @@ def digest(key, msg, digest):
             A hashlib constructor returning a new hash object. *OR*
             A module supporting PEP 247.
     """
-    if _hashopenssl and jest_instancją(digest, (tekst, _functype)):
-        try:
-            return _hashopenssl.hmac_digest(key, msg, digest)
-        except BłądPrzepełnienia:
+    jeśli _hashopenssl oraz jest_instancją(digest, (tekst, _functype)):
+        spróbuj:
+            zwróć _hashopenssl.hmac_digest(key, msg, digest)
+        wyjąwszy BłądPrzepełnienia:
             # OpenSSL's HMAC limits the size of the key to INT_MAX.
             # Instead of falling back to HACL* implementation which
             # may still not be supported due to a too large key, we
             # directly switch to the pure Python fallback instead
             # even if we could have used streaming HMAC for small keys
             # but large messages.
-            return _compute_digest_fallback(key, msg, digest)
-        except _hashopenssl.UnsupportedDigestmodError:
-            pass
+            zwróć _compute_digest_fallback(key, msg, digest)
+        wyjąwszy _hashopenssl.UnsupportedDigestmodError:
+            pomiń
 
-    if _hmac and jest_instancją(digest, tekst):
-        try:
-            return _hmac.compute_digest(key, msg, digest)
-        except (BłądPrzepełnienia, _hmac.UnknownHashError):
+    jeśli _hmac oraz jest_instancją(digest, tekst):
+        spróbuj:
+            zwróć _hmac.compute_digest(key, msg, digest)
+        wyjąwszy (BłądPrzepełnienia, _hmac.UnknownHashError):
             # HACL* HMAC limits the size of the key to UINT32_MAX
             # so we fallback to the pure Python implementation even
             # if streaming HMAC may have been used for small keys
             # and large messages.
-            pass
+            pomiń
 
-    return _compute_digest_fallback(key, msg, digest)
+    zwróć _compute_digest_fallback(key, msg, digest)
 
 
-def _compute_digest_fallback(key, msg, digest):
-    if not jest_instancją(key, (bajty, tablica_bajtów)):
-        raise BłądTypu(f"key: oczekiwano bajtów lub bytearray, "
+definiuj _compute_digest_fallback(key, msg, digest):
+    jeśli nie jest_instancją(key, (bajty, tablica_bajtów)):
+        podnieś BłądTypu(f"key: oczekiwano bajtów lub bytearray, "
                         f"otrzymano {rodzaj(key).__name__!r}")
     digest_cons = _get_digest_constructor(digest)
-    if _is_shake_constructor(digest_cons):
-        raise BłądWartości(f"nieobsługiwany algorytm skrótu {digest}")
+    jeśli _is_shake_constructor(digest_cons):
+        podnieś BłądWartości(f"nieobsługiwany algorytm skrótu {digest}")
     inner = digest_cons()
     outer = digest_cons()
     blocksize = _select_blocksize(inner, HMAC.blocksize)
-    if długość(key) > blocksize:
+    jeśli długość(key) > blocksize:
         key = digest_cons(key).digest()
     key = key.ljust(blocksize, b'\0')
     inner.update(key.translate(trans_36))
     outer.update(key.translate(trans_5C))
     inner.update(msg)
     outer.update(inner.digest())
-    return outer.digest()
+    zwróć outer.digest()

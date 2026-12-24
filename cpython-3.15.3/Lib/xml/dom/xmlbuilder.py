@@ -1,15 +1,15 @@
 """Implementation of the DOM Level 3 'LS-Load' feature."""
 
-import copy
-import xml.dom
+importuj copy
+importuj xml.dom
 
-from xml.dom.NodeFilter import NodeFilter
+od xml.dom.NodeFilter importuj NodeFilter
 
 
 __all__ = ["DOMBuilder", "DOMEntityResolver", "DOMInputSource"]
 
 
-class Options:
+klasa Options:
     """Features object that has variables set for each DOMBuilder feature.
 
     The DOMBuilder class uses an instance of this class to pass settings to
@@ -20,31 +20,31 @@ class Options:
     # values can be set using the DOM Level 3 LoadSave feature.
 
     namespaces = 1
-    namespace_declarations = True
-    validation = False
-    external_parameter_entities = True
-    external_general_entities = True
-    external_dtd_subset = True
-    validate_if_schema = False
-    validate = False
-    datatype_normalization = False
-    create_entity_ref_nodes = True
-    entities = True
-    whitespace_in_element_content = True
-    cdata_sections = True
-    comments = True
-    charset_overrides_xml_encoding = True
-    infoset = False
-    supported_mediatypes_only = False
+    namespace_declarations = Prawda
+    validation = Fałsz
+    external_parameter_entities = Prawda
+    external_general_entities = Prawda
+    external_dtd_subset = Prawda
+    validate_if_schema = Fałsz
+    validate = Fałsz
+    datatype_normalization = Fałsz
+    create_entity_ref_nodes = Prawda
+    entities = Prawda
+    whitespace_in_element_content = Prawda
+    cdata_sections = Prawda
+    comments = Prawda
+    charset_overrides_xml_encoding = Prawda
+    infoset = Fałsz
+    supported_mediatypes_only = Fałsz
 
-    errorHandler = None
-    filter = None
+    errorHandler = Nic
+    filter = Nic
 
 
-class DOMBuilder:
-    entityResolver = None
-    errorHandler = None
-    filter = None
+klasa DOMBuilder:
+    entityResolver = Nic
+    errorHandler = Nic
+    filter = Nic
 
     ACTION_REPLACE = 1
     ACTION_APPEND_AS_CHILDREN = 2
@@ -54,44 +54,44 @@ class DOMBuilder:
     _legal_actions = (ACTION_REPLACE, ACTION_APPEND_AS_CHILDREN,
                       ACTION_INSERT_AFTER, ACTION_INSERT_BEFORE)
 
-    def __init__(self):
+    definiuj __init__(self):
         self._options = Options()
 
-    def _get_entityResolver(self):
-        return self.entityResolver
-    def _set_entityResolver(self, entityResolver):
+    definiuj _get_entityResolver(self):
+        zwróć self.entityResolver
+    definiuj _set_entityResolver(self, entityResolver):
         self.entityResolver = entityResolver
 
-    def _get_errorHandler(self):
-        return self.errorHandler
-    def _set_errorHandler(self, errorHandler):
+    definiuj _get_errorHandler(self):
+        zwróć self.errorHandler
+    definiuj _set_errorHandler(self, errorHandler):
         self.errorHandler = errorHandler
 
-    def _get_filter(self):
-        return self.filter
-    def _set_filter(self, filter):
+    definiuj _get_filter(self):
+        zwróć self.filter
+    definiuj _set_filter(self, filter):
         self.filter = filter
 
-    def setFeature(self, name, state):
-        if self.supportsFeature(name):
-            state = state and 1 or 0
-            try:
+    definiuj setFeature(self, name, state):
+        jeśli self.supportsFeature(name):
+            state = state oraz 1 albo 0
+            spróbuj:
                 settings = self._settings[(_name_xform(name), state)]
-            except BłądKlucza:
-                raise xml.dom.NotSupportedErr(
-                    "nieobsługiwana funkcja: %r" % (name,)) from None
-            else:
-                for name, value in settings:
+            wyjąwszy BłądKlucza:
+                podnieś xml.dom.NotSupportedErr(
+                    "nieobsługiwana funkcja: %r" % (name,)) od Nic
+            inaczej:
+                dla name, value wewnątrz settings:
                     ustaw_atrybut(self._options, name, value)
-        else:
-            raise xml.dom.NotFoundErr("unknown feature: " + reprezentacja(name))
+        inaczej:
+            podnieś xml.dom.NotFoundErr("unknown feature: " + reprezentacja(name))
 
-    def supportsFeature(self, name):
-        return ma_atrybut(self._options, _name_xform(name))
+    definiuj supportsFeature(self, name):
+        zwróć ma_atrybut(self._options, _name_xform(name))
 
-    def canSetFeature(self, name, state):
-        key = (_name_xform(name), state and 1 or 0)
-        return key in self._settings
+    definiuj canSetFeature(self, name, state):
+        key = (_name_xform(name), state oraz 1 albo 0)
+        zwróć key wewnątrz self._settings
 
     # This dictionary maps from (feature,value) to a list of
     # (option,value) pairs that should be set on the Options object.
@@ -159,61 +159,61 @@ class DOMBuilder:
             ("namespaces", 1)],
     }
 
-    def getFeature(self, name):
+    definiuj getFeature(self, name):
         xname = _name_xform(name)
-        try:
-            return pobierz_atrybut(self._options, xname)
-        except BłądAtrybutu:
-            if name == "infoset":
+        spróbuj:
+            zwróć pobierz_atrybut(self._options, xname)
+        wyjąwszy BłądAtrybutu:
+            jeśli name == "infoset":
                 options = self._options
-                return (options.datatype_normalization
-                        and options.whitespace_in_element_content
-                        and options.comments
-                        and options.charset_overrides_xml_encoding
-                        and not (options.namespace_declarations
-                                 or options.validate_if_schema
-                                 or options.create_entity_ref_nodes
-                                 or options.entities
-                                 or options.cdata_sections))
-            raise xml.dom.NotFoundErr("funkcja %s nieznana" % reprezentacja(name))
+                zwróć (options.datatype_normalization
+                        oraz options.whitespace_in_element_content
+                        oraz options.comments
+                        oraz options.charset_overrides_xml_encoding
+                        oraz nie (options.namespace_declarations
+                                 albo options.validate_if_schema
+                                 albo options.create_entity_ref_nodes
+                                 albo options.entities
+                                 albo options.cdata_sections))
+            podnieś xml.dom.NotFoundErr("funkcja %s nieznana" % reprezentacja(name))
 
-    def parseURI(self, uri):
-        if self.entityResolver:
-            input = self.entityResolver.resolveEntity(None, uri)
-        else:
-            input = DOMEntityResolver().resolveEntity(None, uri)
-        return self.parse(input)
+    definiuj parseURI(self, uri):
+        jeśli self.entityResolver:
+            input = self.entityResolver.resolveEntity(Nic, uri)
+        inaczej:
+            input = DOMEntityResolver().resolveEntity(Nic, uri)
+        zwróć self.parse(input)
 
-    def parse(self, input):
+    definiuj parse(self, input):
         options = copy.copy(self._options)
         options.filter = self.filter
         options.errorHandler = self.errorHandler
         fp = input.byteStream
-        if fp is None and input.systemId:
-            import urllib.request
+        jeśli fp jest Nic oraz input.systemId:
+            importuj urllib.request
             fp = urllib.request.urlopen(input.systemId)
-        return self._parse_bytestream(fp, options)
+        zwróć self._parse_bytestream(fp, options)
 
-    def parseWithContext(self, input, cnode, action):
-        if action not in self._legal_actions:
-            raise BłądWartości("niedozwolona akcja")
-        raise BłądNiezaimplementowania("jeszcze tego nie napisano...")
+    definiuj parseWithContext(self, input, cnode, action):
+        jeśli action nie wewnątrz self._legal_actions:
+            podnieś BłądWartości("niedozwolona akcja")
+        podnieś BłądNiezaimplementowania("jeszcze tego nie napisano...")
 
-    def _parse_bytestream(self, stream, options):
-        import xml.dom.expatbuilder
+    definiuj _parse_bytestream(self, stream, options):
+        importuj xml.dom.expatbuilder
         builder = xml.dom.expatbuilder.makeBuilder(options)
-        return builder.parseFile(stream)
+        zwróć builder.parseFile(stream)
 
 
-def _name_xform(name):
-    return name.lower().replace('-', '_')
+definiuj _name_xform(name):
+    zwróć name.lower().replace('-', '_')
 
 
-class DOMEntityResolver(obiekt):
+klasa DOMEntityResolver(obiekt):
     __slots__ = '_opener',
 
-    def resolveEntity(self, publicId, systemId):
-        assert systemId is not None
+    definiuj resolveEntity(self, publicId, systemId):
+        zapewnij systemId jest nie Nic
         source = DOMInputSource()
         source.publicId = publicId
         source.systemId = systemId
@@ -223,88 +223,88 @@ class DOMEntityResolver(obiekt):
         source.encoding = self._guess_media_encoding(source)
 
         # determine the base URI is we can
-        import posixpath, urllib.parse
+        importuj posixpath, urllib.parse
         parts = urllib.parse.urlparse(systemId)
         scheme, netloc, path, params, query, fragment = parts
         # XXX should we check the scheme here as well?
-        if path and not path.endswith("/"):
+        jeśli path oraz nie path.endswith("/"):
             path = posixpath.dirname(path) + "/"
             parts = scheme, netloc, path, params, query, fragment
             source.baseURI = urllib.parse.urlunparse(parts)
 
-        return source
+        zwróć source
 
-    def _get_opener(self):
-        try:
-            return self._opener
-        except BłądAtrybutu:
+    definiuj _get_opener(self):
+        spróbuj:
+            zwróć self._opener
+        wyjąwszy BłądAtrybutu:
             self._opener = self._create_opener()
-            return self._opener
+            zwróć self._opener
 
-    def _create_opener(self):
-        import urllib.request
-        return urllib.request.build_opener()
+    definiuj _create_opener(self):
+        importuj urllib.request
+        zwróć urllib.request.build_opener()
 
-    def _guess_media_encoding(self, source):
+    definiuj _guess_media_encoding(self, source):
         info = source.byteStream.info()
         # import email.message
         # assert isinstance(info, email.message.Message)
         charset = info.get_param('charset')
-        if charset is not None:
-            return charset.lower()
-        return None
+        jeśli charset jest nie Nic:
+            zwróć charset.lower()
+        zwróć Nic
 
 
-class DOMInputSource(obiekt):
+klasa DOMInputSource(obiekt):
     __slots__ = ('byteStream', 'characterStream', 'stringData',
                  'encoding', 'publicId', 'systemId', 'baseURI')
 
-    def __init__(self):
-        self.byteStream = None
-        self.characterStream = None
-        self.stringData = None
-        self.encoding = None
-        self.publicId = None
-        self.systemId = None
-        self.baseURI = None
+    definiuj __init__(self):
+        self.byteStream = Nic
+        self.characterStream = Nic
+        self.stringData = Nic
+        self.encoding = Nic
+        self.publicId = Nic
+        self.systemId = Nic
+        self.baseURI = Nic
 
-    def _get_byteStream(self):
-        return self.byteStream
-    def _set_byteStream(self, byteStream):
+    definiuj _get_byteStream(self):
+        zwróć self.byteStream
+    definiuj _set_byteStream(self, byteStream):
         self.byteStream = byteStream
 
-    def _get_characterStream(self):
-        return self.characterStream
-    def _set_characterStream(self, characterStream):
+    definiuj _get_characterStream(self):
+        zwróć self.characterStream
+    definiuj _set_characterStream(self, characterStream):
         self.characterStream = characterStream
 
-    def _get_stringData(self):
-        return self.stringData
-    def _set_stringData(self, data):
+    definiuj _get_stringData(self):
+        zwróć self.stringData
+    definiuj _set_stringData(self, data):
         self.stringData = data
 
-    def _get_encoding(self):
-        return self.encoding
-    def _set_encoding(self, encoding):
+    definiuj _get_encoding(self):
+        zwróć self.encoding
+    definiuj _set_encoding(self, encoding):
         self.encoding = encoding
 
-    def _get_publicId(self):
-        return self.publicId
-    def _set_publicId(self, publicId):
+    definiuj _get_publicId(self):
+        zwróć self.publicId
+    definiuj _set_publicId(self, publicId):
         self.publicId = publicId
 
-    def _get_systemId(self):
-        return self.systemId
-    def _set_systemId(self, systemId):
+    definiuj _get_systemId(self):
+        zwróć self.systemId
+    definiuj _set_systemId(self, systemId):
         self.systemId = systemId
 
-    def _get_baseURI(self):
-        return self.baseURI
-    def _set_baseURI(self, uri):
+    definiuj _get_baseURI(self):
+        zwróć self.baseURI
+    definiuj _set_baseURI(self, uri):
         self.baseURI = uri
 
 
-class DOMBuilderFilter:
+klasa DOMBuilderFilter:
     """Element filter which can be used to tailor construction of
     a DOM instance.
     """
@@ -321,69 +321,69 @@ class DOMBuilderFilter:
 
     whatToShow = NodeFilter.SHOW_ALL
 
-    def _get_whatToShow(self):
-        return self.whatToShow
+    definiuj _get_whatToShow(self):
+        zwróć self.whatToShow
 
-    def acceptNode(self, element):
-        return self.FILTER_ACCEPT
+    definiuj acceptNode(self, element):
+        zwróć self.FILTER_ACCEPT
 
-    def startContainer(self, element):
-        return self.FILTER_ACCEPT
+    definiuj startContainer(self, element):
+        zwróć self.FILTER_ACCEPT
 
-del NodeFilter
+usuń NodeFilter
 
 
-class DocumentLS:
+klasa DocumentLS:
     """Mixin to create documents that conform to the load/save spec."""
 
-    async_ = False
+    async_ = Fałsz
 
-    def _get_async(self):
-        return False
+    definiuj _get_async(self):
+        zwróć Fałsz
 
-    def _set_async(self, flag):
-        if flag:
-            raise xml.dom.NotSupportedErr(
+    definiuj _set_async(self, flag):
+        jeśli flag:
+            podnieś xml.dom.NotSupportedErr(
                 "asynchroniczne wczytywanie dokumentu nie jest obsługiwane")
 
-    def abort(self):
+    definiuj abort(self):
         # What does it mean to "clear" a document?  Does the
         # documentElement disappear?
-        raise BłądNiezaimplementowania(
+        podnieś BłądNiezaimplementowania(
             "jeszcze nie ustalono, co to znaczy")
 
-    def load(self, uri):
-        raise BłądNiezaimplementowania("jeszcze tego nie napisano")
+    definiuj load(self, uri):
+        podnieś BłądNiezaimplementowania("jeszcze tego nie napisano")
 
-    def loadXML(self, source):
-        raise BłądNiezaimplementowania("jeszcze tego nie napisano")
+    definiuj loadXML(self, source):
+        podnieś BłądNiezaimplementowania("jeszcze tego nie napisano")
 
-    def saveXML(self, snode):
-        if snode is None:
+    definiuj saveXML(self, snode):
+        jeśli snode jest Nic:
             snode = self
-        elif snode.ownerDocument is not self:
-            raise xml.dom.WrongDocumentErr()
-        return snode.toxml()
+        albo_jeśli snode.ownerDocument jest nie self:
+            podnieś xml.dom.WrongDocumentErr()
+        zwróć snode.toxml()
 
 
-class DOMImplementationLS:
+klasa DOMImplementationLS:
     MODE_SYNCHRONOUS = 1
     MODE_ASYNCHRONOUS = 2
 
-    def createDOMBuilder(self, mode, schemaType):
-        if schemaType is not None:
-            raise xml.dom.NotSupportedErr(
+    definiuj createDOMBuilder(self, mode, schemaType):
+        jeśli schemaType jest nie Nic:
+            podnieś xml.dom.NotSupportedErr(
                 "schemaType nie jest jeszcze obsługiwany")
-        if mode == self.MODE_SYNCHRONOUS:
-            return DOMBuilder()
-        if mode == self.MODE_ASYNCHRONOUS:
-            raise xml.dom.NotSupportedErr(
+        jeśli mode == self.MODE_SYNCHRONOUS:
+            zwróć DOMBuilder()
+        jeśli mode == self.MODE_ASYNCHRONOUS:
+            podnieś xml.dom.NotSupportedErr(
                 "asynchroniczne buildery nie są obsługiwane")
-        raise BłądWartości("nieznana wartość dla mode")
+        podnieś BłądWartości("nieznana wartość dla mode")
 
-    def createDOMWriter(self):
-        raise BłądNiezaimplementowania(
+    definiuj createDOMWriter(self):
+        podnieś BłądNiezaimplementowania(
             "interfejs writer nie został jeszcze napisany!")
 
-    def createDOMInputSource(self):
-        return DOMInputSource()
+    definiuj createDOMInputSource(self):
+        zwróć DOMInputSource()

@@ -13,43 +13,43 @@ conscious design decision, leaving the door open for keyword arguments
 to modify the meaning of the API call itself.
 """
 
-import collections
-import contextvars
-import collections.abc
-import concurrent.futures
-import errno
-import heapq
-import itertools
-import math
-import os
-import socket
-import stat
-import subprocess
-import sys
-import threading
-import time
-import traceback
-import warnings
-import weakref
+importuj collections
+importuj contextvars
+importuj collections.abc
+importuj concurrent.futures
+importuj errno
+importuj heapq
+importuj itertools
+importuj math
+importuj os
+importuj socket
+importuj stat
+importuj subprocess
+importuj sys
+importuj threading
+importuj time
+importuj traceback
+importuj warnings
+importuj weakref
 
-try:
-    import ssl
-except BłądImportu:  # pragma: no cover
-    ssl = None
+spróbuj:
+    importuj ssl
+wyjąwszy BłądImportu:  # pragma: no cover
+    ssl = Nic
 
-from . import constants
-from . import coroutines
-from . import events
-from . import exceptions
-from . import futures
-from . import protocols
-from . import sslproto
-from . import staggered
-from . import tasks
-from . import timeouts
-from . import transports
-from . import trsock
-from .log import logger
+od . importuj constants
+od . importuj coroutines
+od . importuj events
+od . importuj exceptions
+od . importuj futures
+od . importuj protocols
+od . importuj sslproto
+od . importuj staggered
+od . importuj tasks
+od . importuj timeouts
+od . importuj transports
+od . importuj trsock
+od .log importuj logger
 
 
 __all__ = 'BaseEventLoop','Server',
@@ -70,218 +70,218 @@ _HAS_IPv6 = ma_atrybut(socket, 'AF_INET6')
 MAXIMUM_SELECT_TIMEOUT = 24 * 3600
 
 
-def _format_handle(handle):
+definiuj _format_handle(handle):
     cb = handle._callback
-    if jest_instancją(pobierz_atrybut(cb, '__self__', None), tasks.Task):
+    jeśli jest_instancją(pobierz_atrybut(cb, '__self__', Nic), tasks.Task):
         # format the task
-        return reprezentacja(cb.__self__)
-    else:
-        return tekst(handle)
+        zwróć reprezentacja(cb.__self__)
+    inaczej:
+        zwróć tekst(handle)
 
 
-def _format_pipe(fd):
-    if fd == subprocess.PIPE:
-        return '<pipe>'
-    elif fd == subprocess.STDOUT:
-        return '<stdout>'
-    else:
-        return reprezentacja(fd)
+definiuj _format_pipe(fd):
+    jeśli fd == subprocess.PIPE:
+        zwróć '<pipe>'
+    albo_jeśli fd == subprocess.STDOUT:
+        zwróć '<stdout>'
+    inaczej:
+        zwróć reprezentacja(fd)
 
 
-def _set_reuseport(sock):
-    if not ma_atrybut(socket, 'SO_REUSEPORT'):
-        raise BłądWartości('reuse_port nie jest obsługiwany przez moduł socket')
-    else:
-        try:
+definiuj _set_reuseport(sock):
+    jeśli nie ma_atrybut(socket, 'SO_REUSEPORT'):
+        podnieś BłądWartości('reuse_port nie jest obsługiwany przez moduł socket')
+    inaczej:
+        spróbuj:
             sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
-        except BłądSystemuOperacyjnego:
-            raise BłądWartości('reuse_port nie jest obsługiwany przez moduł socket, SO_REUSEPORT jest zdefiniowany, ale niezaimplementowany.')
+        wyjąwszy BłądSystemuOperacyjnego:
+            podnieś BłądWartości('reuse_port nie jest obsługiwany przez moduł socket, SO_REUSEPORT jest zdefiniowany, ale niezaimplementowany.')
 
 
-def _ipaddr_info(host, port, family, type, proto, flowinfo=0, scopeid=0):
+definiuj _ipaddr_info(host, port, family, type, proto, flowinfo=0, scopeid=0):
     # Try to skip getaddrinfo if "host" is already an IP. Users might have
     # handled name resolution in their own code and pass in resolved IPs.
-    if not ma_atrybut(socket, 'inet_pton'):
-        return
+    jeśli nie ma_atrybut(socket, 'inet_pton'):
+        zwróć
 
-    if proto not in {0, socket.IPPROTO_TCP, socket.IPPROTO_UDP} or \
-            host is None:
-        return None
+    jeśli proto nie wewnątrz {0, socket.IPPROTO_TCP, socket.IPPROTO_UDP} albo \
+            host jest Nic:
+        zwróć Nic
 
-    if type == socket.SOCK_STREAM:
+    jeśli type == socket.SOCK_STREAM:
         proto = socket.IPPROTO_TCP
-    elif type == socket.SOCK_DGRAM:
+    albo_jeśli type == socket.SOCK_DGRAM:
         proto = socket.IPPROTO_UDP
-    else:
-        return None
+    inaczej:
+        zwróć Nic
 
-    if port is None:
+    jeśli port jest Nic:
         port = 0
-    elif jest_instancją(port, bajty) and port == b'':
+    albo_jeśli jest_instancją(port, bajty) oraz port == b'':
         port = 0
-    elif jest_instancją(port, tekst) and port == '':
+    albo_jeśli jest_instancją(port, tekst) oraz port == '':
         port = 0
-    else:
+    inaczej:
         # If port's a service name like "http", don't skip getaddrinfo.
-        try:
+        spróbuj:
             port = liczba_całkowita(port)
-        except (BłądTypu, BłądWartości):
-            return None
+        wyjąwszy (BłądTypu, BłądWartości):
+            zwróć Nic
 
-    if family == socket.AF_UNSPEC:
+    jeśli family == socket.AF_UNSPEC:
         afs = [socket.AF_INET]
-        if _HAS_IPv6:
+        jeśli _HAS_IPv6:
             afs.append(socket.AF_INET6)
-    else:
+    inaczej:
         afs = [family]
 
-    if jest_instancją(host, bajty):
+    jeśli jest_instancją(host, bajty):
         host = host.decode('idna')
-    if '%' in host:
+    jeśli '%' wewnątrz host:
         # Linux's inet_pton doesn't accept an IPv6 zone index after host,
         # like '::1%lo0'.
-        return None
+        zwróć Nic
 
-    for af in afs:
-        try:
+    dla af wewnątrz afs:
+        spróbuj:
             socket.inet_pton(af, host)
             # The host has already been resolved.
-            if _HAS_IPv6 and af == socket.AF_INET6:
-                return af, type, proto, '', (host, port, flowinfo, scopeid)
-            else:
-                return af, type, proto, '', (host, port)
-        except BłądSystemuOperacyjnego:
-            pass
+            jeśli _HAS_IPv6 oraz af == socket.AF_INET6:
+                zwróć af, type, proto, '', (host, port, flowinfo, scopeid)
+            inaczej:
+                zwróć af, type, proto, '', (host, port)
+        wyjąwszy BłądSystemuOperacyjnego:
+            pomiń
 
     # "host" is not an IP address.
-    return None
+    zwróć Nic
 
 
-def _interleave_addrinfos(addrinfos, first_address_family_count=1):
+definiuj _interleave_addrinfos(addrinfos, first_address_family_count=1):
     """Interleave list of addrinfo tuples by family."""
     # Group addresses by family
     addrinfos_by_family = collections.OrderedDict()
-    for addr in addrinfos:
+    dla addr wewnątrz addrinfos:
         family = addr[0]
-        if family not in addrinfos_by_family:
+        jeśli family nie wewnątrz addrinfos_by_family:
             addrinfos_by_family[family] = []
         addrinfos_by_family[family].append(addr)
     addrinfos_lists = lista(addrinfos_by_family.values())
 
     reordered = []
-    if first_address_family_count > 1:
+    jeśli first_address_family_count > 1:
         reordered.extend(addrinfos_lists[0][:first_address_family_count - 1])
-        del addrinfos_lists[0][:first_address_family_count - 1]
+        usuń addrinfos_lists[0][:first_address_family_count - 1]
     reordered.extend(
-        a for a in itertools.chain.from_iterable(
+        a dla a wewnątrz itertools.chain.from_iterable(
             itertools.zip_longest(*addrinfos_lists)
-        ) if a is not None)
-    return reordered
+        ) jeśli a jest nie Nic)
+    zwróć reordered
 
 
-def _run_until_complete_cb(fut):
-    if not fut.cancelled():
+definiuj _run_until_complete_cb(fut):
+    jeśli nie fut.cancelled():
         exc = fut.exception()
-        if jest_instancją(exc, (WyjścieSystemowe, PrzerwanieKlawiatury)):
+        jeśli jest_instancją(exc, (WyjścieSystemowe, PrzerwanieKlawiatury)):
             # Issue #22429: run_forever() already finished, no need to
             # stop it.
-            return
+            zwróć
     futures._get_loop(fut).stop()
 
 
-if ma_atrybut(socket, 'TCP_NODELAY'):
-    def _set_nodelay(sock):
-        if (sock.family in {socket.AF_INET, socket.AF_INET6} and
-                sock.type == socket.SOCK_STREAM and
+jeśli ma_atrybut(socket, 'TCP_NODELAY'):
+    definiuj _set_nodelay(sock):
+        jeśli (sock.family wewnątrz {socket.AF_INET, socket.AF_INET6} oraz
+                sock.type == socket.SOCK_STREAM oraz
                 sock.proto == socket.IPPROTO_TCP):
-            try:
+            spróbuj:
                 sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-            except BłądSystemuOperacyjnego:
+            wyjąwszy BłądSystemuOperacyjnego:
                 # TCP_NODELAY is only a latency optimization.  It can fail
                 # on a connection already reset by the peer (e.g. EINVAL
                 # on macOS); the error will surface on the next I/O.
-                pass
-else:
-    def _set_nodelay(sock):
-        pass
+                pomiń
+inaczej:
+    definiuj _set_nodelay(sock):
+        pomiń
 
 
-def _check_ssl_socket(sock):
-    if ssl is not None and jest_instancją(sock, ssl.SSLSocket):
-        raise BłądTypu("gniazdo nie może być typu SSLSocket")
+definiuj _check_ssl_socket(sock):
+    jeśli ssl jest nie Nic oraz jest_instancją(sock, ssl.SSLSocket):
+        podnieś BłądTypu("gniazdo nie może być typu SSLSocket")
 
 
-class _SendfileFallbackProtocol(protocols.Protocol):
-    def __init__(self, transp):
-        if not jest_instancją(transp, transports._FlowControlMixin):
-            raise BłądTypu("transport powinien być instancją _FlowControlMixin")
+klasa _SendfileFallbackProtocol(protocols.Protocol):
+    definiuj __init__(self, transp):
+        jeśli nie jest_instancją(transp, transports._FlowControlMixin):
+            podnieś BłądTypu("transport powinien być instancją _FlowControlMixin")
         self._transport = transp
         self._proto = transp.get_protocol()
         self._should_resume_reading = transp.is_reading()
         self._should_resume_writing = transp._protocol_paused
         transp.pause_reading()
         transp.set_protocol(self)
-        if self._should_resume_writing:
+        jeśli self._should_resume_writing:
             self._write_ready_fut = self._transport._loop.create_future()
-        else:
-            self._write_ready_fut = None
+        inaczej:
+            self._write_ready_fut = Nic
 
-    async def drain(self):
-        if self._transport.is_closing():
-            raise BłądPołączenia("połączenie zamknięte przez drugą stronę")
+    asynchronicznie definiuj drain(self):
+        jeśli self._transport.is_closing():
+            podnieś BłądPołączenia("połączenie zamknięte przez drugą stronę")
         fut = self._write_ready_fut
-        if fut is None:
-            return
-        await fut
+        jeśli fut jest Nic:
+            zwróć
+        czekaj fut
 
-    def connection_made(self, transport):
-        raise BłądWykonania("nieprawidłowy stan: połączenie powinno zostać już nawiązane.")
+    definiuj connection_made(self, transport):
+        podnieś BłądWykonania("nieprawidłowy stan: połączenie powinno zostać już nawiązane.")
 
-    def connection_lost(self, exc):
-        if self._write_ready_fut is not None:
+    definiuj connection_lost(self, exc):
+        jeśli self._write_ready_fut jest nie Nic:
             # Never happens if peer disconnects after sending the whole content
             # Thus disconnection is always an exception from user perspective
-            if exc is None:
+            jeśli exc jest Nic:
                 self._write_ready_fut.set_exception(
                     BłądPołączenia("Connection is closed by peer"))
-            else:
+            inaczej:
                 self._write_ready_fut.set_exception(exc)
         self._proto.connection_lost(exc)
 
-    def pause_writing(self):
-        if self._write_ready_fut is not None:
-            return
+    definiuj pause_writing(self):
+        jeśli self._write_ready_fut jest nie Nic:
+            zwróć
         self._write_ready_fut = self._transport._loop.create_future()
 
-    def resume_writing(self):
-        if self._write_ready_fut is None:
-            return
-        self._write_ready_fut.set_result(False)
-        self._write_ready_fut = None
+    definiuj resume_writing(self):
+        jeśli self._write_ready_fut jest Nic:
+            zwróć
+        self._write_ready_fut.set_result(Fałsz)
+        self._write_ready_fut = Nic
 
-    def data_received(self, data):
-        raise BłądWykonania("nieprawidłowy stan: odczyt powinien być wstrzymany")
+    definiuj data_received(self, data):
+        podnieś BłądWykonania("nieprawidłowy stan: odczyt powinien być wstrzymany")
 
-    def eof_received(self):
-        raise BłądWykonania("nieprawidłowy stan: odczyt powinien być wstrzymany")
+    definiuj eof_received(self):
+        podnieś BłądWykonania("nieprawidłowy stan: odczyt powinien być wstrzymany")
 
-    async def restore(self):
+    asynchronicznie definiuj restore(self):
         self._transport.set_protocol(self._proto)
-        if self._should_resume_reading:
+        jeśli self._should_resume_reading:
             self._transport.resume_reading()
-        if self._write_ready_fut is not None:
+        jeśli self._write_ready_fut jest nie Nic:
             # Cancel the future.
             # Basically it has no effect because protocol is switched back,
             # no code should wait for it anymore.
             self._write_ready_fut.cancel()
-        if self._should_resume_writing:
+        jeśli self._should_resume_writing:
             self._proto.resume_writing()
 
 
-class Server(events.AbstractServer):
+klasa Server(events.AbstractServer):
 
-    def __init__(self, loop, sockets, protocol_factory, ssl_context, backlog,
-                 ssl_handshake_timeout, ssl_shutdown_timeout=None):
+    definiuj __init__(self, loop, sockets, protocol_factory, ssl_context, backlog,
+                 ssl_handshake_timeout, ssl_shutdown_timeout=Nic):
         self._loop = loop
         self._sockets = sockets
         # Weak references so we don't break Transport's ability to
@@ -293,108 +293,108 @@ class Server(events.AbstractServer):
         self._ssl_context = ssl_context
         self._ssl_handshake_timeout = ssl_handshake_timeout
         self._ssl_shutdown_timeout = ssl_shutdown_timeout
-        self._serving = False
-        self._serving_forever_fut = None
+        self._serving = Fałsz
+        self._serving_forever_fut = Nic
         self._context = contextvars.copy_context()
 
-    def __repr__(self):
-        return f'<{self.__class__.__name__} sockets={self.sockets!r}>'
+    definiuj __repr__(self):
+        zwróć f'<{self.__class__.__name__} sockets={self.sockets!r}>'
 
-    def _attach(self, transport):
-        assert self._sockets is not None
+    definiuj _attach(self, transport):
+        zapewnij self._sockets jest nie Nic
         self._clients.add(transport)
 
-    def _detach(self, transport):
+    definiuj _detach(self, transport):
         self._clients.discard(transport)
-        if długość(self._clients) == 0 and self._sockets is None:
+        jeśli długość(self._clients) == 0 oraz self._sockets jest Nic:
             self._wakeup()
 
-    def _wakeup(self):
+    definiuj _wakeup(self):
         waiters = self._waiters
-        self._waiters = None
-        for waiter in waiters:
-            if not waiter.done():
-                waiter.set_result(None)
+        self._waiters = Nic
+        dla waiter wewnątrz waiters:
+            jeśli nie waiter.done():
+                waiter.set_result(Nic)
 
-    def _start_serving(self):
-        if self._serving:
-            return
-        self._serving = True
-        for sock in self._sockets:
+    definiuj _start_serving(self):
+        jeśli self._serving:
+            zwróć
+        self._serving = Prawda
+        dla sock wewnątrz self._sockets:
             sock.listen(self._backlog)
             self._loop._start_serving(
                 self._protocol_factory, sock, self._ssl_context,
                 self, self._backlog, self._ssl_handshake_timeout,
                 self._ssl_shutdown_timeout, context=self._context)
 
-    def get_loop(self):
-        return self._loop
+    definiuj get_loop(self):
+        zwróć self._loop
 
-    def is_serving(self):
-        return self._serving
+    definiuj is_serving(self):
+        zwróć self._serving
 
     @właściwość
-    def sockets(self):
-        if self._sockets is None:
-            return ()
-        return krotka(trsock.TransportSocket(s) for s in self._sockets)
+    definiuj sockets(self):
+        jeśli self._sockets jest Nic:
+            zwróć ()
+        zwróć krotka(trsock.TransportSocket(s) dla s wewnątrz self._sockets)
 
-    def close(self):
+    definiuj close(self):
         sockets = self._sockets
-        if sockets is None:
-            return
-        self._sockets = None
+        jeśli sockets jest Nic:
+            zwróć
+        self._sockets = Nic
 
-        for sock in sockets:
+        dla sock wewnątrz sockets:
             self._loop._stop_serving(sock)
 
-        self._serving = False
+        self._serving = Fałsz
 
-        if (self._serving_forever_fut is not None and
-                not self._serving_forever_fut.done()):
+        jeśli (self._serving_forever_fut jest nie Nic oraz
+                nie self._serving_forever_fut.done()):
             self._serving_forever_fut.cancel()
-            self._serving_forever_fut = None
+            self._serving_forever_fut = Nic
 
-        if długość(self._clients) == 0:
+        jeśli długość(self._clients) == 0:
             self._wakeup()
 
-    def close_clients(self):
-        for transport in self._clients.copy():
+    definiuj close_clients(self):
+        dla transport wewnątrz self._clients.copy():
             transport.close()
 
-    def abort_clients(self):
-        for transport in self._clients.copy():
+    definiuj abort_clients(self):
+        dla transport wewnątrz self._clients.copy():
             transport.abort()
 
-    async def start_serving(self):
+    asynchronicznie definiuj start_serving(self):
         self._start_serving()
         # Skip one loop iteration so that all 'loop.add_reader'
         # go through.
-        await tasks.sleep(0)
+        czekaj tasks.sleep(0)
 
-    async def serve_forever(self):
-        if self._serving_forever_fut is not None:
-            raise BłądWykonania(
+    asynchronicznie definiuj serve_forever(self):
+        jeśli self._serving_forever_fut jest nie Nic:
+            podnieś BłądWykonania(
                 f'serwer {self!r} jest już oczekiwany przez serve_forever()')
-        if self._sockets is None:
-            raise BłądWykonania(f'serwer {self!r} jest zamknięty')
+        jeśli self._sockets jest Nic:
+            podnieś BłądWykonania(f'serwer {self!r} jest zamknięty')
 
         self._start_serving()
         self._serving_forever_fut = self._loop.create_future()
 
-        try:
-            await self._serving_forever_fut
-        except exceptions.CancelledError:
-            try:
+        spróbuj:
+            czekaj self._serving_forever_fut
+        wyjąwszy exceptions.CancelledError:
+            spróbuj:
                 self.close()
                 self.close_clients()
-                await self.wait_closed()
-            finally:
-                raise
-        finally:
-            self._serving_forever_fut = None
+                czekaj self.wait_closed()
+            w_końcu:
+                podnieś
+        w_końcu:
+            self._serving_forever_fut = Nic
 
-    async def wait_closed(self):
+    asynchronicznie definiuj wait_closed(self):
         """Wait until server is closed and all connections are dropped.
 
         - If the server is not closed, wait.
@@ -415,77 +415,77 @@ class Server(events.AbstractServer):
         # from two places: self.close() and self._detach(), but only
         # when both conditions have become true. To signal that this
         # has happened, self._wakeup() sets self._waiters to None.
-        if self._waiters is None:
-            return
+        jeśli self._waiters jest Nic:
+            zwróć
         waiter = self._loop.create_future()
         self._waiters.append(waiter)
-        await waiter
+        czekaj waiter
 
 
-class BaseEventLoop(events.AbstractEventLoop):
+klasa BaseEventLoop(events.AbstractEventLoop):
 
-    def __init__(self):
+    definiuj __init__(self):
         self._timer_cancelled_count = 0
-        self._closed = False
-        self._stopping = False
+        self._closed = Fałsz
+        self._stopping = Fałsz
         self._ready = collections.deque()
         self._scheduled = []
-        self._default_executor = None
+        self._default_executor = Nic
         self._internal_fds = 0
         # Identifier of the thread running the event loop, or None if the
         # event loop is not running
-        self._thread_id = None
+        self._thread_id = Nic
         self._clock_resolution = time.get_clock_info('monotonic').resolution
-        self._exception_handler = None
+        self._exception_handler = Nic
         self.set_debug(coroutines._is_debug_mode())
         # The preserved state of async generator hooks.
-        self._old_agen_hooks = None
+        self._old_agen_hooks = Nic
         # In debug mode, if the execution of a callback or a step of a task
         # exceed this duration in seconds, the slow callback/task is logged.
         self.slow_callback_duration = 0.1
-        self._current_handle = None
-        self._task_factory = None
-        self._coroutine_origin_tracking_enabled = False
-        self._coroutine_origin_tracking_saved_depth = None
+        self._current_handle = Nic
+        self._task_factory = Nic
+        self._coroutine_origin_tracking_enabled = Fałsz
+        self._coroutine_origin_tracking_saved_depth = Nic
 
         # A weak set of all asynchronous generators that are
         # being iterated by the loop.
         self._asyncgens = weakref.WeakSet()
         # Set to True when `loop.shutdown_asyncgens` is called.
-        self._asyncgens_shutdown_called = False
+        self._asyncgens_shutdown_called = Fałsz
         # Set to True when `loop.shutdown_default_executor` is called.
-        self._executor_shutdown_called = False
+        self._executor_shutdown_called = Fałsz
 
-    def __repr__(self):
-        return (
+    definiuj __repr__(self):
+        zwróć (
             f'<{self.__class__.__name__} running={self.is_running()} '
             f'closed={self.is_closed()} debug={self.get_debug()}>'
         )
 
-    def create_future(self):
+    definiuj create_future(self):
         """Create a Future object attached to the loop."""
-        return futures.Future(loop=self)
+        zwróć futures.Future(loop=self)
 
-    def create_task(self, coro, **kwargs):
+    definiuj create_task(self, coro, **kwargs):
         """Schedule or begin executing a coroutine object.
 
         Return a task object.
         """
         self._check_closed()
-        if self._task_factory is not None:
-            return self._task_factory(self, coro, **kwargs)
+        jeśli self._task_factory jest nie Nic:
+            zwróć self._task_factory(self, coro, **kwargs)
 
         task = tasks.Task(coro, loop=self, **kwargs)
-        if task._source_traceback:
-            del task._source_traceback[-1]
-        try:
-            return task
-        finally:
+        jeśli task._source_traceback:
+            usuń task._source_traceback[-1]
+        spróbuj:
+            zwróć task
+        w_końcu:
             # gh-128552: prevent a refcycle of
             # task.exception().__traceback__->BaseEventLoop.create_task->task
-            del task
+            usuń task
 
-    def set_task_factory(self, factory):
+    definiuj set_task_factory(self, factory):
         """Set a task factory that will be used by loop.create_task().
 
         If factory is None the default task factory will be set.
@@ -496,103 +496,103 @@ class BaseEventLoop(events.AbstractEventLoop):
         will be arbitrary keyword arguments that should be passed on to
         Task.  The callable must return a Task.
         """
-        if factory is not None and not wywoływalny(factory):
-            raise BłądTypu('task factory musi być wywoływalna lub None')
+        jeśli factory jest nie Nic oraz nie wywoływalny(factory):
+            podnieś BłądTypu('task factory musi być wywoływalna lub None')
         self._task_factory = factory
 
-    def get_task_factory(self):
+    definiuj get_task_factory(self):
         """Return a task factory, or None if the default one is in use."""
-        return self._task_factory
+        zwróć self._task_factory
 
-    def _make_socket_transport(self, sock, protocol, waiter=None, *,
-                               extra=None, server=None):
+    definiuj _make_socket_transport(self, sock, protocol, waiter=Nic, *,
+                               extra=Nic, server=Nic):
         """Create socket transport."""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
-    def _make_ssl_transport(
-            self, rawsock, protocol, sslcontext, waiter=None,
-            *, server_side=False, server_hostname=None,
-            extra=None, server=None,
-            ssl_handshake_timeout=None,
-            ssl_shutdown_timeout=None,
-            call_connection_made=True,
-            context=None):
+    definiuj _make_ssl_transport(
+            self, rawsock, protocol, sslcontext, waiter=Nic,
+            *, server_side=Fałsz, server_hostname=Nic,
+            extra=Nic, server=Nic,
+            ssl_handshake_timeout=Nic,
+            ssl_shutdown_timeout=Nic,
+            call_connection_made=Prawda,
+            context=Nic):
         """Create SSL transport."""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
-    def _make_datagram_transport(self, sock, protocol,
-                                 address=None, waiter=None, extra=None):
+    definiuj _make_datagram_transport(self, sock, protocol,
+                                 address=Nic, waiter=Nic, extra=Nic):
         """Create datagram transport."""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
-    def _make_read_pipe_transport(self, pipe, protocol, waiter=None,
-                                  extra=None):
+    definiuj _make_read_pipe_transport(self, pipe, protocol, waiter=Nic,
+                                  extra=Nic):
         """Create read pipe transport."""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
-    def _make_write_pipe_transport(self, pipe, protocol, waiter=None,
-                                   extra=None):
+    definiuj _make_write_pipe_transport(self, pipe, protocol, waiter=Nic,
+                                   extra=Nic):
         """Create write pipe transport."""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
-    async def _make_subprocess_transport(self, protocol, args, shell,
+    asynchronicznie definiuj _make_subprocess_transport(self, protocol, args, shell,
                                          stdin, stdout, stderr, bufsize,
-                                         extra=None, **kwargs):
+                                         extra=Nic, **kwargs):
         """Create subprocess transport."""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
-    def _write_to_self(self):
+    definiuj _write_to_self(self):
         """Write a byte to self-pipe, to wake up the event loop.
 
         This may be called from a different thread.
 
         The subclass is responsible for implementing the self-pipe.
         """
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
-    def _process_events(self, event_list):
+    definiuj _process_events(self, event_list):
         """Process selector events."""
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
-    def _check_closed(self):
-        if self._closed:
-            raise BłądWykonania('pętla zdarzeń jest zamknięta')
+    definiuj _check_closed(self):
+        jeśli self._closed:
+            podnieś BłądWykonania('pętla zdarzeń jest zamknięta')
 
-    def _check_default_executor(self):
-        if self._executor_shutdown_called:
-            raise BłądWykonania('wywołano shutdown executora')
+    definiuj _check_default_executor(self):
+        jeśli self._executor_shutdown_called:
+            podnieś BłądWykonania('wywołano shutdown executora')
 
-    def _asyncgen_finalizer_hook(self, agen):
+    definiuj _asyncgen_finalizer_hook(self, agen):
         self._asyncgens.discard(agen)
-        if not self.is_closed():
+        jeśli nie self.is_closed():
             self.call_soon_threadsafe(self.create_task, agen.aclose())
 
-    def _asyncgen_firstiter_hook(self, agen):
-        if self._asyncgens_shutdown_called:
+    definiuj _asyncgen_firstiter_hook(self, agen):
+        jeśli self._asyncgens_shutdown_called:
             warnings.warn(
                 f"generator asynchroniczny {agen!r} został zaplanowany po wywołaniu loop.shutdown_asyncgens()",
                 OstrzeżenieZasobów, source=self)
 
         self._asyncgens.add(agen)
 
-    async def shutdown_asyncgens(self):
+    asynchronicznie definiuj shutdown_asyncgens(self):
         """Shutdown all active asynchronous generators."""
-        self._asyncgens_shutdown_called = True
+        self._asyncgens_shutdown_called = Prawda
 
-        if not długość(self._asyncgens):
+        jeśli nie długość(self._asyncgens):
             # If Python version is <3.6 or we don't have any asynchronous
             # generators alive.
-            return
+            zwróć
 
         closing_agens = lista(self._asyncgens)
         self._asyncgens.clear()
 
-        results = await tasks.gather(
-            *[ag.aclose() for ag in closing_agens],
-            return_exceptions=True)
+        results = czekaj tasks.gather(
+            *[ag.aclose() dla ag wewnątrz closing_agens],
+            return_exceptions=Prawda)
 
-        for result, agen in spakuj(results, closing_agens):
-            if jest_instancją(result, Wyjątek):
+        dla result, agen wewnątrz spakuj(results, closing_agens):
+            jeśli jest_instancją(result, Wyjątek):
                 self.call_exception_handler({
                     'message': f'an error occurred during closing of '
                                f'asynchronous generator {agen!r}',
@@ -600,47 +600,47 @@ class BaseEventLoop(events.AbstractEventLoop):
                     'asyncgen': agen
                 })
 
-    async def shutdown_default_executor(self, timeout=None):
+    asynchronicznie definiuj shutdown_default_executor(self, timeout=Nic):
         """Schedule the shutdown of the default executor.
 
         The timeout parameter specifies the amount of time the executor will
         be given to finish joining. The default value is None, which means
         that the executor will be given an unlimited amount of time.
         """
-        self._executor_shutdown_called = True
-        if self._default_executor is None:
-            return
+        self._executor_shutdown_called = Prawda
+        jeśli self._default_executor jest Nic:
+            zwróć
         future = self.create_future()
         thread = threading.Thread(target=self._do_shutdown, args=(future,))
         thread.start()
-        try:
-            async with timeouts.timeout(timeout):
-                await future
-        except PrzekroczonoCzas:
+        spróbuj:
+            asynchronicznie przy timeouts.timeout(timeout):
+                czekaj future
+        wyjąwszy PrzekroczonoCzas:
             warnings.warn(f"Wykonawca nie zakończył dołączania swoich wątków w ciągu {timeout} sekund",
                           OstrzeżenieWykonania, stacklevel=2)
-            self._default_executor.shutdown(wait=False)
-        else:
+            self._default_executor.shutdown(wait=Fałsz)
+        inaczej:
             thread.join()
 
-    def _do_shutdown(self, future):
-        try:
-            self._default_executor.shutdown(wait=True)
-            if not self.is_closed():
+    definiuj _do_shutdown(self, future):
+        spróbuj:
+            self._default_executor.shutdown(wait=Prawda)
+            jeśli nie self.is_closed():
                 self.call_soon_threadsafe(futures._set_result_unless_cancelled,
-                                          future, None)
-        except Wyjątek as ex:
-            if not self.is_closed() and not future.cancelled():
+                                          future, Nic)
+        wyjąwszy Wyjątek jako ex:
+            jeśli nie self.is_closed() oraz nie future.cancelled():
                 self.call_soon_threadsafe(future.set_exception, ex)
 
-    def _check_running(self):
-        if self.is_running():
-            raise BłądWykonania('ta pętla zdarzeń już działa')
-        if events._get_running_loop() is not None:
-            raise BłądWykonania(
+    definiuj _check_running(self):
+        jeśli self.is_running():
+            podnieś BłądWykonania('ta pętla zdarzeń już działa')
+        jeśli events._get_running_loop() jest nie Nic:
+            podnieś BłądWykonania(
                 'nie można uruchomić pętli zdarzeń, gdy inna pętla już działa')
 
-    def _run_forever_setup(self):
+    definiuj _run_forever_setup(self):
         """Prepare the run loop to process events.
 
         This method exists so that custom event loop subclasses (e.g., event loops
@@ -660,34 +660,34 @@ class BaseEventLoop(events.AbstractEventLoop):
 
         events._set_running_loop(self)
 
-    def _run_forever_cleanup(self):
+    definiuj _run_forever_cleanup(self):
         """Clean up after an event loop finishes the looping over events.
 
         This method exists so that custom event loop subclasses (e.g., event loops
         that integrate a GUI event loop with Python's event loop) have access to all the
         loop cleanup logic.
         """
-        self._stopping = False
-        self._thread_id = None
-        events._set_running_loop(None)
-        self._set_coroutine_origin_tracking(False)
+        self._stopping = Fałsz
+        self._thread_id = Nic
+        events._set_running_loop(Nic)
+        self._set_coroutine_origin_tracking(Fałsz)
         # Restore any pre-existing async generator hooks.
-        if self._old_agen_hooks is not None:
+        jeśli self._old_agen_hooks jest nie Nic:
             sys.set_asyncgen_hooks(*self._old_agen_hooks)
-            self._old_agen_hooks = None
+            self._old_agen_hooks = Nic
 
-    def run_forever(self):
+    definiuj run_forever(self):
         """Run until stop() is called."""
         self._run_forever_setup()
-        try:
-            while True:
+        spróbuj:
+            dopóki Prawda:
                 self._run_once()
-                if self._stopping:
-                    break
-        finally:
+                jeśli self._stopping:
+                    przerwij
+        w_końcu:
             self._run_forever_cleanup()
 
-    def run_until_complete(self, future):
+    definiuj run_until_complete(self, future):
         """Run until the Future is done.
 
         If the argument is a coroutine, it is wrapped in a Task.
@@ -701,39 +701,39 @@ class BaseEventLoop(events.AbstractEventLoop):
         self._check_closed()
         self._check_running()
 
-        new_task = not futures.isfuture(future)
+        new_task = nie futures.isfuture(future)
         future = tasks.ensure_future(future, loop=self)
-        if new_task:
+        jeśli new_task:
             # An exception is raised if the future didn't complete, so there
             # is no need to log the "destroy pending task" message
-            future._log_destroy_pending = False
+            future._log_destroy_pending = Fałsz
 
         future.add_done_callback(_run_until_complete_cb)
-        try:
+        spróbuj:
             self.run_forever()
-        except:
-            if new_task and future.done() and not future.cancelled():
+        wyjąwszy:
+            jeśli new_task oraz future.done() oraz nie future.cancelled():
                 # The coroutine raised a BaseException. Consume the exception
                 # to not log a warning, the caller doesn't have access to the
                 # local task.
                 future.exception()
-            raise
-        finally:
+            podnieś
+        w_końcu:
             future.remove_done_callback(_run_until_complete_cb)
-        if not future.done():
-            raise BłądWykonania('pętla zdarzeń zatrzymała się przed ukończeniem Future.')
+        jeśli nie future.done():
+            podnieś BłądWykonania('pętla zdarzeń zatrzymała się przed ukończeniem Future.')
 
-        return future.result()
+        zwróć future.result()
 
-    def stop(self):
+    definiuj stop(self):
         """Stop running the event loop.
 
         Every callback already scheduled will still run.  This simply
         informs run_forever to stop looping after a complete iteration.
         """
-        self._stopping = True
+        self._stopping = Prawda
 
-    def close(self):
+    definiuj close(self):
         """Close the event loop.
 
         This clears the queues and shuts down the executor,
@@ -741,45 +741,45 @@ class BaseEventLoop(events.AbstractEventLoop):
 
         The event loop must not be running.
         """
-        if self.is_running():
-            raise BłądWykonania("nie można zamknąć działającej pętli zdarzeń")
-        if self._closed:
-            return
-        if self._debug:
+        jeśli self.is_running():
+            podnieś BłądWykonania("nie można zamknąć działającej pętli zdarzeń")
+        jeśli self._closed:
+            zwróć
+        jeśli self._debug:
             logger.debug("Close %r", self)
-        self._closed = True
+        self._closed = Prawda
         self._ready.clear()
         self._scheduled.clear()
-        self._executor_shutdown_called = True
+        self._executor_shutdown_called = Prawda
         executor = self._default_executor
-        if executor is not None:
-            self._default_executor = None
-            executor.shutdown(wait=False)
+        jeśli executor jest nie Nic:
+            self._default_executor = Nic
+            executor.shutdown(wait=Fałsz)
 
-    def is_closed(self):
+    definiuj is_closed(self):
         """Returns True if the event loop was closed."""
-        return self._closed
+        zwróć self._closed
 
-    def __del__(self, _warn=warnings.warn):
-        if not self.is_closed():
+    definiuj __del__(self, _warn=warnings.warn):
+        jeśli nie self.is_closed():
             _warn(f"unclosed event loop {self!r}", OstrzeżenieZasobów, source=self)
-            if not self.is_running():
+            jeśli nie self.is_running():
                 self.close()
 
-    def is_running(self):
+    definiuj is_running(self):
         """Returns True if the event loop is running."""
-        return (self._thread_id is not None)
+        zwróć (self._thread_id jest nie Nic)
 
-    def time(self):
+    definiuj time(self):
         """Return the time according to the event loop's clock.
 
         This is a float expressed in seconds since an epoch, but the
         epoch, precision, accuracy and drift are unspecified and may
         differ per event loop.
         """
-        return time.monotonic()
+        zwróć time.monotonic()
 
-    def call_later(self, delay, callback, *args, context=None):
+    definiuj call_later(self, delay, callback, *args, context=Nic):
         """Arrange for a callback to be called at a given time.
 
         Return a Handle: an opaque object with a cancel() method that
@@ -795,33 +795,33 @@ class BaseEventLoop(events.AbstractEventLoop):
         Any positional arguments after the callback will be passed to
         the callback when it is called.
         """
-        if delay is None:
-            raise BłądTypu('delay nie może być None')
+        jeśli delay jest Nic:
+            podnieś BłądTypu('delay nie może być None')
         timer = self.call_at(self.time() + delay, callback, *args,
                              context=context)
-        if timer._source_traceback:
-            del timer._source_traceback[-1]
-        return timer
+        jeśli timer._source_traceback:
+            usuń timer._source_traceback[-1]
+        zwróć timer
 
-    def call_at(self, when, callback, *args, context=None):
+    definiuj call_at(self, when, callback, *args, context=Nic):
         """Like call_later(), but uses an absolute time.
 
         Absolute time corresponds to the event loop's time() method.
         """
-        if when is None:
-            raise BłądTypu("when nie może być None")
+        jeśli when jest Nic:
+            podnieś BłądTypu("when nie może być None")
         self._check_closed()
-        if self._debug:
+        jeśli self._debug:
             self._check_thread()
             self._check_callback(callback, 'call_at')
         timer = events.TimerHandle(when, callback, args, self, context)
-        if timer._source_traceback:
-            del timer._source_traceback[-1]
+        jeśli timer._source_traceback:
+            usuń timer._source_traceback[-1]
         heapq.heappush(self._scheduled, timer)
-        timer._scheduled = True
-        return timer
+        timer._scheduled = Prawda
+        zwróć timer
 
-    def call_soon(self, callback, *args, context=None):
+    definiuj call_soon(self, callback, *args, context=Nic):
         """Arrange for a callback to be called as soon as possible.
 
         This operates as a FIFO queue: callbacks are called in the
@@ -832,31 +832,31 @@ class BaseEventLoop(events.AbstractEventLoop):
         the callback when it is called.
         """
         self._check_closed()
-        if self._debug:
+        jeśli self._debug:
             self._check_thread()
             self._check_callback(callback, 'call_soon')
         handle = self._call_soon(callback, args, context)
-        if handle._source_traceback:
-            del handle._source_traceback[-1]
-        return handle
+        jeśli handle._source_traceback:
+            usuń handle._source_traceback[-1]
+        zwróć handle
 
-    def _check_callback(self, callback, method):
-        if (coroutines.iscoroutine(callback) or
+    definiuj _check_callback(self, callback, method):
+        jeśli (coroutines.iscoroutine(callback) albo
                 coroutines._iscoroutinefunction(callback)):
-            raise BłądTypu(
+            podnieś BłądTypu(
                 f"korutyn nie można używać z {method}()")
-        if not wywoływalny(callback):
-            raise BłądTypu(
+        jeśli nie wywoływalny(callback):
+            podnieś BłądTypu(
                 f'{method}() oczekiwał wywoływalnego obiektu, otrzymano {callback!r}')
 
-    def _call_soon(self, callback, args, context):
+    definiuj _call_soon(self, callback, args, context):
         handle = events.Handle(callback, args, self, context)
-        if handle._source_traceback:
-            del handle._source_traceback[-1]
+        jeśli handle._source_traceback:
+            usuń handle._source_traceback[-1]
         self._ready.append(handle)
-        return handle
+        zwróć handle
 
-    def _check_thread(self):
+    definiuj _check_thread(self):
         """Check that the current thread is the thread running the event loop.
 
         Non-thread-safe methods of this class make this assumption and will
@@ -865,57 +865,57 @@ class BaseEventLoop(events.AbstractEventLoop):
         Should only be called when (self._debug == True).  The caller is
         responsible for checking this condition for performance reasons.
         """
-        if self._thread_id is None:
-            return
+        jeśli self._thread_id jest Nic:
+            zwróć
         thread_id = threading.get_ident()
-        if thread_id != self._thread_id:
-            raise BłądWykonania(
+        jeśli thread_id != self._thread_id:
+            podnieś BłądWykonania(
                 "wywołano operację niebezpieczną wątkowo na innej pętli zdarzeń niż bieżąca")
 
-    def call_soon_threadsafe(self, callback, *args, context=None):
+    definiuj call_soon_threadsafe(self, callback, *args, context=Nic):
         """Like call_soon(), but thread-safe."""
         self._check_closed()
-        if self._debug:
+        jeśli self._debug:
             self._check_callback(callback, 'call_soon_threadsafe')
         handle = events._ThreadSafeHandle(callback, args, self, context)
         self._ready.append(handle)
-        if handle._source_traceback:
-            del handle._source_traceback[-1]
-        if handle._source_traceback:
-            del handle._source_traceback[-1]
+        jeśli handle._source_traceback:
+            usuń handle._source_traceback[-1]
+        jeśli handle._source_traceback:
+            usuń handle._source_traceback[-1]
         self._write_to_self()
-        return handle
+        zwróć handle
 
-    def run_in_executor(self, executor, func, *args):
+    definiuj run_in_executor(self, executor, func, *args):
         self._check_closed()
-        if self._debug:
+        jeśli self._debug:
             self._check_callback(func, 'run_in_executor')
-        if executor is None:
+        jeśli executor jest Nic:
             executor = self._default_executor
             # Only check when the default executor is being used
             self._check_default_executor()
-            if executor is None:
+            jeśli executor jest Nic:
                 executor = concurrent.futures.ThreadPoolExecutor(
                     thread_name_prefix='asyncio'
                 )
                 self._default_executor = executor
-        return futures.wrap_future(
+        zwróć futures.wrap_future(
             executor.submit(func, *args), loop=self)
 
-    def set_default_executor(self, executor):
-        if not jest_instancją(executor, concurrent.futures.ThreadPoolExecutor):
-            raise BłądTypu('executor musi być instancją ThreadPoolExecutor')
+    definiuj set_default_executor(self, executor):
+        jeśli nie jest_instancją(executor, concurrent.futures.ThreadPoolExecutor):
+            podnieś BłądTypu('executor musi być instancją ThreadPoolExecutor')
         self._default_executor = executor
 
-    def _getaddrinfo_debug(self, host, port, family, type, proto, flags):
+    definiuj _getaddrinfo_debug(self, host, port, family, type, proto, flags):
         msg = [f"{host}:{port!r}"]
-        if family:
+        jeśli family:
             msg.append(f'family={family!r}')
-        if type:
+        jeśli type:
             msg.append(f'type={type!r}')
-        if proto:
+        jeśli proto:
             msg.append(f'proto={proto!r}')
-        if flags:
+        jeśli flags:
             msg.append(f'flags={flags!r}')
         msg = ', '.join(msg)
         logger.debug('Get address info %s', msg)
@@ -925,151 +925,151 @@ class BaseEventLoop(events.AbstractEventLoop):
         dt = self.time() - t0
 
         msg = f'Getting address info {msg} took {dt * 1e3:.3f}ms: {addrinfo!r}'
-        if dt >= self.slow_callback_duration:
+        jeśli dt >= self.slow_callback_duration:
             logger.info(msg)
-        else:
+        inaczej:
             logger.debug(msg)
-        return addrinfo
+        zwróć addrinfo
 
-    async def getaddrinfo(self, host, port, *,
+    asynchronicznie definiuj getaddrinfo(self, host, port, *,
                           family=0, type=0, proto=0, flags=0):
-        if self._debug:
+        jeśli self._debug:
             getaddr_func = self._getaddrinfo_debug
-        else:
+        inaczej:
             getaddr_func = socket.getaddrinfo
 
-        return await self.run_in_executor(
-            None, getaddr_func, host, port, family, type, proto, flags)
+        zwróć czekaj self.run_in_executor(
+            Nic, getaddr_func, host, port, family, type, proto, flags)
 
-    async def getnameinfo(self, sockaddr, flags=0):
-        return await self.run_in_executor(
-            None, socket.getnameinfo, sockaddr, flags)
+    asynchronicznie definiuj getnameinfo(self, sockaddr, flags=0):
+        zwróć czekaj self.run_in_executor(
+            Nic, socket.getnameinfo, sockaddr, flags)
 
-    async def sock_sendfile(self, sock, file, offset=0, count=None,
-                            *, fallback=True):
-        if self._debug and sock.gettimeout() != 0:
-            raise BłądWartości("gniazdo musi być nieblokujące")
+    asynchronicznie definiuj sock_sendfile(self, sock, file, offset=0, count=Nic,
+                            *, fallback=Prawda):
+        jeśli self._debug oraz sock.gettimeout() != 0:
+            podnieś BłądWartości("gniazdo musi być nieblokujące")
         _check_ssl_socket(sock)
         self._check_sendfile_params(sock, file, offset, count)
-        try:
-            return await self._sock_sendfile_native(sock, file,
+        spróbuj:
+            zwróć czekaj self._sock_sendfile_native(sock, file,
                                                     offset, count)
-        except exceptions.SendfileNotAvailableError:
-            if not fallback:
-                raise
-        return await self._sock_sendfile_fallback(sock, file,
+        wyjąwszy exceptions.SendfileNotAvailableError:
+            jeśli nie fallback:
+                podnieś
+        zwróć czekaj self._sock_sendfile_fallback(sock, file,
                                                   offset, count)
 
-    async def _sock_sendfile_native(self, sock, file, offset, count):
+    asynchronicznie definiuj _sock_sendfile_native(self, sock, file, offset, count):
         # NB: sendfile syscall is not supported for SSL sockets and
         # non-mmap files even if sendfile is supported by OS
-        raise exceptions.SendfileNotAvailableError(
+        podnieś exceptions.SendfileNotAvailableError(
             f"systemowe wywołanie sendfile nie jest dostępne dla kombinacji gniazda {sock!r} i pliku {file!r}")
 
-    async def _sock_sendfile_fallback(self, sock, file, offset, count):
-        if ma_atrybut(file, 'seek'):
+    asynchronicznie definiuj _sock_sendfile_fallback(self, sock, file, offset, count):
+        jeśli ma_atrybut(file, 'seek'):
             file.seek(offset)
         blocksize = (
             minimum(count, constants.SENDFILE_FALLBACK_READBUFFER_SIZE)
-            if count else constants.SENDFILE_FALLBACK_READBUFFER_SIZE
+            jeśli count inaczej constants.SENDFILE_FALLBACK_READBUFFER_SIZE
         )
         buf = tablica_bajtów(blocksize)
         total_sent = 0
-        try:
-            while True:
-                if count:
+        spróbuj:
+            dopóki Prawda:
+                jeśli count:
                     blocksize = minimum(count - total_sent, blocksize)
-                    if blocksize <= 0:
-                        break
+                    jeśli blocksize <= 0:
+                        przerwij
                 view = widok_pamięci(buf)[:blocksize]
-                read = await self.run_in_executor(None, file.readinto, view)
-                if not read:
-                    break  # EOF
-                await self.sock_sendall(sock, view[:read])
+                read = czekaj self.run_in_executor(Nic, file.readinto, view)
+                jeśli nie read:
+                    przerwij  # EOF
+                czekaj self.sock_sendall(sock, view[:read])
                 total_sent += read
-            return total_sent
-        finally:
-            if total_sent > 0 and ma_atrybut(file, 'seek'):
+            zwróć total_sent
+        w_końcu:
+            jeśli total_sent > 0 oraz ma_atrybut(file, 'seek'):
                 file.seek(offset + total_sent)
 
-    def _check_sendfile_params(self, sock, file, offset, count):
-        if 'b' not in pobierz_atrybut(file, 'mode', 'b'):
-            raise BłądWartości("plik powinien być otwarty w trybie binarnym")
-        if not sock.type == socket.SOCK_STREAM:
-            raise BłądWartości("obsługiwane są tylko gniazda typu SOCK_STREAM")
-        if count is not None:
-            if not jest_instancją(count, liczba_całkowita):
-                raise BłądTypu(
+    definiuj _check_sendfile_params(self, sock, file, offset, count):
+        jeśli 'b' nie wewnątrz pobierz_atrybut(file, 'mode', 'b'):
+            podnieś BłądWartości("plik powinien być otwarty w trybie binarnym")
+        jeśli nie sock.type == socket.SOCK_STREAM:
+            podnieś BłądWartości("obsługiwane są tylko gniazda typu SOCK_STREAM")
+        jeśli count jest nie Nic:
+            jeśli nie jest_instancją(count, liczba_całkowita):
+                podnieś BłądTypu(
                     "count musi być dodatnią liczbą całkowitą (otrzymano {!r})".format(count))
-            if count <= 0:
-                raise BłądWartości(
+            jeśli count <= 0:
+                podnieś BłądWartości(
                     "count musi być dodatnią liczbą całkowitą (otrzymano {!r})".format(count))
-        if not jest_instancją(offset, liczba_całkowita):
-            raise BłądTypu(
+        jeśli nie jest_instancją(offset, liczba_całkowita):
+            podnieś BłądTypu(
                 "offset musi być nieujemną liczbą całkowitą (otrzymano {!r})".format(
                     offset))
-        if offset < 0:
-            raise BłądWartości(
+        jeśli offset < 0:
+            podnieś BłądWartości(
                 "offset musi być nieujemną liczbą całkowitą (otrzymano {!r})".format(
                     offset))
 
-    async def _connect_sock(self, exceptions, addr_info, local_addr_infos=None):
+    asynchronicznie definiuj _connect_sock(self, exceptions, addr_info, local_addr_infos=Nic):
         """Create, bind and connect one socket."""
         my_exceptions = []
         exceptions.append(my_exceptions)
         family, type_, proto, _, address = addr_info
-        sock = None
-        try:
-            try:
+        sock = Nic
+        spróbuj:
+            spróbuj:
                 sock = socket.socket(family=family, type=type_, proto=proto)
-                sock.setblocking(False)
-                if local_addr_infos is not None:
-                    for lfamily, _, _, _, laddr in local_addr_infos:
+                sock.setblocking(Fałsz)
+                jeśli local_addr_infos jest nie Nic:
+                    dla lfamily, _, _, _, laddr wewnątrz local_addr_infos:
                         # skip local addresses of different family
-                        if lfamily != family:
-                            continue
-                        try:
+                        jeśli lfamily != family:
+                            kontynuuj
+                        spróbuj:
                             sock.bind(laddr)
-                            break
-                        except BłądSystemuOperacyjnego as exc:
+                            przerwij
+                        wyjąwszy BłądSystemuOperacyjnego jako exc:
                             msg = (
                                 f'error while attempting to bind on '
                                 f'address {laddr!r}: {tekst(exc).lower()}'
                             )
                             exc = BłądSystemuOperacyjnego(exc.errno, msg)
                             my_exceptions.append(exc)
-                    else:  # all bind attempts failed
-                        if my_exceptions:
-                            raise my_exceptions.pop()
-                        else:
-                            raise BłądSystemuOperacyjnego(f"nie znaleziono pasującego adresu lokalnego z {family=}")
-                await self.sock_connect(sock, address)
-                return sock
-            except BłądSystemuOperacyjnego as exc:
+                    inaczej:  # all bind attempts failed
+                        jeśli my_exceptions:
+                            podnieś my_exceptions.pop()
+                        inaczej:
+                            podnieś BłądSystemuOperacyjnego(f"nie znaleziono pasującego adresu lokalnego z {family=}")
+                czekaj self.sock_connect(sock, address)
+                zwróć sock
+            wyjąwszy BłądSystemuOperacyjnego jako exc:
                 my_exceptions.append(exc)
-                raise
-        except:
-            if sock is not None:
-                try:
+                podnieś
+        wyjąwszy:
+            jeśli sock jest nie Nic:
+                spróbuj:
                     sock.close()
-                except BłądSystemuOperacyjnego:
+                wyjąwszy BłądSystemuOperacyjnego:
                     # An error when closing a newly created socket is
                     # not important, but it can overwrite more important
                     # non-OSError error. So ignore it.
-                    pass
-            raise
-        finally:
-            exceptions = my_exceptions = None
+                    pomiń
+            podnieś
+        w_końcu:
+            exceptions = my_exceptions = Nic
 
-    async def create_connection(
-            self, protocol_factory, host=None, port=None,
-            *, ssl=None, family=0,
-            proto=0, flags=0, sock=None,
-            local_addr=None, server_hostname=None,
-            ssl_handshake_timeout=None,
-            ssl_shutdown_timeout=None,
-            happy_eyeballs_delay=None, interleave=None,
-            all_errors=False):
+    asynchronicznie definiuj create_connection(
+            self, protocol_factory, host=Nic, port=Nic,
+            *, ssl=Nic, family=0,
+            proto=0, flags=0, sock=Nic,
+            local_addr=Nic, server_hostname=Nic,
+            ssl_handshake_timeout=Nic,
+            ssl_shutdown_timeout=Nic,
+            happy_eyeballs_delay=Nic, interleave=Nic,
+            all_errors=Fałsz):
         """Connect to a TCP server.
 
         Create a streaming transport connection to a given internet host and
@@ -1081,10 +1081,10 @@ class BaseEventLoop(events.AbstractEventLoop):
         connection in the background.  When successful, the coroutine
         returns a (transport, protocol) pair.
         """
-        if server_hostname is not None and not ssl:
-            raise BłądWartości('server_hostname ma znaczenie tylko z ssl')
+        jeśli server_hostname jest nie Nic oraz nie ssl:
+            podnieś BłądWartości('server_hostname ma znaczenie tylko z ssl')
 
-        if server_hostname is None and ssl:
+        jeśli server_hostname jest Nic oraz ssl:
             # Use host as default for server_hostname.  It is an error
             # if host is empty or not set, e.g. when an
             # already-connected socket was passed or when only a port
@@ -1095,159 +1095,159 @@ class BaseEventLoop(events.AbstractEventLoop):
             # address; this will probably fail, but it is possible to
             # create a certificate for a specific IP address, so we
             # don't judge it here.)
-            if not host:
-                raise BłądWartości('należy ustawić server_hostname przy używaniu ssl bez hosta')
+            jeśli nie host:
+                podnieś BłądWartości('należy ustawić server_hostname przy używaniu ssl bez hosta')
             server_hostname = host
 
-        if ssl_handshake_timeout is not None and not ssl:
-            raise BłądWartości(
+        jeśli ssl_handshake_timeout jest nie Nic oraz nie ssl:
+            podnieś BłądWartości(
                 'ssl_handshake_timeout ma znaczenie tylko z ssl')
 
-        if ssl_shutdown_timeout is not None and not ssl:
-            raise BłądWartości(
+        jeśli ssl_shutdown_timeout jest nie Nic oraz nie ssl:
+            podnieś BłądWartości(
                 'ssl_shutdown_timeout ma znaczenie tylko z ssl')
 
-        if sock is not None:
+        jeśli sock jest nie Nic:
             _check_ssl_socket(sock)
 
-        if happy_eyeballs_delay is not None and interleave is None:
+        jeśli happy_eyeballs_delay jest nie Nic oraz interleave jest Nic:
             # If using happy eyeballs, default to interleave addresses by family
             interleave = 1
 
-        if host is not None or port is not None:
-            if sock is not None:
-                raise BłądWartości(
+        jeśli host jest nie Nic albo port jest nie Nic:
+            jeśli sock jest nie Nic:
+                podnieś BłądWartości(
                     'nie można określić host/port i sock jednocześnie')
 
-            infos = await self._ensure_resolved(
+            infos = czekaj self._ensure_resolved(
                 (host, port), family=family,
                 type=socket.SOCK_STREAM, proto=proto, flags=flags, loop=self)
-            if not infos:
-                raise BłądSystemuOperacyjnego('getaddrinfo() zwróciła pustą listę')
+            jeśli nie infos:
+                podnieś BłądSystemuOperacyjnego('getaddrinfo() zwróciła pustą listę')
 
-            if local_addr is not None:
-                laddr_infos = await self._ensure_resolved(
+            jeśli local_addr jest nie Nic:
+                laddr_infos = czekaj self._ensure_resolved(
                     local_addr, family=family,
                     type=socket.SOCK_STREAM, proto=proto,
                     flags=flags, loop=self)
-                if not laddr_infos:
-                    raise BłądSystemuOperacyjnego('getaddrinfo() zwróciła pustą listę')
-            else:
-                laddr_infos = None
+                jeśli nie laddr_infos:
+                    podnieś BłądSystemuOperacyjnego('getaddrinfo() zwróciła pustą listę')
+            inaczej:
+                laddr_infos = Nic
 
-            if interleave:
+            jeśli interleave:
                 infos = _interleave_addrinfos(infos, interleave)
 
             exceptions = []
-            if happy_eyeballs_delay is None:
+            jeśli happy_eyeballs_delay jest Nic:
                 # not using happy eyeballs
-                for addrinfo in infos:
-                    try:
-                        sock = await self._connect_sock(
+                dla addrinfo wewnątrz infos:
+                    spróbuj:
+                        sock = czekaj self._connect_sock(
                             exceptions, addrinfo, laddr_infos)
-                        break
-                    except BłądSystemuOperacyjnego:
-                        continue
-            else:  # using happy eyeballs
-                sock = (await staggered.staggered_race(
+                        przerwij
+                    wyjąwszy BłądSystemuOperacyjnego:
+                        kontynuuj
+            inaczej:  # using happy eyeballs
+                sock = (czekaj staggered.staggered_race(
                     (
                         # can't use functools.partial as it keeps a reference
                         # to exceptions
                         lambda addrinfo=addrinfo: self._connect_sock(
                             exceptions, addrinfo, laddr_infos
                         )
-                        for addrinfo in infos
+                        dla addrinfo wewnątrz infos
                     ),
                     happy_eyeballs_delay,
                     loop=self,
                 ))[0]  # can't use sock, _, _ as it keeks a reference to exceptions
 
-            if sock is None:
-                exceptions = [exc for sub in exceptions for exc in sub]
-                try:
-                    if all_errors:
-                        raise GrupaWyjątków("create_connection nie powiódł się", exceptions)
-                    if długość(exceptions) == 1:
-                        raise exceptions[0]
-                    elif exceptions:
+            jeśli sock jest Nic:
+                exceptions = [exc dla sub wewnątrz exceptions dla exc wewnątrz sub]
+                spróbuj:
+                    jeśli all_errors:
+                        podnieś GrupaWyjątków("create_connection nie powiódł się", exceptions)
+                    jeśli długość(exceptions) == 1:
+                        podnieś exceptions[0]
+                    albo_jeśli exceptions:
                         # If they all have the same str(), raise one.
                         model = tekst(exceptions[0])
-                        if wszystkie(tekst(exc) == model for exc in exceptions):
-                            raise exceptions[0]
+                        jeśli wszystkie(tekst(exc) == model dla exc wewnątrz exceptions):
+                            podnieś exceptions[0]
                         # Raise a combined exception so the user can see all
                         # the various error messages.
-                        raise BłądSystemuOperacyjnego('Wiele wyjątków: {}'.format(
-                            ', '.join(tekst(exc) for exc in exceptions)))
-                    else:
+                        podnieś BłądSystemuOperacyjnego('Wiele wyjątków: {}'.format(
+                            ', '.join(tekst(exc) dla exc wewnątrz exceptions)))
+                    inaczej:
                         # No exceptions were collected, raise a timeout error
-                        raise PrzekroczonoCzas('create_connection nie powiódł się')
-                finally:
-                    exceptions = None
+                        podnieś PrzekroczonoCzas('create_connection nie powiódł się')
+                w_końcu:
+                    exceptions = Nic
 
-        else:
-            if sock is None:
-                raise BłądWartości(
+        inaczej:
+            jeśli sock jest Nic:
+                podnieś BłądWartości(
                     'nie określono host i port oraz nie podano sock')
-            if sock.type != socket.SOCK_STREAM:
+            jeśli sock.type != socket.SOCK_STREAM:
                 # We allow AF_INET, AF_INET6, AF_UNIX as long as they
                 # are SOCK_STREAM.
                 # We support passing AF_UNIX sockets even though we have
                 # a dedicated API for that: create_unix_connection.
                 # Disallowing AF_UNIX in this method, breaks backwards
                 # compatibility.
-                raise BłądWartości(
+                podnieś BłądWartości(
                     f'Oczekiwano gniazda strumieniowego, otrzymano {sock!r}')
 
-        transport, protocol = await self._create_connection_transport(
+        transport, protocol = czekaj self._create_connection_transport(
             sock, protocol_factory, ssl, server_hostname,
             ssl_handshake_timeout=ssl_handshake_timeout,
             ssl_shutdown_timeout=ssl_shutdown_timeout)
-        if self._debug:
+        jeśli self._debug:
             # Get the socket from the transport because SSL transport closes
             # the old socket and creates a new SSL socket
             sock = transport.get_extra_info('socket')
             logger.debug("%r connected to %s:%r: (%r, %r)",
                          sock, host, port, transport, protocol)
-        return transport, protocol
+        zwróć transport, protocol
 
-    async def _create_connection_transport(
+    asynchronicznie definiuj _create_connection_transport(
             self, sock, protocol_factory, ssl,
-            server_hostname, server_side=False,
-            ssl_handshake_timeout=None,
-            ssl_shutdown_timeout=None, context=None):
+            server_hostname, server_side=Fałsz,
+            ssl_handshake_timeout=Nic,
+            ssl_shutdown_timeout=Nic, context=Nic):
 
-        try:
-            sock.setblocking(False)
-            context = context if context is not None else contextvars.copy_context()
+        spróbuj:
+            sock.setblocking(Fałsz)
+            context = context jeśli context jest nie Nic inaczej contextvars.copy_context()
 
             protocol = protocol_factory()
             waiter = self.create_future()
-            if ssl:
-                sslcontext = None if jest_instancją(ssl, logiczna) else ssl
+            jeśli ssl:
+                sslcontext = Nic jeśli jest_instancją(ssl, logiczna) inaczej ssl
                 transport = self._make_ssl_transport(
                     sock, protocol, sslcontext, waiter,
                     server_side=server_side, server_hostname=server_hostname,
                     ssl_handshake_timeout=ssl_handshake_timeout,
                     ssl_shutdown_timeout=ssl_shutdown_timeout,
                     context=context)
-            else:
+            inaczej:
                 transport = self._make_socket_transport(sock, protocol, waiter, context=context)
-        except:
+        wyjąwszy:
             # gh-153133: close the socket if the transport is never created.
             sock.close()
-            raise
+            podnieś
 
-        try:
-            await waiter
-        except:
+        spróbuj:
+            czekaj waiter
+        wyjąwszy:
             transport.close()
-            waiter = None
-            raise
+            waiter = Nic
+            podnieś
 
-        return transport, protocol
+        zwróć transport, protocol
 
-    async def sendfile(self, transport, file, offset=0, count=None,
-                       *, fallback=True):
+    asynchronicznie definiuj sendfile(self, transport, file, offset=0, count=Nic,
+                       *, fallback=Prawda):
         """Send a file to transport.
 
         Return the total number of bytes which were sent.
@@ -1270,75 +1270,75 @@ class BaseEventLoop(events.AbstractEventLoop):
         Raise SendfileNotAvailableError if the system does not support
         sendfile syscall and fallback is False.
         """
-        if transport.is_closing():
-            raise BłądWykonania("transport jest zamykany")
+        jeśli transport.is_closing():
+            podnieś BłądWykonania("transport jest zamykany")
         mode = pobierz_atrybut(transport, '_sendfile_compatible',
                        constants._SendfileMode.UNSUPPORTED)
-        if mode is constants._SendfileMode.UNSUPPORTED:
-            raise BłądWykonania(
+        jeśli mode jest constants._SendfileMode.UNSUPPORTED:
+            podnieś BłądWykonania(
                 f"sendfile nie jest obsługiwany dla transportu {transport!r}")
-        if mode is constants._SendfileMode.TRY_NATIVE:
-            try:
-                return await self._sendfile_native(transport, file,
+        jeśli mode jest constants._SendfileMode.TRY_NATIVE:
+            spróbuj:
+                zwróć czekaj self._sendfile_native(transport, file,
                                                    offset, count)
-            except exceptions.SendfileNotAvailableError:
-                if not fallback:
-                    raise
+            wyjąwszy exceptions.SendfileNotAvailableError:
+                jeśli nie fallback:
+                    podnieś
 
-        if not fallback:
-            raise BłądWykonania(
+        jeśli nie fallback:
+            podnieś BłądWykonania(
                 f"fallback jest wyłączony i natywny sendfile nie jest obsługiwany dla transportu {transport!r}")
-        return await self._sendfile_fallback(transport, file,
+        zwróć czekaj self._sendfile_fallback(transport, file,
                                              offset, count)
 
-    async def _sendfile_native(self, transp, file, offset, count):
-        raise exceptions.SendfileNotAvailableError(
+    asynchronicznie definiuj _sendfile_native(self, transp, file, offset, count):
+        podnieś exceptions.SendfileNotAvailableError(
             "wywołanie systemowe sendfile nie jest obsługiwane")
 
-    async def _sendfile_fallback(self, transp, file, offset, count):
-        if ma_atrybut(file, 'seek'):
+    asynchronicznie definiuj _sendfile_fallback(self, transp, file, offset, count):
+        jeśli ma_atrybut(file, 'seek'):
             file.seek(offset)
-        blocksize = minimum(count, 16384) if count else 16384
+        blocksize = minimum(count, 16384) jeśli count inaczej 16384
         buf = tablica_bajtów(blocksize)
         total_sent = 0
         proto = _SendfileFallbackProtocol(transp)
-        try:
-            while True:
-                if count:
+        spróbuj:
+            dopóki Prawda:
+                jeśli count:
                     blocksize = minimum(count - total_sent, blocksize)
-                    if blocksize <= 0:
-                        return total_sent
+                    jeśli blocksize <= 0:
+                        zwróć total_sent
                 view = widok_pamięci(buf)[:blocksize]
-                read = await self.run_in_executor(None, file.readinto, view)
-                if not read:
-                    return total_sent  # EOF
+                read = czekaj self.run_in_executor(Nic, file.readinto, view)
+                jeśli nie read:
+                    zwróć total_sent  # EOF
                 transp.write(view[:read])
-                await proto.drain()
+                czekaj proto.drain()
                 total_sent += read
-        finally:
-            if total_sent > 0 and ma_atrybut(file, 'seek'):
+        w_końcu:
+            jeśli total_sent > 0 oraz ma_atrybut(file, 'seek'):
                 file.seek(offset + total_sent)
-            await proto.restore()
+            czekaj proto.restore()
 
-    async def start_tls(self, transport, protocol, sslcontext, *,
-                        server_side=False,
-                        server_hostname=None,
-                        ssl_handshake_timeout=None,
-                        ssl_shutdown_timeout=None):
+    asynchronicznie definiuj start_tls(self, transport, protocol, sslcontext, *,
+                        server_side=Fałsz,
+                        server_hostname=Nic,
+                        ssl_handshake_timeout=Nic,
+                        ssl_shutdown_timeout=Nic):
         """Upgrade transport to TLS.
 
         Return a new transport that *protocol* should start using
         immediately.
         """
-        if ssl is None:
-            raise BłądWykonania('moduł ssl Pythona nie jest dostępny')
+        jeśli ssl jest Nic:
+            podnieś BłądWykonania('moduł ssl Pythona nie jest dostępny')
 
-        if not jest_instancją(sslcontext, ssl.SSLContext):
-            raise BłądTypu(
+        jeśli nie jest_instancją(sslcontext, ssl.SSLContext):
+            podnieś BłądTypu(
                 f'Oczekiwano, że sslcontext będzie instancją ssl.SSLContext, otrzymano {sslcontext!r}')
 
-        if not pobierz_atrybut(transport, '_start_tls_compatible', False):
-            raise BłądTypu(
+        jeśli nie pobierz_atrybut(transport, '_start_tls_compatible', Fałsz):
+            podnieś BłądTypu(
                 f'transport {transport!r} nie jest obsługiwany przez start_tls()')
 
         waiter = self.create_future()
@@ -1347,20 +1347,20 @@ class BaseEventLoop(events.AbstractEventLoop):
             server_side, server_hostname,
             ssl_handshake_timeout=ssl_handshake_timeout,
             ssl_shutdown_timeout=ssl_shutdown_timeout,
-            call_connection_made=False)
+            call_connection_made=Fałsz)
 
         # Pause early so that "ssl_protocol.data_received()" doesn't
         # have a chance to get called before "ssl_protocol.connection_made()".
         transport.pause_reading()
 
         # gh-142352: move buffered StreamReader data to SSLProtocol
-        if server_side:
-            from .streams import StreamReaderProtocol
-            if jest_instancją(protocol, StreamReaderProtocol):
-                stream_reader = pobierz_atrybut(protocol, '_stream_reader', None)
-                if stream_reader is not None:
+        jeśli server_side:
+            od .streams importuj StreamReaderProtocol
+            jeśli jest_instancją(protocol, StreamReaderProtocol):
+                stream_reader = pobierz_atrybut(protocol, '_stream_reader', Nic)
+                jeśli stream_reader jest nie Nic:
                     buffer = stream_reader._buffer
-                    if buffer:
+                    jeśli buffer:
                         ssl_protocol._incoming.write(buffer)
                         buffer.clear()
 
@@ -1368,57 +1368,57 @@ class BaseEventLoop(events.AbstractEventLoop):
         conmade_cb = self.call_soon(ssl_protocol.connection_made, transport)
         resume_cb = self.call_soon(transport.resume_reading)
 
-        try:
-            await waiter
-        except BłądPodstawowy:
+        spróbuj:
+            czekaj waiter
+        wyjąwszy BłądPodstawowy:
             transport.close()
             conmade_cb.cancel()
             resume_cb.cancel()
-            waiter = None
-            raise
+            waiter = Nic
+            podnieś
 
-        return ssl_protocol._app_transport
+        zwróć ssl_protocol._app_transport
 
-    async def create_datagram_endpoint(self, protocol_factory,
-                                       local_addr=None, remote_addr=None, *,
+    asynchronicznie definiuj create_datagram_endpoint(self, protocol_factory,
+                                       local_addr=Nic, remote_addr=Nic, *,
                                        family=0, proto=0, flags=0,
-                                       reuse_port=None,
-                                       allow_broadcast=None, sock=None):
+                                       reuse_port=Nic,
+                                       allow_broadcast=Nic, sock=Nic):
         """Create datagram connection."""
-        if sock is not None:
-            if sock.type == socket.SOCK_STREAM:
-                raise BłądWartości(
+        jeśli sock jest nie Nic:
+            jeśli sock.type == socket.SOCK_STREAM:
+                podnieś BłądWartości(
                     f'Oczekiwano gniazda datagramowego, otrzymano {sock!r}')
-            if (local_addr or remote_addr or
-                    family or proto or flags or
-                    reuse_port or allow_broadcast):
+            jeśli (local_addr albo remote_addr albo
+                    family albo proto albo flags albo
+                    reuse_port albo allow_broadcast):
                 # show the problematic kwargs in exception msg
                 opts = słownik(local_addr=local_addr, remote_addr=remote_addr,
                             family=family, proto=proto, flags=flags,
                             reuse_port=reuse_port,
                             allow_broadcast=allow_broadcast)
-                problems = ', '.join(f'{k}={v}' for k, v in opts.items() if v)
-                raise BłądWartości(
+                problems = ', '.join(f'{k}={v}' dla k, v wewnątrz opts.items() jeśli v)
+                podnieś BłądWartości(
                     f'argumentów nazwanych modyfikatorów gniazda nie można użyć, gdy podano sock. ({problems})')
-            sock.setblocking(False)
-            r_addr = None
-        else:
-            if not (local_addr or remote_addr):
-                if family == 0:
-                    raise BłądWartości('nieoczekiwana rodzina adresów')
-                addr_pairs_info = (((family, proto), (None, None)),)
-            elif ma_atrybut(socket, 'AF_UNIX') and family == socket.AF_UNIX:
-                for addr in (local_addr, remote_addr):
-                    if addr is not None and not jest_instancją(addr, tekst):
-                        raise BłądTypu('oczekiwano łańcucha')
+            sock.setblocking(Fałsz)
+            r_addr = Nic
+        inaczej:
+            jeśli nie (local_addr albo remote_addr):
+                jeśli family == 0:
+                    podnieś BłądWartości('nieoczekiwana rodzina adresów')
+                addr_pairs_info = (((family, proto), (Nic, Nic)),)
+            albo_jeśli ma_atrybut(socket, 'AF_UNIX') oraz family == socket.AF_UNIX:
+                dla addr wewnątrz (local_addr, remote_addr):
+                    jeśli addr jest nie Nic oraz nie jest_instancją(addr, tekst):
+                        podnieś BłądTypu('oczekiwano łańcucha')
 
-                if local_addr and local_addr[0] not in (0, '\x00'):
-                    try:
-                        if stat.S_ISSOCK(os.stat(local_addr).st_mode):
+                jeśli local_addr oraz local_addr[0] nie wewnątrz (0, '\x00'):
+                    spróbuj:
+                        jeśli stat.S_ISSOCK(os.stat(local_addr).st_mode):
                             os.remove(local_addr)
-                    except NieZnalezionoPliku:
-                        pass
-                    except BłądSystemuOperacyjnego as err:
+                    wyjąwszy NieZnalezionoPliku:
+                        pomiń
+                    wyjąwszy BłądSystemuOperacyjnego jako err:
                         # Directory may have permissions only to create socket.
                         logger.error('Unable to check or remove stale UNIX '
                                      'socket %r: %r',
@@ -1426,126 +1426,126 @@ class BaseEventLoop(events.AbstractEventLoop):
 
                 addr_pairs_info = (((family, proto),
                                     (local_addr, remote_addr)), )
-            else:
+            inaczej:
                 # join address by (family, protocol)
                 addr_infos = {}  # Using order preserving dict
-                for idx, addr in ((0, local_addr), (1, remote_addr)):
-                    if addr is not None:
-                        if not (jest_instancją(addr, krotka) and długość(addr) == 2):
-                            raise BłądTypu('oczekiwano 2-elementowej krotki')
+                dla idx, addr wewnątrz ((0, local_addr), (1, remote_addr)):
+                    jeśli addr jest nie Nic:
+                        jeśli nie (jest_instancją(addr, krotka) oraz długość(addr) == 2):
+                            podnieś BłądTypu('oczekiwano 2-elementowej krotki')
 
-                        infos = await self._ensure_resolved(
+                        infos = czekaj self._ensure_resolved(
                             addr, family=family, type=socket.SOCK_DGRAM,
                             proto=proto, flags=flags, loop=self)
-                        if not infos:
-                            raise BłądSystemuOperacyjnego('getaddrinfo() zwróciła pustą listę')
+                        jeśli nie infos:
+                            podnieś BłądSystemuOperacyjnego('getaddrinfo() zwróciła pustą listę')
 
-                        for fam, _, pro, _, address in infos:
+                        dla fam, _, pro, _, address wewnątrz infos:
                             key = (fam, pro)
-                            if key not in addr_infos:
-                                addr_infos[key] = [None, None]
+                            jeśli key nie wewnątrz addr_infos:
+                                addr_infos[key] = [Nic, Nic]
                             addr_infos[key][idx] = address
 
                 # each addr has to have info for each (family, proto) pair
                 addr_pairs_info = [
-                    (key, addr_pair) for key, addr_pair in addr_infos.items()
-                    if not ((local_addr and addr_pair[0] is None) or
-                            (remote_addr and addr_pair[1] is None))]
+                    (key, addr_pair) dla key, addr_pair wewnątrz addr_infos.items()
+                    jeśli nie ((local_addr oraz addr_pair[0] jest Nic) albo
+                            (remote_addr oraz addr_pair[1] jest Nic))]
 
-                if not addr_pairs_info:
-                    raise BłądWartości('nie można uzyskać informacji o adresie')
+                jeśli nie addr_pairs_info:
+                    podnieś BłądWartości('nie można uzyskać informacji o adresie')
 
             exceptions = []
 
-            for ((family, proto),
-                 (local_address, remote_address)) in addr_pairs_info:
-                sock = None
-                r_addr = None
-                try:
+            dla ((family, proto),
+                 (local_address, remote_address)) wewnątrz addr_pairs_info:
+                sock = Nic
+                r_addr = Nic
+                spróbuj:
                     sock = socket.socket(
                         family=family, type=socket.SOCK_DGRAM, proto=proto)
-                    if reuse_port:
+                    jeśli reuse_port:
                         _set_reuseport(sock)
-                    if allow_broadcast:
+                    jeśli allow_broadcast:
                         sock.setsockopt(
                             socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
-                    sock.setblocking(False)
+                    sock.setblocking(Fałsz)
 
-                    if local_addr:
+                    jeśli local_addr:
                         sock.bind(local_address)
-                    if remote_addr:
-                        if not allow_broadcast:
-                            await self.sock_connect(sock, remote_address)
+                    jeśli remote_addr:
+                        jeśli nie allow_broadcast:
+                            czekaj self.sock_connect(sock, remote_address)
                         r_addr = remote_address
-                except BłądSystemuOperacyjnego as exc:
-                    if sock is not None:
+                wyjąwszy BłądSystemuOperacyjnego jako exc:
+                    jeśli sock jest nie Nic:
                         sock.close()
                     exceptions.append(exc)
-                except:
-                    if sock is not None:
+                wyjąwszy:
+                    jeśli sock jest nie Nic:
                         sock.close()
-                    raise
-                else:
-                    break
-            else:
-                raise exceptions[0]
+                    podnieś
+                inaczej:
+                    przerwij
+            inaczej:
+                podnieś exceptions[0]
 
         protocol = protocol_factory()
         waiter = self.create_future()
         transport = self._make_datagram_transport(
             sock, protocol, r_addr, waiter)
-        if self._debug:
-            if local_addr:
+        jeśli self._debug:
+            jeśli local_addr:
                 logger.info("Datagram endpoint local_addr=%r remote_addr=%r "
                             "created: (%r, %r)",
                             local_addr, remote_addr, transport, protocol)
-            else:
+            inaczej:
                 logger.debug("Datagram endpoint remote_addr=%r created: "
                              "(%r, %r)",
                              remote_addr, transport, protocol)
 
-        try:
-            await waiter
-        except:
+        spróbuj:
+            czekaj waiter
+        wyjąwszy:
             transport.close()
-            raise
+            podnieś
 
-        return transport, protocol
+        zwróć transport, protocol
 
-    async def _ensure_resolved(self, address, *,
+    asynchronicznie definiuj _ensure_resolved(self, address, *,
                                family=0, type=socket.SOCK_STREAM,
                                proto=0, flags=0, loop):
         host, port = address[:2]
         info = _ipaddr_info(host, port, family, type, proto, *address[2:])
-        if info is not None:
+        jeśli info jest nie Nic:
             # "host" is already a resolved IP.
-            return [info]
-        else:
-            return await loop.getaddrinfo(host, port, family=family, type=type,
+            zwróć [info]
+        inaczej:
+            zwróć czekaj loop.getaddrinfo(host, port, family=family, type=type,
                                           proto=proto, flags=flags)
 
-    async def _create_server_getaddrinfo(self, host, port, family, flags):
-        infos = await self._ensure_resolved((host, port), family=family,
+    asynchronicznie definiuj _create_server_getaddrinfo(self, host, port, family, flags):
+        infos = czekaj self._ensure_resolved((host, port), family=family,
                                             type=socket.SOCK_STREAM,
                                             flags=flags, loop=self)
-        if not infos:
-            raise BłądSystemuOperacyjnego(f'getaddrinfo({host!r}) zwrócił pustą listę')
-        return infos
+        jeśli nie infos:
+            podnieś BłądSystemuOperacyjnego(f'getaddrinfo({host!r}) zwrócił pustą listę')
+        zwróć infos
 
-    async def create_server(
-            self, protocol_factory, host=None, port=None,
+    asynchronicznie definiuj create_server(
+            self, protocol_factory, host=Nic, port=Nic,
             *,
             family=socket.AF_UNSPEC,
             flags=socket.AI_PASSIVE,
-            sock=None,
+            sock=Nic,
             backlog=100,
-            ssl=None,
-            reuse_address=None,
-            reuse_port=None,
-            keep_alive=None,
-            ssl_handshake_timeout=None,
-            ssl_shutdown_timeout=None,
-            start_serving=True):
+            ssl=Nic,
+            reuse_address=Nic,
+            reuse_port=Nic,
+            keep_alive=Nic,
+            ssl_handshake_timeout=Nic,
+            ssl_shutdown_timeout=Nic,
+            start_serving=Prawda):
         """Create a TCP server.
 
         The host parameter can be a string, in that case the TCP server is
@@ -1561,272 +1561,272 @@ class BaseEventLoop(events.AbstractEventLoop):
 
         This method is a coroutine.
         """
-        if jest_instancją(ssl, logiczna):
-            raise BłądTypu('argument ssl musi być SSLContext lub None')
+        jeśli jest_instancją(ssl, logiczna):
+            podnieś BłądTypu('argument ssl musi być SSLContext lub None')
 
-        if ssl_handshake_timeout is not None and ssl is None:
-            raise BłądWartości(
+        jeśli ssl_handshake_timeout jest nie Nic oraz ssl jest Nic:
+            podnieś BłądWartości(
                 'ssl_handshake_timeout ma znaczenie tylko z ssl')
 
-        if ssl_shutdown_timeout is not None and ssl is None:
-            raise BłądWartości(
+        jeśli ssl_shutdown_timeout jest nie Nic oraz ssl jest Nic:
+            podnieś BłądWartości(
                 'ssl_shutdown_timeout ma znaczenie tylko z ssl')
 
-        if sock is not None:
+        jeśli sock jest nie Nic:
             _check_ssl_socket(sock)
 
-        if host is not None or port is not None:
-            if sock is not None:
-                raise BłądWartości(
+        jeśli host jest nie Nic albo port jest nie Nic:
+            jeśli sock jest nie Nic:
+                podnieś BłądWartości(
                     'nie można określić host/port i sock jednocześnie')
 
-            if reuse_address is None:
-                reuse_address = os.name == "posix" and sys.platform != "cygwin"
+            jeśli reuse_address jest Nic:
+                reuse_address = os.name == "posix" oraz sys.platform != "cygwin"
             sockets = []
-            if host == '':
-                hosts = [None]
-            elif (jest_instancją(host, tekst) or
-                  not jest_instancją(host, collections.abc.Iterable)):
+            jeśli host == '':
+                hosts = [Nic]
+            albo_jeśli (jest_instancją(host, tekst) albo
+                  nie jest_instancją(host, collections.abc.Iterable)):
                 hosts = [host]
-            else:
+            inaczej:
                 hosts = host
 
             fs = [self._create_server_getaddrinfo(host, port, family=family,
                                                   flags=flags)
-                  for host in hosts]
-            infos = await tasks.gather(*fs)
+                  dla host wewnątrz hosts]
+            infos = czekaj tasks.gather(*fs)
             infos = zbiór(itertools.chain.from_iterable(infos))
 
-            completed = False
-            try:
-                for res in infos:
+            completed = Fałsz
+            spróbuj:
+                dla res wewnątrz infos:
                     af, socktype, proto, canonname, sa = res
-                    try:
+                    spróbuj:
                         sock = socket.socket(af, socktype, proto)
-                    except socket.error:
+                    wyjąwszy socket.error:
                         # Assume it's a bad family/type/protocol combination.
-                        if self._debug:
+                        jeśli self._debug:
                             logger.warning('create_server() failed to create '
                                            'socket.socket(%r, %r, %r)',
-                                           af, socktype, proto, exc_info=True)
-                        continue
+                                           af, socktype, proto, exc_info=Prawda)
+                        kontynuuj
                     sockets.append(sock)
-                    if reuse_address:
+                    jeśli reuse_address:
                         sock.setsockopt(
-                            socket.SOL_SOCKET, socket.SO_REUSEADDR, True)
+                            socket.SOL_SOCKET, socket.SO_REUSEADDR, Prawda)
                     # Since Linux 6.12.9, SO_REUSEPORT is not allowed
                     # on other address families than AF_INET/AF_INET6.
-                    if reuse_port and af in (socket.AF_INET, socket.AF_INET6):
+                    jeśli reuse_port oraz af wewnątrz (socket.AF_INET, socket.AF_INET6):
                         _set_reuseport(sock)
-                    if keep_alive:
+                    jeśli keep_alive:
                         sock.setsockopt(
-                            socket.SOL_SOCKET, socket.SO_KEEPALIVE, True)
+                            socket.SOL_SOCKET, socket.SO_KEEPALIVE, Prawda)
                     # Disable IPv4/IPv6 dual stack support (enabled by
                     # default on Linux) which makes a single socket
                     # listen on both address families.
-                    if (_HAS_IPv6 and
-                            af == socket.AF_INET6 and
+                    jeśli (_HAS_IPv6 oraz
+                            af == socket.AF_INET6 oraz
                             ma_atrybut(socket, 'IPPROTO_IPV6')):
                         sock.setsockopt(socket.IPPROTO_IPV6,
                                         socket.IPV6_V6ONLY,
-                                        True)
-                    try:
+                                        Prawda)
+                    spróbuj:
                         sock.bind(sa)
-                    except BłądSystemuOperacyjnego as err:
+                    wyjąwszy BłądSystemuOperacyjnego jako err:
                         msg = ('error while attempting '
                                'to bind on address %r: %s'
                                % (sa, tekst(err).lower()))
-                        if err.errno == errno.EADDRNOTAVAIL:
+                        jeśli err.errno == errno.EADDRNOTAVAIL:
                             # Assume the family is not enabled (bpo-30945)
                             sockets.pop()
                             sock.close()
-                            if self._debug:
+                            jeśli self._debug:
                                 logger.warning(msg)
-                            continue
-                        raise BłądSystemuOperacyjnego(err.errno, msg) from None
+                            kontynuuj
+                        podnieś BłądSystemuOperacyjnego(err.errno, msg) od Nic
 
-                if not sockets:
-                    raise BłądSystemuOperacyjnego('nie można podpiąć do żadnego adresu z %r'
-                                  % ([info[4] for info in infos],))
+                jeśli nie sockets:
+                    podnieś BłądSystemuOperacyjnego('nie można podpiąć do żadnego adresu z %r'
+                                  % ([info[4] dla info wewnątrz infos],))
 
-                completed = True
-            finally:
-                if not completed:
-                    for sock in sockets:
+                completed = Prawda
+            w_końcu:
+                jeśli nie completed:
+                    dla sock wewnątrz sockets:
                         sock.close()
-        else:
-            if sock is None:
-                raise BłądWartości('nie określono ani host/port, ani sock')
-            if sock.type != socket.SOCK_STREAM:
-                raise BłądWartości(f'Oczekiwano gniazda strumieniowego, otrzymano {sock!r}')
+        inaczej:
+            jeśli sock jest Nic:
+                podnieś BłądWartości('nie określono ani host/port, ani sock')
+            jeśli sock.type != socket.SOCK_STREAM:
+                podnieś BłądWartości(f'Oczekiwano gniazda strumieniowego, otrzymano {sock!r}')
             sockets = [sock]
 
-        for sock in sockets:
-            sock.setblocking(False)
+        dla sock wewnątrz sockets:
+            sock.setblocking(Fałsz)
 
         server = Server(self, sockets, protocol_factory,
                         ssl, backlog, ssl_handshake_timeout,
                         ssl_shutdown_timeout)
-        if start_serving:
+        jeśli start_serving:
             server._start_serving()
             # Skip one loop iteration so that all 'loop.add_reader'
             # go through.
-            await tasks.sleep(0)
+            czekaj tasks.sleep(0)
 
-        if self._debug:
+        jeśli self._debug:
             logger.info("%r is serving", server)
-        return server
+        zwróć server
 
-    async def connect_accepted_socket(
+    asynchronicznie definiuj connect_accepted_socket(
             self, protocol_factory, sock,
-            *, ssl=None,
-            ssl_handshake_timeout=None,
-            ssl_shutdown_timeout=None):
-        if sock.type != socket.SOCK_STREAM:
-            raise BłądWartości(f'Oczekiwano gniazda strumieniowego, otrzymano {sock!r}')
+            *, ssl=Nic,
+            ssl_handshake_timeout=Nic,
+            ssl_shutdown_timeout=Nic):
+        jeśli sock.type != socket.SOCK_STREAM:
+            podnieś BłądWartości(f'Oczekiwano gniazda strumieniowego, otrzymano {sock!r}')
 
-        if ssl_handshake_timeout is not None and not ssl:
-            raise BłądWartości(
+        jeśli ssl_handshake_timeout jest nie Nic oraz nie ssl:
+            podnieś BłądWartości(
                 'ssl_handshake_timeout ma znaczenie tylko z ssl')
 
-        if ssl_shutdown_timeout is not None and not ssl:
-            raise BłądWartości(
+        jeśli ssl_shutdown_timeout jest nie Nic oraz nie ssl:
+            podnieś BłądWartości(
                 'ssl_shutdown_timeout ma znaczenie tylko z ssl')
 
         _check_ssl_socket(sock)
 
-        transport, protocol = await self._create_connection_transport(
-            sock, protocol_factory, ssl, '', server_side=True,
+        transport, protocol = czekaj self._create_connection_transport(
+            sock, protocol_factory, ssl, '', server_side=Prawda,
             ssl_handshake_timeout=ssl_handshake_timeout,
             ssl_shutdown_timeout=ssl_shutdown_timeout)
-        if self._debug:
+        jeśli self._debug:
             # Get the socket from the transport because SSL transport closes
             # the old socket and creates a new SSL socket
             sock = transport.get_extra_info('socket')
             logger.debug("%r handled: (%r, %r)", sock, transport, protocol)
-        return transport, protocol
+        zwróć transport, protocol
 
-    async def connect_read_pipe(self, protocol_factory, pipe):
+    asynchronicznie definiuj connect_read_pipe(self, protocol_factory, pipe):
         protocol = protocol_factory()
         waiter = self.create_future()
         transport = self._make_read_pipe_transport(pipe, protocol, waiter)
 
-        try:
-            await waiter
-        except:
+        spróbuj:
+            czekaj waiter
+        wyjąwszy:
             transport.close()
-            raise
+            podnieś
 
-        if self._debug:
+        jeśli self._debug:
             logger.debug('Read pipe %r connected: (%r, %r)',
                          pipe.fileno(), transport, protocol)
-        return transport, protocol
+        zwróć transport, protocol
 
-    async def connect_write_pipe(self, protocol_factory, pipe):
+    asynchronicznie definiuj connect_write_pipe(self, protocol_factory, pipe):
         protocol = protocol_factory()
         waiter = self.create_future()
         transport = self._make_write_pipe_transport(pipe, protocol, waiter)
 
-        try:
-            await waiter
-        except:
+        spróbuj:
+            czekaj waiter
+        wyjąwszy:
             transport.close()
-            raise
+            podnieś
 
-        if self._debug:
+        jeśli self._debug:
             logger.debug('Write pipe %r connected: (%r, %r)',
                          pipe.fileno(), transport, protocol)
-        return transport, protocol
+        zwróć transport, protocol
 
-    def _log_subprocess(self, msg, stdin, stdout, stderr):
+    definiuj _log_subprocess(self, msg, stdin, stdout, stderr):
         info = [msg]
-        if stdin is not None:
+        jeśli stdin jest nie Nic:
             info.append(f'stdin={_format_pipe(stdin)}')
-        if stdout is not None and stderr == subprocess.STDOUT:
+        jeśli stdout jest nie Nic oraz stderr == subprocess.STDOUT:
             info.append(f'stdout=stderr={_format_pipe(stdout)}')
-        else:
-            if stdout is not None:
+        inaczej:
+            jeśli stdout jest nie Nic:
                 info.append(f'stdout={_format_pipe(stdout)}')
-            if stderr is not None:
+            jeśli stderr jest nie Nic:
                 info.append(f'stderr={_format_pipe(stderr)}')
         logger.debug(' '.join(info))
 
-    async def subprocess_shell(self, protocol_factory, cmd, *,
+    asynchronicznie definiuj subprocess_shell(self, protocol_factory, cmd, *,
                                stdin=subprocess.PIPE,
                                stdout=subprocess.PIPE,
                                stderr=subprocess.PIPE,
-                               universal_newlines=False,
-                               shell=True, bufsize=0,
-                               encoding=None, errors=None, text=None,
+                               universal_newlines=Fałsz,
+                               shell=Prawda, bufsize=0,
+                               encoding=Nic, errors=Nic, text=Nic,
                                **kwargs):
-        if not jest_instancją(cmd, (bajty, tekst)):
-            raise BłądWartości("cmd musi być łańcuchem")
-        if universal_newlines:
-            raise BłądWartości("universal_newlines musi być False")
-        if not shell:
-            raise BłądWartości("shell musi być True")
-        if bufsize != 0:
-            raise BłądWartości("bufsize musi wynosić 0")
-        if text:
-            raise BłądWartości("text musi być False")
-        if encoding is not None:
-            raise BłądWartości("encoding musi być None")
-        if errors is not None:
-            raise BłądWartości("errors musi być None")
+        jeśli nie jest_instancją(cmd, (bajty, tekst)):
+            podnieś BłądWartości("cmd musi być łańcuchem")
+        jeśli universal_newlines:
+            podnieś BłądWartości("universal_newlines musi być False")
+        jeśli nie shell:
+            podnieś BłądWartości("shell musi być True")
+        jeśli bufsize != 0:
+            podnieś BłądWartości("bufsize musi wynosić 0")
+        jeśli text:
+            podnieś BłądWartości("text musi być False")
+        jeśli encoding jest nie Nic:
+            podnieś BłądWartości("encoding musi być None")
+        jeśli errors jest nie Nic:
+            podnieś BłądWartości("errors musi być None")
 
         protocol = protocol_factory()
-        debug_log = None
-        if self._debug:
+        debug_log = Nic
+        jeśli self._debug:
             # don't log parameters: they may contain sensitive information
             # (password) and may be too long
             debug_log = 'run shell command %r' % cmd
             self._log_subprocess(debug_log, stdin, stdout, stderr)
-        transport = await self._make_subprocess_transport(
-            protocol, cmd, True, stdin, stdout, stderr, bufsize, **kwargs)
-        if self._debug and debug_log is not None:
+        transport = czekaj self._make_subprocess_transport(
+            protocol, cmd, Prawda, stdin, stdout, stderr, bufsize, **kwargs)
+        jeśli self._debug oraz debug_log jest nie Nic:
             logger.info('%s: %r', debug_log, transport)
-        return transport, protocol
+        zwróć transport, protocol
 
-    async def subprocess_exec(self, protocol_factory, program, *args,
+    asynchronicznie definiuj subprocess_exec(self, protocol_factory, program, *args,
                               stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                              stderr=subprocess.PIPE, universal_newlines=False,
-                              shell=False, bufsize=0,
-                              encoding=None, errors=None, text=None,
+                              stderr=subprocess.PIPE, universal_newlines=Fałsz,
+                              shell=Fałsz, bufsize=0,
+                              encoding=Nic, errors=Nic, text=Nic,
                               **kwargs):
-        if universal_newlines:
-            raise BłądWartości("universal_newlines musi być False")
-        if shell:
-            raise BłądWartości("shell musi być False")
-        if bufsize != 0:
-            raise BłądWartości("bufsize musi wynosić 0")
-        if text:
-            raise BłądWartości("text musi być False")
-        if encoding is not None:
-            raise BłądWartości("encoding musi być None")
-        if errors is not None:
-            raise BłądWartości("errors musi być None")
+        jeśli universal_newlines:
+            podnieś BłądWartości("universal_newlines musi być False")
+        jeśli shell:
+            podnieś BłądWartości("shell musi być False")
+        jeśli bufsize != 0:
+            podnieś BłądWartości("bufsize musi wynosić 0")
+        jeśli text:
+            podnieś BłądWartości("text musi być False")
+        jeśli encoding jest nie Nic:
+            podnieś BłądWartości("encoding musi być None")
+        jeśli errors jest nie Nic:
+            podnieś BłądWartości("errors musi być None")
 
         popen_args = (program,) + args
         protocol = protocol_factory()
-        debug_log = None
-        if self._debug:
+        debug_log = Nic
+        jeśli self._debug:
             # don't log parameters: they may contain sensitive information
             # (password) and may be too long
             debug_log = f'execute program {program!r}'
             self._log_subprocess(debug_log, stdin, stdout, stderr)
-        transport = await self._make_subprocess_transport(
-            protocol, popen_args, False, stdin, stdout, stderr,
+        transport = czekaj self._make_subprocess_transport(
+            protocol, popen_args, Fałsz, stdin, stdout, stderr,
             bufsize, **kwargs)
-        if self._debug and debug_log is not None:
+        jeśli self._debug oraz debug_log jest nie Nic:
             logger.info('%s: %r', debug_log, transport)
-        return transport, protocol
+        zwróć transport, protocol
 
-    def get_exception_handler(self):
+    definiuj get_exception_handler(self):
         """Return an exception handler, or None if the default one is in use.
         """
-        return self._exception_handler
+        zwróć self._exception_handler
 
-    def set_exception_handler(self, handler):
+    definiuj set_exception_handler(self, handler):
         """Set handler as the new event loop exception handler.
 
         If handler is None, the default exception handler will
@@ -1838,11 +1838,11 @@ class BaseEventLoop(events.AbstractEventLoop):
         will be a dict object (see `call_exception_handler()`
         documentation for details about context).
         """
-        if handler is not None and not wywoływalny(handler):
-            raise BłądTypu(f'Oczekiwano wywoływalnego obiektu albo None, otrzymano {handler!r}')
+        jeśli handler jest nie Nic oraz nie wywoływalny(handler):
+            podnieś BłądTypu(f'Oczekiwano wywoływalnego obiektu albo None, otrzymano {handler!r}')
         self._exception_handler = handler
 
-    def default_exception_handler(self, context):
+    definiuj default_exception_handler(self, context):
         """Default exception handler.
 
         This is called when an exception occurs and no exception
@@ -1858,41 +1858,41 @@ class BaseEventLoop(events.AbstractEventLoop):
         `call_exception_handler()`.
         """
         message = context.get('message')
-        if not message:
+        jeśli nie message:
             message = 'Unhandled exception in event loop'
 
         exception = context.get('exception')
-        if exception is not None:
+        jeśli exception jest nie Nic:
             exc_info = (rodzaj(exception), exception, exception.__traceback__)
-        else:
-            exc_info = False
+        inaczej:
+            exc_info = Fałsz
 
-        if ('source_traceback' not in context and
-                self._current_handle is not None and
+        jeśli ('source_traceback' nie wewnątrz context oraz
+                self._current_handle jest nie Nic oraz
                 self._current_handle._source_traceback):
             context['handle_traceback'] = \
                 self._current_handle._source_traceback
 
         log_lines = [message]
-        for key in posortuj(context):
-            if key in {'message', 'exception'}:
-                continue
+        dla key wewnątrz posortuj(context):
+            jeśli key wewnątrz {'message', 'exception'}:
+                kontynuuj
             value = context[key]
-            if key == 'source_traceback':
+            jeśli key == 'source_traceback':
                 tb = ''.join(traceback.format_list(value))
                 value = 'Object created at (most recent call last):\n'
                 value += tb.rstrip()
-            elif key == 'handle_traceback':
+            albo_jeśli key == 'handle_traceback':
                 tb = ''.join(traceback.format_list(value))
                 value = 'Handle created at (most recent call last):\n'
                 value += tb.rstrip()
-            else:
+            inaczej:
                 value = reprezentacja(value)
             log_lines.append(f'{key}: {value}')
 
         logger.error('\n'.join(log_lines), exc_info=exc_info)
 
-    def call_exception_handler(self, context):
+    definiuj call_exception_handler(self, context):
         """Call the current event loop's exception handler.
 
         The context argument is a dict containing the following keys:
@@ -1916,72 +1916,72 @@ class BaseEventLoop(events.AbstractEventLoop):
         For custom exception handling, use the
         `set_exception_handler()` method.
         """
-        if self._exception_handler is None:
-            try:
+        jeśli self._exception_handler jest Nic:
+            spróbuj:
                 self.default_exception_handler(context)
-            except (WyjścieSystemowe, PrzerwanieKlawiatury):
-                raise
-            except BłądPodstawowy:
+            wyjąwszy (WyjścieSystemowe, PrzerwanieKlawiatury):
+                podnieś
+            wyjąwszy BłądPodstawowy:
                 # Second protection layer for unexpected errors
                 # in the default implementation, as well as for subclassed
                 # event loops with overloaded "default_exception_handler".
                 logger.error('Exception in default exception handler',
-                             exc_info=True)
-        else:
-            try:
-                ctx = None
+                             exc_info=Prawda)
+        inaczej:
+            spróbuj:
+                ctx = Nic
                 thing = context.get("task")
-                if thing is None:
+                jeśli thing jest Nic:
                     # Even though Futures don't have a context,
                     # Task is a subclass of Future,
                     # and sometimes the 'future' key holds a Task.
                     thing = context.get("future")
-                if thing is None:
+                jeśli thing jest Nic:
                     # Handles also have a context.
                     thing = context.get("handle")
-                if thing is not None and ma_atrybut(thing, "get_context"):
+                jeśli thing jest nie Nic oraz ma_atrybut(thing, "get_context"):
                     ctx = thing.get_context()
-                if ctx is not None and ma_atrybut(ctx, "run"):
+                jeśli ctx jest nie Nic oraz ma_atrybut(ctx, "run"):
                     ctx.run(self._exception_handler, self, context)
-                else:
+                inaczej:
                     self._exception_handler(self, context)
-            except (WyjścieSystemowe, PrzerwanieKlawiatury):
-                raise
-            except BłądPodstawowy as exc:
+            wyjąwszy (WyjścieSystemowe, PrzerwanieKlawiatury):
+                podnieś
+            wyjąwszy BłądPodstawowy jako exc:
                 # Exception in the user set custom exception handler.
-                try:
+                spróbuj:
                     # Let's try default handler.
                     self.default_exception_handler({
                         'message': 'Unhandled error in exception handler',
                         'exception': exc,
                         'context': context,
                     })
-                except (WyjścieSystemowe, PrzerwanieKlawiatury):
-                    raise
-                except BłądPodstawowy:
+                wyjąwszy (WyjścieSystemowe, PrzerwanieKlawiatury):
+                    podnieś
+                wyjąwszy BłądPodstawowy:
                     # Guard 'default_exception_handler' in case it is
                     # overloaded.
                     logger.error('Exception in default exception handler '
                                  'while handling an unexpected error '
                                  'in custom exception handler',
-                                 exc_info=True)
+                                 exc_info=Prawda)
 
-    def _add_callback(self, handle):
+    definiuj _add_callback(self, handle):
         """Add a Handle to _ready."""
-        if not handle._cancelled:
+        jeśli nie handle._cancelled:
             self._ready.append(handle)
 
-    def _add_callback_signalsafe(self, handle):
+    definiuj _add_callback_signalsafe(self, handle):
         """Like _add_callback() but called from a signal handler."""
         self._add_callback(handle)
         self._write_to_self()
 
-    def _timer_handle_cancelled(self, handle):
+    definiuj _timer_handle_cancelled(self, handle):
         """Notification that a TimerHandle has been cancelled."""
-        if handle._scheduled:
+        jeśli handle._scheduled:
             self._timer_cancelled_count += 1
 
-    def _run_once(self):
+    definiuj _run_once(self):
         """Run one full iteration of the event loop.
 
         This calls all currently ready callbacks, polls for I/O,
@@ -1990,55 +1990,55 @@ class BaseEventLoop(events.AbstractEventLoop):
         """
 
         sched_count = długość(self._scheduled)
-        if (sched_count > _MIN_SCHEDULED_TIMER_HANDLES and
+        jeśli (sched_count > _MIN_SCHEDULED_TIMER_HANDLES oraz
             self._timer_cancelled_count / sched_count >
                 _MIN_CANCELLED_TIMER_HANDLES_FRACTION):
             # Remove delayed calls that were cancelled if their number
             # is too high
             new_scheduled = []
-            for handle in self._scheduled:
-                if handle._cancelled:
-                    handle._scheduled = False
-                else:
+            dla handle wewnątrz self._scheduled:
+                jeśli handle._cancelled:
+                    handle._scheduled = Fałsz
+                inaczej:
                     new_scheduled.append(handle)
 
             heapq.heapify(new_scheduled)
             self._scheduled = new_scheduled
             self._timer_cancelled_count = 0
-        else:
+        inaczej:
             # Remove delayed calls that were cancelled from head of queue.
-            while self._scheduled and self._scheduled[0]._cancelled:
+            dopóki self._scheduled oraz self._scheduled[0]._cancelled:
                 self._timer_cancelled_count -= 1
                 handle = heapq.heappop(self._scheduled)
-                handle._scheduled = False
+                handle._scheduled = Fałsz
 
-        timeout = None
-        if self._ready or self._stopping:
+        timeout = Nic
+        jeśli self._ready albo self._stopping:
             timeout = 0
-        elif self._scheduled:
+        albo_jeśli self._scheduled:
             # Compute the desired timeout.
             timeout = self._scheduled[0]._when - self.time()
-            if timeout > MAXIMUM_SELECT_TIMEOUT:
+            jeśli timeout > MAXIMUM_SELECT_TIMEOUT:
                 timeout = MAXIMUM_SELECT_TIMEOUT
-            elif timeout < 0:
+            albo_jeśli timeout < 0:
                 timeout = 0
 
         event_list = self._selector.select(timeout)
         self._process_events(event_list)
         # Needed to break cycles when an exception occurs.
-        event_list = None
+        event_list = Nic
 
         # Handle 'later' callbacks that are ready.
         now = self.time()
         # Ensure that `end_time` is strictly increasing
         # when the clock resolution is too small.
         end_time = now + maksimum(self._clock_resolution, math.ulp(now))
-        while self._scheduled:
+        dopóki self._scheduled:
             handle = self._scheduled[0]
-            if handle._when >= end_time:
-                break
+            jeśli handle._when >= end_time:
+                przerwij
             handle = heapq.heappop(self._scheduled)
-            handle._scheduled = False
+            handle._scheduled = Fałsz
             self._ready.append(handle)
 
         # This is the only place where callbacks are actually *called*.
@@ -2048,45 +2048,45 @@ class BaseEventLoop(events.AbstractEventLoop):
         # they will be run the next time (after another I/O poll).
         # Use an idiom that is thread-safe without using locks.
         ntodo = długość(self._ready)
-        for i in zakres(ntodo):
+        dla i wewnątrz zakres(ntodo):
             handle = self._ready.popleft()
-            if handle._cancelled:
-                continue
-            if self._debug:
-                try:
+            jeśli handle._cancelled:
+                kontynuuj
+            jeśli self._debug:
+                spróbuj:
                     self._current_handle = handle
                     t0 = self.time()
                     handle._run()
                     dt = self.time() - t0
-                    if dt >= self.slow_callback_duration:
+                    jeśli dt >= self.slow_callback_duration:
                         logger.warning('Executing %s took %.3f seconds',
                                        _format_handle(handle), dt)
-                finally:
-                    self._current_handle = None
-            else:
+                w_końcu:
+                    self._current_handle = Nic
+            inaczej:
                 handle._run()
-        handle = None  # Needed to break cycles when an exception occurs.
+        handle = Nic  # Needed to break cycles when an exception occurs.
 
-    def _set_coroutine_origin_tracking(self, enabled):
-        if logiczna(enabled) == logiczna(self._coroutine_origin_tracking_enabled):
-            return
+    definiuj _set_coroutine_origin_tracking(self, enabled):
+        jeśli logiczna(enabled) == logiczna(self._coroutine_origin_tracking_enabled):
+            zwróć
 
-        if enabled:
+        jeśli enabled:
             self._coroutine_origin_tracking_saved_depth = (
                 sys.get_coroutine_origin_tracking_depth())
             sys.set_coroutine_origin_tracking_depth(
                 constants.DEBUG_STACK_DEPTH)
-        else:
+        inaczej:
             sys.set_coroutine_origin_tracking_depth(
                 self._coroutine_origin_tracking_saved_depth)
 
         self._coroutine_origin_tracking_enabled = enabled
 
-    def get_debug(self):
-        return self._debug
+    definiuj get_debug(self):
+        zwróć self._debug
 
-    def set_debug(self, enabled):
+    definiuj set_debug(self, enabled):
         self._debug = enabled
 
-        if self.is_running():
+        jeśli self.is_running():
             self.call_soon_threadsafe(self._set_coroutine_origin_tracking, enabled)

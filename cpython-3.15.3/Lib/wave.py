@@ -72,11 +72,11 @@ The close() method is called automatically when the class instance
 is destroyed.
 """
 
-from collections import namedtuple
-import builtins
-import os
-import struct
-import sys
+od collections importuj namedtuple
+importuj builtins
+importuj os
+importuj struct
+importuj sys
 
 
 __all__ = [
@@ -89,8 +89,8 @@ __all__ = [
     "WAVE_FORMAT_EXTENSIBLE",
 ]
 
-class Error(Wyjątek):
-    pass
+klasa Error(Wyjątek):
+    pomiń
 
 WAVE_FORMAT_PCM = 0x0001
 WAVE_FORMAT_IEEE_FLOAT = 0x0003
@@ -98,134 +98,134 @@ WAVE_FORMAT_EXTENSIBLE = 0xFFFE
 # Derived from uuid.UUID("00000001-0000-0010-8000-00aa00389b71").bytes_le
 KSDATAFORMAT_SUBTYPE_PCM = b'\x01\x00\x00\x00\x00\x00\x10\x00\x80\x00\x00\xaa\x008\x9bq'
 
-_array_fmts = None, 'b', 'h', None, 'i'
+_array_fmts = Nic, 'b', 'h', Nic, 'i'
 
 _wave_params = namedtuple('_wave_params',
                      'nchannels sampwidth framerate nframes comptype compname')
 
 
-def _byteswap(data, width):
+definiuj _byteswap(data, width):
     swapped_data = tablica_bajtów(długość(data))
 
-    for i in zakres(0, długość(data), width):
-        for j in zakres(width):
+    dla i wewnątrz zakres(0, długość(data), width):
+        dla j wewnątrz zakres(width):
             swapped_data[i + width - 1 - j] = data[i + j]
 
-    return swapped_data.take_bytes()
+    zwróć swapped_data.take_bytes()
 
 
-class _Chunk:
-    def __init__(self, file, align=True, bigendian=True, inclheader=False):
-        self.closed = False
+klasa _Chunk:
+    definiuj __init__(self, file, align=Prawda, bigendian=Prawda, inclheader=Fałsz):
+        self.closed = Fałsz
         self.align = align      # whether to align to word (2-byte) boundaries
-        if bigendian:
+        jeśli bigendian:
             strflag = '>'
-        else:
+        inaczej:
             strflag = '<'
         self.file = file
         self.chunkname = file.read(4)
-        if długość(self.chunkname) < 4:
-            raise BłądKońcaPliku
-        try:
+        jeśli długość(self.chunkname) < 4:
+            podnieś BłądKońcaPliku
+        spróbuj:
             self.chunksize = struct.unpack_from(strflag+'L', file.read(4))[0]
-        except struct.error:
-            raise BłądKońcaPliku from None
-        if inclheader:
+        wyjąwszy struct.error:
+            podnieś BłądKońcaPliku od Nic
+        jeśli inclheader:
             self.chunksize = self.chunksize - 8 # subtract header
         self.size_read = 0
-        try:
+        spróbuj:
             self.offset = self.file.tell()
-        except (BłądAtrybutu, BłądSystemuOperacyjnego):
-            self.seekable = False
-        else:
-            self.seekable = True
+        wyjąwszy (BłądAtrybutu, BłądSystemuOperacyjnego):
+            self.seekable = Fałsz
+        inaczej:
+            self.seekable = Prawda
 
-    def getname(self):
+    definiuj getname(self):
         """Return the name (ID) of the current chunk."""
-        return self.chunkname
+        zwróć self.chunkname
 
-    def close(self):
-        if not self.closed:
-            try:
+    definiuj close(self):
+        jeśli nie self.closed:
+            spróbuj:
                 self.skip()
-            finally:
-                self.closed = True
+            w_końcu:
+                self.closed = Prawda
 
-    def seek(self, pos, whence=0):
+    definiuj seek(self, pos, whence=0):
         """Seek to specified position into the chunk.
         Default position is 0 (start of chunk).
         If the file is not seekable, this will result in an error.
         """
 
-        if self.closed:
-            raise BłądWartości("operacja We/Wy na zamkniętym pliku")
-        if not self.seekable:
-            raise BłądSystemuOperacyjnego("nie można przewijać")
-        if whence == 1:
+        jeśli self.closed:
+            podnieś BłądWartości("operacja We/Wy na zamkniętym pliku")
+        jeśli nie self.seekable:
+            podnieś BłądSystemuOperacyjnego("nie można przewijać")
+        jeśli whence == 1:
             pos = pos + self.size_read
-        elif whence == 2:
+        albo_jeśli whence == 2:
             pos = pos + self.chunksize
-        if pos < 0 or pos > self.chunksize:
-            raise BłądWykonania
+        jeśli pos < 0 albo pos > self.chunksize:
+            podnieś BłądWykonania
         self.file.seek(self.offset + pos, 0)
         self.size_read = pos
 
-    def tell(self):
-        if self.closed:
-            raise BłądWartości("operacja We/Wy na zamkniętym pliku")
-        return self.size_read
+    definiuj tell(self):
+        jeśli self.closed:
+            podnieś BłądWartości("operacja We/Wy na zamkniętym pliku")
+        zwróć self.size_read
 
-    def read(self, size=-1):
+    definiuj read(self, size=-1):
         """Read at most size bytes from the chunk.
         If size is omitted or negative, read until the end
         of the chunk.
         """
 
-        if self.closed:
-            raise BłądWartości("operacja We/Wy na zamkniętym pliku")
-        if self.size_read >= self.chunksize:
-            return b''
-        if size < 0:
+        jeśli self.closed:
+            podnieś BłądWartości("operacja We/Wy na zamkniętym pliku")
+        jeśli self.size_read >= self.chunksize:
+            zwróć b''
+        jeśli size < 0:
             size = self.chunksize - self.size_read
-        if size > self.chunksize - self.size_read:
+        jeśli size > self.chunksize - self.size_read:
             size = self.chunksize - self.size_read
         data = self.file.read(size)
         self.size_read = self.size_read + długość(data)
-        if self.size_read == self.chunksize and \
-           self.align and \
+        jeśli self.size_read == self.chunksize oraz \
+           self.align oraz \
            (self.chunksize & 1):
             dummy = self.file.read(1)
             self.size_read = self.size_read + długość(dummy)
-        return data
+        zwróć data
 
-    def skip(self):
+    definiuj skip(self):
         """Skip the rest of the chunk.
         If you are not interested in the contents of the chunk,
         this method should be called so that the file points to
         the start of the next chunk.
         """
 
-        if self.closed:
-            raise BłądWartości("operacja We/Wy na zamkniętym pliku")
-        if self.seekable:
-            try:
+        jeśli self.closed:
+            podnieś BłądWartości("operacja We/Wy na zamkniętym pliku")
+        jeśli self.seekable:
+            spróbuj:
                 n = self.chunksize - self.size_read
                 # maybe fix alignment
-                if self.align and (self.chunksize & 1):
+                jeśli self.align oraz (self.chunksize & 1):
                     n = n + 1
                 self.file.seek(n, 1)
                 self.size_read = self.size_read + n
-                return
-            except BłądSystemuOperacyjnego:
-                pass
-        while self.size_read < self.chunksize:
+                zwróć
+            wyjąwszy BłądSystemuOperacyjnego:
+                pomiń
+        dopóki self.size_read < self.chunksize:
             n = minimum(8192, self.chunksize - self.size_read)
             dummy = self.read(n)
-            if not dummy:
-                raise BłądKońcaPliku
+            jeśli nie dummy:
+                podnieś BłądKońcaPliku
 
 
-class Wave_read:
+klasa Wave_read:
     """Variables used in this class:
 
     These variables are available to the user though appropriate
@@ -260,170 +260,170 @@ class Wave_read:
     _framesize -- size of one frame in the file
     """
 
-    def initfp(self, file):
-        self._convert = None
+    definiuj initfp(self, file):
+        self._convert = Nic
         self._soundpos = 0
         self._file = _Chunk(file, bigendian = 0)
-        if self._file.getname() != b'RIFF':
-            raise Error('plik nie zaczyna się od identyfikatora RIFF')
-        if self._file.read(4) != b'WAVE':
-            raise Error('to nie jest plik WAVE')
+        jeśli self._file.getname() != b'RIFF':
+            podnieś Error('plik nie zaczyna się od identyfikatora RIFF')
+        jeśli self._file.read(4) != b'WAVE':
+            podnieś Error('to nie jest plik WAVE')
         self._fmt_chunk_read = 0
-        self._data_chunk = None
-        while 1:
+        self._data_chunk = Nic
+        dopóki 1:
             self._data_seek_needed = 1
-            try:
+            spróbuj:
                 chunk = _Chunk(self._file, bigendian = 0)
-            except BłądKońcaPliku:
-                break
+            wyjąwszy BłądKońcaPliku:
+                przerwij
             chunkname = chunk.getname()
-            if chunkname == b'fmt ':
+            jeśli chunkname == b'fmt ':
                 self._read_fmt_chunk(chunk)
                 self._fmt_chunk_read = 1
-            elif chunkname == b'data':
-                if not self._fmt_chunk_read:
-                    raise Error('fragment data przed fragmentem fmt')
+            albo_jeśli chunkname == b'data':
+                jeśli nie self._fmt_chunk_read:
+                    podnieś Error('fragment data przed fragmentem fmt')
                 self._data_chunk = chunk
                 self._nframes = chunk.chunksize // self._framesize
                 self._data_seek_needed = 0
-                break
+                przerwij
             chunk.skip()
-        if not self._fmt_chunk_read or not self._data_chunk:
-            raise Error('brak fragmentu fmt i/lub fragmentu data')
+        jeśli nie self._fmt_chunk_read albo nie self._data_chunk:
+            podnieś Error('brak fragmentu fmt i/lub fragmentu data')
 
-    def __init__(self, f):
-        self._i_opened_the_file = None
-        if jest_instancją(f, (bajty, tekst, os.PathLike)):
+    definiuj __init__(self, f):
+        self._i_opened_the_file = Nic
+        jeśli jest_instancją(f, (bajty, tekst, os.PathLike)):
             f = builtins.otwórz(f, 'rb')
             self._i_opened_the_file = f
         # else, assume it is an open file object already
-        try:
+        spróbuj:
             self.initfp(f)
-        except:
-            if self._i_opened_the_file:
+        wyjąwszy:
+            jeśli self._i_opened_the_file:
                 f.close()
-            raise
+            podnieś
 
-    def __del__(self):
+    definiuj __del__(self):
         self.close()
 
-    def __enter__(self):
-        return self
+    definiuj __enter__(self):
+        zwróć self
 
-    def __exit__(self, *args):
+    definiuj __exit__(self, *args):
         self.close()
 
     #
     # User visible methods.
     #
-    def getfp(self):
-        return self._file
+    definiuj getfp(self):
+        zwróć self._file
 
-    def rewind(self):
+    definiuj rewind(self):
         self._data_seek_needed = 1
         self._soundpos = 0
 
-    def close(self):
-        self._file = None
+    definiuj close(self):
+        self._file = Nic
         file = self._i_opened_the_file
-        if file:
-            self._i_opened_the_file = None
+        jeśli file:
+            self._i_opened_the_file = Nic
             file.close()
 
-    def tell(self):
-        return self._soundpos
+    definiuj tell(self):
+        zwróć self._soundpos
 
-    def getnchannels(self):
-        return self._nchannels
+    definiuj getnchannels(self):
+        zwróć self._nchannels
 
-    def getnframes(self):
-        return self._nframes
+    definiuj getnframes(self):
+        zwróć self._nframes
 
-    def getsampwidth(self):
-        return self._sampwidth
+    definiuj getsampwidth(self):
+        zwróć self._sampwidth
 
-    def getframerate(self):
-        return self._framerate
+    definiuj getframerate(self):
+        zwróć self._framerate
 
-    def getformat(self):
-        return self._format
+    definiuj getformat(self):
+        zwróć self._format
 
-    def getcomptype(self):
-        return self._comptype
+    definiuj getcomptype(self):
+        zwróć self._comptype
 
-    def getcompname(self):
-        return self._compname
+    definiuj getcompname(self):
+        zwróć self._compname
 
-    def getparams(self):
-        return _wave_params(self.getnchannels(), self.getsampwidth(),
+    definiuj getparams(self):
+        zwróć _wave_params(self.getnchannels(), self.getsampwidth(),
                        self.getframerate(), self.getnframes(),
                        self.getcomptype(), self.getcompname())
 
-    def setpos(self, pos):
-        if pos < 0 or pos > self._nframes:
-            raise Error('pozycja poza zakresem')
+    definiuj setpos(self, pos):
+        jeśli pos < 0 albo pos > self._nframes:
+            podnieś Error('pozycja poza zakresem')
         self._soundpos = pos
         self._data_seek_needed = 1
 
-    def readframes(self, nframes):
-        if self._data_seek_needed:
+    definiuj readframes(self, nframes):
+        jeśli self._data_seek_needed:
             self._data_chunk.seek(0, 0)
             pos = self._soundpos * self._framesize
-            if pos:
+            jeśli pos:
                 self._data_chunk.seek(pos, 0)
             self._data_seek_needed = 0
-        if nframes == 0:
-            return b''
+        jeśli nframes == 0:
+            zwróć b''
         data = self._data_chunk.read(nframes * self._framesize)
-        if self._sampwidth != 1 and sys.byteorder == 'big':
+        jeśli self._sampwidth != 1 oraz sys.byteorder == 'big':
             data = _byteswap(data, self._sampwidth)
-        if self._convert and data:
+        jeśli self._convert oraz data:
             data = self._convert(data)
         self._soundpos = self._soundpos + długość(data) // (self._nchannels * self._sampwidth)
-        return data
+        zwróć data
 
     #
     # Internal methods.
     #
 
-    def _read_fmt_chunk(self, chunk):
-        try:
+    definiuj _read_fmt_chunk(self, chunk):
+        spróbuj:
             self._format, self._nchannels, self._framerate, dwAvgBytesPerSec, wBlockAlign = struct.unpack_from('<HHLLH', chunk.read(14))
-        except struct.error:
-            raise BłądKońcaPliku from None
-        if self._format not in (WAVE_FORMAT_PCM, WAVE_FORMAT_IEEE_FLOAT, WAVE_FORMAT_EXTENSIBLE):
-            raise Error('nieznany format: %r' % (self._format,))
-        try:
+        wyjąwszy struct.error:
+            podnieś BłądKońcaPliku od Nic
+        jeśli self._format nie wewnątrz (WAVE_FORMAT_PCM, WAVE_FORMAT_IEEE_FLOAT, WAVE_FORMAT_EXTENSIBLE):
+            podnieś Error('nieznany format: %r' % (self._format,))
+        spróbuj:
             sampwidth = struct.unpack_from('<H', chunk.read(2))[0]
-        except struct.error:
-            raise BłądKońcaPliku from None
-        if self._format == WAVE_FORMAT_EXTENSIBLE:
-            try:
+        wyjąwszy struct.error:
+            podnieś BłądKońcaPliku od Nic
+        jeśli self._format == WAVE_FORMAT_EXTENSIBLE:
+            spróbuj:
                 cbSize, wValidBitsPerSample, dwChannelMask = struct.unpack_from('<HHL', chunk.read(8))
                 # Read the entire UUID from the chunk
                 SubFormat = chunk.read(16)
-                if długość(SubFormat) < 16:
-                    raise BłądKońcaPliku
-            except struct.error:
-                raise BłądKońcaPliku from None
-            if SubFormat != KSDATAFORMAT_SUBTYPE_PCM:
-                try:
-                    import uuid
+                jeśli długość(SubFormat) < 16:
+                    podnieś BłądKońcaPliku
+            wyjąwszy struct.error:
+                podnieś BłądKońcaPliku od Nic
+            jeśli SubFormat != KSDATAFORMAT_SUBTYPE_PCM:
+                spróbuj:
+                    importuj uuid
                     subformat_msg = f'unknown extended format: {uuid.UUID(bytes_le=SubFormat)}'
-                except Wyjątek:
+                wyjąwszy Wyjątek:
                     subformat_msg = 'unknown extended format'
-                raise Error(subformat_msg)
+                podnieś Error(subformat_msg)
         self._sampwidth = (sampwidth + 7) // 8
-        if not self._sampwidth:
-            raise Error('nieprawidłowa szerokość próbki')
-        if not self._nchannels:
-            raise Error('nieprawidłowa liczba kanałów')
+        jeśli nie self._sampwidth:
+            podnieś Error('nieprawidłowa szerokość próbki')
+        jeśli nie self._nchannels:
+            podnieś Error('nieprawidłowa liczba kanałów')
         self._framesize = self._nchannels * self._sampwidth
         self._comptype = 'NONE'
         self._compname = 'not compressed'
 
 
-class Wave_write:
+klasa Wave_write:
     """Variables used in this class:
 
     These variables are user settable through appropriate methods
@@ -451,23 +451,23 @@ class Wave_write:
     _datawritten -- the size of the audio samples actually written
     """
 
-    _file = None
+    _file = Nic
 
-    def __init__(self, f):
-        self._i_opened_the_file = None
-        if jest_instancją(f, (bajty, tekst, os.PathLike)):
+    definiuj __init__(self, f):
+        self._i_opened_the_file = Nic
+        jeśli jest_instancją(f, (bajty, tekst, os.PathLike)):
             f = builtins.otwórz(f, 'wb')
             self._i_opened_the_file = f
-        try:
+        spróbuj:
             self.initfp(f)
-        except:
-            if self._i_opened_the_file:
+        wyjąwszy:
+            jeśli self._i_opened_the_file:
                 f.close()
-            raise
+            podnieś
 
-    def initfp(self, file):
+    definiuj initfp(self, file):
         self._file = file
-        self._convert = None
+        self._convert = Nic
         self._nchannels = 0
         self._format = WAVE_FORMAT_PCM
         self._sampwidth = 0
@@ -476,102 +476,102 @@ class Wave_write:
         self._nframeswritten = 0
         self._datawritten = 0
         self._datalength = 0
-        self._fact_sample_count_pos = None
-        self._headerwritten = False
+        self._fact_sample_count_pos = Nic
+        self._headerwritten = Fałsz
 
-    def __del__(self):
+    definiuj __del__(self):
         self.close()
 
-    def __enter__(self):
-        return self
+    definiuj __enter__(self):
+        zwróć self
 
-    def __exit__(self, *args):
+    definiuj __exit__(self, *args):
         self.close()
 
     #
     # User visible methods.
     #
-    def setnchannels(self, nchannels):
-        if self._datawritten:
-            raise Error('nie można zmieniać parametrów po rozpoczęciu zapisu')
-        if nchannels < 1:
-            raise Error('nieprawidłowa liczba kanałów')
+    definiuj setnchannels(self, nchannels):
+        jeśli self._datawritten:
+            podnieś Error('nie można zmieniać parametrów po rozpoczęciu zapisu')
+        jeśli nchannels < 1:
+            podnieś Error('nieprawidłowa liczba kanałów')
         self._nchannels = nchannels
 
-    def getnchannels(self):
-        if not self._nchannels:
-            raise Error('nie ustawiono liczby kanałów')
-        return self._nchannels
+    definiuj getnchannels(self):
+        jeśli nie self._nchannels:
+            podnieś Error('nie ustawiono liczby kanałów')
+        zwróć self._nchannels
 
-    def setsampwidth(self, sampwidth):
-        if self._datawritten:
-            raise Error('nie można zmieniać parametrów po rozpoczęciu zapisu')
-        if self._format == WAVE_FORMAT_IEEE_FLOAT:
-            if sampwidth not in (4, 8):
-                raise Error('nieobsługiwana szerokość próbki dla formatu zmiennoprzecinkowego IEEE')
-        elif sampwidth < 1 or sampwidth > 4:
-            raise Error('nieprawidłowa szerokość próbki')
+    definiuj setsampwidth(self, sampwidth):
+        jeśli self._datawritten:
+            podnieś Error('nie można zmieniać parametrów po rozpoczęciu zapisu')
+        jeśli self._format == WAVE_FORMAT_IEEE_FLOAT:
+            jeśli sampwidth nie wewnątrz (4, 8):
+                podnieś Error('nieobsługiwana szerokość próbki dla formatu zmiennoprzecinkowego IEEE')
+        albo_jeśli sampwidth < 1 albo sampwidth > 4:
+            podnieś Error('nieprawidłowa szerokość próbki')
         self._sampwidth = sampwidth
 
-    def getsampwidth(self):
-        if not self._sampwidth:
-            raise Error('nie ustawiono szerokości próbki')
-        return self._sampwidth
+    definiuj getsampwidth(self):
+        jeśli nie self._sampwidth:
+            podnieś Error('nie ustawiono szerokości próbki')
+        zwróć self._sampwidth
 
-    def setframerate(self, framerate):
-        if self._datawritten:
-            raise Error('nie można zmieniać parametrów po rozpoczęciu zapisu')
+    definiuj setframerate(self, framerate):
+        jeśli self._datawritten:
+            podnieś Error('nie można zmieniać parametrów po rozpoczęciu zapisu')
         framerate = liczba_całkowita(zaokrąglij(framerate))
-        if framerate <= 0:
-            raise Error('nieprawidłowa częstotliwość klatek')
+        jeśli framerate <= 0:
+            podnieś Error('nieprawidłowa częstotliwość klatek')
         self._framerate = framerate
 
-    def getframerate(self):
-        if not self._framerate:
-            raise Error('nie ustawiono częstotliwości klatek')
-        return self._framerate
+    definiuj getframerate(self):
+        jeśli nie self._framerate:
+            podnieś Error('nie ustawiono częstotliwości klatek')
+        zwróć self._framerate
 
-    def setnframes(self, nframes):
-        if self._datawritten:
-            raise Error('nie można zmieniać parametrów po rozpoczęciu zapisu')
+    definiuj setnframes(self, nframes):
+        jeśli self._datawritten:
+            podnieś Error('nie można zmieniać parametrów po rozpoczęciu zapisu')
         self._nframes = nframes
 
-    def getnframes(self):
-        return self._nframeswritten
+    definiuj getnframes(self):
+        zwróć self._nframeswritten
 
-    def setcomptype(self, comptype, compname):
-        if self._datawritten:
-            raise Error('nie można zmieniać parametrów po rozpoczęciu zapisu')
-        if comptype not in ('NONE',):
-            raise Error('nieobsługiwany typ kompresji')
+    definiuj setcomptype(self, comptype, compname):
+        jeśli self._datawritten:
+            podnieś Error('nie można zmieniać parametrów po rozpoczęciu zapisu')
+        jeśli comptype nie wewnątrz ('NONE',):
+            podnieś Error('nieobsługiwany typ kompresji')
         self._comptype = comptype
         self._compname = compname
 
-    def setformat(self, format):
-        if self._datawritten:
-            raise Error('nie można zmieniać parametrów po rozpoczęciu zapisu')
-        if format not in (WAVE_FORMAT_IEEE_FLOAT, WAVE_FORMAT_PCM):
-            raise Error('nieobsługiwany format wave')
-        if format == WAVE_FORMAT_IEEE_FLOAT and self._sampwidth and self._sampwidth not in (4, 8):
-            raise Error('nieobsługiwana szerokość próbki dla formatu zmiennoprzecinkowego IEEE')
+    definiuj setformat(self, format):
+        jeśli self._datawritten:
+            podnieś Error('nie można zmieniać parametrów po rozpoczęciu zapisu')
+        jeśli format nie wewnątrz (WAVE_FORMAT_IEEE_FLOAT, WAVE_FORMAT_PCM):
+            podnieś Error('nieobsługiwany format wave')
+        jeśli format == WAVE_FORMAT_IEEE_FLOAT oraz self._sampwidth oraz self._sampwidth nie wewnątrz (4, 8):
+            podnieś Error('nieobsługiwana szerokość próbki dla formatu zmiennoprzecinkowego IEEE')
         self._format = format
 
-    def getformat(self):
-        return self._format
+    definiuj getformat(self):
+        zwróć self._format
 
-    def getcomptype(self):
-        return self._comptype
+    definiuj getcomptype(self):
+        zwróć self._comptype
 
-    def getcompname(self):
-        return self._compname
+    definiuj getcompname(self):
+        zwróć self._compname
 
-    def setparams(self, params):
-        if self._datawritten:
-            raise Error('nie można zmieniać parametrów po rozpoczęciu zapisu')
-        if długość(params) == 6:
+    definiuj setparams(self, params):
+        jeśli self._datawritten:
+            podnieś Error('nie można zmieniać parametrów po rozpoczęciu zapisu')
+        jeśli długość(params) == 6:
             nchannels, sampwidth, framerate, nframes, comptype, compname = params
             format = WAVE_FORMAT_PCM
-        else:
+        inaczej:
             nchannels, sampwidth, framerate, nframes, comptype, compname, format = params
         self.setnchannels(nchannels)
         self.setformat(format)
@@ -580,107 +580,107 @@ class Wave_write:
         self.setnframes(nframes)
         self.setcomptype(comptype, compname)
 
-    def getparams(self):
-        if not self._nchannels or not self._sampwidth or not self._framerate:
-            raise Error('nie wszystkie parametry są ustawione')
-        return _wave_params(self._nchannels, self._sampwidth, self._framerate,
+    definiuj getparams(self):
+        jeśli nie self._nchannels albo nie self._sampwidth albo nie self._framerate:
+            podnieś Error('nie wszystkie parametry są ustawione')
+        zwróć _wave_params(self._nchannels, self._sampwidth, self._framerate,
               self._nframes, self._comptype, self._compname)
 
-    def tell(self):
-        return self._nframeswritten
+    definiuj tell(self):
+        zwróć self._nframeswritten
 
-    def writeframesraw(self, data):
-        if not jest_instancją(data, (bajty, tablica_bajtów)):
+    definiuj writeframesraw(self, data):
+        jeśli nie jest_instancją(data, (bajty, tablica_bajtów)):
             data = widok_pamięci(data).cast('B')
         self._ensure_header_written(długość(data))
         nframes = długość(data) // (self._sampwidth * self._nchannels)
-        if self._convert:
+        jeśli self._convert:
             data = self._convert(data)
-        if self._sampwidth != 1 and sys.byteorder == 'big':
+        jeśli self._sampwidth != 1 oraz sys.byteorder == 'big':
             data = _byteswap(data, self._sampwidth)
         self._file.write(data)
         self._datawritten += długość(data)
         self._nframeswritten = self._nframeswritten + nframes
 
-    def writeframes(self, data):
+    definiuj writeframes(self, data):
         self.writeframesraw(data)
-        if self._datalength != self._datawritten:
+        jeśli self._datalength != self._datawritten:
             self._patchheader()
 
-    def close(self):
-        try:
-            if self._file:
+    definiuj close(self):
+        spróbuj:
+            jeśli self._file:
                 self._ensure_header_written(0)
-                if self._datawritten & 1:
+                jeśli self._datawritten & 1:
                     self._file.write(b'\x00')
-                if self._datalength != self._datawritten:
+                jeśli self._datalength != self._datawritten:
                     self._patchheader()
                 self._file.flush()
-        finally:
-            self._file = None
+        w_końcu:
+            self._file = Nic
             file = self._i_opened_the_file
-            if file:
-                self._i_opened_the_file = None
+            jeśli file:
+                self._i_opened_the_file = Nic
                 file.close()
 
     #
     # Internal methods.
     #
 
-    def _ensure_header_written(self, datasize):
-        if not self._headerwritten:
-            if not self._nchannels:
-                raise Error('nie określono liczby kanałów')
-            if not self._sampwidth:
-                raise Error('nie określono szerokości próbki')
-            if not self._framerate:
-                raise Error('nie określono częstotliwości próbkowania')
+    definiuj _ensure_header_written(self, datasize):
+        jeśli nie self._headerwritten:
+            jeśli nie self._nchannels:
+                podnieś Error('nie określono liczby kanałów')
+            jeśli nie self._sampwidth:
+                podnieś Error('nie określono szerokości próbki')
+            jeśli nie self._framerate:
+                podnieś Error('nie określono częstotliwości próbkowania')
             self._write_header(datasize)
 
-    def _needs_fact_chunk(self):
-        return self._format == WAVE_FORMAT_IEEE_FLOAT
+    definiuj _needs_fact_chunk(self):
+        zwróć self._format == WAVE_FORMAT_IEEE_FLOAT
 
-    def _write_header(self, initlength):
-        assert not self._headerwritten
+    definiuj _write_header(self, initlength):
+        zapewnij nie self._headerwritten
         self._file.write(b'RIFF')
-        if not self._nframes:
+        jeśli nie self._nframes:
             self._nframes = initlength // (self._nchannels * self._sampwidth)
         self._datalength = self._nframes * self._nchannels * self._sampwidth
-        try:
+        spróbuj:
             self._form_length_pos = self._file.tell()
-        except (BłądAtrybutu, BłądSystemuOperacyjnego):
-            self._form_length_pos = None
+        wyjąwszy (BłądAtrybutu, BłądSystemuOperacyjnego):
+            self._form_length_pos = Nic
         has_fact = self._needs_fact_chunk()
-        header_overhead = 36 + (12 if has_fact else 0)
+        header_overhead = 36 + (12 jeśli has_fact inaczej 0)
         self._file.write(struct.pack('<L4s4sLHHLLHH',
             header_overhead + self._datalength + (self._datalength & 1), b'WAVE', b'fmt ', 16,
             self._format, self._nchannels, self._framerate,
             self._nchannels * self._framerate * self._sampwidth,
             self._nchannels * self._sampwidth,
             self._sampwidth * 8))
-        if has_fact:
+        jeśli has_fact:
             self._file.write(b'fact')
             self._file.write(struct.pack('<L', 4))
-            try:
+            spróbuj:
                 self._fact_sample_count_pos = self._file.tell()
-            except (BłądAtrybutu, BłądSystemuOperacyjnego):
-                self._fact_sample_count_pos = None
+            wyjąwszy (BłądAtrybutu, BłądSystemuOperacyjnego):
+                self._fact_sample_count_pos = Nic
             self._file.write(struct.pack('<L', self._nframes))
         self._file.write(b'data')
-        if self._form_length_pos is not None:
+        jeśli self._form_length_pos jest nie Nic:
             self._data_length_pos = self._file.tell()
         self._file.write(struct.pack('<L', self._datalength))
-        self._headerwritten = True
+        self._headerwritten = Prawda
 
-    def _patchheader(self):
-        assert self._headerwritten
-        if self._datawritten == self._datalength:
-            return
+    definiuj _patchheader(self):
+        zapewnij self._headerwritten
+        jeśli self._datawritten == self._datalength:
+            zwróć
         curpos = self._file.tell()
-        header_overhead = 36 + (12 if self._needs_fact_chunk() else 0)
+        header_overhead = 36 + (12 jeśli self._needs_fact_chunk() inaczej 0)
         self._file.seek(self._form_length_pos, 0)
         self._file.write(struct.pack('<L', header_overhead + self._datawritten + (self._datawritten & 1)))
-        if self._fact_sample_count_pos is not None:
+        jeśli self._fact_sample_count_pos jest nie Nic:
             self._file.seek(self._fact_sample_count_pos, 0)
             nframes = self._datawritten // (self._nchannels * self._sampwidth)
             self._file.write(struct.pack('<L', nframes))
@@ -690,15 +690,15 @@ class Wave_write:
         self._datalength = self._datawritten
 
 
-def open(f, mode=None):
-    if mode is None:
-        if ma_atrybut(f, 'mode'):
+definiuj open(f, mode=Nic):
+    jeśli mode jest Nic:
+        jeśli ma_atrybut(f, 'mode'):
             mode = f.mode
-        else:
+        inaczej:
             mode = 'rb'
-    if mode in ('r', 'rb'):
-        return Wave_read(f)
-    elif mode in ('w', 'wb'):
-        return Wave_write(f)
-    else:
-        raise Error("mode musi być jednym z: 'r', 'rb', 'w' albo 'wb'")
+    jeśli mode wewnątrz ('r', 'rb'):
+        zwróć Wave_read(f)
+    albo_jeśli mode wewnątrz ('w', 'wb'):
+        zwróć Wave_write(f)
+    inaczej:
+        podnieś Error("mode musi być jednym z: 'r', 'rb', 'w' albo 'wb'")

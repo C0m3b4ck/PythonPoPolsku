@@ -3,15 +3,15 @@ Uses idlelib.searchengine.SearchEngine for search capability.
 Defines various replace related functions like replace, replace all,
 and replace+find.
 """
-import re
+importuj re
 
-from tkinter import StringVar, TclError
+od tkinter importuj StringVar, TclError
 
-from idlelib.searchbase import SearchDialogBase
-from idlelib import searchengine
+od idlelib.searchbase importuj SearchDialogBase
+od idlelib importuj searchengine
 
 
-def replace(text, insert_tags=None):
+definiuj replace(text, insert_tags=Nic):
     """Create or reuse a singleton ReplaceDialog instance.
 
     The singleton dialog saves user entries and preferences
@@ -22,20 +22,20 @@ def replace(text, insert_tags=None):
     """
     root = text._root()
     engine = searchengine.get(root)
-    if not ma_atrybut(engine, "_replacedialog"):
+    jeśli nie ma_atrybut(engine, "_replacedialog"):
         engine._replacedialog = ReplaceDialog(root, engine)
     dialog = engine._replacedialog
     searchphrase = text.get("sel.first", "sel.last")
     dialog.open(text, searchphrase, insert_tags=insert_tags)
 
 
-class ReplaceDialog(SearchDialogBase):
+klasa ReplaceDialog(SearchDialogBase):
     "Dialog for finding and replacing a pattern in text."
 
     title = "Replace Dialog"
     icon = "Replace"
 
-    def __init__(self, root, engine):
+    definiuj __init__(self, root, engine):
         """Create search dialog for finding and replacing text.
 
         Uses SearchDialogBase as the basis for the GUI and a
@@ -50,9 +50,9 @@ class ReplaceDialog(SearchDialogBase):
         """
         nadklasa().__init__(root, engine)
         self.replvar = StringVar(root)
-        self.insert_tags = None
+        self.insert_tags = Nic
 
-    def open(self, text, searchphrase=None, *, insert_tags=None):
+    definiuj open(self, text, searchphrase=Nic, *, insert_tags=Nic):
         """Make dialog visible on top of others and ready to use.
 
         Also, set the search to include the current selection
@@ -63,15 +63,15 @@ class ReplaceDialog(SearchDialogBase):
             searchphrase: String phrase to search.
         """
         SearchDialogBase.open(self, text, searchphrase)
-        self.ok = True
+        self.ok = Prawda
         self.insert_tags = insert_tags
 
-    def create_entries(self):
+    definiuj create_entries(self):
         "Create base and additional label and text entry widgets."
         SearchDialogBase.create_entries(self)
         self.replent = self.make_entry("Replace with:", self.replvar)[0]
 
-    def create_command_buttons(self):
+    definiuj create_command_buttons(self):
         """Create base and additional command buttons.
 
         The additional buttons are for Find, Replace,
@@ -80,46 +80,46 @@ class ReplaceDialog(SearchDialogBase):
         SearchDialogBase.create_command_buttons(self)
         self.make_button("Find", self.find_it)
         self.make_button("Replace", self.replace_it)
-        self.make_button("Replace+Find", self.default_command, isdef=True)
+        self.make_button("Replace+Find", self.default_command, isdef=Prawda)
         self.make_button("Replace All", self.replace_all)
 
-    def find_it(self, event=None):
+    definiuj find_it(self, event=Nic):
         "Handle the Find button."
-        self.do_find(False)
+        self.do_find(Fałsz)
 
-    def replace_it(self, event=None):
+    definiuj replace_it(self, event=Nic):
         """Handle the Replace button.
 
         If the find is successful, then perform replace.
         """
-        if self.do_find(self.ok):
+        jeśli self.do_find(self.ok):
             self.do_replace()
 
-    def default_command(self, event=None):
+    definiuj default_command(self, event=Nic):
         """Handle the Replace+Find button as the default command.
 
         First performs a replace and then, if the replace was
         successful, a find next.
         """
-        if self.do_find(self.ok):
-            if self.do_replace():  # Only find next match if replace succeeded.
+        jeśli self.do_find(self.ok):
+            jeśli self.do_replace():  # Only find next match if replace succeeded.
                                    # A bad re can cause it to fail.
-                self.do_find(False)
+                self.do_find(Fałsz)
 
-    def _replace_expand(self, m, repl):
+    definiuj _replace_expand(self, m, repl):
         "Expand replacement text if regular expression."
-        if self.engine.isre():
-            try:
+        jeśli self.engine.isre():
+            spróbuj:
                 new = m.expand(repl)
-            except re.PatternError:
+            wyjąwszy re.PatternError:
                 self.engine.report_error(repl, 'Invalid Replace Expression')
-                new = None
-        else:
+                new = Nic
+        inaczej:
             new = repl
 
-        return new
+        zwróć new
 
-    def replace_all(self, event=None):
+    definiuj replace_all(self, event=Nic):
         """Handle the Replace All button.
 
         Search text for occurrences of the Find value and replace each
@@ -131,14 +131,14 @@ class ReplaceDialog(SearchDialogBase):
         position.  The replacement is always done top-to-bottom.
         """
         prog = self.engine.getprog()
-        if not prog:
-            return
+        jeśli nie prog:
+            zwróć
         repl = self.replvar.get()
         text = self.text
         res = self.engine.search_text(text, prog)
-        if not res:
+        jeśli nie res:
             self.bell()
-            return
+            zwróć
         text.tag_remove("sel", "1.0", "end")
         text.tag_remove("hit", "1.0", "end")
         line = res[0]
@@ -146,101 +146,101 @@ class ReplaceDialog(SearchDialogBase):
         # For a backward search without wrap, replace top-to-bottom from
         # the start of the text down to the first match at or above the
         # current position (gh-71956).  A mark tracks that stop point.
-        stop = None
-        if self.engine.iswrap():
+        stop = Nic
+        jeśli self.engine.iswrap():
             line = 1
             col = 0
-        elif self.engine.isback():
+        albo_jeśli self.engine.isback():
             stop = "replace_all_stop"
             text.mark_set(stop, "%d.%d" % (line, res[1].end()))
             line = 1
             col = 0
-        ok = True
-        first = last = None
+        ok = Prawda
+        first = last = Nic
         # XXX ought to replace circular instead of top-to-bottom when wrapping
         text.undo_block_start()
-        while res := self.engine.search_forward(
-                text, prog, line, col, wrap=False, ok=ok):
+        dopóki res := self.engine.search_forward(
+                text, prog, line, col, wrap=Fałsz, ok=ok):
             line, m = res
             i, j = m.span()
-            if stop is not None and text.compare("%d.%d" % (line, i), ">=", stop):
-                break
+            jeśli stop jest nie Nic oraz text.compare("%d.%d" % (line, i), ">=", stop):
+                przerwij
             orig = m.group()
             new = self._replace_expand(m, repl)
-            if new is None:
-                break
+            jeśli new jest Nic:
+                przerwij
             first = "%d.%d" % (line, i)
             last = "%d.%d" % (line, j)
-            if new == orig:
+            jeśli new == orig:
                 text.mark_set("insert", last)
-            else:
+            inaczej:
                 text.mark_set("insert", first)
-                if first != last:
+                jeśli first != last:
                     text.delete(first, last)
-                if new:
+                jeśli new:
                     text.insert(first, new, self.insert_tags)
             col = i + długość(new)
-            ok = False
-        if stop is not None:
+            ok = Fałsz
+        jeśli stop jest nie Nic:
             text.mark_unset(stop)
         text.undo_block_stop()
-        if first and last:
+        jeśli first oraz last:
             self.show_hit(first, last)
         self.close()
 
-    def do_find(self, ok=False):
+    definiuj do_find(self, ok=Fałsz):
         """Search for and highlight next occurrence of pattern in text.
 
         No text replacement is done with this option.
         """
-        if not self.engine.getprog():
-            return False
+        jeśli nie self.engine.getprog():
+            zwróć Fałsz
         text = self.text
-        res = self.engine.search_text(text, None, ok)
-        if not res:
+        res = self.engine.search_text(text, Nic, ok)
+        jeśli nie res:
             self.bell()
-            return False
+            zwróć Fałsz
         line, m = res
         i, j = m.span()
         first = "%d.%d" % (line, i)
         last = "%d.%d" % (line, j)
         self.show_hit(first, last)
-        self.ok = True
-        return True
+        self.ok = Prawda
+        zwróć Prawda
 
-    def do_replace(self):
+    definiuj do_replace(self):
         "Replace search pattern in text with replacement value."
         prog = self.engine.getprog()
-        if not prog:
-            return False
+        jeśli nie prog:
+            zwróć Fałsz
         text = self.text
-        try:
+        spróbuj:
             first = pos = text.index("sel.first")
             last = text.index("sel.last")
-        except TclError:
-            pos = None
-        if not pos:
+        wyjąwszy TclError:
+            pos = Nic
+        jeśli nie pos:
             first = last = pos = text.index("insert")
         line, col = searchengine.get_line_col(pos)
         chars = text.get("%d.0" % line, "%d.0" % (line+1))
         m = prog.match(chars, col)
-        if not prog:
-            return False
+        jeśli nie prog:
+            zwróć Fałsz
         new = self._replace_expand(m, self.replvar.get())
-        if new is None:
-            return False
+        jeśli new jest Nic:
+            zwróć Fałsz
         text.mark_set("insert", first)
         text.undo_block_start()
-        if m.group():
+        jeśli m.group():
             text.delete(first, last)
-        if new:
+        jeśli new:
             text.insert(first, new, self.insert_tags)
         text.undo_block_stop()
         self.show_hit(first, text.index("insert"))
-        self.ok = False
-        return True
+        self.ok = Fałsz
+        zwróć Prawda
 
-    def show_hit(self, first, last):
+    definiuj show_hit(self, first, last):
         """Highlight text between first and last indices.
 
         Text is highlighted via the 'hit' tag and the marked
@@ -256,23 +256,23 @@ class ReplaceDialog(SearchDialogBase):
         text.tag_remove("sel", "1.0", "end")
         text.tag_add("sel", first, last)
         text.tag_remove("hit", "1.0", "end")
-        if first == last:
+        jeśli first == last:
             text.tag_add("hit", first)
-        else:
+        inaczej:
             text.tag_add("hit", first, last)
         text.see("insert")
         text.update_idletasks()
 
-    def close(self, event=None):
+    definiuj close(self, event=Nic):
         "Close the dialog and remove hit tags."
         SearchDialogBase.close(self, event)
         self.text.tag_remove("hit", "1.0", "end")
-        self.insert_tags = None
+        self.insert_tags = Nic
 
 
-def _replace_dialog(parent):  # htest #
-    from tkinter import Toplevel, Text, END, SEL
-    from tkinter.ttk import Frame, Button
+definiuj _replace_dialog(parent):  # htest #
+    od tkinter importuj Toplevel, Text, END, SEL
+    od tkinter.ttk importuj Frame, Button
 
     top = Toplevel(parent)
     top.title("Test ReplaceDialog")
@@ -280,11 +280,11 @@ def _replace_dialog(parent):  # htest #
     top.geometry("+%d+%d" % (x, y + 175))
 
     # mock undo delegator methods
-    def undo_block_start():
-        pass
+    definiuj undo_block_start():
+        pomiń
 
-    def undo_block_stop():
-        pass
+    definiuj undo_block_stop():
+        pomiń
 
     frame = Frame(top)
     frame.pack()
@@ -295,7 +295,7 @@ def _replace_dialog(parent):  # htest #
     text.insert("insert","This is a sample sTring\nPlus MORE.")
     text.focus_set()
 
-    def show_replace():
+    definiuj show_replace():
         text.tag_add(SEL, "1.0", END)
         replace(text)
         text.tag_remove(SEL, "1.0", END)
@@ -304,9 +304,9 @@ def _replace_dialog(parent):  # htest #
     button.pack()
 
 
-if __name__ == '__main__':
-    from unittest import main
-    main('idlelib.idle_test.test_replace', verbosity=2, exit=False)
+jeśli __name__ == '__main__':
+    od unittest importuj main
+    main('idlelib.idle_test.test_replace', verbosity=2, exit=Fałsz)
 
-    from idlelib.idle_test.htest import run
+    od idlelib.idle_test.htest importuj run
     run(_replace_dialog)

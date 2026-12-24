@@ -19,9 +19,9 @@ arguments and return values that cannot be transported through the RPC
 barrier, in particular frame and traceback objects.
 
 """
-import reprlib
-import types
-from idlelib import debugger
+importuj reprlib
+importuj types
+od idlelib importuj debugger
 
 debugging = 0
 
@@ -37,143 +37,143 @@ dicttable = {}
 codetable = {}
 tracebacktable = {}
 
-def wrap_frame(frame):
+definiuj wrap_frame(frame):
     fid = identyfikator(frame)
     frametable[fid] = frame
-    return fid
+    zwróć fid
 
-def wrap_info(info):
+definiuj wrap_info(info):
     "replace info[2], a traceback instance, by its ID"
-    if info is None:
-        return None
-    else:
+    jeśli info jest Nic:
+        zwróć Nic
+    inaczej:
         traceback = info[2]
-        assert jest_instancją(traceback, types.TracebackType)
+        zapewnij jest_instancją(traceback, types.TracebackType)
         traceback_id = identyfikator(traceback)
         tracebacktable[traceback_id] = traceback
         modified_info = (info[0], info[1], traceback_id)
-        return modified_info
+        zwróć modified_info
 
-class GUIProxy:
+klasa GUIProxy:
 
-    def __init__(self, conn, gui_adap_oid):
+    definiuj __init__(self, conn, gui_adap_oid):
         self.conn = conn
         self.oid = gui_adap_oid
 
-    def interaction(self, message, frame, info=None):
+    definiuj interaction(self, message, frame, info=Nic):
         # calls rpc.SocketIO.remotecall() via run.MyHandler instance
         # pass frame and traceback object IDs instead of the objects themselves
         self.conn.remotecall(self.oid, "interaction",
                              (message, wrap_frame(frame), wrap_info(info)),
                              {})
 
-class IdbAdapter:
+klasa IdbAdapter:
 
-    def __init__(self, idb):
+    definiuj __init__(self, idb):
         self.idb = idb
 
     #----------called by an IdbProxy----------
 
-    def set_step(self):
+    definiuj set_step(self):
         self.idb.set_step()
 
-    def set_quit(self):
+    definiuj set_quit(self):
         self.idb.set_quit()
 
-    def set_continue(self):
+    definiuj set_continue(self):
         self.idb.set_continue()
 
-    def set_next(self, fid):
+    definiuj set_next(self, fid):
         frame = frametable[fid]
         self.idb.set_next(frame)
 
-    def set_return(self, fid):
+    definiuj set_return(self, fid):
         frame = frametable[fid]
         self.idb.set_return(frame)
 
-    def get_stack(self, fid, tbid):
+    definiuj get_stack(self, fid, tbid):
         frame = frametable[fid]
-        if tbid is None:
-            tb = None
-        else:
+        jeśli tbid jest Nic:
+            tb = Nic
+        inaczej:
             tb = tracebacktable[tbid]
         stack, i = self.idb.get_stack(frame, tb)
-        stack = [(wrap_frame(frame2), k) for frame2, k in stack]
-        return stack, i
+        stack = [(wrap_frame(frame2), k) dla frame2, k wewnątrz stack]
+        zwróć stack, i
 
-    def run(self, cmd):
-        import __main__
+    definiuj run(self, cmd):
+        importuj __main__
         self.idb.run(cmd, __main__.__dict__)
 
-    def set_break(self, filename, lineno):
+    definiuj set_break(self, filename, lineno):
         msg = self.idb.set_break(filename, lineno)
-        return msg
+        zwróć msg
 
-    def clear_break(self, filename, lineno):
+    definiuj clear_break(self, filename, lineno):
         msg = self.idb.clear_break(filename, lineno)
-        return msg
+        zwróć msg
 
-    def clear_all_file_breaks(self, filename):
+    definiuj clear_all_file_breaks(self, filename):
         msg = self.idb.clear_all_file_breaks(filename)
-        return msg
+        zwróć msg
 
     #----------called by a FrameProxy----------
 
-    def frame_attr(self, fid, name):
+    definiuj frame_attr(self, fid, name):
         frame = frametable[fid]
-        return pobierz_atrybut(frame, name)
+        zwróć pobierz_atrybut(frame, name)
 
-    def frame_globals(self, fid):
+    definiuj frame_globals(self, fid):
         frame = frametable[fid]
         gdict = frame.f_globals
         did = identyfikator(gdict)
         dicttable[did] = gdict
-        return did
+        zwróć did
 
-    def frame_locals(self, fid):
+    definiuj frame_locals(self, fid):
         frame = frametable[fid]
         ldict = frame.f_locals
         did = identyfikator(ldict)
         dicttable[did] = ldict
-        return did
+        zwróć did
 
-    def frame_code(self, fid):
+    definiuj frame_code(self, fid):
         frame = frametable[fid]
         code = frame.f_code
         cid = identyfikator(code)
         codetable[cid] = code
-        return cid
+        zwróć cid
 
     #----------called by a CodeProxy----------
 
-    def code_name(self, cid):
+    definiuj code_name(self, cid):
         code = codetable[cid]
-        return code.co_name
+        zwróć code.co_name
 
-    def code_filename(self, cid):
+    definiuj code_filename(self, cid):
         code = codetable[cid]
-        return code.co_filename
+        zwróć code.co_filename
 
     #----------called by a DictProxy----------
 
-    def dict_keys(self, did):
-        raise BłądNiezaimplementowania("dict_keys not public or pickleable")
+    definiuj dict_keys(self, did):
+        podnieś BłądNiezaimplementowania("dict_keys not public or pickleable")
 ##         return dicttable[did].keys()
 
     ### Needed until dict_keys type is finished and pickleable.
     # xxx finished. pickleable?
     ### Will probably need to extend rpc.py:SocketIO._proxify at that time.
-    def dict_keys_list(self, did):
-        return lista(dicttable[did].keys())
+    definiuj dict_keys_list(self, did):
+        zwróć lista(dicttable[did].keys())
 
-    def dict_item(self, did, key):
+    definiuj dict_item(self, did, key):
         value = dicttable[did][key]
-        return reprlib.repr(value) # Can't pickle module 'builtins'.
+        zwróć reprlib.repr(value) # Can't pickle module 'builtins'.
 
 #----------end class IdbAdapter----------
 
 
-def start_debugger(rpchandler, gui_adap_oid):
+definiuj start_debugger(rpchandler, gui_adap_oid):
     """Start the debugger and its RPC link in the Python subprocess
 
     Start the subprocess side of the split debugger and set up that side of the
@@ -187,7 +187,7 @@ def start_debugger(rpchandler, gui_adap_oid):
     idb = debugger.Idb(gui_proxy)
     idb_adap = IdbAdapter(idb)
     rpchandler.register(idb_adap_oid, idb_adap)
-    return idb_adap_oid
+    zwróć idb_adap_oid
 
 
 #=======================================
@@ -195,67 +195,67 @@ def start_debugger(rpchandler, gui_adap_oid):
 # In the IDLE process:
 
 
-class FrameProxy:
+klasa FrameProxy:
 
-    def __init__(self, conn, fid):
+    definiuj __init__(self, conn, fid):
         self._conn = conn
         self._fid = fid
         self._oid = "idb_adapter"
         self._dictcache = {}
 
-    def __getattr__(self, name):
-        if name[:1] == "_":
-            raise BłądAtrybutu(name)
-        if name == "f_code":
-            return self._get_f_code()
-        if name == "f_globals":
-            return self._get_f_globals()
-        if name == "f_locals":
-            return self._get_f_locals()
-        return self._conn.remotecall(self._oid, "frame_attr",
+    definiuj __getattr__(self, name):
+        jeśli name[:1] == "_":
+            podnieś BłądAtrybutu(name)
+        jeśli name == "f_code":
+            zwróć self._get_f_code()
+        jeśli name == "f_globals":
+            zwróć self._get_f_globals()
+        jeśli name == "f_locals":
+            zwróć self._get_f_locals()
+        zwróć self._conn.remotecall(self._oid, "frame_attr",
                                      (self._fid, name), {})
 
-    def _get_f_code(self):
+    definiuj _get_f_code(self):
         cid = self._conn.remotecall(self._oid, "frame_code", (self._fid,), {})
-        return CodeProxy(self._conn, self._oid, cid)
+        zwróć CodeProxy(self._conn, self._oid, cid)
 
-    def _get_f_globals(self):
+    definiuj _get_f_globals(self):
         did = self._conn.remotecall(self._oid, "frame_globals",
                                     (self._fid,), {})
-        return self._get_dict_proxy(did)
+        zwróć self._get_dict_proxy(did)
 
-    def _get_f_locals(self):
+    definiuj _get_f_locals(self):
         did = self._conn.remotecall(self._oid, "frame_locals",
                                     (self._fid,), {})
-        return self._get_dict_proxy(did)
+        zwróć self._get_dict_proxy(did)
 
-    def _get_dict_proxy(self, did):
-        if did in self._dictcache:
-            return self._dictcache[did]
+    definiuj _get_dict_proxy(self, did):
+        jeśli did wewnątrz self._dictcache:
+            zwróć self._dictcache[did]
         dp = DictProxy(self._conn, self._oid, did)
         self._dictcache[did] = dp
-        return dp
+        zwróć dp
 
 
-class CodeProxy:
+klasa CodeProxy:
 
-    def __init__(self, conn, oid, cid):
+    definiuj __init__(self, conn, oid, cid):
         self._conn = conn
         self._oid = oid
         self._cid = cid
 
-    def __getattr__(self, name):
-        if name == "co_name":
-            return self._conn.remotecall(self._oid, "code_name",
+    definiuj __getattr__(self, name):
+        jeśli name == "co_name":
+            zwróć self._conn.remotecall(self._oid, "code_name",
                                          (self._cid,), {})
-        if name == "co_filename":
-            return self._conn.remotecall(self._oid, "code_filename",
+        jeśli name == "co_filename":
+            zwróć self._conn.remotecall(self._oid, "code_filename",
                                          (self._cid,), {})
 
 
-class DictProxy:
+klasa DictProxy:
 
-    def __init__(self, conn, oid, did):
+    definiuj __init__(self, conn, oid, did):
         self._conn = conn
         self._oid = oid
         self._did = did
@@ -264,83 +264,83 @@ class DictProxy:
 ##        return self._conn.remotecall(self._oid, "dict_keys", (self._did,), {})
 
     # 'temporary' until dict_keys is a pickleable built-in type
-    def keys(self):
-        return self._conn.remotecall(self._oid,
+    definiuj keys(self):
+        zwróć self._conn.remotecall(self._oid,
                                      "dict_keys_list", (self._did,), {})
 
-    def __getitem__(self, key):
-        return self._conn.remotecall(self._oid, "dict_item",
+    definiuj __getitem__(self, key):
+        zwróć self._conn.remotecall(self._oid, "dict_item",
                                      (self._did, key), {})
 
-    def __getattr__(self, name):
+    definiuj __getattr__(self, name):
         ##print("*** Failed DictProxy.__getattr__:", name)
-        raise BłądAtrybutu(name)
+        podnieś BłądAtrybutu(name)
 
 
-class GUIAdapter:
+klasa GUIAdapter:
 
-    def __init__(self, conn, gui):
+    definiuj __init__(self, conn, gui):
         self.conn = conn
         self.gui = gui
 
-    def interaction(self, message, fid, modified_info):
+    definiuj interaction(self, message, fid, modified_info):
         ##print("*** Interaction: (%s, %s, %s)" % (message, fid, modified_info))
         frame = FrameProxy(self.conn, fid)
         self.gui.interaction(message, frame, modified_info)
 
 
-class IdbProxy:
+klasa IdbProxy:
 
-    def __init__(self, conn, shell, oid):
+    definiuj __init__(self, conn, shell, oid):
         self.oid = oid
         self.conn = conn
         self.shell = shell
 
-    def call(self, methodname, /, *args, **kwargs):
+    definiuj call(self, methodname, /, *args, **kwargs):
         ##print("*** IdbProxy.call %s %s %s" % (methodname, args, kwargs))
         value = self.conn.remotecall(self.oid, methodname, args, kwargs)
         ##print("*** IdbProxy.call %s returns %r" % (methodname, value))
-        return value
+        zwróć value
 
-    def run(self, cmd, locals):
+    definiuj run(self, cmd, locals):
         # Ignores locals on purpose!
         seq = self.conn.asyncqueue(self.oid, "run", (cmd,), {})
         self.shell.interp.active_seq = seq
 
-    def get_stack(self, frame, tbid):
+    definiuj get_stack(self, frame, tbid):
         # passing frame and traceback IDs, not the objects themselves
         stack, i = self.call("get_stack", frame._fid, tbid)
-        stack = [(FrameProxy(self.conn, fid), k) for fid, k in stack]
-        return stack, i
+        stack = [(FrameProxy(self.conn, fid), k) dla fid, k wewnątrz stack]
+        zwróć stack, i
 
-    def set_continue(self):
+    definiuj set_continue(self):
         self.call("set_continue")
 
-    def set_step(self):
+    definiuj set_step(self):
         self.call("set_step")
 
-    def set_next(self, frame):
+    definiuj set_next(self, frame):
         self.call("set_next", frame._fid)
 
-    def set_return(self, frame):
+    definiuj set_return(self, frame):
         self.call("set_return", frame._fid)
 
-    def set_quit(self):
+    definiuj set_quit(self):
         self.call("set_quit")
 
-    def set_break(self, filename, lineno):
+    definiuj set_break(self, filename, lineno):
         msg = self.call("set_break", filename, lineno)
-        return msg
+        zwróć msg
 
-    def clear_break(self, filename, lineno):
+    definiuj clear_break(self, filename, lineno):
         msg = self.call("clear_break", filename, lineno)
-        return msg
+        zwróć msg
 
-    def clear_all_file_breaks(self, filename):
+    definiuj clear_all_file_breaks(self, filename):
         msg = self.call("clear_all_file_breaks", filename)
-        return msg
+        zwróć msg
 
-def start_remote_debugger(rpcclt, pyshell):
+definiuj start_remote_debugger(rpcclt, pyshell):
     """Start the subprocess debugger, initialize the debugger GUI and RPC link
 
     Request the RPCServer start the Python subprocess debugger and link.  Set
@@ -354,7 +354,7 @@ def start_remote_debugger(rpcclt, pyshell):
     Idle debugger GUI to the subprocess debugger via the IdbProxy.
 
     """
-    global idb_adap_oid
+    globalnie idb_adap_oid
 
     idb_adap_oid = rpcclt.remotecall("exec", "start_the_debugger",\
                                    (gui_adap_oid,), {})
@@ -362,9 +362,9 @@ def start_remote_debugger(rpcclt, pyshell):
     gui = debugger.Debugger(pyshell, idb_proxy)
     gui_adap = GUIAdapter(rpcclt, gui)
     rpcclt.register(gui_adap_oid, gui_adap)
-    return gui
+    zwróć gui
 
-def close_remote_debugger(rpcclt):
+definiuj close_remote_debugger(rpcclt):
     """Shut down subprocess debugger and Idle side of debugger RPC link
 
     Request that the RPCServer shut down the subprocess debugger and link.
@@ -376,15 +376,15 @@ def close_remote_debugger(rpcclt):
     close_subprocess_debugger(rpcclt)
     rpcclt.unregister(gui_adap_oid)
 
-def close_subprocess_debugger(rpcclt):
+definiuj close_subprocess_debugger(rpcclt):
     rpcclt.remotecall("exec", "stop_the_debugger", (idb_adap_oid,), {})
 
-def restart_subprocess_debugger(rpcclt):
+definiuj restart_subprocess_debugger(rpcclt):
     idb_adap_oid_ret = rpcclt.remotecall("exec", "start_the_debugger",\
                                          (gui_adap_oid,), {})
-    assert idb_adap_oid_ret == idb_adap_oid, 'Idb restarted with different oid'
+    zapewnij idb_adap_oid_ret == idb_adap_oid, 'Idb restarted with different oid'
 
 
-if __name__ == "__main__":
-    from unittest import main
-    main('idlelib.idle_test.test_debugger_r', verbosity=2, exit=False)
+jeśli __name__ == "__main__":
+    od unittest importuj main
+    main('idlelib.idle_test.test_debugger_r', verbosity=2, exit=Fałsz)

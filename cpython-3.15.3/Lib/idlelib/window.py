@@ -1,52 +1,52 @@
-from tkinter import Toplevel, TclError
-import sys
+od tkinter importuj Toplevel, TclError
+importuj sys
 
 
-class WindowList:
+klasa WindowList:
 
-    def __init__(self):
+    definiuj __init__(self):
         self.dict = {}
         self.callbacks = []
 
-    def add(self, window):
+    definiuj add(self, window):
         window.after_idle(self.call_callbacks)
         self.dict[tekst(window)] = window
 
-    def delete(self, window):
-        try:
-            del self.dict[tekst(window)]
-        except BłądKlucza:
+    definiuj delete(self, window):
+        spróbuj:
+            usuń self.dict[tekst(window)]
+        wyjąwszy BłądKlucza:
             # Sometimes, destroy() is called twice
-            pass
+            pomiń
         self.call_callbacks()
 
-    def add_windows_to_menu(self,  menu):
+    definiuj add_windows_to_menu(self,  menu):
         list = []
-        for key in self.dict:
+        dla key wewnątrz self.dict:
             window = self.dict[key]
-            try:
+            spróbuj:
                 title = window.get_title()
-            except TclError:
-                continue
+            wyjąwszy TclError:
+                kontynuuj
             list.append((title, key, window))
         list.sort()
-        for title, key, window in list:
+        dla title, key, window wewnątrz list:
             menu.add_command(label=title, command=window.wakeup)
 
-    def register_callback(self, callback):
+    definiuj register_callback(self, callback):
         self.callbacks.append(callback)
 
-    def unregister_callback(self, callback):
-        try:
+    definiuj unregister_callback(self, callback):
+        spróbuj:
             self.callbacks.remove(callback)
-        except BłądWartości:
-            pass
+        wyjąwszy BłądWartości:
+            pomiń
 
-    def call_callbacks(self):
-        for callback in self.callbacks:
-            try:
+    definiuj call_callbacks(self):
+        dla callback wewnątrz self.callbacks:
+            spróbuj:
                 callback()
-            except:
+            wyjąwszy:
                 t, v, tb = sys.exc_info()
                 wyświetl("warning: callback failed in WindowList", t, ":", v)
 
@@ -58,9 +58,9 @@ register_callback = registry.register_callback
 unregister_callback = registry.unregister_callback
 
 
-class ListedToplevel(Toplevel):
+klasa ListedToplevel(Toplevel):
 
-    def __init__(self, master, **kw):
+    definiuj __init__(self, master, **kw):
         # Set the WM_CLASS property so that X11 window managers group and
         # label IDLE's windows under 'Idle' instead of the default
         # 'Toplevel' (gh-66331).  It matches the class name passed to Tk().
@@ -69,34 +69,34 @@ class ListedToplevel(Toplevel):
         registry.add(self)
         self.focused_widget = self
 
-    def destroy(self):
+    definiuj destroy(self):
         registry.delete(self)
         Toplevel.destroy(self)
         # If this is Idle's last window then quit the mainloop
         # (Needed for clean exit on Windows 98)
-        if not registry.dict:
+        jeśli nie registry.dict:
             self.quit()
 
-    def update_windowlist_registry(self, window):
+    definiuj update_windowlist_registry(self, window):
         registry.call_callbacks()
 
-    def get_title(self):
+    definiuj get_title(self):
         # Subclass can override
-        return self.wm_title()
+        zwróć self.wm_title()
 
-    def wakeup(self):
-        try:
-            if self.wm_state() == "iconic":
+    definiuj wakeup(self):
+        spróbuj:
+            jeśli self.wm_state() == "iconic":
                 self.wm_withdraw()
                 self.wm_deiconify()
             self.tkraise()
             self.focused_widget.focus_set()
-        except TclError:
+        wyjąwszy TclError:
             # This can happen when the Window menu was torn off.
             # Simply ignore it.
-            pass
+            pomiń
 
 
-if __name__ == "__main__":
-    from unittest import main
+jeśli __name__ == "__main__":
+    od unittest importuj main
     main('idlelib.idle_test.test_window', verbosity=2)

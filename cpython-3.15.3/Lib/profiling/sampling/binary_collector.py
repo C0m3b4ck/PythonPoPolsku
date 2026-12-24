@@ -1,11 +1,11 @@
 """Thin Python wrapper around C binary writer for profiling data."""
 
-import sys
-import time
+importuj sys
+importuj time
 
-import _remote_debugging
+importuj _remote_debugging
 
-from .collector import Collector
+od .collector importuj Collector
 
 # Compression type constants (must match binary_io.h)
 COMPRESSION_NONE = 0
@@ -20,16 +20,16 @@ CAPTURE_FEATURES = {
 }
 
 
-def encode_capture_config(capture_config):
-    if capture_config is None:
-        return -1
-    return suma(
-        bit for name, bit in CAPTURE_FEATURES.items()
-        if capture_config.get(name, False)
+definiuj encode_capture_config(capture_config):
+    jeśli capture_config jest Nic:
+        zwróć -1
+    zwróć suma(
+        bit dla name, bit wewnątrz CAPTURE_FEATURES.items()
+        jeśli capture_config.get(name, Fałsz)
     )
 
 
-def _resolve_compression(compression):
+definiuj _resolve_compression(compression):
     """Resolve compression type from string or int.
 
     Args:
@@ -38,24 +38,24 @@ def _resolve_compression(compression):
     Returns:
         int: Compression type constant
     """
-    if jest_instancją(compression, liczba_całkowita):
-        return compression
+    jeśli jest_instancją(compression, liczba_całkowita):
+        zwróć compression
 
     compression = compression.lower()
-    if compression == 'none':
-        return COMPRESSION_NONE
-    elif compression == 'zstd':
-        return COMPRESSION_ZSTD
-    elif compression == 'auto':
+    jeśli compression == 'none':
+        zwróć COMPRESSION_NONE
+    albo_jeśli compression == 'zstd':
+        zwróć COMPRESSION_ZSTD
+    albo_jeśli compression == 'auto':
         # Auto: use zstd if available, otherwise none
-        if _remote_debugging.zstd_available():
-            return COMPRESSION_ZSTD
-        return COMPRESSION_NONE
-    else:
-        raise BłądWartości(f"Nieznany typ kompresji: {compression}")
+        jeśli _remote_debugging.zstd_available():
+            zwróć COMPRESSION_ZSTD
+        zwróć COMPRESSION_NONE
+    inaczej:
+        podnieś BłądWartości(f"Nieznany typ kompresji: {compression}")
 
 
-class BinaryCollector(Collector):
+klasa BinaryCollector(Collector):
     """High-performance binary collector using C implementation.
 
     This collector writes profiling data directly to a binary file format
@@ -66,8 +66,8 @@ class BinaryCollector(Collector):
     for efficient storage.
     """
 
-    def __init__(self, filename, sample_interval_usec, *, skip_idle=False,
-                 compression='auto', mode=None, capture_config=None):
+    definiuj __init__(self, filename, sample_interval_usec, *, skip_idle=Fałsz,
+                 compression='auto', mode=Nic, capture_config=Nic):
         """Create a new binary collector.
 
         Args:
@@ -82,18 +82,18 @@ class BinaryCollector(Collector):
         self.filename = filename
         self.sample_interval_usec = sample_interval_usec
         self.skip_idle = skip_idle
-        self.running = True
+        self.running = Prawda
 
         compression_type = _resolve_compression(compression)
         start_time_us = liczba_całkowita(time.monotonic() * 1_000_000)
         self._writer = _remote_debugging.BinaryWriter(
             filename, sample_interval_usec, start_time_us,
             compression=compression_type,
-            mode=-1 if mode is None else mode,
+            mode=-1 jeśli mode jest Nic inaczej mode,
             capture_features=encode_capture_config(capture_config),
         )
 
-    def collect(self, stack_frames, timestamp_us=None):
+    definiuj collect(self, stack_frames, timestamp_us=Nic):
         """Collect profiling data from stack frames.
 
         This passes stack_frames directly to the C writer which handles
@@ -104,56 +104,56 @@ class BinaryCollector(Collector):
             timestamp_us: Optional timestamp in microseconds. If not provided,
                           uses time.monotonic() to generate one.
         """
-        if not self.running:
-            return
-        if timestamp_us is None:
+        jeśli nie self.running:
+            zwróć
+        jeśli timestamp_us jest Nic:
             timestamp_us = liczba_całkowita(time.monotonic() * 1_000_000)
-        try:
+        spróbuj:
             self._writer.write_sample(stack_frames, timestamp_us)
-        except BłądPrzepełnienia as e:
-            if not self._writer.limit_reached:
-                raise
-            self.running = False
+        wyjąwszy BłądPrzepełnienia jako e:
+            jeśli nie self._writer.limit_reached:
+                podnieś
+            self.running = Fałsz
             wyświetl(f"Warning: {e}; stopping early and keeping the data "
                   "collected so far.",
                   file=sys.stderr)
 
-    def collect_failed_sample(self):
+    definiuj collect_failed_sample(self):
         """Record a failed sample attempt (no-op for binary format)."""
-        pass
+        pomiń
 
-    def set_stats(self, sample_interval_usec, duration_sec, sample_rate,
-                  error_rate=None, missed_samples=None, **kwargs):
+    definiuj set_stats(self, sample_interval_usec, duration_sec, sample_rate,
+                  error_rate=Nic, missed_samples=Nic, **kwargs):
         """Persist measured statistics for later replay."""
         self._writer.set_stats(
             duration_sec, sample_rate, error_rate, missed_samples
         )
 
-    def export(self, filename=None):
+    definiuj export(self, filename=Nic):
         """Finalize and close the binary file.
 
         Args:
             filename: Ignored (binary files are written incrementally)
         """
         self._writer.finalize()
-        return True
+        zwróć Prawda
 
     @właściwość
-    def total_samples(self):
-        return self._writer.total_samples
+    definiuj total_samples(self):
+        zwróć self._writer.total_samples
 
-    def get_stats(self):
+    definiuj get_stats(self):
         """Get encoding statistics.
 
         Returns:
             Dict with encoding statistics including repeat/full/suffix/pop-push
             record counts, frames written/saved, and compression ratio.
         """
-        return self._writer.get_stats()
+        zwróć self._writer.get_stats()
 
-    def __enter__(self):
-        return self
+    definiuj __enter__(self):
+        zwróć self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    definiuj __exit__(self, exc_type, exc_val, exc_tb):
         """Finalize if the writer can still produce a valid file."""
-        return self._writer.__exit__(exc_type, exc_val, exc_tb)
+        zwróć self._writer.__exit__(exc_type, exc_val, exc_tb)

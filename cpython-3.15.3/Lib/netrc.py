@@ -2,202 +2,202 @@
 
 # Module and documentation by Eric S. Raymond, 21 Dec 1998
 
-import os, stat
+importuj os, stat
 
 __all__ = ["netrc", "NetrcParseError"]
 
 
-def _can_security_check():
+definiuj _can_security_check():
     # On WASI, getuid() is indicated as a stub but it may also be missing.
-    return os.name == 'posix' and ma_atrybut(os, 'getuid')
+    zwróć os.name == 'posix' oraz ma_atrybut(os, 'getuid')
 
 
-def _getpwuid(uid):
-    try:
-        import pwd
-        return pwd.getpwuid(uid)[0]
-    except (BłądImportu, BłądWyszukiwania):
-        return f'uid {uid}'
+definiuj _getpwuid(uid):
+    spróbuj:
+        importuj pwd
+        zwróć pwd.getpwuid(uid)[0]
+    wyjąwszy (BłądImportu, BłądWyszukiwania):
+        zwróć f'uid {uid}'
 
 
-class NetrcParseError(Wyjątek):
+klasa NetrcParseError(Wyjątek):
     """Exception raised on syntax errors in the .netrc file."""
-    def __init__(self, msg, filename=None, lineno=None):
+    definiuj __init__(self, msg, filename=Nic, lineno=Nic):
         self.filename = filename
         self.lineno = lineno
         self.msg = msg
         Wyjątek.__init__(self, msg)
 
-    def __str__(self):
-        return "%s (%s, line %s)" % (self.msg, self.filename, self.lineno)
+    definiuj __str__(self):
+        zwróć "%s (%s, line %s)" % (self.msg, self.filename, self.lineno)
 
 
-class _netrclex:
-    def __init__(self, fp):
+klasa _netrclex:
+    definiuj __init__(self, fp):
         self.lineno = 1
         self.instream = fp
         self.whitespace = "\n\t\r "
         self.pushback = []
 
-    def _read_char(self):
+    definiuj _read_char(self):
         ch = self.instream.read(1)
-        if ch == "\n":
+        jeśli ch == "\n":
             self.lineno += 1
-        return ch
+        zwróć ch
 
-    def get_token(self):
-        if self.pushback:
-            return self.pushback.pop(0)
-        token = None
+    definiuj get_token(self):
+        jeśli self.pushback:
+            zwróć self.pushback.pop(0)
+        token = Nic
         fiter = iterator(self._read_char, "")
-        for ch in fiter:
-            if ch in self.whitespace:
-                continue
+        dla ch wewnątrz fiter:
+            jeśli ch wewnątrz self.whitespace:
+                kontynuuj
             token = ""
-            if ch == '"':
-                for ch in fiter:
-                    if ch == '"':
-                        return token
-                    elif ch == "\\":
+            jeśli ch == '"':
+                dla ch wewnątrz fiter:
+                    jeśli ch == '"':
+                        zwróć token
+                    albo_jeśli ch == "\\":
                         ch = self._read_char()
                     token += ch
-            else:
-                if ch == "\\":
+            inaczej:
+                jeśli ch == "\\":
                     ch = self._read_char()
                 token += ch
-                for ch in fiter:
-                    if ch in self.whitespace:
-                        return token
-                    elif ch == "\\":
+                dla ch wewnątrz fiter:
+                    jeśli ch wewnątrz self.whitespace:
+                        zwróć token
+                    albo_jeśli ch == "\\":
                         ch = self._read_char()
                     token += ch
-        return token
+        zwróć token
 
-    def push_token(self, token):
+    definiuj push_token(self, token):
         self.pushback.append(token)
 
 
-class netrc:
-    def __init__(self, file=None):
-        default_netrc = file is None
-        if file is None:
+klasa netrc:
+    definiuj __init__(self, file=Nic):
+        default_netrc = file jest Nic
+        jeśli file jest Nic:
             file = os.path.join(os.path.expanduser("~"), ".netrc")
         self.hosts = {}
         self.macros = {}
-        try:
-            with otwórz(file, encoding="utf-8") as fp:
+        spróbuj:
+            przy otwórz(file, encoding="utf-8") jako fp:
                 self._parse(file, fp, default_netrc)
-        except BłądDekodowaniaUnicode:
-            with otwórz(file, encoding="locale") as fp:
+        wyjąwszy BłądDekodowaniaUnicode:
+            przy otwórz(file, encoding="locale") jako fp:
                 self._parse(file, fp, default_netrc)
 
-    def _parse(self, file, fp, default_netrc):
+    definiuj _parse(self, file, fp, default_netrc):
         lexer = _netrclex(fp)
-        while 1:
+        dopóki 1:
             # Look for a machine, default, or macdef top-level keyword
             saved_lineno = lexer.lineno
             tt = lexer.get_token()
-            if tt is None:
-                break
-            elif tt.startswith('#'):
-                if lexer.lineno == saved_lineno and długość(tt) == 1:
+            jeśli tt jest Nic:
+                przerwij
+            albo_jeśli tt.startswith('#'):
+                jeśli lexer.lineno == saved_lineno oraz długość(tt) == 1:
                     lexer.instream.readline()
-                continue
-            elif tt == 'machine':
+                kontynuuj
+            albo_jeśli tt == 'machine':
                 entryname = lexer.get_token()
-            elif tt == 'default':
+            albo_jeśli tt == 'default':
                 entryname = 'default'
-            elif tt == 'macdef':
+            albo_jeśli tt == 'macdef':
                 entryname = lexer.get_token()
                 self.macros[entryname] = []
-                while 1:
+                dopóki 1:
                     line = lexer.instream.readline()
-                    if not line:
-                        raise NetrcParseError(
+                    jeśli nie line:
+                        podnieś NetrcParseError(
                             "W definicji makra brakuje terminatora linii NUL.",
                             file, lexer.lineno)
-                    if line == '\n':
+                    jeśli line == '\n':
                         # a macro definition finished with consecutive new-line
                         # characters. The first \n is encountered by the
                         # readline() method and this is the second \n.
-                        break
+                        przerwij
                     self.macros[entryname].append(line)
-                continue
-            else:
-                raise NetrcParseError(
+                kontynuuj
+            inaczej:
+                podnieś NetrcParseError(
                     "nieprawidłowy token najwyższego poziomu %r" % tt, file, lexer.lineno)
 
-            if not entryname:
-                raise NetrcParseError("brak nazwy %r" % tt, file, lexer.lineno)
+            jeśli nie entryname:
+                podnieś NetrcParseError("brak nazwy %r" % tt, file, lexer.lineno)
 
             # We're looking at start of an entry for a named machine or default.
             login = account = password = ''
             self.hosts[entryname] = {}
-            while 1:
+            dopóki 1:
                 prev_lineno = lexer.lineno
                 tt = lexer.get_token()
-                if tt is not None and tt.startswith('#'):
-                    if lexer.lineno == prev_lineno:
+                jeśli tt jest nie Nic oraz tt.startswith('#'):
+                    jeśli lexer.lineno == prev_lineno:
                         lexer.instream.readline()
-                    continue
-                if tt in {None, 'machine', 'default', 'macdef'}:
+                    kontynuuj
+                jeśli tt wewnątrz {Nic, 'machine', 'default', 'macdef'}:
                     self.hosts[entryname] = (login, account, password)
                     lexer.push_token(tt)
-                    break
-                elif tt == 'login' or tt == 'user':
-                    login = lexer.get_token() or ''
-                elif tt == 'account':
-                    account = lexer.get_token() or ''
-                elif tt == 'password':
-                    password = lexer.get_token() or ''
-                else:
-                    raise NetrcParseError("nieprawidłowy token podrzędny %r" % tt,
+                    przerwij
+                albo_jeśli tt == 'login' albo tt == 'user':
+                    login = lexer.get_token() albo ''
+                albo_jeśli tt == 'account':
+                    account = lexer.get_token() albo ''
+                albo_jeśli tt == 'password':
+                    password = lexer.get_token() albo ''
+                inaczej:
+                    podnieś NetrcParseError("nieprawidłowy token podrzędny %r" % tt,
                                           file, lexer.lineno)
 
-        if _can_security_check() and default_netrc:
-            for entry in self.hosts.values():
-                if entry[0] != "anonymous":
+        jeśli _can_security_check() oraz default_netrc:
+            dla entry wewnątrz self.hosts.values():
+                jeśli entry[0] != "anonymous":
                     # Raises on security issue; once passed once can exit.
                     self._security_check(fp)
-                    return
+                    zwróć
 
-    def _security_check(self, fp):
+    definiuj _security_check(self, fp):
         prop = os.fstat(fp.fileno())
         current_user_id = os.getuid()
-        if prop.st_uid != current_user_id:
+        jeśli prop.st_uid != current_user_id:
             fowner = _getpwuid(prop.st_uid)
             user = _getpwuid(current_user_id)
-            raise NetrcParseError(
+            podnieś NetrcParseError(
                 f"właściciel pliku ~/.netrc ({fowner}) nie pasuje do "
                 f"bieżącego użytkownika ({user})")
-        if (prop.st_mode & (stat.S_IRWXG | stat.S_IRWXO)):
-            raise NetrcParseError(
+        jeśli (prop.st_mode & (stat.S_IRWXG | stat.S_IRWXO)):
+            podnieś NetrcParseError(
                 "Dostęp do ~/.netrc jest zbyt otwarty: uprawnienia dostępu muszą ograniczać dostęp tylko do właściciela")
 
-    def authenticators(self, host):
+    definiuj authenticators(self, host):
         """Return a (user, account, password) tuple for given host."""
-        if host in self.hosts:
-            return self.hosts[host]
-        elif 'default' in self.hosts:
-            return self.hosts['default']
-        else:
-            return None
+        jeśli host wewnątrz self.hosts:
+            zwróć self.hosts[host]
+        albo_jeśli 'default' wewnątrz self.hosts:
+            zwróć self.hosts['default']
+        inaczej:
+            zwróć Nic
 
-    def __repr__(self):
+    definiuj __repr__(self):
         """Dump the class data in the format of a .netrc file."""
         rep = ""
-        for host in self.hosts.keys():
+        dla host wewnątrz self.hosts.keys():
             attrs = self.hosts[host]
             rep += f"machine {host}\n\tlogin {attrs[0]}\n"
-            if attrs[1]:
+            jeśli attrs[1]:
                 rep += f"\taccount {attrs[1]}\n"
             rep += f"\tpassword {attrs[2]}\n"
-        for macro in self.macros.keys():
+        dla macro wewnątrz self.macros.keys():
             rep += f"macdef {macro}\n"
-            for line in self.macros[macro]:
+            dla line wewnątrz self.macros[macro]:
                 rep += line
             rep += "\n"
-        return rep
+        zwróć rep
 
-if __name__ == '__main__':
+jeśli __name__ == '__main__':
     wyświetl(netrc())

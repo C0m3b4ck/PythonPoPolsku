@@ -10,98 +10,98 @@
 
 # XXX TO DO:
 # - for classes/modules, add "open source" to object browser
-from reprlib import Repr
+od reprlib importuj Repr
 
-from idlelib.tree import TreeItem, TreeNode, ScrolledCanvas
+od idlelib.tree importuj TreeItem, TreeNode, ScrolledCanvas
 
 myrepr = Repr()
 myrepr.maxstring = 100
 myrepr.maxother = 100
 
-class ObjectTreeItem(TreeItem):
-    def __init__(self, labeltext, object_, setfunction=None):
+klasa ObjectTreeItem(TreeItem):
+    definiuj __init__(self, labeltext, object_, setfunction=Nic):
         self.labeltext = labeltext
         self.object = object_
         self.setfunction = setfunction
-    def GetLabelText(self):
-        return self.labeltext
-    def GetText(self):
-        return myrepr.repr(self.object)
-    def GetIconName(self):
-        if not self.IsExpandable():
-            return "python"
-    def IsEditable(self):
-        return self.setfunction is not None
-    def SetText(self, text):
-        try:
+    definiuj GetLabelText(self):
+        zwróć self.labeltext
+    definiuj GetText(self):
+        zwróć myrepr.repr(self.object)
+    definiuj GetIconName(self):
+        jeśli nie self.IsExpandable():
+            zwróć "python"
+    definiuj IsEditable(self):
+        zwróć self.setfunction jest nie Nic
+    definiuj SetText(self, text):
+        spróbuj:
             value = oblicz(text)
             self.setfunction(value)
-        except:
-            pass
-        else:
+        wyjąwszy:
+            pomiń
+        inaczej:
             self.object = value
-    def IsExpandable(self):
-        return not not spis_atrybutów(self.object)
-    def GetSubList(self):
+    definiuj IsExpandable(self):
+        zwróć nie nie spis_atrybutów(self.object)
+    definiuj GetSubList(self):
         keys = spis_atrybutów(self.object)
         sublist = []
-        for key in keys:
-            try:
+        dla key wewnątrz keys:
+            spróbuj:
                 value = pobierz_atrybut(self.object, key)
-            except BłądAtrybutu:
-                continue
+            wyjąwszy BłądAtrybutu:
+                kontynuuj
             item = make_objecttreeitem(
                 tekst(key) + " =",
                 value,
                 lambda value, key=key, object_=self.object:
                     ustaw_atrybut(object_, key, value))
             sublist.append(item)
-        return sublist
+        zwróć sublist
 
-class ClassTreeItem(ObjectTreeItem):
-    def IsExpandable(self):
-        return True
-    def GetSubList(self):
+klasa ClassTreeItem(ObjectTreeItem):
+    definiuj IsExpandable(self):
+        zwróć Prawda
+    definiuj GetSubList(self):
         sublist = ObjectTreeItem.GetSubList(self)
-        if długość(self.object.__bases__) == 1:
+        jeśli długość(self.object.__bases__) == 1:
             item = make_objecttreeitem("__bases__[0] =",
                 self.object.__bases__[0])
-        else:
+        inaczej:
             item = make_objecttreeitem("__bases__ =", self.object.__bases__)
         sublist.insert(0, item)
-        return sublist
+        zwróć sublist
 
-class AtomicObjectTreeItem(ObjectTreeItem):
-    def IsExpandable(self):
-        return False
+klasa AtomicObjectTreeItem(ObjectTreeItem):
+    definiuj IsExpandable(self):
+        zwróć Fałsz
 
-class SequenceTreeItem(ObjectTreeItem):
-    def IsExpandable(self):
-        return długość(self.object) > 0
-    def keys(self):
-        return zakres(długość(self.object))
-    def GetSubList(self):
+klasa SequenceTreeItem(ObjectTreeItem):
+    definiuj IsExpandable(self):
+        zwróć długość(self.object) > 0
+    definiuj keys(self):
+        zwróć zakres(długość(self.object))
+    definiuj GetSubList(self):
         sublist = []
-        for key in self.keys():
-            try:
+        dla key wewnątrz self.keys():
+            spróbuj:
                 value = self.object[key]
-            except BłądKlucza:
-                continue
-            def setfunction(value, key=key, object_=self.object):
+            wyjąwszy BłądKlucza:
+                kontynuuj
+            definiuj setfunction(value, key=key, object_=self.object):
                 object_[key] = value
             item = make_objecttreeitem(f"{key!r}:", value, setfunction)
             sublist.append(item)
-        return sublist
+        zwróć sublist
 
-class DictTreeItem(SequenceTreeItem):
-    def keys(self):
+klasa DictTreeItem(SequenceTreeItem):
+    definiuj keys(self):
         # TODO return sorted(self.object)
         keys = lista(self.object)
-        try:
+        spróbuj:
             keys.sort()
-        except:
-            pass
-        return keys
+        wyjąwszy:
+            pomiń
+        zwróć keys
 
 dispatch = {
     liczba_całkowita: AtomicObjectTreeItem,
@@ -113,18 +113,18 @@ dispatch = {
     rodzaj: ClassTreeItem,
 }
 
-def make_objecttreeitem(labeltext, object_, setfunction=None):
+definiuj make_objecttreeitem(labeltext, object_, setfunction=Nic):
     t = rodzaj(object_)
-    if t in dispatch:
+    jeśli t wewnątrz dispatch:
         c = dispatch[t]
-    else:
+    inaczej:
         c = ObjectTreeItem
-    return c(labeltext, object_, setfunction)
+    zwróć c(labeltext, object_, setfunction)
 
 
-def _debug_object_browser(parent):  # htest #
-    import sys
-    from tkinter import Toplevel
+definiuj _debug_object_browser(parent):  # htest #
+    importuj sys
+    od tkinter importuj Toplevel
     top = Toplevel(parent)
     top.title("Test debug object browser")
     x, y = przekształć(liczba_całkowita, parent.geometry().split('+')[1:])
@@ -134,13 +134,13 @@ def _debug_object_browser(parent):  # htest #
     sc = ScrolledCanvas(top, bg="white", highlightthickness=0, takefocus=1)
     sc.frame.pack(expand=1, fill="both")
     item = make_objecttreeitem("sys", sys)
-    node = TreeNode(sc.canvas, None, item)
+    node = TreeNode(sc.canvas, Nic, item)
     node.update()
 
 
-if __name__ == '__main__':
-    from unittest import main
-    main('idlelib.idle_test.test_debugobj', verbosity=2, exit=False)
+jeśli __name__ == '__main__':
+    od unittest importuj main
+    main('idlelib.idle_test.test_debugobj', verbosity=2, exit=Fałsz)
 
-    from idlelib.idle_test.htest import run
+    od idlelib.idle_test.htest importuj run
     run(_debug_object_browser)

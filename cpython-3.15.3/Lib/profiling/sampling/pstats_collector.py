@@ -1,16 +1,16 @@
-import collections
-import marshal
-import pstats
-lazy from _colorize import get_colors
+importuj collections
+importuj marshal
+importuj pstats
+lazy od _colorize importuj get_colors
 
-from .collector import Collector, extract_lineno
-from .constants import MICROSECONDS_PER_SECOND, PROFILING_MODE_CPU
+od .collector importuj Collector, extract_lineno
+od .constants importuj MICROSECONDS_PER_SECOND, PROFILING_MODE_CPU
 
 
-class PstatsCollector(Collector):
-    aggregating = True
+klasa PstatsCollector(Collector):
+    aggregating = Prawda
 
-    def __init__(self, sample_interval_usec, *, skip_idle=False):
+    definiuj __init__(self, sample_interval_usec, *, skip_idle=Fałsz):
         self.result = collections.defaultdict(
             lambda: słownik(total_rec_calls=0, direct_calls=0, cumulative_calls=0)
         )
@@ -22,18 +22,18 @@ class PstatsCollector(Collector):
         self.skip_idle = skip_idle
         self._seen_locations = zbiór()
 
-    def _process_frames(self, frames, weight=1):
+    definiuj _process_frames(self, frames, weight=1):
         """Process a single thread's frame stack."""
-        if not frames:
-            return
+        jeśli nie frames:
+            zwróć
 
         self._seen_locations.clear()
 
         # Process each frame in the stack to track cumulative calls
-        for frame in frames:
+        dla frame wewnątrz frames:
             lineno = extract_lineno(frame.location)
             location = (frame.filename, lineno, frame.funcname)
-            if location not in self._seen_locations:
+            jeśli location nie wewnątrz self._seen_locations:
                 self._seen_locations.add(location)
                 self.result[location]["cumulative_calls"] += weight
 
@@ -43,7 +43,7 @@ class PstatsCollector(Collector):
         self.result[top_location]["direct_calls"] += weight
 
         # Track caller-callee relationships for call graph
-        for i in zakres(1, długość(frames)):
+        dla i wewnątrz zakres(1, długość(frames)):
             callee_frame = frames[i - 1]
             caller_frame = frames[i]
 
@@ -54,27 +54,27 @@ class PstatsCollector(Collector):
 
             self.callers[callee][caller] += weight
 
-    def collect(self, stack_frames, timestamps_us=None):
-        weight = długość(timestamps_us) if timestamps_us else 1
-        for frames, _ in self._iter_stacks(stack_frames, skip_idle=self.skip_idle):
+    definiuj collect(self, stack_frames, timestamps_us=Nic):
+        weight = długość(timestamps_us) jeśli timestamps_us inaczej 1
+        dla frames, _ wewnątrz self._iter_stacks(stack_frames, skip_idle=self.skip_idle):
             self._process_frames(frames, weight=weight)
 
-    def export(self, filename):
+    definiuj export(self, filename):
         self.create_stats()
         self._dump_stats(filename)
-        return True
+        zwróć Prawda
 
-    def _dump_stats(self, file):
+    definiuj _dump_stats(self, file):
         stats_with_marker = słownik(self.stats)
-        stats_with_marker[("__sampled__",)] = True
-        with otwórz(file, "wb") as f:
+        stats_with_marker[("__sampled__",)] = Prawda
+        przy otwórz(file, "wb") jako f:
             marshal.dump(stats_with_marker, f)
 
     # Needed for compatibility with pstats.Stats
-    def create_stats(self):
+    definiuj create_stats(self):
         sample_interval_sec = self.sample_interval_usec / MICROSECONDS_PER_SECOND
         callers = {}
-        for fname, call_counts in self.result.items():
+        dla fname, call_counts wewnątrz self.result.items():
             total = call_counts["direct_calls"] * sample_interval_sec
             cumulative_calls = call_counts["cumulative_calls"]
             cumulative = cumulative_calls * sample_interval_sec
@@ -87,25 +87,25 @@ class PstatsCollector(Collector):
                 callers,
             )
 
-    def print_stats(self, sort=-1, limit=None, show_summary=True, mode=None):
+    definiuj print_stats(self, sort=-1, limit=Nic, show_summary=Prawda, mode=Nic):
         """Print formatted statistics to stdout."""
         # Create stats object
         stats = pstats.SampledStats(self).strip_dirs()
-        if not stats.stats:
+        jeśli nie stats.stats:
             wyświetl("No samples were collected.")
-            if mode == PROFILING_MODE_CPU:
+            jeśli mode == PROFILING_MODE_CPU:
                 wyświetl("This can happen in CPU mode when all threads are idle.")
-            return
+            zwróć
 
         # Get the stats data
         stats_list = []
-        for func, (
+        dla func, (
             direct_calls,
             cumulative_calls,
             total_time,
             cumulative_time,
             callers,
-        ) in stats.stats.items():
+        ) wewnątrz stats.stats.items():
             stats_list.append(
                 (
                     func,
@@ -119,46 +119,46 @@ class PstatsCollector(Collector):
 
         # Calculate total samples for percentage calculations (using direct_calls)
         total_samples = suma(
-            direct_calls for _, direct_calls, _, _, _, _ in stats_list
+            direct_calls dla _, direct_calls, _, _, _, _ wewnątrz stats_list
         )
 
         # Sort based on the requested field
         sort_field = sort
-        if sort_field == -1:  # stdname
+        jeśli sort_field == -1:  # stdname
             stats_list.sort(key=lambda x: tekst(x[0]))
-        elif sort_field == 0:  # nsamples (direct samples)
-            stats_list.sort(key=lambda x: x[1], reverse=True)  # direct_calls
-        elif sort_field == 1:  # tottime
-            stats_list.sort(key=lambda x: x[3], reverse=True)  # total_time
-        elif sort_field == 2:  # cumtime
-            stats_list.sort(key=lambda x: x[4], reverse=True)  # cumulative_time
-        elif sort_field == 3:  # sample%
+        albo_jeśli sort_field == 0:  # nsamples (direct samples)
+            stats_list.sort(key=lambda x: x[1], reverse=Prawda)  # direct_calls
+        albo_jeśli sort_field == 1:  # tottime
+            stats_list.sort(key=lambda x: x[3], reverse=Prawda)  # total_time
+        albo_jeśli sort_field == 2:  # cumtime
+            stats_list.sort(key=lambda x: x[4], reverse=Prawda)  # cumulative_time
+        albo_jeśli sort_field == 3:  # sample%
             stats_list.sort(
                 key=lambda x: (x[1] / total_samples * 100)
-                if total_samples > 0
-                else 0,
-                reverse=True,  # direct_calls percentage
+                jeśli total_samples > 0
+                inaczej 0,
+                reverse=Prawda,  # direct_calls percentage
             )
-        elif sort_field == 4:  # cumul%
+        albo_jeśli sort_field == 4:  # cumul%
             stats_list.sort(
                 key=lambda x: (x[2] / total_samples * 100)
-                if total_samples > 0
-                else 0,
-                reverse=True,  # cumulative_calls percentage
+                jeśli total_samples > 0
+                inaczej 0,
+                reverse=Prawda,  # cumulative_calls percentage
             )
-        elif sort_field == 5:  # nsamples (cumulative samples)
-            stats_list.sort(key=lambda x: x[2], reverse=True)  # cumulative_calls
+        albo_jeśli sort_field == 5:  # nsamples (cumulative samples)
+            stats_list.sort(key=lambda x: x[2], reverse=Prawda)  # cumulative_calls
 
         # Apply limit if specified
-        if limit is not None:
+        jeśli limit jest nie Nic:
             stats_list = stats_list[:limit]
 
         # Determine the best unit for time columns based on maximum values
         max_total_time = maksimum(
-            (total_time for _, _, _, total_time, _, _ in stats_list), default=0
+            (total_time dla _, _, _, total_time, _, _ wewnątrz stats_list), default=0
         )
         max_cumulative_time = maksimum(
-            (cumulative_time for _, _, _, _, cumulative_time, _ in stats_list),
+            (cumulative_time dla _, _, _, _, cumulative_time, _ wewnątrz stats_list),
             default=0,
         )
 
@@ -195,22 +195,22 @@ class PstatsCollector(Collector):
         )
 
         # Print each line with proper alignment
-        for (
+        dla (
             func,
             direct_calls,
             cumulative_calls,
             total_time,
             cumulative_time,
             callers,
-        ) in stats_list:
+        ) wewnątrz stats_list:
             # Calculate percentages
             sample_pct = (
-                (direct_calls / total_samples * 100) if total_samples > 0 else 0
+                (direct_calls / total_samples * 100) jeśli total_samples > 0 inaczej 0
             )
             cum_pct = (
                 (cumulative_calls / total_samples * 100)
-                if total_samples > 0
-                else 0
+                jeśli total_samples > 0
+                inaczej 0
             )
 
             # Format values with proper alignment - always use A/B format
@@ -255,20 +255,20 @@ class PstatsCollector(Collector):
         )
 
         # Print summary of interesting functions if enabled
-        if show_summary and stats_list:
+        jeśli show_summary oraz stats_list:
             self._print_summary(stats_list, total_samples)
 
     @metoda_statyczna
-    def _determine_best_unit(max_value):
+    definiuj _determine_best_unit(max_value):
         """Determine the best unit (s, ms, μs) and scale factor for a maximum value."""
-        if max_value >= 1.0:
-            return "s", 1.0
-        elif max_value >= 0.001:
-            return "ms", 1000.0
-        else:
-            return "μs", liczba_zmiennoprzecinkowa(MICROSECONDS_PER_SECOND)
+        jeśli max_value >= 1.0:
+            zwróć "s", 1.0
+        albo_jeśli max_value >= 0.001:
+            zwróć "ms", 1000.0
+        inaczej:
+            zwróć "μs", liczba_zmiennoprzecinkowa(MICROSECONDS_PER_SECOND)
 
-    def _print_summary(self, stats_list, total_samples):
+    definiuj _print_summary(self, stats_list, total_samples):
         """Print summary of interesting functions."""
         ANSIColors = get_colors()
 
@@ -278,17 +278,17 @@ class PstatsCollector(Collector):
 
         # Aggregate stats by fully qualified function name (ignoring line numbers)
         func_aggregated = {}
-        for (
+        dla (
             func,
             direct_calls,
             cumulative_calls,
             total_time,
             cumulative_time,
             callers,
-        ) in stats_list:
+        ) wewnątrz stats_list:
             # Use filename:function_name as the key to get fully qualified name
             qualified_name = f"{func[0]}:{func[2]}"
-            if qualified_name not in func_aggregated:
+            jeśli qualified_name nie wewnątrz func_aggregated:
                 func_aggregated[qualified_name] = [
                     0,
                     0,
@@ -302,16 +302,16 @@ class PstatsCollector(Collector):
 
         # Convert aggregated data back to list format for processing
         aggregated_stats = []
-        for qualified_name, (
+        dla qualified_name, (
             prim_calls,
             total_calls,
             total_time,
             cumulative_time,
-        ) in func_aggregated.items():
+        ) wewnątrz func_aggregated.items():
             # Parse the qualified name back to filename and function name
-            if ":" in qualified_name:
+            jeśli ":" wewnątrz qualified_name:
                 filename, func_name = qualified_name.rsplit(":", 1)
-            else:
+            inaczej:
                 filename, func_name = "", qualified_name
             # Create a dummy func tuple with filename and function name for display
             dummy_func = (filename, "", func_name)
@@ -328,13 +328,13 @@ class PstatsCollector(Collector):
 
         # Determine best units for summary metrics
         max_total_time = maksimum(
-            (total_time for _, _, _, total_time, _, _ in aggregated_stats),
+            (total_time dla _, _, _, total_time, _, _ wewnątrz aggregated_stats),
             default=0,
         )
         max_cumulative_time = maksimum(
             (
                 cumulative_time
-                for _, _, _, _, cumulative_time, _ in aggregated_stats
+                dla _, _, _, _, cumulative_time, _ wewnątrz aggregated_stats
             ),
             default=0,
         )
@@ -344,60 +344,60 @@ class PstatsCollector(Collector):
             max_cumulative_time
         )
 
-        def _format_func_name(func):
+        definiuj _format_func_name(func):
             """Format function name with colors."""
-            return (
+            zwróć (
                 f"{ANSIColors.GREEN}{func[0]}{ANSIColors.RESET}:"
                 f"{ANSIColors.YELLOW}{func[1]}{ANSIColors.RESET}("
                 f"{ANSIColors.CYAN}{func[2]}{ANSIColors.RESET})"
             )
 
-        def _print_top_functions(stats_list, title, key_func, format_line, n=3):
+        definiuj _print_top_functions(stats_list, title, key_func, format_line, n=3):
             """Print top N functions sorted by key_func with formatted output."""
             wyświetl(f"\n{ANSIColors.BOLD_BLUE}{title}:{ANSIColors.RESET}")
-            sorted_stats = posortuj(stats_list, key=key_func, reverse=True)
-            for stat in sorted_stats[:n]:
-                if line := format_line(stat):
+            sorted_stats = posortuj(stats_list, key=key_func, reverse=Prawda)
+            dla stat wewnątrz sorted_stats[:n]:
+                jeśli line := format_line(stat):
                     wyświetl(f"  {line}")
 
         # Functions with highest direct/cumulative ratio (hot spots)
-        def format_hotspots(stat):
+        definiuj format_hotspots(stat):
             func, direct_calls, cumulative_calls, total_time, _, _ = stat
-            if direct_calls > 0 and cumulative_calls > 0:
+            jeśli direct_calls > 0 oraz cumulative_calls > 0:
                 ratio = direct_calls / cumulative_calls
                 direct_pct = (
                     (direct_calls / total_samples * 100)
-                    if total_samples > 0
-                    else 0
+                    jeśli total_samples > 0
+                    inaczej 0
                 )
-                return (
+                zwróć (
                     f"{ratio:.3f} direct/cumulative ratio, "
                     f"{direct_pct:.1f}% direct samples: {_format_func_name(func)}"
                 )
-            return None
+            zwróć Nic
 
         _print_top_functions(
             aggregated_stats,
             "Functions with Highest Direct/Cumulative Ratio (Hot Spots)",
-            key_func=lambda x: (x[1] / x[2]) if x[2] > 0 else 0,
+            key_func=lambda x: (x[1] / x[2]) jeśli x[2] > 0 inaczej 0,
             format_line=format_hotspots,
         )
 
         # Functions with highest call frequency (cumulative/direct difference)
-        def format_call_frequency(stat):
+        definiuj format_call_frequency(stat):
             func, direct_calls, cumulative_calls, total_time, _, _ = stat
-            if cumulative_calls > direct_calls:
+            jeśli cumulative_calls > direct_calls:
                 call_frequency = cumulative_calls - direct_calls
                 cum_pct = (
                     (cumulative_calls / total_samples * 100)
-                    if total_samples > 0
-                    else 0
+                    jeśli total_samples > 0
+                    inaczej 0
                 )
-                return (
+                zwróć (
                     f"{call_frequency:d} indirect calls, "
                     f"{cum_pct:.1f}% total stack presence: {_format_func_name(func)}"
                 )
-            return None
+            zwróć Nic
 
         _print_top_functions(
             aggregated_stats,
@@ -407,22 +407,22 @@ class PstatsCollector(Collector):
         )
 
         # Functions with highest cumulative-to-direct multiplier (call magnification)
-        def format_call_magnification(stat):
+        definiuj format_call_magnification(stat):
             func, direct_calls, cumulative_calls, total_time, _, _ = stat
-            if direct_calls > 0 and cumulative_calls > direct_calls:
+            jeśli direct_calls > 0 oraz cumulative_calls > direct_calls:
                 multiplier = cumulative_calls / direct_calls
                 indirect_calls = cumulative_calls - direct_calls
-                return (
+                zwróć (
                     f"{multiplier:.1f}x call magnification, "
                     f"{indirect_calls:d} indirect calls from {direct_calls:d} direct: {_format_func_name(func)}"
                 )
-            return None
+            zwróć Nic
 
         _print_top_functions(
             aggregated_stats,
             "Functions with Highest Call Magnification (Cumulative/Direct)",
             key_func=lambda x: (x[2] / x[1])
-            if x[1] > 0
-            else 0,  # Sort by cumulative/direct ratio
+            jeśli x[1] > 0
+            inaczej 0,  # Sort by cumulative/direct ratio
             format_line=format_call_magnification,
         )

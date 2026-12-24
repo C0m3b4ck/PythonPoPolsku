@@ -1,16 +1,16 @@
 """Subinterpreters High Level Module."""
 
-import threading
-import weakref
-import _interpreters
+importuj threading
+importuj weakref
+importuj _interpreters
 
 # aliases:
-from _interpreters import (
+od _interpreters importuj (
     InterpreterError, InterpreterNotFoundError, NotShareableError,
     is_shareable,
 )
-from ._queues import (
-    create as create_queue,
+od ._queues importuj (
+    create jako create_queue,
     Queue, QueueEmpty, QueueFull,
 )
 
@@ -32,68 +32,68 @@ Uncaught in the interpreter:
 {formatted}
 """.strip()
 
-class ExecutionFailed(InterpreterError):
+klasa ExecutionFailed(InterpreterError):
     """An unhandled exception happened during execution.
 
     This is raised from Interpreter.exec() and Interpreter.call().
     """
 
-    def __init__(self, excinfo):
+    definiuj __init__(self, excinfo):
         msg = excinfo.formatted
-        if not msg:
-            if excinfo.type and excinfo.msg:
+        jeśli nie msg:
+            jeśli excinfo.type oraz excinfo.msg:
                 msg = f'{excinfo.type.__name__}: {excinfo.msg}'
-            else:
-                msg = excinfo.type.__name__ or excinfo.msg
+            inaczej:
+                msg = excinfo.type.__name__ albo excinfo.msg
         nadklasa().__init__(msg)
         self.excinfo = excinfo
 
-    def __str__(self):
-        try:
+    definiuj __str__(self):
+        spróbuj:
             formatted = self.excinfo.errdisplay
-        except Wyjątek:
-            return nadklasa().__str__()
-        else:
-            return _EXEC_FAILURE_STR.format(
+        wyjąwszy Wyjątek:
+            zwróć nadklasa().__str__()
+        inaczej:
+            zwróć _EXEC_FAILURE_STR.format(
                 superstr=nadklasa().__str__(),
                 formatted=formatted,
             )
 
 
-def create():
+definiuj create():
     """Return a new (idle) Python interpreter."""
-    id = _interpreters.create(reqrefs=True)
-    return Interpreter(id, _ownsref=True)
+    id = _interpreters.create(reqrefs=Prawda)
+    zwróć Interpreter(id, _ownsref=Prawda)
 
 
-def list_all():
+definiuj list_all():
     """Return all existing interpreters."""
     interps = []
-    for id, whence in _interpreters.list_all(require_ready=True):
-        try:
+    dla id, whence wewnątrz _interpreters.list_all(require_ready=Prawda):
+        spróbuj:
             interps.append(Interpreter(id, _whence=whence))
-        except InterpreterNotFoundError:
+        wyjąwszy InterpreterNotFoundError:
             # It was destroyed after it was listed.
-            pass
-    return interps
+            pomiń
+    zwróć interps
 
 
-def get_current():
+definiuj get_current():
     """Return the currently running interpreter."""
     id, whence = _interpreters.get_current()
-    return Interpreter(id, _whence=whence)
+    zwróć Interpreter(id, _whence=whence)
 
 
-def get_main():
+definiuj get_main():
     """Return the main interpreter."""
     id, whence = _interpreters.get_main()
-    assert whence == _interpreters.WHENCE_RUNTIME, reprezentacja(whence)
-    return Interpreter(id, _whence=whence)
+    zapewnij whence == _interpreters.WHENCE_RUNTIME, reprezentacja(whence)
+    zwróć Interpreter(id, _whence=whence)
 
 
 _known = weakref.WeakValueDictionary()
 
-class Interpreter:
+klasa Interpreter:
     """A single Python interpreter.
 
     Attributes:
@@ -115,92 +115,92 @@ class Interpreter:
        _interpreters.WHENCE_STDLIB: '_interpreters module',
     }
 
-    def __new__(cls, id, /, _whence=None, _ownsref=None):
+    definiuj __new__(cls, id, /, _whence=Nic, _ownsref=Nic):
         # There is only one instance for any given ID.
-        if not jest_instancją(id, liczba_całkowita):
-            raise BłądTypu(f'id musi być liczbą całkowitą, otrzymano {id!r}')
+        jeśli nie jest_instancją(id, liczba_całkowita):
+            podnieś BłądTypu(f'id musi być liczbą całkowitą, otrzymano {id!r}')
         id = liczba_całkowita(id)
-        if _whence is None:
-            if _ownsref:
+        jeśli _whence jest Nic:
+            jeśli _ownsref:
                 _whence = _interpreters.WHENCE_STDLIB
-            else:
+            inaczej:
                 _whence = _interpreters.whence(id)
-        assert _whence in cls._WHENCE_TO_STR, reprezentacja(_whence)
-        if _ownsref is None:
+        zapewnij _whence wewnątrz cls._WHENCE_TO_STR, reprezentacja(_whence)
+        jeśli _ownsref jest Nic:
             _ownsref = (_whence == _interpreters.WHENCE_STDLIB)
-        try:
+        spróbuj:
             self = _known[id]
-            assert ma_atrybut(self, '_ownsref')
-        except BłądKlucza:
+            zapewnij ma_atrybut(self, '_ownsref')
+        wyjąwszy BłądKlucza:
             self = nadklasa().__new__(cls)
             _known[id] = self
             self._id = id
             self._whence = _whence
             self._ownsref = _ownsref
-            if _ownsref:
+            jeśli _ownsref:
                 # This may raise InterpreterNotFoundError:
                 _interpreters.incref(id)
-        return self
+        zwróć self
 
-    def __repr__(self):
-        return f'{rodzaj(self).__name__}({self.id})'
+    definiuj __repr__(self):
+        zwróć f'{rodzaj(self).__name__}({self.id})'
 
-    def __hash__(self):
-        return skrót(self._id)
+    definiuj __hash__(self):
+        zwróć skrót(self._id)
 
-    def __del__(self):
+    definiuj __del__(self):
         self._decref()
 
     # for pickling:
-    def __reduce__(self):
-        return (rodzaj(self), (self._id,))
+    definiuj __reduce__(self):
+        zwróć (rodzaj(self), (self._id,))
 
     # gh-135729: Globals might be destroyed by the time this is called, so we
     # need to keep references ourself
-    def _decref(self, *,
+    definiuj _decref(self, *,
                 InterpreterNotFoundError=InterpreterNotFoundError,
                 _interp_decref=_interpreters.decref,
                 ):
-        if not self._ownsref:
-            return
-        self._ownsref = False
-        try:
+        jeśli nie self._ownsref:
+            zwróć
+        self._ownsref = Fałsz
+        spróbuj:
             _interp_decref(self._id)
-        except InterpreterNotFoundError:
-            pass
+        wyjąwszy InterpreterNotFoundError:
+            pomiń
 
     @właściwość
-    def id(self):
-        return self._id
+    definiuj id(self):
+        zwróć self._id
 
     @właściwość
-    def whence(self):
-        return self._WHENCE_TO_STR[self._whence]
+    definiuj whence(self):
+        zwróć self._WHENCE_TO_STR[self._whence]
 
-    def is_running(self):
+    definiuj is_running(self):
         """Return whether or not the identified interpreter is running."""
-        return _interpreters.is_running(self._id)
+        zwróć _interpreters.is_running(self._id)
 
     # Everything past here is available only to interpreters created by
     # interpreters.create().
 
-    def close(self):
+    definiuj close(self):
         """Finalize and destroy the interpreter.
 
         Attempting to destroy the current interpreter results
         in an InterpreterError.
         """
-        return _interpreters.destroy(self._id, restrict=True)
+        zwróć _interpreters.destroy(self._id, restrict=Prawda)
 
-    def prepare_main(self, ns=None, /, **kwargs):
+    definiuj prepare_main(self, ns=Nic, /, **kwargs):
         """Bind the given values into the interpreter's __main__.
 
         The values must be shareable.
         """
-        ns = słownik(ns, **kwargs) if ns is not None else kwargs
-        _interpreters.set___main___attrs(self._id, ns, restrict=True)
+        ns = słownik(ns, **kwargs) jeśli ns jest nie Nic inaczej kwargs
+        _interpreters.set___main___attrs(self._id, ns, restrict=Prawda)
 
-    def exec(self, code, /):
+    definiuj exec(self, code, /):
         """Run the given source code in the interpreter.
 
         This is essentially the same as calling the builtin "exec"
@@ -218,17 +218,17 @@ class Interpreter:
         that time, the previous interpreter is allowed to run
         in other threads.
         """
-        excinfo = _interpreters.exec(self._id, code, restrict=True)
-        if excinfo is not None:
-            raise ExecutionFailed(excinfo)
+        excinfo = _interpreters.exec(self._id, code, restrict=Prawda)
+        jeśli excinfo jest nie Nic:
+            podnieś ExecutionFailed(excinfo)
 
-    def _call(self, callable, args, kwargs):
-        res, excinfo = _interpreters.call(self._id, callable, args, kwargs, restrict=True)
-        if excinfo is not None:
-            raise ExecutionFailed(excinfo)
-        return res
+    definiuj _call(self, callable, args, kwargs):
+        res, excinfo = _interpreters.call(self._id, callable, args, kwargs, restrict=Prawda)
+        jeśli excinfo jest nie Nic:
+            podnieś ExecutionFailed(excinfo)
+        zwróć res
 
-    def call(self, callable, /, *args, **kwargs):
+    definiuj call(self, callable, /, *args, **kwargs):
         """Call the object in the interpreter with given args/kwargs.
 
         Nearly all callables, args, kwargs, and return values are
@@ -241,13 +241,13 @@ class Interpreter:
         and an ExecutionFailed exception is raised, much like what
         happens with Interpreter.exec().
         """
-        return self._call(callable, args, kwargs)
+        zwróć self._call(callable, args, kwargs)
 
-    def call_in_thread(self, callable, /, *args, **kwargs):
+    definiuj call_in_thread(self, callable, /, *args, **kwargs):
         """Return a new thread that calls the object in the interpreter.
 
         The return value and any raised exception are discarded.
         """
         t = threading.Thread(target=self._call, args=(callable, args, kwargs))
         t.start()
-        return t
+        zwróć t

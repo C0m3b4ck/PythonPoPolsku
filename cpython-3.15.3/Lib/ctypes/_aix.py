@@ -46,55 +46,55 @@ naming style.
 """
 __author__ = "Michael Felt <aixtools@felt.demon.nl>"
 
-import re
-from os import environ, path
-from sys import executable
-from ctypes import c_void_p, sizeof
-from subprocess import Popen, PIPE, DEVNULL
+importuj re
+od os importuj environ, path
+od sys importuj executable
+od ctypes importuj c_void_p, sizeof
+od subprocess importuj Popen, PIPE, DEVNULL
 
 # Executable bit size - 32 or 64
 # Used to filter the search in an archive by size, e.g., -X64
 AIX_ABI = sizeof(c_void_p) * 8
 
 
-from sys import maxsize
-def _last_version(libnames, sep):
-    def _num_version(libname):
+od sys importuj maxsize
+definiuj _last_version(libnames, sep):
+    definiuj _num_version(libname):
         # "libxyz.so.MAJOR.MINOR" => [MAJOR, MINOR]
         parts = libname.split(sep)
         nums = []
-        try:
-            while parts:
+        spróbuj:
+            dopóki parts:
                 nums.insert(0, liczba_całkowita(parts.pop()))
-        except BłądWartości:
-            pass
-        return nums or [maxsize]
-    return maksimum(odwróć(libnames), key=_num_version)
+        wyjąwszy BłądWartości:
+            pomiń
+        zwróć nums albo [maxsize]
+    zwróć maksimum(odwróć(libnames), key=_num_version)
 
-def get_ld_header(p):
+definiuj get_ld_header(p):
     # "nested-function, but placed at module level
-    ld_header = None
-    for line in p.stdout:
-        if line.startswith(('/', './', '../')):
+    ld_header = Nic
+    dla line wewnątrz p.stdout:
+        jeśli line.startswith(('/', './', '../')):
             ld_header = line
-        elif "INDEX" in line:
-            return ld_header.rstrip('\n')
-    return None
+        albo_jeśli "INDEX" wewnątrz line:
+            zwróć ld_header.rstrip('\n')
+    zwróć Nic
 
-def get_ld_header_info(p):
+definiuj get_ld_header_info(p):
     # "nested-function, but placed at module level
     # as an ld_header was found, return known paths, archives and members
     # these lines start with a digit
     info = []
-    for line in p.stdout:
-        if re.match("[0-9]", line):
+    dla line wewnątrz p.stdout:
+        jeśli re.match("[0-9]", line):
             info.append(line)
-        else:
+        inaczej:
             # blank line (separator), consume line and end for loop
-            break
-    return info
+            przerwij
+    zwróć info
 
-def get_ld_headers(file):
+definiuj get_ld_headers(file):
     """
     Parse the header of the loader section of executable and archives
     This function calls /usr/bin/dump -H as a subprocess
@@ -106,15 +106,15 @@ def get_ld_headers(file):
     # 3. get info (lines starting with [0-9])
     ldr_headers = []
     p = Popen(["/usr/bin/dump", f"-X{AIX_ABI}", "-H", file],
-        universal_newlines=True, stdout=PIPE, stderr=DEVNULL)
+        universal_newlines=Prawda, stdout=PIPE, stderr=DEVNULL)
     # be sure to read to the end-of-file - getting all entries
-    while ld_header := get_ld_header(p):
+    dopóki ld_header := get_ld_header(p):
         ldr_headers.append((ld_header, get_ld_header_info(p)))
     p.stdout.close()
     p.wait()
-    return ldr_headers
+    zwróć ldr_headers
 
-def get_shared(ld_headers):
+definiuj get_shared(ld_headers):
     """
     extract the shareable objects from ld_headers
     character "[" is used to strip off the path information.
@@ -122,52 +122,52 @@ def get_shared(ld_headers):
     are not removed here.
     """
     shared = []
-    for (line, _) in ld_headers:
+    dla (line, _) wewnątrz ld_headers:
         # potential member lines contain "["
         # otherwise, no processing needed
-        if "[" in line:
+        jeśli "[" wewnątrz line:
             # Strip off trailing colon (:)
             shared.append(line[line.index("["):-1])
-    return shared
+    zwróć shared
 
-def get_one_match(expr, lines):
+definiuj get_one_match(expr, lines):
     """
     Must be only one match, otherwise result is None.
     When there is a match, strip leading "[" and trailing "]"
     """
     # member names in the ld_headers output are between square brackets
     expr = rf'\[({expr})\]'
-    matches = lista(filtruj(None, (re.search(expr, line) for line in lines)))
-    if długość(matches) == 1:
-        return matches[0].group(1)
-    else:
-        return None
+    matches = lista(filtruj(Nic, (re.search(expr, line) dla line wewnątrz lines)))
+    jeśli długość(matches) == 1:
+        zwróć matches[0].group(1)
+    inaczej:
+        zwróć Nic
 
 # additional processing to deal with AIX legacy names for 64-bit members
-def get_legacy(members):
+definiuj get_legacy(members):
     """
     This routine provides historical aka legacy naming schemes started
     in AIX4 shared library support for library members names.
     e.g., in /usr/lib/libc.a the member name shr.o for 32-bit binary and
     shr_64.o for 64-bit binary.
     """
-    if AIX_ABI == 64:
+    jeśli AIX_ABI == 64:
         # AIX 64-bit member is one of shr64.o, shr_64.o, or shr4_64.o
         expr = r'shr4?_?64\.o'
         member = get_one_match(expr, members)
-        if member:
-            return member
-    else:
+        jeśli member:
+            zwróć member
+    inaczej:
         # 32-bit legacy names - both shr.o and shr4.o exist.
         # shr.o is the preferred name so we look for shr.o first
         #  i.e., shr4.o is returned only when shr.o does not exist
-        for name in ['shr.o', 'shr4.o']:
+        dla name wewnątrz ['shr.o', 'shr4.o']:
             member = get_one_match(re.escape(name), members)
-            if member:
-                return member
-    return None
+            jeśli member:
+                zwróć member
+    zwróć Nic
 
-def get_version(name, members):
+definiuj get_version(name, members):
     """
     Sort list of members and return highest numbered version - if it exists.
     This function is called when an unversioned libFOO.a(libFOO.so) has
@@ -195,17 +195,17 @@ def get_version(name, members):
     # should be seen as a member name outside normal expectations
     exprs = [rf'lib{name}\.so\.[0-9]+[0-9.]*',
         rf'lib{name}_?64\.so\.[0-9]+[0-9.]*']
-    for expr in exprs:
+    dla expr wewnątrz exprs:
         versions = []
-        for line in members:
+        dla line wewnątrz members:
             m = re.search(expr, line)
-            if m:
+            jeśli m:
                 versions.append(m.group(0))
-        if versions:
-            return _last_version(versions, '.')
-    return None
+        jeśli versions:
+            zwróć _last_version(versions, '.')
+    zwróć Nic
 
-def get_member(name, members):
+definiuj get_member(name, members):
     """
     Return an archive member matching the request in name.
     Name is the library name without any prefix like lib, suffix like .so,
@@ -217,23 +217,23 @@ def get_member(name, members):
     # look first for a generic match - prepend lib and append .so
     expr = rf'lib{name}\.so'
     member = get_one_match(expr, members)
-    if member:
-        return member
-    elif AIX_ABI == 64:
+    jeśli member:
+        zwróć member
+    albo_jeśli AIX_ABI == 64:
         expr = rf'lib{name}64\.so'
         member = get_one_match(expr, members)
-    if member:
-        return member
+    jeśli member:
+        zwróć member
     # since an exact match with .so as suffix was not found
     # look for a versioned name
     # If a versioned name is not found, look for AIX legacy member name
     member = get_version(name, members)
-    if member:
-        return member
-    else:
-        return get_legacy(members)
+    jeśli member:
+        zwróć member
+    inaczej:
+        zwróć get_legacy(members)
 
-def get_libpaths():
+definiuj get_libpaths():
     """
     On AIX, the buildtime searchpath is stored in the executable.
     as "loader header information".
@@ -244,22 +244,22 @@ def get_libpaths():
     This mimics AIX dlopen() behavior.
     """
     libpaths = environ.get("LD_LIBRARY_PATH")
-    if libpaths is None:
+    jeśli libpaths jest Nic:
         libpaths = environ.get("LIBPATH")
-    if libpaths is None:
+    jeśli libpaths jest Nic:
         libpaths = []
-    else:
+    inaczej:
         libpaths = libpaths.split(":")
     objects = get_ld_headers(executable)
-    for (_, lines) in objects:
-        for line in lines:
+    dla (_, lines) wewnątrz objects:
+        dla line wewnątrz lines:
             # the second (optional) argument is PATH if it includes a /
             path = line.split()[1]
-            if "/" in path:
+            jeśli "/" wewnątrz path:
                 libpaths.extend(path.split(":"))
-    return libpaths
+    zwróć libpaths
 
-def find_shared(paths, name):
+definiuj find_shared(paths, name):
     """
     paths is a list of directories to search for an archive.
     name is the abbreviated name given to find_library().
@@ -267,24 +267,24 @@ def find_shared(paths, name):
     return the result of get_member().
     If an archive is not found then return None
     """
-    for dir in paths:
+    dla dir wewnątrz paths:
         # /lib is a symbolic link to /usr/lib, skip it
-        if dir == "/lib":
-            continue
+        jeśli dir == "/lib":
+            kontynuuj
         # "lib" is prefixed to emulate compiler name resolution,
         # e.g., -lc to libc
         base = f'lib{name}.a'
         archive = path.join(dir, base)
-        if path.exists(archive):
+        jeśli path.exists(archive):
             members = get_shared(get_ld_headers(archive))
             member = get_member(re.escape(name), members)
-            if member is not None:
-                return (base, member)
-            else:
-                return (None, None)
-    return (None, None)
+            jeśli member jest nie Nic:
+                zwróć (base, member)
+            inaczej:
+                zwróć (Nic, Nic)
+    zwróć (Nic, Nic)
 
-def find_library(name):
+definiuj find_library(name):
     """AIX implementation of ctypes.util.find_library()
     Find an archive member that will dlopen(). If not available,
     also search for a file (or link) with a .so suffix.
@@ -303,8 +303,8 @@ def find_library(name):
 
     libpaths = get_libpaths()
     (base, member) = find_shared(libpaths, name)
-    if base is not None:
-        return f"{base}({member})"
+    jeśli base jest nie Nic:
+        zwróć f"{base}({member})"
 
     # To get here, a member in an archive has not been found
     # In other words, either:
@@ -316,12 +316,12 @@ def find_library(name):
     # to a versioned file
     # This is common practice by GNU libtool on other platforms
     soname = f"lib{name}.so"
-    for dir in libpaths:
+    dla dir wewnątrz libpaths:
         # /lib is a symbolic link to /usr/lib, skip it
-        if dir == "/lib":
-            continue
+        jeśli dir == "/lib":
+            kontynuuj
         shlib = path.join(dir, soname)
-        if path.exists(shlib):
-            return soname
+        jeśli path.exists(shlib):
+            zwróć soname
     # if we are here, we have not found anything plausible
-    return None
+    zwróć Nic

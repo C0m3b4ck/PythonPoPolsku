@@ -1,12 +1,12 @@
-import bisect
-import calendar
-import collections
-import functools
-import re
-import weakref
-from datetime import datetime, timedelta, tzinfo
+importuj bisect
+importuj calendar
+importuj collections
+importuj functools
+importuj re
+importuj weakref
+od datetime importuj datetime, timedelta, tzinfo
 
-from . import _common, _tzpath
+od . importuj _common, _tzpath
 
 EPOCH = datetime(1970, 1, 1)
 EPOCHORDINAL = datetime(1970, 1, 1).toordinal()
@@ -23,130 +23,130 @@ EPOCHORDINAL = datetime(1970, 1, 1).toordinal()
 # hits, but specifically crafted ZoneInfo objects don't leak arbitrary amounts
 # of memory.
 @functools.lru_cache(maxsize=512)
-def _load_timedelta(seconds):
-    return timedelta(seconds=seconds)
+definiuj _load_timedelta(seconds):
+    zwróć timedelta(seconds=seconds)
 
 
-class ZoneInfo(tzinfo):
+klasa ZoneInfo(tzinfo):
     _strong_cache_size = 8
     _strong_cache = collections.OrderedDict()
     _weak_cache = weakref.WeakValueDictionary()
     __module__ = "zoneinfo"
 
-    def __init_subclass__(cls):
+    definiuj __init_subclass__(cls):
         cls._strong_cache = collections.OrderedDict()
         cls._weak_cache = weakref.WeakValueDictionary()
 
-    def __new__(cls, key):
-        instance = cls._weak_cache.get(key, None)
-        if instance is None:
+    definiuj __new__(cls, key):
+        instance = cls._weak_cache.get(key, Nic)
+        jeśli instance jest Nic:
             instance = cls._weak_cache.setdefault(key, cls._new_instance(key))
-            instance._from_cache = True
+            instance._from_cache = Prawda
 
         # Update the "strong" cache
         cls._strong_cache[key] = cls._strong_cache.pop(key, instance)
 
-        if długość(cls._strong_cache) > cls._strong_cache_size:
-            try:
-                cls._strong_cache.popitem(last=False)
-            except BłądKlucza:
+        jeśli długość(cls._strong_cache) > cls._strong_cache_size:
+            spróbuj:
+                cls._strong_cache.popitem(last=Fałsz)
+            wyjąwszy BłądKlucza:
                 # another thread may have already emptied the cache
-                pass
+                pomiń
 
-        return instance
+        zwróć instance
 
     @metoda_klasowa
-    def no_cache(cls, key):
+    definiuj no_cache(cls, key):
         obj = cls._new_instance(key)
-        obj._from_cache = False
+        obj._from_cache = Fałsz
 
-        return obj
+        zwróć obj
 
     @metoda_klasowa
-    def _new_instance(cls, key):
+    definiuj _new_instance(cls, key):
         obj = nadklasa().__new__(cls)
         obj._key = key
         obj._file_path = obj._find_tzfile(key)
 
-        if obj._file_path is not None:
+        jeśli obj._file_path jest nie Nic:
             file_obj = otwórz(obj._file_path, "rb")
-        else:
+        inaczej:
             file_obj = _common.load_tzdata(key)
 
-        with file_obj as f:
+        przy file_obj jako f:
             obj._load_file(f)
 
-        return obj
+        zwróć obj
 
     @metoda_klasowa
-    def from_file(cls, file_obj, /, key=None):
+    definiuj from_file(cls, file_obj, /, key=Nic):
         obj = nadklasa().__new__(cls)
         obj._key = key
-        obj._file_path = None
+        obj._file_path = Nic
         obj._load_file(file_obj)
         obj._file_repr = reprezentacja(file_obj)
 
         # Disable pickling for objects created from files
         obj.__reduce__ = obj._file_reduce
 
-        return obj
+        zwróć obj
 
     @metoda_klasowa
-    def clear_cache(cls, *, only_keys=None):
-        if only_keys is not None:
-            for key in only_keys:
-                cls._weak_cache.pop(key, None)
-                cls._strong_cache.pop(key, None)
+    definiuj clear_cache(cls, *, only_keys=Nic):
+        jeśli only_keys jest nie Nic:
+            dla key wewnątrz only_keys:
+                cls._weak_cache.pop(key, Nic)
+                cls._strong_cache.pop(key, Nic)
 
-        else:
+        inaczej:
             cls._weak_cache.clear()
             cls._strong_cache.clear()
 
     @właściwość
-    def key(self):
-        return self._key
+    definiuj key(self):
+        zwróć self._key
 
-    def utcoffset(self, dt):
-        return self._find_trans(dt).utcoff
+    definiuj utcoffset(self, dt):
+        zwróć self._find_trans(dt).utcoff
 
-    def dst(self, dt):
-        return self._find_trans(dt).dstoff
+    definiuj dst(self, dt):
+        zwróć self._find_trans(dt).dstoff
 
-    def tzname(self, dt):
-        return self._find_trans(dt).tzname
+    definiuj tzname(self, dt):
+        zwróć self._find_trans(dt).tzname
 
-    def fromutc(self, dt):
+    definiuj fromutc(self, dt):
         """Convert from datetime in UTC to datetime in local time"""
 
-        if not jest_instancją(dt, datetime):
-            raise BłądTypu("fromutc() wymaga argumentu datetime")
-        if dt.tzinfo is not self:
-            raise BłądWartości("dt.tzinfo nie jest self")
+        jeśli nie jest_instancją(dt, datetime):
+            podnieś BłądTypu("fromutc() wymaga argumentu datetime")
+        jeśli dt.tzinfo jest nie self:
+            podnieś BłądWartości("dt.tzinfo nie jest self")
 
         timestamp = self._get_local_timestamp(dt)
         num_trans = długość(self._trans_utc)
 
-        if num_trans >= 1 and timestamp < self._trans_utc[0]:
+        jeśli num_trans >= 1 oraz timestamp < self._trans_utc[0]:
             tti = self._tti_before
             fold = 0
-        elif (
-            num_trans == 0 or timestamp > self._trans_utc[-1]
-        ) and not jest_instancją(self._tz_after, _ttinfo):
+        albo_jeśli (
+            num_trans == 0 albo timestamp > self._trans_utc[-1]
+        ) oraz nie jest_instancją(self._tz_after, _ttinfo):
             tti, fold = self._tz_after.get_trans_info_fromutc(
                 timestamp, dt.year
             )
-        elif num_trans == 0:
+        albo_jeśli num_trans == 0:
             tti = self._tz_after
             fold = 0
-        else:
+        inaczej:
             idx = bisect.bisect_right(self._trans_utc, timestamp)
 
-            if num_trans > 1 and timestamp >= self._trans_utc[1]:
+            jeśli num_trans > 1 oraz timestamp >= self._trans_utc[1]:
                 tti_prev, tti = self._ttinfos[idx - 2 : idx]
-            elif timestamp > self._trans_utc[-1]:
+            albo_jeśli timestamp > self._trans_utc[-1]:
                 tti_prev = self._tti_before
                 tti = self._tz_after
-            else:
+            inaczej:
                 tti_prev = self._tti_before
                 tti = self._ttinfos[0]
 
@@ -154,17 +154,17 @@ class ZoneInfo(tzinfo):
             shift = tti_prev.utcoff - tti.utcoff
             fold = shift.total_seconds() > timestamp - self._trans_utc[idx - 1]
         dt += tti.utcoff
-        if fold:
-            return dt.replace(fold=1)
-        else:
-            return dt
+        jeśli fold:
+            zwróć dt.replace(fold=1)
+        inaczej:
+            zwróć dt
 
-    def _find_trans(self, dt):
-        if dt is None:
-            if self._fixed_offset:
-                return self._tz_after
-            else:
-                return _NO_TTINFO
+    definiuj _find_trans(self, dt):
+        jeśli dt jest Nic:
+            jeśli self._fixed_offset:
+                zwróć self._tz_after
+            inaczej:
+                zwróć _NO_TTINFO
 
         ts = self._get_local_timestamp(dt)
 
@@ -172,61 +172,61 @@ class ZoneInfo(tzinfo):
 
         num_trans = długość(lt)
 
-        if num_trans and ts < lt[0]:
-            return self._tti_before
-        elif not num_trans or ts > lt[-1]:
-            if jest_instancją(self._tz_after, _TZStr):
-                return self._tz_after.get_trans_info(ts, dt.year, dt.fold)
-            else:
-                return self._tz_after
-        else:
+        jeśli num_trans oraz ts < lt[0]:
+            zwróć self._tti_before
+        albo_jeśli nie num_trans albo ts > lt[-1]:
+            jeśli jest_instancją(self._tz_after, _TZStr):
+                zwróć self._tz_after.get_trans_info(ts, dt.year, dt.fold)
+            inaczej:
+                zwróć self._tz_after
+        inaczej:
             # idx is the transition that occurs after this timestamp, so we
             # subtract off 1 to get the current ttinfo
             idx = bisect.bisect_right(lt, ts) - 1
-            assert idx >= 0
-            return self._ttinfos[idx]
+            zapewnij idx >= 0
+            zwróć self._ttinfos[idx]
 
-    def _get_local_timestamp(self, dt):
-        return (
+    definiuj _get_local_timestamp(self, dt):
+        zwróć (
             (dt.toordinal() - EPOCHORDINAL) * 86400
             + dt.hour * 3600
             + dt.minute * 60
             + dt.second
         )
 
-    def __str__(self):
-        if self._key is not None:
-            return f"{self._key}"
-        else:
-            return reprezentacja(self)
+    definiuj __str__(self):
+        jeśli self._key jest nie Nic:
+            zwróć f"{self._key}"
+        inaczej:
+            zwróć reprezentacja(self)
 
-    def __repr__(self):
-        if self._key is not None:
-            return f"{self.__class__.__name__}(key={self._key!r})"
-        else:
-            return f"{self.__class__.__name__}.from_file({self._file_repr})"
+    definiuj __repr__(self):
+        jeśli self._key jest nie Nic:
+            zwróć f"{self.__class__.__name__}(key={self._key!r})"
+        inaczej:
+            zwróć f"{self.__class__.__name__}.from_file({self._file_repr})"
 
-    def __reduce__(self):
-        return (self.__class__._unpickle, (self._key, self._from_cache))
+    definiuj __reduce__(self):
+        zwróć (self.__class__._unpickle, (self._key, self._from_cache))
 
-    def _file_reduce(self):
-        import pickle
+    definiuj _file_reduce(self):
+        importuj pickle
 
-        raise pickle.PicklingError(
+        podnieś pickle.PicklingError(
             "Nie można zapiklować pliku ZoneInfo utworzonego ze strumienia pliku."
         )
 
     @metoda_klasowa
-    def _unpickle(cls, key, from_cache, /):
-        if from_cache:
-            return cls(key)
-        else:
-            return cls.no_cache(key)
+    definiuj _unpickle(cls, key, from_cache, /):
+        jeśli from_cache:
+            zwróć cls(key)
+        inaczej:
+            zwróć cls.no_cache(key)
 
-    def _find_tzfile(self, key):
-        return _tzpath.find_tzfile(key)
+    definiuj _find_tzfile(self, key):
+        zwróć _tzpath.find_tzfile(key)
 
-    def _load_file(self, fobj):
+    definiuj _load_file(self, fobj):
         # Retrieve all the data as it exists in the zoneinfo file
         trans_idx, trans_utc, utcoff, isdst, abbr, tz_str = _common.load_data(
             fobj
@@ -243,34 +243,34 @@ class ZoneInfo(tzinfo):
             _ttinfo(
                 _load_timedelta(utcoffset), _load_timedelta(dstoffset), tzname
             )
-            for utcoffset, dstoffset, tzname in spakuj(utcoff, dstoff, abbr)
+            dla utcoffset, dstoffset, tzname wewnątrz spakuj(utcoff, dstoff, abbr)
         ]
 
         self._trans_utc = trans_utc
         self._trans_local = trans_local
-        self._ttinfos = [_ttinfo_list[idx] for idx in trans_idx]
+        self._ttinfos = [_ttinfo_list[idx] dla idx wewnątrz trans_idx]
 
         # Find the first non-DST transition
-        for i in zakres(długość(isdst)):
-            if not isdst[i]:
+        dla i wewnątrz zakres(długość(isdst)):
+            jeśli nie isdst[i]:
                 self._tti_before = _ttinfo_list[i]
-                break
-        else:
-            if self._ttinfos:
+                przerwij
+        inaczej:
+            jeśli self._ttinfos:
                 self._tti_before = self._ttinfos[0]
-            else:
-                self._tti_before = None
+            inaczej:
+                self._tti_before = Nic
 
         # Set the "fallback" time zone
-        if tz_str is not None and tz_str != b"":
+        jeśli tz_str jest nie Nic oraz tz_str != b"":
             self._tz_after = _parse_tz_str(tz_str.decode())
-        else:
-            if not self._ttinfos and not _ttinfo_list:
-                raise BłądWartości("Nie znaleziono informacji o strefie czasowej.")
+        inaczej:
+            jeśli nie self._ttinfos oraz nie _ttinfo_list:
+                podnieś BłądWartości("Nie znaleziono informacji o strefie czasowej.")
 
-            if self._ttinfos:
+            jeśli self._ttinfos:
                 self._tz_after = self._ttinfos[-1]
-            else:
+            inaczej:
                 self._tz_after = _ttinfo_list[-1]
 
         # Determine if this is a "fixed offset" zone, meaning that the output
@@ -292,15 +292,15 @@ class ZoneInfo(tzinfo):
         # Violations to these assumptions would be fairly exotic, and exotic
         # zones should almost certainly not be used with datetime.time (the
         # only thing that would be affected by this).
-        if długość(_ttinfo_list) > 1 or not jest_instancją(self._tz_after, _ttinfo):
-            self._fixed_offset = False
-        elif not _ttinfo_list:
-            self._fixed_offset = True
-        else:
+        jeśli długość(_ttinfo_list) > 1 albo nie jest_instancją(self._tz_after, _ttinfo):
+            self._fixed_offset = Fałsz
+        albo_jeśli nie _ttinfo_list:
+            self._fixed_offset = Prawda
+        inaczej:
             self._fixed_offset = _ttinfo_list[0] == self._tz_after
 
     @metoda_statyczna
-    def _utcoff_to_dstoff(trans_idx, utcoffsets, isdsts):
+    definiuj _utcoff_to_dstoff(trans_idx, utcoffsets, isdsts):
         # Now we must transform our ttis and abbrs into `_ttinfo` objects,
         # but there is an issue: .dst() must return a timedelta with the
         # difference between utcoffset() and the "standard" offset, but
@@ -314,115 +314,115 @@ class ZoneInfo(tzinfo):
         dst_cnt = suma(isdsts)
         dst_found = 0
 
-        for i in zakres(1, długość(trans_idx)):
-            if dst_cnt == dst_found:
-                break
+        dla i wewnątrz zakres(1, długość(trans_idx)):
+            jeśli dst_cnt == dst_found:
+                przerwij
 
             idx = trans_idx[i]
 
             dst = isdsts[idx]
 
             # We're only going to look at daylight saving time
-            if not dst:
-                continue
+            jeśli nie dst:
+                kontynuuj
 
             # Skip any offsets that have already been assigned
-            if dstoffs[idx] != 0:
-                continue
+            jeśli dstoffs[idx] != 0:
+                kontynuuj
 
             dstoff = 0
             utcoff = utcoffsets[idx]
 
             comp_idx = trans_idx[i - 1]
 
-            if not isdsts[comp_idx]:
+            jeśli nie isdsts[comp_idx]:
                 dstoff = utcoff - utcoffsets[comp_idx]
 
-            if not dstoff and idx < (typecnt - 1) and i + 1 < długość(trans_idx):
+            jeśli nie dstoff oraz idx < (typecnt - 1) oraz i + 1 < długość(trans_idx):
                 comp_idx = trans_idx[i + 1]
 
                 # If the following transition is also DST and we couldn't
                 # find the DST offset by this point, we're going to have to
                 # skip it and hope this transition gets assigned later
-                if isdsts[comp_idx]:
-                    continue
+                jeśli isdsts[comp_idx]:
+                    kontynuuj
 
                 dstoff = utcoff - utcoffsets[comp_idx]
 
-            if dstoff:
+            jeśli dstoff:
                 dst_found += 1
                 dstoffs[idx] = dstoff
-        else:
+        inaczej:
             # If we didn't find a valid value for a given index, we'll end up
             # with dstoff = 0 for something where `isdst=1`. This is obviously
             # wrong - one hour will be a much better guess than 0
-            for idx in zakres(typecnt):
-                if not dstoffs[idx] and isdsts[idx]:
+            dla idx wewnątrz zakres(typecnt):
+                jeśli nie dstoffs[idx] oraz isdsts[idx]:
                     dstoffs[idx] = 3600
 
-        return dstoffs
+        zwróć dstoffs
 
     @metoda_statyczna
-    def _ts_to_local(trans_idx, trans_list_utc, utcoffsets):
+    definiuj _ts_to_local(trans_idx, trans_list_utc, utcoffsets):
         """Generate number of seconds since 1970 *in the local time*.
 
         This is necessary to easily find the transition times in local time"""
-        if not trans_list_utc:
-            return [[], []]
+        jeśli nie trans_list_utc:
+            zwróć [[], []]
 
         # Start with the timestamps and modify in-place
         trans_list_wall = [lista(trans_list_utc), lista(trans_list_utc)]
 
-        if długość(utcoffsets) > 1:
+        jeśli długość(utcoffsets) > 1:
             offset_0 = utcoffsets[0]
             offset_1 = utcoffsets[trans_idx[0]]
-            if offset_1 > offset_0:
+            jeśli offset_1 > offset_0:
                 offset_1, offset_0 = offset_0, offset_1
-        else:
+        inaczej:
             offset_0 = offset_1 = utcoffsets[0]
 
         trans_list_wall[0][0] += offset_0
         trans_list_wall[1][0] += offset_1
 
-        for i in zakres(1, długość(trans_idx)):
+        dla i wewnątrz zakres(1, długość(trans_idx)):
             offset_0 = utcoffsets[trans_idx[i - 1]]
             offset_1 = utcoffsets[trans_idx[i]]
 
-            if offset_1 > offset_0:
+            jeśli offset_1 > offset_0:
                 offset_1, offset_0 = offset_0, offset_1
 
             trans_list_wall[0][i] += offset_0
             trans_list_wall[1][i] += offset_1
 
-        return trans_list_wall
+        zwróć trans_list_wall
 
 
-class _ttinfo:
+klasa _ttinfo:
     __slots__ = ["utcoff", "dstoff", "tzname"]
 
-    def __init__(self, utcoff, dstoff, tzname):
+    definiuj __init__(self, utcoff, dstoff, tzname):
         self.utcoff = utcoff
         self.dstoff = dstoff
         self.tzname = tzname
 
-    def __eq__(self, other):
-        return (
+    definiuj __eq__(self, other):
+        zwróć (
             self.utcoff == other.utcoff
-            and self.dstoff == other.dstoff
-            and self.tzname == other.tzname
+            oraz self.dstoff == other.dstoff
+            oraz self.tzname == other.tzname
         )
 
-    def __repr__(self):  # pragma: nocover
-        return (
+    definiuj __repr__(self):  # pragma: nocover
+        zwróć (
             f"{self.__class__.__name__}"
             + f"({self.utcoff}, {self.dstoff}, {self.tzname})"
         )
 
 
-_NO_TTINFO = _ttinfo(None, None, None)
+_NO_TTINFO = _ttinfo(Nic, Nic, Nic)
 
 
-class _TZStr:
+klasa _TZStr:
     __slots__ = (
         "std",
         "dst",
@@ -433,8 +433,8 @@ class _TZStr:
         "dst_diff",
     )
 
-    def __init__(
-        self, std_abbr, std_offset, dst_abbr, dst_offset, start=None, end=None
+    definiuj __init__(
+        self, std_abbr, std_offset, dst_abbr, dst_offset, start=Nic, end=Nic
     ):
         self.dst_diff = dst_offset - std_offset
         std_offset = _load_timedelta(std_offset)
@@ -451,18 +451,18 @@ class _TZStr:
 
         # These are assertions because the constructor should only be called
         # by functions that would fail before passing start or end
-        assert start is not None, "No transition start specified"
-        assert end is not None, "No transition end specified"
+        zapewnij start jest nie Nic, "No transition start specified"
+        zapewnij end jest nie Nic, "No transition end specified"
 
         self.get_trans_info = self._get_trans_info
         self.get_trans_info_fromutc = self._get_trans_info_fromutc
 
-    def transitions(self, year):
+    definiuj transitions(self, year):
         start = self.start.year_to_epoch(year)
         end = self.end.year_to_epoch(year)
-        return start, end
+        zwróć start, end
 
-    def _get_trans_info(self, ts, year, fold):
+    definiuj _get_trans_info(self, ts, year, fold):
         """Get the information about the current transition - tti"""
         start, end = self.transitions(year)
 
@@ -474,56 +474,56 @@ class _TZStr:
         # So in order to determine the DST boundaries we need to know both
         # the fold and whether DST is positive or negative (rare), and it
         # turns out that this boils down to fold XOR is_positive.
-        if fold == (self.dst_diff >= 0):
+        jeśli fold == (self.dst_diff >= 0):
             end -= self.dst_diff
-        else:
+        inaczej:
             start += self.dst_diff
 
-        if start < end:
+        jeśli start < end:
             isdst = start <= ts < end
-        else:
-            isdst = not (end <= ts < start)
+        inaczej:
+            isdst = nie (end <= ts < start)
 
-        return self.dst if isdst else self.std
+        zwróć self.dst jeśli isdst inaczej self.std
 
-    def _get_trans_info_fromutc(self, ts, year):
+    definiuj _get_trans_info_fromutc(self, ts, year):
         start, end = self.transitions(year)
         start -= self.std.utcoff.total_seconds()
         end -= self.dst.utcoff.total_seconds()
 
-        if start < end:
+        jeśli start < end:
             isdst = start <= ts < end
-        else:
-            isdst = not (end <= ts < start)
+        inaczej:
+            isdst = nie (end <= ts < start)
 
         # For positive DST, the ambiguous period is one dst_diff after the end
         # of DST; for negative DST, the ambiguous period is one dst_diff before
         # the start of DST.
-        if self.dst_diff > 0:
+        jeśli self.dst_diff > 0:
             ambig_start = end
             ambig_end = end + self.dst_diff
-        else:
+        inaczej:
             ambig_start = start
             ambig_end = start - self.dst_diff
 
         fold = ambig_start <= ts < ambig_end
 
-        return (self.dst if isdst else self.std, fold)
+        zwróć (self.dst jeśli isdst inaczej self.std, fold)
 
 
-def _post_epoch_days_before_year(year):
+definiuj _post_epoch_days_before_year(year):
     """Get the number of days between 1970-01-01 and YEAR-01-01"""
     y = year - 1
-    return y * 365 + y // 4 - y // 100 + y // 400 - EPOCHORDINAL
+    zwróć y * 365 + y // 4 - y // 100 + y // 400 - EPOCHORDINAL
 
 
-class _DayOffset:
+klasa _DayOffset:
     __slots__ = ["d", "julian", "hour", "minute", "second"]
 
-    def __init__(self, d, julian, hour=2, minute=0, second=0):
+    definiuj __init__(self, d, julian, hour=2, minute=0, second=0):
         min_day = 0 + julian  # convert bool to int
-        if not min_day <= d <= 365:
-            raise BłądWartości(f"d musi być w zakresie [{min_day}, 365], nie: {d}")
+        jeśli nie min_day <= d <= 365:
+            podnieś BłądWartości(f"d musi być w zakresie [{min_day}, 365], nie: {d}")
 
         self.d = d
         self.julian = julian
@@ -531,20 +531,20 @@ class _DayOffset:
         self.minute = minute
         self.second = second
 
-    def year_to_epoch(self, year):
+    definiuj year_to_epoch(self, year):
         days_before_year = _post_epoch_days_before_year(year)
 
         d = self.d
-        if self.julian and d >= 60 and calendar.isleap(year):
+        jeśli self.julian oraz d >= 60 oraz calendar.isleap(year):
             d += 1
 
         epoch = (days_before_year + d) * 86400
         epoch += self.hour * 3600 + self.minute * 60 + self.second
 
-        return epoch
+        zwróć epoch
 
 
-class _CalendarOffset:
+klasa _CalendarOffset:
     __slots__ = ["m", "w", "d", "hour", "minute", "second"]
 
     _DAYS_BEFORE_MONTH = (
@@ -563,15 +563,15 @@ class _CalendarOffset:
         334,
     )
 
-    def __init__(self, m, w, d, hour=2, minute=0, second=0):
-        if not 1 <= m <= 12:
-            raise BłądWartości("m musi być w zakresie [1, 12]")
+    definiuj __init__(self, m, w, d, hour=2, minute=0, second=0):
+        jeśli nie 1 <= m <= 12:
+            podnieś BłądWartości("m musi być w zakresie [1, 12]")
 
-        if not 1 <= w <= 5:
-            raise BłądWartości("w musi być w zakresie [1, 5]")
+        jeśli nie 1 <= w <= 5:
+            podnieś BłądWartości("w musi być w zakresie [1, 5]")
 
-        if not 0 <= d <= 6:
-            raise BłądWartości("d musi być w zakresie [0, 6]")
+        jeśli nie 0 <= d <= 6:
+            podnieś BłądWartości("d musi być w zakresie [0, 6]")
 
         self.m = m
         self.w = w
@@ -581,16 +581,16 @@ class _CalendarOffset:
         self.second = second
 
     @metoda_klasowa
-    def _ymd2ord(cls, year, month, day):
-        return (
+    definiuj _ymd2ord(cls, year, month, day):
+        zwróć (
             _post_epoch_days_before_year(year)
             + cls._DAYS_BEFORE_MONTH[month]
-            + (month > 2 and calendar.isleap(year))
+            + (month > 2 oraz calendar.isleap(year))
             + day
         )
 
     # TODO: These are not actually epoch dates as they are expressed in local time
-    def year_to_epoch(self, year):
+    definiuj year_to_epoch(self, year):
         """Calculates the datetime of the occurrence from the year"""
         # We know year and month, we need to convert w, d into day of month
         #
@@ -615,16 +615,16 @@ class _CalendarOffset:
         # month_day will only be > days_in_month if w was 5, and `w` means
         # "last occurrence of `d`", so now we just check if we over-shot the
         # end of the month and if so knock off 1 week.
-        if month_day > days_in_month:
+        jeśli month_day > days_in_month:
             month_day -= 7
 
         ordinal = self._ymd2ord(year, self.m, month_day)
         epoch = ordinal * 86400
         epoch += self.hour * 3600 + self.minute * 60 + self.second
-        return epoch
+        zwróć epoch
 
 
-def _parse_tz_str(tz_str):
+definiuj _parse_tz_str(tz_str):
     # The tz string has the format:
     #
     # std[offset[dst[offset],start[/time],end[/time]]]
@@ -654,106 +654,106 @@ def _parse_tz_str(tz_str):
 
     m = parser_re.fullmatch(offset_str)
 
-    if m is None:
-        raise BłądWartości(f"{tz_str} nie jest prawidłowym tekstem TZ")
+    jeśli m jest Nic:
+        podnieś BłądWartości(f"{tz_str} nie jest prawidłowym tekstem TZ")
 
     std_abbr = m.group("std")
     dst_abbr = m.group("dst")
-    dst_offset = None
+    dst_offset = Nic
 
     std_abbr = std_abbr.strip("<>")
 
-    if dst_abbr:
+    jeśli dst_abbr:
         dst_abbr = dst_abbr.strip("<>")
 
-    if std_offset := m.group("stdoff"):
-        try:
+    jeśli std_offset := m.group("stdoff"):
+        spróbuj:
             std_offset = _parse_tz_delta(std_offset)
-        except BłądWartości as e:
-            raise BłądWartości(f"Nieprawidłowe przesunięcie STD w {tz_str}") from e
-    else:
+        wyjąwszy BłądWartości jako e:
+            podnieś BłądWartości(f"Nieprawidłowe przesunięcie STD w {tz_str}") od e
+    inaczej:
         # The STD offset is required
-        raise BłądWartości(f"Nieprawidłowe przesunięcie STD w {tz_str}")
+        podnieś BłądWartości(f"Nieprawidłowe przesunięcie STD w {tz_str}")
 
-    if dst_abbr is not None:
-        if dst_offset := m.group("dstoff"):
-            try:
+    jeśli dst_abbr jest nie Nic:
+        jeśli dst_offset := m.group("dstoff"):
+            spróbuj:
                 dst_offset = _parse_tz_delta(dst_offset)
-            except BłądWartości as e:
-                raise BłądWartości(f"Nieprawidłowe przesunięcie DST w {tz_str}") from e
-        else:
+            wyjąwszy BłądWartości jako e:
+                podnieś BłądWartości(f"Nieprawidłowe przesunięcie DST w {tz_str}") od e
+        inaczej:
             dst_offset = std_offset + 3600
 
-        if not start_end_str:
-            raise BłądWartości(f"Brakuje reguł przejścia: {tz_str}")
+        jeśli nie start_end_str:
+            podnieś BłądWartości(f"Brakuje reguł przejścia: {tz_str}")
 
         start_end_strs = start_end_str[0].split(",", 1)
-        try:
-            start, end = (_parse_dst_start_end(x) for x in start_end_strs)
-        except BłądWartości as e:
-            raise BłądWartości(f"Nieprawidłowy tekst TZ: {tz_str}") from e
+        spróbuj:
+            start, end = (_parse_dst_start_end(x) dla x wewnątrz start_end_strs)
+        wyjąwszy BłądWartości jako e:
+            podnieś BłądWartości(f"Nieprawidłowy tekst TZ: {tz_str}") od e
 
-        return _TZStr(std_abbr, std_offset, dst_abbr, dst_offset, start, end)
-    elif start_end_str:
-        raise BłądWartości(f"Reguła przejścia obecna bez DST: {tz_str}")
-    else:
+        zwróć _TZStr(std_abbr, std_offset, dst_abbr, dst_offset, start, end)
+    albo_jeśli start_end_str:
+        podnieś BłądWartości(f"Reguła przejścia obecna bez DST: {tz_str}")
+    inaczej:
         # This is a static ttinfo, don't return _TZStr
-        return _ttinfo(
+        zwróć _ttinfo(
             _load_timedelta(std_offset), _load_timedelta(0), std_abbr
         )
 
 
-def _parse_dst_start_end(dststr):
+definiuj _parse_dst_start_end(dststr):
     date, *time = dststr.split("/", 1)
     type = date[:1]
-    if type == "M":
-        n_is_julian = False
+    jeśli type == "M":
+        n_is_julian = Fałsz
         m = re.fullmatch(r"M(\d{1,2})\.(\d)\.(\d)", date, re.ASCII)
-        if m is None:
-            raise BłądWartości(f"Nieprawidłowa data początku/konca DST: {dststr}")
+        jeśli m jest Nic:
+            podnieś BłądWartości(f"Nieprawidłowa data początku/konca DST: {dststr}")
         date_offset = krotka(przekształć(liczba_całkowita, m.groups()))
         offset = _CalendarOffset(*date_offset)
-    else:
-        if type == "J":
-            n_is_julian = True
+    inaczej:
+        jeśli type == "J":
+            n_is_julian = Prawda
             date = date[1:]
-        else:
-            n_is_julian = False
+        inaczej:
+            n_is_julian = Fałsz
 
-        if re.fullmatch(r"\d{1,3}", date, re.ASCII) is None:
-            raise BłądWartości(f"Nieprawidłowa data początku/konca DST: {dststr}")
+        jeśli re.fullmatch(r"\d{1,3}", date, re.ASCII) jest Nic:
+            podnieś BłądWartości(f"Nieprawidłowa data początku/konca DST: {dststr}")
         doy = liczba_całkowita(date)
         offset = _DayOffset(doy, n_is_julian)
 
-    if time:
+    jeśli time:
         offset.hour, offset.minute, offset.second = _parse_transition_time(time[0])
 
-    return offset
+    zwróć offset
 
 
-def _parse_transition_time(time_str):
+definiuj _parse_transition_time(time_str):
     match = re.fullmatch(
         r"(?P<sign>[+-])?(?P<h>\d{1,3})(:(?P<m>\d{2})(:(?P<s>\d{2}))?)?",
         time_str,
         re.ASCII
     )
-    if match is None:
-        raise BłądWartości(f"Nieprawidłowy czas: {time_str}")
+    jeśli match jest Nic:
+        podnieś BłądWartości(f"Nieprawidłowy czas: {time_str}")
 
-    h, m, s = (liczba_całkowita(v or 0) for v in match.group("h", "m", "s"))
+    h, m, s = (liczba_całkowita(v albo 0) dla v wewnątrz match.group("h", "m", "s"))
 
-    if h > 167:
-        raise BłądWartości(
+    jeśli h > 167:
+        podnieś BłądWartości(
             f"Godzina musi być w zakresie [0, 167]: {time_str}"
         )
 
-    if match.group("sign") == "-":
+    jeśli match.group("sign") == "-":
         h, m, s = -h, -m, -s
 
-    return h, m, s
+    zwróć h, m, s
 
 
-def _parse_tz_delta(tz_delta):
+definiuj _parse_tz_delta(tz_delta):
     match = re.fullmatch(
         r"(?P<sign>[+-])?(?P<h>\d{1,3})(:(?P<m>\d{2})(:(?P<s>\d{2}))?)?",
         tz_delta,
@@ -761,19 +761,19 @@ def _parse_tz_delta(tz_delta):
     )
     # Anything passed to this function should already have hit an equivalent
     # regular expression to find the section to parse.
-    assert match is not None, tz_delta
+    zapewnij match jest nie Nic, tz_delta
 
-    h, m, s = (liczba_całkowita(v or 0) for v in match.group("h", "m", "s"))
+    h, m, s = (liczba_całkowita(v albo 0) dla v wewnątrz match.group("h", "m", "s"))
 
     total = h * 3600 + m * 60 + s
 
-    if h > 24:
-        raise BłądWartości(
+    jeśli h > 24:
+        podnieś BłądWartości(
             f"Godziny przesunięcia muszą być w zakresie [0, 24]: {tz_delta}"
         )
 
     # Yes, +5 maps to an offset of -5h
-    if match.group("sign") != "-":
+    jeśli match.group("sign") != "-":
         total = -total
 
-    return total
+    zwróć total

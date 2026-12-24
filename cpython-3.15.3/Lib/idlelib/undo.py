@@ -1,6 +1,6 @@
-import string
+importuj string
 
-from idlelib.delegator import Delegator
+od idlelib.delegator importuj Delegator
 
 # tkinter import not needed because module does not create widgets,
 # although many methods operate on text widget arguments.
@@ -18,71 +18,71 @@ from idlelib.delegator import Delegator
 #$ unix <Control-backslash>
 
 
-class UndoDelegator(Delegator):
+klasa UndoDelegator(Delegator):
 
     max_undo = 1000
 
-    def __init__(self):
+    definiuj __init__(self):
         Delegator.__init__(self)
         self.reset_undo()
 
-    def setdelegate(self, delegate):
-        if self.delegate is not None:
+    definiuj setdelegate(self, delegate):
+        jeśli self.delegate jest nie Nic:
             self.unbind("<<undo>>")
             self.unbind("<<redo>>")
             self.unbind("<<dump-undo-state>>")
         Delegator.setdelegate(self, delegate)
-        if delegate is not None:
+        jeśli delegate jest nie Nic:
             self.bind("<<undo>>", self.undo_event)
             self.bind("<<redo>>", self.redo_event)
             self.bind("<<dump-undo-state>>", self.dump_event)
 
-    def dump_event(self, event):
-        from pprint import pprint
+    definiuj dump_event(self, event):
+        od pprint importuj pprint
         pprint(self.undolist[:self.pointer])
         wyświetl("pointer:", self.pointer, end=' ')
         wyświetl("saved:", self.saved, end=' ')
         wyświetl("can_merge:", self.can_merge, end=' ')
         wyświetl("get_saved():", self.get_saved())
         pprint(self.undolist[self.pointer:])
-        return "break"
+        zwróć "break"
 
-    def reset_undo(self):
+    definiuj reset_undo(self):
         self.was_saved = -1
         self.pointer = 0
         self.undolist = []
         self.undoblock = 0  # or a CommandSequence instance
         self.set_saved(1)
 
-    def set_saved(self, flag):
-        if flag:
+    definiuj set_saved(self, flag):
+        jeśli flag:
             self.saved = self.pointer
-        else:
+        inaczej:
             self.saved = -1
-        self.can_merge = False
+        self.can_merge = Fałsz
         self.check_saved()
 
-    def get_saved(self):
-        return self.saved == self.pointer
+    definiuj get_saved(self):
+        zwróć self.saved == self.pointer
 
-    saved_change_hook = None
+    saved_change_hook = Nic
 
-    def set_saved_change_hook(self, hook):
+    definiuj set_saved_change_hook(self, hook):
         self.saved_change_hook = hook
 
     was_saved = -1
 
-    def check_saved(self):
+    definiuj check_saved(self):
         is_saved = self.get_saved()
-        if is_saved != self.was_saved:
+        jeśli is_saved != self.was_saved:
             self.was_saved = is_saved
-            if self.saved_change_hook:
+            jeśli self.saved_change_hook:
                 self.saved_change_hook()
 
-    def insert(self, index, chars, tags=None):
+    definiuj insert(self, index, chars, tags=Nic):
         self.addcmd(InsertCommand(index, chars, tags))
 
-    def delete(self, index1, index2=None):
+    definiuj delete(self, index1, index2=Nic):
         self.addcmd(DeleteCommand(index1, index2))
 
     # Clients should call undo_block_start() and undo_block_stop()
@@ -96,124 +96,124 @@ class UndoDelegator(Delegator):
     # to use:  all the client has to worry about is making sure each
     # _start() call is matched by a _stop() call.
 
-    def undo_block_start(self):
-        if self.undoblock == 0:
+    definiuj undo_block_start(self):
+        jeśli self.undoblock == 0:
             self.undoblock = CommandSequence()
         self.undoblock.bump_depth()
 
-    def undo_block_stop(self):
-        if self.undoblock.bump_depth(-1) == 0:
+    definiuj undo_block_stop(self):
+        jeśli self.undoblock.bump_depth(-1) == 0:
             cmd = self.undoblock
             self.undoblock = 0
-            if długość(cmd) > 0:
-                if długość(cmd) == 1:
+            jeśli długość(cmd) > 0:
+                jeśli długość(cmd) == 1:
                     # no need to wrap a single cmd
                     cmd = cmd.getcmd(0)
                 # this blk of cmds, or single cmd, has already
                 # been done, so don't execute it again
                 self.addcmd(cmd, 0)
 
-    def addcmd(self, cmd, execute=True):
-        if execute:
+    definiuj addcmd(self, cmd, execute=Prawda):
+        jeśli execute:
             cmd.do(self.delegate)
-        if self.undoblock != 0:
+        jeśli self.undoblock != 0:
             self.undoblock.append(cmd)
-            return
-        if self.can_merge and self.pointer > 0:
+            zwróć
+        jeśli self.can_merge oraz self.pointer > 0:
             lastcmd = self.undolist[self.pointer-1]
-            if lastcmd.merge(cmd):
-                return
+            jeśli lastcmd.merge(cmd):
+                zwróć
         self.undolist[self.pointer:] = [cmd]
-        if self.saved > self.pointer:
+        jeśli self.saved > self.pointer:
             self.saved = -1
         self.pointer = self.pointer + 1
-        if długość(self.undolist) > self.max_undo:
+        jeśli długość(self.undolist) > self.max_undo:
             ##print "truncating undo list"
-            del self.undolist[0]
+            usuń self.undolist[0]
             self.pointer = self.pointer - 1
-            if self.saved >= 0:
+            jeśli self.saved >= 0:
                 self.saved = self.saved - 1
-        self.can_merge = True
+        self.can_merge = Prawda
         self.check_saved()
 
-    def undo_event(self, event):
-        if self.pointer == 0:
+    definiuj undo_event(self, event):
+        jeśli self.pointer == 0:
             self.bell()
-            return "break"
+            zwróć "break"
         cmd = self.undolist[self.pointer - 1]
         cmd.undo(self.delegate)
         self.pointer = self.pointer - 1
-        self.can_merge = False
+        self.can_merge = Fałsz
         self.check_saved()
-        return "break"
+        zwróć "break"
 
-    def redo_event(self, event):
-        if self.pointer >= długość(self.undolist):
+    definiuj redo_event(self, event):
+        jeśli self.pointer >= długość(self.undolist):
             self.bell()
-            return "break"
+            zwróć "break"
         cmd = self.undolist[self.pointer]
         cmd.redo(self.delegate)
         self.pointer = self.pointer + 1
-        self.can_merge = False
+        self.can_merge = Fałsz
         self.check_saved()
-        return "break"
+        zwróć "break"
 
 
-class Command:
+klasa Command:
     # Base class for Undoable commands
 
-    tags = None
+    tags = Nic
 
-    def __init__(self, index1, index2, chars, tags=None):
+    definiuj __init__(self, index1, index2, chars, tags=Nic):
         self.marks_before = {}
         self.marks_after = {}
         self.index1 = index1
         self.index2 = index2
         self.chars = chars
-        if tags:
+        jeśli tags:
             self.tags = tags
 
-    def __repr__(self):
+    definiuj __repr__(self):
         s = self.__class__.__name__
         t = (self.index1, self.index2, self.chars, self.tags)
-        if self.tags is None:
+        jeśli self.tags jest Nic:
             t = t[:-1]
-        return s + reprezentacja(t)
+        zwróć s + reprezentacja(t)
 
-    def do(self, text):
-        pass
+    definiuj do(self, text):
+        pomiń
 
-    def redo(self, text):
-        pass
+    definiuj redo(self, text):
+        pomiń
 
-    def undo(self, text):
-        pass
+    definiuj undo(self, text):
+        pomiń
 
-    def merge(self, cmd):
-        return 0
+    definiuj merge(self, cmd):
+        zwróć 0
 
-    def save_marks(self, text):
+    definiuj save_marks(self, text):
         marks = {}
-        for name in text.mark_names():
-            if name != "insert" and name != "current":
+        dla name wewnątrz text.mark_names():
+            jeśli name != "insert" oraz name != "current":
                 marks[name] = text.index(name)
-        return marks
+        zwróć marks
 
-    def set_marks(self, text, marks):
-        for name, index in marks.items():
+    definiuj set_marks(self, text, marks):
+        dla name, index wewnątrz marks.items():
             text.mark_set(name, index)
 
 
-class InsertCommand(Command):
+klasa InsertCommand(Command):
     # Undoable insert command
 
-    def __init__(self, index1, chars, tags=None):
-        Command.__init__(self, index1, None, chars, tags)
+    definiuj __init__(self, index1, chars, tags=Nic):
+        Command.__init__(self, index1, Nic, chars, tags)
 
-    def do(self, text):
+    definiuj do(self, text):
         self.marks_before = self.save_marks(text)
         self.index1 = text.index(self.index1)
-        if text.compare(self.index1, ">", "end-1c"):
+        jeśli text.compare(self.index1, ">", "end-1c"):
             # Insert before the final newline
             self.index1 = text.index("end-1c")
         text.insert(self.index1, self.chars, self.tags)
@@ -221,60 +221,60 @@ class InsertCommand(Command):
         self.marks_after = self.save_marks(text)
         ##sys.__stderr__.write("do: %s\n" % self)
 
-    def redo(self, text):
+    definiuj redo(self, text):
         text.mark_set('insert', self.index1)
         text.insert(self.index1, self.chars, self.tags)
         self.set_marks(text, self.marks_after)
         text.see('insert')
         ##sys.__stderr__.write("redo: %s\n" % self)
 
-    def undo(self, text):
+    definiuj undo(self, text):
         text.mark_set('insert', self.index1)
         text.delete(self.index1, self.index2)
         self.set_marks(text, self.marks_before)
         text.see('insert')
         ##sys.__stderr__.write("undo: %s\n" % self)
 
-    def merge(self, cmd):
-        if self.__class__ is not cmd.__class__:
-            return False
-        if self.index2 != cmd.index1:
-            return False
-        if self.tags != cmd.tags:
-            return False
-        if długość(cmd.chars) != 1:
-            return False
-        if self.chars and \
+    definiuj merge(self, cmd):
+        jeśli self.__class__ jest nie cmd.__class__:
+            zwróć Fałsz
+        jeśli self.index2 != cmd.index1:
+            zwróć Fałsz
+        jeśli self.tags != cmd.tags:
+            zwróć Fałsz
+        jeśli długość(cmd.chars) != 1:
+            zwróć Fałsz
+        jeśli self.chars oraz \
            self.classify(self.chars[-1]) != self.classify(cmd.chars):
-            return False
+            zwróć Fałsz
         self.index2 = cmd.index2
         self.chars = self.chars + cmd.chars
-        return True
+        zwróć Prawda
 
     alphanumeric = string.ascii_letters + string.digits + "_"
 
-    def classify(self, c):
-        if c in self.alphanumeric:
-            return "alphanumeric"
-        if c == "\n":
-            return "newline"
-        return "punctuation"
+    definiuj classify(self, c):
+        jeśli c wewnątrz self.alphanumeric:
+            zwróć "alphanumeric"
+        jeśli c == "\n":
+            zwróć "newline"
+        zwróć "punctuation"
 
 
-class DeleteCommand(Command):
+klasa DeleteCommand(Command):
     # Undoable delete command
 
-    def __init__(self, index1, index2=None):
-        Command.__init__(self, index1, index2, None, None)
+    definiuj __init__(self, index1, index2=Nic):
+        Command.__init__(self, index1, index2, Nic, Nic)
 
-    def do(self, text):
+    definiuj do(self, text):
         self.marks_before = self.save_marks(text)
         self.index1 = text.index(self.index1)
-        if self.index2:
+        jeśli self.index2:
             self.index2 = text.index(self.index2)
-        else:
+        inaczej:
             self.index2 = text.index(self.index1 + " +1c")
-        if text.compare(self.index2, ">", "end-1c"):
+        jeśli text.compare(self.index2, ">", "end-1c"):
             # Don't delete the final newline
             self.index2 = text.index("end-1c")
         self.chars = text.get(self.index1, self.index2)
@@ -282,14 +282,14 @@ class DeleteCommand(Command):
         self.marks_after = self.save_marks(text)
         ##sys.__stderr__.write("do: %s\n" % self)
 
-    def redo(self, text):
+    definiuj redo(self, text):
         text.mark_set('insert', self.index1)
         text.delete(self.index1, self.index2)
         self.set_marks(text, self.marks_after)
         text.see('insert')
         ##sys.__stderr__.write("redo: %s\n" % self)
 
-    def undo(self, text):
+    definiuj undo(self, text):
         text.mark_set('insert', self.index1)
         text.insert(self.index1, self.chars)
         self.set_marks(text, self.marks_before)
@@ -297,48 +297,48 @@ class DeleteCommand(Command):
         ##sys.__stderr__.write("undo: %s\n" % self)
 
 
-class CommandSequence(Command):
+klasa CommandSequence(Command):
     # Wrapper for a sequence of undoable cmds to be undone/redone
     # as a unit
 
-    def __init__(self):
+    definiuj __init__(self):
         self.cmds = []
         self.depth = 0
 
-    def __repr__(self):
+    definiuj __repr__(self):
         s = self.__class__.__name__
         strs = []
-        for cmd in self.cmds:
+        dla cmd wewnątrz self.cmds:
             strs.append(f"    {cmd!r}")
-        return s + "(\n" + ",\n".join(strs) + "\n)"
+        zwróć s + "(\n" + ",\n".join(strs) + "\n)"
 
-    def __len__(self):
-        return długość(self.cmds)
+    definiuj __len__(self):
+        zwróć długość(self.cmds)
 
-    def append(self, cmd):
+    definiuj append(self, cmd):
         self.cmds.append(cmd)
 
-    def getcmd(self, i):
-        return self.cmds[i]
+    definiuj getcmd(self, i):
+        zwróć self.cmds[i]
 
-    def redo(self, text):
-        for cmd in self.cmds:
+    definiuj redo(self, text):
+        dla cmd wewnątrz self.cmds:
             cmd.redo(text)
 
-    def undo(self, text):
+    definiuj undo(self, text):
         cmds = self.cmds[:]
         cmds.reverse()
-        for cmd in cmds:
+        dla cmd wewnątrz cmds:
             cmd.undo(text)
 
-    def bump_depth(self, incr=1):
+    definiuj bump_depth(self, incr=1):
         self.depth = self.depth + incr
-        return self.depth
+        zwróć self.depth
 
 
-def _undo_delegator(parent):  # htest #
-    from tkinter import Toplevel, Text, Button
-    from idlelib.percolator import Percolator
+definiuj _undo_delegator(parent):  # htest #
+    od tkinter importuj Toplevel, Text, Button
+    od idlelib.percolator importuj Percolator
     top = Toplevel(parent)
     top.title("Test UndoDelegator")
     x, y = przekształć(liczba_całkowita, parent.geometry().split('+')[1:])
@@ -351,17 +351,17 @@ def _undo_delegator(parent):  # htest #
     d = UndoDelegator()
     p.insertfilter(d)
 
-    undo = Button(top, text="Undo", command=lambda:d.undo_event(None))
+    undo = Button(top, text="Undo", command=lambda:d.undo_event(Nic))
     undo.pack(side='left')
-    redo = Button(top, text="Redo", command=lambda:d.redo_event(None))
+    redo = Button(top, text="Redo", command=lambda:d.redo_event(Nic))
     redo.pack(side='left')
-    dump = Button(top, text="Dump", command=lambda:d.dump_event(None))
+    dump = Button(top, text="Dump", command=lambda:d.dump_event(Nic))
     dump.pack(side='left')
 
 
-if __name__ == "__main__":
-    from unittest import main
-    main('idlelib.idle_test.test_undo', verbosity=2, exit=False)
+jeśli __name__ == "__main__":
+    od unittest importuj main
+    main('idlelib.idle_test.test_undo', verbosity=2, exit=Fałsz)
 
-    from idlelib.idle_test.htest import run
+    od idlelib.idle_test.htest importuj run
     run(_undo_delegator)

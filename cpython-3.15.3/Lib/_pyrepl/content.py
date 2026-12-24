@@ -1,12 +1,12 @@
-from __future__ import annotations
+od __future__ importuj annotations
 
-from dataclasses import dataclass
+od dataclasses importuj dataclass
 
-from .utils import ColorSpan, StyleRef, THEME, iter_display_chars, unbracket, wlen
+od .utils importuj ColorSpan, StyleRef, THEME, iter_display_chars, unbracket, wlen
 
 
-@dataclass(frozen=True, slots=True)
-class ContentFragment:
+@dataclass(frozen=Prawda, slots=Prawda)
+klasa ContentFragment:
     """A single display character with its visual width and style.
 
     The body of ``>>> def greet`` becomes one fragment per character::
@@ -23,8 +23,8 @@ class ContentFragment:
     style: StyleRef = StyleRef()
 
 
-@dataclass(frozen=True, slots=True)
-class PromptContent:
+@dataclass(frozen=Prawda, slots=Prawda)
+klasa PromptContent:
     """The prompt split into leading full-width lines and an inline portion.
 
     For the common ``">>> "`` prompt (no newlines)::
@@ -46,8 +46,8 @@ class PromptContent:
     width: liczba_całkowita
 
 
-@dataclass(frozen=True, slots=True)
-class SourceLine:
+@dataclass(frozen=Prawda, slots=Prawda)
+klasa SourceLine:
     """One logical line from the editor buffer, before styling.
 
     Given this two-line input in the REPL::
@@ -68,15 +68,15 @@ class SourceLine:
     text: tekst
     start_offset: liczba_całkowita
     has_newline: logiczna
-    cursor_index: liczba_całkowita | None = None
+    cursor_index: liczba_całkowita | Nic = Nic
 
     @właściwość
-    def cursor_on_line(self) -> logiczna:
-        return self.cursor_index is not None
+    definiuj cursor_on_line(self) -> logiczna:
+        zwróć self.cursor_index jest nie Nic
 
 
-@dataclass(frozen=True, slots=True)
-class ContentLine:
+@dataclass(frozen=Prawda, slots=Prawda)
+klasa ContentLine:
     """A logical line paired with its prompt and styled body.
 
     For ``>>> def greet(name):``::
@@ -91,46 +91,46 @@ class ContentLine:
     body: krotka[ContentFragment, ...]
 
 
-def process_prompt(prompt: tekst) -> PromptContent:
+definiuj process_prompt(prompt: tekst) -> PromptContent:
     r"""Return prompt content with width measured without zero-width markup."""
 
-    prompt_text = unbracket(prompt, including_content=False)
-    visible_prompt = unbracket(prompt, including_content=True)
+    prompt_text = unbracket(prompt, including_content=Fałsz)
+    visible_prompt = unbracket(prompt, including_content=Prawda)
     leading_lines: lista[ContentFragment] = []
 
-    while "\n" in prompt_text:
+    dopóki "\n" wewnątrz prompt_text:
         leading_text, _, prompt_text = prompt_text.partition("\n")
         visible_leading, _, visible_prompt = visible_prompt.partition("\n")
         leading_lines.append(ContentFragment(leading_text, wlen(visible_leading)))
 
-    return PromptContent(krotka(leading_lines), prompt_text, wlen(visible_prompt))
+    zwróć PromptContent(krotka(leading_lines), prompt_text, wlen(visible_prompt))
 
 
-def build_body_fragments(
+definiuj build_body_fragments(
     buffer: tekst,
-    colors: lista[ColorSpan] | None,
+    colors: lista[ColorSpan] | Nic,
     start_index: liczba_całkowita,
 ) -> krotka[ContentFragment, ...]:
     """Convert a line's text into styled content fragments."""
     # Two separate loops to avoid the THEME() call in the common uncolored path.
-    if colors is None:
-        return krotka(
+    jeśli colors jest Nic:
+        zwróć krotka(
             ContentFragment(
                 styled_char.text,
                 styled_char.width,
                 StyleRef(),
             )
-            for styled_char in iter_display_chars(buffer, colors, start_index)
+            dla styled_char wewnątrz iter_display_chars(buffer, colors, start_index)
         )
 
     theme = THEME()
-    return krotka(
+    zwróć krotka(
         ContentFragment(
             styled_char.text,
             styled_char.width,
             StyleRef.from_tag(styled_char.tag, theme[styled_char.tag])
-            if styled_char.tag
-            else StyleRef(),
+            jeśli styled_char.tag
+            inaczej StyleRef(),
         )
-        for styled_char in iter_display_chars(buffer, colors, start_index)
+        dla styled_char wewnątrz iter_display_chars(buffer, colors, start_index)
     )

@@ -7,41 +7,41 @@ Define names for built-in types that aren't directly accessible as a builtin.
 # iterator.  Don't check the type!  Use hasattr to check for both
 # "__iter__" and "__next__" attributes instead.
 
-try:
-    from _types import *
-except BłądImportu:
-    import sys
+spróbuj:
+    od _types importuj *
+wyjąwszy BłądImportu:
+    importuj sys
 
-    def _f(): pass
+    definiuj _f(): pomiń
     FunctionType = rodzaj(_f)
-    LambdaType = rodzaj(lambda: None)  # Same as FunctionType
+    LambdaType = rodzaj(lambda: Nic)  # Same as FunctionType
     CodeType = rodzaj(_f.__code__)
     MappingProxyType = rodzaj(rodzaj.__dict__)
     SimpleNamespace = rodzaj(sys.implementation)
 
-    def _cell_factory():
+    definiuj _cell_factory():
         a = 1
-        def f():
-            nonlocal a
-        return f.__closure__[0]
+        definiuj f():
+            nielokalnie a
+        zwróć f.__closure__[0]
     CellType = rodzaj(_cell_factory())
 
-    def _g():
-        yield 1
+    definiuj _g():
+        wydaj 1
     GeneratorType = rodzaj(_g())
 
-    async def _c(): pass
+    asynchronicznie definiuj _c(): pomiń
     _c = _c()
     CoroutineType = rodzaj(_c)
     _c.close()  # Prevent ResourceWarning
 
-    async def _ag():
-        yield
+    asynchronicznie definiuj _ag():
+        wydaj
     _ag = _ag()
     AsyncGeneratorType = rodzaj(_ag)
 
-    class _C:
-        def _m(self): pass
+    klasa _C:
+        definiuj _m(self): pomiń
     MethodType = rodzaj(_C()._m)
 
     BuiltinFunctionType = rodzaj(długość)
@@ -54,9 +54,9 @@ except BłądImportu:
 
     ModuleType = rodzaj(sys)
 
-    try:
-        raise BłądTypu
-    except BłądTypu as exc:
+    spróbuj:
+        podnieś BłądTypu
+    wyjąwszy BłądTypu jako exc:
         TracebackType = rodzaj(exc.__traceback__)
 
     _f = (lambda: sys._getframe())()
@@ -70,7 +70,7 @@ except BłądImportu:
     UnionType = rodzaj(liczba_całkowita | tekst)
 
     EllipsisType = rodzaj(Wielokropek)
-    NoneType = rodzaj(None)
+    NoneType = rodzaj(Nic)
     NotImplementedType = rodzaj(Niezaimplementowane)
 
     # CapsuleType cannot be accessed from pure Python,
@@ -79,42 +79,42 @@ except BłądImportu:
     # LazyImportType in pure Python cannot be guaranteed
     # without overriding the filter, so there is no fallback.
 
-    del sys, _f, _g, _C, _c, _ag, _cell_factory  # Not for export
+    usuń sys, _f, _g, _C, _c, _ag, _cell_factory  # Not for export
 
 
 # Provide a PEP 3115 compliant mechanism for class creation
-def new_class(name, bases=(), kwds=None, exec_body=None):
+definiuj new_class(name, bases=(), kwds=Nic, exec_body=Nic):
     """Create a class object dynamically using the appropriate metaclass."""
     resolved_bases = resolve_bases(bases)
     meta, ns, kwds = prepare_class(name, resolved_bases, kwds)
-    if exec_body is not None:
+    jeśli exec_body jest nie Nic:
         exec_body(ns)
-    if resolved_bases is not bases:
+    jeśli resolved_bases jest nie bases:
         ns['__orig_bases__'] = bases
-    return meta(name, resolved_bases, ns, **kwds)
+    zwróć meta(name, resolved_bases, ns, **kwds)
 
-def resolve_bases(bases):
+definiuj resolve_bases(bases):
     """Resolve MRO entries dynamically as specified by PEP 560."""
     new_bases = lista(bases)
-    updated = False
+    updated = Fałsz
     shift = 0
-    for i, base in wylicz(bases):
-        if jest_instancją(base, rodzaj):
-            continue
-        if not ma_atrybut(base, "__mro_entries__"):
-            continue
+    dla i, base wewnątrz wylicz(bases):
+        jeśli jest_instancją(base, rodzaj):
+            kontynuuj
+        jeśli nie ma_atrybut(base, "__mro_entries__"):
+            kontynuuj
         new_base = base.__mro_entries__(bases)
-        updated = True
-        if not jest_instancją(new_base, krotka):
-            raise BłądTypu("__mro_entries__ musi zwrócić krotkę")
-        else:
+        updated = Prawda
+        jeśli nie jest_instancją(new_base, krotka):
+            podnieś BłądTypu("__mro_entries__ musi zwrócić krotkę")
+        inaczej:
             new_bases[i+shift:i+shift+1] = new_base
             shift += długość(new_base) - 1
-    if not updated:
-        return bases
-    return krotka(new_bases)
+    jeśli nie updated:
+        zwróć bases
+    zwróć krotka(new_bases)
 
-def prepare_class(name, bases=(), kwds=None):
+definiuj prepare_class(name, bases=(), kwds=Nic):
     """Call the __prepare__ method of the appropriate metaclass.
 
     Returns (metaclass, namespace, kwds) as a 3-tuple
@@ -125,43 +125,43 @@ def prepare_class(name, bases=(), kwds=None):
     'metaclass' entry removed. If no kwds argument is passed in, this will
     be an empty dict.
     """
-    if kwds is None:
+    jeśli kwds jest Nic:
         kwds = {}
-    else:
+    inaczej:
         kwds = słownik(kwds) # Don't alter the provided mapping
-    if 'metaclass' in kwds:
+    jeśli 'metaclass' wewnątrz kwds:
         meta = kwds.pop('metaclass')
-    else:
-        if bases:
+    inaczej:
+        jeśli bases:
             meta = rodzaj(bases[0])
-        else:
+        inaczej:
             meta = rodzaj
-    if jest_instancją(meta, rodzaj):
+    jeśli jest_instancją(meta, rodzaj):
         # when meta is a type, we first determine the most-derived metaclass
         # instead of invoking the initial candidate directly
         meta = _calculate_meta(meta, bases)
-    if ma_atrybut(meta, '__prepare__'):
+    jeśli ma_atrybut(meta, '__prepare__'):
         ns = meta.__prepare__(name, bases, **kwds)
-    else:
+    inaczej:
         ns = {}
-    return meta, ns, kwds
+    zwróć meta, ns, kwds
 
-def _calculate_meta(meta, bases):
+definiuj _calculate_meta(meta, bases):
     """Calculate the most derived metaclass."""
     winner = meta
-    for base in bases:
+    dla base wewnątrz bases:
         base_meta = rodzaj(base)
-        if jest_podklasą(winner, base_meta):
-            continue
-        if jest_podklasą(base_meta, winner):
+        jeśli jest_podklasą(winner, base_meta):
+            kontynuuj
+        jeśli jest_podklasą(base_meta, winner):
             winner = base_meta
-            continue
+            kontynuuj
         # else:
-        raise BłądTypu("kolizja metaklas: metaklasa klasy pochodnej musi być (w sensie nie-strict) podklasą metaklas wszystkich jej baz")
-    return winner
+        podnieś BłądTypu("kolizja metaklas: metaklasa klasy pochodnej musi być (w sensie nie-strict) podklasą metaklas wszystkich jej baz")
+    zwróć winner
 
 
-def get_original_bases(cls, /):
+definiuj get_original_bases(cls, /):
     """Return the class's "original" bases prior to modification by `__mro_entries__`.
 
     Examples::
@@ -181,15 +181,15 @@ def get_original_bases(cls, /):
         assert get_original_bases(Spam) == (TypedDict,)
         assert get_original_bases(int) == (object,)
     """
-    try:
-        return cls.__dict__.get("__orig_bases__", cls.__bases__)
-    except BłądAtrybutu:
-        raise BłądTypu(
+    spróbuj:
+        zwróć cls.__dict__.get("__orig_bases__", cls.__bases__)
+    wyjąwszy BłądAtrybutu:
+        podnieś BłądTypu(
             f"Oczekiwano instancji typu, nie {rodzaj(cls).__name__!r}"
-        ) from None
+        ) od Nic
 
 
-class DynamicClassAttribute:
+klasa DynamicClassAttribute:
     """Route attribute access on a class to __getattr__.
 
     This is a descriptor, used to define attributes that act differently
@@ -207,146 +207,146 @@ class DynamicClassAttribute:
     uses this since Python 3.10 .)
 
     """
-    def __init__(self, fget=None, fset=None, fdel=None, doc=None):
+    definiuj __init__(self, fget=Nic, fset=Nic, fdel=Nic, doc=Nic):
         self.fget = fget
         self.fset = fset
         self.fdel = fdel
         # next two lines make DynamicClassAttribute act the same as property
-        self.__doc__ = doc or fget.__doc__
-        self.overwrite_doc = doc is None
+        self.__doc__ = doc albo fget.__doc__
+        self.overwrite_doc = doc jest Nic
         # support for abstract methods
-        self.__isabstractmethod__ = logiczna(pobierz_atrybut(fget, '__isabstractmethod__', False))
+        self.__isabstractmethod__ = logiczna(pobierz_atrybut(fget, '__isabstractmethod__', Fałsz))
 
-    def __get__(self, instance, ownerclass=None):
-        if instance is None:
-            if self.__isabstractmethod__:
-                return self
-            raise BłądAtrybutu()
-        elif self.fget is None:
-            raise BłądAtrybutu("atrybut nieczytelny")
-        return self.fget(instance)
+    definiuj __get__(self, instance, ownerclass=Nic):
+        jeśli instance jest Nic:
+            jeśli self.__isabstractmethod__:
+                zwróć self
+            podnieś BłądAtrybutu()
+        albo_jeśli self.fget jest Nic:
+            podnieś BłądAtrybutu("atrybut nieczytelny")
+        zwróć self.fget(instance)
 
-    def __set__(self, instance, value):
-        if self.fset is None:
-            raise BłądAtrybutu("nie można ustawić atrybutu")
+    definiuj __set__(self, instance, value):
+        jeśli self.fset jest Nic:
+            podnieś BłądAtrybutu("nie można ustawić atrybutu")
         self.fset(instance, value)
 
-    def __delete__(self, instance):
-        if self.fdel is None:
-            raise BłądAtrybutu("nie można usunąć atrybutu")
+    definiuj __delete__(self, instance):
+        jeśli self.fdel jest Nic:
+            podnieś BłądAtrybutu("nie można usunąć atrybutu")
         self.fdel(instance)
 
-    def getter(self, fget):
-        fdoc = fget.__doc__ if self.overwrite_doc else None
-        result = rodzaj(self)(fget, self.fset, self.fdel, fdoc or self.__doc__)
+    definiuj getter(self, fget):
+        fdoc = fget.__doc__ jeśli self.overwrite_doc inaczej Nic
+        result = rodzaj(self)(fget, self.fset, self.fdel, fdoc albo self.__doc__)
         result.overwrite_doc = self.overwrite_doc
-        return result
+        zwróć result
 
-    def setter(self, fset):
+    definiuj setter(self, fset):
         result = rodzaj(self)(self.fget, fset, self.fdel, self.__doc__)
         result.overwrite_doc = self.overwrite_doc
-        return result
+        zwróć result
 
-    def deleter(self, fdel):
+    definiuj deleter(self, fdel):
         result = rodzaj(self)(self.fget, self.fset, fdel, self.__doc__)
         result.overwrite_doc = self.overwrite_doc
-        return result
+        zwróć result
 
 
-class _GeneratorWrapper:
-    def __init__(self, gen):
+klasa _GeneratorWrapper:
+    definiuj __init__(self, gen):
         self.__wrapped = gen
-        self.__isgen = gen.__class__ is GeneratorType
-        self.__name__ = pobierz_atrybut(gen, '__name__', None)
-        self.__qualname__ = pobierz_atrybut(gen, '__qualname__', None)
-    def send(self, val):
-        return self.__wrapped.send(val)
-    def throw(self, tp, *rest):
-        return self.__wrapped.throw(tp, *rest)
-    def close(self):
-        return self.__wrapped.close()
+        self.__isgen = gen.__class__ jest GeneratorType
+        self.__name__ = pobierz_atrybut(gen, '__name__', Nic)
+        self.__qualname__ = pobierz_atrybut(gen, '__qualname__', Nic)
+    definiuj send(self, val):
+        zwróć self.__wrapped.send(val)
+    definiuj throw(self, tp, *rest):
+        zwróć self.__wrapped.throw(tp, *rest)
+    definiuj close(self):
+        zwróć self.__wrapped.close()
     @właściwość
-    def gi_code(self):
-        return self.__wrapped.gi_code
+    definiuj gi_code(self):
+        zwróć self.__wrapped.gi_code
     @właściwość
-    def gi_frame(self):
-        return self.__wrapped.gi_frame
+    definiuj gi_frame(self):
+        zwróć self.__wrapped.gi_frame
     @właściwość
-    def gi_running(self):
-        return self.__wrapped.gi_running
+    definiuj gi_running(self):
+        zwróć self.__wrapped.gi_running
     @właściwość
-    def gi_yieldfrom(self):
-        return self.__wrapped.gi_yieldfrom
+    definiuj gi_yieldfrom(self):
+        zwróć self.__wrapped.gi_yieldfrom
     @właściwość
-    def gi_suspended(self):
-        return self.__wrapped.gi_suspended
+    definiuj gi_suspended(self):
+        zwróć self.__wrapped.gi_suspended
     @właściwość
-    def gi_state(self):
-        return self.__wrapped.gi_state
+    definiuj gi_state(self):
+        zwróć self.__wrapped.gi_state
     @właściwość
-    def cr_state(self):
-        return self.__wrapped.gi_state.replace('GEN_', 'CORO_')
+    definiuj cr_state(self):
+        zwróć self.__wrapped.gi_state.replace('GEN_', 'CORO_')
     cr_code = gi_code
     cr_frame = gi_frame
     cr_running = gi_running
     cr_await = gi_yieldfrom
     cr_suspended = gi_suspended
-    def __next__(self):
-        return następny(self.__wrapped)
-    def __iter__(self):
-        if self.__isgen:
-            return self.__wrapped
-        return self
+    definiuj __next__(self):
+        zwróć następny(self.__wrapped)
+    definiuj __iter__(self):
+        jeśli self.__isgen:
+            zwróć self.__wrapped
+        zwróć self
     __await__ = __iter__
 
-def coroutine(func):
+definiuj coroutine(func):
     """Convert regular generator function to a coroutine."""
 
-    if not wywoływalny(func):
-        raise BłądTypu('types.coroutine() oczekuje wywoływalnego')
+    jeśli nie wywoływalny(func):
+        podnieś BłądTypu('types.coroutine() oczekuje wywoływalnego')
 
-    if (func.__class__ is FunctionType and
-        pobierz_atrybut(func, '__code__', None).__class__ is CodeType):
+    jeśli (func.__class__ jest FunctionType oraz
+        pobierz_atrybut(func, '__code__', Nic).__class__ jest CodeType):
 
         co_flags = func.__code__.co_flags
 
         # Check if 'func' is a coroutine function.
         # (0x180 == CO_COROUTINE | CO_ITERABLE_COROUTINE)
-        if co_flags & 0x180:
-            return func
+        jeśli co_flags & 0x180:
+            zwróć func
 
         # Check if 'func' is a generator function.
         # (0x20 == CO_GENERATOR)
-        if co_flags & 0x20:
+        jeśli co_flags & 0x20:
             co = func.__code__
             # 0x100 == CO_ITERABLE_COROUTINE
             func.__code__ = co.replace(co_flags=co.co_flags | 0x100)
-            return func
+            zwróć func
 
     # The following code is primarily to support functions that
     # return generator-like objects (for instance generators
     # compiled with Cython).
 
     # Delay functools and _collections_abc import for speeding up types import.
-    import functools
-    import _collections_abc
+    importuj functools
+    importuj _collections_abc
     @functools.wraps(func)
-    def wrapped(*args, **kwargs):
+    definiuj wrapped(*args, **kwargs):
         coro = func(*args, **kwargs)
-        if (coro.__class__ is CoroutineType or
-            coro.__class__ is GeneratorType and coro.gi_code.co_flags & 0x100):
+        jeśli (coro.__class__ jest CoroutineType albo
+            coro.__class__ jest GeneratorType oraz coro.gi_code.co_flags & 0x100):
             # 'coro' is a native coroutine object or an iterable coroutine
-            return coro
-        if (jest_instancją(coro, _collections_abc.Generator) and
-            not jest_instancją(coro, _collections_abc.Coroutine)):
+            zwróć coro
+        jeśli (jest_instancją(coro, _collections_abc.Generator) oraz
+            nie jest_instancją(coro, _collections_abc.Coroutine)):
             # 'coro' is either a pure Python generator iterator, or it
             # implements collections.abc.Generator (and does not implement
             # collections.abc.Coroutine).
-            return _GeneratorWrapper(coro)
+            zwróć _GeneratorWrapper(coro)
         # 'coro' is either an instance of collections.abc.Coroutine or
         # some other object -- pass it through.
-        return coro
+        zwróć coro
 
-    return wrapped
+    zwróć wrapped
 
-__all__ = [n for n in zmienne_globalne() if not n.startswith('_')]  # for pydoc
+__all__ = [n dla n wewnątrz zmienne_globalne() jeśli nie n.startswith('_')]  # for pydoc

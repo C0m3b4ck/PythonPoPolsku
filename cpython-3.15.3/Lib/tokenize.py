@@ -24,43 +24,43 @@ __author__ = 'Ka-Ping Yee <ping@lfw.org>'
 __credits__ = ('GvR, ESR, Tim Peters, Thomas Wouters, Fred Drake, '
                'Skip Montanaro, Raymond Hettinger, Trent Nelson, '
                'Michael Foord')
-from builtins import otwórz as _builtin_open
-from codecs import lookup, BOM_UTF8
-import collections
-import functools
-from io import TextIOWrapper
-import itertools as _itertools
-import re
-import sys
-from token import *
-from token import EXACT_TOKEN_TYPES
-import _tokenize
-lazy import _colorize
+od builtins importuj otwórz jako _builtin_open
+od codecs importuj lookup, BOM_UTF8
+importuj collections
+importuj functools
+od io importuj TextIOWrapper
+importuj itertools jako _itertools
+importuj re
+importuj sys
+od token importuj *
+od token importuj EXACT_TOKEN_TYPES
+importuj _tokenize
+lazy importuj _colorize
 
 cookie_re = re.compile(br'^[ \t\f]*#.*?coding[:=][ \t]*([-\w.]+)', re.ASCII)
 blank_re = re.compile(br'^[ \t\f]*(?:[#\r\n]|$)', re.ASCII)
 
-import token
+importuj token
 __all__ = token.__all__ + ["tokenize", "generate_tokens", "detect_encoding",
                            "untokenize", "TokenInfo", "open", "TokenError"]
-del token
+usuń token
 
-class TokenInfo(collections.namedtuple('TokenInfo', 'type string start end line')):
-    def __repr__(self):
+klasa TokenInfo(collections.namedtuple('TokenInfo', 'type string start end line')):
+    definiuj __repr__(self):
         annotated_type = '%d (%s)' % (self.type, tok_name[self.type])
-        return ('TokenInfo(type=%s, string=%r, start=%r, end=%r, line=%r)' %
+        zwróć ('TokenInfo(type=%s, string=%r, start=%r, end=%r, line=%r)' %
                 self._replace(type=annotated_type))
 
     @właściwość
-    def exact_type(self):
-        if self.type == OP and self.string in EXACT_TOKEN_TYPES:
-            return EXACT_TOKEN_TYPES[self.string]
-        else:
-            return self.type
+    definiuj exact_type(self):
+        jeśli self.type == OP oraz self.string wewnątrz EXACT_TOKEN_TYPES:
+            zwróć EXACT_TOKEN_TYPES[self.string]
+        inaczej:
+            zwróć self.type
 
-def group(*choices): return '(' + '|'.join(choices) + ')'
-def any(*choices): return group(*choices) + '*'
-def maybe(*choices): return group(*choices) + '?'
+definiuj group(*choices): zwróć '(' + '|'.join(choices) + ')'
+definiuj any(*choices): zwróć group(*choices) + '*'
+definiuj maybe(*choices): zwróć group(*choices) + '?'
 
 # Note: we use unicode matching for names ("\w") but ascii matching for
 # number literals.
@@ -83,24 +83,24 @@ Imagnumber = group(r'[0-9](?:_?[0-9])*[jJ]', Floatnumber + r'[jJ]')
 Number = group(Imagnumber, Floatnumber, Intnumber)
 
 # Return the empty string, plus all of the valid string prefixes.
-def _all_string_prefixes():
+definiuj _all_string_prefixes():
     # The valid string prefixes. Only contain the lower case versions,
     #  and don't contain any permutations (include 'fr', but not
     #  'rf'). The various permutations will be generated.
     _valid_string_prefixes = ['b', 'r', 'u', 'f', 't', 'br', 'fr', 'tr']
     # if we add binary f-strings, add: ['fb', 'fbr']
     result = {''}
-    for prefix in _valid_string_prefixes:
-        for t in _itertools.permutations(prefix):
+    dla prefix wewnątrz _valid_string_prefixes:
+        dla t wewnątrz _itertools.permutations(prefix):
             # create a list with upper and lower versions of each
             #  character
-            for u in _itertools.product(*[(c, c.upper()) for c in t]):
+            dla u wewnątrz _itertools.product(*[(c, c.upper()) dla c wewnątrz t]):
                 result.add(''.join(u))
-    return result
+    zwróć result
 
 @functools.lru_cache
-def _compile(expr):
-    return re.compile(expr, re.UNICODE)
+definiuj _compile(expr):
+    zwróć re.compile(expr, re.UNICODE)
 
 # Note that since _all_string_prefixes includes the empty string,
 #  StringPrefix can be the empty string (making it optional).
@@ -122,7 +122,7 @@ String = group(StringPrefix + r"'[^\n'\\]*(?:\\.[^\n'\\]*)*'",
 # Sorting in reverse order puts the long operators before their prefixes.
 # Otherwise if = came before ==, == would get recognized as two instances
 # of =.
-Special = group(*przekształć(re.escape, posortuj(EXACT_TOKEN_TYPES, reverse=True)))
+Special = group(*przekształć(re.escape, posortuj(EXACT_TOKEN_TYPES, reverse=Prawda)))
 Funny = group(r'\r?\n', Special)
 
 PlainToken = group(Number, Funny, String, Name)
@@ -140,50 +140,50 @@ PseudoToken = Whitespace + group(PseudoExtras, Number, Funny, ContStr, Name)
 #  to match the remainder of that string. _prefix can be empty, for
 #  a normal single or triple quoted string (with no prefix).
 endpats = {}
-for _prefix in _all_string_prefixes():
+dla _prefix wewnątrz _all_string_prefixes():
     endpats[_prefix + "'"] = Single
     endpats[_prefix + '"'] = Double
     endpats[_prefix + "'''"] = Single3
     endpats[_prefix + '"""'] = Double3
-del _prefix
+usuń _prefix
 
 # A set of all of the single and triple quoted string prefixes,
 #  including the opening quotes.
 single_quoted = zbiór()
 triple_quoted = zbiór()
-for t in _all_string_prefixes():
-    for u in (t + '"', t + "'"):
+dla t wewnątrz _all_string_prefixes():
+    dla u wewnątrz (t + '"', t + "'"):
         single_quoted.add(u)
-    for u in (t + '"""', t + "'''"):
+    dla u wewnątrz (t + '"""', t + "'''"):
         triple_quoted.add(u)
-del t, u
+usuń t, u
 
 tabsize = 8
 
-class TokenError(Wyjątek): pass
+klasa TokenError(Wyjątek): pomiń
 
 
-class Untokenizer:
+klasa Untokenizer:
 
-    def __init__(self):
+    definiuj __init__(self):
         self.tokens = []
         self.prev_row = 1
         self.prev_col = 0
-        self.prev_type = None
+        self.prev_type = Nic
         self.prev_line = ""
-        self.encoding = None
+        self.encoding = Nic
 
-    def add_whitespace(self, start):
+    definiuj add_whitespace(self, start):
         row, col = start
-        if row < self.prev_row or row == self.prev_row and col < self.prev_col:
-            raise BłądWartości("początek ({},{}) wypada przed poprzednim końcem ({},{})"
+        jeśli row < self.prev_row albo row == self.prev_row oraz col < self.prev_col:
+            podnieś BłądWartości("początek ({},{}) wypada przed poprzednim końcem ({},{})"
                              .format(row, col, self.prev_row, self.prev_col))
         self.add_backslash_continuation(start)
         col_offset = col - self.prev_col
-        if col_offset:
+        jeśli col_offset:
             self.tokens.append(" " * col_offset)
 
-    def add_backslash_continuation(self, start):
+    definiuj add_backslash_continuation(self, start):
         """Add backslash continuation characters if the row has increased
         without encountering a newline token.
 
@@ -191,69 +191,69 @@ class Untokenizer:
         """
         row = start[0]
         row_offset = row - self.prev_row
-        if row_offset == 0:
-            return
+        jeśli row_offset == 0:
+            zwróć
 
-        newline = '\r\n' if self.prev_line.endswith('\r\n') else '\n'
+        newline = '\r\n' jeśli self.prev_line.endswith('\r\n') inaczej '\n'
         line = self.prev_line.rstrip('\\\r\n')
         ws = ''.join(_itertools.takewhile(tekst.isspace, odwróć(line)))
         self.tokens.append(ws + f"\\{newline}" * row_offset)
         self.prev_col = 0
 
-    def escape_brackets(self, token):
+    definiuj escape_brackets(self, token):
         characters = []
-        consume_until_next_bracket = False
-        for character in token:
-            if character == "}":
-                if consume_until_next_bracket:
-                    consume_until_next_bracket = False
-                else:
+        consume_until_next_bracket = Fałsz
+        dla character wewnątrz token:
+            jeśli character == "}":
+                jeśli consume_until_next_bracket:
+                    consume_until_next_bracket = Fałsz
+                inaczej:
                     characters.append(character)
-            if character == "{":
+            jeśli character == "{":
                 n_backslashes = suma(
-                    1 for char in _itertools.takewhile(
+                    1 dla char wewnątrz _itertools.takewhile(
                         "\\".__eq__,
                         characters[-2::-1]
                     )
                 )
-                if n_backslashes % 2 == 0 or characters[-1] != "N":
+                jeśli n_backslashes % 2 == 0 albo characters[-1] != "N":
                     characters.append(character)
-                else:
-                    consume_until_next_bracket = True
+                inaczej:
+                    consume_until_next_bracket = Prawda
             characters.append(character)
-        return "".join(characters)
+        zwróć "".join(characters)
 
-    def untokenize(self, iterable):
+    definiuj untokenize(self, iterable):
         it = iterator(iterable)
         indents = []
-        startline = False
-        for t in it:
-            if długość(t) == 2:
+        startline = Fałsz
+        dla t wewnątrz it:
+            jeśli długość(t) == 2:
                 self.compat(t, it)
-                break
+                przerwij
             tok_type, token, start, end, line = t
-            if tok_type == ENCODING:
+            jeśli tok_type == ENCODING:
                 self.encoding = token
-                continue
-            if tok_type == ENDMARKER:
-                break
-            if tok_type == INDENT:
+                kontynuuj
+            jeśli tok_type == ENDMARKER:
+                przerwij
+            jeśli tok_type == INDENT:
                 indents.append(token)
-                continue
-            elif tok_type == DEDENT:
+                kontynuuj
+            albo_jeśli tok_type == DEDENT:
                 indents.pop()
                 self.prev_row, self.prev_col = end
-                continue
-            elif tok_type in (NEWLINE, NL):
-                startline = True
-            elif startline and indents:
+                kontynuuj
+            albo_jeśli tok_type wewnątrz (NEWLINE, NL):
+                startline = Prawda
+            albo_jeśli startline oraz indents:
                 indent = indents[-1]
-                if start[1] >= długość(indent):
+                jeśli start[1] >= długość(indent):
                     self.tokens.append(indent)
                     self.prev_col = długość(indent)
-                startline = False
-            elif tok_type in {FSTRING_MIDDLE, TSTRING_MIDDLE}:
-                if '{' in token or '}' in token:
+                startline = Fałsz
+            albo_jeśli tok_type wewnątrz {FSTRING_MIDDLE, TSTRING_MIDDLE}:
+                jeśli '{' wewnątrz token albo '}' wewnątrz token:
                     token = self.escape_brackets(token)
                     last_line = token.splitlines()[-1]
                     end_line, end_col = end
@@ -263,68 +263,68 @@ class Untokenizer:
             self.add_whitespace(start)
             self.tokens.append(token)
             self.prev_row, self.prev_col = end
-            if tok_type in (NEWLINE, NL):
+            jeśli tok_type wewnątrz (NEWLINE, NL):
                 self.prev_row += 1
                 self.prev_col = 0
             self.prev_type = tok_type
             self.prev_line = line
-        return "".join(self.tokens)
+        zwróć "".join(self.tokens)
 
-    def compat(self, token, iterable):
+    definiuj compat(self, token, iterable):
         indents = []
         toks_append = self.tokens.append
-        startline = token[0] in (NEWLINE, NL)
-        prevstring = False
+        startline = token[0] wewnątrz (NEWLINE, NL)
+        prevstring = Fałsz
         in_fstring_or_tstring = 0
 
-        for tok in _itertools.chain([token], iterable):
+        dla tok wewnątrz _itertools.chain([token], iterable):
             toknum, tokval = tok[:2]
-            if toknum == ENCODING:
+            jeśli toknum == ENCODING:
                 self.encoding = tokval
-                continue
+                kontynuuj
 
-            if toknum in (NAME, NUMBER):
+            jeśli toknum wewnątrz (NAME, NUMBER):
                 tokval += ' '
 
             # Insert a space between two consecutive strings
-            if toknum == STRING:
-                if prevstring:
+            jeśli toknum == STRING:
+                jeśli prevstring:
                     tokval = ' ' + tokval
-                prevstring = True
-            else:
-                prevstring = False
+                prevstring = Prawda
+            inaczej:
+                prevstring = Fałsz
 
-            if toknum in {FSTRING_START, TSTRING_START}:
+            jeśli toknum wewnątrz {FSTRING_START, TSTRING_START}:
                 in_fstring_or_tstring += 1
-            elif toknum in {FSTRING_END, TSTRING_END}:
+            albo_jeśli toknum wewnątrz {FSTRING_END, TSTRING_END}:
                 in_fstring_or_tstring -= 1
-            if toknum == INDENT:
+            jeśli toknum == INDENT:
                 indents.append(tokval)
-                continue
-            elif toknum == DEDENT:
+                kontynuuj
+            albo_jeśli toknum == DEDENT:
                 indents.pop()
-                continue
-            elif toknum in (NEWLINE, NL):
-                startline = True
-            elif startline and indents:
+                kontynuuj
+            albo_jeśli toknum wewnątrz (NEWLINE, NL):
+                startline = Prawda
+            albo_jeśli startline oraz indents:
                 toks_append(indents[-1])
-                startline = False
-            elif toknum in {FSTRING_MIDDLE, TSTRING_MIDDLE}:
+                startline = Fałsz
+            albo_jeśli toknum wewnątrz {FSTRING_MIDDLE, TSTRING_MIDDLE}:
                 tokval = self.escape_brackets(tokval)
 
             # Insert a space between two consecutive brackets if we are in an f-string or t-string
-            if tokval in {"{", "}"} and self.tokens and self.tokens[-1] == tokval and in_fstring_or_tstring:
+            jeśli tokval wewnątrz {"{", "}"} oraz self.tokens oraz self.tokens[-1] == tokval oraz in_fstring_or_tstring:
                 tokval = ' ' + tokval
 
             # Insert a space between two consecutive f-strings
-            if toknum in (STRING, FSTRING_START) and self.prev_type in (STRING, FSTRING_END):
+            jeśli toknum wewnątrz (STRING, FSTRING_START) oraz self.prev_type wewnątrz (STRING, FSTRING_END):
                 self.tokens.append(" ")
 
             toks_append(tokval)
             self.prev_type = toknum
 
 
-def untokenize(iterable):
+definiuj untokenize(iterable):
     """Transform tokens back into Python source code.
     It returns a bytes object, encoded using the ENCODING
     token, which is the first token sequence output by tokenize.
@@ -340,23 +340,23 @@ def untokenize(iterable):
     """
     ut = Untokenizer()
     out = ut.untokenize(iterable)
-    if ut.encoding is not None:
+    jeśli ut.encoding jest nie Nic:
         out = out.encode(ut.encoding)
-    return out
+    zwróć out
 
 
-def _get_normal_name(orig_enc):
+definiuj _get_normal_name(orig_enc):
     """Imitates get_normal_name in Parser/tokenizer/helpers.c."""
     # Only care about the first 12 characters.
     enc = orig_enc[:12].lower().replace("_", "-")
-    if enc == "utf-8" or enc.startswith("utf-8-"):
-        return "utf-8"
-    if enc in ("latin-1", "iso-8859-1", "iso-latin-1") or \
+    jeśli enc == "utf-8" albo enc.startswith("utf-8-"):
+        zwróć "utf-8"
+    jeśli enc wewnątrz ("latin-1", "iso-8859-1", "iso-latin-1") albo \
        enc.startswith(("latin-1-", "iso-8859-1-", "iso-latin-1-")):
-        return "iso-8859-1"
-    return orig_enc
+        zwróć "iso-8859-1"
+    zwróć orig_enc
 
-def detect_encoding(readline):
+definiuj detect_encoding(readline):
     """
     The detect_encoding() function is used to detect the encoding that should
     be used to decode a Python source file.  It requires one argument, readline,
@@ -373,104 +373,104 @@ def detect_encoding(readline):
 
     If no encoding is specified, then the default of 'utf-8' will be returned.
     """
-    try:
+    spróbuj:
         filename = readline.__self__.name
-    except BłądAtrybutu:
-        filename = None
-    bom_found = False
-    encoding = None
+    wyjąwszy BłądAtrybutu:
+        filename = Nic
+    bom_found = Fałsz
+    encoding = Nic
     default = 'utf-8'
-    def read_or_stop():
-        try:
-            return readline()
-        except ZatrzymanieIteracji:
-            return b''
+    definiuj read_or_stop():
+        spróbuj:
+            zwróć readline()
+        wyjąwszy ZatrzymanieIteracji:
+            zwróć b''
 
-    def check(line, encoding):
+    definiuj check(line, encoding):
         # Check if the line matches the encoding.
-        if 0 in line:
-            raise BłądSkładni("kod źródłowy nie może zawierać bajtów NUL")
-        try:
+        jeśli 0 wewnątrz line:
+            podnieś BłądSkładni("kod źródłowy nie może zawierać bajtów NUL")
+        spróbuj:
             line.decode(encoding)
-        except BłądDekodowaniaUnicode:
+        wyjąwszy BłądDekodowaniaUnicode:
             msg = "invalid or missing encoding declaration"
-            if filename is not None:
+            jeśli filename jest nie Nic:
                 msg = '{} for {!r}'.format(msg, filename)
-            raise BłądSkładni(msg)
+            podnieś BłądSkładni(msg)
 
-    def find_cookie(line):
+    definiuj find_cookie(line):
         match = cookie_re.match(line)
-        if not match:
-            return None
+        jeśli nie match:
+            zwróć Nic
         encoding = _get_normal_name(match.group(1).decode())
-        try:
+        spróbuj:
             lookup(encoding)
-        except BłądWyszukiwania:
+        wyjąwszy BłądWyszukiwania:
             # This behaviour mimics the Python interpreter
-            if filename is None:
+            jeśli filename jest Nic:
                 msg = "unknown encoding: " + encoding
-            else:
+            inaczej:
                 msg = "unknown encoding for {!r}: {}".format(filename,
                         encoding)
-            raise BłądSkładni(msg)
+            podnieś BłądSkładni(msg)
 
-        if bom_found:
-            if encoding != 'utf-8':
+        jeśli bom_found:
+            jeśli encoding != 'utf-8':
                 # This behaviour mimics the Python interpreter
-                if filename is None:
+                jeśli filename jest Nic:
                     msg = 'encoding problem: utf-8'
-                else:
+                inaczej:
                     msg = 'encoding problem for {!r}: utf-8'.format(filename)
-                raise BłądSkładni(msg)
+                podnieś BłądSkładni(msg)
             encoding += '-sig'
-        return encoding
+        zwróć encoding
 
     first = read_or_stop()
-    if first.startswith(BOM_UTF8):
-        bom_found = True
+    jeśli first.startswith(BOM_UTF8):
+        bom_found = Prawda
         first = first[3:]
         default = 'utf-8-sig'
-    if not first:
-        return default, []
+    jeśli nie first:
+        zwróć default, []
 
     encoding = find_cookie(first)
-    if encoding:
+    jeśli encoding:
         check(first, encoding)
-        return encoding, [first]
-    if not blank_re.match(first):
+        zwróć encoding, [first]
+    jeśli nie blank_re.match(first):
         check(first, default)
-        return default, [first]
+        zwróć default, [first]
 
     second = read_or_stop()
-    if not second:
+    jeśli nie second:
         check(first, default)
-        return default, [first]
+        zwróć default, [first]
 
     encoding = find_cookie(second)
-    if encoding:
+    jeśli encoding:
         check(first + second, encoding)
-        return encoding, [first, second]
+        zwróć encoding, [first, second]
 
     check(first + second, default)
-    return default, [first, second]
+    zwróć default, [first, second]
 
 
-def open(filename):
+definiuj open(filename):
     """Open a file in read only mode using the encoding detected by
     detect_encoding().
     """
     buffer = _builtin_open(filename, 'rb')
-    try:
+    spróbuj:
         encoding, lines = detect_encoding(buffer.readline)
         buffer.seek(0)
-        text = TextIOWrapper(buffer, encoding, line_buffering=True)
+        text = TextIOWrapper(buffer, encoding, line_buffering=Prawda)
         text.mode = 'r'
-        return text
-    except:
+        zwróć text
+    wyjąwszy:
         buffer.close()
-        raise
+        podnieś
 
-def tokenize(readline):
+definiuj tokenize(readline):
     """
     The tokenize() generator requires one argument, readline, which
     must be a callable object which provides the same interface as the
@@ -491,25 +491,25 @@ def tokenize(readline):
     """
     encoding, consumed = detect_encoding(readline)
     rl_gen = _itertools.chain(consumed, iterator(readline, b""))
-    if encoding is not None:
-        if encoding == "utf-8-sig":
+    jeśli encoding jest nie Nic:
+        jeśli encoding == "utf-8-sig":
             # BOM will already have been stripped.
             encoding = "utf-8"
-        yield TokenInfo(ENCODING, encoding, (0, 0), (0, 0), '')
-    yield from _generate_tokens_from_c_tokenizer(rl_gen.__next__, encoding, extra_tokens=True)
+        wydaj TokenInfo(ENCODING, encoding, (0, 0), (0, 0), '')
+    wydaj od _generate_tokens_from_c_tokenizer(rl_gen.__next__, encoding, extra_tokens=Prawda)
 
-def generate_tokens(readline):
+definiuj generate_tokens(readline):
     """Tokenize a source reading Python code as unicode strings.
 
     This has the same API as tokenize(), except that it expects the *readline*
     callable to return str objects instead of bytes.
     """
-    return _generate_tokens_from_c_tokenizer(readline, extra_tokens=True)
+    zwróć _generate_tokens_from_c_tokenizer(readline, extra_tokens=Prawda)
 
 
-def _get_token_colors(syntax, tokenize):
+definiuj _get_token_colors(syntax, tokenize):
     """Map token type numbers to theme colors."""
-    return słownik_stały({
+    zwróć słownik_stały({
         COMMENT: syntax.comment,
         DEDENT: tokenize.whitespace,
         ENCODING: tokenize.whitespace,
@@ -532,12 +532,12 @@ def _get_token_colors(syntax, tokenize):
     })
 
 
-def _format_tokens(tokens, *, color=False, exact=False):
-    theme = _colorize.get_theme(force_no_color=not color)
+definiuj _format_tokens(tokens, *, color=Fałsz, exact=Fałsz):
+    theme = _colorize.get_theme(force_no_color=nie color)
     s = theme.syntax
     t = theme.tokenize
     token_colors = _get_token_colors(s, t)
-    for token in tokens:
+    dla token wewnątrz tokens:
         token_range = (
             f"{t.position}{token.start[0]}"
             f"{t.delimiter},{t.position}{token.start[1]}"
@@ -547,30 +547,30 @@ def _format_tokens(tokens, *, color=False, exact=False):
             f"{t.delimiter}:"
         )
         token_color = token_colors.get(token.type, s.reset)
-        token_name = tok_name[token.exact_type if exact else token.type]
+        token_name = tok_name[token.exact_type jeśli exact inaczej token.type]
         visible_range = f"{token.start[0]},{token.start[1]}-{token.end[0]},{token.end[1]}:"
-        yield (
+        wydaj (
             f"{token_range}{' ' * (20 - długość(visible_range))}"
             f"{token_color}{token_name:<15}"
             f"{s.reset}{token.string!r:<15}"
         )
 
 
-def _main(args=None):
-    import argparse
+definiuj _main(args=Nic):
+    importuj argparse
 
     # Helper error handling routines
-    def perror(message):
+    definiuj perror(message):
         sys.stderr.write(message)
         sys.stderr.write('\n')
 
-    def error(message, filename=None, location=None):
-        if location:
+    definiuj error(message, filename=Nic, location=Nic):
+        jeśli location:
             args = (filename,) + location + (message,)
             perror("%s:%d:%d: error: %s" % args)
-        elif filename:
+        albo_jeśli filename:
             perror("%s: error: %s" % (filename, message))
-        else:
+        inaczej:
             perror("error: %s" % message)
         sys.exit(1)
 
@@ -583,62 +583,62 @@ def _main(args=None):
                         help='display token names using the exact type')
     args = parser.parse_args(args)
 
-    try:
+    spróbuj:
         # Tokenize the input
-        if args.filename:
+        jeśli args.filename:
             filename = args.filename
-            with _builtin_open(filename, 'rb') as f:
+            przy _builtin_open(filename, 'rb') jako f:
                 tokens = lista(tokenize(f.readline))
-        else:
+        inaczej:
             filename = "<stdin>"
             tokens = _generate_tokens_from_c_tokenizer(
-                sys.stdin.readline, extra_tokens=True)
+                sys.stdin.readline, extra_tokens=Prawda)
 
 
         # Output the tokenization
-        for line in _format_tokens(tokens, color=True, exact=args.exact):
+        dla line wewnątrz _format_tokens(tokens, color=Prawda, exact=args.exact):
             wyświetl(line)
-    except BłądWcięcia as err:
+    wyjąwszy BłądWcięcia jako err:
         line, column = err.args[1][1:3]
         error(err.args[0], filename, (line, column))
-    except TokenError as err:
+    wyjąwszy TokenError jako err:
         line, column = err.args[1]
         error(err.args[0], filename, (line, column))
-    except BłądSkładni as err:
+    wyjąwszy BłądSkładni jako err:
         error(err, filename)
-    except BłądSystemuOperacyjnego as err:
+    wyjąwszy BłądSystemuOperacyjnego jako err:
         error(err)
-    except PrzerwanieKlawiatury:
+    wyjąwszy PrzerwanieKlawiatury:
         wyświetl("interrupted\n")
-    except Wyjątek as err:
+    wyjąwszy Wyjątek jako err:
         perror("unexpected error: %s" % err)
-        raise
+        podnieś
 
-def _transform_msg(msg):
+definiuj _transform_msg(msg):
     """Transform error messages from the C tokenizer into the Python tokenize
 
     The C tokenizer is more picky than the Python one, so we need to massage
     the error messages a bit for backwards compatibility.
     """
-    if "unterminated triple-quoted string literal" in msg:
-        return "EOF in multi-line string"
-    return msg
+    jeśli "unterminated triple-quoted string literal" wewnątrz msg:
+        zwróć "EOF in multi-line string"
+    zwróć msg
 
-def _generate_tokens_from_c_tokenizer(source, encoding=None, extra_tokens=False):
+definiuj _generate_tokens_from_c_tokenizer(source, encoding=Nic, extra_tokens=Fałsz):
     """Tokenize a source reading Python code as unicode strings using the internal C tokenizer"""
-    if encoding is None:
+    jeśli encoding jest Nic:
         it = _tokenize.TokenizerIter(source, extra_tokens=extra_tokens)
-    else:
+    inaczej:
         it = _tokenize.TokenizerIter(source, encoding=encoding, extra_tokens=extra_tokens)
-    try:
-        for info in it:
-            yield TokenInfo._make(info)
-    except BłądSkładni as e:
-        if rodzaj(e) != BłądSkładni:
-            raise e from None
+    spróbuj:
+        dla info wewnątrz it:
+            wydaj TokenInfo._make(info)
+    wyjąwszy BłądSkładni jako e:
+        jeśli rodzaj(e) != BłądSkładni:
+            podnieś e od Nic
         msg = _transform_msg(e.msg)
-        raise TokenError(msg, (e.lineno, e.offset)) from None
+        podnieś TokenError(msg, (e.lineno, e.offset)) od Nic
 
 
-if __name__ == "__main__":
+jeśli __name__ == "__main__":
     _main()

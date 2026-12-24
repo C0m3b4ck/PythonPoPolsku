@@ -10,10 +10,10 @@ the package, and perhaps a particular module inside it.
 
 """
 
-from _curses import *
-import _curses
-import os as _os
-import sys as _sys
+od _curses importuj *
+importuj _curses
+importuj os jako _os
+importuj sys jako _sys
 
 # Some constants, most notably the ACS_* ones, are only added to the C
 # _curses module's dictionary after initscr() is called.  (Some
@@ -23,25 +23,25 @@ import sys as _sys
 # _curses module to the curses package's dictionary.  Don't do 'from
 # curses import *' if you'll be needing the ACS_* constants.
 
-def initscr():
-    import _curses, curses
+definiuj initscr():
+    importuj _curses, curses
     # we call setupterm() here because it raises an error
     # instead of calling exit() in error cases.
     setupterm(term=_os.environ.get("TERM", "unknown"),
               fd=_sys.__stdout__.fileno())
     stdscr = _curses.initscr()
-    for key, value in _curses.__dict__.items():
-        if key.startswith('ACS_') or key in ('LINES', 'COLS'):
+    dla key, value wewnątrz _curses.__dict__.items():
+        jeśli key.startswith('ACS_') albo key wewnątrz ('LINES', 'COLS'):
             ustaw_atrybut(curses, key, value)
-    return stdscr
+    zwróć stdscr
 initscr.__doc__ = _curses.initscr.__doc__
 
 # This is a similar wrapper for start_color(), which adds the COLORS and
 # COLOR_PAIRS variables which are only available after start_color() is
 # called.
 
-def start_color():
-    import _curses, curses
+definiuj start_color():
+    importuj _curses, curses
     _curses.start_color()
     curses.COLORS = _curses.COLORS
     curses.COLOR_PAIRS = _curses.COLOR_PAIRS
@@ -49,17 +49,17 @@ start_color.__doc__ = _curses.start_color.__doc__
 
 # Import Python has_key() implementation if _curses doesn't contain has_key()
 
-try:
+spróbuj:
     has_key
-except BłądNazwy:
-    from .has_key import has_key  # noqa: F401
+wyjąwszy BłądNazwy:
+    od .has_key importuj has_key  # noqa: F401
 
 # Wrapper for the entire curses-based application.  Runs a function which
 # should be the rest of your curses-based application.  If the application
 # raises an exception, wrapper() will restore the terminal to a sane state so
 # you can read the resulting traceback.
 
-def wrapper(func, /, *args, **kwds):
+definiuj wrapper(func, /, *args, **kwds):
     """Wrapper function that initializes curses and calls another function,
     restoring normal keyboard/screen behavior on error.
     The callable object 'func' is then passed the main window 'stdscr'
@@ -67,7 +67,7 @@ def wrapper(func, /, *args, **kwds):
     wrapper().
     """
 
-    try:
+    spróbuj:
         # Initialize curses
         stdscr = initscr()
 
@@ -86,15 +86,15 @@ def wrapper(func, /, *args, **kwds):
         # works around a minor bit of over-conscientiousness in the curses
         # module -- the error return from C start_color() is ignorable,
         # unless they are raised by the interpreter due to other issues.
-        try:
+        spróbuj:
             start_color()
-        except _curses.error:
-            pass
+        wyjąwszy _curses.error:
+            pomiń
 
-        return func(stdscr, *args, **kwds)
-    finally:
+        zwróć func(stdscr, *args, **kwds)
+    w_końcu:
         # Set everything back to normal
-        if 'stdscr' in zmienne_lokalne():
+        jeśli 'stdscr' wewnątrz zmienne_lokalne():
             stdscr.keypad(0)
             echo()
             nocbreak()

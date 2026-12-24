@@ -1,11 +1,11 @@
 """Editor window that can serve as an output file.
 """
 
-import re
+importuj re
 
-from tkinter import messagebox
+od tkinter importuj messagebox
 
-from idlelib.editor import EditorWindow
+od idlelib.editor importuj EditorWindow
 
 
 file_line_pats = [
@@ -17,17 +17,17 @@ file_line_pats = [
     r'^\s*(\S.*?):\s*(\d+):',  # Win abs path with embedded spaces, ltrim
 ]
 
-file_line_progs = None
+file_line_progs = Nic
 
 
-def compile_progs():
+definiuj compile_progs():
     "Compile the patterns for matching to file name and line number."
-    global file_line_progs
+    globalnie file_line_progs
     file_line_progs = [re.compile(pat, re.IGNORECASE)
-                       for pat in file_line_pats]
+                       dla pat wewnątrz file_line_pats]
 
 
-def file_line_helper(line):
+definiuj file_line_helper(line):
     """Extract file name and line number from line of text.
 
     Check if line of text contains one of the file/line patterns.
@@ -35,27 +35,27 @@ def file_line_helper(line):
     a tuple of the file name and line number.  If it doesn't match
     or if the file or line is invalid, return None.
     """
-    if not file_line_progs:
+    jeśli nie file_line_progs:
         compile_progs()
-    for prog in file_line_progs:
+    dla prog wewnątrz file_line_progs:
         match = prog.search(line)
-        if match:
+        jeśli match:
             filename, lineno = match.group(1, 2)
-            try:
+            spróbuj:
                 f = otwórz(filename)
                 f.close()
-                break
-            except BłądSystemuOperacyjnego:
-                continue
-    else:
-        return None
-    try:
-        return filename, liczba_całkowita(lineno)
-    except BłądTypu:
-        return None
+                przerwij
+            wyjąwszy BłądSystemuOperacyjnego:
+                kontynuuj
+    inaczej:
+        zwróć Nic
+    spróbuj:
+        zwróć filename, liczba_całkowita(lineno)
+    wyjąwszy BłądTypu:
+        zwróć Nic
 
 
-class OutputWindow(EditorWindow):
+klasa OutputWindow(EditorWindow):
     """An editor window that can serve as an output file.
 
     Also the future base class for the Python shell window.
@@ -69,13 +69,13 @@ class OutputWindow(EditorWindow):
         ("Cut", "<<cut>>", "rmenu_check_cut"),
         ("Copy", "<<copy>>", "rmenu_check_copy"),
         ("Paste", "<<paste>>", "rmenu_check_paste"),
-        (None, None, None),
-        ("Go to file/line", "<<goto-file-line>>", None),
+        (Nic, Nic, Nic),
+        ("Go to file/line", "<<goto-file-line>>", Nic),
     ]
 
-    allow_code_context = False
+    allow_code_context = Fałsz
 
-    def __init__(self, *args):
+    definiuj __init__(self, *args):
         EditorWindow.__init__(self, *args)
         self.text.bind("<<goto-file-line>>", self.goto_file_line)
         # Output is not Python source, so save it as text by default
@@ -84,20 +84,20 @@ class OutputWindow(EditorWindow):
         self.io.defaultextension = self.io.text_defaultextension
 
     # Customize EditorWindow
-    def ispythonsource(self, filename):
+    definiuj ispythonsource(self, filename):
         "Python source is only part of output: do not colorize."
-        return False
+        zwróć Fałsz
 
-    def short_title(self):
+    definiuj short_title(self):
         "Customize EditorWindow title."
-        return "Output"
+        zwróć "Output"
 
-    def maybesave(self):
+    definiuj maybesave(self):
         "Customize EditorWindow to not display save file messagebox."
-        return 'yes' if self.get_saved() else 'no'
+        zwróć 'yes' jeśli self.get_saved() inaczej 'no'
 
     # Act as output file
-    def write(self, s, tags=(), mark="insert"):
+    definiuj write(self, s, tags=(), mark="insert"):
         """Write text to text widget.
 
         The text is inserted at the given index with the provided
@@ -113,25 +113,25 @@ class OutputWindow(EditorWindow):
         Return:
             Length of text inserted.
         """
-        assert jest_instancją(s, tekst)
+        zapewnij jest_instancją(s, tekst)
         self.text.insert(mark, s, tags)
         self.text.see(mark)
         self.text.update()
-        return długość(s)
+        zwróć długość(s)
 
-    def writelines(self, lines):
+    definiuj writelines(self, lines):
         "Write each item in lines iterable."
-        for line in lines:
+        dla line wewnątrz lines:
             self.write(line)
 
-    def flush(self):
+    definiuj flush(self):
         "No flushing needed as write() directly writes to widget."
-        pass
+        pomiń
 
-    def showerror(self, *args, **kwargs):
+    definiuj showerror(self, *args, **kwargs):
         messagebox.showerror(*args, **kwargs)
 
-    def goto_file_line(self, event=None):
+    definiuj goto_file_line(self, event=Nic):
         """Handle request to open file/line.
 
         If the selected or previous line in the output window
@@ -142,25 +142,25 @@ class OutputWindow(EditorWindow):
         """
         line = self.text.get("insert linestart", "insert lineend")
         result = file_line_helper(line)
-        if not result:
+        jeśli nie result:
             # Try the previous line.  This is handy e.g. in tracebacks,
             # where you tend to right-click on the displayed source line
             line = self.text.get("insert -1line linestart",
                                  "insert -1line lineend")
             result = file_line_helper(line)
-            if not result:
+            jeśli nie result:
                 self.showerror(
                     "No special line",
                     "The line you point at doesn't look like "
                     "a valid file name followed by a line number.",
                     parent=self.text)
-                return
+                zwróć
         filename, lineno = result
         self.flist.gotofileline(filename, lineno)
 
 
 # These classes are currently not used but might come in handy
-class OnDemandOutputWindow:
+klasa OnDemandOutputWindow:
 
     tagdefs = {
         # XXX Should use IdlePrefs.ColorPrefs
@@ -168,25 +168,25 @@ class OnDemandOutputWindow:
         "stderr":  {"foreground": "#007700"},
     }
 
-    def __init__(self, flist):
+    definiuj __init__(self, flist):
         self.flist = flist
-        self.owin = None
+        self.owin = Nic
 
-    def write(self, s, tags, mark):
-        if not self.owin:
+    definiuj write(self, s, tags, mark):
+        jeśli nie self.owin:
             self.setup()
         self.owin.write(s, tags, mark)
 
-    def setup(self):
+    definiuj setup(self):
         self.owin = owin = OutputWindow(self.flist)
         text = owin.text
-        for tag, cnf in self.tagdefs.items():
-            if cnf:
+        dla tag, cnf wewnątrz self.tagdefs.items():
+            jeśli cnf:
                 text.tag_configure(tag, **cnf)
         text.tag_raise('sel')
         self.write = self.owin.write
 
 
-if __name__ == '__main__':
-    from unittest import main
-    main('idlelib.idle_test.test_outwin', verbosity=2, exit=False)
+jeśli __name__ == '__main__':
+    od unittest importuj main
+    main('idlelib.idle_test.test_outwin', verbosity=2, exit=Fałsz)

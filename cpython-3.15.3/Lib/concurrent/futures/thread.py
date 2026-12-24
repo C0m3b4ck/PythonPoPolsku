@@ -5,29 +5,29 @@
 
 __author__ = 'Brian Quinlan (brian@sweetapp.com)'
 
-from concurrent.futures import _base
-import itertools
-import queue
-import threading
-import types
-import weakref
-import os
+od concurrent.futures importuj _base
+importuj itertools
+importuj queue
+importuj threading
+importuj types
+importuj weakref
+importuj os
 
 
 _threads_queues = weakref.WeakKeyDictionary()
-_shutdown = False
+_shutdown = Fałsz
 # Lock that ensures that new workers are not created while the interpreter is
 # shutting down. Must be held while mutating _threads_queues and _shutdown.
 _global_shutdown_lock = threading.Lock()
 
-def _python_exit():
-    global _shutdown
-    with _global_shutdown_lock:
-        _shutdown = True
+definiuj _python_exit():
+    globalnie _shutdown
+    przy _global_shutdown_lock:
+        _shutdown = Prawda
     items = lista(_threads_queues.items())
-    for t, q in items:
-        q.put(None)
-    for t, q in items:
+    dla t, q wewnątrz items:
+        q.put(Nic)
+    dla t, q wewnątrz items:
         t.join()
 
 # Register for `_python_exit()` to be called just before joining all
@@ -37,117 +37,117 @@ def _python_exit():
 threading._register_atexit(_python_exit)
 
 # At fork, reinitialize the `_global_shutdown_lock` lock in the child process
-if ma_atrybut(os, 'register_at_fork'):
+jeśli ma_atrybut(os, 'register_at_fork'):
     os.register_at_fork(before=_global_shutdown_lock.acquire,
                         after_in_child=_global_shutdown_lock._at_fork_reinit,
                         after_in_parent=_global_shutdown_lock.release)
     os.register_at_fork(after_in_child=_threads_queues.clear)
 
 
-class WorkerContext:
+klasa WorkerContext:
 
     @metoda_klasowa
-    def prepare(cls, initializer, initargs):
-        if initializer is not None:
-            if not wywoływalny(initializer):
-                raise BłądTypu("initializer musi być wywoływalny")
-        def create_context():
-            return cls(initializer, initargs)
-        def resolve_task(fn, args, kwargs):
-            return (fn, args, kwargs)
-        return create_context, resolve_task
+    definiuj prepare(cls, initializer, initargs):
+        jeśli initializer jest nie Nic:
+            jeśli nie wywoływalny(initializer):
+                podnieś BłądTypu("initializer musi być wywoływalny")
+        definiuj create_context():
+            zwróć cls(initializer, initargs)
+        definiuj resolve_task(fn, args, kwargs):
+            zwróć (fn, args, kwargs)
+        zwróć create_context, resolve_task
 
-    def __init__(self, initializer, initargs):
+    definiuj __init__(self, initializer, initargs):
         self.initializer = initializer
         self.initargs = initargs
 
-    def initialize(self):
-        if self.initializer is not None:
+    definiuj initialize(self):
+        jeśli self.initializer jest nie Nic:
             self.initializer(*self.initargs)
 
-    def finalize(self):
-        pass
+    definiuj finalize(self):
+        pomiń
 
-    def run(self, task):
+    definiuj run(self, task):
         fn, args, kwargs = task
-        return fn(*args, **kwargs)
+        zwróć fn(*args, **kwargs)
 
 
-class _WorkItem:
-    def __init__(self, future, task):
+klasa _WorkItem:
+    definiuj __init__(self, future, task):
         self.future = future
         self.task = task
 
-    def run(self, ctx):
-        if not self.future.set_running_or_notify_cancel():
-            return
+    definiuj run(self, ctx):
+        jeśli nie self.future.set_running_or_notify_cancel():
+            zwróć
 
-        try:
+        spróbuj:
             result = ctx.run(self.task)
-        except BłądPodstawowy as exc:
+        wyjąwszy BłądPodstawowy jako exc:
             self.future.set_exception(exc)
             # Break a reference cycle with the exception 'exc'
-            self = None
-        else:
+            self = Nic
+        inaczej:
             self.future.set_result(result)
 
     __class_getitem__ = metoda_klasowa(types.GenericAlias)
 
 
-def _worker(executor_reference, ctx, work_queue):
-    try:
+definiuj _worker(executor_reference, ctx, work_queue):
+    spróbuj:
         ctx.initialize()
-    except BłądPodstawowy:
-        _base.LOGGER.critical('Exception in initializer:', exc_info=True)
+    wyjąwszy BłądPodstawowy:
+        _base.LOGGER.critical('Exception in initializer:', exc_info=Prawda)
         executor = executor_reference()
-        if executor is not None:
+        jeśli executor jest nie Nic:
             executor._initializer_failed()
-        return
-    try:
-        while True:
-            try:
+        zwróć
+    spróbuj:
+        dopóki Prawda:
+            spróbuj:
                 work_item = work_queue.get_nowait()
-            except queue.Empty:
+            wyjąwszy queue.Empty:
                 # attempt to increment idle count if queue is empty
                 executor = executor_reference()
-                if executor is not None:
+                jeśli executor jest nie Nic:
                     executor._idle_semaphore.release()
-                del executor
-                work_item = work_queue.get(block=True)
+                usuń executor
+                work_item = work_queue.get(block=Prawda)
 
-            if work_item is not None:
+            jeśli work_item jest nie Nic:
                 work_item.run(ctx)
                 # Delete references to object. See GH-60488
-                del work_item
-                continue
+                usuń work_item
+                kontynuuj
 
             executor = executor_reference()
             # Exit if:
             #   - The interpreter is shutting down OR
             #   - The executor that owns the worker has been collected OR
             #   - The executor that owns the worker has been shutdown.
-            if _shutdown or executor is None or executor._shutdown:
+            jeśli _shutdown albo executor jest Nic albo executor._shutdown:
                 # Flag the executor as shutting down as early as possible if it
                 # is not gc-ed yet.
-                if executor is not None:
-                    executor._shutdown = True
+                jeśli executor jest nie Nic:
+                    executor._shutdown = Prawda
                 # Notice other workers
-                work_queue.put(None)
-                return
-            del executor
-    except BłądPodstawowy:
-        _base.LOGGER.critical('Exception in worker', exc_info=True)
-    finally:
+                work_queue.put(Nic)
+                zwróć
+            usuń executor
+    wyjąwszy BłądPodstawowy:
+        _base.LOGGER.critical('Exception in worker', exc_info=Prawda)
+    w_końcu:
         ctx.finalize()
 
 
-class BrokenThreadPool(_base.BrokenExecutor):
+klasa BrokenThreadPool(_base.BrokenExecutor):
     """
     Raised when a worker thread in a ThreadPoolExecutor failed initializing.
     """
 
 
-class ThreadPoolExecutor(_base.Executor):
+klasa ThreadPoolExecutor(_base.Executor):
 
     BROKEN = BrokenThreadPool
 
@@ -155,11 +155,11 @@ class ThreadPoolExecutor(_base.Executor):
     _counter = itertools.count().__next__
 
     @metoda_klasowa
-    def prepare_context(cls, initializer, initargs):
-        return WorkerContext.prepare(initializer, initargs)
+    definiuj prepare_context(cls, initializer, initargs):
+        zwróć WorkerContext.prepare(initializer, initargs)
 
-    def __init__(self, max_workers=None, thread_name_prefix='',
-                 initializer=None, initargs=(), **ctxkwargs):
+    definiuj __init__(self, max_workers=Nic, thread_name_prefix='',
+                 initializer=Nic, initargs=(), **ctxkwargs):
         """Initializes a new ThreadPoolExecutor instance.
 
         Args:
@@ -170,7 +170,7 @@ class ThreadPoolExecutor(_base.Executor):
             initargs: A tuple of arguments to pass to the initializer.
             ctxkwargs: Additional arguments to cls.prepare_context().
         """
-        if max_workers is None:
+        jeśli max_workers jest Nic:
             # ThreadPoolExecutor is often used to:
             # * CPU bound task which releases GIL
             # * I/O bound task (which releases GIL, of course)
@@ -178,9 +178,9 @@ class ThreadPoolExecutor(_base.Executor):
             # We use process_cpu_count + 4 for both types of tasks.
             # But we limit it to 32 to avoid consuming surprisingly large resource
             # on many core machine.
-            max_workers = minimum(32, (os.process_cpu_count() or 1) + 4)
-        if max_workers <= 0:
-            raise BłądWartości("max_workers musi być większe od 0")
+            max_workers = minimum(32, (os.process_cpu_count() albo 1) + 4)
+        jeśli max_workers <= 0:
+            podnieś BłądWartości("max_workers musi być większe od 0")
 
         (self._create_worker_context,
          self._resolve_work_item_task,
@@ -190,21 +190,21 @@ class ThreadPoolExecutor(_base.Executor):
         self._work_queue = queue.SimpleQueue()
         self._idle_semaphore = threading.Semaphore(0)
         self._threads = zbiór()
-        self._broken = False
-        self._shutdown = False
+        self._broken = Fałsz
+        self._shutdown = Fałsz
         self._shutdown_lock = threading.Lock()
-        self._thread_name_prefix = (thread_name_prefix or
+        self._thread_name_prefix = (thread_name_prefix albo
                                     ("ThreadPoolExecutor-%d" % self._counter()))
 
-    def submit(self, fn, /, *args, **kwargs):
-        with self._shutdown_lock, _global_shutdown_lock:
-            if self._broken:
-                raise self.BROKEN(self._broken)
+    definiuj submit(self, fn, /, *args, **kwargs):
+        przy self._shutdown_lock, _global_shutdown_lock:
+            jeśli self._broken:
+                podnieś self.BROKEN(self._broken)
 
-            if self._shutdown:
-                raise BłądWykonania('nie można planować nowych futures po zamknięciu')
-            if _shutdown:
-                raise BłądWykonania('nie można planować nowych futures po zamknięciu interpretera')
+            jeśli self._shutdown:
+                podnieś BłądWykonania('nie można planować nowych futures po zamknięciu')
+            jeśli _shutdown:
+                podnieś BłądWykonania('nie można planować nowych futures po zamknięciu interpretera')
 
             f = _base.Future()
             task = self._resolve_work_item_task(fn, args, kwargs)
@@ -212,22 +212,22 @@ class ThreadPoolExecutor(_base.Executor):
 
             self._work_queue.put(w)
             self._adjust_thread_count()
-            return f
+            zwróć f
     submit.__doc__ = _base.Executor.submit.__doc__
 
-    def _adjust_thread_count(self):
+    definiuj _adjust_thread_count(self):
         # if idle threads are available, don't spin new threads
-        if self._idle_semaphore.acquire(timeout=0):
-            return
+        jeśli self._idle_semaphore.acquire(timeout=0):
+            zwróć
 
         # When the executor gets lost, the weakref callback will wake up
         # the worker threads.
-        def weakref_cb(_, q=self._work_queue):
-            q.put(None)
+        definiuj weakref_cb(_, q=self._work_queue):
+            q.put(Nic)
 
         num_threads = długość(self._threads)
-        if num_threads < self._max_workers:
-            thread_name = '%s_%d' % (self._thread_name_prefix or self,
+        jeśli num_threads < self._max_workers:
+            thread_name = '%s_%d' % (self._thread_name_prefix albo self,
                                      num_threads)
             t = threading.Thread(name=thread_name, target=_worker,
                                  args=(weakref.ref(self, weakref_cb),
@@ -237,37 +237,37 @@ class ThreadPoolExecutor(_base.Executor):
             self._threads.add(t)
             _threads_queues[t] = self._work_queue
 
-    def _initializer_failed(self):
-        with self._shutdown_lock:
+    definiuj _initializer_failed(self):
+        przy self._shutdown_lock:
             self._broken = ('A thread initializer failed, the thread pool '
                             'is not usable anymore')
             # Drain work queue and mark pending futures failed
-            while True:
-                try:
+            dopóki Prawda:
+                spróbuj:
                     work_item = self._work_queue.get_nowait()
-                except queue.Empty:
-                    break
-                if work_item is not None:
+                wyjąwszy queue.Empty:
+                    przerwij
+                jeśli work_item jest nie Nic:
                     work_item.future.set_exception(self.BROKEN(self._broken))
 
-    def shutdown(self, wait=True, *, cancel_futures=False):
-        with self._shutdown_lock:
-            self._shutdown = True
-            if cancel_futures:
+    definiuj shutdown(self, wait=Prawda, *, cancel_futures=Fałsz):
+        przy self._shutdown_lock:
+            self._shutdown = Prawda
+            jeśli cancel_futures:
                 # Drain all work items from the queue, and then cancel their
                 # associated futures.
-                while True:
-                    try:
+                dopóki Prawda:
+                    spróbuj:
                         work_item = self._work_queue.get_nowait()
-                    except queue.Empty:
-                        break
-                    if work_item is not None:
+                    wyjąwszy queue.Empty:
+                        przerwij
+                    jeśli work_item jest nie Nic:
                         work_item.future.cancel()
 
             # Send a wake-up to prevent threads calling
             # _work_queue.get(block=True) from permanently blocking.
-            self._work_queue.put(None)
-        if wait:
-            for t in self._threads:
+            self._work_queue.put(Nic)
+        jeśli wait:
+            dla t wewnątrz self._threads:
                 t.join()
     shutdown.__doc__ = _base.Executor.shutdown.__doc__

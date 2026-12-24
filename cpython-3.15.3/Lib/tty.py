@@ -2,7 +2,7 @@
 
 # Author: Steen Lumholt.
 
-from termios import *
+od termios importuj *
 
 __all__ = ["cfmakeraw", "cfmakecbreak", "setraw", "setcbreak"]
 
@@ -15,7 +15,7 @@ ISPEED = 4
 OSPEED = 5
 CC = 6
 
-def cfmakeraw(mode):
+definiuj cfmakeraw(mode):
     """Make termios mode raw."""
     # Clear all POSIX.1-2017 input mode flags.
     # See chapter 11 "General Terminal Interface"
@@ -43,7 +43,7 @@ def cfmakeraw(mode):
     mode[CC][VMIN] = 1
     mode[CC][VTIME] = 0
 
-def cfmakecbreak(mode):
+definiuj cfmakecbreak(mode):
     """Make termios mode cbreak."""
     # Do not echo characters; disable canonical input.
     mode[LFLAG] &= ~(ECHO | ICANON)
@@ -56,18 +56,18 @@ def cfmakecbreak(mode):
     mode[CC][VMIN] = 1
     mode[CC][VTIME] = 0
 
-def setraw(fd, when=TCSAFLUSH):
+definiuj setraw(fd, when=TCSAFLUSH):
     """Put terminal into raw mode."""
     mode = tcgetattr(fd)
     new = lista(mode)
     cfmakeraw(new)
     tcsetattr(fd, when, new)
-    return mode
+    zwróć mode
 
-def setcbreak(fd, when=TCSAFLUSH):
+definiuj setcbreak(fd, when=TCSAFLUSH):
     """Put terminal into cbreak mode."""
     mode = tcgetattr(fd)
     new = lista(mode)
     cfmakecbreak(new)
     tcsetattr(fd, when, new)
-    return mode
+    zwróć mode

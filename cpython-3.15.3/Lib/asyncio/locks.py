@@ -3,24 +3,24 @@
 __all__ = ('Lock', 'Event', 'Condition', 'Semaphore',
            'BoundedSemaphore', 'Barrier')
 
-import collections
-import enum
+importuj collections
+importuj enum
 
-from . import exceptions
-from . import mixins
+od . importuj exceptions
+od . importuj mixins
 
-class _ContextManagerMixin:
-    async def __aenter__(self):
-        await self.acquire()
+klasa _ContextManagerMixin:
+    asynchronicznie definiuj __aenter__(self):
+        czekaj self.acquire()
         # We have no use for the "as ..."  clause in the with
         # statement for locks.
-        return None
+        zwróć Nic
 
-    async def __aexit__(self, exc_type, exc, tb):
+    asynchronicznie definiuj __aexit__(self, exc_type, exc, tb):
         self.release()
 
 
-class Lock(_ContextManagerMixin, mixins._LoopBoundMixin):
+klasa Lock(_ContextManagerMixin, mixins._LoopBoundMixin):
     """Primitive lock objects.
 
     A primitive lock is a synchronization primitive that is not owned
@@ -72,22 +72,22 @@ class Lock(_ContextManagerMixin, mixins._LoopBoundMixin):
 
     """
 
-    def __init__(self):
-        self._waiters = None
-        self._locked = False
+    definiuj __init__(self):
+        self._waiters = Nic
+        self._locked = Fałsz
 
-    def __repr__(self):
+    definiuj __repr__(self):
         res = nadklasa().__repr__()
-        extra = 'locked' if self._locked else 'unlocked'
-        if self._waiters:
+        extra = 'locked' jeśli self._locked inaczej 'unlocked'
+        jeśli self._waiters:
             extra = f'{extra}, waiters:{długość(self._waiters)}'
-        return f'<{res[1:-1]} [{extra}]>'
+        zwróć f'<{res[1:-1]} [{extra}]>'
 
-    def locked(self):
+    definiuj locked(self):
         """Return True if lock is acquired."""
-        return self._locked
+        zwróć self._locked
 
-    async def acquire(self):
+    asynchronicznie definiuj acquire(self):
         """Acquire a lock.
 
         This method blocks until the lock is unlocked, then sets it to
@@ -95,36 +95,36 @@ class Lock(_ContextManagerMixin, mixins._LoopBoundMixin):
         """
         # Implement fair scheduling, where thread always waits
         # its turn. Jumping the queue if all are cancelled is an optimization.
-        if (not self._locked and (self._waiters is None or
-                wszystkie(w.cancelled() for w in self._waiters))):
-            self._locked = True
-            return True
+        jeśli (nie self._locked oraz (self._waiters jest Nic albo
+                wszystkie(w.cancelled() dla w wewnątrz self._waiters))):
+            self._locked = Prawda
+            zwróć Prawda
 
-        if self._waiters is None:
+        jeśli self._waiters jest Nic:
             self._waiters = collections.deque()
         fut = self._get_loop().create_future()
         self._waiters.append(fut)
 
-        try:
-            try:
-                await fut
-            finally:
+        spróbuj:
+            spróbuj:
+                czekaj fut
+            w_końcu:
                 self._waiters.remove(fut)
-        except exceptions.CancelledError:
+        wyjąwszy exceptions.CancelledError:
             # Currently the only exception designed be able to occur here.
 
             # Ensure the lock invariant: If lock is not claimed (or about
             # to be claimed by us) and there is a Task in waiters,
             # ensure that the Task at the head will run.
-            if not self._locked:
+            jeśli nie self._locked:
                 self._wake_up_first()
-            raise
+            podnieś
 
         # assert self._locked is False
-        self._locked = True
-        return True
+        self._locked = Prawda
+        zwróć Prawda
 
-    def release(self):
+    definiuj release(self):
         """Release a lock.
 
         When the lock is locked, reset it to unlocked, and return.
@@ -135,27 +135,27 @@ class Lock(_ContextManagerMixin, mixins._LoopBoundMixin):
 
         There is no return value.
         """
-        if self._locked:
-            self._locked = False
+        jeśli self._locked:
+            self._locked = Fałsz
             self._wake_up_first()
-        else:
-            raise BłądWykonania('blokada nie została zdobyta.')
+        inaczej:
+            podnieś BłądWykonania('blokada nie została zdobyta.')
 
-    def _wake_up_first(self):
+    definiuj _wake_up_first(self):
         """Ensure that the first waiter will wake up."""
-        if not self._waiters:
-            return
-        try:
+        jeśli nie self._waiters:
+            zwróć
+        spróbuj:
             fut = następny(iterator(self._waiters))
-        except ZatrzymanieIteracji:
-            return
+        wyjąwszy ZatrzymanieIteracji:
+            zwróć
 
         # .done() means that the waiter is already set to wake up.
-        if not fut.done():
-            fut.set_result(True)
+        jeśli nie fut.done():
+            fut.set_result(Prawda)
 
 
-class Event(mixins._LoopBoundMixin):
+klasa Event(mixins._LoopBoundMixin):
     """Asynchronous equivalent to threading.Event.
 
     Class implementing event objects.  An event manages a flag that can be
@@ -164,59 +164,59 @@ class Event(mixins._LoopBoundMixin):
     initially false.
     """
 
-    def __init__(self):
+    definiuj __init__(self):
         self._waiters = collections.deque()
-        self._value = False
+        self._value = Fałsz
 
-    def __repr__(self):
+    definiuj __repr__(self):
         res = nadklasa().__repr__()
-        extra = 'set' if self._value else 'unset'
-        if self._waiters:
+        extra = 'set' jeśli self._value inaczej 'unset'
+        jeśli self._waiters:
             extra = f'{extra}, waiters:{długość(self._waiters)}'
-        return f'<{res[1:-1]} [{extra}]>'
+        zwróć f'<{res[1:-1]} [{extra}]>'
 
-    def is_set(self):
+    definiuj is_set(self):
         """Return True if and only if the internal flag is true."""
-        return self._value
+        zwróć self._value
 
-    def set(self):
+    definiuj set(self):
         """Set the internal flag to true. All tasks waiting for it to
         become true are awakened. Tasks that call wait() once the flag is
         true will not block at all.
         """
-        if not self._value:
-            self._value = True
+        jeśli nie self._value:
+            self._value = Prawda
 
-            for fut in self._waiters:
-                if not fut.done():
-                    fut.set_result(True)
+            dla fut wewnątrz self._waiters:
+                jeśli nie fut.done():
+                    fut.set_result(Prawda)
 
-    def clear(self):
+    definiuj clear(self):
         """Reset the internal flag to false. Subsequently, tasks calling
         wait() will block until set() is called to set the internal flag
         to true again."""
-        self._value = False
+        self._value = Fałsz
 
-    async def wait(self):
+    asynchronicznie definiuj wait(self):
         """Block until the internal flag is true.
 
         If the internal flag is true on entry, return True
         immediately.  Otherwise, block until another task calls
         set() to set the flag to true, then return True.
         """
-        if self._value:
-            return True
+        jeśli self._value:
+            zwróć Prawda
 
         fut = self._get_loop().create_future()
         self._waiters.append(fut)
-        try:
-            await fut
-            return True
-        finally:
+        spróbuj:
+            czekaj fut
+            zwróć Prawda
+        w_końcu:
             self._waiters.remove(fut)
 
 
-class Condition(_ContextManagerMixin, mixins._LoopBoundMixin):
+klasa Condition(_ContextManagerMixin, mixins._LoopBoundMixin):
     """Asynchronous equivalent to threading.Condition.
 
     This class implements condition variable objects. A condition variable
@@ -226,8 +226,8 @@ class Condition(_ContextManagerMixin, mixins._LoopBoundMixin):
     A new Lock object is created and used as the underlying lock.
     """
 
-    def __init__(self, lock=None):
-        if lock is None:
+    definiuj __init__(self, lock=Nic):
+        jeśli lock jest Nic:
             lock = Lock()
 
         self._lock = lock
@@ -238,14 +238,14 @@ class Condition(_ContextManagerMixin, mixins._LoopBoundMixin):
 
         self._waiters = collections.deque()
 
-    def __repr__(self):
+    definiuj __repr__(self):
         res = nadklasa().__repr__()
-        extra = 'locked' if self.locked() else 'unlocked'
-        if self._waiters:
+        extra = 'locked' jeśli self.locked() inaczej 'unlocked'
+        jeśli self._waiters:
             extra = f'{extra}, waiters:{długość(self._waiters)}'
-        return f'<{res[1:-1]} [{extra}]>'
+        zwróć f'<{res[1:-1]} [{extra}]>'
 
-    async def wait(self):
+    asynchronicznie definiuj wait(self):
         """Wait until notified.
 
         If the calling task has not acquired the lock when this
@@ -260,47 +260,47 @@ class Condition(_ContextManagerMixin, mixins._LoopBoundMixin):
         which is why the caller should always
         re-check the state and be prepared to wait() again.
         """
-        if not self.locked():
-            raise BłądWykonania('nie można czekać, gdy blokada nie została zdobyta')
+        jeśli nie self.locked():
+            podnieś BłądWykonania('nie można czekać, gdy blokada nie została zdobyta')
 
         fut = self._get_loop().create_future()
         self.release()
-        try:
-            try:
+        spróbuj:
+            spróbuj:
                 self._waiters.append(fut)
-                try:
-                    await fut
-                    return True
-                finally:
+                spróbuj:
+                    czekaj fut
+                    zwróć Prawda
+                w_końcu:
                     self._waiters.remove(fut)
 
-            finally:
+            w_końcu:
                 # Must re-acquire lock even if wait is cancelled.
                 # We only catch CancelledError here, since we don't want any
                 # other (fatal) errors with the future to cause us to spin.
-                err = None
-                while True:
-                    try:
-                        await self.acquire()
-                        break
-                    except exceptions.CancelledError as e:
+                err = Nic
+                dopóki Prawda:
+                    spróbuj:
+                        czekaj self.acquire()
+                        przerwij
+                    wyjąwszy exceptions.CancelledError jako e:
                         err = e
 
-                if err is not None:
-                    try:
-                        raise err  # Re-raise most recent exception instance.
-                    finally:
-                        err = None  # Break reference cycles.
-        except BłądPodstawowy:
+                jeśli err jest nie Nic:
+                    spróbuj:
+                        podnieś err  # Re-raise most recent exception instance.
+                    w_końcu:
+                        err = Nic  # Break reference cycles.
+        wyjąwszy BłądPodstawowy:
             # Any error raised out of here _may_ have occurred after this Task
             # believed to have been successfully notified.
             # Make sure to notify another Task instead.  This may result
             # in a "spurious wakeup", which is allowed as part of the
             # Condition Variable protocol.
             self._notify(1)
-            raise
+            podnieś
 
-    async def wait_for(self, predicate):
+    asynchronicznie definiuj wait_for(self, predicate):
         """Wait until a predicate becomes true.
 
         The predicate should be a callable whose result will be
@@ -309,12 +309,12 @@ class Condition(_ContextManagerMixin, mixins._LoopBoundMixin):
         the return value.
         """
         result = predicate()
-        while not result:
-            await self.wait()
+        dopóki nie result:
+            czekaj self.wait()
             result = predicate()
-        return result
+        zwróć result
 
-    def notify(self, n=1):
+    definiuj notify(self, n=1):
         """By default, wake up one task waiting on this condition, if any.
         If the calling task has not acquired the lock when this method
         is called, a RuntimeError is raised.
@@ -326,21 +326,21 @@ class Condition(_ContextManagerMixin, mixins._LoopBoundMixin):
         wait() call until it can reacquire the lock. Since notify() does
         not release the lock, its caller should.
         """
-        if not self.locked():
-            raise BłądWykonania('nie można powiadamiać, gdy blokada nie została zdobyta')
+        jeśli nie self.locked():
+            podnieś BłądWykonania('nie można powiadamiać, gdy blokada nie została zdobyta')
         self._notify(n)
 
-    def _notify(self, n):
+    definiuj _notify(self, n):
         idx = 0
-        for fut in self._waiters:
-            if idx >= n:
-                break
+        dla fut wewnątrz self._waiters:
+            jeśli idx >= n:
+                przerwij
 
-            if not fut.done():
+            jeśli nie fut.done():
                 idx += 1
-                fut.set_result(False)
+                fut.set_result(Fałsz)
 
-    def notify_all(self):
+    definiuj notify_all(self):
         """Wake up all tasks waiting on this condition. This method acts
         like notify(), but wakes up all waiting tasks instead of one. If the
         calling task has not acquired the lock when this method is called,
@@ -349,7 +349,7 @@ class Condition(_ContextManagerMixin, mixins._LoopBoundMixin):
         self.notify(długość(self._waiters))
 
 
-class Semaphore(_ContextManagerMixin, mixins._LoopBoundMixin):
+klasa Semaphore(_ContextManagerMixin, mixins._LoopBoundMixin):
     """A Semaphore implementation.
 
     A semaphore manages an internal counter which is decremented by each
@@ -364,26 +364,26 @@ class Semaphore(_ContextManagerMixin, mixins._LoopBoundMixin):
     ValueError is raised.
     """
 
-    def __init__(self, value=1):
-        if value < 0:
-            raise BłądWartości("wartość początkowa Semaphore musi wynosić >= 0")
-        self._waiters = None
+    definiuj __init__(self, value=1):
+        jeśli value < 0:
+            podnieś BłądWartości("wartość początkowa Semaphore musi wynosić >= 0")
+        self._waiters = Nic
         self._value = value
 
-    def __repr__(self):
+    definiuj __repr__(self):
         res = nadklasa().__repr__()
-        extra = 'locked' if self.locked() else f'unlocked, value:{self._value}'
-        if self._waiters:
+        extra = 'locked' jeśli self.locked() inaczej f'unlocked, value:{self._value}'
+        jeśli self._waiters:
             extra = f'{extra}, waiters:{długość(self._waiters)}'
-        return f'<{res[1:-1]} [{extra}]>'
+        zwróć f'<{res[1:-1]} [{extra}]>'
 
-    def locked(self):
+    definiuj locked(self):
         """Returns True if semaphore cannot be acquired immediately."""
         # Due to state, or FIFO rules (must allow others to run first).
-        return self._value == 0 or (
-            którakolwiek(not w.cancelled() for w in (self._waiters or ())))
+        zwróć self._value == 0 albo (
+            którakolwiek(nie w.cancelled() dla w wewnątrz (self._waiters albo ())))
 
-    async def acquire(self):
+    asynchronicznie definiuj acquire(self):
         """Acquire a semaphore.
 
         If the internal counter is larger than zero on entry,
@@ -392,40 +392,40 @@ class Semaphore(_ContextManagerMixin, mixins._LoopBoundMixin):
         called release() to make it larger than 0, and then return
         True.
         """
-        if not self.locked():
+        jeśli nie self.locked():
             # Maintain FIFO, wait for others to start even if _value > 0.
             self._value -= 1
-            return True
+            zwróć Prawda
 
-        if self._waiters is None:
+        jeśli self._waiters jest Nic:
             self._waiters = collections.deque()
         fut = self._get_loop().create_future()
         self._waiters.append(fut)
 
-        try:
-            try:
-                await fut
-            finally:
+        spróbuj:
+            spróbuj:
+                czekaj fut
+            w_końcu:
                 self._waiters.remove(fut)
-        except exceptions.CancelledError:
+        wyjąwszy exceptions.CancelledError:
             # Currently the only exception designed be able to occur here.
-            if fut.done() and not fut.cancelled():
+            jeśli fut.done() oraz nie fut.cancelled():
                 # Our Future was successfully set to True via _wake_up_next(),
                 # but we are not about to successfully acquire(). Therefore we
                 # must undo the bookkeeping already done and attempt to wake
                 # up someone else.
                 self._value += 1
-            raise
+            podnieś
 
-        finally:
+        w_końcu:
             # New waiters may have arrived but had to wait due to FIFO.
             # Wake up as many as are allowed.
-            while self._value > 0:
-                if not self._wake_up_next():
-                    break  # There was no-one to wake up.
-        return True
+            dopóki self._value > 0:
+                jeśli nie self._wake_up_next():
+                    przerwij  # There was no-one to wake up.
+        zwróć Prawda
 
-    def release(self):
+    definiuj release(self):
         """Release a semaphore, incrementing the internal counter by one.
 
         When it was zero on entry and another task is waiting for it to
@@ -434,46 +434,46 @@ class Semaphore(_ContextManagerMixin, mixins._LoopBoundMixin):
         self._value += 1
         self._wake_up_next()
 
-    def _wake_up_next(self):
+    definiuj _wake_up_next(self):
         """Wake up the first waiter that isn't done."""
-        if not self._waiters:
-            return False
+        jeśli nie self._waiters:
+            zwróć Fałsz
 
-        for fut in self._waiters:
-            if not fut.done():
+        dla fut wewnątrz self._waiters:
+            jeśli nie fut.done():
                 self._value -= 1
-                fut.set_result(True)
+                fut.set_result(Prawda)
                 # `fut` is now `done()` and not `cancelled()`.
-                return True
-        return False
+                zwróć Prawda
+        zwróć Fałsz
 
 
-class BoundedSemaphore(Semaphore):
+klasa BoundedSemaphore(Semaphore):
     """A bounded semaphore implementation.
 
     This raises ValueError in release() if it would increase the value
     above the initial value.
     """
 
-    def __init__(self, value=1):
+    definiuj __init__(self, value=1):
         self._bound_value = value
         nadklasa().__init__(value)
 
-    def release(self):
-        if self._value >= self._bound_value:
-            raise BłądWartości('BoundedSemaphore zwolniony zbyt wiele razy')
+    definiuj release(self):
+        jeśli self._value >= self._bound_value:
+            podnieś BłądWartości('BoundedSemaphore zwolniony zbyt wiele razy')
         nadklasa().release()
 
 
 
-class _BarrierState(enum.Enum):
+klasa _BarrierState(enum.Enum):
     FILLING = 'filling'
     DRAINING = 'draining'
     RESETTING = 'resetting'
     BROKEN = 'broken'
 
 
-class Barrier(mixins._LoopBoundMixin):
+klasa Barrier(mixins._LoopBoundMixin):
     """Asyncio equivalent to threading.Barrier
 
     Implements a Barrier primitive.
@@ -482,10 +482,10 @@ class Barrier(mixins._LoopBoundMixin):
     have all made their call.
     """
 
-    def __init__(self, parties):
+    definiuj __init__(self, parties):
         """Create a barrier, initialised to 'parties' tasks."""
-        if parties < 1:
-            raise BłądWartości('parties musi wynosić >= 1')
+        jeśli parties < 1:
+            podnieś BłądWartości('parties musi wynosić >= 1')
 
         self._cond = Condition() # notify all tasks when state changes
 
@@ -495,62 +495,62 @@ class Barrier(mixins._LoopBoundMixin):
         # index number returned when barrier drains
         self._index = self._parties - 1
 
-    def __repr__(self):
+    definiuj __repr__(self):
         res = nadklasa().__repr__()
         extra = f'{self._state.value}'
-        if not self.broken:
+        jeśli nie self.broken:
             extra += f', waiters:{self.n_waiting}/{self.parties}'
-        return f'<{res[1:-1]} [{extra}]>'
+        zwróć f'<{res[1:-1]} [{extra}]>'
 
-    async def __aenter__(self):
+    asynchronicznie definiuj __aenter__(self):
         # wait for the barrier reaches the parties number
         # when start draining release and return index of waited task
-        return await self.wait()
+        zwróć czekaj self.wait()
 
-    async def __aexit__(self, *args):
-        pass
+    asynchronicznie definiuj __aexit__(self, *args):
+        pomiń
 
-    async def wait(self):
+    asynchronicznie definiuj wait(self):
         """Wait for the barrier.
 
         When the specified number of tasks have started waiting, they are
         all simultaneously awoken.
         Returns an unique and individual index number from 0 to 'parties-1'.
         """
-        async with self._cond:
-            await self._block() # Block while the barrier drains or resets.
-            try:
+        asynchronicznie przy self._cond:
+            czekaj self._block() # Block while the barrier drains or resets.
+            spróbuj:
                 self._count += 1
-                if self._count == self._parties:
+                jeśli self._count == self._parties:
                     # We release the barrier
-                    await self._release()
-                else:
-                    await self._wait()
+                    czekaj self._release()
+                inaczej:
+                    czekaj self._wait()
                 index = self._index
                 self._index = (self._index + 1) % self._parties
-                return index
-            finally:
+                zwróć index
+            w_końcu:
                 self._count -= 1
                 # Wake up any tasks waiting for barrier to drain.
                 self._exit()
 
-    async def _block(self):
+    asynchronicznie definiuj _block(self):
         # Block until the barrier is ready for us,
         # or raise an exception if it is broken.
         #
         # It is draining or resetting, wait until done
         # unless a CancelledError occurs
-        await self._cond.wait_for(
-            lambda: self._state not in (
+        czekaj self._cond.wait_for(
+            lambda: self._state nie wewnątrz (
                 _BarrierState.DRAINING, _BarrierState.RESETTING
             )
         )
 
         # see if the barrier is in a broken state
-        if self._state is _BarrierState.BROKEN:
-            raise exceptions.BrokenBarrierError("bariera przerwana")
+        jeśli self._state jest _BarrierState.BROKEN:
+            podnieś exceptions.BrokenBarrierError("bariera przerwana")
 
-    async def _release(self):
+    asynchronicznie definiuj _release(self):
         # Release the tasks waiting in the barrier.
 
         # Enter draining state.
@@ -558,65 +558,65 @@ class Barrier(mixins._LoopBoundMixin):
         self._state = _BarrierState.DRAINING
         self._cond.notify_all()
 
-    async def _wait(self):
+    asynchronicznie definiuj _wait(self):
         # Wait in the barrier until we are released. Raise an exception
         # if the barrier is reset or broken.
 
         # wait for end of filling
         # unless a CancelledError occurs
-        await self._cond.wait_for(lambda: self._state is not _BarrierState.FILLING)
+        czekaj self._cond.wait_for(lambda: self._state jest nie _BarrierState.FILLING)
 
-        if self._state in (_BarrierState.BROKEN, _BarrierState.RESETTING):
-            raise exceptions.BrokenBarrierError("bariera przerwana lub zresetowana")
+        jeśli self._state wewnątrz (_BarrierState.BROKEN, _BarrierState.RESETTING):
+            podnieś exceptions.BrokenBarrierError("bariera przerwana lub zresetowana")
 
-    def _exit(self):
+    definiuj _exit(self):
         # If we are the last tasks to exit the barrier, signal any tasks
         # waiting for the barrier to drain.
-        if self._count == 0:
-            if self._state in (_BarrierState.RESETTING, _BarrierState.DRAINING):
+        jeśli self._count == 0:
+            jeśli self._state wewnątrz (_BarrierState.RESETTING, _BarrierState.DRAINING):
                 self._state = _BarrierState.FILLING
                 self._index = self._parties - 1
             self._cond.notify_all()
 
-    async def reset(self):
+    asynchronicznie definiuj reset(self):
         """Reset the barrier to the initial state.
 
         Any tasks currently waiting will get the BrokenBarrier exception
         raised.
         """
-        async with self._cond:
-            if self._count > 0:
-                if self._state is not _BarrierState.RESETTING:
+        asynchronicznie przy self._cond:
+            jeśli self._count > 0:
+                jeśli self._state jest nie _BarrierState.RESETTING:
                     #reset the barrier, waking up tasks
                     self._state = _BarrierState.RESETTING
-            else:
+            inaczej:
                 self._state = _BarrierState.FILLING
                 self._index = self._parties - 1
             self._cond.notify_all()
 
-    async def abort(self):
+    asynchronicznie definiuj abort(self):
         """Place the barrier into a 'broken' state.
 
         Useful in case of error.  Any currently waiting tasks and tasks
         attempting to 'wait()' will have BrokenBarrierError raised.
         """
-        async with self._cond:
+        asynchronicznie przy self._cond:
             self._state = _BarrierState.BROKEN
             self._cond.notify_all()
 
     @właściwość
-    def parties(self):
+    definiuj parties(self):
         """Return the number of tasks required to trip the barrier."""
-        return self._parties
+        zwróć self._parties
 
     @właściwość
-    def n_waiting(self):
+    definiuj n_waiting(self):
         """Return the number of tasks currently waiting at the barrier."""
-        if self._state is _BarrierState.FILLING:
-            return self._count
-        return 0
+        jeśli self._state jest _BarrierState.FILLING:
+            zwróć self._count
+        zwróć 0
 
     @właściwość
-    def broken(self):
+    definiuj broken(self):
         """Return True if the barrier is in a broken state."""
-        return self._state is _BarrierState.BROKEN
+        zwróć self._state jest _BarrierState.BROKEN

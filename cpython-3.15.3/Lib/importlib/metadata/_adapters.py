@@ -1,23 +1,23 @@
-import email.message
-import email.policy
-import re
-import textwrap
+importuj email.message
+importuj email.policy
+importuj re
+importuj textwrap
 
-from ._text import FoldedCase
+od ._text importuj FoldedCase
 
 
-class RawPolicy(email.policy.EmailPolicy):
-    def fold(self, name, value):
+klasa RawPolicy(email.policy.EmailPolicy):
+    definiuj fold(self, name, value):
         folded = self.linesep.join(
             textwrap
-            .indent(value, prefix=' ' * 8, predicate=lambda line: True)
+            .indent(value, prefix=' ' * 8, predicate=lambda line: Prawda)
             .lstrip()
             .splitlines()
         )
-        return f'{name}: {folded}{self.linesep}'
+        zwróć f'{name}: {folded}{self.linesep}'
 
 
-class Message(email.message.Message):
+klasa Message(email.message.Message):
     r"""
     Specialized Message subclass to handle metadata naturally.
 
@@ -75,19 +75,19 @@ class Message(email.message.Message):
     Keys that may be indicated multiple times per PEP 566.
     """
 
-    def __new__(cls, orig: email.message.Message):
+    definiuj __new__(cls, orig: email.message.Message):
         res = nadklasa().__new__(cls)
         zmienne(res).update(zmienne(orig))
-        return res
+        zwróć res
 
-    def __init__(self, *args, **kwargs):
+    definiuj __init__(self, *args, **kwargs):
         self._headers = self._repair_headers()
 
     # suppress spurious error from mypy
-    def __iter__(self):
-        return nadklasa().__iter__()
+    definiuj __iter__(self):
+        zwróć nadklasa().__iter__()
 
-    def __getitem__(self, item):
+    definiuj __getitem__(self, item):
         """
         Override parent behavior to typical dict behavior.
 
@@ -98,39 +98,39 @@ class Message(email.message.Message):
         Ref python/importlib_metadata#371.
         """
         res = nadklasa().__getitem__(item)
-        if res is None:
-            raise BłądKlucza(item)
-        return res
+        jeśli res jest Nic:
+            podnieś BłądKlucza(item)
+        zwróć res
 
-    def _repair_headers(self):
-        def redent(value):
+    definiuj _repair_headers(self):
+        definiuj redent(value):
             "Correct for RFC822 indentation"
             indent = ' ' * 8
-            if not value or '\n' + indent not in value:
-                return value
-            return textwrap.dedent(indent + value)
+            jeśli nie value albo '\n' + indent nie wewnątrz value:
+                zwróć value
+            zwróć textwrap.dedent(indent + value)
 
-        headers = [(key, redent(value)) for key, value in zmienne(self)['_headers']]
-        if self._payload:
+        headers = [(key, redent(value)) dla key, value wewnątrz zmienne(self)['_headers']]
+        jeśli self._payload:
             headers.append(('Description', self.get_payload()))
             self.set_payload('')
-        return headers
+        zwróć headers
 
-    def as_string(self):
-        return nadklasa().as_string(policy=RawPolicy())
+    definiuj as_string(self):
+        zwróć nadklasa().as_string(policy=RawPolicy())
 
     @właściwość
-    def json(self):
+    definiuj json(self):
         """
         Convert PackageMetadata to a JSON-compatible format
         per PEP 0566.
         """
 
-        def transform(key):
-            value = self.get_all(key) if key in self.multiple_use_keys else self[key]
-            if key == 'Keywords':
+        definiuj transform(key):
+            value = self.get_all(key) jeśli key wewnątrz self.multiple_use_keys inaczej self[key]
+            jeśli key == 'Keywords':
                 value = re.split(r'\s+', value)
             tk = key.lower().replace('-', '_')
-            return tk, value
+            zwróć tk, value
 
-        return słownik(przekształć(transform, przekształć(FoldedCase, self)))
+        zwróć słownik(przekształć(transform, przekształć(FoldedCase, self)))

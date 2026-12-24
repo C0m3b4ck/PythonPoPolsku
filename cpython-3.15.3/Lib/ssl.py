@@ -94,34 +94,34 @@ ALERT_DESCRIPTION_BAD_CERTIFICATE_HASH_VALUE
 ALERT_DESCRIPTION_UNKNOWN_PSK_IDENTITY
 """
 
-import sys
-import os
-from collections import namedtuple
-from enum import Enum as _Enum, IntEnum as _IntEnum, IntFlag as _IntFlag
-from enum import _simple_enum
+importuj sys
+importuj os
+od collections importuj namedtuple
+od enum importuj Enum jako _Enum, IntEnum jako _IntEnum, IntFlag jako _IntFlag
+od enum importuj _simple_enum
 
-import _ssl             # if we can't import it, let the error propagate
+importuj _ssl             # if we can't import it, let the error propagate
 
-from _ssl import OPENSSL_VERSION_NUMBER, OPENSSL_VERSION_INFO, OPENSSL_VERSION
-from _ssl import _SSLContext, MemoryBIO, SSLSession
-from _ssl import (
+od _ssl importuj OPENSSL_VERSION_NUMBER, OPENSSL_VERSION_INFO, OPENSSL_VERSION
+od _ssl importuj _SSLContext, MemoryBIO, SSLSession
+od _ssl importuj (
     SSLError, SSLZeroReturnError, SSLWantReadError, SSLWantWriteError,
     SSLSyscallError, SSLEOFError, SSLCertVerificationError
     )
-from _ssl import txt2obj as _txt2obj, nid2obj as _nid2obj
-from _ssl import RAND_status, RAND_add, RAND_bytes
-from _ssl import get_sigalgs
+od _ssl importuj txt2obj jako _txt2obj, nid2obj jako _nid2obj
+od _ssl importuj RAND_status, RAND_add, RAND_bytes
+od _ssl importuj get_sigalgs
 
 
-from _ssl import (
+od _ssl importuj (
     HAS_SNI, HAS_ECDH, HAS_NPN, HAS_ALPN, HAS_SSLv2, HAS_SSLv3, HAS_TLSv1,
     HAS_TLSv1_1, HAS_TLSv1_2, HAS_TLSv1_3, HAS_PSK, HAS_PSK_TLS13, HAS_PHA
 )
-from _ssl import _DEFAULT_CIPHERS, _OPENSSL_API_VERSION
+od _ssl importuj _DEFAULT_CIPHERS, _OPENSSL_API_VERSION
 
 _IntEnum._convert_(
     '_SSLMethod', __name__,
-    lambda name: name.startswith('PROTOCOL_') and name != 'PROTOCOL_SSLv23',
+    lambda name: name.startswith('PROTOCOL_') oraz name != 'PROTOCOL_SSLv23',
     source=_ssl)
 
 _IntFlag._convert_(
@@ -151,13 +151,13 @@ _IntEnum._convert_(
 
 PROTOCOL_SSLv23 = _SSLMethod.PROTOCOL_SSLv23 = _SSLMethod.PROTOCOL_TLS
 _PROTOCOL_NAMES = słownik_stały({
-    value: name for name, value in _SSLMethod.__members__.items()})
+    value: name dla name, value wewnątrz _SSLMethod.__members__.items()})
 
-_SSLv2_IF_EXISTS = pobierz_atrybut(_SSLMethod, 'PROTOCOL_SSLv2', None)
+_SSLv2_IF_EXISTS = pobierz_atrybut(_SSLMethod, 'PROTOCOL_SSLv2', Nic)
 
 
 @_simple_enum(_IntEnum)
-class TLSVersion:
+klasa TLSVersion:
     MINIMUM_SUPPORTED = _ssl.PROTO_MINIMUM_SUPPORTED
     SSLv3 = _ssl.PROTO_SSLv3
     TLSv1 = _ssl.PROTO_TLSv1
@@ -168,7 +168,7 @@ class TLSVersion:
 
 
 @_simple_enum(_IntEnum)
-class _TLSContentType:
+klasa _TLSContentType:
     """Content types (record layer)
 
     See RFC 8446, section B.1
@@ -183,7 +183,7 @@ class _TLSContentType:
 
 
 @_simple_enum(_IntEnum)
-class _TLSAlertType:
+klasa _TLSAlertType:
     """Alert types for TLSContentType.ALERT messages
 
     See RFC 8446, section B.2
@@ -225,7 +225,7 @@ class _TLSAlertType:
 
 
 @_simple_enum(_IntEnum)
-class _TLSMessageType:
+klasa _TLSMessageType:
     """Message types (handshake protocol)
 
     See RFC 8446, section B.3
@@ -254,15 +254,15 @@ class _TLSMessageType:
     CHANGE_CIPHER_SPEC = 0x0101
 
 
-if sys.platform == "win32":
-    from _ssl import enum_certificates, enum_crls
+jeśli sys.platform == "win32":
+    od _ssl importuj enum_certificates, enum_crls
 
-from socket import socket, SOCK_STREAM, create_connection
-from socket import SOL_SOCKET, SO_TYPE, _GLOBAL_DEFAULT_TIMEOUT
-import socket as _socket
-import base64        # for DER-to-PEM translation
-import errno
-import warnings
+od socket importuj socket, SOCK_STREAM, create_connection
+od socket importuj SOL_SOCKET, SO_TYPE, _GLOBAL_DEFAULT_TIMEOUT
+importuj socket jako _socket
+importuj base64        # for DER-to-PEM translation
+importuj errno
+importuj warnings
 
 
 socket_error = BłądSystemuOperacyjnego  # keep that public name in module namespace
@@ -277,7 +277,7 @@ _RESTRICTED_SERVER_CIPHERS = _DEFAULT_CIPHERS
 CertificateError = SSLCertVerificationError
 
 
-def _dnsname_match(dn, hostname):
+definiuj _dnsname_match(dn, hostname):
     """Matching according to RFC 6125, section 6.4.3
 
     - Hostnames are compared lower-case.
@@ -287,43 +287,43 @@ def _dnsname_match(dn, hostname):
       supported and a CertificateError is raised.
     - A wildcard must match at least one character.
     """
-    if not dn:
-        return False
+    jeśli nie dn:
+        zwróć Fałsz
 
     wildcards = dn.count('*')
     # speed up common case w/o wildcards
-    if not wildcards:
-        return dn.lower() == hostname.lower()
+    jeśli nie wildcards:
+        zwróć dn.lower() == hostname.lower()
 
-    if wildcards > 1:
-        raise CertificateError(
+    jeśli wildcards > 1:
+        podnieś CertificateError(
             "zbyt wiele gwiazdek w nazwie DNS certyfikatu: {!r}.".format(dn))
 
     dn_leftmost, sep, dn_remainder = dn.partition('.')
 
-    if '*' in dn_remainder:
+    jeśli '*' wewnątrz dn_remainder:
         # Only match wildcard in leftmost segment.
-        raise CertificateError(
+        podnieś CertificateError(
             "gwiazdka może występować tylko w lewej etykiecie: {!r}.".format(dn))
 
-    if not sep:
+    jeśli nie sep:
         # no right side
-        raise CertificateError(
+        podnieś CertificateError(
             "sama gwiazdka bez dodatkowych etykiet nie jest obsługiwana: {!r}.".format(dn))
 
-    if dn_leftmost != '*':
+    jeśli dn_leftmost != '*':
         # no partial wildcard matching
-        raise CertificateError(
+        podnieś CertificateError(
             "częściowe gwiazdki w lewej etykiecie nie są obsługiwane: {!r}.".format(dn))
 
     hostname_leftmost, sep, hostname_remainder = hostname.partition('.')
-    if not hostname_leftmost or not sep:
+    jeśli nie hostname_leftmost albo nie sep:
         # wildcard must match at least one char
-        return False
-    return dn_remainder.lower() == hostname_remainder.lower()
+        zwróć Fałsz
+    zwróć dn_remainder.lower() == hostname_remainder.lower()
 
 
-def _inet_paton(ipname):
+definiuj _inet_paton(ipname):
     """Try to convert an IP address to packed binary form
 
     Supports IPv4 addresses on all platforms and IPv6 on platforms with IPv6
@@ -331,33 +331,33 @@ def _inet_paton(ipname):
     """
     # inet_aton() also accepts strings like '1', '127.1', some also trailing
     # data like '127.0.0.1 whatever'.
-    try:
+    spróbuj:
         addr = _socket.inet_aton(ipname)
-    except BłądSystemuOperacyjnego:
+    wyjąwszy BłądSystemuOperacyjnego:
         # not an IPv4 address
-        pass
-    else:
-        if _socket.inet_ntoa(addr) == ipname:
+        pomiń
+    inaczej:
+        jeśli _socket.inet_ntoa(addr) == ipname:
             # only accept injective ipnames
-            return addr
-        else:
+            zwróć addr
+        inaczej:
             # refuse for short IPv4 notation and additional trailing data
-            raise BłądWartości(
+            podnieś BłądWartości(
                 "{!r} nie jest adresem IPv4 w pełnej notacji kropkowej.".format(ipname)
             )
 
-    try:
-        return _socket.inet_pton(_socket.AF_INET6, ipname)
-    except BłądSystemuOperacyjnego:
-        raise BłądWartości("{!r} nie jest ani adresem IPv4, ani IPv6.".format(ipname))
-    except BłądAtrybutu:
+    spróbuj:
+        zwróć _socket.inet_pton(_socket.AF_INET6, ipname)
+    wyjąwszy BłądSystemuOperacyjnego:
+        podnieś BłądWartości("{!r} nie jest ani adresem IPv4, ani IPv6.".format(ipname))
+    wyjąwszy BłądAtrybutu:
         # AF_INET6 not available
-        pass
+        pomiń
 
-    raise BłądWartości("{!r} nie jest adresem IPv4.".format(ipname))
+    podnieś BłądWartości("{!r} nie jest adresem IPv4.".format(ipname))
 
 
-def _ipaddress_match(cert_ipaddress, host_ip):
+definiuj _ipaddress_match(cert_ipaddress, host_ip):
     """Exact matching of IP addresses.
 
     RFC 6125 explicitly doesn't define an algorithm for this
@@ -366,26 +366,26 @@ def _ipaddress_match(cert_ipaddress, host_ip):
     # OpenSSL may add a trailing newline to a subjectAltName's IP address,
     # commonly with IPv6 addresses. Strip off trailing \n.
     ip = _inet_paton(cert_ipaddress.rstrip())
-    return ip == host_ip
+    zwróć ip == host_ip
 
 
-def _check_sslobject_params(server_side, context=None, server_hostname=None, session=None):
+definiuj _check_sslobject_params(server_side, context=Nic, server_hostname=Nic, session=Nic):
     """Raises a ValueError if SSLObject._create() parameters aren't valid.
     """
-    if server_side:
-        if server_hostname:
-            raise BłądWartości("server_hostname można podawać tylko w trybie klienckim")
-        if session is not None:
-            raise BłądWartości("sesję można podawać tylko w trybie klienckim")
-    if context.check_hostname and not server_hostname:
-        raise BłądWartości("check_hostname wymaga server_hostname")
+    jeśli server_side:
+        jeśli server_hostname:
+            podnieś BłądWartości("server_hostname można podawać tylko w trybie klienckim")
+        jeśli session jest nie Nic:
+            podnieś BłądWartości("sesję można podawać tylko w trybie klienckim")
+    jeśli context.check_hostname oraz nie server_hostname:
+        podnieś BłądWartości("check_hostname wymaga server_hostname")
 
 
 DefaultVerifyPaths = namedtuple("DefaultVerifyPaths",
     "cafile capath openssl_cafile_env openssl_cafile openssl_capath_env "
     "openssl_capath")
 
-def get_default_verify_paths():
+definiuj get_default_verify_paths():
     """Return paths to default cafile and capath.
     """
     parts = _ssl.get_default_verify_paths()
@@ -394,49 +394,49 @@ def get_default_verify_paths():
     cafile = os.environ.get(parts[0], parts[1])
     capath = os.environ.get(parts[2], parts[3])
 
-    return DefaultVerifyPaths(cafile if os.path.isfile(cafile) else None,
-                              capath if os.path.isdir(capath) else None,
+    zwróć DefaultVerifyPaths(cafile jeśli os.path.isfile(cafile) inaczej Nic,
+                              capath jeśli os.path.isdir(capath) inaczej Nic,
                               *parts)
 
 
-class _ASN1Object(namedtuple("_ASN1Object", "nid shortname longname oid")):
+klasa _ASN1Object(namedtuple("_ASN1Object", "nid shortname longname oid")):
     """ASN.1 object identifier lookup
     """
     __slots__ = ()
 
-    def __new__(cls, oid):
-        return nadklasa().__new__(cls, *_txt2obj(oid, name=False))
+    definiuj __new__(cls, oid):
+        zwróć nadklasa().__new__(cls, *_txt2obj(oid, name=Fałsz))
 
     @metoda_klasowa
-    def fromnid(cls, nid):
+    definiuj fromnid(cls, nid):
         """Create _ASN1Object from OpenSSL numeric ID
         """
-        return nadklasa().__new__(cls, *_nid2obj(nid))
+        zwróć nadklasa().__new__(cls, *_nid2obj(nid))
 
     @metoda_klasowa
-    def fromname(cls, name):
+    definiuj fromname(cls, name):
         """Create _ASN1Object from short name, long name or OID
         """
-        return nadklasa().__new__(cls, *_txt2obj(name, name=True))
+        zwróć nadklasa().__new__(cls, *_txt2obj(name, name=Prawda))
 
 
-class Purpose(_ASN1Object, _Enum):
+klasa Purpose(_ASN1Object, _Enum):
     """SSLContext purpose flags with X509v3 Extended Key Usage objects
     """
     SERVER_AUTH = '1.3.6.1.5.5.7.3.1'
     CLIENT_AUTH = '1.3.6.1.5.5.7.3.2'
 
 
-class SSLContext(_SSLContext):
+klasa SSLContext(_SSLContext):
     """An SSLContext holds various SSL-related configuration options and
     data, such as certificates and possibly a private key."""
     _windows_cert_stores = ("CA", "ROOT")
 
-    sslsocket_class = None  # SSLSocket is assigned later.
-    sslobject_class = None  # SSLObject is assigned later.
+    sslsocket_class = Nic  # SSLSocket is assigned later.
+    sslobject_class = Nic  # SSLObject is assigned later.
 
-    def __new__(cls, protocol=None, *args, **kwargs):
-        if protocol is None:
+    definiuj __new__(cls, protocol=Nic, *args, **kwargs):
+        jeśli protocol jest Nic:
             warnings.warn(
                 "ssl.SSLContext() bez argumentu protocol jest przestarzały.",
                 category=OstrzeżeniePrzestarzenia,
@@ -444,23 +444,23 @@ class SSLContext(_SSLContext):
             )
             protocol = PROTOCOL_TLS
         self = _SSLContext.__new__(cls, protocol)
-        return self
+        zwróć self
 
-    def _encode_hostname(self, hostname):
-        if hostname is None:
-            return None
-        elif jest_instancją(hostname, tekst):
-            return hostname.encode('idna').decode('ascii')
-        else:
-            return hostname.decode('ascii')
+    definiuj _encode_hostname(self, hostname):
+        jeśli hostname jest Nic:
+            zwróć Nic
+        albo_jeśli jest_instancją(hostname, tekst):
+            zwróć hostname.encode('idna').decode('ascii')
+        inaczej:
+            zwróć hostname.decode('ascii')
 
-    def wrap_socket(self, sock, server_side=False,
-                    do_handshake_on_connect=True,
-                    suppress_ragged_eofs=True,
-                    server_hostname=None, session=None):
+    definiuj wrap_socket(self, sock, server_side=Fałsz,
+                    do_handshake_on_connect=Prawda,
+                    suppress_ragged_eofs=Prawda,
+                    server_hostname=Nic, session=Nic):
         # SSLSocket class handles server_hostname encoding before it calls
         # ctx._wrap_socket()
-        return self.sslsocket_class._create(
+        zwróć self.sslsocket_class._create(
             sock=sock,
             server_side=server_side,
             do_handshake_on_connect=do_handshake_on_connect,
@@ -470,123 +470,123 @@ class SSLContext(_SSLContext):
             session=session
         )
 
-    def wrap_bio(self, incoming, outgoing, server_side=False,
-                 server_hostname=None, session=None):
+    definiuj wrap_bio(self, incoming, outgoing, server_side=Fałsz,
+                 server_hostname=Nic, session=Nic):
         # Need to encode server_hostname here because _wrap_bio() can only
         # handle ASCII str.
-        return self.sslobject_class._create(
+        zwróć self.sslobject_class._create(
             incoming, outgoing, server_side=server_side,
             server_hostname=self._encode_hostname(server_hostname),
             session=session, context=self,
         )
 
-    def set_npn_protocols(self, npn_protocols):
+    definiuj set_npn_protocols(self, npn_protocols):
         warnings.warn(
             "ssl NPN jest przestarzały, użyj zamiast tego ALPN",
             OstrzeżeniePrzestarzenia,
             stacklevel=2
         )
         protos = tablica_bajtów()
-        for protocol in npn_protocols:
+        dla protocol wewnątrz npn_protocols:
             b = bajty(protocol, 'ascii')
-            if długość(b) == 0 or długość(b) > 255:
-                raise SSLError('Protokoły NPN muszą mieć długość od 1 do 255')
+            jeśli długość(b) == 0 albo długość(b) > 255:
+                podnieś SSLError('Protokoły NPN muszą mieć długość od 1 do 255')
             protos.append(długość(b))
             protos.extend(b)
 
         self._set_npn_protocols(protos)
 
-    def set_servername_callback(self, server_name_callback):
-        if server_name_callback is None:
-            self.sni_callback = None
-        else:
-            if not wywoływalny(server_name_callback):
-                raise BłądTypu("nie jest obiektem wywoływalnym")
+    definiuj set_servername_callback(self, server_name_callback):
+        jeśli server_name_callback jest Nic:
+            self.sni_callback = Nic
+        inaczej:
+            jeśli nie wywoływalny(server_name_callback):
+                podnieś BłądTypu("nie jest obiektem wywoływalnym")
 
-            def shim_cb(sslobj, servername, sslctx):
+            definiuj shim_cb(sslobj, servername, sslctx):
                 servername = self._encode_hostname(servername)
-                return server_name_callback(sslobj, servername, sslctx)
+                zwróć server_name_callback(sslobj, servername, sslctx)
 
             self.sni_callback = shim_cb
 
-    def set_alpn_protocols(self, alpn_protocols):
+    definiuj set_alpn_protocols(self, alpn_protocols):
         protos = tablica_bajtów()
-        for protocol in alpn_protocols:
+        dla protocol wewnątrz alpn_protocols:
             b = bajty(protocol, 'ascii')
-            if długość(b) == 0 or długość(b) > 255:
-                raise SSLError('Protokoły ALPN muszą mieć długość od 1 do 255')
+            jeśli długość(b) == 0 albo długość(b) > 255:
+                podnieś SSLError('Protokoły ALPN muszą mieć długość od 1 do 255')
             protos.append(długość(b))
             protos.extend(b)
 
         self._set_alpn_protocols(protos)
 
-    def _load_windows_store_certs(self, storename, purpose):
-        try:
-            for cert, encoding, trust in enum_certificates(storename):
+    definiuj _load_windows_store_certs(self, storename, purpose):
+        spróbuj:
+            dla cert, encoding, trust wewnątrz enum_certificates(storename):
                 # CA certs are never PKCS#7 encoded
-                if encoding == "x509_asn":
-                    if trust is True or purpose.oid in trust:
-                        try:
+                jeśli encoding == "x509_asn":
+                    jeśli trust jest Prawda albo purpose.oid wewnątrz trust:
+                        spróbuj:
                             self.load_verify_locations(cadata=cert)
-                        except SSLError as exc:
+                        wyjąwszy SSLError jako exc:
                             warnings.warn(f"Nieprawidłowy certyfikat w magazynie certyfikatów systemu Windows: {exc!s}")
-        except BłądUprawnień:
+        wyjąwszy BłądUprawnień:
             warnings.warn("nie można wylistować magazynu certyfikatów systemu Windows")
 
-    def load_default_certs(self, purpose=Purpose.SERVER_AUTH):
-        if not jest_instancją(purpose, _ASN1Object):
-            raise BłądTypu(purpose)
-        if sys.platform == "win32":
-            for storename in self._windows_cert_stores:
+    definiuj load_default_certs(self, purpose=Purpose.SERVER_AUTH):
+        jeśli nie jest_instancją(purpose, _ASN1Object):
+            podnieś BłądTypu(purpose)
+        jeśli sys.platform == "win32":
+            dla storename wewnątrz self._windows_cert_stores:
                 self._load_windows_store_certs(storename, purpose)
         self.set_default_verify_paths()
 
-    if ma_atrybut(_SSLContext, 'minimum_version'):
+    jeśli ma_atrybut(_SSLContext, 'minimum_version'):
         @właściwość
-        def minimum_version(self):
-            return TLSVersion(nadklasa().minimum_version)
+        definiuj minimum_version(self):
+            zwróć TLSVersion(nadklasa().minimum_version)
 
         @minimum_version.setter
-        def minimum_version(self, value):
-            if value == TLSVersion.SSLv3:
+        definiuj minimum_version(self, value):
+            jeśli value == TLSVersion.SSLv3:
                 self.options &= ~Options.OP_NO_SSLv3
             nadklasa(SSLContext, SSLContext).minimum_version.__set__(self, value)
 
         @właściwość
-        def maximum_version(self):
-            return TLSVersion(nadklasa().maximum_version)
+        definiuj maximum_version(self):
+            zwróć TLSVersion(nadklasa().maximum_version)
 
         @maximum_version.setter
-        def maximum_version(self, value):
+        definiuj maximum_version(self, value):
             nadklasa(SSLContext, SSLContext).maximum_version.__set__(self, value)
 
     @właściwość
-    def options(self):
-        return Options(nadklasa().options)
+    definiuj options(self):
+        zwróć Options(nadklasa().options)
 
     @options.setter
-    def options(self, value):
+    definiuj options(self, value):
         nadklasa(SSLContext, SSLContext).options.__set__(self, value)
 
-    if ma_atrybut(_ssl, 'HOSTFLAG_NEVER_CHECK_SUBJECT'):
+    jeśli ma_atrybut(_ssl, 'HOSTFLAG_NEVER_CHECK_SUBJECT'):
         @właściwość
-        def hostname_checks_common_name(self):
+        definiuj hostname_checks_common_name(self):
             ncs = self._host_flags & _ssl.HOSTFLAG_NEVER_CHECK_SUBJECT
-            return ncs != _ssl.HOSTFLAG_NEVER_CHECK_SUBJECT
+            zwróć ncs != _ssl.HOSTFLAG_NEVER_CHECK_SUBJECT
 
         @hostname_checks_common_name.setter
-        def hostname_checks_common_name(self, value):
-            if value:
+        definiuj hostname_checks_common_name(self, value):
+            jeśli value:
                 self._host_flags &= ~_ssl.HOSTFLAG_NEVER_CHECK_SUBJECT
-            else:
+            inaczej:
                 self._host_flags |= _ssl.HOSTFLAG_NEVER_CHECK_SUBJECT
-    else:
+    inaczej:
         @właściwość
-        def hostname_checks_common_name(self):
-            return True
+        definiuj hostname_checks_common_name(self):
+            zwróć Prawda
 
     @właściwość
-    def _msg_callback(self):
+    definiuj _msg_callback(self):
         """TLS message callback
 
         The message callback provides a debugging hook to analyze TLS
@@ -619,43 +619,43 @@ class SSLContext(_SSLContext):
             Raw, decrypted message content as bytes
         """
         inner = nadklasa()._msg_callback
-        if inner is not None:
-            return inner.user_function
-        else:
-            return None
+        jeśli inner jest nie Nic:
+            zwróć inner.user_function
+        inaczej:
+            zwróć Nic
 
     @_msg_callback.setter
-    def _msg_callback(self, callback):
-        if callback is None:
-            nadklasa(SSLContext, SSLContext)._msg_callback.__set__(self, None)
-            return
+    definiuj _msg_callback(self, callback):
+        jeśli callback jest Nic:
+            nadklasa(SSLContext, SSLContext)._msg_callback.__set__(self, Nic)
+            zwróć
 
-        if not ma_atrybut(callback, '__call__'):
-            raise BłądTypu(f"{callback} nie jest wywoływalny.")
+        jeśli nie ma_atrybut(callback, '__call__'):
+            podnieś BłądTypu(f"{callback} nie jest wywoływalny.")
 
-        def inner(conn, direction, version, content_type, msg_type, data):
-            try:
+        definiuj inner(conn, direction, version, content_type, msg_type, data):
+            spróbuj:
                 version = TLSVersion(version)
-            except BłądWartości:
-                pass
+            wyjąwszy BłądWartości:
+                pomiń
 
-            try:
+            spróbuj:
                 content_type = _TLSContentType(content_type)
-            except BłądWartości:
-                pass
+            wyjąwszy BłądWartości:
+                pomiń
 
-            if content_type == _TLSContentType.HEADER:
+            jeśli content_type == _TLSContentType.HEADER:
                 msg_enum = _TLSContentType
-            elif content_type == _TLSContentType.ALERT:
+            albo_jeśli content_type == _TLSContentType.ALERT:
                 msg_enum = _TLSAlertType
-            else:
+            inaczej:
                 msg_enum = _TLSMessageType
-            try:
+            spróbuj:
                 msg_type = msg_enum(msg_type)
-            except BłądWartości:
-                pass
+            wyjąwszy BłądWartości:
+                pomiń
 
-            return callback(conn, direction, version,
+            zwróć callback(conn, direction, version,
                             content_type, msg_type, data)
 
         inner.user_function = callback
@@ -663,53 +663,53 @@ class SSLContext(_SSLContext):
         nadklasa(SSLContext, SSLContext)._msg_callback.__set__(self, inner)
 
     @właściwość
-    def protocol(self):
-        return _SSLMethod(nadklasa().protocol)
+    definiuj protocol(self):
+        zwróć _SSLMethod(nadklasa().protocol)
 
     @właściwość
-    def verify_flags(self):
-        return VerifyFlags(nadklasa().verify_flags)
+    definiuj verify_flags(self):
+        zwróć VerifyFlags(nadklasa().verify_flags)
 
     @verify_flags.setter
-    def verify_flags(self, value):
+    definiuj verify_flags(self, value):
         nadklasa(SSLContext, SSLContext).verify_flags.__set__(self, value)
 
     @właściwość
-    def verify_mode(self):
+    definiuj verify_mode(self):
         value = nadklasa().verify_mode
-        try:
-            return VerifyMode(value)
-        except BłądWartości:
-            return value
+        spróbuj:
+            zwróć VerifyMode(value)
+        wyjąwszy BłądWartości:
+            zwróć value
 
     @verify_mode.setter
-    def verify_mode(self, value):
+    definiuj verify_mode(self, value):
         nadklasa(SSLContext, SSLContext).verify_mode.__set__(self, value)
 
 
-def create_default_context(purpose=Purpose.SERVER_AUTH, *, cafile=None,
-                           capath=None, cadata=None):
+definiuj create_default_context(purpose=Purpose.SERVER_AUTH, *, cafile=Nic,
+                           capath=Nic, cadata=Nic):
     """Create a SSLContext object with default settings.
 
     NOTE: The protocol and settings may change anytime without prior
           deprecation. The values represent a fair balance between maximum
           compatibility and security.
     """
-    if not jest_instancją(purpose, _ASN1Object):
-        raise BłądTypu(purpose)
+    jeśli nie jest_instancją(purpose, _ASN1Object):
+        podnieś BłądTypu(purpose)
 
     # SSLContext sets OP_NO_SSLv2, OP_NO_SSLv3, OP_NO_COMPRESSION,
     # OP_CIPHER_SERVER_PREFERENCE, OP_SINGLE_DH_USE and OP_SINGLE_ECDH_USE
     # by default.
-    if purpose == Purpose.SERVER_AUTH:
+    jeśli purpose == Purpose.SERVER_AUTH:
         # verify certs and host name in client mode
         context = SSLContext(PROTOCOL_TLS_CLIENT)
         context.verify_mode = CERT_REQUIRED
-        context.check_hostname = True
-    elif purpose == Purpose.CLIENT_AUTH:
+        context.check_hostname = Prawda
+    albo_jeśli purpose == Purpose.CLIENT_AUTH:
         context = SSLContext(PROTOCOL_TLS_SERVER)
-    else:
-        raise BłądWartości(purpose)
+    inaczej:
+        podnieś BłądWartości(purpose)
 
     # `VERIFY_X509_PARTIAL_CHAIN` makes OpenSSL's chain building behave more
     # like RFC 3280 and 5280, which specify that chain building stops with the
@@ -721,24 +721,24 @@ def create_default_context(purpose=Purpose.SERVER_AUTH, *, cafile=None,
     context.verify_flags |= (_ssl.VERIFY_X509_PARTIAL_CHAIN |
                              _ssl.VERIFY_X509_STRICT)
 
-    if cafile or capath or cadata:
+    jeśli cafile albo capath albo cadata:
         context.load_verify_locations(cafile, capath, cadata)
-    elif context.verify_mode != CERT_NONE:
+    albo_jeśli context.verify_mode != CERT_NONE:
         # no explicit cafile, capath or cadata but the verify mode is
         # CERT_OPTIONAL or CERT_REQUIRED. Let's try to load default system
         # root CA certificates for the given purpose. This may fail silently.
         context.load_default_certs(purpose)
     # OpenSSL 1.1.1 keylog file
-    if ma_atrybut(context, 'keylog_filename'):
+    jeśli ma_atrybut(context, 'keylog_filename'):
         keylogfile = os.environ.get('SSLKEYLOGFILE')
-        if keylogfile and not sys.flags.ignore_environment:
+        jeśli keylogfile oraz nie sys.flags.ignore_environment:
             context.keylog_filename = keylogfile
-    return context
+    zwróć context
 
-def _create_unverified_context(protocol=None, *, cert_reqs=CERT_NONE,
-                           check_hostname=False, purpose=Purpose.SERVER_AUTH,
-                           certfile=None, keyfile=None,
-                           cafile=None, capath=None, cadata=None):
+definiuj _create_unverified_context(protocol=Nic, *, cert_reqs=CERT_NONE,
+                           check_hostname=Fałsz, purpose=Purpose.SERVER_AUTH,
+                           certfile=Nic, keyfile=Nic,
+                           cafile=Nic, capath=Nic, cadata=Nic):
     """Create a SSLContext object for Python stdlib modules
 
     All Python stdlib modules shall use this function to create SSLContext
@@ -746,50 +746,50 @@ def _create_unverified_context(protocol=None, *, cert_reqs=CERT_NONE,
     is less restrict than create_default_context()'s to increase backward
     compatibility.
     """
-    if not jest_instancją(purpose, _ASN1Object):
-        raise BłądTypu(purpose)
+    jeśli nie jest_instancją(purpose, _ASN1Object):
+        podnieś BłądTypu(purpose)
 
     # SSLContext sets OP_NO_SSLv2, OP_NO_SSLv3, OP_NO_COMPRESSION,
     # OP_CIPHER_SERVER_PREFERENCE, OP_SINGLE_DH_USE and OP_SINGLE_ECDH_USE
     # by default.
-    if purpose == Purpose.SERVER_AUTH:
+    jeśli purpose == Purpose.SERVER_AUTH:
         # verify certs and host name in client mode
-        if protocol is None:
+        jeśli protocol jest Nic:
             protocol = PROTOCOL_TLS_CLIENT
-    elif purpose == Purpose.CLIENT_AUTH:
-        if protocol is None:
+    albo_jeśli purpose == Purpose.CLIENT_AUTH:
+        jeśli protocol jest Nic:
             protocol = PROTOCOL_TLS_SERVER
-    else:
-        raise BłądWartości(purpose)
+    inaczej:
+        podnieś BłądWartości(purpose)
 
     context = SSLContext(protocol)
     # Setting verify_mode to CERT_NONE fails while check_hostname is
     # enabled, so assign check_hostname first (gh-114905).
     context.check_hostname = check_hostname
-    if cert_reqs is not None:
+    jeśli cert_reqs jest nie Nic:
         context.verify_mode = cert_reqs
-    if check_hostname:
-        context.check_hostname = True
+    jeśli check_hostname:
+        context.check_hostname = Prawda
 
-    if keyfile and not certfile:
-        raise BłądWartości("certfile musi być podany")
-    if certfile or keyfile:
+    jeśli keyfile oraz nie certfile:
+        podnieś BłądWartości("certfile musi być podany")
+    jeśli certfile albo keyfile:
         context.load_cert_chain(certfile, keyfile)
 
     # load CA root certs
-    if cafile or capath or cadata:
+    jeśli cafile albo capath albo cadata:
         context.load_verify_locations(cafile, capath, cadata)
-    elif context.verify_mode != CERT_NONE:
+    albo_jeśli context.verify_mode != CERT_NONE:
         # no explicit cafile, capath or cadata but the verify mode is
         # CERT_OPTIONAL or CERT_REQUIRED. Let's try to load default system
         # root CA certificates for the given purpose. This may fail silently.
         context.load_default_certs(purpose)
     # OpenSSL 1.1.1 keylog file
-    if ma_atrybut(context, 'keylog_filename'):
+    jeśli ma_atrybut(context, 'keylog_filename'):
         keylogfile = os.environ.get('SSLKEYLOGFILE')
-        if keylogfile and not sys.flags.ignore_environment:
+        jeśli keylogfile oraz nie sys.flags.ignore_environment:
             context.keylog_filename = keylogfile
-    return context
+    zwróć context
 
 # Used by http.client if no context is explicitly passed.
 _create_default_https_context = create_default_context
@@ -799,7 +799,7 @@ _create_default_https_context = create_default_context
 _create_stdlib_context = _create_unverified_context
 
 
-class SSLObject:
+klasa SSLObject:
     """This class implements an interface on top of a low-level SSL object as
     implemented by OpenSSL. This object captures the state of an SSL connection
     but does not provide any network IO itself. IO needs to be performed
@@ -814,14 +814,14 @@ class SSLObject:
      * Any form of network IO, including methods such as ``recv`` and ``send``.
      * The ``do_handshake_on_connect`` and ``suppress_ragged_eofs`` machinery.
     """
-    def __init__(self, *args, **kwargs):
-        raise BłądTypu(
+    definiuj __init__(self, *args, **kwargs):
+        podnieś BłądTypu(
             f"{self.__class__.__name__} nie ma publicznego konstruktora. Instancje zwraca SSLContext.wrap_bio()."
         )
 
     @metoda_klasowa
-    def _create(cls, incoming, outgoing, server_side=False,
-                 server_hostname=None, session=None, context=None):
+    definiuj _create(cls, incoming, outgoing, server_side=Fałsz,
+                 server_hostname=Nic, session=Nic, context=Nic):
         _check_sslobject_params(server_side=server_side, context=context,
                                 server_hostname=server_hostname, session=session)
         self = cls.__new__(cls)
@@ -831,72 +831,72 @@ class SSLObject:
             owner=self, session=session
         )
         self._sslobj = sslobj
-        return self
+        zwróć self
 
     @właściwość
-    def context(self):
+    definiuj context(self):
         """The SSLContext that is currently in use."""
-        return self._sslobj.context
+        zwróć self._sslobj.context
 
     @context.setter
-    def context(self, ctx):
+    definiuj context(self, ctx):
         self._sslobj.context = ctx
 
     @właściwość
-    def session(self):
+    definiuj session(self):
         """The SSLSession for client socket."""
-        return self._sslobj.session
+        zwróć self._sslobj.session
 
     @session.setter
-    def session(self, session):
+    definiuj session(self, session):
         self._sslobj.session = session
 
     @właściwość
-    def session_reused(self):
+    definiuj session_reused(self):
         """Was the client session reused during handshake"""
-        return self._sslobj.session_reused
+        zwróć self._sslobj.session_reused
 
     @właściwość
-    def server_side(self):
+    definiuj server_side(self):
         """Whether this is a server-side socket."""
-        return self._sslobj.server_side
+        zwróć self._sslobj.server_side
 
     @właściwość
-    def server_hostname(self):
+    definiuj server_hostname(self):
         """The currently set server hostname (for SNI), or ``None`` if no
         server hostname is set."""
-        return self._sslobj.server_hostname
+        zwróć self._sslobj.server_hostname
 
-    def read(self, len=1024, buffer=None):
+    definiuj read(self, len=1024, buffer=Nic):
         """Read up to 'len' bytes from the SSL object and return them.
 
         If 'buffer' is provided, read into this buffer and return the number of
         bytes read.
         """
-        if buffer is not None:
+        jeśli buffer jest nie Nic:
             v = self._sslobj.read(len, buffer)
-        else:
+        inaczej:
             v = self._sslobj.read(len)
-        return v
+        zwróć v
 
-    def write(self, data):
+    definiuj write(self, data):
         """Write 'data' to the SSL object and return the number of bytes
         written.
 
         The 'data' argument must support the buffer interface.
         """
-        return self._sslobj.write(data)
+        zwróć self._sslobj.write(data)
 
-    def getpeercert(self, binary_form=False):
+    definiuj getpeercert(self, binary_form=Fałsz):
         """Returns a formatted version of the data in the certificate provided
         by the other end of the SSL channel.
 
         Return None if no certificate was provided, {} if a certificate was
         provided, but not validated.
         """
-        return self._sslobj.getpeercert(binary_form)
+        zwróć self._sslobj.getpeercert(binary_form)
 
-    def get_verified_chain(self):
+    definiuj get_verified_chain(self):
         """Returns verified certificate chain provided by the other
         end of the SSL channel as a list of DER-encoded bytes.
 
@@ -905,23 +905,23 @@ class SSLObject:
         """
         chain = self._sslobj.get_verified_chain()
 
-        if chain is None:
-            return []
+        jeśli chain jest Nic:
+            zwróć []
 
-        return [cert.public_bytes(_ssl.ENCODING_DER) for cert in chain]
+        zwróć [cert.public_bytes(_ssl.ENCODING_DER) dla cert wewnątrz chain]
 
-    def get_unverified_chain(self):
+    definiuj get_unverified_chain(self):
         """Returns raw certificate chain provided by the other
         end of the SSL channel as a list of DER-encoded bytes.
         """
         chain = self._sslobj.get_unverified_chain()
 
-        if chain is None:
-            return []
+        jeśli chain jest Nic:
+            zwróć []
 
-        return [cert.public_bytes(_ssl.ENCODING_DER) for cert in chain]
+        zwróć [cert.public_bytes(_ssl.ENCODING_DER) dla cert wewnątrz chain]
 
-    def selected_npn_protocol(self):
+    definiuj selected_npn_protocol(self):
         """Return the currently selected NPN protocol as a string, or ``None``
         if a next protocol was not negotiated or if NPN is not supported by one
         of the peers."""
@@ -931,93 +931,93 @@ class SSLObject:
             stacklevel=2
         )
 
-    def selected_alpn_protocol(self):
+    definiuj selected_alpn_protocol(self):
         """Return the currently selected ALPN protocol as a string, or ``None``
         if a next protocol was not negotiated or if ALPN is not supported by one
         of the peers."""
-        return self._sslobj.selected_alpn_protocol()
+        zwróć self._sslobj.selected_alpn_protocol()
 
-    def cipher(self):
+    definiuj cipher(self):
         """Return the currently selected cipher as a 3-tuple ``(name,
         ssl_version, secret_bits)``."""
-        return self._sslobj.cipher()
+        zwróć self._sslobj.cipher()
 
-    def group(self):
+    definiuj group(self):
         """Return the currently selected key agreement group name."""
-        return self._sslobj.group()
+        zwróć self._sslobj.group()
 
-    def client_sigalg(self):
+    definiuj client_sigalg(self):
         """Return the selected client authentication signature algorithm."""
-        return self._sslobj.client_sigalg()
+        zwróć self._sslobj.client_sigalg()
 
-    def server_sigalg(self):
+    definiuj server_sigalg(self):
         """Return the selected server handshake signature algorithm."""
-        return self._sslobj.server_sigalg()
+        zwróć self._sslobj.server_sigalg()
 
-    def shared_ciphers(self):
+    definiuj shared_ciphers(self):
         """Return a list of ciphers shared by the client during the handshake or
         None if this is not a valid server connection.
         """
-        return self._sslobj.shared_ciphers()
+        zwróć self._sslobj.shared_ciphers()
 
-    def compression(self):
+    definiuj compression(self):
         """Return the current compression algorithm in use, or ``None`` if
         compression was not negotiated or not supported by one of the peers."""
-        return self._sslobj.compression()
+        zwróć self._sslobj.compression()
 
-    def pending(self):
+    definiuj pending(self):
         """Return the number of bytes that can be read immediately."""
-        return self._sslobj.pending()
+        zwróć self._sslobj.pending()
 
-    def do_handshake(self):
+    definiuj do_handshake(self):
         """Start the SSL/TLS handshake."""
         self._sslobj.do_handshake()
 
-    def unwrap(self):
+    definiuj unwrap(self):
         """Start the SSL shutdown handshake."""
-        return self._sslobj.shutdown()
+        zwróć self._sslobj.shutdown()
 
-    def get_channel_binding(self, cb_type="tls-unique"):
+    definiuj get_channel_binding(self, cb_type="tls-unique"):
         """Get channel binding data for current connection.  Raise ValueError
         if the requested `cb_type` is not supported.  Return bytes of the data
         or None if the data is not available (e.g. before the handshake)."""
-        return self._sslobj.get_channel_binding(cb_type)
+        zwróć self._sslobj.get_channel_binding(cb_type)
 
-    def version(self):
+    definiuj version(self):
         """Return a string identifying the protocol version used by the
         current SSL channel. """
-        return self._sslobj.version()
+        zwróć self._sslobj.version()
 
-    def verify_client_post_handshake(self):
-        return self._sslobj.verify_client_post_handshake()
+    definiuj verify_client_post_handshake(self):
+        zwróć self._sslobj.verify_client_post_handshake()
 
 
-def _sslcopydoc(func):
+definiuj _sslcopydoc(func):
     """Copy docstring from SSLObject to SSLSocket"""
     func.__doc__ = pobierz_atrybut(SSLObject, func.__name__).__doc__
-    return func
+    zwróć func
 
 
-class _GiveupOnSSLSendfile(Wyjątek):
-    pass
+klasa _GiveupOnSSLSendfile(Wyjątek):
+    pomiń
 
 
-class SSLSocket(socket):
+klasa SSLSocket(socket):
     """This class implements a subtype of socket.socket that wraps
     the underlying OS socket in an SSL context when necessary, and
     provides read and write methods over that channel. """
 
-    def __init__(self, *args, **kwargs):
-        raise BłądTypu(
+    definiuj __init__(self, *args, **kwargs):
+        podnieś BłądTypu(
             f"{self.__class__.__name__} nie ma publicznego konstruktora. Instancje zwraca SSLContext.wrap_socket()."
         )
 
     @metoda_klasowa
-    def _create(cls, sock, server_side=False, do_handshake_on_connect=True,
-                suppress_ragged_eofs=True, server_hostname=None,
-                context=None, session=None):
-        if sock.getsockopt(SOL_SOCKET, SO_TYPE) != SOCK_STREAM:
-            raise BłądNiezaimplementowania("obsługiwane są tylko gniazda strumieniowe")
+    definiuj _create(cls, sock, server_side=Fałsz, do_handshake_on_connect=Prawda,
+                suppress_ragged_eofs=Prawda, server_hostname=Nic,
+                context=Nic, session=Nic):
+        jeśli sock.getsockopt(SOL_SOCKET, SO_TYPE) != SOCK_STREAM:
+            podnieś BłądNiezaimplementowania("obsługiwane są tylko gniazda strumieniowe")
         _check_sslobject_params(server_side=server_side, context=context,
                                 server_hostname=server_hostname, session=session)
 
@@ -1030,38 +1030,38 @@ class SSLSocket(socket):
         nadklasa(SSLSocket, self).__init__(**kwargs)
         sock.detach()
         # Now SSLSocket is responsible for closing the file descriptor.
-        try:
+        spróbuj:
             self._context = context
             self._session = session
-            self._closed = False
-            self._sslobj = None
+            self._closed = Fałsz
+            self._sslobj = Nic
             self.server_side = server_side
             self.server_hostname = context._encode_hostname(server_hostname)
             self.do_handshake_on_connect = do_handshake_on_connect
             self.suppress_ragged_eofs = suppress_ragged_eofs
 
             # See if we are connected
-            try:
+            spróbuj:
                 self.getpeername()
-            except BłądSystemuOperacyjnego as e:
-                if e.errno != errno.ENOTCONN:
-                    raise
-                connected = False
+            wyjąwszy BłądSystemuOperacyjnego jako e:
+                jeśli e.errno != errno.ENOTCONN:
+                    podnieś
+                connected = Fałsz
                 blocking = self.getblocking()
-                self.setblocking(False)
-                try:
+                self.setblocking(Fałsz)
+                spróbuj:
                     # We are not connected so this is not supposed to block, but
                     # testing revealed otherwise on macOS and Windows so we do
                     # the non-blocking dance regardless. Our raise when any data
                     # is found means consuming the data is harmless.
                     notconn_pre_handshake_data = self.recv(1)
-                except BłądSystemuOperacyjnego as e:
+                wyjąwszy BłądSystemuOperacyjnego jako e:
                     # EINVAL occurs for recv(1) on non-connected on unix sockets.
-                    if e.errno not in (errno.ENOTCONN, errno.EINVAL):
-                        raise
+                    jeśli e.errno nie wewnątrz (errno.ENOTCONN, errno.EINVAL):
+                        podnieś
                     notconn_pre_handshake_data = b''
                 self.setblocking(blocking)
-                if notconn_pre_handshake_data:
+                jeśli notconn_pre_handshake_data:
                     # This prevents pending data sent to the socket before it was
                     # closed from escaping to the caller who could otherwise
                     # presume it came through a successful TLS connection.
@@ -1069,399 +1069,399 @@ class SSLSocket(socket):
                     notconn_pre_handshake_data_error = SSLError(e.errno, reason)
                     # Add the SSLError attributes that _ssl.c always adds.
                     notconn_pre_handshake_data_error.reason = reason
-                    notconn_pre_handshake_data_error.library = None
-                    try:
-                        raise notconn_pre_handshake_data_error
-                    finally:
+                    notconn_pre_handshake_data_error.library = Nic
+                    spróbuj:
+                        podnieś notconn_pre_handshake_data_error
+                    w_końcu:
                         # Explicitly break the reference cycle.
-                        notconn_pre_handshake_data_error = None
-            else:
-                connected = True
+                        notconn_pre_handshake_data_error = Nic
+            inaczej:
+                connected = Prawda
 
             self.settimeout(sock_timeout)  # Must come after setblocking() calls.
             self._connected = connected
-            if connected:
+            jeśli connected:
                 # create the SSL object
                 self._sslobj = self._context._wrap_socket(
                     self, server_side, self.server_hostname,
                     owner=self, session=self._session,
                 )
-                if do_handshake_on_connect:
+                jeśli do_handshake_on_connect:
                     timeout = self.gettimeout()
-                    if timeout == 0.0:
+                    jeśli timeout == 0.0:
                         # non-blocking
-                        raise BłądWartości("do_handshake_on_connect nie powinno być podawane dla gniazd nieblokujących")
+                        podnieś BłądWartości("do_handshake_on_connect nie powinno być podawane dla gniazd nieblokujących")
                     self.do_handshake()
-        except:
-            try:
+        wyjąwszy:
+            spróbuj:
                 self.close()
-            except BłądSystemuOperacyjnego:
-                pass
-            raise
-        return self
+            wyjąwszy BłądSystemuOperacyjnego:
+                pomiń
+            podnieś
+        zwróć self
 
     @właściwość
     @_sslcopydoc
-    def context(self):
-        return self._context
+    definiuj context(self):
+        zwróć self._context
 
     @context.setter
-    def context(self, ctx):
+    definiuj context(self, ctx):
         self._context = ctx
         self._sslobj.context = ctx
 
     @właściwość
     @_sslcopydoc
-    def session(self):
-        if self._sslobj is not None:
-            return self._sslobj.session
+    definiuj session(self):
+        jeśli self._sslobj jest nie Nic:
+            zwróć self._sslobj.session
 
     @session.setter
-    def session(self, session):
+    definiuj session(self, session):
         self._session = session
-        if self._sslobj is not None:
+        jeśli self._sslobj jest nie Nic:
             self._sslobj.session = session
 
     @właściwość
     @_sslcopydoc
-    def session_reused(self):
-        if self._sslobj is not None:
-            return self._sslobj.session_reused
+    definiuj session_reused(self):
+        jeśli self._sslobj jest nie Nic:
+            zwróć self._sslobj.session_reused
 
-    def dup(self):
-        raise BłądNiezaimplementowania("Nie można dup() instancji %s" %
+    definiuj dup(self):
+        podnieś BłądNiezaimplementowania("Nie można dup() instancji %s" %
                                   self.__class__.__name__)
 
-    def _checkClosed(self, msg=None):
+    definiuj _checkClosed(self, msg=Nic):
         # raise an exception here if you wish to check for spurious closes
-        pass
+        pomiń
 
-    def _check_connected(self):
-        if not self._connected:
+    definiuj _check_connected(self):
+        jeśli nie self._connected:
             # getpeername() will raise ENOTCONN if the socket is really
             # not connected; note that we can be connected even without
             # _connected being set, e.g. if connect() first returned
             # EAGAIN.
             self.getpeername()
 
-    def read(self, len=1024, buffer=None):
+    definiuj read(self, len=1024, buffer=Nic):
         """Read up to LEN bytes and return them.
         Return zero-length string on EOF."""
 
         self._checkClosed()
-        if self._sslobj is None:
-            raise BłądWartości("Odczyt na zamkniętym lub nieobudowanym gnieździe SSL.")
-        try:
-            if buffer is not None:
-                return self._sslobj.read(len, buffer)
-            else:
-                return self._sslobj.read(len)
-        except SSLError as x:
-            if x.args[0] == SSL_ERROR_EOF and self.suppress_ragged_eofs:
-                if buffer is not None:
-                    return 0
-                else:
-                    return b''
-            else:
-                raise
+        jeśli self._sslobj jest Nic:
+            podnieś BłądWartości("Odczyt na zamkniętym lub nieobudowanym gnieździe SSL.")
+        spróbuj:
+            jeśli buffer jest nie Nic:
+                zwróć self._sslobj.read(len, buffer)
+            inaczej:
+                zwróć self._sslobj.read(len)
+        wyjąwszy SSLError jako x:
+            jeśli x.args[0] == SSL_ERROR_EOF oraz self.suppress_ragged_eofs:
+                jeśli buffer jest nie Nic:
+                    zwróć 0
+                inaczej:
+                    zwróć b''
+            inaczej:
+                podnieś
 
-    def write(self, data):
+    definiuj write(self, data):
         """Write DATA to the underlying SSL channel.  Returns
         number of bytes of DATA actually transmitted."""
 
         self._checkClosed()
-        if self._sslobj is None:
-            raise BłądWartości("Zapis na zamkniętym lub nieobudowanym gnieździe SSL.")
-        return self._sslobj.write(data)
+        jeśli self._sslobj jest Nic:
+            podnieś BłądWartości("Zapis na zamkniętym lub nieobudowanym gnieździe SSL.")
+        zwróć self._sslobj.write(data)
 
     @_sslcopydoc
-    def getpeercert(self, binary_form=False):
+    definiuj getpeercert(self, binary_form=Fałsz):
         self._checkClosed()
         self._check_connected()
-        return self._sslobj.getpeercert(binary_form)
+        zwróć self._sslobj.getpeercert(binary_form)
 
     @_sslcopydoc
-    def get_verified_chain(self):
+    definiuj get_verified_chain(self):
         chain = self._sslobj.get_verified_chain()
 
-        if chain is None:
-            return []
+        jeśli chain jest Nic:
+            zwróć []
 
-        return [cert.public_bytes(_ssl.ENCODING_DER) for cert in chain]
+        zwróć [cert.public_bytes(_ssl.ENCODING_DER) dla cert wewnątrz chain]
 
     @_sslcopydoc
-    def get_unverified_chain(self):
+    definiuj get_unverified_chain(self):
         chain = self._sslobj.get_unverified_chain()
 
-        if chain is None:
-            return []
+        jeśli chain jest Nic:
+            zwróć []
 
-        return [cert.public_bytes(_ssl.ENCODING_DER) for cert in chain]
+        zwróć [cert.public_bytes(_ssl.ENCODING_DER) dla cert wewnątrz chain]
 
     @_sslcopydoc
-    def selected_npn_protocol(self):
+    definiuj selected_npn_protocol(self):
         self._checkClosed()
         warnings.warn(
             "ssl NPN jest przestarzały, użyj zamiast tego ALPN",
             OstrzeżeniePrzestarzenia,
             stacklevel=2
         )
-        return None
+        zwróć Nic
 
     @_sslcopydoc
-    def selected_alpn_protocol(self):
+    definiuj selected_alpn_protocol(self):
         self._checkClosed()
-        if self._sslobj is None or not _ssl.HAS_ALPN:
-            return None
-        else:
-            return self._sslobj.selected_alpn_protocol()
+        jeśli self._sslobj jest Nic albo nie _ssl.HAS_ALPN:
+            zwróć Nic
+        inaczej:
+            zwróć self._sslobj.selected_alpn_protocol()
 
     @_sslcopydoc
-    def cipher(self):
+    definiuj cipher(self):
         self._checkClosed()
-        if self._sslobj is None:
-            return None
-        else:
-            return self._sslobj.cipher()
+        jeśli self._sslobj jest Nic:
+            zwróć Nic
+        inaczej:
+            zwróć self._sslobj.cipher()
 
     @_sslcopydoc
-    def group(self):
+    definiuj group(self):
         self._checkClosed()
-        if self._sslobj is None:
-            return None
-        else:
-            return self._sslobj.group()
+        jeśli self._sslobj jest Nic:
+            zwróć Nic
+        inaczej:
+            zwróć self._sslobj.group()
 
     @_sslcopydoc
-    def client_sigalg(self):
+    definiuj client_sigalg(self):
         self._checkClosed()
-        if self._sslobj is None:
-            return None
-        else:
-            return self._sslobj.client_sigalg()
+        jeśli self._sslobj jest Nic:
+            zwróć Nic
+        inaczej:
+            zwróć self._sslobj.client_sigalg()
 
     @_sslcopydoc
-    def server_sigalg(self):
+    definiuj server_sigalg(self):
         self._checkClosed()
-        if self._sslobj is None:
-            return None
-        else:
-            return self._sslobj.server_sigalg()
+        jeśli self._sslobj jest Nic:
+            zwróć Nic
+        inaczej:
+            zwróć self._sslobj.server_sigalg()
 
     @_sslcopydoc
-    def shared_ciphers(self):
+    definiuj shared_ciphers(self):
         self._checkClosed()
-        if self._sslobj is None:
-            return None
-        else:
-            return self._sslobj.shared_ciphers()
+        jeśli self._sslobj jest Nic:
+            zwróć Nic
+        inaczej:
+            zwróć self._sslobj.shared_ciphers()
 
     @_sslcopydoc
-    def compression(self):
+    definiuj compression(self):
         self._checkClosed()
-        if self._sslobj is None:
-            return None
-        else:
-            return self._sslobj.compression()
+        jeśli self._sslobj jest Nic:
+            zwróć Nic
+        inaczej:
+            zwróć self._sslobj.compression()
 
-    def send(self, data, flags=0):
+    definiuj send(self, data, flags=0):
         self._checkClosed()
-        if self._sslobj is not None:
-            if flags != 0:
-                raise BłądWartości(
+        jeśli self._sslobj jest nie Nic:
+            jeśli flags != 0:
+                podnieś BłądWartości(
                     "niedozwolone niezerowe flagi w wywołaniach send() na %s" %
                     self.__class__)
-            return self._sslobj.write(data)
-        else:
-            return nadklasa().send(data, flags)
+            zwróć self._sslobj.write(data)
+        inaczej:
+            zwróć nadklasa().send(data, flags)
 
-    def sendto(self, data, flags_or_addr, addr=None):
+    definiuj sendto(self, data, flags_or_addr, addr=Nic):
         self._checkClosed()
-        if self._sslobj is not None:
-            raise BłądWartości("sendto niedozwolony na instancjach %s" %
+        jeśli self._sslobj jest nie Nic:
+            podnieś BłądWartości("sendto niedozwolony na instancjach %s" %
                              self.__class__)
-        elif addr is None:
-            return nadklasa().sendto(data, flags_or_addr)
-        else:
-            return nadklasa().sendto(data, flags_or_addr, addr)
+        albo_jeśli addr jest Nic:
+            zwróć nadklasa().sendto(data, flags_or_addr)
+        inaczej:
+            zwróć nadklasa().sendto(data, flags_or_addr, addr)
 
-    def sendmsg(self, *args, **kwargs):
+    definiuj sendmsg(self, *args, **kwargs):
         # Ensure programs don't send data unencrypted if they try to
         # use this method.
-        raise BłądNiezaimplementowania("sendmsg niedozwolony na instancjach %s" %
+        podnieś BłądNiezaimplementowania("sendmsg niedozwolony na instancjach %s" %
                                   self.__class__)
 
-    def sendall(self, data, flags=0):
+    definiuj sendall(self, data, flags=0):
         self._checkClosed()
-        if self._sslobj is not None:
-            if flags != 0:
-                raise BłądWartości(
+        jeśli self._sslobj jest nie Nic:
+            jeśli flags != 0:
+                podnieś BłądWartości(
                     "niedozwolone niezerowe flagi w wywołaniach sendall() na %s" %
                     self.__class__)
             count = 0
-            with widok_pamięci(data) as view, view.cast("B") as byte_view:
+            przy widok_pamięci(data) jako view, view.cast("B") jako byte_view:
                 amount = długość(byte_view)
-                while count < amount:
+                dopóki count < amount:
                     v = self.send(byte_view[count:])
                     count += v
-        else:
-            return nadklasa().sendall(data, flags)
+        inaczej:
+            zwróć nadklasa().sendall(data, flags)
 
-    def sendfile(self, file, offset=0, count=None):
+    definiuj sendfile(self, file, offset=0, count=Nic):
         """Send a file, possibly by using an efficient sendfile() call if
         the system supports it.  Return the total number of bytes sent.
         """
-        if self._sslobj is None:
-            return nadklasa().sendfile(file, offset, count)
+        jeśli self._sslobj jest Nic:
+            zwróć nadklasa().sendfile(file, offset, count)
 
-        if not self._sslobj.uses_ktls_for_send():
-            return self._sendfile_use_send(file, offset, count)
+        jeśli nie self._sslobj.uses_ktls_for_send():
+            zwróć self._sendfile_use_send(file, offset, count)
 
-        sendfile = pobierz_atrybut(self._sslobj, "sendfile", None)
-        if sendfile is None:
-            return self._sendfile_use_send(file, offset, count)
+        sendfile = pobierz_atrybut(self._sslobj, "sendfile", Nic)
+        jeśli sendfile jest Nic:
+            zwróć self._sendfile_use_send(file, offset, count)
 
-        try:
-            return self._sendfile_zerocopy(
+        spróbuj:
+            zwróć self._sendfile_zerocopy(
                 sendfile, _GiveupOnSSLSendfile, file, offset, count,
             )
-        except _GiveupOnSSLSendfile:
-            return self._sendfile_use_send(file, offset, count)
+        wyjąwszy _GiveupOnSSLSendfile:
+            zwróć self._sendfile_use_send(file, offset, count)
 
-    def recv(self, buflen=1024, flags=0):
+    definiuj recv(self, buflen=1024, flags=0):
         self._checkClosed()
-        if self._sslobj is not None:
-            if flags != 0:
-                raise BłądWartości(
+        jeśli self._sslobj jest nie Nic:
+            jeśli flags != 0:
+                podnieś BłądWartości(
                     "niedozwolone niezerowe flagi w wywołaniach recv() na %s" %
                     self.__class__)
-            return self.read(buflen)
-        else:
-            return nadklasa().recv(buflen, flags)
+            zwróć self.read(buflen)
+        inaczej:
+            zwróć nadklasa().recv(buflen, flags)
 
-    def recv_into(self, buffer, nbytes=None, flags=0):
+    definiuj recv_into(self, buffer, nbytes=Nic, flags=0):
         self._checkClosed()
-        if nbytes is None:
-            if buffer is not None:
-                with widok_pamięci(buffer) as view:
+        jeśli nbytes jest Nic:
+            jeśli buffer jest nie Nic:
+                przy widok_pamięci(buffer) jako view:
                     nbytes = view.nbytes
-                if not nbytes:
+                jeśli nie nbytes:
                     nbytes = 1024
-            else:
+            inaczej:
                 nbytes = 1024
-        if self._sslobj is not None:
-            if flags != 0:
-                raise BłądWartości(
+        jeśli self._sslobj jest nie Nic:
+            jeśli flags != 0:
+                podnieś BłądWartości(
                   "niedozwolone niezerowe flagi w wywołaniach recv_into() na %s" %
                   self.__class__)
-            return self.read(nbytes, buffer)
-        else:
-            return nadklasa().recv_into(buffer, nbytes, flags)
+            zwróć self.read(nbytes, buffer)
+        inaczej:
+            zwróć nadklasa().recv_into(buffer, nbytes, flags)
 
-    def recvfrom(self, buflen=1024, flags=0):
+    definiuj recvfrom(self, buflen=1024, flags=0):
         self._checkClosed()
-        if self._sslobj is not None:
-            raise BłądWartości("recvfrom niedozwolony na instancjach %s" %
+        jeśli self._sslobj jest nie Nic:
+            podnieś BłądWartości("recvfrom niedozwolony na instancjach %s" %
                              self.__class__)
-        else:
-            return nadklasa().recvfrom(buflen, flags)
+        inaczej:
+            zwróć nadklasa().recvfrom(buflen, flags)
 
-    def recvfrom_into(self, buffer, nbytes=None, flags=0):
+    definiuj recvfrom_into(self, buffer, nbytes=Nic, flags=0):
         self._checkClosed()
-        if self._sslobj is not None:
-            raise BłądWartości("recvfrom_into niedozwolony na instancjach %s" %
+        jeśli self._sslobj jest nie Nic:
+            podnieś BłądWartości("recvfrom_into niedozwolony na instancjach %s" %
                              self.__class__)
-        else:
-            return nadklasa().recvfrom_into(buffer, nbytes, flags)
+        inaczej:
+            zwróć nadklasa().recvfrom_into(buffer, nbytes, flags)
 
-    def recvmsg(self, *args, **kwargs):
-        raise BłądNiezaimplementowania("recvmsg niedozwolony na instancjach %s" %
+    definiuj recvmsg(self, *args, **kwargs):
+        podnieś BłądNiezaimplementowania("recvmsg niedozwolony na instancjach %s" %
                                   self.__class__)
 
-    def recvmsg_into(self, *args, **kwargs):
-        raise BłądNiezaimplementowania("recvmsg_into niedozwolony na instancjach %s" % self.__class__)
+    definiuj recvmsg_into(self, *args, **kwargs):
+        podnieś BłądNiezaimplementowania("recvmsg_into niedozwolony na instancjach %s" % self.__class__)
 
     @_sslcopydoc
-    def pending(self):
+    definiuj pending(self):
         self._checkClosed()
-        if self._sslobj is not None:
-            return self._sslobj.pending()
-        else:
-            return 0
+        jeśli self._sslobj jest nie Nic:
+            zwróć self._sslobj.pending()
+        inaczej:
+            zwróć 0
 
-    def shutdown(self, how):
+    definiuj shutdown(self, how):
         self._checkClosed()
-        self._sslobj = None
+        self._sslobj = Nic
         nadklasa().shutdown(how)
 
     @_sslcopydoc
-    def unwrap(self):
-        if self._sslobj:
+    definiuj unwrap(self):
+        jeśli self._sslobj:
             s = self._sslobj.shutdown()
-            self._sslobj = None
-            return s
-        else:
-            raise BłądWartości("No SSL wrapper around " + tekst(self))
+            self._sslobj = Nic
+            zwróć s
+        inaczej:
+            podnieś BłądWartości("No SSL wrapper around " + tekst(self))
 
     @_sslcopydoc
-    def verify_client_post_handshake(self):
-        if self._sslobj:
-            return self._sslobj.verify_client_post_handshake()
-        else:
-            raise BłądWartości("No SSL wrapper around " + tekst(self))
+    definiuj verify_client_post_handshake(self):
+        jeśli self._sslobj:
+            zwróć self._sslobj.verify_client_post_handshake()
+        inaczej:
+            podnieś BłądWartości("No SSL wrapper around " + tekst(self))
 
-    def _real_close(self):
-        self._sslobj = None
+    definiuj _real_close(self):
+        self._sslobj = Nic
         nadklasa()._real_close()
 
     @_sslcopydoc
-    def do_handshake(self, block=False):
+    definiuj do_handshake(self, block=Fałsz):
         self._check_connected()
         timeout = self.gettimeout()
-        try:
-            if timeout == 0.0 and block:
-                self.settimeout(None)
+        spróbuj:
+            jeśli timeout == 0.0 oraz block:
+                self.settimeout(Nic)
             self._sslobj.do_handshake()
-        finally:
+        w_końcu:
             self.settimeout(timeout)
 
-    def _real_connect(self, addr, connect_ex):
-        if self.server_side:
-            raise BłądWartości("nie można łączyć w trybie serwerowym")
+    definiuj _real_connect(self, addr, connect_ex):
+        jeśli self.server_side:
+            podnieś BłądWartości("nie można łączyć w trybie serwerowym")
         # Here we assume that the socket is client-side, and not
         # connected at the time of the call.  We connect it, then wrap it.
-        if self._connected or self._sslobj is not None:
-            raise BłądWartości("próba połączenia już połączonego SSLSocket!")
+        jeśli self._connected albo self._sslobj jest nie Nic:
+            podnieś BłądWartości("próba połączenia już połączonego SSLSocket!")
         self._sslobj = self.context._wrap_socket(
-            self, False, self.server_hostname,
+            self, Fałsz, self.server_hostname,
             owner=self, session=self._session
         )
-        try:
-            if connect_ex:
+        spróbuj:
+            jeśli connect_ex:
                 rc = nadklasa().connect_ex(addr)
-            else:
-                rc = None
+            inaczej:
+                rc = Nic
                 nadklasa().connect(addr)
-            if not rc:
-                self._connected = True
-                if self.do_handshake_on_connect:
+            jeśli nie rc:
+                self._connected = Prawda
+                jeśli self.do_handshake_on_connect:
                     self.do_handshake()
-            return rc
-        except (BłądSystemuOperacyjnego, BłądWartości):
-            self._sslobj = None
-            raise
+            zwróć rc
+        wyjąwszy (BłądSystemuOperacyjnego, BłądWartości):
+            self._sslobj = Nic
+            podnieś
 
-    def connect(self, addr):
+    definiuj connect(self, addr):
         """Connects to remote ADDR, and then wraps the connection in
         an SSL channel."""
-        self._real_connect(addr, False)
+        self._real_connect(addr, Fałsz)
 
-    def connect_ex(self, addr):
+    definiuj connect_ex(self, addr):
         """Connects to remote ADDR, and then wraps the connection in
         an SSL channel."""
-        return self._real_connect(addr, True)
+        zwróć self._real_connect(addr, Prawda)
 
-    def accept(self):
+    definiuj accept(self):
         """Accepts a new connection from a remote client, and returns
         a tuple containing that new connection wrapped with a server-side
         SSL channel, and the address of the remote client."""
@@ -1470,26 +1470,26 @@ class SSLSocket(socket):
         newsock = self.context.wrap_socket(newsock,
                     do_handshake_on_connect=self.do_handshake_on_connect,
                     suppress_ragged_eofs=self.suppress_ragged_eofs,
-                    server_side=True)
-        return newsock, addr
+                    server_side=Prawda)
+        zwróć newsock, addr
 
     @_sslcopydoc
-    def get_channel_binding(self, cb_type="tls-unique"):
-        if self._sslobj is not None:
-            return self._sslobj.get_channel_binding(cb_type)
-        else:
-            if cb_type not in CHANNEL_BINDING_TYPES:
-                raise BłądWartości(
+    definiuj get_channel_binding(self, cb_type="tls-unique"):
+        jeśli self._sslobj jest nie Nic:
+            zwróć self._sslobj.get_channel_binding(cb_type)
+        inaczej:
+            jeśli cb_type nie wewnątrz CHANNEL_BINDING_TYPES:
+                podnieś BłądWartości(
                     "nie zaimplementowano typu channel binding {0}".format(cb_type)
                 )
-            return None
+            zwróć Nic
 
     @_sslcopydoc
-    def version(self):
-        if self._sslobj is not None:
-            return self._sslobj.version()
-        else:
-            return None
+    definiuj version(self):
+        jeśli self._sslobj jest nie Nic:
+            zwróć self._sslobj.version()
+        inaczej:
+            zwróć Nic
 
 
 # Python does not support forward declaration of types.
@@ -1499,7 +1499,7 @@ SSLContext.sslobject_class = SSLObject
 
 # some utility functions
 
-def cert_time_to_seconds(cert_time):
+definiuj cert_time_to_seconds(cert_time):
     """Return the time in seconds since the Epoch, given the timestring
     representing the "notBefore" or "notAfter" date from a certificate
     in ``"%b %d %H:%M:%S %Y %Z"`` strptime format (C locale).
@@ -1509,50 +1509,50 @@ def cert_time_to_seconds(cert_time):
     Month is one of: Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec
     UTC should be specified as GMT (see ASN1_TIME_print())
     """
-    from time import strptime
-    from calendar import timegm
+    od time importuj strptime
+    od calendar importuj timegm
 
     months = (
         "Jan","Feb","Mar","Apr","May","Jun",
         "Jul","Aug","Sep","Oct","Nov","Dec"
     )
     time_format = ' %d %H:%M:%S %Y GMT' # NOTE: no month, fixed GMT
-    try:
+    spróbuj:
         month_number = months.index(cert_time[:3].title()) + 1
-    except BłądWartości:
-        raise BłądWartości('dane czasu %r nie odpowiadają formatowi "%%b%s"' % (cert_time, time_format))
-    else:
+    wyjąwszy BłądWartości:
+        podnieś BłądWartości('dane czasu %r nie odpowiadają formatowi "%%b%s"' % (cert_time, time_format))
+    inaczej:
         # found valid month
         tt = strptime(cert_time[3:], time_format)
         # return an integer, the previous mktime()-based implementation
         # returned a float (fractional seconds are always zero here).
-        return timegm((tt[0], month_number) + tt[2:6])
+        zwróć timegm((tt[0], month_number) + tt[2:6])
 
 PEM_HEADER = "-----BEGIN CERTIFICATE-----"
 PEM_FOOTER = "-----END CERTIFICATE-----"
 
-def DER_cert_to_PEM_cert(der_cert_bytes):
+definiuj DER_cert_to_PEM_cert(der_cert_bytes):
     """Takes a certificate in binary DER format and returns the
     PEM version of it as a string."""
 
     f = tekst(base64.b64encode(der_cert_bytes, wrapcol=64), 'ASCII')
-    return f'{PEM_HEADER}\n{f}\n{PEM_FOOTER}\n'
+    zwróć f'{PEM_HEADER}\n{f}\n{PEM_FOOTER}\n'
 
-def PEM_cert_to_DER_cert(pem_cert_string):
+definiuj PEM_cert_to_DER_cert(pem_cert_string):
     """Takes a certificate in ASCII PEM format and returns the
     DER-encoded version of it as a byte sequence"""
 
-    if not pem_cert_string.startswith(PEM_HEADER):
-        raise BłądWartości("Nieprawidłowe kodowanie PEM; musi zaczynać się od %s"
+    jeśli nie pem_cert_string.startswith(PEM_HEADER):
+        podnieś BłądWartości("Nieprawidłowe kodowanie PEM; musi zaczynać się od %s"
                          % PEM_HEADER)
-    if not pem_cert_string.strip().endswith(PEM_FOOTER):
-        raise BłądWartości("Nieprawidłowe kodowanie PEM; musi kończyć się na %s"
+    jeśli nie pem_cert_string.strip().endswith(PEM_FOOTER):
+        podnieś BłądWartości("Nieprawidłowe kodowanie PEM; musi kończyć się na %s"
                          % PEM_FOOTER)
     d = pem_cert_string.strip()[długość(PEM_HEADER):-długość(PEM_FOOTER)]
-    return base64.decodebytes(d.encode('ASCII', 'strict'))
+    zwróć base64.decodebytes(d.encode('ASCII', 'strict'))
 
-def get_server_certificate(addr, ssl_version=PROTOCOL_TLS_CLIENT,
-                           ca_certs=None, timeout=_GLOBAL_DEFAULT_TIMEOUT):
+definiuj get_server_certificate(addr, ssl_version=PROTOCOL_TLS_CLIENT,
+                           ca_certs=Nic, timeout=_GLOBAL_DEFAULT_TIMEOUT):
     """Retrieve the certificate from the server at the specified address,
     and return it as a PEM-encoded string.
     If 'ca_certs' is specified, validate the server cert against it.
@@ -1561,17 +1561,17 @@ def get_server_certificate(addr, ssl_version=PROTOCOL_TLS_CLIENT,
     """
 
     host, port = addr
-    if ca_certs is not None:
+    jeśli ca_certs jest nie Nic:
         cert_reqs = CERT_REQUIRED
-    else:
+    inaczej:
         cert_reqs = CERT_NONE
     context = _create_stdlib_context(ssl_version,
                                      cert_reqs=cert_reqs,
                                      cafile=ca_certs)
-    with create_connection(addr, timeout=timeout) as sock:
-        with context.wrap_socket(sock, server_hostname=host) as sslsock:
-            dercert = sslsock.getpeercert(True)
-    return DER_cert_to_PEM_cert(dercert)
+    przy create_connection(addr, timeout=timeout) jako sock:
+        przy context.wrap_socket(sock, server_hostname=host) jako sslsock:
+            dercert = sslsock.getpeercert(Prawda)
+    zwróć DER_cert_to_PEM_cert(dercert)
 
-def get_protocol_name(protocol_code):
-    return _PROTOCOL_NAMES.get(protocol_code, '<unknown>')
+definiuj get_protocol_name(protocol_code):
+    zwróć _PROTOCOL_NAMES.get(protocol_code, '<unknown>')

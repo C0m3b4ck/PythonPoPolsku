@@ -1,18 +1,18 @@
-import itertools
-import io
-import json
-import os
-import platform
-import sys
-import tempfile
-import threading
-import time
+importuj itertools
+importuj io
+importuj json
+importuj os
+importuj platform
+importuj sys
+importuj tempfile
+importuj threading
+importuj time
 
-from .collector import Collector, filter_internal_frames
-from .opcode_utils import get_opcode_info, format_opcode
-try:
-    from _remote_debugging import THREAD_STATUS_HAS_GIL, THREAD_STATUS_ON_CPU, THREAD_STATUS_UNKNOWN, THREAD_STATUS_GIL_REQUESTED, THREAD_STATUS_HAS_EXCEPTION, THREAD_STATUS_MAIN_THREAD
-except BłądImportu:
+od .collector importuj Collector, filter_internal_frames
+od .opcode_utils importuj get_opcode_info, format_opcode
+spróbuj:
+    od _remote_debugging importuj THREAD_STATUS_HAS_GIL, THREAD_STATUS_ON_CPU, THREAD_STATUS_UNKNOWN, THREAD_STATUS_GIL_REQUESTED, THREAD_STATUS_HAS_EXCEPTION, THREAD_STATUS_MAIN_THREAD
+wyjąwszy BłądImportu:
     # Fallback if module not available (shouldn't happen in normal use)
     THREAD_STATUS_HAS_GIL = (1 << 0)
     THREAD_STATUS_ON_CPU = (1 << 1)
@@ -67,37 +67,37 @@ STACKWALK_DISABLED = 0
 DEFAULT_SPILL_BUFFER_BYTES = 128 * 1024
 _JSON_SEPARATORS = (",", ":")
 _JSON_ENCODER = json.JSONEncoder(
-    separators=_JSON_SEPARATORS, allow_nan=False
+    separators=_JSON_SEPARATORS, allow_nan=Fałsz
 )
 
 
-class SpillColumn:
-    def __init__(self, directory, basename, *,
-                 buffer_bytes=None):
+klasa SpillColumn:
+    definiuj __init__(self, directory, basename, *,
+                 buffer_bytes=Nic):
         self.path = os.path.join(directory, basename)
         self.buffer = tablica_bajtów()
         self._buffer_bytes = (
-            DEFAULT_SPILL_BUFFER_BYTES if buffer_bytes is None
-            else buffer_bytes
+            DEFAULT_SPILL_BUFFER_BYTES jeśli buffer_bytes jest Nic
+            inaczej buffer_bytes
         )
 
-    def append(self, value):
+    definiuj append(self, value):
         self.buffer += (_JSON_ENCODER.encode(value) + "\n").encode("utf-8")
-        if długość(self.buffer) >= self._buffer_bytes:
+        jeśli długość(self.buffer) >= self._buffer_bytes:
             self.flush()
 
-    def flush(self):
-        with otwórz(self.path, "ab") as file:
+    definiuj flush(self):
+        przy otwórz(self.path, "ab") jako file:
             file.write(self.buffer)
         self.buffer.clear()
 
-    def iter_tokens(self):
-        with otwórz(self.path, encoding="utf-8") as file:
-            for line in file:
-                yield line.rstrip("\n")
+    definiuj iter_tokens(self):
+        przy otwórz(self.path, encoding="utf-8") jako file:
+            dla line wewnątrz file:
+                wydaj line.rstrip("\n")
 
 
-class GeckoThreadSpill:
+klasa GeckoThreadSpill:
     _COLUMNS = (
         ("samples_stack", "samples-stack.json"),
         ("samples_time", "samples-time.json"),
@@ -109,19 +109,19 @@ class GeckoThreadSpill:
         ("markers_data", "markers-data.json"),
     )
 
-    def __init__(self, directory, tid):
+    definiuj __init__(self, directory, tid):
         prefix = f"thread-{tid}-"
-        for attr, basename in self._COLUMNS:
+        dla attr, basename wewnątrz self._COLUMNS:
             ustaw_atrybut(self, attr, SpillColumn(directory, prefix + basename))
         self.sample_count = 0
         self.marker_count = 0
 
-    def append_sample(self, stack_index, time_ms):
+    definiuj append_sample(self, stack_index, time_ms):
         self.samples_stack.append(stack_index)
         self.samples_time.append(time_ms)
         self.sample_count += 1
 
-    def append_marker(self, name_idx, start_time, end_time, phase, category, data):
+    definiuj append_marker(self, name_idx, start_time, end_time, phase, category, data):
         self.markers_name.append(name_idx)
         self.markers_start_time.append(start_time)
         self.markers_end_time.append(end_time)
@@ -130,15 +130,15 @@ class GeckoThreadSpill:
         self.markers_data.append(data)
         self.marker_count += 1
 
-    def prepare_read(self):
-        for attr, _basename in self._COLUMNS:
+    definiuj prepare_read(self):
+        dla attr, _basename wewnątrz self._COLUMNS:
             pobierz_atrybut(self, attr).flush()
 
 
-class GeckoCollector(Collector):
-    aggregating = True
+klasa GeckoCollector(Collector):
+    aggregating = Prawda
 
-    def __init__(self, sample_interval_usec, *, skip_idle=False, opcodes=False):
+    definiuj __init__(self, sample_interval_usec, *, skip_idle=Fałsz, opcodes=Fałsz):
         self.sample_interval_usec = sample_interval_usec
         self.skip_idle = skip_idle
         self.opcodes_enabled = opcodes
@@ -150,8 +150,8 @@ class GeckoCollector(Collector):
 
         # Per-thread data structures
         self.threads = {}  # tid -> thread data
-        self.spill_dir = None
-        self.exported = False
+        self.spill_dir = Nic
+        self.exported = Fałsz
 
         # Global tables
         self.libs = []
@@ -182,9 +182,9 @@ class GeckoCollector(Collector):
         self.opcode_state = {}
 
         # For binary replay: track base timestamp (first sample's timestamp)
-        self._replay_base_timestamp_us = None
+        self._replay_base_timestamp_us = Nic
 
-    def _track_state_transition(self, tid, condition, active_dict, inactive_dict,
+    definiuj _track_state_transition(self, tid, condition, active_dict, inactive_dict,
                                   active_name, inactive_name, category, current_time):
         """Track binary state transitions and emit markers.
 
@@ -200,48 +200,48 @@ class GeckoCollector(Collector):
         """
         # On first observation of a thread, just record the current state
         # without creating a marker (we don't know what the previous state was)
-        if tid not in self.initialized_threads:
-            if condition:
+        jeśli tid nie wewnątrz self.initialized_threads:
+            jeśli condition:
                 active_dict[tid] = current_time
-            else:
+            inaczej:
                 inactive_dict[tid] = current_time
-            return
+            zwróć
 
         # For already-initialized threads, track transitions
-        if condition:
+        jeśli condition:
             active_dict.setdefault(tid, current_time)
-            if tid in inactive_dict:
+            jeśli tid wewnątrz inactive_dict:
                 self._add_marker(tid, inactive_name, inactive_dict.pop(tid),
                                current_time, category)
-        else:
+        inaczej:
             inactive_dict.setdefault(tid, current_time)
-            if tid in active_dict:
+            jeśli tid wewnątrz active_dict:
                 self._add_marker(tid, active_name, active_dict.pop(tid),
                                current_time, category)
 
-    def collect(self, stack_frames, timestamps_us=None):
+    definiuj collect(self, stack_frames, timestamps_us=Nic):
         """Collect samples from stack frames.
 
         Args:
             stack_frames: List of interpreter/thread frame info
             timestamps_us: List of timestamps in microseconds (None for live sampling)
         """
-        if self.exported:
-            raise BłądWykonania("nie można dodawać do GeckoCollector po eksporcie")
+        jeśli self.exported:
+            podnieś BłądWykonania("nie można dodawać do GeckoCollector po eksporcie")
 
         # Handle live sampling (no timestamps provided)
-        if timestamps_us is None:
+        jeśli timestamps_us jest Nic:
             current_time = (time.monotonic() * 1000) - self.start_time
             times = [current_time]
-        else:
-            if not timestamps_us:
-                return
+        inaczej:
+            jeśli nie timestamps_us:
+                zwróć
             # Initialize base timestamp if needed
-            if self._replay_base_timestamp_us is None:
+            jeśli self._replay_base_timestamp_us jest Nic:
                 self._replay_base_timestamp_us = timestamps_us[0]
             # Convert all timestamps to times (ms relative to first sample)
             base = self._replay_base_timestamp_us
-            times = [(ts - base) / 1000 for ts in timestamps_us]
+            times = [(ts - base) / 1000 dla ts wewnątrz timestamps_us]
 
         first_time = times[0]
 
@@ -250,15 +250,15 @@ class GeckoCollector(Collector):
         self.last_sample_time = maksimum(self.last_sample_time, times[-1])
 
         # Process async tasks
-        if stack_frames and ma_atrybut(stack_frames[0], "awaited_by"):
-            for frames, thread_id, _ in self._iter_async_frames(stack_frames):
+        jeśli stack_frames oraz ma_atrybut(stack_frames[0], "awaited_by"):
+            dla frames, thread_id, _ wewnątrz self._iter_async_frames(stack_frames):
                 frames = filter_internal_frames(frames)
-                if not frames:
-                    continue
+                jeśli nie frames:
+                    kontynuuj
 
-                if thread_id not in self.threads:
+                jeśli thread_id nie wewnątrz self.threads:
                     self.threads[thread_id] = self._create_thread(
-                        thread_id, False
+                        thread_id, Fałsz
                     )
 
                 self._record_stack_sample(
@@ -266,18 +266,18 @@ class GeckoCollector(Collector):
                 )
 
             self.sample_count += długość(times)
-            return
+            zwróć
 
         # Process threads
-        for interpreter_info in stack_frames:
-            for thread_info in interpreter_info.threads:
+        dla interpreter_info wewnątrz stack_frames:
+            dla thread_info wewnątrz interpreter_info.threads:
                 frames = filter_internal_frames(thread_info.frame_info)
                 tid = thread_info.thread_id
                 status_flags = thread_info.status
                 is_main_thread = logiczna(status_flags & THREAD_STATUS_MAIN_THREAD)
 
                 # Initialize thread if needed
-                if tid not in self.threads:
+                jeśli tid nie wewnątrz self.threads:
                     self.threads[tid] = self._create_thread(tid, is_main_thread)
 
                 thread_data = self.threads[tid]
@@ -298,29 +298,29 @@ class GeckoCollector(Collector):
                 )
 
                 # Track code type
-                if has_gil:
+                jeśli has_gil:
                     self._track_state_transition(
-                        tid, True, self.python_code_start, self.native_code_start,
+                        tid, Prawda, self.python_code_start, self.native_code_start,
                         "Python Code", "Native Code", CATEGORY_CODE_TYPE, first_time
                     )
-                elif on_cpu:
+                albo_jeśli on_cpu:
                     self._track_state_transition(
-                        tid, True, self.native_code_start, self.python_code_start,
+                        tid, Prawda, self.native_code_start, self.python_code_start,
                         "Native Code", "Python Code", CATEGORY_CODE_TYPE, first_time
                     )
-                else:
-                    if tid in self.initialized_threads:
-                        if tid in self.python_code_start:
+                inaczej:
+                    jeśli tid wewnątrz self.initialized_threads:
+                        jeśli tid wewnątrz self.python_code_start:
                             self._add_marker(tid, "Python Code", self.python_code_start.pop(tid),
                                            first_time, CATEGORY_CODE_TYPE)
-                        if tid in self.native_code_start:
+                        jeśli tid wewnątrz self.native_code_start:
                             self._add_marker(tid, "Native Code", self.native_code_start.pop(tid),
                                            first_time, CATEGORY_CODE_TYPE)
 
                 # Track GIL wait
-                if gil_requested:
+                jeśli gil_requested:
                     self.gil_wait_start.setdefault(tid, first_time)
-                elif tid in self.gil_wait_start:
+                albo_jeśli tid wewnątrz self.gil_wait_start:
                     self._add_marker(tid, "Waiting for GIL", self.gil_wait_start.pop(tid),
                                    first_time, CATEGORY_GIL)
 
@@ -332,11 +332,11 @@ class GeckoCollector(Collector):
                 )
 
                 # Track GC events
-                has_gc_frame = którakolwiek(frame[2] == "<GC>" for frame in frames)
-                if has_gc_frame:
-                    if tid not in self.gc_start_per_thread:
+                has_gc_frame = którakolwiek(frame[2] == "<GC>" dla frame wewnątrz frames)
+                jeśli has_gc_frame:
+                    jeśli tid nie wewnątrz self.gc_start_per_thread:
                         self.gc_start_per_thread[tid] = first_time
-                elif tid in self.gc_start_per_thread:
+                albo_jeśli tid wewnątrz self.gc_start_per_thread:
                     self._add_marker(tid, "GC Collecting", self.gc_start_per_thread.pop(tid),
                                    first_time, CATEGORY_GC)
 
@@ -344,12 +344,12 @@ class GeckoCollector(Collector):
                 self.initialized_threads.add(tid)
 
                 # Skip idle threads if requested
-                is_idle = not has_gil and not on_cpu
-                if self.skip_idle and is_idle:
-                    continue
+                is_idle = nie has_gil oraz nie on_cpu
+                jeśli self.skip_idle oraz is_idle:
+                    kontynuuj
 
-                if not frames:
-                    continue
+                jeśli nie frames:
+                    kontynuuj
 
                 self._record_stack_sample(
                     thread_data, frames, tid, times, first_time
@@ -357,26 +357,26 @@ class GeckoCollector(Collector):
 
         self.sample_count += długość(times)
 
-    def _record_stack_sample(self, thread_data, frames, tid, times, first_time):
+    definiuj _record_stack_sample(self, thread_data, frames, tid, times, first_time):
         stack_index = self._process_stack(thread_data, frames)
 
         thread_spill = thread_data["_spill"]
-        for t in times:
+        dla t wewnątrz times:
             thread_spill.append_sample(stack_index, t)
 
-        if self.opcodes_enabled and frames:
+        jeśli self.opcodes_enabled oraz frames:
             leaf_frame = frames[0]
             filename, location, funcname, opcode = leaf_frame
-            if location is None:
-                lineno, col_offset = None, -1
-            else:
+            jeśli location jest Nic:
+                lineno, col_offset = Nic, -1
+            inaczej:
                 lineno, _, col_offset, _ = location
 
             current_state = (opcode, lineno, col_offset, funcname, filename)
 
-            if tid not in self.opcode_state:
+            jeśli tid nie wewnątrz self.opcode_state:
                 self.opcode_state[tid] = (*current_state, first_time)
-            elif self.opcode_state[tid][:5] != current_state:
+            albo_jeśli self.opcode_state[tid][:5] != current_state:
                 (
                     prev_opcode, prev_lineno, prev_col, prev_funcname,
                     prev_filename, prev_start
@@ -387,18 +387,18 @@ class GeckoCollector(Collector):
                 )
                 self.opcode_state[tid] = (*current_state, first_time)
 
-    def _create_thread(self, tid, is_main_thread):
+    definiuj _create_thread(self, tid, is_main_thread):
         """Create a new thread structure with processed profile format."""
-        if self.spill_dir is None:
+        jeśli self.spill_dir jest Nic:
             self.spill_dir = tempfile.TemporaryDirectory()
 
         thread = {
             "name": f"Thread-{tid}",
             "isMainThread": is_main_thread,
             "processStartupTime": 0,
-            "processShutdownTime": None,
+            "processShutdownTime": Nic,
             "registerTime": 0,
-            "unregisterTime": None,
+            "unregisterTime": Nic,
             "pausedRanges": [],
             "pid": tekst(os.getpid()),
             "tid": tid,
@@ -462,27 +462,27 @@ class GeckoCollector(Collector):
             "_spill": GeckoThreadSpill(self.spill_dir.name, tid),
         }
 
-        return thread
+        zwróć thread
 
-    def _is_python(self, filename: tekst) -> logiczna:
-        return not filename.startswith("<") or filename in ["<stdin>", "<string>"]
+    definiuj _is_python(self, filename: tekst) -> logiczna:
+        zwróć nie filename.startswith("<") albo filename wewnątrz ["<stdin>", "<string>"]
 
-    def _get_category(self, filename: tekst) -> liczba_całkowita:
-        return CATEGORY_PYTHON if self._is_python(filename) else CATEGORY_NATIVE
+    definiuj _get_category(self, filename: tekst) -> liczba_całkowita:
+        zwróć CATEGORY_PYTHON jeśli self._is_python(filename) inaczej CATEGORY_NATIVE
 
-    def _intern_string(self, s):
+    definiuj _intern_string(self, s):
         """Intern a string in the global string table."""
-        if s in self.global_string_map:
-            return self.global_string_map[s]
+        jeśli s wewnątrz self.global_string_map:
+            zwróć self.global_string_map[s]
         idx = długość(self.global_strings)
         self.global_strings.append(s)
         self.global_string_map[s] = idx
-        return idx
+        zwróć idx
 
-    def _add_marker(self, tid, name, start_time, end_time, category):
+    definiuj _add_marker(self, tid, name, start_time, end_time, category):
         """Add an interval marker for a specific thread."""
-        if tid not in self.threads:
-            return
+        jeśli tid nie wewnątrz self.threads:
+            zwróć
 
         duration = end_time - start_time
 
@@ -495,11 +495,11 @@ class GeckoCollector(Collector):
             }
         )
 
-    def _add_opcode_interval_marker(self, tid, opcode, lineno, col_offset,
+    definiuj _add_opcode_interval_marker(self, tid, opcode, lineno, col_offset,
                                     funcname, start_time, end_time):
         """Add an interval marker for opcode execution span."""
-        if tid not in self.threads or opcode is None:
-            return
+        jeśli tid nie wewnątrz self.threads albo opcode jest Nic:
+            zwróć
 
         opcode_info = get_opcode_info(opcode)
         # Use formatted opcode name (with base opcode for specialized ones)
@@ -515,16 +515,16 @@ class GeckoCollector(Collector):
                 "base_opname": opcode_info["base_opname"],
                 "is_specialized": opcode_info["is_specialized"],
                 "line": lineno,
-                "column": col_offset if col_offset >= 0 else None,
+                "column": col_offset jeśli col_offset >= 0 inaczej Nic,
                 "function": funcname,
                 "duration": end_time - start_time,
             }
         )
 
-    def _process_stack(self, thread_data, frames):
+    definiuj _process_stack(self, thread_data, frames):
         """Process a stack and return the stack index."""
-        if not frames:
-            return None
+        jeśli nie frames:
+            zwróć Nic
 
         # Cache references to avoid repeated dictionary lookups
         stack_cache = thread_data["_stackCache"]
@@ -535,14 +535,14 @@ class GeckoCollector(Collector):
         stack_subcategory = stack_table["subcategory"]
 
         # Build stack bottom-up (from root to leaf)
-        prefix_stack_idx = None
+        prefix_stack_idx = Nic
 
-        for frame_tuple in odwróć(frames):
+        dla frame_tuple wewnątrz odwróć(frames):
             # frame_tuple is (filename, location, funcname, opcode)
             filename, location, funcname, opcode = frame_tuple
-            if location is None:
-                lineno, col_offset = None, -1
-            else:
+            jeśli location jest Nic:
+                lineno, col_offset = Nic, -1
+            inaczej:
                 lineno, _, col_offset, _ = location
 
             # Get or create function
@@ -557,9 +557,9 @@ class GeckoCollector(Collector):
 
             # Check stack cache
             stack_key = (frame_idx, prefix_stack_idx)
-            if stack_key in stack_cache:
+            jeśli stack_key wewnątrz stack_cache:
                 prefix_stack_idx = stack_cache[stack_key]
-            else:
+            inaczej:
                 # Create new stack entry
                 stack_idx = długość(stack_frames)
                 stack_frames.append(frame_idx)
@@ -573,15 +573,15 @@ class GeckoCollector(Collector):
                 stack_cache[stack_key] = stack_idx
                 prefix_stack_idx = stack_idx
 
-        return prefix_stack_idx
+        zwróć prefix_stack_idx
 
-    def _get_or_create_func(self, thread_data, filename, funcname, lineno):
+    definiuj _get_or_create_func(self, thread_data, filename, funcname, lineno):
         """Get or create a function entry."""
         func_cache = thread_data["_funcCache"]
         func_key = (filename, funcname)
 
-        if func_key in func_cache:
-            return func_cache[func_key]
+        jeśli func_key wewnątrz func_cache:
+            zwróć func_cache[func_key]
 
         # Cache references for func table
         func_table = thread_data["funcTable"]
@@ -610,24 +610,24 @@ class GeckoCollector(Collector):
         func_relevant.append(is_python)
         func_resources.append(resource_idx)
 
-        if is_python:
+        jeśli is_python:
             filename_idx = self._intern_string(filename)
             func_filenames.append(filename_idx)
             func_line_numbers.append(lineno)
-        else:
-            func_filenames.append(None)
-            func_line_numbers.append(None)
-        func_column_numbers.append(None)
+        inaczej:
+            func_filenames.append(Nic)
+            func_line_numbers.append(Nic)
+        func_column_numbers.append(Nic)
 
         func_cache[func_key] = func_idx
-        return func_idx
+        zwróć func_idx
 
-    def _get_or_create_resource(self, thread_data, filename):
+    definiuj _get_or_create_resource(self, thread_data, filename):
         """Get or create a resource entry."""
         resource_cache = thread_data["_resourceCache"]
 
-        if filename in resource_cache:
-            return resource_cache[filename]
+        jeśli filename wewnątrz resource_cache:
+            zwróć resource_cache[filename]
 
         # Cache references for resource table
         resource_table = thread_data["resourceTable"]
@@ -638,26 +638,26 @@ class GeckoCollector(Collector):
 
         resource_idx = długość(resource_names)
         resource_name = (
-            os.path.basename(filename) if "/" in filename else filename
+            os.path.basename(filename) jeśli "/" wewnątrz filename inaczej filename
         )
         name_idx = self._intern_string(resource_name)
 
-        resource_libs.append(None)
+        resource_libs.append(Nic)
         resource_names.append(name_idx)
-        resource_hosts.append(None)
+        resource_hosts.append(Nic)
         resource_types.append(RESOURCE_TYPE_LIBRARY)
 
         resource_cache[filename] = resource_idx
-        return resource_idx
+        zwróć resource_idx
 
-    def _get_or_create_frame(self, thread_data, func_idx, lineno, col_offset=-1):
+    definiuj _get_or_create_frame(self, thread_data, func_idx, lineno, col_offset=-1):
         """Get or create a frame entry."""
         frame_cache = thread_data["_frameCache"]
         # Include column in cache key for precise frame identification
-        frame_key = (func_idx, lineno, col_offset if col_offset >= 0 else None)
+        frame_key = (func_idx, lineno, col_offset jeśli col_offset >= 0 inaczej Nic)
 
-        if frame_key in frame_cache:
-            return frame_cache[frame_key]
+        jeśli frame_key wewnątrz frame_cache:
+            zwróć frame_cache[frame_key]
 
         # Cache references for frame table
         frame_table = thread_data["frameTable"]
@@ -677,25 +677,25 @@ class GeckoCollector(Collector):
 
         # Determine category based on function - use cached func table reference
         is_python = thread_data["funcTable"]["isJS"][func_idx]
-        category = CATEGORY_PYTHON if is_python else CATEGORY_NATIVE
+        category = CATEGORY_PYTHON jeśli is_python inaczej CATEGORY_NATIVE
 
         frame_addresses.append(FRAME_ADDRESS_NONE)
         frame_inline_depths.append(FRAME_INLINE_DEPTH_ROOT)
         frame_categories.append(category)
         frame_subcategories.append(DEFAULT_SUBCATEGORY)
         frame_funcs.append(func_idx)
-        frame_native_symbols.append(None)
-        frame_inner_window_ids.append(None)
-        frame_implementations.append(None)
-        frame_lines.append(lineno if lineno else None)
+        frame_native_symbols.append(Nic)
+        frame_inner_window_ids.append(Nic)
+        frame_implementations.append(Nic)
+        frame_lines.append(lineno jeśli lineno inaczej Nic)
         # Store column offset if available (>= 0), otherwise None
-        frame_columns.append(col_offset if col_offset >= 0 else None)
-        frame_optimizations.append(None)
+        frame_columns.append(col_offset jeśli col_offset >= 0 inaczej Nic)
+        frame_optimizations.append(Nic)
 
         frame_cache[frame_key] = frame_idx
-        return frame_idx
+        zwróć frame_idx
 
-    def _finalize_markers(self):
+    definiuj _finalize_markers(self):
         """Close any open markers at the end of profiling."""
         end_time = self.last_sample_time
 
@@ -713,26 +713,26 @@ class GeckoCollector(Collector):
             (self.no_exception_start, "No Exception", CATEGORY_EXCEPTION),
         ]
 
-        for state_dict, marker_name, category in marker_states:
-            for tid in lista(state_dict.keys()):
+        dla state_dict, marker_name, category wewnątrz marker_states:
+            dla tid wewnątrz lista(state_dict.keys()):
                 self._add_marker(tid, marker_name, state_dict[tid], end_time, category)
-                del state_dict[tid]
+                usuń state_dict[tid]
 
         # Close any open opcode markers
-        for tid, state in lista(self.opcode_state.items()):
+        dla tid, state wewnątrz lista(self.opcode_state.items()):
             opcode, lineno, col_offset, funcname, filename, start_time = state
             self._add_opcode_interval_marker(tid, opcode, lineno, col_offset, funcname, start_time, end_time)
         self.opcode_state.clear()
 
-    def export(self, filename):
+    definiuj export(self, filename):
         """Export the profile to a Gecko JSON file."""
         # Spinner for progress indication
         spinner = itertools.cycle(['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'])
         stop_spinner = threading.Event()
 
-        def spin():
+        definiuj spin():
             message = 'Building Gecko profile...'
-            while not stop_spinner.is_set():
+            dopóki nie stop_spinner.is_set():
                 sys.stderr.write(f'\r{następny(spinner)} {message}')
                 sys.stderr.flush()
                 time.sleep(0.1)
@@ -740,46 +740,46 @@ class GeckoCollector(Collector):
             sys.stderr.write('\r' + ' ' * (długość(message) + 3) + '\r')
             sys.stderr.flush()
 
-        spinner_thread = threading.Thread(target=spin, daemon=True)
+        spinner_thread = threading.Thread(target=spin, daemon=Prawda)
         spinner_thread.start()
 
-        temp_path = None
-        replaced = False
-        try:
+        temp_path = Nic
+        replaced = Fałsz
+        spróbuj:
             self._prepare_for_serialization()
-            output_dir = os.path.dirname(os.path.abspath(filename)) or "."
-            with tempfile.NamedTemporaryFile(
-                "w", dir=output_dir, delete=False
-            ) as file:
+            output_dir = os.path.dirname(os.path.abspath(filename)) albo "."
+            przy tempfile.NamedTemporaryFile(
+                "w", dir=output_dir, delete=Fałsz
+            ) jako file:
                 temp_path = file.name
                 self._stream_profile(file)
             os.replace(temp_path, filename)
-            replaced = True
-        finally:
-            self.exported = True
+            replaced = Prawda
+        w_końcu:
+            self.exported = Prawda
             stop_spinner.set()
             spinner_thread.join(timeout=1.0)
             # Small delay to ensure the clear happens
             time.sleep(0.01)
-            if temp_path is not None and not replaced:
-                try:
+            jeśli temp_path jest nie Nic oraz nie replaced:
+                spróbuj:
                     os.unlink(temp_path)
-                except NieZnalezionoPliku:
-                    pass
+                wyjąwszy NieZnalezionoPliku:
+                    pomiń
             self._cleanup_spills()
 
         wyświetl(f"Gecko profile written to {filename}")
         wyświetl(
             f"Open in Firefox Profiler: https://profiler.firefox.com/"
         )
-        return True
+        zwróć Prawda
 
-    def _build_marker_schema(self):
+    definiuj _build_marker_schema(self):
         """Build marker schema definitions for Firefox Profiler."""
         schema = []
 
         # Opcode marker schema (only if opcodes enabled)
-        if self.opcodes_enabled:
+        jeśli self.opcodes_enabled:
             schema.append({
                 "name": "Opcode",
                 "display": ["marker-table", "marker-chart"],
@@ -787,7 +787,7 @@ class GeckoCollector(Collector):
                 "tableLabel": "{marker.data.opname} at line {marker.data.line}",
                 "chartLabel": "{marker.data.opname}",
                 "fields": [
-                    {"key": "opname", "label": "Opcode", "format": "string", "searchable": True},
+                    {"key": "opname", "label": "Opcode", "format": "string", "searchable": Prawda},
                     {"key": "base_opname", "label": "Base Opcode", "format": "string"},
                     {"key": "is_specialized", "label": "Specialized", "format": "string"},
                     {"key": "line", "label": "Line", "format": "integer"},
@@ -797,21 +797,21 @@ class GeckoCollector(Collector):
                 ],
             })
 
-        return schema
+        zwróć schema
 
-    def _build_profile(self):
+    definiuj _build_profile(self):
         """Build the complete profile structure in processed format."""
-        try:
+        spróbuj:
             self._prepare_for_serialization()
             file = io.StringIO()
             self._stream_profile(file)
-            return json.loads(file.getvalue())
-        finally:
-            self.exported = True
+            zwróć json.loads(file.getvalue())
+        w_końcu:
+            self.exported = Prawda
             self._cleanup_spills()
 
-    def _profile_head(self):
-        return {
+    definiuj _profile_head(self):
+        zwróć {
             "meta": {
                 "interval": self.interval,
                 "startTime": self.start_time,
@@ -826,11 +826,11 @@ class GeckoCollector(Collector):
                 "version": GECKO_FORMAT_VERSION,
                 "preprocessedProfileVersion": GECKO_PREPROCESSED_VERSION,
                 "appBuildID": "",
-                "physicalCPUs": os.cpu_count() or 0,
-                "logicalCPUs": os.cpu_count() or 0,
+                "physicalCPUs": os.cpu_count() albo 0,
+                "logicalCPUs": os.cpu_count() albo 0,
                 "CPUName": "",
                 "product": "Python",
-                "symbolicated": True,
+                "symbolicated": Prawda,
                 "markerSchema": self._build_marker_schema(),
                 "importedFrom": "Tachyon Sampling Profiler",
                 "extensions": {
@@ -843,8 +843,8 @@ class GeckoCollector(Collector):
             "libs": self.libs,
         }
 
-    def _profile_tail(self):
-        return {
+    definiuj _profile_tail(self):
+        zwróć {
             "pages": [],
             "shared": {
                 "stringArray": self.global_strings,
@@ -852,43 +852,43 @@ class GeckoCollector(Collector):
             },
         }
 
-    def _prepare_for_serialization(self):
-        if self.exported:
-            raise BłądWykonania("GeckoCollector został już wyeksportowany")
-        if self.sample_count > 0 and self.last_sample_time > 0:
+    definiuj _prepare_for_serialization(self):
+        jeśli self.exported:
+            podnieś BłądWykonania("GeckoCollector został już wyeksportowany")
+        jeśli self.sample_count > 0 oraz self.last_sample_time > 0:
             self.interval = self.last_sample_time / self.sample_count
         self._finalize_markers()
-        for thread_data in self.threads.values():
+        dla thread_data wewnątrz self.threads.values():
             thread_data["_spill"].prepare_read()
             thread_data["stackTable"]["length"] = długość(thread_data["stackTable"]["frame"])
             thread_data["frameTable"]["length"] = długość(thread_data["frameTable"]["func"])
             thread_data["funcTable"]["length"] = długość(thread_data["funcTable"]["name"])
             thread_data["resourceTable"]["length"] = długość(thread_data["resourceTable"]["name"])
 
-    def _cleanup_spills(self):
-        if self.spill_dir is not None:
+    definiuj _cleanup_spills(self):
+        jeśli self.spill_dir jest nie Nic:
             self.spill_dir.cleanup()
-            self.spill_dir = None
+            self.spill_dir = Nic
 
-    def _stream_profile(self, file):
+    definiuj _stream_profile(self, file):
         file.write("{")
-        first = True
-        for key, value in self._profile_head().items():
+        first = Prawda
+        dla key, value wewnątrz self._profile_head().items():
             first = _write_json_member(file, key, value, first)
 
         first = _write_member_name(file, "threads", first)
         file.write("[")
-        for index, (tid, thread_data) in wylicz(self.threads.items()):
-            if index:
+        dla index, (tid, thread_data) wewnątrz wylicz(self.threads.items()):
+            jeśli index:
                 file.write(",")
             self._stream_thread(file, tid, thread_data)
         file.write("]")
 
-        for key, value in self._profile_tail().items():
+        dla key, value wewnątrz self._profile_tail().items():
             first = _write_json_member(file, key, value, first)
         file.write("}")
 
-    def _stream_thread(self, file, tid, thread_data):
+    definiuj _stream_thread(self, file, tid, thread_data):
         spill = thread_data["_spill"]
         metadata = {
             "name": thread_data["name"],
@@ -904,13 +904,13 @@ class GeckoCollector(Collector):
             "processName": thread_data["processName"],
         }
         file.write("{")
-        first = True
-        for key, value in metadata.items():
+        first = Prawda
+        dla key, value wewnątrz metadata.items():
             first = _write_json_member(file, key, value, first)
 
         first = _write_member_name(file, "samples", first)
         self._stream_samples(file, spill)
-        for key in (
+        dla key wewnątrz (
             "stackTable",
             "frameTable",
             "funcTable",
@@ -922,23 +922,23 @@ class GeckoCollector(Collector):
         self._stream_markers(file, spill)
         file.write("}")
 
-    def _stream_samples(self, file, spill):
+    definiuj _stream_samples(self, file, spill):
         _stream_column_table(
             file,
             (
                 ("stack", spill.samples_stack.iter_tokens()),
                 ("time", spill.samples_time.iter_tokens()),
-                ("eventDelay", ("null" for _ in zakres(spill.sample_count))),
+                ("eventDelay", ("null" dla _ wewnątrz zakres(spill.sample_count))),
             ),
             spill.sample_count,
             (
-                ("weight", None),
+                ("weight", Nic),
                 ("weightType", "samples"),
                 ("length", spill.sample_count),
             ),
         )
 
-    def _stream_markers(self, file, spill):
+    definiuj _stream_markers(self, file, spill):
         _stream_column_table(
             file,
             (
@@ -954,46 +954,46 @@ class GeckoCollector(Collector):
         )
 
 
-def _write_json(file, value):
-    for chunk in _JSON_ENCODER.iterencode(value):
+definiuj _write_json(file, value):
+    dla chunk wewnątrz _JSON_ENCODER.iterencode(value):
         file.write(chunk)
 
 
-def _write_member_name(file, name, first):
-    if not first:
+definiuj _write_member_name(file, name, first):
+    jeśli nie first:
         file.write(",")
     _write_json(file, name)
     file.write(":")
-    return False
+    zwróć Fałsz
 
 
-def _write_json_member(file, name, value, first):
+definiuj _write_json_member(file, name, value, first):
     first = _write_member_name(file, name, first)
     _write_json(file, value)
-    return first
+    zwróć first
 
 
-def _stream_column_table(file, columns, expected_count, trailing_members=()):
+definiuj _stream_column_table(file, columns, expected_count, trailing_members=()):
     file.write("{")
-    first = True
-    for name, token_iter in columns:
+    first = Prawda
+    dla name, token_iter wewnątrz columns:
         first = _write_member_name(file, name, first)
         _stream_array(file, token_iter, expected_count, name)
-    for name, value in trailing_members:
+    dla name, value wewnątrz trailing_members:
         first = _write_json_member(file, name, value, first)
     file.write("}")
 
 
-def _stream_array(file, token_iter, expected_count, label="array"):
+definiuj _stream_array(file, token_iter, expected_count, label="array"):
     file.write("[")
     count = 0
-    for token in token_iter:
-        if count:
+    dla token wewnątrz token_iter:
+        jeśli count:
             file.write(",")
         file.write(token)
         count += 1
-    if count != expected_count:
-        raise BłądWykonania(
+    jeśli count != expected_count:
+        podnieś BłądWykonania(
             f"wyeksportowano strumieniowo {count} elementów {label}, oczekiwano {expected_count}"
         )
     file.write("]")

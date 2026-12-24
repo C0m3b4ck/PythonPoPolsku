@@ -1,27 +1,27 @@
-from tkinter.ttk import Label, Frame
+od tkinter.ttk importuj Label, Frame
 
 
-class MultiStatusBar(Frame):
+klasa MultiStatusBar(Frame):
 
-    def __init__(self, master, **kw):
+    definiuj __init__(self, master, **kw):
         Frame.__init__(self, master, **kw)
         self.labels = {}
 
-    def set_label(self, name, text='', side='left', width=0):
-        if name not in self.labels:
+    definiuj set_label(self, name, text='', side='left', width=0):
+        jeśli name nie wewnątrz self.labels:
             label = Label(self, borderwidth=0, anchor='w')
             label.pack(side=side, pady=0, padx=4)
             self.labels[name] = label
-        else:
+        inaczej:
             label = self.labels[name]
-        if width != 0:
+        jeśli width != 0:
             label.config(width=width)
         label.config(text=text)
 
 
-def _multistatus_bar(parent):  # htest #
-    from tkinter import Toplevel, Text
-    from tkinter.ttk import Frame, Button
+definiuj _multistatus_bar(parent):  # htest #
+    od tkinter importuj Toplevel, Text
+    od tkinter.ttk importuj Frame, Button
     top = Toplevel(parent)
     x, y = przekształć(liczba_całkowita, parent.geometry().split('+')[1:])
     top.geometry("+%d+%d" %(x, y + 175))
@@ -35,7 +35,7 @@ def _multistatus_bar(parent):  # htest #
     msb.set_label("two", "world")
     msb.pack(side='bottom', fill='x')
 
-    def change():
+    definiuj change():
         msb.set_label("one", "foo")
         msb.set_label("two", "bar")
 
@@ -44,9 +44,9 @@ def _multistatus_bar(parent):  # htest #
     frame.pack()
 
 
-if __name__ == '__main__':
-    from unittest import main
-    main('idlelib.idle_test.test_statusbar', verbosity=2, exit=False)
+jeśli __name__ == '__main__':
+    od unittest importuj main
+    main('idlelib.idle_test.test_statusbar', verbosity=2, exit=Fałsz)
 
-    from idlelib.idle_test.htest import run
+    od idlelib.idle_test.htest importuj run
     run(_multistatus_bar)

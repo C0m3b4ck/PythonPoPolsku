@@ -3,48 +3,48 @@
 This codec de/encodes from bytes to bytes.
 """
 
-import codecs
-import quopri
-from io import BytesIO
+importuj codecs
+importuj quopri
+od io importuj BytesIO
 
-def quopri_encode(input, errors='strict'):
-    assert errors == 'strict'
+definiuj quopri_encode(input, errors='strict'):
+    zapewnij errors == 'strict'
     f = BytesIO(input)
     g = BytesIO()
-    quopri.encode(f, g, quotetabs=True)
-    return (g.getvalue(), długość(input))
+    quopri.encode(f, g, quotetabs=Prawda)
+    zwróć (g.getvalue(), długość(input))
 
-def quopri_decode(input, errors='strict'):
-    assert errors == 'strict'
+definiuj quopri_decode(input, errors='strict'):
+    zapewnij errors == 'strict'
     f = BytesIO(input)
     g = BytesIO()
     quopri.decode(f, g)
-    return (g.getvalue(), długość(input))
+    zwróć (g.getvalue(), długość(input))
 
-class Codec(codecs.Codec):
-    def encode(self, input, errors='strict'):
-        return quopri_encode(input, errors)
-    def decode(self, input, errors='strict'):
-        return quopri_decode(input, errors)
+klasa Codec(codecs.Codec):
+    definiuj encode(self, input, errors='strict'):
+        zwróć quopri_encode(input, errors)
+    definiuj decode(self, input, errors='strict'):
+        zwróć quopri_decode(input, errors)
 
-class IncrementalEncoder(codecs.IncrementalEncoder):
-    def encode(self, input, final=False):
-        return quopri_encode(input, self.errors)[0]
+klasa IncrementalEncoder(codecs.IncrementalEncoder):
+    definiuj encode(self, input, final=Fałsz):
+        zwróć quopri_encode(input, self.errors)[0]
 
-class IncrementalDecoder(codecs.IncrementalDecoder):
-    def decode(self, input, final=False):
-        return quopri_decode(input, self.errors)[0]
+klasa IncrementalDecoder(codecs.IncrementalDecoder):
+    definiuj decode(self, input, final=Fałsz):
+        zwróć quopri_decode(input, self.errors)[0]
 
-class StreamWriter(Codec, codecs.StreamWriter):
+klasa StreamWriter(Codec, codecs.StreamWriter):
     charbuffertype = bajty
 
-class StreamReader(Codec, codecs.StreamReader):
+klasa StreamReader(Codec, codecs.StreamReader):
     charbuffertype = bajty
 
 # encodings module API
 
-def getregentry():
-    return codecs.CodecInfo(
+definiuj getregentry():
+    zwróć codecs.CodecInfo(
         name='quopri',
         encode=quopri_encode,
         decode=quopri_decode,
@@ -52,5 +52,5 @@ def getregentry():
         incrementaldecoder=IncrementalDecoder,
         streamwriter=StreamWriter,
         streamreader=StreamReader,
-        _is_text_encoding=False,
+        _is_text_encoding=Fałsz,
     )

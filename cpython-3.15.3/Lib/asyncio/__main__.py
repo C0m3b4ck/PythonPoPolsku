@@ -1,95 +1,95 @@
-import argparse
-import ast
-import asyncio
-import asyncio.tools
-import concurrent.futures
-import contextvars
-import inspect
-import os
-import site
-import sys
-import threading
-import types
-import warnings
+importuj argparse
+importuj ast
+importuj asyncio
+importuj asyncio.tools
+importuj concurrent.futures
+importuj contextvars
+importuj inspect
+importuj os
+importuj site
+importuj sys
+importuj threading
+importuj types
+importuj warnings
 
-try:
-    from _colorize import get_theme
-    from _pyrepl.console import InteractiveColoredConsole as InteractiveConsole
-except NieZnalezionoModułu:
-    from code import InteractiveConsole
+spróbuj:
+    od _colorize importuj get_theme
+    od _pyrepl.console importuj InteractiveColoredConsole jako InteractiveConsole
+wyjąwszy NieZnalezionoModułu:
+    od code importuj InteractiveConsole
 
-from . import futures
+od . importuj futures
 
 
-class AsyncIOInteractiveConsole(InteractiveConsole):
+klasa AsyncIOInteractiveConsole(InteractiveConsole):
 
-    def __init__(self, locals, loop):
+    definiuj __init__(self, locals, loop):
         nadklasa().__init__(locals, filename="<stdin>")
         self.compile.compiler.flags |= ast.PyCF_ALLOW_TOP_LEVEL_AWAIT
 
         self.loop = loop
         self.context = contextvars.copy_context()
 
-    def runcode(self, code):
-        global return_code
+    definiuj runcode(self, code):
+        globalnie return_code
         future = concurrent.futures.Future()
 
-        def callback():
-            global return_code
-            global repl_future
-            global keyboard_interrupted
+        definiuj callback():
+            globalnie return_code
+            globalnie repl_future
+            globalnie keyboard_interrupted
 
-            repl_future = None
-            keyboard_interrupted = False
+            repl_future = Nic
+            keyboard_interrupted = Fałsz
 
             func = types.FunctionType(code, self.locals)
-            try:
+            spróbuj:
                 coro = func()
-            except WyjścieSystemowe as se:
+            wyjąwszy WyjścieSystemowe jako se:
                 return_code = se.code
                 self.loop.stop()
-                return
-            except PrzerwanieKlawiatury as ex:
-                keyboard_interrupted = True
+                zwróć
+            wyjąwszy PrzerwanieKlawiatury jako ex:
+                keyboard_interrupted = Prawda
                 future.set_exception(ex)
-                return
-            except BłądPodstawowy as ex:
+                zwróć
+            wyjąwszy BłądPodstawowy jako ex:
                 future.set_exception(ex)
-                return
+                zwróć
 
-            if not inspect.iscoroutine(coro):
+            jeśli nie inspect.iscoroutine(coro):
                 future.set_result(coro)
-                return
+                zwróć
 
-            try:
+            spróbuj:
                 repl_future = self.loop.create_task(coro, context=self.context)
                 futures._chain_future(repl_future, future)
-            except BłądPodstawowy as exc:
+            wyjąwszy BłądPodstawowy jako exc:
                 future.set_exception(exc)
 
         self.loop.call_soon_threadsafe(callback, context=self.context)
 
-        try:
-            return future.result()
-        except WyjścieSystemowe as se:
+        spróbuj:
+            zwróć future.result()
+        wyjąwszy WyjścieSystemowe jako se:
             return_code = se.code
             self.loop.stop()
-            return
-        except BłądPodstawowy:
-            if keyboard_interrupted:
-                if not CAN_USE_PYREPL:
+            zwróć
+        wyjąwszy BłądPodstawowy:
+            jeśli keyboard_interrupted:
+                jeśli nie CAN_USE_PYREPL:
                     self.write("\nKeyboardInterrupt\n")
-            else:
+            inaczej:
                 self.showtraceback()
-            return self.STATEMENT_FAILED
+            zwróć self.STATEMENT_FAILED
 
-class REPLThread(threading.Thread):
+klasa REPLThread(threading.Thread):
 
-    def run(self):
-        global return_code
+    definiuj run(self):
+        globalnie return_code
 
-        try:
-            if not sys.flags.quiet:
+        spróbuj:
+            jeśli nie sys.flags.quiet:
                 banner = (
                     f'asyncio REPL {sys.version} on {sys.platform}\n'
                     f'Use "await" directly instead of "asyncio.run()".\n'
@@ -99,45 +99,45 @@ class REPLThread(threading.Thread):
 
                 console.write(banner)
 
-            if not sys.flags.ignore_environment and (startup_path := os.getenv("PYTHONSTARTUP")):
+            jeśli nie sys.flags.ignore_environment oraz (startup_path := os.getenv("PYTHONSTARTUP")):
                 sys.audit("cpython.run_startup", startup_path)
-                try:
-                    import tokenize
-                    with tokenize.open(startup_path) as f:
+                spróbuj:
+                    importuj tokenize
+                    przy tokenize.open(startup_path) jako f:
                         startup_code = skompiluj(f.read(), startup_path, "exec")
                     wykonaj(startup_code, console.locals)
-                except WyjścieSystemowe:
-                    raise
-                except BłądPodstawowy:
+                wyjąwszy WyjścieSystemowe:
+                    podnieś
+                wyjąwszy BłądPodstawowy:
                     console.showtraceback()
 
             ps1 = pobierz_atrybut(sys, "ps1", ">>> ")
-            if CAN_USE_PYREPL:
+            jeśli CAN_USE_PYREPL:
                 theme = get_theme().syntax
                 ps1 = f"{theme.prompt}{ps1}{theme.reset}"
                 import_line = f'{theme.keyword}import{theme.reset} asyncio'
-            else:
+            inaczej:
                 import_line = "import asyncio"
             console.write(f"{ps1}{import_line}\n")
 
-            if CAN_USE_PYREPL:
-                from _pyrepl.simple_interact import (
+            jeśli CAN_USE_PYREPL:
+                od _pyrepl.simple_interact importuj (
                     run_multiline_interactive_console,
                 )
-                try:
+                spróbuj:
                     sys.ps1 = ps1
                     run_multiline_interactive_console(console)
-                except WyjścieSystemowe:
+                wyjąwszy WyjścieSystemowe:
                     # expected via the `exit` and `quit` commands
-                    pass
-                except BłądPodstawowy:
+                    pomiń
+                wyjąwszy BłądPodstawowy:
                     # unexpected issue
                     console.showtraceback()
                     console.write("Internal error, ")
                     return_code = 1
-            else:
+            inaczej:
                 console.interact(banner="", exitmsg="")
-        finally:
+        w_końcu:
             warnings.filterwarnings(
                 'ignore',
                 message=r'^coroutine .* was never awaited$',
@@ -145,17 +145,17 @@ class REPLThread(threading.Thread):
 
             loop.call_soon_threadsafe(loop.stop)
 
-    def interrupt(self) -> None:
-        if not CAN_USE_PYREPL:
-            return
+    definiuj interrupt(self) -> Nic:
+        jeśli nie CAN_USE_PYREPL:
+            zwróć
 
-        from _pyrepl.simple_interact import _get_reader
+        od _pyrepl.simple_interact importuj _get_reader
         r = _get_reader()
-        if r.threading_hook is not None:
+        jeśli r.threading_hook jest nie Nic:
             r.threading_hook.add("")  # type: ignore
 
 
-if __name__ == '__main__':
+jeśli __name__ == '__main__':
     parser = argparse.ArgumentParser(
         prog="python3 -m asyncio",
         description="Interactive asyncio shell and CLI tools",
@@ -189,8 +189,8 @@ if __name__ == '__main__':
         case "pstree":
             asyncio.tools.display_awaited_by_tasks_tree(args.pid, retries=args.retries)
             sys.exit(0)
-        case None:
-            pass  # continue to the interactive shell
+        case Nic:
+            pomiń  # continue to the interactive shell
         case _:
             # shouldn't happen as an invalid command-line wouldn't parse
             # but let's keep it for the next person adding a command
@@ -200,13 +200,13 @@ if __name__ == '__main__':
 
     sys.audit("cpython.run_stdin")
 
-    if not sys.flags.ignore_environment and os.getenv('PYTHON_BASIC_REPL'):
-        CAN_USE_PYREPL = False
-    else:
-        try:
-            from _pyrepl.main import CAN_USE_PYREPL
-        except NieZnalezionoModułu:
-            CAN_USE_PYREPL = False
+    jeśli nie sys.flags.ignore_environment oraz os.getenv('PYTHON_BASIC_REPL'):
+        CAN_USE_PYREPL = Fałsz
+    inaczej:
+        spróbuj:
+            od _pyrepl.main importuj CAN_USE_PYREPL
+        wyjąwszy NieZnalezionoModułu:
+            CAN_USE_PYREPL = Fałsz
 
     return_code = 0
     loop = asyncio.new_event_loop()
@@ -215,54 +215,54 @@ if __name__ == '__main__':
     repl_locals = {
         'asyncio': asyncio,
         '__name__': __name__,
-        '__package__': None,
+        '__package__': Nic,
         '__loader__': __loader__,
-        '__spec__': None,
+        '__spec__': Nic,
         '__builtins__': __builtins__,
     }
 
     console = AsyncIOInteractiveConsole(repl_locals, loop)
 
-    repl_future = None
-    keyboard_interrupted = False
+    repl_future = Nic
+    keyboard_interrupted = Fałsz
 
-    try:
-        import readline  # NoQA
-    except BłądImportu:
-        readline = None
+    spróbuj:
+        importuj readline  # NoQA
+    wyjąwszy BłądImportu:
+        readline = Nic
 
-    interactive_hook = pobierz_atrybut(sys, "__interactivehook__", None)
+    interactive_hook = pobierz_atrybut(sys, "__interactivehook__", Nic)
 
-    if interactive_hook is not None:
+    jeśli interactive_hook jest nie Nic:
         sys.audit("cpython.run_interactivehook", interactive_hook)
         interactive_hook()
 
-    if interactive_hook is site.register_readline:
+    jeśli interactive_hook jest site.register_readline:
         # Fix the completer function to use the interactive console locals
-        try:
-            import rlcompleter
-        except:
-            pass
-        else:
-            if readline is not None:
+        spróbuj:
+            importuj rlcompleter
+        wyjąwszy:
+            pomiń
+        inaczej:
+            jeśli readline jest nie Nic:
                 completer = rlcompleter.Completer(console.locals)
                 readline.set_completer(completer.complete)
 
     repl_thread = REPLThread(name="Interactive thread")
-    repl_thread.daemon = True
+    repl_thread.daemon = Prawda
     repl_thread.start()
 
-    while True:
-        try:
+    dopóki Prawda:
+        spróbuj:
             loop.run_forever()
-        except PrzerwanieKlawiatury:
-            keyboard_interrupted = True
-            if repl_future and not repl_future.done():
+        wyjąwszy PrzerwanieKlawiatury:
+            keyboard_interrupted = Prawda
+            jeśli repl_future oraz nie repl_future.done():
                 repl_future.cancel()
             repl_thread.interrupt()
-            continue
-        else:
-            break
+            kontynuuj
+        inaczej:
+            przerwij
 
     console.write('exiting asyncio REPL...\n')
     loop.close()

@@ -1,12 +1,12 @@
-import sys
-import types
-import keyword
-import itertools
-import annotationlib
-import abc
-from reprlib import recursive_repr
-lazy import copy
-lazy import re
+importuj sys
+importuj types
+importuj keyword
+importuj itertools
+importuj annotationlib
+importuj abc
+od reprlib importuj recursive_repr
+lazy importuj copy
+lazy importuj re
 
 
 __all__ = ['dataclass',
@@ -167,14 +167,14 @@ __all__ = ['dataclass',
 
 
 # Raised when an attempt is made to modify a frozen class.
-class FrozenInstanceError(BłądAtrybutu): pass
+klasa FrozenInstanceError(BłądAtrybutu): pomiń
 
 # A sentinel object for default values to signal that a default
 # factory will be used.  This is given a nice repr() which will appear
 # in the function signature of dataclasses' constructors.
-class _HAS_DEFAULT_FACTORY_CLASS:
-    def __repr__(self):
-        return '<factory>'
+klasa _HAS_DEFAULT_FACTORY_CLASS:
+    definiuj __repr__(self):
+        zwróć '<factory>'
 _HAS_DEFAULT_FACTORY = _HAS_DEFAULT_FACTORY_CLASS()
 
 # A sentinel object to detect if a parameter is supplied or not.
@@ -189,11 +189,11 @@ KW_ONLY = wartownik("KW_ONLY")
 _EMPTY_METADATA = słownik_stały()
 
 # Markers for the various kinds of fields and pseudo-fields.
-class _FIELD_BASE:
-    def __init__(self, name):
+klasa _FIELD_BASE:
+    definiuj __init__(self, name):
         self.name = name
-    def __repr__(self):
-        return self.name
+    definiuj __repr__(self):
+        zwróć self.name
 _FIELD = _FIELD_BASE('_FIELD')
 _FIELD_CLASSVAR = _FIELD_BASE('_FIELD_CLASSVAR')
 _FIELD_INITVAR = _FIELD_BASE('_FIELD_INITVAR')
@@ -212,7 +212,7 @@ _POST_INIT_NAME = '__post_init__'
 
 # String regex that string annotations for ClassVar or InitVar must match.
 # This regular expression is compiled on demand so that 're' module can be imported lazily
-_MODULE_IDENTIFIER_RE = None
+_MODULE_IDENTIFIER_RE = Nic
 
 # Atomic immutable types which don't require any recursive handling and for which deepcopy
 # returns the same object. We can provide a fast-path for these types in asdict and astuple.
@@ -242,22 +242,22 @@ _ATOMIC_TYPES = zbiór_stały({
 _ANY_MARKER = obiekt()
 
 
-class InitVar:
+klasa InitVar:
     __slots__ = ('type', )
 
-    def __init__(self, type):
+    definiuj __init__(self, type):
         self.type = type
 
-    def __repr__(self):
-        if jest_instancją(self.type, rodzaj):
+    definiuj __repr__(self):
+        jeśli jest_instancją(self.type, rodzaj):
             type_name = self.type.__name__
-        else:
+        inaczej:
             # typing objects, e.g. List[int]
             type_name = reprezentacja(self.type)
-        return f'dataclasses.InitVar[{type_name}]'
+        zwróć f'dataclasses.InitVar[{type_name}]'
 
-    def __class_getitem__(cls, type):
-        return InitVar(type)
+    definiuj __class_getitem__(cls, type):
+        zwróć InitVar(type)
 
 # Instances of Field are only ever created from within this module,
 # and only from the field() function, although Field instances are
@@ -269,7 +269,7 @@ class InitVar:
 #
 # When cls._FIELDS is filled in with a list of Field objects, the name
 # and type fields will have been populated.
-class Field:
+klasa Field:
     __slots__ = ('name',
                  'type',
                  'default',
@@ -284,10 +284,10 @@ class Field:
                  '_field_type',  # Private: not to be used by user code.
                  )
 
-    def __init__(self, default, default_factory, init, repr, hash, compare,
+    definiuj __init__(self, default, default_factory, init, repr, hash, compare,
                  metadata, kw_only, doc):
-        self.name = None
-        self.type = None
+        self.name = Nic
+        self.type = Nic
         self.default = default
         self.default_factory = default_factory
         self.init = init
@@ -295,15 +295,15 @@ class Field:
         self.hash = hash
         self.compare = compare
         self.metadata = (_EMPTY_METADATA
-                         if metadata is None else
+                         jeśli metadata jest Nic inaczej
                          types.MappingProxyType(metadata))
         self.kw_only = kw_only
         self.doc = doc
-        self._field_type = None
+        self._field_type = Nic
 
     @recursive_repr()
-    def __repr__(self):
-        return ('Field('
+    definiuj __repr__(self):
+        zwróć ('Field('
                 f'name={self.name!r},'
                 f'type={self.type!r},'
                 f'default={self.default!r},'
@@ -326,9 +326,9 @@ class Field:
     # Note that in _process_class, this Field object is overwritten
     # with the default value, so the end result is a descriptor that
     # had __set_name__ called on it at the right time.
-    def __set_name__(self, owner, name):
-        func = pobierz_atrybut(rodzaj(self.default), '__set_name__', None)
-        if func:
+    definiuj __set_name__(self, owner, name):
+        func = pobierz_atrybut(rodzaj(self.default), '__set_name__', Nic)
+        jeśli func:
             # There is a __set_name__ method on the descriptor, call
             # it.
             func(self.default, owner, name)
@@ -336,7 +336,7 @@ class Field:
     __class_getitem__ = metoda_klasowa(types.GenericAlias)
 
 
-class _DataclassParams:
+klasa _DataclassParams:
     __slots__ = ('init',
                  'repr',
                  'eq',
@@ -349,7 +349,7 @@ class _DataclassParams:
                  'weakref_slot',
                  )
 
-    def __init__(self,
+    definiuj __init__(self,
                  init, repr, eq, order, unsafe_hash, frozen,
                  match_args, kw_only, slots, weakref_slot):
         self.init = init
@@ -363,8 +363,8 @@ class _DataclassParams:
         self.slots = slots
         self.weakref_slot = weakref_slot
 
-    def __repr__(self):
-        return ('_DataclassParams('
+    definiuj __repr__(self):
+        zwróć ('_DataclassParams('
                 f'init={self.init!r},'
                 f'repr={self.repr!r},'
                 f'eq={self.eq!r},'
@@ -381,8 +381,8 @@ class _DataclassParams:
 # This function is used instead of exposing Field creation directly,
 # so that a type checker can be told (via overloads) that this is a
 # function whose type depends on its parameters.
-def field(*, default=MISSING, default_factory=MISSING, init=True, repr=True,
-          hash=None, compare=True, metadata=None, kw_only=MISSING, doc=None):
+definiuj field(*, default=MISSING, default_factory=MISSING, init=Prawda, repr=Prawda,
+          hash=Nic, compare=Prawda, metadata=Nic, kw_only=MISSING, doc=Nic):
     """Return an object to identify dataclass fields.
 
     default is the default value of the field.  default_factory is a
@@ -399,35 +399,35 @@ def field(*, default=MISSING, default_factory=MISSING, init=True, repr=True,
     It is an error to specify both default and default_factory.
     """
 
-    if default is not MISSING and default_factory is not MISSING:
-        raise BłądWartości('nie można określić jednocześnie default i default_factory')
-    return Field(default, default_factory, init, repr, hash, compare,
+    jeśli default jest nie MISSING oraz default_factory jest nie MISSING:
+        podnieś BłądWartości('nie można określić jednocześnie default i default_factory')
+    zwróć Field(default, default_factory, init, repr, hash, compare,
                  metadata, kw_only, doc)
 
 
-def _fields_in_init_order(fields):
+definiuj _fields_in_init_order(fields):
     # Returns the fields as __init__ will output them.  It returns 2 tuples:
     # the first for normal args, and the second for keyword args.
 
-    return (krotka(f for f in fields if f.init and not f.kw_only),
-            krotka(f for f in fields if f.init and f.kw_only)
+    zwróć (krotka(f dla f wewnątrz fields jeśli f.init oraz nie f.kw_only),
+            krotka(f dla f wewnątrz fields jeśli f.init oraz f.kw_only)
             )
 
 
-def _tuple_str(obj_name, fields):
+definiuj _tuple_str(obj_name, fields):
     # Return a string representing each field of obj_name as a tuple
     # member.  So, if fields is ['x', 'y'] and obj_name is "self",
     # return "(self.x,self.y)".
 
     # Special case for the 0-tuple.
-    if not fields:
-        return '()'
+    jeśli nie fields:
+        zwróć '()'
     # Note the trailing comma, needed if this turns out to be a 1-tuple.
-    return f'({",".join([f"{obj_name}.{f.name}" for f in fields])},)'
+    zwróć f'({",".join([f"{obj_name}.{f.name}" dla f wewnątrz fields])},)'
 
 
-class _FuncBuilder:
-    def __init__(self, globals):
+klasa _FuncBuilder:
+    definiuj __init__(self, globals):
         self.names = []
         self.src = []
         self.globals = globals
@@ -436,10 +436,10 @@ class _FuncBuilder:
         self.unconditional_adds = {}
         self.method_annotations = {}
 
-    def add_fn(self, name, args, body, *, locals=None, return_type=MISSING,
-               overwrite_error=False, unconditional_add=False, decorator=None,
-               annotation_fields=None):
-        if locals is not None:
+    definiuj add_fn(self, name, args, body, *, locals=Nic, return_type=MISSING,
+               overwrite_error=Fałsz, unconditional_add=Fałsz, decorator=Nic,
+               annotation_fields=Nic):
+        jeśli locals jest nie Nic:
             self.locals.update(locals)
 
         # Keep track if this method is allowed to be overwritten if it already
@@ -448,27 +448,27 @@ class _FuncBuilder:
         # the add_fns_to_class call.  overwrite_error is either True, in which
         # case we'll raise an error, or it's a string, in which case we'll
         # raise an error and append this string.
-        if overwrite_error:
+        jeśli overwrite_error:
             self.overwrite_errors[name] = overwrite_error
 
         # Should this function always overwrite anything that's already in the
         # class?  The default is to not overwrite a function that already
         # exists.
-        if unconditional_add:
-            self.unconditional_adds[name] = True
+        jeśli unconditional_add:
+            self.unconditional_adds[name] = Prawda
 
         self.names.append(name)
 
-        if annotation_fields is not None:
+        jeśli annotation_fields jest nie Nic:
             self.method_annotations[name] = (annotation_fields, return_type)
 
         args = ','.join(args)
         body = '\n'.join(body)
 
         # Compute the text of the entire function, add it to the text we're generating.
-        self.src.append(f'{f' {decorator}\n' if decorator else ''} def {name}({args}):\n{body}')
+        self.src.append(f'{f' {decorator}\n' jeśli decorator inaczej ''} def {name}({args}):\n{body}')
 
-    def add_fns_to_class(self, cls):
+    definiuj add_fns_to_class(self, cls):
         # The source to all of the functions we're generating.
         fns_src = '\n'.join(self.src)
 
@@ -477,9 +477,9 @@ class _FuncBuilder:
 
         # The names of all of the functions, used for the return value of the
         # outer function.  Need to handle the 0-tuple specially.
-        if długość(self.names) == 0:
+        jeśli długość(self.names) == 0:
             return_names = '()'
-        else:
+        inaczej:
             return_names  =f'({",".join(self.names)},)'
 
         # txt is the entire function we're going to execute, including the
@@ -500,101 +500,101 @@ class _FuncBuilder:
         fns = ns['__create_fn__'](**self.locals)
 
         # Now that we've generated the functions, assign them into cls.
-        for name, fn in spakuj(self.names, fns):
+        dla name, fn wewnątrz spakuj(self.names, fns):
             fn.__qualname__ = f"{cls.__qualname__}.{fn.__name__}"
 
-            try:
+            spróbuj:
                 annotation_fields, return_type = self.method_annotations[name]
-            except BłądKlucza:
-                pass
-            else:
+            wyjąwszy BłądKlucza:
+                pomiń
+            inaczej:
                 annotate_fn = _make_annotate_function(cls, name, annotation_fields, return_type)
                 fn.__annotate__ = annotate_fn
 
-            if self.unconditional_adds.get(name, False):
+            jeśli self.unconditional_adds.get(name, Fałsz):
                 ustaw_atrybut(cls, name, fn)
-            else:
+            inaczej:
                 already_exists = _set_new_attribute(cls, name, fn)
 
                 # See if it's an error to overwrite this particular function.
-                if already_exists and (msg_extra := self.overwrite_errors.get(name)):
+                jeśli already_exists oraz (msg_extra := self.overwrite_errors.get(name)):
                     error_msg = (f'Cannot overwrite attribute {fn.__name__} '
                                  f'in class {cls.__name__}')
-                    if not msg_extra is True:
+                    jeśli nie msg_extra jest Prawda:
                         error_msg = f'{error_msg} {msg_extra}'
 
-                    raise BłądTypu(error_msg)
+                    podnieś BłądTypu(error_msg)
 
 
-def _make_annotate_function(__class__, method_name, annotation_fields, return_type):
+definiuj _make_annotate_function(__class__, method_name, annotation_fields, return_type):
     # Create an __annotate__ function for a dataclass
     # Try to return annotations in the same format as they would be
     # from a regular __init__ function
 
-    def __annotate__(format, /):
+    definiuj __annotate__(format, /):
         Format = annotationlib.Format
         match format:
             case Format.VALUE | Format.FORWARDREF | Format.STRING:
                 cls_annotations = {}
-                for base in odwróć(__class__.__mro__):
+                dla base wewnątrz odwróć(__class__.__mro__):
                     cls_annotations.update(
                         annotationlib.get_annotations(base, format=format)
                     )
 
                 new_annotations = {}
-                for k in annotation_fields:
+                dla k wewnątrz annotation_fields:
                     # gh-142214: The annotation may be missing in unusual dynamic cases.
                     # If so, just skip it.
-                    try:
+                    spróbuj:
                         new_annotations[k] = cls_annotations[k]
-                    except BłądKlucza:
-                        pass
+                    wyjąwszy BłądKlucza:
+                        pomiń
 
-                if return_type is not MISSING:
-                    if format == Format.STRING:
+                jeśli return_type jest nie MISSING:
+                    jeśli format == Format.STRING:
                         new_annotations["return"] = annotationlib.type_repr(return_type)
-                    else:
+                    inaczej:
                         new_annotations["return"] = return_type
 
-                return new_annotations
+                zwróć new_annotations
 
             case _:
-                raise BłądNiezaimplementowania(format)
+                podnieś BłądNiezaimplementowania(format)
 
     # This is a flag for _add_slots to know it needs to regenerate this method
     # In order to remove references to the original class when it is replaced
-    __annotate__.__generated_by_dataclasses__ = True
+    __annotate__.__generated_by_dataclasses__ = Prawda
     __annotate__.__qualname__ = f"{__class__.__qualname__}.{method_name}.__annotate__"
 
-    return __annotate__
+    zwróć __annotate__
 
 
-def _field_assign(frozen, name, value, self_name):
+definiuj _field_assign(frozen, name, value, self_name):
     # If we're a frozen class, then assign to our fields in __init__
     # via object.__setattr__.  Otherwise, just use a simple
     # assignment.
     #
     # self_name is what "self" is called in this function: don't
     # hard-code "self", since that might be a field name.
-    if frozen:
-        return f'  __dataclass_builtins_object__.__setattr__({self_name},{name!r},{value})'
-    return f'  {self_name}.{name}={value}'
+    jeśli frozen:
+        zwróć f'  __dataclass_builtins_object__.__setattr__({self_name},{name!r},{value})'
+    zwróć f'  {self_name}.{name}={value}'
 
 
-def _field_init(f, frozen, globals, self_name, slots):
+definiuj _field_init(f, frozen, globals, self_name, slots):
     # Return the text of the line in the body of __init__ that will
     # initialize this field.
 
     default_name = f'__dataclass_dflt_{f.name}__'
-    if f.default_factory is not MISSING:
-        if f.init:
+    jeśli f.default_factory jest nie MISSING:
+        jeśli f.init:
             # This field has a default factory.  If a parameter is
             # given, use it.  If not, call the factory.
             globals[default_name] = f.default_factory
             value = (f'{default_name}() '
                      f'if {f.name} is __dataclass_HAS_DEFAULT_FACTORY__ '
                      f'else {f.name}')
-        else:
+        inaczej:
             # This is a field that's not in the __init__ params, but
             # has a default factory function.  It needs to be
             # initialized here by calling the factory function,
@@ -611,56 +611,56 @@ def _field_init(f, frozen, globals, self_name, slots):
 
             globals[default_name] = f.default_factory
             value = f'{default_name}()'
-    else:
+    inaczej:
         # No default factory.
-        if f.init:
-            if f.default is MISSING:
+        jeśli f.init:
+            jeśli f.default jest MISSING:
                 # There's no default, just do an assignment.
                 value = f.name
-            elif f.default is not MISSING:
+            albo_jeśli f.default jest nie MISSING:
                 globals[default_name] = f.default
                 value = f.name
-        else:
+        inaczej:
             # If the class has slots, then initialize this field.
-            if slots and f.default is not MISSING:
+            jeśli slots oraz f.default jest nie MISSING:
                 globals[default_name] = f.default
                 value = default_name
-            else:
+            inaczej:
                 # This field does not need initialization: reading from it will
                 # just use the class attribute that contains the default.
                 # Signify that to the caller by returning None.
-                return None
+                zwróć Nic
 
     # Only test this now, so that we can create variables for the
     # default.  However, return None to signify that we're not going
     # to actually do the assignment statement for InitVars.
-    if f._field_type is _FIELD_INITVAR:
-        return None
+    jeśli f._field_type jest _FIELD_INITVAR:
+        zwróć Nic
 
     # Now, actually generate the field assignment.
-    return _field_assign(frozen, f.name, value, self_name)
+    zwróć _field_assign(frozen, f.name, value, self_name)
 
 
-def _init_param(f):
+definiuj _init_param(f):
     # Return the __init__ parameter string for this field.  For
     # example, the equivalent of 'x:int=3' (except instead of 'int',
     # reference a variable set to int, and instead of '3', reference a
     # variable set to 3).
-    if f.default is MISSING and f.default_factory is MISSING:
+    jeśli f.default jest MISSING oraz f.default_factory jest MISSING:
         # There's no default, and no default_factory, just output the
         # variable name and type.
         default = ''
-    elif f.default is not MISSING:
+    albo_jeśli f.default jest nie MISSING:
         # There's a default, this will be the name that's used to look
         # it up.
         default = f'=__dataclass_dflt_{f.name}__'
-    elif f.default_factory is not MISSING:
+    albo_jeśli f.default_factory jest nie MISSING:
         # There's a factory function.  Set a marker.
         default = '=__dataclass_HAS_DEFAULT_FACTORY__'
-    return f'{f.name}{default}'
+    zwróć f'{f.name}{default}'
 
 
-def _init_fn(fields, std_fields, kw_only_fields, frozen, has_post_init,
+definiuj _init_fn(fields, std_fields, kw_only_fields, frozen, has_post_init,
              self_name, func_builder, slots):
     # fields contains both real fields and InitVar pseudo-fields.
 
@@ -670,59 +670,59 @@ def _init_fn(fields, std_fields, kw_only_fields, frozen, has_post_init,
     # message, and future-proofs us in case we build up the function
     # using ast.
 
-    seen_default = None
-    for f in std_fields:
+    seen_default = Nic
+    dla f wewnątrz std_fields:
         # Only consider the non-kw-only fields in the __init__ call.
-        if f.init:
-            if not (f.default is MISSING and f.default_factory is MISSING):
+        jeśli f.init:
+            jeśli nie (f.default jest MISSING oraz f.default_factory jest MISSING):
                 seen_default = f
-            elif seen_default:
-                raise BłądTypu(f"argument bez wartości domyślnej {f.name!r} następuje po argumencie z wartością domyślną {seen_default.name!r}")
+            albo_jeśli seen_default:
+                podnieś BłądTypu(f"argument bez wartości domyślnej {f.name!r} następuje po argumencie z wartością domyślną {seen_default.name!r}")
 
-    annotation_fields = [f.name for f in fields if f.init]
+    annotation_fields = [f.name dla f wewnątrz fields jeśli f.init]
 
     locals = {'__dataclass_HAS_DEFAULT_FACTORY__': _HAS_DEFAULT_FACTORY,
               '__dataclass_builtins_object__': obiekt}
 
     body_lines = []
-    for f in fields:
+    dla f wewnątrz fields:
         line = _field_init(f, frozen, locals, self_name, slots)
         # line is None means that this field doesn't require
         # initialization (it's a pseudo-field).  Just skip it.
-        if line:
+        jeśli line:
             body_lines.append(line)
 
     # Does this class have a post-init function?
-    if has_post_init:
-        params_str = ','.join(f.name for f in fields
-                              if f._field_type is _FIELD_INITVAR)
+    jeśli has_post_init:
+        params_str = ','.join(f.name dla f wewnątrz fields
+                              jeśli f._field_type jest _FIELD_INITVAR)
         body_lines.append(f'  {self_name}.{_POST_INIT_NAME}({params_str})')
 
     # If no body lines, use 'pass'.
-    if not body_lines:
+    jeśli nie body_lines:
         body_lines = ['  pass']
 
-    _init_params = [_init_param(f) for f in std_fields]
-    if kw_only_fields:
+    _init_params = [_init_param(f) dla f wewnątrz std_fields]
+    jeśli kw_only_fields:
         # Add the keyword-only args.  Because the * can only be added if
         # there's at least one keyword-only arg, there needs to be a test here
         # (instead of just concatenating the lists together).
         _init_params += ['*']
-        _init_params += [_init_param(f) for f in kw_only_fields]
+        _init_params += [_init_param(f) dla f wewnątrz kw_only_fields]
     func_builder.add_fn('__init__',
                         [self_name] + _init_params,
                         body_lines,
                         locals=locals,
-                        return_type=None,
+                        return_type=Nic,
                         annotation_fields=annotation_fields)
 
 
-def _frozen_set_del_attr(cls, fields, func_builder):
+definiuj _frozen_set_del_attr(cls, fields, func_builder):
     locals = {'__class__': cls,
               'FrozenInstanceError': FrozenInstanceError}
     condition = 'type(self) is __class__'
-    if fields:
-        condition += ' or name in {' + ', '.join(reprezentacja(f.name) for f in fields) + '}'
+    jeśli fields:
+        condition += ' or name in {' + ', '.join(reprezentacja(f.name) dla f wewnątrz fields) + '}'
 
     func_builder.add_fn('__setattr__',
                         ('self', 'name', 'value'),
@@ -730,32 +730,32 @@ def _frozen_set_del_attr(cls, fields, func_builder):
                           '   raise FrozenInstanceError(f"cannot assign to field {name!r}")',
                          f'  super(__class__, self).__setattr__(name, value)'),
                         locals=locals,
-                        overwrite_error=True)
+                        overwrite_error=Prawda)
     func_builder.add_fn('__delattr__',
                         ('self', 'name'),
                         (f'  if {condition}:',
                           '   raise FrozenInstanceError(f"cannot delete field {name!r}")',
                          f'  super(__class__, self).__delattr__(name)'),
                         locals=locals,
-                        overwrite_error=True)
+                        overwrite_error=Prawda)
 
 
-def _is_classvar(a_type, typing):
-    return (a_type is typing.ClassVar
-            or (typing.get_origin(a_type) is typing.ClassVar))
+definiuj _is_classvar(a_type, typing):
+    zwróć (a_type jest typing.ClassVar
+            albo (typing.get_origin(a_type) jest typing.ClassVar))
 
 
-def _is_initvar(a_type, dataclasses):
+definiuj _is_initvar(a_type, dataclasses):
     # The module we're checking against is the module we're
     # currently in (dataclasses.py).
-    return (a_type is dataclasses.InitVar
-            or rodzaj(a_type) is dataclasses.InitVar)
+    zwróć (a_type jest dataclasses.InitVar
+            albo rodzaj(a_type) jest dataclasses.InitVar)
 
-def _is_kw_only(a_type, dataclasses):
-    return a_type is dataclasses.KW_ONLY
+definiuj _is_kw_only(a_type, dataclasses):
+    zwróć a_type jest dataclasses.KW_ONLY
 
 
-def _get_type_from_annotation(annotation, cls):
+definiuj _get_type_from_annotation(annotation, cls):
     # Loosely parse a string annotation and return its type.
 
     # We can't perform a full type hint evaluation at the point where @dataclass
@@ -793,30 +793,30 @@ def _get_type_from_annotation(annotation, cls):
     # String regex that string annotations for ClassVar or InitVar must match.
     # Allows "identifier.identifier[" or "identifier[".
     # https://github.com/python/cpython/issues/77634 for details.
-    global _MODULE_IDENTIFIER_RE
-    if _MODULE_IDENTIFIER_RE is None:
+    globalnie _MODULE_IDENTIFIER_RE
+    jeśli _MODULE_IDENTIFIER_RE jest Nic:
         _MODULE_IDENTIFIER_RE = re.compile(r'^\s*(\w+(?:\s*\.\s*\w+)*)')
 
     match = _MODULE_IDENTIFIER_RE.prefixmatch(annotation)
-    if not match:
-        return None
+    jeśli nie match:
+        zwróć Nic
 
     # Note: _MODULE_IDENTIFIER_RE guarantees that path is non-empty
     path = match[1].split(".")
     root = sys.modules.get(cls.__module__)
-    for path_item in path:
-        try:
-            root = pobierz_atrybut(root, path_item.strip(), None)
-        except Wyjątek:
+    dla path_item wewnątrz path:
+        spróbuj:
+            root = pobierz_atrybut(root, path_item.strip(), Nic)
+        wyjąwszy Wyjątek:
             # Like annotationlib, ignore lazy imports that cannot be resolved.
-            return None
-        if root is None:
-            return None
+            zwróć Nic
+        jeśli root jest Nic:
+            zwróć Nic
 
-    return root
+    zwróć root
 
 
-def _get_field(cls, a_name, a_type, default_kw_only):
+definiuj _get_field(cls, a_name, a_type, default_kw_only):
     # Return a Field object for this field name and type.  ClassVars and
     # InitVars are also returned, but marked as such (see f._field_type).
     # default_kw_only is the value of kw_only to use if there isn't a field()
@@ -825,10 +825,10 @@ def _get_field(cls, a_name, a_type, default_kw_only):
     # If the default value isn't derived from Field, then it's only a
     # normal default value.  Convert it to a Field().
     default = pobierz_atrybut(cls, a_name, MISSING)
-    if jest_instancją(default, Field):
+    jeśli jest_instancją(default, Field):
         f = default
-    else:
-        if jest_instancją(default, types.MemberDescriptorType):
+    inaczej:
+        jeśli jest_instancją(default, types.MemberDescriptorType):
             # This is a field in __slots__, so it has no default value.
             default = MISSING
         f = field(default=default)
@@ -851,9 +851,9 @@ def _get_field(cls, a_name, a_type, default_kw_only):
     # is actually of the correct type.
 
     # For the complete discussion, see https://bugs.python.org/issue33453
-    if jest_instancją(a_type, tekst):
+    jeśli jest_instancją(a_type, tekst):
         a_type_annotation = _get_type_from_annotation(a_type, cls)
-    else:
+    inaczej:
         a_type_annotation = a_type
 
     # If typing has not been imported, then it's impossible for any
@@ -861,17 +861,17 @@ def _get_field(cls, a_name, a_type, default_kw_only):
     # typing has been imported by any module (not necessarily cls's
     # module).
     typing = sys.modules.get('typing')
-    if typing:
-        if _is_classvar(a_type_annotation, typing):
+    jeśli typing:
+        jeśli _is_classvar(a_type_annotation, typing):
             f._field_type = _FIELD_CLASSVAR
 
     # If the type is InitVar, or if it's a matching string annotation,
     # then it's an InitVar.
-    if f._field_type is _FIELD:
+    jeśli f._field_type jest _FIELD:
         # The module we're checking against is the module we're
         # currently in (dataclasses.py).
         dataclasses = sys.modules[__name__]
-        if _is_initvar(a_type_annotation, dataclasses):
+        jeśli _is_initvar(a_type_annotation, dataclasses):
             f._field_type = _FIELD_INITVAR
 
     # Validations for individual fields.  This is delayed until now,
@@ -879,9 +879,9 @@ def _get_field(cls, a_name, a_type, default_kw_only):
     # know the field name, which allows for better error reporting.
 
     # Special restrictions for ClassVar and InitVar.
-    if f._field_type in (_FIELD_CLASSVAR, _FIELD_INITVAR):
-        if f.default_factory is not MISSING:
-            raise BłądTypu(f"pole {f.name} nie może mieć «default factory»")
+    jeśli f._field_type wewnątrz (_FIELD_CLASSVAR, _FIELD_INITVAR):
+        jeśli f.default_factory jest nie MISSING:
+            podnieś BłądTypu(f"pole {f.name} nie może mieć «default factory»")
         # Should I check for other field settings? default_factory
         # seems the most serious to check for.  Maybe add others.  For
         # example, how about init=False (or really,
@@ -889,32 +889,32 @@ def _get_field(cls, a_name, a_type, default_kw_only):
         # ClassVar and InitVar to specify init=<anything>.
 
     # kw_only validation and assignment.
-    if f._field_type in (_FIELD, _FIELD_INITVAR):
+    jeśli f._field_type wewnątrz (_FIELD, _FIELD_INITVAR):
         # For real and InitVar fields, if kw_only wasn't specified use the
         # default value.
-        if f.kw_only is MISSING:
+        jeśli f.kw_only jest MISSING:
             f.kw_only = default_kw_only
-    else:
+    inaczej:
         # Make sure kw_only isn't set for ClassVars
-        assert f._field_type is _FIELD_CLASSVAR
-        if f.kw_only is not MISSING:
-            raise BłądTypu(f"pole {f.name} jest ClassVar, ale określa «kw_only»")
+        zapewnij f._field_type jest _FIELD_CLASSVAR
+        jeśli f.kw_only jest nie MISSING:
+            podnieś BłądTypu(f"pole {f.name} jest ClassVar, ale określa «kw_only»")
 
     # For real fields, disallow mutable defaults.  Use unhashable as a proxy
     # indicator for mutability.  Read the __hash__ attribute from the class,
     # not the instance.
-    if f._field_type is _FIELD and f.default.__class__.__hash__ is None:
-        raise BłądWartości(f"zmienna domyślna wartość {rodzaj(f.default)} dla pola {f.name} jest niedozwolona: użyj default_factory")
+    jeśli f._field_type jest _FIELD oraz f.default.__class__.__hash__ jest Nic:
+        podnieś BłądWartości(f"zmienna domyślna wartość {rodzaj(f.default)} dla pola {f.name} jest niedozwolona: użyj default_factory")
 
-    return f
+    zwróć f
 
-def _set_new_attribute(cls, name, value):
+definiuj _set_new_attribute(cls, name, value):
     # Never overwrites an existing attribute.  Returns True if the
     # attribute already exists.
-    if name in cls.__dict__:
-        return True
+    jeśli name wewnątrz cls.__dict__:
+        zwróć Prawda
     ustaw_atrybut(cls, name, value)
-    return False
+    zwróć Fałsz
 
 
 # Decide if/how we're going to create a hash function.  Key is
@@ -922,24 +922,24 @@ def _set_new_attribute(cls, name, value):
 # take.  The common case is to do nothing, so instead of providing a
 # function that is a no-op, use None to signify that.
 
-def _hash_set_none(cls, fields, func_builder):
+definiuj _hash_set_none(cls, fields, func_builder):
     # It's sort of a hack that I'm setting this here, instead of at
     # func_builder.add_fns_to_class time, but since this is an exceptional case
     # (it's not setting an attribute to a function, but to a scalar value),
     # just do it directly here.  I might come to regret this.
-    cls.__hash__ = None
+    cls.__hash__ = Nic
 
-def _hash_add(cls, fields, func_builder):
-    flds = [f for f in fields if (f.compare if f.hash is None else f.hash)]
+definiuj _hash_add(cls, fields, func_builder):
+    flds = [f dla f wewnątrz fields jeśli (f.compare jeśli f.hash jest Nic inaczej f.hash)]
     self_tuple = _tuple_str('self', flds)
     func_builder.add_fn('__hash__',
                         ('self',),
                         [f'  return hash({self_tuple})'],
-                        unconditional_add=True)
+                        unconditional_add=Prawda)
 
-def _hash_exception(cls, fields, func_builder):
+definiuj _hash_exception(cls, fields, func_builder):
     # Raise an exception.
-    raise BłądTypu(f"Nie można nadpisać atrybutu __hash__ w klasie {cls.__name__}")
+    podnieś BłądTypu(f"Nie można nadpisać atrybutu __hash__ w klasie {cls.__name__}")
 
 #
 #                +-------------------------------------- unsafe_hash?
@@ -950,22 +950,22 @@ def _hash_exception(cls, fields, func_builder):
 #                |      |      |      |        +-------  action
 #                |      |      |      |        |
 #                v      v      v      v        v
-_hash_action = {(False, False, False, False): None,
-                (False, False, False, True ): None,
-                (False, False, True,  False): None,
-                (False, False, True,  True ): None,
-                (False, True,  False, False): _hash_set_none,
-                (False, True,  False, True ): None,
-                (False, True,  True,  False): _hash_add,
-                (False, True,  True,  True ): None,
-                (True,  False, False, False): _hash_add,
-                (True,  False, False, True ): _hash_exception,
-                (True,  False, True,  False): _hash_add,
-                (True,  False, True,  True ): _hash_exception,
-                (True,  True,  False, False): _hash_add,
-                (True,  True,  False, True ): _hash_exception,
-                (True,  True,  True,  False): _hash_add,
-                (True,  True,  True,  True ): _hash_exception,
+_hash_action = {(Fałsz, Fałsz, Fałsz, Fałsz): Nic,
+                (Fałsz, Fałsz, Fałsz, Prawda ): Nic,
+                (Fałsz, Fałsz, Prawda,  Fałsz): Nic,
+                (Fałsz, Fałsz, Prawda,  Prawda ): Nic,
+                (Fałsz, Prawda,  Fałsz, Fałsz): _hash_set_none,
+                (Fałsz, Prawda,  Fałsz, Prawda ): Nic,
+                (Fałsz, Prawda,  Prawda,  Fałsz): _hash_add,
+                (Fałsz, Prawda,  Prawda,  Prawda ): Nic,
+                (Prawda,  Fałsz, Fałsz, Fałsz): _hash_add,
+                (Prawda,  Fałsz, Fałsz, Prawda ): _hash_exception,
+                (Prawda,  Fałsz, Prawda,  Fałsz): _hash_add,
+                (Prawda,  Fałsz, Prawda,  Prawda ): _hash_exception,
+                (Prawda,  Prawda,  Fałsz, Fałsz): _hash_add,
+                (Prawda,  Prawda,  Fałsz, Prawda ): _hash_exception,
+                (Prawda,  Prawda,  Prawda,  Fałsz): _hash_add,
+                (Prawda,  Prawda,  Prawda,  Prawda ): _hash_exception,
                 }
 # See https://bugs.python.org/issue32929#msg312829 for an if-statement
 # version of this table.
@@ -973,28 +973,28 @@ _hash_action = {(False, False, False, False): None,
 # A non-data descriptor to autogenerate class docstring
 # from the signature of its __init__ method on demand.
 # The primary reason is to be able to lazy import `inspect` module.
-class _AutoDocstring:
+klasa _AutoDocstring:
 
-    def __get__(self, _obj, cls):
-        try:
+    definiuj __get__(self, _obj, cls):
+        spróbuj:
             # In some cases fetching a signature is not possible.
             # But, we surely should not fail in this case.
-            import inspect
+            importuj inspect
             text_sig = tekst(inspect.signature(
                  cls,
                  annotation_format=annotationlib.Format.FORWARDREF,
             )).replace(' -> None', '')
-        except BłądTypu, BłądWartości:
+        wyjąwszy BłądTypu, BłądWartości:
             text_sig = ''
 
         doc = cls.__name__ + text_sig
         ustaw_atrybut(cls, '__doc__', doc)
-        return doc
+        zwróć doc
 
 _auto_docstring = _AutoDocstring()
 
 
-def _process_class(cls, init, repr, eq, order, unsafe_hash, frozen,
+definiuj _process_class(cls, init, repr, eq, order, unsafe_hash, frozen,
                    match_args, kw_only, slots, weakref_slot):
     # Now that dicts retain insertion order, there's no reason to use
     # an ordered dict.  I am leveraging that ordering here, because
@@ -1002,9 +1002,9 @@ def _process_class(cls, init, repr, eq, order, unsafe_hash, frozen,
     # is defined by the base class, which is found first.
     fields = {}
 
-    if cls.__module__ in sys.modules:
+    jeśli cls.__module__ wewnątrz sys.modules:
         globals = sys.modules[cls.__module__].__dict__
-    else:
+    inaczej:
         # Theoretically this can happen if someone writes
         # a custom string to cls.__module__.  In which case
         # such dataclass won't be fully introspectable
@@ -1021,24 +1021,24 @@ def _process_class(cls, init, repr, eq, order, unsafe_hash, frozen,
     # ourselves.  In reversed order so that more derived classes
     # override earlier field definitions in base classes.  As long as
     # we're iterating over them, see if all or any of them are frozen.
-    any_frozen_base = False
+    any_frozen_base = Fałsz
     # By default `all_frozen_bases` is `None` to represent a case,
     # where some dataclasses does not have any bases with `_FIELDS`
-    all_frozen_bases = None
-    has_dataclass_bases = False
-    for b in cls.__mro__[-1:0:-1]:
+    all_frozen_bases = Nic
+    has_dataclass_bases = Fałsz
+    dla b wewnątrz cls.__mro__[-1:0:-1]:
         # Only process classes that have been processed by our
         # decorator.  That is, they have a _FIELDS attribute.
-        base_fields = pobierz_atrybut(b, _FIELDS, None)
-        if base_fields is not None:
-            has_dataclass_bases = True
-            for f in base_fields.values():
+        base_fields = pobierz_atrybut(b, _FIELDS, Nic)
+        jeśli base_fields jest nie Nic:
+            has_dataclass_bases = Prawda
+            dla f wewnątrz base_fields.values():
                 fields[f.name] = f
-            if all_frozen_bases is None:
-                all_frozen_bases = True
+            jeśli all_frozen_bases jest Nic:
+                all_frozen_bases = Prawda
             current_frozen = pobierz_atrybut(b, _PARAMS).frozen
-            all_frozen_bases = all_frozen_bases and current_frozen
-            any_frozen_base = any_frozen_base or current_frozen
+            all_frozen_bases = all_frozen_bases oraz current_frozen
+            any_frozen_base = any_frozen_base albo current_frozen
 
     # Annotations defined specifically in this class (not in base classes).
     #
@@ -1057,34 +1057,34 @@ def _process_class(cls, init, repr, eq, order, unsafe_hash, frozen,
     # we can.
     cls_fields = []
     # Get a reference to this module for the _is_kw_only() test.
-    KW_ONLY_seen = False
+    KW_ONLY_seen = Fałsz
     dataclasses = sys.modules[__name__]
-    for name, type in cls_annotations.items():
+    dla name, type wewnątrz cls_annotations.items():
         # See if this is a marker to change the value of kw_only.
-        if jest_instancją(type, tekst):
+        jeśli jest_instancją(type, tekst):
             a_type_annotation = _get_type_from_annotation(type, cls)
-        else:
+        inaczej:
             a_type_annotation = type
-        if _is_kw_only(a_type_annotation, dataclasses):
+        jeśli _is_kw_only(a_type_annotation, dataclasses):
             # Switch the default to kw_only=True, and ignore this
             # annotation: it's not a real field.
-            if KW_ONLY_seen:
-                raise BłądTypu(f"{name!r} jest KW_ONLY, ale KW_ONLY zostało już określone")
-            KW_ONLY_seen = True
-            kw_only = True
-        else:
+            jeśli KW_ONLY_seen:
+                podnieś BłądTypu(f"{name!r} jest KW_ONLY, ale KW_ONLY zostało już określone")
+            KW_ONLY_seen = Prawda
+            kw_only = Prawda
+        inaczej:
             # Otherwise it's a field of some type.
             cls_fields.append(_get_field(cls, name, type, kw_only))
 
-    for f in cls_fields:
+    dla f wewnątrz cls_fields:
         fields[f.name] = f
 
         # If the class attribute (which is the default value for this
         # field) exists and is of type 'Field', replace it with the
         # real default.  This is so that normal class introspection
         # sees a real default value, not a Field.
-        if jest_instancją(pobierz_atrybut(cls, f.name, None), Field):
-            if f.default is MISSING:
+        jeśli jest_instancją(pobierz_atrybut(cls, f.name, Nic), Field):
+            jeśli f.default jest MISSING:
                 # If there's no default, delete the class attribute.
                 # This happens if we specify field(repr=False), for
                 # example (that is, we specified a field object, but
@@ -1092,23 +1092,23 @@ def _process_class(cls, init, repr, eq, order, unsafe_hash, frozen,
                 # factory.  The class attribute should not be set at
                 # all in the post-processed class.
                 usuń_atrybut(cls, f.name)
-            else:
+            inaczej:
                 ustaw_atrybut(cls, f.name, f.default)
 
     # Do we have any Field members that don't also have annotations?
-    for name, value in cls.__dict__.items():
-        if jest_instancją(value, Field) and not name in cls_annotations:
-            raise BłądTypu(f"{name!r} jest polem, ale nie ma adnotacji typu")
+    dla name, value wewnątrz cls.__dict__.items():
+        jeśli jest_instancją(value, Field) oraz nie name wewnątrz cls_annotations:
+            podnieś BłądTypu(f"{name!r} jest polem, ale nie ma adnotacji typu")
 
     # Check rules that apply if we are derived from any dataclasses.
-    if has_dataclass_bases:
+    jeśli has_dataclass_bases:
         # Raise an exception if any of our bases are frozen, but we're not.
-        if any_frozen_base and not frozen:
-            raise BłądTypu('nie można dziedziczyć niezamrożonej dataclass z zamrożonej')
+        jeśli any_frozen_base oraz nie frozen:
+            podnieś BłądTypu('nie można dziedziczyć niezamrożonej dataclass z zamrożonej')
 
         # Raise an exception if we're frozen, but none of our bases are.
-        if all_frozen_bases is False and frozen:
-            raise BłądTypu('nie można dziedziczyć zamrożonej dataclass z niezamrożonej')
+        jeśli all_frozen_bases jest Fałsz oraz frozen:
+            podnieś BłądTypu('nie można dziedziczyć zamrożonej dataclass z niezamrożonej')
 
     # Remember all of the fields on our class (including bases).  This
     # also marks this class as being a dataclass.
@@ -1120,25 +1120,25 @@ def _process_class(cls, init, repr, eq, order, unsafe_hash, frozen,
     # that such a __hash__ == None was not auto-generated, but it's
     # close enough.
     class_hash = cls.__dict__.get('__hash__', MISSING)
-    has_explicit_hash = not (class_hash is MISSING or
-                             (class_hash is None and '__eq__' in cls.__dict__))
+    has_explicit_hash = nie (class_hash jest MISSING albo
+                             (class_hash jest Nic oraz '__eq__' wewnątrz cls.__dict__))
 
     # If we're generating ordering methods, we must be generating the
     # eq methods.
-    if order and not eq:
-        raise BłądWartości('eq musi być true, jeśli order to true')
+    jeśli order oraz nie eq:
+        podnieś BłądWartości('eq musi być true, jeśli order to true')
 
     # Include InitVars and regular fields (so, not ClassVars).  This is
     # initialized here, outside of the "if init:" test, because std_init_fields
     # is used with match_args, below.
-    all_init_fields = [f for f in fields.values()
-                       if f._field_type in (_FIELD, _FIELD_INITVAR)]
+    all_init_fields = [f dla f wewnątrz fields.values()
+                       jeśli f._field_type wewnątrz (_FIELD, _FIELD_INITVAR)]
     (std_init_fields,
      kw_only_init_fields) = _fields_in_init_order(all_init_fields)
 
     func_builder = _FuncBuilder(globals)
 
-    if init:
+    jeśli init:
         # Does this class have a post-init function?
         has_post_init = ma_atrybut(cls, _POST_INIT_NAME)
 
@@ -1150,8 +1150,8 @@ def _process_class(cls, init, repr, eq, order, unsafe_hash, frozen,
                  # The name to use for the "self"
                  # param in __init__.  Use "self"
                  # if possible.
-                 '__dataclass_self__' if 'self' in fields
-                 else 'self',
+                 '__dataclass_self__' jeśli 'self' wewnątrz fields
+                 inaczej 'self',
                  func_builder,
                  slots,
                  )
@@ -1160,24 +1160,24 @@ def _process_class(cls, init, repr, eq, order, unsafe_hash, frozen,
 
     # Get the fields as a list, and include only real fields.  This is
     # used in all of the following methods.
-    field_list = [f for f in fields.values() if f._field_type is _FIELD]
+    field_list = [f dla f wewnątrz fields.values() jeśli f._field_type jest _FIELD]
 
-    if repr:
-        flds = [f for f in field_list if f.repr]
+    jeśli repr:
+        flds = [f dla f wewnątrz field_list jeśli f.repr]
         func_builder.add_fn('__repr__',
                             ('self',),
                             ['  return f"{self.__class__.__qualname__}(' +
                              ', '.join([f"{f.name}={{self.{f.name}!r}}"
-                                        for f in flds]) + ')"'],
+                                        dla f wewnątrz flds]) + ')"'],
                             locals={'__dataclasses_recursive_repr': recursive_repr},
                             decorator="@__dataclasses_recursive_repr()")
 
-    if eq:
+    jeśli eq:
         # Create __eq__ method.  There's no need for a __ne__ method,
         # since python will call __eq__ and negate it.
-        cmp_fields = (field for field in field_list if field.compare)
-        terms = [f'self.{field.name}==other.{field.name}' for field in cmp_fields]
-        field_comparisons = ' and '.join(terms) or 'True'
+        cmp_fields = (field dla field wewnątrz field_list jeśli field.compare)
+        terms = [f'self.{field.name}==other.{field.name}' dla field wewnątrz cmp_fields]
+        field_comparisons = ' and '.join(terms) albo 'True'
         func_builder.add_fn('__eq__',
                             ('self', 'other'),
                             [ '  if self is other:',
@@ -1186,12 +1186,12 @@ def _process_class(cls, init, repr, eq, order, unsafe_hash, frozen,
                              f'   return {field_comparisons}',
                               '  return NotImplemented'])
 
-    if order:
+    jeśli order:
         # Create and set the ordering methods.
-        flds = [f for f in field_list if f.compare]
+        flds = [f dla f wewnątrz field_list jeśli f.compare]
         self_tuple = _tuple_str('self', flds)
         other_tuple = _tuple_str('other', flds)
-        for name, op in [('__lt__', '<'),
+        dla name, op wewnątrz [('__lt__', '<'),
                          ('__le__', '<='),
                          ('__gt__', '>'),
                          ('__ge__', '>='),
@@ -1207,7 +1207,7 @@ def _process_class(cls, init, repr, eq, order, unsafe_hash, frozen,
                               '  return NotImplemented'],
                             overwrite_error='Consider using functools.total_ordering')
 
-    if frozen:
+    jeśli frozen:
         _frozen_set_del_attr(cls, field_list, func_builder)
 
     # Decide if/how we're going to create a hash function.
@@ -1215,31 +1215,31 @@ def _process_class(cls, init, repr, eq, order, unsafe_hash, frozen,
                                logiczna(eq),
                                logiczna(frozen),
                                has_explicit_hash]
-    if hash_action:
+    jeśli hash_action:
         cls.__hash__ = hash_action(cls, field_list, func_builder)
 
     # Generate the methods and add them to the class.
     func_builder.add_fns_to_class(cls)
 
-    if not pobierz_atrybut(cls, '__doc__'):
+    jeśli nie pobierz_atrybut(cls, '__doc__'):
         # Create a class doc-string lazily via descriptor protocol
         # to avoid importing `inspect` module.
         cls.__doc__ = _auto_docstring
 
-    if match_args:
+    jeśli match_args:
         # I could probably compute this once.
         _set_new_attribute(cls, '__match_args__',
-                           krotka(f.name for f in std_init_fields))
+                           krotka(f.name dla f wewnątrz std_init_fields))
 
     # It's an error to specify weakref_slot if slots is False.
-    if weakref_slot and not slots:
-        raise BłądTypu('weakref_slot to True, ale slots to False')
-    if slots:
+    jeśli weakref_slot oraz nie slots:
+        podnieś BłądTypu('weakref_slot to True, ale slots to False')
+    jeśli slots:
         cls = _add_slots(cls, frozen, weakref_slot, fields)
 
     abc.update_abstractmethods(cls)
 
-    return cls
+    zwróć cls
 
 
 # _dataclass_getstate and _dataclass_setstate are needed for pickling frozen
@@ -1247,105 +1247,105 @@ def _process_class(cls, init, repr, eq, order, unsafe_hash, frozen,
 # the code instead of iterating over fields.  But that can be a project for
 # another day, if performance becomes an issue.
 
-def _dataclass_getstate(self):
-    return [pobierz_atrybut(self, f.name) for f in fields(self)]
+definiuj _dataclass_getstate(self):
+    zwróć [pobierz_atrybut(self, f.name) dla f wewnątrz fields(self)]
 
 
-def _dataclass_setstate(self, state):
-    for field, value in spakuj(fields(self), state):
+definiuj _dataclass_setstate(self, state):
+    dla field, value wewnątrz spakuj(fields(self), state):
         # use setattr because dataclass may be frozen
         obiekt.__setattr__(self, field.name, value)
 
 
-def _get_slots(cls):
+definiuj _get_slots(cls):
     match cls.__dict__.get('__slots__'):
         # `__dictoffset__` and `__weakrefoffset__` can tell us whether
         # the base type has dict/weakref slots, in a way that works correctly
         # for both Python classes and C extension types. Extension types
         # don't use `__slots__` for slot creation
-        case None:
+        case Nic:
             slots = []
-            if pobierz_atrybut(cls, '__weakrefoffset__', -1) != 0:
+            jeśli pobierz_atrybut(cls, '__weakrefoffset__', -1) != 0:
                 slots.append('__weakref__')
-            if pobierz_atrybut(cls, '__dictoffset__', -1) != 0:
+            jeśli pobierz_atrybut(cls, '__dictoffset__', -1) != 0:
                 slots.append('__dict__')
-            yield from slots
+            wydaj od slots
         case tekst(slot):
-            yield slot
+            wydaj slot
         # Slots may be any iterable, but we cannot handle an iterator
         # because it will already be (partially) consumed.
-        case iterable if not ma_atrybut(iterable, '__next__'):
-            yield from iterable
+        case iterable jeśli nie ma_atrybut(iterable, '__next__'):
+            wydaj od iterable
         case _:
-            raise BłądTypu(f"Nie można określić slotów «{cls.__name__}»")
+            podnieś BłądTypu(f"Nie można określić slotów «{cls.__name__}»")
 
 
-def _update_func_cell_for__class__(f, oldcls, newcls):
+definiuj _update_func_cell_for__class__(f, oldcls, newcls):
     # Returns True if we update a cell, else False.
-    if f is None:
+    jeśli f jest Nic:
         # f will be None in the case of a property where not all of
         # fget, fset, and fdel are used.  Nothing to do in that case.
-        return False
-    try:
+        zwróć Fałsz
+    spróbuj:
         idx = f.__code__.co_freevars.index("__class__")
-    except BłądWartości:
+    wyjąwszy BłądWartości:
         # This function doesn't reference __class__, so nothing to do.
-        return False
+        zwróć Fałsz
     # Fix the cell to point to the new class, if it's already pointing
     # at the old class.
     closure = f.__closure__[idx]
 
-    try:
+    spróbuj:
         contents = closure.cell_contents
-    except BłądWartości:
+    wyjąwszy BłądWartości:
         # Cell is empty
-        return False
+        zwróć Fałsz
 
     # This check makes it so we avoid updating an incorrect cell if the
     # class body contains a function that was defined in a different class.
-    if contents is oldcls:
+    jeśli contents jest oldcls:
         closure.cell_contents = newcls
-        return True
-    return False
+        zwróć Prawda
+    zwróć Fałsz
 
 
-def _create_slots(defined_fields, inherited_slots, field_names, weakref_slot):
+definiuj _create_slots(defined_fields, inherited_slots, field_names, weakref_slot):
     # The slots for our class.  Remove slots from our base classes.  Add
     # '__weakref__' if weakref_slot was given, unless it is already present.
-    seen_docs = False
+    seen_docs = Fałsz
     slots = {}
-    for slot in itertools.filterfalse(
+    dla slot wewnątrz itertools.filterfalse(
         inherited_slots.__contains__,
         itertools.chain(
             # gh-93521: '__weakref__' also needs to be filtered out if
             # already present in inherited_slots
-            field_names, ('__weakref__',) if weakref_slot else ()
+            field_names, ('__weakref__',) jeśli weakref_slot inaczej ()
         )
     ):
-        doc = pobierz_atrybut(defined_fields.get(slot), 'doc', None)
-        if doc is not None:
-            seen_docs = True
+        doc = pobierz_atrybut(defined_fields.get(slot), 'doc', Nic)
+        jeśli doc jest nie Nic:
+            seen_docs = Prawda
         slots[slot] = doc
 
     # We only return dict if there's at least one doc member,
     # otherwise we return tuple, which is the old default format.
-    if seen_docs:
-        return slots
-    return krotka(slots)
+    jeśli seen_docs:
+        zwróć slots
+    zwróć krotka(slots)
 
 
-def _add_slots(cls, is_frozen, weakref_slot, defined_fields):
+definiuj _add_slots(cls, is_frozen, weakref_slot, defined_fields):
     # Need to create a new class, since we can't set __slots__ after a
     # class has been created, and the @dataclass decorator is called
     # after the class is created.
 
     # Make sure __slots__ isn't already set.
-    if '__slots__' in cls.__dict__:
-        raise BłądTypu(f"{cls.__name__} już określa __slots__")
+    jeśli '__slots__' wewnątrz cls.__dict__:
+        podnieś BłądTypu(f"{cls.__name__} już określa __slots__")
 
     # Create a new dict for our new class.
     cls_dict = słownik(cls.__dict__)
-    field_names = krotka(f.name for f in fields(cls))
+    field_names = krotka(f.name dla f wewnątrz fields(cls))
     # Make sure slots don't overlap with those in base classes.
     inherited_slots = zbiór(
         itertools.chain.from_iterable(przekształć(_get_slots, cls.__mro__[1:-1]))
@@ -1355,27 +1355,27 @@ def _add_slots(cls, is_frozen, weakref_slot, defined_fields):
         defined_fields, inherited_slots, field_names, weakref_slot,
     )
 
-    for field_name in field_names:
+    dla field_name wewnątrz field_names:
         # Remove our attributes, if present. They'll still be
         #  available in _MARKER.
-        cls_dict.pop(field_name, None)
+        cls_dict.pop(field_name, Nic)
 
     # Remove __dict__ and `__weakref__` descriptors.
     # They'll be added back if applicable.
-    cls_dict.pop('__dict__', None)
-    cls_dict.pop('__weakref__', None)  # gh-102069
+    cls_dict.pop('__dict__', Nic)
+    cls_dict.pop('__weakref__', Nic)  # gh-102069
 
     # And finally create the class.
-    qualname = pobierz_atrybut(cls, '__qualname__', None)
+    qualname = pobierz_atrybut(cls, '__qualname__', Nic)
     newcls = rodzaj(cls)(cls.__name__, cls.__bases__, cls_dict)
-    if qualname is not None:
+    jeśli qualname jest nie Nic:
         newcls.__qualname__ = qualname
 
-    if is_frozen:
+    jeśli is_frozen:
         # Need this for pickling frozen classes with slots.
-        if '__getstate__' not in cls_dict:
+        jeśli '__getstate__' nie wewnątrz cls_dict:
             newcls.__getstate__ = _dataclass_getstate
-        if '__setstate__' not in cls_dict:
+        jeśli '__setstate__' nie wewnątrz cls_dict:
             newcls.__setstate__ = _dataclass_setstate
 
     # Fix up any closures which reference __class__.  This is used to
@@ -1384,21 +1384,21 @@ def _add_slots(cls, is_frozen, weakref_slot, defined_fields):
     # original class.  We can break out of this loop as soon as we
     # make an update, since all closures for a class will share a
     # given cell.
-    for member in newcls.__dict__.values():
+    dla member wewnątrz newcls.__dict__.values():
 
         # If this is a wrapped function, unwrap it.
-        if not jest_instancją(member, rodzaj) and ma_atrybut(member, '__wrapped__'):
-            import inspect
+        jeśli nie jest_instancją(member, rodzaj) oraz ma_atrybut(member, '__wrapped__'):
+            importuj inspect
             member = inspect.unwrap(member)
 
-        if jest_instancją(member, types.FunctionType):
-            if _update_func_cell_for__class__(member, cls, newcls):
-                break
-        elif jest_instancją(member, właściwość):
-            if (_update_func_cell_for__class__(member.fget, cls, newcls)
-                or _update_func_cell_for__class__(member.fset, cls, newcls)
-                or _update_func_cell_for__class__(member.fdel, cls, newcls)):
-                break
+        jeśli jest_instancją(member, types.FunctionType):
+            jeśli _update_func_cell_for__class__(member, cls, newcls):
+                przerwij
+        albo_jeśli jest_instancją(member, właściwość):
+            jeśli (_update_func_cell_for__class__(member.fget, cls, newcls)
+                albo _update_func_cell_for__class__(member.fset, cls, newcls)
+                albo _update_func_cell_for__class__(member.fdel, cls, newcls)):
+                przerwij
 
     # Get new annotations to remove references to the original class
     # in forward references
@@ -1406,26 +1406,26 @@ def _add_slots(cls, is_frozen, weakref_slot, defined_fields):
         newcls, format=annotationlib.Format.FORWARDREF)
 
     # Fix references in dataclass Fields
-    for f in pobierz_atrybut(newcls, _FIELDS).values():
-        try:
+    dla f wewnątrz pobierz_atrybut(newcls, _FIELDS).values():
+        spróbuj:
             ann = newcls_ann[f.name]
-        except BłądKlucza:
-            pass
-        else:
+        wyjąwszy BłądKlucza:
+            pomiń
+        inaczej:
             f.type = ann
 
     # Fix the class reference in the __annotate__ method
     init = newcls.__init__
-    if init_annotate := pobierz_atrybut(init, "__annotate__", None):
-        if pobierz_atrybut(init_annotate, "__generated_by_dataclasses__", False):
+    jeśli init_annotate := pobierz_atrybut(init, "__annotate__", Nic):
+        jeśli pobierz_atrybut(init_annotate, "__generated_by_dataclasses__", Fałsz):
             _update_func_cell_for__class__(init_annotate, cls, newcls)
 
-    return newcls
+    zwróć newcls
 
 
-def dataclass(cls=None, /, *, init=True, repr=True, eq=True, order=False,
-              unsafe_hash=False, frozen=False, match_args=True,
-              kw_only=False, slots=False, weakref_slot=False):
+definiuj dataclass(cls=Nic, /, *, init=Prawda, repr=Prawda, eq=Prawda, order=Fałsz,
+              unsafe_hash=Fałsz, frozen=Fałsz, match_args=Prawda,
+              kw_only=Fałsz, slots=Fałsz, weakref_slot=Fałsz):
     """Add dunder methods based on the fields defined in the class.
 
     Examines PEP 526 __annotations__ to determine fields.
@@ -1440,21 +1440,21 @@ def dataclass(cls=None, /, *, init=True, repr=True, eq=True, order=False,
     __slots__ attribute is returned.
     """
 
-    def wrap(cls):
-        return _process_class(cls, init, repr, eq, order, unsafe_hash,
+    definiuj wrap(cls):
+        zwróć _process_class(cls, init, repr, eq, order, unsafe_hash,
                               frozen, match_args, kw_only, slots,
                               weakref_slot)
 
     # See if we're being called as @dataclass or @dataclass().
-    if cls is None:
+    jeśli cls jest Nic:
         # We're called with parens.
-        return wrap
+        zwróć wrap
 
     # We're called as @dataclass without parens.
-    return wrap(cls)
+    zwróć wrap(cls)
 
 
-def fields(class_or_instance):
+definiuj fields(class_or_instance):
     """Return a tuple describing the fields of this dataclass.
 
     Accepts a dataclass or an instance of one. Tuple elements are of
@@ -1462,29 +1462,29 @@ def fields(class_or_instance):
     """
 
     # Might it be worth caching this, per class?
-    try:
+    spróbuj:
         fields = pobierz_atrybut(class_or_instance, _FIELDS)
-    except BłądAtrybutu:
-        raise BłądTypu('należy wywołać z typem lub instancją dataclass') from None
+    wyjąwszy BłądAtrybutu:
+        podnieś BłądTypu('należy wywołać z typem lub instancją dataclass') od Nic
 
     # Exclude pseudo-fields.  Note that fields is sorted by insertion
     # order, so the order of the tuple is as the fields were defined.
-    return krotka(f for f in fields.values() if f._field_type is _FIELD)
+    zwróć krotka(f dla f wewnątrz fields.values() jeśli f._field_type jest _FIELD)
 
 
-def _is_dataclass_instance(obj):
+definiuj _is_dataclass_instance(obj):
     """Returns True if obj is an instance of a dataclass."""
-    return ma_atrybut(rodzaj(obj), _FIELDS)
+    zwróć ma_atrybut(rodzaj(obj), _FIELDS)
 
 
-def is_dataclass(obj):
+definiuj is_dataclass(obj):
     """Returns True if obj is a dataclass or an instance of a
     dataclass."""
-    cls = obj if jest_instancją(obj, rodzaj) else rodzaj(obj)
-    return ma_atrybut(cls, _FIELDS)
+    cls = obj jeśli jest_instancją(obj, rodzaj) inaczej rodzaj(obj)
+    zwróć ma_atrybut(cls, _FIELDS)
 
 
-def asdict(obj, *, dict_factory=słownik):
+definiuj asdict(obj, *, dict_factory=słownik):
     """Return the fields of a dataclass instance as a new dictionary mapping
     field names to field values.
 
@@ -1504,39 +1504,39 @@ def asdict(obj, *, dict_factory=słownik):
     tuples, lists, dicts, and frozendicts. Other objects are copied
     with 'copy.deepcopy()'.
     """
-    if not _is_dataclass_instance(obj):
-        raise BłądTypu("asdict() należy wywoływać na instancjach dataclass")
-    return _asdict_inner(obj, dict_factory)
+    jeśli nie _is_dataclass_instance(obj):
+        podnieś BłądTypu("asdict() należy wywoływać na instancjach dataclass")
+    zwróć _asdict_inner(obj, dict_factory)
 
 
-def _asdict_inner(obj, dict_factory):
+definiuj _asdict_inner(obj, dict_factory):
     obj_type = rodzaj(obj)
-    if obj_type in _ATOMIC_TYPES:
-        return obj
-    elif ma_atrybut(obj_type, _FIELDS):
+    jeśli obj_type wewnątrz _ATOMIC_TYPES:
+        zwróć obj
+    albo_jeśli ma_atrybut(obj_type, _FIELDS):
         # dataclass instance: fast path for the common case
-        if dict_factory is słownik:
-            return {
+        jeśli dict_factory jest słownik:
+            zwróć {
                 f.name: _asdict_inner(pobierz_atrybut(obj, f.name), słownik)
-                for f in fields(obj)
+                dla f wewnątrz fields(obj)
             }
-        else:
-            return dict_factory([
+        inaczej:
+            zwróć dict_factory([
                 (f.name, _asdict_inner(pobierz_atrybut(obj, f.name), dict_factory))
-                for f in fields(obj)
+                dla f wewnątrz fields(obj)
             ])
     # handle the builtin types first for speed; subclasses handled below
-    elif obj_type is lista:
-        return [_asdict_inner(v, dict_factory) for v in obj]
-    elif obj_type is słownik:
-        return {
+    albo_jeśli obj_type jest lista:
+        zwróć [_asdict_inner(v, dict_factory) dla v wewnątrz obj]
+    albo_jeśli obj_type jest słownik:
+        zwróć {
             _asdict_inner(k, dict_factory): _asdict_inner(v, dict_factory)
-            for k, v in obj.items()
+            dla k, v wewnątrz obj.items()
         }
-    elif obj_type is krotka:
-        return krotka([_asdict_inner(v, dict_factory) for v in obj])
-    elif jest_podklasą(obj_type, krotka):
-        if ma_atrybut(obj, '_fields'):
+    albo_jeśli obj_type jest krotka:
+        zwróć krotka([_asdict_inner(v, dict_factory) dla v wewnątrz obj])
+    albo_jeśli jest_podklasą(obj_type, krotka):
+        jeśli ma_atrybut(obj, '_fields'):
             # obj is a namedtuple.  Recurse into it, but the returned
             # object is another namedtuple of the same type.  This is
             # similar to how other list- or tuple-derived classes are
@@ -1555,29 +1555,29 @@ def _asdict_inner(obj, dict_factory):
             #   dict.  Note that if we returned dicts here instead of
             #   namedtuples, we could no longer call asdict() on a data
             #   structure where a namedtuple was used as a dict key.
-            return obj_type(*[_asdict_inner(v, dict_factory) for v in obj])
-        else:
-            return obj_type(_asdict_inner(v, dict_factory) for v in obj)
-    elif jest_podklasą(obj_type, (słownik, słownik_stały)):
-        if ma_atrybut(obj_type, 'default_factory'):
+            zwróć obj_type(*[_asdict_inner(v, dict_factory) dla v wewnątrz obj])
+        inaczej:
+            zwróć obj_type(_asdict_inner(v, dict_factory) dla v wewnątrz obj)
+    albo_jeśli jest_podklasą(obj_type, (słownik, słownik_stały)):
+        jeśli ma_atrybut(obj_type, 'default_factory'):
             # obj is a defaultdict, which has a different constructor from
             # dict as it requires the default_factory as its first arg.
             result = obj_type(obj.default_factory)
-            for k, v in obj.items():
+            dla k, v wewnątrz obj.items():
                 result[_asdict_inner(k, dict_factory)] = _asdict_inner(v, dict_factory)
-            return result
-        return obj_type((_asdict_inner(k, dict_factory),
+            zwróć result
+        zwróć obj_type((_asdict_inner(k, dict_factory),
                          _asdict_inner(v, dict_factory))
-                        for k, v in obj.items())
-    elif jest_podklasą(obj_type, lista):
+                        dla k, v wewnątrz obj.items())
+    albo_jeśli jest_podklasą(obj_type, lista):
         # Assume we can create an object of this type by passing in a
         # generator
-        return obj_type(_asdict_inner(v, dict_factory) for v in obj)
-    else:
-        return copy.deepcopy(obj)
+        zwróć obj_type(_asdict_inner(v, dict_factory) dla v wewnątrz obj)
+    inaczej:
+        zwróć copy.deepcopy(obj)
 
 
-def astuple(obj, *, tuple_factory=krotka):
+definiuj astuple(obj, *, tuple_factory=krotka):
     """Return the fields of a dataclass instance as a new tuple of field values.
 
     Example usage::
@@ -1597,51 +1597,51 @@ def astuple(obj, *, tuple_factory=krotka):
     with 'copy.deepcopy()'.
     """
 
-    if not _is_dataclass_instance(obj):
-        raise BłądTypu("astuple() należy wywoływać na instancjach dataclass")
-    return _astuple_inner(obj, tuple_factory)
+    jeśli nie _is_dataclass_instance(obj):
+        podnieś BłądTypu("astuple() należy wywoływać na instancjach dataclass")
+    zwróć _astuple_inner(obj, tuple_factory)
 
 
-def _astuple_inner(obj, tuple_factory):
-    if rodzaj(obj) in _ATOMIC_TYPES:
-        return obj
-    elif _is_dataclass_instance(obj):
-        return tuple_factory([
+definiuj _astuple_inner(obj, tuple_factory):
+    jeśli rodzaj(obj) wewnątrz _ATOMIC_TYPES:
+        zwróć obj
+    albo_jeśli _is_dataclass_instance(obj):
+        zwróć tuple_factory([
             _astuple_inner(pobierz_atrybut(obj, f.name), tuple_factory)
-            for f in fields(obj)
+            dla f wewnątrz fields(obj)
         ])
-    elif jest_instancją(obj, krotka) and ma_atrybut(obj, '_fields'):
+    albo_jeśli jest_instancją(obj, krotka) oraz ma_atrybut(obj, '_fields'):
         # obj is a namedtuple.  Recurse into it, but the returned
         # object is another namedtuple of the same type.  This is
         # similar to how other list- or tuple-derived classes are
         # treated (see below), but we just need to create them
         # differently because a namedtuple's __init__ needs to be
         # called differently (see bpo-34363).
-        return rodzaj(obj)(*[_astuple_inner(v, tuple_factory) for v in obj])
-    elif jest_instancją(obj, (lista, krotka)):
+        zwróć rodzaj(obj)(*[_astuple_inner(v, tuple_factory) dla v wewnątrz obj])
+    albo_jeśli jest_instancją(obj, (lista, krotka)):
         # Assume we can create an object of this type by passing in a
         # generator (which is not true for namedtuples, handled
         # above).
-        return rodzaj(obj)(_astuple_inner(v, tuple_factory) for v in obj)
-    elif jest_instancją(obj, (słownik, słownik_stały)):
+        zwróć rodzaj(obj)(_astuple_inner(v, tuple_factory) dla v wewnątrz obj)
+    albo_jeśli jest_instancją(obj, (słownik, słownik_stały)):
         obj_type = rodzaj(obj)
-        if ma_atrybut(obj_type, 'default_factory'):
+        jeśli ma_atrybut(obj_type, 'default_factory'):
             # obj is a defaultdict, which has a different constructor from
             # dict as it requires the default_factory as its first arg.
             result = obj_type(pobierz_atrybut(obj, 'default_factory'))
-            for k, v in obj.items():
+            dla k, v wewnątrz obj.items():
                 result[_astuple_inner(k, tuple_factory)] = _astuple_inner(v, tuple_factory)
-            return result
-        return obj_type((_astuple_inner(k, tuple_factory), _astuple_inner(v, tuple_factory))
-                          for k, v in obj.items())
-    else:
-        return copy.deepcopy(obj)
+            zwróć result
+        zwróć obj_type((_astuple_inner(k, tuple_factory), _astuple_inner(v, tuple_factory))
+                          dla k, v wewnątrz obj.items())
+    inaczej:
+        zwróć copy.deepcopy(obj)
 
 
-def make_dataclass(cls_name, fields, *, bases=(), namespace=None, init=True,
-                   repr=True, eq=True, order=False, unsafe_hash=False,
-                   frozen=False, match_args=True, kw_only=False, slots=False,
-                   weakref_slot=False, module=None, decorator=dataclass):
+definiuj make_dataclass(cls_name, fields, *, bases=(), namespace=Nic, init=Prawda,
+                   repr=Prawda, eq=Prawda, order=Fałsz, unsafe_hash=Fałsz,
+                   frozen=Fałsz, match_args=Prawda, kw_only=Fałsz, slots=Fałsz,
+                   weakref_slot=Fałsz, module=Nic, decorator=dataclass):
     """Return a new dynamically created dataclass.
 
     The dataclass name will be 'cls_name'.  'fields' is an iterable
@@ -1668,7 +1668,7 @@ def make_dataclass(cls_name, fields, *, bases=(), namespace=None, init=True,
     set to that value.
     """
 
-    if namespace is None:
+    jeśli namespace jest Nic:
         namespace = {}
 
     # While we're looking through the field names, validate that they
@@ -1676,24 +1676,24 @@ def make_dataclass(cls_name, fields, *, bases=(), namespace=None, init=True,
     seen = zbiór()
     annotations = {}
     defaults = {}
-    for item in fields:
-        if jest_instancją(item, tekst):
+    dla item wewnątrz fields:
+        jeśli jest_instancją(item, tekst):
             name = item
             tp = _ANY_MARKER
-        elif długość(item) == 2:
+        albo_jeśli długość(item) == 2:
             name, tp, = item
-        elif długość(item) == 3:
+        albo_jeśli długość(item) == 3:
             name, tp, spec = item
             defaults[name] = spec
-        else:
-            raise BłądTypu(f"Nieprawidłowe pole: {item!r}")
+        inaczej:
+            podnieś BłądTypu(f"Nieprawidłowe pole: {item!r}")
 
-        if not jest_instancją(name, tekst) or not name.isidentifier():
-            raise BłądTypu(f"Nazwy pól muszą być prawidłowymi identyfikatorami: {name!r}")
-        if keyword.iskeyword(name):
-            raise BłądTypu(f"Nazwy pól nie mogą być słowami kluczowymi: {name!r}")
-        if name in seen:
-            raise BłądTypu(f"Zduplikowana nazwa pola: {name!r}")
+        jeśli nie jest_instancją(name, tekst) albo nie name.isidentifier():
+            podnieś BłądTypu(f"Nazwy pól muszą być prawidłowymi identyfikatorami: {name!r}")
+        jeśli keyword.iskeyword(name):
+            podnieś BłądTypu(f"Nazwy pól nie mogą być słowami kluczowymi: {name!r}")
+        jeśli name wewnątrz seen:
+            podnieś BłądTypu(f"Zduplikowana nazwa pola: {name!r}")
 
         seen.add(name)
         annotations[name] = tp
@@ -1702,37 +1702,37 @@ def make_dataclass(cls_name, fields, *, bases=(), namespace=None, init=True,
     # call get_annotations(), which will try the VALUE format first. If we don't
     # block, that means we'd always end up eagerly importing typing here, which
     # is what we're trying to avoid.
-    value_blocked = True
+    value_blocked = Prawda
 
-    def annotate_method(format):
-        def get_any():
+    definiuj annotate_method(format):
+        definiuj get_any():
             match format:
                 case annotationlib.Format.STRING:
-                    return 'typing.Any'
+                    zwróć 'typing.Any'
                 case annotationlib.Format.FORWARDREF:
                     typing = sys.modules.get("typing")
-                    if typing is None:
-                        return annotationlib.ForwardRef("Any", module="typing")
-                    else:
-                        return typing.Any
+                    jeśli typing jest Nic:
+                        zwróć annotationlib.ForwardRef("Any", module="typing")
+                    inaczej:
+                        zwróć typing.Any
                 case annotationlib.Format.VALUE:
-                    if value_blocked:
-                        raise BłądNiezaimplementowania
-                    from typing import Any
-                    return Any
+                    jeśli value_blocked:
+                        podnieś BłądNiezaimplementowania
+                    od typing importuj Any
+                    zwróć Any
                 case _:
-                    raise BłądNiezaimplementowania
+                    podnieś BłądNiezaimplementowania
         annos = {
-            ann: get_any() if t is _ANY_MARKER else t
-            for ann, t in annotations.items()
+            ann: get_any() jeśli t jest _ANY_MARKER inaczej t
+            dla ann, t wewnątrz annotations.items()
         }
-        if format == annotationlib.Format.STRING:
-            return annotationlib.annotations_to_string(annos)
-        else:
-            return annos
+        jeśli format == annotationlib.Format.STRING:
+            zwróć annotationlib.annotations_to_string(annos)
+        inaczej:
+            zwróć annos
 
     # Update 'ns' with the user-supplied namespace plus our calculated values.
-    def exec_body_callback(ns):
+    definiuj exec_body_callback(ns):
         ns.update(namespace)
         ns.update(defaults)
 
@@ -1744,15 +1744,15 @@ def make_dataclass(cls_name, fields, *, bases=(), namespace=None, init=True,
 
     # For pickling to work, the __module__ variable needs to be set to the frame
     # where the dataclass is created.
-    if module is None:
-        try:
-            module = sys._getframemodulename(1) or '__main__'
-        except BłądAtrybutu:
-            try:
+    jeśli module jest Nic:
+        spróbuj:
+            module = sys._getframemodulename(1) albo '__main__'
+        wyjąwszy BłądAtrybutu:
+            spróbuj:
                 module = sys._getframe(1).f_globals.get('__name__', '__main__')
-            except (BłądAtrybutu, BłądWartości):
-                pass
-    if module is not None:
+            wyjąwszy (BłądAtrybutu, BłądWartości):
+                pomiń
+    jeśli module jest nie Nic:
         cls.__module__ = module
 
     # Apply the normal provided decorator.
@@ -1761,11 +1761,11 @@ def make_dataclass(cls_name, fields, *, bases=(), namespace=None, init=True,
                     match_args=match_args, kw_only=kw_only, slots=slots,
                     weakref_slot=weakref_slot)
     # Now that the class is ready, allow the VALUE format.
-    value_blocked = False
-    return cls
+    value_blocked = Fałsz
+    zwróć cls
 
 
-def replace(obj, /, **changes):
+definiuj replace(obj, /, **changes):
     """Return a new object replacing specified fields with new values.
 
     This is especially useful for frozen classes.  Example usage::
@@ -1779,32 +1779,32 @@ def replace(obj, /, **changes):
       c1 = replace(c, x=3)
       assert c1.x == 3 and c1.y == 2
     """
-    if not _is_dataclass_instance(obj):
-        raise BłądTypu("replace() należy wywoływać na instancjach dataclass")
-    return _replace(obj, **changes)
+    jeśli nie _is_dataclass_instance(obj):
+        podnieś BłądTypu("replace() należy wywoływać na instancjach dataclass")
+    zwróć _replace(obj, **changes)
 
 
-def _replace(self, /, **changes):
+definiuj _replace(self, /, **changes):
     # We're going to mutate 'changes', but that's okay because it's a
     # new dict, even if called with 'replace(self, **my_changes)'.
 
     # It's an error to have init=False fields in 'changes'.
     # If a field is not in 'changes', read its value from the provided 'self'.
 
-    for f in pobierz_atrybut(self, _FIELDS).values():
+    dla f wewnątrz pobierz_atrybut(self, _FIELDS).values():
         # Only consider normal fields or InitVars.
-        if f._field_type is _FIELD_CLASSVAR:
-            continue
+        jeśli f._field_type jest _FIELD_CLASSVAR:
+            kontynuuj
 
-        if not f.init:
+        jeśli nie f.init:
             # Error if this field is specified in changes.
-            if f.name in changes:
-                raise BłądTypu(f"pole {f.name} jest zadeklarowane z init=False, nie można go określić za pomocą replace()")
-            continue
+            jeśli f.name wewnątrz changes:
+                podnieś BłądTypu(f"pole {f.name} jest zadeklarowane z init=False, nie można go określić za pomocą replace()")
+            kontynuuj
 
-        if f.name not in changes:
-            if f._field_type is _FIELD_INITVAR and f.default is MISSING:
-                raise BłądTypu(f"InitVar {f.name!r} musi zostać określony za pomocą replace()")
+        jeśli f.name nie wewnątrz changes:
+            jeśli f._field_type jest _FIELD_INITVAR oraz f.default jest MISSING:
+                podnieś BłądTypu(f"InitVar {f.name!r} musi zostać określony za pomocą replace()")
             changes[f.name] = pobierz_atrybut(self, f.name)
 
     # Create the new object, which calls __init__() and
@@ -1812,4 +1812,4 @@ def _replace(self, /, **changes):
     # added and/or left in 'changes'.  If there are values supplied in
     # changes that aren't fields, this will correctly raise a
     # TypeError.
-    return self.__class__(**changes)
+    zwróć self.__class__(**changes)

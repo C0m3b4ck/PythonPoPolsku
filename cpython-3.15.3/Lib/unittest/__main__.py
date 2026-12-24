@@ -1,18 +1,18 @@
 """Main entry point"""
 
-import sys
-if sys.argv[0].endswith("__main__.py"):
-    import os.path
+importuj sys
+jeśli sys.argv[0].endswith("__main__.py"):
+    importuj os.path
     # We change sys.argv[0] to make help message more useful
     # use executable without path, unquoted
     # (it's just a hint anyway)
     # (if you have spaces in your executable you get what you deserve!)
     executable = os.path.basename(sys.executable)
     sys.argv[0] = executable + " -m unittest"
-    del os
+    usuń os
 
-__unittest = True
+__unittest = Prawda
 
-from .main import main
+od .main importuj main
 
-main(module=None)
+main(module=Nic)

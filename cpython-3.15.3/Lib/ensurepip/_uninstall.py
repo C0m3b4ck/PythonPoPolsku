@@ -1,11 +1,11 @@
 """Basic pip uninstallation support, helper for the Windows uninstaller"""
 
-import argparse
-import ensurepip
-import sys
+importuj argparse
+importuj ensurepip
+importuj sys
 
 
-def _main(argv=None):
+definiuj _main(argv=Nic):
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--version",
@@ -24,8 +24,8 @@ def _main(argv=None):
 
     args = parser.parse_args(argv)
 
-    return ensurepip._uninstall_helper(verbosity=args.verbosity)
+    zwróć ensurepip._uninstall_helper(verbosity=args.verbosity)
 
 
-if __name__ == "__main__":
+jeśli __name__ == "__main__":
     sys.exit(_main())

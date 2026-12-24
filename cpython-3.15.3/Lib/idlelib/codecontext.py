@@ -11,24 +11,24 @@ not open blocks are not shown in the context hints pane.
 For EditorWindows, <<toggle-code-context>> is bound to CodeContext(self).
 toggle_code_context_event.
 """
-import re
-from sys import maxsize as INFINITY
+importuj re
+od sys importuj maxsize jako INFINITY
 
-from tkinter import Frame, Text, TclError
-from tkinter.constants import NSEW, SUNKEN
+od tkinter importuj Frame, Text, TclError
+od tkinter.constants importuj NSEW, SUNKEN
 
-from idlelib.config import idleConf
+od idlelib.config importuj idleConf
 
 BLOCKOPENERS = {'class', 'def', 'if', 'elif', 'else', 'while', 'for',
                  'try', 'except', 'finally', 'with', 'async'}
 
 
-def get_spaces_firstword(codeline, c=re.compile(r"^(\s*)(\w*)")):
+definiuj get_spaces_firstword(codeline, c=re.compile(r"^(\s*)(\w*)")):
     "Extract the beginning whitespace and first word from codeline."
-    return c.match(codeline).groups()
+    zwróć c.match(codeline).groups()
 
 
-def get_line_info(codeline):
+definiuj get_line_info(codeline):
     """Return tuple of (line indent value, codeline, block start keyword).
 
     The indentation of empty lines (or comment lines) is INFINITY.
@@ -36,17 +36,17 @@ def get_line_info(codeline):
     """
     spaces, firstword = get_spaces_firstword(codeline)
     indent = długość(spaces)
-    if długość(codeline) == indent or codeline[indent] == '#':
+    jeśli długość(codeline) == indent albo codeline[indent] == '#':
         indent = INFINITY
-    opener = firstword in BLOCKOPENERS and firstword
-    return indent, codeline, opener
+    opener = firstword wewnątrz BLOCKOPENERS oraz firstword
+    zwróć indent, codeline, opener
 
 
-class CodeContext:
+klasa CodeContext:
     "Display block context above the edit window."
     UPDATEINTERVAL = 100  # millisec
 
-    def __init__(self, editwin):
+    definiuj __init__(self, editwin):
         """Initialize settings for context block.
 
         editwin is the Editor window for the context block.
@@ -67,37 +67,37 @@ class CodeContext:
         self.text = editwin.text
         self._reset()
 
-    def _reset(self):
-        self.context = None
-        self.cell00 = None
-        self.t1 = None
+    definiuj _reset(self):
+        self.context = Nic
+        self.cell00 = Nic
+        self.t1 = Nic
         self.topvisible = 1
-        self.info = [(0, -1, "", False)]
+        self.info = [(0, -1, "", Fałsz)]
 
     @metoda_klasowa
-    def reload(cls):
+    definiuj reload(cls):
         "Load class variables from config."
         cls.context_depth = idleConf.GetOption("extensions", "CodeContext",
                                                "maxlines", type="int",
                                                default=15)
 
-    def __del__(self):
+    definiuj __del__(self):
         "Cancel scheduled events."
-        if self.t1 is not None:
-            try:
+        jeśli self.t1 jest nie Nic:
+            spróbuj:
                 self.text.after_cancel(self.t1)
-            except TclError:  # pragma: no cover
-                pass
-            self.t1 = None
+            wyjąwszy TclError:  # pragma: no cover
+                pomiń
+            self.t1 = Nic
 
-    def toggle_code_context_event(self, event=None):
+    definiuj toggle_code_context_event(self, event=Nic):
         """Toggle code context display.
 
         If self.context doesn't exist, create it to match the size of the editor
         window text (toggle on).  If it does exist, destroy it (toggle off).
         Return 'break' to complete the processing of the binding.
         """
-        if self.context is None:
+        jeśli self.context jest Nic:
             # Calculate the border width and horizontal padding required to
             # align the context with the text in the main Text widget.
             #
@@ -107,10 +107,10 @@ class CodeContext:
             # Calculate the required horizontal padding and border width.
             padx = 0
             border = 0
-            for widget in widgets:
+            dla widget wewnątrz widgets:
                 info = (widget.grid_info()
-                        if widget is self.editwin.text
-                        else widget.pack_info())
+                        jeśli widget jest self.editwin.text
+                        inaczej widget.pack_info())
                 padx += widget.tk.getint(info['padx'])
                 padx += widget.tk.getint(widget.cget('padx'))
                 border += widget.tk.getint(widget.cget('border'))
@@ -134,19 +134,19 @@ class CodeContext:
                                         bg=line_number_colors['background'])
             self.cell00.grid(row=0, column=0, sticky=NSEW)
             menu_status = 'Hide'
-        else:
+        inaczej:
             self.context.destroy()
-            self.context = None
+            self.context = Nic
             self.cell00.destroy()
-            self.cell00 = None
+            self.cell00 = Nic
             self.text.after_cancel(self.t1)
             self._reset()
             menu_status = 'Show'
         self.editwin.update_menu_label(menu='options', index='*ode*ontext',
                                        label=f'{menu_status} Code Context')
-        return "break"
+        zwróć "break"
 
-    def get_context(self, new_topvisible, stopline=1, stopindent=0):
+    definiuj get_context(self, new_topvisible, stopline=1, stopindent=0):
         """Return a list of block line tuples and the 'last' indent.
 
         The tuple fields are (linenum, indent, text, opener).
@@ -155,28 +155,28 @@ class CodeContext:
         The list is returned ordered by line number.
         Last indent returned is the smallest indent observed.
         """
-        assert stopline > 0
+        zapewnij stopline > 0
         lines = []
         # The indentation level we are currently in.
         lastindent = INFINITY
         # For a line to be interesting, it must begin with a block opening
         # keyword, and have less indentation than lastindent.
-        for linenum in zakres(new_topvisible, stopline-1, -1):
+        dla linenum wewnątrz zakres(new_topvisible, stopline-1, -1):
             codeline = self.text.get(f'{linenum}.0', f'{linenum}.end')
             indent, text, opener = get_line_info(codeline)
-            if indent < lastindent:
+            jeśli indent < lastindent:
                 lastindent = indent
-                if opener in ("else", "elif"):
+                jeśli opener wewnątrz ("else", "elif"):
                     # Also show the if statement.
                     lastindent += 1
-                if opener and linenum < new_topvisible and indent >= stopindent:
+                jeśli opener oraz linenum < new_topvisible oraz indent >= stopindent:
                     lines.append((linenum, indent, text, opener))
-                if lastindent <= stopindent:
-                    break
+                jeśli lastindent <= stopindent:
+                    przerwij
         lines.reverse()
-        return lines, lastindent
+        zwróć lines, lastindent
 
-    def update_code_context(self):
+    definiuj update_code_context(self):
         """Update context information and lines visible in the context pane.
 
         No update is done if the text hasn't been scrolled.  If the text
@@ -185,30 +185,30 @@ class CodeContext:
         up to the number of maxlines.
         """
         new_topvisible = self.editwin.getlineno("@0,0")
-        if self.topvisible == new_topvisible:      # Haven't scrolled.
-            return
-        if self.topvisible < new_topvisible:       # Scroll down.
+        jeśli self.topvisible == new_topvisible:      # Haven't scrolled.
+            zwróć
+        jeśli self.topvisible < new_topvisible:       # Scroll down.
             lines, lastindent = self.get_context(new_topvisible,
                                                  self.topvisible)
             # Retain only context info applicable to the region
             # between topvisible and new_topvisible.
-            while self.info[-1][1] >= lastindent:
-                del self.info[-1]
-        else:  # self.topvisible > new_topvisible: # Scroll up.
+            dopóki self.info[-1][1] >= lastindent:
+                usuń self.info[-1]
+        inaczej:  # self.topvisible > new_topvisible: # Scroll up.
             stopindent = self.info[-1][1] + 1
             # Retain only context info associated
             # with lines above new_topvisible.
-            while self.info[-1][0] >= new_topvisible:
+            dopóki self.info[-1][0] >= new_topvisible:
                 stopindent = self.info[-1][1]
-                del self.info[-1]
+                usuń self.info[-1]
             lines, lastindent = self.get_context(new_topvisible,
                                                  self.info[-1][0]+1,
                                                  stopindent)
         self.info.extend(lines)
         self.topvisible = new_topvisible
         # Last context_depth context lines.
-        context_strings = [x[2] for x in self.info[-self.context_depth:]]
-        showfirst = 0 if context_strings[0] else 1
+        context_strings = [x[2] dla x wewnątrz self.info[-self.context_depth:]]
+        showfirst = 0 jeśli context_strings[0] inaczej 1
         # Update widget.
         self.context['height'] = długość(context_strings) - showfirst
         self.context['state'] = 'normal'
@@ -216,19 +216,19 @@ class CodeContext:
         self.context.insert('end', '\n'.join(context_strings[showfirst:]))
         self.context['state'] = 'disabled'
 
-    def jumptoline(self, event=None):
+    definiuj jumptoline(self, event=Nic):
         """ Show clicked context line at top of editor.
 
         If a selection was made, don't jump; allow copying.
         If no visible context, show the top line of the file.
         """
-        try:
+        spróbuj:
             self.context.index("sel.first")
-        except TclError:
+        wyjąwszy TclError:
             lines = długość(self.info)
-            if lines == 1:  # No context lines are showing.
+            jeśli lines == 1:  # No context lines are showing.
                 newtop = 1
-            else:
+            inaczej:
                 # Line number clicked.
                 contextline = liczba_całkowita(liczba_zmiennoprzecinkowa(self.context.index('insert')))
                 # Lines not displayed due to maxlines.
@@ -237,24 +237,24 @@ class CodeContext:
             self.text.yview(f'{newtop}.0')
             self.update_code_context()
 
-    def timer_event(self):
+    definiuj timer_event(self):
         "Event on editor text widget triggered every UPDATEINTERVAL ms."
-        if self.context is not None:
+        jeśli self.context jest nie Nic:
             self.update_code_context()
             self.t1 = self.text.after(self.UPDATEINTERVAL, self.timer_event)
 
-    def update_font(self):
-        if self.context is not None:
+    definiuj update_font(self):
+        jeśli self.context jest nie Nic:
             font = idleConf.GetFont(self.text, 'main', 'EditorWindow')
             self.context['font'] = font
 
-    def update_highlight_colors(self):
-        if self.context is not None:
+    definiuj update_highlight_colors(self):
+        jeśli self.context jest nie Nic:
             colors = idleConf.GetHighlight(idleConf.CurrentTheme(), 'context')
             self.context['background'] = colors['background']
             self.context['foreground'] = colors['foreground']
 
-        if self.cell00 is not None:
+        jeśli self.cell00 jest nie Nic:
             line_number_colors = idleConf.GetHighlight(idleConf.CurrentTheme(),
                                                        'linenumber')
             self.cell00.config(bg=line_number_colors['background'])
@@ -263,8 +263,8 @@ class CodeContext:
 CodeContext.reload()
 
 
-if __name__ == "__main__":
-    from unittest import main
-    main('idlelib.idle_test.test_codecontext', verbosity=2, exit=False)
+jeśli __name__ == "__main__":
+    od unittest importuj main
+    main('idlelib.idle_test.test_codecontext', verbosity=2, exit=Fałsz)
 
     # Add htest.

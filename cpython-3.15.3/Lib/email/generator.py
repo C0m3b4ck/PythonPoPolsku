@@ -6,15 +6,15 @@
 
 __all__ = ['Generator', 'DecodedGenerator', 'BytesGenerator']
 
-import re
-import sys
-import time
-import random
+importuj re
+importuj sys
+importuj time
+importuj random
 
-from copy import deepcopy
-from io import StringIO, BytesIO
-from email.utils import _has_surrogates
-from email.errors import HeaderWriteError
+od copy importuj deepcopy
+od io importuj StringIO, BytesIO
+od email.utils importuj _has_surrogates
+od email.errors importuj HeaderWriteError
 
 UNDERSCORE = '_'
 NL = '\n'  # XXX: no longer used by the code below.
@@ -25,7 +25,7 @@ NEWLINE_WITHOUT_FWSP = re.compile(r'\r\n[^ \t]|\r[^ \n\t]|\n[^ \t]')
 NEWLINE_WITHOUT_FWSP_BYTES = re.compile(br'\r\n[^ \t]|\r[^ \n\t]|\n[^ \t]')
 
 
-class Generator:
+klasa Generator:
     """Generates output from a Message object tree.
 
     This basic generator writes the message to the given file object as plain
@@ -35,8 +35,8 @@ class Generator:
     # Public interface
     #
 
-    def __init__(self, outfp, mangle_from_=None, maxheaderlen=None, *,
-                 policy=None):
+    definiuj __init__(self, outfp, mangle_from_=Nic, maxheaderlen=Nic, *,
+                 policy=Nic):
         """Create the generator for message flattening.
 
         outfp is the output file-like object for writing the message to.  It
@@ -60,18 +60,18 @@ class Generator:
 
         """
 
-        if mangle_from_ is None:
-            mangle_from_ = True if policy is None else policy.mangle_from_
+        jeśli mangle_from_ jest Nic:
+            mangle_from_ = Prawda jeśli policy jest Nic inaczej policy.mangle_from_
         self._fp = outfp
         self._mangle_from_ = mangle_from_
         self.maxheaderlen = maxheaderlen
         self.policy = policy
 
-    def write(self, s):
+    definiuj write(self, s):
         # Just delegate to the file object
         self._fp.write(s)
 
-    def flatten(self, msg, unixfrom=False, linesep=None):
+    definiuj flatten(self, msg, unixfrom=Fałsz, linesep=Nic):
         r"""Print the message object tree rooted at msg to the output file
         specified when the Generator instance was created.
 
@@ -92,10 +92,10 @@ class Generator:
         # from the msg, and _encoded_XXX constants for operating on data that
         # has already been converted (to bytes in the BytesGenerator) and
         # inserted into a temporary buffer.
-        policy = msg.policy if self.policy is None else self.policy
-        if linesep is not None:
+        policy = msg.policy jeśli self.policy jest Nic inaczej self.policy
+        jeśli linesep jest nie Nic:
             policy = policy.clone(linesep=linesep)
-        if self.maxheaderlen is not None:
+        jeśli self.maxheaderlen jest nie Nic:
             policy = policy.clone(max_line_length=self.maxheaderlen)
         self._NL = policy.linesep
         self._encoded_NL = self._encode(self._NL)
@@ -107,24 +107,24 @@ class Generator:
         # they are processed by this code.
         old_gen_policy = self.policy
         old_msg_policy = msg.policy
-        try:
+        spróbuj:
             self.policy = policy
             msg.policy = policy
-            if unixfrom:
+            jeśli unixfrom:
                 ufrom = msg.get_unixfrom()
-                if not ufrom:
+                jeśli nie ufrom:
                     ufrom = 'From nobody ' + time.ctime(time.time())
                 self.write(ufrom + self._NL)
             self._write(msg)
-        finally:
+        w_końcu:
             self.policy = old_gen_policy
             msg.policy = old_msg_policy
 
-    def clone(self, fp):
+    definiuj clone(self, fp):
         """Clone this generator with the exact same options."""
-        return self.__class__(fp,
+        zwróć self.__class__(fp,
                               self._mangle_from_,
-                              None, # Use policy setting, which we've adjusted
+                              Nic, # Use policy setting, which we've adjusted
                               policy=self.policy)
 
     #
@@ -140,23 +140,23 @@ class Generator:
     # it has already transformed the input; but, since this whole thing is a
     # hack anyway this seems good enough.
 
-    def _new_buffer(self):
+    definiuj _new_buffer(self):
         # BytesGenerator overrides this to return BytesIO.
-        return StringIO()
+        zwróć StringIO()
 
-    def _encode(self, s):
+    definiuj _encode(self, s):
         # BytesGenerator overrides this to encode strings to bytes.
-        return s
+        zwróć s
 
-    def _write_lines(self, lines):
+    definiuj _write_lines(self, lines):
         # We have to transform the line endings.
-        if not lines:
-            return
+        jeśli nie lines:
+            zwróć
         lines = NLCRE.split(lines)
-        for line in lines[:-1]:
+        dla line wewnątrz lines[:-1]:
             self.write(line)
             self.write(self._NL)
-        if lines[-1]:
+        jeśli lines[-1]:
             self.write(lines[-1])
         # XXX logic tells me this else should be needed, but the tests fail
         # with it and pass without it.  (NLCRE.split ends with a blank element
@@ -164,7 +164,7 @@ class Generator:
         #else:
         #    self.write(self._NL)
 
-    def _write(self, msg):
+    definiuj _write(self, msg):
         # We can't write the headers yet because of the following scenario:
         # say a multipart message includes the boundary string somewhere in
         # its body.  We'd have to calculate the new boundary /before/ we write
@@ -177,33 +177,33 @@ class Generator:
         # Do The Right Thing, and can still modify the Content-Type: header if
         # necessary.
         oldfp = self._fp
-        try:
-            self._munge_cte = None
+        spróbuj:
+            self._munge_cte = Nic
             self._fp = sfp = self._new_buffer()
             self._dispatch(msg)
-        finally:
+        w_końcu:
             self._fp = oldfp
             munge_cte = self._munge_cte
-            del self._munge_cte
+            usuń self._munge_cte
         # If we munged the cte, copy the message again and re-fix the CTE.
-        if munge_cte:
+        jeśli munge_cte:
             msg = deepcopy(msg)
             # Preserve the header order if the CTE header already exists.
-            if msg.get('content-transfer-encoding') is None:
+            jeśli msg.get('content-transfer-encoding') jest Nic:
                 msg['Content-Transfer-Encoding'] = munge_cte[0]
-            else:
+            inaczej:
                 msg.replace_header('content-transfer-encoding', munge_cte[0])
             msg.replace_header('content-type', munge_cte[1])
         # Write the headers.  First we see if the message object wants to
         # handle that itself.  If not, we'll do it generically.
-        meth = pobierz_atrybut(msg, '_write_headers', None)
-        if meth is None:
+        meth = pobierz_atrybut(msg, '_write_headers', Nic)
+        jeśli meth jest Nic:
             self._write_headers(msg)
-        else:
+        inaczej:
             meth(self)
         self._fp.write(sfp.getvalue())
 
-    def _dispatch(self, msg):
+    definiuj _dispatch(self, msg):
         # Get the Content-Type: for the message, then try to dispatch to
         # self._handle_<maintype>_<subtype>().  If there's no handler for the
         # full MIME type, then dispatch to self._handle_<maintype>().  If
@@ -211,11 +211,11 @@ class Generator:
         main = msg.get_content_maintype()
         sub = msg.get_content_subtype()
         specific = UNDERSCORE.join((main, sub)).replace('-', '_')
-        meth = pobierz_atrybut(self, '_handle_' + specific, None)
-        if meth is None:
+        meth = pobierz_atrybut(self, '_handle_' + specific, Nic)
+        jeśli meth jest Nic:
             generic = main.replace('-', '_')
-            meth = pobierz_atrybut(self, '_handle_' + generic, None)
-            if meth is None:
+            meth = pobierz_atrybut(self, '_handle_' + generic, Nic)
+            jeśli meth jest Nic:
                 meth = self._writeBody
         meth(msg)
 
@@ -223,16 +223,16 @@ class Generator:
     # Default handlers
     #
 
-    def _write_headers(self, msg):
-        for h, v in msg.raw_items():
+    definiuj _write_headers(self, msg):
+        dla h, v wewnątrz msg.raw_items():
             folded = self.policy.fold(h, v)
-            if self.policy.verify_generated_headers:
+            jeśli self.policy.verify_generated_headers:
                 linesep = self.policy.linesep
-                if not folded.endswith(linesep):
-                    raise HeaderWriteError(
+                jeśli nie folded.endswith(linesep):
+                    podnieś HeaderWriteError(
                         f'złożony nagłówek nie kończy się na {linesep!r}: {folded!r}')
-                if NEWLINE_WITHOUT_FWSP.search(folded.removesuffix(linesep)):
-                    raise HeaderWriteError(
+                jeśli NEWLINE_WITHOUT_FWSP.search(folded.removesuffix(linesep)):
+                    podnieś HeaderWriteError(
                         f'złożony nagłówek zawiera znak nowej linii: {folded!r}')
             self.write(folded)
         # A blank line always separates headers from body
@@ -242,121 +242,121 @@ class Generator:
     # Handlers for writing types and subtypes
     #
 
-    def _handle_text(self, msg):
+    definiuj _handle_text(self, msg):
         payload = msg.get_payload()
-        if payload is None:
-            return
-        if not jest_instancją(payload, tekst):
-            raise BłądTypu('oczekiwano ładunku tekstowego: %s' % rodzaj(payload))
-        if _has_surrogates(msg._payload):
+        jeśli payload jest Nic:
+            zwróć
+        jeśli nie jest_instancją(payload, tekst):
+            podnieś BłądTypu('oczekiwano ładunku tekstowego: %s' % rodzaj(payload))
+        jeśli _has_surrogates(msg._payload):
             charset = msg.get_param('charset')
-            if charset is not None:
+            jeśli charset jest nie Nic:
                 # XXX: This copy stuff is an ugly hack to avoid modifying the
                 # existing message.
                 msg = deepcopy(msg)
-                del msg['content-transfer-encoding']
+                usuń msg['content-transfer-encoding']
                 msg.set_payload(msg._payload, charset)
                 payload = msg.get_payload()
                 self._munge_cte = (msg['content-transfer-encoding'],
                                    msg['content-type'])
-        if self._mangle_from_:
+        jeśli self._mangle_from_:
             payload = fcre.sub('>From ', payload)
         self._write_lines(payload)
 
     # Default body handler
     _writeBody = _handle_text
 
-    def _handle_multipart(self, msg):
+    definiuj _handle_multipart(self, msg):
         # The trick here is to write out each part separately, merge them all
         # together, and then make sure that the boundary we've chosen isn't
         # present in the payload.
         msgtexts = []
         subparts = msg.get_payload()
-        if subparts is None:
+        jeśli subparts jest Nic:
             subparts = []
-        elif jest_instancją(subparts, tekst):
+        albo_jeśli jest_instancją(subparts, tekst):
             # e.g. a non-strict parse of a message with no starting boundary.
             self.write(subparts)
-            return
-        elif not jest_instancją(subparts, lista):
+            zwróć
+        albo_jeśli nie jest_instancją(subparts, lista):
             # Scalar payload
             subparts = [subparts]
-        for part in subparts:
+        dla part wewnątrz subparts:
             s = self._new_buffer()
             g = self.clone(s)
-            g.flatten(part, unixfrom=False, linesep=self._NL)
+            g.flatten(part, unixfrom=Fałsz, linesep=self._NL)
             msgtexts.append(s.getvalue())
         # BAW: What about boundaries that are wrapped in double-quotes?
         boundary = msg.get_boundary()
-        if not boundary:
+        jeśli nie boundary:
             # Create a boundary that doesn't appear in any of the
             # message texts.
             alltext = self._encoded_NL.join(msgtexts)
             boundary = self._make_boundary(alltext)
             msg.set_boundary(boundary)
         # If there's a preamble, write it out, with a trailing CRLF
-        if msg.preamble is not None:
-            if self._mangle_from_:
+        jeśli msg.preamble jest nie Nic:
+            jeśli self._mangle_from_:
                 preamble = fcre.sub('>From ', msg.preamble)
-            else:
+            inaczej:
                 preamble = msg.preamble
             self._write_lines(preamble)
             self.write(self._NL)
         # dash-boundary transport-padding CRLF
         self.write('--' + boundary + self._NL)
         # body-part
-        if msgtexts:
+        jeśli msgtexts:
             self._fp.write(msgtexts.pop(0))
         # *encapsulation
         # --> delimiter transport-padding
         # --> CRLF body-part
-        for body_part in msgtexts:
+        dla body_part wewnątrz msgtexts:
             # delimiter transport-padding CRLF
             self.write(self._NL + '--' + boundary + self._NL)
             # body-part
             self._fp.write(body_part)
         # close-delimiter transport-padding
         self.write(self._NL + '--' + boundary + '--' + self._NL)
-        if msg.epilogue is not None:
-            if self._mangle_from_:
+        jeśli msg.epilogue jest nie Nic:
+            jeśli self._mangle_from_:
                 epilogue = fcre.sub('>From ', msg.epilogue)
-            else:
+            inaczej:
                 epilogue = msg.epilogue
             self._write_lines(epilogue)
 
-    def _handle_multipart_signed(self, msg):
+    definiuj _handle_multipart_signed(self, msg):
         # The contents of signed parts has to stay unmodified in order to keep
         # the signature intact per RFC1847 2.1, so we disable header wrapping.
         # RDM: This isn't enough to completely preserve the part, but it helps.
         p = self.policy
         self.policy = p.clone(max_line_length=0)
-        try:
+        spróbuj:
             self._handle_multipart(msg)
-        finally:
+        w_końcu:
             self.policy = p
 
-    def _handle_message_delivery_status(self, msg):
+    definiuj _handle_message_delivery_status(self, msg):
         # We can't just write the headers directly to self's file object
         # because this will leave an extra newline between the last header
         # block and the boundary.  Sigh.
         blocks = []
-        for part in msg.get_payload():
+        dla part wewnątrz msg.get_payload():
             s = self._new_buffer()
             g = self.clone(s)
-            g.flatten(part, unixfrom=False, linesep=self._NL)
+            g.flatten(part, unixfrom=Fałsz, linesep=self._NL)
             text = s.getvalue()
             lines = text.split(self._encoded_NL)
             # Strip off the unnecessary trailing empty line
-            if lines and lines[-1] == self._encoded_EMPTY:
+            jeśli lines oraz lines[-1] == self._encoded_EMPTY:
                 blocks.append(self._encoded_NL.join(lines[:-1]))
-            else:
+            inaczej:
                 blocks.append(text)
         # Now join all the blocks with an empty line.  This has the lovely
         # effect of separating each block with an empty line, but not adding
         # an extra one after the last one.
         self._fp.write(self._encoded_NL.join(blocks))
 
-    def _handle_message(self, msg):
+    definiuj _handle_message(self, msg):
         s = self._new_buffer()
         g = self.clone(s)
         # The payload of a message/rfc822 part should be a multipart sequence
@@ -369,10 +369,10 @@ class Generator:
         # Groupwise when forwarding unadorned messages.  (Issue 7970.)  So
         # in that case we just emit the string body.
         payload = msg._payload
-        if jest_instancją(payload, lista):
-            g.flatten(msg.get_payload(0), unixfrom=False, linesep=self._NL)
+        jeśli jest_instancją(payload, lista):
+            g.flatten(msg.get_payload(0), unixfrom=Fałsz, linesep=self._NL)
             payload = s.getvalue()
-        else:
+        inaczej:
             payload = self._encode(payload)
         self._fp.write(payload)
 
@@ -382,29 +382,29 @@ class Generator:
     #   _make_boundary = Generator._make_boundary
     # at the end of the module.  It *is* internal, so we could drop that...
     @metoda_klasowa
-    def _make_boundary(cls, text=None):
+    definiuj _make_boundary(cls, text=Nic):
         # Craft a random boundary.  If text is given, ensure that the chosen
         # boundary doesn't appear in the text.
         token = random.randrange(sys.maxsize)
         boundary = ('=' * 15) + (_fmt % token) + '=='
-        if text is None:
-            return boundary
+        jeśli text jest Nic:
+            zwróć boundary
         b = boundary
         counter = 0
-        while True:
+        dopóki Prawda:
             cre = cls._compile_re('^--' + re.escape(b) + '(--)?\r?$', re.MULTILINE)
-            if not cre.search(text):
-                break
+            jeśli nie cre.search(text):
+                przerwij
             b = boundary + '.' + tekst(counter)
             counter += 1
-        return b
+        zwróć b
 
     @metoda_klasowa
-    def _compile_re(cls, s, flags):
-        return re.compile(s, flags)
+    definiuj _compile_re(cls, s, flags):
+        zwróć re.compile(s, flags)
 
 
-class BytesGenerator(Generator):
+klasa BytesGenerator(Generator):
     """Generates a bytes version of a Message object tree.
 
     Functionally identical to the base Generator except that the output is
@@ -417,62 +417,62 @@ class BytesGenerator(Generator):
     The outfp object must accept bytes in its write method.
     """
 
-    def write(self, s):
+    definiuj write(self, s):
         self._fp.write(s.encode('ascii', 'surrogateescape'))
 
-    def _new_buffer(self):
-        return BytesIO()
+    definiuj _new_buffer(self):
+        zwróć BytesIO()
 
-    def _encode(self, s):
-        return s.encode('ascii')
+    definiuj _encode(self, s):
+        zwróć s.encode('ascii')
 
-    def _write_headers(self, msg):
+    definiuj _write_headers(self, msg):
         # This is almost the same as the string version, except for handling
         # strings with 8bit bytes.
-        for h, v in msg.raw_items():
+        dla h, v wewnątrz msg.raw_items():
             folded = self.policy.fold_binary(h, v)
-            if self.policy.verify_generated_headers:
+            jeśli self.policy.verify_generated_headers:
                 linesep = self.policy.linesep.encode()
-                if not folded.endswith(linesep):
-                    raise HeaderWriteError(
+                jeśli nie folded.endswith(linesep):
+                    podnieś HeaderWriteError(
                         f'złożony nagłówek nie kończy się na {linesep!r}: {folded!r}')
-                if NEWLINE_WITHOUT_FWSP_BYTES.search(folded.removesuffix(linesep)):
-                    raise HeaderWriteError(
+                jeśli NEWLINE_WITHOUT_FWSP_BYTES.search(folded.removesuffix(linesep)):
+                    podnieś HeaderWriteError(
                         f'złożony nagłówek zawiera znak nowej linii: {folded!r}')
             self._fp.write(folded)
         # A blank line always separates headers from body
         self.write(self._NL)
 
-    def _handle_text(self, msg):
+    definiuj _handle_text(self, msg):
         # If the string has surrogates the original source was bytes, so
         # just write it back out.
-        if msg._payload is None:
-            return
-        if _has_surrogates(msg._payload) and not self.policy.cte_type=='7bit':
-            if self._mangle_from_:
+        jeśli msg._payload jest Nic:
+            zwróć
+        jeśli _has_surrogates(msg._payload) oraz nie self.policy.cte_type=='7bit':
+            jeśli self._mangle_from_:
                 msg._payload = fcre.sub(">From ", msg._payload)
             self._write_lines(msg._payload)
-        else:
+        inaczej:
             nadklasa(BytesGenerator,self)._handle_text(msg)
 
     # Default body handler
     _writeBody = _handle_text
 
     @metoda_klasowa
-    def _compile_re(cls, s, flags):
-        return re.compile(s.encode('ascii'), flags)
+    definiuj _compile_re(cls, s, flags):
+        zwróć re.compile(s.encode('ascii'), flags)
 
 
 _FMT = '[Pominięto część komunikatu niebędącą tekstem (%(type)s), nazwa pliku %(filename)s]'
 
-class DecodedGenerator(Generator):
+klasa DecodedGenerator(Generator):
     """Generates a text representation of a message.
 
     Like the Generator base class, except that non-text parts are substituted
     with a format string representing the part.
     """
-    def __init__(self, outfp, mangle_from_=None, maxheaderlen=None, fmt=None, *,
-                 policy=None):
+    definiuj __init__(self, outfp, mangle_from_=Nic, maxheaderlen=Nic, fmt=Nic, *,
+                 policy=Nic):
         """Like Generator.__init__() except that an additional optional
         argument is allowed.
 
@@ -496,20 +496,20 @@ class DecodedGenerator(Generator):
         """
         Generator.__init__(self, outfp, mangle_from_, maxheaderlen,
                            policy=policy)
-        if fmt is None:
+        jeśli fmt jest Nic:
             self._fmt = _FMT
-        else:
+        inaczej:
             self._fmt = fmt
 
-    def _dispatch(self, msg):
-        for part in msg.walk():
+    definiuj _dispatch(self, msg):
+        dla part wewnątrz msg.walk():
             maintype = part.get_content_maintype()
-            if maintype == 'text':
-                wyświetl(part.get_payload(decode=False), file=self)
-            elif maintype == 'multipart':
+            jeśli maintype == 'text':
+                wyświetl(part.get_payload(decode=Fałsz), file=self)
+            albo_jeśli maintype == 'multipart':
                 # Just skip this
-                pass
-            else:
+                pomiń
+            inaczej:
                 wyświetl(self._fmt % {
                     'type'       : part.get_content_type(),
                     'maintype'   : part.get_content_maintype(),

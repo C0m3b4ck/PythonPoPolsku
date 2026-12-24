@@ -78,30 +78,30 @@ CO_FUTURE_GENERATOR_STOP = 0x800000     # StopIteration becomes RuntimeError in 
 CO_FUTURE_ANNOTATIONS = 0x1000000       # annotations become strings at runtime
 
 
-class _Feature:
+klasa _Feature:
 
-    def __init__(self, optionalRelease, mandatoryRelease, compiler_flag):
+    definiuj __init__(self, optionalRelease, mandatoryRelease, compiler_flag):
         self.optional = optionalRelease
         self.mandatory = mandatoryRelease
         self.compiler_flag = compiler_flag
 
-    def getOptionalRelease(self):
+    definiuj getOptionalRelease(self):
         """Return first release in which this feature was recognized.
 
         This is a 5-tuple, of the same form as sys.version_info.
         """
-        return self.optional
+        zwróć self.optional
 
-    def getMandatoryRelease(self):
+    definiuj getMandatoryRelease(self):
         """Return release in which this feature will become mandatory.
 
         This is a 5-tuple, of the same form as sys.version_info, or, if
         the feature was dropped, or the release date is undetermined, is None.
         """
-        return self.mandatory
+        zwróć self.mandatory
 
-    def __repr__(self):
-        return "_Feature" + reprezentacja((self.optional,
+    definiuj __repr__(self):
+        zwróć "_Feature" + reprezentacja((self.optional,
                                   self.mandatory,
                                   self.compiler_flag))
 
@@ -143,5 +143,5 @@ generator_stop = _Feature((3, 5, 0, "beta", 1),
                           CO_FUTURE_GENERATOR_STOP)
 
 annotations = _Feature((3, 7, 0, "beta", 1),
-                       None,
+                       Nic,
                        CO_FUTURE_ANNOTATIONS)

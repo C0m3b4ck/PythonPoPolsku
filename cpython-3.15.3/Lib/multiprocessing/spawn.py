@@ -8,15 +8,15 @@
 # Licensed to PSF under a Contributor Agreement.
 #
 
-import os
-import sys
-import runpy
-import types
+importuj os
+importuj sys
+importuj runpy
+importuj types
 
-from . import get_start_method, set_start_method
-from . import process
-from .context import reduction
-from . import util
+od . importuj get_start_method, set_start_method
+od . importuj process
+od .context importuj reduction
+od . importuj util
 
 __all__ = ['_main', 'freeze_support', 'set_executable', 'get_executable',
            'get_preparation_data', 'get_command_line', 'import_main_path']
@@ -26,96 +26,96 @@ __all__ = ['_main', 'freeze_support', 'set_executable', 'get_executable',
 # People embedding Python want to modify it.
 #
 
-if sys.platform != 'win32':
-    WINEXE = False
-    WINSERVICE = False
-else:
-    WINEXE = pobierz_atrybut(sys, 'frozen', False)
-    WINSERVICE = sys.executable and sys.executable.lower().endswith("pythonservice.exe")
+jeśli sys.platform != 'win32':
+    WINEXE = Fałsz
+    WINSERVICE = Fałsz
+inaczej:
+    WINEXE = pobierz_atrybut(sys, 'frozen', Fałsz)
+    WINSERVICE = sys.executable oraz sys.executable.lower().endswith("pythonservice.exe")
 
-def set_executable(exe):
-    global _python_exe
-    if exe is None:
+definiuj set_executable(exe):
+    globalnie _python_exe
+    jeśli exe jest Nic:
         _python_exe = exe
-    elif sys.platform == 'win32':
+    albo_jeśli sys.platform == 'win32':
         _python_exe = os.fsdecode(exe)
-    else:
+    inaczej:
         _python_exe = os.fsencode(exe)
 
-def get_executable():
-    return _python_exe
+definiuj get_executable():
+    zwróć _python_exe
 
-if WINSERVICE:
+jeśli WINSERVICE:
     set_executable(os.path.join(sys.exec_prefix, 'python.exe'))
-else:
+inaczej:
     set_executable(sys.executable)
 
 #
 #
 #
 
-def is_forking(argv):
+definiuj is_forking(argv):
     '''
     Return whether commandline indicates we are forking
     '''
-    if długość(argv) >= 2 and argv[1] == '--multiprocessing-fork':
-        return True
-    else:
-        return False
+    jeśli długość(argv) >= 2 oraz argv[1] == '--multiprocessing-fork':
+        zwróć Prawda
+    inaczej:
+        zwróć Fałsz
 
 
-def freeze_support():
+definiuj freeze_support():
     '''
     Run code for process object if this in not the main process
     '''
-    if is_forking(sys.argv):
+    jeśli is_forking(sys.argv):
         kwds = {}
-        for arg in sys.argv[2:]:
+        dla arg wewnątrz sys.argv[2:]:
             name, value = arg.split('=')
-            if value == 'None':
-                kwds[name] = None
-            else:
+            jeśli value == 'None':
+                kwds[name] = Nic
+            inaczej:
                 kwds[name] = liczba_całkowita(value)
         spawn_main(**kwds)
         sys.exit()
 
 
-def get_command_line(**kwds):
+definiuj get_command_line(**kwds):
     '''
     Returns prefix of command line used for spawning a child process
     '''
-    if pobierz_atrybut(sys, 'frozen', False):
-        return ([sys.executable, '--multiprocessing-fork'] +
-                ['%s=%r' % item for item in kwds.items()])
-    else:
+    jeśli pobierz_atrybut(sys, 'frozen', Fałsz):
+        zwróć ([sys.executable, '--multiprocessing-fork'] +
+                ['%s=%r' % item dla item wewnątrz kwds.items()])
+    inaczej:
         prog = 'from multiprocessing.spawn import spawn_main; spawn_main(%s)'
-        prog %= ', '.join('%s=%r' % item for item in kwds.items())
+        prog %= ', '.join('%s=%r' % item dla item wewnątrz kwds.items())
         opts = util._args_from_interpreter_flags()
         exe = get_executable()
-        return [exe] + opts + ['-c', prog, '--multiprocessing-fork']
+        zwróć [exe] + opts + ['-c', prog, '--multiprocessing-fork']
 
 
-def spawn_main(pipe_handle, parent_pid=None, tracker_fd=None):
+definiuj spawn_main(pipe_handle, parent_pid=Nic, tracker_fd=Nic):
     '''
     Run code specified by data received over pipe
     '''
-    assert is_forking(sys.argv), "Not forking"
-    if sys.platform == 'win32':
-        import msvcrt
-        import _winapi
+    zapewnij is_forking(sys.argv), "Not forking"
+    jeśli sys.platform == 'win32':
+        importuj msvcrt
+        importuj _winapi
 
-        if parent_pid is not None:
+        jeśli parent_pid jest nie Nic:
             source_process = _winapi.OpenProcess(
                 _winapi.SYNCHRONIZE | _winapi.PROCESS_DUP_HANDLE,
-                False, parent_pid)
-        else:
-            source_process = None
+                Fałsz, parent_pid)
+        inaczej:
+            source_process = Nic
         new_handle = reduction.duplicate(pipe_handle,
                                          source_process=source_process)
         fd = msvcrt.open_osfhandle(new_handle, os.O_RDONLY)
         parent_sentinel = source_process
-    else:
-        from . import resource_tracker
+    inaczej:
+        od . importuj resource_tracker
         resource_tracker._resource_tracker._fd = tracker_fd
         fd = pipe_handle
         parent_sentinel = os.dup(pipe_handle)
@@ -123,21 +123,21 @@ def spawn_main(pipe_handle, parent_pid=None, tracker_fd=None):
     sys.exit(exitcode)
 
 
-def _main(fd, parent_sentinel):
-    with os.fdopen(fd, 'rb', closefd=True) as from_parent:
-        process.current_process()._inheriting = True
-        try:
+definiuj _main(fd, parent_sentinel):
+    przy os.fdopen(fd, 'rb', closefd=Prawda) jako from_parent:
+        process.current_process()._inheriting = Prawda
+        spróbuj:
             preparation_data = reduction.pickle.load(from_parent)
             prepare(preparation_data)
             self = reduction.pickle.load(from_parent)
-        finally:
-            del process.current_process()._inheriting
-    return self._bootstrap(parent_sentinel)
+        w_końcu:
+            usuń process.current_process()._inheriting
+    zwróć self._bootstrap(parent_sentinel)
 
 
-def _check_not_importing_main():
-    if pobierz_atrybut(process.current_process(), '_inheriting', False):
-        raise BłądWykonania('''
+definiuj _check_not_importing_main():
+    jeśli pobierz_atrybut(process.current_process(), '_inheriting', Fałsz):
+        podnieś BłądWykonania('''
         Podjęto próbę uruchomienia nowego procesu, zanim
         bieżący proces zakończył fazę bootstrappingu.
 
@@ -157,7 +157,7 @@ def _check_not_importing_main():
         ''')
 
 
-def get_preparation_data(name):
+definiuj get_preparation_data(name):
     '''
     Return info about parent needed by child to unpickle process object
     '''
@@ -167,15 +167,15 @@ def get_preparation_data(name):
         authkey=process.current_process().authkey,
         )
 
-    if util._logger is not None:
+    jeśli util._logger jest nie Nic:
         d['log_level'] = util._logger.getEffectiveLevel()
 
     sys_path=sys.path.copy()
-    try:
+    spróbuj:
         i = sys_path.index('')
-    except BłądWartości:
-        pass
-    else:
+    wyjąwszy BłądWartości:
+        pomiń
+    inaczej:
         sys_path[i] = process.ORIGINAL_DIR
 
     d.update(
@@ -184,24 +184,24 @@ def get_preparation_data(name):
         sys_argv=sys.argv,
         orig_dir=process.ORIGINAL_DIR,
         dir=os.getcwd(),
-        start_method=get_start_method(allow_none=True),
+        start_method=get_start_method(allow_none=Prawda),
         )
 
     # Figure out whether to initialise main in the subprocess as a module
     # or through direct execution (or to leave it alone entirely)
     main_module = sys.modules['__main__']
-    main_mod_name = pobierz_atrybut(main_module.__spec__, "name", None)
-    if main_mod_name is not None:
+    main_mod_name = pobierz_atrybut(main_module.__spec__, "name", Nic)
+    jeśli main_mod_name jest nie Nic:
         d['init_main_from_name'] = main_mod_name
-    elif sys.platform != 'win32' or (not WINEXE and not WINSERVICE):
-        main_path = pobierz_atrybut(main_module, '__file__', None)
-        if main_path is not None:
-            if (not os.path.isabs(main_path) and
-                        process.ORIGINAL_DIR is not None):
+    albo_jeśli sys.platform != 'win32' albo (nie WINEXE oraz nie WINSERVICE):
+        main_path = pobierz_atrybut(main_module, '__file__', Nic)
+        jeśli main_path jest nie Nic:
+            jeśli (nie os.path.isabs(main_path) oraz
+                        process.ORIGINAL_DIR jest nie Nic):
                 main_path = os.path.join(process.ORIGINAL_DIR, main_path)
             d['init_main_from_path'] = os.path.normpath(main_path)
 
-    return d
+    zwróć d
 
 #
 # Prepare current process
@@ -209,56 +209,56 @@ def get_preparation_data(name):
 
 old_main_modules = []
 
-def prepare(data):
+definiuj prepare(data):
     '''
     Try to get current process ready to unpickle process object
     '''
-    if 'name' in data:
+    jeśli 'name' wewnątrz data:
         process.current_process().name = data['name']
 
-    if 'authkey' in data:
+    jeśli 'authkey' wewnątrz data:
         process.current_process().authkey = data['authkey']
 
-    if 'log_to_stderr' in data and data['log_to_stderr']:
+    jeśli 'log_to_stderr' wewnątrz data oraz data['log_to_stderr']:
         util.log_to_stderr()
 
-    if 'log_level' in data:
+    jeśli 'log_level' wewnątrz data:
         util.get_logger().setLevel(data['log_level'])
 
-    if 'sys_path' in data:
+    jeśli 'sys_path' wewnątrz data:
         sys.path = data['sys_path']
 
-    if 'sys_argv' in data:
+    jeśli 'sys_argv' wewnątrz data:
         sys.argv = data['sys_argv']
 
-    if 'dir' in data:
+    jeśli 'dir' wewnątrz data:
         os.chdir(data['dir'])
 
-    if 'orig_dir' in data:
+    jeśli 'orig_dir' wewnątrz data:
         process.ORIGINAL_DIR = data['orig_dir']
 
-    if 'start_method' in data:
-        set_start_method(data['start_method'], force=True)
+    jeśli 'start_method' wewnątrz data:
+        set_start_method(data['start_method'], force=Prawda)
 
-    if 'init_main_from_name' in data:
+    jeśli 'init_main_from_name' wewnątrz data:
         _fixup_main_from_name(data['init_main_from_name'])
-    elif 'init_main_from_path' in data:
+    albo_jeśli 'init_main_from_path' wewnątrz data:
         _fixup_main_from_path(data['init_main_from_path'])
 
 # Multiprocessing module helpers to fix up the main module in
 # spawned subprocesses
-def _fixup_main_from_name(mod_name):
+definiuj _fixup_main_from_name(mod_name):
     # __main__.py files for packages, directories, zip archives, etc, run
     # their "main only" code unconditionally, so we don't even try to
     # populate anything in __main__, nor do we make any changes to
     # __main__ attributes
     current_main = sys.modules['__main__']
-    if mod_name == "__main__" or mod_name.endswith(".__main__"):
-        return
+    jeśli mod_name == "__main__" albo mod_name.endswith(".__main__"):
+        zwróć
 
     # If this process was forked, __main__ may already be populated
-    if pobierz_atrybut(current_main.__spec__, "name", None) == mod_name:
-        return
+    jeśli pobierz_atrybut(current_main.__spec__, "name", Nic) == mod_name:
+        zwróć
 
     # Otherwise, __main__ may contain some non-main code where we need to
     # support unpickling it properly. We rerun it as __mp_main__ and make
@@ -267,12 +267,12 @@ def _fixup_main_from_name(mod_name):
     main_module = types.ModuleType("__mp_main__")
     main_content = runpy.run_module(mod_name,
                                     run_name="__mp_main__",
-                                    alter_sys=True)
+                                    alter_sys=Prawda)
     main_module.__dict__.update(main_content)
     sys.modules['__main__'] = sys.modules['__mp_main__'] = main_module
 
 
-def _fixup_main_from_path(main_path):
+definiuj _fixup_main_from_path(main_path):
     # If this process was forked, __main__ may already be populated
     current_main = sys.modules['__main__']
 
@@ -281,13 +281,13 @@ def _fixup_main_from_path(main_path):
     # by treating it like a __main__.py file
     # See https://github.com/ipython/ipython/issues/4698
     main_name = os.path.splitext(os.path.basename(main_path))[0]
-    if main_name == 'ipython':
-        return
+    jeśli main_name == 'ipython':
+        zwróć
 
     # Otherwise, if __file__ already has the setting we expect,
     # there's nothing more to do
-    if pobierz_atrybut(current_main, '__file__', None) == main_path:
-        return
+    jeśli pobierz_atrybut(current_main, '__file__', Nic) == main_path:
+        zwróć
 
     # If the parent process has sent a path through rather than a module
     # name we assume it is an executable script that may contain
@@ -300,7 +300,7 @@ def _fixup_main_from_path(main_path):
     sys.modules['__main__'] = sys.modules['__mp_main__'] = main_module
 
 
-def import_main_path(main_path):
+definiuj import_main_path(main_path):
     '''
     Set sys.modules['__main__'] to module at main_path
     '''

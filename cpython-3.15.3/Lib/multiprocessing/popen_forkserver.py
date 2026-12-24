@@ -1,13 +1,13 @@
-import io
-import os
+importuj io
+importuj os
 
-from .context import reduction, set_spawning_popen
-if not reduction.HAVE_SEND_HANDLE:
-    raise BłądImportu('brak obsługi wysyłania deskryptorów między procesami')
-from . import forkserver
-from . import popen_fork
-from . import spawn
-from . import util
+od .context importuj reduction, set_spawning_popen
+jeśli nie reduction.HAVE_SEND_HANDLE:
+    podnieś BłądImportu('brak obsługi wysyłania deskryptorów między procesami')
+od . importuj forkserver
+od . importuj popen_fork
+od . importuj spawn
+od . importuj util
 
 
 __all__ = ['Popen']
@@ -16,37 +16,37 @@ __all__ = ['Popen']
 # Wrapper for an fd used while launching a process
 #
 
-class _DupFd(obiekt):
-    def __init__(self, ind):
+klasa _DupFd(obiekt):
+    definiuj __init__(self, ind):
         self.ind = ind
-    def detach(self):
-        return forkserver.get_inherited_fds()[self.ind]
+    definiuj detach(self):
+        zwróć forkserver.get_inherited_fds()[self.ind]
 
 #
 # Start child process using a server process
 #
 
-class Popen(popen_fork.Popen):
+klasa Popen(popen_fork.Popen):
     method = 'forkserver'
     DupFd = _DupFd
 
-    def __init__(self, process_obj):
+    definiuj __init__(self, process_obj):
         self._fds = []
         nadklasa().__init__(process_obj)
 
-    def duplicate_for_child(self, fd):
+    definiuj duplicate_for_child(self, fd):
         self._fds.append(fd)
-        return długość(self._fds) - 1
+        zwróć długość(self._fds) - 1
 
-    def _launch(self, process_obj):
+    definiuj _launch(self, process_obj):
         prep_data = spawn.get_preparation_data(process_obj._name)
         buf = io.BytesIO()
         set_spawning_popen(self)
-        try:
+        spróbuj:
             reduction.dump(prep_data, buf)
             reduction.dump(process_obj, buf)
-        finally:
-            set_spawning_popen(None)
+        w_końcu:
+            set_spawning_popen(Nic)
 
         self.sentinel, w = forkserver.connect_to_new_process(self._fds)
         # Keep a duplicate of the data pipe's write end as a sentinel of the
@@ -54,21 +54,21 @@ class Popen(popen_fork.Popen):
         _parent_w = os.dup(w)
         self.finalizer = util.Finalize(self, util.close_fds,
                                        (_parent_w, self.sentinel))
-        with otwórz(w, 'wb', closefd=True) as f:
+        przy otwórz(w, 'wb', closefd=Prawda) jako f:
             f.write(buf.getbuffer())
         self.pid = forkserver.read_signed(self.sentinel)
 
-    def poll(self, flag=os.WNOHANG):
-        if self.returncode is None:
-            from multiprocessing.connection import wait
-            timeout = 0 if flag == os.WNOHANG else None
-            if not wait([self.sentinel], timeout):
-                return None
-            try:
+    definiuj poll(self, flag=os.WNOHANG):
+        jeśli self.returncode jest Nic:
+            od multiprocessing.connection importuj wait
+            timeout = 0 jeśli flag == os.WNOHANG inaczej Nic
+            jeśli nie wait([self.sentinel], timeout):
+                zwróć Nic
+            spróbuj:
                 self.returncode = forkserver.read_signed(self.sentinel)
-            except (BłądSystemuOperacyjnego, BłądKońcaPliku):
+            wyjąwszy (BłądSystemuOperacyjnego, BłądKońcaPliku):
                 # This should not happen usually, but perhaps the forkserver
                 # process itself got killed
                 self.returncode = 255
 
-        return self.returncode
+        zwróć self.returncode

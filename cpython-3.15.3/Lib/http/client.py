@@ -69,16 +69,16 @@ Req-started-unread-response    _CS_REQ_STARTED    <response_class>
 Req-sent-unread-response       _CS_REQ_SENT       <response_class>
 """
 
-import email.parser
-import email.message
-import errno
-import http
-import io
-import re
-import socket
-import sys
-import collections.abc
-from urllib.parse import urlsplit
+importuj email.parser
+importuj email.message
+importuj errno
+importuj http
+importuj io
+importuj re
+importuj socket
+importuj sys
+importuj collections.abc
+od urllib.parse importuj urlsplit
 
 # HTTPMessage, parse_headers(), and the HTTP status code constants are
 # intentionally omitted for simplicity
@@ -106,7 +106,7 @@ zmienne_globalne().update(http.HTTPStatus.__members__)
 
 # another hack to maintain backwards compatibility
 # Mapping status codes to official W3C names
-responses = {v: v.phrase for v in http.HTTPStatus.__members__.values()}
+responses = {v: v.phrase dla v wewnątrz http.HTTPStatus.__members__.values()}
 
 # maximal line length when calling readline().
 _MAXLINE = 65536
@@ -176,34 +176,34 @@ _is_legal_chunk_size = re.compile(rb'[0-9a-fA-F]+').fullmatch
 _METHODS_EXPECTING_BODY = {'PATCH', 'POST', 'PUT'}
 
 
-def _encode(data, name='data'):
+definiuj _encode(data, name='data'):
     """Call data.encode("latin-1") but show a better error message."""
-    try:
-        return data.encode("latin-1")
-    except BłądKodowaniaUnicode as err:
-        raise BłądKodowaniaUnicode(
+    spróbuj:
+        zwróć data.encode("latin-1")
+    wyjąwszy BłądKodowaniaUnicode jako err:
+        podnieś BłądKodowaniaUnicode(
             err.encoding,
             err.object,
             err.start,
             err.end,
             "%s (%.20r) nie jest poprawne w Latin-1. Użyj %s.encode('utf-8'), jeśli chcesz wysłać to zakodowane w UTF-8." %
-            (name.title(), data[err.start:err.end], name)) from None
+            (name.title(), data[err.start:err.end], name)) od Nic
 
-def _strip_ipv6_iface(enc_name: bajty) -> bajty:
+definiuj _strip_ipv6_iface(enc_name: bajty) -> bajty:
     """Remove interface scope from IPv6 address."""
     enc_name, percent, _ = enc_name.partition(b"%")
-    if percent:
-        assert enc_name.startswith(b'['), enc_name
+    jeśli percent:
+        zapewnij enc_name.startswith(b'['), enc_name
         enc_name += b']'
-    return enc_name
+    zwróć enc_name
 
-class HTTPMessage(email.message.Message):
+klasa HTTPMessage(email.message.Message):
 
     # The getallmatchingheaders() method was only used by the CGI handler
     # that was removed in Python 3.15. However, since the public API was not
     # properly defined, it will be kept for backwards compatibility reasons.
 
-    def getallmatchingheaders(self, name):
+    definiuj getallmatchingheaders(self, name):
         """Find all header lines matching a given header name.
 
         Look through the list of headers and find all lines matching a given
@@ -217,36 +217,36 @@ class HTTPMessage(email.message.Message):
         n = długość(name)
         lst = []
         hit = 0
-        for line in self.keys():
-            if line[:n].lower() == name:
+        dla line wewnątrz self.keys():
+            jeśli line[:n].lower() == name:
                 hit = 1
-            elif not line[:1].isspace():
+            albo_jeśli nie line[:1].isspace():
                 hit = 0
-            if hit:
+            jeśli hit:
                 lst.append(line)
-        return lst
+        zwróć lst
 
-def _read_headers(fp, max_headers):
+definiuj _read_headers(fp, max_headers):
     """Reads potential header lines into a list from a file pointer.
 
     Length of line is limited by _MAXLINE, and number of
     headers is limited by max_headers.
     """
     headers = []
-    if max_headers is None:
+    jeśli max_headers jest Nic:
         max_headers = _MAXHEADERS
-    while True:
+    dopóki Prawda:
         line = fp.readline(_MAXLINE + 1)
-        if długość(line) > _MAXLINE:
-            raise LineTooLong("wiersz nagłówka")
-        if line in (b'\r\n', b'\n', b''):
-            break
+        jeśli długość(line) > _MAXLINE:
+            podnieś LineTooLong("wiersz nagłówka")
+        jeśli line wewnątrz (b'\r\n', b'\n', b''):
+            przerwij
         headers.append(line)
-        if długość(headers) > max_headers:
-            raise HTTPException(f"otrzymano więcej niż {max_headers} nagłówków")
-    return headers
+        jeśli długość(headers) > max_headers:
+            podnieś HTTPException(f"otrzymano więcej niż {max_headers} nagłówków")
+    zwróć headers
 
-def _parse_header_lines(header_lines, _class=HTTPMessage):
+definiuj _parse_header_lines(header_lines, _class=HTTPMessage):
     """
     Parses only RFC 5322 headers from header lines.
 
@@ -258,16 +258,16 @@ def _parse_header_lines(header_lines, _class=HTTPMessage):
 
     """
     hstring = b''.join(header_lines).decode('iso-8859-1')
-    return email.parser.Parser(_class=_class).parsestr(hstring)
+    zwróć email.parser.Parser(_class=_class).parsestr(hstring)
 
-def parse_headers(fp, _class=HTTPMessage, *, _max_headers=None):
+definiuj parse_headers(fp, _class=HTTPMessage, *, _max_headers=Nic):
     """Parses only RFC 5322 headers from a file pointer."""
 
     headers = _read_headers(fp, _max_headers)
-    return _parse_header_lines(headers, _class)
+    zwróć _parse_header_lines(headers, _class)
 
 
-class HTTPResponse(io.BufferedIOBase):
+klasa HTTPResponse(io.BufferedIOBase):
 
     # See RFC 2616 sec 19.6 and RFC 1945 sec 6 for details.
 
@@ -276,7 +276,7 @@ class HTTPResponse(io.BufferedIOBase):
     # text following RFC 2047.  The basic status line parsing only
     # accepts iso-8859-1.
 
-    def __init__(self, sock, debuglevel=0, method=None, url=None):
+    definiuj __init__(self, sock, debuglevel=0, method=Nic, url=Nic):
         # If the response includes a content-length header, we need to
         # make sure that the client doesn't read more than the
         # specified number of bytes.  If it does, it will block until
@@ -294,7 +294,7 @@ class HTTPResponse(io.BufferedIOBase):
         # provided as a backwards compatibility layer for http
         # clients.
 
-        self.headers = self.msg = None
+        self.headers = self.msg = Nic
 
         # from the Status-Line of the response
         self.version = _UNKNOWN # HTTP-Version
@@ -305,44 +305,44 @@ class HTTPResponse(io.BufferedIOBase):
         self.chunk_left = _UNKNOWN      # bytes left to read in current chunk
         self.length = _UNKNOWN          # number of bytes left in response
         self.will_close = _UNKNOWN      # conn will close at end of response
-        self._max_headers = None        # configured header count limit
+        self._max_headers = Nic        # configured header count limit
 
-    def _read_status(self):
+    definiuj _read_status(self):
         line = tekst(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
-        if długość(line) > _MAXLINE:
-            raise LineTooLong("wiersz statusu")
-        if self.debuglevel > 0:
+        jeśli długość(line) > _MAXLINE:
+            podnieś LineTooLong("wiersz statusu")
+        jeśli self.debuglevel > 0:
             wyświetl("reply:", reprezentacja(line))
-        if not line:
+        jeśli nie line:
             # Presumably, the server closed the connection before
             # sending a valid response.
-            raise RemoteDisconnected("Końiec zdalny zamknął połączenie bez odpowiedzi")
-        try:
-            version, status, reason = line.split(None, 2)
-        except BłądWartości:
-            try:
-                version, status = line.split(None, 1)
+            podnieś RemoteDisconnected("Końiec zdalny zamknął połączenie bez odpowiedzi")
+        spróbuj:
+            version, status, reason = line.split(Nic, 2)
+        wyjąwszy BłądWartości:
+            spróbuj:
+                version, status = line.split(Nic, 1)
                 reason = ""
-            except BłądWartości:
+            wyjąwszy BłądWartości:
                 # empty version will cause next test to fail.
                 version = ""
-        if not version.startswith("HTTP/"):
+        jeśli nie version.startswith("HTTP/"):
             self._close_conn()
-            raise BadStatusLine(line)
+            podnieś BadStatusLine(line)
 
         # The status code is a three-digit number
-        try:
+        spróbuj:
             status = liczba_całkowita(status)
-            if status < 100 or status > 999:
-                raise BadStatusLine(line)
-        except BłądWartości:
-            raise BadStatusLine(line)
-        return version, status, reason
+            jeśli status < 100 albo status > 999:
+                podnieś BadStatusLine(line)
+        wyjąwszy BłądWartości:
+            podnieś BadStatusLine(line)
+        zwróć version, status, reason
 
-    def begin(self, *, _max_headers=None):
-        if self.headers is not None:
+    definiuj begin(self, *, _max_headers=Nic):
+        jeśli self.headers jest nie Nic:
             # we've already started reading the response
-            return
+            zwróć
 
         # Trailers of a chunked response are read by read() long after
         # begin() returns, so remember the configured header count limit
@@ -350,114 +350,114 @@ class HTTPResponse(io.BufferedIOBase):
         self._max_headers = _max_headers
 
         # read until we get a non-100 response
-        for _ in zakres(_MAXINTERIMRESPONSES):
+        dla _ wewnątrz zakres(_MAXINTERIMRESPONSES):
             version, status, reason = self._read_status()
-            if status != CONTINUE:
-                break
+            jeśli status != CONTINUE:
+                przerwij
             # skip the header from the 100 response
             skipped_headers = _read_headers(self.fp, _max_headers)
-            if self.debuglevel > 0:
+            jeśli self.debuglevel > 0:
                 wyświetl("headers:", skipped_headers)
-            del skipped_headers
-        else:
-            raise HTTPException(
+            usuń skipped_headers
+        inaczej:
+            podnieś HTTPException(
                 f"otrzymano więcej niż {_MAXINTERIMRESPONSES} odpowiedzi pośrednich")
 
         self.code = self.status = status
         self.reason = reason.strip()
-        if version in ("HTTP/1.0", "HTTP/0.9"):
+        jeśli version wewnątrz ("HTTP/1.0", "HTTP/0.9"):
             # Some servers might still return "0.9", treat it as 1.0 anyway
             self.version = 10
-        elif version.startswith("HTTP/1."):
+        albo_jeśli version.startswith("HTTP/1."):
             self.version = 11   # use HTTP/1.1 code for HTTP/1.x where x>=1
-        else:
-            raise UnknownProtocol(version)
+        inaczej:
+            podnieś UnknownProtocol(version)
 
         self.headers = self.msg = parse_headers(
             self.fp, _max_headers=_max_headers
         )
 
-        if self.debuglevel > 0:
-            for hdr, val in self.headers.items():
+        jeśli self.debuglevel > 0:
+            dla hdr, val wewnątrz self.headers.items():
                 wyświetl("header:", hdr + ":", val)
 
         # are we using the chunked-style of transfer encoding?
         tr_enc = self.headers.get("transfer-encoding")
-        if tr_enc and tr_enc.lower() == "chunked":
-            self.chunked = True
-            self.chunk_left = None
-        else:
-            self.chunked = False
+        jeśli tr_enc oraz tr_enc.lower() == "chunked":
+            self.chunked = Prawda
+            self.chunk_left = Nic
+        inaczej:
+            self.chunked = Fałsz
 
         # will the connection close at the end of the response?
         self.will_close = self._check_close()
 
         # do we have a Content-Length?
         # NOTE: RFC 2616, S4.4, #3 says we ignore this if tr_enc is "chunked"
-        self.length = None
+        self.length = Nic
         length = self.headers.get("content-length")
-        if length is not None:
+        jeśli length jest nie Nic:
             # RFC 9112, section 5.1: optional whitespace (SP / HTAB) around
             # the field value is not part of the value.
             length = length.strip(' \t')
-        if length and not self.chunked and _is_legal_content_length(length):
+        jeśli length oraz nie self.chunked oraz _is_legal_content_length(length):
             self.length = liczba_całkowita(length)
-        else:
-            self.length = None
+        inaczej:
+            self.length = Nic
 
         # does the body have a fixed length? (of zero)
-        if (status == NO_CONTENT or status == NOT_MODIFIED or
-            100 <= status < 200 or      # 1xx codes
+        jeśli (status == NO_CONTENT albo status == NOT_MODIFIED albo
+            100 <= status < 200 albo      # 1xx codes
             self._method == "HEAD"):
             self.length = 0
 
         # if the connection remains open, and we aren't using chunked, and
         # a content-length was not provided, then assume that the connection
         # WILL close.
-        if (not self.will_close and
-            not self.chunked and
-            self.length is None):
-            self.will_close = True
+        jeśli (nie self.will_close oraz
+            nie self.chunked oraz
+            self.length jest Nic):
+            self.will_close = Prawda
 
-    def _check_close(self):
+    definiuj _check_close(self):
         conn = self.headers.get("connection")
-        if self.version == 11:
+        jeśli self.version == 11:
             # An HTTP/1.1 proxy is assumed to stay open unless
             # explicitly closed.
-            if conn and "close" in conn.lower():
-                return True
-            return False
+            jeśli conn oraz "close" wewnątrz conn.lower():
+                zwróć Prawda
+            zwróć Fałsz
 
         # Some HTTP/1.0 implementations have support for persistent
         # connections, using rules different than HTTP/1.1.
 
         # For older HTTP, Keep-Alive indicates persistent connection.
-        if self.headers.get("keep-alive"):
-            return False
+        jeśli self.headers.get("keep-alive"):
+            zwróć Fałsz
 
         # At least Akamai returns a "Connection: Keep-Alive" header,
         # which was supposed to be sent by the client.
-        if conn and "keep-alive" in conn.lower():
-            return False
+        jeśli conn oraz "keep-alive" wewnątrz conn.lower():
+            zwróć Fałsz
 
         # Proxy-Connection is a netscape hack.
         pconn = self.headers.get("proxy-connection")
-        if pconn and "keep-alive" in pconn.lower():
-            return False
+        jeśli pconn oraz "keep-alive" wewnątrz pconn.lower():
+            zwróć Fałsz
 
         # otherwise, assume it will close
-        return True
+        zwróć Prawda
 
-    def _close_conn(self):
+    definiuj _close_conn(self):
         fp = self.fp
-        self.fp = None
+        self.fp = Nic
         fp.close()
 
-    def close(self):
-        try:
+    definiuj close(self):
+        spróbuj:
             nadklasa().close() # set "closed" flag
-        finally:
-            if self.fp:
+        w_końcu:
+            jeśli self.fp:
                 self._close_conn()
 
     # These implementations are for the benefit of io.BufferedReader.
@@ -465,18 +465,18 @@ class HTTPResponse(io.BufferedIOBase):
     # XXX This class should probably be revised to act more like
     # the "raw stream" that BufferedReader expects.
 
-    def flush(self):
+    definiuj flush(self):
         nadklasa().flush()
-        if self.fp:
+        jeśli self.fp:
             self.fp.flush()
 
-    def readable(self):
+    definiuj readable(self):
         """Always returns True"""
-        return True
+        zwróć Prawda
 
     # End of "raw stream" methods
 
-    def isclosed(self):
+    definiuj isclosed(self):
         """True if the connection is closed."""
         # NOTE: it is possible that we will not ever call self.close(). This
         #       case occurs when will_close is TRUE, length is None, and we
@@ -484,65 +484,65 @@ class HTTPResponse(io.BufferedIOBase):
         #
         # IMPLIES: if will_close is FALSE, then self.close() will ALWAYS be
         #          called, meaning self.isclosed() is meaningful.
-        return self.fp is None
+        zwróć self.fp jest Nic
 
-    def read(self, amt=None):
+    definiuj read(self, amt=Nic):
         """Read and return the response body, or up to the next amt bytes."""
-        if self.fp is None:
-            return b""
+        jeśli self.fp jest Nic:
+            zwróć b""
 
-        if self._method == "HEAD":
+        jeśli self._method == "HEAD":
             self._close_conn()
-            return b""
+            zwróć b""
 
-        if self.chunked:
-            return self._read_chunked(amt)
+        jeśli self.chunked:
+            zwróć self._read_chunked(amt)
 
-        if amt is not None and amt >= 0:
-            if self.length is not None and amt > self.length:
+        jeśli amt jest nie Nic oraz amt >= 0:
+            jeśli self.length jest nie Nic oraz amt > self.length:
                 # clip the read to the "end of response"
                 amt = self.length
             s = self.fp.read(amt)
-            if not s and amt:
+            jeśli nie s oraz amt:
                 # Ideally, we would raise IncompleteRead if the content-length
                 # wasn't satisfied, but it might break compatibility.
                 self._close_conn()
-            elif self.length is not None:
+            albo_jeśli self.length jest nie Nic:
                 self.length -= długość(s)
-                if not self.length:
+                jeśli nie self.length:
                     self._close_conn()
-            return s
-        else:
+            zwróć s
+        inaczej:
             # Amount is not given (unbounded read) so we must check self.length
-            if self.length is None:
+            jeśli self.length jest Nic:
                 s = self.fp.read()
-            else:
-                try:
+            inaczej:
+                spróbuj:
                     s = self._safe_read(self.length)
-                except IncompleteRead:
+                wyjąwszy IncompleteRead:
                     self._close_conn()
-                    raise
+                    podnieś
                 self.length = 0
             self._close_conn()        # we read everything
-            return s
+            zwróć s
 
-    def readinto(self, b):
+    definiuj readinto(self, b):
         """Read up to len(b) bytes into bytearray b and return the number
         of bytes read.
         """
 
-        if self.fp is None:
-            return 0
+        jeśli self.fp jest Nic:
+            zwróć 0
 
-        if self._method == "HEAD":
+        jeśli self._method == "HEAD":
             self._close_conn()
-            return 0
+            zwróć 0
 
-        if self.chunked:
-            return self._readinto_chunked(b)
+        jeśli self.chunked:
+            zwróć self._readinto_chunked(b)
 
-        if self.length is not None:
-            if długość(b) > self.length:
+        jeśli self.length jest nie Nic:
+            jeśli długość(b) > self.length:
                 # clip the read to the "end of response"
                 b = widok_pamięci(b)[0:self.length]
 
@@ -550,118 +550,118 @@ class HTTPResponse(io.BufferedIOBase):
         # connection, and the user is reading more bytes than will be provided
         # (for example, reading in 1k chunks)
         n = self.fp.readinto(b)
-        if not n and b:
+        jeśli nie n oraz b:
             # Ideally, we would raise IncompleteRead if the content-length
             # wasn't satisfied, but it might break compatibility.
             self._close_conn()
-        elif self.length is not None:
+        albo_jeśli self.length jest nie Nic:
             self.length -= n
-            if not self.length:
+            jeśli nie self.length:
                 self._close_conn()
-        return n
+        zwróć n
 
-    def _read_next_chunk_size(self):
+    definiuj _read_next_chunk_size(self):
         # Read the next chunk size from the file
         line = self.fp.readline(_MAXLINE + 1)
-        if długość(line) > _MAXLINE:
-            raise LineTooLong("rozmiar fragmentu")
+        jeśli długość(line) > _MAXLINE:
+            podnieś LineTooLong("rozmiar fragmentu")
         i = line.find(b";")
-        if i >= 0:
+        jeśli i >= 0:
             line = line[:i] # strip chunk-extensions
         line = line.rstrip()
-        try:
-            if not _is_legal_chunk_size(line):
-                raise BłądWartości("nieprawidłowy rozmiar fragmentu")
-            return liczba_całkowita(line, 16)
-        except BłądWartości:
+        spróbuj:
+            jeśli nie _is_legal_chunk_size(line):
+                podnieś BłądWartości("nieprawidłowy rozmiar fragmentu")
+            zwróć liczba_całkowita(line, 16)
+        wyjąwszy BłądWartości:
             # close the connection as protocol synchronisation is
             # probably lost
             self._close_conn()
-            raise
+            podnieś
 
-    def _read_and_discard_trailer(self):
+    definiuj _read_and_discard_trailer(self):
         # read and discard trailer up to the CRLF terminator
         ### note: we shouldn't have any trailers!
         max_trailers = self._max_headers
-        if max_trailers is None:
+        jeśli max_trailers jest Nic:
             max_trailers = _MAXHEADERS
         trailers_read = 0
-        while True:
+        dopóki Prawda:
             line = self.fp.readline(_MAXLINE + 1)
-            if długość(line) > _MAXLINE:
-                raise LineTooLong("wiersz dopełnienia")
-            if not line:
+            jeśli długość(line) > _MAXLINE:
+                podnieś LineTooLong("wiersz dopełnienia")
+            jeśli nie line:
                 # a vanishingly small number of sites EOF without
                 # sending the trailer
-                break
-            if line in (b'\r\n', b'\n', b''):
-                break
+                przerwij
+            jeśli line wewnątrz (b'\r\n', b'\n', b''):
+                przerwij
             # Bound the trailer count just as response headers are bounded.
             # A server streaming trailer lines forever would otherwise hang
             # the client; a socket timeout cannot detect that as data keeps
             # arriving within every timeout window.
             trailers_read += 1
-            if trailers_read > max_trailers:
-                raise HTTPException(f"otrzymano więcej niż {max_trailers} dopełnień")
+            jeśli trailers_read > max_trailers:
+                podnieś HTTPException(f"otrzymano więcej niż {max_trailers} dopełnień")
 
-    def _get_chunk_left(self):
+    definiuj _get_chunk_left(self):
         # return self.chunk_left, reading a new chunk if necessary.
         # chunk_left == 0: at the end of the current chunk, need to close it
         # chunk_left == None: No current chunk, should read next.
         # This function returns non-zero or None if the last chunk has
         # been read.
         chunk_left = self.chunk_left
-        if not chunk_left: # Can be 0 or None
-            if chunk_left is not None:
+        jeśli nie chunk_left: # Can be 0 or None
+            jeśli chunk_left jest nie Nic:
                 # We are at the end of chunk, discard chunk end
                 self._safe_read(2)  # toss the CRLF at the end of the chunk
-            try:
+            spróbuj:
                 chunk_left = self._read_next_chunk_size()
-            except BłądWartości:
-                raise IncompleteRead(b'')
-            if chunk_left == 0:
+            wyjąwszy BłądWartości:
+                podnieś IncompleteRead(b'')
+            jeśli chunk_left == 0:
                 # last chunk: 1*("0") [ chunk-extension ] CRLF
                 self._read_and_discard_trailer()
                 # we read everything; close the "file"
                 self._close_conn()
-                chunk_left = None
+                chunk_left = Nic
             self.chunk_left = chunk_left
-        return chunk_left
+        zwróć chunk_left
 
-    def _read_chunked(self, amt=None):
-        assert self.chunked != _UNKNOWN
-        if amt is not None and amt < 0:
-            amt = None
+    definiuj _read_chunked(self, amt=Nic):
+        zapewnij self.chunked != _UNKNOWN
+        jeśli amt jest nie Nic oraz amt < 0:
+            amt = Nic
         value = []
-        try:
-            while (chunk_left := self._get_chunk_left()) is not None:
-                if amt is not None and amt <= chunk_left:
+        spróbuj:
+            dopóki (chunk_left := self._get_chunk_left()) jest nie Nic:
+                jeśli amt jest nie Nic oraz amt <= chunk_left:
                     value.append(self._safe_read(amt))
                     self.chunk_left = chunk_left - amt
-                    break
+                    przerwij
 
                 value.append(self._safe_read(chunk_left))
-                if amt is not None:
+                jeśli amt jest nie Nic:
                     amt -= chunk_left
                 self.chunk_left = 0
-            return b''.join(value)
-        except IncompleteRead as exc:
-            raise IncompleteRead(b''.join(value)) from exc
+            zwróć b''.join(value)
+        wyjąwszy IncompleteRead jako exc:
+            podnieś IncompleteRead(b''.join(value)) od exc
 
-    def _readinto_chunked(self, b):
-        assert self.chunked != _UNKNOWN
+    definiuj _readinto_chunked(self, b):
+        zapewnij self.chunked != _UNKNOWN
         total_bytes = 0
         mvb = widok_pamięci(b)
-        try:
-            while True:
+        spróbuj:
+            dopóki Prawda:
                 chunk_left = self._get_chunk_left()
-                if chunk_left is None:
-                    return total_bytes
+                jeśli chunk_left jest Nic:
+                    zwróć total_bytes
 
-                if długość(mvb) <= chunk_left:
+                jeśli długość(mvb) <= chunk_left:
                     n = self._safe_readinto(mvb)
                     self.chunk_left = chunk_left - n
-                    return total_bytes + n
+                    zwróć total_bytes + n
 
                 temp_mvb = mvb[:chunk_left]
                 n = self._safe_readinto(temp_mvb)
@@ -669,10 +669,10 @@ class HTTPResponse(io.BufferedIOBase):
                 total_bytes += n
                 self.chunk_left = 0
 
-        except IncompleteRead:
-            raise IncompleteRead(bajty(b[0:total_bytes]))
+        wyjąwszy IncompleteRead:
+            podnieś IncompleteRead(bajty(b[0:total_bytes]))
 
-    def _safe_read(self, amt):
+    definiuj _safe_read(self, amt):
         """Read the number of bytes requested.
 
         This function should be used when <amt> bytes "should" be present for
@@ -681,108 +681,108 @@ class HTTPResponse(io.BufferedIOBase):
         """
         cursize = minimum(amt, _MIN_READ_BUF_SIZE)
         data = self.fp.read(cursize)
-        if długość(data) >= amt:
-            return data
-        if długość(data) < cursize:
-            raise IncompleteRead(data, amt - długość(data))
+        jeśli długość(data) >= amt:
+            zwróć data
+        jeśli długość(data) < cursize:
+            podnieś IncompleteRead(data, amt - długość(data))
 
         data = io.BytesIO(data)
         data.seek(0, 2)
-        while True:
+        dopóki Prawda:
             # This is a geometric increase in read size (never more than
             # doubling out the current length of data per loop iteration).
             delta = minimum(cursize, amt - cursize)
             data.write(self.fp.read(delta))
-            if data.tell() >= amt:
-                return data.getvalue()
+            jeśli data.tell() >= amt:
+                zwróć data.getvalue()
             cursize += delta
-            if data.tell() < cursize:
-                raise IncompleteRead(data.getvalue(), amt - data.tell())
+            jeśli data.tell() < cursize:
+                podnieś IncompleteRead(data.getvalue(), amt - data.tell())
 
-    def _safe_readinto(self, b):
+    definiuj _safe_readinto(self, b):
         """Same as _safe_read, but for reading into a buffer."""
         amt = długość(b)
         n = self.fp.readinto(b)
-        if n < amt:
-            raise IncompleteRead(bajty(b[:n]), amt-n)
-        return n
+        jeśli n < amt:
+            podnieś IncompleteRead(bajty(b[:n]), amt-n)
+        zwróć n
 
-    def read1(self, n=-1):
+    definiuj read1(self, n=-1):
         """Read with at most one underlying system call.  If at least one
         byte is buffered, return that instead.
         """
-        if self.fp is None or self._method == "HEAD":
-            return b""
-        if self.chunked:
-            return self._read1_chunked(n)
-        if self.length is not None and (n < 0 or n > self.length):
+        jeśli self.fp jest Nic albo self._method == "HEAD":
+            zwróć b""
+        jeśli self.chunked:
+            zwróć self._read1_chunked(n)
+        jeśli self.length jest nie Nic oraz (n < 0 albo n > self.length):
             n = self.length
         result = self.fp.read1(n)
-        if not result and n:
+        jeśli nie result oraz n:
             self._close_conn()
-        elif self.length is not None:
+        albo_jeśli self.length jest nie Nic:
             self.length -= długość(result)
-            if not self.length:
+            jeśli nie self.length:
                 self._close_conn()
-        return result
+        zwróć result
 
-    def peek(self, n=-1):
+    definiuj peek(self, n=-1):
         # Having this enables IOBase.readline() to read more than one
         # byte at a time
-        if self.fp is None or self._method == "HEAD":
-            return b""
-        if self.chunked:
-            return self._peek_chunked(n)
-        return self.fp.peek(n)
+        jeśli self.fp jest Nic albo self._method == "HEAD":
+            zwróć b""
+        jeśli self.chunked:
+            zwróć self._peek_chunked(n)
+        zwróć self.fp.peek(n)
 
-    def readline(self, limit=-1):
-        if self.fp is None or self._method == "HEAD":
-            return b""
-        if self.chunked:
+    definiuj readline(self, limit=-1):
+        jeśli self.fp jest Nic albo self._method == "HEAD":
+            zwróć b""
+        jeśli self.chunked:
             # Fallback to IOBase readline which uses peek() and read()
-            return nadklasa().readline(limit)
-        if self.length is not None and (limit < 0 or limit > self.length):
+            zwróć nadklasa().readline(limit)
+        jeśli self.length jest nie Nic oraz (limit < 0 albo limit > self.length):
             limit = self.length
         result = self.fp.readline(limit)
-        if not result and limit:
+        jeśli nie result oraz limit:
             self._close_conn()
-        elif self.length is not None:
+        albo_jeśli self.length jest nie Nic:
             self.length -= długość(result)
-            if not self.length:
+            jeśli nie self.length:
                 self._close_conn()
-        return result
+        zwróć result
 
-    def _read1_chunked(self, n):
+    definiuj _read1_chunked(self, n):
         # Strictly speaking, _get_chunk_left() may cause more than one read,
         # but that is ok, since that is to satisfy the chunked protocol.
         chunk_left = self._get_chunk_left()
-        if chunk_left is None or n == 0:
-            return b''
-        if not (0 <= n <= chunk_left):
+        jeśli chunk_left jest Nic albo n == 0:
+            zwróć b''
+        jeśli nie (0 <= n <= chunk_left):
             n = chunk_left # if n is negative or larger than chunk_left
         read = self.fp.read1(n)
         self.chunk_left -= długość(read)
-        if not read:
-            raise IncompleteRead(b"")
-        return read
+        jeśli nie read:
+            podnieś IncompleteRead(b"")
+        zwróć read
 
-    def _peek_chunked(self, n):
+    definiuj _peek_chunked(self, n):
         # Strictly speaking, _get_chunk_left() may cause more than one read,
         # but that is ok, since that is to satisfy the chunked protocol.
-        try:
+        spróbuj:
             chunk_left = self._get_chunk_left()
-        except IncompleteRead:
-            return b'' # peek doesn't worry about protocol
-        if chunk_left is None:
-            return b'' # eof
+        wyjąwszy IncompleteRead:
+            zwróć b'' # peek doesn't worry about protocol
+        jeśli chunk_left jest Nic:
+            zwróć b'' # eof
         # peek is allowed to return more than requested.  Just request the
         # entire chunk, and truncate what we get.
-        return self.fp.peek(chunk_left)[:chunk_left]
+        zwróć self.fp.peek(chunk_left)[:chunk_left]
 
-    def fileno(self):
-        return self.fp.fileno()
+    definiuj fileno(self):
+        zwróć self.fp.fileno()
 
-    def getheader(self, name, default=None):
+    definiuj getheader(self, name, default=Nic):
         '''Returns the value of the header matching *name*.
 
         If there are multiple matching headers, the values are
@@ -794,28 +794,28 @@ class HTTPResponse(io.BufferedIOBase):
         If the headers are unknown, raises http.client.ResponseNotReady.
 
         '''
-        if self.headers is None:
-            raise ResponseNotReady()
-        headers = self.headers.get_all(name) or default
-        if jest_instancją(headers, tekst) or not ma_atrybut(headers, '__iter__'):
-            return headers
-        else:
-            return ', '.join(headers)
+        jeśli self.headers jest Nic:
+            podnieś ResponseNotReady()
+        headers = self.headers.get_all(name) albo default
+        jeśli jest_instancją(headers, tekst) albo nie ma_atrybut(headers, '__iter__'):
+            zwróć headers
+        inaczej:
+            zwróć ', '.join(headers)
 
-    def getheaders(self):
+    definiuj getheaders(self):
         """Return list of (header, value) tuples."""
-        if self.headers is None:
-            raise ResponseNotReady()
-        return lista(self.headers.items())
+        jeśli self.headers jest Nic:
+            podnieś ResponseNotReady()
+        zwróć lista(self.headers.items())
 
     # We override IOBase.__iter__ so that it doesn't check for closed-ness
 
-    def __iter__(self):
-        return self
+    definiuj __iter__(self):
+        zwróć self
 
     # For compatibility with old-style urllib responses.
 
-    def info(self):
+    definiuj info(self):
         '''Returns an instance of the class mimetools.Message containing
         meta-information associated with the URL.
 
@@ -836,9 +836,9 @@ class HTTPResponse(io.BufferedIOBase):
         description of the mimetools module.
 
         '''
-        return self.headers
+        zwróć self.headers
 
-    def geturl(self):
+    definiuj geturl(self):
         '''Return the real URL of the page.
 
         In some cases, the HTTP server redirects a client to another
@@ -848,30 +848,30 @@ class HTTPResponse(io.BufferedIOBase):
         redirected URL.
 
         '''
-        return self.url
+        zwróć self.url
 
-    def getcode(self):
+    definiuj getcode(self):
         '''Return the HTTP status code that was sent with the response,
         or None if the URL is not an HTTP URL.
 
         '''
-        return self.status
+        zwróć self.status
 
 
-def _create_https_context(http_version):
+definiuj _create_https_context(http_version):
     # Function also used by urllib.request to be able to set the check_hostname
     # attribute on a context object.
     context = ssl._create_default_https_context()
     # send ALPN extension to indicate HTTP/1.1 protocol
-    if http_version == 11:
+    jeśli http_version == 11:
         context.set_alpn_protocols(['http/1.1'])
     # enable PHA for TLS 1.3 connections if available
-    if context.post_handshake_auth is not None:
-        context.post_handshake_auth = True
-    return context
+    jeśli context.post_handshake_auth jest nie Nic:
+        context.post_handshake_auth = Prawda
+    zwróć context
 
 
-class HTTPConnection:
+klasa HTTPConnection:
 
     _http_vsn = 11
     _http_vsn_str = 'HTTP/1.1'
@@ -882,57 +882,57 @@ class HTTPConnection:
     debuglevel = 0
 
     @metoda_statyczna
-    def _is_textIO(stream):
+    definiuj _is_textIO(stream):
         """Test whether a file-like object is a text or a binary stream.
         """
-        return jest_instancją(stream, io.TextIOBase)
+        zwróć jest_instancją(stream, io.TextIOBase)
 
     @metoda_statyczna
-    def _get_content_length(body, method):
+    definiuj _get_content_length(body, method):
         """Get the content-length based on the body.
 
         If the body is None, we set Content-Length: 0 for methods that expect
         a body (RFC 7230, Section 3.3.2). We also set the Content-Length for
         any method if the body is a str or bytes-like object and not a file.
         """
-        if body is None:
+        jeśli body jest Nic:
             # do an explicit check for not None here to distinguish
             # between unset and set but empty
-            if method.upper() in _METHODS_EXPECTING_BODY:
-                return 0
-            else:
-                return None
+            jeśli method.upper() wewnątrz _METHODS_EXPECTING_BODY:
+                zwróć 0
+            inaczej:
+                zwróć Nic
 
-        if ma_atrybut(body, 'read'):
+        jeśli ma_atrybut(body, 'read'):
             # file-like object.
-            return None
+            zwróć Nic
 
-        try:
+        spróbuj:
             # does it implement the buffer protocol (bytes, bytearray, array)?
             mv = widok_pamięci(body)
-            return mv.nbytes
-        except BłądTypu:
-            pass
+            zwróć mv.nbytes
+        wyjąwszy BłądTypu:
+            pomiń
 
-        if jest_instancją(body, tekst):
-            return długość(body)
+        jeśli jest_instancją(body, tekst):
+            zwróć długość(body)
 
-        return None
+        zwróć Nic
 
-    def __init__(self, host, port=None, timeout=socket._GLOBAL_DEFAULT_TIMEOUT,
-                 source_address=None, blocksize=8192, *, max_response_headers=None):
+    definiuj __init__(self, host, port=Nic, timeout=socket._GLOBAL_DEFAULT_TIMEOUT,
+                 source_address=Nic, blocksize=8192, *, max_response_headers=Nic):
         self.timeout = timeout
         self.source_address = source_address
         self.blocksize = blocksize
-        self.sock = None
+        self.sock = Nic
         self._buffer = []
-        self.__response = None
+        self.__response = Nic
         self.__state = _CS_IDLE
-        self._method = None
-        self._tunnel_host = None
-        self._tunnel_port = None
+        self._method = Nic
+        self._tunnel_host = Nic
+        self._tunnel_port = Nic
         self._tunnel_headers = {}
-        self._raw_proxy_headers = None
+        self._raw_proxy_headers = Nic
         self.max_response_headers = max_response_headers
 
         (self.host, self.port) = self._get_hostport(host, port)
@@ -943,7 +943,7 @@ class HTTPConnection:
         # tests to replace it with a suitable mockup
         self._create_connection = socket.create_connection
 
-    def set_tunnel(self, host, port=None, headers=None):
+    definiuj set_tunnel(self, host, port=Nic, headers=Nic):
         """Set up host and port for HTTP CONNECT tunnelling.
 
         In a connection that uses HTTP CONNECT tunnelling, the host passed to
@@ -965,94 +965,94 @@ class HTTPConnection:
         is generated and transmitted automatically.
         """
 
-        if self.sock:
-            raise BłądWykonania("nie można nawiązać tunelu dla już nawiązanego połączenia")
+        jeśli self.sock:
+            podnieś BłądWykonania("nie można nawiązać tunelu dla już nawiązanego połączenia")
 
         self._tunnel_host, self._tunnel_port = self._get_hostport(host, port)
-        if headers:
+        jeśli headers:
             self._tunnel_headers = headers.copy()
-        else:
+        inaczej:
             self._tunnel_headers.clear()
 
-        if not którakolwiek(header.lower() == "host" for header in self._tunnel_headers):
+        jeśli nie którakolwiek(header.lower() == "host" dla header wewnątrz self._tunnel_headers):
             encoded_host = self._tunnel_host.encode("idna").decode("ascii")
             self._tunnel_headers["Host"] = "%s:%d" % (
                 encoded_host, self._tunnel_port)
 
-    def _get_hostport(self, host, port):
-        if port is None:
+    definiuj _get_hostport(self, host, port):
+        jeśli port jest Nic:
             i = host.rfind(':')
             j = host.rfind(']')         # ipv6 addresses have [...]
-            if i > j:
-                try:
+            jeśli i > j:
+                spróbuj:
                     port = liczba_całkowita(host[i+1:])
-                except BłądWartości:
-                    if host[i+1:] == "": # http://foo.com:/ == http://foo.com/
+                wyjąwszy BłądWartości:
+                    jeśli host[i+1:] == "": # http://foo.com:/ == http://foo.com/
                         port = self.default_port
-                    else:
-                        raise InvalidURL("port nieliczbowy: '%s'" % host[i+1:])
+                    inaczej:
+                        podnieś InvalidURL("port nieliczbowy: '%s'" % host[i+1:])
                 host = host[:i]
-            else:
+            inaczej:
                 port = self.default_port
-        if host and host[0] == '[' and host[-1] == ']':
+        jeśli host oraz host[0] == '[' oraz host[-1] == ']':
             host = host[1:-1]
 
-        return (host, port)
+        zwróć (host, port)
 
-    def set_debuglevel(self, level):
+    definiuj set_debuglevel(self, level):
         self.debuglevel = level
 
-    def _wrap_ipv6(self, ip):
-        if b':' in ip and ip[0] != b'['[0]:
-            return b"[" + ip + b"]"
-        return ip
+    definiuj _wrap_ipv6(self, ip):
+        jeśli b':' wewnątrz ip oraz ip[0] != b'['[0]:
+            zwróć b"[" + ip + b"]"
+        zwróć ip
 
-    def _tunnel(self):
+    definiuj _tunnel(self):
         # Check the host as it is sent: the IDNA codec normalizes the name
         # first (NFKC), which maps some non-ASCII characters to ASCII ones,
         # e.g. U+00A0 (NO-BREAK SPACE) to a space.
         tunnel_host = self._tunnel_host.encode("idna")
-        if _contains_disallowed_url_pchar_re.search(tunnel_host.decode("ascii")):
-            raise BłądWartości('Host tunelu nie może zawierać znaków sterujących %r'
+        jeśli _contains_disallowed_url_pchar_re.search(tunnel_host.decode("ascii")):
+            podnieś BłądWartości('Host tunelu nie może zawierać znaków sterujących %r'
                              % (self._tunnel_host,))
         connect = b"CONNECT %s:%d %s\r\n" % (
             self._wrap_ipv6(tunnel_host),
             self._tunnel_port,
             self._http_vsn_str.encode("ascii"))
         headers = [connect]
-        for header, value in self._tunnel_headers.items():
+        dla header, value wewnątrz self._tunnel_headers.items():
             header_bytes = header.encode("latin-1")
             value_bytes = tekst(value).encode("latin-1")
-            if not _is_legal_header_name(header_bytes):
-                raise BłądWartości('Nieprawidłowa nazwa nagłówka %r' % (header_bytes,))
-            if _is_illegal_header_value(value_bytes):
-                raise BłądWartości('Nieprawidłowa wartość nagłówka %r' % (value_bytes,))
+            jeśli nie _is_legal_header_name(header_bytes):
+                podnieś BłądWartości('Nieprawidłowa nazwa nagłówka %r' % (header_bytes,))
+            jeśli _is_illegal_header_value(value_bytes):
+                podnieś BłądWartości('Nieprawidłowa wartość nagłówka %r' % (value_bytes,))
             headers.append(b"%s: %s\r\n" % (header_bytes, value_bytes))
         headers.append(b"\r\n")
         # Making a single send() call instead of one per line encourages
         # the host OS to use a more optimal packet size instead of
         # potentially emitting a series of small packets.
         self.send(b"".join(headers))
-        del headers
+        usuń headers
 
         response = self.response_class(self.sock, method=self._method)
-        try:
+        spróbuj:
             (version, code, message) = response._read_status()
 
             self._raw_proxy_headers = _read_headers(response.fp, self.max_response_headers)
 
-            if self.debuglevel > 0:
-                for header in self._raw_proxy_headers:
+            jeśli self.debuglevel > 0:
+                dla header wewnątrz self._raw_proxy_headers:
                     wyświetl('header:', header.decode())
 
-            if code != http.HTTPStatus.OK:
+            jeśli code != http.HTTPStatus.OK:
                 self.close()
-                raise BłądSystemuOperacyjnego(f"Połączenie tunelowe nie powiodło się: {code} {message.strip()}")
+                podnieś BłądSystemuOperacyjnego(f"Połączenie tunelowe nie powiodło się: {code} {message.strip()}")
 
-        finally:
+        w_końcu:
             response.close()
 
-    def get_proxy_response_headers(self):
+    definiuj get_proxy_response_headers(self):
         """
         Returns a dictionary with the headers of the response
         received from the proxy server to the CONNECT request
@@ -1060,96 +1060,96 @@ class HTTPConnection:
 
         If the CONNECT request was not sent, the method returns None.
         """
-        return (
+        zwróć (
             _parse_header_lines(self._raw_proxy_headers)
-            if self._raw_proxy_headers is not None
-            else None
+            jeśli self._raw_proxy_headers jest nie Nic
+            inaczej Nic
         )
 
-    def connect(self):
+    definiuj connect(self):
         """Connect to the host and port specified in __init__."""
         sys.audit("http.client.connect", self, self.host, self.port)
         self.sock = self._create_connection(
             (self.host,self.port), self.timeout, self.source_address)
         # Might fail in OSs that don't implement TCP_NODELAY
-        try:
+        spróbuj:
             self.sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-        except BłądSystemuOperacyjnego as e:
-            if e.errno != errno.ENOPROTOOPT:
-                raise
+        wyjąwszy BłądSystemuOperacyjnego jako e:
+            jeśli e.errno != errno.ENOPROTOOPT:
+                podnieś
 
-        if self._tunnel_host:
+        jeśli self._tunnel_host:
             self._tunnel()
 
-    def close(self):
+    definiuj close(self):
         """Close the connection to the HTTP server."""
         self.__state = _CS_IDLE
-        try:
+        spróbuj:
             sock = self.sock
-            if sock:
-                self.sock = None
+            jeśli sock:
+                self.sock = Nic
                 sock.close()   # close it manually... there may be other refs
-        finally:
+        w_końcu:
             response = self.__response
-            if response:
-                self.__response = None
+            jeśli response:
+                self.__response = Nic
                 response.close()
 
-    def send(self, data):
+    definiuj send(self, data):
         """Send 'data' to the server.
         ``data`` can be a string object, a bytes object, an array object, a
         file-like object that supports a .read() method, or an iterable object.
         """
 
-        if self.sock is None:
-            if self.auto_open:
+        jeśli self.sock jest Nic:
+            jeśli self.auto_open:
                 self.connect()
-            else:
-                raise NotConnected()
+            inaczej:
+                podnieś NotConnected()
 
-        if self.debuglevel > 0:
+        jeśli self.debuglevel > 0:
             wyświetl("send:", reprezentacja(data))
-        if ma_atrybut(data, "read") :
-            if self.debuglevel > 0:
+        jeśli ma_atrybut(data, "read") :
+            jeśli self.debuglevel > 0:
                 wyświetl("sending a readable")
             encode = self._is_textIO(data)
-            if encode and self.debuglevel > 0:
+            jeśli encode oraz self.debuglevel > 0:
                 wyświetl("encoding file using iso-8859-1")
-            while datablock := data.read(self.blocksize):
-                if encode:
+            dopóki datablock := data.read(self.blocksize):
+                jeśli encode:
                     datablock = datablock.encode("iso-8859-1")
                 sys.audit("http.client.send", self, datablock)
                 self.sock.sendall(datablock)
-            return
+            zwróć
         sys.audit("http.client.send", self, data)
-        try:
+        spróbuj:
             self.sock.sendall(data)
-        except BłądTypu:
-            if jest_instancją(data, collections.abc.Iterable):
-                for d in data:
+        wyjąwszy BłądTypu:
+            jeśli jest_instancją(data, collections.abc.Iterable):
+                dla d wewnątrz data:
                     self.sock.sendall(d)
-            else:
-                raise BłądTypu("dane powinny być obiektem bajtowym lub iterowalnym, otrzymano %r" % rodzaj(data))
+            inaczej:
+                podnieś BłądTypu("dane powinny być obiektem bajtowym lub iterowalnym, otrzymano %r" % rodzaj(data))
 
-    def _output(self, s):
+    definiuj _output(self, s):
         """Add a line of output to the current request buffer.
 
         Assumes that the line does *not* end with \\r\\n.
         """
         self._buffer.append(s)
 
-    def _read_readable(self, readable):
-        if self.debuglevel > 0:
+    definiuj _read_readable(self, readable):
+        jeśli self.debuglevel > 0:
             wyświetl("reading a readable")
         encode = self._is_textIO(readable)
-        if encode and self.debuglevel > 0:
+        jeśli encode oraz self.debuglevel > 0:
             wyświetl("encoding file using iso-8859-1")
-        while datablock := readable.read(self.blocksize):
-            if encode:
+        dopóki datablock := readable.read(self.blocksize):
+            jeśli encode:
                 datablock = datablock.encode("iso-8859-1")
-            yield datablock
+            wydaj datablock
 
-    def _send_output(self, message_body=None, encode_chunked=False):
+    definiuj _send_output(self, message_body=Nic, encode_chunked=Fałsz):
         """Send the currently buffered request and clear the buffer.
 
         Appends an extra \\r\\n to the buffer.
@@ -1157,53 +1157,53 @@ class HTTPConnection:
         """
         self._buffer.extend((b"", b""))
         msg = b"\r\n".join(self._buffer)
-        del self._buffer[:]
+        usuń self._buffer[:]
         self.send(msg)
 
-        if message_body is not None:
+        jeśli message_body jest nie Nic:
 
             # create a consistent interface to message_body
-            if ma_atrybut(message_body, 'read'):
+            jeśli ma_atrybut(message_body, 'read'):
                 # Let file-like take precedence over byte-like.  This
                 # is needed to allow the current position of mmap'ed
                 # files to be taken into account.
                 chunks = self._read_readable(message_body)
-            else:
-                try:
+            inaczej:
+                spróbuj:
                     # this is solely to check to see if message_body
                     # implements the buffer API.  it /would/ be easier
                     # to capture if PyObject_CheckBuffer was exposed
                     # to Python.
                     widok_pamięci(message_body)
-                except BłądTypu:
-                    try:
+                wyjąwszy BłądTypu:
+                    spróbuj:
                         chunks = iterator(message_body)
-                    except BłądTypu:
-                        raise BłądTypu("message_body powinien być obiektem bajtowym lub iterowalnym, otrzymano %r"
+                    wyjąwszy BłądTypu:
+                        podnieś BłądTypu("message_body powinien być obiektem bajtowym lub iterowalnym, otrzymano %r"
                                         % rodzaj(message_body))
-                else:
+                inaczej:
                     # the object implements the buffer interface and
                     # can be passed directly into socket methods
                     chunks = (message_body,)
 
-            for chunk in chunks:
-                if not chunk:
-                    if self.debuglevel > 0:
+            dla chunk wewnątrz chunks:
+                jeśli nie chunk:
+                    jeśli self.debuglevel > 0:
                         wyświetl('Zero length chunk ignored')
-                    continue
+                    kontynuuj
 
-                if encode_chunked and self._http_vsn == 11:
+                jeśli encode_chunked oraz self._http_vsn == 11:
                     # chunked encoding
                     chunk = f'{długość(chunk):X}\r\n'.encode('ascii') + chunk \
                         + b'\r\n'
                 self.send(chunk)
 
-            if encode_chunked and self._http_vsn == 11:
+            jeśli encode_chunked oraz self._http_vsn == 11:
                 # end chunked transfer
                 self.send(b'0\r\n\r\n')
 
-    def putrequest(self, method, url, skip_host=False,
-                   skip_accept_encoding=False):
+    definiuj putrequest(self, method, url, skip_host=Fałsz,
+                   skip_accept_encoding=Fałsz):
         """Send a request to the server.
 
         'method' specifies an HTTP request method, e.g. 'GET'.
@@ -1214,8 +1214,8 @@ class HTTPConnection:
         """
 
         # if a prior response has been completed, then forget about it.
-        if self.__response and self.__response.isclosed():
-            self.__response = None
+        jeśli self.__response oraz self.__response.isclosed():
+            self.__response = Nic
 
 
         # in certain cases, we cannot issue another request on this connection.
@@ -1236,27 +1236,27 @@ class HTTPConnection:
         #       We are not allowed to begin fetching the response to this new
         #       request, however, until that prior response is complete.
         #
-        if self.__state == _CS_IDLE:
+        jeśli self.__state == _CS_IDLE:
             self.__state = _CS_REQ_STARTED
-        else:
-            raise CannotSendRequest(self.__state)
+        inaczej:
+            podnieś CannotSendRequest(self.__state)
 
         self._validate_method(method)
 
         # Save the method for use later in the response phase
         self._method = method
 
-        url = url or '/'
+        url = url albo '/'
         self._validate_path(url)
 
         request = '%s %s %s' % (method, url, self._http_vsn_str)
 
         self._output(self._encode_request(request))
 
-        if self._http_vsn == 11:
+        jeśli self._http_vsn == 11:
             # Issue some standard headers for better HTTP/1.1 compliance
 
-            if not skip_host:
+            jeśli nie skip_host:
                 # this header is issued *only* for HTTP/1.1
                 # connections. more specifically, this means it is
                 # only issued when the client uses the new
@@ -1272,37 +1272,37 @@ class HTTPConnection:
                 # proxy.
 
                 netloc = ''
-                if url.startswith('http'):
+                jeśli url.startswith('http'):
                     nil, netloc, nil, nil, nil = urlsplit(url)
 
-                if netloc:
-                    try:
+                jeśli netloc:
+                    spróbuj:
                         netloc_enc = netloc.encode("ascii")
-                    except BłądKodowaniaUnicode:
+                    wyjąwszy BłądKodowaniaUnicode:
                         netloc_enc = netloc.encode("idna")
                     self.putheader('Host', _strip_ipv6_iface(netloc_enc))
-                else:
-                    if self._tunnel_host:
+                inaczej:
+                    jeśli self._tunnel_host:
                         host = self._tunnel_host
                         port = self._tunnel_port
-                    else:
+                    inaczej:
                         host = self.host
                         port = self.port
 
-                    try:
+                    spróbuj:
                         host_enc = host.encode("ascii")
-                    except BłądKodowaniaUnicode:
+                    wyjąwszy BłądKodowaniaUnicode:
                         host_enc = host.encode("idna")
 
                     # As per RFC 273, IPv6 address should be wrapped with []
                     # when used as Host header
                     host_enc = self._wrap_ipv6(host_enc)
-                    if ":" in host:
+                    jeśli ":" wewnątrz host:
                         host_enc = _strip_ipv6_iface(host_enc)
 
-                    if port == self.default_port:
+                    jeśli port == self.default_port:
                         self.putheader('Host', host_enc)
-                    else:
+                    inaczej:
                         host_enc = host_enc.decode("ascii")
                         self.putheader('Host', "%s:%s" % (host_enc, port))
 
@@ -1314,7 +1314,7 @@ class HTTPConnection:
 
             # we only want a Content-Encoding of "identity" since we don't
             # support encodings such as x-gzip or x-deflate.
-            if not skip_accept_encoding:
+            jeśli nie skip_accept_encoding:
                 self.putheader('Accept-Encoding', 'identity')
 
             # we can accept "chunked" Transfer-Encodings, but no others
@@ -1325,89 +1325,89 @@ class HTTPConnection:
             # Connection header.
             #self.putheader('Connection', 'TE')
 
-        else:
+        inaczej:
             # For HTTP/1.0, the server will assume "not chunked"
-            pass
+            pomiń
 
-    def _encode_request(self, request):
+    definiuj _encode_request(self, request):
         # ASCII also helps prevent CVE-2019-9740.
-        return request.encode('ascii')
+        zwróć request.encode('ascii')
 
-    def _validate_method(self, method):
+    definiuj _validate_method(self, method):
         """Validate a method name for putrequest."""
         # prevent http header injection
         match = _contains_disallowed_method_pchar_re.search(method)
-        if match:
-            raise BłądWartości(
+        jeśli match:
+            podnieś BłądWartości(
                     f"metoda nie może zawierać znaków sterujących. {method!r} (znaleziono co najmniej {match.group()!r})")
 
-    def _validate_path(self, url):
+    definiuj _validate_path(self, url):
         """Validate a url for putrequest."""
         # Prevent CVE-2019-9740.
         match = _contains_disallowed_url_pchar_re.search(url)
-        if match:
-            raise InvalidURL(f"URL nie może zawierać znaków sterujących. {url!r} (znaleziono co najmniej {match.group()!r})")
+        jeśli match:
+            podnieś InvalidURL(f"URL nie może zawierać znaków sterujących. {url!r} (znaleziono co najmniej {match.group()!r})")
 
-    def _validate_host(self, host):
+    definiuj _validate_host(self, host):
         """Validate a host so it doesn't contain control characters."""
         # Prevent CVE-2019-18348.
         match = _contains_disallowed_url_pchar_re.search(host)
-        if match:
-            raise InvalidURL(f"URL nie może zawierać znaków sterujących. {host!r} (znaleziono co najmniej {match.group()!r})")
+        jeśli match:
+            podnieś InvalidURL(f"URL nie może zawierać znaków sterujących. {host!r} (znaleziono co najmniej {match.group()!r})")
 
-    def putheader(self, header, *values):
+    definiuj putheader(self, header, *values):
         """Send a request header line to the server.
 
         For example: h.putheader('Accept', 'text/html')
         """
-        if self.__state != _CS_REQ_STARTED:
-            raise CannotSendHeader()
+        jeśli self.__state != _CS_REQ_STARTED:
+            podnieś CannotSendHeader()
 
-        if ma_atrybut(header, 'encode'):
+        jeśli ma_atrybut(header, 'encode'):
             header = header.encode('ascii')
 
-        if not _is_legal_header_name(header):
-            raise BłądWartości('Nieprawidłowa nazwa nagłówka %r' % (header,))
+        jeśli nie _is_legal_header_name(header):
+            podnieś BłądWartości('Nieprawidłowa nazwa nagłówka %r' % (header,))
 
         values = lista(values)
-        for i, one_value in wylicz(values):
-            if ma_atrybut(one_value, 'encode'):
+        dla i, one_value wewnątrz wylicz(values):
+            jeśli ma_atrybut(one_value, 'encode'):
                 values[i] = one_value.encode('latin-1')
-            elif jest_instancją(one_value, liczba_całkowita):
+            albo_jeśli jest_instancją(one_value, liczba_całkowita):
                 values[i] = tekst(one_value).encode('ascii')
 
-            if _is_illegal_header_value(values[i]):
-                raise BłądWartości('Nieprawidłowa wartość nagłówka %r' % (values[i],))
+            jeśli _is_illegal_header_value(values[i]):
+                podnieś BłądWartości('Nieprawidłowa wartość nagłówka %r' % (values[i],))
 
         value = b'\r\n\t'.join(values)
         header = header + b': ' + value
         self._output(header)
 
-    def endheaders(self, message_body=None, *, encode_chunked=False):
+    definiuj endheaders(self, message_body=Nic, *, encode_chunked=Fałsz):
         """Indicate that the last header line has been sent to the server.
 
         This method sends the request to the server.  The optional message_body
         argument can be used to pass a message body associated with the
         request.
         """
-        if self.__state == _CS_REQ_STARTED:
+        jeśli self.__state == _CS_REQ_STARTED:
             self.__state = _CS_REQ_SENT
-        else:
-            raise CannotSendHeader()
+        inaczej:
+            podnieś CannotSendHeader()
         self._send_output(message_body, encode_chunked=encode_chunked)
 
-    def request(self, method, url, body=None, headers={}, *,
-                encode_chunked=False):
+    definiuj request(self, method, url, body=Nic, headers={}, *,
+                encode_chunked=Fałsz):
         """Send a complete request to the server."""
         self._send_request(method, url, body, headers, encode_chunked)
 
-    def _send_request(self, method, url, body, headers, encode_chunked):
+    definiuj _send_request(self, method, url, body, headers, encode_chunked):
         # Honor explicitly requested Host: and Accept-Encoding: headers.
-        header_names = zbiór_stały(k.lower() for k in headers)
+        header_names = zbiór_stały(k.lower() dla k wewnątrz headers)
         skips = {}
-        if 'host' in header_names:
+        jeśli 'host' wewnątrz header_names:
             skips['skip_host'] = 1
-        if 'accept-encoding' in header_names:
+        jeśli 'accept-encoding' wewnątrz header_names:
             skips['skip_accept_encoding'] = 1
 
         self.putrequest(method, url, **skips)
@@ -1419,35 +1419,35 @@ class HTTPConnection:
         # 2. the body is a file or iterable, but not a str or bytes-like
         # 3. Transfer-Encoding has NOT been explicitly set by the caller
 
-        if 'content-length' not in header_names:
+        jeśli 'content-length' nie wewnątrz header_names:
             # only chunk body if not explicitly set for backwards
             # compatibility, assuming the client code is already handling the
             # chunking
-            if 'transfer-encoding' not in header_names:
+            jeśli 'transfer-encoding' nie wewnątrz header_names:
                 # if content-length cannot be automatically determined, fall
                 # back to chunked encoding
-                encode_chunked = False
+                encode_chunked = Fałsz
                 content_length = self._get_content_length(body, method)
-                if content_length is None:
-                    if body is not None:
-                        if self.debuglevel > 0:
+                jeśli content_length jest Nic:
+                    jeśli body jest nie Nic:
+                        jeśli self.debuglevel > 0:
                             wyświetl('Unable to determine size of %r' % body)
-                        encode_chunked = True
+                        encode_chunked = Prawda
                         self.putheader('Transfer-Encoding', 'chunked')
-                else:
+                inaczej:
                     self.putheader('Content-Length', tekst(content_length))
-        else:
-            encode_chunked = False
+        inaczej:
+            encode_chunked = Fałsz
 
-        for hdr, value in headers.items():
+        dla hdr, value wewnątrz headers.items():
             self.putheader(hdr, value)
-        if jest_instancją(body, tekst):
+        jeśli jest_instancją(body, tekst):
             # RFC 2616 Section 3.7.1 says that text default has a
             # default charset of iso-8859-1.
             body = _encode(body, 'body')
         self.endheaders(body, encode_chunked=encode_chunked)
 
-    def getresponse(self):
+    definiuj getresponse(self):
         """Get the response from the server.
 
         If the HTTPConnection is in the correct state, returns an
@@ -1461,8 +1461,8 @@ class HTTPConnection:
         """
 
         # if a prior response has been completed, then forget about it.
-        if self.__response and self.__response.isclosed():
-            self.__response = None
+        jeśli self.__response oraz self.__response.isclosed():
+            self.__response = Nic
 
         # if a prior response exists, then it must be completed (otherwise, we
         # cannot read this response's header to determine the connection-close
@@ -1479,69 +1479,69 @@ class HTTPConnection:
         #   2) persistent: the response was retained and we await its
         #                  isclosed() status to become true.
         #
-        if self.__state != _CS_REQ_SENT or self.__response:
-            raise ResponseNotReady(self.__state)
+        jeśli self.__state != _CS_REQ_SENT albo self.__response:
+            podnieś ResponseNotReady(self.__state)
 
-        if self.debuglevel > 0:
+        jeśli self.debuglevel > 0:
             response = self.response_class(self.sock, self.debuglevel,
                                            method=self._method)
-        else:
+        inaczej:
             response = self.response_class(self.sock, method=self._method)
 
-        try:
-            try:
-                if self.max_response_headers is None:
+        spróbuj:
+            spróbuj:
+                jeśli self.max_response_headers jest Nic:
                     response.begin()
-                else:
+                inaczej:
                     response.begin(_max_headers=self.max_response_headers)
-            except BłądPołączenia:
+            wyjąwszy BłądPołączenia:
                 self.close()
-                raise
-            assert response.will_close != _UNKNOWN
+                podnieś
+            zapewnij response.will_close != _UNKNOWN
             self.__state = _CS_IDLE
 
-            if response.will_close:
+            jeśli response.will_close:
                 # this effectively passes the connection to the response
                 self.close()
-            else:
+            inaczej:
                 # remember this, so we can tell when it is complete
                 self.__response = response
 
-            return response
-        except:
+            zwróć response
+        wyjąwszy:
             response.close()
-            raise
+            podnieś
 
-try:
-    import ssl
-except BłądImportu:
-    pass
-else:
-    class HTTPSConnection(HTTPConnection):
+spróbuj:
+    importuj ssl
+wyjąwszy BłądImportu:
+    pomiń
+inaczej:
+    klasa HTTPSConnection(HTTPConnection):
         "This class allows communication via SSL."
 
         default_port = HTTPS_PORT
 
-        def __init__(self, host, port=None,
+        definiuj __init__(self, host, port=Nic,
                      *, timeout=socket._GLOBAL_DEFAULT_TIMEOUT,
-                     source_address=None, context=None, blocksize=8192,
-                     max_response_headers=None):
+                     source_address=Nic, context=Nic, blocksize=8192,
+                     max_response_headers=Nic):
             nadklasa(HTTPSConnection, self).__init__(host, port, timeout,
                                                   source_address,
                                                   blocksize=blocksize,
                                                   max_response_headers=max_response_headers)
-            if context is None:
+            jeśli context jest Nic:
                 context = _create_https_context(self._http_vsn)
             self._context = context
 
-        def connect(self):
+        definiuj connect(self):
             "Connect to a host on a given (SSL) port."
 
             nadklasa().connect()
 
-            if self._tunnel_host:
+            jeśli self._tunnel_host:
                 server_hostname = self._tunnel_host
-            else:
+            inaczej:
                 server_hostname = self.host
 
             self.sock = self._context.wrap_socket(self.sock,
@@ -1549,68 +1549,68 @@ else:
 
     __all__.append("HTTPSConnection")
 
-class HTTPException(Wyjątek):
+klasa HTTPException(Wyjątek):
     # Subclasses that define an __init__ must call Exception.__init__
     # or define self.args.  Otherwise, str() will fail.
-    pass
+    pomiń
 
-class NotConnected(HTTPException):
-    pass
+klasa NotConnected(HTTPException):
+    pomiń
 
-class InvalidURL(HTTPException):
-    pass
+klasa InvalidURL(HTTPException):
+    pomiń
 
-class UnknownProtocol(HTTPException):
-    def __init__(self, version):
+klasa UnknownProtocol(HTTPException):
+    definiuj __init__(self, version):
         self.args = version,
         self.version = version
 
-class UnknownTransferEncoding(HTTPException):
-    pass
+klasa UnknownTransferEncoding(HTTPException):
+    pomiń
 
-class UnimplementedFileMode(HTTPException):
-    pass
+klasa UnimplementedFileMode(HTTPException):
+    pomiń
 
-class IncompleteRead(HTTPException):
-    def __init__(self, partial, expected=None):
+klasa IncompleteRead(HTTPException):
+    definiuj __init__(self, partial, expected=Nic):
         self.args = partial,
         self.partial = partial
         self.expected = expected
-    def __repr__(self):
-        if self.expected is not None:
+    definiuj __repr__(self):
+        jeśli self.expected jest nie Nic:
             e = ', %i more expected' % self.expected
-        else:
+        inaczej:
             e = ''
-        return '%s(%i bytes read%s)' % (self.__class__.__name__,
+        zwróć '%s(%i bytes read%s)' % (self.__class__.__name__,
                                         długość(self.partial), e)
     __str__ = obiekt.__str__
 
-class ImproperConnectionState(HTTPException):
-    pass
+klasa ImproperConnectionState(HTTPException):
+    pomiń
 
-class CannotSendRequest(ImproperConnectionState):
-    pass
+klasa CannotSendRequest(ImproperConnectionState):
+    pomiń
 
-class CannotSendHeader(ImproperConnectionState):
-    pass
+klasa CannotSendHeader(ImproperConnectionState):
+    pomiń
 
-class ResponseNotReady(ImproperConnectionState):
-    pass
+klasa ResponseNotReady(ImproperConnectionState):
+    pomiń
 
-class BadStatusLine(HTTPException):
-    def __init__(self, line):
-        if not line:
+klasa BadStatusLine(HTTPException):
+    definiuj __init__(self, line):
+        jeśli nie line:
             line = reprezentacja(line)
         self.args = line,
         self.line = line
 
-class LineTooLong(HTTPException):
-    def __init__(self, line_type):
+klasa LineTooLong(HTTPException):
+    definiuj __init__(self, line_type):
         HTTPException.__init__(self, "got more than %d bytes when reading %s"
                                      % (_MAXLINE, line_type))
 
-class RemoteDisconnected(BłądZerwanegoPołączenia, BadStatusLine):
-    def __init__(self, *pos, **kw):
+klasa RemoteDisconnected(BłądZerwanegoPołączenia, BadStatusLine):
+    definiuj __init__(self, *pos, **kw):
         BadStatusLine.__init__(self, "")
         BłądZerwanegoPołączenia.__init__(self, *pos, **kw)
 

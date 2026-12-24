@@ -6,15 +6,15 @@
 
 __all__ = ["MIMEApplication"]
 
-from email import encoders
-from email.mime.nonmultipart import MIMENonMultipart
+od email importuj encoders
+od email.mime.nonmultipart importuj MIMENonMultipart
 
 
-class MIMEApplication(MIMENonMultipart):
+klasa MIMEApplication(MIMENonMultipart):
     """Class for generating application/* MIME documents."""
 
-    def __init__(self, _data, _subtype='octet-stream',
-                 _encoder=encoders.encode_base64, *, policy=None, **_params):
+    definiuj __init__(self, _data, _subtype='octet-stream',
+                 _encoder=encoders.encode_base64, *, policy=Nic, **_params):
         """Create an application/* type MIME document.
 
         _data contains the bytes for the raw application data.
@@ -29,8 +29,8 @@ class MIMEApplication(MIMENonMultipart):
         constructor, which turns them into parameters on the Content-Type
         header.
         """
-        if _subtype is None:
-            raise BłądTypu('Nieprawidłowy podtyp MIME aplikacji')
+        jeśli _subtype jest Nic:
+            podnieś BłądTypu('Nieprawidłowy podtyp MIME aplikacji')
         MIMENonMultipart.__init__(self, 'application', _subtype, policy=policy,
                                   **_params)
         self.set_payload(_data)

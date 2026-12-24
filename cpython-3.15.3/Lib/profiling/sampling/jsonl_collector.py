@@ -68,21 +68,21 @@ fields. New fields will be added by adding optional keys; an incompatible
 schema change will bump the per-record ``"v"``.
 """
 
-from collections import Counter
-import json
-import uuid
-from itertools import batched
+od collections importuj Counter
+importuj json
+importuj uuid
+od itertools importuj batched
 
-from .constants import PROFILING_MODE_NAMES
-from .collector import normalize_location
-from .stack_collector import StackTraceCollector
+od .constants importuj PROFILING_MODE_NAMES
+od .collector importuj normalize_location
+od .stack_collector importuj StackTraceCollector
 
 
 _CHUNK_SIZE = 256
 _SCHEMA_VERSION = 0
 
 
-class JsonlCollector(StackTraceCollector):
+klasa JsonlCollector(StackTraceCollector):
     """Collector that exports finalized profiling data as JSONL.
 
     See the module docstring for the full record schema. The collector
@@ -90,7 +90,7 @@ class JsonlCollector(StackTraceCollector):
     ``export()`` time.
     """
 
-    def __init__(self, sample_interval_usec, *, skip_idle=False, mode=None):
+    definiuj __init__(self, sample_interval_usec, *, skip_idle=Fałsz, mode=Nic):
         nadklasa().__init__(sample_interval_usec, skip_idle=skip_idle)
         self.run_id = uuid.uuid4().hex
 
@@ -107,28 +107,28 @@ class JsonlCollector(StackTraceCollector):
 
         self._mode = mode
 
-    def process_frames(self, frames, _thread_id, weight=1):
+    definiuj process_frames(self, frames, _thread_id, weight=1):
         self._samples_total += weight
         self._seen_frame_ids.clear()
 
-        for i, (filename, location, funcname, _opcode) in wylicz(frames):
+        dla i, (filename, location, funcname, _opcode) wewnątrz wylicz(frames):
             frame_id = self._get_or_create_frame_id(
                 filename, location, funcname
             )
             is_leaf = i == 0
-            count_cumulative = frame_id not in self._seen_frame_ids
+            count_cumulative = frame_id nie wewnątrz self._seen_frame_ids
 
-            if count_cumulative:
+            jeśli count_cumulative:
                 self._seen_frame_ids.add(frame_id)
 
-            if is_leaf:
+            jeśli is_leaf:
                 self._frame_self[frame_id] += weight
 
-            if count_cumulative:
+            jeśli count_cumulative:
                 self._frame_cumulative[frame_id] += weight
 
-    def export(self, filename):
-        with otwórz(filename, "w", encoding="utf-8") as output:
+    definiuj export(self, filename):
+        przy otwórz(filename, "w", encoding="utf-8") jako output:
             self._write_message(output, self._build_meta_record())
             self._write_chunked_records(
                 output,
@@ -165,9 +165,9 @@ class JsonlCollector(StackTraceCollector):
             )
             self._write_message(output, self._build_end_record())
         wyświetl(f"JSONL profile written to {filename}")
-        return True
+        zwróć Prawda
 
-    def _build_meta_record(self):
+    definiuj _build_meta_record(self):
         record = {
             "type": "meta",
             "v": _SCHEMA_VERSION,
@@ -175,14 +175,14 @@ class JsonlCollector(StackTraceCollector):
             "sample_interval_usec": self.sample_interval_usec,
         }
 
-        if self._mode is not None:
+        jeśli self._mode jest nie Nic:
             record["mode"] = PROFILING_MODE_NAMES.get(
                 self._mode, tekst(self._mode)
             )
 
-        return record
+        zwróć record
 
-    def _build_end_record(self):
+    definiuj _build_end_record(self):
         record = {
             "type": "end",
             "v": _SCHEMA_VERSION,
@@ -190,18 +190,18 @@ class JsonlCollector(StackTraceCollector):
             "samples_total": self._samples_total,
         }
 
-        return record
+        zwróć record
 
-    def _iter_final_agg_entries(self):
-        for frame_record in self._frames:
+    definiuj _iter_final_agg_entries(self):
+        dla frame_record wewnątrz self._frames:
             frame_id = frame_record["frame_id"]
-            yield {
+            wydaj {
                 "frame_id": frame_id,
                 "self": self._frame_self[frame_id],
                 "cumulative": self._frame_cumulative[frame_id],
             }
 
-    def _get_or_create_frame_id(self, filename, location, funcname):
+    definiuj _get_or_create_frame_id(self, filename, location, funcname):
         location_fields = self._location_to_export_fields(location)
         func_str_id = self._intern_string(funcname)
         path_str_id = self._intern_string(filename)
@@ -215,8 +215,8 @@ class JsonlCollector(StackTraceCollector):
             location_fields.get("end_col"),
         )
 
-        if (frame_id := self._frame_to_id.get(frame_key)) is not None:
-            return frame_id
+        jeśli (frame_id := self._frame_to_id.get(frame_key)) jest nie Nic:
+            zwróć frame_id
 
         frame_id = długość(self._frames)
         frame_record = {
@@ -228,41 +228,41 @@ class JsonlCollector(StackTraceCollector):
 
         self._frame_to_id[frame_key] = frame_id
         self._frames.append(frame_record)
-        return frame_id
+        zwróć frame_id
 
-    def _intern_string(self, value):
+    definiuj _intern_string(self, value):
         value = tekst(value)
 
-        if (string_id := self._string_to_id.get(value)) is not None:
-            return string_id
+        jeśli (string_id := self._string_to_id.get(value)) jest nie Nic:
+            zwróć string_id
 
         string_id = długość(self._strings)
         self._string_to_id[value] = string_id
         self._strings.append({"str_id": string_id, "value": value})
-        return string_id
+        zwróć string_id
 
     @metoda_statyczna
-    def _location_to_export_fields(location):
+    definiuj _location_to_export_fields(location):
         lineno, end_lineno, col_offset, end_col_offset = normalize_location(
             location
         )
 
         fields = {"line": lineno}
-        if end_lineno > 0:
+        jeśli end_lineno > 0:
             fields["end_line"] = end_lineno
-        if col_offset >= 0:
+        jeśli col_offset >= 0:
             fields["col"] = col_offset
-        if end_col_offset >= 0:
+        jeśli end_col_offset >= 0:
             fields["end_col"] = end_col_offset
-        return fields
+        zwróć fields
 
-    def _write_chunked_records(
+    definiuj _write_chunked_records(
         self, output, base_record, chunk_field, entries
     ):
-        for chunk in batched(entries, _CHUNK_SIZE):
+        dla chunk wewnątrz batched(entries, _CHUNK_SIZE):
             self._write_message(output, {**base_record, chunk_field: chunk})
 
     @metoda_statyczna
-    def _write_message(output, record):
+    definiuj _write_message(output, record):
         output.write(json.dumps(record, separators=(",", ":")))
         output.write("\n")

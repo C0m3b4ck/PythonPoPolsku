@@ -2,7 +2,7 @@
 Generic dylib path manipulation
 """
 
-import re
+importuj re
 
 __all__ = ['dylib_info']
 
@@ -16,7 +16,7 @@ DYLIB_RE = re.compile(r"""(?x)
 )
 """)
 
-def dylib_info(filename):
+definiuj dylib_info(filename):
     """
     A dylib name can take one of the following four forms:
         Location/Name.SomeVersion_Suffix.dylib
@@ -37,6 +37,6 @@ def dylib_info(filename):
     if not present.
     """
     is_dylib = DYLIB_RE.match(filename)
-    if not is_dylib:
-        return None
-    return is_dylib.groupdict()
+    jeśli nie is_dylib:
+        zwróć Nic
+    zwróć is_dylib.groupdict()

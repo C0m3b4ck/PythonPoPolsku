@@ -7,66 +7,66 @@ Adapted by Raymond Hettinger from zlib_codec.py which was written
 by Marc-Andre Lemburg (mal@lemburg.com).
 """
 
-import codecs
-import bz2 # this codec needs the optional bz2 module !
+importuj codecs
+importuj bz2 # this codec needs the optional bz2 module !
 
 ### Codec APIs
 
-def bz2_encode(input, errors='strict'):
-    assert errors == 'strict'
-    return (bz2.compress(input), długość(input))
+definiuj bz2_encode(input, errors='strict'):
+    zapewnij errors == 'strict'
+    zwróć (bz2.compress(input), długość(input))
 
-def bz2_decode(input, errors='strict'):
-    assert errors == 'strict'
-    return (bz2.decompress(input), długość(input))
+definiuj bz2_decode(input, errors='strict'):
+    zapewnij errors == 'strict'
+    zwróć (bz2.decompress(input), długość(input))
 
-class Codec(codecs.Codec):
-    def encode(self, input, errors='strict'):
-        return bz2_encode(input, errors)
-    def decode(self, input, errors='strict'):
-        return bz2_decode(input, errors)
+klasa Codec(codecs.Codec):
+    definiuj encode(self, input, errors='strict'):
+        zwróć bz2_encode(input, errors)
+    definiuj decode(self, input, errors='strict'):
+        zwróć bz2_decode(input, errors)
 
-class IncrementalEncoder(codecs.IncrementalEncoder):
-    def __init__(self, errors='strict'):
-        assert errors == 'strict'
+klasa IncrementalEncoder(codecs.IncrementalEncoder):
+    definiuj __init__(self, errors='strict'):
+        zapewnij errors == 'strict'
         self.errors = errors
         self.compressobj = bz2.BZ2Compressor()
 
-    def encode(self, input, final=False):
-        if final:
+    definiuj encode(self, input, final=Fałsz):
+        jeśli final:
             c = self.compressobj.compress(input)
-            return c + self.compressobj.flush()
-        else:
-            return self.compressobj.compress(input)
+            zwróć c + self.compressobj.flush()
+        inaczej:
+            zwróć self.compressobj.compress(input)
 
-    def reset(self):
+    definiuj reset(self):
         self.compressobj = bz2.BZ2Compressor()
 
-class IncrementalDecoder(codecs.IncrementalDecoder):
-    def __init__(self, errors='strict'):
-        assert errors == 'strict'
+klasa IncrementalDecoder(codecs.IncrementalDecoder):
+    definiuj __init__(self, errors='strict'):
+        zapewnij errors == 'strict'
         self.errors = errors
         self.decompressobj = bz2.BZ2Decompressor()
 
-    def decode(self, input, final=False):
-        try:
-            return self.decompressobj.decompress(input)
-        except BłądKońcaPliku:
-            return ''
+    definiuj decode(self, input, final=Fałsz):
+        spróbuj:
+            zwróć self.decompressobj.decompress(input)
+        wyjąwszy BłądKońcaPliku:
+            zwróć ''
 
-    def reset(self):
+    definiuj reset(self):
         self.decompressobj = bz2.BZ2Decompressor()
 
-class StreamWriter(Codec, codecs.StreamWriter):
+klasa StreamWriter(Codec, codecs.StreamWriter):
     charbuffertype = bajty
 
-class StreamReader(Codec, codecs.StreamReader):
+klasa StreamReader(Codec, codecs.StreamReader):
     charbuffertype = bajty
 
 ### encodings module API
 
-def getregentry():
-    return codecs.CodecInfo(
+definiuj getregentry():
+    zwróć codecs.CodecInfo(
         name="bz2",
         encode=bz2_encode,
         decode=bz2_decode,
@@ -74,5 +74,5 @@ def getregentry():
         incrementaldecoder=IncrementalDecoder,
         streamwriter=StreamWriter,
         streamreader=StreamReader,
-        _is_text_encoding=False,
+        _is_text_encoding=Fałsz,
     )

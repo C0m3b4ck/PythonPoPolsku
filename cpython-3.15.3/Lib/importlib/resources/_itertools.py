@@ -1,5 +1,5 @@
 # from more_itertools 9.0
-def only(iterable, default=None, too_long=None):
+definiuj only(iterable, default=Nic, too_long=Nic):
     """If *iterable* has only one item, return it.
     If it has zero items, return *default*.
     If it has more than one item, raise the exception given by *too_long*,
@@ -24,15 +24,15 @@ def only(iterable, default=None, too_long=None):
     it = iterator(iterable)
     first_value = następny(it, default)
 
-    try:
+    spróbuj:
         second_value = następny(it)
-    except ZatrzymanieIteracji:
-        pass
-    else:
+    wyjąwszy ZatrzymanieIteracji:
+        pomiń
+    inaczej:
         msg = (
             'Expected exactly one item in iterable, but got {!r}, {!r}, '
             'and perhaps more.'.format(first_value, second_value)
         )
-        raise too_long or BłądWartości(msg)
+        podnieś too_long albo BłądWartości(msg)
 
-    return first_value
+    zwróć first_value

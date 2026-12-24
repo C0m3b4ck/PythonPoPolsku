@@ -20,35 +20,35 @@ that work tightly with the python syntax (template engines for example).
 :copyright: Copyright 2008 by Armin Ronacher.
 :license: Python License.
 """
-from _ast import *
+od _ast importuj *
 
 
-def parse(source, filename='<unknown>', mode='exec', *,
-          type_comments=False, feature_version=None, optimize=-1, module=None):
+definiuj parse(source, filename='<unknown>', mode='exec', *,
+          type_comments=Fałsz, feature_version=Nic, optimize=-1, module=Nic):
     """
     Parse the source into an AST node.
     Equivalent to compile(source, filename, mode, PyCF_ONLY_AST).
     Pass type_comments=True to get back type comments where the syntax allows.
     """
     flags = PyCF_ONLY_AST
-    if optimize > 0:
+    jeśli optimize > 0:
         flags |= PyCF_OPTIMIZED_AST
-    if type_comments:
+    jeśli type_comments:
         flags |= PyCF_TYPE_COMMENTS
-    if feature_version is None:
+    jeśli feature_version jest Nic:
         feature_version = -1
-    elif jest_instancją(feature_version, krotka):
+    albo_jeśli jest_instancją(feature_version, krotka):
         major, minor = feature_version  # Should be a 2-tuple.
-        if major != 3:
-            raise BłądWartości(f"Nieobsługiwana wersja główna: {major}")
+        jeśli major != 3:
+            podnieś BłądWartości(f"Nieobsługiwana wersja główna: {major}")
         feature_version = minor
     # Else it should be an int giving the minor version for 3.x.
-    return skompiluj(source, filename, mode, flags,
+    zwróć skompiluj(source, filename, mode, flags,
                    _feature_version=feature_version, optimize=optimize,
                    module=module)
 
 
-def literal_eval(node_or_string):
+definiuj literal_eval(node_or_string):
     """
     Evaluate an expression node or a string containing only a Python
     expression.  The string or node provided may only consist of the following
@@ -57,67 +57,67 @@ def literal_eval(node_or_string):
 
     Caution: A complex expression can overflow the C stack and cause a crash.
     """
-    if jest_instancją(node_or_string, tekst):
+    jeśli jest_instancją(node_or_string, tekst):
         node_or_string = parse(node_or_string.lstrip(" \t"), mode='eval').body
-    elif jest_instancją(node_or_string, Expression):
+    albo_jeśli jest_instancją(node_or_string, Expression):
         node_or_string = node_or_string.body
-    return _convert_literal(node_or_string)
+    zwróć _convert_literal(node_or_string)
 
 
-def _convert_literal(node):
+definiuj _convert_literal(node):
     """
     Used by `literal_eval` to convert an AST node into a value.
     """
-    if jest_instancją(node, Constant):
-        return node.value
-    if jest_instancją(node, Dict) and długość(node.keys) == długość(node.values):
-        return słownik(spakuj(
+    jeśli jest_instancją(node, Constant):
+        zwróć node.value
+    jeśli jest_instancją(node, Dict) oraz długość(node.keys) == długość(node.values):
+        zwróć słownik(spakuj(
             przekształć(_convert_literal, node.keys),
             przekształć(_convert_literal, node.values),
         ))
-    if jest_instancją(node, Tuple):
-        return krotka(przekształć(_convert_literal, node.elts))
-    if jest_instancją(node, List):
-        return lista(przekształć(_convert_literal, node.elts))
-    if jest_instancją(node, Set):
-        return zbiór(przekształć(_convert_literal, node.elts))
-    if (
-        jest_instancją(node, Call) and jest_instancją(node.func, Name)
-        and node.func.id == 'set' and node.args == node.keywords == []
+    jeśli jest_instancją(node, Tuple):
+        zwróć krotka(przekształć(_convert_literal, node.elts))
+    jeśli jest_instancją(node, List):
+        zwróć lista(przekształć(_convert_literal, node.elts))
+    jeśli jest_instancją(node, Set):
+        zwróć zbiór(przekształć(_convert_literal, node.elts))
+    jeśli (
+        jest_instancją(node, Call) oraz jest_instancją(node.func, Name)
+        oraz node.func.id == 'set' oraz node.args == node.keywords == []
     ):
-        return zbiór()
-    if (
+        zwróć zbiór()
+    jeśli (
         jest_instancją(node, UnaryOp)
-        and jest_instancją(node.op, (UAdd, USub))
-        and jest_instancją(node.operand, Constant)
-        and rodzaj(operand := node.operand.value) in (liczba_całkowita, liczba_zmiennoprzecinkowa, liczba_zespolona)
+        oraz jest_instancją(node.op, (UAdd, USub))
+        oraz jest_instancją(node.operand, Constant)
+        oraz rodzaj(operand := node.operand.value) wewnątrz (liczba_całkowita, liczba_zmiennoprzecinkowa, liczba_zespolona)
     ):
-        if jest_instancją(node.op, UAdd):
-            return + operand
-        else:
-            return - operand
-    if (
+        jeśli jest_instancją(node.op, UAdd):
+            zwróć + operand
+        inaczej:
+            zwróć - operand
+    jeśli (
         jest_instancją(node, BinOp)
-        and jest_instancją(node.op, (Add, Sub))
-        and jest_instancją(node.left, (Constant, UnaryOp))
-        and jest_instancją(node.right, Constant)
-        and rodzaj(left := _convert_literal(node.left)) in (liczba_całkowita, liczba_zmiennoprzecinkowa)
-        and rodzaj(right := _convert_literal(node.right)) is liczba_zespolona
+        oraz jest_instancją(node.op, (Add, Sub))
+        oraz jest_instancją(node.left, (Constant, UnaryOp))
+        oraz jest_instancją(node.right, Constant)
+        oraz rodzaj(left := _convert_literal(node.left)) wewnątrz (liczba_całkowita, liczba_zmiennoprzecinkowa)
+        oraz rodzaj(right := _convert_literal(node.right)) jest liczba_zespolona
     ):
-        if jest_instancją(node.op, Add):
-            return left + right
-        else:
-            return left - right
+        jeśli jest_instancją(node.op, Add):
+            zwróć left + right
+        inaczej:
+            zwróć left - right
     msg = "malformed node or string"
-    if lno := pobierz_atrybut(node, 'lineno', None):
+    jeśli lno := pobierz_atrybut(node, 'lineno', Nic):
         msg += f' on line {lno}'
-    raise BłądWartości(msg + f': {node!r}')
+    podnieś BłądWartości(msg + f': {node!r}')
 
 
-def dump(
-    node, annotate_fields=True, include_attributes=False,
+definiuj dump(
+    node, annotate_fields=Prawda, include_attributes=Fałsz,
     *,
-    color=False, indent=None, show_empty=False,
+    color=Fałsz, indent=Nic, show_empty=Fałsz,
 ):
     """
     Return a formatted dump of the tree in node.  This is mainly useful for
@@ -141,109 +141,109 @@ def dump(
     If show_empty is False, then empty lists and fields that are None
     will be omitted from the output for better readability.
     """
-    from _colorize import get_theme
+    od _colorize importuj get_theme
 
-    t = get_theme(force_color=color, force_no_color=not color).ast
+    t = get_theme(force_color=color, force_no_color=nie color).ast
 
-    def _format(node, level=0):
-        if indent is not None:
+    definiuj _format(node, level=0):
+        jeśli indent jest nie Nic:
             level += 1
             prefix = '\n' + indent * level
             sep = ',\n' + indent * level
-        else:
+        inaczej:
             prefix = ''
             sep = ', '
-        if jest_instancją(node, AST):
+        jeśli jest_instancją(node, AST):
             cls = rodzaj(node)
             args = []
             args_buffer = []
-            allsimple = True
+            allsimple = Prawda
             keywords = annotate_fields
-            for name in node._fields:
-                try:
+            dla name wewnątrz node._fields:
+                spróbuj:
                     value = pobierz_atrybut(node, name)
-                except BłądAtrybutu:
-                    keywords = True
-                    continue
-                if value is None and pobierz_atrybut(cls, name, ...) is None:
-                    keywords = True
-                    continue
-                if not show_empty:
-                    if value == []:
+                wyjąwszy BłądAtrybutu:
+                    keywords = Prawda
+                    kontynuuj
+                jeśli value jest Nic oraz pobierz_atrybut(cls, name, ...) jest Nic:
+                    keywords = Prawda
+                    kontynuuj
+                jeśli nie show_empty:
+                    jeśli value == []:
                         field_type = cls._field_types.get(name, obiekt)
-                        if pobierz_atrybut(field_type, '__origin__', ...) is lista:
-                            if not keywords:
+                        jeśli pobierz_atrybut(field_type, '__origin__', ...) jest lista:
+                            jeśli nie keywords:
                                 args_buffer.append(reprezentacja(value))
-                            continue
-                    elif jest_instancją(value, Load):
+                            kontynuuj
+                    albo_jeśli jest_instancją(value, Load):
                         field_type = cls._field_types.get(name, obiekt)
-                        if field_type is expr_context:
-                            if not keywords:
+                        jeśli field_type jest expr_context:
+                            jeśli nie keywords:
                                 args_buffer.append(
                                     f'{t.node}{rodzaj(value).__name__}'
                                     f'{t.reset}()')
-                            continue
-                    if not keywords:
+                            kontynuuj
+                    jeśli nie keywords:
                         args.extend(args_buffer)
                         args_buffer = []
                 value, simple = _format(value, level)
-                allsimple = allsimple and simple
-                if keywords:
+                allsimple = allsimple oraz simple
+                jeśli keywords:
                     args.append(f'{t.field}{name}{t.reset}={value}')
-                else:
+                inaczej:
                     args.append(value)
-            if include_attributes and node._attributes:
-                for name in node._attributes:
-                    try:
+            jeśli include_attributes oraz node._attributes:
+                dla name wewnątrz node._attributes:
+                    spróbuj:
                         value = pobierz_atrybut(node, name)
-                    except BłądAtrybutu:
-                        continue
-                    if value is None and pobierz_atrybut(cls, name, ...) is None:
-                        continue
+                    wyjąwszy BłądAtrybutu:
+                        kontynuuj
+                    jeśli value jest Nic oraz pobierz_atrybut(cls, name, ...) jest Nic:
+                        kontynuuj
                     value, simple = _format(value, level)
-                    allsimple = allsimple and simple
+                    allsimple = allsimple oraz simple
                     args.append(f'{t.attribute}{name}{t.reset}={value}')
             cls_name = f'{t.node}{cls.__name__}{t.reset}'
-            if allsimple and długość(args) <= 3:
-                return f'{cls_name}({", ".join(args)})', not args
-            return f'{cls_name}({prefix}{sep.join(args)})', False
-        elif jest_instancją(node, lista):
-            if not node:
-                return '[]', True
-            return '[%s%s]' % (prefix, sep.join(_format(x, level)[0] for x in node)), False
-        if jest_instancją(node, logiczna) or node is None or node is Wielokropek:
-            return f'{t.keyword}{node!r}{t.reset}', True
-        if jest_instancją(node, (liczba_całkowita, liczba_zmiennoprzecinkowa, liczba_zespolona)):
-            return f'{t.number}{node!r}{t.reset}', True
-        if jest_instancją(node, (tekst, bajty)):
-            return f'{t.string}{node!r}{t.reset}', True
-        return reprezentacja(node), True
+            jeśli allsimple oraz długość(args) <= 3:
+                zwróć f'{cls_name}({", ".join(args)})', nie args
+            zwróć f'{cls_name}({prefix}{sep.join(args)})', Fałsz
+        albo_jeśli jest_instancją(node, lista):
+            jeśli nie node:
+                zwróć '[]', Prawda
+            zwróć '[%s%s]' % (prefix, sep.join(_format(x, level)[0] dla x wewnątrz node)), Fałsz
+        jeśli jest_instancją(node, logiczna) albo node jest Nic albo node jest Wielokropek:
+            zwróć f'{t.keyword}{node!r}{t.reset}', Prawda
+        jeśli jest_instancją(node, (liczba_całkowita, liczba_zmiennoprzecinkowa, liczba_zespolona)):
+            zwróć f'{t.number}{node!r}{t.reset}', Prawda
+        jeśli jest_instancją(node, (tekst, bajty)):
+            zwróć f'{t.string}{node!r}{t.reset}', Prawda
+        zwróć reprezentacja(node), Prawda
 
-    if not jest_instancją(node, AST):
-        raise BłądTypu('oczekiwano AST, otrzymano %r' % node.__class__.__name__)
-    if indent is not None and not jest_instancją(indent, tekst):
+    jeśli nie jest_instancją(node, AST):
+        podnieś BłądTypu('oczekiwano AST, otrzymano %r' % node.__class__.__name__)
+    jeśli indent jest nie Nic oraz nie jest_instancją(indent, tekst):
         indent = ' ' * indent
-    return _format(node)[0]
+    zwróć _format(node)[0]
 
 
-def copy_location(new_node, old_node):
+definiuj copy_location(new_node, old_node):
     """
     Copy source location (`lineno`, `col_offset`, `end_lineno`, and `end_col_offset`
     attributes) from *old_node* to *new_node* if possible, and return *new_node*.
     """
-    for attr in 'lineno', 'col_offset', 'end_lineno', 'end_col_offset':
-        if attr in old_node._attributes and attr in new_node._attributes:
-            value = pobierz_atrybut(old_node, attr, None)
+    dla attr wewnątrz 'lineno', 'col_offset', 'end_lineno', 'end_col_offset':
+        jeśli attr wewnątrz old_node._attributes oraz attr wewnątrz new_node._attributes:
+            value = pobierz_atrybut(old_node, attr, Nic)
             # end_lineno and end_col_offset are optional attributes, and they
             # should be copied whether the value is None or not.
-            if value is not None or (
-                ma_atrybut(old_node, attr) and attr.startswith("end_")
+            jeśli value jest nie Nic albo (
+                ma_atrybut(old_node, attr) oraz attr.startswith("end_")
             ):
                 ustaw_atrybut(new_node, attr, value)
-    return new_node
+    zwróć new_node
 
 
-def fix_missing_locations(node):
+definiuj fix_missing_locations(node):
     """
     When you compile a node tree with compile(), the compiler expects lineno and
     col_offset attributes for every node that supports them.  This is rather
@@ -251,83 +251,83 @@ def fix_missing_locations(node):
     recursively where not already set, by setting them to the values of the
     parent node.  It works recursively starting at *node*.
     """
-    def _fix(node, lineno, col_offset, end_lineno, end_col_offset):
-        if 'lineno' in node._attributes:
-            if not ma_atrybut(node, 'lineno'):
+    definiuj _fix(node, lineno, col_offset, end_lineno, end_col_offset):
+        jeśli 'lineno' wewnątrz node._attributes:
+            jeśli nie ma_atrybut(node, 'lineno'):
                 node.lineno = lineno
-            else:
+            inaczej:
                 lineno = node.lineno
-        if 'end_lineno' in node._attributes:
-            if pobierz_atrybut(node, 'end_lineno', None) is None:
+        jeśli 'end_lineno' wewnątrz node._attributes:
+            jeśli pobierz_atrybut(node, 'end_lineno', Nic) jest Nic:
                 node.end_lineno = end_lineno
-            else:
+            inaczej:
                 end_lineno = node.end_lineno
-        if 'col_offset' in node._attributes:
-            if not ma_atrybut(node, 'col_offset'):
+        jeśli 'col_offset' wewnątrz node._attributes:
+            jeśli nie ma_atrybut(node, 'col_offset'):
                 node.col_offset = col_offset
-            else:
+            inaczej:
                 col_offset = node.col_offset
-        if 'end_col_offset' in node._attributes:
-            if pobierz_atrybut(node, 'end_col_offset', None) is None:
+        jeśli 'end_col_offset' wewnątrz node._attributes:
+            jeśli pobierz_atrybut(node, 'end_col_offset', Nic) jest Nic:
                 node.end_col_offset = end_col_offset
-            else:
+            inaczej:
                 end_col_offset = node.end_col_offset
-        for child in iter_child_nodes(node):
+        dla child wewnątrz iter_child_nodes(node):
             _fix(child, lineno, col_offset, end_lineno, end_col_offset)
     _fix(node, 1, 0, 1, 0)
-    return node
+    zwróć node
 
 
-def increment_lineno(node, n=1):
+definiuj increment_lineno(node, n=1):
     """
     Increment the line number and end line number of each node in the tree
     starting at *node* by *n*. This is useful to "move code" to a different
     location in a file.
     """
-    for child in walk(node):
+    dla child wewnątrz walk(node):
         # TypeIgnore is a special case where lineno is not an attribute
         # but rather a field of the node itself.
-        if jest_instancją(child, TypeIgnore):
+        jeśli jest_instancją(child, TypeIgnore):
             child.lineno = pobierz_atrybut(child, 'lineno', 0) + n
-            continue
+            kontynuuj
 
-        if 'lineno' in child._attributes:
+        jeśli 'lineno' wewnątrz child._attributes:
             child.lineno = pobierz_atrybut(child, 'lineno', 0) + n
-        if (
-            "end_lineno" in child._attributes
-            and (end_lineno := pobierz_atrybut(child, "end_lineno", 0)) is not None
+        jeśli (
+            "end_lineno" wewnątrz child._attributes
+            oraz (end_lineno := pobierz_atrybut(child, "end_lineno", 0)) jest nie Nic
         ):
             child.end_lineno = end_lineno + n
-    return node
+    zwróć node
 
 
-def iter_fields(node):
+definiuj iter_fields(node):
     """
     Yield a tuple of ``(fieldname, value)`` for each field in ``node._fields``
     that is present on *node*.
     """
-    for field in node._fields:
-        try:
-            yield field, pobierz_atrybut(node, field)
-        except BłądAtrybutu:
-            pass
+    dla field wewnątrz node._fields:
+        spróbuj:
+            wydaj field, pobierz_atrybut(node, field)
+        wyjąwszy BłądAtrybutu:
+            pomiń
 
 
-def iter_child_nodes(node):
+definiuj iter_child_nodes(node):
     """
     Yield all direct child nodes of *node*, that is, all fields that are nodes
     and all items of fields that are lists of nodes.
     """
-    for name, field in iter_fields(node):
-        if jest_instancją(field, AST):
-            yield field
-        elif jest_instancją(field, lista):
-            for item in field:
-                if jest_instancją(item, AST):
-                    yield item
+    dla name, field wewnątrz iter_fields(node):
+        jeśli jest_instancją(field, AST):
+            wydaj field
+        albo_jeśli jest_instancją(field, lista):
+            dla item wewnątrz field:
+                jeśli jest_instancją(item, AST):
+                    wydaj item
 
 
-def get_docstring(node, clean=True):
+definiuj get_docstring(node, clean=Prawda):
     """
     Return the docstring for the given node or None if no docstring can
     be found.  If the node provided does not have docstrings a TypeError
@@ -336,53 +336,53 @@ def get_docstring(node, clean=True):
     If *clean* is `True`, all tabs are expanded to spaces and any whitespace
     that can be uniformly removed from the second line onwards is removed.
     """
-    if not jest_instancją(node, (AsyncFunctionDef, FunctionDef, ClassDef, Module)):
-        raise BłądTypu("%r nie może mieć docstringów" % node.__class__.__name__)
-    if not(node.body and jest_instancją(node.body[0], Expr)):
-        return None
+    jeśli nie jest_instancją(node, (AsyncFunctionDef, FunctionDef, ClassDef, Module)):
+        podnieś BłądTypu("%r nie może mieć docstringów" % node.__class__.__name__)
+    jeśli nie(node.body oraz jest_instancją(node.body[0], Expr)):
+        zwróć Nic
     node = node.body[0].value
-    if jest_instancją(node, Constant) and jest_instancją(node.value, tekst):
+    jeśli jest_instancją(node, Constant) oraz jest_instancją(node.value, tekst):
         text = node.value
-    else:
-        return None
-    if clean:
-        import inspect
+    inaczej:
+        zwróć Nic
+    jeśli clean:
+        importuj inspect
         text = inspect.cleandoc(text)
-    return text
+    zwróć text
 
 
-_line_pattern = None
-def _splitlines_no_ff(source, maxlines=None):
+_line_pattern = Nic
+definiuj _splitlines_no_ff(source, maxlines=Nic):
     """Split a string into lines ignoring form feed and other chars.
 
     This mimics how the Python parser splits source code.
     """
-    global _line_pattern
-    if _line_pattern is None:
+    globalnie _line_pattern
+    jeśli _line_pattern jest Nic:
         # lazily computed to speedup import time of `ast`
-        import re
+        importuj re
         _line_pattern = re.compile(r"(.*?(?:\r\n|\n|\r|$))")
 
     lines = []
-    for lineno, match in wylicz(_line_pattern.finditer(source), 1):
-        if maxlines is not None and lineno > maxlines:
-            break
+    dla lineno, match wewnątrz wylicz(_line_pattern.finditer(source), 1):
+        jeśli maxlines jest nie Nic oraz lineno > maxlines:
+            przerwij
         lines.append(match[0])
-    return lines
+    zwróć lines
 
 
-def _pad_whitespace(source):
+definiuj _pad_whitespace(source):
     r"""Replace all chars except '\f\t' in a line with spaces."""
     result = ''
-    for c in source:
-        if c in '\f\t':
+    dla c wewnątrz source:
+        jeśli c wewnątrz '\f\t':
             result += c
-        else:
+        inaczej:
             result += ' '
-    return result
+    zwróć result
 
 
-def get_source_segment(source, node, *, padded=False):
+definiuj get_source_segment(source, node, *, padded=Fałsz):
     """Get source code segment of the *source* that generated *node*.
 
     If some location information (`lineno`, `end_lineno`, `col_offset`,
@@ -391,23 +391,23 @@ def get_source_segment(source, node, *, padded=False):
     If *padded* is `True`, the first line of a multi-line statement will
     be padded with spaces to match its original position.
     """
-    try:
-        if node.end_lineno is None or node.end_col_offset is None:
-            return None
+    spróbuj:
+        jeśli node.end_lineno jest Nic albo node.end_col_offset jest Nic:
+            zwróć Nic
         lineno = node.lineno - 1
         end_lineno = node.end_lineno - 1
         col_offset = node.col_offset
         end_col_offset = node.end_col_offset
-    except BłądAtrybutu:
-        return None
+    wyjąwszy BłądAtrybutu:
+        zwróć Nic
 
     lines = _splitlines_no_ff(source, maxlines=end_lineno+1)
-    if end_lineno == lineno:
-        return lines[lineno].encode()[col_offset:end_col_offset].decode()
+    jeśli end_lineno == lineno:
+        zwróć lines[lineno].encode()[col_offset:end_col_offset].decode()
 
-    if padded:
+    jeśli padded:
         padding = _pad_whitespace(lines[lineno].encode()[:col_offset].decode())
-    else:
+    inaczej:
         padding = ''
 
     first = padding + lines[lineno].encode()[col_offset:].decode()
@@ -416,29 +416,29 @@ def get_source_segment(source, node, *, padded=False):
 
     lines.insert(0, first)
     lines.append(last)
-    return ''.join(lines)
+    zwróć ''.join(lines)
 
 
-def walk(node):
+definiuj walk(node):
     """
     Recursively yield all descendant nodes in the tree starting at *node*
     (including *node* itself), in no specified order.  This is useful if you
     only want to modify nodes in place and don't care about the context.
     """
-    from collections import deque
+    od collections importuj deque
     todo = deque([node])
-    while todo:
+    dopóki todo:
         node = todo.popleft()
         todo.extend(iter_child_nodes(node))
-        yield node
+        wydaj node
 
 
-def compare(
+definiuj compare(
     a,
     b,
     /,
     *,
-    compare_attributes=False,
+    compare_attributes=Fałsz,
 ):
     """Recursively compares two ASTs.
 
@@ -451,71 +451,71 @@ def compare(
 
     sentinel = obiekt()  # handle the possibility of a missing attribute/field
 
-    def _compare(a, b):
+    definiuj _compare(a, b):
         # Compare two fields on an AST object, which may themselves be
         # AST objects, lists of AST objects, or primitive ASDL types
         # like identifiers and constants.
-        if jest_instancją(a, AST):
-            return compare(
+        jeśli jest_instancją(a, AST):
+            zwróć compare(
                 a,
                 b,
                 compare_attributes=compare_attributes,
             )
-        elif jest_instancją(a, lista):
+        albo_jeśli jest_instancją(a, lista):
             # If a field is repeated, then both objects will represent
             # the value as a list.
-            if długość(a) != długość(b):
-                return False
-            for a_item, b_item in spakuj(a, b):
-                if not _compare(a_item, b_item):
-                    return False
-            else:
-                return True
-        else:
-            return rodzaj(a) is rodzaj(b) and a == b
+            jeśli długość(a) != długość(b):
+                zwróć Fałsz
+            dla a_item, b_item wewnątrz spakuj(a, b):
+                jeśli nie _compare(a_item, b_item):
+                    zwróć Fałsz
+            inaczej:
+                zwróć Prawda
+        inaczej:
+            zwróć rodzaj(a) jest rodzaj(b) oraz a == b
 
-    def _compare_fields(a, b):
-        if a._fields != b._fields:
-            return False
-        for field in a._fields:
+    definiuj _compare_fields(a, b):
+        jeśli a._fields != b._fields:
+            zwróć Fałsz
+        dla field wewnątrz a._fields:
             a_field = pobierz_atrybut(a, field, sentinel)
             b_field = pobierz_atrybut(b, field, sentinel)
-            if a_field is sentinel and b_field is sentinel:
+            jeśli a_field jest sentinel oraz b_field jest sentinel:
                 # both nodes are missing a field at runtime
-                continue
-            if a_field is sentinel or b_field is sentinel:
+                kontynuuj
+            jeśli a_field jest sentinel albo b_field jest sentinel:
                 # one of the node is missing a field
-                return False
-            if not _compare(a_field, b_field):
-                return False
-        else:
-            return True
+                zwróć Fałsz
+            jeśli nie _compare(a_field, b_field):
+                zwróć Fałsz
+        inaczej:
+            zwróć Prawda
 
-    def _compare_attributes(a, b):
-        if a._attributes != b._attributes:
-            return False
+    definiuj _compare_attributes(a, b):
+        jeśli a._attributes != b._attributes:
+            zwróć Fałsz
         # Attributes are always ints.
-        for attr in a._attributes:
+        dla attr wewnątrz a._attributes:
             a_attr = pobierz_atrybut(a, attr, sentinel)
             b_attr = pobierz_atrybut(b, attr, sentinel)
-            if a_attr is sentinel and b_attr is sentinel:
+            jeśli a_attr jest sentinel oraz b_attr jest sentinel:
                 # both nodes are missing an attribute at runtime
-                continue
-            if a_attr != b_attr:
-                return False
-        else:
-            return True
+                kontynuuj
+            jeśli a_attr != b_attr:
+                zwróć Fałsz
+        inaczej:
+            zwróć Prawda
 
-    if rodzaj(a) is not rodzaj(b):
-        return False
-    if not _compare_fields(a, b):
-        return False
-    if compare_attributes and not _compare_attributes(a, b):
-        return False
-    return True
+    jeśli rodzaj(a) jest nie rodzaj(b):
+        zwróć Fałsz
+    jeśli nie _compare_fields(a, b):
+        zwróć Fałsz
+    jeśli compare_attributes oraz nie _compare_attributes(a, b):
+        zwróć Fałsz
+    zwróć Prawda
 
 
-class NodeVisitor(obiekt):
+klasa NodeVisitor(obiekt):
     """
     A node visitor base class that walks the abstract syntax tree and calls a
     visitor function for every node found.  This function may return a value
@@ -535,24 +535,24 @@ class NodeVisitor(obiekt):
     allows modifications.
     """
 
-    def visit(self, node):
+    definiuj visit(self, node):
         """Visit a node."""
         method = 'visit_' + node.__class__.__name__
         visitor = pobierz_atrybut(self, method, self.generic_visit)
-        return visitor(node)
+        zwróć visitor(node)
 
-    def generic_visit(self, node):
+    definiuj generic_visit(self, node):
         """Called if no explicit visitor function exists for a node."""
-        for field, value in iter_fields(node):
-            if jest_instancją(value, lista):
-                for item in value:
-                    if jest_instancją(item, AST):
+        dla field, value wewnątrz iter_fields(node):
+            jeśli jest_instancją(value, lista):
+                dla item wewnątrz value:
+                    jeśli jest_instancją(item, AST):
                         self.visit(item)
-            elif jest_instancją(value, AST):
+            albo_jeśli jest_instancją(value, AST):
                 self.visit(value)
 
 
-class NodeTransformer(NodeVisitor):
+klasa NodeTransformer(NodeVisitor):
     """
     A :class:`NodeVisitor` subclass that walks the abstract syntax tree and
     allows modification of nodes.
@@ -588,81 +588,81 @@ class NodeTransformer(NodeVisitor):
        node = YourTransformer().visit(node)
     """
 
-    def generic_visit(self, node):
-        for field, old_value in iter_fields(node):
-            if jest_instancją(old_value, lista):
+    definiuj generic_visit(self, node):
+        dla field, old_value wewnątrz iter_fields(node):
+            jeśli jest_instancją(old_value, lista):
                 new_values = []
-                for value in old_value:
-                    if jest_instancją(value, AST):
+                dla value wewnątrz old_value:
+                    jeśli jest_instancją(value, AST):
                         value = self.visit(value)
-                        if value is None:
-                            continue
-                        elif not jest_instancją(value, AST):
+                        jeśli value jest Nic:
+                            kontynuuj
+                        albo_jeśli nie jest_instancją(value, AST):
                             new_values.extend(value)
-                            continue
+                            kontynuuj
                     new_values.append(value)
                 old_value[:] = new_values
-            elif jest_instancją(old_value, AST):
+            albo_jeśli jest_instancją(old_value, AST):
                 new_node = self.visit(old_value)
-                if new_node is None:
+                jeśli new_node jest Nic:
                     usuń_atrybut(node, field)
-                else:
+                inaczej:
                     ustaw_atrybut(node, field, new_node)
-        return node
+        zwróć node
 
-class slice(AST):
+klasa slice(AST):
     """Deprecated AST node class."""
 
-class Index(slice):
+klasa Index(slice):
     """Deprecated AST node class. Use the index value directly instead."""
-    def __new__(cls, value, **kwargs):
-        return value
+    definiuj __new__(cls, value, **kwargs):
+        zwróć value
 
-class ExtSlice(slice):
+klasa ExtSlice(slice):
     """Deprecated AST node class. Use ast.Tuple instead."""
-    def __new__(cls, dims=(), **kwargs):
-        return Tuple(lista(dims), Load(), **kwargs)
+    definiuj __new__(cls, dims=(), **kwargs):
+        zwróć Tuple(lista(dims), Load(), **kwargs)
 
 # If the ast module is loaded more than once, only add deprecated methods once
-if not ma_atrybut(Tuple, 'dims'):
+jeśli nie ma_atrybut(Tuple, 'dims'):
     # The following code is for backward compatibility.
     # It will be removed in future.
 
-    def _dims_getter(self):
+    definiuj _dims_getter(self):
         """Deprecated. Use elts instead."""
-        return self.elts
+        zwróć self.elts
 
-    def _dims_setter(self, value):
+    definiuj _dims_setter(self, value):
         self.elts = value
 
     Tuple.dims = właściwość(_dims_getter, _dims_setter)
 
-class Suite(mod):
+klasa Suite(mod):
     """Deprecated AST node class.  Unused in Python 3."""
 
-class AugLoad(expr_context):
+klasa AugLoad(expr_context):
     """Deprecated AST node class.  Unused in Python 3."""
 
-class AugStore(expr_context):
+klasa AugStore(expr_context):
     """Deprecated AST node class.  Unused in Python 3."""
 
-class Param(expr_context):
+klasa Param(expr_context):
     """Deprecated AST node class.  Unused in Python 3."""
 
 
-def unparse(ast_obj):
-    global _Unparser
-    try:
+definiuj unparse(ast_obj):
+    globalnie _Unparser
+    spróbuj:
         unparser = _Unparser()
-    except BłądNazwy:
-        from _ast_unparse import Unparser as _Unparser
+    wyjąwszy BłądNazwy:
+        od _ast_unparse importuj Unparser jako _Unparser
         unparser = _Unparser()
-    return unparser.visit(ast_obj)
+    zwróć unparser.visit(ast_obj)
 
 
-def main(args=None):
-    import argparse
-    import sys
+definiuj main(args=Nic):
+    importuj argparse
+    importuj sys
 
     parser = argparse.ArgumentParser(formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     parser.add_argument('infile', nargs='?', default='-',
@@ -670,7 +670,7 @@ def main(args=None):
     parser.add_argument('-m', '--mode', default='exec',
                         choices=('exec', 'single', 'eval', 'func_type'),
                         help='specify what kind of code must be parsed')
-    parser.add_argument('--no-type-comments', default=True, action='store_false',
+    parser.add_argument('--no-type-comments', default=Prawda, action='store_false',
                         help="don't add information about type comments")
     parser.add_argument('-a', '--include-attributes', action='store_true',
                         help='include attributes such as line numbers and '
@@ -678,30 +678,30 @@ def main(args=None):
     parser.add_argument('-i', '--indent', type=liczba_całkowita, default=3,
                         help='indentation of nodes (number of spaces)')
     parser.add_argument('--feature-version',
-                        type=tekst, default=None, metavar='VERSION',
+                        type=tekst, default=Nic, metavar='VERSION',
                         help='Python version in the format `3.x` '
                              '(for example, `3.10`)')
     parser.add_argument('-O', '--optimize',
                         type=liczba_całkowita, default=-1, metavar='LEVEL',
                         help='optimization level for parser')
-    parser.add_argument('--show-empty', default=False, action='store_true',
+    parser.add_argument('--show-empty', default=Fałsz, action='store_true',
                         help='show empty lists and fields in dump output')
     args = parser.parse_args(args)
 
-    if args.infile == '-':
+    jeśli args.infile == '-':
         name = '<stdin>'
         source = sys.stdin.buffer.read()
-    else:
+    inaczej:
         name = args.infile
-        with otwórz(args.infile, 'rb') as infile:
+        przy otwórz(args.infile, 'rb') jako infile:
             source = infile.read()
 
     # Process feature_version
-    feature_version = None
-    if args.feature_version:
-        try:
+    feature_version = Nic
+    jeśli args.feature_version:
+        spróbuj:
             major, minor = przekształć(liczba_całkowita, args.feature_version.split('.', 1))
-        except BłądWartości:
+        wyjąwszy BłądWartości:
             parser.error('Invalid format for --feature-version; '
                          'expected format 3.x (for example, 3.10)')
 
@@ -709,10 +709,10 @@ def main(args=None):
 
     tree = parse(source, name, args.mode, type_comments=args.no_type_comments,
                  feature_version=feature_version, optimize=args.optimize)
-    from _colorize import can_colorize
+    od _colorize importuj can_colorize
     wyświetl(dump(tree, include_attributes=args.include_attributes,
                color=can_colorize(file=sys.stdout),
                indent=args.indent, show_empty=args.show_empty))
 
-if __name__ == '__main__':
+jeśli __name__ == '__main__':
     main()

@@ -45,55 +45,55 @@ controlnames = [
 "SP"
 ]
 
-def _ctoi(c):
-    if jest_instancją(c, tekst):
-        return kod_znaku(c)
-    else:
-        return c
+definiuj _ctoi(c):
+    jeśli jest_instancją(c, tekst):
+        zwróć kod_znaku(c)
+    inaczej:
+        zwróć c
 
-def isalnum(c): return isalpha(c) or isdigit(c)
-def isalpha(c): return isupper(c) or islower(c)
-def isascii(c): return 0 <= _ctoi(c) <= 127          # ?
-def isblank(c): return _ctoi(c) in (9, 32)
-def iscntrl(c): return 0 <= _ctoi(c) <= 31 or _ctoi(c) == 127
-def isdigit(c): return 48 <= _ctoi(c) <= 57
-def isgraph(c): return 33 <= _ctoi(c) <= 126
-def islower(c): return 97 <= _ctoi(c) <= 122
-def isprint(c): return 32 <= _ctoi(c) <= 126
-def ispunct(c): return isgraph(c) and not isalnum(c)
-def isspace(c): return _ctoi(c) in (9, 10, 11, 12, 13, 32)
-def isupper(c): return 65 <= _ctoi(c) <= 90
-def isxdigit(c): return isdigit(c) or \
-    (65 <= _ctoi(c) <= 70) or (97 <= _ctoi(c) <= 102)
-def isctrl(c): return 0 <= _ctoi(c) < 32
-def ismeta(c): return _ctoi(c) > 127
+definiuj isalnum(c): zwróć isalpha(c) albo isdigit(c)
+definiuj isalpha(c): zwróć isupper(c) albo islower(c)
+definiuj isascii(c): zwróć 0 <= _ctoi(c) <= 127          # ?
+definiuj isblank(c): zwróć _ctoi(c) wewnątrz (9, 32)
+definiuj iscntrl(c): zwróć 0 <= _ctoi(c) <= 31 albo _ctoi(c) == 127
+definiuj isdigit(c): zwróć 48 <= _ctoi(c) <= 57
+definiuj isgraph(c): zwróć 33 <= _ctoi(c) <= 126
+definiuj islower(c): zwróć 97 <= _ctoi(c) <= 122
+definiuj isprint(c): zwróć 32 <= _ctoi(c) <= 126
+definiuj ispunct(c): zwróć isgraph(c) oraz nie isalnum(c)
+definiuj isspace(c): zwróć _ctoi(c) wewnątrz (9, 10, 11, 12, 13, 32)
+definiuj isupper(c): zwróć 65 <= _ctoi(c) <= 90
+definiuj isxdigit(c): zwróć isdigit(c) albo \
+    (65 <= _ctoi(c) <= 70) albo (97 <= _ctoi(c) <= 102)
+definiuj isctrl(c): zwróć 0 <= _ctoi(c) < 32
+definiuj ismeta(c): zwróć _ctoi(c) > 127
 
-def ascii(c):
-    if jest_instancją(c, tekst):
-        return znak(_ctoi(c) & 0x7f)
-    else:
-        return _ctoi(c) & 0x7f
+definiuj ascii(c):
+    jeśli jest_instancją(c, tekst):
+        zwróć znak(_ctoi(c) & 0x7f)
+    inaczej:
+        zwróć _ctoi(c) & 0x7f
 
-def ctrl(c):
-    if jest_instancją(c, tekst):
-        return znak(_ctoi(c) & 0x1f)
-    else:
-        return _ctoi(c) & 0x1f
+definiuj ctrl(c):
+    jeśli jest_instancją(c, tekst):
+        zwróć znak(_ctoi(c) & 0x1f)
+    inaczej:
+        zwróć _ctoi(c) & 0x1f
 
-def alt(c):
-    if jest_instancją(c, tekst):
-        return znak(_ctoi(c) | 0x80)
-    else:
-        return _ctoi(c) | 0x80
+definiuj alt(c):
+    jeśli jest_instancją(c, tekst):
+        zwróć znak(_ctoi(c) | 0x80)
+    inaczej:
+        zwróć _ctoi(c) | 0x80
 
-def unctrl(c):
+definiuj unctrl(c):
     bits = _ctoi(c)
-    if bits == 0x7f:
+    jeśli bits == 0x7f:
         rep = "^?"
-    elif isprint(bits & 0x7f):
+    albo_jeśli isprint(bits & 0x7f):
         rep = znak(bits & 0x7f)
-    else:
+    inaczej:
         rep = "^" + znak(((bits & 0x7f) | 0x20) + 0x20)
-    if bits & 0x80:
-        return "!" + rep
-    return rep
+    jeśli bits & 0x80:
+        zwróć "!" + rep
+    zwróć rep

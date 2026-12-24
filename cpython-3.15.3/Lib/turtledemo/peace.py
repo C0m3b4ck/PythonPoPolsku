@@ -6,9 +6,9 @@ peacecolors assignment and the for loop,
 it only uses turtle commands.
 """
 
-from turtle import *
+od turtle importuj *
 
-def main():
+definiuj main():
     peacecolors = ("red3",  "orange", "yellow",
                    "seagreen4", "orchid4",
                    "royalblue1", "dodgerblue4")
@@ -19,7 +19,7 @@ def main():
     goto(-320,-195)
     width(70)
 
-    for pcolor in peacecolors:
+    dla pcolor wewnątrz peacecolors:
         color(pcolor)
         down()
         forward(640)
@@ -51,8 +51,8 @@ def main():
     up()
 
     goto(0,300) # vanish if hideturtle() is not available ;-)
-    return "Done!"
+    zwróć "Done!"
 
-if __name__ == "__main__":
+jeśli __name__ == "__main__":
     main()
     mainloop()

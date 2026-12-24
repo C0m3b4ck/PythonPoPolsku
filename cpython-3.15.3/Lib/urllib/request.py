@@ -81,37 +81,37 @@ f = urllib.request.urlopen('https://www.python.org/')
 # complex proxies  XXX not sure what exactly was meant by this
 # abstract factory for opener
 
-import base64
-import bisect
-import contextlib
-import email
-import hashlib
-import http.client
-import io
-import os
-import re
-import socket
-import string
-import sys
-import time
-import tempfile
+importuj base64
+importuj bisect
+importuj contextlib
+importuj email
+importuj hashlib
+importuj http.client
+importuj io
+importuj os
+importuj re
+importuj socket
+importuj string
+importuj sys
+importuj time
+importuj tempfile
 
 
-from urllib.error import URLError, HTTPError, ContentTooShortError
-from urllib.parse import (
+od urllib.error importuj URLError, HTTPError, ContentTooShortError
+od urllib.parse importuj (
     urlparse, urlsplit, urljoin, unwrap, quote, unquote,
     _splittype, _splithost, _splitport, _splituser, _splitpasswd,
     _splitattr, _splitvalue, _splittag,
     unquote_to_bytes, urlunparse)
-from urllib.response import addinfourl, addclosehook
+od urllib.response importuj addinfourl, addclosehook
 
 # check for SSL
-try:
-    import ssl  # noqa: F401
-except BłądImportu:
-    _have_ssl = False
-else:
-    _have_ssl = True
+spróbuj:
+    importuj ssl  # noqa: F401
+wyjąwszy BłądImportu:
+    _have_ssl = Fałsz
+inaczej:
+    _have_ssl = Prawda
 
 __all__ = [
     # Classes
@@ -133,9 +133,9 @@ __all__ = [
 # used in User-Agent header sent
 __version__ = '%d.%d' % sys.version_info[:2]
 
-_opener = None
-def urlopen(url, data=None, timeout=socket._GLOBAL_DEFAULT_TIMEOUT,
-            *, context=None):
+_opener = Nic
+definiuj urlopen(url, data=Nic, timeout=socket._GLOBAL_DEFAULT_TIMEOUT,
+            *, context=Nic):
     '''Open the URL url, which can be either a string or a Request object.
 
     *data* must be an object specifying additional data to be sent to
@@ -176,22 +176,22 @@ def urlopen(url, data=None, timeout=socket._GLOBAL_DEFAULT_TIMEOUT,
     installed and makes sure the requests are handled through the proxy.
 
     '''
-    global _opener
-    if context:
+    globalnie _opener
+    jeśli context:
         https_handler = HTTPSHandler(context=context)
         opener = build_opener(https_handler)
-    elif _opener is None:
+    albo_jeśli _opener jest Nic:
         _opener = opener = build_opener()
-    else:
+    inaczej:
         opener = _opener
-    return opener.open(url, data, timeout)
+    zwróć opener.open(url, data, timeout)
 
-def install_opener(opener):
-    global _opener
+definiuj install_opener(opener):
+    globalnie _opener
     _opener = opener
 
 _url_tempfiles = []
-def urlretrieve(url, filename=None, reporthook=None, data=None):
+definiuj urlretrieve(url, filename=Nic, reporthook=Nic, data=Nic):
     """
     Retrieve a URL into a temporary location on disk.
 
@@ -209,64 +209,64 @@ def urlretrieve(url, filename=None, reporthook=None, data=None):
     """
     url_type, path = _splittype(url)
 
-    with contextlib.closing(urlopen(url, data)) as fp:
+    przy contextlib.closing(urlopen(url, data)) jako fp:
         headers = fp.info()
 
         # Just return the local path and the "headers" for file://
         # URLs. No sense in performing a copy unless requested.
-        if url_type == "file" and not filename:
-            return os.path.normpath(path), headers
+        jeśli url_type == "file" oraz nie filename:
+            zwróć os.path.normpath(path), headers
 
         # Handle temporary file setup.
-        if filename:
+        jeśli filename:
             tfp = otwórz(filename, 'wb')
-        else:
-            tfp = tempfile.NamedTemporaryFile(delete=False)
+        inaczej:
+            tfp = tempfile.NamedTemporaryFile(delete=Fałsz)
             filename = tfp.name
             _url_tempfiles.append(filename)
 
-        with tfp:
+        przy tfp:
             result = filename, headers
             bs = 1024*8
             size = -1
             read = 0
             blocknum = 0
-            if "content-length" in headers:
+            jeśli "content-length" wewnątrz headers:
                 size = liczba_całkowita(headers["Content-Length"])
 
-            if reporthook:
+            jeśli reporthook:
                 reporthook(blocknum, bs, size)
 
-            while block := fp.read(bs):
+            dopóki block := fp.read(bs):
                 read += długość(block)
                 tfp.write(block)
                 blocknum += 1
-                if reporthook:
+                jeśli reporthook:
                     reporthook(blocknum, bs, size)
 
-    if size >= 0 and read < size:
-        raise ContentTooShortError(
+    jeśli size >= 0 oraz read < size:
+        podnieś ContentTooShortError(
             "pobieranie niekompletne: otrzymano tylko %i z %i bajtów"
             % (read, size), result)
 
-    return result
+    zwróć result
 
-def urlcleanup():
+definiuj urlcleanup():
     """Clean up temporary files from urlretrieve calls."""
-    for temp_file in _url_tempfiles:
-        try:
+    dla temp_file wewnątrz _url_tempfiles:
+        spróbuj:
             os.unlink(temp_file)
-        except BłądSystemuOperacyjnego:
-            pass
+        wyjąwszy BłądSystemuOperacyjnego:
+            pomiń
 
-    del _url_tempfiles[:]
-    global _opener
-    if _opener:
-        _opener = None
+    usuń _url_tempfiles[:]
+    globalnie _opener
+    jeśli _opener:
+        _opener = Nic
 
 # copied from cookielib.py
 _cut_port_re = re.compile(r":\d+$", re.ASCII)
-def request_host(request):
+definiuj request_host(request):
     """Return request-host, as defined by RFC 2965.
 
     Variation from RFC: returned value is lowercased, for convenient
@@ -275,124 +275,124 @@ def request_host(request):
     """
     url = request.full_url
     host = urlparse(url)[1]
-    if host == "":
+    jeśli host == "":
         host = request.get_header("Host", "")
 
     # remove port, if present
     host = _cut_port_re.sub("", host, 1)
-    return host.lower()
+    zwróć host.lower()
 
-class Request:
+klasa Request:
 
-    def __init__(self, url, data=None, headers={},
-                 origin_req_host=None, unverifiable=False,
-                 method=None):
+    definiuj __init__(self, url, data=Nic, headers={},
+                 origin_req_host=Nic, unverifiable=Fałsz,
+                 method=Nic):
         self.full_url = url
         self.headers = {}
         self.unredirected_hdrs = {}
-        self._data = None
+        self._data = Nic
         self.data = data
-        self._tunnel_host = None
-        for key, value in headers.items():
+        self._tunnel_host = Nic
+        dla key, value wewnątrz headers.items():
             self.add_header(key, value)
-        if origin_req_host is None:
+        jeśli origin_req_host jest Nic:
             origin_req_host = request_host(self)
         self.origin_req_host = origin_req_host
         self.unverifiable = unverifiable
-        if method:
+        jeśli method:
             self.method = method
 
     @właściwość
-    def full_url(self):
-        if self.fragment:
-            return '{}#{}'.format(self._full_url, self.fragment)
-        return self._full_url
+    definiuj full_url(self):
+        jeśli self.fragment:
+            zwróć '{}#{}'.format(self._full_url, self.fragment)
+        zwróć self._full_url
 
     @full_url.setter
-    def full_url(self, url):
+    definiuj full_url(self, url):
         # unwrap('<URL:type://host/path>') --> 'type://host/path'
         self._full_url = unwrap(url)
         self._full_url, self.fragment = _splittag(self._full_url)
         self._parse()
 
     @full_url.deleter
-    def full_url(self):
-        self._full_url = None
-        self.fragment = None
+    definiuj full_url(self):
+        self._full_url = Nic
+        self.fragment = Nic
         self.selector = ''
 
     @właściwość
-    def data(self):
-        return self._data
+    definiuj data(self):
+        zwróć self._data
 
     @data.setter
-    def data(self, data):
-        if data != self._data:
+    definiuj data(self, data):
+        jeśli data != self._data:
             self._data = data
             # issue 16464
             # if we change data we need to remove content-length header
             # (cause it's most probably calculated for previous value)
-            if self.has_header("Content-length"):
+            jeśli self.has_header("Content-length"):
                 self.remove_header("Content-length")
 
     @data.deleter
-    def data(self):
-        self.data = None
+    definiuj data(self):
+        self.data = Nic
 
-    def _parse(self):
+    definiuj _parse(self):
         self.type, rest = _splittype(self._full_url)
-        if self.type is None:
-            raise BłądWartości("nieznany typ url: %r" % self.full_url)
+        jeśli self.type jest Nic:
+            podnieś BłądWartości("nieznany typ url: %r" % self.full_url)
         self.host, self.selector = _splithost(rest)
-        if self.host:
+        jeśli self.host:
             self.host = unquote(self.host)
 
-    def get_method(self):
+    definiuj get_method(self):
         """Return a string indicating the HTTP request method."""
-        default_method = "POST" if self.data is not None else "GET"
-        return pobierz_atrybut(self, 'method', default_method)
+        default_method = "POST" jeśli self.data jest nie Nic inaczej "GET"
+        zwróć pobierz_atrybut(self, 'method', default_method)
 
-    def get_full_url(self):
-        return self.full_url
+    definiuj get_full_url(self):
+        zwróć self.full_url
 
-    def set_proxy(self, host, type):
-        if self.type == 'https' and not self._tunnel_host:
+    definiuj set_proxy(self, host, type):
+        jeśli self.type == 'https' oraz nie self._tunnel_host:
             self._tunnel_host = self.host
-        else:
+        inaczej:
             self.type= type
             self.selector = self.full_url
         self.host = host
 
-    def has_proxy(self):
-        return self.selector == self.full_url
+    definiuj has_proxy(self):
+        zwróć self.selector == self.full_url
 
-    def add_header(self, key, val):
+    definiuj add_header(self, key, val):
         # useful for something like authentication
         self.headers[key.capitalize()] = val
 
-    def add_unredirected_header(self, key, val):
+    definiuj add_unredirected_header(self, key, val):
         # will not be added to a redirected request
         self.unredirected_hdrs[key.capitalize()] = val
 
-    def has_header(self, header_name):
-        return (header_name in self.headers or
-                header_name in self.unredirected_hdrs)
+    definiuj has_header(self, header_name):
+        zwróć (header_name wewnątrz self.headers albo
+                header_name wewnątrz self.unredirected_hdrs)
 
-    def get_header(self, header_name, default=None):
-        return self.headers.get(
+    definiuj get_header(self, header_name, default=Nic):
+        zwróć self.headers.get(
             header_name,
             self.unredirected_hdrs.get(header_name, default))
 
-    def remove_header(self, header_name):
-        self.headers.pop(header_name, None)
-        self.unredirected_hdrs.pop(header_name, None)
+    definiuj remove_header(self, header_name):
+        self.headers.pop(header_name, Nic)
+        self.unredirected_hdrs.pop(header_name, Nic)
 
-    def header_items(self):
+    definiuj header_items(self):
         hdrs = {**self.unredirected_hdrs, **self.headers}
-        return lista(hdrs.items())
+        zwróć lista(hdrs.items())
 
-class OpenerDirector:
-    def __init__(self):
+klasa OpenerDirector:
+    definiuj __init__(self):
         client_version = "Python-urllib/%s" % __version__
         self.addheaders = [('User-agent', client_version)]
         # self.handlers is retained only for backward compatibility
@@ -403,77 +403,77 @@ class OpenerDirector:
         self.process_response = {}
         self.process_request = {}
 
-    def add_handler(self, handler):
-        if not ma_atrybut(handler, "add_parent"):
-            raise BłądTypu("oczekiwano instancji BaseHandler, otrzymano %r" %
+    definiuj add_handler(self, handler):
+        jeśli nie ma_atrybut(handler, "add_parent"):
+            podnieś BłądTypu("oczekiwano instancji BaseHandler, otrzymano %r" %
                             rodzaj(handler))
 
-        added = False
-        for meth in spis_atrybutów(handler):
-            if meth in ["redirect_request", "do_open", "proxy_open"]:
+        added = Fałsz
+        dla meth wewnątrz spis_atrybutów(handler):
+            jeśli meth wewnątrz ["redirect_request", "do_open", "proxy_open"]:
                 # oops, coincidental match
-                continue
+                kontynuuj
 
             i = meth.find("_")
-            if i < 1:
-                continue
+            jeśli i < 1:
+                kontynuuj
             protocol = meth[:i]
             condition = meth[i+1:]
 
-            if condition.startswith("error"):
+            jeśli condition.startswith("error"):
                 j = condition.find("_") + i + 1
                 kind = meth[j+1:]
-                try:
+                spróbuj:
                     kind = liczba_całkowita(kind)
-                except BłądWartości:
-                    pass
+                wyjąwszy BłądWartości:
+                    pomiń
                 lookup = self.handle_error.get(protocol, {})
                 self.handle_error[protocol] = lookup
-            elif condition == "open":
+            albo_jeśli condition == "open":
                 kind = protocol
                 lookup = self.handle_open
-            elif condition == "response":
+            albo_jeśli condition == "response":
                 kind = protocol
                 lookup = self.process_response
-            elif condition == "request":
+            albo_jeśli condition == "request":
                 kind = protocol
                 lookup = self.process_request
-            else:
-                continue
+            inaczej:
+                kontynuuj
 
             handlers = lookup.setdefault(kind, [])
-            if handlers:
+            jeśli handlers:
                 bisect.insort(handlers, handler)
-            else:
+            inaczej:
                 handlers.append(handler)
-            added = True
+            added = Prawda
 
-        if added:
+        jeśli added:
             bisect.insort(self.handlers, handler)
             handler.add_parent(self)
 
-    def close(self):
+    definiuj close(self):
         # Only exists for backwards compatibility.
-        pass
+        pomiń
 
-    def _call_chain(self, chain, kind, meth_name, *args):
+    definiuj _call_chain(self, chain, kind, meth_name, *args):
         # Handlers raise an exception if no one else should try to handle
         # the request, or return None if they can't but another handler
         # could.  Otherwise, they return the response.
         handlers = chain.get(kind, ())
-        for handler in handlers:
+        dla handler wewnątrz handlers:
             func = pobierz_atrybut(handler, meth_name)
             result = func(*args)
-            if result is not None:
-                return result
+            jeśli result jest nie Nic:
+                zwróć result
 
-    def open(self, fullurl, data=None, timeout=socket._GLOBAL_DEFAULT_TIMEOUT):
+    definiuj open(self, fullurl, data=Nic, timeout=socket._GLOBAL_DEFAULT_TIMEOUT):
         # accept a URL or a Request object
-        if jest_instancją(fullurl, tekst):
+        jeśli jest_instancją(fullurl, tekst):
             req = Request(fullurl, data)
-        else:
+        inaczej:
             req = fullurl
-            if data is not None:
+            jeśli data jest nie Nic:
                 req.data = data
 
         req.timeout = timeout
@@ -481,7 +481,7 @@ class OpenerDirector:
 
         # pre-process request
         meth_name = protocol+"_request"
-        for processor in self.process_request.get(protocol, []):
+        dla processor wewnątrz self.process_request.get(protocol, []):
             meth = pobierz_atrybut(processor, meth_name)
             req = meth(req)
 
@@ -490,53 +490,53 @@ class OpenerDirector:
 
         # post-process response
         meth_name = protocol+"_response"
-        for processor in self.process_response.get(protocol, []):
+        dla processor wewnątrz self.process_response.get(protocol, []):
             meth = pobierz_atrybut(processor, meth_name)
             response = meth(req, response)
 
-        return response
+        zwróć response
 
-    def _open(self, req, data=None):
+    definiuj _open(self, req, data=Nic):
         result = self._call_chain(self.handle_open, 'default',
                                   'default_open', req)
-        if result:
-            return result
+        jeśli result:
+            zwróć result
 
         protocol = req.type
         result = self._call_chain(self.handle_open, protocol, protocol +
                                   '_open', req)
-        if result:
-            return result
+        jeśli result:
+            zwróć result
 
-        return self._call_chain(self.handle_open, 'unknown',
+        zwróć self._call_chain(self.handle_open, 'unknown',
                                 'unknown_open', req)
 
-    def error(self, proto, *args):
-        if proto in ('http', 'https'):
+    definiuj error(self, proto, *args):
+        jeśli proto wewnątrz ('http', 'https'):
             # XXX http[s] protocols are special-cased
             dict = self.handle_error['http'] # https is not different than http
             proto = args[2]  # YUCK!
             meth_name = 'http_error_%s' % proto
             http_err = 1
             orig_args = args
-        else:
+        inaczej:
             dict = self.handle_error
             meth_name = proto + '_error'
             http_err = 0
         args = (dict, proto, meth_name) + args
         result = self._call_chain(*args)
-        if result:
-            return result
+        jeśli result:
+            zwróć result
 
-        if http_err:
+        jeśli http_err:
             args = (dict, 'default', 'http_error_default') + orig_args
-            return self._call_chain(*args)
+            zwróć self._call_chain(*args)
 
 # XXX probably also want an abstract factory that knows when it makes
 # sense to skip a superclass in favor of a subclass and when it might
 # make sense to include both
 
-def build_opener(*handlers):
+definiuj build_opener(*handlers):
     """Create an opener object from a list of handlers.
 
     The opener will use several default handlers, including support
@@ -550,69 +550,69 @@ def build_opener(*handlers):
                        HTTPDefaultErrorHandler, HTTPRedirectHandler,
                        FTPHandler, FileHandler, HTTPErrorProcessor,
                        DataHandler]
-    if ma_atrybut(http.client, "HTTPSConnection"):
+    jeśli ma_atrybut(http.client, "HTTPSConnection"):
         default_classes.append(HTTPSHandler)
     skip = zbiór()
-    for klass in default_classes:
-        for check in handlers:
-            if jest_instancją(check, rodzaj):
-                if jest_podklasą(check, klass):
+    dla klass wewnątrz default_classes:
+        dla check wewnątrz handlers:
+            jeśli jest_instancją(check, rodzaj):
+                jeśli jest_podklasą(check, klass):
                     skip.add(klass)
-            elif jest_instancją(check, klass):
+            albo_jeśli jest_instancją(check, klass):
                 skip.add(klass)
-    for klass in skip:
+    dla klass wewnątrz skip:
         default_classes.remove(klass)
 
-    for klass in default_classes:
+    dla klass wewnątrz default_classes:
         opener.add_handler(klass())
 
-    for h in handlers:
-        if jest_instancją(h, rodzaj):
+    dla h wewnątrz handlers:
+        jeśli jest_instancją(h, rodzaj):
             h = h()
         opener.add_handler(h)
-    return opener
+    zwróć opener
 
-class BaseHandler:
+klasa BaseHandler:
     handler_order = 500
 
-    def add_parent(self, parent):
+    definiuj add_parent(self, parent):
         self.parent = parent
 
-    def close(self):
+    definiuj close(self):
         # Only exists for backwards compatibility
-        pass
+        pomiń
 
-    def __lt__(self, other):
-        if not ma_atrybut(other, "handler_order"):
+    definiuj __lt__(self, other):
+        jeśli nie ma_atrybut(other, "handler_order"):
             # Try to preserve the old behavior of having custom classes
             # inserted after default ones (works only for custom user
             # classes which are not aware of handler_order).
-            return True
-        return self.handler_order < other.handler_order
+            zwróć Prawda
+        zwróć self.handler_order < other.handler_order
 
 
-class HTTPErrorProcessor(BaseHandler):
+klasa HTTPErrorProcessor(BaseHandler):
     """Process HTTP error responses."""
     handler_order = 1000  # after all other processing
 
-    def http_response(self, request, response):
+    definiuj http_response(self, request, response):
         code, msg, hdrs = response.code, response.msg, response.info()
 
         # According to RFC 2616, "2xx" code indicates that the client's
         # request was successfully received, understood, and accepted.
-        if not (200 <= code < 300):
+        jeśli nie (200 <= code < 300):
             response = self.parent.error(
                 'http', request, response, code, msg, hdrs)
 
-        return response
+        zwróć response
 
     https_response = http_response
 
-class HTTPDefaultErrorHandler(BaseHandler):
-    def http_error_default(self, req, fp, code, msg, hdrs):
-        raise HTTPError(req.full_url, code, msg, hdrs, fp)
+klasa HTTPDefaultErrorHandler(BaseHandler):
+    definiuj http_error_default(self, req, fp, code, msg, hdrs):
+        podnieś HTTPError(req.full_url, code, msg, hdrs, fp)
 
-class HTTPRedirectHandler(BaseHandler):
+klasa HTTPRedirectHandler(BaseHandler):
     # maximum number of redirections to any single URL
     # this is needed because of the state that cookies introduce
     max_repeats = 4
@@ -620,7 +620,7 @@ class HTTPRedirectHandler(BaseHandler):
     # assuming we're in a loop
     max_redirections = 10
 
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
+    definiuj redirect_request(self, req, fp, code, msg, headers, newurl):
         """Return a Request or None in response to a redirect.
 
         This is called by the http_error_30x methods when a
@@ -631,9 +631,9 @@ class HTTPRedirectHandler(BaseHandler):
         but another Handler might.
         """
         m = req.get_method()
-        if (not (code in (301, 302, 303, 307, 308) and m in ("GET", "HEAD")
-            or code in (301, 302, 303) and m == "POST")):
-            raise HTTPError(req.full_url, code, msg, headers, fp)
+        jeśli (nie (code wewnątrz (301, 302, 303, 307, 308) oraz m wewnątrz ("GET", "HEAD")
+            albo code wewnątrz (301, 302, 303) oraz m == "POST")):
+            podnieś HTTPError(req.full_url, code, msg, headers, fp)
 
         # Strictly (according to RFC 2616), 301 or 302 in response to
         # a POST MUST NOT cause a redirection without confirmation
@@ -647,27 +647,27 @@ class HTTPRedirectHandler(BaseHandler):
         newurl = newurl.replace(' ', '%20')
 
         CONTENT_HEADERS = ("content-length", "content-type")
-        newheaders = {k: v for k, v in req.headers.items()
-                      if k.lower() not in CONTENT_HEADERS}
-        return Request(newurl,
-                       method="HEAD" if m == "HEAD" else "GET",
+        newheaders = {k: v dla k, v wewnątrz req.headers.items()
+                      jeśli k.lower() nie wewnątrz CONTENT_HEADERS}
+        zwróć Request(newurl,
+                       method="HEAD" jeśli m == "HEAD" inaczej "GET",
                        headers=newheaders,
                        origin_req_host=req.origin_req_host,
-                       unverifiable=True)
+                       unverifiable=Prawda)
 
     # Implementation note: To avoid the server sending us into an
     # infinite loop, the request object needs to track what URLs we
     # have already seen.  Do this by adding a handler-specific
     # attribute to the Request object.
-    def http_error_302(self, req, fp, code, msg, headers):
+    definiuj http_error_302(self, req, fp, code, msg, headers):
         # Some servers (incorrectly) return multiple Location headers
         # (so probably same goes for URI).  Use first header.
-        if "location" in headers:
+        jeśli "location" wewnątrz headers:
             newurl = headers["location"]
-        elif "uri" in headers:
+        albo_jeśli "uri" wewnątrz headers:
             newurl = headers["uri"]
-        else:
-            return
+        inaczej:
+            zwróć
 
         # fix a possible malformed URL
         urlparts = urlparse(newurl)
@@ -675,13 +675,13 @@ class HTTPRedirectHandler(BaseHandler):
         # For security reasons we don't allow redirection to anything other
         # than http, https or ftp.
 
-        if urlparts.scheme not in ('http', 'https', 'ftp', ''):
-            raise HTTPError(
+        jeśli urlparts.scheme nie wewnątrz ('http', 'https', 'ftp', ''):
+            podnieś HTTPError(
                 newurl, code,
                 "%s - Przekierowanie do url '%s' nie jest dozwolone" % (msg, newurl),
                 headers, fp)
 
-        if not urlparts.path and urlparts.netloc:
+        jeśli nie urlparts.path oraz urlparts.netloc:
             urlparts = lista(urlparts)
             urlparts[2] = "/"
         newurl = urlunparse(urlparts)
@@ -697,18 +697,18 @@ class HTTPRedirectHandler(BaseHandler):
         # request, although that might interact poorly with other
         # handlers that also use handler-specific request attributes
         new = self.redirect_request(req, fp, code, msg, headers, newurl)
-        if new is None:
-            return
+        jeśli new jest Nic:
+            zwróć
 
         # loop detection
         # .redirect_dict has a key url if url was previously visited.
-        if ma_atrybut(req, 'redirect_dict'):
+        jeśli ma_atrybut(req, 'redirect_dict'):
             visited = new.redirect_dict = req.redirect_dict
-            if (visited.get(newurl, 0) >= self.max_repeats or
+            jeśli (visited.get(newurl, 0) >= self.max_repeats albo
                 długość(visited) >= self.max_redirections):
-                raise HTTPError(req.full_url, code,
+                podnieś HTTPError(req.full_url, code,
                                 self.inf_msg + msg, headers, fp)
-        else:
+        inaczej:
             visited = new.redirect_dict = req.redirect_dict = {}
         visited[newurl] = visited.get(newurl, 0) + 1
 
@@ -717,7 +717,7 @@ class HTTPRedirectHandler(BaseHandler):
         fp.read()
         fp.close()
 
-        return self.parent.open(new, timeout=req.timeout)
+        zwróć self.parent.open(new, timeout=req.timeout)
 
     http_error_301 = http_error_303 = http_error_307 = http_error_308 = http_error_302
 
@@ -726,7 +726,7 @@ class HTTPRedirectHandler(BaseHandler):
               "The last 30x error message was:\n"
 
 
-def _parse_proxy(proxy):
+definiuj _parse_proxy(proxy):
     """Return (scheme, user, password, host/port) given a URL or an authority.
 
     If a URL is supplied, it must have an authority (host:port) component.
@@ -734,193 +734,193 @@ def _parse_proxy(proxy):
     have two slashes after the scheme.
     """
     scheme, r_scheme = _splittype(proxy)
-    if not r_scheme.startswith("/"):
+    jeśli nie r_scheme.startswith("/"):
         # authority
-        scheme = None
+        scheme = Nic
         authority = proxy
-    else:
+    inaczej:
         # URL
-        if not r_scheme.startswith("//"):
-            raise BłądWartości("URL proxy bez autorytetu: %r" % proxy)
+        jeśli nie r_scheme.startswith("//"):
+            podnieś BłądWartości("URL proxy bez autorytetu: %r" % proxy)
         # We have an authority, so for RFC 3986-compliant URLs (by ss 3.
         # and 3.3.), path is empty or starts with '/'
-        if '@' in r_scheme:
+        jeśli '@' wewnątrz r_scheme:
             host_separator = r_scheme.find('@')
             end = r_scheme.find("/", host_separator)
-        else:
+        inaczej:
             end = r_scheme.find("/", 2)
-        if end == -1:
-            end = None
+        jeśli end == -1:
+            end = Nic
         authority = r_scheme[2:end]
     userinfo, hostport = _splituser(authority)
-    if userinfo is not None:
+    jeśli userinfo jest nie Nic:
         user, password = _splitpasswd(userinfo)
-    else:
-        user = password = None
-    return scheme, user, password, hostport
+    inaczej:
+        user = password = Nic
+    zwróć scheme, user, password, hostport
 
-class ProxyHandler(BaseHandler):
+klasa ProxyHandler(BaseHandler):
     # Proxies must be in front
     handler_order = 100
 
-    def __init__(self, proxies=None):
-        if proxies is None:
+    definiuj __init__(self, proxies=Nic):
+        jeśli proxies jest Nic:
             proxies = getproxies()
-        assert ma_atrybut(proxies, 'keys'), "proxies must be a mapping"
+        zapewnij ma_atrybut(proxies, 'keys'), "proxies must be a mapping"
         self.proxies = proxies
-        for type, url in proxies.items():
+        dla type, url wewnątrz proxies.items():
             type = type.lower()
             ustaw_atrybut(self, '%s_open' % type,
                     lambda r, proxy=url, type=type, meth=self.proxy_open:
                         meth(r, proxy, type))
 
-    def proxy_open(self, req, proxy, type):
+    definiuj proxy_open(self, req, proxy, type):
         orig_type = req.type
         proxy_type, user, password, hostport = _parse_proxy(proxy)
-        if proxy_type is None:
+        jeśli proxy_type jest Nic:
             proxy_type = orig_type
 
-        if req.host and proxy_bypass(req.host):
-            return None
+        jeśli req.host oraz proxy_bypass(req.host):
+            zwróć Nic
 
-        if user and password:
+        jeśli user oraz password:
             user_pass = '%s:%s' % (unquote(user),
                                    unquote(password))
             creds = base64.b64encode(user_pass.encode()).decode("ascii")
             req.add_header('Proxy-authorization', 'Basic ' + creds)
         hostport = unquote(hostport)
         req.set_proxy(hostport, proxy_type)
-        if orig_type == proxy_type or orig_type == 'https':
+        jeśli orig_type == proxy_type albo orig_type == 'https':
             # let other handlers take care of it
-            return None
-        else:
+            zwróć Nic
+        inaczej:
             # need to start over, because the other handlers don't
             # grok the proxy's URL type
             # e.g. if we have a constructor arg proxies like so:
             # {'http': 'ftp://proxy.example.com'}, we may end up turning
             # a request for http://acme.example.com/a into one for
             # ftp://proxy.example.com/a
-            return self.parent.open(req, timeout=req.timeout)
+            zwróć self.parent.open(req, timeout=req.timeout)
 
-class HTTPPasswordMgr:
+klasa HTTPPasswordMgr:
 
-    def __init__(self):
+    definiuj __init__(self):
         self.passwd = {}
 
-    def add_password(self, realm, uri, user, passwd):
+    definiuj add_password(self, realm, uri, user, passwd):
         # uri could be a single URI or a sequence
-        if jest_instancją(uri, tekst):
+        jeśli jest_instancją(uri, tekst):
             uri = [uri]
-        if realm not in self.passwd:
+        jeśli realm nie wewnątrz self.passwd:
             self.passwd[realm] = {}
-        for default_port in True, False:
+        dla default_port wewnątrz Prawda, Fałsz:
             reduced_uri = krotka(
-                self._reduce_uri_with_scheme(u, default_port) for u in uri)
+                self._reduce_uri_with_scheme(u, default_port) dla u wewnątrz uri)
             self.passwd[realm][reduced_uri] = (user, passwd)
 
-    def find_user_password(self, realm, authuri):
+    definiuj find_user_password(self, realm, authuri):
         domains = self.passwd.get(realm, {})
-        for default_port in True, False:
+        dla default_port wewnątrz Prawda, Fałsz:
             reduced_authuri = self._reduce_uri_with_scheme(
                 authuri, default_port)
-            for uris, authinfo in domains.items():
-                for uri in uris:
-                    if self._is_suburi_with_scheme(uri, reduced_authuri):
-                        return authinfo
-        return None, None
+            dla uris, authinfo wewnątrz domains.items():
+                dla uri wewnątrz uris:
+                    jeśli self._is_suburi_with_scheme(uri, reduced_authuri):
+                        zwróć authinfo
+        zwróć Nic, Nic
 
-    def reduce_uri(self, uri, default_port=True):
+    definiuj reduce_uri(self, uri, default_port=Prawda):
         """Accept authority or URI and extract only the authority and path."""
         # note HTTP URLs do not have a userinfo component
         parts = urlsplit(uri)
-        if parts[1]:
+        jeśli parts[1]:
             # URI
             scheme = parts[0]
             authority = parts[1]
-            path = parts[2] or '/'
-        else:
+            path = parts[2] albo '/'
+        inaczej:
             # host or host:port
-            scheme = None
+            scheme = Nic
             authority = uri
             path = '/'
         host, port = _splitport(authority)
-        if default_port and port is None and scheme is not None:
+        jeśli default_port oraz port jest Nic oraz scheme jest nie Nic:
             dport = {"http": 80,
                      "https": 443,
                      }.get(scheme)
-            if dport is not None:
+            jeśli dport jest nie Nic:
                 authority = "%s:%d" % (host, dport)
-        return authority, path
+        zwróć authority, path
 
-    def _reduce_uri_with_scheme(self, uri, default_port=True):
+    definiuj _reduce_uri_with_scheme(self, uri, default_port=Prawda):
         parts = urlsplit(uri)
-        scheme = parts[0] if parts[1] else None
-        return (scheme or None, *self.reduce_uri(uri, default_port))
+        scheme = parts[0] jeśli parts[1] inaczej Nic
+        zwróć (scheme albo Nic, *self.reduce_uri(uri, default_port))
 
-    def _is_suburi_with_scheme(self, base, test):
-        if (base[0] is not None and test[0] is not None and
+    definiuj _is_suburi_with_scheme(self, base, test):
+        jeśli (base[0] jest nie Nic oraz test[0] jest nie Nic oraz
                 base[0] != test[0]):
-            return False
-        return self.is_suburi(base[1:], test[1:])
+            zwróć Fałsz
+        zwróć self.is_suburi(base[1:], test[1:])
 
-    def is_suburi(self, base, test):
+    definiuj is_suburi(self, base, test):
         """Check if test is below base in a URI tree
 
         Both args must be URIs in reduced form.
         """
-        if base == test:
-            return True
-        if base[0] != test[0]:
-            return False
+        jeśli base == test:
+            zwróć Prawda
+        jeśli base[0] != test[0]:
+            zwróć Fałsz
         prefix = base[1]
-        if prefix[-1:] != '/':
+        jeśli prefix[-1:] != '/':
             prefix += '/'
-        return test[1].startswith(prefix)
+        zwróć test[1].startswith(prefix)
 
 
-class HTTPPasswordMgrWithDefaultRealm(HTTPPasswordMgr):
+klasa HTTPPasswordMgrWithDefaultRealm(HTTPPasswordMgr):
 
-    def find_user_password(self, realm, authuri):
+    definiuj find_user_password(self, realm, authuri):
         user, password = HTTPPasswordMgr.find_user_password(self, realm,
                                                             authuri)
-        if user is not None:
-            return user, password
-        return HTTPPasswordMgr.find_user_password(self, None, authuri)
+        jeśli user jest nie Nic:
+            zwróć user, password
+        zwróć HTTPPasswordMgr.find_user_password(self, Nic, authuri)
 
 
-class HTTPPasswordMgrWithPriorAuth(HTTPPasswordMgrWithDefaultRealm):
+klasa HTTPPasswordMgrWithPriorAuth(HTTPPasswordMgrWithDefaultRealm):
 
-    def __init__(self):
+    definiuj __init__(self):
         self.authenticated = {}
         nadklasa().__init__()
 
-    def add_password(self, realm, uri, user, passwd, is_authenticated=False):
+    definiuj add_password(self, realm, uri, user, passwd, is_authenticated=Fałsz):
         self.update_authenticated(uri, is_authenticated)
         # Add a default for prior auth requests
-        if realm is not None:
-            nadklasa().add_password(None, uri, user, passwd)
+        jeśli realm jest nie Nic:
+            nadklasa().add_password(Nic, uri, user, passwd)
         nadklasa().add_password(realm, uri, user, passwd)
 
-    def update_authenticated(self, uri, is_authenticated=False):
+    definiuj update_authenticated(self, uri, is_authenticated=Fałsz):
         # uri could be a single URI or a sequence
-        if jest_instancją(uri, tekst):
+        jeśli jest_instancją(uri, tekst):
             uri = [uri]
 
-        for default_port in True, False:
-            for u in uri:
+        dla default_port wewnątrz Prawda, Fałsz:
+            dla u wewnątrz uri:
                 reduced_uri = self._reduce_uri_with_scheme(u, default_port)
                 self.authenticated[reduced_uri] = is_authenticated
 
-    def is_authenticated(self, authuri):
-        for default_port in True, False:
+    definiuj is_authenticated(self, authuri):
+        dla default_port wewnątrz Prawda, Fałsz:
             reduced_authuri = self._reduce_uri_with_scheme(
                 authuri, default_port)
-            for uri in self.authenticated:
-                if self._is_suburi_with_scheme(uri, reduced_authuri):
-                    return self.authenticated[uri]
+            dla uri wewnątrz self.authenticated:
+                jeśli self._is_suburi_with_scheme(uri, reduced_authuri):
+                    zwróć self.authenticated[uri]
 
 
-class AbstractBasicAuthHandler:
+klasa AbstractBasicAuthHandler:
 
     # XXX this allows for multiple auth-schemes, but will stupidly pick
     # the last one with a realm specified.
@@ -941,115 +941,115 @@ class AbstractBasicAuthHandler:
     # end of section 2, and section 1.2 immediately after "credentials"
     # production).
 
-    def __init__(self, password_mgr=None):
-        if password_mgr is None:
+    definiuj __init__(self, password_mgr=Nic):
+        jeśli password_mgr jest Nic:
             password_mgr = HTTPPasswordMgr()
         self.passwd = password_mgr
         self.add_password = self.passwd.add_password
 
-    def _parse_realm(self, header):
+    definiuj _parse_realm(self, header):
         # parse WWW-Authenticate header: accept multiple challenges per header
-        found_challenge = False
-        for mo in AbstractBasicAuthHandler.rx.finditer(header):
+        found_challenge = Fałsz
+        dla mo wewnątrz AbstractBasicAuthHandler.rx.finditer(header):
             scheme, quote, realm = mo.groups()
-            if quote not in ['"', "'"]:
-                import warnings
+            jeśli quote nie wewnątrz ['"', "'"]:
+                importuj warnings
                 warnings.warn("Basic Auth Realm was unquoted",
                               OstrzeżenieUżytkownika, 3)
 
-            yield (scheme, realm)
+            wydaj (scheme, realm)
 
-            found_challenge = True
+            found_challenge = Prawda
 
-        if not found_challenge:
-            if header:
+        jeśli nie found_challenge:
+            jeśli header:
                 scheme = header.split()[0]
-            else:
+            inaczej:
                 scheme = ''
-            yield (scheme, None)
+            wydaj (scheme, Nic)
 
-    def http_error_auth_reqed(self, authreq, host, req, headers):
+    definiuj http_error_auth_reqed(self, authreq, host, req, headers):
         # host may be an authority (without userinfo) or a URL with an
         # authority
         headers = headers.get_all(authreq)
-        if not headers:
+        jeśli nie headers:
             # no header found
-            return
+            zwróć
 
-        unsupported = None
-        for header in headers:
-            for scheme, realm in self._parse_realm(header):
-                if scheme.lower() != 'basic':
+        unsupported = Nic
+        dla header wewnątrz headers:
+            dla scheme, realm wewnątrz self._parse_realm(header):
+                jeśli scheme.lower() != 'basic':
                     unsupported = scheme
-                    continue
+                    kontynuuj
 
-                if realm is not None:
+                jeśli realm jest nie Nic:
                     # Use the first matching Basic challenge.
                     # Ignore following challenges even if they use the Basic
                     # scheme.
-                    return self.retry_http_basic_auth(host, req, realm)
+                    zwróć self.retry_http_basic_auth(host, req, realm)
 
-        if unsupported is not None:
-            raise BłądWartości("AbstractBasicAuthHandler nie obsługuje następującego schematu: %r"
+        jeśli unsupported jest nie Nic:
+            podnieś BłądWartości("AbstractBasicAuthHandler nie obsługuje następującego schematu: %r"
                              % (scheme,))
 
-    def retry_http_basic_auth(self, host, req, realm):
+    definiuj retry_http_basic_auth(self, host, req, realm):
         user, pw = self.passwd.find_user_password(realm, host)
-        if pw is not None:
+        jeśli pw jest nie Nic:
             raw = "%s:%s" % (user, pw)
             auth = "Basic " + base64.b64encode(raw.encode()).decode("ascii")
-            if req.get_header(self.auth_header, None) == auth:
-                return None
+            jeśli req.get_header(self.auth_header, Nic) == auth:
+                zwróć Nic
             req.add_unredirected_header(self.auth_header, auth)
-            return self.parent.open(req, timeout=req.timeout)
-        else:
-            return None
+            zwróć self.parent.open(req, timeout=req.timeout)
+        inaczej:
+            zwróć Nic
 
-    def http_request(self, req):
-        if (not ma_atrybut(self.passwd, 'is_authenticated') or
-           not self.passwd.is_authenticated(req.full_url)):
-            return req
+    definiuj http_request(self, req):
+        jeśli (nie ma_atrybut(self.passwd, 'is_authenticated') albo
+           nie self.passwd.is_authenticated(req.full_url)):
+            zwróć req
 
-        if not req.has_header('Authorization'):
-            user, passwd = self.passwd.find_user_password(None, req.full_url)
+        jeśli nie req.has_header('Authorization'):
+            user, passwd = self.passwd.find_user_password(Nic, req.full_url)
             credentials = '{0}:{1}'.format(user, passwd).encode()
             auth_str = base64.standard_b64encode(credentials).decode()
             req.add_unredirected_header('Authorization',
                                         'Basic {}'.format(auth_str.strip()))
-        return req
+        zwróć req
 
-    def http_response(self, req, response):
-        if ma_atrybut(self.passwd, 'is_authenticated'):
-            if 200 <= response.code < 300:
-                self.passwd.update_authenticated(req.full_url, True)
-            else:
-                self.passwd.update_authenticated(req.full_url, False)
-        return response
+    definiuj http_response(self, req, response):
+        jeśli ma_atrybut(self.passwd, 'is_authenticated'):
+            jeśli 200 <= response.code < 300:
+                self.passwd.update_authenticated(req.full_url, Prawda)
+            inaczej:
+                self.passwd.update_authenticated(req.full_url, Fałsz)
+        zwróć response
 
     https_request = http_request
     https_response = http_response
 
 
 
-class HTTPBasicAuthHandler(AbstractBasicAuthHandler, BaseHandler):
+klasa HTTPBasicAuthHandler(AbstractBasicAuthHandler, BaseHandler):
 
     auth_header = 'Authorization'
 
-    def http_error_401(self, req, fp, code, msg, headers):
+    definiuj http_error_401(self, req, fp, code, msg, headers):
         url = req.full_url
         response = self.http_error_auth_reqed('www-authenticate',
                                           url, req, headers)
-        return response
+        zwróć response
 
 
-class ProxyBasicAuthHandler(AbstractBasicAuthHandler, BaseHandler):
+klasa ProxyBasicAuthHandler(AbstractBasicAuthHandler, BaseHandler):
 
     auth_header = 'Proxy-authorization'
 
-    def http_error_407(self, req, fp, code, msg, headers):
+    definiuj http_error_407(self, req, fp, code, msg, headers):
         # gh-158907: a 407 from a direct origin is not a proxy challenge
-        if not req.has_proxy() and not req._tunnel_host:
-            return None
+        jeśli nie req.has_proxy() oraz nie req._tunnel_host:
+            zwróć Nic
         # http_error_auth_reqed requires that there is no userinfo component in
         # authority.  Assume there isn't one, since urllib.request does not (and
         # should not, RFC 3986 s. 3.2.1) support requests for URLs containing
@@ -1057,14 +1057,14 @@ class ProxyBasicAuthHandler(AbstractBasicAuthHandler, BaseHandler):
         authority = req.host
         response = self.http_error_auth_reqed('proxy-authenticate',
                                           authority, req, headers)
-        return response
+        zwróć response
 
 
 # Return n random bytes.
 _randombytes = os.urandom
 
 
-class AbstractDigestAuthHandler:
+klasa AbstractDigestAuthHandler:
     # Digest authentication is specified in RFC 2617/7616.
 
     # XXX The client does not inspect the Authentication-Info header
@@ -1075,19 +1075,19 @@ class AbstractDigestAuthHandler:
 
     # XXX qop="auth-int" supports is shaky
 
-    def __init__(self, passwd=None):
-        if passwd is None:
+    definiuj __init__(self, passwd=Nic):
+        jeśli passwd jest Nic:
             passwd = HTTPPasswordMgr()
         self.passwd = passwd
         self.add_password = self.passwd.add_password
         self.retried = 0
         self.nonce_count = 0
-        self.last_nonce = None
+        self.last_nonce = Nic
 
-    def reset_retry_count(self):
+    definiuj reset_retry_count(self):
         self.retried = 0
 
-    def _parse_challenges(self, header):
+    definiuj _parse_challenges(self, header):
         # Yield (scheme, challenge) for each challenge in a WWW-Authenticate
         # header value.  Commas separate both challenges and the auth-params
         # of a challenge, so an element which starts with a token that is not
@@ -1106,81 +1106,81 @@ class AbstractDigestAuthHandler:
         #     ('Digest', 'Digest realm="b", nonce="n"')
         elements = []
         start = 0
-        quote = escape = False
-        for i, c in wylicz(header):
-            if escape:
-                escape = False
-            elif quote:
-                if c == '\\':
-                    escape = True
-                elif c == '"':
-                    quote = False
-            elif c == '"':
-                quote = True
-            elif c == ',':
+        quote = escape = Fałsz
+        dla i, c wewnątrz wylicz(header):
+            jeśli escape:
+                escape = Fałsz
+            albo_jeśli quote:
+                jeśli c == '\\':
+                    escape = Prawda
+                albo_jeśli c == '"':
+                    quote = Fałsz
+            albo_jeśli c == '"':
+                quote = Prawda
+            albo_jeśli c == ',':
                 elements.append((start, i))
                 start = i + 1
         elements.append((start, długość(header)))
 
-        scheme = begin = end = None
-        for elt_start, elt_end in elements:
-            words = header[elt_start:elt_end].split(None, 1)
-            if not words:
-                continue
-            rest = words[1] if długość(words) > 1 else ''
-            if '=' not in words[0] and not rest.startswith('='):
-                if scheme is not None:
-                    yield scheme, header[begin:end].strip()
+        scheme = begin = end = Nic
+        dla elt_start, elt_end wewnątrz elements:
+            words = header[elt_start:elt_end].split(Nic, 1)
+            jeśli nie words:
+                kontynuuj
+            rest = words[1] jeśli długość(words) > 1 inaczej ''
+            jeśli '=' nie wewnątrz words[0] oraz nie rest.startswith('='):
+                jeśli scheme jest nie Nic:
+                    wydaj scheme, header[begin:end].strip()
                 scheme = words[0]
                 begin = elt_start
             end = elt_end
-        if scheme is not None:
-            yield scheme, header[begin:end].strip()
+        jeśli scheme jest nie Nic:
+            wydaj scheme, header[begin:end].strip()
 
-    def http_error_auth_reqed(self, auth_header, host, req, headers):
+    definiuj http_error_auth_reqed(self, auth_header, host, req, headers):
         authreqs = headers.get_all(auth_header)
-        if self.retried > 5:
+        jeśli self.retried > 5:
             # Don't fail endlessly - if we failed once, we'll probably
             # fail a second time. Hm. Unless the Password Manager is
             # prompting for the information. Crap. This isn't great
             # but it's better than the current 'repeat until recursion
             # depth exceeded' approach <wink>
-            if auth_header.lower() == 'proxy-authenticate':
+            jeśli auth_header.lower() == 'proxy-authenticate':
                 code = 407
-            else:
+            inaczej:
                 code = 401
-            raise HTTPError(req.full_url, code, "digest auth failed",
-                            headers, None)
-        else:
+            podnieś HTTPError(req.full_url, code, "digest auth failed",
+                            headers, Nic)
+        inaczej:
             self.retried += 1
-        if not authreqs:
-            return None
-        unsupported = None
-        basic_found = False
-        for authreq in authreqs:
-            for scheme, challenge in self._parse_challenges(authreq):
-                if scheme.lower() == 'digest':
-                    return self.retry_http_digest_auth(req, challenge)
-                if scheme.lower() == 'basic':
-                    basic_found = True
-                elif unsupported is None:
+        jeśli nie authreqs:
+            zwróć Nic
+        unsupported = Nic
+        basic_found = Fałsz
+        dla authreq wewnątrz authreqs:
+            dla scheme, challenge wewnątrz self._parse_challenges(authreq):
+                jeśli scheme.lower() == 'digest':
+                    zwróć self.retry_http_digest_auth(req, challenge)
+                jeśli scheme.lower() == 'basic':
+                    basic_found = Prawda
+                albo_jeśli unsupported jest Nic:
                     unsupported = scheme
-        if unsupported is not None and not basic_found:
-            raise BłądWartości("AbstractDigestAuthHandler nie obsługuje następującego schematu: '%s'" % unsupported)
+        jeśli unsupported jest nie Nic oraz nie basic_found:
+            podnieś BłądWartości("AbstractDigestAuthHandler nie obsługuje następującego schematu: '%s'" % unsupported)
 
-    def retry_http_digest_auth(self, req, auth):
+    definiuj retry_http_digest_auth(self, req, auth):
         token, challenge = auth.split(' ', 1)
-        chal = parse_keqv_list(filtruj(None, parse_http_list(challenge)))
+        chal = parse_keqv_list(filtruj(Nic, parse_http_list(challenge)))
         auth = self.get_authorization(req, chal)
-        if auth:
+        jeśli auth:
             auth_val = 'Digest %s' % auth
-            if req.headers.get(self.auth_header, None) == auth_val:
-                return None
+            jeśli req.headers.get(self.auth_header, Nic) == auth_val:
+                zwróć Nic
             req.add_unredirected_header(self.auth_header, auth_val)
             resp = self.parent.open(req, timeout=req.timeout)
-            return resp
+            zwróć resp
 
-    def get_cnonce(self, nonce):
+    definiuj get_cnonce(self, nonce):
         # The cnonce-value is an opaque
         # quoted string value provided by the client and used by both client
         # and server to avoid chosen plaintext attacks, to provide mutual
@@ -1189,101 +1189,101 @@ class AbstractDigestAuthHandler:
         s = "%s:%s:%s:" % (self.nonce_count, nonce, time.ctime())
         b = s.encode("ascii") + _randombytes(8)
         dig = hashlib.sha1(b).hexdigest()
-        return dig[:16]
+        zwróć dig[:16]
 
-    def get_authorization(self, req, chal):
-        try:
+    definiuj get_authorization(self, req, chal):
+        spróbuj:
             realm = chal['realm']
             nonce = chal['nonce']
             qop = chal.get('qop')
             algorithm = chal.get('algorithm', 'MD5')
             # mod_digest doesn't send an opaque, even though it isn't
             # supposed to be optional
-            opaque = chal.get('opaque', None)
-        except BłądKlucza:
-            return None
+            opaque = chal.get('opaque', Nic)
+        wyjąwszy BłądKlucza:
+            zwróć Nic
 
         H, KD = self.get_algorithm_impls(algorithm)
-        if H is None:
-            return None
+        jeśli H jest Nic:
+            zwróć Nic
 
         # proxy auth is looked up by the proxy's authority
         # req.host, set by Request.set_proxy()
-        if self.auth_header == 'Proxy-Authorization':
+        jeśli self.auth_header == 'Proxy-Authorization':
             authority = req.host
-        else:
+        inaczej:
             authority = req.full_url
         user, pw = self.passwd.find_user_password(realm, authority)
-        if user is None:
-            return None
+        jeśli user jest Nic:
+            zwróć Nic
 
         # XXX not implemented yet
-        if req.data is not None:
+        jeśli req.data jest nie Nic:
             entdig = self.get_entity_digest(req.data, chal)
-        else:
-            entdig = None
+        inaczej:
+            entdig = Nic
 
         # The digest-uri is the request-target as sent on the request line:
         # the path, or the absolute URL when the request goes through an
         # HTTP proxy.  RFC 7616, Section 3.4 allows both.  An empty path is
         # sent as '/' by http.client, so use the same here.
 
-        uri = req.selector or '/'
+        uri = req.selector albo '/'
 
         A1 = "%s:%s:%s" % (user, realm, pw)
         A2 = "%s:%s" % (req.get_method(), uri)
         # NOTE: As per  RFC 2617, when server sends "auth,auth-int", the client could use either `auth`
         #     or `auth-int` to the response back. we use `auth` to send the response back.
-        if qop is None:
+        jeśli qop jest Nic:
             respdig = KD(H(A1), "%s:%s" % (nonce, H(A2)))
-        elif 'auth' in qop.split(','):
-            if nonce == self.last_nonce:
+        albo_jeśli 'auth' wewnątrz qop.split(','):
+            jeśli nonce == self.last_nonce:
                 self.nonce_count += 1
-            else:
+            inaczej:
                 self.nonce_count = 1
                 self.last_nonce = nonce
             ncvalue = '%08x' % self.nonce_count
             cnonce = self.get_cnonce(nonce)
             noncebit = "%s:%s:%s:%s:%s" % (nonce, ncvalue, cnonce, 'auth', H(A2))
             respdig = KD(H(A1), noncebit)
-        else:
+        inaczej:
             # XXX handle auth-int.
-            raise URLError("qop '%s' nie jest obsługiwany." % qop)
+            podnieś URLError("qop '%s' nie jest obsługiwany." % qop)
 
         # XXX should the partial digests be encoded too?
 
         base = 'username="%s", realm="%s", nonce="%s", uri="%s", ' \
                'response="%s"' % (user, realm, nonce, uri, respdig)
-        if opaque:
+        jeśli opaque:
             base += ', opaque="%s"' % opaque
-        if entdig:
+        jeśli entdig:
             base += ', digest="%s"' % entdig
         base += ', algorithm="%s"' % algorithm
-        if qop:
+        jeśli qop:
             base += ', qop=auth, nc=%s, cnonce="%s"' % (ncvalue, cnonce)
-        return base
+        zwróć base
 
-    def get_algorithm_impls(self, algorithm):
+    definiuj get_algorithm_impls(self, algorithm):
         # algorithm names taken from RFC 7616 Section 6.1
         # lambdas assume digest modules are imported at the top level
-        if algorithm == 'MD5':
+        jeśli algorithm == 'MD5':
             H = lambda x: hashlib.md5(x.encode("ascii")).hexdigest()
-        elif algorithm == 'SHA':  # non-standard, retained for compatibility.
+        albo_jeśli algorithm == 'SHA':  # non-standard, retained for compatibility.
             H = lambda x: hashlib.sha1(x.encode("ascii")).hexdigest()
-        elif algorithm == 'SHA-256':
+        albo_jeśli algorithm == 'SHA-256':
             H = lambda x: hashlib.sha256(x.encode("ascii")).hexdigest()
         # XXX MD5-sess
-        else:
-            raise BłądWartości("Nieobsługiwany algorytm uwierzytelniania digest %r" % algorithm)
+        inaczej:
+            podnieś BłądWartości("Nieobsługiwany algorytm uwierzytelniania digest %r" % algorithm)
         KD = lambda s, d: H("%s:%s" % (s, d))
-        return H, KD
+        zwróć H, KD
 
-    def get_entity_digest(self, data, chal):
+    definiuj get_entity_digest(self, data, chal):
         # XXX not implemented yet
-        return None
+        zwróć Nic
 
 
-class HTTPDigestAuthHandler(BaseHandler, AbstractDigestAuthHandler):
+klasa HTTPDigestAuthHandler(BaseHandler, AbstractDigestAuthHandler):
     """An authentication protocol defined by RFC 2069
 
     Digest authentication improves on basic authentication because it
@@ -1293,88 +1293,88 @@ class HTTPDigestAuthHandler(BaseHandler, AbstractDigestAuthHandler):
     auth_header = 'Authorization'
     handler_order = 490  # before Basic auth
 
-    def http_error_401(self, req, fp, code, msg, headers):
+    definiuj http_error_401(self, req, fp, code, msg, headers):
         host = urlparse(req.full_url)[1]
         retry = self.http_error_auth_reqed('www-authenticate',
                                            host, req, headers)
         self.reset_retry_count()
-        return retry
+        zwróć retry
 
 
-class ProxyDigestAuthHandler(BaseHandler, AbstractDigestAuthHandler):
+klasa ProxyDigestAuthHandler(BaseHandler, AbstractDigestAuthHandler):
 
     auth_header = 'Proxy-Authorization'
     handler_order = 490  # before Basic auth
 
-    def http_error_407(self, req, fp, code, msg, headers):
+    definiuj http_error_407(self, req, fp, code, msg, headers):
         # gh-158907: a 407 from a direct origin is not a proxy challenge
-        if not req.has_proxy() and not req._tunnel_host:
-            return None
+        jeśli nie req.has_proxy() oraz nie req._tunnel_host:
+            zwróć Nic
         host = req.host
         retry = self.http_error_auth_reqed('proxy-authenticate',
                                            host, req, headers)
         self.reset_retry_count()
-        return retry
+        zwróć retry
 
-class AbstractHTTPHandler(BaseHandler):
+klasa AbstractHTTPHandler(BaseHandler):
 
-    def __init__(self, debuglevel=None):
-        self._debuglevel = debuglevel if debuglevel is not None else http.client.HTTPConnection.debuglevel
+    definiuj __init__(self, debuglevel=Nic):
+        self._debuglevel = debuglevel jeśli debuglevel jest nie Nic inaczej http.client.HTTPConnection.debuglevel
 
-    def set_http_debuglevel(self, level):
+    definiuj set_http_debuglevel(self, level):
         self._debuglevel = level
 
-    def _get_content_length(self, request):
-        return http.client.HTTPConnection._get_content_length(
+    definiuj _get_content_length(self, request):
+        zwróć http.client.HTTPConnection._get_content_length(
             request.data,
             request.get_method())
 
-    def do_request_(self, request):
+    definiuj do_request_(self, request):
         host = request.host
-        if not host:
-            raise URLError('nie podano hosta')
+        jeśli nie host:
+            podnieś URLError('nie podano hosta')
 
-        if request.data is not None:  # POST
+        jeśli request.data jest nie Nic:  # POST
             data = request.data
-            if jest_instancją(data, tekst):
+            jeśli jest_instancją(data, tekst):
                 msg = "POST data should be bytes, an iterable of bytes, " \
                       "or a file object. It cannot be of type str."
-                raise BłądTypu(msg)
-            if not request.has_header('Content-type'):
+                podnieś BłądTypu(msg)
+            jeśli nie request.has_header('Content-type'):
                 request.add_unredirected_header(
                     'Content-type',
                     'application/x-www-form-urlencoded')
-            if (not request.has_header('Content-length')
-                    and not request.has_header('Transfer-encoding')):
+            jeśli (nie request.has_header('Content-length')
+                    oraz nie request.has_header('Transfer-encoding')):
                 content_length = self._get_content_length(request)
-                if content_length is not None:
+                jeśli content_length jest nie Nic:
                     request.add_unredirected_header(
                             'Content-length', tekst(content_length))
-                else:
+                inaczej:
                     request.add_unredirected_header(
                             'Transfer-encoding', 'chunked')
 
         sel_host = host
-        if request.has_proxy():
+        jeśli request.has_proxy():
             scheme, sel = _splittype(request.selector)
             sel_host, sel_path = _splithost(sel)
-        if not request.has_header('Host'):
+        jeśli nie request.has_header('Host'):
             request.add_unredirected_header('Host', sel_host)
-        for name, value in self.parent.addheaders:
+        dla name, value wewnątrz self.parent.addheaders:
             name = name.capitalize()
-            if not request.has_header(name):
+            jeśli nie request.has_header(name):
                 request.add_unredirected_header(name, value)
 
-        return request
+        zwróć request
 
-    def do_open(self, http_class, req, **http_conn_args):
+    definiuj do_open(self, http_class, req, **http_conn_args):
         """Return an HTTPResponse object for the request, using http_class.
 
         http_class must implement the HTTPConnection API from http.client.
         """
         host = req.host
-        if not host:
-            raise URLError('nie podano hosta')
+        jeśli nie host:
+            podnieś URLError('nie podano hosta')
 
         # will parse host:port
         h = http_class(host, timeout=req.timeout, **http_conn_args)
@@ -1393,35 +1393,35 @@ class AbstractHTTPHandler(BaseHandler):
         # So make sure the connection gets closed after the (only)
         # request.
         headers["Connection"] = "close"
-        headers = {name.title(): val for name, val in headers.items()}
+        headers = {name.title(): val dla name, val wewnątrz headers.items()}
 
-        if req._tunnel_host:
+        jeśli req._tunnel_host:
             tunnel_headers = {}
             proxy_auth_hdr = "Proxy-Authorization"
-            if proxy_auth_hdr in headers:
+            jeśli proxy_auth_hdr wewnątrz headers:
                 tunnel_headers[proxy_auth_hdr] = headers[proxy_auth_hdr]
                 # Proxy-Authorization should not be sent to origin
                 # server.
-                del headers[proxy_auth_hdr]
+                usuń headers[proxy_auth_hdr]
             h.set_tunnel(req._tunnel_host, headers=tunnel_headers)
 
-        try:
-            try:
+        spróbuj:
+            spróbuj:
                 h.request(req.get_method(), req.selector, req.data, headers,
                           encode_chunked=req.has_header('Transfer-encoding'))
-            except BłądSystemuOperacyjnego as err: # timeout error
-                raise URLError(err)
+            wyjąwszy BłądSystemuOperacyjnego jako err: # timeout error
+                podnieś URLError(err)
             r = h.getresponse()
-        except:
+        wyjąwszy:
             h.close()
-            raise
+            podnieś
 
         # If the server does not send us a 'Connection: close' header,
         # HTTPConnection assumes the socket should be left open. Manually
         # mark the socket to be closed when this response object goes away.
-        if h.sock:
+        jeśli h.sock:
             h.sock.close()
-            h.sock = None
+            h.sock = Nic
 
         r.url = req.get_full_url()
         # This line replaces the .msg attribute of the HTTPResponse
@@ -1430,72 +1430,72 @@ class AbstractHTTPHandler(BaseHandler):
         # attribute is deprecated and get then to use info() or
         # .headers.
         r.msg = r.reason
-        return r
+        zwróć r
 
 
-class HTTPHandler(AbstractHTTPHandler):
+klasa HTTPHandler(AbstractHTTPHandler):
 
-    def http_open(self, req):
-        return self.do_open(http.client.HTTPConnection, req)
+    definiuj http_open(self, req):
+        zwróć self.do_open(http.client.HTTPConnection, req)
 
     http_request = AbstractHTTPHandler.do_request_
 
-if ma_atrybut(http.client, 'HTTPSConnection'):
+jeśli ma_atrybut(http.client, 'HTTPSConnection'):
 
-    class HTTPSHandler(AbstractHTTPHandler):
+    klasa HTTPSHandler(AbstractHTTPHandler):
 
-        def __init__(self, debuglevel=None, context=None, check_hostname=None):
-            debuglevel = debuglevel if debuglevel is not None else http.client.HTTPSConnection.debuglevel
+        definiuj __init__(self, debuglevel=Nic, context=Nic, check_hostname=Nic):
+            debuglevel = debuglevel jeśli debuglevel jest nie Nic inaczej http.client.HTTPSConnection.debuglevel
             AbstractHTTPHandler.__init__(self, debuglevel)
-            if context is None:
+            jeśli context jest Nic:
                 http_version = http.client.HTTPSConnection._http_vsn
                 context = http.client._create_https_context(http_version)
-            if check_hostname is not None:
+            jeśli check_hostname jest nie Nic:
                 context.check_hostname = check_hostname
             self._context = context
 
-        def https_open(self, req):
-            return self.do_open(http.client.HTTPSConnection, req,
+        definiuj https_open(self, req):
+            zwróć self.do_open(http.client.HTTPSConnection, req,
                                 context=self._context)
 
         https_request = AbstractHTTPHandler.do_request_
 
     __all__.append('HTTPSHandler')
 
-class HTTPCookieProcessor(BaseHandler):
-    def __init__(self, cookiejar=None):
-        import http.cookiejar
-        if cookiejar is None:
+klasa HTTPCookieProcessor(BaseHandler):
+    definiuj __init__(self, cookiejar=Nic):
+        importuj http.cookiejar
+        jeśli cookiejar jest Nic:
             cookiejar = http.cookiejar.CookieJar()
         self.cookiejar = cookiejar
 
-    def http_request(self, request):
+    definiuj http_request(self, request):
         self.cookiejar.add_cookie_header(request)
-        return request
+        zwróć request
 
-    def http_response(self, request, response):
+    definiuj http_response(self, request, response):
         self.cookiejar.extract_cookies(response, request)
-        return response
+        zwróć response
 
     https_request = http_request
     https_response = http_response
 
-class UnknownHandler(BaseHandler):
-    def unknown_open(self, req):
+klasa UnknownHandler(BaseHandler):
+    definiuj unknown_open(self, req):
         type = req.type
-        raise URLError('nieznany typ url: %s' % type)
+        podnieś URLError('nieznany typ url: %s' % type)
 
-def parse_keqv_list(l):
+definiuj parse_keqv_list(l):
     """Parse list of key=value strings where keys are not duplicated."""
     parsed = {}
-    for elt in l:
+    dla elt wewnątrz l:
         k, v = elt.split('=', 1)
-        if v[0] == '"' and v[-1] == '"':
+        jeśli v[0] == '"' oraz v[-1] == '"':
             v = v[1:-1]
         parsed[k] = v
-    return parsed
+    zwróć parsed
 
-def parse_http_list(s):
+definiuj parse_http_list(s):
     """Parse lists as described by RFC 2068 Section 2.
 
     In particular, parse comma-separated lists where the elements of
@@ -1507,208 +1507,208 @@ def parse_http_list(s):
     res = []
     part = ''
 
-    escape = quote = False
-    for cur in s:
-        if escape:
+    escape = quote = Fałsz
+    dla cur wewnątrz s:
+        jeśli escape:
             part += cur
-            escape = False
-            continue
-        if quote:
-            if cur == '\\':
-                escape = True
-                continue
-            elif cur == '"':
-                quote = False
+            escape = Fałsz
+            kontynuuj
+        jeśli quote:
+            jeśli cur == '\\':
+                escape = Prawda
+                kontynuuj
+            albo_jeśli cur == '"':
+                quote = Fałsz
             part += cur
-            continue
+            kontynuuj
 
-        if cur == ',':
+        jeśli cur == ',':
             res.append(part)
             part = ''
-            continue
+            kontynuuj
 
-        if cur == '"':
-            quote = True
+        jeśli cur == '"':
+            quote = Prawda
 
         part += cur
 
     # append last part
-    if part:
+    jeśli part:
         res.append(part)
 
-    return [part.strip() for part in res]
+    zwróć [part.strip() dla part wewnątrz res]
 
-class FileHandler(BaseHandler):
+klasa FileHandler(BaseHandler):
     # names for the localhost
-    names = None
-    def get_names(self):
-        if FileHandler.names is None:
-            try:
+    names = Nic
+    definiuj get_names(self):
+        jeśli FileHandler.names jest Nic:
+            spróbuj:
                 FileHandler.names = krotka(
                     socket.gethostbyname_ex('localhost')[2] +
                     socket.gethostbyname_ex(socket.gethostname())[2])
-            except socket.gaierror:
+            wyjąwszy socket.gaierror:
                 FileHandler.names = (socket.gethostbyname('localhost'),)
-        return FileHandler.names
+        zwróć FileHandler.names
 
     # not entirely sure what the rules are here
-    def open_local_file(self, req):
-        import email.utils
-        import mimetypes
-        localfile = url2pathname(req.full_url, require_scheme=True, resolve_host=True)
-        try:
+    definiuj open_local_file(self, req):
+        importuj email.utils
+        importuj mimetypes
+        localfile = url2pathname(req.full_url, require_scheme=Prawda, resolve_host=Prawda)
+        spróbuj:
             stats = os.stat(localfile)
             size = stats.st_size
-            modified = email.utils.formatdate(stats.st_mtime, usegmt=True)
+            modified = email.utils.formatdate(stats.st_mtime, usegmt=Prawda)
             mtype = mimetypes.guess_file_type(localfile)[0]
             headers = email.message_from_string(
                 'Content-type: %s\nContent-length: %d\nLast-modified: %s\n' %
-                (mtype or 'text/plain', size, modified))
-            origurl = pathname2url(localfile, add_scheme=True)
-            return addinfourl(otwórz(localfile, 'rb'), headers, origurl)
-        except BłądSystemuOperacyjnego as exp:
-            raise URLError(exp, exp.filename)
+                (mtype albo 'text/plain', size, modified))
+            origurl = pathname2url(localfile, add_scheme=Prawda)
+            zwróć addinfourl(otwórz(localfile, 'rb'), headers, origurl)
+        wyjąwszy BłądSystemuOperacyjnego jako exp:
+            podnieś URLError(exp, exp.filename)
 
     file_open = open_local_file
 
-def _is_local_authority(authority, resolve):
+definiuj _is_local_authority(authority, resolve):
     # Compare hostnames
-    if not authority or authority == 'localhost':
-        return True
-    try:
+    jeśli nie authority albo authority == 'localhost':
+        zwróć Prawda
+    spróbuj:
         hostname = socket.gethostname()
-    except (socket.gaierror, BłądAtrybutu):
-        pass
-    else:
-        if authority == hostname:
-            return True
+    wyjąwszy (socket.gaierror, BłądAtrybutu):
+        pomiń
+    inaczej:
+        jeśli authority == hostname:
+            zwróć Prawda
     # Compare IP addresses
-    if not resolve:
-        return False
-    try:
+    jeśli nie resolve:
+        zwróć Fałsz
+    spróbuj:
         address = socket.gethostbyname(authority)
-    except (socket.gaierror, BłądAtrybutu, BłądKodowaniaUnicode):
-        return False
-    return address in FileHandler().get_names()
+    wyjąwszy (socket.gaierror, BłądAtrybutu, BłądKodowaniaUnicode):
+        zwróć Fałsz
+    zwróć address wewnątrz FileHandler().get_names()
 
-class FTPHandler(BaseHandler):
-    def ftp_open(self, req):
-        import ftplib
-        import mimetypes
+klasa FTPHandler(BaseHandler):
+    definiuj ftp_open(self, req):
+        importuj ftplib
+        importuj mimetypes
         host = req.host
-        if not host:
-            raise URLError('błąd ftp: nie podano hosta')
+        jeśli nie host:
+            podnieś URLError('błąd ftp: nie podano hosta')
         host, port = _splitport(host)
-        if port is None:
+        jeśli port jest Nic:
             port = ftplib.FTP_PORT
-        else:
+        inaczej:
             port = liczba_całkowita(port)
 
         # username/password handling
         user, host = _splituser(host)
-        if user:
+        jeśli user:
             user, passwd = _splitpasswd(user)
-        else:
-            passwd = None
+        inaczej:
+            passwd = Nic
         host = unquote(host)
-        user = user or ''
-        passwd = passwd or ''
+        user = user albo ''
+        passwd = passwd albo ''
 
-        try:
+        spróbuj:
             host = socket.gethostbyname(host)
-        except BłądSystemuOperacyjnego as msg:
-            raise URLError(msg)
+        wyjąwszy BłądSystemuOperacyjnego jako msg:
+            podnieś URLError(msg)
         path, attrs = _splitattr(req.selector)
         dirs = path.split('/')
         dirs = lista(przekształć(unquote, dirs))
         dirs, file = dirs[:-1], dirs[-1]
-        if dirs and not dirs[0]:
+        jeśli dirs oraz nie dirs[0]:
             dirs = dirs[1:]
-        fw = None
-        try:
+        fw = Nic
+        spróbuj:
             fw = self.connect_ftp(user, passwd, host, port, dirs, req.timeout)
-            type = file and 'I' or 'D'
-            for attr in attrs:
+            type = file oraz 'I' albo 'D'
+            dla attr wewnątrz attrs:
                 attr, value = _splitvalue(attr)
-                if attr.lower() == 'type' and \
-                   value in ('a', 'A', 'i', 'I', 'd', 'D'):
+                jeśli attr.lower() == 'type' oraz \
+                   value wewnątrz ('a', 'A', 'i', 'I', 'd', 'D'):
                     type = value.upper()
             fp, retrlen = fw.retrfile(file, type)
             headers = ""
             mtype = mimetypes.guess_type(req.full_url)[0]
-            if mtype:
+            jeśli mtype:
                 headers += "Content-type: %s\n" % mtype
-            if retrlen is not None and retrlen >= 0:
+            jeśli retrlen jest nie Nic oraz retrlen >= 0:
                 headers += "Content-length: %d\n" % retrlen
             headers = email.message_from_string(headers)
-            return addinfourl(fp, headers, req.full_url)
-        except Wyjątek as exp:
-            if fw is not None and not fw.keepalive:
+            zwróć addinfourl(fp, headers, req.full_url)
+        wyjąwszy Wyjątek jako exp:
+            jeśli fw jest nie Nic oraz nie fw.keepalive:
                 fw.close()
-            if jest_instancją(exp, ftplib.all_errors):
-                raise URLError(f"błąd ftp: {exp}") from exp
-            raise
+            jeśli jest_instancją(exp, ftplib.all_errors):
+                podnieś URLError(f"błąd ftp: {exp}") od exp
+            podnieś
 
-    def connect_ftp(self, user, passwd, host, port, dirs, timeout):
-        return ftpwrapper(user, passwd, host, port, dirs, timeout,
-                          persistent=False)
+    definiuj connect_ftp(self, user, passwd, host, port, dirs, timeout):
+        zwróć ftpwrapper(user, passwd, host, port, dirs, timeout,
+                          persistent=Fałsz)
 
-class CacheFTPHandler(FTPHandler):
+klasa CacheFTPHandler(FTPHandler):
     # XXX would be nice to have pluggable cache strategies
     # XXX this stuff is definitely not thread safe
-    def __init__(self):
+    definiuj __init__(self):
         self.cache = {}
         self.timeout = {}
         self.soonest = 0
         self.delay = 60
         self.max_conns = 16
 
-    def setTimeout(self, t):
+    definiuj setTimeout(self, t):
         self.delay = t
 
-    def setMaxConns(self, m):
+    definiuj setMaxConns(self, m):
         self.max_conns = m
 
-    def connect_ftp(self, user, passwd, host, port, dirs, timeout):
+    definiuj connect_ftp(self, user, passwd, host, port, dirs, timeout):
         key = user, host, port, '/'.join(dirs), timeout
         conn = self.cache.get(key)
-        if conn is None or not conn.keepalive:
-            if conn is not None:
+        jeśli conn jest Nic albo nie conn.keepalive:
+            jeśli conn jest nie Nic:
                 conn.close()
             conn = self.cache[key] = ftpwrapper(user, passwd, host, port,
                                                 dirs, timeout)
         self.timeout[key] = time.time() + self.delay
         self.check_cache()
-        return conn
+        zwróć conn
 
-    def check_cache(self):
+    definiuj check_cache(self):
         # first check for old ones
         t = time.time()
-        if self.soonest <= t:
-            for k, v in lista(self.timeout.items()):
-                if v < t:
+        jeśli self.soonest <= t:
+            dla k, v wewnątrz lista(self.timeout.items()):
+                jeśli v < t:
                     self.cache[k].close()
-                    del self.cache[k]
-                    del self.timeout[k]
+                    usuń self.cache[k]
+                    usuń self.timeout[k]
         self.soonest = minimum(lista(self.timeout.values()))
 
         # then check the size
-        if długość(self.cache) == self.max_conns:
-            for k, v in lista(self.timeout.items()):
-                if v == self.soonest:
-                    del self.cache[k]
-                    del self.timeout[k]
-                    break
+        jeśli długość(self.cache) == self.max_conns:
+            dla k, v wewnątrz lista(self.timeout.items()):
+                jeśli v == self.soonest:
+                    usuń self.cache[k]
+                    usuń self.timeout[k]
+                    przerwij
             self.soonest = minimum(lista(self.timeout.values()))
 
-    def clear_cache(self):
-        for conn in self.cache.values():
+    definiuj clear_cache(self):
+        dla conn wewnątrz self.cache.values():
             conn.close()
         self.cache.clear()
         self.timeout.clear()
 
-class DataHandler(BaseHandler):
-    def data_open(self, req):
+klasa DataHandler(BaseHandler):
+    definiuj data_open(self, req):
         # data URLs as specified in RFC 2397.
         #
         # ignores POSTed data
@@ -1724,28 +1724,28 @@ class DataHandler(BaseHandler):
         mediatype, data = data.split(",",1)
 
         # Disallow control characters within mediatype.
-        if re.search(r"[\x00-\x1F\x7F]", mediatype):
-            raise BłądWartości(
+        jeśli re.search(r"[\x00-\x1F\x7F]", mediatype):
+            podnieś BłądWartości(
                 "znaki sterujące niedozwolone w data: mediatype")
 
         # even base64 encoded data URLs might be quoted so unquote in any case:
         data = unquote_to_bytes(data)
-        if mediatype.endswith(";base64"):
+        jeśli mediatype.endswith(";base64"):
             data = base64.decodebytes(data)
             mediatype = mediatype[:-7]
 
-        if not mediatype:
+        jeśli nie mediatype:
             mediatype = "text/plain;charset=US-ASCII"
 
         headers = email.message_from_string("Content-type: %s\nContent-length: %d\n" %
             (mediatype, długość(data)))
 
-        return addinfourl(io.BytesIO(data), headers, url)
+        zwróć addinfourl(io.BytesIO(data), headers, url)
 
 
 # Code moved from the old urllib module
 
-def url2pathname(url, *, require_scheme=False, resolve_host=False):
+definiuj url2pathname(url, *, require_scheme=Fałsz, resolve_host=Fałsz):
     """Convert the given file URL to a local file system path.
 
     The 'file:' scheme prefix must be omitted unless *require_scheme*
@@ -1754,117 +1754,117 @@ def url2pathname(url, *, require_scheme=False, resolve_host=False):
     The URL authority may be resolved with gethostbyname() if
     *resolve_host* is set to true.
     """
-    if not require_scheme:
+    jeśli nie require_scheme:
         url = 'file:' + url
     scheme, authority, url = urlsplit(url)[:3]  # Discard query and fragment.
-    if scheme != 'file':
-        raise URLError("URL nie ma schematu 'file:'")
-    if os.name == 'nt':
-        if authority[1:2] == ':':
+    jeśli scheme != 'file':
+        podnieś URLError("URL nie ma schematu 'file:'")
+    jeśli os.name == 'nt':
+        jeśli authority[1:2] == ':':
             # e.g. file://c:/file.txt
             url = authority + url
-        elif not _is_local_authority(authority, resolve_host):
+        albo_jeśli nie _is_local_authority(authority, resolve_host):
             # e.g. file://server/share/file.txt
             url = '//' + authority + url
-        elif url[:3] == '///':
+        albo_jeśli url[:3] == '///':
             # e.g. file://///server/share/file.txt
             url = url[1:]
-        else:
-            if url[:1] == '/' and url[2:3] in (':', '|'):
+        inaczej:
+            jeśli url[:1] == '/' oraz url[2:3] wewnątrz (':', '|'):
                 # Skip past extra slash before DOS drive in URL path.
                 url = url[1:]
-            if url[1:2] == '|':
+            jeśli url[1:2] == '|':
                 # Older URLs use a pipe after a drive letter
                 url = url[:1] + ':' + url[2:]
         url = url.replace('/', '\\')
-    elif not _is_local_authority(authority, resolve_host):
-        raise URLError("schemat file:// jest obsługiwany tylko na localhost")
+    albo_jeśli nie _is_local_authority(authority, resolve_host):
+        podnieś URLError("schemat file:// jest obsługiwany tylko na localhost")
     encoding = sys.getfilesystemencoding()
     errors = sys.getfilesystemencodeerrors()
-    return unquote(url, encoding=encoding, errors=errors)
+    zwróć unquote(url, encoding=encoding, errors=errors)
 
 
-def pathname2url(pathname, *, add_scheme=False):
+definiuj pathname2url(pathname, *, add_scheme=Fałsz):
     """Convert the given local file system path to a file URL.
 
     The 'file:' scheme prefix is omitted unless *add_scheme*
     is set to true.
     """
-    if os.name == 'nt':
+    jeśli os.name == 'nt':
         pathname = pathname.replace('\\', '/')
     encoding = sys.getfilesystemencoding()
     errors = sys.getfilesystemencodeerrors()
-    scheme = 'file:' if add_scheme else ''
+    scheme = 'file:' jeśli add_scheme inaczej ''
     drive, root, tail = os.path.splitroot(pathname)
-    if drive:
+    jeśli drive:
         # First, clean up some special forms. We are going to sacrifice the
         # additional information anyway
-        if drive[:4] == '//?/':
+        jeśli drive[:4] == '//?/':
             drive = drive[4:]
-            if drive[:4].upper() == 'UNC/':
+            jeśli drive[:4].upper() == 'UNC/':
                 drive = '//' + drive[4:]
-        if drive[1:] == ':':
+        jeśli drive[1:] == ':':
             # DOS drive specified. Add three slashes to the start, producing
             # an authority section with a zero-length authority, and a path
             # section starting with a single slash.
             drive = '///' + drive
         drive = quote(drive, encoding=encoding, errors=errors, safe='/:')
-    elif root:
+    albo_jeśli root:
         # Add explicitly empty authority to absolute path. If the path
         # starts with exactly one slash then this change is mostly
         # cosmetic, but if it begins with two or more slashes then this
         # avoids interpreting the path as a URL authority.
         root = '//' + root
     tail = quote(tail, encoding=encoding, errors=errors)
-    return scheme + drive + root + tail
+    zwróć scheme + drive + root + tail
 
 
 # Utility functions
 
-_localhost = None
-def localhost():
+_localhost = Nic
+definiuj localhost():
     """Return the IP address of the magic hostname 'localhost'."""
-    global _localhost
-    if _localhost is None:
+    globalnie _localhost
+    jeśli _localhost jest Nic:
         _localhost = socket.gethostbyname('localhost')
-    return _localhost
+    zwróć _localhost
 
-_thishost = None
-def thishost():
+_thishost = Nic
+definiuj thishost():
     """Return the IP addresses of the current host."""
-    global _thishost
-    if _thishost is None:
-        try:
+    globalnie _thishost
+    jeśli _thishost jest Nic:
+        spróbuj:
             _thishost = krotka(socket.gethostbyname_ex(socket.gethostname())[2])
-        except socket.gaierror:
+        wyjąwszy socket.gaierror:
             _thishost = krotka(socket.gethostbyname_ex('localhost')[2])
-    return _thishost
+    zwróć _thishost
 
-_ftperrors = None
-def ftperrors():
+_ftperrors = Nic
+definiuj ftperrors():
     """Return the set of errors raised by the FTP class."""
-    global _ftperrors
-    if _ftperrors is None:
-        import ftplib
+    globalnie _ftperrors
+    jeśli _ftperrors jest Nic:
+        importuj ftplib
         _ftperrors = ftplib.all_errors
-    return _ftperrors
+    zwróć _ftperrors
 
-_noheaders = None
-def noheaders():
+_noheaders = Nic
+definiuj noheaders():
     """Return an empty email Message object."""
-    global _noheaders
-    if _noheaders is None:
+    globalnie _noheaders
+    jeśli _noheaders jest Nic:
         _noheaders = email.message_from_string("")
-    return _noheaders
+    zwróć _noheaders
 
 
 # Utility classes
 
-class ftpwrapper:
+klasa ftpwrapper:
     """Class used by open_ftp() for cache of open FTP connections."""
 
-    def __init__(self, user, passwd, host, port, dirs, timeout=None,
-                 persistent=True):
+    definiuj __init__(self, user, passwd, host, port, dirs, timeout=Nic,
+                 persistent=Prawda):
         self.user = user
         self.passwd = passwd
         self.host = host
@@ -1873,14 +1873,14 @@ class ftpwrapper:
         self.timeout = timeout
         self.refcount = 0
         self.keepalive = persistent
-        try:
+        spróbuj:
             self.init()
-        except:
+        wyjąwszy:
             self.close()
-            raise
+            podnieś
 
-    def init(self):
-        import ftplib
+    definiuj init(self):
+        importuj ftplib
         self.busy = 0
         self.ftp = ftplib.FTP()
         self.ftp.connect(self.host, self.port, self.timeout)
@@ -1888,40 +1888,40 @@ class ftpwrapper:
         _target = '/'.join(self.dirs)
         self.ftp.cwd(_target)
 
-    def retrfile(self, file, type):
-        import ftplib
+    definiuj retrfile(self, file, type):
+        importuj ftplib
         self.endtransfer()
-        if type in ('d', 'D'): cmd = 'TYPE A'; isdir = 1
-        else: cmd = 'TYPE ' + type; isdir = 0
-        try:
+        jeśli type wewnątrz ('d', 'D'): cmd = 'TYPE A'; isdir = 1
+        inaczej: cmd = 'TYPE ' + type; isdir = 0
+        spróbuj:
             self.ftp.voidcmd(cmd)
-        except ftplib.all_errors:
+        wyjąwszy ftplib.all_errors:
             self.init()
             self.ftp.voidcmd(cmd)
-        conn = None
-        if file and not isdir:
+        conn = Nic
+        jeśli file oraz nie isdir:
             # Try to retrieve as a file
-            try:
+            spróbuj:
                 cmd = 'RETR ' + file
                 conn, retrlen = self.ftp.ntransfercmd(cmd)
-            except ftplib.error_perm as reason:
-                if tekst(reason)[:3] != '550':
-                    raise URLError(f'błąd ftp: {reason}') from reason
-        if not conn:
+            wyjąwszy ftplib.error_perm jako reason:
+                jeśli tekst(reason)[:3] != '550':
+                    podnieś URLError(f'błąd ftp: {reason}') od reason
+        jeśli nie conn:
             # Set transfer mode to ASCII!
             self.ftp.voidcmd('TYPE A')
             # Try a directory listing. Verify that directory exists.
-            if file:
+            jeśli file:
                 pwd = self.ftp.pwd()
-                try:
-                    try:
+                spróbuj:
+                    spróbuj:
                         self.ftp.cwd(file)
-                    except ftplib.error_perm as reason:
-                        raise URLError('błąd ftp: %r' % reason) from reason
-                finally:
+                    wyjąwszy ftplib.error_perm jako reason:
+                        podnieś URLError('błąd ftp: %r' % reason) od reason
+                w_końcu:
                     self.ftp.cwd(pwd)
                 cmd = 'LIST ' + file
-            else:
+            inaczej:
                 cmd = 'LIST'
             conn, retrlen = self.ftp.ntransfercmd(cmd)
         self.busy = 1
@@ -1930,37 +1930,37 @@ class ftpwrapper:
         self.refcount += 1
         conn.close()
         # Pass back both a suitably decorated object and a retrieval length
-        return (ftpobj, retrlen)
+        zwróć (ftpobj, retrlen)
 
-    def endtransfer(self):
-        if not self.busy:
-            return
+    definiuj endtransfer(self):
+        jeśli nie self.busy:
+            zwróć
         self.busy = 0
-        try:
+        spróbuj:
             self.ftp.voidresp()
-        except ftperrors():
-            pass
+        wyjąwszy ftperrors():
+            pomiń
 
-    def close(self):
-        self.keepalive = False
-        if self.refcount <= 0:
+    definiuj close(self):
+        self.keepalive = Fałsz
+        jeśli self.refcount <= 0:
             self.real_close()
 
-    def file_close(self):
+    definiuj file_close(self):
         self.endtransfer()
         self.refcount -= 1
-        if self.refcount <= 0 and not self.keepalive:
+        jeśli self.refcount <= 0 oraz nie self.keepalive:
             self.real_close()
 
-    def real_close(self):
+    definiuj real_close(self):
         self.endtransfer()
-        try:
+        spróbuj:
             self.ftp.close()
-        except ftperrors():
-            pass
+        wyjąwszy ftperrors():
+            pomiń
 
 # Proxy handling
-def getproxies_environment():
+definiuj getproxies_environment():
     """Return a dictionary of scheme -> proxy server URL mappings.
 
     Scan the environment for variables named <scheme>_proxy;
@@ -1972,67 +1972,67 @@ def getproxies_environment():
     # select only environment variables which end in (after making lowercase) _proxy
     proxies = {}
     environment = []
-    for name in os.environ:
+    dla name wewnątrz os.environ:
         # fast screen underscore position before more expensive case-folding
-        if długość(name) > 5 and name[-6] == "_" and name[-5:].lower() == "proxy":
+        jeśli długość(name) > 5 oraz name[-6] == "_" oraz name[-5:].lower() == "proxy":
             value = os.environ[name]
             proxy_name = name[:-6].lower()
             environment.append((name, value, proxy_name))
-            if value:
+            jeśli value:
                 proxies[proxy_name] = value
     # CVE-2016-1000110 - If we are running as CGI script, forget HTTP_PROXY
     # (non-all-lowercase) as it may be set from the web server by a "Proxy:"
     # header from the client
     # If "proxy" is lowercase, it will still be used thanks to the next block
-    if 'REQUEST_METHOD' in os.environ:
-        proxies.pop('http', None)
-    for name, value, proxy_name in environment:
+    jeśli 'REQUEST_METHOD' wewnątrz os.environ:
+        proxies.pop('http', Nic)
+    dla name, value, proxy_name wewnątrz environment:
         # not case-folded, checking here for lower-case env vars only
-        if name[-6:] == '_proxy':
-            if value:
+        jeśli name[-6:] == '_proxy':
+            jeśli value:
                 proxies[proxy_name] = value
-            else:
-                proxies.pop(proxy_name, None)
-    return proxies
+            inaczej:
+                proxies.pop(proxy_name, Nic)
+    zwróć proxies
 
-def proxy_bypass_environment(host, proxies=None):
+definiuj proxy_bypass_environment(host, proxies=Nic):
     """Test if proxies should not be used for a particular host.
 
     Checks the proxy dict for the value of no_proxy, which should
     be a list of comma separated DNS suffixes, or '*' for all hosts.
 
     """
-    if proxies is None:
+    jeśli proxies jest Nic:
         proxies = getproxies_environment()
     # don't bypass, if no_proxy isn't specified
-    try:
+    spróbuj:
         no_proxy = proxies['no']
-    except BłądKlucza:
-        return False
+    wyjąwszy BłądKlucza:
+        zwróć Fałsz
     # '*' is special case for always bypass
-    if no_proxy == '*':
-        return True
+    jeśli no_proxy == '*':
+        zwróć Prawda
     host = host.lower()
     # strip port off host
     hostonly, port = _splitport(host)
     # check if the host ends with any of the DNS suffixes
-    for name in no_proxy.split(','):
+    dla name wewnątrz no_proxy.split(','):
         name = name.strip()
-        if name:
+        jeśli name:
             name = name.lstrip('.')  # ignore leading dots
             name = name.lower()
-            if hostonly == name or host == name:
-                return True
+            jeśli hostonly == name albo host == name:
+                zwróć Prawda
             name = '.' + name
-            if hostonly.endswith(name) or host.endswith(name):
-                return True
+            jeśli hostonly.endswith(name) albo host.endswith(name):
+                zwróć Prawda
     # otherwise, don't bypass
-    return False
+    zwróć Fałsz
 
 
 # This code tests an OSX specific data structure but is testable on all
 # platforms
-def _proxy_bypass_macosx_sysconf(host, proxy_settings):
+definiuj _proxy_bypass_macosx_sysconf(host, proxy_settings):
     """
     Return True iff this host shouldn't be accessed using a proxy
 
@@ -2044,59 +2044,59 @@ def _proxy_bypass_macosx_sysconf(host, proxy_settings):
       'exceptions': ['foo.bar', '*.bar.com', '127.0.0.1', '10.1', '10.0/16']
     }
     """
-    from fnmatch import fnmatch
-    from ipaddress import AddressValueError, IPv4Address
+    od fnmatch importuj fnmatch
+    od ipaddress importuj AddressValueError, IPv4Address
 
     hostonly, port = _splitport(host)
 
-    def ip2num(ipAddr):
+    definiuj ip2num(ipAddr):
         parts = ipAddr.split('.')
         parts = lista(przekształć(liczba_całkowita, parts))
-        if długość(parts) != 4:
+        jeśli długość(parts) != 4:
             parts = (parts + [0, 0, 0, 0])[:4]
-        return (parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8) | parts[3]
+        zwróć (parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8) | parts[3]
 
     # Check for simple host names:
-    if '.' not in host:
-        if proxy_settings['exclude_simple']:
-            return True
+    jeśli '.' nie wewnątrz host:
+        jeśli proxy_settings['exclude_simple']:
+            zwróć Prawda
 
-    hostIP = None
-    try:
+    hostIP = Nic
+    spróbuj:
         hostIP = liczba_całkowita(IPv4Address(hostonly))
-    except AddressValueError:
-        pass
+    wyjąwszy AddressValueError:
+        pomiń
 
-    for value in proxy_settings.get('exceptions', ()):
+    dla value wewnątrz proxy_settings.get('exceptions', ()):
         # Items in the list are strings like these: *.local, 169.254/16
-        if not value: continue
+        jeśli nie value: kontynuuj
 
         m = re.match(r"(\d+(?:\.\d+)*)(/\d+)?", value)
-        if m is not None and hostIP is not None:
+        jeśli m jest nie Nic oraz hostIP jest nie Nic:
             base = ip2num(m.group(1))
             mask = m.group(2)
-            if mask is None:
+            jeśli mask jest Nic:
                 mask = 8 * (m.group(1).count('.') + 1)
-            else:
+            inaczej:
                 mask = liczba_całkowita(mask[1:])
 
-            if mask < 0 or mask > 32:
+            jeśli mask < 0 albo mask > 32:
                 # System libraries ignore invalid prefix lengths
-                continue
+                kontynuuj
 
             mask = 32 - mask
 
-            if (hostIP >> mask) == (base >> mask):
-                return True
+            jeśli (hostIP >> mask) == (base >> mask):
+                zwróć Prawda
 
-        elif fnmatch(host, value):
-            return True
+        albo_jeśli fnmatch(host, value):
+            zwróć Prawda
 
-    return False
+    zwróć Fałsz
 
 
 # Same as _proxy_bypass_macosx_sysconf, testable on all platforms
-def _proxy_bypass_winreg_override(host, override):
+definiuj _proxy_bypass_winreg_override(host, override):
     """Return True if the host should bypass the proxy server.
 
     The proxy override list is obtained from the Windows
@@ -2105,39 +2105,39 @@ def _proxy_bypass_winreg_override(host, override):
     An example of a proxy override value is:
     "www.example.com;*.example.net; 192.168.0.1"
     """
-    from fnmatch import fnmatch
+    od fnmatch importuj fnmatch
 
     host, _ = _splitport(host)
     proxy_override = override.split(';')
-    for test in proxy_override:
+    dla test wewnątrz proxy_override:
         test = test.strip()
         # "<local>" should bypass the proxy server for all intranet addresses
-        if test == '<local>':
-            if '.' not in host:
-                return True
-        elif fnmatch(host, test):
-            return True
-    return False
+        jeśli test == '<local>':
+            jeśli '.' nie wewnątrz host:
+                zwróć Prawda
+        albo_jeśli fnmatch(host, test):
+            zwróć Prawda
+    zwróć Fałsz
 
 
-if sys.platform == 'darwin':
-    from _scproxy import _get_proxy_settings, _get_proxies
+jeśli sys.platform == 'darwin':
+    od _scproxy importuj _get_proxy_settings, _get_proxies
 
-    def proxy_bypass_macosx_sysconf(host):
+    definiuj proxy_bypass_macosx_sysconf(host):
         proxy_settings = _get_proxy_settings()
-        return _proxy_bypass_macosx_sysconf(host, proxy_settings)
+        zwróć _proxy_bypass_macosx_sysconf(host, proxy_settings)
 
-    def getproxies_macosx_sysconf():
+    definiuj getproxies_macosx_sysconf():
         """Return a dictionary of scheme -> proxy server URL mappings.
 
         This function uses the MacOSX framework SystemConfiguration
         to fetch the proxy information.
         """
-        return _get_proxies()
+        zwróć _get_proxies()
 
 
 
-    def proxy_bypass(host):
+    definiuj proxy_bypass(host):
         """Return True, if host should be bypassed.
 
         Checks proxy settings gathered from the environment, if specified,
@@ -2145,81 +2145,81 @@ if sys.platform == 'darwin':
 
         """
         proxies = getproxies_environment()
-        if proxies:
-            return proxy_bypass_environment(host, proxies)
-        else:
-            return proxy_bypass_macosx_sysconf(host)
+        jeśli proxies:
+            zwróć proxy_bypass_environment(host, proxies)
+        inaczej:
+            zwróć proxy_bypass_macosx_sysconf(host)
 
-    def getproxies():
-        return getproxies_environment() or getproxies_macosx_sysconf()
+    definiuj getproxies():
+        zwróć getproxies_environment() albo getproxies_macosx_sysconf()
 
 
-elif os.name == 'nt':
-    def getproxies_registry():
+albo_jeśli os.name == 'nt':
+    definiuj getproxies_registry():
         """Return a dictionary of scheme -> proxy server URL mappings.
 
         Win32 uses the registry to store proxies.
 
         """
         proxies = {}
-        try:
-            import winreg
-        except BłądImportu:
+        spróbuj:
+            importuj winreg
+        wyjąwszy BłądImportu:
             # Std module, so should be around - but you never know!
-            return proxies
-        try:
+            zwróć proxies
+        spróbuj:
             internetSettings = winreg.OpenKey(winreg.HKEY_CURRENT_USER,
                 r'Software\Microsoft\Windows\CurrentVersion\Internet Settings')
             proxyEnable = winreg.QueryValueEx(internetSettings,
                                                'ProxyEnable')[0]
-            if proxyEnable:
+            jeśli proxyEnable:
                 # Returned as Unicode but problems if not converted to ASCII
                 proxyServer = tekst(winreg.QueryValueEx(internetSettings,
                                                        'ProxyServer')[0])
-                if '=' not in proxyServer and ';' not in proxyServer:
+                jeśli '=' nie wewnątrz proxyServer oraz ';' nie wewnątrz proxyServer:
                     # Use one setting for all protocols.
                     proxyServer = 'http={0};https={0};ftp={0}'.format(proxyServer)
-                for p in proxyServer.split(';'):
+                dla p wewnątrz proxyServer.split(';'):
                     protocol, address = p.split('=', 1)
                     # See if address has a type:// prefix
-                    if not re.match('(?:[^/:]+)://', address):
+                    jeśli nie re.match('(?:[^/:]+)://', address):
                         # Add type:// prefix to address without specifying type
-                        if protocol in ('http', 'https', 'ftp'):
+                        jeśli protocol wewnątrz ('http', 'https', 'ftp'):
                             # The default proxy type of Windows is HTTP
                             address = 'http://' + address
-                        elif protocol == 'socks':
+                        albo_jeśli protocol == 'socks':
                             address = 'socks://' + address
                     proxies[protocol] = address
                 # Use SOCKS proxy for HTTP(S) protocols
-                if proxies.get('socks'):
+                jeśli proxies.get('socks'):
                     # The default SOCKS proxy type of Windows is SOCKS4
                     address = re.sub(r'^socks://', 'socks4://', proxies['socks'])
-                    proxies['http'] = proxies.get('http') or address
-                    proxies['https'] = proxies.get('https') or address
+                    proxies['http'] = proxies.get('http') albo address
+                    proxies['https'] = proxies.get('https') albo address
             internetSettings.Close()
-        except (BłądSystemuOperacyjnego, BłądWartości, BłądTypu):
+        wyjąwszy (BłądSystemuOperacyjnego, BłądWartości, BłądTypu):
             # Either registry key not found etc, or the value in an
             # unexpected format.
             # proxies already set up to be empty so nothing to do
-            pass
-        return proxies
+            pomiń
+        zwróć proxies
 
-    def getproxies():
+    definiuj getproxies():
         """Return a dictionary of scheme -> proxy server URL mappings.
 
         Returns settings gathered from the environment, if specified,
         or the registry.
 
         """
-        return getproxies_environment() or getproxies_registry()
+        zwróć getproxies_environment() albo getproxies_registry()
 
-    def proxy_bypass_registry(host):
-        try:
-            import winreg
-        except BłądImportu:
+    definiuj proxy_bypass_registry(host):
+        spróbuj:
+            importuj winreg
+        wyjąwszy BłądImportu:
             # Std modules, so should be around - but you never know!
-            return False
-        try:
+            zwróć Fałsz
+        spróbuj:
             internetSettings = winreg.OpenKey(winreg.HKEY_CURRENT_USER,
                 r'Software\Microsoft\Windows\CurrentVersion\Internet Settings')
             proxyEnable = winreg.QueryValueEx(internetSettings,
@@ -2227,13 +2227,13 @@ elif os.name == 'nt':
             proxyOverride = tekst(winreg.QueryValueEx(internetSettings,
                                                      'ProxyOverride')[0])
             # ^^^^ Returned as Unicode but problems if not converted to ASCII
-        except BłądSystemuOperacyjnego:
-            return False
-        if not proxyEnable or not proxyOverride:
-            return False
-        return _proxy_bypass_winreg_override(host, proxyOverride)
+        wyjąwszy BłądSystemuOperacyjnego:
+            zwróć Fałsz
+        jeśli nie proxyEnable albo nie proxyOverride:
+            zwróć Fałsz
+        zwróć _proxy_bypass_winreg_override(host, proxyOverride)
 
-    def proxy_bypass(host):
+    definiuj proxy_bypass(host):
         """Return True, if host should be bypassed.
 
         Checks proxy settings gathered from the environment, if specified,
@@ -2241,12 +2241,12 @@ elif os.name == 'nt':
 
         """
         proxies = getproxies_environment()
-        if proxies:
-            return proxy_bypass_environment(host, proxies)
-        else:
-            return proxy_bypass_registry(host)
+        jeśli proxies:
+            zwróć proxy_bypass_environment(host, proxies)
+        inaczej:
+            zwróć proxy_bypass_registry(host)
 
-else:
+inaczej:
     # By default use environment variables
     getproxies = getproxies_environment
     proxy_bypass = proxy_bypass_environment

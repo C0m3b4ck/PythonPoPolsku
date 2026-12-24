@@ -16,21 +16,21 @@ __all__ = ["FileDialog", "LoadFileDialog", "SaveFileDialog",
            "askopenfilename", "asksaveasfilename", "askopenfilenames",
            "askopenfile", "askopenfiles", "asksaveasfile", "askdirectory"]
 
-import fnmatch
-import os
-from tkinter import (
+importuj fnmatch
+importuj os
+od tkinter importuj (
     Frame, LEFT, YES, BOTTOM, Entry, TOP, Button, Tk, X,
     Toplevel, RIGHT, Y, END, Listbox, BOTH, Scrollbar,
 )
-from tkinter.dialog import Dialog
-from tkinter import commondialog
-from tkinter.simpledialog import _setup_dialog
+od tkinter.dialog importuj Dialog
+od tkinter importuj commondialog
+od tkinter.simpledialog importuj _setup_dialog
 
 
 dialogstates = {}
 
 
-class FileDialog:
+klasa FileDialog:
 
     """Standard file selection dialog -- no checks on selected file.
 
@@ -55,10 +55,10 @@ class FileDialog:
 
     title = "File Selection Dialog"
 
-    def __init__(self, master, title=None):
-        if title is None: title = self.title
+    definiuj __init__(self, master, title=Nic):
+        jeśli title jest Nic: title = self.title
         self.master = master
-        self.directory = None
+        self.directory = Nic
 
         self.top = Toplevel(master)
         self.top.title(title)
@@ -119,14 +119,14 @@ class FileDialog:
         self.top.bind('<Alt-w>', self.cancel_command)
         self.top.bind('<Alt-W>', self.cancel_command)
 
-    def go(self, dir_or_file=os.curdir, pattern="*", default="", key=None):
-        if key and key in dialogstates:
+    definiuj go(self, dir_or_file=os.curdir, pattern="*", default="", key=Nic):
+        jeśli key oraz key wewnątrz dialogstates:
             self.directory, pattern = dialogstates[key]
-        else:
+        inaczej:
             dir_or_file = os.path.expanduser(dir_or_file)
-            if os.path.isdir(dir_or_file):
+            jeśli os.path.isdir(dir_or_file):
                 self.directory = dir_or_file
-            else:
+            inaczej:
                 self.directory, default = os.path.split(dir_or_file)
         self.set_filter(self.directory, pattern)
         self.set_selection(default)
@@ -134,141 +134,141 @@ class FileDialog:
         self.selection.focus_set()
         self.top.wait_visibility() # window needs to be visible for the grab
         self.top.grab_set()
-        self.how = None
+        self.how = Nic
         self.master.mainloop()          # Exited by self.quit(how)
-        if key:
+        jeśli key:
             directory, pattern = self.get_filter()
-            if self.how:
+            jeśli self.how:
                 directory = os.path.dirname(self.how)
             dialogstates[key] = directory, pattern
         self.top.destroy()
-        return self.how
+        zwróć self.how
 
-    def quit(self, how=None):
+    definiuj quit(self, how=Nic):
         self.how = how
         self.master.quit()              # Exit mainloop()
 
-    def dirs_double_event(self, event):
+    definiuj dirs_double_event(self, event):
         self.filter_command()
 
-    def dirs_select_event(self, event):
+    definiuj dirs_select_event(self, event):
         dir, pat = self.get_filter()
         subdir = self.dirs.get('active')
         dir = os.path.normpath(os.path.join(self.directory, subdir))
         self.set_filter(dir, pat)
 
-    def files_double_event(self, event):
+    definiuj files_double_event(self, event):
         self.ok_command()
 
-    def files_select_event(self, event):
+    definiuj files_select_event(self, event):
         file = self.files.get('active')
         self.set_selection(file)
 
-    def ok_event(self, event):
+    definiuj ok_event(self, event):
         self.ok_command()
 
-    def ok_command(self):
+    definiuj ok_command(self):
         self.quit(self.get_selection())
 
-    def filter_command(self, event=None):
+    definiuj filter_command(self, event=Nic):
         dir, pat = self.get_filter()
-        try:
+        spróbuj:
             names = os.listdir(dir)
-        except BłądSystemuOperacyjnego:
+        wyjąwszy BłądSystemuOperacyjnego:
             self.master.bell()
-            return
+            zwróć
         self.directory = dir
         self.set_filter(dir, pat)
         names.sort()
         subdirs = [os.pardir]
         matchingfiles = []
-        for name in names:
+        dla name wewnątrz names:
             fullname = os.path.join(dir, name)
-            if os.path.isdir(fullname):
+            jeśli os.path.isdir(fullname):
                 subdirs.append(name)
-            elif fnmatch.fnmatch(name, pat):
+            albo_jeśli fnmatch.fnmatch(name, pat):
                 matchingfiles.append(name)
         self.dirs.delete(0, END)
-        for name in subdirs:
+        dla name wewnątrz subdirs:
             self.dirs.insert(END, name)
         self.files.delete(0, END)
-        for name in matchingfiles:
+        dla name wewnątrz matchingfiles:
             self.files.insert(END, name)
         head, tail = os.path.split(self.get_selection())
-        if tail == os.curdir: tail = ''
+        jeśli tail == os.curdir: tail = ''
         self.set_selection(tail)
 
-    def get_filter(self):
+    definiuj get_filter(self):
         filter = self.filter.get()
         filter = os.path.expanduser(filter)
-        if filter[-1:] == os.sep or os.path.isdir(filter):
+        jeśli filter[-1:] == os.sep albo os.path.isdir(filter):
             filter = os.path.join(filter, "*")
-        return os.path.split(filter)
+        zwróć os.path.split(filter)
 
-    def get_selection(self):
+    definiuj get_selection(self):
         file = self.selection.get()
         file = os.path.expanduser(file)
-        return file
+        zwróć file
 
-    def cancel_command(self, event=None):
+    definiuj cancel_command(self, event=Nic):
         self.quit()
 
-    def set_filter(self, dir, pat):
-        if not os.path.isabs(dir):
-            try:
+    definiuj set_filter(self, dir, pat):
+        jeśli nie os.path.isabs(dir):
+            spróbuj:
                 pwd = os.getcwd()
-            except BłądSystemuOperacyjnego:
-                pwd = None
-            if pwd:
+            wyjąwszy BłądSystemuOperacyjnego:
+                pwd = Nic
+            jeśli pwd:
                 dir = os.path.join(pwd, dir)
                 dir = os.path.normpath(dir)
         self.filter.delete(0, END)
-        self.filter.insert(END, os.path.join(dir or os.curdir, pat or "*"))
+        self.filter.insert(END, os.path.join(dir albo os.curdir, pat albo "*"))
 
-    def set_selection(self, file):
+    definiuj set_selection(self, file):
         self.selection.delete(0, END)
         self.selection.insert(END, os.path.join(self.directory, file))
 
 
-class LoadFileDialog(FileDialog):
+klasa LoadFileDialog(FileDialog):
 
     """File selection dialog which checks that the file exists."""
 
     title = "Load File Selection Dialog"
 
-    def ok_command(self):
+    definiuj ok_command(self):
         file = self.get_selection()
-        if not os.path.isfile(file):
+        jeśli nie os.path.isfile(file):
             self.master.bell()
-        else:
+        inaczej:
             self.quit(file)
 
 
-class SaveFileDialog(FileDialog):
+klasa SaveFileDialog(FileDialog):
 
     """File selection dialog which checks that the file may be created."""
 
     title = "Save File Selection Dialog"
 
-    def ok_command(self):
+    definiuj ok_command(self):
         file = self.get_selection()
-        if os.path.exists(file):
-            if os.path.isdir(file):
+        jeśli os.path.exists(file):
+            jeśli os.path.isdir(file):
                 self.master.bell()
-                return
+                zwróć
             d = Dialog(self.top,
                        title="Overwrite Existing File Question",
                        text="Overwrite existing file %r?" % (file,),
                        bitmap='questhead',
                        default=1,
                        strings=("Yes", "Cancel"))
-            if d.num != 0:
-                return
-        else:
+            jeśli d.num != 0:
+                zwróć
+        inaczej:
             head, tail = os.path.split(file)
-            if not os.path.isdir(head):
+            jeśli nie os.path.isdir(head):
                 self.master.bell()
-                return
+                zwróć
         self.quit(file)
 
 
@@ -301,117 +301,117 @@ class SaveFileDialog(FileDialog):
 #
 
 
-class _Dialog(commondialog.Dialog):
+klasa _Dialog(commondialog.Dialog):
 
-    def _fixoptions(self):
-        try:
+    definiuj _fixoptions(self):
+        spróbuj:
             # make sure "filetypes" is a tuple
             self.options["filetypes"] = krotka(self.options["filetypes"])
-        except BłądKlucza:
-            pass
+        wyjąwszy BłądKlucza:
+            pomiń
 
-    def _fixresult(self, widget, result):
-        if result:
+    definiuj _fixresult(self, widget, result):
+        jeśli result:
             # keep directory and filename until next time
             # convert Tcl path objects to strings
-            try:
+            spróbuj:
                 result = result.string
-            except BłądAtrybutu:
+            wyjąwszy BłądAtrybutu:
                 # it already is a string
-                pass
+                pomiń
             path, file = os.path.split(result)
             self.options["initialdir"] = path
             self.options["initialfile"] = file
         self.filename = result # compatibility
-        return result
+        zwróć result
 
 
 #
 # file dialogs
 
-class Open(_Dialog):
+klasa Open(_Dialog):
     "Ask for a filename to open"
 
     command = "tk_getOpenFile"
 
-    def _fixresult(self, widget, result):
-        if jest_instancją(result, krotka):
+    definiuj _fixresult(self, widget, result):
+        jeśli jest_instancją(result, krotka):
             # multiple results:
-            result = krotka([pobierz_atrybut(r, "string", r) for r in result])
-            if result:
+            result = krotka([pobierz_atrybut(r, "string", r) dla r wewnątrz result])
+            jeśli result:
                 path, file = os.path.split(result[0])
                 self.options["initialdir"] = path
                 # don't set initialfile or filename, as we have multiple of these
-            return result
-        if not widget.tk.wantobjects() and "multiple" in self.options:
+            zwróć result
+        jeśli nie widget.tk.wantobjects() oraz "multiple" wewnątrz self.options:
             # Need to split result explicitly
-            return self._fixresult(widget, widget.tk.splitlist(result))
-        return _Dialog._fixresult(self, widget, result)
+            zwróć self._fixresult(widget, widget.tk.splitlist(result))
+        zwróć _Dialog._fixresult(self, widget, result)
 
 
-class SaveAs(_Dialog):
+klasa SaveAs(_Dialog):
     "Ask for a filename to save as"
 
     command = "tk_getSaveFile"
 
 
 # the directory dialog has its own _fix routines.
-class Directory(commondialog.Dialog):
+klasa Directory(commondialog.Dialog):
     "Ask for a directory"
 
     command = "tk_chooseDirectory"
 
-    def _fixresult(self, widget, result):
-        if result:
+    definiuj _fixresult(self, widget, result):
+        jeśli result:
             # convert Tcl path objects to strings
-            try:
+            spróbuj:
                 result = result.string
-            except BłądAtrybutu:
+            wyjąwszy BłądAtrybutu:
                 # it already is a string
-                pass
+                pomiń
             # keep directory until next time
             self.options["initialdir"] = result
         self.directory = result # compatibility
-        return result
+        zwróć result
 
 #
 # convenience stuff
 
 
-def askopenfilename(**options):
+definiuj askopenfilename(**options):
     "Ask for a filename to open"
 
-    return Open(**options).show()
+    zwróć Open(**options).show()
 
 
-def asksaveasfilename(**options):
+definiuj asksaveasfilename(**options):
     "Ask for a filename to save as"
 
-    return SaveAs(**options).show()
+    zwróć SaveAs(**options).show()
 
 
-def askopenfilenames(**options):
+definiuj askopenfilenames(**options):
     """Ask for multiple filenames to open
 
     Returns a list of filenames or empty list if
     cancel button selected
     """
     options["multiple"]=1
-    return Open(**options).show()
+    zwróć Open(**options).show()
 
 # FIXME: are the following  perhaps a bit too convenient?
 
 
-def askopenfile(mode = "r", **options):
+definiuj askopenfile(mode = "r", **options):
     "Ask for a filename to open, and returned the opened file"
 
     filename = Open(**options).show()
-    if filename:
-        return otwórz(filename, mode)
-    return None
+    jeśli filename:
+        zwróć otwórz(filename, mode)
+    zwróć Nic
 
 
-def askopenfiles(mode = "r", **options):
+definiuj askopenfiles(mode = "r", **options):
     """Ask for multiple filenames and return the open file
     objects
 
@@ -420,32 +420,32 @@ def askopenfiles(mode = "r", **options):
     """
 
     files = askopenfilenames(**options)
-    if files:
+    jeśli files:
         ofiles=[]
-        for filename in files:
+        dla filename wewnątrz files:
             ofiles.append(otwórz(filename, mode))
         files=ofiles
-    return files
+    zwróć files
 
 
-def asksaveasfile(mode = "w", **options):
+definiuj asksaveasfile(mode = "w", **options):
     "Ask for a filename to save as, and returned the opened file"
 
     filename = SaveAs(**options).show()
-    if filename:
-        return otwórz(filename, mode)
-    return None
+    jeśli filename:
+        zwróć otwórz(filename, mode)
+    zwróć Nic
 
 
-def askdirectory (**options):
+definiuj askdirectory (**options):
     "Ask for a directory, and return the file name"
-    return Directory(**options).show()
+    zwróć Directory(**options).show()
 
 
 # --------------------------------------------------------------------
 # test stuff
 
-def test():
+definiuj test():
     """Simple test program."""
     root = Tk()
     root.withdraw()
@@ -463,20 +463,20 @@ def test():
     enc = "utf-8"
 
     # See whether CODESET is defined
-    try:
-        import locale
+    spróbuj:
+        importuj locale
         locale.setlocale(locale.LC_ALL,'')
         enc = locale.nl_langinfo(locale.CODESET)
-    except (BłądImportu, BłądAtrybutu):
-        pass
+    wyjąwszy (BłądImportu, BłądAtrybutu):
+        pomiń
 
     # dialog for opening files
 
     openfilename=askopenfilename(filetypes=[("all files", "*")])
-    try:
+    spróbuj:
         fp=otwórz(openfilename,"r")
         fp.close()
-    except BłądPodstawowy as exc:
+    wyjąwszy BłądPodstawowy jako exc:
         wyświetl("Could not open File: ")
         wyświetl(exc)
 
@@ -488,5 +488,5 @@ def test():
     wyświetl("saveas", saveasfilename.encode(enc))
 
 
-if __name__ == '__main__':
+jeśli __name__ == '__main__':
     test()

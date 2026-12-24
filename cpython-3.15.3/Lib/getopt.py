@@ -29,24 +29,24 @@ option involved with the exception.
 
 __all__ = ["GetoptError","error","getopt","gnu_getopt"]
 
-import os
-from gettext import gettext as _
+importuj os
+od gettext importuj gettext jako _
 
 
-class GetoptError(Wyjątek):
+klasa GetoptError(Wyjątek):
     opt = ''
     msg = ''
-    def __init__(self, msg, opt=''):
+    definiuj __init__(self, msg, opt=''):
         self.msg = msg
         self.opt = opt
         Wyjątek.__init__(self, msg, opt)
 
-    def __str__(self):
-        return self.msg
+    definiuj __str__(self):
+        zwróć self.msg
 
 error = GetoptError # backward compatibility
 
-def getopt(args, shortopts, longopts = []):
+definiuj getopt(args, shortopts, longopts = []):
     """getopt(args, options[, long_options]) -> opts, args
 
     Parses command line options and parameter list.  args is the
@@ -76,22 +76,22 @@ def getopt(args, shortopts, longopts = []):
     """
 
     opts = []
-    if jest_instancją(longopts, tekst):
+    jeśli jest_instancją(longopts, tekst):
         longopts = [longopts]
-    else:
+    inaczej:
         longopts = lista(longopts)
-    while args and args[0].startswith('-') and args[0] != '-':
-        if args[0] == '--':
+    dopóki args oraz args[0].startswith('-') oraz args[0] != '-':
+        jeśli args[0] == '--':
             args = args[1:]
-            break
-        if args[0].startswith('--'):
+            przerwij
+        jeśli args[0].startswith('--'):
             opts, args = do_longs(opts, args[0][2:], longopts, args[1:])
-        else:
+        inaczej:
             opts, args = do_shorts(opts, args[0][1:], shortopts, args[1:])
 
-    return opts, args
+    zwróć opts, args
 
-def gnu_getopt(args, shortopts, longopts = []):
+definiuj gnu_getopt(args, shortopts, longopts = []):
     """getopt(args, options[, long_options]) -> opts, args
 
     This function works like getopt(), except that GNU style scanning
@@ -108,125 +108,125 @@ def gnu_getopt(args, shortopts, longopts = []):
 
     opts = []
     prog_args = []
-    if jest_instancją(longopts, tekst):
+    jeśli jest_instancją(longopts, tekst):
         longopts = [longopts]
-    else:
+    inaczej:
         longopts = lista(longopts)
 
-    return_in_order = False
-    if shortopts.startswith('-'):
+    return_in_order = Fałsz
+    jeśli shortopts.startswith('-'):
         shortopts = shortopts[1:]
-        all_options_first = False
-        return_in_order = True
+        all_options_first = Fałsz
+        return_in_order = Prawda
     # Allow options after non-option arguments?
-    elif shortopts.startswith('+'):
+    albo_jeśli shortopts.startswith('+'):
         shortopts = shortopts[1:]
-        all_options_first = True
-    elif os.environ.get("POSIXLY_CORRECT"):
-        all_options_first = True
-    else:
-        all_options_first = False
+        all_options_first = Prawda
+    albo_jeśli os.environ.get("POSIXLY_CORRECT"):
+        all_options_first = Prawda
+    inaczej:
+        all_options_first = Fałsz
 
-    while args:
-        if args[0] == '--':
+    dopóki args:
+        jeśli args[0] == '--':
             prog_args += args[1:]
-            break
+            przerwij
 
-        if args[0][:2] == '--':
-            if return_in_order and prog_args:
-                opts.append((None, prog_args))
+        jeśli args[0][:2] == '--':
+            jeśli return_in_order oraz prog_args:
+                opts.append((Nic, prog_args))
                 prog_args = []
             opts, args = do_longs(opts, args[0][2:], longopts, args[1:])
-        elif args[0][:1] == '-' and args[0] != '-':
-            if return_in_order and prog_args:
-                opts.append((None, prog_args))
+        albo_jeśli args[0][:1] == '-' oraz args[0] != '-':
+            jeśli return_in_order oraz prog_args:
+                opts.append((Nic, prog_args))
                 prog_args = []
             opts, args = do_shorts(opts, args[0][1:], shortopts, args[1:])
-        else:
-            if all_options_first:
+        inaczej:
+            jeśli all_options_first:
                 prog_args += args
-                break
-            else:
+                przerwij
+            inaczej:
                 prog_args.append(args[0])
                 args = args[1:]
 
-    return opts, prog_args
+    zwróć opts, prog_args
 
-def do_longs(opts, opt, longopts, args):
-    try:
+definiuj do_longs(opts, opt, longopts, args):
+    spróbuj:
         i = opt.index('=')
-    except BłądWartości:
-        optarg = None
-    else:
+    wyjąwszy BłądWartości:
+        optarg = Nic
+    inaczej:
         opt, optarg = opt[:i], opt[i+1:]
 
     has_arg, opt = long_has_args(opt, longopts)
-    if has_arg:
-        if optarg is None and has_arg != '?':
-            if not args:
-                raise GetoptError(_('option --%s requires argument') % opt, opt)
+    jeśli has_arg:
+        jeśli optarg jest Nic oraz has_arg != '?':
+            jeśli nie args:
+                podnieś GetoptError(_('option --%s requires argument') % opt, opt)
             optarg, args = args[0], args[1:]
-    elif optarg is not None:
-        raise GetoptError(_('option --%s must not have an argument') % opt, opt)
-    opts.append(('--' + opt, optarg or ''))
-    return opts, args
+    albo_jeśli optarg jest nie Nic:
+        podnieś GetoptError(_('option --%s must not have an argument') % opt, opt)
+    opts.append(('--' + opt, optarg albo ''))
+    zwróć opts, args
 
 # Return:
 #   has_arg?
 #   full option name
-def long_has_args(opt, longopts):
-    possibilities = [o for o in longopts if o.startswith(opt)]
-    if not possibilities:
-        raise GetoptError(_('option --%s not recognized') % opt, opt)
+definiuj long_has_args(opt, longopts):
+    possibilities = [o dla o wewnątrz longopts jeśli o.startswith(opt)]
+    jeśli nie possibilities:
+        podnieś GetoptError(_('option --%s not recognized') % opt, opt)
     # Is there an exact match?
-    if opt in possibilities:
-        return False, opt
-    elif opt + '=' in possibilities:
-        return True, opt
-    elif opt + '=?' in possibilities:
-        return '?', opt
+    jeśli opt wewnątrz possibilities:
+        zwróć Fałsz, opt
+    albo_jeśli opt + '=' wewnątrz possibilities:
+        zwróć Prawda, opt
+    albo_jeśli opt + '=?' wewnątrz possibilities:
+        zwróć '?', opt
     # Possibilities must be unique to be accepted
-    if długość(possibilities) > 1:
-        raise GetoptError(
+    jeśli długość(possibilities) > 1:
+        podnieś GetoptError(
             _("option --%s not a unique prefix; possible options: %s")
             % (opt, ", ".join(possibilities)),
             opt,
         )
-    assert długość(possibilities) == 1
+    zapewnij długość(possibilities) == 1
     unique_match = possibilities[0]
-    if unique_match.endswith('=?'):
-        return '?', unique_match[:-2]
+    jeśli unique_match.endswith('=?'):
+        zwróć '?', unique_match[:-2]
     has_arg = unique_match.endswith('=')
-    if has_arg:
+    jeśli has_arg:
         unique_match = unique_match[:-1]
-    return has_arg, unique_match
+    zwróć has_arg, unique_match
 
-def do_shorts(opts, optstring, shortopts, args):
-    while optstring != '':
+definiuj do_shorts(opts, optstring, shortopts, args):
+    dopóki optstring != '':
         opt, optstring = optstring[0], optstring[1:]
         has_arg = short_has_arg(opt, shortopts)
-        if has_arg:
-            if optstring == '' and has_arg != '?':
-                if not args:
-                    raise GetoptError(_('option -%s requires argument') % opt,
+        jeśli has_arg:
+            jeśli optstring == '' oraz has_arg != '?':
+                jeśli nie args:
+                    podnieś GetoptError(_('option -%s requires argument') % opt,
                                       opt)
                 optstring, args = args[0], args[1:]
             optarg, optstring = optstring, ''
-        else:
+        inaczej:
             optarg = ''
         opts.append(('-' + opt, optarg))
-    return opts, args
+    zwróć opts, args
 
-def short_has_arg(opt, shortopts):
-    for i in zakres(długość(shortopts)):
-        if opt == shortopts[i] != ':':
-            if not shortopts.startswith(':', i+1):
-                return False
-            if shortopts.startswith('::', i+1):
-                return '?'
-            return True
-    raise GetoptError(_('option -%s not recognized') % opt, opt)
+definiuj short_has_arg(opt, shortopts):
+    dla i wewnątrz zakres(długość(shortopts)):
+        jeśli opt == shortopts[i] != ':':
+            jeśli nie shortopts.startswith(':', i+1):
+                zwróć Fałsz
+            jeśli shortopts.startswith('::', i+1):
+                zwróć '?'
+            zwróć Prawda
+    podnieś GetoptError(_('option -%s not recognized') % opt, opt)
 
-if __name__ == '__main__':
-    import sys
+jeśli __name__ == '__main__':
+    importuj sys
     wyświetl(getopt(sys.argv[1:], "a:b", ["alpha=", "beta"]))

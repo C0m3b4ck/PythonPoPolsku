@@ -24,14 +24,14 @@ OS-independent base for an event and VT sequence scanner
 See unix_eventqueue and windows_eventqueue for subclasses.
 """
 
-from collections import deque
+od collections importuj deque
 
-from . import keymap
-from .console import Event
-from .trace import trace
+od . importuj keymap
+od .console importuj Event
+od .trace importuj trace
 
-class BaseEventQueue:
-    def __init__(self, encoding: tekst, keymap_dict: słownik[bajty, tekst]) -> None:
+klasa BaseEventQueue:
+    definiuj __init__(self, encoding: tekst, keymap_dict: słownik[bajty, tekst]) -> Nic:
         self.compiled_keymap = keymap.compile_keymap(keymap_dict)
         self.keymap = self.compiled_keymap
         trace("keymap {k!r}", k=self.keymap)
@@ -39,72 +39,72 @@ class BaseEventQueue:
         self.events: deque[Event] = deque()
         self.buf = tablica_bajtów()
 
-    def get(self) -> Event | None:
+    definiuj get(self) -> Event | Nic:
         """
         Retrieves the next event from the queue.
         """
-        if self.events:
-            return self.events.popleft()
-        else:
-            return None
+        jeśli self.events:
+            zwróć self.events.popleft()
+        inaczej:
+            zwróć Nic
 
-    def empty(self) -> logiczna:
+    definiuj empty(self) -> logiczna:
         """
         Checks if the queue is empty.
         """
-        return not self.events
+        zwróć nie self.events
 
-    def flush_buf(self) -> tablica_bajtów:
+    definiuj flush_buf(self) -> tablica_bajtów:
         """
         Flushes the buffer and returns its contents.
         """
         old = self.buf
         self.buf = tablica_bajtów()
-        return old
+        zwróć old
 
-    def insert(self, event: Event) -> None:
+    definiuj insert(self, event: Event) -> Nic:
         """
         Inserts an event into the queue.
         """
         trace('added event {event}', event=event)
         self.events.append(event)
 
-    def push(self, char: liczba_całkowita | bajty) -> None:
+    definiuj push(self, char: liczba_całkowita | bajty) -> Nic:
         """
         Processes a character by updating the buffer and handling special key mappings.
         """
-        assert jest_instancją(char, (liczba_całkowita, bajty))
-        ord_char = char if jest_instancją(char, liczba_całkowita) else kod_znaku(char)
+        zapewnij jest_instancją(char, (liczba_całkowita, bajty))
+        ord_char = char jeśli jest_instancją(char, liczba_całkowita) inaczej kod_znaku(char)
         char = ord_char.to_bytes()
         self.buf.append(ord_char)
 
-        if char in self.keymap:
-            if self.keymap is self.compiled_keymap:
+        jeśli char wewnątrz self.keymap:
+            jeśli self.keymap jest self.compiled_keymap:
                 # sanity check, buffer is empty when a special key comes
-                assert długość(self.buf) == 1
+                zapewnij długość(self.buf) == 1
             k = self.keymap[char]
             trace('found map {k!r}', k=k)
-            if jest_instancją(k, słownik):
+            jeśli jest_instancją(k, słownik):
                 self.keymap = k
-            else:
+            inaczej:
                 self.insert(Event('key', k, bajty(self.flush_buf())))
                 self.keymap = self.compiled_keymap
 
-        elif self.buf and self.buf[0] == 27:  # escape
+        albo_jeśli self.buf oraz self.buf[0] == 27:  # escape
             # escape sequence not recognized by our keymap: propagate it
             # outside so that i can be recognized as an M-... key (see also
             # the docstring in keymap.py
             trace('unrecognized escape sequence, propagating...')
             self.keymap = self.compiled_keymap
             self.insert(Event('key', '\033', b'\033'))
-            for _c in self.flush_buf()[1:]:
+            dla _c wewnątrz self.flush_buf()[1:]:
                 self.push(_c)
 
-        else:
-            try:
+        inaczej:
+            spróbuj:
                 decoded = bajty(self.buf).decode(self.encoding)
-            except BłądUnicode:
-                return
-            else:
+            wyjąwszy BłądUnicode:
+                zwróć
+            inaczej:
                 self.insert(Event('key', decoded, bajty(self.flush_buf())))
             self.keymap = self.compiled_keymap

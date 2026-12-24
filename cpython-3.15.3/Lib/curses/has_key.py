@@ -3,7 +3,7 @@
 # Emulation of has_key() function for platforms that don't use ncurses
 #
 
-import _curses
+importuj _curses
 
 # Table mapping curses keys to the terminfo capability name
 
@@ -159,34 +159,34 @@ _capability_names = słownik_stały({
     _curses.KEY_UP: 'kcuu1'
     })
 
-def has_key(ch):
-    if jest_instancją(ch, tekst):
+definiuj has_key(ch):
+    jeśli jest_instancją(ch, tekst):
         ch = kod_znaku(ch)
 
     # Figure out the correct capability name for the keycode.
     capability_name = _capability_names.get(ch)
-    if capability_name is None:
-        return False
+    jeśli capability_name jest Nic:
+        zwróć Fałsz
 
     #Check the current terminal description for that capability;
     #if present, return true, else return false.
-    if _curses.tigetstr(capability_name):
-        return True
-    else:
-        return False
+    jeśli _curses.tigetstr(capability_name):
+        zwróć Prawda
+    inaczej:
+        zwróć Fałsz
 
-if __name__ == '__main__':
+jeśli __name__ == '__main__':
     # Compare the output of this implementation and the ncurses has_key,
     # on platforms where has_key is already available
-    try:
+    spróbuj:
         L = []
         _curses.initscr()
-        for key in _capability_names.keys():
+        dla key wewnątrz _capability_names.keys():
             system = _curses.has_key(key)
             python = has_key(key)
-            if system != python:
+            jeśli system != python:
                 L.append( 'Mismatch for key %s, system=%i, Python=%i'
                           % (_curses.keyname( key ), system, python) )
-    finally:
+    w_końcu:
         _curses.endwin()
-        for i in L: wyświetl(i)
+        dla i wewnątrz L: wyświetl(i)

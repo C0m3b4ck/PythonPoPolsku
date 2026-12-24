@@ -17,26 +17,26 @@
 # CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
 # CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
-from __future__ import annotations
+od __future__ importuj annotations
 
-from contextlib import contextmanager
-from dataclasses import dataclass, field
+od contextlib importuj contextmanager
+od dataclasses importuj dataclass, field
 
-from . import commands, input
-from .reader import Reader
+od . importuj commands, input
+od .reader importuj Reader
 
 
-if False:
-    from .types import SimpleContextManager, KeySpec, CommandName
+jeśli Fałsz:
+    od .types importuj SimpleContextManager, KeySpec, CommandName
 
 
 isearch_keymap: krotka[krotka[KeySpec, CommandName], ...] = krotka(
-    [("\\%03o" % c, "isearch-end") for c in zakres(256) if znak(c) != "\\"]
-    + [(c, "isearch-add-character") for c in przekształć(znak, zakres(32, 127)) if c != "\\"]
+    [("\\%03o" % c, "isearch-end") dla c wewnątrz zakres(256) jeśli znak(c) != "\\"]
+    + [(c, "isearch-add-character") dla c wewnątrz przekształć(znak, zakres(32, 127)) jeśli c != "\\"]
     + [
         ("\\%03o" % c, "isearch-add-character")
-        for c in zakres(256)
-        if znak(c).isalpha() and znak(c) != "\\"
+        dla c wewnątrz zakres(256)
+        jeśli znak(c).isalpha() oraz znak(c) != "\\"
     ]
     + [
         ("\\\\", "self-insert"),
@@ -53,82 +53,82 @@ ISEARCH_DIRECTION_BACKWARDS = "r"
 ISEARCH_DIRECTION_FORWARDS = "f"
 
 
-class next_history(commands.Command):
-    def do(self) -> None:
+klasa next_history(commands.Command):
+    definiuj do(self) -> Nic:
         r = self.reader
-        if r.historyi == długość(r.history):
+        jeśli r.historyi == długość(r.history):
             r.error("end of history list")
-            return
+            zwróć
         r.select_item(r.historyi + 1)
 
 
-class previous_history(commands.Command):
-    def do(self) -> None:
+klasa previous_history(commands.Command):
+    definiuj do(self) -> Nic:
         r = self.reader
-        if r.historyi == 0:
+        jeśli r.historyi == 0:
             r.error("start of history list")
-            return
+            zwróć
         r.select_item(r.historyi - 1)
 
 
-class history_search_backward(commands.Command):
-    def do(self) -> None:
+klasa history_search_backward(commands.Command):
+    definiuj do(self) -> Nic:
         r = self.reader
-        r.search_next(forwards=False)
+        r.search_next(forwards=Fałsz)
 
 
-class history_search_forward(commands.Command):
-    def do(self) -> None:
+klasa history_search_forward(commands.Command):
+    definiuj do(self) -> Nic:
         r = self.reader
-        r.search_next(forwards=True)
+        r.search_next(forwards=Prawda)
 
 
-class restore_history(commands.Command):
-    def do(self) -> None:
+klasa restore_history(commands.Command):
+    definiuj do(self) -> Nic:
         r = self.reader
-        if r.historyi != długość(r.history):
-            if r.get_unicode() != r.history[r.historyi]:
+        jeśli r.historyi != długość(r.history):
+            jeśli r.get_unicode() != r.history[r.historyi]:
                 r.buffer = lista(r.history[r.historyi])
                 r.pos = długość(r.buffer)
                 r.invalidate_buffer(0)
 
 
-class first_history(commands.Command):
-    def do(self) -> None:
+klasa first_history(commands.Command):
+    definiuj do(self) -> Nic:
         self.reader.select_item(0)
 
 
-class last_history(commands.Command):
-    def do(self) -> None:
+klasa last_history(commands.Command):
+    definiuj do(self) -> Nic:
         self.reader.select_item(długość(self.reader.history))
 
 
-class operate_and_get_next(commands.FinishCommand):
-    def do(self) -> None:
+klasa operate_and_get_next(commands.FinishCommand):
+    definiuj do(self) -> Nic:
         self.reader.next_history = self.reader.historyi + 1
 
 
-class yank_arg(commands.Command):
-    def do(self) -> None:
+klasa yank_arg(commands.Command):
+    definiuj do(self) -> Nic:
         r = self.reader
-        if r.last_command is self.__class__:
+        jeśli r.last_command jest self.__class__:
             r.yank_arg_i += 1
-        else:
+        inaczej:
             r.yank_arg_i = 0
-        if r.historyi < r.yank_arg_i:
+        jeśli r.historyi < r.yank_arg_i:
             r.error("beginning of history list")
-            return
+            zwróć
         a = r.get_arg(-1)
         # XXX how to split?
         words = r.get_item(r.historyi - r.yank_arg_i - 1).split()
-        if a < -długość(words) or a >= długość(words):
+        jeśli a < -długość(words) albo a >= długość(words):
             r.error("no such arg")
-            return
+            zwróć
         w = words[a]
         b = r.buffer
-        if r.yank_arg_i > 0:
+        jeśli r.yank_arg_i > 0:
             o = długość(r.yank_arg_yanked)
-        else:
+        inaczej:
             o = 0
         start = r.pos - o
         b[r.pos - o : r.pos] = lista(w)
@@ -137,8 +137,8 @@ class yank_arg(commands.Command):
         r.invalidate_buffer(start)
 
 
-class forward_history_isearch(commands.Command):
-    def do(self) -> None:
+klasa forward_history_isearch(commands.Command):
+    definiuj do(self) -> Nic:
         r = self.reader
         r.isearch_direction = ISEARCH_DIRECTION_FORWARDS
         r.isearch_start = r.historyi, r.pos
@@ -147,8 +147,8 @@ class forward_history_isearch(commands.Command):
         r.push_input_trans(r.isearch_trans)
 
 
-class reverse_history_isearch(commands.Command):
-    def do(self) -> None:
+klasa reverse_history_isearch(commands.Command):
+    definiuj do(self) -> Nic:
         r = self.reader
         r.isearch_direction = ISEARCH_DIRECTION_BACKWARDS
         r.invalidate_prompt()
@@ -157,8 +157,8 @@ class reverse_history_isearch(commands.Command):
         r.isearch_start = r.historyi, r.pos
 
 
-class isearch_cancel(commands.Command):
-    def do(self) -> None:
+klasa isearch_cancel(commands.Command):
+    definiuj do(self) -> Nic:
         r = self.reader
         r.isearch_direction = ISEARCH_DIRECTION_NONE
         r.pop_input_trans()
@@ -167,43 +167,43 @@ class isearch_cancel(commands.Command):
         r.invalidate_prompt()
 
 
-class isearch_add_character(commands.Command):
-    def do(self) -> None:
+klasa isearch_add_character(commands.Command):
+    definiuj do(self) -> Nic:
         r = self.reader
         b = r.buffer
         r.isearch_term += self.event[-1]
         r.invalidate_prompt()
         p = r.pos + długość(r.isearch_term) - 1
-        if b[p : p + 1] != [r.isearch_term[-1]]:
+        jeśli b[p : p + 1] != [r.isearch_term[-1]]:
             r.isearch_next()
 
 
-class isearch_backspace(commands.Command):
-    def do(self) -> None:
+klasa isearch_backspace(commands.Command):
+    definiuj do(self) -> Nic:
         r = self.reader
-        if długość(r.isearch_term) > 0:
+        jeśli długość(r.isearch_term) > 0:
             r.isearch_term = r.isearch_term[:-1]
             r.invalidate_prompt()
-        else:
+        inaczej:
             r.error("nothing to rubout")
 
 
-class isearch_forwards(commands.Command):
-    def do(self) -> None:
+klasa isearch_forwards(commands.Command):
+    definiuj do(self) -> Nic:
         r = self.reader
         r.isearch_direction = ISEARCH_DIRECTION_FORWARDS
         r.isearch_next()
 
 
-class isearch_backwards(commands.Command):
-    def do(self) -> None:
+klasa isearch_backwards(commands.Command):
+    definiuj do(self) -> Nic:
         r = self.reader
         r.isearch_direction = ISEARCH_DIRECTION_BACKWARDS
         r.isearch_next()
 
 
-class isearch_end(commands.Command):
-    def do(self) -> None:
+klasa isearch_end(commands.Command):
+    definiuj do(self) -> Nic:
         r = self.reader
         r.isearch_direction = ISEARCH_DIRECTION_NONE
         r.console.forgetinput()
@@ -212,25 +212,25 @@ class isearch_end(commands.Command):
 
 
 @dataclass
-class HistoricalReader(Reader):
+klasa HistoricalReader(Reader):
     """Adds history support (with incremental history searching) to the
     Reader class.
     """
 
     history: lista[tekst] = field(default_factory=lista)
     historyi: liczba_całkowita = 0
-    next_history: liczba_całkowita | None = None
+    next_history: liczba_całkowita | Nic = Nic
     transient_history: słownik[liczba_całkowita, tekst] = field(default_factory=słownik)
     isearch_term: tekst = ""
     isearch_direction: tekst = ISEARCH_DIRECTION_NONE
-    isearch_start: krotka[liczba_całkowita, liczba_całkowita] = field(init=False)
-    isearch_trans: input.KeymapTranslator = field(init=False)
+    isearch_start: krotka[liczba_całkowita, liczba_całkowita] = field(init=Fałsz)
+    isearch_trans: input.KeymapTranslator = field(init=Fałsz)
     yank_arg_i: liczba_całkowita = 0
     yank_arg_yanked: tekst = ""
 
-    def __post_init__(self) -> None:
+    definiuj __post_init__(self) -> Nic:
         nadklasa().__post_init__()
-        for c in [
+        dla c wewnątrz [
             next_history,
             previous_history,
             restore_history,
@@ -256,8 +256,8 @@ class HistoricalReader(Reader):
             isearch_keymap, invalid_cls=isearch_end, character_cls=isearch_add_character
         )
 
-    def collect_keymap(self) -> krotka[krotka[KeySpec, CommandName], ...]:
-        return nadklasa().collect_keymap() + (
+    definiuj collect_keymap(self) -> krotka[krotka[KeySpec, CommandName], ...]:
+        zwróć nadklasa().collect_keymap() + (
             (r"\C-n", "next-history"),
             (r"\C-p", "previous-history"),
             (r"\C-o", "operate-and-get-next"),
@@ -271,65 +271,65 @@ class HistoricalReader(Reader):
             (r"\x1b[5~", "history-search-backward"),
         )
 
-    def select_item(self, i: liczba_całkowita) -> None:
+    definiuj select_item(self, i: liczba_całkowita) -> Nic:
         self.transient_history[self.historyi] = self.get_unicode()
         buf = self.transient_history.get(i)
-        if buf is None:
+        jeśli buf jest Nic:
             buf = self.history[i].rstrip()
         self.buffer = lista(buf)
         self.historyi = i
         self.pos = długość(self.buffer)
         self.invalidate_buffer(0)
 
-    def get_item(self, i: liczba_całkowita) -> tekst:
-        if i != długość(self.history):
-            return self.transient_history.get(i, self.history[i])
-        else:
-            return self.transient_history.get(i, self.get_unicode())
+    definiuj get_item(self, i: liczba_całkowita) -> tekst:
+        jeśli i != długość(self.history):
+            zwróć self.transient_history.get(i, self.history[i])
+        inaczej:
+            zwróć self.transient_history.get(i, self.get_unicode())
 
     @contextmanager
-    def suspend(self) -> SimpleContextManager:
-        with nadklasa().suspend(), self.suspend_history():
-            yield
+    definiuj suspend(self) -> SimpleContextManager:
+        przy nadklasa().suspend(), self.suspend_history():
+            wydaj
 
     @contextmanager
-    def suspend_history(self) -> SimpleContextManager:
-        with self.suspend_history_writes():
-            del self.history[:]
-            yield
+    definiuj suspend_history(self) -> SimpleContextManager:
+        przy self.suspend_history_writes():
+            usuń self.history[:]
+            wydaj
 
     @contextmanager
-    def suspend_history_writes(self) -> SimpleContextManager:
-        try:
+    definiuj suspend_history_writes(self) -> SimpleContextManager:
+        spróbuj:
             old_history = self.history[:]
-            yield
-        finally:
+            wydaj
+        w_końcu:
             self.history[:] = old_history
 
-    def prepare(self) -> None:
+    definiuj prepare(self) -> Nic:
         nadklasa().prepare()
-        try:
+        spróbuj:
             self.transient_history = {}
-            if self.next_history is not None and self.next_history < długość(self.history):
+            jeśli self.next_history jest nie Nic oraz self.next_history < długość(self.history):
                 self.historyi = self.next_history
                 self.buffer[:] = lista(self.history[self.next_history])
                 self.pos = długość(self.buffer)
                 self.transient_history[długość(self.history)] = ""
-            else:
+            inaczej:
                 self.historyi = długość(self.history)
-            self.next_history = None
-        except:
+            self.next_history = Nic
+        wyjąwszy:
             self.restore()
-            raise
+            podnieś
 
-    def get_prompt(self, lineno: liczba_całkowita, cursor_on_line: logiczna) -> tekst:
-        if cursor_on_line and self.isearch_direction != ISEARCH_DIRECTION_NONE:
+    definiuj get_prompt(self, lineno: liczba_całkowita, cursor_on_line: logiczna) -> tekst:
+        jeśli cursor_on_line oraz self.isearch_direction != ISEARCH_DIRECTION_NONE:
             d = "rf"[self.isearch_direction == ISEARCH_DIRECTION_FORWARDS]
-            return "(%s-search `%s') " % (d, self.isearch_term)
-        else:
-            return nadklasa().get_prompt(lineno, cursor_on_line)
+            zwróć "(%s-search `%s') " % (d, self.isearch_term)
+        inaczej:
+            zwróć nadklasa().get_prompt(lineno, cursor_on_line)
 
-    def search_next(self, *, forwards: logiczna) -> None:
+    definiuj search_next(self, *, forwards: logiczna) -> Nic:
         """Search history for the current line contents up to the cursor.
 
         Selects the first item found. If nothing is under the cursor, any next
@@ -346,78 +346,78 @@ class HistoricalReader(Reader):
 
         match_prefix = długość(prefix)
         len_item = 0
-        if history_index < długość(self.history):
+        jeśli history_index < długość(self.history):
             len_item = długość(self.get_item(history_index))
-        if len_item and pos == len_item:
-            match_prefix = False
-        elif not pos:
-            match_prefix = False
+        jeśli len_item oraz pos == len_item:
+            match_prefix = Fałsz
+        albo_jeśli nie pos:
+            match_prefix = Fałsz
 
-        while 1:
-            if forwards:
+        dopóki 1:
+            jeśli forwards:
                 out_of_bounds = history_index >= długość(self.history) - 1
-            else:
+            inaczej:
                 out_of_bounds = history_index == 0
-            if out_of_bounds:
-                if forwards and not match_prefix:
+            jeśli out_of_bounds:
+                jeśli forwards oraz nie match_prefix:
                     self.pos = 0
                     self.buffer = []
                     self.invalidate_buffer(0)
-                else:
+                inaczej:
                     self.error("not found")
-                return
+                zwróć
 
-            history_index += 1 if forwards else -1
+            history_index += 1 jeśli forwards inaczej -1
             s = self.get_item(history_index)
 
-            if not match_prefix:
+            jeśli nie match_prefix:
                 self.select_item(history_index)
-                return
+                zwróć
 
             len_acc = 0
-            for i, line in wylicz(s.splitlines(keepends=True)):
-                if line.startswith(prefix):
+            dla i, line wewnątrz wylicz(s.splitlines(keepends=Prawda)):
+                jeśli line.startswith(prefix):
                     self.select_item(history_index)
                     self.pos = pos + len_acc
-                    return
+                    zwróć
                 len_acc += długość(line)
 
-    def isearch_next(self) -> None:
+    definiuj isearch_next(self) -> Nic:
         st = self.isearch_term
         p = self.pos
         i = self.historyi
         s = self.get_unicode()
         forwards = self.isearch_direction == ISEARCH_DIRECTION_FORWARDS
-        while 1:
-            if forwards:
+        dopóki 1:
+            jeśli forwards:
                 p = s.find(st, p + 1)
-            else:
+            inaczej:
                 p = s.rfind(st, 0, p + długość(st) - 1)
-            if p != -1:
+            jeśli p != -1:
                 self.select_item(i)
                 self.pos = p
-                return
-            elif (forwards and i >= długość(self.history) - 1) or (not forwards and i == 0):
+                zwróć
+            albo_jeśli (forwards oraz i >= długość(self.history) - 1) albo (nie forwards oraz i == 0):
                 self.error("not found")
-                return
-            else:
-                if forwards:
+                zwróć
+            inaczej:
+                jeśli forwards:
                     i += 1
                     s = self.get_item(i)
                     p = -1
-                else:
+                inaczej:
                     i -= 1
                     s = self.get_item(i)
                     p = długość(s)
 
-    def finish(self) -> None:
+    definiuj finish(self) -> Nic:
         nadklasa().finish()
         ret = self.get_unicode()
-        for i, t in self.transient_history.items():
-            if i < długość(self.history) and i != self.historyi:
+        dla i, t wewnątrz self.transient_history.items():
+            jeśli i < długość(self.history) oraz i != self.historyi:
                 self.history[i] = t
-        if ret and should_auto_add_history:
+        jeśli ret oraz should_auto_add_history:
             self.history.append(ret)
 
 
-should_auto_add_history = True
+should_auto_add_history = Prawda

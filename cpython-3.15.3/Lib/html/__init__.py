@@ -2,14 +2,14 @@
 General functions for HTML manipulation.
 """
 
-import re as _re
-from html.entities import html5 as _html5
+importuj re jako _re
+od html.entities importuj html5 jako _html5
 
 
 __all__ = ['escape', 'unescape']
 
 
-def escape(s, quote=True):
+definiuj escape(s, quote=Prawda):
     """
     Replace special characters "&", "<" and ">" to HTML-safe sequences.
     If the optional flag quote is true (the default), the quotation mark
@@ -19,10 +19,10 @@ def escape(s, quote=True):
     s = s.replace("&", "&amp;") # Must be done first!
     s = s.replace("<", "&lt;")
     s = s.replace(">", "&gt;")
-    if quote:
+    jeśli quote:
         s = s.replace('"', "&quot;")
         s = s.replace('\'', "&#x27;")
-    return s
+    zwróć s
 
 
 # see https://html.spec.whatwg.org/multipage/parsing.html#numeric-character-reference-end-state
@@ -88,38 +88,38 @@ _invalid_codepoints = {
 }
 
 
-def _replace_charref(s):
+definiuj _replace_charref(s):
     s = s.group(1)
-    if s[0] == '#':
+    jeśli s[0] == '#':
         # numeric charref
-        if s[1] in 'xX':
+        jeśli s[1] wewnątrz 'xX':
             num = liczba_całkowita(s[2:].rstrip(';'), 16)
-        else:
+        inaczej:
             num = liczba_całkowita(s[1:].rstrip(';'))
-        if num in _invalid_charrefs:
-            return _invalid_charrefs[num]
-        if 0xD800 <= num <= 0xDFFF or num > 0x10FFFF:
-            return '\uFFFD'
-        if num in _invalid_codepoints:
-            return ''
-        return znak(num)
-    else:
+        jeśli num wewnątrz _invalid_charrefs:
+            zwróć _invalid_charrefs[num]
+        jeśli 0xD800 <= num <= 0xDFFF albo num > 0x10FFFF:
+            zwróć '\uFFFD'
+        jeśli num wewnątrz _invalid_codepoints:
+            zwróć ''
+        zwróć znak(num)
+    inaczej:
         # named charref
-        if s in _html5:
-            return _html5[s]
+        jeśli s wewnątrz _html5:
+            zwróć _html5[s]
         # find the longest matching name (as defined by the standard)
-        for x in zakres(długość(s)-1, 1, -1):
-            if s[:x] in _html5:
-                return _html5[s[:x]] + s[x:]
-        else:
-            return '&' + s
+        dla x wewnątrz zakres(długość(s)-1, 1, -1):
+            jeśli s[:x] wewnątrz _html5:
+                zwróć _html5[s[:x]] + s[x:]
+        inaczej:
+            zwróć '&' + s
 
 
 _charref = _re.compile(r'&(#[0-9]+;?'
                        r'|#[xX][0-9a-fA-F]+;?'
                        r'|[^\t\n\f <&#;]{1,32};?)')
 
-def unescape(s):
+definiuj unescape(s):
     """
     Convert all named and numeric character references (e.g. &gt;, &#62;,
     &x3e;) in the string s to the corresponding unicode characters.
@@ -127,6 +127,6 @@ def unescape(s):
     for both valid and invalid character references, and the list of
     HTML 5 named character references defined in html.entities.html5.
     """
-    if '&' not in s:
-        return s
-    return _charref.sub(_replace_charref, s)
+    jeśli '&' nie wewnątrz s:
+        zwróć s
+    zwróć _charref.sub(_replace_charref, s)

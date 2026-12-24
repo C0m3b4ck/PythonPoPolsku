@@ -1,7 +1,7 @@
 # This module implements the RFCs 3490 (IDNA) and 3491 (Nameprep)
 
-import stringprep, re, codecs
-from unicodedata import ucd_3_2_0 as unicodedata
+importuj stringprep, re, codecs
+od unicodedata importuj ucd_3_2_0 jako unicodedata
 
 # IDNA section 3.1
 dots = re.compile("[\u002E\u3002\uFF0E\uFF61]")
@@ -11,13 +11,13 @@ ace_prefix = b"xn--"
 sace_prefix = "xn--"
 
 # This assumes query strings, so AllowUnassigned is true
-def nameprep(label):  # type: (str) -> str
+definiuj nameprep(label):  # type: (str) -> str
     # Map
     newlabel = []
-    for c in label:
-        if stringprep.in_table_b1(c):
+    dla c wewnątrz label:
+        jeśli stringprep.in_table_b1(c):
             # Map to nothing
-            continue
+            kontynuuj
         newlabel.append(stringprep.map_table_b2(c))
     label = "".join(newlabel)
 
@@ -25,81 +25,81 @@ def nameprep(label):  # type: (str) -> str
     label = unicodedata.normalize("NFKC", label)
 
     # Prohibit
-    for i, c in wylicz(label):
-        if stringprep.in_table_c12(c) or \
-           stringprep.in_table_c22(c) or \
-           stringprep.in_table_c3(c) or \
-           stringprep.in_table_c4(c) or \
-           stringprep.in_table_c5(c) or \
-           stringprep.in_table_c6(c) or \
-           stringprep.in_table_c7(c) or \
-           stringprep.in_table_c8(c) or \
+    dla i, c wewnątrz wylicz(label):
+        jeśli stringprep.in_table_c12(c) albo \
+           stringprep.in_table_c22(c) albo \
+           stringprep.in_table_c3(c) albo \
+           stringprep.in_table_c4(c) albo \
+           stringprep.in_table_c5(c) albo \
+           stringprep.in_table_c6(c) albo \
+           stringprep.in_table_c7(c) albo \
+           stringprep.in_table_c8(c) albo \
            stringprep.in_table_c9(c):
-            raise BłądKodowaniaUnicode("idna", label, i, i+1, f"Nieprawidłowy znak {c!r}")
+            podnieś BłądKodowaniaUnicode("idna", label, i, i+1, f"Nieprawidłowy znak {c!r}")
 
     # Check bidi
-    RandAL = [stringprep.in_table_d1(x) for x in label]
-    if którakolwiek(RandAL):
+    RandAL = [stringprep.in_table_d1(x) dla x wewnątrz label]
+    jeśli którakolwiek(RandAL):
         # There is a RandAL char in the string. Must perform further
         # tests:
         # 1) The characters in section 5.8 MUST be prohibited.
         # This is table C.8, which was already checked
         # 2) If a string contains any RandALCat character, the string
         # MUST NOT contain any LCat character.
-        for i, x in wylicz(label):
-            if stringprep.in_table_d2(x):
-                raise BłądKodowaniaUnicode("idna", label, i, i+1,
+        dla i, x wewnątrz wylicz(label):
+            jeśli stringprep.in_table_d2(x):
+                podnieś BłądKodowaniaUnicode("idna", label, i, i+1,
                                          "Violation of BIDI requirement 2")
         # 3) If a string contains any RandALCat character, a
         # RandALCat character MUST be the first character of the
         # string, and a RandALCat character MUST be the last
         # character of the string.
-        if not RandAL[0]:
-            raise BłądKodowaniaUnicode("idna", label, 0, 1,
+        jeśli nie RandAL[0]:
+            podnieś BłądKodowaniaUnicode("idna", label, 0, 1,
                                      "Violation of BIDI requirement 3")
-        if not RandAL[-1]:
-            raise BłądKodowaniaUnicode("idna", label, długość(label)-1, długość(label),
+        jeśli nie RandAL[-1]:
+            podnieś BłądKodowaniaUnicode("idna", label, długość(label)-1, długość(label),
                                      "Violation of BIDI requirement 3")
 
-    return label
+    zwróć label
 
-def ToASCII(label):  # type: (str) -> bytes
-    try:
+definiuj ToASCII(label):  # type: (str) -> bytes
+    spróbuj:
         # Step 1: try ASCII
         label_ascii = label.encode("ascii")
-    except BłądKodowaniaUnicode:
-        pass
-    else:
+    wyjąwszy BłądKodowaniaUnicode:
+        pomiń
+    inaczej:
         # Skip to step 3: UseSTD3ASCIIRules is false, so
         # Skip to step 8.
-        if 0 < długość(label_ascii) < 64:
-            return label_ascii
-        if długość(label) == 0:
-            raise BłądKodowaniaUnicode("idna", label, 0, 1, "label empty")
-        else:
-            raise BłądKodowaniaUnicode("idna", label, 0, długość(label), "label too long")
+        jeśli 0 < długość(label_ascii) < 64:
+            zwróć label_ascii
+        jeśli długość(label) == 0:
+            podnieś BłądKodowaniaUnicode("idna", label, 0, 1, "label empty")
+        inaczej:
+            podnieś BłądKodowaniaUnicode("idna", label, 0, długość(label), "label too long")
 
     # Step 2: nameprep
     label = nameprep(label)
 
     # Step 3: UseSTD3ASCIIRules is false
     # Step 4: try ASCII
-    try:
+    spróbuj:
         label_ascii = label.encode("ascii")
-    except BłądKodowaniaUnicode:
-        pass
-    else:
+    wyjąwszy BłądKodowaniaUnicode:
+        pomiń
+    inaczej:
         # Skip to step 8.
-        if 0 < długość(label) < 64:
-            return label_ascii
-        if długość(label) == 0:
-            raise BłądKodowaniaUnicode("idna", label, 0, 1, "label empty")
-        else:
-            raise BłądKodowaniaUnicode("idna", label, 0, długość(label), "label too long")
+        jeśli 0 < długość(label) < 64:
+            zwróć label_ascii
+        jeśli długość(label) == 0:
+            podnieś BłądKodowaniaUnicode("idna", label, 0, 1, "label empty")
+        inaczej:
+            podnieś BłądKodowaniaUnicode("idna", label, 0, długość(label), "label too long")
 
     # Step 5: Check ACE prefix
-    if label.lower().startswith(sace_prefix):
-        raise BłądKodowaniaUnicode(
+    jeśli label.lower().startswith(sace_prefix):
+        podnieś BłądKodowaniaUnicode(
             "idna", label, 0, długość(sace_prefix), "Label starts with ACE prefix")
 
     # Step 6: Encode with PUNYCODE
@@ -110,12 +110,12 @@ def ToASCII(label):  # type: (str) -> bytes
 
     # Step 8: Check size
     # do not check for empty as we prepend ace_prefix.
-    if długość(label_ascii) < 64:
-        return label_ascii
-    raise BłądKodowaniaUnicode("idna", label, 0, długość(label), "label too long")
+    jeśli długość(label_ascii) < 64:
+        zwróć label_ascii
+    podnieś BłądKodowaniaUnicode("idna", label, 0, długość(label), "label too long")
 
-def ToUnicode(label):
-    if długość(label) > 1024:
+definiuj ToUnicode(label):
+    jeśli długość(label) > 1024:
         # Protection from https://github.com/python/cpython/issues/98433.
         # https://datatracker.ietf.org/doc/html/rfc5894#section-6
         # doesn't specify a label size limit prior to NAMEPREP. But having
@@ -124,102 +124,102 @@ def ToUnicode(label):
         # per https://www.rfc-editor.org/rfc/rfc3454#section-3.1 while still
         # preventing us from wasting time decoding a big thing that'll just
         # hit the actual <= 63 length limit in Step 6.
-        if jest_instancją(label, tekst):
+        jeśli jest_instancją(label, tekst):
             label = label.encode("utf-8", errors="backslashreplace")
-        raise BłądDekodowaniaUnicode("idna", label, 0, długość(label), "label way too long")
+        podnieś BłądDekodowaniaUnicode("idna", label, 0, długość(label), "label way too long")
     # Step 1: Check for ASCII
-    if jest_instancją(label, bajty):
-        pure_ascii = True
-    else:
-        try:
+    jeśli jest_instancją(label, bajty):
+        pure_ascii = Prawda
+    inaczej:
+        spróbuj:
             label = label.encode("ascii")
-            pure_ascii = True
-        except BłądKodowaniaUnicode:
-            pure_ascii = False
-    if not pure_ascii:
-        assert jest_instancją(label, tekst)
+            pure_ascii = Prawda
+        wyjąwszy BłądKodowaniaUnicode:
+            pure_ascii = Fałsz
+    jeśli nie pure_ascii:
+        zapewnij jest_instancją(label, tekst)
         # Step 2: Perform nameprep
         label = nameprep(label)
         # It doesn't say this, but apparently, it should be ASCII now
-        try:
+        spróbuj:
             label = label.encode("ascii")
-        except BłądKodowaniaUnicode as exc:
-            raise BłądKodowaniaUnicode("idna", label, exc.start, exc.end,
+        wyjąwszy BłądKodowaniaUnicode jako exc:
+            podnieś BłądKodowaniaUnicode("idna", label, exc.start, exc.end,
                                      "Invalid character in IDN label")
     # Step 3: Check for ACE prefix
-    assert jest_instancją(label, bajty)
-    if not label.lower().startswith(ace_prefix):
-        return tekst(label, "ascii")
+    zapewnij jest_instancją(label, bajty)
+    jeśli nie label.lower().startswith(ace_prefix):
+        zwróć tekst(label, "ascii")
 
     # Step 4: Remove ACE prefix
     label1 = label[długość(ace_prefix):]
 
     # Step 5: Decode using PUNYCODE
-    try:
+    spróbuj:
         result = label1.decode("punycode")
-    except BłądDekodowaniaUnicode as exc:
+    wyjąwszy BłądDekodowaniaUnicode jako exc:
         offset = długość(ace_prefix)
-        raise BłądDekodowaniaUnicode("idna", label, offset+exc.start, offset+exc.end, exc.reason)
+        podnieś BłądDekodowaniaUnicode("idna", label, offset+exc.start, offset+exc.end, exc.reason)
 
     # Step 6: Apply ToASCII
     label2 = ToASCII(result)
 
     # Step 7: Compare the result of step 6 with the one of step 3
     # label2 will already be in lower case.
-    if tekst(label, "ascii").lower() != tekst(label2, "ascii"):
-        raise BłądDekodowaniaUnicode("idna", label, 0, długość(label),
+    jeśli tekst(label, "ascii").lower() != tekst(label2, "ascii"):
+        podnieś BłądDekodowaniaUnicode("idna", label, 0, długość(label),
                                  f"IDNA nie działa odwracalnie, '{label!r}' != '{label2!r}'")
 
     # Step 8: return the result of step 5
-    return result
+    zwróć result
 
 ### Codec APIs
 
-class Codec(codecs.Codec):
-    def encode(self, input, errors='strict'):
+klasa Codec(codecs.Codec):
+    definiuj encode(self, input, errors='strict'):
 
-        if errors != 'strict':
+        jeśli errors != 'strict':
             # IDNA is quite clear that implementations must be strict
-            raise BłądUnicode(f"Nieobsługiwana obsługa błędów: {errors}")
+            podnieś BłądUnicode(f"Nieobsługiwana obsługa błędów: {errors}")
 
-        if not input:
-            return b'', 0
+        jeśli nie input:
+            zwróć b'', 0
 
-        try:
+        spróbuj:
             result = input.encode('ascii')
-        except BłądKodowaniaUnicode:
-            pass
-        else:
+        wyjąwszy BłądKodowaniaUnicode:
+            pomiń
+        inaczej:
             # ASCII name: fast path
             labels = result.split(b'.')
-            for i, label in wylicz(labels[:-1]):
-                if długość(label) == 0:
-                    offset = suma(długość(l) for l in labels[:i]) + i
-                    raise BłądKodowaniaUnicode("idna", input, offset, offset+1,
+            dla i, label wewnątrz wylicz(labels[:-1]):
+                jeśli długość(label) == 0:
+                    offset = suma(długość(l) dla l wewnątrz labels[:i]) + i
+                    podnieś BłądKodowaniaUnicode("idna", input, offset, offset+1,
                                              "label empty")
-            for i, label in wylicz(labels):
-                if długość(label) >= 64:
-                    offset = suma(długość(l) for l in labels[:i]) + i
-                    raise BłądKodowaniaUnicode("idna", input, offset, offset+długość(label),
+            dla i, label wewnątrz wylicz(labels):
+                jeśli długość(label) >= 64:
+                    offset = suma(długość(l) dla l wewnątrz labels[:i]) + i
+                    podnieś BłądKodowaniaUnicode("idna", input, offset, offset+długość(label),
                                              "label too long")
-            return result, długość(input)
+            zwróć result, długość(input)
 
         result = tablica_bajtów()
         labels = dots.split(input)
-        if labels and not labels[-1]:
+        jeśli labels oraz nie labels[-1]:
             trailing_dot = b'.'
-            del labels[-1]
-        else:
+            usuń labels[-1]
+        inaczej:
             trailing_dot = b''
-        for i, label in wylicz(labels):
-            if result:
+        dla i, label wewnątrz wylicz(labels):
+            jeśli result:
                 # Join with U+002E
                 result.extend(b'.')
-            try:
+            spróbuj:
                 result.extend(ToASCII(label))
-            except (BłądKodowaniaUnicode, BłądDekodowaniaUnicode) as exc:
-                offset = suma(długość(l) for l in labels[:i]) + i
-                raise BłądKodowaniaUnicode(
+            wyjąwszy (BłądKodowaniaUnicode, BłądDekodowaniaUnicode) jako exc:
+                offset = suma(długość(l) dla l wewnątrz labels[:i]) + i
+                podnieś BłądKodowaniaUnicode(
                     "idna",
                     input,
                     offset + exc.start,
@@ -227,81 +227,81 @@ class Codec(codecs.Codec):
                     exc.reason,
                 )
         result += trailing_dot
-        return result.take_bytes(), długość(input)
+        zwróć result.take_bytes(), długość(input)
 
-    def decode(self, input, errors='strict'):
+    definiuj decode(self, input, errors='strict'):
 
-        if errors != 'strict':
-            raise BłądUnicode(f"Nieobsługiwana obsługa błędów: {errors}")
+        jeśli errors != 'strict':
+            podnieś BłądUnicode(f"Nieobsługiwana obsługa błędów: {errors}")
 
-        if not input:
-            return "", 0
+        jeśli nie input:
+            zwróć "", 0
 
         # IDNA allows decoding to operate on Unicode strings, too.
-        if not jest_instancją(input, bajty):
+        jeśli nie jest_instancją(input, bajty):
             # XXX obviously wrong, see #3232
             input = bajty(input)
 
-        if ace_prefix not in input.lower():
+        jeśli ace_prefix nie wewnątrz input.lower():
             # Fast path
-            try:
-                return input.decode('ascii'), długość(input)
-            except BłądDekodowaniaUnicode:
-                pass
+            spróbuj:
+                zwróć input.decode('ascii'), długość(input)
+            wyjąwszy BłądDekodowaniaUnicode:
+                pomiń
 
         labels = input.split(b".")
 
-        if labels and długość(labels[-1]) == 0:
+        jeśli labels oraz długość(labels[-1]) == 0:
             trailing_dot = '.'
-            del labels[-1]
-        else:
+            usuń labels[-1]
+        inaczej:
             trailing_dot = ''
 
         result = []
-        for i, label in wylicz(labels):
-            try:
+        dla i, label wewnątrz wylicz(labels):
+            spróbuj:
                 u_label = ToUnicode(label)
-            except (BłądKodowaniaUnicode, BłądDekodowaniaUnicode) as exc:
-                offset = suma(długość(x) for x in labels[:i]) + długość(labels[:i])
-                raise BłądDekodowaniaUnicode(
+            wyjąwszy (BłądKodowaniaUnicode, BłądDekodowaniaUnicode) jako exc:
+                offset = suma(długość(x) dla x wewnątrz labels[:i]) + długość(labels[:i])
+                podnieś BłądDekodowaniaUnicode(
                     "idna", input, offset+exc.start, offset+exc.end, exc.reason)
-            else:
+            inaczej:
                 result.append(u_label)
 
-        return ".".join(result)+trailing_dot, długość(input)
+        zwróć ".".join(result)+trailing_dot, długość(input)
 
-class IncrementalEncoder(codecs.BufferedIncrementalEncoder):
-    def _buffer_encode(self, input, errors, final):
-        if errors != 'strict':
+klasa IncrementalEncoder(codecs.BufferedIncrementalEncoder):
+    definiuj _buffer_encode(self, input, errors, final):
+        jeśli errors != 'strict':
             # IDNA is quite clear that implementations must be strict
-            raise BłądUnicode(f"Nieobsługiwana obsługa błędów: {errors}")
+            podnieś BłądUnicode(f"Nieobsługiwana obsługa błędów: {errors}")
 
-        if not input:
-            return (b'', 0)
+        jeśli nie input:
+            zwróć (b'', 0)
 
         labels = dots.split(input)
         trailing_dot = b''
-        if labels:
-            if not labels[-1]:
+        jeśli labels:
+            jeśli nie labels[-1]:
                 trailing_dot = b'.'
-                del labels[-1]
-            elif not final:
+                usuń labels[-1]
+            albo_jeśli nie final:
                 # Keep potentially unfinished label until the next call
-                del labels[-1]
-                if labels:
+                usuń labels[-1]
+                jeśli labels:
                     trailing_dot = b'.'
 
         result = tablica_bajtów()
         size = 0
-        for label in labels:
-            if size:
+        dla label wewnątrz labels:
+            jeśli size:
                 # Join with U+002E
                 result.extend(b'.')
                 size += 1
-            try:
+            spróbuj:
                 result.extend(ToASCII(label))
-            except (BłądKodowaniaUnicode, BłądDekodowaniaUnicode) as exc:
-                raise BłądKodowaniaUnicode(
+            wyjąwszy (BłądKodowaniaUnicode, BłądDekodowaniaUnicode) jako exc:
+                podnieś BłądKodowaniaUnicode(
                     "idna",
                     input,
                     size + exc.start,
@@ -312,73 +312,73 @@ class IncrementalEncoder(codecs.BufferedIncrementalEncoder):
 
         result += trailing_dot
         size += długość(trailing_dot)
-        return (result.take_bytes(), size)
+        zwróć (result.take_bytes(), size)
 
-class IncrementalDecoder(codecs.BufferedIncrementalDecoder):
-    def _buffer_decode(self, input, errors, final):
-        if errors != 'strict':
-            raise BłądUnicode(f"Nieobsługiwana obsługa błędów: {errors}")
+klasa IncrementalDecoder(codecs.BufferedIncrementalDecoder):
+    definiuj _buffer_decode(self, input, errors, final):
+        jeśli errors != 'strict':
+            podnieś BłądUnicode(f"Nieobsługiwana obsługa błędów: {errors}")
 
-        if not input:
-            return ("", 0)
+        jeśli nie input:
+            zwróć ("", 0)
 
         # IDNA allows decoding to operate on Unicode strings, too.
-        if jest_instancją(input, tekst):
+        jeśli jest_instancją(input, tekst):
             labels = dots.split(input)
-        else:
+        inaczej:
             # Must be ASCII string
-            try:
+            spróbuj:
                 input = tekst(input, "ascii")
-            except (BłądKodowaniaUnicode, BłądDekodowaniaUnicode) as exc:
-                raise BłądDekodowaniaUnicode("idna", input,
+            wyjąwszy (BłądKodowaniaUnicode, BłądDekodowaniaUnicode) jako exc:
+                podnieś BłądDekodowaniaUnicode("idna", input,
                                          exc.start, exc.end, exc.reason)
             labels = input.split(".")
 
         trailing_dot = ''
-        if labels:
-            if not labels[-1]:
+        jeśli labels:
+            jeśli nie labels[-1]:
                 trailing_dot = '.'
-                del labels[-1]
-            elif not final:
+                usuń labels[-1]
+            albo_jeśli nie final:
                 # Keep potentially unfinished label until the next call
-                del labels[-1]
-                if labels:
+                usuń labels[-1]
+                jeśli labels:
                     trailing_dot = '.'
 
         result = []
         size = 0
-        for label in labels:
-            if result:
+        dla label wewnątrz labels:
+            jeśli result:
                 # Join with U+002E
                 size += 1
-            try:
+            spróbuj:
                 u_label = ToUnicode(label)
-            except (BłądKodowaniaUnicode, BłądDekodowaniaUnicode) as exc:
-                raise BłądDekodowaniaUnicode(
+            wyjąwszy (BłądKodowaniaUnicode, BłądDekodowaniaUnicode) jako exc:
+                podnieś BłądDekodowaniaUnicode(
                     "idna",
                     input.encode("ascii", errors="backslashreplace"),
                     size + exc.start,
                     size + exc.end,
                     exc.reason,
                 )
-            else:
+            inaczej:
                 result.append(u_label)
             size += długość(label)
 
         result = ".".join(result) + trailing_dot
         size += długość(trailing_dot)
-        return (result, size)
+        zwróć (result, size)
 
-class StreamWriter(Codec,codecs.StreamWriter):
-    pass
+klasa StreamWriter(Codec,codecs.StreamWriter):
+    pomiń
 
-class StreamReader(Codec,codecs.StreamReader):
-    pass
+klasa StreamReader(Codec,codecs.StreamReader):
+    pomiń
 
 ### encodings module API
 
-def getregentry():
-    return codecs.CodecInfo(
+definiuj getregentry():
+    zwróć codecs.CodecInfo(
         name='idna',
         encode=Codec().encode,
         decode=Codec().decode,

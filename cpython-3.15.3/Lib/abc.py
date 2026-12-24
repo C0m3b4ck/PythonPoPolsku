@@ -4,7 +4,7 @@
 """Abstract Base Classes (ABCs) according to PEP 3119."""
 
 
-def abstractmethod(funcobj):
+definiuj abstractmethod(funcobj):
     """A decorator indicating abstract methods.
 
     Requires that the metaclass is ABCMeta or derived from it.  A
@@ -21,11 +21,11 @@ def abstractmethod(funcobj):
             def my_abstract_method(self, arg1, arg2, argN):
                 ...
     """
-    funcobj.__isabstractmethod__ = True
-    return funcobj
+    funcobj.__isabstractmethod__ = Prawda
+    zwróć funcobj
 
 
-class abstractclassmethod(metoda_klasowa):
+klasa abstractclassmethod(metoda_klasowa):
     """A decorator indicating abstract classmethods.
 
     Deprecated, use 'classmethod' with 'abstractmethod' instead:
@@ -38,14 +38,14 @@ class abstractclassmethod(metoda_klasowa):
 
     """
 
-    __isabstractmethod__ = True
+    __isabstractmethod__ = Prawda
 
-    def __init__(self, callable):
-        callable.__isabstractmethod__ = True
+    definiuj __init__(self, callable):
+        callable.__isabstractmethod__ = Prawda
         nadklasa().__init__(callable)
 
 
-class abstractstaticmethod(metoda_statyczna):
+klasa abstractstaticmethod(metoda_statyczna):
     """A decorator indicating abstract staticmethods.
 
     Deprecated, use 'staticmethod' with 'abstractmethod' instead:
@@ -58,14 +58,14 @@ class abstractstaticmethod(metoda_statyczna):
 
     """
 
-    __isabstractmethod__ = True
+    __isabstractmethod__ = Prawda
 
-    def __init__(self, callable):
-        callable.__isabstractmethod__ = True
+    definiuj __init__(self, callable):
+        callable.__isabstractmethod__ = Prawda
         nadklasa().__init__(callable)
 
 
-class abstractproperty(właściwość):
+klasa abstractproperty(właściwość):
     """A decorator indicating abstract properties.
 
     Deprecated, use 'property' with 'abstractmethod' instead:
@@ -78,18 +78,18 @@ class abstractproperty(właściwość):
 
     """
 
-    __isabstractmethod__ = True
+    __isabstractmethod__ = Prawda
 
 
-try:
-    from _abc import (get_cache_token, _abc_init, _abc_register,
+spróbuj:
+    od _abc importuj (get_cache_token, _abc_init, _abc_register,
                       _abc_instancecheck, _abc_subclasscheck, _get_dump,
                       _reset_registry, _reset_caches)
-except BłądImportu:
-    from _py_abc import ABCMeta, get_cache_token
+wyjąwszy BłądImportu:
+    od _py_abc importuj ABCMeta, get_cache_token
     ABCMeta.__module__ = 'abc'
-else:
-    class ABCMeta(rodzaj):
+inaczej:
+    klasa ABCMeta(rodzaj):
         """Metaclass for defining Abstract Base Classes (ABCs).
 
         Use this metaclass to create an ABC.  An ABC can be subclassed
@@ -102,27 +102,27 @@ else:
         implementations defined by the registering ABC be callable (not
         even via super()).
         """
-        def __new__(mcls, name, bases, namespace, /, **kwargs):
+        definiuj __new__(mcls, name, bases, namespace, /, **kwargs):
             cls = nadklasa().__new__(mcls, name, bases, namespace, **kwargs)
             _abc_init(cls)
-            return cls
+            zwróć cls
 
-        def register(cls, subclass):
+        definiuj register(cls, subclass):
             """Register a virtual subclass of an ABC.
 
             Returns the subclass, to allow usage as a class decorator.
             """
-            return _abc_register(cls, subclass)
+            zwróć _abc_register(cls, subclass)
 
-        def __instancecheck__(cls, instance):
+        definiuj __instancecheck__(cls, instance):
             """Override for isinstance(instance, cls)."""
-            return _abc_instancecheck(cls, instance)
+            zwróć _abc_instancecheck(cls, instance)
 
-        def __subclasscheck__(cls, subclass):
+        definiuj __subclasscheck__(cls, subclass):
             """Override for issubclass(subclass, cls)."""
-            return _abc_subclasscheck(cls, subclass)
+            zwróć _abc_subclasscheck(cls, subclass)
 
-        def _dump_registry(cls, file=None):
+        definiuj _dump_registry(cls, file=Nic):
             """Debug helper to print the ABC registry."""
             wyświetl(f"Class: {cls.__module__}.{cls.__qualname__}", file=file)
             wyświetl(f"Inv. counter: {get_cache_token()}", file=file)
@@ -134,16 +134,16 @@ else:
             wyświetl(f"_abc_negative_cache_version: {_abc_negative_cache_version!r}",
                   file=file)
 
-        def _abc_registry_clear(cls):
+        definiuj _abc_registry_clear(cls):
             """Clear the registry (for debugging or testing)."""
             _reset_registry(cls)
 
-        def _abc_caches_clear(cls):
+        definiuj _abc_caches_clear(cls):
             """Clear the caches (for debugging or testing)."""
             _reset_caches(cls)
 
 
-def update_abstractmethods(cls):
+definiuj update_abstractmethods(cls):
     """Recalculate the set of abstract methods of an abstract class.
 
     If a class has had one of its abstract methods implemented after the
@@ -159,29 +159,29 @@ def update_abstractmethods(cls):
 
     If cls is not an instance of ABCMeta, does nothing.
     """
-    if not ma_atrybut(cls, '__abstractmethods__'):
+    jeśli nie ma_atrybut(cls, '__abstractmethods__'):
         # We check for __abstractmethods__ here because cls might by a C
         # implementation or a python implementation (especially during
         # testing), and we want to handle both cases.
-        return cls
+        zwróć cls
 
     abstracts = zbiór()
     # Check the existing abstract methods of the parents, keep only the ones
     # that are not implemented.
-    for scls in cls.__bases__:
-        for name in pobierz_atrybut(scls, '__abstractmethods__', ()):
-            value = pobierz_atrybut(cls, name, None)
-            if pobierz_atrybut(value, "__isabstractmethod__", False):
+    dla scls wewnątrz cls.__bases__:
+        dla name wewnątrz pobierz_atrybut(scls, '__abstractmethods__', ()):
+            value = pobierz_atrybut(cls, name, Nic)
+            jeśli pobierz_atrybut(value, "__isabstractmethod__", Fałsz):
                 abstracts.add(name)
     # Also add any other newly added abstract methods.
-    for name, value in cls.__dict__.items():
-        if pobierz_atrybut(value, "__isabstractmethod__", False):
+    dla name, value wewnątrz cls.__dict__.items():
+        jeśli pobierz_atrybut(value, "__isabstractmethod__", Fałsz):
             abstracts.add(name)
     cls.__abstractmethods__ = zbiór_stały(abstracts)
-    return cls
+    zwróć cls
 
 
-class ABC(metaclass=ABCMeta):
+klasa ABC(metaclass=ABCMeta):
     """Helper class that provides a standard way to create an ABC using
     inheritance.
     """

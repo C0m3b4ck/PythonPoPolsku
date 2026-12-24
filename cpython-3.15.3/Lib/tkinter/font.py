@@ -5,8 +5,8 @@
 # written by Fredrik Lundh, February 1998
 #
 
-import itertools
-import tkinter
+importuj itertools
+importuj tkinter
 
 __all__ = ["NORMAL", "ROMAN", "BOLD", "ITALIC",
            "nametofont", "Font", "families", "names"]
@@ -18,13 +18,13 @@ BOLD   = "bold"
 ITALIC = "italic"
 
 
-def nametofont(name, root=None):
+definiuj nametofont(name, root=Nic):
     """Given the name of a tk named font, returns a Font representation.
     """
-    return Font(name=name, exists=True, root=root)
+    zwróć Font(name=name, exists=Prawda, root=root)
 
 
-class Font:
+klasa Font:
     """Represents a named font.
 
     Constructor options are:
@@ -48,186 +48,186 @@ class Font:
 
     counter = itertools.count(1)
 
-    def _set(self, kw):
+    definiuj _set(self, kw):
         options = []
-        for k, v in kw.items():
+        dla k, v wewnątrz kw.items():
             options.append("-"+k)
             options.append(tekst(v))
-        return krotka(options)
+        zwróć krotka(options)
 
-    def _get(self, args):
+    definiuj _get(self, args):
         options = []
-        for k in args:
+        dla k wewnątrz args:
             options.append("-"+k)
-        return krotka(options)
+        zwróć krotka(options)
 
-    def _mkdict(self, args):
+    definiuj _mkdict(self, args):
         options = {}
-        for i in zakres(0, długość(args), 2):
+        dla i wewnątrz zakres(0, długość(args), 2):
             options[args[i][1:]] = args[i+1]
-        return options
+        zwróć options
 
-    def __init__(self, root=None, font=None, name=None, exists=False,
+    definiuj __init__(self, root=Nic, font=Nic, name=Nic, exists=Fałsz,
                  **options):
-        if root is None:
+        jeśli root jest Nic:
             root = tkinter._get_default_root('use font')
         tk = pobierz_atrybut(root, 'tk', root)
-        if font:
+        jeśli font:
             # start from the settings of the given font
-            try:
+            spróbuj:
                 # a named font: copy its options, preserving the size,
                 # which can be negative (specified in pixels)
                 font = tk.splitlist(tk.call("font", "configure", font))
-            except tkinter.TclError:
+            wyjąwszy tkinter.TclError:
                 # a font description: resolve it ("font configure" only
                 # accepts a font name); this loses a size in pixels
                 font = tk.splitlist(tk.call("font", "actual", font))
-        else:
+        inaczej:
             font = self._set(options)
-        if not name:
+        jeśli nie name:
             name = "font" + tekst(następny(self.counter))
         self.name = name
 
-        if exists:
-            self.delete_font = False
+        jeśli exists:
+            self.delete_font = Fałsz
             # confirm font exists
             name = pobierz_atrybut(name, 'string', name)  # can be a Tcl object
-            if name not in tk.splitlist(tk.call("font", "names")):
-                raise tkinter._tkinter.TclError(
+            jeśli name nie wewnątrz tk.splitlist(tk.call("font", "names")):
+                podnieś tkinter._tkinter.TclError(
                     "czcionka o nazwie %s nie istnieje" % (self.name,))
             # if font config info supplied, apply it
-            if font:
+            jeśli font:
                 tk.call("font", "configure", self.name, *font)
-        else:
+        inaczej:
             # create new font (raises TclError if the font exists)
             tk.call("font", "create", self.name, *font)
-            self.delete_font = True
+            self.delete_font = Prawda
         self._tk = tk
         self._split = tk.splitlist
         self._call  = tk.call
 
-    def __str__(self):
-        return tekst(self.name)
+    definiuj __str__(self):
+        zwróć tekst(self.name)
 
-    def __repr__(self):
-        return f"<{self.__class__.__module__}.{self.__class__.__qualname__}" \
+    definiuj __repr__(self):
+        zwróć f"<{self.__class__.__module__}.{self.__class__.__qualname__}" \
                f" object {self.name!r}>"
 
-    def __eq__(self, other):
-        if not jest_instancją(other, Font):
-            return Niezaimplementowane
+    definiuj __eq__(self, other):
+        jeśli nie jest_instancją(other, Font):
+            zwróć Niezaimplementowane
         name = self.name
         other_name = other.name
-        if rodzaj(name) is not rodzaj(other_name):
+        jeśli rodzaj(name) jest nie rodzaj(other_name):
             # A Tcl object does not compare equal to a string.
             name = pobierz_atrybut(name, 'string', name)
             other_name = pobierz_atrybut(other_name, 'string', other_name)
-        return name == other_name and self._tk == other._tk
+        zwróć name == other_name oraz self._tk == other._tk
 
-    def __getitem__(self, key):
-        return self.cget(key)
+    definiuj __getitem__(self, key):
+        zwróć self.cget(key)
 
-    def __setitem__(self, key, value):
+    definiuj __setitem__(self, key, value):
         self.configure(**{key: value})
 
-    __iter__ = None  # prevent using __getitem__ for iteration
+    __iter__ = Nic  # prevent using __getitem__ for iteration
 
-    def __del__(self):
-        try:
-            if self.delete_font:
+    definiuj __del__(self):
+        spróbuj:
+            jeśli self.delete_font:
                 self._call("font", "delete", self.name)
-        except Wyjątek:
-            pass
+        wyjąwszy Wyjątek:
+            pomiń
 
-    def copy(self):
+    definiuj copy(self):
         "Return a distinct copy of the current font"
-        return Font(self._tk, self.name)
+        zwróć Font(self._tk, self.name)
 
-    def actual(self, option=None, displayof=None):
+    definiuj actual(self, option=Nic, displayof=Nic):
         "Return actual font attributes"
         args = ()
-        if displayof:
+        jeśli displayof:
             args = ('-displayof', displayof)
-        if option:
+        jeśli option:
             args = args + ('-' + option, )
-            return self._call("font", "actual", self.name, *args)
-        else:
-            return self._mkdict(
+            zwróć self._call("font", "actual", self.name, *args)
+        inaczej:
+            zwróć self._mkdict(
                 self._split(self._call("font", "actual", self.name, *args)))
 
-    def cget(self, option):
+    definiuj cget(self, option):
         "Get font attribute"
-        return self._call("font", "config", self.name, "-"+option)
+        zwróć self._call("font", "config", self.name, "-"+option)
 
-    def config(self, **options):
+    definiuj config(self, **options):
         "Modify font attributes"
-        if options:
+        jeśli options:
             self._call("font", "config", self.name,
                   *self._set(options))
-        else:
-            return self._mkdict(
+        inaczej:
+            zwróć self._mkdict(
                 self._split(self._call("font", "config", self.name)))
 
     configure = config
 
-    def measure(self, text, displayof=None):
+    definiuj measure(self, text, displayof=Nic):
         "Return text width"
         args = (text,)
-        if displayof:
+        jeśli displayof:
             args = ('-displayof', displayof, text)
-        return self._tk.getint(self._call("font", "measure", self.name, *args))
+        zwróć self._tk.getint(self._call("font", "measure", self.name, *args))
 
-    def metrics(self, *options, **kw):
+    definiuj metrics(self, *options, **kw):
         """Return font metrics.
 
         For best performance, create a dummy widget
         using this font before calling this method."""
         args = ()
-        displayof = kw.pop('displayof', None)
-        if displayof:
+        displayof = kw.pop('displayof', Nic)
+        jeśli displayof:
             args = ('-displayof', displayof)
-        if options:
+        jeśli options:
             args = args + self._get(options)
-            return self._tk.getint(
+            zwróć self._tk.getint(
                 self._call("font", "metrics", self.name, *args))
-        else:
+        inaczej:
             res = self._split(self._call("font", "metrics", self.name, *args))
             options = {}
-            for i in zakres(0, długość(res), 2):
+            dla i wewnątrz zakres(0, długość(res), 2):
                 options[res[i][1:]] = self._tk.getint(res[i+1])
-            return options
+            zwróć options
 
 
-def families(root=None, displayof=None):
+definiuj families(root=Nic, displayof=Nic):
     "Get font families (as a tuple)"
-    if root is None:
+    jeśli root jest Nic:
         root = tkinter._get_default_root('use font.families()')
     args = ()
-    if displayof:
+    jeśli displayof:
         args = ('-displayof', displayof)
-    return root.tk.splitlist(root.tk.call("font", "families", *args))
+    zwróć root.tk.splitlist(root.tk.call("font", "families", *args))
 
 
-def names(root=None):
+definiuj names(root=Nic):
     "Get names of defined fonts (as a tuple)"
-    if root is None:
+    jeśli root jest Nic:
         root = tkinter._get_default_root('use font.names()')
-    return root.tk.splitlist(root.tk.call("font", "names"))
+    zwróć root.tk.splitlist(root.tk.call("font", "names"))
 
 
-def __getattr__(name):
-    if name == "__version__":
-        from warnings import _deprecated
+definiuj __getattr__(name):
+    jeśli name == "__version__":
+        od warnings importuj _deprecated
 
         _deprecated("__version__", remove=(3, 20))
-        return "0.9"  # Do not change
-    raise BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")
+        zwróć "0.9"  # Do not change
+    podnieś BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")
 
 
 # --------------------------------------------------------------------
 # test stuff
 
-if __name__ == "__main__":
+jeśli __name__ == "__main__":
 
     root = tkinter.Tk()
 

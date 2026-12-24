@@ -13,22 +13,22 @@ Based on the J. Myers POP3 draft, Jan. 96
 
 # Imports
 
-import errno
-import re
-import socket
-import sys
+importuj errno
+importuj re
+importuj socket
+importuj sys
 
-try:
-    import ssl
-    HAVE_SSL = True
-except BłądImportu:
-    HAVE_SSL = False
+spróbuj:
+    importuj ssl
+    HAVE_SSL = Prawda
+wyjąwszy BłądImportu:
+    HAVE_SSL = Fałsz
 
 __all__ = ["POP3","error_proto"]
 
 # Exception raised when an error or invalid response is received:
 
-class error_proto(Wyjątek): pass
+klasa error_proto(Wyjątek): pomiń
 
 # Standard Port
 POP3_PORT = 110
@@ -48,7 +48,7 @@ CRLF = CR+LF
 _MAXLINE = 2048
 
 
-class POP3:
+klasa POP3:
 
     """This class supports both the minimal and optional command sets.
     Arguments can be strings or integers (where appropriate)
@@ -95,35 +95,35 @@ class POP3:
 
     encoding = 'UTF-8'
 
-    def __init__(self, host, port=POP3_PORT,
+    definiuj __init__(self, host, port=POP3_PORT,
                  timeout=socket._GLOBAL_DEFAULT_TIMEOUT):
         self.host = host
         self.port = port
-        self._tls_established = False
+        self._tls_established = Fałsz
         sys.audit("poplib.connect", self, host, port)
         self.sock = self._create_socket(timeout)
         self.file = self.sock.makefile('rb')
         self._debugging = 0
         self.welcome = self._getresp()
 
-    def _create_socket(self, timeout):
-        if timeout is not None and not timeout:
-            raise BłądWartości('Gniazdo nieblokujące (timeout=0) nie jest obsługiwane')
-        return socket.create_connection((self.host, self.port), timeout)
+    definiuj _create_socket(self, timeout):
+        jeśli timeout jest nie Nic oraz nie timeout:
+            podnieś BłądWartości('Gniazdo nieblokujące (timeout=0) nie jest obsługiwane')
+        zwróć socket.create_connection((self.host, self.port), timeout)
 
-    def _putline(self, line):
-        if self._debugging > 1: wyświetl('*put*', reprezentacja(line))
+    definiuj _putline(self, line):
+        jeśli self._debugging > 1: wyświetl('*put*', reprezentacja(line))
         sys.audit("poplib.putline", self, line)
         self.sock.sendall(line + CRLF)
 
 
     # Internal: send one command to the server (through _putline())
 
-    def _putcmd(self, line):
-        if self._debugging: wyświetl('*cmd*', reprezentacja(line))
+    definiuj _putcmd(self, line):
+        jeśli self._debugging: wyświetl('*cmd*', reprezentacja(line))
         line = bajty(line, self.encoding)
-        if re.search(b'[\x00-\x1F\x7F]', line):
-            raise BłądWartości('znaki sterujące niedozwolone w komendach')
+        jeśli re.search(b'[\x00-\x1F\x7F]', line):
+            podnieś BłądWartości('znaki sterujące niedozwolone w komendach')
         self._putline(line)
 
 
@@ -131,120 +131,120 @@ class POP3:
     # This is where all the CPU time of this module is consumed.
     # Raise error_proto('-ERR EOF') if the connection is closed.
 
-    def _getline(self):
+    definiuj _getline(self):
         line = self.file.readline(_MAXLINE + 1)
-        if długość(line) > _MAXLINE:
-            raise error_proto('wiersz za długi')
+        jeśli długość(line) > _MAXLINE:
+            podnieś error_proto('wiersz za długi')
 
-        if self._debugging > 1: wyświetl('*get*', reprezentacja(line))
-        if not line: raise error_proto('-ERR EOF')
+        jeśli self._debugging > 1: wyświetl('*get*', reprezentacja(line))
+        jeśli nie line: podnieś error_proto('-ERR EOF')
         octets = długość(line)
         # server can send any combination of CR & LF
         # however, 'readline()' returns lines ending in LF
         # so only possibilities are ...LF, ...CRLF, CR...LF
-        if line[-2:] == CRLF:
-            return line[:-2], octets
-        if line[:1] == CR:
-            return line[1:-1], octets
-        return line[:-1], octets
+        jeśli line[-2:] == CRLF:
+            zwróć line[:-2], octets
+        jeśli line[:1] == CR:
+            zwróć line[1:-1], octets
+        zwróć line[:-1], octets
 
 
     # Internal: get a response from the server.
     # Raise 'error_proto' if the response doesn't start with '+'.
 
-    def _getresp(self):
+    definiuj _getresp(self):
         resp, o = self._getline()
-        if self._debugging > 1: wyświetl('*resp*', reprezentacja(resp))
-        if not resp.startswith(b'+'):
-            raise error_proto(resp)
-        return resp
+        jeśli self._debugging > 1: wyświetl('*resp*', reprezentacja(resp))
+        jeśli nie resp.startswith(b'+'):
+            podnieś error_proto(resp)
+        zwróć resp
 
 
     # Internal: get a response plus following text from the server.
 
-    def _getlongresp(self):
+    definiuj _getlongresp(self):
         resp = self._getresp()
         list = []; octets = 0
         line, o = self._getline()
-        while line != b'.':
-            if line.startswith(b'..'):
+        dopóki line != b'.':
+            jeśli line.startswith(b'..'):
                 o = o-1
                 line = line[1:]
             octets = octets + o
             list.append(line)
             line, o = self._getline()
-        return resp, list, octets
+        zwróć resp, list, octets
 
 
     # Internal: send a command and get the response
 
-    def _shortcmd(self, line):
+    definiuj _shortcmd(self, line):
         self._putcmd(line)
-        return self._getresp()
+        zwróć self._getresp()
 
 
     # Internal: send a command and get the response plus following text
 
-    def _longcmd(self, line):
+    definiuj _longcmd(self, line):
         self._putcmd(line)
-        return self._getlongresp()
+        zwróć self._getlongresp()
 
 
     # These can be useful:
 
-    def getwelcome(self):
-        return self.welcome
+    definiuj getwelcome(self):
+        zwróć self.welcome
 
 
-    def set_debuglevel(self, level):
+    definiuj set_debuglevel(self, level):
         self._debugging = level
 
 
     # Here are all the POP commands:
 
-    def user(self, user):
+    definiuj user(self, user):
         """Send user name, return response
 
         (should indicate password required).
         """
-        return self._shortcmd('USER %s' % user)
+        zwróć self._shortcmd('USER %s' % user)
 
 
-    def pass_(self, pswd):
+    definiuj pass_(self, pswd):
         """Send password, return response
 
         (response includes message count, mailbox size).
 
         NB: mailbox is locked by server from here to 'quit()'
         """
-        return self._shortcmd('PASS %s' % pswd)
+        zwróć self._shortcmd('PASS %s' % pswd)
 
 
-    def stat(self):
+    definiuj stat(self):
         """Get mailbox status.
 
         Result is tuple of 2 ints (message count, mailbox size)
         """
         retval = self._shortcmd('STAT')
         rets = retval.split()
-        if self._debugging: wyświetl('*stat*', reprezentacja(rets))
+        jeśli self._debugging: wyświetl('*stat*', reprezentacja(rets))
 
         # Check if the response has enough elements
         # RFC 1939 requires at least 3 elements (+OK, message count, mailbox size)
         # but allows additional data after the required fields
-        if długość(rets) < 3:
-            raise error_proto("nieprawidłowy format odpowiedzi STAT")
+        jeśli długość(rets) < 3:
+            podnieś error_proto("nieprawidłowy format odpowiedzi STAT")
 
-        try:
+        spróbuj:
             numMessages = liczba_całkowita(rets[1])
             sizeMessages = liczba_całkowita(rets[2])
-        except BłądWartości:
-            raise error_proto("nieprawidłowe dane odpowiedzi STAT: wartości nieliczbowe")
+        wyjąwszy BłądWartości:
+            podnieś error_proto("nieprawidłowe dane odpowiedzi STAT: wartości nieliczbowe")
 
-        return (numMessages, sizeMessages)
+        zwróć (numMessages, sizeMessages)
 
 
-    def list(self, which=None):
+    definiuj list(self, which=Nic):
         """Request listing, return result.
 
         Result without a message number argument is in form
@@ -253,67 +253,67 @@ class POP3:
         Result when a message number argument is given is a
         single response: the "scan listing" for that message.
         """
-        if which is not None:
-            return self._shortcmd('LIST %s' % which)
-        return self._longcmd('LIST')
+        jeśli which jest nie Nic:
+            zwróć self._shortcmd('LIST %s' % which)
+        zwróć self._longcmd('LIST')
 
 
-    def retr(self, which):
+    definiuj retr(self, which):
         """Retrieve whole message number 'which'.
 
         Result is in form ['response', ['line', ...], octets].
         """
-        return self._longcmd('RETR %s' % which)
+        zwróć self._longcmd('RETR %s' % which)
 
 
-    def dele(self, which):
+    definiuj dele(self, which):
         """Delete message number 'which'.
 
         Result is 'response'.
         """
-        return self._shortcmd('DELE %s' % which)
+        zwróć self._shortcmd('DELE %s' % which)
 
 
-    def noop(self):
+    definiuj noop(self):
         """Does nothing.
 
         One supposes the response indicates the server is alive.
         """
-        return self._shortcmd('NOOP')
+        zwróć self._shortcmd('NOOP')
 
 
-    def rset(self):
+    definiuj rset(self):
         """Unmark all messages marked for deletion."""
-        return self._shortcmd('RSET')
+        zwróć self._shortcmd('RSET')
 
 
-    def quit(self):
+    definiuj quit(self):
         """Signoff: commit changes on server, unlock mailbox, close connection."""
         resp = self._shortcmd('QUIT')
         self.close()
-        return resp
+        zwróć resp
 
-    def close(self):
+    definiuj close(self):
         """Close the connection without assuming anything about it."""
-        try:
+        spróbuj:
             file = self.file
-            self.file = None
-            if file is not None:
+            self.file = Nic
+            jeśli file jest nie Nic:
                 file.close()
-        finally:
+        w_końcu:
             sock = self.sock
-            self.sock = None
-            if sock is not None:
-                try:
+            self.sock = Nic
+            jeśli sock jest nie Nic:
+                spróbuj:
                     sock.shutdown(socket.SHUT_RDWR)
-                except BłądSystemuOperacyjnego as exc:
+                wyjąwszy BłądSystemuOperacyjnego jako exc:
                     # The server might already have closed the connection.
                     # On Windows, this may result in WSAEINVAL (error 10022):
                     # An invalid operation was attempted.
-                    if (exc.errno != errno.ENOTCONN
-                       and pobierz_atrybut(exc, 'winerror', 0) != 10022):
-                        raise
-                finally:
+                    jeśli (exc.errno != errno.ENOTCONN
+                       oraz pobierz_atrybut(exc, 'winerror', 0) != 10022):
+                        podnieś
+                w_końcu:
                     sock.close()
 
     #__del__ = quit
@@ -321,14 +321,14 @@ class POP3:
 
     # optional commands:
 
-    def rpop(self, user):
+    definiuj rpop(self, user):
         """Send RPOP command to access the mailbox with an alternate user."""
-        return self._shortcmd('RPOP %s' % user)
+        zwróć self._shortcmd('RPOP %s' % user)
 
 
     timestamp = re.compile(br'\+OK.[^<]*(<.*>)')
 
-    def apop(self, user, password):
+    definiuj apop(self, user, password):
         """Authorisation
 
         - only possible if server has supplied a timestamp in initial greeting.
@@ -341,42 +341,42 @@ class POP3:
         """
         secret = bajty(password, self.encoding)
         m = self.timestamp.match(self.welcome)
-        if not m:
-            raise error_proto('-ERR APOP nie jest obsługiwany przez serwer')
-        import hashlib
+        jeśli nie m:
+            podnieś error_proto('-ERR APOP nie jest obsługiwany przez serwer')
+        importuj hashlib
         digest = m.group(1)+secret
         digest = hashlib.md5(digest).hexdigest()
-        return self._shortcmd('APOP %s %s' % (user, digest))
+        zwróć self._shortcmd('APOP %s %s' % (user, digest))
 
 
-    def top(self, which, howmuch):
+    definiuj top(self, which, howmuch):
         """Retrieve message header of message number 'which'
         and first 'howmuch' lines of message body.
 
         Result is in form ['response', ['line', ...], octets].
         """
-        return self._longcmd('TOP %s %s' % (which, howmuch))
+        zwróć self._longcmd('TOP %s %s' % (which, howmuch))
 
 
-    def uidl(self, which=None):
+    definiuj uidl(self, which=Nic):
         """Return message digest (unique id) list.
 
         If 'which', result contains unique id for that message
         in the form 'response mesgnum uid', otherwise result is
         the list ['response', ['mesgnum uid', ...], octets]
         """
-        if which is not None:
-            return self._shortcmd('UIDL %s' % which)
-        return self._longcmd('UIDL')
+        jeśli which jest nie Nic:
+            zwróć self._shortcmd('UIDL %s' % which)
+        zwróć self._longcmd('UIDL')
 
 
-    def utf8(self):
+    definiuj utf8(self):
         """Try to enter UTF-8 mode (see RFC 6856). Returns server response.
         """
-        return self._shortcmd('UTF8')
+        zwróć self._shortcmd('UTF8')
 
 
-    def capa(self):
+    definiuj capa(self):
         """Return server capabilities (RFC 2449) as a dictionary
         >>> c=poplib.POP3('localhost')
         >>> c.capa()
@@ -389,47 +389,47 @@ class POP3:
         Really, according to RFC 2449, the cyrus folks should avoid
         having the implementation split into multiple arguments...
         """
-        def _parsecap(line):
+        definiuj _parsecap(line):
             lst = line.decode('ascii').split()
-            return lst[0], lst[1:]
+            zwróć lst[0], lst[1:]
 
         caps = {}
-        try:
+        spróbuj:
             resp = self._longcmd('CAPA')
             rawcaps = resp[1]
-            for capline in rawcaps:
+            dla capline wewnątrz rawcaps:
                 capnm, capargs = _parsecap(capline)
                 caps[capnm] = capargs
-        except error_proto:
-            raise error_proto('-ERR CAPA nie jest obsługiwany przez serwer')
-        return caps
+        wyjąwszy error_proto:
+            podnieś error_proto('-ERR CAPA nie jest obsługiwany przez serwer')
+        zwróć caps
 
 
-    def stls(self, context=None):
+    definiuj stls(self, context=Nic):
         """Start a TLS session on the active connection as specified in RFC 2595.
 
                 context - a ssl.SSLContext
         """
-        if not HAVE_SSL:
-            raise error_proto('-ERR Brak obsługi TLS')
-        if self._tls_established:
-            raise error_proto('-ERR sesja TLS już nawiązana')
+        jeśli nie HAVE_SSL:
+            podnieś error_proto('-ERR Brak obsługi TLS')
+        jeśli self._tls_established:
+            podnieś error_proto('-ERR sesja TLS już nawiązana')
         caps = self.capa()
-        if not 'STLS' in caps:
-            raise error_proto('-ERR STLS nie jest obsługiwany przez serwer')
-        if context is None:
+        jeśli nie 'STLS' wewnątrz caps:
+            podnieś error_proto('-ERR STLS nie jest obsługiwany przez serwer')
+        jeśli context jest Nic:
             context = ssl._create_stdlib_context()
         resp = self._shortcmd('STLS')
         self.sock = context.wrap_socket(self.sock,
                                         server_hostname=self.host)
         self.file = self.sock.makefile('rb')
-        self._tls_established = True
-        return resp
+        self._tls_established = Prawda
+        zwróć resp
 
 
-if HAVE_SSL:
+jeśli HAVE_SSL:
 
-    class POP3_SSL(POP3):
+    klasa POP3_SSL(POP3):
         """POP3 client class over SSL connection
 
         Instantiate with: POP3_SSL(hostname, port=995, context=None)
@@ -441,39 +441,39 @@ if HAVE_SSL:
         See the methods of the parent class POP3 for more documentation.
         """
 
-        def __init__(self, host, port=POP3_SSL_PORT,
-                     *, timeout=socket._GLOBAL_DEFAULT_TIMEOUT, context=None):
-            if context is None:
+        definiuj __init__(self, host, port=POP3_SSL_PORT,
+                     *, timeout=socket._GLOBAL_DEFAULT_TIMEOUT, context=Nic):
+            jeśli context jest Nic:
                 context = ssl._create_stdlib_context()
             self.context = context
             POP3.__init__(self, host, port, timeout)
 
-        def _create_socket(self, timeout):
+        definiuj _create_socket(self, timeout):
             sock = POP3._create_socket(self, timeout)
             sock = self.context.wrap_socket(sock,
                                             server_hostname=self.host)
-            return sock
+            zwróć sock
 
-        def stls(self, context=None):
+        definiuj stls(self, context=Nic):
             """The method unconditionally raises an exception since the
             STLS command doesn't make any sense on an already established
             SSL/TLS session.
             """
-            raise error_proto('-ERR sesja TLS już nawiązana')
+            podnieś error_proto('-ERR sesja TLS już nawiązana')
 
     __all__.append("POP3_SSL")
 
-if __name__ == "__main__":
+jeśli __name__ == "__main__":
     a = POP3(sys.argv[1])
     wyświetl(a.getwelcome())
     a.user(sys.argv[2])
     a.pass_(sys.argv[3])
     a.list()
     (numMsgs, totalSize) = a.stat()
-    for i in zakres(1, numMsgs + 1):
+    dla i wewnątrz zakres(1, numMsgs + 1):
         (header, msg, octets) = a.retr(i)
         wyświetl("Message %d:" % i)
-        for line in msg:
+        dla line wewnątrz msg:
             wyświetl('   ' + line)
         wyświetl('-----------------------')
     a.quit()

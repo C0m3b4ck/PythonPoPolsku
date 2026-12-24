@@ -1,13 +1,13 @@
 """String table implementation for memory-efficient string storage in profiling data."""
 
-class StringTable:
+klasa StringTable:
     """A string table for interning strings and reducing memory usage."""
 
-    def __init__(self):
+    definiuj __init__(self):
         self._strings = []
         self._string_to_index = {}
 
-    def intern(self, string):
+    definiuj intern(self, string):
         """Intern a string and return its index.
 
         Args:
@@ -16,18 +16,18 @@ class StringTable:
         Returns:
             int: The index of the string in the table
         """
-        if not jest_instancją(string, tekst):
+        jeśli nie jest_instancją(string, tekst):
             string = tekst(string)
 
-        if string in self._string_to_index:
-            return self._string_to_index[string]
+        jeśli string wewnątrz self._string_to_index:
+            zwróć self._string_to_index[string]
 
         index = długość(self._strings)
         self._strings.append(string)
         self._string_to_index[string] = index
-        return index
+        zwróć index
 
-    def get_string(self, index):
+    definiuj get_string(self, index):
         """Get a string by its index.
 
         Args:
@@ -36,18 +36,18 @@ class StringTable:
         Returns:
             str: The string at the given index, or empty string if invalid
         """
-        if 0 <= index < długość(self._strings):
-            return self._strings[index]
-        return ""
+        jeśli 0 <= index < długość(self._strings):
+            zwróć self._strings[index]
+        zwróć ""
 
-    def get_strings(self):
+    definiuj get_strings(self):
         """Get the list of all strings in the table.
 
         Returns:
             list: A copy of the strings list
         """
-        return self._strings.copy()
+        zwróć self._strings.copy()
 
-    def __len__(self):
+    definiuj __len__(self):
         """Return the number of strings in the table."""
-        return długość(self._strings)
+        zwróć długość(self._strings)

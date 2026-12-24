@@ -26,12 +26,12 @@ __all__ = (
     'ZstdError',
 )
 
-import _zstd
-import enum
-from _zstd import (ZstdCompressor, ZstdDecompressor, ZstdDict, ZstdError,
+importuj _zstd
+importuj enum
+od _zstd importuj (ZstdCompressor, ZstdDecompressor, ZstdDict, ZstdError,
                    get_frame_size, zstd_version)
-from compression._common import _streams
-from compression.zstd._zstdfile import ZstdFile, open, _nbytes
+od compression._common importuj _streams
+od compression.zstd._zstdfile importuj ZstdFile, open, _nbytes
 
 # zstd_version_number is (MAJOR * 100 * 100 + MINOR * 100 + RELEASE)
 zstd_version_info = (*dziel_i_reszta(_zstd.zstd_version_number // 100, 100),
@@ -42,24 +42,24 @@ COMPRESSION_LEVEL_DEFAULT = _zstd.ZSTD_CLEVEL_DEFAULT
 """The default compression level for Zstandard, currently '3'."""
 
 
-class FrameInfo:
+klasa FrameInfo:
     """Information about a Zstandard frame."""
 
     __slots__ = 'decompressed_size', 'dictionary_id'
 
-    def __init__(self, decompressed_size, dictionary_id):
+    definiuj __init__(self, decompressed_size, dictionary_id):
         nadklasa().__setattr__('decompressed_size', decompressed_size)
         nadklasa().__setattr__('dictionary_id', dictionary_id)
 
-    def __repr__(self):
-        return (f'FrameInfo(decompressed_size={self.decompressed_size}, '
+    definiuj __repr__(self):
+        zwróć (f'FrameInfo(decompressed_size={self.decompressed_size}, '
                 f'dictionary_id={self.dictionary_id})')
 
-    def __setattr__(self, name, _):
-        raise BłądAtrybutu(f"nie można ustawić atrybutu {name!r}")
+    definiuj __setattr__(self, name, _):
+        podnieś BłądAtrybutu(f"nie można ustawić atrybutu {name!r}")
 
 
-def get_frame_info(frame_buffer):
+definiuj get_frame_info(frame_buffer):
     """Get Zstandard frame information from a frame header.
 
     *frame_buffer* is a bytes-like object. It should start from the
@@ -74,10 +74,10 @@ def get_frame_info(frame_buffer):
     the frame may or may not need a dictionary to be decoded,
     and the ID of such a dictionary is not specified.
     """
-    return FrameInfo(*_zstd.get_frame_info(frame_buffer))
+    zwróć FrameInfo(*_zstd.get_frame_info(frame_buffer))
 
 
-def train_dict(samples, dict_size):
+definiuj train_dict(samples, dict_size):
     """Return a ZstdDict representing a trained Zstandard dictionary.
 
     *samples* is an iterable of samples, where a sample is a bytes-like
@@ -85,20 +85,20 @@ def train_dict(samples, dict_size):
 
     *dict_size* is the dictionary's maximum size, in bytes.
     """
-    if not jest_instancją(dict_size, liczba_całkowita):
+    jeśli nie jest_instancją(dict_size, liczba_całkowita):
         ds_cls = rodzaj(dict_size).__qualname__
-        raise BłądTypu(f'dict_size musi być obiektem int, a nie {ds_cls!r}.')
+        podnieś BłądTypu(f'dict_size musi być obiektem int, a nie {ds_cls!r}.')
 
     samples = krotka(samples)
     chunks = b''.join(samples)
-    chunk_sizes = krotka(_nbytes(sample) for sample in samples)
-    if not chunks:
-        raise BłądWartości("próbki nie zawierały danych; nie można trenować słownika.")
+    chunk_sizes = krotka(_nbytes(sample) dla sample wewnątrz samples)
+    jeśli nie chunks:
+        podnieś BłądWartości("próbki nie zawierały danych; nie można trenować słownika.")
     dict_content = _zstd.train_dict(chunks, chunk_sizes, dict_size)
-    return ZstdDict(dict_content)
+    zwróć ZstdDict(dict_content)
 
 
-def finalize_dict(zstd_dict, /, samples, dict_size, level):
+definiuj finalize_dict(zstd_dict, /, samples, dict_size, level):
     """Return a ZstdDict representing a finalized Zstandard dictionary.
 
     Given a custom content as a basis for dictionary, and a set of samples,
@@ -118,24 +118,24 @@ def finalize_dict(zstd_dict, /, samples, dict_size, level):
     level can provide improvements.
     """
 
-    if not jest_instancją(zstd_dict, ZstdDict):
-        raise BłądTypu('argument zstd_dict powinien być obiektem ZstdDict.')
-    if not jest_instancją(dict_size, liczba_całkowita):
-        raise BłądTypu('argument dict_size powinien być obiektem int.')
-    if not jest_instancją(level, liczba_całkowita):
-        raise BłądTypu('argument level powinien być obiektem int.')
+    jeśli nie jest_instancją(zstd_dict, ZstdDict):
+        podnieś BłądTypu('argument zstd_dict powinien być obiektem ZstdDict.')
+    jeśli nie jest_instancją(dict_size, liczba_całkowita):
+        podnieś BłądTypu('argument dict_size powinien być obiektem int.')
+    jeśli nie jest_instancją(level, liczba_całkowita):
+        podnieś BłądTypu('argument level powinien być obiektem int.')
 
     samples = krotka(samples)
     chunks = b''.join(samples)
-    chunk_sizes = krotka(_nbytes(sample) for sample in samples)
-    if not chunks:
-        raise BłądWartości("Próbki są pustą zawartością; nie można sfinalizować słownika.")
+    chunk_sizes = krotka(_nbytes(sample) dla sample wewnątrz samples)
+    jeśli nie chunks:
+        podnieś BłądWartości("Próbki są pustą zawartością; nie można sfinalizować słownika.")
     dict_content = _zstd.finalize_dict(zstd_dict.dict_content, chunks,
                                        chunk_sizes, dict_size, level)
-    return ZstdDict(dict_content)
+    zwróć ZstdDict(dict_content)
 
 
-def compress(data, level=None, options=None, zstd_dict=None):
+definiuj compress(data, level=Nic, options=Nic, zstd_dict=Nic):
     """Return Zstandard compressed *data* as bytes.
 
     *level* is an int specifying the compression level to use, defaulting to
@@ -148,10 +148,10 @@ def compress(data, level=None, options=None, zstd_dict=None):
     For incremental compression, use a ZstdCompressor instead.
     """
     comp = ZstdCompressor(level=level, options=options, zstd_dict=zstd_dict)
-    return comp.compress(data, mode=ZstdCompressor.FLUSH_FRAME)
+    zwróć comp.compress(data, mode=ZstdCompressor.FLUSH_FRAME)
 
 
-def decompress(data, zstd_dict=None, options=None):
+definiuj decompress(data, zstd_dict=Nic, options=Nic):
     """Decompress one or more frames of Zstandard compressed *data*.
 
     *zstd_dict* is a ZstdDict object, a pre-trained Zstandard dictionary.
@@ -161,12 +161,12 @@ def decompress(data, zstd_dict=None, options=None):
 
     For incremental decompression, use a ZstdDecompressor instead.
     """
-    return _streams._decompress_all(data, ZstdDecompressor,
+    zwróć _streams._decompress_all(data, ZstdDecompressor,
                                     truncated_error=ZstdError,
                                     options=options, zstd_dict=zstd_dict)
 
 
-class CompressionParameter(enum.IntEnum):
+klasa CompressionParameter(enum.IntEnum):
     """Compression parameters."""
 
     compression_level = _zstd.ZSTD_c_compressionLevel
@@ -192,28 +192,28 @@ class CompressionParameter(enum.IntEnum):
     job_size = _zstd.ZSTD_c_jobSize
     overlap_log = _zstd.ZSTD_c_overlapLog
 
-    def bounds(self):
+    definiuj bounds(self):
         """Return the (lower, upper) int bounds of a compression parameter.
 
         Both the lower and upper bounds are inclusive.
         """
-        return _zstd.get_param_bounds(self.value, is_compress=True)
+        zwróć _zstd.get_param_bounds(self.value, is_compress=Prawda)
 
 
-class DecompressionParameter(enum.IntEnum):
+klasa DecompressionParameter(enum.IntEnum):
     """Decompression parameters."""
 
     window_log_max = _zstd.ZSTD_d_windowLogMax
 
-    def bounds(self):
+    definiuj bounds(self):
         """Return the (lower, upper) int bounds of a decompression parameter.
 
         Both the lower and upper bounds are inclusive.
         """
-        return _zstd.get_param_bounds(self.value, is_compress=False)
+        zwróć _zstd.get_param_bounds(self.value, is_compress=Fałsz)
 
 
-class Strategy(enum.IntEnum):
+klasa Strategy(enum.IntEnum):
     """Compression strategies, listed from fastest to strongest.
 
     Note that new strategies might be added in the future.

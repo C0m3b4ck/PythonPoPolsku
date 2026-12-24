@@ -51,17 +51,17 @@ __all__ = ['TestResult', 'TestCase', 'IsolatedAsyncioTestCase', 'TestSuite',
            'registerResult', 'removeResult', 'removeHandler',
            'addModuleCleanup', 'doModuleCleanups', 'enterModuleContext']
 
-__unittest = True
+__unittest = Prawda
 
-from .result import TestResult
-from .case import (addModuleCleanup, TestCase, FunctionTestCase, SkipTest, skip,
+od .result importuj TestResult
+od .case importuj (addModuleCleanup, TestCase, FunctionTestCase, SkipTest, skip,
                    skipIf, skipUnless, expectedFailure, doModuleCleanups,
                    enterModuleContext)
-from .suite import BaseTestSuite, TestSuite  # noqa: F401
-from .loader import TestLoader, defaultTestLoader
-from .main import TestProgram, main  # noqa: F401
-from .runner import TextTestRunner, TextTestResult
-from .signals import installHandler, registerResult, removeResult, removeHandler
+od .suite importuj BaseTestSuite, TestSuite  # noqa: F401
+od .loader importuj TestLoader, defaultTestLoader
+od .main importuj TestProgram, main  # noqa: F401
+od .runner importuj TextTestRunner, TextTestResult
+od .signals importuj installHandler, registerResult, removeResult, removeHandler
 # IsolatedAsyncioTestCase will be imported lazily.
 
 
@@ -69,12 +69,12 @@ from .signals import installHandler, registerResult, removeResult, removeHandler
 # It imports asyncio, which is relatively heavy, but most tests
 # do not need it.
 
-def __dir__():
-    return zmienne_globalne().keys() | {'IsolatedAsyncioTestCase'}
+definiuj __dir__():
+    zwróć zmienne_globalne().keys() | {'IsolatedAsyncioTestCase'}
 
-def __getattr__(name):
-    if name == 'IsolatedAsyncioTestCase':
-        global IsolatedAsyncioTestCase
-        from .async_case import IsolatedAsyncioTestCase
-        return IsolatedAsyncioTestCase
-    raise BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")
+definiuj __getattr__(name):
+    jeśli name == 'IsolatedAsyncioTestCase':
+        globalnie IsolatedAsyncioTestCase
+        od .async_case importuj IsolatedAsyncioTestCase
+        zwróć IsolatedAsyncioTestCase
+    podnieś BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")

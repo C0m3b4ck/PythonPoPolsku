@@ -1,5 +1,5 @@
-import zlib
+importuj zlib
 __doc__ = zlib.__doc__
-del zlib
+usuń zlib
 
-from zlib import *
+od zlib importuj *

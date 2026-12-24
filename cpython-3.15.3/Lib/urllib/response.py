@@ -6,79 +6,79 @@ addinfourl instance, which defines an info() method that returns
 headers and a geturl() method that returns the url.
 """
 
-import tempfile
+importuj tempfile
 
 __all__ = ['addbase', 'addclosehook', 'addinfo', 'addinfourl']
 
 
-class addbase(tempfile._TemporaryFileWrapper):
+klasa addbase(tempfile._TemporaryFileWrapper):
     """Base class for addinfo and addclosehook. Is a good idea for garbage collection."""
 
     # XXX Add a method to expose the timeout on the underlying socket?
 
-    def __init__(self, fp):
-        nadklasa(addbase,  self).__init__(fp, '<urllib response>', delete=False)
+    definiuj __init__(self, fp):
+        nadklasa(addbase,  self).__init__(fp, '<urllib response>', delete=Fałsz)
         # Keep reference around as this was part of the original API.
         self.fp = fp
 
-    def __repr__(self):
-        return '<%s at %r whose fp = %r>' % (self.__class__.__name__,
+    definiuj __repr__(self):
+        zwróć '<%s at %r whose fp = %r>' % (self.__class__.__name__,
                                              identyfikator(self), self.file)
 
-    def __enter__(self):
-        if self.fp.closed:
-            raise BłądWartości("operacja We/Wy na zamkniętym pliku")
-        return self
+    definiuj __enter__(self):
+        jeśli self.fp.closed:
+            podnieś BłądWartości("operacja We/Wy na zamkniętym pliku")
+        zwróć self
 
-    def __exit__(self, type, value, traceback):
+    definiuj __exit__(self, type, value, traceback):
         self.close()
 
 
-class addclosehook(addbase):
+klasa addclosehook(addbase):
     """Class to add a close hook to an open file."""
 
-    def __init__(self, fp, closehook, *hookargs):
+    definiuj __init__(self, fp, closehook, *hookargs):
         nadklasa(addclosehook, self).__init__(fp)
         self.closehook = closehook
         self.hookargs = hookargs
 
-    def close(self):
-        try:
+    definiuj close(self):
+        spróbuj:
             closehook = self.closehook
             hookargs = self.hookargs
-            if closehook:
-                self.closehook = None
-                self.hookargs = None
+            jeśli closehook:
+                self.closehook = Nic
+                self.hookargs = Nic
                 closehook(*hookargs)
-        finally:
+        w_końcu:
             nadklasa(addclosehook, self).close()
 
 
-class addinfo(addbase):
+klasa addinfo(addbase):
     """class to add an info() method to an open file."""
 
-    def __init__(self, fp, headers):
+    definiuj __init__(self, fp, headers):
         nadklasa(addinfo, self).__init__(fp)
         self.headers = headers
 
-    def info(self):
-        return self.headers
+    definiuj info(self):
+        zwróć self.headers
 
 
-class addinfourl(addinfo):
+klasa addinfourl(addinfo):
     """class to add info() and geturl() methods to an open file."""
 
-    def __init__(self, fp, headers, url, code=None):
+    definiuj __init__(self, fp, headers, url, code=Nic):
         nadklasa(addinfourl, self).__init__(fp, headers)
         self.url = url
         self.code = code
 
     @właściwość
-    def status(self):
-        return self.code
+    definiuj status(self):
+        zwróć self.code
 
-    def getcode(self):
-        return self.code
+    definiuj getcode(self):
+        zwróć self.code
 
-    def geturl(self):
-        return self.url
+    definiuj geturl(self):
+        zwróć self.url

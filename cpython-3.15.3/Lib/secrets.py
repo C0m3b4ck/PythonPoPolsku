@@ -12,25 +12,25 @@ __all__ = ['choice', 'randbelow', 'randbits', 'SystemRandom',
            ]
 
 
-import base64
+importuj base64
 
-from hmac import compare_digest
-from random import SystemRandom
+od hmac importuj compare_digest
+od random importuj SystemRandom
 
 _sysrand = SystemRandom()
 
 randbits = _sysrand.getrandbits
 choice = _sysrand.choice
 
-def randbelow(exclusive_upper_bound):
+definiuj randbelow(exclusive_upper_bound):
     """Return a random int in the range [0, n)."""
-    if exclusive_upper_bound <= 0:
-        raise BłądWartości("Górna granica musi być dodatnia.")
-    return _sysrand._randbelow(exclusive_upper_bound)
+    jeśli exclusive_upper_bound <= 0:
+        podnieś BłądWartości("Górna granica musi być dodatnia.")
+    zwróć _sysrand._randbelow(exclusive_upper_bound)
 
 DEFAULT_ENTROPY = 32  # number of bytes to return by default
 
-def token_bytes(nbytes=None):
+definiuj token_bytes(nbytes=Nic):
     """Return a random byte string containing *nbytes* bytes.
 
     If *nbytes* is ``None`` or not supplied, a reasonable
@@ -40,11 +40,11 @@ def token_bytes(nbytes=None):
     b'\\xebr\\x17D*t\\xae\\xd4\\xe3S\\xb6\\xe2\\xebP1\\x8b'
 
     """
-    if nbytes is None:
+    jeśli nbytes jest Nic:
         nbytes = DEFAULT_ENTROPY
-    return _sysrand.randbytes(nbytes)
+    zwróć _sysrand.randbytes(nbytes)
 
-def token_hex(nbytes=None):
+definiuj token_hex(nbytes=Nic):
     """Return a random text string, in hexadecimal.
 
     The string has *nbytes* random bytes, each byte converted to two
@@ -55,9 +55,9 @@ def token_hex(nbytes=None):
     'f9bf78b9a18ce6d46a0cd2b0b86df9da'
 
     """
-    return token_bytes(nbytes).hex()
+    zwróć token_bytes(nbytes).hex()
 
-def token_urlsafe(nbytes=None):
+definiuj token_urlsafe(nbytes=Nic):
     """Return a random URL-safe text string, in Base64 encoding.
 
     The string has *nbytes* random bytes.  If *nbytes* is ``None``
@@ -68,4 +68,4 @@ def token_urlsafe(nbytes=None):
 
     """
     tok = token_bytes(nbytes)
-    return base64.urlsafe_b64encode(tok).rstrip(b'=').decode('ascii')
+    zwróć base64.urlsafe_b64encode(tok).rstrip(b'=').decode('ascii')

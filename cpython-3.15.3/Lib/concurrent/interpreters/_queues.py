@@ -1,16 +1,16 @@
 """Cross-interpreter Queues High Level Module."""
 
-import queue
-import time
-import weakref
-import _interpqueues as _queues
-from . import _crossinterp
+importuj queue
+importuj time
+importuj weakref
+importuj _interpqueues jako _queues
+od . importuj _crossinterp
 
 # aliases:
-from _interpqueues import (
+od _interpqueues importuj (
     QueueError, QueueNotFoundError,
 )
-from ._crossinterp import (
+od ._crossinterp importuj (
     UNBOUND_ERROR, UNBOUND_REMOVE,
 )
 
@@ -23,21 +23,21 @@ __all__ = [
 ]
 
 
-class QueueEmpty(QueueError, queue.Empty):
+klasa QueueEmpty(QueueError, queue.Empty):
     """Raised from get_nowait() when the queue is empty.
 
     It is also raised from get() if it times out.
     """
 
 
-class QueueFull(QueueError, queue.Full):
+klasa QueueFull(QueueError, queue.Full):
     """Raised from put_nowait() when the queue is full.
 
     It is also raised from put() if it times out.
     """
 
 
-class ItemInterpreterDestroyed(QueueError,
+klasa ItemInterpreterDestroyed(QueueError,
                                _crossinterp.ItemInterpreterDestroyed):
     """Raised from get() and get_nowait()."""
 
@@ -49,20 +49,20 @@ _PICKLED = 1
 UNBOUND = _crossinterp.UnboundItem.singleton('queue', __name__)
 
 
-def _serialize_unbound(unbound):
-    if unbound is UNBOUND:
+definiuj _serialize_unbound(unbound):
+    jeśli unbound jest UNBOUND:
         unbound = _crossinterp.UNBOUND
-    return _crossinterp.serialize_unbound(unbound)
+    zwróć _crossinterp.serialize_unbound(unbound)
 
 
-def _resolve_unbound(flag):
+definiuj _resolve_unbound(flag):
     resolved = _crossinterp.resolve_unbound(flag, ItemInterpreterDestroyed)
-    if resolved is _crossinterp.UNBOUND:
+    jeśli resolved jest _crossinterp.UNBOUND:
         resolved = UNBOUND
-    return resolved
+    zwróć resolved
 
 
-def create(maxsize=0, *, unbounditems=UNBOUND):
+definiuj create(maxsize=0, *, unbounditems=UNBOUND):
     """Return a new cross-interpreter queue.
 
     The queue may be used to pass data safely between interpreters.
@@ -76,102 +76,102 @@ def create(maxsize=0, *, unbounditems=UNBOUND):
     qid = _queues.create(maxsize, unboundop, -1)
     self = Queue(qid)
     self._set_unbound(unboundop, unbounditems)
-    return self
+    zwróć self
 
 
-def list_all():
+definiuj list_all():
     """Return a list of all open queues."""
     queues = []
-    for qid, unboundop, _ in _queues.list_all():
+    dla qid, unboundop, _ wewnątrz _queues.list_all():
         self = Queue(qid)
-        if not ma_atrybut(self, '_unbound'):
+        jeśli nie ma_atrybut(self, '_unbound'):
             self._set_unbound(unboundop)
-        else:
-            assert self._unbound[0] == unboundop
+        inaczej:
+            zapewnij self._unbound[0] == unboundop
         queues.append(self)
-    return queues
+    zwróć queues
 
 
 _known_queues = weakref.WeakValueDictionary()
 
-class Queue:
+klasa Queue:
     """A cross-interpreter queue."""
 
-    def __new__(cls, id, /):
+    definiuj __new__(cls, id, /):
         # There is only one instance for any given ID.
-        if jest_instancją(id, liczba_całkowita):
+        jeśli jest_instancją(id, liczba_całkowita):
             id = liczba_całkowita(id)
-        else:
-            raise BłądTypu(f'id musi być liczbą całkowitą, otrzymano {id!r}')
-        try:
+        inaczej:
+            podnieś BłądTypu(f'id musi być liczbą całkowitą, otrzymano {id!r}')
+        spróbuj:
             self = _known_queues[id]
-        except BłądKlucza:
+        wyjąwszy BłądKlucza:
             self = nadklasa().__new__(cls)
             self._id = id
             _known_queues[id] = self
             _queues.bind(id)
-        return self
+        zwróć self
 
-    def __del__(self):
-        try:
+    definiuj __del__(self):
+        spróbuj:
             _queues.release(self._id)
-        except QueueNotFoundError:
-            pass
-        try:
-            del _known_queues[self._id]
-        except BłądKlucza:
-            pass
+        wyjąwszy QueueNotFoundError:
+            pomiń
+        spróbuj:
+            usuń _known_queues[self._id]
+        wyjąwszy BłądKlucza:
+            pomiń
 
-    def __repr__(self):
-        return f'{rodzaj(self).__name__}({self.id})'
+    definiuj __repr__(self):
+        zwróć f'{rodzaj(self).__name__}({self.id})'
 
-    def __hash__(self):
-        return skrót(self._id)
+    definiuj __hash__(self):
+        zwróć skrót(self._id)
 
     # for pickling:
-    def __reduce__(self):
-        return (rodzaj(self), (self._id,))
+    definiuj __reduce__(self):
+        zwróć (rodzaj(self), (self._id,))
 
-    def _set_unbound(self, op, items=None):
-        assert not ma_atrybut(self, '_unbound')
-        if items is None:
+    definiuj _set_unbound(self, op, items=Nic):
+        zapewnij nie ma_atrybut(self, '_unbound')
+        jeśli items jest Nic:
             items = _resolve_unbound(op)
         unbound = (op, items)
         self._unbound = unbound
-        return unbound
+        zwróć unbound
 
     @właściwość
-    def id(self):
-        return self._id
+    definiuj id(self):
+        zwróć self._id
 
     @właściwość
-    def unbounditems(self):
-        try:
+    definiuj unbounditems(self):
+        spróbuj:
             _, items = self._unbound
-        except BłądAtrybutu:
+        wyjąwszy BłądAtrybutu:
             op, _ = _queues.get_queue_defaults(self._id)
             _, items = self._set_unbound(op)
-        return items
+        zwróć items
 
     @właściwość
-    def maxsize(self):
-        try:
-            return self._maxsize
-        except BłądAtrybutu:
+    definiuj maxsize(self):
+        spróbuj:
+            zwróć self._maxsize
+        wyjąwszy BłądAtrybutu:
             self._maxsize = _queues.get_maxsize(self._id)
-            return self._maxsize
+            zwróć self._maxsize
 
-    def empty(self):
-        return self.qsize() == 0
+    definiuj empty(self):
+        zwróć self.qsize() == 0
 
-    def full(self):
-        return _queues.is_full(self._id)
+    definiuj full(self):
+        zwróć _queues.is_full(self._id)
 
-    def qsize(self):
-        return _queues.get_count(self._id)
+    definiuj qsize(self):
+        zwróć _queues.get_count(self._id)
 
-    def put(self, obj, block=True, timeout=None, *,
-            unbounditems=None,
+    definiuj put(self, obj, block=Prawda, timeout=Nic, *,
+            unbounditems=Nic,
             _delay=10 / 1000,  # 10 milliseconds
             ):
         """Add the object to the queue.
@@ -210,35 +210,35 @@ class Queue:
         If "unbounditems" is UNBOUND then it is returned by get() in place
         of the unbound item.
         """
-        if not block:
-            return self.put_nowait(obj, unbounditems=unbounditems)
-        if unbounditems is None:
+        jeśli nie block:
+            zwróć self.put_nowait(obj, unbounditems=unbounditems)
+        jeśli unbounditems jest Nic:
             unboundop = -1
-        else:
+        inaczej:
             unboundop, = _serialize_unbound(unbounditems)
-        if timeout is not None:
+        jeśli timeout jest nie Nic:
             timeout = liczba_całkowita(timeout)
-            if timeout < 0:
-                raise BłądWartości('wartość timeout musi być nieujemna')
+            jeśli timeout < 0:
+                podnieś BłądWartości('wartość timeout musi być nieujemna')
             end = time.monotonic() + timeout
-        while True:
-            try:
+        dopóki Prawda:
+            spróbuj:
                 _queues.put(self._id, obj, unboundop)
-            except QueueFull:
-                if timeout is not None and time.monotonic() >= end:
-                    raise  # re-raise
+            wyjąwszy QueueFull:
+                jeśli timeout jest nie Nic oraz time.monotonic() >= end:
+                    podnieś  # re-raise
                 time.sleep(_delay)
-            else:
-                break
+            inaczej:
+                przerwij
 
-    def put_nowait(self, obj, *, unbounditems=None):
-        if unbounditems is None:
+    definiuj put_nowait(self, obj, *, unbounditems=Nic):
+        jeśli unbounditems jest Nic:
             unboundop = -1
-        else:
+        inaczej:
             unboundop, = _serialize_unbound(unbounditems)
         _queues.put(self._id, obj, unboundop)
 
-    def get(self, block=True, timeout=None, *,
+    definiuj get(self, block=Prawda, timeout=Nic, *,
             _delay=10 / 1000,  # 10 milliseconds
             ):
         """Return the next object from the queue.
@@ -249,41 +249,41 @@ class Queue:
         then the "next object" is determined by the value of the
         "unbounditems" argument to put().
         """
-        if not block:
-            return self.get_nowait()
-        if timeout is not None:
+        jeśli nie block:
+            zwróć self.get_nowait()
+        jeśli timeout jest nie Nic:
             timeout = liczba_całkowita(timeout)
-            if timeout < 0:
-                raise BłądWartości('wartość timeout musi być nieujemna')
+            jeśli timeout < 0:
+                podnieś BłądWartości('wartość timeout musi być nieujemna')
             end = time.monotonic() + timeout
-        while True:
-            try:
+        dopóki Prawda:
+            spróbuj:
                 obj, unboundop = _queues.get(self._id)
-            except QueueEmpty:
-                if timeout is not None and time.monotonic() >= end:
-                    raise  # re-raise
+            wyjąwszy QueueEmpty:
+                jeśli timeout jest nie Nic oraz time.monotonic() >= end:
+                    podnieś  # re-raise
                 time.sleep(_delay)
-            else:
-                break
-        if unboundop is not None:
-            assert obj is None, reprezentacja(obj)
-            return _resolve_unbound(unboundop)
-        return obj
+            inaczej:
+                przerwij
+        jeśli unboundop jest nie Nic:
+            zapewnij obj jest Nic, reprezentacja(obj)
+            zwróć _resolve_unbound(unboundop)
+        zwróć obj
 
-    def get_nowait(self):
+    definiuj get_nowait(self):
         """Return the next object from the channel.
 
         If the queue is empty then raise QueueEmpty.  Otherwise this
         is the same as get().
         """
-        try:
+        spróbuj:
             obj, unboundop = _queues.get(self._id)
-        except QueueEmpty:
-            raise  # re-raise
-        if unboundop is not None:
-            assert obj is None, reprezentacja(obj)
-            return _resolve_unbound(unboundop)
-        return obj
+        wyjąwszy QueueEmpty:
+            podnieś  # re-raise
+        jeśli unboundop jest nie Nic:
+            zapewnij obj jest Nic, reprezentacja(obj)
+            zwróć _resolve_unbound(unboundop)
+        zwróć obj
 
 
 _queues._register_heap_types(Queue, QueueEmpty, QueueFull)

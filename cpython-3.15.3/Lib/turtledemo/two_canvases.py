@@ -6,9 +6,9 @@ new window must be separately closed in
 addition to pressing the STOP button.
 """
 
-from turtle import TurtleScreen, RawTurtle, TK
+od turtle importuj TurtleScreen, RawTurtle, TK
 
-def main():
+definiuj main():
     root = TK.Tk()
     cv1 = TK.Canvas(root, width=300, height=200, bg="#ddffff")
     cv2 = TK.Canvas(root, width=300, height=200, bg="#ffeeee")
@@ -28,27 +28,27 @@ def main():
     q.color("blue", (0.85, 0.85, 1))
     q.width(3)
 
-    for t in p,q:
+    dla t wewnątrz p,q:
         t.shape("turtle")
         t.lt(36)
 
     q.lt(180)
 
-    for t in p, q:
+    dla t wewnątrz p, q:
         t.begin_fill()
-    for i in zakres(5):
-        for t in p, q:
+    dla i wewnątrz zakres(5):
+        dla t wewnątrz p, q:
             t.fd(50)
             t.lt(72)
-    for t in p,q:
+    dla t wewnątrz p,q:
         t.end_fill()
         t.lt(54)
         t.pu()
         t.bk(50)
 
-    return "EVENTLOOP"
+    zwróć "EVENTLOOP"
 
 
-if __name__ == '__main__':
+jeśli __name__ == '__main__':
     main()
     TK.mainloop()  # keep window open until user closes it

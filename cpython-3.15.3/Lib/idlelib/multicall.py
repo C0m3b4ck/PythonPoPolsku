@@ -28,10 +28,10 @@ The order by which events are called is defined by these rules:
    unless this conflicts with the first rule.
 Each function will be called at most once for each event.
 """
-import re
-import sys
+importuj re
+importuj sys
 
-import tkinter
+importuj tkinter
 
 # the event type constants, which define the meaning of mc_type
 MC_KEYPRESS=0; MC_KEYRELEASE=1; MC_BUTTONPRESS=2; MC_BUTTONRELEASE=3;
@@ -44,17 +44,17 @@ MC_SHIFT = 1<<0; MC_CONTROL = 1<<2; MC_ALT = 1<<3; MC_META = 1<<5
 MC_OPTION = 1<<6; MC_COMMAND = 1<<7
 
 # define the list of modifiers, to be used in complex event types.
-if sys.platform == "darwin":
+jeśli sys.platform == "darwin":
     _modifiers = (("Shift",), ("Control",), ("Option",), ("Command",))
     _modifier_masks = (MC_SHIFT, MC_CONTROL, MC_OPTION, MC_COMMAND)
-else:
+inaczej:
     _modifiers = (("Control",), ("Alt",), ("Shift",), ("Meta", "M"))
     _modifier_masks = (MC_CONTROL, MC_ALT, MC_SHIFT, MC_META)
 
 # a dictionary to map a modifier name into its number
 _modifier_names = {name: number
-                         for number in zakres(długość(_modifiers))
-                         for name in _modifiers[number]}
+                         dla number wewnątrz zakres(długość(_modifiers))
+                         dla name wewnątrz _modifiers[number]}
 
 # In 3.4, if no shell window is ever open, the underlying Tk widget is
 # destroyed before .__del__ methods here are called.  The following
@@ -70,45 +70,45 @@ APPLICATION_GONE = "application has been destroyed"
 # _ComplexBinder handles event types with modifiers and a detail.
 # A Python function is called each time an event is generated.
 
-class _SimpleBinder:
-    def __init__(self, type, widget, widgetinst):
+klasa _SimpleBinder:
+    definiuj __init__(self, type, widget, widgetinst):
         self.type = type
         self.sequence = '<'+_types[type][0]+'>'
         self.widget = widget
         self.widgetinst = widgetinst
         self.bindedfuncs = []
-        self.handlerid = None
+        self.handlerid = Nic
 
-    def bind(self, triplet, func):
-        if not self.handlerid:
-            def handler(event, l = self.bindedfuncs, mc_type = self.type):
+    definiuj bind(self, triplet, func):
+        jeśli nie self.handlerid:
+            definiuj handler(event, l = self.bindedfuncs, mc_type = self.type):
                 event.mc_type = mc_type
                 wascalled = {}
-                for i in zakres(długość(l)-1, -1, -1):
+                dla i wewnątrz zakres(długość(l)-1, -1, -1):
                     func = l[i]
-                    if func not in wascalled:
-                        wascalled[func] = True
+                    jeśli func nie wewnątrz wascalled:
+                        wascalled[func] = Prawda
                         r = func(event)
-                        if r:
-                            return r
+                        jeśli r:
+                            zwróć r
             self.handlerid = self.widget.bind(self.widgetinst,
                                               self.sequence, handler)
         self.bindedfuncs.append(func)
 
-    def unbind(self, triplet, func):
+    definiuj unbind(self, triplet, func):
         self.bindedfuncs.remove(func)
-        if not self.bindedfuncs:
+        jeśli nie self.bindedfuncs:
             self.widget.unbind(self.widgetinst, self.sequence, self.handlerid)
-            self.handlerid = None
+            self.handlerid = Nic
 
-    def __del__(self):
-        if self.handlerid:
-            try:
+    definiuj __del__(self):
+        jeśli self.handlerid:
+            spróbuj:
                 self.widget.unbind(self.widgetinst, self.sequence,
                         self.handlerid)
-            except tkinter.TclError as e:
-                if not APPLICATION_GONE in e.args[0]:
-                    raise
+            wyjąwszy tkinter.TclError jako e:
+                jeśli nie APPLICATION_GONE wewnątrz e.args[0]:
+                    podnieś
 
 # An int in range(1 << len(_modifiers)) represents a combination of modifiers
 # (if the least significant bit is on, _modifiers[0] is on, and so on).
@@ -117,40 +117,40 @@ class _SimpleBinder:
 # number of modifiers is the state - the most specific state comes first.
 _states = zakres(1 << długość(_modifiers))
 _state_names = [''.join(m[0]+'-'
-                        for i, m in wylicz(_modifiers)
-                        if (1 << i) & s)
-                for s in _states]
+                        dla i, m wewnątrz wylicz(_modifiers)
+                        jeśli (1 << i) & s)
+                dla s wewnątrz _states]
 
-def expand_substates(states):
+definiuj expand_substates(states):
     '''For each item of states return a list containing all combinations of
     that item with individual bits reset, sorted by the number of set bits.
     '''
-    def nbits(n):
+    definiuj nbits(n):
         "number of bits set in n base 2"
         nb = 0
-        while n:
+        dopóki n:
             n, rem = dziel_i_reszta(n, 2)
             nb += rem
-        return nb
+        zwróć nb
     statelist = []
-    for state in states:
-        substates = lista({state & x for x in states})
-        substates.sort(key=nbits, reverse=True)
+    dla state wewnątrz states:
+        substates = lista({state & x dla x wewnątrz states})
+        substates.sort(key=nbits, reverse=Prawda)
         statelist.append(substates)
-    return statelist
+    zwróć statelist
 
 _state_subsets = expand_substates(_states)
 
 # _state_codes gives for each state, the portable code to be passed as mc_state
 _state_codes = []
-for s in _states:
+dla s wewnątrz _states:
     r = 0
-    for i in zakres(długość(_modifiers)):
-        if (1 << i) & s:
+    dla i wewnątrz zakres(długość(_modifiers)):
+        jeśli (1 << i) & s:
             r |= _modifier_masks[i]
     _state_codes.append(r)
 
-class _ComplexBinder:
+klasa _ComplexBinder:
     # This class binds many functions, and only unbinds them when it is deleted.
     # self.handlerids is the list of seqs and ids of binded handler functions.
     # The binded functions sit in a dictionary of lists of lists, which maps
@@ -158,41 +158,41 @@ class _ComplexBinder:
     # When a new detail is discovered, handlers for all the possible states
     # are binded.
 
-    def __create_handler(self, lists, mc_type, mc_state):
-        def handler(event, lists = lists,
+    definiuj __create_handler(self, lists, mc_type, mc_state):
+        definiuj handler(event, lists = lists,
                     mc_type = mc_type, mc_state = mc_state,
                     ishandlerrunning = self.ishandlerrunning,
                     doafterhandler = self.doafterhandler):
-            ishandlerrunning[:] = [True]
+            ishandlerrunning[:] = [Prawda]
             event.mc_type = mc_type
             event.mc_state = mc_state
             wascalled = {}
-            r = None
-            for l in lists:
-                for i in zakres(długość(l)-1, -1, -1):
+            r = Nic
+            dla l wewnątrz lists:
+                dla i wewnątrz zakres(długość(l)-1, -1, -1):
                     func = l[i]
-                    if func not in wascalled:
-                        wascalled[func] = True
+                    jeśli func nie wewnątrz wascalled:
+                        wascalled[func] = Prawda
                         r = l[i](event)
-                        if r:
-                            break
-                if r:
-                    break
+                        jeśli r:
+                            przerwij
+                jeśli r:
+                    przerwij
             ishandlerrunning[:] = []
             # Call all functions in doafterhandler and remove them from list
-            for f in doafterhandler:
+            dla f wewnątrz doafterhandler:
                 f()
             doafterhandler[:] = []
-            if r:
-                return r
-        return handler
+            jeśli r:
+                zwróć r
+        zwróć handler
 
-    def __init__(self, type, widget, widgetinst):
+    definiuj __init__(self, type, widget, widgetinst):
         self.type = type
         self.typename = _types[type][0]
         self.widget = widget
         self.widgetinst = widgetinst
-        self.bindedfuncs = {None: [[] for s in _states]}
+        self.bindedfuncs = {Nic: [[] dla s wewnątrz _states]}
         self.handlerids = []
         # we don't want to change the lists of functions while a handler is
         # running - it will mess up the loop and anyway, we usually want the
@@ -203,45 +203,45 @@ class _ComplexBinder:
         # this is done so that it would be mutable.
         self.ishandlerrunning = []
         self.doafterhandler = []
-        for s in _states:
-            lists = [self.bindedfuncs[None][i] for i in _state_subsets[s]]
+        dla s wewnątrz _states:
+            lists = [self.bindedfuncs[Nic][i] dla i wewnątrz _state_subsets[s]]
             handler = self.__create_handler(lists, type, _state_codes[s])
             seq = '<'+_state_names[s]+self.typename+'>'
             self.handlerids.append((seq, self.widget.bind(self.widgetinst,
                                                           seq, handler)))
 
-    def bind(self, triplet, func):
-        if triplet[2] not in self.bindedfuncs:
-            self.bindedfuncs[triplet[2]] = [[] for s in _states]
-            for s in _states:
+    definiuj bind(self, triplet, func):
+        jeśli triplet[2] nie wewnątrz self.bindedfuncs:
+            self.bindedfuncs[triplet[2]] = [[] dla s wewnątrz _states]
+            dla s wewnątrz _states:
                 lists = [ self.bindedfuncs[detail][i]
-                          for detail in (triplet[2], None)
-                          for i in _state_subsets[s]       ]
+                          dla detail wewnątrz (triplet[2], Nic)
+                          dla i wewnątrz _state_subsets[s]       ]
                 handler = self.__create_handler(lists, self.type,
                                                 _state_codes[s])
                 seq = "<%s%s-%s>"% (_state_names[s], self.typename, triplet[2])
                 self.handlerids.append((seq, self.widget.bind(self.widgetinst,
                                                               seq, handler)))
         doit = lambda: self.bindedfuncs[triplet[2]][triplet[0]].append(func)
-        if not self.ishandlerrunning:
+        jeśli nie self.ishandlerrunning:
             doit()
-        else:
+        inaczej:
             self.doafterhandler.append(doit)
 
-    def unbind(self, triplet, func):
+    definiuj unbind(self, triplet, func):
         doit = lambda: self.bindedfuncs[triplet[2]][triplet[0]].remove(func)
-        if not self.ishandlerrunning:
+        jeśli nie self.ishandlerrunning:
             doit()
-        else:
+        inaczej:
             self.doafterhandler.append(doit)
 
-    def __del__(self):
-        for seq, id in self.handlerids:
-            try:
+    definiuj __del__(self):
+        dla seq, id wewnątrz self.handlerids:
+            spróbuj:
                 self.widget.unbind(self.widgetinst, seq, id)
-            except tkinter.TclError as e:
-                if not APPLICATION_GONE in e.args[0]:
-                    raise
+            wyjąwszy tkinter.TclError jako e:
+                jeśli nie APPLICATION_GONE wewnątrz e.args[0]:
+                    podnieś
 
 # define the list of event types to be handled by MultiEvent. the order is
 # compatible with the definition of event type constants.
@@ -259,62 +259,62 @@ _binder_classes = (_ComplexBinder,) * 4 + (_SimpleBinder,) * (długość(_types)
 
 # A dictionary to map a type name into its number
 _type_names = {name: number
-                     for number in zakres(długość(_types))
-                     for name in _types[number]}
+                     dla number wewnątrz zakres(długość(_types))
+                     dla name wewnątrz _types[number]}
 
 _keysym_re = re.compile(r"^\w+$")
 _button_re = re.compile(r"^[1-5]$")
-def _parse_sequence(sequence):
+definiuj _parse_sequence(sequence):
     """Get a string which should describe an event sequence. If it is
     successfully parsed as one, return a tuple containing the state (as an int),
     the event type (as an index of _types), and the detail - None if none, or a
     string if there is one. If the parsing is unsuccessful, return None.
     """
-    if not sequence or sequence[0] != '<' or sequence[-1] != '>':
-        return None
+    jeśli nie sequence albo sequence[0] != '<' albo sequence[-1] != '>':
+        zwróć Nic
     words = sequence[1:-1].split('-')
     modifiers = 0
-    while words and words[0] in _modifier_names:
+    dopóki words oraz words[0] wewnątrz _modifier_names:
         modifiers |= 1 << _modifier_names[words[0]]
-        del words[0]
-    if words and words[0] in _type_names:
+        usuń words[0]
+    jeśli words oraz words[0] wewnątrz _type_names:
         type = _type_names[words[0]]
-        del words[0]
-    else:
-        return None
-    if _binder_classes[type] is _SimpleBinder:
-        if modifiers or words:
-            return None
-        else:
-            detail = None
-    else:
+        usuń words[0]
+    inaczej:
+        zwróć Nic
+    jeśli _binder_classes[type] jest _SimpleBinder:
+        jeśli modifiers albo words:
+            zwróć Nic
+        inaczej:
+            detail = Nic
+    inaczej:
         # _ComplexBinder
-        if type in [_type_names[s] for s in ("KeyPress", "KeyRelease")]:
+        jeśli type wewnątrz [_type_names[s] dla s wewnątrz ("KeyPress", "KeyRelease")]:
             type_re = _keysym_re
-        else:
+        inaczej:
             type_re = _button_re
 
-        if not words:
-            detail = None
-        elif długość(words) == 1 and type_re.match(words[0]):
+        jeśli nie words:
+            detail = Nic
+        albo_jeśli długość(words) == 1 oraz type_re.match(words[0]):
             detail = words[0]
-        else:
-            return None
+        inaczej:
+            zwróć Nic
 
-    return modifiers, type, detail
+    zwróć modifiers, type, detail
 
-def _triplet_to_sequence(triplet):
-    if triplet[2]:
-        return '<'+_state_names[triplet[0]]+_types[triplet[1]][0]+'-'+ \
+definiuj _triplet_to_sequence(triplet):
+    jeśli triplet[2]:
+        zwróć '<'+_state_names[triplet[0]]+_types[triplet[1]][0]+'-'+ \
                triplet[2]+'>'
-    else:
-        return '<'+_state_names[triplet[0]]+_types[triplet[1]][0]+'>'
+    inaczej:
+        zwróć '<'+_state_names[triplet[0]]+_types[triplet[1]][0]+'>'
 
 
-def warn_bad_binding(virtual, sequence, err):
+definiuj warn_bad_binding(virtual, sequence, err):
     # gh-55646: warn instead of crashing on an invalid key binding.
-    action = virtual[2:-2] if virtual[:2] == '<<' and virtual[-2:] == '>>' \
-             else virtual
+    action = virtual[2:-2] jeśli virtual[:2] == '<<' oraz virtual[-2:] == '>>' \
+             inaczej virtual
     wyświetl(f'Warning: ignoring invalid key binding {sequence!r} '
           f'for {action!r}: {err}. '
           f'Please reconfigure it in the IDLE Settings dialog.',
@@ -322,129 +322,129 @@ def warn_bad_binding(virtual, sequence, err):
 
 
 _multicall_dict = {}
-def MultiCallCreator(widget):
+definiuj MultiCallCreator(widget):
     """Return a MultiCall class which inherits its methods from the
     given widget class (for example, Tkinter.Text). This is used
     instead of a templating mechanism.
     """
-    if widget in _multicall_dict:
-        return _multicall_dict[widget]
+    jeśli widget wewnątrz _multicall_dict:
+        zwróć _multicall_dict[widget]
 
-    class MultiCall (widget):
-        assert jest_podklasą(widget, tkinter.Misc)
+    klasa MultiCall (widget):
+        zapewnij jest_podklasą(widget, tkinter.Misc)
 
-        def __init__(self, *args, **kwargs):
+        definiuj __init__(self, *args, **kwargs):
             widget.__init__(self, *args, **kwargs)
             # a dictionary which maps a virtual event to a tuple with:
             #  0. the function binded
             #  1. a list of triplets - the sequences it is binded to
             self.__eventinfo = {}
             self.__binders = [_binder_classes[i](i, widget, self)
-                              for i in zakres(długość(_types))]
+                              dla i wewnątrz zakres(długość(_types))]
 
-        def bind(self, sequence=None, func=None, add=None):
+        definiuj bind(self, sequence=Nic, func=Nic, add=Nic):
             #print("bind(%s, %s, %s)" % (sequence, func, add),
             #      file=sys.__stderr__)
-            if rodzaj(sequence) is tekst and długość(sequence) > 2 and \
-               sequence[:2] == "<<" and sequence[-2:] == ">>":
-                if sequence in self.__eventinfo:
+            jeśli rodzaj(sequence) jest tekst oraz długość(sequence) > 2 oraz \
+               sequence[:2] == "<<" oraz sequence[-2:] == ">>":
+                jeśli sequence wewnątrz self.__eventinfo:
                     ei = self.__eventinfo[sequence]
-                    if ei[0] is not None:
-                        for triplet in ei[1]:
+                    jeśli ei[0] jest nie Nic:
+                        dla triplet wewnątrz ei[1]:
                             self.__binders[triplet[1]].unbind(triplet, ei[0])
                     ei[0] = func
-                    if ei[0] is not None:
+                    jeśli ei[0] jest nie Nic:
                         bad = []
-                        for triplet in ei[1]:
-                            try:
+                        dla triplet wewnątrz ei[1]:
+                            spróbuj:
                                 self.__binders[triplet[1]].bind(triplet, func)
-                            except tkinter.TclError as err:
+                            wyjąwszy tkinter.TclError jako err:
                                 warn_bad_binding(sequence,
                                                  _triplet_to_sequence(triplet),
                                                  err)
                                 bad.append(triplet)
-                        for triplet in bad:  # Drop the invalid sequences.
+                        dla triplet wewnątrz bad:  # Drop the invalid sequences.
                             ei[1].remove(triplet)
-                else:
+                inaczej:
                     self.__eventinfo[sequence] = [func, []]
-            return widget.bind(self, sequence, func, add)
+            zwróć widget.bind(self, sequence, func, add)
 
-        def unbind(self, sequence, funcid=None):
-            if rodzaj(sequence) is tekst and długość(sequence) > 2 and \
-               sequence[:2] == "<<" and sequence[-2:] == ">>" and \
-               sequence in self.__eventinfo:
+        definiuj unbind(self, sequence, funcid=Nic):
+            jeśli rodzaj(sequence) jest tekst oraz długość(sequence) > 2 oraz \
+               sequence[:2] == "<<" oraz sequence[-2:] == ">>" oraz \
+               sequence wewnątrz self.__eventinfo:
                 func, triplets = self.__eventinfo[sequence]
-                if func is not None:
-                    for triplet in triplets:
+                jeśli func jest nie Nic:
+                    dla triplet wewnątrz triplets:
                         self.__binders[triplet[1]].unbind(triplet, func)
-                    self.__eventinfo[sequence][0] = None
-            return widget.unbind(self, sequence, funcid)
+                    self.__eventinfo[sequence][0] = Nic
+            zwróć widget.unbind(self, sequence, funcid)
 
-        def event_add(self, virtual, *sequences):
+        definiuj event_add(self, virtual, *sequences):
             #print("event_add(%s, %s)" % (repr(virtual), repr(sequences)),
             #      file=sys.__stderr__)
-            if virtual not in self.__eventinfo:
-                self.__eventinfo[virtual] = [None, []]
+            jeśli virtual nie wewnątrz self.__eventinfo:
+                self.__eventinfo[virtual] = [Nic, []]
 
             func, triplets = self.__eventinfo[virtual]
-            for seq in sequences:
+            dla seq wewnątrz sequences:
                 triplet = _parse_sequence(seq)
-                if triplet is None:
+                jeśli triplet jest Nic:
                     #print("Tkinter event_add(%s)" % seq, file=sys.__stderr__)
-                    try:
+                    spróbuj:
                         widget.event_add(self, virtual, seq)
-                    except tkinter.TclError as err:
+                    wyjąwszy tkinter.TclError jako err:
                         warn_bad_binding(virtual, seq, err)
-                        continue  # Drop the invalid sequence.
-                else:
-                    if func is not None:
-                        try:
+                        kontynuuj  # Drop the invalid sequence.
+                inaczej:
+                    jeśli func jest nie Nic:
+                        spróbuj:
                             self.__binders[triplet[1]].bind(triplet, func)
-                        except tkinter.TclError as err:
+                        wyjąwszy tkinter.TclError jako err:
                             warn_bad_binding(virtual,
                                              _triplet_to_sequence(triplet), err)
-                            continue  # Drop the invalid sequence.
+                            kontynuuj  # Drop the invalid sequence.
                     triplets.append(triplet)
 
-        def event_delete(self, virtual, *sequences):
-            if virtual not in self.__eventinfo:
-                return
+        definiuj event_delete(self, virtual, *sequences):
+            jeśli virtual nie wewnątrz self.__eventinfo:
+                zwróć
             func, triplets = self.__eventinfo[virtual]
-            for seq in sequences:
+            dla seq wewnątrz sequences:
                 triplet = _parse_sequence(seq)
-                if triplet is None:
+                jeśli triplet jest Nic:
                     #print("Tkinter event_delete: %s" % seq, file=sys.__stderr__)
                     widget.event_delete(self, virtual, seq)
-                elif triplet in triplets:
-                    if func is not None:
+                albo_jeśli triplet wewnątrz triplets:
+                    jeśli func jest nie Nic:
                         self.__binders[triplet[1]].unbind(triplet, func)
                     triplets.remove(triplet)
                 # Else the sequence is not bound; ignore it (gh-89360).
 
-        def event_info(self, virtual=None):
-            if virtual is None or virtual not in self.__eventinfo:
-                return widget.event_info(self, virtual)
-            else:
-                return krotka(przekształć(_triplet_to_sequence,
+        definiuj event_info(self, virtual=Nic):
+            jeśli virtual jest Nic albo virtual nie wewnątrz self.__eventinfo:
+                zwróć widget.event_info(self, virtual)
+            inaczej:
+                zwróć krotka(przekształć(_triplet_to_sequence,
                                  self.__eventinfo[virtual][1])) + \
                        widget.event_info(self, virtual)
 
-        def __del__(self):
-            for virtual in self.__eventinfo:
+        definiuj __del__(self):
+            dla virtual wewnątrz self.__eventinfo:
                 func, triplets = self.__eventinfo[virtual]
-                if func:
-                    for triplet in triplets:
-                        try:
+                jeśli func:
+                    dla triplet wewnątrz triplets:
+                        spróbuj:
                             self.__binders[triplet[1]].unbind(triplet, func)
-                        except tkinter.TclError as e:
-                            if not APPLICATION_GONE in e.args[0]:
-                                raise
+                        wyjąwszy tkinter.TclError jako e:
+                            jeśli nie APPLICATION_GONE wewnątrz e.args[0]:
+                                podnieś
 
     _multicall_dict[widget] = MultiCall
-    return MultiCall
+    zwróć MultiCall
 
 
-def _multi_call(parent):  # htest #
+definiuj _multi_call(parent):  # htest #
     top = tkinter.Toplevel(parent)
     top.title("Test MultiCall")
     x, y = przekształć(liczba_całkowita, parent.geometry().split('+')[1:])
@@ -453,8 +453,8 @@ def _multi_call(parent):  # htest #
     text.pack()
     text.focus_set()
 
-    def bindseq(seq, n=[0]):
-        def handler(event):
+    definiuj bindseq(seq, n=[0]):
+        definiuj handler(event):
             wyświetl(seq)
         text.bind("<<handler%d>>"%n[0], handler)
         text.event_add("<<handler%d>>"%n[0], seq)
@@ -473,9 +473,9 @@ def _multi_call(parent):  # htest #
     bindseq("<Leave>")
 
 
-if __name__ == "__main__":
-    from unittest import main
-    main('idlelib.idle_test.test_mainmenu', verbosity=2, exit=False)
+jeśli __name__ == "__main__":
+    od unittest importuj main
+    main('idlelib.idle_test.test_mainmenu', verbosity=2, exit=Fałsz)
 
-    from idlelib.idle_test.htest import run
+    od idlelib.idle_test.htest importuj run
     run(_multi_call)

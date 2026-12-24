@@ -28,27 +28,27 @@ http://wwwsearch.sf.net/):
 __all__ = ['Cookie', 'CookieJar', 'CookiePolicy', 'DefaultCookiePolicy',
            'FileCookieJar', 'LWPCookieJar', 'LoadError', 'MozillaCookieJar']
 
-import os
-import copy
-import datetime
-import re
-import time
-import urllib.parse, urllib.request
-import threading as _threading
-import http.client  # only for the default HTTP port
-from calendar import timegm
+importuj os
+importuj copy
+importuj datetime
+importuj re
+importuj time
+importuj urllib.parse, urllib.request
+importuj threading jako _threading
+importuj http.client  # only for the default HTTP port
+od calendar importuj timegm
 
-debug = False   # set to True to enable debugging via the logging module
-logger = None
+debug = Fałsz   # set to True to enable debugging via the logging module
+logger = Nic
 
-def _debug(*args):
-    if not debug:
-        return
-    global logger
-    if not logger:
-        import logging
+definiuj _debug(*args):
+    jeśli nie debug:
+        zwróć
+    globalnie logger
+    jeśli nie logger:
+        importuj logging
         logger = logging.getLogger("http.cookiejar")
-    return logger.debug(*args)
+    zwróć logger.debug(*args)
 
 HTTPONLY_ATTR = "HTTPOnly"
 HTTPONLY_PREFIX = "#HttpOnly_"
@@ -62,13 +62,13 @@ NETSCAPE_HEADER_TEXT =  """# Netscape HTTP Cookie File
 
 """
 
-def _warn_unhandled_exception():
+definiuj _warn_unhandled_exception():
     # There are a few catch-all except: statements in this module, for
     # catching input that's bad in unexpected ways.  Warn if any
     # exceptions are caught there.
-    import io, warnings, traceback
+    importuj io, warnings, traceback
     f = io.StringIO()
-    traceback.print_exc(None, f)
+    traceback.print_exc(Nic, f)
     msg = f.getvalue()
     warnings.warn("błąd http.cookiejar!\n%s" % msg, stacklevel=2)
 
@@ -77,20 +77,20 @@ def _warn_unhandled_exception():
 # -----------------------------------------------------------------------------
 
 EPOCH_YEAR = 1970
-def _timegm(tt):
+definiuj _timegm(tt):
     year, month, mday, hour, min, sec = tt[:6]
-    if ((year >= EPOCH_YEAR) and (1 <= month <= 12) and (1 <= mday <= 31) and
-        (0 <= hour <= 24) and (0 <= min <= 59) and (0 <= sec <= 61)):
-        return timegm(tt)
-    else:
-        return None
+    jeśli ((year >= EPOCH_YEAR) oraz (1 <= month <= 12) oraz (1 <= mday <= 31) oraz
+        (0 <= hour <= 24) oraz (0 <= min <= 59) oraz (0 <= sec <= 61)):
+        zwróć timegm(tt)
+    inaczej:
+        zwróć Nic
 
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-MONTHS_LOWER = [month.lower() for month in MONTHS]
+MONTHS_LOWER = [month.lower() dla month wewnątrz MONTHS]
 
-def time2isoz(t=None):
+definiuj time2isoz(t=Nic):
     """Return a string representing time in seconds since epoch, t.
 
     If the function is called without an argument, it will use the current
@@ -102,14 +102,14 @@ def time2isoz(t=None):
     1994-11-24 08:49:37Z
 
     """
-    if t is None:
+    jeśli t jest Nic:
         dt = datetime.datetime.now(tz=datetime.UTC)
-    else:
+    inaczej:
         dt = datetime.datetime.fromtimestamp(t, tz=datetime.UTC)
-    return "%04d-%02d-%02d %02d:%02d:%02dZ" % (
+    zwróć "%04d-%02d-%02d %02d:%02d:%02dZ" % (
         dt.year, dt.month, dt.day, dt.hour, dt.minute, dt.second)
 
-def time2netscape(t=None):
+definiuj time2netscape(t=Nic):
     """Return a string representing time in seconds since epoch, t.
 
     If the function is called without an argument, it will use the current
@@ -120,87 +120,87 @@ def time2netscape(t=None):
     Wed, DD-Mon-YYYY HH:MM:SS GMT
 
     """
-    if t is None:
+    jeśli t jest Nic:
         dt = datetime.datetime.now(tz=datetime.UTC)
-    else:
+    inaczej:
         dt = datetime.datetime.fromtimestamp(t, tz=datetime.UTC)
-    return "%s, %02d-%s-%04d %02d:%02d:%02d GMT" % (
+    zwróć "%s, %02d-%s-%04d %02d:%02d:%02d GMT" % (
         DAYS[dt.weekday()], dt.day, MONTHS[dt.month-1],
         dt.year, dt.hour, dt.minute, dt.second)
 
 
-UTC_ZONES = {"GMT": None, "UTC": None, "UT": None, "Z": None}
+UTC_ZONES = {"GMT": Nic, "UTC": Nic, "UT": Nic, "Z": Nic}
 
 TIMEZONE_RE = re.compile(r"^([-+])?(\d\d?):?(\d\d)?$", re.ASCII)
-def offset_from_tz_string(tz):
-    offset = None
-    if tz in UTC_ZONES:
+definiuj offset_from_tz_string(tz):
+    offset = Nic
+    jeśli tz wewnątrz UTC_ZONES:
         offset = 0
-    else:
+    inaczej:
         m = TIMEZONE_RE.search(tz)
-        if m:
+        jeśli m:
             offset = 3600 * liczba_całkowita(m.group(2))
-            if m.group(3):
+            jeśli m.group(3):
                 offset = offset + 60 * liczba_całkowita(m.group(3))
-            if m.group(1) == '-':
+            jeśli m.group(1) == '-':
                 offset = -offset
-    return offset
+    zwróć offset
 
-def _str2time(day, mon, yr, hr, min, sec, tz):
+definiuj _str2time(day, mon, yr, hr, min, sec, tz):
     yr = liczba_całkowita(yr)
-    if yr > datetime.MAXYEAR:
-        return None
+    jeśli yr > datetime.MAXYEAR:
+        zwróć Nic
 
     # translate month name to number
     # month numbers start with 1 (January)
-    try:
+    spróbuj:
         mon = MONTHS_LOWER.index(mon.lower())+1
-    except BłądWartości:
+    wyjąwszy BłądWartości:
         # maybe it's already a number
-        try:
+        spróbuj:
             imon = liczba_całkowita(mon)
-        except BłądWartości:
-            return None
-        if 1 <= imon <= 12:
+        wyjąwszy BłądWartości:
+            zwróć Nic
+        jeśli 1 <= imon <= 12:
             mon = imon
-        else:
-            return None
+        inaczej:
+            zwróć Nic
 
     # make sure clock elements are defined
-    if hr is None: hr = 0
-    if min is None: min = 0
-    if sec is None: sec = 0
+    jeśli hr jest Nic: hr = 0
+    jeśli min jest Nic: min = 0
+    jeśli sec jest Nic: sec = 0
 
     day = liczba_całkowita(day)
     hr = liczba_całkowita(hr)
     min = liczba_całkowita(min)
     sec = liczba_całkowita(sec)
 
-    if yr < 1000:
+    jeśli yr < 1000:
         # find "obvious" year
         cur_yr = time.localtime(time.time())[0]
         m = cur_yr % 100
         tmp = yr
         yr = yr + cur_yr - m
         m = m - tmp
-        if bezwzględna(m) > 50:
-            if m > 0: yr = yr + 100
-            else: yr = yr - 100
+        jeśli bezwzględna(m) > 50:
+            jeśli m > 0: yr = yr + 100
+            inaczej: yr = yr - 100
 
     # convert UTC time tuple to seconds since epoch (not timezone-adjusted)
     t = _timegm((yr, mon, day, hr, min, sec, tz))
 
-    if t is not None:
+    jeśli t jest nie Nic:
         # adjust time using timezone string, to get absolute time since epoch
-        if tz is None:
+        jeśli tz jest Nic:
             tz = "UTC"
         tz = tz.upper()
         offset = offset_from_tz_string(tz)
-        if offset is None:
-            return None
+        jeśli offset jest Nic:
+            zwróć Nic
         t = t - offset
 
-    return t
+    zwróć t
 
 STRICT_DATE_RE = re.compile(
     r"^[SMTWF][a-z][a-z], (\d\d) ([JFMASOND][a-z][a-z]) "
@@ -228,7 +228,7 @@ LOOSE_HTTP_DATE_RE = re.compile(
        \(\w+\)         # ASCII representation of timezone in parens.
        \s*
     )?$""", re.X | re.ASCII)
-def http2time(text):
+definiuj http2time(text):
     """Returns time in seconds since epoch of time represented by a string.
 
     Return value is an integer.
@@ -259,12 +259,12 @@ def http2time(text):
     """
     # fast exit for strictly conforming string
     m = STRICT_DATE_RE.search(text)
-    if m:
+    jeśli m:
         g = m.groups()
         mon = MONTHS_LOWER.index(g[1].lower()) + 1
         tt = (liczba_całkowita(g[2]), mon, liczba_całkowita(g[0]),
               liczba_całkowita(g[3]), liczba_całkowita(g[4]), liczba_zmiennoprzecinkowa(g[5]))
-        return _timegm(tt)
+        zwróć _timegm(tt)
 
     # No, we need some messy parsing...
 
@@ -273,16 +273,16 @@ def http2time(text):
     text = WEEKDAY_RE.sub("", text, 1)  # Useless weekday
 
     # tz is time zone specifier string
-    day, mon, yr, hr, min, sec, tz = [None]*7
+    day, mon, yr, hr, min, sec, tz = [Nic]*7
 
     # loose regexp parse
     m = LOOSE_HTTP_DATE_RE.search(text)
-    if m is not None:
+    jeśli m jest nie Nic:
         day, mon, yr, hr, min, sec, tz = m.groups()
-    else:
-        return None  # bad format
+    inaczej:
+        zwróć Nic  # bad format
 
-    return _str2time(day, mon, yr, hr, min, sec, tz)
+    zwróć _str2time(day, mon, yr, hr, min, sec, tz)
 
 ISO_DATE_RE = re.compile(
     r"""^
@@ -302,7 +302,7 @@ ISO_DATE_RE = re.compile(
        |Z|z)             # timezone  (Z is "zero meridian", i.e. GMT)
       \s*
    )?$""", re.X | re. ASCII)
-def iso2time(text):
+definiuj iso2time(text):
     """
     As for http2time, but parses the ISO 8601 formats:
 
@@ -318,33 +318,33 @@ def iso2time(text):
     text = text.lstrip()
 
     # tz is time zone specifier string
-    day, mon, yr, hr, min, sec, tz = [None]*7
+    day, mon, yr, hr, min, sec, tz = [Nic]*7
 
     # loose regexp parse
     m = ISO_DATE_RE.search(text)
-    if m is not None:
+    jeśli m jest nie Nic:
         # XXX there's an extra bit of the timezone I'm ignoring here: is
         #   this the right thing to do?
         yr, mon, day, hr, min, sec, tz, _ = m.groups()
-    else:
-        return None  # bad format
+    inaczej:
+        zwróć Nic  # bad format
 
-    return _str2time(day, mon, yr, hr, min, sec, tz)
+    zwróć _str2time(day, mon, yr, hr, min, sec, tz)
 
 
 # Header parsing
 # -----------------------------------------------------------------------------
 
-def unmatched(match):
+definiuj unmatched(match):
     """Return unmatched part of re.Match object."""
     start, end = match.span(0)
-    return match.string[:start]+match.string[end:]
+    zwróć match.string[:start]+match.string[end:]
 
 HEADER_TOKEN_RE =        re.compile(r"^\s*([^=\s;,]+)")
 HEADER_QUOTED_VALUE_RE = re.compile(r"^\s*=\s*\"([^\"\\]*(?:\\.[^\"\\]*)*)\"")
 HEADER_VALUE_RE =        re.compile(r"^\s*=\s*([^\s;,]*)")
 HEADER_ESCAPE_RE = re.compile(r"\\(.)")
-def split_header_words(header_values):
+definiuj split_header_words(header_values):
     r"""Parse header values into a list of lists containing key,value pairs.
 
     The function knows how to deal with ",", ";" and "=" as well as quoted
@@ -389,49 +389,49 @@ def split_header_words(header_values):
     [[('Basic', None), ('realm', '"foobar"')]]
 
     """
-    assert not jest_instancją(header_values, tekst)
+    zapewnij nie jest_instancją(header_values, tekst)
     result = []
-    for text in header_values:
+    dla text wewnątrz header_values:
         orig_text = text
         pairs = []
-        while text:
+        dopóki text:
             m = HEADER_TOKEN_RE.search(text)
-            if m:
+            jeśli m:
                 text = unmatched(m)
                 name = m.group(1)
                 m = HEADER_QUOTED_VALUE_RE.search(text)
-                if m:  # quoted value
+                jeśli m:  # quoted value
                     text = unmatched(m)
                     value = m.group(1)
                     value = HEADER_ESCAPE_RE.sub(r"\1", value)
-                else:
+                inaczej:
                     m = HEADER_VALUE_RE.search(text)
-                    if m:  # unquoted value
+                    jeśli m:  # unquoted value
                         text = unmatched(m)
                         value = m.group(1)
                         value = value.rstrip()
-                    else:
+                    inaczej:
                         # no value, a lone token
-                        value = None
+                        value = Nic
                 pairs.append((name, value))
-            elif text.lstrip().startswith(","):
+            albo_jeśli text.lstrip().startswith(","):
                 # concatenated headers, as per RFC 2616 section 4.2
                 text = text.lstrip()[1:]
-                if pairs: result.append(pairs)
+                jeśli pairs: result.append(pairs)
                 pairs = []
-            else:
+            inaczej:
                 # skip junk
                 non_junk, nr_junk_chars = re.subn(r"^[=\s;]*", "", text)
-                assert nr_junk_chars > 0, (
+                zapewnij nr_junk_chars > 0, (
                     "split_header_words bug: '%s', '%s', %s" %
                     (orig_text, text, pairs))
                 text = non_junk
-        if pairs: result.append(pairs)
-    return result
+        jeśli pairs: result.append(pairs)
+    zwróć result
 
 HEADER_JOIN_TOKEN_RE = re.compile(r"[!#$%&'*+\-.^_`|~0-9A-Za-z]+")
 HEADER_JOIN_ESCAPE_RE = re.compile(r"([\"\\])")
-def join_header_words(lists):
+definiuj join_header_words(lists):
     """Do the inverse (almost) of the conversion done by split_header_words.
 
     Takes a list of lists of (key, value) pairs and produces a single header
@@ -444,26 +444,26 @@ def join_header_words(lists):
 
     """
     headers = []
-    for pairs in lists:
+    dla pairs wewnątrz lists:
         attr = []
-        for k, v in pairs:
-            if v is not None:
-                if not HEADER_JOIN_TOKEN_RE.fullmatch(v):
+        dla k, v wewnątrz pairs:
+            jeśli v jest nie Nic:
+                jeśli nie HEADER_JOIN_TOKEN_RE.fullmatch(v):
                     v = HEADER_JOIN_ESCAPE_RE.sub(r"\\\1", v)  # escape " and \
                     v = '"%s"' % v
                 k = "%s=%s" % (k, v)
             attr.append(k)
-        if attr: headers.append("; ".join(attr))
-    return ", ".join(headers)
+        jeśli attr: headers.append("; ".join(attr))
+    zwróć ", ".join(headers)
 
-def strip_quotes(text):
-    if text.startswith('"'):
+definiuj strip_quotes(text):
+    jeśli text.startswith('"'):
         text = text[1:]
-    if text.endswith('"'):
+    jeśli text.endswith('"'):
         text = text[:-1]
-    return text
+    zwróć text
 
-def parse_ns_headers(ns_headers):
+definiuj parse_ns_headers(ns_headers):
     """Ad-hoc parser for Netscape protocol cookie-attributes.
 
     The old Netscape cookie format for Set-Cookie can for instance contain
@@ -483,71 +483,71 @@ def parse_ns_headers(ns_headers):
                    "version", "port", "max-age")
 
     result = []
-    for ns_header in ns_headers:
+    dla ns_header wewnątrz ns_headers:
         pairs = []
-        version_set = False
+        version_set = Fałsz
 
         # XXX: The following does not strictly adhere to RFCs in that empty
         # names and values are legal (the former will only appear once and will
         # be overwritten if multiple occurrences are present). This is
         # mostly to deal with backwards compatibility.
-        for ii, param in wylicz(ns_header.split(';')):
+        dla ii, param wewnątrz wylicz(ns_header.split(';')):
             param = param.strip()
 
             key, sep, val = param.partition('=')
             key = key.strip()
 
-            if not key:
-                if ii == 0:
-                    break
-                else:
-                    continue
+            jeśli nie key:
+                jeśli ii == 0:
+                    przerwij
+                inaczej:
+                    kontynuuj
 
             # allow for a distinction between present and empty and missing
             # altogether
-            val = val.strip() if sep else None
+            val = val.strip() jeśli sep inaczej Nic
 
-            if ii != 0:
+            jeśli ii != 0:
                 lc = key.lower()
-                if lc in known_attrs:
+                jeśli lc wewnątrz known_attrs:
                     key = lc
 
-                if key == "version":
+                jeśli key == "version":
                     # This is an RFC 2109 cookie.
-                    if val is not None:
+                    jeśli val jest nie Nic:
                         val = strip_quotes(val)
-                    version_set = True
-                elif key == "expires":
+                    version_set = Prawda
+                albo_jeśli key == "expires":
                     # convert expires date to seconds since epoch
-                    if val is not None:
+                    jeśli val jest nie Nic:
                         val = http2time(strip_quotes(val))  # None if invalid
             pairs.append((key, val))
 
-        if pairs:
-            if not version_set:
+        jeśli pairs:
+            jeśli nie version_set:
                 pairs.append(("version", "0"))
             result.append(pairs)
 
-    return result
+    zwróć result
 
 
 IPV4_RE = re.compile(r"\.\d+$", re.ASCII)
-def is_HDN(text):
+definiuj is_HDN(text):
     """Return True if text is a host domain name."""
     # XXX
     # This may well be wrong.  Which RFC is HDN defined in, if any (for
     #  the purposes of RFC 2965)?
     # For the current implementation, what about IPv6?  Remember to look
     #  at other uses of IPV4_RE also, if change this.
-    if IPV4_RE.search(text):
-        return False
-    if text == "":
-        return False
-    if text[0] == "." or text[-1] == ".":
-        return False
-    return True
+    jeśli IPV4_RE.search(text):
+        zwróć Fałsz
+    jeśli text == "":
+        zwróć Fałsz
+    jeśli text[0] == "." albo text[-1] == ".":
+        zwróć Fałsz
+    zwróć Prawda
 
-def domain_match(A, B):
+definiuj domain_match(A, B):
     """Return True if domain A domain-matches domain B, according to RFC 2965.
 
     A and B may be host domain names or IP addresses.
@@ -572,31 +572,31 @@ def domain_match(A, B):
     # definition of the domain-match algorithm is the direct string-compare.
     A = A.lower()
     B = B.lower()
-    if A == B:
-        return True
-    if not is_HDN(A):
-        return False
+    jeśli A == B:
+        zwróć Prawda
+    jeśli nie is_HDN(A):
+        zwróć Fałsz
     i = A.rfind(B)
-    if i == -1 or i == 0:
+    jeśli i == -1 albo i == 0:
         # A does not have form NB, or N is the empty string
-        return False
-    if not B.startswith("."):
-        return False
-    if not is_HDN(B[1:]):
-        return False
-    return True
+        zwróć Fałsz
+    jeśli nie B.startswith("."):
+        zwróć Fałsz
+    jeśli nie is_HDN(B[1:]):
+        zwróć Fałsz
+    zwróć Prawda
 
-def liberal_is_HDN(text):
+definiuj liberal_is_HDN(text):
     """Return True if text is a sort-of-like a host domain name.
 
     For accepting/blocking domains.
 
     """
-    if IPV4_RE.search(text):
-        return False
-    return True
+    jeśli IPV4_RE.search(text):
+        zwróć Fałsz
+    zwróć Prawda
 
-def user_domain_match(A, B):
+definiuj user_domain_match(A, B):
     """For blocking/accepting domains.
 
     A and B may be host domain names or IP addresses.
@@ -604,20 +604,20 @@ def user_domain_match(A, B):
     """
     A = A.lower()
     B = B.lower()
-    if not (liberal_is_HDN(A) and liberal_is_HDN(B)):
-        if A == B:
+    jeśli nie (liberal_is_HDN(A) oraz liberal_is_HDN(B)):
+        jeśli A == B:
             # equal IP addresses
-            return True
-        return False
+            zwróć Prawda
+        zwróć Fałsz
     initial_dot = B.startswith(".")
-    if initial_dot and A.endswith(B):
-        return True
-    if not initial_dot and A == B:
-        return True
-    return False
+    jeśli initial_dot oraz A.endswith(B):
+        zwróć Prawda
+    jeśli nie initial_dot oraz A == B:
+        zwróć Prawda
+    zwróć Fałsz
 
 cut_port_re = re.compile(r":\d+$", re.ASCII)
-def request_host(request):
+definiuj request_host(request):
     """Return request-host, as defined by RFC 2965.
 
     Variation from RFC: returned value is lowercased, for convenient
@@ -626,55 +626,55 @@ def request_host(request):
     """
     url = request.get_full_url()
     host = urllib.parse.urlparse(url)[1]
-    if host == "":
+    jeśli host == "":
         host = request.get_header("Host", "")
 
     # remove port, if present
     host = cut_port_re.sub("", host, 1)
-    return host.lower()
+    zwróć host.lower()
 
-def eff_request_host(request):
+definiuj eff_request_host(request):
     """Return a tuple (request-host, effective request-host name).
 
     As defined by RFC 2965, except both are lowercased.
 
     """
     erhn = req_host = request_host(request)
-    if "." not in req_host:
+    jeśli "." nie wewnątrz req_host:
         erhn = req_host + ".local"
-    return req_host, erhn
+    zwróć req_host, erhn
 
-def request_path(request):
+definiuj request_path(request):
     """Path component of request-URI, as defined by RFC 2965."""
     url = request.get_full_url()
     parts = urllib.parse.urlsplit(url)
     path = escape_path(parts.path)
-    if not path.startswith("/"):
+    jeśli nie path.startswith("/"):
         # fix bad RFC 2396 absoluteURI
         path = "/" + path
-    return path
+    zwróć path
 
-def request_port(request):
+definiuj request_port(request):
     host = request.host
     i = host.find(':')
-    if i >= 0:
+    jeśli i >= 0:
         port = host[i+1:]
-        try:
+        spróbuj:
             liczba_całkowita(port)
-        except BłądWartości:
+        wyjąwszy BłądWartości:
             _debug("port nieliczbowy: '%s'", port)
-            return None
-    else:
+            zwróć Nic
+    inaczej:
         port = DEFAULT_HTTP_PORT
-    return port
+    zwróć port
 
 # Characters in addition to A-Z, a-z, 0-9, '_', '.', and '-' that don't
 # need to be escaped to form a valid HTTP URL (RFCs 2396 and 1738).
 HTTP_PATH_SAFE = "%/;:@&=+$,!~*'()"
 ESCAPED_CHAR_RE = re.compile(r"%([0-9a-fA-F][0-9a-fA-F])")
-def uppercase_escaped_char(match):
-    return "%%%s" % match.group(1).upper()
-def escape_path(path):
+definiuj uppercase_escaped_char(match):
+    zwróć "%%%s" % match.group(1).upper()
+definiuj escape_path(path):
     """Escape any invalid characters in HTTP URL, and uppercase all escapes."""
     # There's no knowing what character encoding was used to create URLs
     # containing %-escapes, but since we have to pick one to escape invalid
@@ -686,9 +686,9 @@ def escape_path(path):
     # (And here, for new URI schemes: RFC 2718)
     path = urllib.parse.quote(path, HTTP_PATH_SAFE)
     path = ESCAPED_CHAR_RE.sub(uppercase_escaped_char, path)
-    return path
+    zwróć path
 
-def reach(h):
+definiuj reach(h):
     """Return reach of host h, as defined by RFC 2965, section 1.
 
     The reach R of a host name H is defined as follows:
@@ -715,15 +715,15 @@ def reach(h):
 
     """
     i = h.find(".")
-    if i >= 0:
+    jeśli i >= 0:
         #a = h[:i]  # this line is only here to show what a is
         b = h[i+1:]
         i = b.find(".")
-        if is_HDN(h) and (i >= 0 or b == "local"):
-            return "."+b
-    return h
+        jeśli is_HDN(h) oraz (i >= 0 albo b == "local"):
+            zwróć "."+b
+    zwróć h
 
-def is_third_party(request):
+definiuj is_third_party(request):
     """
 
     RFC 2965, section 3.3.6:
@@ -734,13 +734,13 @@ def is_third_party(request):
 
     """
     req_host = request_host(request)
-    if not domain_match(req_host, reach(request.origin_req_host)):
-        return True
-    else:
-        return False
+    jeśli nie domain_match(req_host, reach(request.origin_req_host)):
+        zwróć Prawda
+    inaczej:
+        zwróć Fałsz
 
 
-class Cookie:
+klasa Cookie:
     """HTTP Cookie.
 
     This class represents both Netscape and RFC 2965 cookies.
@@ -758,7 +758,7 @@ class Cookie:
 
     """
 
-    def __init__(self, version, name, value,
+    definiuj __init__(self, version, name, value,
                  port, port_specified,
                  domain, domain_specified, domain_initial_dot,
                  path, path_specified,
@@ -768,13 +768,13 @@ class Cookie:
                  comment,
                  comment_url,
                  rest,
-                 rfc2109=False,
+                 rfc2109=Fałsz,
                  ):
 
-        if version is not None: version = liczba_całkowita(version)
-        if expires is not None: expires = liczba_całkowita(liczba_zmiennoprzecinkowa(expires))
-        if port is None and port_specified is True:
-            raise BłądWartości("jeśli port to None, port_specified musi być ustawione na False")
+        jeśli version jest nie Nic: version = liczba_całkowita(version)
+        jeśli expires jest nie Nic: expires = liczba_całkowita(liczba_zmiennoprzecinkowa(expires))
+        jeśli port jest Nic oraz port_specified jest Prawda:
+            podnieś BłądWartości("jeśli port to None, port_specified musi być ustawione na False")
 
         self.version = version
         self.name = name
@@ -800,32 +800,32 @@ class Cookie:
 
         self._rest = copy.copy(rest)
 
-    def has_nonstandard_attr(self, name):
-        return name in self._rest
-    def get_nonstandard_attr(self, name, default=None):
-        return self._rest.get(name, default)
-    def set_nonstandard_attr(self, name, value):
+    definiuj has_nonstandard_attr(self, name):
+        zwróć name wewnątrz self._rest
+    definiuj get_nonstandard_attr(self, name, default=Nic):
+        zwróć self._rest.get(name, default)
+    definiuj set_nonstandard_attr(self, name, value):
         self._rest[name] = value
 
-    def is_expired(self, now=None):
-        if now is None: now = time.time()
-        if (self.expires is not None) and (self.expires <= now):
-            return True
-        return False
+    definiuj is_expired(self, now=Nic):
+        jeśli now jest Nic: now = time.time()
+        jeśli (self.expires jest nie Nic) oraz (self.expires <= now):
+            zwróć Prawda
+        zwróć Fałsz
 
-    def __str__(self):
-        if self.port is None: p = ""
-        else: p = ":"+self.port
+    definiuj __str__(self):
+        jeśli self.port jest Nic: p = ""
+        inaczej: p = ":"+self.port
         limit = self.domain + p + self.path
-        if self.value is not None:
+        jeśli self.value jest nie Nic:
             namevalue = "%s=%s" % (self.name, self.value)
-        else:
+        inaczej:
             namevalue = self.name
-        return "<Cookie %s for %s>" % (namevalue, limit)
+        zwróć "<Cookie %s for %s>" % (namevalue, limit)
 
-    def __repr__(self):
+    definiuj __repr__(self):
         args = []
-        for name in ("version", "name", "value",
+        dla name wewnątrz ("version", "name", "value",
                      "port", "port_specified",
                      "domain", "domain_specified", "domain_initial_dot",
                      "path", "path_specified",
@@ -835,10 +835,10 @@ class Cookie:
             args.append("%s=%s" % (name, reprezentacja(attr)))
         args.append("rest=%s" % reprezentacja(self._rest))
         args.append("rfc2109=%s" % reprezentacja(self.rfc2109))
-        return "%s(%s)" % (self.__class__.__name__, ", ".join(args))
+        zwróć "%s(%s)" % (self.__class__.__name__, ", ".join(args))
 
 
-class CookiePolicy:
+klasa CookiePolicy:
     """Defines which cookies get accepted from and returned to server.
 
     May also modify cookies, though this is probably a bad idea.
@@ -847,31 +847,31 @@ class CookiePolicy:
     and RFC 2965 cookies -- override that if you want a customized policy.
 
     """
-    def set_ok(self, cookie, request):
+    definiuj set_ok(self, cookie, request):
         """Return true if (and only if) cookie should be accepted from server.
 
         Currently, pre-expired cookies never get this far -- the CookieJar
         class deletes such cookies itself.
 
         """
-        raise BłądNiezaimplementowania()
+        podnieś BłądNiezaimplementowania()
 
-    def return_ok(self, cookie, request):
+    definiuj return_ok(self, cookie, request):
         """Return true if (and only if) cookie should be returned to server."""
-        raise BłądNiezaimplementowania()
+        podnieś BłądNiezaimplementowania()
 
-    def domain_return_ok(self, domain, request):
+    definiuj domain_return_ok(self, domain, request):
         """Return false if cookies should not be returned, given cookie domain.
         """
-        return True
+        zwróć Prawda
 
-    def path_return_ok(self, path, request):
+    definiuj path_return_ok(self, path, request):
         """Return false if cookies should not be returned, given cookie path.
         """
-        return True
+        zwróć Prawda
 
 
-class DefaultCookiePolicy(CookiePolicy):
+klasa DefaultCookiePolicy(CookiePolicy):
     """Implements the standard rules for accepting and returning cookies."""
 
     DomainStrictNoDots = 1
@@ -881,17 +881,17 @@ class DefaultCookiePolicy(CookiePolicy):
     DomainLiberal = 0
     DomainStrict = DomainStrictNoDots|DomainStrictNonDomain
 
-    def __init__(self,
-                 blocked_domains=None, allowed_domains=None,
-                 netscape=True, rfc2965=False,
-                 rfc2109_as_netscape=None,
-                 hide_cookie2=False,
-                 strict_domain=False,
-                 strict_rfc2965_unverifiable=True,
-                 strict_ns_unverifiable=False,
+    definiuj __init__(self,
+                 blocked_domains=Nic, allowed_domains=Nic,
+                 netscape=Prawda, rfc2965=Fałsz,
+                 rfc2109_as_netscape=Nic,
+                 hide_cookie2=Fałsz,
+                 strict_domain=Fałsz,
+                 strict_rfc2965_unverifiable=Prawda,
+                 strict_ns_unverifiable=Fałsz,
                  strict_ns_domain=DomainLiberal,
-                 strict_ns_set_initial_dollar=False,
-                 strict_ns_set_path=False,
+                 strict_ns_set_initial_dollar=Fałsz,
+                 strict_ns_set_path=Fałsz,
                  secure_protocols=("https", "wss")
                  ):
         """Constructor arguments should be passed as keyword arguments only."""
@@ -907,46 +907,46 @@ class DefaultCookiePolicy(CookiePolicy):
         self.strict_ns_set_path = strict_ns_set_path
         self.secure_protocols = secure_protocols
 
-        if blocked_domains is not None:
+        jeśli blocked_domains jest nie Nic:
             self._blocked_domains = krotka(blocked_domains)
-        else:
+        inaczej:
             self._blocked_domains = ()
 
-        if allowed_domains is not None:
+        jeśli allowed_domains jest nie Nic:
             allowed_domains = krotka(allowed_domains)
         self._allowed_domains = allowed_domains
 
-    def blocked_domains(self):
+    definiuj blocked_domains(self):
         """Return the sequence of blocked domains (as a tuple)."""
-        return self._blocked_domains
-    def set_blocked_domains(self, blocked_domains):
+        zwróć self._blocked_domains
+    definiuj set_blocked_domains(self, blocked_domains):
         """Set the sequence of blocked domains."""
         self._blocked_domains = krotka(blocked_domains)
 
-    def is_blocked(self, domain):
-        for blocked_domain in self._blocked_domains:
-            if user_domain_match(domain, blocked_domain):
-                return True
-        return False
+    definiuj is_blocked(self, domain):
+        dla blocked_domain wewnątrz self._blocked_domains:
+            jeśli user_domain_match(domain, blocked_domain):
+                zwróć Prawda
+        zwróć Fałsz
 
-    def allowed_domains(self):
+    definiuj allowed_domains(self):
         """Return None, or the sequence of allowed domains (as a tuple)."""
-        return self._allowed_domains
-    def set_allowed_domains(self, allowed_domains):
+        zwróć self._allowed_domains
+    definiuj set_allowed_domains(self, allowed_domains):
         """Set the sequence of allowed domains, or None."""
-        if allowed_domains is not None:
+        jeśli allowed_domains jest nie Nic:
             allowed_domains = krotka(allowed_domains)
         self._allowed_domains = allowed_domains
 
-    def is_not_allowed(self, domain):
-        if self._allowed_domains is None:
-            return False
-        for allowed_domain in self._allowed_domains:
-            if user_domain_match(domain, allowed_domain):
-                return False
-        return True
+    definiuj is_not_allowed(self, domain):
+        jeśli self._allowed_domains jest Nic:
+            zwróć Fałsz
+        dla allowed_domain wewnątrz self._allowed_domains:
+            jeśli user_domain_match(domain, allowed_domain):
+                zwróć Fałsz
+        zwróć Prawda
 
-    def set_ok(self, cookie, request):
+    definiuj set_ok(self, cookie, request):
         """
         If you override .set_ok(), be sure to call this method.  If it returns
         false, so should your subclass (assuming your subclass wants to be more
@@ -955,86 +955,86 @@ class DefaultCookiePolicy(CookiePolicy):
         """
         _debug(" - checking cookie %s=%s", cookie.name, cookie.value)
 
-        assert cookie.name is not None
+        zapewnij cookie.name jest nie Nic
 
-        for n in "version", "verifiability", "name", "path", "domain", "port":
+        dla n wewnątrz "version", "verifiability", "name", "path", "domain", "port":
             fn_name = "set_ok_"+n
             fn = pobierz_atrybut(self, fn_name)
-            if not fn(cookie, request):
-                return False
+            jeśli nie fn(cookie, request):
+                zwróć Fałsz
 
-        return True
+        zwróć Prawda
 
-    def set_ok_version(self, cookie, request):
-        if cookie.version is None:
+    definiuj set_ok_version(self, cookie, request):
+        jeśli cookie.version jest Nic:
             # Version is always set to 0 by parse_ns_headers if it's a Netscape
             # cookie, so this must be an invalid RFC 2965 cookie.
             _debug("   Set-Cookie2 without version attribute (%s=%s)",
                    cookie.name, cookie.value)
-            return False
-        if cookie.version < 0:
+            zwróć Fałsz
+        jeśli cookie.version < 0:
             # Neither the Netscape (version 0) nor the RFC 2965 (version > 0)
             # rules would apply, so the domain checks would all be skipped.
             _debug("   negative version attribute (%s=%s)",
                    cookie.name, cookie.value)
-            return False
-        if cookie.version > 0 and not self.rfc2965:
+            zwróć Fałsz
+        jeśli cookie.version > 0 oraz nie self.rfc2965:
             _debug("   RFC 2965 cookies are switched off")
-            return False
-        elif cookie.version == 0 and not self.netscape:
+            zwróć Fałsz
+        albo_jeśli cookie.version == 0 oraz nie self.netscape:
             _debug("   Netscape cookies are switched off")
-            return False
-        return True
+            zwróć Fałsz
+        zwróć Prawda
 
-    def set_ok_verifiability(self, cookie, request):
-        if request.unverifiable and is_third_party(request):
-            if cookie.version > 0 and self.strict_rfc2965_unverifiable:
+    definiuj set_ok_verifiability(self, cookie, request):
+        jeśli request.unverifiable oraz is_third_party(request):
+            jeśli cookie.version > 0 oraz self.strict_rfc2965_unverifiable:
                 _debug("   third-party RFC 2965 cookie during "
                              "unverifiable transaction")
-                return False
-            elif cookie.version == 0 and self.strict_ns_unverifiable:
+                zwróć Fałsz
+            albo_jeśli cookie.version == 0 oraz self.strict_ns_unverifiable:
                 _debug("   third-party Netscape cookie during "
                              "unverifiable transaction")
-                return False
-        return True
+                zwróć Fałsz
+        zwróć Prawda
 
-    def set_ok_name(self, cookie, request):
+    definiuj set_ok_name(self, cookie, request):
         # Try and stop servers setting V0 cookies designed to hack other
         # servers that know both V0 and V1 protocols.
-        if (cookie.version == 0 and self.strict_ns_set_initial_dollar and
+        jeśli (cookie.version == 0 oraz self.strict_ns_set_initial_dollar oraz
             cookie.name.startswith("$")):
             _debug("   illegal name (starts with '$'): '%s'", cookie.name)
-            return False
-        return True
+            zwróć Fałsz
+        zwróć Prawda
 
-    def set_ok_path(self, cookie, request):
-        if cookie.path_specified:
+    definiuj set_ok_path(self, cookie, request):
+        jeśli cookie.path_specified:
             req_path = request_path(request)
-            if ((cookie.version > 0 or
-                 (cookie.version == 0 and self.strict_ns_set_path)) and
-                not self.path_return_ok(cookie.path, request)):
+            jeśli ((cookie.version > 0 albo
+                 (cookie.version == 0 oraz self.strict_ns_set_path)) oraz
+                nie self.path_return_ok(cookie.path, request)):
                 _debug("   path attribute %s is not a prefix of request "
                        "path %s", cookie.path, req_path)
-                return False
-        return True
+                zwróć Fałsz
+        zwróć Prawda
 
-    def set_ok_domain(self, cookie, request):
-        if self.is_blocked(cookie.domain):
+    definiuj set_ok_domain(self, cookie, request):
+        jeśli self.is_blocked(cookie.domain):
             _debug("   domain %s is in user block-list", cookie.domain)
-            return False
-        if self.is_not_allowed(cookie.domain):
+            zwróć Fałsz
+        jeśli self.is_not_allowed(cookie.domain):
             _debug("   domain %s is not in user allow-list", cookie.domain)
-            return False
-        if cookie.domain_specified:
+            zwróć Fałsz
+        jeśli cookie.domain_specified:
             req_host, erhn = eff_request_host(request)
             domain = cookie.domain
-            if self.strict_domain and (domain.count(".") >= 2):
+            jeśli self.strict_domain oraz (domain.count(".") >= 2):
                 # XXX This should probably be compared with the Konqueror
                 # (kcookiejar.cpp) and Mozilla implementations, but it's a
                 # losing battle.
                 i = domain.rfind(".")
                 j = domain.rfind(".", 0, i)
-                if j == 0:  # domain like .foo.bar
+                jeśli j == 0:  # domain like .foo.bar
                     tld = domain[i+1:]
                     sld = domain[j+1:i]
                     known_slds = (
@@ -1043,66 +1043,66 @@ class DefaultCookiePolicy(CookiePolicy):
                         "info", "jobs", "mobi", "museum", "name", "pro",
                         "travel", "eu", "tv", "or", "nom", "sch", "web",
                     )
-                    if sld.lower() in known_slds and długość(tld) == 2:
+                    jeśli sld.lower() wewnątrz known_slds oraz długość(tld) == 2:
                         # domain like .co.uk
                         _debug("   country-code second level domain %s", domain)
-                        return False
-            if domain.startswith("."):
+                        zwróć Fałsz
+            jeśli domain.startswith("."):
                 undotted_domain = domain[1:]
-            else:
+            inaczej:
                 undotted_domain = domain
             embedded_dots = (undotted_domain.find(".") >= 0)
-            if not embedded_dots and not erhn.endswith(".local"):
+            jeśli nie embedded_dots oraz nie erhn.endswith(".local"):
                 _debug("   non-local domain %s contains no embedded dot",
                        domain)
-                return False
-            if cookie.version == 0:
-                if (not (erhn.endswith(domain) or
-                         erhn.endswith(f"{undotted_domain}.local")) and
-                    (not erhn.startswith(".") and
-                     not ("."+erhn).endswith(domain))):
+                zwróć Fałsz
+            jeśli cookie.version == 0:
+                jeśli (nie (erhn.endswith(domain) albo
+                         erhn.endswith(f"{undotted_domain}.local")) oraz
+                    (nie erhn.startswith(".") oraz
+                     nie ("."+erhn).endswith(domain))):
                     _debug("   effective request-host %s (even with added "
                            "initial dot) does not end with %s",
                            erhn, domain)
-                    return False
-            if (cookie.version > 0 or
+                    zwróć Fałsz
+            jeśli (cookie.version > 0 albo
                 (self.strict_ns_domain & self.DomainRFC2965Match)):
-                if not domain_match(erhn, domain):
+                jeśli nie domain_match(erhn, domain):
                     _debug("   effective request-host %s does not domain-match "
                            "%s", erhn, domain)
-                    return False
-            if (cookie.version > 0 or
+                    zwróć Fałsz
+            jeśli (cookie.version > 0 albo
                 (self.strict_ns_domain & self.DomainStrictNoDots)):
                 host_prefix = req_host[:-długość(domain)]
-                if (host_prefix.find(".") >= 0 and
-                    not IPV4_RE.search(req_host)):
+                jeśli (host_prefix.find(".") >= 0 oraz
+                    nie IPV4_RE.search(req_host)):
                     _debug("   host prefix %s for domain %s contains a dot",
                            host_prefix, domain)
-                    return False
-        return True
+                    zwróć Fałsz
+        zwróć Prawda
 
-    def set_ok_port(self, cookie, request):
-        if cookie.port_specified:
+    definiuj set_ok_port(self, cookie, request):
+        jeśli cookie.port_specified:
             req_port = request_port(request)
-            if req_port is None:
+            jeśli req_port jest Nic:
                 req_port = "80"
-            else:
+            inaczej:
                 req_port = tekst(req_port)
-            for p in cookie.port.split(","):
-                try:
+            dla p wewnątrz cookie.port.split(","):
+                spróbuj:
                     liczba_całkowita(p)
-                except BłądWartości:
+                wyjąwszy BłądWartości:
                     _debug("   bad port %s (not numeric)", p)
-                    return False
-                if p == req_port:
-                    break
-            else:
+                    zwróć Fałsz
+                jeśli p == req_port:
+                    przerwij
+            inaczej:
                 _debug("   request port (%s) not found in %s",
                        req_port, cookie.port)
-                return False
-        return True
+                zwróć Fałsz
+        zwróć Prawda
 
-    def return_ok(self, cookie, request):
+    definiuj return_ok(self, cookie, request):
         """
         If you override .return_ok(), be sure to call this method.  If it
         returns false, so should your subclass (assuming your subclass wants to
@@ -1113,149 +1113,149 @@ class DefaultCookiePolicy(CookiePolicy):
         # blocking done by .domain_return_ok().
         _debug(" - checking cookie %s=%s", cookie.name, cookie.value)
 
-        for n in "version", "verifiability", "secure", "expires", "port", "domain":
+        dla n wewnątrz "version", "verifiability", "secure", "expires", "port", "domain":
             fn_name = "return_ok_"+n
             fn = pobierz_atrybut(self, fn_name)
-            if not fn(cookie, request):
-                return False
-        return True
+            jeśli nie fn(cookie, request):
+                zwróć Fałsz
+        zwróć Prawda
 
-    def return_ok_version(self, cookie, request):
-        if cookie.version < 0:
+    definiuj return_ok_version(self, cookie, request):
+        jeśli cookie.version < 0:
             _debug("   negative version attribute")
-            return False
-        if cookie.version > 0 and not self.rfc2965:
+            zwróć Fałsz
+        jeśli cookie.version > 0 oraz nie self.rfc2965:
             _debug("   RFC 2965 cookies are switched off")
-            return False
-        elif cookie.version == 0 and not self.netscape:
+            zwróć Fałsz
+        albo_jeśli cookie.version == 0 oraz nie self.netscape:
             _debug("   Netscape cookies are switched off")
-            return False
-        return True
+            zwróć Fałsz
+        zwróć Prawda
 
-    def return_ok_verifiability(self, cookie, request):
-        if request.unverifiable and is_third_party(request):
-            if cookie.version > 0 and self.strict_rfc2965_unverifiable:
+    definiuj return_ok_verifiability(self, cookie, request):
+        jeśli request.unverifiable oraz is_third_party(request):
+            jeśli cookie.version > 0 oraz self.strict_rfc2965_unverifiable:
                 _debug("   third-party RFC 2965 cookie during unverifiable "
                        "transaction")
-                return False
-            elif cookie.version == 0 and self.strict_ns_unverifiable:
+                zwróć Fałsz
+            albo_jeśli cookie.version == 0 oraz self.strict_ns_unverifiable:
                 _debug("   third-party Netscape cookie during unverifiable "
                        "transaction")
-                return False
-        return True
+                zwróć Fałsz
+        zwróć Prawda
 
-    def return_ok_secure(self, cookie, request):
-        if cookie.secure and request.type not in self.secure_protocols:
+    definiuj return_ok_secure(self, cookie, request):
+        jeśli cookie.secure oraz request.type nie wewnątrz self.secure_protocols:
             _debug("   secure cookie with non-secure request")
-            return False
-        return True
+            zwróć Fałsz
+        zwróć Prawda
 
-    def return_ok_expires(self, cookie, request):
-        if cookie.is_expired(self._now):
+    definiuj return_ok_expires(self, cookie, request):
+        jeśli cookie.is_expired(self._now):
             _debug("   cookie expired")
-            return False
-        return True
+            zwróć Fałsz
+        zwróć Prawda
 
-    def return_ok_port(self, cookie, request):
-        if cookie.port:
+    definiuj return_ok_port(self, cookie, request):
+        jeśli cookie.port:
             req_port = request_port(request)
-            if req_port is None:
+            jeśli req_port jest Nic:
                 req_port = "80"
-            for p in cookie.port.split(","):
-                if p == req_port:
-                    break
-            else:
+            dla p wewnątrz cookie.port.split(","):
+                jeśli p == req_port:
+                    przerwij
+            inaczej:
                 _debug("   request port %s does not match cookie port %s",
                        req_port, cookie.port)
-                return False
-        return True
+                zwróć Fałsz
+        zwróć Prawda
 
-    def return_ok_domain(self, cookie, request):
+    definiuj return_ok_domain(self, cookie, request):
         req_host, erhn = eff_request_host(request)
         domain = cookie.domain
 
-        if domain and not domain.startswith("."):
+        jeśli domain oraz nie domain.startswith("."):
             dotdomain = "." + domain
-        else:
+        inaczej:
             dotdomain = domain
 
         # strict check of non-domain cookies: Mozilla does this, MSIE5 doesn't
-        if (cookie.version == 0 and
-            (self.strict_ns_domain & self.DomainStrictNonDomain) and
-            not cookie.domain_specified and domain != erhn):
+        jeśli (cookie.version == 0 oraz
+            (self.strict_ns_domain & self.DomainStrictNonDomain) oraz
+            nie cookie.domain_specified oraz domain != erhn):
             _debug("   cookie with unspecified domain does not string-compare "
                    "equal to request domain")
-            return False
+            zwróć Fałsz
 
-        if cookie.version > 0 and not domain_match(erhn, domain):
+        jeśli cookie.version > 0 oraz nie domain_match(erhn, domain):
             _debug("   effective request-host name %s does not domain-match "
                    "RFC 2965 cookie domain %s", erhn, domain)
-            return False
-        if cookie.version == 0 and not ("."+erhn).endswith(dotdomain):
+            zwróć Fałsz
+        jeśli cookie.version == 0 oraz nie ("."+erhn).endswith(dotdomain):
             _debug("   request-host %s does not match Netscape cookie domain "
                    "%s", req_host, domain)
-            return False
-        return True
+            zwróć Fałsz
+        zwróć Prawda
 
-    def domain_return_ok(self, domain, request):
+    definiuj domain_return_ok(self, domain, request):
         # Liberal check of.  This is here as an optimization to avoid
         # having to load lots of MSIE cookie files unless necessary.
         req_host, erhn = eff_request_host(request)
-        if not req_host.startswith("."):
+        jeśli nie req_host.startswith("."):
             req_host = "."+req_host
-        if not erhn.startswith("."):
+        jeśli nie erhn.startswith("."):
             erhn = "."+erhn
-        if domain and not domain.startswith("."):
+        jeśli domain oraz nie domain.startswith("."):
             dotdomain = "." + domain
-        else:
+        inaczej:
             dotdomain = domain
-        if not (req_host.endswith(dotdomain) or erhn.endswith(dotdomain)):
+        jeśli nie (req_host.endswith(dotdomain) albo erhn.endswith(dotdomain)):
             #_debug("   request domain %s does not match cookie domain %s",
             #       req_host, domain)
-            return False
+            zwróć Fałsz
 
-        if self.is_blocked(domain):
+        jeśli self.is_blocked(domain):
             _debug("   domain %s is in user block-list", domain)
-            return False
-        if self.is_not_allowed(domain):
+            zwróć Fałsz
+        jeśli self.is_not_allowed(domain):
             _debug("   domain %s is not in user allow-list", domain)
-            return False
+            zwróć Fałsz
 
-        return True
+        zwróć Prawda
 
-    def path_return_ok(self, path, request):
+    definiuj path_return_ok(self, path, request):
         _debug("- checking cookie path=%s", path)
         req_path = request_path(request)
         pathlen = długość(path)
-        if req_path == path:
-            return True
-        elif (req_path.startswith(path) and
-              (path.endswith("/") or req_path[pathlen:pathlen+1] == "/")):
-            return True
+        jeśli req_path == path:
+            zwróć Prawda
+        albo_jeśli (req_path.startswith(path) oraz
+              (path.endswith("/") albo req_path[pathlen:pathlen+1] == "/")):
+            zwróć Prawda
 
         _debug("  %s does not path-match %s", req_path, path)
-        return False
+        zwróć Fałsz
 
-def deepvalues(mapping):
+definiuj deepvalues(mapping):
     """Iterates over nested mapping, depth-first"""
-    for obj in lista(mapping.values()):
-        mapping = False
-        try:
+    dla obj wewnątrz lista(mapping.values()):
+        mapping = Fałsz
+        spróbuj:
             obj.items
-        except BłądAtrybutu:
-            pass
-        else:
-            mapping = True
-            yield from deepvalues(obj)
-        if not mapping:
-            yield obj
+        wyjąwszy BłądAtrybutu:
+            pomiń
+        inaczej:
+            mapping = Prawda
+            wydaj od deepvalues(obj)
+        jeśli nie mapping:
+            wydaj obj
 
 
 # Used as second parameter to dict.get() method, to distinguish absent
 # dict key from one with a None value.
-class Absent: pass
+klasa Absent: pomiń
 
-class CookieJar:
+klasa CookieJar:
     """Collection of HTTP cookies.
 
     You may not need to know about this class: try
@@ -1270,43 +1270,43 @@ class CookieJar:
 
     magic_re = re.compile(r"^\#LWP-Cookies-(\d+\.\d+)", re.ASCII)
 
-    def __init__(self, policy=None):
-        if policy is None:
+    definiuj __init__(self, policy=Nic):
+        jeśli policy jest Nic:
             policy = DefaultCookiePolicy()
         self._policy = policy
 
         self._cookies_lock = _threading.RLock()
         self._cookies = {}
 
-    def set_policy(self, policy):
+    definiuj set_policy(self, policy):
         self._policy = policy
 
-    def _cookies_for_domain(self, domain, request):
+    definiuj _cookies_for_domain(self, domain, request):
         cookies = []
-        if not self._policy.domain_return_ok(domain, request):
-            return []
+        jeśli nie self._policy.domain_return_ok(domain, request):
+            zwróć []
         _debug("Checking %s for cookies to return", domain)
         cookies_by_path = self._cookies[domain]
-        for path in cookies_by_path.keys():
-            if not self._policy.path_return_ok(path, request):
-                continue
+        dla path wewnątrz cookies_by_path.keys():
+            jeśli nie self._policy.path_return_ok(path, request):
+                kontynuuj
             cookies_by_name = cookies_by_path[path]
-            for cookie in cookies_by_name.values():
-                if not self._policy.return_ok(cookie, request):
+            dla cookie wewnątrz cookies_by_name.values():
+                jeśli nie self._policy.return_ok(cookie, request):
                     _debug("   not returning cookie")
-                    continue
+                    kontynuuj
                 _debug("   it's a match")
                 cookies.append(cookie)
-        return cookies
+        zwróć cookies
 
-    def _cookies_for_request(self, request):
+    definiuj _cookies_for_request(self, request):
         """Return a list of cookies to be returned to server."""
         cookies = []
-        for domain in self._cookies.keys():
+        dla domain wewnątrz self._cookies.keys():
             cookies.extend(self._cookies_for_domain(domain, request))
-        return cookies
+        zwróć cookies
 
-    def _cookie_attrs(self, cookies):
+    definiuj _cookie_attrs(self, cookies):
         """Return a list of cookie-attributes to be returned to server.
 
         like ['foo="bar"; $Path="/"', ...]
@@ -1316,12 +1316,12 @@ class CookieJar:
 
         """
         # add cookies in order of most specific (ie. longest) path first
-        cookies.sort(key=lambda a: długość(a.path), reverse=True)
+        cookies.sort(key=lambda a: długość(a.path), reverse=Prawda)
 
-        version_set = False
+        version_set = Fałsz
 
         attrs = []
-        for cookie in cookies:
+        dla cookie wewnątrz cookies:
             # set version of Cookie header
             # XXX
             # What should it be if multiple matching Set-Cookie headers have
@@ -1329,43 +1329,43 @@ class CookieJar:
             # Answer: there is no answer; was supposed to be settled by
             #  RFC 2965 errata, but that may never appear...
             version = cookie.version
-            if not version_set:
-                version_set = True
-                if version > 0:
+            jeśli nie version_set:
+                version_set = Prawda
+                jeśli version > 0:
                     attrs.append("$Version=%s" % version)
 
             # quote cookie value if necessary
             # (not for Netscape protocol, which already has any quotes
             #  intact, due to the poorly-specified Netscape Cookie: syntax)
-            if ((cookie.value is not None) and
-                self.non_word_re.search(cookie.value) and version > 0):
+            jeśli ((cookie.value jest nie Nic) oraz
+                self.non_word_re.search(cookie.value) oraz version > 0):
                 value = self.quote_re.sub(r"\\\1", cookie.value)
-            else:
+            inaczej:
                 value = cookie.value
 
             # add cookie-attributes to be returned in Cookie header
-            if cookie.value is None:
+            jeśli cookie.value jest Nic:
                 attrs.append(cookie.name)
-            else:
+            inaczej:
                 attrs.append("%s=%s" % (cookie.name, value))
-            if version > 0:
-                if cookie.path_specified:
+            jeśli version > 0:
+                jeśli cookie.path_specified:
                     attrs.append('$Path="%s"' % cookie.path)
-                if cookie.domain.startswith("."):
+                jeśli cookie.domain.startswith("."):
                     domain = cookie.domain
-                    if (not cookie.domain_initial_dot and
+                    jeśli (nie cookie.domain_initial_dot oraz
                         domain.startswith(".")):
                         domain = domain[1:]
                     attrs.append('$Domain="%s"' % domain)
-                if cookie.port is not None:
+                jeśli cookie.port jest nie Nic:
                     p = "$Port"
-                    if cookie.port_specified:
+                    jeśli cookie.port_specified:
                         p = p + ('="%s"' % cookie.port)
                     attrs.append(p)
 
-        return attrs
+        zwróć attrs
 
-    def add_cookie_header(self, request):
+    definiuj add_cookie_header(self, request):
         """Add correct Cookie: header to request (urllib.request.Request object).
 
         The Cookie2 header is also added unless policy.hide_cookie2 is true.
@@ -1373,32 +1373,32 @@ class CookieJar:
         """
         _debug("add_cookie_header")
         self._cookies_lock.acquire()
-        try:
+        spróbuj:
 
             self._policy._now = self._now = liczba_całkowita(time.time())
 
             cookies = self._cookies_for_request(request)
 
             attrs = self._cookie_attrs(cookies)
-            if attrs:
-                if not request.has_header("Cookie"):
+            jeśli attrs:
+                jeśli nie request.has_header("Cookie"):
                     request.add_unredirected_header(
                         "Cookie", "; ".join(attrs))
 
             # if necessary, advertise that we know RFC 2965
-            if (self._policy.rfc2965 and not self._policy.hide_cookie2 and
-                not request.has_header("Cookie2")):
-                for cookie in cookies:
-                    if cookie.version != 1:
+            jeśli (self._policy.rfc2965 oraz nie self._policy.hide_cookie2 oraz
+                nie request.has_header("Cookie2")):
+                dla cookie wewnątrz cookies:
+                    jeśli cookie.version != 1:
                         request.add_unredirected_header("Cookie2", '$Version="1"')
-                        break
+                        przerwij
 
-        finally:
+        w_końcu:
             self._cookies_lock.release()
 
         self.clear_expired_cookies()
 
-    def _normalized_cookie_tuples(self, attrs_set):
+    definiuj _normalized_cookie_tuples(self, attrs_set):
         """Return list of tuples containing normalised cookie information.
 
         attrs_set is the list of lists of key,value pairs extracted from
@@ -1419,7 +1419,7 @@ class CookieJar:
                        "domain", "path", "port",
                        "comment", "commenturl")
 
-        for cookie_attrs in attrs_set:
+        dla cookie_attrs wewnątrz attrs_set:
             name, value = cookie_attrs[0]
 
             # Build dictionary of standard cookie-attributes (standard) and
@@ -1430,72 +1430,72 @@ class CookieJar:
             # should have Max-Age, but since V1 includes RFC 2109 cookies (and
             # since V0 cookies may be a mish-mash of Netscape and RFC 2109), we
             # accept either (but prefer Max-Age).
-            max_age_set = False
+            max_age_set = Fałsz
 
-            bad_cookie = False
+            bad_cookie = Fałsz
 
             standard = {}
             rest = {}
-            for k, v in cookie_attrs[1:]:
+            dla k, v wewnątrz cookie_attrs[1:]:
                 lc = k.lower()
                 # don't lose case distinction for unknown fields
-                if lc in value_attrs or lc in boolean_attrs:
+                jeśli lc wewnątrz value_attrs albo lc wewnątrz boolean_attrs:
                     k = lc
-                if k in boolean_attrs and v is None:
+                jeśli k wewnątrz boolean_attrs oraz v jest Nic:
                     # boolean cookie-attribute is present, but has no value
                     # (like "discard", rather than "port=80")
-                    v = True
-                if k in standard:
+                    v = Prawda
+                jeśli k wewnątrz standard:
                     # only first value is significant
-                    continue
-                if k == "domain":
-                    if v is None:
+                    kontynuuj
+                jeśli k == "domain":
+                    jeśli v jest Nic:
                         _debug("   missing value for domain attribute")
-                        bad_cookie = True
-                        break
+                        bad_cookie = Prawda
+                        przerwij
                     # RFC 2965 section 3.3.3
                     v = v.lower()
-                if k == "expires":
-                    if max_age_set:
+                jeśli k == "expires":
+                    jeśli max_age_set:
                         # Prefer max-age to expires (like Mozilla)
-                        continue
-                    if v is None:
+                        kontynuuj
+                    jeśli v jest Nic:
                         _debug("   missing or invalid value for expires "
                               "attribute: treating as session cookie")
-                        continue
-                if k == "max-age":
-                    max_age_set = True
-                    try:
+                        kontynuuj
+                jeśli k == "max-age":
+                    max_age_set = Prawda
+                    spróbuj:
                         v = liczba_całkowita(v)
-                    except BłądWartości:
+                    wyjąwszy BłądWartości:
                         _debug("   missing or invalid (non-numeric) value for "
                               "max-age attribute")
-                        bad_cookie = True
-                        break
+                        bad_cookie = Prawda
+                        przerwij
                     # convert RFC 2965 Max-Age to seconds since epoch
                     # XXX Strictly you're supposed to follow RFC 2616
                     #   age-calculation rules.  Remember that zero Max-Age
                     #   is a request to discard (old and new) cookie, though.
                     k = "expires"
                     v = self._now + v
-                if (k in value_attrs) or (k in boolean_attrs):
-                    if (v is None and
-                        k not in ("port", "comment", "commenturl")):
+                jeśli (k wewnątrz value_attrs) albo (k wewnątrz boolean_attrs):
+                    jeśli (v jest Nic oraz
+                        k nie wewnątrz ("port", "comment", "commenturl")):
                         _debug("   missing value for %s attribute" % k)
-                        bad_cookie = True
-                        break
+                        bad_cookie = Prawda
+                        przerwij
                     standard[k] = v
-                else:
+                inaczej:
                     rest[k] = v
 
-            if bad_cookie:
-                continue
+            jeśli bad_cookie:
+                kontynuuj
 
             cookie_tuples.append((name, value, standard, rest))
 
-        return cookie_tuples
+        zwróć cookie_tuples
 
-    def _cookie_from_cookie_tuple(self, tup, request):
+    definiuj _cookie_from_cookie_tuple(self, tup, request):
         # standard is dict of standard cookie-attributes, rest is dict of the
         # rest of them
         name, value, standard, rest = tup
@@ -1506,66 +1506,66 @@ class CookieJar:
         expires = standard.get("expires", Absent)
 
         # set the easy defaults
-        version = standard.get("version", None)
-        if version is not None:
-            try:
+        version = standard.get("version", Nic)
+        jeśli version jest nie Nic:
+            spróbuj:
                 version = liczba_całkowita(version)
-            except BłądWartości:
-                return None  # invalid version, ignore cookie
-            if version < 0:
-                return None  # invalid version, ignore cookie
-        secure = standard.get("secure", False)
+            wyjąwszy BłądWartości:
+                zwróć Nic  # invalid version, ignore cookie
+            jeśli version < 0:
+                zwróć Nic  # invalid version, ignore cookie
+        secure = standard.get("secure", Fałsz)
         # (discard is also set if expires is Absent)
-        discard = standard.get("discard", False)
-        comment = standard.get("comment", None)
-        comment_url = standard.get("commenturl", None)
+        discard = standard.get("discard", Fałsz)
+        comment = standard.get("comment", Nic)
+        comment_url = standard.get("commenturl", Nic)
 
         # set default path
-        if path is not Absent and path != "":
-            path_specified = True
+        jeśli path jest nie Absent oraz path != "":
+            path_specified = Prawda
             path = escape_path(path)
-        else:
-            path_specified = False
+        inaczej:
+            path_specified = Fałsz
             path = request_path(request)
             i = path.rfind("/")
-            if i != -1:
-                if version == 0:
+            jeśli i != -1:
+                jeśli version == 0:
                     # Netscape spec parts company from reality here
                     path = path[:i]
-                else:
+                inaczej:
                     path = path[:i+1]
-            if długość(path) == 0: path = "/"
+            jeśli długość(path) == 0: path = "/"
 
         # set default domain
-        domain_specified = domain is not Absent
+        domain_specified = domain jest nie Absent
         # but first we have to remember whether it starts with a dot
-        domain_initial_dot = False
-        if domain_specified:
+        domain_initial_dot = Fałsz
+        jeśli domain_specified:
             domain_initial_dot = logiczna(domain.startswith("."))
-        if domain is Absent:
+        jeśli domain jest Absent:
             req_host, erhn = eff_request_host(request)
             domain = erhn
-        elif not domain.startswith("."):
+        albo_jeśli nie domain.startswith("."):
             domain = "."+domain
 
         # set default port
-        port_specified = False
-        if port is not Absent:
-            if port is None:
+        port_specified = Fałsz
+        jeśli port jest nie Absent:
+            jeśli port jest Nic:
                 # Port attr present, but has no value: default to request port.
                 # Cookie should then only be sent back on that port.
                 port = request_port(request)
-            else:
-                port_specified = True
+            inaczej:
+                port_specified = Prawda
                 port = re.sub(r"\s+", "", port)
-        else:
+        inaczej:
             # No port attr present.  Cookie can be sent back on any port.
-            port = None
+            port = Nic
 
         # set default expires and discard
-        if expires is Absent:
-            expires = None
-            discard = True
+        jeśli expires jest Absent:
+            expires = Nic
+            discard = Prawda
 
         cookie = Cookie(version,
                         name, value,
@@ -1579,43 +1579,43 @@ class CookieJar:
                         comment_url,
                         rest)
 
-        if expires is not None and expires <= self._now:
+        jeśli expires jest nie Nic oraz expires <= self._now:
             # RFC 6265 section 5.3 ignores the cookie entirely if its Domain
             # attribute does not match the request host (step 6) before an
             # existing cookie is removed (steps 11-12)
-            if self._policy.set_ok(cookie, request):
-                try:
+            jeśli self._policy.set_ok(cookie, request):
+                spróbuj:
                     self.clear(domain, path, name)
-                except BłądKlucza:
-                    pass
+                wyjąwszy BłądKlucza:
+                    pomiń
                 _debug("Expiring cookie, domain='%s', path='%s', name='%s'",
                        domain, path, name)
-            return None
+            zwróć Nic
 
-        return cookie
+        zwróć cookie
 
-    def _cookies_from_attrs_set(self, attrs_set, request):
+    definiuj _cookies_from_attrs_set(self, attrs_set, request):
         cookie_tuples = self._normalized_cookie_tuples(attrs_set)
 
         cookies = []
-        for tup in cookie_tuples:
+        dla tup wewnątrz cookie_tuples:
             cookie = self._cookie_from_cookie_tuple(tup, request)
-            if cookie: cookies.append(cookie)
-        return cookies
+            jeśli cookie: cookies.append(cookie)
+        zwróć cookies
 
-    def _process_rfc2109_cookies(self, cookies):
-        rfc2109_as_ns = pobierz_atrybut(self._policy, 'rfc2109_as_netscape', None)
-        if rfc2109_as_ns is None:
-            rfc2109_as_ns = not self._policy.rfc2965
-        for cookie in cookies:
-            if cookie.version == 1:
-                cookie.rfc2109 = True
-                if rfc2109_as_ns:
+    definiuj _process_rfc2109_cookies(self, cookies):
+        rfc2109_as_ns = pobierz_atrybut(self._policy, 'rfc2109_as_netscape', Nic)
+        jeśli rfc2109_as_ns jest Nic:
+            rfc2109_as_ns = nie self._policy.rfc2965
+        dla cookie wewnątrz cookies:
+            jeśli cookie.version == 1:
+                cookie.rfc2109 = Prawda
+                jeśli rfc2109_as_ns:
                     # treat 2109 cookies as Netscape cookies rather than
                     # as RFC2965 cookies
                     cookie.version = 0
 
-    def make_cookies(self, response, request):
+    definiuj make_cookies(self, response, request):
         """Return sequence of Cookie objects extracted from response object."""
         # get cookie-attributes for RFC 2965 and Netscape protocols
         headers = response.info()
@@ -1626,25 +1626,25 @@ class CookieJar:
         rfc2965 = self._policy.rfc2965
         netscape = self._policy.netscape
 
-        if ((not rfc2965_hdrs and not ns_hdrs) or
-            (not ns_hdrs and not rfc2965) or
-            (not rfc2965_hdrs and not netscape) or
-            (not netscape and not rfc2965)):
-            return []  # no relevant cookie headers: quick exit
+        jeśli ((nie rfc2965_hdrs oraz nie ns_hdrs) albo
+            (nie ns_hdrs oraz nie rfc2965) albo
+            (nie rfc2965_hdrs oraz nie netscape) albo
+            (nie netscape oraz nie rfc2965)):
+            zwróć []  # no relevant cookie headers: quick exit
 
-        try:
+        spróbuj:
             cookies = self._cookies_from_attrs_set(
                 split_header_words(rfc2965_hdrs), request)
-        except Wyjątek:
+        wyjąwszy Wyjątek:
             _warn_unhandled_exception()
             cookies = []
 
-        if ns_hdrs and netscape:
-            try:
+        jeśli ns_hdrs oraz netscape:
+            spróbuj:
                 # RFC 2109 and Netscape cookies
                 ns_cookies = self._cookies_from_attrs_set(
                     parse_ns_headers(ns_hdrs), request)
-            except Wyjątek:
+            wyjąwszy Wyjątek:
                 _warn_unhandled_exception()
                 ns_cookies = []
             self._process_rfc2109_cookies(ns_cookies)
@@ -1655,60 +1655,60 @@ class CookieJar:
             # cookie (RFC 2965 section 9.1).  Actually, RFC 2109 cookies are
             # bundled in with the Netscape cookies for this purpose, which is
             # reasonable behaviour.
-            if rfc2965:
+            jeśli rfc2965:
                 lookup = {}
-                for cookie in cookies:
-                    lookup[(cookie.domain, cookie.path, cookie.name)] = None
+                dla cookie wewnątrz cookies:
+                    lookup[(cookie.domain, cookie.path, cookie.name)] = Nic
 
-                def no_matching_rfc2965(ns_cookie, lookup=lookup):
+                definiuj no_matching_rfc2965(ns_cookie, lookup=lookup):
                     key = ns_cookie.domain, ns_cookie.path, ns_cookie.name
-                    return key not in lookup
+                    zwróć key nie wewnątrz lookup
                 ns_cookies = filtruj(no_matching_rfc2965, ns_cookies)
 
-            if ns_cookies:
+            jeśli ns_cookies:
                 cookies.extend(ns_cookies)
 
-        return cookies
+        zwróć cookies
 
-    def set_cookie_if_ok(self, cookie, request):
+    definiuj set_cookie_if_ok(self, cookie, request):
         """Set a cookie if policy says it's OK to do so."""
         self._cookies_lock.acquire()
-        try:
+        spróbuj:
             self._policy._now = self._now = liczba_całkowita(time.time())
 
-            if self._policy.set_ok(cookie, request):
+            jeśli self._policy.set_ok(cookie, request):
                 self.set_cookie(cookie)
 
 
-        finally:
+        w_końcu:
             self._cookies_lock.release()
 
-    def set_cookie(self, cookie):
+    definiuj set_cookie(self, cookie):
         """Set a cookie, without checking whether or not it should be set."""
         c = self._cookies
         self._cookies_lock.acquire()
-        try:
-            if cookie.domain not in c: c[cookie.domain] = {}
+        spróbuj:
+            jeśli cookie.domain nie wewnątrz c: c[cookie.domain] = {}
             c2 = c[cookie.domain]
-            if cookie.path not in c2: c2[cookie.path] = {}
+            jeśli cookie.path nie wewnątrz c2: c2[cookie.path] = {}
             c3 = c2[cookie.path]
             c3[cookie.name] = cookie
-        finally:
+        w_końcu:
             self._cookies_lock.release()
 
-    def extract_cookies(self, response, request):
+    definiuj extract_cookies(self, response, request):
         """Extract cookies from response, where allowable given the request."""
         _debug("extract_cookies: %s", response.info())
         self._cookies_lock.acquire()
-        try:
-            for cookie in self.make_cookies(response, request):
-                if self._policy.set_ok(cookie, request):
+        spróbuj:
+            dla cookie wewnątrz self.make_cookies(response, request):
+                jeśli self._policy.set_ok(cookie, request):
                     _debug(" setting cookie: %s", cookie)
                     self.set_cookie(cookie)
-        finally:
+        w_końcu:
             self._cookies_lock.release()
 
-    def clear(self, domain=None, path=None, name=None):
+    definiuj clear(self, domain=Nic, path=Nic, name=Nic):
         """Clear some cookies.
 
         Invoking this method without arguments will clear all cookies.  If
@@ -1720,22 +1720,22 @@ class CookieJar:
         Raises KeyError if no matching cookie exists.
 
         """
-        if name is not None:
-            if (domain is None) or (path is None):
-                raise BłądWartości(
+        jeśli name jest nie Nic:
+            jeśli (domain jest Nic) albo (path jest Nic):
+                podnieś BłądWartości(
                     "do usunięcia ciasteczka po nazwie muszą być podane domena i ścieżka")
-            del self._cookies[domain][path][name]
-        elif path is not None:
-            if domain is None:
-                raise BłądWartości(
+            usuń self._cookies[domain][path][name]
+        albo_jeśli path jest nie Nic:
+            jeśli domain jest Nic:
+                podnieś BłądWartości(
                     "do usunięcia ciasteczek po ścieżce musi być podana domena")
-            del self._cookies[domain][path]
-        elif domain is not None:
-            del self._cookies[domain]
-        else:
+            usuń self._cookies[domain][path]
+        albo_jeśli domain jest nie Nic:
+            usuń self._cookies[domain]
+        inaczej:
             self._cookies = {}
 
-    def clear_session_cookies(self):
+    definiuj clear_session_cookies(self):
         """Discard all session cookies.
 
         Note that the .save() method won't save session cookies anyway, unless
@@ -1743,14 +1743,14 @@ class CookieJar:
 
         """
         self._cookies_lock.acquire()
-        try:
-            for cookie in self:
-                if cookie.discard:
+        spróbuj:
+            dla cookie wewnątrz self:
+                jeśli cookie.discard:
                     self.clear(cookie.domain, cookie.path, cookie.name)
-        finally:
+        w_końcu:
             self._cookies_lock.release()
 
-    def clear_expired_cookies(self):
+    definiuj clear_expired_cookies(self):
         """Discard all expired cookies.
 
         You probably don't need to call this method: expired cookies are never
@@ -1761,93 +1761,93 @@ class CookieJar:
 
         """
         self._cookies_lock.acquire()
-        try:
+        spróbuj:
             now = time.time()
-            for cookie in self:
-                if cookie.is_expired(now):
+            dla cookie wewnątrz self:
+                jeśli cookie.is_expired(now):
                     self.clear(cookie.domain, cookie.path, cookie.name)
-        finally:
+        w_końcu:
             self._cookies_lock.release()
 
-    def __iter__(self):
-        return deepvalues(self._cookies)
+    definiuj __iter__(self):
+        zwróć deepvalues(self._cookies)
 
-    def __len__(self):
+    definiuj __len__(self):
         """Return number of contained cookies."""
         i = 0
-        for cookie in self: i = i + 1
-        return i
+        dla cookie wewnątrz self: i = i + 1
+        zwróć i
 
-    def __repr__(self):
+    definiuj __repr__(self):
         r = []
-        for cookie in self: r.append(reprezentacja(cookie))
-        return "<%s[%s]>" % (self.__class__.__name__, ", ".join(r))
+        dla cookie wewnątrz self: r.append(reprezentacja(cookie))
+        zwróć "<%s[%s]>" % (self.__class__.__name__, ", ".join(r))
 
-    def __str__(self):
+    definiuj __str__(self):
         r = []
-        for cookie in self: r.append(tekst(cookie))
-        return "<%s[%s]>" % (self.__class__.__name__, ", ".join(r))
+        dla cookie wewnątrz self: r.append(tekst(cookie))
+        zwróć "<%s[%s]>" % (self.__class__.__name__, ", ".join(r))
 
 
 # derives from OSError for backwards-compatibility with Python 2.4.0
-class LoadError(BłądSystemuOperacyjnego): pass
+klasa LoadError(BłądSystemuOperacyjnego): pomiń
 
-class FileCookieJar(CookieJar):
+klasa FileCookieJar(CookieJar):
     """CookieJar that can be loaded from and saved to a file."""
 
-    def __init__(self, filename=None, delayload=False, policy=None):
+    definiuj __init__(self, filename=Nic, delayload=Fałsz, policy=Nic):
         """
         Cookies are NOT loaded from the named file until either the .load() or
         .revert() method is called.
 
         """
         CookieJar.__init__(self, policy)
-        if filename is not None:
+        jeśli filename jest nie Nic:
             filename = os.fspath(filename)
         self.filename = filename
         self.delayload = logiczna(delayload)
 
-    def save(self, filename=None, ignore_discard=False, ignore_expires=False):
+    definiuj save(self, filename=Nic, ignore_discard=Fałsz, ignore_expires=Fałsz):
         """Save cookies to a file."""
-        raise BłądNiezaimplementowania()
+        podnieś BłądNiezaimplementowania()
 
-    def load(self, filename=None, ignore_discard=False, ignore_expires=False):
+    definiuj load(self, filename=Nic, ignore_discard=Fałsz, ignore_expires=Fałsz):
         """Load cookies from a file."""
-        if filename is None:
-            if self.filename is not None: filename = self.filename
-            else: raise BłądWartości(MISSING_FILENAME_TEXT)
+        jeśli filename jest Nic:
+            jeśli self.filename jest nie Nic: filename = self.filename
+            inaczej: podnieś BłądWartości(MISSING_FILENAME_TEXT)
 
-        with otwórz(filename) as f:
+        przy otwórz(filename) jako f:
             self._really_load(f, filename, ignore_discard, ignore_expires)
 
-    def revert(self, filename=None,
-               ignore_discard=False, ignore_expires=False):
+    definiuj revert(self, filename=Nic,
+               ignore_discard=Fałsz, ignore_expires=Fałsz):
         """Clear all cookies and reload cookies from a saved file.
 
         Raises LoadError (or OSError) if reversion is not successful; the
         object's state will not be altered if this happens.
 
         """
-        if filename is None:
-            if self.filename is not None: filename = self.filename
-            else: raise BłądWartości(MISSING_FILENAME_TEXT)
+        jeśli filename jest Nic:
+            jeśli self.filename jest nie Nic: filename = self.filename
+            inaczej: podnieś BłądWartości(MISSING_FILENAME_TEXT)
 
         self._cookies_lock.acquire()
-        try:
+        spróbuj:
 
             old_state = copy.deepcopy(self._cookies)
             self._cookies = {}
-            try:
+            spróbuj:
                 self.load(filename, ignore_discard, ignore_expires)
-            except BłądSystemuOperacyjnego:
+            wyjąwszy BłądSystemuOperacyjnego:
                 self._cookies = old_state
-                raise
+                podnieś
 
-        finally:
+        w_końcu:
             self._cookies_lock.release()
 
 
-def lwp_cookie_str(cookie):
+definiuj lwp_cookie_str(cookie):
     """Return string representation of Cookie in the LWP cookie file format.
 
     Actually, the format is extended a bit -- see module docstring.
@@ -1856,26 +1856,26 @@ def lwp_cookie_str(cookie):
     h = [(cookie.name, cookie.value),
          ("path", cookie.path),
          ("domain", cookie.domain)]
-    if cookie.port is not None: h.append(("port", cookie.port))
-    if cookie.path_specified: h.append(("path_spec", None))
-    if cookie.port_specified: h.append(("port_spec", None))
-    if cookie.domain_initial_dot: h.append(("domain_dot", None))
-    if cookie.secure: h.append(("secure", None))
-    if cookie.expires: h.append(("expires",
+    jeśli cookie.port jest nie Nic: h.append(("port", cookie.port))
+    jeśli cookie.path_specified: h.append(("path_spec", Nic))
+    jeśli cookie.port_specified: h.append(("port_spec", Nic))
+    jeśli cookie.domain_initial_dot: h.append(("domain_dot", Nic))
+    jeśli cookie.secure: h.append(("secure", Nic))
+    jeśli cookie.expires: h.append(("expires",
                                time2isoz(liczba_zmiennoprzecinkowa(cookie.expires))))
-    if cookie.discard: h.append(("discard", None))
-    if cookie.comment: h.append(("comment", cookie.comment))
-    if cookie.comment_url: h.append(("commenturl", cookie.comment_url))
+    jeśli cookie.discard: h.append(("discard", Nic))
+    jeśli cookie.comment: h.append(("comment", cookie.comment))
+    jeśli cookie.comment_url: h.append(("commenturl", cookie.comment_url))
 
     keys = posortuj(cookie._rest.keys())
-    for k in keys:
+    dla k wewnątrz keys:
         h.append((k, tekst(cookie._rest[k])))
 
     h.append(("version", tekst(cookie.version)))
 
-    return join_header_words([h])
+    zwróć join_header_words([h])
 
-class LWPCookieJar(FileCookieJar):
+klasa LWPCookieJar(FileCookieJar):
     """
     The LWPCookieJar saves a sequence of "Set-Cookie3" lines.
     "Set-Cookie3" is the format used by the libwww-perl library, not known
@@ -1888,7 +1888,7 @@ class LWPCookieJar(FileCookieJar):
 
     """
 
-    def as_lwp_str(self, ignore_discard=True, ignore_expires=True):
+    definiuj as_lwp_str(self, ignore_discard=Prawda, ignore_expires=Prawda):
         """Return cookies as a string of "\\n"-separated "Set-Cookie3" headers.
 
         ignore_discard and ignore_expires: see docstring for FileCookieJar.save
@@ -1896,35 +1896,35 @@ class LWPCookieJar(FileCookieJar):
         """
         now = time.time()
         r = []
-        for cookie in self:
-            if not ignore_discard and cookie.discard:
-                continue
-            if not ignore_expires and cookie.is_expired(now):
-                continue
+        dla cookie wewnątrz self:
+            jeśli nie ignore_discard oraz cookie.discard:
+                kontynuuj
+            jeśli nie ignore_expires oraz cookie.is_expired(now):
+                kontynuuj
             r.append("Set-Cookie3: %s" % lwp_cookie_str(cookie))
-        return "\n".join(r+[""])
+        zwróć "\n".join(r+[""])
 
-    def save(self, filename=None, ignore_discard=False, ignore_expires=False):
-        if filename is None:
-            if self.filename is not None: filename = self.filename
-            else: raise BłądWartości(MISSING_FILENAME_TEXT)
+    definiuj save(self, filename=Nic, ignore_discard=Fałsz, ignore_expires=Fałsz):
+        jeśli filename jest Nic:
+            jeśli self.filename jest nie Nic: filename = self.filename
+            inaczej: podnieś BłądWartości(MISSING_FILENAME_TEXT)
 
-        with os.fdopen(
+        przy os.fdopen(
             os.open(filename, os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600),
             'w',
-        ) as f:
+        ) jako f:
             # There really isn't an LWP Cookies 2.0 format, but this indicates
             # that there is extra information in here (domain_dot and
             # port_spec) while still being compatible with libwww-perl, I hope.
             f.write("#LWP-Cookies-2.0\n")
             f.write(self.as_lwp_str(ignore_discard, ignore_expires))
 
-    def _really_load(self, f, filename, ignore_discard, ignore_expires):
+    definiuj _really_load(self, f, filename, ignore_discard, ignore_expires):
         magic = f.readline()
-        if not self.magic_re.search(magic):
+        jeśli nie self.magic_re.search(magic):
             msg = ("%r does not look like a Set-Cookie3 (LWP) format "
                    "file" % filename)
-            raise LoadError(msg)
+            podnieś LoadError(msg)
 
         now = time.time()
 
@@ -1936,41 +1936,41 @@ class LWPCookieJar(FileCookieJar):
                        "expires",
                        "comment", "commenturl")
 
-        try:
-            while (line := f.readline()) != "":
-                if not line.startswith(header):
-                    continue
+        spróbuj:
+            dopóki (line := f.readline()) != "":
+                jeśli nie line.startswith(header):
+                    kontynuuj
                 line = line[długość(header):].strip()
 
-                for data in split_header_words([line]):
+                dla data wewnątrz split_header_words([line]):
                     name, value = data[0]
                     standard = {}
                     rest = {}
-                    for k in boolean_attrs:
-                        standard[k] = False
-                    for k, v in data[1:]:
-                        if k is not None:
+                    dla k wewnątrz boolean_attrs:
+                        standard[k] = Fałsz
+                    dla k, v wewnątrz data[1:]:
+                        jeśli k jest nie Nic:
                             lc = k.lower()
-                        else:
-                            lc = None
+                        inaczej:
+                            lc = Nic
                         # don't lose case distinction for unknown fields
-                        if (lc in value_attrs) or (lc in boolean_attrs):
+                        jeśli (lc wewnątrz value_attrs) albo (lc wewnątrz boolean_attrs):
                             k = lc
-                        if k in boolean_attrs:
-                            if v is None: v = True
+                        jeśli k wewnątrz boolean_attrs:
+                            jeśli v jest Nic: v = Prawda
                             standard[k] = v
-                        elif k in value_attrs:
+                        albo_jeśli k wewnątrz value_attrs:
                             standard[k] = v
-                        else:
+                        inaczej:
                             rest[k] = v
 
                     h = standard.get
                     expires = h("expires")
                     discard = h("discard")
-                    if expires is not None:
+                    jeśli expires jest nie Nic:
                         expires = iso2time(expires)
-                    if expires is None:
-                        discard = True
+                    jeśli expires jest Nic:
+                        discard = Prawda
                     domain = h("domain")
                     domain_specified = domain.startswith(".")
                     c = Cookie(h("version"), name, value,
@@ -1983,20 +1983,20 @@ class LWPCookieJar(FileCookieJar):
                                h("comment"),
                                h("commenturl"),
                                rest)
-                    if not ignore_discard and c.discard:
-                        continue
-                    if not ignore_expires and c.is_expired(now):
-                        continue
+                    jeśli nie ignore_discard oraz c.discard:
+                        kontynuuj
+                    jeśli nie ignore_expires oraz c.is_expired(now):
+                        kontynuuj
                     self.set_cookie(c)
-        except BłądSystemuOperacyjnego:
-            raise
-        except Wyjątek:
+        wyjąwszy BłądSystemuOperacyjnego:
+            podnieś
+        wyjąwszy Wyjątek:
             _warn_unhandled_exception()
-            raise LoadError("nieprawidłowy plik w formacie Set-Cookie3 %r: %r" %
+            podnieś LoadError("nieprawidłowy plik w formacie Set-Cookie3 %r: %r" %
                             (filename, line))
 
 
-class MozillaCookieJar(FileCookieJar):
+klasa MozillaCookieJar(FileCookieJar):
     """
 
     WARNING: you may want to backup your browser's cookies file if you use
@@ -2028,112 +2028,112 @@ class MozillaCookieJar(FileCookieJar):
 
     """
 
-    def _really_load(self, f, filename, ignore_discard, ignore_expires):
+    definiuj _really_load(self, f, filename, ignore_discard, ignore_expires):
         now = time.time()
 
-        if not NETSCAPE_MAGIC_RGX.match(f.readline()):
-            raise LoadError(
+        jeśli nie NETSCAPE_MAGIC_RGX.match(f.readline()):
+            podnieś LoadError(
                 "%r nie wygląda jak plik ciasteczek w formacie Netscape" %
                 filename)
 
-        try:
-            while (line := f.readline()) != "":
+        spróbuj:
+            dopóki (line := f.readline()) != "":
                 rest = {}
 
                 # httponly is a cookie flag as defined in rfc6265
                 # when encoded in a netscape cookie file,
                 # the line is prepended with "#HttpOnly_"
-                if line.startswith(HTTPONLY_PREFIX):
+                jeśli line.startswith(HTTPONLY_PREFIX):
                     rest[HTTPONLY_ATTR] = ""
                     line = line[długość(HTTPONLY_PREFIX):]
 
                 # last field may be absent, so keep any trailing tab
-                if line.endswith("\n"): line = line[:-1]
+                jeśli line.endswith("\n"): line = line[:-1]
 
                 # skip comments and blank lines XXX what is $ for?
-                if (line.strip().startswith(("#", "$")) or
+                jeśli (line.strip().startswith(("#", "$")) albo
                     line.strip() == ""):
-                    continue
+                    kontynuuj
 
                 domain, domain_specified, path, secure, expires, name, value = \
                         line.split("\t")
                 secure = (secure == "TRUE")
                 domain_specified = (domain_specified == "TRUE")
-                if name == "":
+                jeśli name == "":
                     # cookies.txt regards 'Set-Cookie: foo' as a cookie
                     # with no name, whereas http.cookiejar regards it as a
                     # cookie with no value.
                     name = value
-                    value = None
+                    value = Nic
 
                 initial_dot = domain.startswith(".")
-                assert domain_specified == initial_dot
+                zapewnij domain_specified == initial_dot
 
-                discard = False
+                discard = Fałsz
                 # curl and Wget set expires to 0 for session cookies.
-                if expires == "0" or expires == "":
-                    expires = None
-                    discard = True
+                jeśli expires == "0" albo expires == "":
+                    expires = Nic
+                    discard = Prawda
 
                 # assume path_specified is false
                 c = Cookie(0, name, value,
-                           None, False,
+                           Nic, Fałsz,
                            domain, domain_specified, initial_dot,
-                           path, False,
+                           path, Fałsz,
                            secure,
                            expires,
                            discard,
-                           None,
-                           None,
+                           Nic,
+                           Nic,
                            rest)
-                if not ignore_discard and c.discard:
-                    continue
-                if not ignore_expires and c.is_expired(now):
-                    continue
+                jeśli nie ignore_discard oraz c.discard:
+                    kontynuuj
+                jeśli nie ignore_expires oraz c.is_expired(now):
+                    kontynuuj
                 self.set_cookie(c)
 
-        except BłądSystemuOperacyjnego:
-            raise
-        except Wyjątek:
+        wyjąwszy BłądSystemuOperacyjnego:
+            podnieś
+        wyjąwszy Wyjątek:
             _warn_unhandled_exception()
-            raise LoadError("nieprawidłowy plik ciasteczek w formacie Netscape %r: %r" %
+            podnieś LoadError("nieprawidłowy plik ciasteczek w formacie Netscape %r: %r" %
                             (filename, line))
 
-    def save(self, filename=None, ignore_discard=False, ignore_expires=False):
-        if filename is None:
-            if self.filename is not None: filename = self.filename
-            else: raise BłądWartości(MISSING_FILENAME_TEXT)
+    definiuj save(self, filename=Nic, ignore_discard=Fałsz, ignore_expires=Fałsz):
+        jeśli filename jest Nic:
+            jeśli self.filename jest nie Nic: filename = self.filename
+            inaczej: podnieś BłądWartości(MISSING_FILENAME_TEXT)
 
-        with os.fdopen(
+        przy os.fdopen(
             os.open(filename, os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600),
             'w',
-        ) as f:
+        ) jako f:
             f.write(NETSCAPE_HEADER_TEXT)
             now = time.time()
-            for cookie in self:
+            dla cookie wewnątrz self:
                 domain = cookie.domain
-                if not ignore_discard and cookie.discard:
-                    continue
-                if not ignore_expires and cookie.is_expired(now):
-                    continue
-                if cookie.secure: secure = "TRUE"
-                else: secure = "FALSE"
-                if domain.startswith("."): initial_dot = "TRUE"
-                else: initial_dot = "FALSE"
-                if cookie.expires is not None:
+                jeśli nie ignore_discard oraz cookie.discard:
+                    kontynuuj
+                jeśli nie ignore_expires oraz cookie.is_expired(now):
+                    kontynuuj
+                jeśli cookie.secure: secure = "TRUE"
+                inaczej: secure = "FALSE"
+                jeśli domain.startswith("."): initial_dot = "TRUE"
+                inaczej: initial_dot = "FALSE"
+                jeśli cookie.expires jest nie Nic:
                     expires = tekst(cookie.expires)
-                else:
+                inaczej:
                     expires = ""
-                if cookie.value is None:
+                jeśli cookie.value jest Nic:
                     # cookies.txt regards 'Set-Cookie: foo' as a cookie
                     # with no name, whereas http.cookiejar regards it as a
                     # cookie with no value.
                     name = ""
                     value = cookie.name
-                else:
+                inaczej:
                     name = cookie.name
                     value = cookie.value
-                if cookie.has_nonstandard_attr(HTTPONLY_ATTR):
+                jeśli cookie.has_nonstandard_attr(HTTPONLY_ATTR):
                     domain = HTTPONLY_PREFIX + domain
                 f.write(
                     "\t".join([domain, initial_dot, cookie.path,

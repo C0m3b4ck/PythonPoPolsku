@@ -1,19 +1,19 @@
 """Implementation of JSONEncoder
 """
-import re
+importuj re
 
-try:
-    from _json import encode_basestring_ascii as c_encode_basestring_ascii
-except BłądImportu:
-    c_encode_basestring_ascii = None
-try:
-    from _json import encode_basestring as c_encode_basestring
-except BłądImportu:
-    c_encode_basestring = None
-try:
-    from _json import make_encoder as c_make_encoder
-except BłądImportu:
-    c_make_encoder = None
+spróbuj:
+    od _json importuj encode_basestring_ascii jako c_encode_basestring_ascii
+wyjąwszy BłądImportu:
+    c_encode_basestring_ascii = Nic
+spróbuj:
+    od _json importuj encode_basestring jako c_encode_basestring
+wyjąwszy BłądImportu:
+    c_encode_basestring = Nic
+spróbuj:
+    od _json importuj make_encoder jako c_make_encoder
+wyjąwszy BłądImportu:
+    c_make_encoder = Nic
 
 ESCAPE = re.compile(r'[\x00-\x1f\\"\b\f\n\r\t]')
 ESCAPE_ASCII = re.compile(r'([\\"]|[^\ -~])')
@@ -27,51 +27,51 @@ ESCAPE_DCT = {
     '\r': '\\r',
     '\t': '\\t',
 }
-for i in zakres(0x20):
+dla i wewnątrz zakres(0x20):
     ESCAPE_DCT.setdefault(znak(i), '\\u{0:04x}'.format(i))
     #ESCAPE_DCT.setdefault(chr(i), '\\u%04x' % (i,))
-del i
+usuń i
 
 INFINITY = liczba_zmiennoprzecinkowa('inf')
 
-def py_encode_basestring(s):
+definiuj py_encode_basestring(s):
     """Return a JSON representation of a Python string
 
     """
-    def replace(match):
-        return ESCAPE_DCT[match.group(0)]
-    return '"' + ESCAPE.sub(replace, s) + '"'
+    definiuj replace(match):
+        zwróć ESCAPE_DCT[match.group(0)]
+    zwróć '"' + ESCAPE.sub(replace, s) + '"'
 
 
-encode_basestring = (c_encode_basestring or py_encode_basestring)
+encode_basestring = (c_encode_basestring albo py_encode_basestring)
 
 
-def py_encode_basestring_ascii(s):
+definiuj py_encode_basestring_ascii(s):
     """Return an ASCII-only JSON representation of a Python string
 
     """
-    def replace(match):
+    definiuj replace(match):
         s = match.group(0)
-        try:
-            return ESCAPE_DCT[s]
-        except BłądKlucza:
+        spróbuj:
+            zwróć ESCAPE_DCT[s]
+        wyjąwszy BłądKlucza:
             n = kod_znaku(s)
-            if n < 0x10000:
-                return '\\u{0:04x}'.format(n)
+            jeśli n < 0x10000:
+                zwróć '\\u{0:04x}'.format(n)
                 #return '\\u%04x' % (n,)
-            else:
+            inaczej:
                 # surrogate pair
                 n -= 0x10000
                 s1 = 0xd800 | ((n >> 10) & 0x3ff)
                 s2 = 0xdc00 | (n & 0x3ff)
-                return '\\u{0:04x}\\u{1:04x}'.format(s1, s2)
-    return '"' + ESCAPE_ASCII.sub(replace, s) + '"'
+                zwróć '\\u{0:04x}\\u{1:04x}'.format(s1, s2)
+    zwróć '"' + ESCAPE_ASCII.sub(replace, s) + '"'
 
 
 encode_basestring_ascii = (
-    c_encode_basestring_ascii or py_encode_basestring_ascii)
+    c_encode_basestring_ascii albo py_encode_basestring_ascii)
 
-class JSONEncoder(obiekt):
+klasa JSONEncoder(obiekt):
     """Extensible JSON <https://json.org> encoder for Python data structures.
 
     Supports the following objects and types by default:
@@ -102,9 +102,9 @@ class JSONEncoder(obiekt):
     """
     item_separator = ', '
     key_separator = ': '
-    def __init__(self, *, skipkeys=False, ensure_ascii=True,
-            check_circular=True, allow_nan=True, sort_keys=False,
-            indent=None, separators=None, default=None):
+    definiuj __init__(self, *, skipkeys=Fałsz, ensure_ascii=Prawda,
+            check_circular=Prawda, allow_nan=Prawda, sort_keys=Fałsz,
+            indent=Nic, separators=Nic, default=Nic):
         """Constructor for JSONEncoder, with sensible defaults.
 
         If skipkeys is false, then it is a TypeError to attempt
@@ -153,14 +153,14 @@ class JSONEncoder(obiekt):
         self.allow_nan = allow_nan
         self.sort_keys = sort_keys
         self.indent = indent
-        if separators is not None:
+        jeśli separators jest nie Nic:
             self.item_separator, self.key_separator = separators
-        elif indent is not None:
+        albo_jeśli indent jest nie Nic:
             self.item_separator = ','
-        if default is not None:
+        jeśli default jest nie Nic:
             self.default = default
 
-    def default(self, o):
+    definiuj default(self, o):
         """Implement this method in a subclass such that it returns
         a serializable object for ``o``, or calls the base implementation
         (to raise a ``TypeError``).
@@ -179,10 +179,10 @@ class JSONEncoder(obiekt):
                 return super().default(o)
 
         """
-        raise BłądTypu(f'Obiekt typu {o.__class__.__name__} '
+        podnieś BłądTypu(f'Obiekt typu {o.__class__.__name__} '
                         f'nie jest serializowalny w JSON')
 
-    def encode(self, o):
+    definiuj encode(self, o):
         """Return a JSON string representation of a Python data structure.
 
         >>> from json.encoder import JSONEncoder
@@ -191,20 +191,20 @@ class JSONEncoder(obiekt):
 
         """
         # This is for extremely simple cases and benchmarks.
-        if jest_instancją(o, tekst):
-            if self.ensure_ascii:
-                return encode_basestring_ascii(o)
-            else:
-                return encode_basestring(o)
+        jeśli jest_instancją(o, tekst):
+            jeśli self.ensure_ascii:
+                zwróć encode_basestring_ascii(o)
+            inaczej:
+                zwróć encode_basestring(o)
         # This doesn't pass the iterator directly to ''.join() because the
         # exceptions aren't as detailed.  The list call should be roughly
         # equivalent to the PySequence_Fast that ''.join() would do.
-        chunks = self.iterencode(o, _one_shot=True)
-        if not jest_instancją(chunks, (lista, krotka)):
+        chunks = self.iterencode(o, _one_shot=Prawda)
+        jeśli nie jest_instancją(chunks, (lista, krotka)):
             chunks = lista(chunks)
-        return ''.join(chunks)
+        zwróć ''.join(chunks)
 
-    def iterencode(self, o, _one_shot=False):
+    definiuj iterencode(self, o, _one_shot=Fałsz):
         """Encode the given object and yield each string
         representation as available.
 
@@ -214,246 +214,246 @@ class JSONEncoder(obiekt):
                 mysocket.write(chunk)
 
         """
-        if self.check_circular:
+        jeśli self.check_circular:
             markers = {}
-        else:
-            markers = None
-        if self.ensure_ascii:
+        inaczej:
+            markers = Nic
+        jeśli self.ensure_ascii:
             _encoder = encode_basestring_ascii
-        else:
+        inaczej:
             _encoder = encode_basestring
 
-        def floatstr(o, allow_nan=self.allow_nan,
+        definiuj floatstr(o, allow_nan=self.allow_nan,
                 _repr=liczba_zmiennoprzecinkowa.__repr__, _inf=INFINITY, _neginf=-INFINITY):
             # Check for specials.  Note that this type of test is processor
             # and/or platform-specific, so do tests which don't depend on the
             # internals.
 
-            if o != o:
+            jeśli o != o:
                 text = 'NaN'
-            elif o == _inf:
+            albo_jeśli o == _inf:
                 text = 'Infinity'
-            elif o == _neginf:
+            albo_jeśli o == _neginf:
                 text = '-Infinity'
-            else:
-                return _repr(o)
+            inaczej:
+                zwróć _repr(o)
 
-            if not allow_nan:
-                raise BłądWartości(
+            jeśli nie allow_nan:
+                podnieś BłądWartości(
                     "Out of range float values are not JSON compliant: " +
                     reprezentacja(o))
 
-            return text
+            zwróć text
 
 
-        if self.indent is None or jest_instancją(self.indent, tekst):
+        jeśli self.indent jest Nic albo jest_instancją(self.indent, tekst):
             indent = self.indent
-        else:
+        inaczej:
             indent = ' ' * self.indent
-        if _one_shot and c_make_encoder is not None:
+        jeśli _one_shot oraz c_make_encoder jest nie Nic:
             _iterencode = c_make_encoder(
                 markers, self.default, _encoder, indent,
                 self.key_separator, self.item_separator, self.sort_keys,
                 self.skipkeys, self.allow_nan)
-        else:
+        inaczej:
             _iterencode = _make_iterencode(
                 markers, self.default, _encoder, indent, floatstr,
                 self.key_separator, self.item_separator, self.sort_keys,
                 self.skipkeys, _one_shot)
-        return _iterencode(o, 0)
+        zwróć _iterencode(o, 0)
 
-def _make_iterencode(markers, _default, _encoder, _indent, _floatstr,
+definiuj _make_iterencode(markers, _default, _encoder, _indent, _floatstr,
         _key_separator, _item_separator, _sort_keys, _skipkeys, _one_shot,
     ):
 
-    def _iterencode_list(lst, _current_indent_level):
-        if not lst:
-            yield '[]'
-            return
-        if markers is not None:
+    definiuj _iterencode_list(lst, _current_indent_level):
+        jeśli nie lst:
+            wydaj '[]'
+            zwróć
+        jeśli markers jest nie Nic:
             markerid = identyfikator(lst)
-            if markerid in markers:
-                raise BłądWartości("Wykryto odwołanie cykliczne")
+            jeśli markerid wewnątrz markers:
+                podnieś BłądWartości("Wykryto odwołanie cykliczne")
             markers[markerid] = lst
         buf = '['
-        if _indent is not None:
+        jeśli _indent jest nie Nic:
             _current_indent_level += 1
             newline_indent = '\n' + _indent * _current_indent_level
             separator = _item_separator + newline_indent
             buf += newline_indent
-        else:
-            newline_indent = None
+        inaczej:
+            newline_indent = Nic
             separator = _item_separator
-        for i, value in wylicz(lst):
-            if i:
+        dla i, value wewnątrz wylicz(lst):
+            jeśli i:
                 buf = separator
-            try:
-                if jest_instancją(value, tekst):
-                    yield buf + _encoder(value)
-                elif value is None:
-                    yield buf + 'null'
-                elif value is True:
-                    yield buf + 'true'
-                elif value is False:
-                    yield buf + 'false'
-                elif jest_instancją(value, liczba_całkowita):
+            spróbuj:
+                jeśli jest_instancją(value, tekst):
+                    wydaj buf + _encoder(value)
+                albo_jeśli value jest Nic:
+                    wydaj buf + 'null'
+                albo_jeśli value jest Prawda:
+                    wydaj buf + 'true'
+                albo_jeśli value jest Fałsz:
+                    wydaj buf + 'false'
+                albo_jeśli jest_instancją(value, liczba_całkowita):
                     # Subclasses of int/float may override __repr__, but we still
                     # want to encode them as integers/floats in JSON. One example
                     # within the standard library is IntEnum.
-                    yield buf + liczba_całkowita.__repr__(value)
-                elif jest_instancją(value, liczba_zmiennoprzecinkowa):
+                    wydaj buf + liczba_całkowita.__repr__(value)
+                albo_jeśli jest_instancją(value, liczba_zmiennoprzecinkowa):
                     # see comment above for int
-                    yield buf + _floatstr(value)
-                else:
-                    yield buf
-                    if jest_instancją(value, (lista, krotka)):
+                    wydaj buf + _floatstr(value)
+                inaczej:
+                    wydaj buf
+                    jeśli jest_instancją(value, (lista, krotka)):
                         chunks = _iterencode_list(value, _current_indent_level)
-                    elif jest_instancją(value, (słownik, słownik_stały)):
+                    albo_jeśli jest_instancją(value, (słownik, słownik_stały)):
                         chunks = _iterencode_dict(value, _current_indent_level)
-                    else:
+                    inaczej:
                         chunks = _iterencode(value, _current_indent_level)
-                    yield from chunks
-            except WyjścieGeneratora:
-                raise
-            except BłądPodstawowy as exc:
+                    wydaj od chunks
+            wyjąwszy WyjścieGeneratora:
+                podnieś
+            wyjąwszy BłądPodstawowy jako exc:
                 exc.add_note(f'when serializing {rodzaj(lst).__name__} item {i}')
-                raise
-        if newline_indent is not None:
+                podnieś
+        jeśli newline_indent jest nie Nic:
             _current_indent_level -= 1
-            yield '\n' + _indent * _current_indent_level
-        yield ']'
-        if markers is not None:
-            del markers[markerid]
+            wydaj '\n' + _indent * _current_indent_level
+        wydaj ']'
+        jeśli markers jest nie Nic:
+            usuń markers[markerid]
 
-    def _iterencode_dict(dct, _current_indent_level):
-        if not dct:
-            yield '{}'
-            return
-        if markers is not None:
+    definiuj _iterencode_dict(dct, _current_indent_level):
+        jeśli nie dct:
+            wydaj '{}'
+            zwróć
+        jeśli markers jest nie Nic:
             markerid = identyfikator(dct)
-            if markerid in markers:
-                raise BłądWartości("Wykryto odwołanie cykliczne")
+            jeśli markerid wewnątrz markers:
+                podnieś BłądWartości("Wykryto odwołanie cykliczne")
             markers[markerid] = dct
-        yield '{'
-        if _indent is not None:
+        wydaj '{'
+        jeśli _indent jest nie Nic:
             _current_indent_level += 1
             newline_indent = '\n' + _indent * _current_indent_level
             item_separator = _item_separator + newline_indent
-        else:
-            newline_indent = None
+        inaczej:
+            newline_indent = Nic
             item_separator = _item_separator
-        first = True
-        if _sort_keys:
+        first = Prawda
+        jeśli _sort_keys:
             items = posortuj(dct.items())
-        else:
+        inaczej:
             items = dct.items()
-        for key, value in items:
-            if jest_instancją(key, tekst):
-                pass
+        dla key, value wewnątrz items:
+            jeśli jest_instancją(key, tekst):
+                pomiń
             # JavaScript is weakly typed for these, so it makes sense to
             # also allow them.  Many encoders seem to do something like this.
-            elif jest_instancją(key, liczba_zmiennoprzecinkowa):
+            albo_jeśli jest_instancją(key, liczba_zmiennoprzecinkowa):
                 # see comment for int/float in _make_iterencode
                 key = _floatstr(key)
-            elif key is True:
+            albo_jeśli key jest Prawda:
                 key = 'true'
-            elif key is False:
+            albo_jeśli key jest Fałsz:
                 key = 'false'
-            elif key is None:
+            albo_jeśli key jest Nic:
                 key = 'null'
-            elif jest_instancją(key, liczba_całkowita):
+            albo_jeśli jest_instancją(key, liczba_całkowita):
                 # see comment for int/float in _make_iterencode
                 key = liczba_całkowita.__repr__(key)
-            elif _skipkeys:
-                continue
-            else:
-                raise BłądTypu(f'klucze muszą być tekstem, liczbą całkowitą, liczbą zmiennoprzecinkową, wartością logiczną lub None, '
+            albo_jeśli _skipkeys:
+                kontynuuj
+            inaczej:
+                podnieś BłądTypu(f'klucze muszą być tekstem, liczbą całkowitą, liczbą zmiennoprzecinkową, wartością logiczną lub None, '
                                 f'nie {key.__class__.__name__}')
-            if first:
-                first = False
-                if newline_indent is not None:
-                    yield newline_indent
-            else:
-                yield item_separator
-            yield _encoder(key)
-            yield _key_separator
-            try:
-                if jest_instancją(value, tekst):
-                    yield _encoder(value)
-                elif value is None:
-                    yield 'null'
-                elif value is True:
-                    yield 'true'
-                elif value is False:
-                    yield 'false'
-                elif jest_instancją(value, liczba_całkowita):
+            jeśli first:
+                first = Fałsz
+                jeśli newline_indent jest nie Nic:
+                    wydaj newline_indent
+            inaczej:
+                wydaj item_separator
+            wydaj _encoder(key)
+            wydaj _key_separator
+            spróbuj:
+                jeśli jest_instancją(value, tekst):
+                    wydaj _encoder(value)
+                albo_jeśli value jest Nic:
+                    wydaj 'null'
+                albo_jeśli value jest Prawda:
+                    wydaj 'true'
+                albo_jeśli value jest Fałsz:
+                    wydaj 'false'
+                albo_jeśli jest_instancją(value, liczba_całkowita):
                     # see comment for int/float in _make_iterencode
-                    yield liczba_całkowita.__repr__(value)
-                elif jest_instancją(value, liczba_zmiennoprzecinkowa):
+                    wydaj liczba_całkowita.__repr__(value)
+                albo_jeśli jest_instancją(value, liczba_zmiennoprzecinkowa):
                     # see comment for int/float in _make_iterencode
-                    yield _floatstr(value)
-                else:
-                    if jest_instancją(value, (lista, krotka)):
+                    wydaj _floatstr(value)
+                inaczej:
+                    jeśli jest_instancją(value, (lista, krotka)):
                         chunks = _iterencode_list(value, _current_indent_level)
-                    elif jest_instancją(value, (słownik, słownik_stały)):
+                    albo_jeśli jest_instancją(value, (słownik, słownik_stały)):
                         chunks = _iterencode_dict(value, _current_indent_level)
-                    else:
+                    inaczej:
                         chunks = _iterencode(value, _current_indent_level)
-                    yield from chunks
-            except WyjścieGeneratora:
-                raise
-            except BłądPodstawowy as exc:
+                    wydaj od chunks
+            wyjąwszy WyjścieGeneratora:
+                podnieś
+            wyjąwszy BłądPodstawowy jako exc:
                 exc.add_note(f'when serializing {rodzaj(dct).__name__} item {key!r}')
-                raise
-        if not first and newline_indent is not None:
+                podnieś
+        jeśli nie first oraz newline_indent jest nie Nic:
             _current_indent_level -= 1
-            yield '\n' + _indent * _current_indent_level
-        yield '}'
-        if markers is not None:
-            del markers[markerid]
+            wydaj '\n' + _indent * _current_indent_level
+        wydaj '}'
+        jeśli markers jest nie Nic:
+            usuń markers[markerid]
 
-    def _iterencode(o, _current_indent_level):
-        if jest_instancją(o, tekst):
-            yield _encoder(o)
-        elif o is None:
-            yield 'null'
-        elif o is True:
-            yield 'true'
-        elif o is False:
-            yield 'false'
-        elif jest_instancją(o, liczba_całkowita):
+    definiuj _iterencode(o, _current_indent_level):
+        jeśli jest_instancją(o, tekst):
+            wydaj _encoder(o)
+        albo_jeśli o jest Nic:
+            wydaj 'null'
+        albo_jeśli o jest Prawda:
+            wydaj 'true'
+        albo_jeśli o jest Fałsz:
+            wydaj 'false'
+        albo_jeśli jest_instancją(o, liczba_całkowita):
             # see comment for int/float in _make_iterencode
-            yield liczba_całkowita.__repr__(o)
-        elif jest_instancją(o, liczba_zmiennoprzecinkowa):
+            wydaj liczba_całkowita.__repr__(o)
+        albo_jeśli jest_instancją(o, liczba_zmiennoprzecinkowa):
             # see comment for int/float in _make_iterencode
-            yield _floatstr(o)
-        elif jest_instancją(o, (lista, krotka)):
-            yield from _iterencode_list(o, _current_indent_level)
-        elif jest_instancją(o, (słownik, słownik_stały)):
-            yield from _iterencode_dict(o, _current_indent_level)
-        else:
-            if markers is not None:
+            wydaj _floatstr(o)
+        albo_jeśli jest_instancją(o, (lista, krotka)):
+            wydaj od _iterencode_list(o, _current_indent_level)
+        albo_jeśli jest_instancją(o, (słownik, słownik_stały)):
+            wydaj od _iterencode_dict(o, _current_indent_level)
+        inaczej:
+            jeśli markers jest nie Nic:
                 markerid = identyfikator(o)
-                if markerid in markers:
-                    raise BłądWartości("Wykryto odwołanie cykliczne")
+                jeśli markerid wewnątrz markers:
+                    podnieś BłądWartości("Wykryto odwołanie cykliczne")
                 markers[markerid] = o
             newobj = _default(o)
-            try:
-                yield from _iterencode(newobj, _current_indent_level)
-            except WyjścieGeneratora:
-                raise
-            except BłądPodstawowy as exc:
+            spróbuj:
+                wydaj od _iterencode(newobj, _current_indent_level)
+            wyjąwszy WyjścieGeneratora:
+                podnieś
+            wyjąwszy BłądPodstawowy jako exc:
                 exc.add_note(f'when serializing {rodzaj(o).__name__} object')
-                raise
-            if markers is not None:
-                del markers[markerid]
+                podnieś
+            jeśli markers jest nie Nic:
+                usuń markers[markerid]
 
-    def _iterencode_once(o, _current_indent_level):
-        nonlocal _iterencode, _iterencode_dict, _iterencode_list
-        try:
-            yield from _iterencode(o, _current_indent_level)
-        finally:
+    definiuj _iterencode_once(o, _current_indent_level):
+        nielokalnie _iterencode, _iterencode_dict, _iterencode_list
+        spróbuj:
+            wydaj od _iterencode(o, _current_indent_level)
+        w_końcu:
             # Break reference cycles due to mutually recursive closures:
-            del _iterencode, _iterencode_dict, _iterencode_list
+            usuń _iterencode, _iterencode_dict, _iterencode_list
 
-    return _iterencode_once
+    zwróć _iterencode_once

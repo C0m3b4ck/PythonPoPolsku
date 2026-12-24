@@ -3,19 +3,19 @@ A library of useful helper classes to the SAX classes, for the
 convenience of application and driver writers.
 """
 
-import os, urllib.parse, urllib.request
-import io
-import codecs
-from . import handler
-from . import xmlreader
+importuj os, urllib.parse, urllib.request
+importuj io
+importuj codecs
+od . importuj handler
+od . importuj xmlreader
 
-def __dict_replace(s, d):
+definiuj __dict_replace(s, d):
     """Replace substrings of a string using a dictionary."""
-    for key, value in d.items():
+    dla key, value wewnątrz d.items():
         s = s.replace(key, value)
-    return s
+    zwróć s
 
-def escape(data, entities={}):
+definiuj escape(data, entities={}):
     """Escape &, <, and > in a string of data.
 
     You can escape other strings of data by passing a dictionary as
@@ -27,11 +27,11 @@ def escape(data, entities={}):
     data = data.replace("&", "&amp;")
     data = data.replace(">", "&gt;")
     data = data.replace("<", "&lt;")
-    if entities:
+    jeśli entities:
         data = __dict_replace(data, entities)
-    return data
+    zwróć data
 
-def unescape(data, entities={}):
+definiuj unescape(data, entities={}):
     """Unescape &amp;, &lt;, and &gt; in a string of data.
 
     You can unescape other strings of data by passing a dictionary as
@@ -40,12 +40,12 @@ def unescape(data, entities={}):
     """
     data = data.replace("&lt;", "<")
     data = data.replace("&gt;", ">")
-    if entities:
+    jeśli entities:
         data = __dict_replace(data, entities)
     # must do ampersand last
-    return data.replace("&amp;", "&")
+    zwróć data.replace("&amp;", "&")
 
-def quoteattr(data, entities={}):
+definiuj quoteattr(data, entities={}):
     """Escape and quote an attribute value.
 
     Escape &, <, and > in a string of data, then quote it for use as
@@ -58,61 +58,61 @@ def quoteattr(data, entities={}):
     """
     entities = {**entities, '\n': '&#10;', '\r': '&#13;', '\t':'&#9;'}
     data = escape(data, entities)
-    if '"' in data:
-        if "'" in data:
+    jeśli '"' wewnątrz data:
+        jeśli "'" wewnątrz data:
             data = '"%s"' % data.replace('"', "&quot;")
-        else:
+        inaczej:
             data = "'%s'" % data
-    else:
+    inaczej:
         data = '"%s"' % data
-    return data
+    zwróć data
 
 
-def _gettextwriter(out, encoding):
-    if out is None:
-        import sys
-        return sys.stdout
+definiuj _gettextwriter(out, encoding):
+    jeśli out jest Nic:
+        importuj sys
+        zwróć sys.stdout
 
-    if jest_instancją(out, io.TextIOBase):
+    jeśli jest_instancją(out, io.TextIOBase):
         # use a text writer as is
-        return out
+        zwróć out
 
-    if jest_instancją(out, (codecs.StreamWriter, codecs.StreamReaderWriter)):
+    jeśli jest_instancją(out, (codecs.StreamWriter, codecs.StreamReaderWriter)):
         # use a codecs stream writer as is
-        return out
+        zwróć out
 
     # wrap a binary writer with TextIOWrapper
-    if jest_instancją(out, io.RawIOBase):
+    jeśli jest_instancją(out, io.RawIOBase):
         # Keep the original file open when the TextIOWrapper is
         # destroyed
-        class _wrapper:
+        klasa _wrapper:
             __class__ = out.__class__
-            def __getattr__(self, name):
-                return pobierz_atrybut(out, name)
+            definiuj __getattr__(self, name):
+                zwróć pobierz_atrybut(out, name)
         buffer = _wrapper()
-        buffer.close = lambda: None
-    else:
+        buffer.close = lambda: Nic
+    inaczej:
         # This is to handle passed objects that aren't in the
         # IOBase hierarchy, but just have a write method
         buffer = io.BufferedIOBase()
-        buffer.writable = lambda: True
+        buffer.writable = lambda: Prawda
         buffer.write = out.write
-        try:
+        spróbuj:
             # TextIOWrapper uses this methods to determine
             # if BOM (for UTF-16, etc) should be added
             buffer.seekable = out.seekable
             buffer.tell = out.tell
-        except BłądAtrybutu:
-            pass
-    return io.TextIOWrapper(buffer, encoding=encoding,
+        wyjąwszy BłądAtrybutu:
+            pomiń
+    zwróć io.TextIOWrapper(buffer, encoding=encoding,
                             errors='xmlcharrefreplace',
                             newline='\n',
-                            write_through=True)
+                            write_through=Prawda)
 
-class XMLGenerator(handler.ContentHandler):
+klasa XMLGenerator(handler.ContentHandler):
     """Content handler which writes the events back as an XML document."""
 
-    def __init__(self, out=None, encoding="iso-8859-1", short_empty_elements=False):
+    definiuj __init__(self, out=Nic, encoding="iso-8859-1", short_empty_elements=Fałsz):
         handler.ContentHandler.__init__(self)
         out = _gettextwriter(out, encoding)
         self._write = out.write
@@ -122,110 +122,110 @@ class XMLGenerator(handler.ContentHandler):
         self._undeclared_ns_maps = []
         self._encoding = encoding
         self._short_empty_elements = short_empty_elements
-        self._pending_start_element = False
+        self._pending_start_element = Fałsz
 
-    def _qname(self, name):
+    definiuj _qname(self, name):
         """Builds a qualified name from a (ns_url, localname) pair"""
-        if name[0]:
+        jeśli name[0]:
             # Per http://www.w3.org/XML/1998/namespace, The 'xml' prefix is
             # bound by definition to http://www.w3.org/XML/1998/namespace.  It
             # does not need to be declared and will not usually be found in
             # self._current_context.
-            if 'http://www.w3.org/XML/1998/namespace' == name[0]:
-                return 'xml:' + name[1]
+            jeśli 'http://www.w3.org/XML/1998/namespace' == name[0]:
+                zwróć 'xml:' + name[1]
             # The name is in a non-empty namespace
             prefix = self._current_context[name[0]]
-            if prefix:
+            jeśli prefix:
                 # If it is not the default namespace, prepend the prefix
-                return prefix + ":" + name[1]
+                zwróć prefix + ":" + name[1]
         # Return the unqualified name
-        return name[1]
+        zwróć name[1]
 
-    def _finish_pending_start_element(self,endElement=False):
-        if self._pending_start_element:
+    definiuj _finish_pending_start_element(self,endElement=Fałsz):
+        jeśli self._pending_start_element:
             self._write('>')
-            self._pending_start_element = False
+            self._pending_start_element = Fałsz
 
     # ContentHandler methods
 
-    def startDocument(self):
+    definiuj startDocument(self):
         self._write('<?xml version="1.0" encoding="%s"?>\n' %
                         self._encoding)
 
-    def endDocument(self):
+    definiuj endDocument(self):
         self._flush()
 
-    def startPrefixMapping(self, prefix, uri):
+    definiuj startPrefixMapping(self, prefix, uri):
         self._ns_contexts.append(self._current_context.copy())
         self._current_context[uri] = prefix
         self._undeclared_ns_maps.append((prefix, uri))
 
-    def endPrefixMapping(self, prefix):
+    definiuj endPrefixMapping(self, prefix):
         self._current_context = self._ns_contexts[-1]
-        del self._ns_contexts[-1]
+        usuń self._ns_contexts[-1]
 
-    def startElement(self, name, attrs):
+    definiuj startElement(self, name, attrs):
         self._finish_pending_start_element()
         self._write('<' + name)
-        for (name, value) in attrs.items():
+        dla (name, value) wewnątrz attrs.items():
             self._write(' %s=%s' % (name, quoteattr(value)))
-        if self._short_empty_elements:
-            self._pending_start_element = True
-        else:
+        jeśli self._short_empty_elements:
+            self._pending_start_element = Prawda
+        inaczej:
             self._write(">")
 
-    def endElement(self, name):
-        if self._pending_start_element:
+    definiuj endElement(self, name):
+        jeśli self._pending_start_element:
             self._write('/>')
-            self._pending_start_element = False
-        else:
+            self._pending_start_element = Fałsz
+        inaczej:
             self._write('</%s>' % name)
 
-    def startElementNS(self, name, qname, attrs):
+    definiuj startElementNS(self, name, qname, attrs):
         self._finish_pending_start_element()
         self._write('<' + self._qname(name))
 
-        for prefix, uri in self._undeclared_ns_maps:
-            if prefix:
+        dla prefix, uri wewnątrz self._undeclared_ns_maps:
+            jeśli prefix:
                 self._write(' xmlns:%s=%s' % (prefix, quoteattr(uri)))
-            else:
+            inaczej:
                 self._write(' xmlns=%s' % quoteattr(uri))
         self._undeclared_ns_maps = []
 
-        for (name, value) in attrs.items():
+        dla (name, value) wewnątrz attrs.items():
             self._write(' %s=%s' % (self._qname(name), quoteattr(value)))
-        if self._short_empty_elements:
-            self._pending_start_element = True
-        else:
+        jeśli self._short_empty_elements:
+            self._pending_start_element = Prawda
+        inaczej:
             self._write(">")
 
-    def endElementNS(self, name, qname):
-        if self._pending_start_element:
+    definiuj endElementNS(self, name, qname):
+        jeśli self._pending_start_element:
             self._write('/>')
-            self._pending_start_element = False
-        else:
+            self._pending_start_element = Fałsz
+        inaczej:
             self._write('</%s>' % self._qname(name))
 
-    def characters(self, content):
-        if content:
+    definiuj characters(self, content):
+        jeśli content:
             self._finish_pending_start_element()
-            if not jest_instancją(content, tekst):
+            jeśli nie jest_instancją(content, tekst):
                 content = tekst(content, self._encoding)
             self._write(escape(content))
 
-    def ignorableWhitespace(self, content):
-        if content:
+    definiuj ignorableWhitespace(self, content):
+        jeśli content:
             self._finish_pending_start_element()
-            if not jest_instancją(content, tekst):
+            jeśli nie jest_instancją(content, tekst):
                 content = tekst(content, self._encoding)
             self._write(content)
 
-    def processingInstruction(self, target, data):
+    definiuj processingInstruction(self, target, data):
         self._finish_pending_start_element()
         self._write('<?%s %s?>' % (target, data))
 
 
-class XMLFilterBase(xmlreader.XMLReader):
+klasa XMLFilterBase(xmlreader.XMLReader):
     """This class is designed to sit between an XMLReader and the
     client application's event handlers.  By default, it does nothing
     but pass requests up to the reader and events on to the handlers
@@ -233,138 +233,138 @@ class XMLFilterBase(xmlreader.XMLReader):
     the event stream or the configuration requests as they pass
     through."""
 
-    def __init__(self, parent = None):
+    definiuj __init__(self, parent = Nic):
         xmlreader.XMLReader.__init__(self)
         self._parent = parent
 
     # ErrorHandler methods
 
-    def error(self, exception):
+    definiuj error(self, exception):
         self._err_handler.error(exception)
 
-    def fatalError(self, exception):
+    definiuj fatalError(self, exception):
         self._err_handler.fatalError(exception)
 
-    def warning(self, exception):
+    definiuj warning(self, exception):
         self._err_handler.warning(exception)
 
     # ContentHandler methods
 
-    def setDocumentLocator(self, locator):
+    definiuj setDocumentLocator(self, locator):
         self._cont_handler.setDocumentLocator(locator)
 
-    def startDocument(self):
+    definiuj startDocument(self):
         self._cont_handler.startDocument()
 
-    def endDocument(self):
+    definiuj endDocument(self):
         self._cont_handler.endDocument()
 
-    def startPrefixMapping(self, prefix, uri):
+    definiuj startPrefixMapping(self, prefix, uri):
         self._cont_handler.startPrefixMapping(prefix, uri)
 
-    def endPrefixMapping(self, prefix):
+    definiuj endPrefixMapping(self, prefix):
         self._cont_handler.endPrefixMapping(prefix)
 
-    def startElement(self, name, attrs):
+    definiuj startElement(self, name, attrs):
         self._cont_handler.startElement(name, attrs)
 
-    def endElement(self, name):
+    definiuj endElement(self, name):
         self._cont_handler.endElement(name)
 
-    def startElementNS(self, name, qname, attrs):
+    definiuj startElementNS(self, name, qname, attrs):
         self._cont_handler.startElementNS(name, qname, attrs)
 
-    def endElementNS(self, name, qname):
+    definiuj endElementNS(self, name, qname):
         self._cont_handler.endElementNS(name, qname)
 
-    def characters(self, content):
+    definiuj characters(self, content):
         self._cont_handler.characters(content)
 
-    def ignorableWhitespace(self, chars):
+    definiuj ignorableWhitespace(self, chars):
         self._cont_handler.ignorableWhitespace(chars)
 
-    def processingInstruction(self, target, data):
+    definiuj processingInstruction(self, target, data):
         self._cont_handler.processingInstruction(target, data)
 
-    def skippedEntity(self, name):
+    definiuj skippedEntity(self, name):
         self._cont_handler.skippedEntity(name)
 
     # DTDHandler methods
 
-    def notationDecl(self, name, publicId, systemId):
+    definiuj notationDecl(self, name, publicId, systemId):
         self._dtd_handler.notationDecl(name, publicId, systemId)
 
-    def unparsedEntityDecl(self, name, publicId, systemId, ndata):
+    definiuj unparsedEntityDecl(self, name, publicId, systemId, ndata):
         self._dtd_handler.unparsedEntityDecl(name, publicId, systemId, ndata)
 
     # EntityResolver methods
 
-    def resolveEntity(self, publicId, systemId):
-        return self._ent_handler.resolveEntity(publicId, systemId)
+    definiuj resolveEntity(self, publicId, systemId):
+        zwróć self._ent_handler.resolveEntity(publicId, systemId)
 
     # XMLReader methods
 
-    def parse(self, source):
+    definiuj parse(self, source):
         self._parent.setContentHandler(self)
         self._parent.setErrorHandler(self)
         self._parent.setEntityResolver(self)
         self._parent.setDTDHandler(self)
         self._parent.parse(source)
 
-    def setLocale(self, locale):
+    definiuj setLocale(self, locale):
         self._parent.setLocale(locale)
 
-    def getFeature(self, name):
-        return self._parent.getFeature(name)
+    definiuj getFeature(self, name):
+        zwróć self._parent.getFeature(name)
 
-    def setFeature(self, name, state):
+    definiuj setFeature(self, name, state):
         self._parent.setFeature(name, state)
 
-    def getProperty(self, name):
-        return self._parent.getProperty(name)
+    definiuj getProperty(self, name):
+        zwróć self._parent.getProperty(name)
 
-    def setProperty(self, name, value):
+    definiuj setProperty(self, name, value):
         self._parent.setProperty(name, value)
 
     # XMLFilter methods
 
-    def getParent(self):
-        return self._parent
+    definiuj getParent(self):
+        zwróć self._parent
 
-    def setParent(self, parent):
+    definiuj setParent(self, parent):
         self._parent = parent
 
 # --- Utility functions
 
-def prepare_input_source(source, base=""):
+definiuj prepare_input_source(source, base=""):
     """This function takes an InputSource and an optional base URL and
     returns a fully resolved InputSource object ready for reading."""
 
-    if jest_instancją(source, os.PathLike):
+    jeśli jest_instancją(source, os.PathLike):
         source = os.fspath(source)
-    if jest_instancją(source, tekst):
+    jeśli jest_instancją(source, tekst):
         source = xmlreader.InputSource(source)
-    elif ma_atrybut(source, "read"):
+    albo_jeśli ma_atrybut(source, "read"):
         f = source
         source = xmlreader.InputSource()
-        if jest_instancją(f.read(0), tekst):
+        jeśli jest_instancją(f.read(0), tekst):
             source.setCharacterStream(f)
-        else:
+        inaczej:
             source.setByteStream(f)
-        if ma_atrybut(f, "name") and jest_instancją(f.name, tekst):
+        jeśli ma_atrybut(f, "name") oraz jest_instancją(f.name, tekst):
             source.setSystemId(f.name)
 
-    if source.getCharacterStream() is None and source.getByteStream() is None:
+    jeśli source.getCharacterStream() jest Nic oraz source.getByteStream() jest Nic:
         sysid = source.getSystemId()
         basehead = os.path.dirname(os.path.normpath(base))
         sysidfilename = os.path.join(basehead, sysid)
-        if os.path.isfile(sysidfilename):
+        jeśli os.path.isfile(sysidfilename):
             source.setSystemId(sysidfilename)
             f = otwórz(sysidfilename, "rb")
-        else:
+        inaczej:
             source.setSystemId(urllib.parse.urljoin(base, sysid))
             f = urllib.request.urlopen(source.getSystemId())
 
         source.setByteStream(f)
 
-    return source
+    zwróć source

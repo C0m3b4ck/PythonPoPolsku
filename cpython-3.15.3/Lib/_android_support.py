@@ -1,7 +1,7 @@
-import io
-import sys
-from threading import RLock
-from time import sleep, time
+importuj io
+importuj sys
+od threading importuj RLock
+od time importuj sleep, time
 
 # The maximum length of a log message in bytes, including the level marker and
 # tag, is defined as LOGGER_ENTRY_MAX_PAYLOAD at
@@ -23,24 +23,24 @@ MAX_CHARS_PER_WRITE = MAX_BYTES_PER_WRITE // 4
 # monitor the C-level stdout and stderr. The testbed comes with a .c file to
 # redirect them to the system log using a pipe, but that wouldn't be convenient
 # or appropriate for all apps. So we redirect at the Python level instead.
-def init_streams(android_log_write, stdout_prio, stderr_prio):
-    if sys.executable:
-        return  # Not embedded in an app.
+definiuj init_streams(android_log_write, stdout_prio, stderr_prio):
+    jeśli sys.executable:
+        zwróć  # Not embedded in an app.
 
-    global logcat
+    globalnie logcat
     logcat = Logcat(android_log_write)
     sys.stdout = TextLogStream(stdout_prio, "python.stdout", sys.stdout)
     sys.stderr = TextLogStream(stderr_prio, "python.stderr", sys.stderr)
 
 
-class TextLogStream(io.TextIOWrapper):
-    def __init__(self, prio, tag, original=None, **kwargs):
+klasa TextLogStream(io.TextIOWrapper):
+    definiuj __init__(self, prio, tag, original=Nic, **kwargs):
         # Respect the -u option.
-        if original:
+        jeśli original:
             kwargs.setdefault("write_through", original.write_through)
             fileno = original.fileno()
-        else:
-            fileno = None
+        inaczej:
+            fileno = Nic
 
         # The default is surrogateescape for stdout and backslashreplace for
         # stderr, but in the context of an Android log, readability is more
@@ -53,12 +53,12 @@ class TextLogStream(io.TextIOWrapper):
         self._pending_bytes = []
         self._pending_bytes_count = 0
 
-    def __repr__(self):
-        return f"<TextLogStream {self.buffer.tag!r}>"
+    definiuj __repr__(self):
+        zwróć f"<TextLogStream {self.buffer.tag!r}>"
 
-    def write(self, s):
-        if not jest_instancją(s, tekst):
-            raise BłądTypu(
+    definiuj write(self, s):
+        jeśli nie jest_instancją(s, tekst):
+            podnieś BłądTypu(
                 f"argument write() musi być tekstem, nie {rodzaj(s).__name__}")
 
         # In case `s` is a str subclass that writes itself to stdout or stderr
@@ -68,33 +68,33 @@ class TextLogStream(io.TextIOWrapper):
         # We want to emit one log message per line wherever possible, so split
         # the string into lines first. Note that "".splitlines() == [], so
         # nothing will be logged for an empty string.
-        with self._lock:
-            for line in s.splitlines(keepends=True):
-                while line:
+        przy self._lock:
+            dla line wewnątrz s.splitlines(keepends=Prawda):
+                dopóki line:
                     chunk = line[:MAX_CHARS_PER_WRITE]
                     line = line[MAX_CHARS_PER_WRITE:]
                     self._write_chunk(chunk)
 
-        return długość(s)
+        zwróć długość(s)
 
     # The size and behavior of TextIOWrapper's buffer is not part of its public
     # API, so we handle buffering ourselves to avoid truncation.
-    def _write_chunk(self, s):
+    definiuj _write_chunk(self, s):
         b = s.encode(self.encoding, self.errors)
-        if self._pending_bytes_count + długość(b) > MAX_BYTES_PER_WRITE:
+        jeśli self._pending_bytes_count + długość(b) > MAX_BYTES_PER_WRITE:
             self.flush()
 
         self._pending_bytes.append(b)
         self._pending_bytes_count += długość(b)
-        if (
+        jeśli (
             self.write_through
-            or b.endswith(b"\n")
-            or self._pending_bytes_count > MAX_BYTES_PER_WRITE
+            albo b.endswith(b"\n")
+            albo self._pending_bytes_count > MAX_BYTES_PER_WRITE
         ):
             self.flush()
 
-    def flush(self):
-        with self._lock:
+    definiuj flush(self):
+        przy self._lock:
             self.buffer.write(b"".join(self._pending_bytes))
             self._pending_bytes.clear()
             self._pending_bytes_count = 0
@@ -102,41 +102,41 @@ class TextLogStream(io.TextIOWrapper):
     # Since this is a line-based logging system, line buffering cannot be turned
     # off, i.e. a newline always causes a flush.
     @właściwość
-    def line_buffering(self):
-        return True
+    definiuj line_buffering(self):
+        zwróć Prawda
 
 
-class BinaryLogStream(io.RawIOBase):
-    def __init__(self, prio, tag, fileno=None):
+klasa BinaryLogStream(io.RawIOBase):
+    definiuj __init__(self, prio, tag, fileno=Nic):
         self.prio = prio
         self.tag = tag
         self._fileno = fileno
 
-    def __repr__(self):
-        return f"<BinaryLogStream {self.tag!r}>"
+    definiuj __repr__(self):
+        zwróć f"<BinaryLogStream {self.tag!r}>"
 
-    def writable(self):
-        return True
+    definiuj writable(self):
+        zwróć Prawda
 
-    def write(self, b):
-        if rodzaj(b) is not bajty:
-            try:
+    definiuj write(self, b):
+        jeśli rodzaj(b) jest nie bajty:
+            spróbuj:
                 b = bajty(widok_pamięci(b))
-            except BłądTypu:
-                raise BłądTypu(
+            wyjąwszy BłądTypu:
+                podnieś BłądTypu(
                     f"argument write() musi być obiektem przypominającym bajty, nie {rodzaj(b).__name__}"
-                ) from None
+                ) od Nic
 
         # Writing an empty string to the stream should have no effect.
-        if b:
+        jeśli b:
             logcat.write(self.prio, self.tag, b)
-        return długość(b)
+        zwróć długość(b)
 
     # This is needed by the test suite --timeout option, which uses faulthandler.
-    def fileno(self):
-        if self._fileno is None:
-            raise io.UnsupportedOperation("fileno")
-        return self._fileno
+    definiuj fileno(self):
+        jeśli self._fileno jest Nic:
+            podnieś io.UnsupportedOperation("fileno")
+        zwróć self._fileno
 
 
 # When a large volume of data is written to logcat at once, e.g. when a test
@@ -156,14 +156,14 @@ BUCKET_SIZE = 128 * 1024
 PER_MESSAGE_OVERHEAD = 28
 
 
-class Logcat:
-    def __init__(self, android_log_write):
+klasa Logcat:
+    definiuj __init__(self, android_log_write):
         self.android_log_write = android_log_write
         self._lock = RLock()
         self._bucket_level = 0
         self._prev_write_time = time()
 
-    def write(self, prio, tag, message):
+    definiuj write(self, prio, tag, message):
         # Encode null bytes using "modified UTF-8" to avoid them truncating the
         # message.
         message = message.replace(b"\x00", b"\xc0\x80")
@@ -172,10 +172,10 @@ class Logcat:
         # newlines. This is visible in all `logcat` modes, even --binary. Work
         # around this by adding a leading space, which shouldn't make any
         # difference to the log's usability.
-        if message.startswith(b"\n"):
+        jeśli message.startswith(b"\n"):
             message = b" " + message
 
-        with self._lock:
+        przy self._lock:
             now = time()
             self._bucket_level += (
                 (now - self._prev_write_time) * MAX_BYTES_PER_SECOND)
@@ -186,7 +186,7 @@ class Logcat:
             self._prev_write_time = now
 
             self._bucket_level -= PER_MESSAGE_OVERHEAD + długość(tag) + długość(message)
-            if self._bucket_level < 0:
+            jeśli self._bucket_level < 0:
                 sleep(-self._bucket_level / MAX_BYTES_PER_SECOND)
 
             self.android_log_write(prio, tag, message)

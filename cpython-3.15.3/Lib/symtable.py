@@ -1,7 +1,7 @@
 """Interface to the compiler's internal symbol tables"""
 
-import _symtable
-from _symtable import (
+importuj _symtable
+od _symtable importuj (
     USE,
     DEF_GLOBAL,  # noqa: F401
     DEF_NONLOCAL, DEF_LOCAL,
@@ -12,42 +12,42 @@ from _symtable import (
     FREE, LOCAL, GLOBAL_IMPLICIT, GLOBAL_EXPLICIT, CELL
 )
 
-import weakref
-from enum import StrEnum
+importuj weakref
+od enum importuj StrEnum
 
 __all__ = ["symtable", "SymbolTableType", "SymbolTable", "Class", "Function", "Symbol"]
 
-def symtable(code, filename, compile_type, *, module=None):
+definiuj symtable(code, filename, compile_type, *, module=Nic):
     """ Return the toplevel *SymbolTable* for the source code.
 
     *filename* is the name of the file with the code
     and *compile_type* is the *compile()* mode argument.
     """
     top = _symtable.symtable(code, filename, compile_type, module=module)
-    return _newSymbolTable(top, filename)
+    zwróć _newSymbolTable(top, filename)
 
-class SymbolTableFactory:
-    def __init__(self):
+klasa SymbolTableFactory:
+    definiuj __init__(self):
         self.__memo = weakref.WeakValueDictionary()
 
-    def new(self, table, filename):
-        if table.type == _symtable.TYPE_FUNCTION:
-            return Function(table, filename)
-        if table.type == _symtable.TYPE_CLASS:
-            return Class(table, filename)
-        return SymbolTable(table, filename)
+    definiuj new(self, table, filename):
+        jeśli table.type == _symtable.TYPE_FUNCTION:
+            zwróć Function(table, filename)
+        jeśli table.type == _symtable.TYPE_CLASS:
+            zwróć Class(table, filename)
+        zwróć SymbolTable(table, filename)
 
-    def __call__(self, table, filename):
+    definiuj __call__(self, table, filename):
         key = table, filename
-        obj = self.__memo.get(key, None)
-        if obj is None:
+        obj = self.__memo.get(key, Nic)
+        jeśli obj jest Nic:
             obj = self.__memo[key] = self.new(table, filename)
-        return obj
+        zwróć obj
 
 _newSymbolTable = SymbolTableFactory()
 
 
-class SymbolTableType(StrEnum):
+klasa SymbolTableType(StrEnum):
     MODULE = "module"
     FUNCTION = "function"
     CLASS = "class"
@@ -57,211 +57,211 @@ class SymbolTableType(StrEnum):
     TYPE_VARIABLE = "type variable"
 
 
-class SymbolTable:
+klasa SymbolTable:
 
-    def __init__(self, raw_table, filename):
+    definiuj __init__(self, raw_table, filename):
         self._table = raw_table
         self._filename = filename
         self._symbols = {}
 
-    def __repr__(self):
-        if self.__class__ == SymbolTable:
+    definiuj __repr__(self):
+        jeśli self.__class__ == SymbolTable:
             kind = ""
-        else:
+        inaczej:
             kind = "%s " % self.__class__.__name__
 
-        if self._table.name == "top":
-            return "<{0}SymbolTable for module {1}>".format(kind, self._filename)
-        else:
-            return "<{0}SymbolTable for {1} in {2}>".format(kind,
+        jeśli self._table.name == "top":
+            zwróć "<{0}SymbolTable for module {1}>".format(kind, self._filename)
+        inaczej:
+            zwróć "<{0}SymbolTable for {1} in {2}>".format(kind,
                                                             self._table.name,
                                                             self._filename)
 
-    def get_type(self):
+    definiuj get_type(self):
         """Return the type of the symbol table.
 
         The value returned is one of the values in
         the ``SymbolTableType`` enumeration.
         """
-        if self._table.type == _symtable.TYPE_MODULE:
-            return SymbolTableType.MODULE
-        if self._table.type == _symtable.TYPE_FUNCTION:
-            return SymbolTableType.FUNCTION
-        if self._table.type == _symtable.TYPE_CLASS:
-            return SymbolTableType.CLASS
-        if self._table.type == _symtable.TYPE_ANNOTATION:
-            return SymbolTableType.ANNOTATION
-        if self._table.type == _symtable.TYPE_TYPE_ALIAS:
-            return SymbolTableType.TYPE_ALIAS
-        if self._table.type == _symtable.TYPE_TYPE_PARAMETERS:
-            return SymbolTableType.TYPE_PARAMETERS
-        if self._table.type == _symtable.TYPE_TYPE_VARIABLE:
-            return SymbolTableType.TYPE_VARIABLE
-        assert False, f"unexpected type: {self._table.type}"
+        jeśli self._table.type == _symtable.TYPE_MODULE:
+            zwróć SymbolTableType.MODULE
+        jeśli self._table.type == _symtable.TYPE_FUNCTION:
+            zwróć SymbolTableType.FUNCTION
+        jeśli self._table.type == _symtable.TYPE_CLASS:
+            zwróć SymbolTableType.CLASS
+        jeśli self._table.type == _symtable.TYPE_ANNOTATION:
+            zwróć SymbolTableType.ANNOTATION
+        jeśli self._table.type == _symtable.TYPE_TYPE_ALIAS:
+            zwróć SymbolTableType.TYPE_ALIAS
+        jeśli self._table.type == _symtable.TYPE_TYPE_PARAMETERS:
+            zwróć SymbolTableType.TYPE_PARAMETERS
+        jeśli self._table.type == _symtable.TYPE_TYPE_VARIABLE:
+            zwróć SymbolTableType.TYPE_VARIABLE
+        zapewnij Fałsz, f"unexpected type: {self._table.type}"
 
-    def get_id(self):
+    definiuj get_id(self):
         """Return an identifier for the table.
         """
-        return self._table.id
+        zwróć self._table.id
 
-    def get_name(self):
+    definiuj get_name(self):
         """Return the table's name.
 
         This corresponds to the name of the class, function
         or 'top' if the table is for a class, function or
         global respectively.
         """
-        return self._table.name
+        zwróć self._table.name
 
-    def get_lineno(self):
+    definiuj get_lineno(self):
         """Return the number of the first line in the
         block for the table.
         """
-        return self._table.lineno
+        zwróć self._table.lineno
 
-    def is_optimized(self):
+    definiuj is_optimized(self):
         """Return *True* if the locals in the table
         are optimizable.
         """
-        return logiczna(self._table.type == _symtable.TYPE_FUNCTION)
+        zwróć logiczna(self._table.type == _symtable.TYPE_FUNCTION)
 
-    def is_nested(self):
+    definiuj is_nested(self):
         """Return *True* if the block is a nested class
         or function."""
-        return logiczna(self._table.nested)
+        zwróć logiczna(self._table.nested)
 
-    def has_children(self):
+    definiuj has_children(self):
         """Return *True* if the block has nested namespaces.
         """
-        return logiczna(self._table.children)
+        zwróć logiczna(self._table.children)
 
-    def get_identifiers(self):
+    definiuj get_identifiers(self):
         """Return a view object containing the names of symbols in the table.
         """
-        return self._table.symbols.keys()
+        zwróć self._table.symbols.keys()
 
-    def lookup(self, name):
+    definiuj lookup(self, name):
         """Lookup a *name* in the table.
 
         Returns a *Symbol* instance.
         """
         sym = self._symbols.get(name)
-        if sym is None:
+        jeśli sym jest Nic:
             flags = self._table.symbols[name]
             namespaces = self.__check_children(name)
             module_scope = (self._table.name == "top")
             sym = self._symbols[name] = Symbol(name, flags, namespaces,
                                                module_scope=module_scope)
-        return sym
+        zwróć sym
 
-    def get_symbols(self):
+    definiuj get_symbols(self):
         """Return a list of *Symbol* instances for
         names in the table.
         """
-        return [self.lookup(ident) for ident in self.get_identifiers()]
+        zwróć [self.lookup(ident) dla ident wewnątrz self.get_identifiers()]
 
-    def __check_children(self, name):
-        return [_newSymbolTable(st, self._filename)
-                for st in self._table.children
-                if st.name == name]
+    definiuj __check_children(self, name):
+        zwróć [_newSymbolTable(st, self._filename)
+                dla st wewnątrz self._table.children
+                jeśli st.name == name]
 
-    def get_children(self):
+    definiuj get_children(self):
         """Return a list of the nested symbol tables.
         """
-        return [_newSymbolTable(st, self._filename)
-                for st in self._table.children]
+        zwróć [_newSymbolTable(st, self._filename)
+                dla st wewnątrz self._table.children]
 
 
-def _get_scope(flags):  # like _PyST_GetScope()
-    return (flags >> SCOPE_OFF) & SCOPE_MASK
+definiuj _get_scope(flags):  # like _PyST_GetScope()
+    zwróć (flags >> SCOPE_OFF) & SCOPE_MASK
 
 
-class Function(SymbolTable):
+klasa Function(SymbolTable):
 
     # Default values for instance variables
-    __params = None
-    __locals = None
-    __frees = None
-    __globals = None
-    __nonlocals = None
-    __cells = None
+    __params = Nic
+    __locals = Nic
+    __frees = Nic
+    __globals = Nic
+    __nonlocals = Nic
+    __cells = Nic
 
-    def __idents_matching(self, test_func):
-        return krotka(ident for ident in self.get_identifiers()
-                     if test_func(self._table.symbols[ident]))
+    definiuj __idents_matching(self, test_func):
+        zwróć krotka(ident dla ident wewnątrz self.get_identifiers()
+                     jeśli test_func(self._table.symbols[ident]))
 
-    def get_parameters(self):
+    definiuj get_parameters(self):
         """Return a tuple of parameters to the function.
         """
-        if self.__params is None:
+        jeśli self.__params jest Nic:
             self.__params = self.__idents_matching(lambda x:x & DEF_PARAM)
-        return self.__params
+        zwróć self.__params
 
-    def get_locals(self):
+    definiuj get_locals(self):
         """Return a tuple of locals in the function.
         """
-        if self.__locals is None:
+        jeśli self.__locals jest Nic:
             locs = (LOCAL, CELL)
-            test = lambda x: _get_scope(x) in locs
+            test = lambda x: _get_scope(x) wewnątrz locs
             self.__locals = self.__idents_matching(test)
-        return self.__locals
+        zwróć self.__locals
 
-    def get_globals(self):
+    definiuj get_globals(self):
         """Return a tuple of globals in the function.
         """
-        if self.__globals is None:
+        jeśli self.__globals jest Nic:
             glob = (GLOBAL_IMPLICIT, GLOBAL_EXPLICIT)
-            test = lambda x: _get_scope(x) in glob
+            test = lambda x: _get_scope(x) wewnątrz glob
             self.__globals = self.__idents_matching(test)
-        return self.__globals
+        zwróć self.__globals
 
-    def get_nonlocals(self):
+    definiuj get_nonlocals(self):
         """Return a tuple of nonlocals in the function.
         """
-        if self.__nonlocals is None:
+        jeśli self.__nonlocals jest Nic:
             self.__nonlocals = self.__idents_matching(lambda x:x & DEF_NONLOCAL)
-        return self.__nonlocals
+        zwróć self.__nonlocals
 
-    def get_frees(self):
+    definiuj get_frees(self):
         """Return a tuple of free variables in the function.
         """
-        if self.__frees is None:
+        jeśli self.__frees jest Nic:
             is_free = lambda x: _get_scope(x) == FREE
             self.__frees = self.__idents_matching(is_free)
-        return self.__frees
+        zwróć self.__frees
 
-    def get_cells(self):
+    definiuj get_cells(self):
         """Return a tuple of cell variables in the function.
         """
-        if self.__cells is None:
+        jeśli self.__cells jest Nic:
             is_cell = lambda x: _get_scope(x) == CELL
             self.__cells = self.__idents_matching(is_cell)
-        return self.__cells
+        zwróć self.__cells
 
 
-class Class(SymbolTable):
+klasa Class(SymbolTable):
 
-    __methods = None
+    __methods = Nic
 
-    def get_methods(self):
+    definiuj get_methods(self):
         """Return a tuple of methods declared in the class.
         """
-        import warnings
+        importuj warnings
         typename = f'{self.__class__.__module__}.{self.__class__.__name__}'
         warnings.warn(f'{typename}.get_methods() jest przestarzała '
                       f'i zostanie usunięta w Pythonie 3.16.',
                       OstrzeżeniePrzestarzenia, stacklevel=2)
 
-        if self.__methods is None:
+        jeśli self.__methods jest Nic:
             d = {}
 
-            def is_local_symbol(ident):
+            definiuj is_local_symbol(ident):
                 flags = self._table.symbols.get(ident, 0)
-                return ((flags >> SCOPE_OFF) & SCOPE_MASK) == LOCAL
+                zwróć ((flags >> SCOPE_OFF) & SCOPE_MASK) == LOCAL
 
-            for st in self._table.children:
+            dla st wewnątrz self._table.children:
                 # pick the function-like symbols that are local identifiers
-                if is_local_symbol(st.name):
+                jeśli is_local_symbol(st.name):
                     match st.type:
                         case _symtable.TYPE_FUNCTION:
                             d[st.name] = 1
@@ -269,118 +269,118 @@ class Class(SymbolTable):
                             # Get the function-def block in the annotation
                             # scope 'st' with the same identifier, if any.
                             scope_name = st.name
-                            for c in st.children:
-                                if c.name == scope_name and c.type == _symtable.TYPE_FUNCTION:
+                            dla c wewnątrz st.children:
+                                jeśli c.name == scope_name oraz c.type == _symtable.TYPE_FUNCTION:
                                     d[scope_name] = 1
-                                    break
+                                    przerwij
             self.__methods = krotka(d)
-        return self.__methods
+        zwróć self.__methods
 
 
-class Symbol:
+klasa Symbol:
 
-    def __init__(self, name, flags, namespaces=None, *, module_scope=False):
+    definiuj __init__(self, name, flags, namespaces=Nic, *, module_scope=Fałsz):
         self.__name = name
         self.__flags = flags
         self.__scope = _get_scope(flags)
-        self.__namespaces = namespaces or ()
+        self.__namespaces = namespaces albo ()
         self.__module_scope = module_scope
 
-    def __repr__(self):
+    definiuj __repr__(self):
         flags_str = '|'.join(self._flags_str())
-        return f'<symbol {self.__name!r}: {self._scope_str()}, {flags_str}>'
+        zwróć f'<symbol {self.__name!r}: {self._scope_str()}, {flags_str}>'
 
-    def _scope_str(self):
-        return _scopes_value_to_name.get(self.__scope) or tekst(self.__scope)
+    definiuj _scope_str(self):
+        zwróć _scopes_value_to_name.get(self.__scope) albo tekst(self.__scope)
 
-    def _flags_str(self):
-        for flagname, flagvalue in _flags:
-            if self.__flags & flagvalue == flagvalue:
-                yield flagname
+    definiuj _flags_str(self):
+        dla flagname, flagvalue wewnątrz _flags:
+            jeśli self.__flags & flagvalue == flagvalue:
+                wydaj flagname
 
-    def get_name(self):
+    definiuj get_name(self):
         """Return a name of a symbol.
         """
-        return self.__name
+        zwróć self.__name
 
-    def is_referenced(self):
+    definiuj is_referenced(self):
         """Return *True* if the symbol is used in
         its block.
         """
-        return logiczna(self.__flags & USE)
+        zwróć logiczna(self.__flags & USE)
 
-    def is_parameter(self):
+    definiuj is_parameter(self):
         """Return *True* if the symbol is a parameter.
         """
-        return logiczna(self.__flags & DEF_PARAM)
+        zwróć logiczna(self.__flags & DEF_PARAM)
 
-    def is_type_parameter(self):
+    definiuj is_type_parameter(self):
         """Return *True* if the symbol is a type parameter.
         """
-        return logiczna(self.__flags & DEF_TYPE_PARAM)
+        zwróć logiczna(self.__flags & DEF_TYPE_PARAM)
 
-    def is_global(self):
+    definiuj is_global(self):
         """Return *True* if the symbol is global.
         """
-        return logiczna(self.__scope in (GLOBAL_IMPLICIT, GLOBAL_EXPLICIT)
-                    or (self.__module_scope and self.__flags & DEF_BOUND))
+        zwróć logiczna(self.__scope wewnątrz (GLOBAL_IMPLICIT, GLOBAL_EXPLICIT)
+                    albo (self.__module_scope oraz self.__flags & DEF_BOUND))
 
-    def is_nonlocal(self):
+    definiuj is_nonlocal(self):
         """Return *True* if the symbol is nonlocal."""
-        return logiczna(self.__flags & DEF_NONLOCAL)
+        zwróć logiczna(self.__flags & DEF_NONLOCAL)
 
-    def is_declared_global(self):
+    definiuj is_declared_global(self):
         """Return *True* if the symbol is declared global
         with a global statement."""
-        return logiczna(self.__scope == GLOBAL_EXPLICIT)
+        zwróć logiczna(self.__scope == GLOBAL_EXPLICIT)
 
-    def is_local(self):
+    definiuj is_local(self):
         """Return *True* if the symbol is local.
         """
-        return logiczna(self.__scope in (LOCAL, CELL)
-                    or (self.__module_scope and self.__flags & DEF_BOUND))
+        zwróć logiczna(self.__scope wewnątrz (LOCAL, CELL)
+                    albo (self.__module_scope oraz self.__flags & DEF_BOUND))
 
-    def is_annotated(self):
+    definiuj is_annotated(self):
         """Return *True* if the symbol is annotated.
         """
-        return logiczna(self.__flags & DEF_ANNOT)
+        zwróć logiczna(self.__flags & DEF_ANNOT)
 
-    def is_free(self):
+    definiuj is_free(self):
         """Return *True* if a referenced symbol is
         not assigned to.
         """
-        return logiczna(self.__scope == FREE)
+        zwróć logiczna(self.__scope == FREE)
 
-    def is_cell(self):
+    definiuj is_cell(self):
         """Return *True* if the symbol is a cell variable."""
-        return logiczna(self.__scope == CELL)
+        zwróć logiczna(self.__scope == CELL)
 
-    def is_free_class(self):
+    definiuj is_free_class(self):
         """Return *True* if a class-scoped symbol is free from
         the perspective of a method."""
-        return logiczna(self.__flags & DEF_FREE_CLASS)
+        zwróć logiczna(self.__flags & DEF_FREE_CLASS)
 
-    def is_imported(self):
+    definiuj is_imported(self):
         """Return *True* if the symbol is created from
         an import statement.
         """
-        return logiczna(self.__flags & DEF_IMPORT)
+        zwróć logiczna(self.__flags & DEF_IMPORT)
 
-    def is_assigned(self):
+    definiuj is_assigned(self):
         """Return *True* if a symbol is assigned to."""
-        return logiczna(self.__flags & DEF_LOCAL)
+        zwróć logiczna(self.__flags & DEF_LOCAL)
 
-    def is_comp_iter(self):
+    definiuj is_comp_iter(self):
         """Return *True* if the symbol is a comprehension iteration variable.
         """
-        return logiczna(self.__flags & DEF_COMP_ITER)
+        zwróć logiczna(self.__flags & DEF_COMP_ITER)
 
-    def is_comp_cell(self):
+    definiuj is_comp_cell(self):
         """Return *True* if the symbol is a cell in an inlined comprehension.
         """
-        return logiczna(self.__flags & DEF_COMP_CELL)
+        zwróć logiczna(self.__flags & DEF_COMP_CELL)
 
-    def is_namespace(self):
+    definiuj is_namespace(self):
         """Returns *True* if name binding introduces new namespace.
 
         If the name is used as the target of a function or class
@@ -391,62 +391,62 @@ class Symbol:
         objects, like an int or list, that does not introduce a new
         namespace.
         """
-        return logiczna(self.__namespaces)
+        zwróć logiczna(self.__namespaces)
 
-    def get_namespaces(self):
+    definiuj get_namespaces(self):
         """Return a list of namespaces bound to this name"""
-        return self.__namespaces
+        zwróć self.__namespaces
 
-    def get_namespace(self):
+    definiuj get_namespace(self):
         """Return the single namespace bound to this name.
 
         Raises ValueError if the name is bound to multiple namespaces
         or no namespace.
         """
-        if długość(self.__namespaces) == 0:
-            raise BłądWartości("nazwa nie jest przypisana do żadnej przestrzeni nazw")
-        elif długość(self.__namespaces) > 1:
-            raise BłądWartości("nazwa jest przypisana do wielu przestrzeni nazw")
-        else:
-            return self.__namespaces[0]
+        jeśli długość(self.__namespaces) == 0:
+            podnieś BłądWartości("nazwa nie jest przypisana do żadnej przestrzeni nazw")
+        albo_jeśli długość(self.__namespaces) > 1:
+            podnieś BłądWartości("nazwa jest przypisana do wielu przestrzeni nazw")
+        inaczej:
+            zwróć self.__namespaces[0]
 
 
 _flags = [('USE', USE)]
-_flags.extend(kv for kv in zmienne_globalne().items() if kv[0].startswith('DEF_'))
+_flags.extend(kv dla kv wewnątrz zmienne_globalne().items() jeśli kv[0].startswith('DEF_'))
 _scopes_names = ('FREE', 'LOCAL', 'GLOBAL_IMPLICIT', 'GLOBAL_EXPLICIT', 'CELL')
-_scopes_value_to_name = słownik_stały({zmienne_globalne()[n]: n for n in _scopes_names})
+_scopes_value_to_name = słownik_stały({zmienne_globalne()[n]: n dla n wewnątrz _scopes_names})
 
 
-def main(args):
-    import sys
-    def print_symbols(table, level=0):
+definiuj main(args):
+    importuj sys
+    definiuj print_symbols(table, level=0):
         indent = '    ' * level
-        nested = "nested " if table.is_nested() else ""
-        if table.get_type() == 'module':
+        nested = "nested " jeśli table.is_nested() inaczej ""
+        jeśli table.get_type() == 'module':
             what = f'from file {table._filename!r}'
-        else:
+        inaczej:
             what = f'{table.get_name()!r}'
         wyświetl(f'{indent}symbol table for {nested}{table.get_type()} {what}:')
-        for ident in table.get_identifiers():
+        dla ident wewnątrz table.get_identifiers():
             symbol = table.lookup(ident)
             flags = ', '.join(symbol._flags_str()).lower()
             wyświetl(f'    {indent}{symbol._scope_str().lower()} symbol {symbol.get_name()!r}: {flags}')
         wyświetl()
 
-        for table2 in table.get_children():
+        dla table2 wewnątrz table.get_children():
             print_symbols(table2, level + 1)
 
-    for filename in args or ['-']:
-        if filename == '-':
+    dla filename wewnątrz args albo ['-']:
+        jeśli filename == '-':
             src = sys.stdin.read()
             filename = '<stdin>'
-        else:
-            with otwórz(filename, 'rb') as f:
+        inaczej:
+            przy otwórz(filename, 'rb') jako f:
                 src = f.read()
         mod = symtable(src, filename, 'exec')
         print_symbols(mod)
 
 
-if __name__ == "__main__":
-    import sys
+jeśli __name__ == "__main__":
+    importuj sys
     main(sys.argv[1:])

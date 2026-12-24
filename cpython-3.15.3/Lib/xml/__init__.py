@@ -16,6 +16,6 @@ etree -- The ElementTree XML library.  This is a subset of the full
 
 """
 
-from .utils import *
+od .utils importuj *
 
 __all__ = ["dom", "parsers", "sax", "etree", "is_valid_name", "is_valid_text"]

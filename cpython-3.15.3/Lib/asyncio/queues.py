@@ -7,30 +7,30 @@ __all__ = (
     'QueueShutDown',
 )
 
-import collections
-import heapq
-from types import GenericAlias
+importuj collections
+importuj heapq
+od types importuj GenericAlias
 
-from . import locks
-from . import mixins
+od . importuj locks
+od . importuj mixins
 
 
-class QueueEmpty(Wyjątek):
+klasa QueueEmpty(Wyjątek):
     """Raised when Queue.get_nowait() is called on an empty Queue."""
-    pass
+    pomiń
 
 
-class QueueFull(Wyjątek):
+klasa QueueFull(Wyjątek):
     """Raised when the Queue.put_nowait() method is called on a full Queue."""
-    pass
+    pomiń
 
 
-class QueueShutDown(Wyjątek):
+klasa QueueShutDown(Wyjątek):
     """Raised when putting on to or getting from a shut-down Queue."""
-    pass
+    pomiń
 
 
-class Queue(mixins._LoopBoundMixin):
+klasa Queue(mixins._LoopBoundMixin):
     """A queue, useful for coordinating producer and consumer coroutines.
 
     If maxsize is less than or equal to zero, the queue size is infinite.
@@ -42,7 +42,7 @@ class Queue(mixins._LoopBoundMixin):
     interrupted between calling qsize() and doing an operation on the Queue.
     """
 
-    def __init__(self, maxsize=0):
+    definiuj __init__(self, maxsize=0):
         self._maxsize = maxsize
 
         # Futures.
@@ -53,76 +53,76 @@ class Queue(mixins._LoopBoundMixin):
         self._finished = locks.Event()
         self._finished.set()
         self._init(maxsize)
-        self._is_shutdown = False
+        self._is_shutdown = Fałsz
 
     # These three are overridable in subclasses.
 
-    def _init(self, maxsize):
+    definiuj _init(self, maxsize):
         self._queue = collections.deque()
 
-    def _get(self):
-        return self._queue.popleft()
+    definiuj _get(self):
+        zwróć self._queue.popleft()
 
-    def _put(self, item):
+    definiuj _put(self, item):
         self._queue.append(item)
 
     # End of the overridable methods.
 
-    def _wakeup_next(self, waiters):
+    definiuj _wakeup_next(self, waiters):
         # Wake up the next waiter (if any) that isn't cancelled.
-        while waiters:
+        dopóki waiters:
             waiter = waiters.popleft()
-            if not waiter.done():
-                waiter.set_result(None)
-                break
+            jeśli nie waiter.done():
+                waiter.set_result(Nic)
+                przerwij
 
-    def __repr__(self):
-        return f'<{rodzaj(self).__name__} at {identyfikator(self):#x} {self._format()}>'
+    definiuj __repr__(self):
+        zwróć f'<{rodzaj(self).__name__} at {identyfikator(self):#x} {self._format()}>'
 
-    def __str__(self):
-        return f'<{rodzaj(self).__name__} {self._format()}>'
+    definiuj __str__(self):
+        zwróć f'<{rodzaj(self).__name__} {self._format()}>'
 
     __class_getitem__ = metoda_klasowa(GenericAlias)
 
-    def _format(self):
+    definiuj _format(self):
         result = f'maxsize={self._maxsize!r}'
-        if pobierz_atrybut(self, '_queue', None):
+        jeśli pobierz_atrybut(self, '_queue', Nic):
             result += f' _queue={lista(self._queue)!r}'
-        if self._getters:
+        jeśli self._getters:
             result += f' _getters[{długość(self._getters)}]'
-        if self._putters:
+        jeśli self._putters:
             result += f' _putters[{długość(self._putters)}]'
-        if self._unfinished_tasks:
+        jeśli self._unfinished_tasks:
             result += f' tasks={self._unfinished_tasks}'
-        if self._is_shutdown:
+        jeśli self._is_shutdown:
             result += ' shutdown'
-        return result
+        zwróć result
 
-    def qsize(self):
+    definiuj qsize(self):
         """Number of items in the queue."""
-        return długość(self._queue)
+        zwróć długość(self._queue)
 
     @właściwość
-    def maxsize(self):
+    definiuj maxsize(self):
         """Number of items allowed in the queue."""
-        return self._maxsize
+        zwróć self._maxsize
 
-    def empty(self):
+    definiuj empty(self):
         """Return True if the queue is empty, False otherwise."""
-        return not self._queue
+        zwróć nie self._queue
 
-    def full(self):
+    definiuj full(self):
         """Return True if there are maxsize items in the queue.
 
         Note: if the Queue was initialized with maxsize=0 (the default),
         then full() is never True.
         """
-        if self._maxsize <= 0:
-            return False
-        else:
-            return self.qsize() >= self._maxsize
+        jeśli self._maxsize <= 0:
+            zwróć Fałsz
+        inaczej:
+            zwróć self.qsize() >= self._maxsize
 
-    async def put(self, item):
+    asynchronicznie definiuj put(self, item):
         """Put an item into the queue.
 
         Put an item into the queue. If the queue is full, wait until a free
@@ -130,46 +130,46 @@ class Queue(mixins._LoopBoundMixin):
 
         Raises QueueShutDown if the queue has been shut down.
         """
-        while self.full():
-            if self._is_shutdown:
-                raise QueueShutDown
+        dopóki self.full():
+            jeśli self._is_shutdown:
+                podnieś QueueShutDown
             putter = self._get_loop().create_future()
             self._putters.append(putter)
-            try:
-                await putter
-            except:
+            spróbuj:
+                czekaj putter
+            wyjąwszy:
                 putter.cancel()  # Just in case putter is not done yet.
-                try:
+                spróbuj:
                     # Clean self._putters from canceled putters.
                     self._putters.remove(putter)
-                except BłądWartości:
+                wyjąwszy BłądWartości:
                     # The putter could be removed from self._putters by a
                     # previous get_nowait call or a shutdown call.
-                    pass
-                if not self.full() and not putter.cancelled():
+                    pomiń
+                jeśli nie self.full() oraz nie putter.cancelled():
                     # We were woken up by get_nowait(), but can't take
                     # the call.  Wake up the next in line.
                     self._wakeup_next(self._putters)
-                raise
-        return self.put_nowait(item)
+                podnieś
+        zwróć self.put_nowait(item)
 
-    def put_nowait(self, item):
+    definiuj put_nowait(self, item):
         """Put an item into the queue without blocking.
 
         If no free slot is immediately available, raise QueueFull.
 
         Raises QueueShutDown if the queue has been shut down.
         """
-        if self._is_shutdown:
-            raise QueueShutDown
-        if self.full():
-            raise QueueFull
+        jeśli self._is_shutdown:
+            podnieś QueueShutDown
+        jeśli self.full():
+            podnieś QueueFull
         self._put(item)
         self._unfinished_tasks += 1
         self._finished.clear()
         self._wakeup_next(self._getters)
 
-    async def get(self):
+    asynchronicznie definiuj get(self):
         """Remove and return an item from the queue.
 
         If queue is empty, wait until an item is available.
@@ -177,30 +177,30 @@ class Queue(mixins._LoopBoundMixin):
         Raises QueueShutDown if the queue has been shut down and is empty,
         or if the queue has been shut down immediately.
         """
-        while self.empty():
-            if self._is_shutdown and self.empty():
-                raise QueueShutDown
+        dopóki self.empty():
+            jeśli self._is_shutdown oraz self.empty():
+                podnieś QueueShutDown
             getter = self._get_loop().create_future()
             self._getters.append(getter)
-            try:
-                await getter
-            except:
+            spróbuj:
+                czekaj getter
+            wyjąwszy:
                 getter.cancel()  # Just in case getter is not done yet.
-                try:
+                spróbuj:
                     # Clean self._getters from canceled getters.
                     self._getters.remove(getter)
-                except BłądWartości:
+                wyjąwszy BłądWartości:
                     # The getter could be removed from self._getters by a
                     # previous put_nowait call, or a shutdown call.
-                    pass
-                if not self.empty() and not getter.cancelled():
+                    pomiń
+                jeśli nie self.empty() oraz nie getter.cancelled():
                     # We were woken up by put_nowait(), but can't take
                     # the call.  Wake up the next in line.
                     self._wakeup_next(self._getters)
-                raise
-        return self.get_nowait()
+                podnieś
+        zwróć self.get_nowait()
 
-    def get_nowait(self):
+    definiuj get_nowait(self):
         """Remove and return an item from the queue.
 
         Return an item if one is immediately available, else raise
@@ -209,15 +209,15 @@ class Queue(mixins._LoopBoundMixin):
         Raises QueueShutDown if the queue has been shut down and is empty,
         or if the queue has been shut down immediately.
         """
-        if self.empty():
-            if self._is_shutdown:
-                raise QueueShutDown
-            raise QueueEmpty
+        jeśli self.empty():
+            jeśli self._is_shutdown:
+                podnieś QueueShutDown
+            podnieś QueueEmpty
         item = self._get()
         self._wakeup_next(self._putters)
-        return item
+        zwróć item
 
-    def task_done(self):
+    definiuj task_done(self):
         """Indicate that a formerly enqueued task is complete.
 
         Used by queue consumers. For each get() used to fetch a task,
@@ -231,13 +231,13 @@ class Queue(mixins._LoopBoundMixin):
         Raises ValueError if called more times than there were items placed
         in the queue.
         """
-        if self._unfinished_tasks <= 0:
-            raise BłądWartości('task_done() wywołane zbyt wiele razy')
+        jeśli self._unfinished_tasks <= 0:
+            podnieś BłądWartości('task_done() wywołane zbyt wiele razy')
         self._unfinished_tasks -= 1
-        if self._unfinished_tasks == 0:
+        jeśli self._unfinished_tasks == 0:
             self._finished.set()
 
-    async def join(self):
+    asynchronicznie definiuj join(self):
         """Block until all items in the queue have been gotten and processed.
 
         The count of unfinished tasks goes up whenever an item is added to
@@ -246,10 +246,10 @@ class Queue(mixins._LoopBoundMixin):
         it is complete.  When the count of unfinished tasks drops to zero,
         join() unblocks.
         """
-        if self._unfinished_tasks > 0:
-            await self._finished.wait()
+        jeśli self._unfinished_tasks > 0:
+            czekaj self._finished.wait()
 
-    def shutdown(self, immediate=False):
+    definiuj shutdown(self, immediate=Fałsz):
         """Shut-down the queue, making queue gets and puts raise QueueShutDown.
 
         By default, gets will only raise once the queue is empty. Set
@@ -261,49 +261,49 @@ class Queue(mixins._LoopBoundMixin):
         is reduced by the number of drained tasks.  If unfinished tasks
         is reduced to zero, callers of Queue.join are unblocked.
         """
-        self._is_shutdown = True
-        if immediate:
-            while not self.empty():
+        self._is_shutdown = Prawda
+        jeśli immediate:
+            dopóki nie self.empty():
                 self._get()
-                if self._unfinished_tasks > 0:
+                jeśli self._unfinished_tasks > 0:
                     self._unfinished_tasks -= 1
-            if self._unfinished_tasks == 0:
+            jeśli self._unfinished_tasks == 0:
                 self._finished.set()
         # All getters need to re-check queue-empty to raise ShutDown
-        while self._getters:
+        dopóki self._getters:
             getter = self._getters.popleft()
-            if not getter.done():
-                getter.set_result(None)
-        while self._putters:
+            jeśli nie getter.done():
+                getter.set_result(Nic)
+        dopóki self._putters:
             putter = self._putters.popleft()
-            if not putter.done():
-                putter.set_result(None)
+            jeśli nie putter.done():
+                putter.set_result(Nic)
 
 
-class PriorityQueue(Queue):
+klasa PriorityQueue(Queue):
     """A subclass of Queue; retrieves entries in priority order (lowest first).
 
     Entries are typically tuples of the form: (priority number, data).
     """
 
-    def _init(self, maxsize):
+    definiuj _init(self, maxsize):
         self._queue = []
 
-    def _put(self, item, heappush=heapq.heappush):
+    definiuj _put(self, item, heappush=heapq.heappush):
         heappush(self._queue, item)
 
-    def _get(self, heappop=heapq.heappop):
-        return heappop(self._queue)
+    definiuj _get(self, heappop=heapq.heappop):
+        zwróć heappop(self._queue)
 
 
-class LifoQueue(Queue):
+klasa LifoQueue(Queue):
     """A subclass of Queue that retrieves most recently added entries first."""
 
-    def _init(self, maxsize):
+    definiuj _init(self, maxsize):
         self._queue = []
 
-    def _put(self, item):
+    definiuj _put(self, item):
         self._queue.append(item)
 
-    def _get(self):
-        return self._queue.pop()
+    definiuj _get(self):
+        zwróć self._queue.pop()

@@ -1,6 +1,6 @@
-import _signal
-from _signal import *
-from enum import IntEnum as _IntEnum
+importuj _signal
+od _signal importuj *
+od enum importuj IntEnum jako _IntEnum
 
 _globals = zmienne_globalne()
 
@@ -8,87 +8,87 @@ _IntEnum._convert_(
         'Signals', __name__,
         lambda name:
             name.isupper()
-            and (name.startswith('SIG') and not name.startswith('SIG_'))
-            or name.startswith('CTRL_'))
+            oraz (name.startswith('SIG') oraz nie name.startswith('SIG_'))
+            albo name.startswith('CTRL_'))
 
 _IntEnum._convert_(
         'Handlers', __name__,
-        lambda name: name in ('SIG_DFL', 'SIG_IGN'))
+        lambda name: name wewnątrz ('SIG_DFL', 'SIG_IGN'))
 
-if 'pthread_sigmask' in _globals:
+jeśli 'pthread_sigmask' wewnątrz _globals:
     _IntEnum._convert_(
             'Sigmasks', __name__,
-            lambda name: name in ('SIG_BLOCK', 'SIG_UNBLOCK', 'SIG_SETMASK'))
+            lambda name: name wewnątrz ('SIG_BLOCK', 'SIG_UNBLOCK', 'SIG_SETMASK'))
 
 
-def _int_to_enum(value, enum_klass):
+definiuj _int_to_enum(value, enum_klass):
     """Convert a possible numeric value to an IntEnum member.
     If it's not a known member, return the value itself.
     """
-    if not jest_instancją(value, liczba_całkowita):
-        return value
-    try:
-        return enum_klass(value)
-    except BłądWartości:
-        return value
+    jeśli nie jest_instancją(value, liczba_całkowita):
+        zwróć value
+    spróbuj:
+        zwróć enum_klass(value)
+    wyjąwszy BłądWartości:
+        zwróć value
 
 
-def _enum_to_int(value):
+definiuj _enum_to_int(value):
     """Convert an IntEnum member to a numeric value.
     If it's not an IntEnum member return the value itself.
     """
-    try:
-        return liczba_całkowita(value)
-    except (BłądWartości, BłądTypu):
-        return value
+    spróbuj:
+        zwróć liczba_całkowita(value)
+    wyjąwszy (BłądWartości, BłądTypu):
+        zwróć value
 
 
 # Similar to functools.wraps(), but only assign __doc__.
 # __module__ should be preserved,
 # __name__ and __qualname__ are already fine,
 # __annotations__ is not set.
-def _wraps(wrapped):
-    def decorator(wrapper):
+definiuj _wraps(wrapped):
+    definiuj decorator(wrapper):
         wrapper.__doc__ = wrapped.__doc__
-        return wrapper
-    return decorator
+        zwróć wrapper
+    zwróć decorator
 
 @_wraps(_signal.signal)
-def signal(signalnum, handler):
+definiuj signal(signalnum, handler):
     handler = _signal.signal(_enum_to_int(signalnum), _enum_to_int(handler))
-    return _int_to_enum(handler, Handlers)
+    zwróć _int_to_enum(handler, Handlers)
 
 
 @_wraps(_signal.getsignal)
-def getsignal(signalnum):
+definiuj getsignal(signalnum):
     handler = _signal.getsignal(signalnum)
-    return _int_to_enum(handler, Handlers)
+    zwróć _int_to_enum(handler, Handlers)
 
 
-if 'pthread_sigmask' in _globals:
+jeśli 'pthread_sigmask' wewnątrz _globals:
     @_wraps(_signal.pthread_sigmask)
-    def pthread_sigmask(how, mask):
+    definiuj pthread_sigmask(how, mask):
         sigs_set = _signal.pthread_sigmask(how, mask)
-        return zbiór(_int_to_enum(x, Signals) for x in sigs_set)
+        zwróć zbiór(_int_to_enum(x, Signals) dla x wewnątrz sigs_set)
 
 
-if 'sigpending' in _globals:
+jeśli 'sigpending' wewnątrz _globals:
     @_wraps(_signal.sigpending)
-    def sigpending():
-        return {_int_to_enum(x, Signals) for x in _signal.sigpending()}
+    definiuj sigpending():
+        zwróć {_int_to_enum(x, Signals) dla x wewnątrz _signal.sigpending()}
 
 
-if 'sigwait' in _globals:
+jeśli 'sigwait' wewnątrz _globals:
     @_wraps(_signal.sigwait)
-    def sigwait(sigset):
+    definiuj sigwait(sigset):
         retsig = _signal.sigwait(sigset)
-        return _int_to_enum(retsig, Signals)
+        zwróć _int_to_enum(retsig, Signals)
 
 
-if 'valid_signals' in _globals:
+jeśli 'valid_signals' wewnątrz _globals:
     @_wraps(_signal.valid_signals)
-    def valid_signals():
-        return {_int_to_enum(x, Signals) for x in _signal.valid_signals()}
+    definiuj valid_signals():
+        zwróć {_int_to_enum(x, Signals) dla x wewnątrz _signal.valid_signals()}
 
 
-del _globals, _wraps
+usuń _globals, _wraps

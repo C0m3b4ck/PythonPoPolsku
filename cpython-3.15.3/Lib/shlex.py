@@ -7,38 +7,38 @@
 # iterator interface by Gustavo Niemeyer, April 2003.
 # changes to tokenize more like Posix shells by Vinay Sajip, July 2016.
 
-import sys
-from io import StringIO
+importuj sys
+od io importuj StringIO
 
 __all__ = ["shlex", "split", "quote", "join"]
 
-class shlex:
+klasa shlex:
     "A lexical analyzer class for simple shell-like syntaxes."
-    def __init__(self, instream=None, infile=None, posix=False,
-                 punctuation_chars=False):
-        from collections import deque  # deferred import for performance
+    definiuj __init__(self, instream=Nic, infile=Nic, posix=Fałsz,
+                 punctuation_chars=Fałsz):
+        od collections importuj deque  # deferred import for performance
 
-        if jest_instancją(instream, tekst):
+        jeśli jest_instancją(instream, tekst):
             instream = StringIO(instream)
-        if instream is not None:
+        jeśli instream jest nie Nic:
             self.instream = instream
             self.infile = infile
-        else:
+        inaczej:
             self.instream = sys.stdin
-            self.infile = None
+            self.infile = Nic
         self.posix = posix
-        if posix:
-            self.eof = None
-        else:
+        jeśli posix:
+            self.eof = Nic
+        inaczej:
             self.eof = ''
         self.commenters = '#'
         self.wordchars = ('abcdfeghijklmnopqrstuvwxyz'
                           'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_')
-        if self.posix:
+        jeśli self.posix:
             self.wordchars += ('ßàáâãäåæçèéêëìíîïðñòóôõöøùúûüýþÿ'
                                'ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖØÙÚÛÜÝÞ')
         self.whitespace = ' \t\r\n'
-        self.whitespace_split = False
+        self.whitespace_split = Fałsz
         self.quotes = '\'"'
         self.escape = '\\'
         self.escapedquotes = '"'
@@ -48,13 +48,13 @@ class shlex:
         self.debug = 0
         self.token = ''
         self.filestack = deque()
-        self.source = None
-        if not punctuation_chars:
+        self.source = Nic
+        jeśli nie punctuation_chars:
             punctuation_chars = ''
-        elif punctuation_chars is True:
+        albo_jeśli punctuation_chars jest Prawda:
             punctuation_chars = '();<>|&'
         self._punctuation_chars = punctuation_chars
-        if punctuation_chars:
+        jeśli punctuation_chars:
             # _pushback_chars is a push back queue used by lookahead logic
             self._pushback_chars = deque()
             # these chars added because allowed in file names, args, wildcards
@@ -64,288 +64,288 @@ class shlex:
             self.wordchars = self.wordchars.translate(t)
 
     @właściwość
-    def punctuation_chars(self):
-        return self._punctuation_chars
+    definiuj punctuation_chars(self):
+        zwróć self._punctuation_chars
 
-    def push_token(self, tok):
+    definiuj push_token(self, tok):
         "Push a token onto the stack popped by the get_token method"
-        if self.debug >= 1:
+        jeśli self.debug >= 1:
             wyświetl("shlex: pushing token " + reprezentacja(tok))
         self.pushback.appendleft(tok)
 
-    def push_source(self, newstream, newfile=None):
+    definiuj push_source(self, newstream, newfile=Nic):
         "Push an input source onto the lexer's input source stack."
-        if jest_instancją(newstream, tekst):
+        jeśli jest_instancją(newstream, tekst):
             newstream = StringIO(newstream)
         self.filestack.appendleft((self.infile, self.instream, self.lineno))
         self.infile = newfile
         self.instream = newstream
         self.lineno = 1
-        if self.debug:
-            if newfile is not None:
+        jeśli self.debug:
+            jeśli newfile jest nie Nic:
                 wyświetl('shlex: pushing to file %s' % (self.infile,))
-            else:
+            inaczej:
                 wyświetl('shlex: pushing to stream %s' % (self.instream,))
 
-    def pop_source(self):
+    definiuj pop_source(self):
         "Pop the input source stack."
         self.instream.close()
         (self.infile, self.instream, self.lineno) = self.filestack.popleft()
-        if self.debug:
+        jeśli self.debug:
             wyświetl('shlex: popping to %s, line %d' \
                   % (self.instream, self.lineno))
         self.state = ' '
 
-    def get_token(self):
+    definiuj get_token(self):
         "Get a token from the input stream (or from stack if it's nonempty)"
-        if self.pushback:
+        jeśli self.pushback:
             tok = self.pushback.popleft()
-            if self.debug >= 1:
+            jeśli self.debug >= 1:
                 wyświetl("shlex: popping token " + reprezentacja(tok))
-            return tok
+            zwróć tok
         # No pushback.  Get a token.
         raw = self.read_token()
         # Handle inclusions
-        if self.source is not None:
-            while raw == self.source:
+        jeśli self.source jest nie Nic:
+            dopóki raw == self.source:
                 spec = self.sourcehook(self.read_token())
-                if spec:
+                jeśli spec:
                     (newfile, newstream) = spec
                     self.push_source(newstream, newfile)
                 raw = self.get_token()
         # Maybe we got EOF instead?
-        while raw == self.eof:
-            if not self.filestack:
-                return self.eof
-            else:
+        dopóki raw == self.eof:
+            jeśli nie self.filestack:
+                zwróć self.eof
+            inaczej:
                 self.pop_source()
                 raw = self.get_token()
         # Neither inclusion nor EOF
-        if self.debug >= 1:
-            if raw != self.eof:
+        jeśli self.debug >= 1:
+            jeśli raw != self.eof:
                 wyświetl("shlex: token=" + reprezentacja(raw))
-            else:
+            inaczej:
                 wyświetl("shlex: token=EOF")
-        return raw
+        zwróć raw
 
-    def read_token(self):
-        quoted = False
+    definiuj read_token(self):
+        quoted = Fałsz
         escapedstate = ' '
-        while True:
-            if self.punctuation_chars and self._pushback_chars:
+        dopóki Prawda:
+            jeśli self.punctuation_chars oraz self._pushback_chars:
                 nextchar = self._pushback_chars.pop()
-            else:
+            inaczej:
                 nextchar = self.instream.read(1)
-            if nextchar == '\n':
+            jeśli nextchar == '\n':
                 self.lineno += 1
-            if self.debug >= 3:
+            jeśli self.debug >= 3:
                 wyświetl("shlex: in state %r I see character: %r" % (self.state,
                                                                   nextchar))
-            if self.state is None:
+            jeśli self.state jest Nic:
                 self.token = ''        # past end of file
-                break
-            elif self.state == ' ':
-                if not nextchar:
-                    self.state = None  # end of file
-                    break
-                elif nextchar in self.whitespace:
-                    if self.debug >= 2:
+                przerwij
+            albo_jeśli self.state == ' ':
+                jeśli nie nextchar:
+                    self.state = Nic  # end of file
+                    przerwij
+                albo_jeśli nextchar wewnątrz self.whitespace:
+                    jeśli self.debug >= 2:
                         wyświetl("shlex: I see whitespace in whitespace state")
-                    if self.token or (self.posix and quoted):
-                        break   # emit current token
-                    else:
-                        continue
-                elif nextchar in self.commenters:
+                    jeśli self.token albo (self.posix oraz quoted):
+                        przerwij   # emit current token
+                    inaczej:
+                        kontynuuj
+                albo_jeśli nextchar wewnątrz self.commenters:
                     self.instream.readline()
                     self.lineno += 1
-                elif self.posix and nextchar in self.escape:
+                albo_jeśli self.posix oraz nextchar wewnątrz self.escape:
                     escapedstate = 'a'
                     self.state = nextchar
-                elif nextchar in self.wordchars:
+                albo_jeśli nextchar wewnątrz self.wordchars:
                     self.token = nextchar
                     self.state = 'a'
-                elif nextchar in self.punctuation_chars:
+                albo_jeśli nextchar wewnątrz self.punctuation_chars:
                     self.token = nextchar
                     self.state = 'c'
-                elif nextchar in self.quotes:
-                    if not self.posix:
+                albo_jeśli nextchar wewnątrz self.quotes:
+                    jeśli nie self.posix:
                         self.token = nextchar
                     self.state = nextchar
-                elif self.whitespace_split:
+                albo_jeśli self.whitespace_split:
                     self.token = nextchar
                     self.state = 'a'
-                else:
+                inaczej:
                     self.token = nextchar
-                    if self.token or (self.posix and quoted):
-                        break   # emit current token
-                    else:
-                        continue
-            elif self.state in self.quotes:
-                quoted = True
-                if not nextchar:      # end of file
-                    if self.debug >= 2:
+                    jeśli self.token albo (self.posix oraz quoted):
+                        przerwij   # emit current token
+                    inaczej:
+                        kontynuuj
+            albo_jeśli self.state wewnątrz self.quotes:
+                quoted = Prawda
+                jeśli nie nextchar:      # end of file
+                    jeśli self.debug >= 2:
                         wyświetl("shlex: I see EOF in quotes state")
                     # XXX what error should be raised here?
-                    raise BłądWartości("Brak zamykającego cudzysłowu")
-                if nextchar == self.state:
-                    if not self.posix:
+                    podnieś BłądWartości("Brak zamykającego cudzysłowu")
+                jeśli nextchar == self.state:
+                    jeśli nie self.posix:
                         self.token += nextchar
                         self.state = ' '
-                        break
-                    else:
+                        przerwij
+                    inaczej:
                         self.state = 'a'
-                elif (self.posix and nextchar in self.escape and self.state
-                      in self.escapedquotes):
+                albo_jeśli (self.posix oraz nextchar wewnątrz self.escape oraz self.state
+                      wewnątrz self.escapedquotes):
                     escapedstate = self.state
                     self.state = nextchar
-                else:
+                inaczej:
                     self.token += nextchar
-            elif self.state in self.escape:
-                if not nextchar:      # end of file
-                    if self.debug >= 2:
+            albo_jeśli self.state wewnątrz self.escape:
+                jeśli nie nextchar:      # end of file
+                    jeśli self.debug >= 2:
                         wyświetl("shlex: I see EOF in escape state")
                     # XXX what error should be raised here?
-                    raise BłądWartości("Brak znaku ucieczki")
+                    podnieś BłądWartości("Brak znaku ucieczki")
                 # In posix shells, only the quote itself or the escape
                 # character may be escaped within quotes.
-                if (escapedstate in self.quotes and
-                        nextchar != self.state and nextchar != escapedstate):
+                jeśli (escapedstate wewnątrz self.quotes oraz
+                        nextchar != self.state oraz nextchar != escapedstate):
                     self.token += self.state
                 self.token += nextchar
                 self.state = escapedstate
-            elif self.state in ('a', 'c'):
-                if not nextchar:
-                    self.state = None   # end of file
-                    break
-                elif nextchar in self.whitespace:
-                    if self.debug >= 2:
+            albo_jeśli self.state wewnątrz ('a', 'c'):
+                jeśli nie nextchar:
+                    self.state = Nic   # end of file
+                    przerwij
+                albo_jeśli nextchar wewnątrz self.whitespace:
+                    jeśli self.debug >= 2:
                         wyświetl("shlex: I see whitespace in word state")
                     self.state = ' '
-                    if self.token or (self.posix and quoted):
-                        break   # emit current token
-                    else:
-                        continue
-                elif nextchar in self.commenters:
+                    jeśli self.token albo (self.posix oraz quoted):
+                        przerwij   # emit current token
+                    inaczej:
+                        kontynuuj
+                albo_jeśli nextchar wewnątrz self.commenters:
                     self.instream.readline()
                     self.lineno += 1
-                    if self.posix:
+                    jeśli self.posix:
                         self.state = ' '
-                        if self.token or (self.posix and quoted):
-                            break   # emit current token
-                        else:
-                            continue
-                elif self.state == 'c':
-                    if nextchar in self.punctuation_chars:
+                        jeśli self.token albo (self.posix oraz quoted):
+                            przerwij   # emit current token
+                        inaczej:
+                            kontynuuj
+                albo_jeśli self.state == 'c':
+                    jeśli nextchar wewnątrz self.punctuation_chars:
                         self.token += nextchar
-                    else:
-                        if nextchar not in self.whitespace:
+                    inaczej:
+                        jeśli nextchar nie wewnątrz self.whitespace:
                             self._pushback_chars.append(nextchar)
                         self.state = ' '
-                        break
-                elif self.posix and nextchar in self.quotes:
+                        przerwij
+                albo_jeśli self.posix oraz nextchar wewnątrz self.quotes:
                     self.state = nextchar
-                elif self.posix and nextchar in self.escape:
+                albo_jeśli self.posix oraz nextchar wewnątrz self.escape:
                     escapedstate = 'a'
                     self.state = nextchar
-                elif (nextchar in self.wordchars or nextchar in self.quotes
-                      or (self.whitespace_split and
-                          nextchar not in self.punctuation_chars)):
+                albo_jeśli (nextchar wewnątrz self.wordchars albo nextchar wewnątrz self.quotes
+                      albo (self.whitespace_split oraz
+                          nextchar nie wewnątrz self.punctuation_chars)):
                     self.token += nextchar
-                else:
-                    if self.punctuation_chars:
+                inaczej:
+                    jeśli self.punctuation_chars:
                         self._pushback_chars.append(nextchar)
-                    else:
+                    inaczej:
                         self.pushback.appendleft(nextchar)
-                    if self.debug >= 2:
+                    jeśli self.debug >= 2:
                         wyświetl("shlex: I see punctuation in word state")
                     self.state = ' '
-                    if self.token or (self.posix and quoted):
-                        break   # emit current token
-                    else:
-                        continue
+                    jeśli self.token albo (self.posix oraz quoted):
+                        przerwij   # emit current token
+                    inaczej:
+                        kontynuuj
         result = self.token
         self.token = ''
-        if self.posix and not quoted and result == '':
-            result = None
-        if self.debug > 1:
-            if result:
+        jeśli self.posix oraz nie quoted oraz result == '':
+            result = Nic
+        jeśli self.debug > 1:
+            jeśli result:
                 wyświetl("shlex: raw token=" + reprezentacja(result))
-            else:
+            inaczej:
                 wyświetl("shlex: raw token=EOF")
-        return result
+        zwróć result
 
-    def sourcehook(self, newfile):
+    definiuj sourcehook(self, newfile):
         "Hook called on a filename to be sourced."
-        import os.path
-        if newfile[0] == '"':
+        importuj os.path
+        jeśli newfile[0] == '"':
             newfile = newfile[1:-1]
         # This implements cpp-like semantics for relative-path inclusion.
-        if jest_instancją(self.infile, tekst) and not os.path.isabs(newfile):
+        jeśli jest_instancją(self.infile, tekst) oraz nie os.path.isabs(newfile):
             newfile = os.path.join(os.path.dirname(self.infile), newfile)
-        return (newfile, otwórz(newfile, "r"))
+        zwróć (newfile, otwórz(newfile, "r"))
 
-    def error_leader(self, infile=None, lineno=None):
+    definiuj error_leader(self, infile=Nic, lineno=Nic):
         "Emit a C-compiler-like, Emacs-friendly error-message leader."
-        if infile is None:
+        jeśli infile jest Nic:
             infile = self.infile
-        if lineno is None:
+        jeśli lineno jest Nic:
             lineno = self.lineno
-        return "\"%s\", line %d: " % (infile, lineno)
+        zwróć "\"%s\", line %d: " % (infile, lineno)
 
-    def __iter__(self):
-        return self
+    definiuj __iter__(self):
+        zwróć self
 
-    def __next__(self):
+    definiuj __next__(self):
         token = self.get_token()
-        if token == self.eof:
-            raise ZatrzymanieIteracji
-        return token
+        jeśli token == self.eof:
+            podnieś ZatrzymanieIteracji
+        zwróć token
 
-def split(s, comments=False, posix=True):
+definiuj split(s, comments=Fałsz, posix=Prawda):
     """Split the string *s* using shell-like syntax."""
-    if s is None:
-        raise BłądWartości("argument s nie może być None")
+    jeśli s jest Nic:
+        podnieś BłądWartości("argument s nie może być None")
     lex = shlex(s, posix=posix)
-    lex.whitespace_split = True
-    if not comments:
+    lex.whitespace_split = Prawda
+    jeśli nie comments:
         lex.commenters = ''
-    return lista(lex)
+    zwróć lista(lex)
 
 
-def join(split_command):
+definiuj join(split_command):
     """Return a shell-escaped string from *split_command*."""
-    return ' '.join(quote(arg) for arg in split_command)
+    zwróć ' '.join(quote(arg) dla arg wewnątrz split_command)
 
 
-def quote(s):
+definiuj quote(s):
     """Return a shell-escaped version of the string *s*."""
-    if not s:
-        return "''"
+    jeśli nie s:
+        zwróć "''"
 
-    if not jest_instancją(s, tekst):
-        raise BłądTypu(f"oczekiwano obiektu tekstu, otrzymano {rodzaj(s).__name__!r}")
+    jeśli nie jest_instancją(s, tekst):
+        podnieś BłądTypu(f"oczekiwano obiektu tekstu, otrzymano {rodzaj(s).__name__!r}")
 
     # Use bytes.translate() for performance
     safe_chars = (b'%+,-./0123456789:=@'
                   b'ABCDEFGHIJKLMNOPQRSTUVWXYZ_'
                   b'abcdefghijklmnopqrstuvwxyz')
     # No quoting is needed if `s` is an ASCII string consisting only of `safe_chars`
-    if s.isascii() and not s.encode().translate(None, delete=safe_chars):
-        return s
+    jeśli s.isascii() oraz nie s.encode().translate(Nic, delete=safe_chars):
+        zwróć s
 
     # use single quotes, and put single quotes into double quotes
     # the string $'b is then quoted as '$'"'"'b'
-    return "'" + s.replace("'", "'\"'\"'") + "'"
+    zwróć "'" + s.replace("'", "'\"'\"'") + "'"
 
 
-def _print_tokens(lexer):
-    while tt := lexer.get_token():
+definiuj _print_tokens(lexer):
+    dopóki tt := lexer.get_token():
         wyświetl("Token: " + reprezentacja(tt))
 
-if __name__ == '__main__':
-    if długość(sys.argv) == 1:
+jeśli __name__ == '__main__':
+    jeśli długość(sys.argv) == 1:
         _print_tokens(shlex())
-    else:
+    inaczej:
         fn = sys.argv[1]
-        with otwórz(fn) as f:
+        przy otwórz(fn) jako f:
             _print_tokens(shlex(f, fn))

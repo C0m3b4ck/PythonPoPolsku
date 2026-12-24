@@ -1,26 +1,26 @@
 """Heatmap collector for Python profiling with line-level execution heat visualization."""
 
-import base64
-import collections
-import html
-import importlib.resources
-import json
-import locale
-import math
-import os
-import platform
-import site
-import sys
-from dataclasses import dataclass, field
-from pathlib import Path
-from typing import Dict, List, Tuple
+importuj base64
+importuj collections
+importuj html
+importuj importlib.resources
+importuj json
+importuj locale
+importuj math
+importuj os
+importuj platform
+importuj site
+importuj sys
+od dataclasses importuj dataclass, field
+od pathlib importuj Path
+od typing importuj Dict, List, Tuple
 
-from ._css_utils import get_combined_css
-from ._format_utils import fmt
-from .collector import normalize_location, extract_lineno
-from .opcode_utils import get_opcode_info, format_opcode
-from .stack_collector import StackTraceCollector
-from .module_utils import extract_module_name, get_python_path_info
+od ._css_utils importuj get_combined_css
+od ._format_utils importuj fmt
+od .collector importuj normalize_location, extract_lineno
+od .opcode_utils importuj get_opcode_info, format_opcode
+od .stack_collector importuj StackTraceCollector
+od .module_utils importuj extract_module_name, get_python_path_info
 
 
 # ============================================================================
@@ -28,7 +28,7 @@ from .module_utils import extract_module_name, get_python_path_info
 # ============================================================================
 
 @dataclass
-class FileStats:
+klasa FileStats:
     """Statistics for a single profiled file."""
     filename: tekst
     module_name: tekst
@@ -42,7 +42,7 @@ class FileStats:
 
 
 @dataclass
-class TreeNode:
+klasa TreeNode:
     """Node in the hierarchical file tree structure."""
     files: List[FileStats] = field(default_factory=lista)
     samples: liczba_całkowita = 0
@@ -54,24 +54,24 @@ class TreeNode:
 # Helper Classes
 # ============================================================================
 
-class _TemplateLoader:
+klasa _TemplateLoader:
     """Loads and caches HTML/CSS/JS templates for heatmap generation."""
 
-    def __init__(self):
+    definiuj __init__(self):
         """Load all templates and assets once."""
-        self.index_template = None
-        self.file_template = None
-        self.index_css = None
-        self.index_js = None
-        self.file_css = None
-        self.file_js = None
-        self.logo_html = None
+        self.index_template = Nic
+        self.file_template = Nic
+        self.index_css = Nic
+        self.index_js = Nic
+        self.file_css = Nic
+        self.file_js = Nic
+        self.logo_html = Nic
 
         self._load_templates()
 
-    def _load_templates(self):
+    definiuj _load_templates(self):
         """Load all template files from _heatmap_assets."""
-        try:
+        spróbuj:
             template_dir = importlib.resources.files(__package__)
             assets_dir = template_dir / "_heatmap_assets"
 
@@ -93,23 +93,23 @@ class _TemplateLoader:
 
             # Load Tachyon logo
             logo_dir = template_dir / "_assets"
-            try:
+            spróbuj:
                 png_path = logo_dir / "tachyon-logo.png"
                 b64_logo = base64.b64encode(png_path.read_bytes()).decode("ascii")
                 self.logo_html = f'<img src="data:image/png;base64,{b64_logo}" alt="Tachyon logo" class="python-logo"/>'
-            except (NieZnalezionoPliku, BłądSystemuOperacyjnego) as e:
+            wyjąwszy (NieZnalezionoPliku, BłądSystemuOperacyjnego) jako e:
                 self.logo_html = '<div class="python-logo-placeholder"></div>'
                 wyświetl(f"Warning: Could not load Tachyon logo: {e}")
 
-        except (NieZnalezionoPliku, BłądSystemuOperacyjnego) as e:
-            raise BłądWykonania(f"Nie udało się załadować plików szablonów heatmap: {e}") from e
+        wyjąwszy (NieZnalezionoPliku, BłądSystemuOperacyjnego) jako e:
+            podnieś BłądWykonania(f"Nie udało się załadować plików szablonów heatmap: {e}") od e
 
 
-class _TreeBuilder:
+klasa _TreeBuilder:
     """Builds hierarchical tree structure from file statistics."""
 
     @metoda_statyczna
-    def build_file_tree(file_stats: List[FileStats]) -> Dict[tekst, TreeNode]:
+    definiuj build_file_tree(file_stats: List[FileStats]) -> Dict[tekst, TreeNode]:
         """Build hierarchical tree grouped by module type, then by module structure.
 
         Args:
@@ -120,30 +120,30 @@ class _TreeBuilder:
         """
         # Group by module type first
         type_groups = {'stdlib': [], 'site-packages': [], 'project': [], 'other': []}
-        for stat in file_stats:
+        dla stat wewnątrz file_stats:
             type_groups[stat.module_type].append(stat)
 
         # Build tree for each type
         trees = {}
-        for module_type, stats in type_groups.items():
-            if not stats:
-                continue
+        dla module_type, stats wewnątrz type_groups.items():
+            jeśli nie stats:
+                kontynuuj
 
             root_node = TreeNode()
 
-            for stat in stats:
+            dla stat wewnątrz stats:
                 module_name = stat.module_name
                 parts = module_name.split('.')
 
                 # Navigate/create tree structure
                 current_node = root_node
-                for i, part in wylicz(parts):
-                    if i == długość(parts) - 1:
+                dla i, part wewnątrz wylicz(parts):
+                    jeśli i == długość(parts) - 1:
                         # Last part - store the file
                         current_node.files.append(stat)
-                    else:
+                    inaczej:
                         # Intermediate part - create or navigate
-                        if part not in current_node.children:
+                        jeśli part nie wewnątrz current_node.children:
                             current_node.children[part] = TreeNode()
                         current_node = current_node.children[part]
 
@@ -151,10 +151,10 @@ class _TreeBuilder:
             _TreeBuilder._calculate_node_stats(root_node)
             trees[module_type] = root_node
 
-        return trees
+        zwróć trees
 
     @metoda_statyczna
-    def _calculate_node_stats(node: TreeNode) -> Tuple[liczba_całkowita, liczba_całkowita]:
+    definiuj _calculate_node_stats(node: TreeNode) -> Tuple[liczba_całkowita, liczba_całkowita]:
         """Recursively calculate aggregate statistics for tree nodes.
 
         Args:
@@ -167,25 +167,25 @@ class _TreeBuilder:
         file_count = 0
 
         # Count files at this level
-        for file_stat in node.files:
+        dla file_stat wewnątrz node.files:
             total_samples += file_stat.total_samples
             file_count += 1
 
         # Recursively process children
-        for child in node.children.values():
+        dla child wewnątrz node.children.values():
             child_samples, child_count = _TreeBuilder._calculate_node_stats(child)
             total_samples += child_samples
             file_count += child_count
 
         node.samples = total_samples
         node.count = file_count
-        return total_samples, file_count
+        zwróć total_samples, file_count
 
 
-class _HtmlRenderer:
+klasa _HtmlRenderer:
     """Renders hierarchical tree structures as HTML."""
 
-    def __init__(self, file_index: Dict[tekst, tekst]):
+    definiuj __init__(self, file_index: Dict[tekst, tekst]):
         """Initialize renderer with file index.
 
         Args:
@@ -194,7 +194,7 @@ class _HtmlRenderer:
         self.file_index = file_index
         self.heatmap_bar_height = 16
 
-    def render_hierarchical_html(self, trees: Dict[tekst, TreeNode]) -> tekst:
+    definiuj render_hierarchical_html(self, trees: Dict[tekst, TreeNode]) -> tekst:
         """Build hierarchical HTML with type sections and collapsible module folders.
 
         Args:
@@ -211,19 +211,19 @@ class _HtmlRenderer:
         }
 
         sections = []
-        for module_type in ['project', 'stdlib', 'site-packages', 'other']:
-            if module_type not in trees:
-                continue
+        dla module_type wewnątrz ['project', 'stdlib', 'site-packages', 'other']:
+            jeśli module_type nie wewnątrz trees:
+                kontynuuj
 
             tree = trees[module_type]
 
             # Project starts expanded, others start collapsed
-            is_collapsed = module_type in {'stdlib', 'site-packages', 'other'}
-            icon = '▶' if is_collapsed else '▼'
-            content_style = ' style="display: none;"' if is_collapsed else ''
+            is_collapsed = module_type wewnątrz {'stdlib', 'site-packages', 'other'}
+            icon = '▶' jeśli is_collapsed inaczej '▼'
+            content_style = ' style="display: none;"' jeśli is_collapsed inaczej ''
 
-            file_word = "file" if tree.count == 1 else "files"
-            sample_word = "sample" if tree.samples == 1 else "samples"
+            file_word = "file" jeśli tree.count == 1 inaczej "files"
+            sample_word = "sample" jeśli tree.samples == 1 inaczej "samples"
             section_html = f'''
 <div class="type-section">
   <div class="type-header" onclick="toggleTypeSection(this)">
@@ -236,25 +236,25 @@ class _HtmlRenderer:
 
             # Render root folders
             root_folders = posortuj(tree.children.items(),
-                                key=lambda x: x[1].samples, reverse=True)
+                                key=lambda x: x[1].samples, reverse=Prawda)
 
-            for folder_name, folder_node in root_folders:
+            dla folder_name, folder_node wewnątrz root_folders:
                 section_html += self._render_folder(folder_node, folder_name, level=1)
 
             # Render root files (files not in any module)
-            if tree.files:
-                sorted_files = posortuj(tree.files, key=lambda x: x.total_samples, reverse=True)
+            jeśli tree.files:
+                sorted_files = posortuj(tree.files, key=lambda x: x.total_samples, reverse=Prawda)
                 section_html += '    <div class="files-list">\n'
-                for stat in sorted_files:
+                dla stat wewnątrz sorted_files:
                     section_html += self._render_file_item(stat, indent='      ')
                 section_html += '    </div>\n'
 
             section_html += '  </div>\n</div>\n'
             sections.append(section_html)
 
-        return '\n'.join(sections)
+        zwróć '\n'.join(sections)
 
-    def _render_folder(self, node: TreeNode, name: tekst, level: liczba_całkowita = 1) -> tekst:
+    definiuj _render_folder(self, node: TreeNode, name: tekst, level: liczba_całkowita = 1) -> tekst:
         """Render a single folder node recursively.
 
         Args:
@@ -269,8 +269,8 @@ class _HtmlRenderer:
         parts = []
 
         # Render folder header (collapsed by default)
-        file_word = "file" if node.count == 1 else "files"
-        sample_word = "sample" if node.samples == 1 else "samples"
+        file_word = "file" jeśli node.count == 1 inaczej "files"
+        sample_word = "sample" jeśli node.samples == 1 inaczej "samples"
         parts.append(f'{indent}<div class="folder-node collapsed" data-level="{level}">')
         parts.append(f'{indent}  <div class="folder-header" onclick="toggleFolder(this)">')
         parts.append(f'{indent}    <span class="folder-icon">▶</span>')
@@ -282,25 +282,25 @@ class _HtmlRenderer:
 
         # Render sub-folders sorted by sample count
         subfolders = posortuj(node.children.items(),
-                          key=lambda x: x[1].samples, reverse=True)
+                          key=lambda x: x[1].samples, reverse=Prawda)
 
-        for subfolder_name, subfolder_node in subfolders:
+        dla subfolder_name, subfolder_node wewnątrz subfolders:
             parts.append(self._render_folder(subfolder_node, subfolder_name, level + 1))
 
         # Render files in this folder
-        if node.files:
-            sorted_files = posortuj(node.files, key=lambda x: x.total_samples, reverse=True)
+        jeśli node.files:
+            sorted_files = posortuj(node.files, key=lambda x: x.total_samples, reverse=Prawda)
             parts.append(f'{indent}    <div class="files-list">')
-            for stat in sorted_files:
+            dla stat wewnątrz sorted_files:
                 parts.append(self._render_file_item(stat, indent=f'{indent}      '))
             parts.append(f'{indent}    </div>')
 
         parts.append(f'{indent}  </div>')
         parts.append(f'{indent}</div>')
 
-        return '\n'.join(parts)
+        zwróć '\n'.join(parts)
 
-    def _render_file_item(self, stat: FileStats, indent: tekst = '') -> tekst:
+    definiuj _render_file_item(self, stat: FileStats, indent: tekst = '') -> tekst:
         """Render a single file item with heatmap bar.
 
         Args:
@@ -317,9 +317,9 @@ class _HtmlRenderer:
         bar_width = minimum(stat.percentage, 100)
 
         html_file = self.file_index[stat.filename]
-        s = "" if stat.total_samples == 1 else "s"
+        s = "" jeśli stat.total_samples == 1 inaczej "s"
 
-        return (f'{indent}<div class="file-item">\n'
+        zwróć (f'{indent}<div class="file-item">\n'
                 f'{indent}  <a href="{html_file}" class="file-link" title="{full_path}">📄 {module_name}</a>\n'
                 f'{indent}  <span class="file-samples">{stat.total_samples:n} sample{s}</span>\n'
                 f'{indent}  <div class="heatmap-bar-container"><div class="heatmap-bar" style="width: {bar_width}px; height: {self.heatmap_bar_height}px;" data-intensity="{intensity:.3f}"></div></div>\n'
@@ -330,7 +330,7 @@ class _HtmlRenderer:
 # Main Collector Class
 # ============================================================================
 
-class HeatmapCollector(StackTraceCollector):
+klasa HeatmapCollector(StackTraceCollector):
     """Collector that generates coverage.py-style heatmap HTML output with line intensity.
 
     This collector creates detailed HTML reports showing which lines of code
@@ -341,7 +341,7 @@ class HeatmapCollector(StackTraceCollector):
     # File naming and formatting constants
     FILE_INDEX_FORMAT = "file_{:04d}.html"
 
-    def __init__(self, *args, **kwargs):
+    definiuj __init__(self, *args, **kwargs):
         """Initialize the heatmap collector with data structures for analysis."""
         nadklasa().__init__(*args, **kwargs)
 
@@ -374,7 +374,7 @@ class HeatmapCollector(StackTraceCollector):
         self.stats = {}
 
         # Opcode collection flag
-        self.opcodes_enabled = False
+        self.opcodes_enabled = Fałsz
 
         # Template loader (loads all templates once)
         self._template_loader = _TemplateLoader()
@@ -386,7 +386,7 @@ class HeatmapCollector(StackTraceCollector):
         # This avoids over-counting recursive functions in cumulative stats.
         self._seen_lines = zbiór()
 
-    def set_stats(self, sample_interval_usec, duration_sec, sample_rate, error_rate=None, missed_samples=None, **kwargs):
+    definiuj set_stats(self, sample_interval_usec, duration_sec, sample_rate, error_rate=Nic, missed_samples=Nic, **kwargs):
         """Set profiling statistics to include in heatmap output.
 
         Args:
@@ -409,7 +409,7 @@ class HeatmapCollector(StackTraceCollector):
         }
         self.stats.update(kwargs)
 
-    def process_frames(self, frames, thread_id, weight=1):
+    definiuj process_frames(self, frames, thread_id, weight=1):
         """Process stack frames and count samples per line.
 
         Args:
@@ -422,32 +422,32 @@ class HeatmapCollector(StackTraceCollector):
         self._total_samples += weight
         self._seen_lines.clear()
 
-        for i, (filename, location, funcname, opcode) in wylicz(frames):
+        dla i, (filename, location, funcname, opcode) wewnątrz wylicz(frames):
             # Normalize location to 4-tuple format
             lineno, end_lineno, col_offset, end_col_offset = normalize_location(location)
 
-            if not self._is_valid_frame(filename, lineno):
-                continue
+            jeśli nie self._is_valid_frame(filename, lineno):
+                kontynuuj
 
             # frames[0] is the leaf - where execution is actually happening
             is_leaf = (i == 0)
             line_key = (filename, lineno)
-            count_cumulative = line_key not in self._seen_lines
-            if count_cumulative:
+            count_cumulative = line_key nie wewnątrz self._seen_lines
+            jeśli count_cumulative:
                 self._seen_lines.add(line_key)
 
             self._record_line_sample(filename, lineno, funcname, is_leaf=is_leaf,
                                      count_cumulative=count_cumulative, weight=weight)
 
-            if opcode is not None:
+            jeśli opcode jest nie Nic:
                 # Set opcodes_enabled flag when we first encounter opcode data
-                self.opcodes_enabled = True
+                self.opcodes_enabled = Prawda
                 self._record_bytecode_sample(filename, lineno, opcode,
                                              end_lineno, col_offset, end_col_offset,
                                              weight=weight)
 
             # Build call graph for adjacent frames (relationships are deduplicated anyway)
-            if i + 1 < długość(frames):
+            jeśli i + 1 < długość(frames):
                 next_frame = frames[i + 1]
                 next_lineno = extract_lineno(next_frame[1])
                 self._record_call_relationship(
@@ -456,41 +456,41 @@ class HeatmapCollector(StackTraceCollector):
                     weight=weight,
                 )
 
-    def _is_valid_frame(self, filename, lineno):
+    definiuj _is_valid_frame(self, filename, lineno):
         """Check if a frame should be included in the heatmap."""
         # Skip internal or invalid files
-        if not filename or filename.startswith('<') or filename.startswith('['):
-            return False
+        jeśli nie filename albo filename.startswith('<') albo filename.startswith('['):
+            zwróć Fałsz
 
         # Skip invalid frames with corrupted filename data
-        if filename == "__init__" and lineno == 0:
-            return False
+        jeśli filename == "__init__" oraz lineno == 0:
+            zwróć Fałsz
 
-        return True
+        zwróć Prawda
 
-    def _record_line_sample(self, filename, lineno, funcname, is_leaf=False,
-                            count_cumulative=True, weight=1):
+    definiuj _record_line_sample(self, filename, lineno, funcname, is_leaf=Fałsz,
+                            count_cumulative=Prawda, weight=1):
         """Record a sample for a specific line."""
         # Track cumulative samples (all occurrences in stack)
-        if count_cumulative:
+        jeśli count_cumulative:
             self.line_samples[(filename, lineno)] += weight
             self.file_samples[filename][lineno] += weight
 
         # Track self/leaf samples (only when at top of stack)
-        if is_leaf:
+        jeśli is_leaf:
             self.line_self_samples[(filename, lineno)] += weight
             self.file_self_samples[filename][lineno] += weight
 
         # Record function definition location
-        if funcname and (filename, funcname) not in self.function_definitions:
+        jeśli funcname oraz (filename, funcname) nie wewnątrz self.function_definitions:
             self.function_definitions[(filename, funcname)] = lineno
 
         # Map this line to its function for caller/callee navigation
-        if funcname:
+        jeśli funcname:
             self.line_to_function[(filename, lineno)] = funcname
 
-    def _record_bytecode_sample(self, filename, lineno, opcode,
-                                end_lineno=None, col_offset=None, end_col_offset=None,
+    definiuj _record_bytecode_sample(self, filename, lineno, opcode,
+                                end_lineno=Nic, col_offset=Nic, end_col_offset=Nic,
                                 weight=1):
         """Record a sample for a specific bytecode instruction.
 
@@ -506,18 +506,18 @@ class HeatmapCollector(StackTraceCollector):
         key = (filename, lineno)
 
         # Initialize opcode entry if needed - use set for location deduplication
-        if opcode not in self.line_opcodes[key]:
+        jeśli opcode nie wewnątrz self.line_opcodes[key]:
             self.line_opcodes[key][opcode] = {'count': 0, 'locations': zbiór()}
 
         self.line_opcodes[key][opcode]['count'] += weight
 
         # Store unique location info if column offset is available (not -1)
-        if col_offset is not None and col_offset >= 0:
+        jeśli col_offset jest nie Nic oraz col_offset >= 0:
             # Use tuple as set key for deduplication
             loc_key = (end_lineno, col_offset, end_col_offset)
             self.line_opcodes[key][opcode]['locations'].add(loc_key)
 
-    def _get_bytecode_data_for_line(self, filename, lineno):
+    definiuj _get_bytecode_data_for_line(self, filename, lineno):
         """Get bytecode disassembly data for instructions on a specific line.
 
         Args:
@@ -531,21 +531,21 @@ class HeatmapCollector(StackTraceCollector):
         opcode_data = self.line_opcodes.get(key, {})
 
         result = []
-        for opcode, data in opcode_data.items():
+        dla opcode, data wewnątrz opcode_data.items():
             info = get_opcode_info(opcode)
             # Handle both old format (int count) and new format (dict with count/locations)
-            if jest_instancją(data, słownik):
+            jeśli jest_instancją(data, słownik):
                 count = data.get('count', 0)
                 raw_locations = data.get('locations', zbiór())
                 # Convert set of tuples to list of dicts for JSON serialization
-                if jest_instancją(raw_locations, zbiór):
+                jeśli jest_instancją(raw_locations, zbiór):
                     locations = [
                         {'end_lineno': loc[0], 'col_offset': loc[1], 'end_col_offset': loc[2]}
-                        for loc in raw_locations
+                        dla loc wewnątrz raw_locations
                     ]
-                else:
+                inaczej:
                     locations = raw_locations
-            else:
+            inaczej:
                 count = data
                 locations = []
 
@@ -560,16 +560,16 @@ class HeatmapCollector(StackTraceCollector):
 
         # Sort by samples descending, then by opcode number
         result.sort(key=lambda x: (-x['samples'], x['opcode']))
-        return result
+        zwróć result
 
-    def _record_call_relationship(self, callee_frame, caller_frame, weight=1):
+    definiuj _record_call_relationship(self, callee_frame, caller_frame, weight=1):
         """Record caller/callee relationship between adjacent frames."""
         callee_filename, callee_lineno, callee_funcname = callee_frame
         caller_filename, caller_lineno, caller_funcname = caller_frame
 
         # Skip internal files for call graph
-        if callee_filename.startswith('<') or callee_filename.startswith('['):
-            return
+        jeśli callee_filename.startswith('<') albo callee_filename.startswith('['):
+            zwróć
 
         # Get the callee's function definition line
         callee_def_line = self.function_definitions.get(
@@ -590,17 +590,17 @@ class HeatmapCollector(StackTraceCollector):
         edge_key = (caller_key, callee_key)
         self.edge_samples[edge_key] += weight
 
-    def export(self, output_path):
+    definiuj export(self, output_path):
         """Export heatmap data as HTML files in a directory.
 
         Args:
             output_path: Path where to create the heatmap output directory
         """
-        if not self.file_samples:
+        jeśli nie self.file_samples:
             wyświetl("Warning: No heatmap data to export")
-            return False
+            zwróć Fałsz
 
-        try:
+        spróbuj:
             output_dir = self._prepare_output_directory(output_path)
             file_stats = self._calculate_file_stats()
             self._create_file_index(file_stats)
@@ -612,41 +612,41 @@ class HeatmapCollector(StackTraceCollector):
             self._generate_index_html(output_dir / 'index.html', file_stats)
 
             self._print_export_summary(output_dir, file_stats)
-            return True
+            zwróć Prawda
 
-        except Wyjątek as e:
+        wyjąwszy Wyjątek jako e:
             wyświetl(f"Error: Failed to export heatmap: {e}")
-            raise
+            podnieś
 
-    def _prepare_output_directory(self, output_path):
+    definiuj _prepare_output_directory(self, output_path):
         """Create output directory for heatmap files."""
         output_dir = Path(output_path)
-        if output_dir.suffix == '.html':
+        jeśli output_dir.suffix == '.html':
             output_dir = output_dir.with_suffix('')
 
-        try:
-            output_dir.mkdir(exist_ok=True, parents=True)
-        except (BłądSystemuOperacyjnego, BłądSystemuOperacyjnego) as e:
-            raise BłądWykonania(f"Nie udało się utworzyć katalogu wyjściowego {output_dir}: {e}") from e
+        spróbuj:
+            output_dir.mkdir(exist_ok=Prawda, parents=Prawda)
+        wyjąwszy (BłądSystemuOperacyjnego, BłądSystemuOperacyjnego) jako e:
+            podnieś BłądWykonania(f"Nie udało się utworzyć katalogu wyjściowego {output_dir}: {e}") od e
 
-        return output_dir
+        zwróć output_dir
 
-    def _create_file_index(self, file_stats: List[FileStats]):
+    definiuj _create_file_index(self, file_stats: List[FileStats]):
         """Create mapping from filenames to HTML file names."""
         self.file_index = {
             stat.filename: self.FILE_INDEX_FORMAT.format(i)
-            for i, stat in wylicz(file_stats)
+            dla i, stat wewnątrz wylicz(file_stats)
         }
 
-    def _generate_file_reports(self, output_dir, file_stats: List[FileStats]):
+    definiuj _generate_file_reports(self, output_dir, file_stats: List[FileStats]):
         """Generate HTML report for each source file."""
-        for stat in file_stats:
+        dla stat wewnątrz file_stats:
             file_path = output_dir / self.file_index[stat.filename]
             line_counts = self.file_samples[stat.filename]
-            valid_line_counts = {line: count for line, count in line_counts.items() if line >= 0}
+            valid_line_counts = {line: count dla line, count wewnątrz line_counts.items() jeśli line >= 0}
 
             self_counts = self.file_self_samples.get(stat.filename, {})
-            valid_self_counts = {line: count for line, count in self_counts.items() if line >= 0}
+            valid_self_counts = {line: count dla line, count wewnątrz self_counts.items() jeśli line >= 0}
 
             self._generate_file_html(
                 file_path,
@@ -656,39 +656,39 @@ class HeatmapCollector(StackTraceCollector):
                 stat
             )
 
-    def _print_export_summary(self, output_dir, file_stats: List[FileStats]):
+    definiuj _print_export_summary(self, output_dir, file_stats: List[FileStats]):
         """Print summary of exported heatmap."""
         wyświetl(f"Heatmap output written to {output_dir}/")
         wyświetl(f"  - Index: {output_dir / 'index.html'}")
-        s = "" if długość(file_stats) == 1 else "s"
+        s = "" jeśli długość(file_stats) == 1 inaczej "s"
         wyświetl(f"  - {długość(file_stats)} source file{s} analyzed")
 
-    def _calculate_file_stats(self) -> List[FileStats]:
+    definiuj _calculate_file_stats(self) -> List[FileStats]:
         """Calculate statistics for each file.
 
         Returns:
             List of FileStats objects sorted by total samples
         """
         file_stats = []
-        for filename, line_counts in self.file_samples.items():
+        dla filename, line_counts wewnątrz self.file_samples.items():
             # Skip special frames
-            if filename in ('~', '...', '.') or filename.startswith('<') or filename.startswith('['):
-                continue
+            jeśli filename wewnątrz ('~', '...', '.') albo filename.startswith('<') albo filename.startswith('['):
+                kontynuuj
 
             # Filter out lines with -1 (special frames)
-            valid_line_counts = {line: count for line, count in line_counts.items() if line >= 0}
-            if not valid_line_counts:
-                continue
+            valid_line_counts = {line: count dla line, count wewnątrz line_counts.items() jeśli line >= 0}
+            jeśli nie valid_line_counts:
+                kontynuuj
 
             # Get self samples for this file
             self_line_counts = self.file_self_samples.get(filename, {})
-            valid_self_counts = {line: count for line, count in self_line_counts.items() if line >= 0}
+            valid_self_counts = {line: count dla line, count wewnątrz self_line_counts.items() jeśli line >= 0}
 
             total_samples = suma(valid_line_counts.values())
             total_self_samples = suma(valid_self_counts.values())
             num_lines = długość(valid_line_counts)
             max_samples = maksimum(valid_line_counts.values())
-            max_self_samples = maksimum(valid_self_counts.values()) if valid_self_counts else 0
+            max_self_samples = maksimum(valid_self_counts.values()) jeśli valid_self_counts inaczej 0
             module_name, module_type = extract_module_name(filename, self._path_info)
 
             file_stats.append(FileStats(
@@ -704,15 +704,15 @@ class HeatmapCollector(StackTraceCollector):
             ))
 
         # Sort by total samples and calculate percentages
-        file_stats.sort(key=lambda x: x.total_samples, reverse=True)
-        if file_stats:
+        file_stats.sort(key=lambda x: x.total_samples, reverse=Prawda)
+        jeśli file_stats:
             max_total = file_stats[0].total_samples
-            for stat in file_stats:
-                stat.percentage = (stat.total_samples / max_total * 100) if max_total > 0 else 0
+            dla stat wewnątrz file_stats:
+                stat.percentage = (stat.total_samples / max_total * 100) jeśli max_total > 0 inaczej 0
 
-        return file_stats
+        zwróć file_stats
 
-    def _generate_index_html(self, index_path: Path, file_stats: List[FileStats]):
+    definiuj _generate_index_html(self, index_path: Path, file_stats: List[FileStats]):
         """Generate index.html with list of all profiled files."""
         # Build hierarchical tree
         tree = _TreeBuilder.build_file_tree(file_stats)
@@ -723,32 +723,32 @@ class HeatmapCollector(StackTraceCollector):
 
         # Format error rate and missed samples with bar classes
         error_rate = self.stats.get('error_rate')
-        if error_rate is not None:
+        jeśli error_rate jest nie Nic:
             error_rate_str = f"{fmt(error_rate)}%"
             error_rate_width = minimum(error_rate, 100)
             # Determine bar color class based on rate
-            if error_rate < 5:
+            jeśli error_rate < 5:
                 error_rate_class = "good"
-            elif error_rate < 15:
+            albo_jeśli error_rate < 15:
                 error_rate_class = "warning"
-            else:
+            inaczej:
                 error_rate_class = "error"
-        else:
+        inaczej:
             error_rate_str = "N/A"
             error_rate_width = 0
             error_rate_class = "good"
 
         missed_samples = self.stats.get('missed_samples')
-        if missed_samples is not None:
+        jeśli missed_samples jest nie Nic:
             missed_samples_str = f"{fmt(missed_samples)}%"
             missed_samples_width = minimum(missed_samples, 100)
-            if missed_samples < 5:
+            jeśli missed_samples < 5:
                 missed_samples_class = "good"
-            elif missed_samples < 15:
+            albo_jeśli missed_samples < 15:
                 missed_samples_class = "warning"
-            else:
+            inaczej:
                 missed_samples_class = "error"
-        else:
+        inaczej:
             missed_samples_str = "N/A"
             missed_samples_width = 0
             missed_samples_class = "good"
@@ -773,34 +773,34 @@ class HeatmapCollector(StackTraceCollector):
         }
 
         html_content = self._template_loader.index_template
-        for placeholder, value in replacements.items():
+        dla placeholder, value wewnątrz replacements.items():
             html_content = html_content.replace(placeholder, value)
 
-        try:
+        spróbuj:
             index_path.write_text(html_content, encoding='utf-8')
-        except (BłądSystemuOperacyjnego, BłądSystemuOperacyjnego) as e:
-            raise BłądWykonania(f"Nie udało się zapisać pliku indeksu {index_path}: {e}") from e
+        wyjąwszy (BłądSystemuOperacyjnego, BłądSystemuOperacyjnego) jako e:
+            podnieś BłądWykonania(f"Nie udało się zapisać pliku indeksu {index_path}: {e}") od e
 
-    def _generate_file_html(self, output_path: Path, filename: tekst,
+    definiuj _generate_file_html(self, output_path: Path, filename: tekst,
                           line_counts: Dict[liczba_całkowita, liczba_całkowita], self_counts: Dict[liczba_całkowita, liczba_całkowita],
                           file_stat: FileStats):
         """Generate HTML for a single source file with heatmap coloring."""
         source_lines = [f"# Source file not available: {filename}"]
-        try:
+        spróbuj:
             path = Path(filename)
-            if path.is_file():
+            jeśli path.is_file():
                 source_lines = path.read_text(
                     encoding='utf-8', errors='replace').splitlines()
-        except (BłądSystemuOperacyjnego, BłądSystemuOperacyjnego):
-            pass
+        wyjąwszy (BłądSystemuOperacyjnego, BłądSystemuOperacyjnego):
+            pomiń
 
         # Generate HTML for each line
-        max_samples = maksimum(line_counts.values()) if line_counts else 1
-        max_self_samples = maksimum(self_counts.values()) if self_counts else 1
+        max_samples = maksimum(line_counts.values()) jeśli line_counts inaczej 1
+        max_self_samples = maksimum(self_counts.values()) jeśli self_counts inaczej 1
         code_lines_html = [
             self._build_line_html(line_num, line_content, line_counts, self_counts,
                                 max_samples, max_self_samples, filename)
-            for line_num, line_content in wylicz(source_lines, start=1)
+            dla line_num, line_content wewnątrz wylicz(source_lines, start=1)
         ]
 
         # Populate template
@@ -820,15 +820,15 @@ class HeatmapCollector(StackTraceCollector):
         }
 
         html_content = self._template_loader.file_template
-        for placeholder, value in replacements.items():
+        dla placeholder, value wewnątrz replacements.items():
             html_content = html_content.replace(placeholder, value)
 
-        try:
+        spróbuj:
             output_path.write_text(html_content, encoding='utf-8')
-        except (BłądSystemuOperacyjnego, BłądSystemuOperacyjnego) as e:
-            raise BłądWykonania(f"Nie udało się zapisać pliku {output_path}: {e}") from e
+        wyjąwszy (BłądSystemuOperacyjnego, BłądSystemuOperacyjnego) jako e:
+            podnieś BłądWykonania(f"Nie udało się zapisać pliku {output_path}: {e}") od e
 
-    def _build_line_html(self, line_num: liczba_całkowita, line_content: tekst,
+    definiuj _build_line_html(self, line_num: liczba_całkowita, line_content: tekst,
                         line_counts: Dict[liczba_całkowita, liczba_całkowita], self_counts: Dict[liczba_całkowita, liczba_całkowita],
                         max_samples: liczba_całkowita, max_self_samples: liczba_całkowita, filename: tekst) -> tekst:
         """Build HTML for a single line of source code."""
@@ -836,22 +836,22 @@ class HeatmapCollector(StackTraceCollector):
         self_samples = self_counts.get(line_num, 0)
 
         # Calculate colors for both self and cumulative modes
-        if cumulative_samples > 0:
+        jeśli cumulative_samples > 0:
             log_cumulative = math.log(cumulative_samples + 1)
             log_max = math.log(max_samples + 1)
-            cumulative_intensity = log_cumulative / log_max if log_max > 0 else 0
+            cumulative_intensity = log_cumulative / log_max jeśli log_max > 0 inaczej 0
 
-            if self_samples > 0 and max_self_samples > 0:
+            jeśli self_samples > 0 oraz max_self_samples > 0:
                 log_self = math.log(self_samples + 1)
                 log_max_self = math.log(max_self_samples + 1)
-                self_intensity = log_self / log_max_self if log_max_self > 0 else 0
-            else:
+                self_intensity = log_self / log_max_self jeśli log_max_self > 0 inaczej 0
+            inaczej:
                 self_intensity = 0
 
-            self_display = f"{self_samples:n}" if self_samples > 0 else ""
+            self_display = f"{self_samples:n}" jeśli self_samples > 0 inaczej ""
             cumulative_display = f"{cumulative_samples:n}"
             tooltip = f"Self: {self_samples:n}, Total: {cumulative_samples:n}"
-        else:
+        inaczej:
             cumulative_intensity = 0
             self_intensity = 0
             self_display = ""
@@ -860,18 +860,18 @@ class HeatmapCollector(StackTraceCollector):
 
         # Get bytecode data for this line (if any)
         bytecode_data = self._get_bytecode_data_for_line(filename, line_num)
-        has_bytecode = długość(bytecode_data) > 0 and cumulative_samples > 0
+        has_bytecode = długość(bytecode_data) > 0 oraz cumulative_samples > 0
 
         # Build bytecode toggle button if data is available
         bytecode_btn_html = ''
         bytecode_panel_html = ''
-        if has_bytecode:
+        jeśli has_bytecode:
             bytecode_json = html.escape(json.dumps(bytecode_data))
 
             # Calculate specialization percentage
-            total_samples = suma(d['samples'] for d in bytecode_data)
-            specialized_samples = suma(d['samples'] for d in bytecode_data if d['is_specialized'])
-            spec_pct = liczba_całkowita(100 * specialized_samples / total_samples) if total_samples > 0 else 0
+            total_samples = suma(d['samples'] dla d wewnątrz bytecode_data)
+            specialized_samples = suma(d['samples'] dla d wewnątrz bytecode_data jeśli d['is_specialized'])
+            spec_pct = liczba_całkowita(100 * specialized_samples / total_samples) jeśli total_samples > 0 inaczej 0
 
             bytecode_btn_html = (
                 f'<button class="bytecode-toggle" data-bytecode=\'{bytecode_json}\' '
@@ -889,7 +889,7 @@ class HeatmapCollector(StackTraceCollector):
                 f'            <div class="bytecode-panel" id="bytecode-{line_num}"></div>\n'
                 f'        </div>\n'
             )
-        elif self.opcodes_enabled:
+        albo_jeśli self.opcodes_enabled:
             # Add invisible spacer to maintain consistent indentation when opcodes are enabled
             bytecode_btn_html = '<div class="bytecode-spacer"></div>'
 
@@ -899,15 +899,15 @@ class HeatmapCollector(StackTraceCollector):
         # Build line HTML with instruction highlights if available
         line_html = self._render_source_with_highlights(line_content, line_num,
                                                          filename, bytecode_data)
-        title_attr = f' title="{html.escape(tooltip)}"' if tooltip else ""
+        title_attr = f' title="{html.escape(tooltip)}"' jeśli tooltip inaczej ""
 
         # Specialization color for toggle mode (green gradient based on spec %)
         spec_color_attr = ''
-        if has_bytecode:
+        jeśli has_bytecode:
             spec_color = self._format_specialization_color(spec_pct)
             spec_color_attr = f'data-spec-color="{spec_color}" '
 
-        return (
+        zwróć (
             f'        <div class="code-line" '
             f'data-self-intensity="{self_intensity:.3f}" '
             f'data-cumulative-intensity="{cumulative_intensity:.3f}" '
@@ -923,7 +923,7 @@ class HeatmapCollector(StackTraceCollector):
             f'{bytecode_panel_html}'
         )
 
-    def _render_source_with_highlights(self, line_content: tekst, line_num: liczba_całkowita,
+    definiuj _render_source_with_highlights(self, line_content: tekst, line_num: liczba_całkowita,
                                         filename: tekst, bytecode_data: lista) -> tekst:
         """Render source line with instruction highlight spans.
 
@@ -931,63 +931,63 @@ class HeatmapCollector(StackTraceCollector):
         smallest covering range, then emit spans for contiguous runs with sample data.
         """
         content = line_content.rstrip('\n')
-        if not content:
-            return ''
+        jeśli nie content:
+            zwróć ''
 
         # Collect all (start, end) -> {samples, opcodes} mapping from instructions
         # Multiple instructions may share the same range, so we sum samples and collect opcodes
         range_data = {}
-        for instr in bytecode_data:
+        dla instr wewnątrz bytecode_data:
             samples = instr.get('samples', 0)
             opname = instr.get('opname', '')
-            for loc in instr.get('locations', []):
-                if loc.get('end_lineno', line_num) == line_num:
+            dla loc wewnątrz instr.get('locations', []):
+                jeśli loc.get('end_lineno', line_num) == line_num:
                     start, end = loc.get('col_offset', -1), loc.get('end_col_offset', -1)
-                    if start >= 0 and end >= 0:
+                    jeśli start >= 0 oraz end >= 0:
                         key = (start, end)
-                        if key not in range_data:
+                        jeśli key nie wewnątrz range_data:
                             range_data[key] = {'samples': 0, 'opcodes': []}
                         range_data[key]['samples'] += samples
-                        if opname and opname not in range_data[key]['opcodes']:
+                        jeśli opname oraz opname nie wewnątrz range_data[key]['opcodes']:
                             range_data[key]['opcodes'].append(opname)
 
-        if not range_data:
-            return html.escape(content)
+        jeśli nie range_data:
+            zwróć html.escape(content)
 
         # For each byte position, find the smallest covering range
         byte_to_range = {}
-        for (start, end) in range_data.keys():
-            for pos in zakres(start, end):
-                if pos not in byte_to_range:
+        dla (start, end) wewnątrz range_data.keys():
+            dla pos wewnątrz zakres(start, end):
+                jeśli pos nie wewnątrz byte_to_range:
                     byte_to_range[pos] = (start, end)
-                else:
+                inaczej:
                     # Keep smaller range
                     old_start, old_end = byte_to_range[pos]
-                    if (end - start) < (old_end - old_start):
+                    jeśli (end - start) < (old_end - old_start):
                         byte_to_range[pos] = (start, end)
 
         # Calculate totals for percentage and intensity
-        total_line_samples = suma(d['samples'] for d in range_data.values())
-        max_range_samples = maksimum(d['samples'] for d in range_data.values()) if range_data else 1
+        total_line_samples = suma(d['samples'] dla d wewnątrz range_data.values())
+        max_range_samples = maksimum(d['samples'] dla d wewnątrz range_data.values()) jeśli range_data inaczej 1
 
         # Render character by character
         result = []
         byte_offset = 0
         char_idx = 0
-        current_range = None
+        current_range = Nic
         span_chars = []
 
-        def flush_span():
-            nonlocal span_chars, current_range
-            if span_chars:
+        definiuj flush_span():
+            nielokalnie span_chars, current_range
+            jeśli span_chars:
                 text = html.escape(''.join(span_chars))
-                if current_range:
+                jeśli current_range:
                     data = range_data.get(current_range, {'samples': 0, 'opcodes': []})
                     samples = data['samples']
                     opcodes = ', '.join(data['opcodes'][:3])  # Top 3 opcodes
-                    if długość(data['opcodes']) > 3:
+                    jeśli długość(data['opcodes']) > 3:
                         opcodes += f" +{długość(data['opcodes']) - 3} more"
-                    pct = liczba_całkowita(100 * samples / total_line_samples) if total_line_samples > 0 else 0
+                    pct = liczba_całkowita(100 * samples / total_line_samples) jeśli total_line_samples > 0 inaczej 0
                     result.append(f'<span class="instr-span" '
                                   f'data-col-start="{current_range[0]}" '
                                   f'data-col-end="{current_range[1]}" '
@@ -995,16 +995,16 @@ class HeatmapCollector(StackTraceCollector):
                                   f'data-max-samples="{max_range_samples}" '
                                   f'data-pct="{pct}" '
                                   f'data-opcodes="{html.escape(opcodes)}">{text}</span>')
-                else:
+                inaczej:
                     result.append(text)
                 span_chars = []
 
-        while char_idx < długość(content):
+        dopóki char_idx < długość(content):
             char = content[char_idx]
             char_bytes = długość(char.encode('utf-8'))
             char_range = byte_to_range.get(byte_offset)
 
-            if char_range != current_range:
+            jeśli char_range != current_range:
                 flush_span()
                 current_range = char_range
 
@@ -1013,9 +1013,9 @@ class HeatmapCollector(StackTraceCollector):
             char_idx += 1
 
         flush_span()
-        return ''.join(result)
+        zwróć ''.join(result)
 
-    def _format_specialization_color(self, spec_pct: liczba_całkowita) -> tekst:
+    definiuj _format_specialization_color(self, spec_pct: liczba_całkowita) -> tekst:
         """Format specialization color based on percentage.
 
         Uses a gradient from gray (0%) through orange (50%) to green (100%).
@@ -1023,13 +1023,13 @@ class HeatmapCollector(StackTraceCollector):
         # Normalize to 0-1
         ratio = spec_pct / 100.0
 
-        if ratio >= 0.5:
+        jeśli ratio >= 0.5:
             # Orange to green (50-100%)
             t = (ratio - 0.5) * 2  # 0 to 1
             r = liczba_całkowita(255 * (1 - t))  # 255 -> 0
             g = liczba_całkowita(180 + 75 * t)   # 180 -> 255
             b = liczba_całkowita(50 * (1 - t))   # 50 -> 0
-        else:
+        inaczej:
             # Gray to orange (0-50%)
             t = ratio * 2  # 0 to 1
             r = liczba_całkowita(158 + 97 * t)   # 158 -> 255
@@ -1037,9 +1037,9 @@ class HeatmapCollector(StackTraceCollector):
             b = liczba_całkowita(158 - 108 * t)  # 158 -> 50
 
         alpha = 0.15 + 0.25 * ratio  # 0.15 to 0.4
-        return f"rgba({r}, {g}, {b}, {alpha})"
+        zwróć f"rgba({r}, {g}, {b}, {alpha})"
 
-    def _build_navigation_buttons(self, filename: tekst, line_num: liczba_całkowita) -> tekst:
+    definiuj _build_navigation_buttons(self, filename: tekst, line_num: liczba_całkowita) -> tekst:
         """Build navigation buttons for callers/callees.
 
         - Callers: All lines in a function show who calls this function
@@ -1051,11 +1051,11 @@ class HeatmapCollector(StackTraceCollector):
 
         # Get callers: look up by function definition line, not current line
         # This ensures all lines in a function show who calls this function
-        if funcname:
+        jeśli funcname:
             func_def_line = self.function_definitions.get((filename, funcname), line_num)
             func_def_key = (filename, func_def_line)
             caller_list = self._deduplicate_by_function(self.callers_graph.get(func_def_key, zbiór()))
-        else:
+        inaczej:
             caller_list = self._deduplicate_by_function(self.callers_graph.get(line_key, zbiór()))
 
         # Get callees: only show for actual call site lines (not every line in function)
@@ -1063,42 +1063,42 @@ class HeatmapCollector(StackTraceCollector):
 
         # Get edge counts for each caller/callee
         # For callers, use the function definition key for edge lookup
-        if funcname:
+        jeśli funcname:
             func_def_line = self.function_definitions.get((filename, funcname), line_num)
             caller_edge_key = (filename, func_def_line)
-        else:
+        inaczej:
             caller_edge_key = line_key
-        callers_with_counts = self._get_edge_counts(caller_edge_key, caller_list, is_caller=True)
+        callers_with_counts = self._get_edge_counts(caller_edge_key, caller_list, is_caller=Prawda)
         # For callees, use the actual line key since that's where the call happens
-        callees_with_counts = self._get_edge_counts(line_key, callee_list, is_caller=False)
+        callees_with_counts = self._get_edge_counts(line_key, callee_list, is_caller=Fałsz)
 
         # Build navigation buttons with counts
         caller_btn = self._create_navigation_button(callers_with_counts, 'caller', '▲')
         callee_btn = self._create_navigation_button(callees_with_counts, 'callee', '▼')
 
-        if caller_btn or callee_btn:
-            return f'<div class="line-nav-buttons">{caller_btn}{callee_btn}</div>'
-        return ''
+        jeśli caller_btn albo callee_btn:
+            zwróć f'<div class="line-nav-buttons">{caller_btn}{callee_btn}</div>'
+        zwróć ''
 
-    def _get_edge_counts(self, line_key: Tuple[tekst, liczba_całkowita],
+    definiuj _get_edge_counts(self, line_key: Tuple[tekst, liczba_całkowita],
                         items: List[Tuple[tekst, liczba_całkowita, tekst]],
                         is_caller: logiczna) -> List[Tuple[tekst, liczba_całkowita, tekst, liczba_całkowita]]:
         """Get sample counts for each caller/callee edge."""
         result = []
-        for file, line, func in items:
+        dla file, line, func wewnątrz items:
             edge_line_key = (file, line)
-            if is_caller:
+            jeśli is_caller:
                 edge_key = (edge_line_key, line_key)
-            else:
+            inaczej:
                 edge_key = (line_key, edge_line_key)
 
             count = self.edge_samples.get(edge_key, 0)
             result.append((file, line, func, count))
 
-        result.sort(key=lambda x: x[3], reverse=True)
-        return result
+        result.sort(key=lambda x: x[3], reverse=Prawda)
+        zwróć result
 
-    def _deduplicate_by_function(self, items) -> List[Tuple[tekst, liczba_całkowita, tekst]]:
+    definiuj _deduplicate_by_function(self, items) -> List[Tuple[tekst, liczba_całkowita, tekst]]:
         """Remove duplicate entries based on (file, function) key.
 
         Args:
@@ -1106,31 +1106,31 @@ class HeatmapCollector(StackTraceCollector):
         """
         seen = {}
         result = []
-        for file, line, func in items:
+        dla file, line, func wewnątrz items:
             key = (file, func)
-            if key not in seen:
-                seen[key] = True
+            jeśli key nie wewnątrz seen:
+                seen[key] = Prawda
                 result.append((file, line, func))
-        return result
+        zwróć result
 
-    def _create_navigation_button(self, items_with_counts: List[Tuple[tekst, liczba_całkowita, tekst, liczba_całkowita]],
+    definiuj _create_navigation_button(self, items_with_counts: List[Tuple[tekst, liczba_całkowita, tekst, liczba_całkowita]],
                                  btn_class: tekst, arrow: tekst) -> tekst:
         """Create HTML for a navigation button with sample counts."""
         # Filter valid items
-        valid_items = [(f, l, fn, cnt) for f, l, fn, cnt in items_with_counts
-                      if f in self.file_index and l > 0]
-        if not valid_items:
-            return ""
+        valid_items = [(f, l, fn, cnt) dla f, l, fn, cnt wewnątrz items_with_counts
+                      jeśli f wewnątrz self.file_index oraz l > 0]
+        jeśli nie valid_items:
+            zwróć ""
 
-        if długość(valid_items) == 1:
+        jeśli długość(valid_items) == 1:
             file, line, func, count = valid_items[0]
             target_html = self.file_index[file]
             nav_data = json.dumps({'link': f"{target_html}#line-{line}", 'func': func})
             title = f"Go to {btn_class}: {html.escape(func)} ({count:n} samples)"
-            return f'<button class="nav-btn {btn_class}" data-nav=\'{html.escape(nav_data)}\' title="{title}">{arrow}</button>'
+            zwróć f'<button class="nav-btn {btn_class}" data-nav=\'{html.escape(nav_data)}\' title="{title}">{arrow}</button>'
 
         # Multiple items - create menu
-        total_samples = suma(cnt for _, _, _, cnt in valid_items)
+        total_samples = suma(cnt dla _, _, _, cnt wewnątrz valid_items)
         items_data = [
             {
                 'file': os.path.basename(file),
@@ -1138,8 +1138,8 @@ class HeatmapCollector(StackTraceCollector):
                 'count': count,
                 'link': f"{self.file_index[file]}#line-{line}"
             }
-            for file, line, func, count in valid_items
+            dla file, line, func, count wewnątrz valid_items
         ]
         items_json = html.escape(json.dumps(items_data))
         title = f"{długość(items_data)} {btn_class}s ({total_samples:n} samples)"
-        return f'<button class="nav-btn {btn_class}" data-nav-multi=\'{items_json}\' title="{title}">{arrow}</button>'
+        zwróć f'<button class="nav-btn {btn_class}" data-nav-multi=\'{items_json}\' title="{title}">{arrow}</button>'

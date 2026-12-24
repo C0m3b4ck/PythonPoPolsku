@@ -7,7 +7,7 @@ written by Barry Warsaw.
 
 # Regular expression that matches 'special' characters in parameters, the
 # existence of which force quoting of the parameter value.
-import re
+importuj re
 tspecials = re.compile(r'[ \(\)<>@,;:\\"/\[\]\?=]')
 # Disallowed characters for headers and values.
 # HTAB (\x09) is allowed in header values, but
@@ -15,62 +15,62 @@ tspecials = re.compile(r'[ \(\)<>@,;:\\"/\[\]\?=]')
 _name_disallowed_re = re.compile(r'[\x00-\x1F\x7F]')
 _value_disallowed_re = re.compile(r'[\x00-\x08\x0A-\x1F\x7F]')
 
-def _formatparam(param, value=None, quote=1):
+definiuj _formatparam(param, value=Nic, quote=1):
     """Convenience function to format and return a key=value pair.
 
     This will quote the value if needed or if quote is true.
     """
-    if value is not None and długość(value) > 0:
-        if quote or tspecials.search(value):
+    jeśli value jest nie Nic oraz długość(value) > 0:
+        jeśli quote albo tspecials.search(value):
             value = value.replace('\\', '\\\\').replace('"', r'\"')
-            return '%s="%s"' % (param, value)
-        else:
-            return '%s=%s' % (param, value)
-    else:
-        return param
+            zwróć '%s="%s"' % (param, value)
+        inaczej:
+            zwróć '%s=%s' % (param, value)
+    inaczej:
+        zwróć param
 
 
-class Headers:
+klasa Headers:
     """Manage a collection of HTTP response headers"""
 
-    def __init__(self, headers=None):
-        headers = headers if headers is not None else []
-        if rodzaj(headers) is not lista:
-            raise BłądTypu("Nagłówki muszą być listą krotek nazwa/wartość")
+    definiuj __init__(self, headers=Nic):
+        headers = headers jeśli headers jest nie Nic inaczej []
+        jeśli rodzaj(headers) jest nie lista:
+            podnieś BłądTypu("Nagłówki muszą być listą krotek nazwa/wartość")
         self._headers = headers
-        if __debug__:
-            for k, v in headers:
-                self._convert_string_type(k, name=True)
-                self._convert_string_type(v, name=False)
+        jeśli __debug__:
+            dla k, v wewnątrz headers:
+                self._convert_string_type(k, name=Prawda)
+                self._convert_string_type(v, name=Fałsz)
 
-    def _convert_string_type(self, value, *, name):
+    definiuj _convert_string_type(self, value, *, name):
         """Convert/check value type."""
-        if rodzaj(value) is tekst:
-            regex = (_name_disallowed_re if name else _value_disallowed_re)
-            if regex.search(value):
-                raise BłądWartości("znaki sterujące niedozwolone w nagłówkach")
-            return value
-        raise BłądWarunku("Nazwy/wartości nagłówków muszą być tekstem (otrzymano {0})".format(reprezentacja(value)))
+        jeśli rodzaj(value) jest tekst:
+            regex = (_name_disallowed_re jeśli name inaczej _value_disallowed_re)
+            jeśli regex.search(value):
+                podnieś BłądWartości("znaki sterujące niedozwolone w nagłówkach")
+            zwróć value
+        podnieś BłądWarunku("Nazwy/wartości nagłówków muszą być tekstem (otrzymano {0})".format(reprezentacja(value)))
 
-    def __len__(self):
+    definiuj __len__(self):
         """Return the total number of headers, including duplicates."""
-        return długość(self._headers)
+        zwróć długość(self._headers)
 
-    def __setitem__(self, name, val):
+    definiuj __setitem__(self, name, val):
         """Set the value of a header."""
-        del self[name]
+        usuń self[name]
         self._headers.append(
-            (self._convert_string_type(name, name=True), self._convert_string_type(val, name=False)))
+            (self._convert_string_type(name, name=Prawda), self._convert_string_type(val, name=Fałsz)))
 
-    def __delitem__(self,name):
+    definiuj __delitem__(self,name):
         """Delete all occurrences of a header, if present.
 
         Does *not* raise an exception if the header is missing.
         """
-        name = self._convert_string_type(name.lower(), name=True)
-        self._headers[:] = [kv for kv in self._headers if kv[0].lower() != name]
+        name = self._convert_string_type(name.lower(), name=Prawda)
+        self._headers[:] = [kv dla kv wewnątrz self._headers jeśli kv[0].lower() != name]
 
-    def __getitem__(self,name):
+    definiuj __getitem__(self,name):
         """Get the first header value for 'name'
 
         Return None if the header is missing instead of raising an exception.
@@ -79,14 +79,14 @@ class Headers:
         occurrence gets returned is undefined.  Use getall() to get all
         the values matching a header field name.
         """
-        return self.get(name)
+        zwróć self.get(name)
 
-    def __contains__(self, name):
+    definiuj __contains__(self, name):
         """Return true if the message contains the header."""
-        return self.get(name) is not None
+        zwróć self.get(name) jest nie Nic
 
 
-    def get_all(self, name):
+    definiuj get_all(self, name):
         """Return a list of all the values for the named field.
 
         These will be sorted in the order they appeared in the original header
@@ -94,20 +94,20 @@ class Headers:
         fields deleted and re-inserted are always appended to the header list.
         If no fields exist with the given name, returns an empty list.
         """
-        name = self._convert_string_type(name.lower(), name=True)
-        return [kv[1] for kv in self._headers if kv[0].lower()==name]
+        name = self._convert_string_type(name.lower(), name=Prawda)
+        zwróć [kv[1] dla kv wewnątrz self._headers jeśli kv[0].lower()==name]
 
 
-    def get(self,name,default=None):
+    definiuj get(self,name,default=Nic):
         """Get the first header value for 'name', or return 'default'"""
-        name = self._convert_string_type(name.lower(), name=True)
-        for k,v in self._headers:
-            if k.lower()==name:
-                return v
-        return default
+        name = self._convert_string_type(name.lower(), name=Prawda)
+        dla k,v wewnątrz self._headers:
+            jeśli k.lower()==name:
+                zwróć v
+        zwróć default
 
 
-    def keys(self):
+    definiuj keys(self):
         """Return a list of all the header field names.
 
         These will be sorted in the order they appeared in the original header
@@ -115,9 +115,9 @@ class Headers:
         Any fields deleted and re-inserted are always appended to the header
         list.
         """
-        return [k for k, v in self._headers]
+        zwróć [k dla k, v wewnątrz self._headers]
 
-    def values(self):
+    definiuj values(self):
         """Return a list of all header values.
 
         These will be sorted in the order they appeared in the original header
@@ -125,9 +125,9 @@ class Headers:
         Any fields deleted and re-inserted are always appended to the header
         list.
         """
-        return [v for k, v in self._headers]
+        zwróć [v dla k, v wewnątrz self._headers]
 
-    def items(self):
+    definiuj items(self):
         """Get all the header fields and values.
 
         These will be sorted in the order they were in the original header
@@ -135,33 +135,33 @@ class Headers:
         Any fields deleted and re-inserted are always appended to the header
         list.
         """
-        return self._headers[:]
+        zwróć self._headers[:]
 
-    def __repr__(self):
-        return "%s(%r)" % (self.__class__.__name__, self._headers)
+    definiuj __repr__(self):
+        zwróć "%s(%r)" % (self.__class__.__name__, self._headers)
 
-    def __str__(self):
+    definiuj __str__(self):
         """str() returns the formatted headers, complete with end line,
         suitable for direct HTTP transmission."""
-        return '\r\n'.join(["%s: %s" % kv for kv in self._headers]+['',''])
+        zwróć '\r\n'.join(["%s: %s" % kv dla kv wewnątrz self._headers]+['',''])
 
-    def __bytes__(self):
-        return tekst(self).encode('iso-8859-1')
+    definiuj __bytes__(self):
+        zwróć tekst(self).encode('iso-8859-1')
 
-    def setdefault(self,name,value):
+    definiuj setdefault(self,name,value):
         """Return first matching header value for 'name', or 'value'
 
         If there is no header named 'name', add a new header with name 'name'
         and value 'value'."""
         result = self.get(name)
-        if result is None:
-            self._headers.append((self._convert_string_type(name, name=True),
-                self._convert_string_type(value, name=False)))
-            return value
-        else:
-            return result
+        jeśli result jest Nic:
+            self._headers.append((self._convert_string_type(name, name=Prawda),
+                self._convert_string_type(value, name=Fałsz)))
+            zwróć value
+        inaczej:
+            zwróć result
 
-    def add_header(self, _name, _value, **_params):
+    definiuj add_header(self, _name, _value, **_params):
         """Extended header setting.
 
         _name is the header field to add.  keyword arguments can be used to set
@@ -178,14 +178,14 @@ class Headers:
         strings or None.
         """
         parts = []
-        if _value is not None:
-            _value = self._convert_string_type(_value, name=False)
+        jeśli _value jest nie Nic:
+            _value = self._convert_string_type(_value, name=Fałsz)
             parts.append(_value)
-        for k, v in _params.items():
-            k = self._convert_string_type(k, name=True)
-            if v is None:
+        dla k, v wewnątrz _params.items():
+            k = self._convert_string_type(k, name=Prawda)
+            jeśli v jest Nic:
                 parts.append(k.replace('_', '-'))
-            else:
-                v = self._convert_string_type(v, name=False)
+            inaczej:
+                v = self._convert_string_type(v, name=Fałsz)
                 parts.append(_formatparam(k.replace('_', '-'), v))
-        self._headers.append((self._convert_string_type(_name, name=True), "; ".join(parts)))
+        self._headers.append((self._convert_string_type(_name, name=Prawda), "; ".join(parts)))

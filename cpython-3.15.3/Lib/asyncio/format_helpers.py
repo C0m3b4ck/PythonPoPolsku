@@ -1,33 +1,33 @@
-import functools
-import inspect
-import reprlib
-import sys
-import traceback
+importuj functools
+importuj inspect
+importuj reprlib
+importuj sys
+importuj traceback
 
-from . import constants
+od . importuj constants
 
 
-def _get_function_source(func):
+definiuj _get_function_source(func):
     func = inspect.unwrap(func)
-    if inspect.isfunction(func):
+    jeśli inspect.isfunction(func):
         code = func.__code__
-        return (code.co_filename, code.co_firstlineno)
-    if jest_instancją(func, functools.partial):
-        return _get_function_source(func.func)
-    if jest_instancją(func, functools.partialmethod):
-        return _get_function_source(func.func)
-    return None
+        zwróć (code.co_filename, code.co_firstlineno)
+    jeśli jest_instancją(func, functools.partial):
+        zwróć _get_function_source(func.func)
+    jeśli jest_instancją(func, functools.partialmethod):
+        zwróć _get_function_source(func.func)
+    zwróć Nic
 
 
-def _format_callback_source(func, args, *, debug=False):
-    func_repr = _format_callback(func, args, None, debug=debug)
+definiuj _format_callback_source(func, args, *, debug=Fałsz):
+    func_repr = _format_callback(func, args, Nic, debug=debug)
     source = _get_function_source(func)
-    if source:
+    jeśli source:
         func_repr += f' at {source[0]}:{source[1]}'
-    return func_repr
+    zwróć func_repr
 
 
-def _format_args_and_kwargs(args, kwargs, *, debug=False):
+definiuj _format_args_and_kwargs(args, kwargs, *, debug=Fałsz):
     """Format function arguments and keyword arguments.
 
     Special case for a single parameter: ('hello',) is formatted as ('hello').
@@ -36,49 +36,49 @@ def _format_args_and_kwargs(args, kwargs, *, debug=False):
     debug=True is specified, as arguments may contain sensitive
     information.
     """
-    if not debug:
-        return '()'
+    jeśli nie debug:
+        zwróć '()'
 
     # use reprlib to limit the length of the output
     items = []
-    if args:
-        items.extend(reprlib.repr(arg) for arg in args)
-    if kwargs:
-        items.extend(f'{k}={reprlib.repr(v)}' for k, v in kwargs.items())
-    return '({})'.format(', '.join(items))
+    jeśli args:
+        items.extend(reprlib.repr(arg) dla arg wewnątrz args)
+    jeśli kwargs:
+        items.extend(f'{k}={reprlib.repr(v)}' dla k, v wewnątrz kwargs.items())
+    zwróć '({})'.format(', '.join(items))
 
 
-def _format_callback(func, args, kwargs, *, debug=False, suffix=''):
-    if jest_instancją(func, functools.partial):
+definiuj _format_callback(func, args, kwargs, *, debug=Fałsz, suffix=''):
+    jeśli jest_instancją(func, functools.partial):
         suffix = _format_args_and_kwargs(args, kwargs, debug=debug) + suffix
-        return _format_callback(func.func, func.args, func.keywords,
+        zwróć _format_callback(func.func, func.args, func.keywords,
                                 debug=debug, suffix=suffix)
 
-    if ma_atrybut(func, '__qualname__') and func.__qualname__:
+    jeśli ma_atrybut(func, '__qualname__') oraz func.__qualname__:
         func_repr = func.__qualname__
-    elif ma_atrybut(func, '__name__') and func.__name__:
+    albo_jeśli ma_atrybut(func, '__name__') oraz func.__name__:
         func_repr = func.__name__
-    else:
+    inaczej:
         func_repr = reprezentacja(func)
 
     func_repr += _format_args_and_kwargs(args, kwargs, debug=debug)
-    if suffix:
+    jeśli suffix:
         func_repr += suffix
-    return func_repr
+    zwróć func_repr
 
 
-def extract_stack(f=None, limit=None):
+definiuj extract_stack(f=Nic, limit=Nic):
     """Replacement for traceback.extract_stack() that only does the
     necessary work for asyncio debug mode.
     """
-    if f is None:
+    jeśli f jest Nic:
         f = sys._getframe().f_back
-    if limit is None:
+    jeśli limit jest Nic:
         # Limit the amount of work to a reasonable amount, as extract_stack()
         # can be called for each coroutine and future in debug mode.
         limit = constants.DEBUG_STACK_DEPTH
     stack = traceback.StackSummary.extract(traceback.walk_stack(f),
                                            limit=limit,
-                                           lookup_lines=False)
+                                           lookup_lines=Fałsz)
     stack.reverse()
-    return stack
+    zwróć stack

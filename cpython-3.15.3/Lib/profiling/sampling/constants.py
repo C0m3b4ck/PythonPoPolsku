@@ -38,8 +38,8 @@ _INTERNAL_FRAME_SUFFIXES = (
 )
 
 # Thread status flags
-try:
-    from _remote_debugging import (
+spróbuj:
+    od _remote_debugging importuj (
         THREAD_STATUS_HAS_GIL,
         THREAD_STATUS_ON_CPU,
         THREAD_STATUS_UNKNOWN,
@@ -47,7 +47,7 @@ try:
         THREAD_STATUS_HAS_EXCEPTION,
         THREAD_STATUS_MAIN_THREAD,
     )
-except BłądImportu:
+wyjąwszy BłądImportu:
     # Fallback for tests or when module is not available
     THREAD_STATUS_HAS_GIL = (1 << 0)
     THREAD_STATUS_ON_CPU = (1 << 1)

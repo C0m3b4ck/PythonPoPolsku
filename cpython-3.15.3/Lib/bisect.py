@@ -1,7 +1,7 @@
 """Bisection algorithms."""
 
 
-def insort_right(a, x, lo=0, hi=None, *, key=None):
+definiuj insort_right(a, x, lo=0, hi=Nic, *, key=Nic):
     """Insert item x in list a, and keep it sorted assuming a is sorted.
 
     If x is already in a, insert it to the right of the rightmost x.
@@ -11,14 +11,14 @@ def insort_right(a, x, lo=0, hi=None, *, key=None):
 
     A custom key function can be supplied to customize the sort order.
     """
-    if key is None:
+    jeśli key jest Nic:
         lo = bisect_right(a, x, lo, hi)
-    else:
+    inaczej:
         lo = bisect_right(a, key(x), lo, hi, key=key)
     a.insert(lo, x)
 
 
-def bisect_right(a, x, lo=0, hi=None, *, key=None):
+definiuj bisect_right(a, x, lo=0, hi=Nic, *, key=Nic):
     """Return the index where to insert item x in list a, assuming a is sorted.
 
     The return value i is such that all e in a[:i] have e <= x, and all e in
@@ -31,30 +31,30 @@ def bisect_right(a, x, lo=0, hi=None, *, key=None):
     A custom key function can be supplied to customize the sort order.
     """
 
-    if lo < 0:
-        raise BłądWartości('lo musi być nieujemne')
-    if hi is None:
+    jeśli lo < 0:
+        podnieś BłądWartości('lo musi być nieujemne')
+    jeśli hi jest Nic:
         hi = długość(a)
     # Note, the comparison uses "<" to match the
     # __lt__() logic in list.sort() and in heapq.
-    if key is None:
-        while lo < hi:
+    jeśli key jest Nic:
+        dopóki lo < hi:
             mid = (lo + hi) // 2
-            if x < a[mid]:
+            jeśli x < a[mid]:
                 hi = mid
-            else:
+            inaczej:
                 lo = mid + 1
-    else:
-        while lo < hi:
+    inaczej:
+        dopóki lo < hi:
             mid = (lo + hi) // 2
-            if x < key(a[mid]):
+            jeśli x < key(a[mid]):
                 hi = mid
-            else:
+            inaczej:
                 lo = mid + 1
-    return lo
+    zwróć lo
 
 
-def insort_left(a, x, lo=0, hi=None, *, key=None):
+definiuj insort_left(a, x, lo=0, hi=Nic, *, key=Nic):
     """Insert item x in list a, and keep it sorted assuming a is sorted.
 
     If x is already in a, insert it to the left of the leftmost x.
@@ -65,13 +65,13 @@ def insort_left(a, x, lo=0, hi=None, *, key=None):
     A custom key function can be supplied to customize the sort order.
     """
 
-    if key is None:
+    jeśli key jest Nic:
         lo = bisect_left(a, x, lo, hi)
-    else:
+    inaczej:
         lo = bisect_left(a, key(x), lo, hi, key=key)
     a.insert(lo, x)
 
-def bisect_left(a, x, lo=0, hi=None, *, key=None):
+definiuj bisect_left(a, x, lo=0, hi=Nic, *, key=Nic):
     """Return the index where to insert item x in list a, assuming a is sorted.
 
     The return value i is such that all e in a[:i] have e < x, and all e in
@@ -84,34 +84,34 @@ def bisect_left(a, x, lo=0, hi=None, *, key=None):
     A custom key function can be supplied to customize the sort order.
     """
 
-    if lo < 0:
-        raise BłądWartości('lo musi być nieujemne')
-    if hi is None:
+    jeśli lo < 0:
+        podnieś BłądWartości('lo musi być nieujemne')
+    jeśli hi jest Nic:
         hi = długość(a)
     # Note, the comparison uses "<" to match the
     # __lt__() logic in list.sort() and in heapq.
-    if key is None:
-        while lo < hi:
+    jeśli key jest Nic:
+        dopóki lo < hi:
             mid = (lo + hi) // 2
-            if a[mid] < x:
+            jeśli a[mid] < x:
                 lo = mid + 1
-            else:
+            inaczej:
                 hi = mid
-    else:
-        while lo < hi:
+    inaczej:
+        dopóki lo < hi:
             mid = (lo + hi) // 2
-            if key(a[mid]) < x:
+            jeśli key(a[mid]) < x:
                 lo = mid + 1
-            else:
+            inaczej:
                 hi = mid
-    return lo
+    zwróć lo
 
 
 # Overwrite above definitions with a fast C implementation
-try:
-    from _bisect import *
-except BłądImportu:
-    pass
+spróbuj:
+    od _bisect importuj *
+wyjąwszy BłądImportu:
+    pomiń
 
 # Create aliases
 bisect = bisect_right

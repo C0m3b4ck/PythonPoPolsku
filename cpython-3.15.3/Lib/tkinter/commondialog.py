@@ -12,44 +12,44 @@
 
 __all__ = ["Dialog"]
 
-from tkinter import _get_temp_root, _destroy_temp_root
+od tkinter importuj _get_temp_root, _destroy_temp_root
 
 
-class Dialog:
+klasa Dialog:
 
-    command = None
+    command = Nic
 
-    def __init__(self, master=None, **options):
-        if master is None:
+    definiuj __init__(self, master=Nic, **options):
+        jeśli master jest Nic:
             master = options.get('parent')
         self.master = master
         self.options = options
 
-    def _fixoptions(self):
-        pass # hook
+    definiuj _fixoptions(self):
+        pomiń # hook
 
-    def _fixresult(self, widget, result):
-        return result # hook
+    definiuj _fixresult(self, widget, result):
+        zwróć result # hook
 
-    def show(self, **options):
+    definiuj show(self, **options):
 
         # update instance options
-        for k, v in options.items():
+        dla k, v wewnątrz options.items():
             self.options[k] = v
 
         self._fixoptions()
 
         master = self.master
-        if master is None:
+        jeśli master jest Nic:
             master = _get_temp_root()
-        try:
+        spróbuj:
             self._test_callback(master)  # The function below is replaced for some tests.
             s = master.tk.call(self.command, *master._options(self.options))
             s = self._fixresult(master, s)
-        finally:
+        w_końcu:
             _destroy_temp_root(master)
 
-        return s
+        zwróć s
 
-    def _test_callback(self, master):
-        pass
+    definiuj _test_callback(self, master):
+        pomiń

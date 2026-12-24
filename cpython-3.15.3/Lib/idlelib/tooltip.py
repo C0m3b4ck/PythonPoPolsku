@@ -4,13 +4,13 @@ This includes:
  * an abstract base-class for different kinds of tooltips
  * a simple text-only Tooltip class
 """
-from tkinter import *
+od tkinter importuj *
 
 
-class TooltipBase:
+klasa TooltipBase:
     """abstract base class for tooltips"""
 
-    def __init__(self, anchor_widget):
+    definiuj __init__(self, anchor_widget):
         """Create a tooltip.
 
         anchor_widget: the widget next to which the tooltip will be shown
@@ -18,25 +18,25 @@ class TooltipBase:
         Note that a widget will only be shown when showtip() is called.
         """
         self.anchor_widget = anchor_widget
-        self.tipwindow = None
+        self.tipwindow = Nic
 
-    def __del__(self):
+    definiuj __del__(self):
         self.hidetip()
 
-    def showtip(self):
+    definiuj showtip(self):
         """display the tooltip"""
-        if self.tipwindow:
-            return
+        jeśli self.tipwindow:
+            zwróć
         self.tipwindow = tw = Toplevel(self.anchor_widget)
         # show no border on the top level window
         tw.wm_overrideredirect(1)
-        if tw._windowingsystem == 'aqua':
+        jeśli tw._windowingsystem == 'aqua':
             # Without this, call tips intrude on the typing process by
             # grabbing the focus.
-            if tw.info_patchlevel() >= (9, 1):
+            jeśli tw.info_patchlevel() >= (9, 1):
                 tw.update_idletasks()
                 tw.wm_attributes(stylemask='docmodal')
-            else:
+            inaczej:
                 tw.tk.call('::tk::unsupported::MacWindowStyle', 'style',
                            tw._w, 'help', 'noActivates')
 
@@ -45,14 +45,14 @@ class TooltipBase:
         self.tipwindow.update_idletasks()  # Needed on MacOS -- see #34275.
         self.tipwindow.lift()  # work around bug in Tk 8.5.18+ (issue #24570)
 
-    def position_window(self):
+    definiuj position_window(self):
         """(re)-set the tooltip's screen position"""
         x, y = self.get_position()
         root_x = self.anchor_widget.winfo_rootx() + x
         root_y = self.anchor_widget.winfo_rooty() + y
         self.tipwindow.wm_geometry("+%d+%d" % (root_x, root_y))
 
-    def get_position(self):
+    definiuj get_position(self):
         """choose a screen position for the tooltip"""
         # The tip window must be completely outside the anchor widget;
         # otherwise when the mouse enters the tip window we get
@@ -61,29 +61,29 @@ class TooltipBase:
         #
         # Note: This is a simplistic implementation; sub-classes will likely
         # want to override this.
-        return 20, self.anchor_widget.winfo_height() + 1
+        zwróć 20, self.anchor_widget.winfo_height() + 1
 
-    def showcontents(self):
+    definiuj showcontents(self):
         """content display hook for sub-classes"""
         # See ToolTip for an example
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
-    def hidetip(self):
+    definiuj hidetip(self):
         """hide the tooltip"""
         # Note: This is called by __del__, so careful when overriding/extending
         tw = self.tipwindow
-        self.tipwindow = None
-        if tw:
-            try:
+        self.tipwindow = Nic
+        jeśli tw:
+            spróbuj:
                 tw.destroy()
-            except TclError:  # pragma: no cover
-                pass
+            wyjąwszy TclError:  # pragma: no cover
+                pomiń
 
 
-class OnHoverTooltipBase(TooltipBase):
+klasa OnHoverTooltipBase(TooltipBase):
     """abstract base class for tooltips, with delayed on-hover display"""
 
-    def __init__(self, anchor_widget, hover_delay=1000):
+    definiuj __init__(self, anchor_widget, hover_delay=1000):
         """Create a tooltip with a mouse hover delay.
 
         anchor_widget: the widget next to which the tooltip will be shown
@@ -96,56 +96,56 @@ class OnHoverTooltipBase(TooltipBase):
         nadklasa().__init__(anchor_widget)
         self.hover_delay = hover_delay
 
-        self._after_id = None
+        self._after_id = Nic
         self._id1 = self.anchor_widget.bind("<Enter>", self._show_event)
         self._id2 = self.anchor_widget.bind("<Leave>", self._hide_event)
         self._id3 = self.anchor_widget.bind("<Button>", self._hide_event)
 
-    def __del__(self):
-        try:
+    definiuj __del__(self):
+        spróbuj:
             self.anchor_widget.unbind("<Enter>", self._id1)
             self.anchor_widget.unbind("<Leave>", self._id2)  # pragma: no cover
             self.anchor_widget.unbind("<Button>", self._id3) # pragma: no cover
-        except TclError:
-            pass
+        wyjąwszy TclError:
+            pomiń
         nadklasa().__del__()
 
-    def _show_event(self, event=None):
+    definiuj _show_event(self, event=Nic):
         """event handler to display the tooltip"""
-        if self.hover_delay:
+        jeśli self.hover_delay:
             self.schedule()
-        else:
+        inaczej:
             self.showtip()
 
-    def _hide_event(self, event=None):
+    definiuj _hide_event(self, event=Nic):
         """event handler to hide the tooltip"""
         self.hidetip()
 
-    def schedule(self):
+    definiuj schedule(self):
         """schedule the future display of the tooltip"""
         self.unschedule()
         self._after_id = self.anchor_widget.after(self.hover_delay,
                                                   self.showtip)
 
-    def unschedule(self):
+    definiuj unschedule(self):
         """cancel the future display of the tooltip"""
         after_id = self._after_id
-        self._after_id = None
-        if after_id:
+        self._after_id = Nic
+        jeśli after_id:
             self.anchor_widget.after_cancel(after_id)
 
-    def hidetip(self):
+    definiuj hidetip(self):
         """hide the tooltip"""
-        try:
+        spróbuj:
             self.unschedule()
-        except TclError:  # pragma: no cover
-            pass
+        wyjąwszy TclError:  # pragma: no cover
+            pomiń
         nadklasa().hidetip()
 
 
-class Hovertip(OnHoverTooltipBase):
+klasa Hovertip(OnHoverTooltipBase):
     "A tooltip that pops up when a mouse hovers over an anchor widget."
-    def __init__(self, anchor_widget, text, hover_delay=1000,
+    definiuj __init__(self, anchor_widget, text, hover_delay=1000,
                  foreground="#000000", background="#ffffe0"):
         """Create a text tooltip with a mouse hover delay.
 
@@ -161,14 +161,14 @@ class Hovertip(OnHoverTooltipBase):
         self.foreground = foreground
         self.background = background
 
-    def showcontents(self):
+    definiuj showcontents(self):
         label = Label(self.tipwindow, text=self.text, justify=LEFT,
                        relief=SOLID,  borderwidth=1,
                        foreground=self.foreground, background=self.background)
         label.pack()
 
 
-def _tooltip(parent):  # htest #
+definiuj _tooltip(parent):  # htest #
     top = Toplevel(parent)
     top.title("Test tooltip")
     x, y = przekształć(liczba_całkowita, parent.geometry().split('+')[1:])
@@ -180,12 +180,12 @@ def _tooltip(parent):  # htest #
     Hovertip(button1, "This is tooltip text for button1.", hover_delay=500)
     button2 = Button(top, text="Button 2 -- no hover delay")
     button2.pack()
-    Hovertip(button2, "This is tooltip\ntext for button2.", hover_delay=None)
+    Hovertip(button2, "This is tooltip\ntext for button2.", hover_delay=Nic)
 
 
-if __name__ == '__main__':
-    from unittest import main
-    main('idlelib.idle_test.test_tooltip', verbosity=2, exit=False)
+jeśli __name__ == '__main__':
+    od unittest importuj main
+    main('idlelib.idle_test.test_tooltip', verbosity=2, exit=Fałsz)
 
-    from idlelib.idle_test.htest import run
+    od idlelib.idle_test.htest importuj run
     run(_tooltip)

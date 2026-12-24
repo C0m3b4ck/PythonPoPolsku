@@ -1,251 +1,251 @@
-import collections
-import subprocess
-import warnings
-import os
-import signal
-import sys
+importuj collections
+importuj subprocess
+importuj warnings
+importuj os
+importuj signal
+importuj sys
 
-from . import protocols
-from . import transports
-from .log import logger
+od . importuj protocols
+od . importuj transports
+od .log importuj logger
 
 
-class BaseSubprocessTransport(transports.SubprocessTransport):
+klasa BaseSubprocessTransport(transports.SubprocessTransport):
 
-    def __init__(self, loop, protocol, args, shell,
+    definiuj __init__(self, loop, protocol, args, shell,
                  stdin, stdout, stderr, bufsize,
-                 waiter=None, extra=None, **kwargs):
+                 waiter=Nic, extra=Nic, **kwargs):
         nadklasa().__init__(extra)
-        self._closed = False
+        self._closed = Fałsz
         self._protocol = protocol
         self._loop = loop
-        self._proc = None
-        self._pid = None
-        self._returncode = None
+        self._proc = Nic
+        self._pid = Nic
+        self._returncode = Nic
         self._exit_waiters = zbiór()
         self._pending_calls = collections.deque()
         self._pipes = {}
-        self._finished = False
+        self._finished = Fałsz
 
-        if stdin == subprocess.PIPE:
-            self._pipes[0] = None
-        if stdout == subprocess.PIPE:
-            self._pipes[1] = None
-        if stderr == subprocess.PIPE:
-            self._pipes[2] = None
+        jeśli stdin == subprocess.PIPE:
+            self._pipes[0] = Nic
+        jeśli stdout == subprocess.PIPE:
+            self._pipes[1] = Nic
+        jeśli stderr == subprocess.PIPE:
+            self._pipes[2] = Nic
 
         # Create the child process: set the _proc attribute
-        try:
+        spróbuj:
             self._start(args=args, shell=shell, stdin=stdin, stdout=stdout,
                         stderr=stderr, bufsize=bufsize, **kwargs)
-        except:
+        wyjąwszy:
             self.close()
-            raise
+            podnieś
 
         self._pid = self._proc.pid
         self._extra['subprocess'] = self._proc
 
-        if self._loop.get_debug():
-            if jest_instancją(args, (bajty, tekst)):
+        jeśli self._loop.get_debug():
+            jeśli jest_instancją(args, (bajty, tekst)):
                 program = args
-            else:
+            inaczej:
                 program = args[0]
             logger.debug('process %r created: pid %s',
                          program, self._pid)
 
         self._loop.create_task(self._connect_pipes(waiter))
 
-    def __repr__(self):
+    definiuj __repr__(self):
         info = [self.__class__.__name__]
-        if self._closed:
+        jeśli self._closed:
             info.append('closed')
-        if self._pid is not None:
+        jeśli self._pid jest nie Nic:
             info.append(f'pid={self._pid}')
-        if self._returncode is not None:
+        jeśli self._returncode jest nie Nic:
             info.append(f'returncode={self._returncode}')
-        elif self._pid is not None:
+        albo_jeśli self._pid jest nie Nic:
             info.append('running')
-        else:
+        inaczej:
             info.append('not started')
 
         stdin = self._pipes.get(0)
-        if stdin is not None:
+        jeśli stdin jest nie Nic:
             info.append(f'stdin={stdin.pipe}')
 
         stdout = self._pipes.get(1)
         stderr = self._pipes.get(2)
-        if stdout is not None and stderr is stdout:
+        jeśli stdout jest nie Nic oraz stderr jest stdout:
             info.append(f'stdout=stderr={stdout.pipe}')
-        else:
-            if stdout is not None:
+        inaczej:
+            jeśli stdout jest nie Nic:
                 info.append(f'stdout={stdout.pipe}')
-            if stderr is not None:
+            jeśli stderr jest nie Nic:
                 info.append(f'stderr={stderr.pipe}')
 
-        return '<{}>'.format(' '.join(info))
+        zwróć '<{}>'.format(' '.join(info))
 
-    def _start(self, args, shell, stdin, stdout, stderr, bufsize, **kwargs):
-        raise BłądNiezaimplementowania
+    definiuj _start(self, args, shell, stdin, stdout, stderr, bufsize, **kwargs):
+        podnieś BłądNiezaimplementowania
 
-    def set_protocol(self, protocol):
+    definiuj set_protocol(self, protocol):
         self._protocol = protocol
 
-    def get_protocol(self):
-        return self._protocol
+    definiuj get_protocol(self):
+        zwróć self._protocol
 
-    def is_closing(self):
-        return self._closed
+    definiuj is_closing(self):
+        zwróć self._closed
 
-    def close(self):
-        if self._closed:
-            return
-        self._closed = True
+    definiuj close(self):
+        jeśli self._closed:
+            zwróć
+        self._closed = Prawda
 
-        for proto in self._pipes.values():
-            if proto is None:
-                continue
+        dla proto wewnątrz self._pipes.values():
+            jeśli proto jest Nic:
+                kontynuuj
             # See gh-114177
             # skip closing the pipe if loop is already closed
             # this can happen e.g. when loop is closed immediately after
             # process is killed
-            if self._loop and not self._loop.is_closed():
+            jeśli self._loop oraz nie self._loop.is_closed():
                 proto.pipe.close()
 
-        if (self._proc is not None and
+        jeśli (self._proc jest nie Nic oraz
                 # has the child process finished?
-                self._returncode is None and
+                self._returncode jest Nic oraz
                 # the child process has finished, but the
                 # transport hasn't been notified yet?
-                self._proc.poll() is None):
+                self._proc.poll() jest Nic):
 
-            if self._loop.get_debug():
+            jeśli self._loop.get_debug():
                 logger.warning('Close running child process: kill %r', self)
 
-            try:
+            spróbuj:
                 self._proc.kill()
-            except (NieZnalezionoProcesu, BłądUprawnień):
+            wyjąwszy (NieZnalezionoProcesu, BłądUprawnień):
                 # the process may have already exited or may be running setuid
-                pass
+                pomiń
 
             # Don't clear the _proc reference yet: _post_init() may still run
 
-    def __del__(self, _warn=warnings.warn):
-        if not self._closed:
+    definiuj __del__(self, _warn=warnings.warn):
+        jeśli nie self._closed:
             _warn(f"unclosed transport {self!r}", OstrzeżenieZasobów, source=self)
             self.close()
 
-    def get_pid(self):
-        return self._pid
+    definiuj get_pid(self):
+        zwróć self._pid
 
-    def get_returncode(self):
-        return self._returncode
+    definiuj get_returncode(self):
+        zwróć self._returncode
 
-    def get_pipe_transport(self, fd):
-        if fd in self._pipes:
-            return self._pipes[fd].pipe
-        else:
-            return None
+    definiuj get_pipe_transport(self, fd):
+        jeśli fd wewnątrz self._pipes:
+            zwróć self._pipes[fd].pipe
+        inaczej:
+            zwróć Nic
 
-    def _check_proc(self):
-        if self._proc is None:
-            raise NieZnalezionoProcesu()
+    definiuj _check_proc(self):
+        jeśli self._proc jest Nic:
+            podnieś NieZnalezionoProcesu()
 
-    if sys.platform == 'win32':
-        def send_signal(self, signal):
+    jeśli sys.platform == 'win32':
+        definiuj send_signal(self, signal):
             self._check_proc()
             self._proc.send_signal(signal)
 
-        def terminate(self):
+        definiuj terminate(self):
             self._check_proc()
             self._proc.terminate()
 
-        def kill(self):
+        definiuj kill(self):
             self._check_proc()
             self._proc.kill()
-    else:
-        def send_signal(self, signal):
+    inaczej:
+        definiuj send_signal(self, signal):
             self._check_proc()
-            if self._returncode is not None:
+            jeśli self._returncode jest nie Nic:
                 # The process already exited
-                return
-            try:
+                zwróć
+            spróbuj:
                 os.kill(self._proc.pid, signal)
-            except NieZnalezionoProcesu:
-                pass
+            wyjąwszy NieZnalezionoProcesu:
+                pomiń
 
-        def terminate(self):
+        definiuj terminate(self):
             self.send_signal(signal.SIGTERM)
 
-        def kill(self):
+        definiuj kill(self):
             self.send_signal(signal.SIGKILL)
 
-    async def _connect_pipes(self, waiter):
-        try:
+    asynchronicznie definiuj _connect_pipes(self, waiter):
+        spróbuj:
             proc = self._proc
             loop = self._loop
 
-            if proc.stdin is not None:
-                _, pipe = await loop.connect_write_pipe(
+            jeśli proc.stdin jest nie Nic:
+                _, pipe = czekaj loop.connect_write_pipe(
                     lambda: WriteSubprocessPipeProto(self, 0),
                     proc.stdin)
                 self._pipes[0] = pipe
 
-            if proc.stdout is not None:
-                _, pipe = await loop.connect_read_pipe(
+            jeśli proc.stdout jest nie Nic:
+                _, pipe = czekaj loop.connect_read_pipe(
                     lambda: ReadSubprocessPipeProto(self, 1),
                     proc.stdout)
                 self._pipes[1] = pipe
 
-            if proc.stderr is not None:
-                _, pipe = await loop.connect_read_pipe(
+            jeśli proc.stderr jest nie Nic:
+                _, pipe = czekaj loop.connect_read_pipe(
                     lambda: ReadSubprocessPipeProto(self, 2),
                     proc.stderr)
                 self._pipes[2] = pipe
 
-            assert self._pending_calls is not None
+            zapewnij self._pending_calls jest nie Nic
 
             loop.call_soon(self._protocol.connection_made, self)
-            for callback, data in self._pending_calls:
+            dla callback, data wewnątrz self._pending_calls:
                 loop.call_soon(callback, *data)
-            self._pending_calls = None
-        except (WyjścieSystemowe, PrzerwanieKlawiatury):
-            raise
-        except BłądPodstawowy as exc:
+            self._pending_calls = Nic
+        wyjąwszy (WyjścieSystemowe, PrzerwanieKlawiatury):
+            podnieś
+        wyjąwszy BłądPodstawowy jako exc:
             # Close any pipes that were already connected before the
             # error/cancellation to avoid leaking file descriptors.
-            for proto in self._pipes.values():
-                if proto is not None:
+            dla proto wewnątrz self._pipes.values():
+                jeśli proto jest nie Nic:
                     proto.pipe.close()
-            for raw_pipe in (proc.stdin, proc.stdout, proc.stderr):
-                if raw_pipe is not None:
+            dla raw_pipe wewnątrz (proc.stdin, proc.stdout, proc.stderr):
+                jeśli raw_pipe jest nie Nic:
                     raw_pipe.close()
-            if waiter is not None and not waiter.cancelled():
+            jeśli waiter jest nie Nic oraz nie waiter.cancelled():
                 waiter.set_exception(exc)
-        else:
-            if waiter is not None and not waiter.cancelled():
-                waiter.set_result(None)
+        inaczej:
+            jeśli waiter jest nie Nic oraz nie waiter.cancelled():
+                waiter.set_result(Nic)
 
-    def _call(self, cb, *data):
-        if self._pending_calls is not None:
+    definiuj _call(self, cb, *data):
+        jeśli self._pending_calls jest nie Nic:
             self._pending_calls.append((cb, data))
-        else:
+        inaczej:
             self._loop.call_soon(cb, *data)
 
-    def _pipe_connection_lost(self, fd, exc):
+    definiuj _pipe_connection_lost(self, fd, exc):
         self._call(self._protocol.pipe_connection_lost, fd, exc)
         self._try_finish()
 
-    def _pipe_data_received(self, fd, data):
+    definiuj _pipe_data_received(self, fd, data):
         self._call(self._protocol.pipe_data_received, fd, data)
 
-    def _process_exited(self, returncode):
-        assert returncode is not None, returncode
-        assert self._returncode is None, self._returncode
-        if self._loop.get_debug():
+    definiuj _process_exited(self, returncode):
+        zapewnij returncode jest nie Nic, returncode
+        zapewnij self._returncode jest Nic, self._returncode
+        jeśli self._loop.get_debug():
             logger.info('%r exited with return code %r', self, returncode)
         self._returncode = returncode
 
-        if self._proc.returncode is None:
+        jeśli self._proc.returncode jest Nic:
             # asyncio uses a child watcher: copy the status into the Popen
             # object. On Python 3.6, it is required to avoid a ResourceWarning.
             self._proc.returncode = returncode
@@ -255,73 +255,73 @@ class BaseSubprocessTransport(transports.SubprocessTransport):
 
         # gh-119710: Wake up futures waiting for wait() as soon as the process
         # exits.
-        for waiter in self._exit_waiters:
-            if not waiter.done():
+        dla waiter wewnątrz self._exit_waiters:
+            jeśli nie waiter.done():
                 waiter.set_result(returncode)
-        self._exit_waiters = None
+        self._exit_waiters = Nic
 
-    async def _wait(self):
+    asynchronicznie definiuj _wait(self):
         """Wait until the process exit and return the process return code.
 
         This method is a coroutine."""
-        if self._returncode is not None:
-            return self._returncode
+        jeśli self._returncode jest nie Nic:
+            zwróć self._returncode
 
         waiter = self._loop.create_future()
         self._exit_waiters.add(waiter)
-        try:
-            return await waiter
-        finally:
-            if self._exit_waiters is not None:
+        spróbuj:
+            zwróć czekaj waiter
+        w_końcu:
+            jeśli self._exit_waiters jest nie Nic:
                 self._exit_waiters.discard(waiter)
 
-    def _try_finish(self):
-        assert not self._finished
-        if self._returncode is None:
-            return
+    definiuj _try_finish(self):
+        zapewnij nie self._finished
+        jeśli self._returncode jest Nic:
+            zwróć
 
-        if wszystkie(p is not None and p.disconnected
-               for p in self._pipes.values()):
-            self._finished = True
-            self._call(self._call_connection_lost, None)
+        jeśli wszystkie(p jest nie Nic oraz p.disconnected
+               dla p wewnątrz self._pipes.values()):
+            self._finished = Prawda
+            self._call(self._call_connection_lost, Nic)
 
-    def _call_connection_lost(self, exc):
-        try:
+    definiuj _call_connection_lost(self, exc):
+        spróbuj:
             self._protocol.connection_lost(exc)
-        finally:
-            self._loop = None
-            self._proc = None
-            self._protocol = None
+        w_końcu:
+            self._loop = Nic
+            self._proc = Nic
+            self._protocol = Nic
 
 
-class WriteSubprocessPipeProto(protocols.BaseProtocol):
+klasa WriteSubprocessPipeProto(protocols.BaseProtocol):
 
-    def __init__(self, proc, fd):
+    definiuj __init__(self, proc, fd):
         self.proc = proc
         self.fd = fd
-        self.pipe = None
-        self.disconnected = False
+        self.pipe = Nic
+        self.disconnected = Fałsz
 
-    def connection_made(self, transport):
+    definiuj connection_made(self, transport):
         self.pipe = transport
 
-    def __repr__(self):
-        return f'<{self.__class__.__name__} fd={self.fd} pipe={self.pipe!r}>'
+    definiuj __repr__(self):
+        zwróć f'<{self.__class__.__name__} fd={self.fd} pipe={self.pipe!r}>'
 
-    def connection_lost(self, exc):
-        self.disconnected = True
+    definiuj connection_lost(self, exc):
+        self.disconnected = Prawda
         self.proc._pipe_connection_lost(self.fd, exc)
-        self.proc = None
+        self.proc = Nic
 
-    def pause_writing(self):
+    definiuj pause_writing(self):
         self.proc._protocol.pause_writing()
 
-    def resume_writing(self):
+    definiuj resume_writing(self):
         self.proc._protocol.resume_writing()
 
 
-class ReadSubprocessPipeProto(WriteSubprocessPipeProto,
+klasa ReadSubprocessPipeProto(WriteSubprocessPipeProto,
                               protocols.Protocol):
 
-    def data_received(self, data):
+    definiuj data_received(self, data):
         self.proc._pipe_data_received(self.fd, data)

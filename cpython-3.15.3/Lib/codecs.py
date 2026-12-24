@@ -7,15 +7,15 @@ Written by Marc-Andre Lemburg (mal@lemburg.com).
 
 """
 
-import builtins
-import sys
+importuj builtins
+importuj sys
 
 ### Registry and builtin stateless codec functions
 
-try:
-    from _codecs import *
-except BłądImportu as why:
-    raise BłądSystemowy('Nie można wczytać wbudowanych kodeków: %s' % why)
+spróbuj:
+    od _codecs importuj *
+wyjąwszy BłądImportu jako why:
+    podnieś BłądSystemowy('Nie można wczytać wbudowanych kodeków: %s' % why)
 
 __all__ = ["register", "lookup", "open", "EncodedFile", "BOM", "BOM_BE",
            "BOM_LE", "BOM32_BE", "BOM32_LE", "BOM64_BE", "BOM64_LE",
@@ -55,7 +55,7 @@ BOM_UTF32_LE = b'\xff\xfe\x00\x00'
 # UTF-32, big endian
 BOM_UTF32_BE = b'\x00\x00\xfe\xff'
 
-if sys.byteorder == 'little':
+jeśli sys.byteorder == 'little':
 
     # UTF-16, native endianness
     BOM = BOM_UTF16 = BOM_UTF16_LE
@@ -63,7 +63,7 @@ if sys.byteorder == 'little':
     # UTF-32, native endianness
     BOM_UTF32 = BOM_UTF32_LE
 
-else:
+inaczej:
 
     # UTF-16, native endianness
     BOM = BOM_UTF16 = BOM_UTF16_BE
@@ -80,7 +80,7 @@ BOM64_BE = BOM_UTF32_BE
 
 ### Codec base classes (defining the API)
 
-class CodecInfo(krotka):
+klasa CodecInfo(krotka):
     """Codec details when looking up the codec registry"""
 
     # Private API to allow Python 3.4 to denylist the known non-Unicode
@@ -89,11 +89,11 @@ class CodecInfo(krotka):
     # be defined for Python 3.5
     #
     # See http://bugs.python.org/issue19619
-    _is_text_encoding = True # Assume codecs are text encodings by default
+    _is_text_encoding = Prawda # Assume codecs are text encodings by default
 
-    def __new__(cls, encode, decode, streamreader=None, streamwriter=None,
-        incrementalencoder=None, incrementaldecoder=None, name=None,
-        *, _is_text_encoding=None):
+    definiuj __new__(cls, encode, decode, streamreader=Nic, streamwriter=Nic,
+        incrementalencoder=Nic, incrementaldecoder=Nic, name=Nic,
+        *, _is_text_encoding=Nic):
         self = krotka.__new__(cls, (encode, decode, streamreader, streamwriter))
         self.name = name
         self.encode = encode
@@ -102,19 +102,19 @@ class CodecInfo(krotka):
         self.incrementaldecoder = incrementaldecoder
         self.streamwriter = streamwriter
         self.streamreader = streamreader
-        if _is_text_encoding is not None:
+        jeśli _is_text_encoding jest nie Nic:
             self._is_text_encoding = _is_text_encoding
-        return self
+        zwróć self
 
-    def __repr__(self):
-        return "<%s.%s object for encoding %s at %#x>" % \
+    definiuj __repr__(self):
+        zwróć "<%s.%s object for encoding %s at %#x>" % \
                 (self.__class__.__module__, self.__class__.__qualname__,
                  self.name, identyfikator(self))
 
-    def __getnewargs__(self):
-        return krotka(self)
+    definiuj __getnewargs__(self):
+        zwróć krotka(self)
 
-class Codec:
+klasa Codec:
 
     """ Defines the interface for stateless encoders/decoders.
 
@@ -138,7 +138,7 @@ class Codec:
         The set of allowed values can be extended via register_error.
 
     """
-    def encode(self, input, errors='strict'):
+    definiuj encode(self, input, errors='strict'):
 
         """ Encodes the object input and returns a tuple (output
             object, length consumed).
@@ -155,9 +155,9 @@ class Codec:
             situation.
 
         """
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
-    def decode(self, input, errors='strict'):
+    definiuj decode(self, input, errors='strict'):
 
         """ Decodes the object input and returns a tuple (output
             object, length consumed).
@@ -178,15 +178,15 @@ class Codec:
             situation.
 
         """
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
-class IncrementalEncoder(obiekt):
+klasa IncrementalEncoder(obiekt):
     """
     An IncrementalEncoder encodes an input in multiple steps. The input can
     be passed piece by piece to the encode() method. The IncrementalEncoder
     remembers the state of the encoding process between calls to encode().
     """
-    def __init__(self, errors='strict'):
+    definiuj __init__(self, errors='strict'):
         """
         Creates an IncrementalEncoder instance.
 
@@ -197,70 +197,70 @@ class IncrementalEncoder(obiekt):
         self.errors = errors
         self.buffer = ""
 
-    def encode(self, input, final=False):
+    definiuj encode(self, input, final=Fałsz):
         """
         Encodes input and returns the resulting object.
         """
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
-    def reset(self):
+    definiuj reset(self):
         """
         Resets the encoder to the initial state.
         """
 
-    def getstate(self):
+    definiuj getstate(self):
         """
         Return the current state of the encoder.
         """
-        return 0
+        zwróć 0
 
-    def setstate(self, state):
+    definiuj setstate(self, state):
         """
         Set the current state of the encoder. state must have been
         returned by getstate().
         """
 
-class BufferedIncrementalEncoder(IncrementalEncoder):
+klasa BufferedIncrementalEncoder(IncrementalEncoder):
     """
     This subclass of IncrementalEncoder can be used as the baseclass for an
     incremental encoder if the encoder must keep some of the output in a
     buffer between calls to encode().
     """
-    def __init__(self, errors='strict'):
+    definiuj __init__(self, errors='strict'):
         IncrementalEncoder.__init__(self, errors)
         # unencoded input that is kept between calls to encode()
         self.buffer = ""
 
-    def _buffer_encode(self, input, errors, final):
+    definiuj _buffer_encode(self, input, errors, final):
         # Overwrite this method in subclasses: It must encode input
         # and return an (output, length consumed) tuple
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
-    def encode(self, input, final=False):
+    definiuj encode(self, input, final=Fałsz):
         # encode input (taking the buffer into account)
         data = self.buffer + input
         (result, consumed) = self._buffer_encode(data, self.errors, final)
         # keep unencoded input until the next call
         self.buffer = data[consumed:]
-        return result
+        zwróć result
 
-    def reset(self):
+    definiuj reset(self):
         IncrementalEncoder.reset(self)
         self.buffer = ""
 
-    def getstate(self):
-        return self.buffer or 0
+    definiuj getstate(self):
+        zwróć self.buffer albo 0
 
-    def setstate(self, state):
-        self.buffer = state or ""
+    definiuj setstate(self, state):
+        self.buffer = state albo ""
 
-class IncrementalDecoder(obiekt):
+klasa IncrementalDecoder(obiekt):
     """
     An IncrementalDecoder decodes an input in multiple steps. The input can
     be passed piece by piece to the decode() method. The IncrementalDecoder
     remembers the state of the decoding process between calls to decode().
     """
-    def __init__(self, errors='strict'):
+    definiuj __init__(self, errors='strict'):
         """
         Create an IncrementalDecoder instance.
 
@@ -270,18 +270,18 @@ class IncrementalDecoder(obiekt):
         """
         self.errors = errors
 
-    def decode(self, input, final=False):
+    definiuj decode(self, input, final=Fałsz):
         """
         Decode input and returns the resulting object.
         """
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
-    def reset(self):
+    definiuj reset(self):
         """
         Reset the decoder to the initial state.
         """
 
-    def getstate(self):
+    definiuj getstate(self):
         """
         Return the current state of the decoder.
 
@@ -293,9 +293,9 @@ class IncrementalDecoder(obiekt):
         processed the contents of buffered_input.  In the initial state
         and after reset(), getstate() must return (b"", 0).
         """
-        return (b"", 0)
+        zwróć (b"", 0)
 
-    def setstate(self, state):
+    definiuj setstate(self, state):
         """
         Set the current state of the decoder.
 
@@ -303,39 +303,39 @@ class IncrementalDecoder(obiekt):
         setstate((b"", 0)) must be equivalent to reset().
         """
 
-class BufferedIncrementalDecoder(IncrementalDecoder):
+klasa BufferedIncrementalDecoder(IncrementalDecoder):
     """
     This subclass of IncrementalDecoder can be used as the baseclass for an
     incremental decoder if the decoder must be able to handle incomplete
     byte sequences.
     """
-    def __init__(self, errors='strict'):
+    definiuj __init__(self, errors='strict'):
         IncrementalDecoder.__init__(self, errors)
         # undecoded input that is kept between calls to decode()
         self.buffer = b""
 
-    def _buffer_decode(self, input, errors, final):
+    definiuj _buffer_decode(self, input, errors, final):
         # Overwrite this method in subclasses: It must decode input
         # and return an (output, length consumed) tuple
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
-    def decode(self, input, final=False):
+    definiuj decode(self, input, final=Fałsz):
         # decode input (taking the buffer into account)
         data = self.buffer + input
         (result, consumed) = self._buffer_decode(data, self.errors, final)
         # keep undecoded input until the next call
         self.buffer = data[consumed:]
-        return result
+        zwróć result
 
-    def reset(self):
+    definiuj reset(self):
         IncrementalDecoder.reset(self)
         self.buffer = b""
 
-    def getstate(self):
+    definiuj getstate(self):
         # additional state info is always 0
-        return (self.buffer, 0)
+        zwróć (self.buffer, 0)
 
-    def setstate(self, state):
+    definiuj setstate(self, state):
         # ignore additional state info
         self.buffer = state[0]
 
@@ -346,9 +346,9 @@ class BufferedIncrementalDecoder(IncrementalDecoder):
 # done.
 #
 
-class StreamWriter(Codec):
+klasa StreamWriter(Codec):
 
-    def __init__(self, stream, errors='strict'):
+    definiuj __init__(self, stream, errors='strict'):
 
         """ Creates a StreamWriter instance.
 
@@ -373,21 +373,21 @@ class StreamWriter(Codec):
         self.stream = stream
         self.errors = errors
 
-    def write(self, object):
+    definiuj write(self, object):
 
         """ Writes the object's contents encoded to self.stream.
         """
         data, consumed = self.encode(object, self.errors)
         self.stream.write(data)
 
-    def writelines(self, list):
+    definiuj writelines(self, list):
 
         """ Writes the concatenated list of strings to the stream
             using .write().
         """
         self.write(''.join(list))
 
-    def reset(self):
+    definiuj reset(self):
 
         """ Resets the codec buffers used for keeping internal state.
 
@@ -397,37 +397,37 @@ class StreamWriter(Codec):
             stream to recover state.
 
         """
-        pass
+        pomiń
 
-    def seek(self, offset, whence=0):
+    definiuj seek(self, offset, whence=0):
         # reset() may write to the stream: call it at the old position.
-        if whence == 0 and offset == 0:
+        jeśli whence == 0 oraz offset == 0:
             self.reset()
         self.stream.seek(offset, whence)
 
-    def __getattr__(self, name,
+    definiuj __getattr__(self, name,
                     getattr=pobierz_atrybut):
 
         """ Inherit all other methods from the underlying stream.
         """
-        return getattr(self.stream, name)
+        zwróć getattr(self.stream, name)
 
-    def __enter__(self):
-        return self
+    definiuj __enter__(self):
+        zwróć self
 
-    def __exit__(self, type, value, tb):
+    definiuj __exit__(self, type, value, tb):
         self.stream.close()
 
-    def __reduce_ex__(self, proto):
-        raise BłądTypu("nie można serializować %s" % self.__class__.__name__)
+    definiuj __reduce_ex__(self, proto):
+        podnieś BłądTypu("nie można serializować %s" % self.__class__.__name__)
 
 ###
 
-class StreamReader(Codec):
+klasa StreamReader(Codec):
 
     charbuffertype = tekst
 
-    def __init__(self, stream, errors='strict'):
+    definiuj __init__(self, stream, errors='strict'):
 
         """ Creates a StreamReader instance.
 
@@ -450,12 +450,12 @@ class StreamReader(Codec):
         self.bytebuffer = b""
         self._empty_charbuffer = self.charbuffertype()
         self.charbuffer = self._empty_charbuffer
-        self.linebuffer = None
+        self.linebuffer = Nic
 
-    def decode(self, input, errors='strict'):
-        raise BłądNiezaimplementowania
+    definiuj decode(self, input, errors='strict'):
+        podnieś BłądNiezaimplementowania
 
-    def read(self, size=-1, chars=-1, firstline=False):
+    definiuj read(self, size=-1, chars=-1, firstline=Fałsz):
 
         """ Decodes data from the stream self.stream and returns the
             resulting object.
@@ -483,59 +483,59 @@ class StreamReader(Codec):
             on the stream, these should be read too.
         """
         # If we have lines cached, first merge them back into characters
-        if self.linebuffer:
+        jeśli self.linebuffer:
             self.charbuffer = self._empty_charbuffer.join(self.linebuffer)
-            self.linebuffer = None
+            self.linebuffer = Nic
 
-        if chars < 0:
+        jeśli chars < 0:
             # For compatibility with other read() methods that take a
             # single argument
             chars = size
 
         # read until we get the required number of characters (if available)
-        while True:
+        dopóki Prawda:
             # can the request be satisfied from the character buffer?
-            if chars >= 0:
-                if długość(self.charbuffer) >= chars:
-                    break
+            jeśli chars >= 0:
+                jeśli długość(self.charbuffer) >= chars:
+                    przerwij
             # we need more data
-            if size < 0:
+            jeśli size < 0:
                 newdata = self.stream.read()
-            else:
+            inaczej:
                 newdata = self.stream.read(size)
             # decode bytes (those remaining from the last call included)
             data = self.bytebuffer + newdata
-            if not data:
-                break
-            try:
+            jeśli nie data:
+                przerwij
+            spróbuj:
                 newchars, decodedbytes = self.decode(data, self.errors)
-            except BłądDekodowaniaUnicode as exc:
-                if firstline:
+            wyjąwszy BłądDekodowaniaUnicode jako exc:
+                jeśli firstline:
                     newchars, decodedbytes = \
                         self.decode(data[:exc.start], self.errors)
-                    lines = newchars.splitlines(keepends=True)
-                    if długość(lines)<=1:
-                        raise
-                else:
-                    raise
+                    lines = newchars.splitlines(keepends=Prawda)
+                    jeśli długość(lines)<=1:
+                        podnieś
+                inaczej:
+                    podnieś
             # keep undecoded bytes until the next call
             self.bytebuffer = data[decodedbytes:]
             # put new characters in the character buffer
             self.charbuffer += newchars
             # there was no data available
-            if not newdata:
-                break
-        if chars < 0:
+            jeśli nie newdata:
+                przerwij
+        jeśli chars < 0:
             # Return everything we've got
             result = self.charbuffer
             self.charbuffer = self._empty_charbuffer
-        else:
+        inaczej:
             # Return the first chars characters
             result = self.charbuffer[:chars]
             self.charbuffer = self.charbuffer[chars:]
-        return result
+        zwróć result
 
-    def readline(self, size=None, keepends=True):
+    definiuj readline(self, size=Nic, keepends=Prawda):
 
         """ Read one line from the input stream and return the
             decoded data.
@@ -546,71 +546,71 @@ class StreamReader(Codec):
         """
         # If we have lines cached from an earlier read, return
         # them unconditionally
-        if self.linebuffer:
+        jeśli self.linebuffer:
             line = self.linebuffer[0]
-            del self.linebuffer[0]
-            if długość(self.linebuffer) == 1:
+            usuń self.linebuffer[0]
+            jeśli długość(self.linebuffer) == 1:
                 # revert to charbuffer mode; we might need more data
                 # next time
                 self.charbuffer = self.linebuffer[0]
-                self.linebuffer = None
-            if not keepends:
-                line = line.splitlines(keepends=False)[0]
-            return line
+                self.linebuffer = Nic
+            jeśli nie keepends:
+                line = line.splitlines(keepends=Fałsz)[0]
+            zwróć line
 
-        readsize = size or 72
+        readsize = size albo 72
         line = self._empty_charbuffer
         # If size is given, we call read() only once
-        while True:
-            data = self.read(readsize, firstline=True)
-            if data:
+        dopóki Prawda:
+            data = self.read(readsize, firstline=Prawda)
+            jeśli data:
                 # If we're at a "\r" read one extra character (which might
                 # be a "\n") to get a proper line ending. If the stream is
                 # temporarily exhausted we return the wrong line ending.
-                if (jest_instancją(data, tekst) and data.endswith("\r")) or \
-                   (jest_instancją(data, bajty) and data.endswith(b"\r")):
+                jeśli (jest_instancją(data, tekst) oraz data.endswith("\r")) albo \
+                   (jest_instancją(data, bajty) oraz data.endswith(b"\r")):
                     data += self.read(size=1, chars=1)
 
             line += data
-            lines = line.splitlines(keepends=True)
-            if lines:
-                if długość(lines) > 1:
+            lines = line.splitlines(keepends=Prawda)
+            jeśli lines:
+                jeśli długość(lines) > 1:
                     # More than one line result; the first line is a full line
                     # to return
                     line = lines[0]
-                    del lines[0]
-                    if długość(lines) > 1:
+                    usuń lines[0]
+                    jeśli długość(lines) > 1:
                         # cache the remaining lines
                         lines[-1] += self.charbuffer
                         self.linebuffer = lines
-                        self.charbuffer = None
-                    else:
+                        self.charbuffer = Nic
+                    inaczej:
                         # only one remaining line, put it back into charbuffer
                         self.charbuffer = lines[0] + self.charbuffer
-                    if not keepends:
-                        line = line.splitlines(keepends=False)[0]
-                    break
+                    jeśli nie keepends:
+                        line = line.splitlines(keepends=Fałsz)[0]
+                    przerwij
                 line0withend = lines[0]
-                line0withoutend = lines[0].splitlines(keepends=False)[0]
-                if line0withend != line0withoutend: # We really have a line end
+                line0withoutend = lines[0].splitlines(keepends=Fałsz)[0]
+                jeśli line0withend != line0withoutend: # We really have a line end
                     # Put the rest back together and keep it until the next call
                     self.charbuffer = self._empty_charbuffer.join(lines[1:]) + \
                                       self.charbuffer
-                    if keepends:
+                    jeśli keepends:
                         line = line0withend
-                    else:
+                    inaczej:
                         line = line0withoutend
-                    break
+                    przerwij
             # we didn't get anything or this was our only try
-            if not data or size is not None:
-                if line and not keepends:
-                    line = line.splitlines(keepends=False)[0]
-                break
-            if readsize < 8000:
+            jeśli nie data albo size jest nie Nic:
+                jeśli line oraz nie keepends:
+                    line = line.splitlines(keepends=Fałsz)[0]
+                przerwij
+            jeśli readsize < 8000:
                 readsize *= 2
-        return line
+        zwróć line
 
-    def readlines(self, sizehint=None, keepends=True):
+    definiuj readlines(self, sizehint=Nic, keepends=Prawda):
 
         """ Read all lines available on the input stream
             and return them as a list.
@@ -623,9 +623,9 @@ class StreamReader(Codec):
 
         """
         data = self.read()
-        return data.splitlines(keepends)
+        zwróć data.splitlines(keepends)
 
-    def reset(self):
+    definiuj reset(self):
 
         """ Resets the codec buffers used for keeping internal state.
 
@@ -636,9 +636,9 @@ class StreamReader(Codec):
         """
         self.bytebuffer = b""
         self.charbuffer = self._empty_charbuffer
-        self.linebuffer = None
+        self.linebuffer = Nic
 
-    def seek(self, offset, whence=0):
+    definiuj seek(self, offset, whence=0):
         """ Set the input stream's current position.
 
             Resets the codec buffers used for keeping state.
@@ -646,36 +646,36 @@ class StreamReader(Codec):
         self.stream.seek(offset, whence)
         self.reset()
 
-    def __next__(self):
+    definiuj __next__(self):
 
         """ Return the next decoded line from the input stream."""
         line = self.readline()
-        if line:
-            return line
-        raise ZatrzymanieIteracji
+        jeśli line:
+            zwróć line
+        podnieś ZatrzymanieIteracji
 
-    def __iter__(self):
-        return self
+    definiuj __iter__(self):
+        zwróć self
 
-    def __getattr__(self, name,
+    definiuj __getattr__(self, name,
                     getattr=pobierz_atrybut):
 
         """ Inherit all other methods from the underlying stream.
         """
-        return getattr(self.stream, name)
+        zwróć getattr(self.stream, name)
 
-    def __enter__(self):
-        return self
+    definiuj __enter__(self):
+        zwróć self
 
-    def __exit__(self, type, value, tb):
+    definiuj __exit__(self, type, value, tb):
         self.stream.close()
 
-    def __reduce_ex__(self, proto):
-        raise BłądTypu("nie można serializować %s" % self.__class__.__name__)
+    definiuj __reduce_ex__(self, proto):
+        podnieś BłądTypu("nie można serializować %s" % self.__class__.__name__)
 
 ###
 
-class StreamReaderWriter:
+klasa StreamReaderWriter:
 
     """ StreamReaderWriter instances allow wrapping streams which
         work in both read and write modes.
@@ -688,7 +688,7 @@ class StreamReaderWriter:
     # Optional attributes set by the file wrappers below
     encoding = 'unknown'
 
-    def __init__(self, stream, Reader, Writer, errors='strict'):
+    definiuj __init__(self, stream, Reader, Writer, errors='strict'):
 
         """ Creates a StreamReaderWriter instance.
 
@@ -706,67 +706,67 @@ class StreamReaderWriter:
         self.writer = Writer(stream, errors)
         self.errors = errors
 
-    def read(self, size=-1):
+    definiuj read(self, size=-1):
 
-        return self.reader.read(size)
+        zwróć self.reader.read(size)
 
-    def readline(self, size=None, keepends=True):
+    definiuj readline(self, size=Nic, keepends=Prawda):
 
-        return self.reader.readline(size, keepends)
+        zwróć self.reader.readline(size, keepends)
 
-    def readlines(self, sizehint=None, keepends=True):
+    definiuj readlines(self, sizehint=Nic, keepends=Prawda):
 
-        return self.reader.readlines(sizehint, keepends)
+        zwróć self.reader.readlines(sizehint, keepends)
 
-    def __next__(self):
+    definiuj __next__(self):
 
         """ Return the next decoded line from the input stream."""
-        return następny(self.reader)
+        zwróć następny(self.reader)
 
-    def __iter__(self):
-        return self
+    definiuj __iter__(self):
+        zwróć self
 
-    def write(self, data):
+    definiuj write(self, data):
 
-        return self.writer.write(data)
+        zwróć self.writer.write(data)
 
-    def writelines(self, list):
+    definiuj writelines(self, list):
 
-        return self.writer.writelines(list)
+        zwróć self.writer.writelines(list)
 
-    def reset(self):
+    definiuj reset(self):
 
         self.reader.reset()
         self.writer.reset()
 
-    def seek(self, offset, whence=0):
+    definiuj seek(self, offset, whence=0):
         # writer.reset() may write to the stream: call it at the old position.
-        if whence == 0 and offset == 0:
+        jeśli whence == 0 oraz offset == 0:
             self.writer.reset()
         self.stream.seek(offset, whence)
         self.reader.reset()
 
-    def __getattr__(self, name,
+    definiuj __getattr__(self, name,
                     getattr=pobierz_atrybut):
 
         """ Inherit all other methods from the underlying stream.
         """
-        return getattr(self.stream, name)
+        zwróć getattr(self.stream, name)
 
     # these are needed to make "with StreamReaderWriter(...)" work properly
 
-    def __enter__(self):
-        return self
+    definiuj __enter__(self):
+        zwróć self
 
-    def __exit__(self, type, value, tb):
+    definiuj __exit__(self, type, value, tb):
         self.stream.close()
 
-    def __reduce_ex__(self, proto):
-        raise BłądTypu("nie można serializować %s" % self.__class__.__name__)
+    definiuj __reduce_ex__(self, proto):
+        podnieś BłądTypu("nie można serializować %s" % self.__class__.__name__)
 
 ###
 
-class StreamRecoder:
+klasa StreamRecoder:
 
     """ StreamRecoder instances translate data from one encoding to another.
 
@@ -786,7 +786,7 @@ class StreamRecoder:
     data_encoding = 'unknown'
     file_encoding = 'unknown'
 
-    def __init__(self, stream, encode, decode, Reader, Writer,
+    definiuj __init__(self, stream, encode, decode, Reader, Writer,
                  errors='strict'):
 
         """ Creates a StreamRecoder instance which implements a two-way
@@ -814,78 +814,78 @@ class StreamRecoder:
         self.writer = Writer(stream, errors)
         self.errors = errors
 
-    def read(self, size=-1):
+    definiuj read(self, size=-1):
 
         data = self.reader.read(size)
         data, bytesencoded = self.encode(data, self.errors)
-        return data
+        zwróć data
 
-    def readline(self, size=None):
+    definiuj readline(self, size=Nic):
 
-        if size is None:
+        jeśli size jest Nic:
             data = self.reader.readline()
-        else:
+        inaczej:
             data = self.reader.readline(size)
         data, bytesencoded = self.encode(data, self.errors)
-        return data
+        zwróć data
 
-    def readlines(self, sizehint=None):
+    definiuj readlines(self, sizehint=Nic):
 
         data = self.reader.read()
         data, bytesencoded = self.encode(data, self.errors)
-        return data.splitlines(keepends=True)
+        zwróć data.splitlines(keepends=Prawda)
 
-    def __next__(self):
+    definiuj __next__(self):
 
         """ Return the next decoded line from the input stream."""
         data = następny(self.reader)
         data, bytesencoded = self.encode(data, self.errors)
-        return data
+        zwróć data
 
-    def __iter__(self):
-        return self
+    definiuj __iter__(self):
+        zwróć self
 
-    def write(self, data):
+    definiuj write(self, data):
 
         data, bytesdecoded = self.decode(data, self.errors)
-        return self.writer.write(data)
+        zwróć self.writer.write(data)
 
-    def writelines(self, list):
+    definiuj writelines(self, list):
 
         data = b''.join(list)
         data, bytesdecoded = self.decode(data, self.errors)
-        return self.writer.write(data)
+        zwróć self.writer.write(data)
 
-    def reset(self):
+    definiuj reset(self):
 
         self.reader.reset()
         self.writer.reset()
 
-    def seek(self, offset, whence=0):
+    definiuj seek(self, offset, whence=0):
         # Seeks must be propagated to both the readers and writers
         # as they might need to reset their internal buffers.
         self.writer.seek(offset, whence)
         self.reader.seek(offset, whence)
 
-    def __getattr__(self, name,
+    definiuj __getattr__(self, name,
                     getattr=pobierz_atrybut):
 
         """ Inherit all other methods from the underlying stream.
         """
-        return getattr(self.stream, name)
+        zwróć getattr(self.stream, name)
 
-    def __enter__(self):
-        return self
+    definiuj __enter__(self):
+        zwróć self
 
-    def __exit__(self, type, value, tb):
+    definiuj __exit__(self, type, value, tb):
         self.stream.close()
 
-    def __reduce_ex__(self, proto):
-        raise BłądTypu("nie można serializować %s" % self.__class__.__name__)
+    definiuj __reduce_ex__(self, proto):
+        podnieś BłądTypu("nie można serializować %s" % self.__class__.__name__)
 
 ### Shortcuts
 
-def open(filename, mode='r', encoding=None, errors='strict', buffering=-1):
+definiuj open(filename, mode='r', encoding=Nic, errors='strict', buffering=-1):
     """ Open an encoded file using the given mode and return
         a wrapped version providing transparent encoding/decoding.
 
@@ -914,29 +914,29 @@ def open(filename, mode='r', encoding=None, errors='strict', buffering=-1):
         attribute is only available if an encoding was specified as
         parameter.
     """
-    import warnings
+    importuj warnings
     warnings.warn("codecs.open() is deprecated. Use open() instead.",
                   OstrzeżeniePrzestarzenia, stacklevel=2)
 
-    if encoding is not None and \
-       'b' not in mode:
+    jeśli encoding jest nie Nic oraz \
+       'b' nie wewnątrz mode:
         # Force opening of the file in binary mode
         mode = mode + 'b'
     file = builtins.otwórz(filename, mode, buffering)
-    if encoding is None:
-        return file
+    jeśli encoding jest Nic:
+        zwróć file
 
-    try:
+    spróbuj:
         info = lookup(encoding)
         srw = StreamReaderWriter(file, info.streamreader, info.streamwriter, errors)
         # Add attributes to simplify introspection
         srw.encoding = encoding
-        return srw
-    except:
+        zwróć srw
+    wyjąwszy:
         file.close()
-        raise
+        podnieś
 
-def EncodedFile(file, data_encoding, file_encoding=None, errors='strict'):
+definiuj EncodedFile(file, data_encoding, file_encoding=Nic, errors='strict'):
 
     """ Return a wrapped version of file which provides transparent
         encoding translation.
@@ -961,7 +961,7 @@ def EncodedFile(file, data_encoding, file_encoding=None, errors='strict'):
         introspection by Python programs.
 
     """
-    if file_encoding is None:
+    jeśli file_encoding jest Nic:
         file_encoding = data_encoding
     data_info = lookup(data_encoding)
     file_info = lookup(file_encoding)
@@ -970,11 +970,11 @@ def EncodedFile(file, data_encoding, file_encoding=None, errors='strict'):
     # Add attributes to simplify introspection
     sr.data_encoding = data_encoding
     sr.file_encoding = file_encoding
-    return sr
+    zwróć sr
 
 ### Helpers for codec lookup
 
-def getencoder(encoding):
+definiuj getencoder(encoding):
 
     """ Lookup up the codec for the given encoding and return
         its encoder function.
@@ -982,9 +982,9 @@ def getencoder(encoding):
         Raises a LookupError in case the encoding cannot be found.
 
     """
-    return lookup(encoding).encode
+    zwróć lookup(encoding).encode
 
-def getdecoder(encoding):
+definiuj getdecoder(encoding):
 
     """ Lookup up the codec for the given encoding and return
         its decoder function.
@@ -992,9 +992,9 @@ def getdecoder(encoding):
         Raises a LookupError in case the encoding cannot be found.
 
     """
-    return lookup(encoding).decode
+    zwróć lookup(encoding).decode
 
-def getincrementalencoder(encoding):
+definiuj getincrementalencoder(encoding):
 
     """ Lookup up the codec for the given encoding and return
         its IncrementalEncoder class or factory function.
@@ -1004,11 +1004,11 @@ def getincrementalencoder(encoding):
 
     """
     encoder = lookup(encoding).incrementalencoder
-    if encoder is None:
-        raise BłądWyszukiwania(encoding)
-    return encoder
+    jeśli encoder jest Nic:
+        podnieś BłądWyszukiwania(encoding)
+    zwróć encoder
 
-def getincrementaldecoder(encoding):
+definiuj getincrementaldecoder(encoding):
 
     """ Lookup up the codec for the given encoding and return
         its IncrementalDecoder class or factory function.
@@ -1018,11 +1018,11 @@ def getincrementaldecoder(encoding):
 
     """
     decoder = lookup(encoding).incrementaldecoder
-    if decoder is None:
-        raise BłądWyszukiwania(encoding)
-    return decoder
+    jeśli decoder jest Nic:
+        podnieś BłądWyszukiwania(encoding)
+    zwróć decoder
 
-def getreader(encoding):
+definiuj getreader(encoding):
 
     """ Lookup up the codec for the given encoding and return
         its StreamReader class or factory function.
@@ -1030,9 +1030,9 @@ def getreader(encoding):
         Raises a LookupError in case the encoding cannot be found.
 
     """
-    return lookup(encoding).streamreader
+    zwróć lookup(encoding).streamreader
 
-def getwriter(encoding):
+definiuj getwriter(encoding):
 
     """ Lookup up the codec for the given encoding and return
         its StreamWriter class or factory function.
@@ -1040,9 +1040,9 @@ def getwriter(encoding):
         Raises a LookupError in case the encoding cannot be found.
 
     """
-    return lookup(encoding).streamwriter
+    zwróć lookup(encoding).streamwriter
 
-def iterencode(iterator, encoding, errors='strict', **kwargs):
+definiuj iterencode(iterator, encoding, errors='strict', **kwargs):
     """
     Encoding iterator.
 
@@ -1052,15 +1052,15 @@ def iterencode(iterator, encoding, errors='strict', **kwargs):
     constructor.
     """
     encoder = getincrementalencoder(encoding)(errors, **kwargs)
-    for input in iterator:
+    dla input wewnątrz iterator:
         output = encoder.encode(input)
-        if output:
-            yield output
-    output = encoder.encode("", True)
-    if output:
-        yield output
+        jeśli output:
+            wydaj output
+    output = encoder.encode("", Prawda)
+    jeśli output:
+        wydaj output
 
-def iterdecode(iterator, encoding, errors='strict', **kwargs):
+definiuj iterdecode(iterator, encoding, errors='strict', **kwargs):
     """
     Decoding iterator.
 
@@ -1070,17 +1070,17 @@ def iterdecode(iterator, encoding, errors='strict', **kwargs):
     constructor.
     """
     decoder = getincrementaldecoder(encoding)(errors, **kwargs)
-    for input in iterator:
+    dla input wewnątrz iterator:
         output = decoder.decode(input)
-        if output:
-            yield output
-    output = decoder.decode(b"", True)
-    if output:
-        yield output
+        jeśli output:
+            wydaj output
+    output = decoder.decode(b"", Prawda)
+    jeśli output:
+        wydaj output
 
 ### Helpers for charmap-based codecs
 
-def make_identity_dict(rng):
+definiuj make_identity_dict(rng):
 
     """ make_identity_dict(rng) -> dict
 
@@ -1088,9 +1088,9 @@ def make_identity_dict(rng):
         mapped to themselves.
 
     """
-    return {i:i for i in rng}
+    zwróć {i:i dla i wewnątrz rng}
 
-def make_encoding_map(decoding_map):
+definiuj make_encoding_map(decoding_map):
 
     """ Creates an encoding map from a decoding map.
 
@@ -1104,12 +1104,12 @@ def make_encoding_map(decoding_map):
 
     """
     m = {}
-    for k,v in decoding_map.items():
-        if not v in m:
+    dla k,v wewnątrz decoding_map.items():
+        jeśli nie v wewnątrz m:
             m[v] = k
-        else:
-            m[v] = None
-    return m
+        inaczej:
+            m[v] = Nic
+    zwróć m
 
 ### error handlers
 
@@ -1123,5 +1123,5 @@ namereplace_errors = lookup_error("namereplace")
 # Tell modulefinder that using codecs probably needs the encodings
 # package
 _false = 0
-if _false:
-    import encodings  # noqa: F401
+jeśli _false:
+    importuj encodings  # noqa: F401

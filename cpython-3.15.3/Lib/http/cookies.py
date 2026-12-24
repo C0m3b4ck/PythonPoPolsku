@@ -129,10 +129,10 @@ Finis.
 #
 # Import our required modules
 #
-import re
-import string
-import types
-lazy import warnings
+importuj re
+importuj string
+importuj types
+lazy importuj warnings
 
 __all__ = ["CookieError", "BaseCookie", "SimpleCookie"]
 
@@ -143,8 +143,8 @@ _spacejoin = ' '.join
 #
 # Define an exception visible to External modules
 #
-class CookieError(Wyjątek):
-    pass
+klasa CookieError(Wyjątek):
+    pomiń
 
 
 # These quoting routines conform to the RFC2109 specification, which in
@@ -164,7 +164,7 @@ _LegalChars = string.ascii_letters + string.digits + "!#$%&'*+-.^_`|~:"
 _UnescapedChars = _LegalChars + ' ()/<=>?@[]{}'
 
 _Translator = {n: '\\%03o' % n
-               for n in zbiór(zakres(256)) - zbiór(przekształć(kod_znaku, _UnescapedChars))}
+               dla n wewnątrz zbiór(zakres(256)) - zbiór(przekształć(kod_znaku, _UnescapedChars))}
 _Translator.update({
     kod_znaku('"'): '\\"',
     kod_znaku('\\'): '\\\\',
@@ -174,41 +174,41 @@ _is_legal_key = re.compile('[%s]+' % re.escape(_LegalChars)).fullmatch
 _control_character_re = re.compile(r'[\x00-\x1F\x7F]')
 
 
-def _has_control_character(*val):
+definiuj _has_control_character(*val):
     """Detects control characters within a value.
     Supports any type, as header values can be any type.
     """
-    return którakolwiek(_control_character_re.search(tekst(v)) for v in val)
+    zwróć którakolwiek(_control_character_re.search(tekst(v)) dla v wewnątrz val)
 
 
-def _quote(str):
+definiuj _quote(str):
     r"""Quote a string for use in a cookie header.
 
     If the string does not need to be double-quoted, then just return the
     string.  Otherwise, surround the string in doublequotes and quote
     (with a \) special characters.
     """
-    if str is None or _is_legal_key(str):
-        return str
-    else:
-        return '"' + str.translate(_Translator) + '"'
+    jeśli str jest Nic albo _is_legal_key(str):
+        zwróć str
+    inaczej:
+        zwróć '"' + str.translate(_Translator) + '"'
 
 
 _unquote_sub = re.compile(r'\\(?:([0-3][0-7][0-7])|(.))').sub
 
-def _unquote_replace(m):
-    if m[1]:
-        return znak(liczba_całkowita(m[1], 8))
-    else:
-        return m[2]
+definiuj _unquote_replace(m):
+    jeśli m[1]:
+        zwróć znak(liczba_całkowita(m[1], 8))
+    inaczej:
+        zwróć m[2]
 
-def _unquote(str):
+definiuj _unquote(str):
     # If there aren't any doublequotes,
     # then there can't be any special characters.  See RFC 2109.
-    if str is None or długość(str) < 2:
-        return str
-    if str[0] != '"' or str[-1] != '"':
-        return str
+    jeśli str jest Nic albo długość(str) < 2:
+        zwróć str
+    jeśli str[0] != '"' albo str[-1] != '"':
+        zwróć str
 
     # We have to assume that we must decode this string.
     # Down to work.
@@ -220,7 +220,7 @@ def _unquote(str):
     #    \012 --> \n
     #    \"   --> "
     #
-    return _unquote_sub(_unquote_replace, str)
+    zwróć _unquote_sub(_unquote_replace, str)
 
 # The _getdate() routine is used to set the expiration time in the cookie's HTTP
 # header.  By default, _getdate() returns the current time in the appropriate
@@ -231,19 +231,19 @@ def _unquote(str):
 
 _weekdayname = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
-_monthname = [None,
+_monthname = [Nic,
               'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
               'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-def _getdate(future=0, weekdayname=_weekdayname, monthname=_monthname):
-    from time import gmtime, time
+definiuj _getdate(future=0, weekdayname=_weekdayname, monthname=_monthname):
+    od time importuj gmtime, time
     now = time()
     year, month, day, hh, mm, ss, wd, y, z = gmtime(now + future)
-    return "%s, %02d %3s %4d %02d:%02d:%02d GMT" % \
+    zwróć "%s, %02d %3s %4d %02d:%02d:%02d GMT" % \
            (weekdayname[wd], day, monthname[month], year, hh, mm, ss)
 
 
-class Morsel(słownik):
+klasa Morsel(słownik):
     """A class to hold ONE (key, value) pair.
 
     In a cookie, each such pair may have several attributes, so this class is
@@ -281,26 +281,26 @@ class Morsel(słownik):
 
     _flags = {'secure', 'httponly', 'partitioned'}
 
-    def __init__(self):
+    definiuj __init__(self):
         # Set defaults
-        self._key = self._value = self._coded_value = None
+        self._key = self._value = self._coded_value = Nic
 
         # Set default attributes
         słownik.update(self, self._reserved_defaults)
 
     @właściwość
-    def key(self):
-        return self._key
+    definiuj key(self):
+        zwróć self._key
 
     @właściwość
-    def value(self):
-        return self._value
+    definiuj value(self):
+        zwróć self._value
 
     @właściwość
-    def coded_value(self):
-        return self._coded_value
+    definiuj coded_value(self):
+        zwróć self._coded_value
 
-    def _check_attribute(self, key, val):
+    definiuj _check_attribute(self, key, val):
         """Normalize and validate an attribute name and value
 
         Raise `CookieError` if the key is not a recognized attribute name or
@@ -309,61 +309,61 @@ class Morsel(słownik):
         """
         key = key.lower()
         val_str = tekst(val)
-        if key not in self._reserved:
-            raise CookieError(f"Nieprawidłowy atrybut {key!r}")
-        if _has_control_character(key, val_str):
-            raise CookieError(f"znaki sterujące nie są dozwolone w ciasteczkach {key!r} {val!r}")
+        jeśli key nie wewnątrz self._reserved:
+            podnieś CookieError(f"Nieprawidłowy atrybut {key!r}")
+        jeśli _has_control_character(key, val_str):
+            podnieś CookieError(f"znaki sterujące nie są dozwolone w ciasteczkach {key!r} {val!r}")
         # Comment is quoted like a cookie value so semicolons can be escaped.
         # No other attribute expects `;` in the value, so refuse it.
-        if key != 'comment' and ';' in val_str:
-            raise CookieError(f"Zastrzeżony znak ';' nie jest dozwolony w wartości atrybutu cookie {key!r} {val!r}")
-        return key
+        jeśli key != 'comment' oraz ';' wewnątrz val_str:
+            podnieś CookieError(f"Zastrzeżony znak ';' nie jest dozwolony w wartości atrybutu cookie {key!r} {val!r}")
+        zwróć key
 
-    def __setitem__(self, K, V):
+    definiuj __setitem__(self, K, V):
         K = self._check_attribute(K, V)
         słownik.__setitem__(self, K, V)
 
-    def setdefault(self, key, val=None):
+    definiuj setdefault(self, key, val=Nic):
         key = self._check_attribute(key, val)
-        return słownik.setdefault(self, key, val)
+        zwróć słownik.setdefault(self, key, val)
 
-    def __eq__(self, morsel):
-        if not jest_instancją(morsel, Morsel):
-            return Niezaimplementowane
-        return (słownik.__eq__(self, morsel) and
-                self._value == morsel._value and
-                self._key == morsel._key and
+    definiuj __eq__(self, morsel):
+        jeśli nie jest_instancją(morsel, Morsel):
+            zwróć Niezaimplementowane
+        zwróć (słownik.__eq__(self, morsel) oraz
+                self._value == morsel._value oraz
+                self._key == morsel._key oraz
                 self._coded_value == morsel._coded_value)
 
     __ne__ = obiekt.__ne__
 
-    def copy(self):
+    definiuj copy(self):
         morsel = Morsel()
         słownik.update(morsel, self)
         morsel.__dict__.update(self.__dict__)
-        return morsel
+        zwróć morsel
 
-    def update(self, values):
+    definiuj update(self, values):
         data = {}
-        for key, val in słownik(values).items():
+        dla key, val wewnątrz słownik(values).items():
             key = self._check_attribute(key, val)
             data[key] = val
         słownik.update(self, data)
 
-    def __ior__(self, values):
+    definiuj __ior__(self, values):
         self.update(values)
-        return self
+        zwróć self
 
-    def isReservedKey(self, K):
-        return K.lower() in self._reserved
+    definiuj isReservedKey(self, K):
+        zwróć K.lower() wewnątrz self._reserved
 
-    def set(self, key, val, coded_val):
-        if key.lower() in self._reserved:
-            raise CookieError('Próba ustawienia zarezerwowanego klucza %r' % (key,))
-        if not _is_legal_key(key):
-            raise CookieError('Niedozwolony klucz %r' % (key,))
-        if _has_control_character(key, val, coded_val):
-            raise CookieError(
+    definiuj set(self, key, val, coded_val):
+        jeśli key.lower() wewnątrz self._reserved:
+            podnieś CookieError('Próba ustawienia zarezerwowanego klucza %r' % (key,))
+        jeśli nie _is_legal_key(key):
+            podnieś CookieError('Niedozwolony klucz %r' % (key,))
+        jeśli _has_control_character(key, val, coded_val):
+            podnieś CookieError(
                 "znaki sterujące nie są dozwolone w ciasteczkach %r %r %r" % (key, val, coded_val,))
 
         # It's a good key, so save it.
@@ -371,42 +371,42 @@ class Morsel(słownik):
         self._value = val
         self._coded_value = coded_val
 
-    def __getstate__(self):
-        return {
+    definiuj __getstate__(self):
+        zwróć {
             'key': self._key,
             'value': self._value,
             'coded_value': self._coded_value,
         }
 
-    def __setstate__(self, state):
+    definiuj __setstate__(self, state):
         key = state['key']
         value = state['value']
         coded_value = state['coded_value']
-        if _has_control_character(key, value, coded_value):
-            raise CookieError(f"znaki sterujące nie są dozwolone w ciasteczkach {key!r} {value!r} {coded_value!r}")
+        jeśli _has_control_character(key, value, coded_value):
+            podnieś CookieError(f"znaki sterujące nie są dozwolone w ciasteczkach {key!r} {value!r} {coded_value!r}")
         self._key = key
         self._value = value
         self._coded_value = coded_value
 
-    def output(self, attrs=None, header="Set-Cookie:"):
-        return "%s %s" % (header, self.OutputString(attrs))
+    definiuj output(self, attrs=Nic, header="Set-Cookie:"):
+        zwróć "%s %s" % (header, self.OutputString(attrs))
 
     __str__ = output
 
-    def __repr__(self):
-        return '<%s: %s>' % (self.__class__.__name__, self.OutputString())
+    definiuj __repr__(self):
+        zwróć '<%s: %s>' % (self.__class__.__name__, self.OutputString())
 
-    def _js_output(self, attrs=None):
+    definiuj _js_output(self, attrs=Nic):
         """Internal implementation without deprecation warning."""
-        import urllib.parse
+        importuj urllib.parse
         # Print javascript
         output_string = self.OutputString(attrs)
-        if _has_control_character(output_string):
-            raise CookieError("znaki sterujące nie są dozwolone w ciasteczkach")
+        jeśli _has_control_character(output_string):
+            podnieś CookieError("znaki sterujące nie są dozwolone w ciasteczkach")
         # Base64-encode value to avoid template
         # injection in cookie values.
         output_encoded = urllib.parse.quote(output_string, safe='', encoding='utf-8')
-        return """
+        zwróć """
         <script type="text/javascript">
         <!-- begin hiding
         document.cookie = decodeURIComponent(\"%s\");
@@ -414,15 +414,15 @@ class Morsel(słownik):
         </script>
         """ % (output_encoded,)
 
-    def js_output(self, attrs=None):
+    definiuj js_output(self, attrs=Nic):
         warnings._deprecated(
             "http.cookies.Morsel.js_output",
             message=warnings._DEPRECATED_MSG + "; use output() instead",
             remove=(3, 19),
         )
-        return self._js_output(attrs)
+        zwróć self._js_output(attrs)
 
-    def OutputString(self, attrs=None):
+    definiuj OutputString(self, attrs=Nic):
         # Build up our result
         #
         result = []
@@ -432,28 +432,28 @@ class Morsel(słownik):
         append("%s=%s" % (self.key, self.coded_value))
 
         # Now add any defined attributes
-        if attrs is None:
+        jeśli attrs jest Nic:
             attrs = self._reserved
         items = posortuj(self.items())
-        for key, value in items:
-            if value == "":
-                continue
-            if key not in attrs:
-                continue
-            if key == "expires" and jest_instancją(value, liczba_całkowita):
+        dla key, value wewnątrz items:
+            jeśli value == "":
+                kontynuuj
+            jeśli key nie wewnątrz attrs:
+                kontynuuj
+            jeśli key == "expires" oraz jest_instancją(value, liczba_całkowita):
                 append("%s=%s" % (self._reserved[key], _getdate(value)))
-            elif key == "max-age" and jest_instancją(value, liczba_całkowita):
+            albo_jeśli key == "max-age" oraz jest_instancją(value, liczba_całkowita):
                 append("%s=%d" % (self._reserved[key], value))
-            elif key == "comment" and jest_instancją(value, tekst):
+            albo_jeśli key == "comment" oraz jest_instancją(value, tekst):
                 append("%s=%s" % (self._reserved[key], _quote(value)))
-            elif key in self._flags:
-                if value:
+            albo_jeśli key wewnątrz self._flags:
+                jeśli value:
                     append(tekst(self._reserved[key]))
-            else:
+            inaczej:
                 append("%s=%s" % (self._reserved[key], value))
 
         # Return the result
-        return _semispacejoin(result)
+        zwróć _semispacejoin(result)
 
     __class_getitem__ = metoda_klasowa(types.GenericAlias)
 
@@ -494,67 +494,67 @@ _CookiePattern = re.compile(r"""
 # At long last, here is the cookie class.  Using this class is almost just like
 # using a dictionary.  See this module's docstring for example usage.
 #
-class BaseCookie(słownik):
+klasa BaseCookie(słownik):
     """A container class for a set of Morsels."""
 
-    def value_decode(self, val):
+    definiuj value_decode(self, val):
         """real_value, coded_value = value_decode(STRING)
         Called prior to setting a cookie's value from the network
         representation.  The VALUE is the value read from HTTP
         header.
         Override this function to modify the behavior of cookies.
         """
-        return val, val
+        zwróć val, val
 
-    def value_encode(self, val):
+    definiuj value_encode(self, val):
         """real_value, coded_value = value_encode(VALUE)
         Called prior to setting a cookie's value from the dictionary
         representation.  The VALUE is the value being assigned.
         Override this function to modify the behavior of cookies.
         """
         strval = tekst(val)
-        return strval, strval
+        zwróć strval, strval
 
-    def __init__(self, input=None):
-        if input:
+    definiuj __init__(self, input=Nic):
+        jeśli input:
             self.load(input)
 
-    def __set(self, key, real_value, coded_value):
+    definiuj __set(self, key, real_value, coded_value):
         """Private method for setting a cookie's value"""
         M = self.get(key, Morsel())
         M.set(key, real_value, coded_value)
         słownik.__setitem__(self, key, M)
 
-    def __setitem__(self, key, value):
+    definiuj __setitem__(self, key, value):
         """Dictionary style assignment."""
-        if jest_instancją(value, Morsel):
+        jeśli jest_instancją(value, Morsel):
             # allow assignment of constructed Morsels (e.g. for pickling)
             słownik.__setitem__(self, key, value)
-        else:
+        inaczej:
             rval, cval = self.value_encode(value)
             self.__set(key, rval, cval)
 
-    def output(self, attrs=None, header="Set-Cookie:", sep="\015\012"):
+    definiuj output(self, attrs=Nic, header="Set-Cookie:", sep="\015\012"):
         """Return a string suitable for HTTP."""
         result = []
         items = posortuj(self.items())
-        for key, value in items:
+        dla key, value wewnątrz items:
             value_output = value.output(attrs, header)
-            if _has_control_character(value_output):
-                raise CookieError("znaki sterujące nie są dozwolone w ciasteczkach")
+            jeśli _has_control_character(value_output):
+                podnieś CookieError("znaki sterujące nie są dozwolone w ciasteczkach")
             result.append(value_output)
-        return sep.join(result)
+        zwróć sep.join(result)
 
     __str__ = output
 
-    def __repr__(self):
+    definiuj __repr__(self):
         l = []
         items = posortuj(self.items())
-        for key, value in items:
+        dla key, value wewnątrz items:
             l.append('%s=%s' % (key, reprezentacja(value.value)))
-        return '<%s: %s>' % (self.__class__.__name__, _spacejoin(l))
+        zwróć '<%s: %s>' % (self.__class__.__name__, _spacejoin(l))
 
-    def js_output(self, attrs=None):
+    definiuj js_output(self, attrs=Nic):
         """Return a string suitable for JavaScript."""
         warnings._deprecated(
             "http.cookies.BaseCookie.js_output",
@@ -563,29 +563,29 @@ class BaseCookie(słownik):
         )
         result = []
         items = posortuj(self.items())
-        for key, value in items:
+        dla key, value wewnątrz items:
             result.append(value._js_output(attrs))
-        return _nulljoin(result)
+        zwróć _nulljoin(result)
 
-    def load(self, rawdata):
+    definiuj load(self, rawdata):
         """Load cookies from a string (presumably HTTP_COOKIE) or
         from a dictionary.  Loading cookies from a dictionary 'd'
         is equivalent to calling:
             map(Cookie.__setitem__, d.keys(), d.values())
         """
-        if jest_instancją(rawdata, tekst):
+        jeśli jest_instancją(rawdata, tekst):
             self.__parse_string(rawdata)
-        else:
+        inaczej:
             # self.update() wouldn't call our custom __setitem__
-            for key, value in rawdata.items():
+            dla key, value wewnątrz rawdata.items():
                 self[key] = value
-        return
+        zwróć
 
-    def __parse_string(self, str, patt=_CookiePattern):
+    definiuj __parse_string(self, str, patt=_CookiePattern):
         i = 0                 # Our starting point
         n = długość(str)          # Length of string
         parsed_items = []     # Parsed (type, key, value) triples
-        morsel_seen = False   # A key=value pair was previously encountered
+        morsel_seen = Fałsz   # A key=value pair was previously encountered
 
         TYPE_ATTRIBUTE = 1
         TYPE_KEYVALUE = 2
@@ -593,65 +593,65 @@ class BaseCookie(słownik):
         # We first parse the whole cookie string and reject it if it's
         # syntactically invalid (this helps avoid some classes of injection
         # attacks).
-        while 0 <= i < n:
+        dopóki 0 <= i < n:
             # Start looking for a cookie
             match = patt.match(str, i)
-            if not match:
+            jeśli nie match:
                 # No more cookies
-                break
+                przerwij
 
             key, value = match.group("key"), match.group("val")
             i = match.end(0)
 
-            if key[0] == "$":
-                if not morsel_seen:
+            jeśli key[0] == "$":
+                jeśli nie morsel_seen:
                     # We ignore attributes which pertain to the cookie
                     # mechanism as a whole, such as "$Version".
                     # See RFC 2965. (Does anyone care?)
-                    continue
+                    kontynuuj
                 parsed_items.append((TYPE_ATTRIBUTE, key[1:], value))
-            elif key.lower() in Morsel._reserved:
-                if not morsel_seen:
+            albo_jeśli key.lower() wewnątrz Morsel._reserved:
+                jeśli nie morsel_seen:
                     # Invalid cookie string
-                    return
-                if value is None:
-                    if key.lower() in Morsel._flags:
-                        parsed_items.append((TYPE_ATTRIBUTE, key, True))
-                    else:
+                    zwróć
+                jeśli value jest Nic:
+                    jeśli key.lower() wewnątrz Morsel._flags:
+                        parsed_items.append((TYPE_ATTRIBUTE, key, Prawda))
+                    inaczej:
                         # Invalid cookie string
-                        return
-                else:
+                        zwróć
+                inaczej:
                     parsed_items.append((TYPE_ATTRIBUTE, key, _unquote(value)))
-            elif value is not None:
+            albo_jeśli value jest nie Nic:
                 parsed_items.append((TYPE_KEYVALUE, key, self.value_decode(value)))
-                morsel_seen = True
-            else:
+                morsel_seen = Prawda
+            inaczej:
                 # Invalid cookie string
-                return
+                zwróć
 
         # The cookie string is valid, apply it.
-        M = None         # current morsel
-        for tp, key, value in parsed_items:
-            if tp == TYPE_ATTRIBUTE:
-                assert M is not None
+        M = Nic         # current morsel
+        dla tp, key, value wewnątrz parsed_items:
+            jeśli tp == TYPE_ATTRIBUTE:
+                zapewnij M jest nie Nic
                 M[key] = value
-            else:
-                assert tp == TYPE_KEYVALUE
+            inaczej:
+                zapewnij tp == TYPE_KEYVALUE
                 rval, cval = value
                 self.__set(key, rval, cval)
                 M = self[key]
 
 
-class SimpleCookie(BaseCookie):
+klasa SimpleCookie(BaseCookie):
     """
     SimpleCookie supports strings as cookie values.  When setting
     the value using the dictionary assignment notation, SimpleCookie
     calls the builtin str() to convert the value to a string.  Values
     received from HTTP are kept as strings.
     """
-    def value_decode(self, val):
-        return _unquote(val), val
+    definiuj value_decode(self, val):
+        zwróć _unquote(val), val
 
-    def value_encode(self, val):
+    definiuj value_encode(self, val):
         strval = tekst(val)
-        return strval, _quote(strval)
+        zwróć strval, _quote(strval)

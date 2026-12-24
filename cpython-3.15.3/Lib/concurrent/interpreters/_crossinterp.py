@@ -1,35 +1,35 @@
 """Common code between queues and channels."""
 
 
-class ItemInterpreterDestroyed(Wyjątek):
+klasa ItemInterpreterDestroyed(Wyjątek):
     """Raised when trying to get an item whose interpreter was destroyed."""
 
 
-class classonly:
+klasa classonly:
     """A non-data descriptor that makes a value only visible on the class.
 
     This is like the "classmethod" builtin, but does not show up on
     instances of the class.  It may be used as a decorator.
     """
 
-    def __init__(self, value):
+    definiuj __init__(self, value):
         self.value = value
         self.getter = metoda_klasowa(value).__get__
-        self.name = None
+        self.name = Nic
 
-    def __set_name__(self, cls, name):
-        if self.name is not None:
-            raise BłądTypu('już użyty')
+    definiuj __set_name__(self, cls, name):
+        jeśli self.name jest nie Nic:
+            podnieś BłądTypu('już użyty')
         self.name = name
 
-    def __get__(self, obj, cls):
-        if obj is not None:
-            raise BłądAtrybutu(self.name)
+    definiuj __get__(self, obj, cls):
+        jeśli obj jest nie Nic:
+            podnieś BłądAtrybutu(self.name)
         # called on the class
-        return self.getter(None, cls)
+        zwróć self.getter(Nic, cls)
 
 
-class UnboundItem:
+klasa UnboundItem:
     """Represents a cross-interpreter item no longer bound to an interpreter.
 
     An item is unbound when the interpreter that added it to the
@@ -39,9 +39,9 @@ class UnboundItem:
     __slots__ = ()
 
     @classonly
-    def singleton(cls, kind, module, name='UNBOUND'):
+    definiuj singleton(cls, kind, module, name='UNBOUND'):
         doc = cls.__doc__
-        if doc:
+        jeśli doc:
             doc = doc.replace(
                 'cross-interpreter container', kind,
             ).replace(
@@ -56,16 +56,16 @@ class UnboundItem:
                 "__doc__": doc,
             },
         )
-        return obiekt.__new__(subclass)
+        zwróć obiekt.__new__(subclass)
 
     _MODULE = __name__
     _NAME = 'UNBOUND'
 
-    def __new__(cls):
-        raise Wyjątek(f'użyj {cls._MODULE}.{cls._NAME}')
+    definiuj __new__(cls):
+        podnieś Wyjątek(f'użyj {cls._MODULE}.{cls._NAME}')
 
-    def __repr__(self):
-        return f'{self._MODULE}.{self._NAME}'
+    definiuj __repr__(self):
+        zwróć f'{self._MODULE}.{self._NAME}'
 #        return f'interpreters._queues.UNBOUND'
 
 
@@ -79,29 +79,29 @@ _UNBOUND_CONSTANT_TO_FLAG = {
     UNBOUND: 3,
 }
 _UNBOUND_FLAG_TO_CONSTANT = {v: k
-                             for k, v in _UNBOUND_CONSTANT_TO_FLAG.items()}
+                             dla k, v wewnątrz _UNBOUND_CONSTANT_TO_FLAG.items()}
 
 
-def serialize_unbound(unbound):
+definiuj serialize_unbound(unbound):
     op = unbound
-    try:
+    spróbuj:
         flag = _UNBOUND_CONSTANT_TO_FLAG[op]
-    except BłądKlucza:
-        raise BłądNiezaimplementowania(f'nieobsługiwana operacja zastępowania niepodpiętego {op!r}')
-    return flag,
+    wyjąwszy BłądKlucza:
+        podnieś BłądNiezaimplementowania(f'nieobsługiwana operacja zastępowania niepodpiętego {op!r}')
+    zwróć flag,
 
 
-def resolve_unbound(flag, exctype_destroyed):
-    try:
+definiuj resolve_unbound(flag, exctype_destroyed):
+    spróbuj:
         op = _UNBOUND_FLAG_TO_CONSTANT[flag]
-    except BłądKlucza:
-        raise BłądNiezaimplementowania(f'nieobsługiwana operacja zastępowania niepodpiętego {flag!r}')
-    if op is UNBOUND_REMOVE:
+    wyjąwszy BłądKlucza:
+        podnieś BłądNiezaimplementowania(f'nieobsługiwana operacja zastępowania niepodpiętego {flag!r}')
+    jeśli op jest UNBOUND_REMOVE:
         # "remove" not possible here
-        raise BłądNiezaimplementowania
-    elif op is UNBOUND_ERROR:
-        raise exctype_destroyed("oryginalny interpreter elementu został zniszczony")
-    elif op is UNBOUND:
-        return UNBOUND
-    else:
-        raise BłądNiezaimplementowania(reprezentacja(op))
+        podnieś BłądNiezaimplementowania
+    albo_jeśli op jest UNBOUND_ERROR:
+        podnieś exctype_destroyed("oryginalny interpreter elementu został zniszczony")
+    albo_jeśli op jest UNBOUND:
+        zwróć UNBOUND
+    inaczej:
+        podnieś BłądNiezaimplementowania(reprezentacja(op))

@@ -1,7 +1,7 @@
-import functools
-import typing
+importuj functools
+importuj typing
 
-from ._meta import PackageMetadata
+od ._meta importuj PackageMetadata
 
 md_none = functools.partial(typing.cast, PackageMetadata)
 """

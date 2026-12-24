@@ -1,13 +1,13 @@
-import asyncio
-import contextvars
-import inspect
-import warnings
+importuj asyncio
+importuj contextvars
+importuj inspect
+importuj warnings
 
-from .case import TestCase
+od .case importuj TestCase
 
-__unittest = True
+__unittest = Prawda
 
-class IsolatedAsyncioTestCase(TestCase):
+klasa IsolatedAsyncioTestCase(TestCase):
     # Names intentionally have a long prefix
     # to reduce a chance of clashing with user-defined attributes
     # from inherited test case
@@ -34,20 +34,20 @@ class IsolatedAsyncioTestCase(TestCase):
     # by calling asyncio.set_event_loop_policy(None) in tearDownModule()
     # or set loop_factory=asyncio.EventLoop
 
-    loop_factory = None
+    loop_factory = Nic
 
-    def __init__(self, methodName='runTest'):
+    definiuj __init__(self, methodName='runTest'):
         nadklasa().__init__(methodName)
-        self._asyncioRunner = None
+        self._asyncioRunner = Nic
         self._asyncioTestContext = contextvars.copy_context()
 
-    async def asyncSetUp(self):
-        pass
+    asynchronicznie definiuj asyncSetUp(self):
+        pomiń
 
-    async def asyncTearDown(self):
-        pass
+    asynchronicznie definiuj asyncTearDown(self):
+        pomiń
 
-    def addAsyncCleanup(self, func, /, *args, **kwargs):
+    definiuj addAsyncCleanup(self, func, /, *args, **kwargs):
         # A trivial trampoline to addCleanup()
         # the function exists because it has a different semantics
         # and signature:
@@ -62,7 +62,7 @@ class IsolatedAsyncioTestCase(TestCase):
         # 3. Regular "def func()" that returns awaitable object
         self.addCleanup(*(func, *args), **kwargs)
 
-    async def enterAsyncContext(self, cm):
+    asynchronicznie definiuj enterAsyncContext(self, cm):
         """Enters the supplied asynchronous context manager.
 
         If successful, also adds its __aexit__ method as a cleanup
@@ -71,26 +71,26 @@ class IsolatedAsyncioTestCase(TestCase):
         # We look up the special methods on the type to match the with
         # statement.
         cls = rodzaj(cm)
-        try:
+        spróbuj:
             enter = cls.__aenter__
             exit = cls.__aexit__
-        except BłądAtrybutu:
+        wyjąwszy BłądAtrybutu:
             msg = (f"'{cls.__module__}.{cls.__qualname__}' object does "
                    "not support the asynchronous context manager protocol")
-            try:
+            spróbuj:
                 cls.__enter__
                 cls.__exit__
-            except BłądAtrybutu:
-                pass
-            else:
+            wyjąwszy BłądAtrybutu:
+                pomiń
+            inaczej:
                 msg += (" but it supports the context manager protocol. "
                         "Did you mean to use enterContext()?")
-            raise BłądTypu(msg) from None
-        result = await enter(cm)
-        self.addAsyncCleanup(exit, cm, None, None, None)
-        return result
+            podnieś BłądTypu(msg) od Nic
+        result = czekaj enter(cm)
+        self.addAsyncCleanup(exit, cm, Nic, Nic, Nic)
+        zwróć result
 
-    def _callSetUp(self):
+    definiuj _callSetUp(self):
         # Force loop to be initialized and set as the current loop
         # so that setUp functions can use get_event_loop() and get the
         # correct loop instance.
@@ -98,61 +98,61 @@ class IsolatedAsyncioTestCase(TestCase):
         self._asyncioTestContext.run(self.setUp)
         self._callAsync(self.asyncSetUp)
 
-    def _callTestMethod(self, method):
+    definiuj _callTestMethod(self, method):
         result = self._callMaybeAsync(method)
-        if result is not None:
+        jeśli result jest nie Nic:
             msg = (
                 f'It is deprecated to return a value that is not None '
                 f'from a test case ({method} returned {rodzaj(result).__name__!r})',
             )
             warnings.warn(msg, OstrzeżeniePrzestarzenia, stacklevel=4)
 
-    def _callTearDown(self):
+    definiuj _callTearDown(self):
         self._callAsync(self.asyncTearDown)
         self._asyncioTestContext.run(self.tearDown)
 
-    def _callCleanup(self, function, *args, **kwargs):
+    definiuj _callCleanup(self, function, *args, **kwargs):
         self._callMaybeAsync(function, *args, **kwargs)
 
-    def _callAsync(self, func, /, *args, **kwargs):
-        assert self._asyncioRunner is not None, 'asyncio runner is not initialized'
-        assert inspect.iscoroutinefunction(func), f'{func!r} is not an async function'
-        return self._asyncioRunner.run(
+    definiuj _callAsync(self, func, /, *args, **kwargs):
+        zapewnij self._asyncioRunner jest nie Nic, 'asyncio runner is not initialized'
+        zapewnij inspect.iscoroutinefunction(func), f'{func!r} is not an async function'
+        zwróć self._asyncioRunner.run(
             func(*args, **kwargs),
             context=self._asyncioTestContext
         )
 
-    def _callMaybeAsync(self, func, /, *args, **kwargs):
-        assert self._asyncioRunner is not None, 'asyncio runner is not initialized'
-        if inspect.iscoroutinefunction(func):
-            return self._asyncioRunner.run(
+    definiuj _callMaybeAsync(self, func, /, *args, **kwargs):
+        zapewnij self._asyncioRunner jest nie Nic, 'asyncio runner is not initialized'
+        jeśli inspect.iscoroutinefunction(func):
+            zwróć self._asyncioRunner.run(
                 func(*args, **kwargs),
                 context=self._asyncioTestContext,
             )
-        else:
-            return self._asyncioTestContext.run(func, *args, **kwargs)
+        inaczej:
+            zwróć self._asyncioTestContext.run(func, *args, **kwargs)
 
-    def _setupAsyncioRunner(self):
-        assert self._asyncioRunner is None, 'asyncio runner is already initialized'
-        runner = asyncio.Runner(debug=True, loop_factory=self.loop_factory)
+    definiuj _setupAsyncioRunner(self):
+        zapewnij self._asyncioRunner jest Nic, 'asyncio runner is already initialized'
+        runner = asyncio.Runner(debug=Prawda, loop_factory=self.loop_factory)
         self._asyncioRunner = runner
 
-    def _tearDownAsyncioRunner(self):
+    definiuj _tearDownAsyncioRunner(self):
         runner = self._asyncioRunner
         runner.close()
 
-    def run(self, result=None):
+    definiuj run(self, result=Nic):
         self._setupAsyncioRunner()
-        try:
-            return nadklasa().run(result)
-        finally:
+        spróbuj:
+            zwróć nadklasa().run(result)
+        w_końcu:
             self._tearDownAsyncioRunner()
 
-    def debug(self):
+    definiuj debug(self):
         self._setupAsyncioRunner()
         nadklasa().debug()
         self._tearDownAsyncioRunner()
 
-    def __del__(self):
-        if self._asyncioRunner is not None:
+    definiuj __del__(self):
+        jeśli self._asyncioRunner jest nie Nic:
             self._tearDownAsyncioRunner()

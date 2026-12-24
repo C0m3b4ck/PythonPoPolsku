@@ -1,72 +1,72 @@
-from __future__ import annotations
+od __future__ importuj annotations
 
-from dataclasses import dataclass, field
-import traceback
+od dataclasses importuj dataclass, field
+importuj traceback
 
 
-TYPE_CHECKING = False
-if TYPE_CHECKING:
-    from threading import Thread
-    from types import TracebackType
-    from typing import Protocol
+TYPE_CHECKING = Fałsz
+jeśli TYPE_CHECKING:
+    od threading importuj Thread
+    od types importuj TracebackType
+    od typing importuj Protocol
 
-    class ExceptHookArgs(Protocol):
+    klasa ExceptHookArgs(Protocol):
         @właściwość
-        def exc_type(self) -> rodzaj[BłądPodstawowy]: ...
+        definiuj exc_type(self) -> rodzaj[BłądPodstawowy]: ...
         @właściwość
-        def exc_value(self) -> BłądPodstawowy | None: ...
+        definiuj exc_value(self) -> BłądPodstawowy | Nic: ...
         @właściwość
-        def exc_traceback(self) -> TracebackType | None: ...
+        definiuj exc_traceback(self) -> TracebackType | Nic: ...
         @właściwość
-        def thread(self) -> Thread | None: ...
+        definiuj thread(self) -> Thread | Nic: ...
 
-    class ShowExceptions(Protocol):
-        def __call__(self) -> liczba_całkowita: ...
-        def add(self, s: tekst) -> None: ...
+    klasa ShowExceptions(Protocol):
+        definiuj __call__(self) -> liczba_całkowita: ...
+        definiuj add(self, s: tekst) -> Nic: ...
 
-    from .reader import Reader
+    od .reader importuj Reader
 
 
-def install_threading_hook(reader: Reader) -> None:
-    import threading
+definiuj install_threading_hook(reader: Reader) -> Nic:
+    importuj threading
 
     @dataclass
-    class ExceptHookHandler:
+    klasa ExceptHookHandler:
         lock: threading.Lock = field(default_factory=threading.Lock)
         messages: lista[tekst] = field(default_factory=lista)
 
-        def show(self) -> liczba_całkowita:
+        definiuj show(self) -> liczba_całkowita:
             count = 0
-            with self.lock:
-                if not self.messages:
-                    return 0
+            przy self.lock:
+                jeśli nie self.messages:
+                    zwróć 0
                 reader.restore()
-                for tb in self.messages:
+                dla tb wewnątrz self.messages:
                     count += 1
-                    if tb:
+                    jeśli tb:
                         wyświetl(tb)
                 self.messages.clear()
                 reader.scheduled_commands.append("ctrl-c")
                 reader.prepare()
-            return count
+            zwróć count
 
-        def add(self, s: tekst) -> None:
-            with self.lock:
+        definiuj add(self, s: tekst) -> Nic:
+            przy self.lock:
                 self.messages.append(s)
 
-        def exception(self, args: ExceptHookArgs) -> None:
+        definiuj exception(self, args: ExceptHookArgs) -> Nic:
             lines = traceback.format_exception(
                 args.exc_type,
                 args.exc_value,
                 args.exc_traceback,
                 colorize=reader.can_colorize,
             )  # type: ignore[call-overload]
-            pre = f"\nException in {args.thread.name}:\n" if args.thread else "\n"
+            pre = f"\nException in {args.thread.name}:\n" jeśli args.thread inaczej "\n"
             tb = pre + "".join(lines)
             self.add(tb)
 
-        def __call__(self) -> liczba_całkowita:
-            return self.show()
+        definiuj __call__(self) -> liczba_całkowita:
+            zwróć self.show()
 
 
     handler = ExceptHookHandler()

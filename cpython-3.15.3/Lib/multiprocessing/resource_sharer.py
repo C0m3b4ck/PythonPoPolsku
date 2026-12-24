@@ -8,145 +8,145 @@
 # the resource.
 #
 
-import os
-import signal
-import socket
-import sys
-import threading
+importuj os
+importuj signal
+importuj socket
+importuj sys
+importuj threading
 
-from . import process
-from .context import reduction
-from . import util
+od . importuj process
+od .context importuj reduction
+od . importuj util
 
 __all__ = ['stop']
 
 
-if sys.platform == 'win32':
+jeśli sys.platform == 'win32':
     __all__ += ['DupSocket']
 
-    class DupSocket(obiekt):
+    klasa DupSocket(obiekt):
         '''Picklable wrapper for a socket.'''
-        def __init__(self, sock):
+        definiuj __init__(self, sock):
             new_sock = sock.dup()
-            def send(conn, pid):
+            definiuj send(conn, pid):
                 share = new_sock.share(pid)
                 conn.send_bytes(share)
             self._id = _resource_sharer.register(send, new_sock.close)
 
-        def detach(self):
+        definiuj detach(self):
             '''Get the socket.  This should only be called once.'''
-            with _resource_sharer.get_connection(self._id) as conn:
+            przy _resource_sharer.get_connection(self._id) jako conn:
                 share = conn.recv_bytes()
-                return socket.fromshare(share)
+                zwróć socket.fromshare(share)
 
-else:
+inaczej:
     __all__ += ['DupFd']
 
-    class DupFd(obiekt):
+    klasa DupFd(obiekt):
         '''Wrapper for fd which can be used at any time.'''
-        def __init__(self, fd):
+        definiuj __init__(self, fd):
             new_fd = os.dup(fd)
-            def send(conn, pid):
+            definiuj send(conn, pid):
                 reduction.send_handle(conn, new_fd, pid)
-            def close():
+            definiuj close():
                 os.close(new_fd)
             self._id = _resource_sharer.register(send, close)
 
-        def detach(self):
+        definiuj detach(self):
             '''Get the fd.  This should only be called once.'''
-            with _resource_sharer.get_connection(self._id) as conn:
-                return reduction.recv_handle(conn)
+            przy _resource_sharer.get_connection(self._id) jako conn:
+                zwróć reduction.recv_handle(conn)
 
 
-class _ResourceSharer(obiekt):
+klasa _ResourceSharer(obiekt):
     '''Manager for resources using background thread.'''
-    def __init__(self):
+    definiuj __init__(self):
         self._key = 0
         self._cache = {}
         self._lock = threading.Lock()
-        self._listener = None
-        self._address = None
-        self._thread = None
+        self._listener = Nic
+        self._address = Nic
+        self._thread = Nic
         util.register_after_fork(self, _ResourceSharer._afterfork)
 
-    def register(self, send, close):
+    definiuj register(self, send, close):
         '''Register resource, returning an identifier.'''
-        with self._lock:
-            if self._address is None:
+        przy self._lock:
+            jeśli self._address jest Nic:
                 self._start()
             self._key += 1
             self._cache[self._key] = (send, close)
-            return (self._address, self._key)
+            zwróć (self._address, self._key)
 
     @metoda_statyczna
-    def get_connection(ident):
+    definiuj get_connection(ident):
         '''Return connection from which to receive identified resource.'''
-        from .connection import Client
+        od .connection importuj Client
         address, key = ident
         c = Client(address, authkey=process.current_process().authkey)
         c.send((key, os.getpid()))
-        return c
+        zwróć c
 
-    def stop(self, timeout=None):
+    definiuj stop(self, timeout=Nic):
         '''Stop the background thread and clear registered resources.'''
-        from .connection import Client
-        with self._lock:
-            if self._address is not None:
+        od .connection importuj Client
+        przy self._lock:
+            jeśli self._address jest nie Nic:
                 c = Client(self._address,
                            authkey=process.current_process().authkey)
-                c.send(None)
+                c.send(Nic)
                 c.close()
                 self._thread.join(timeout)
-                if self._thread.is_alive():
+                jeśli self._thread.is_alive():
                     util.sub_warning('_ResourceSharer thread did '
                                      'not stop when asked')
                 self._listener.close()
-                self._thread = None
-                self._address = None
-                self._listener = None
-                for key, (send, close) in self._cache.items():
+                self._thread = Nic
+                self._address = Nic
+                self._listener = Nic
+                dla key, (send, close) wewnątrz self._cache.items():
                     close()
                 self._cache.clear()
 
-    def _afterfork(self):
-        for key, (send, close) in self._cache.items():
+    definiuj _afterfork(self):
+        dla key, (send, close) wewnątrz self._cache.items():
             close()
         self._cache.clear()
         self._lock._at_fork_reinit()
-        if self._listener is not None:
+        jeśli self._listener jest nie Nic:
             self._listener.close()
-        self._listener = None
-        self._address = None
-        self._thread = None
+        self._listener = Nic
+        self._address = Nic
+        self._thread = Nic
 
-    def _start(self):
-        from .connection import Listener
-        assert self._listener is None, "Already have Listener"
+    definiuj _start(self):
+        od .connection importuj Listener
+        zapewnij self._listener jest Nic, "Already have Listener"
         util.debug('starting listener and thread for sending handles')
         self._listener = Listener(authkey=process.current_process().authkey, backlog=128)
         self._address = self._listener.address
         t = threading.Thread(target=self._serve)
-        t.daemon = True
+        t.daemon = Prawda
         t.start()
         self._thread = t
 
-    def _serve(self):
-        if ma_atrybut(signal, 'pthread_sigmask'):
+    definiuj _serve(self):
+        jeśli ma_atrybut(signal, 'pthread_sigmask'):
             signal.pthread_sigmask(signal.SIG_BLOCK, signal.valid_signals())
-        while 1:
-            try:
-                with self._listener.accept() as conn:
+        dopóki 1:
+            spróbuj:
+                przy self._listener.accept() jako conn:
                     msg = conn.recv()
-                    if msg is None:
-                        break
+                    jeśli msg jest Nic:
+                        przerwij
                     key, destination_pid = msg
                     send, close = self._cache.pop(key)
-                    try:
+                    spróbuj:
                         send(conn, destination_pid)
-                    finally:
+                    w_końcu:
                         close()
-            except:
-                if not util.is_exiting():
+            wyjąwszy:
+                jeśli nie util.is_exiting():
                     sys.excepthook(*sys.exc_info())
 
 

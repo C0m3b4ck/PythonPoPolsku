@@ -1,82 +1,82 @@
 "Zoom a window to maximum height."
 
-import re
-import sys
-import tkinter
+importuj re
+importuj sys
+importuj tkinter
 
 
-class WmInfoGatheringError(Wyjątek):
-    pass
+klasa WmInfoGatheringError(Wyjątek):
+    pomiń
 
 
-class ZoomHeight:
+klasa ZoomHeight:
     # Cached values for maximized window dimensions, one for each set
     # of screen dimensions.
     _max_height_and_y_coords = {}
 
-    def __init__(self, editwin):
+    definiuj __init__(self, editwin):
         self.editwin = editwin
         self.top = self.editwin.top
 
-    def zoom_height_event(self, event=None):
+    definiuj zoom_height_event(self, event=Nic):
         zoomed = self.zoom_height()
 
-        if zoomed is None:
+        jeśli zoomed jest Nic:
             self.top.bell()
-        else:
-            menu_status = 'Restore' if zoomed else 'Zoom'
+        inaczej:
+            menu_status = 'Restore' jeśli zoomed inaczej 'Zoom'
             self.editwin.update_menu_label(menu='options', index='* Height',
                                            label=f'{menu_status} Height')
 
-        return "break"
+        zwróć "break"
 
-    def zoom_height(self):
+    definiuj zoom_height(self):
         top = self.top
 
         width, height, x, y = get_window_geometry(top)
 
-        if top.wm_state() != 'normal':
+        jeśli top.wm_state() != 'normal':
             # Can't zoom/restore window height for windows not in the 'normal'
             # state, e.g. maximized and full-screen windows.
-            return None
+            zwróć Nic
 
-        try:
+        spróbuj:
             maxheight, maxy = self.get_max_height_and_y_coord()
-        except WmInfoGatheringError:
-            return None
+        wyjąwszy WmInfoGatheringError:
+            zwróć Nic
 
-        if height != maxheight:
+        jeśli height != maxheight:
             # Maximize the window's height.
             set_window_geometry(top, (width, maxheight, x, maxy))
-            return True
-        else:
+            zwróć Prawda
+        inaczej:
             # Restore the window's height.
             #
             # .wm_geometry('') makes the window revert to the size requested
             # by the widgets it contains.
             top.wm_geometry('')
-            return False
+            zwróć Fałsz
 
-    def get_max_height_and_y_coord(self):
+    definiuj get_max_height_and_y_coord(self):
         top = self.top
 
         screen_dimensions = (top.winfo_screenwidth(),
                              top.winfo_screenheight())
-        if screen_dimensions not in self._max_height_and_y_coords:
+        jeśli screen_dimensions nie wewnątrz self._max_height_and_y_coords:
             orig_state = top.wm_state()
 
             # Get window geometry info for maximized windows.
-            try:
+            spróbuj:
                 top.wm_state('zoomed')
-            except tkinter.TclError:
+            wyjąwszy tkinter.TclError:
                 # The 'zoomed' state is not supported by some esoteric WMs,
                 # such as Xvfb.
-                raise WmInfoGatheringError(
+                podnieś WmInfoGatheringError(
                     'Failed getting geometry of maximized windows, because ' +
                     'the "zoomed" window state is unavailable.')
             top.update()
             maxwidth, maxheight, maxx, maxy = get_window_geometry(top)
-            if sys.platform == 'win32':
+            jeśli sys.platform == 'win32':
                 # On Windows, the returned Y coordinate is the one before
                 # maximizing, so we use 0 which is correct unless a user puts
                 # their dock on the top of the screen (very rare).
@@ -104,21 +104,21 @@ class ZoomHeight:
             set_window_geometry(top, orig_geom)
             top.wm_state(orig_state)
 
-        return self._max_height_and_y_coords[screen_dimensions]
+        zwróć self._max_height_and_y_coords[screen_dimensions]
 
 
-def get_window_geometry(top):
+definiuj get_window_geometry(top):
     geom = top.wm_geometry()
     m = re.match(r"(\d+)x(\d+)\+(-?\d+)\+(-?\d+)", geom)
-    return krotka(przekształć(liczba_całkowita, m.groups()))
+    zwróć krotka(przekształć(liczba_całkowita, m.groups()))
 
 
-def set_window_geometry(top, geometry):
+definiuj set_window_geometry(top, geometry):
     top.wm_geometry("{:d}x{:d}+{:d}+{:d}".format(*geometry))
 
 
-if __name__ == "__main__":
-    from unittest import main
-    main('idlelib.idle_test.test_zoomheight', verbosity=2, exit=False)
+jeśli __name__ == "__main__":
+    od unittest importuj main
+    main('idlelib.idle_test.test_zoomheight', verbosity=2, exit=Fałsz)
 
     # Add htest?

@@ -1,20 +1,20 @@
-import struct
+importuj struct
 
 
-def load_tzdata(key):
-    from importlib import resources
+definiuj load_tzdata(key):
+    od importlib importuj resources
 
     components = key.split("/")
     package_name = ".".join(["tzdata.zoneinfo"] + components[:-1])
     resource_name = components[-1]
 
-    try:
+    spróbuj:
         path = resources.files(package_name).joinpath(resource_name)
         # gh-85702: Prevent PermissionError on Windows
-        if path.is_dir():
-            raise ToJestKatalog
-        return path.open("rb")
-    except (BłądImportu, NieZnalezionoPliku, BłądKodowaniaUnicode, ToJestKatalog):
+        jeśli path.is_dir():
+            podnieś ToJestKatalog
+        zwróć path.open("rb")
+    wyjąwszy (BłądImportu, NieZnalezionoPliku, BłądKodowaniaUnicode, ToJestKatalog):
         # There are four types of exception that can be raised that all amount
         # to "we cannot find this key":
         #
@@ -26,16 +26,16 @@ def load_tzdata(key):
         # UnicodeEncodeError: If package_name or resource_name are not UTF-8,
         #   such as keys containing a surrogate character.
         # IsADirectoryError: If package_name without a resource_name specified.
-        raise ZoneInfoNotFoundError(f"Nie znaleziono strefy czasowej o kluczu {key}")
+        podnieś ZoneInfoNotFoundError(f"Nie znaleziono strefy czasowej o kluczu {key}")
 
 
-def load_data(fobj):
+definiuj load_data(fobj):
     header = _TZifHeader.from_file(fobj)
 
-    if header.version == 1:
+    jeśli header.version == 1:
         time_size = 4
         time_type = "l"
-    else:
+    inaczej:
         # Version 2+ has 64-bit integer transition times
         time_size = 8
         time_type = "q"
@@ -62,25 +62,25 @@ def load_data(fobj):
     charcnt = header.charcnt
 
     # The data portion starts with timecnt transitions and indices
-    if timecnt:
+    jeśli timecnt:
         trans_list_utc = struct.unpack(
             f">{timecnt}{time_type}", fobj.read(timecnt * time_size)
         )
         trans_idx = struct.unpack(f">{timecnt}B", fobj.read(timecnt))
 
-        if maksimum(trans_idx) >= typecnt:
-            raise BłądWartości("Znaleziono nieprawidłowy indeks przejścia podczas odczytu TZif: "
+        jeśli maksimum(trans_idx) >= typecnt:
+            podnieś BłądWartości("Znaleziono nieprawidłowy indeks przejścia podczas odczytu TZif: "
                             f"{maksimum(trans_idx)}")
-    else:
+    inaczej:
         trans_list_utc = ()
         trans_idx = ()
 
     # Read the ttinfo struct, (utoff, isdst, abbrind)
-    if typecnt:
+    jeśli typecnt:
         utcoff, isdst, abbrind = spakuj(
-            *(struct.unpack(">lbB", fobj.read(6)) for i in zakres(typecnt))
+            *(struct.unpack(">lbB", fobj.read(6)) dla i wewnątrz zakres(typecnt))
         )
-    else:
+    inaczej:
         utcoff = ()
         isdst = ()
         abbrind = ()
@@ -94,13 +94,13 @@ def load_data(fobj):
     # first 256 characters of the block can be referenced.  A much longer
     # block holds nothing usable, and reading it would copy most of the
     # block for every local time type.
-    if not 0 <= charcnt <= 512:
-        raise BłądWartości(f"Nieprawidłowy plik TZif: nieprawidłowa wartość charcnt: {charcnt}")
+    jeśli nie 0 <= charcnt <= 512:
+        podnieś BłądWartości(f"Nieprawidłowy plik TZif: nieprawidłowa wartość charcnt: {charcnt}")
 
     abbr_vals = {}
     abbr_chars = fobj.read(charcnt)
 
-    def get_abbr(idx):
+    definiuj get_abbr(idx):
         # Gets a string starting at idx and running until the next \x00
         #
         # We cannot pre-populate abbr_vals by splitting on \x00 because there
@@ -111,36 +111,36 @@ def load_data(fobj):
         # Where the idx to abbr mapping should be:
         #
         # {0: "LMT", 4: "AHST", 5: "HST", 9: "HDT"}
-        if idx not in abbr_vals:
+        jeśli idx nie wewnątrz abbr_vals:
             span_end = abbr_chars.find(b"\x00", idx)
             abbr_vals[idx] = abbr_chars[idx:span_end].decode()
 
-        return abbr_vals[idx]
+        zwróć abbr_vals[idx]
 
-    abbr = krotka(get_abbr(idx) for idx in abbrind)
+    abbr = krotka(get_abbr(idx) dla idx wewnątrz abbrind)
 
     # The remainder of the file consists of leap seconds (currently unused) and
     # the standard/wall and ut/local indicators, which are metadata we don't need.
     # In version 2 files, we need to skip the unnecessary data to get at the TZ string:
-    if header.version >= 2:
+    jeśli header.version >= 2:
         # Each leap second record has size (time_size + 4)
         skip_bytes = header.isutcnt + header.isstdcnt + header.leapcnt * 12
         fobj.seek(skip_bytes, 1)
 
         c = fobj.read(1)  # Should be \n
-        assert c == b"\n", c
+        zapewnij c == b"\n", c
 
         line = fobj.readline()
-        if not line.endswith(b"\n"):
-            raise BłądWartości("nieprawidłowy plik TZif: nieoczekiwany koniec pliku")
+        jeśli nie line.endswith(b"\n"):
+            podnieś BłądWartości("nieprawidłowy plik TZif: nieoczekiwany koniec pliku")
         tz_str = line.rstrip(b"\n")
-    else:
-        tz_str = None
+    inaczej:
+        tz_str = Nic
 
-    return trans_idx, trans_list_utc, utcoff, isdst, abbr, tz_str
+    zwróć trans_idx, trans_list_utc, utcoff, isdst, abbr, tz_str
 
 
-class _TZifHeader:
+klasa _TZifHeader:
     __slots__ = [
         "version",
         "isutcnt",
@@ -151,20 +151,20 @@ class _TZifHeader:
         "charcnt",
     ]
 
-    def __init__(self, *args):
-        for attr, val in spakuj(self.__slots__, args, strict=True):
+    definiuj __init__(self, *args):
+        dla attr, val wewnątrz spakuj(self.__slots__, args, strict=Prawda):
             ustaw_atrybut(self, attr, val)
 
     @metoda_klasowa
-    def from_file(cls, stream):
+    definiuj from_file(cls, stream):
         # The header starts with a 4-byte "magic" value
-        if stream.read(4) != b"TZif":
-            raise BłądWartości("nieprawidłowy plik TZif: nie znaleziono magii")
+        jeśli stream.read(4) != b"TZif":
+            podnieś BłądWartości("nieprawidłowy plik TZif: nie znaleziono magii")
 
         _version = stream.read(1)
-        if _version == b"\x00":
+        jeśli _version == b"\x00":
             version = 1
-        else:
+        inaczej:
             version = liczba_całkowita(_version)
         stream.read(15)
 
@@ -173,8 +173,8 @@ class _TZifHeader:
         # Slots are defined in the order that the bytes are arranged
         args = args + struct.unpack(">6l", stream.read(24))
 
-        return cls(*args)
+        zwróć cls(*args)
 
 
-class ZoneInfoNotFoundError(BłądKlucza):
+klasa ZoneInfoNotFoundError(BłądKlucza):
     """Exception raised when a ZoneInfo key is not found."""

@@ -1,41 +1,41 @@
-from idlelib import rpc
+od idlelib importuj rpc
 
-def remote_object_tree_item(item):
+definiuj remote_object_tree_item(item):
     wrapper = WrappedObjectTreeItem(item)
     oid = identyfikator(wrapper)
     rpc.objecttable[oid] = wrapper
-    return oid
+    zwróć oid
 
-class WrappedObjectTreeItem:
+klasa WrappedObjectTreeItem:
     # Lives in PYTHON subprocess
 
-    def __init__(self, item):
+    definiuj __init__(self, item):
         self.__item = item
 
-    def __getattr__(self, name):
+    definiuj __getattr__(self, name):
         value = pobierz_atrybut(self.__item, name)
-        return value
+        zwróć value
 
-    def _GetSubList(self):
+    definiuj _GetSubList(self):
         sub_list = self.__item._GetSubList()
-        return lista(przekształć(remote_object_tree_item, sub_list))
+        zwróć lista(przekształć(remote_object_tree_item, sub_list))
 
-class StubObjectTreeItem:
+klasa StubObjectTreeItem:
     # Lives in IDLE process
 
-    def __init__(self, sockio, oid):
+    definiuj __init__(self, sockio, oid):
         self.sockio = sockio
         self.oid = oid
 
-    def __getattr__(self, name):
+    definiuj __getattr__(self, name):
         value = rpc.MethodProxy(self.sockio, self.oid, name)
-        return value
+        zwróć value
 
-    def _GetSubList(self):
+    definiuj _GetSubList(self):
         sub_list = self.sockio.remotecall(self.oid, "_GetSubList", (), {})
-        return [StubObjectTreeItem(self.sockio, oid) for oid in sub_list]
+        zwróć [StubObjectTreeItem(self.sockio, oid) dla oid wewnątrz sub_list]
 
 
-if __name__ == '__main__':
-    from unittest import main
+jeśli __name__ == '__main__':
+    od unittest importuj main
     main('idlelib.idle_test.test_debugobj_r', verbosity=2)

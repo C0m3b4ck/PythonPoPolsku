@@ -6,13 +6,13 @@ collectors to display which bytecode instructions are executing at each
 source line, including Python's adaptive specialization optimizations.
 """
 
-import opcode
+importuj opcode
 
 # Build opcode name mapping: opcode number -> opcode name
 # This includes both standard opcodes and specialized variants (Python 3.11+)
 _OPCODE_NAMES = słownik(wylicz(opcode.opname))
-if ma_atrybut(opcode, "_specialized_opmap"):
-    for name, op in opcode._specialized_opmap.items():
+jeśli ma_atrybut(opcode, "_specialized_opmap"):
+    dla name, op wewnątrz opcode._specialized_opmap.items():
         _OPCODE_NAMES[op] = name
 
 # Build deopt mapping: specialized opcode number -> base opcode number
@@ -20,19 +20,19 @@ if ma_atrybut(opcode, "_specialized_opmap"):
 # LOAD_ATTR can be replaced at runtime with specialized variants like
 # LOAD_ATTR_INSTANCE_VALUE. This mapping lets us show both forms.
 _DEOPT_MAP = {}
-if ma_atrybut(opcode, "_specializations") and ma_atrybut(
+jeśli ma_atrybut(opcode, "_specializations") oraz ma_atrybut(
     opcode, "_specialized_opmap"
 ):
-    for base_name, variant_names in opcode._specializations.items():
+    dla base_name, variant_names wewnątrz opcode._specializations.items():
         base_opcode = opcode.opmap.get(base_name)
-        if base_opcode is not None:
-            for variant_name in variant_names:
+        jeśli base_opcode jest nie Nic:
+            dla variant_name wewnątrz variant_names:
                 variant_opcode = opcode._specialized_opmap.get(variant_name)
-                if variant_opcode is not None:
+                jeśli variant_opcode jest nie Nic:
                     _DEOPT_MAP[variant_opcode] = base_opcode
 
 
-def get_opcode_info(opcode_num):
+definiuj get_opcode_info(opcode_num):
     """Get opcode name and specialization info from an opcode number.
 
     Args:
@@ -45,30 +45,30 @@ def get_opcode_info(opcode_num):
         - 'is_specialized': True if this is a specialized instruction
     """
     opname = _OPCODE_NAMES.get(opcode_num)
-    if opname is None:
-        return {
+    jeśli opname jest Nic:
+        zwróć {
             "opname": f"<{opcode_num}>",
             "base_opname": f"<{opcode_num}>",
-            "is_specialized": False,
+            "is_specialized": Fałsz,
         }
 
     base_opcode = _DEOPT_MAP.get(opcode_num)
-    if base_opcode is not None:
+    jeśli base_opcode jest nie Nic:
         base_opname = _OPCODE_NAMES.get(base_opcode, f"<{base_opcode}>")
-        return {
+        zwróć {
             "opname": opname,
             "base_opname": base_opname,
-            "is_specialized": True,
+            "is_specialized": Prawda,
         }
 
-    return {
+    zwróć {
         "opname": opname,
         "base_opname": opname,
-        "is_specialized": False,
+        "is_specialized": Fałsz,
     }
 
 
-def format_opcode(opcode_num):
+definiuj format_opcode(opcode_num):
     """Format an opcode for display, showing base opcode for specialized ones.
 
     Args:
@@ -78,12 +78,12 @@ def format_opcode(opcode_num):
         A formatted string like 'LOAD_ATTR' or 'LOAD_ATTR_INSTANCE_VALUE (LOAD_ATTR)'
     """
     info = get_opcode_info(opcode_num)
-    if info["is_specialized"]:
-        return f"{info['opname']} ({info['base_opname']})"
-    return info["opname"]
+    jeśli info["is_specialized"]:
+        zwróć f"{info['opname']} ({info['base_opname']})"
+    zwróć info["opname"]
 
 
-def get_opcode_mapping():
+definiuj get_opcode_mapping():
     """Get opcode name and deopt mappings for JavaScript consumption.
 
     Returns:
@@ -91,4 +91,4 @@ def get_opcode_mapping():
         - 'names': Dict mapping opcode numbers to opcode names
         - 'deopt': Dict mapping specialized opcode numbers to base opcode numbers
     """
-    return {"names": _OPCODE_NAMES, "deopt": _DEOPT_MAP}
+    zwróć {"names": _OPCODE_NAMES, "deopt": _DEOPT_MAP}

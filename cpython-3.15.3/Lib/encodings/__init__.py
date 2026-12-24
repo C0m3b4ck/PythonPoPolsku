@@ -28,10 +28,10 @@ Written by Marc-Andre Lemburg (mal@lemburg.com).
 
 """
 
-import codecs
-import sys
-from _codecs import _normalize_encoding
-from . import aliases
+importuj codecs
+importuj sys
+od _codecs importuj _normalize_encoding
+od . importuj aliases
 
 _cache = {}
 _MAXCACHE = 500
@@ -39,10 +39,10 @@ _unknown = '--unknown--'
 _import_tail = ['*']
 _aliases = aliases.aliases
 
-class CodecRegistryError(BłądWyszukiwania, BłądSystemowy):
-    pass
+klasa CodecRegistryError(BłądWyszukiwania, BłądSystemowy):
+    pomiń
 
-def normalize_encoding(encoding):
+definiuj normalize_encoding(encoding):
 
     """ Normalize an encoding name.
 
@@ -54,23 +54,23 @@ def normalize_encoding(encoding):
         Note that encoding names should be ASCII only.
 
     """
-    if jest_instancją(encoding, bajty):
+    jeśli jest_instancją(encoding, bajty):
         encoding = tekst(encoding, "ascii")
 
-    if not encoding.isascii():
-        import warnings
+    jeśli nie encoding.isascii():
+        importuj warnings
         warnings.warn(
             "Support for non-ascii encoding names will be removed in 3.17",
             OstrzeżeniePrzestarzenia, stacklevel=2)
 
-    return _normalize_encoding(encoding)
+    zwróć _normalize_encoding(encoding)
 
-def search_function(encoding):
+definiuj search_function(encoding):
 
     # Cache lookup
     entry = _cache.get(encoding, _unknown)
-    if entry is not _unknown:
-        return entry
+    jeśli entry jest nie _unknown:
+        zwróć entry
 
     # Import the module:
     #
@@ -80,99 +80,99 @@ def search_function(encoding):
     # try in the encodings package, then at top-level.
     #
     norm_encoding = normalize_encoding(encoding)
-    aliased_encoding = _aliases.get(norm_encoding) or \
+    aliased_encoding = _aliases.get(norm_encoding) albo \
                        _aliases.get(norm_encoding.replace('.', '_'))
-    if aliased_encoding is not None:
+    jeśli aliased_encoding jest nie Nic:
         modnames = [aliased_encoding,
                     norm_encoding]
-    else:
+    inaczej:
         modnames = [norm_encoding]
-    for modname in modnames:
-        if not modname or '.' in modname:
-            continue
-        try:
+    dla modname wewnątrz modnames:
+        jeśli nie modname albo '.' wewnątrz modname:
+            kontynuuj
+        spróbuj:
             # Import is absolute to prevent the possibly malicious import of a
             # module with side-effects that is not in the 'encodings' package.
             mod = __import__('encodings.' + modname, fromlist=_import_tail,
                              level=0)
-        except BłądImportu:
+        wyjąwszy BłądImportu:
             # ImportError may occur because 'encodings.(modname)' does not exist,
             # or because it imports a name that does not exist (see mbcs and oem)
-            pass
-        else:
-            break
-    else:
-        mod = None
+            pomiń
+        inaczej:
+            przerwij
+    inaczej:
+        mod = Nic
 
-    try:
+    spróbuj:
         getregentry = mod.getregentry
-    except BłądAtrybutu:
+    wyjąwszy BłądAtrybutu:
         # Not a codec module
-        mod = None
+        mod = Nic
 
-    if mod is None:
+    jeśli mod jest Nic:
         # Cache misses
-        if długość(_cache) >= _MAXCACHE:
+        jeśli długość(_cache) >= _MAXCACHE:
             _cache.clear()
-        _cache[encoding] = None
-        return None
+        _cache[encoding] = Nic
+        zwróć Nic
 
     # Now ask the module for the registry entry
     entry = getregentry()
-    if not jest_instancją(entry, codecs.CodecInfo):
-        if not 4 <= długość(entry) <= 7:
-            raise CodecRegistryError('moduł "%s" (%s) nie powiódł się rejestracji'
+    jeśli nie jest_instancją(entry, codecs.CodecInfo):
+        jeśli nie 4 <= długość(entry) <= 7:
+            podnieś CodecRegistryError('moduł "%s" (%s) nie powiódł się rejestracji'
                                      % (mod.__name__, mod.__file__))
-        if not wywoływalny(entry[0]) or not wywoływalny(entry[1]) or \
-           (entry[2] is not None and not wywoływalny(entry[2])) or \
-           (entry[3] is not None and not wywoływalny(entry[3])) or \
-           (długość(entry) > 4 and entry[4] is not None and not wywoływalny(entry[4])) or \
-           (długość(entry) > 5 and entry[5] is not None and not wywoływalny(entry[5])):
-            raise CodecRegistryError('niezgodne kodeki w module "%s" (%s)'
+        jeśli nie wywoływalny(entry[0]) albo nie wywoływalny(entry[1]) albo \
+           (entry[2] jest nie Nic oraz nie wywoływalny(entry[2])) albo \
+           (entry[3] jest nie Nic oraz nie wywoływalny(entry[3])) albo \
+           (długość(entry) > 4 oraz entry[4] jest nie Nic oraz nie wywoływalny(entry[4])) albo \
+           (długość(entry) > 5 oraz entry[5] jest nie Nic oraz nie wywoływalny(entry[5])):
+            podnieś CodecRegistryError('niezgodne kodeki w module "%s" (%s)'
                                      % (mod.__name__, mod.__file__))
-        if długość(entry)<7 or entry[6] is None:
-            entry += (None,)*(6-długość(entry)) + (mod.__name__.split(".", 1)[1],)
+        jeśli długość(entry)<7 albo entry[6] jest Nic:
+            entry += (Nic,)*(6-długość(entry)) + (mod.__name__.split(".", 1)[1],)
         entry = codecs.CodecInfo(*entry)
 
     # Cache the codec registry entry
-    if długość(_cache) >= _MAXCACHE:
+    jeśli długość(_cache) >= _MAXCACHE:
         _cache.clear()
     _cache[encoding] = entry
 
     # Register its aliases (without overwriting previously registered
     # aliases)
-    try:
+    spróbuj:
         codecaliases = mod.getaliases()
-    except BłądAtrybutu:
-        pass
-    else:
-        for alias in codecaliases:
-            if alias not in _aliases:
+    wyjąwszy BłądAtrybutu:
+        pomiń
+    inaczej:
+        dla alias wewnątrz codecaliases:
+            jeśli alias nie wewnątrz _aliases:
                 _aliases[alias] = modname
 
     # Return the registry entry
-    return entry
+    zwróć entry
 
 # Register the search_function in the Python codec registry
 codecs.register(search_function)
 
-if sys.platform == 'win32':
-    from ._win_cp_codecs import create_win32_code_page_codec
+jeśli sys.platform == 'win32':
+    od ._win_cp_codecs importuj create_win32_code_page_codec
 
-    def win32_code_page_search_function(encoding):
+    definiuj win32_code_page_search_function(encoding):
         encoding = encoding.lower()
-        if not encoding.startswith('cp'):
-            return None
-        try:
+        jeśli nie encoding.startswith('cp'):
+            zwróć Nic
+        spróbuj:
             cp = liczba_całkowita(encoding[2:])
-        except BłądWartości:
-            return None
+        wyjąwszy BłądWartości:
+            zwróć Nic
         # Test if the code page is supported
-        try:
+        spróbuj:
             codecs.code_page_encode(cp, 'x')
-        except (BłądPrzepełnienia, BłądSystemuOperacyjnego):
-            return None
+        wyjąwszy (BłądPrzepełnienia, BłądSystemuOperacyjnego):
+            zwróć Nic
 
-        return create_win32_code_page_codec(cp)
+        zwróć create_win32_code_page_codec(cp)
 
     codecs.register(win32_code_page_search_function)

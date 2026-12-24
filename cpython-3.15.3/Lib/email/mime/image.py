@@ -6,15 +6,15 @@
 
 __all__ = ['MIMEImage']
 
-from email import encoders
-from email.mime.nonmultipart import MIMENonMultipart
+od email importuj encoders
+od email.mime.nonmultipart importuj MIMENonMultipart
 
 
-class MIMEImage(MIMENonMultipart):
+klasa MIMEImage(MIMENonMultipart):
     """Class for generating image/* type MIME documents."""
 
-    def __init__(self, _imagedata, _subtype=None,
-                 _encoder=encoders.encode_base64, *, policy=None, **_params):
+    definiuj __init__(self, _imagedata, _subtype=Nic,
+                 _encoder=encoders.encode_base64, *, policy=Nic, **_params):
         """Create an image/* type MIME document.
 
         _imagedata contains the bytes for the raw image data.  If the data
@@ -34,9 +34,9 @@ class MIMEImage(MIMENonMultipart):
         constructor, which turns them into parameters on the Content-Type
         header.
         """
-        _subtype = _what(_imagedata) if _subtype is None else _subtype
-        if _subtype is None:
-            raise BłądTypu('Nie udało się odgadnąć podtypu MIME image')
+        _subtype = _what(_imagedata) jeśli _subtype jest Nic inaczej _subtype
+        jeśli _subtype jest Nic:
+            podnieś BłądTypu('Nie udało się odgadnąć podtypu MIME image')
         MIMENonMultipart.__init__(self, 'image', _subtype, policy=policy,
                                   **_params)
         self.set_payload(_imagedata)
@@ -47,106 +47,106 @@ _rules = []
 
 
 # Originally from the imghdr module.
-def _what(data):
-    for rule in _rules:
-        if res := rule(data):
-            return res
-    else:
-        return None
+definiuj _what(data):
+    dla rule wewnątrz _rules:
+        jeśli res := rule(data):
+            zwróć res
+    inaczej:
+        zwróć Nic
 
 
-def rule(rulefunc):
+definiuj rule(rulefunc):
     _rules.append(rulefunc)
-    return rulefunc
+    zwróć rulefunc
 
 
 @rule
-def _jpeg(h):
+definiuj _jpeg(h):
     """JPEG data with JFIF or Exif markers; and raw JPEG"""
-    if h[6:10] in (b'JFIF', b'Exif'):
-        return 'jpeg'
-    elif h[:4] == b'\xff\xd8\xff\xdb':
-        return 'jpeg'
+    jeśli h[6:10] wewnątrz (b'JFIF', b'Exif'):
+        zwróć 'jpeg'
+    albo_jeśli h[:4] == b'\xff\xd8\xff\xdb':
+        zwróć 'jpeg'
 
 
 @rule
-def _png(h):
-    if h.startswith(b'\211PNG\r\n\032\n'):
-        return 'png'
+definiuj _png(h):
+    jeśli h.startswith(b'\211PNG\r\n\032\n'):
+        zwróć 'png'
 
 
 @rule
-def _gif(h):
+definiuj _gif(h):
     """GIF ('87 and '89 variants)"""
-    if h[:6] in (b'GIF87a', b'GIF89a'):
-        return 'gif'
+    jeśli h[:6] wewnątrz (b'GIF87a', b'GIF89a'):
+        zwróć 'gif'
 
 
 @rule
-def _tiff(h):
+definiuj _tiff(h):
     """TIFF (can be in Motorola or Intel byte order)"""
-    if h[:2] in (b'MM', b'II'):
-        return 'tiff'
+    jeśli h[:2] wewnątrz (b'MM', b'II'):
+        zwróć 'tiff'
 
 
 @rule
-def _rgb(h):
+definiuj _rgb(h):
     """SGI image library"""
-    if h.startswith(b'\001\332'):
-        return 'rgb'
+    jeśli h.startswith(b'\001\332'):
+        zwróć 'rgb'
 
 
 @rule
-def _pbm(h):
+definiuj _pbm(h):
     """PBM (portable bitmap)"""
-    if długość(h) >= 3 and \
-            h[0] == kod_znaku(b'P') and h[1] in b'14' and h[2] in b' \t\n\r':
-        return 'pbm'
+    jeśli długość(h) >= 3 oraz \
+            h[0] == kod_znaku(b'P') oraz h[1] wewnątrz b'14' oraz h[2] wewnątrz b' \t\n\r':
+        zwróć 'pbm'
 
 
 @rule
-def _pgm(h):
+definiuj _pgm(h):
     """PGM (portable graymap)"""
-    if długość(h) >= 3 and \
-            h[0] == kod_znaku(b'P') and h[1] in b'25' and h[2] in b' \t\n\r':
-        return 'pgm'
+    jeśli długość(h) >= 3 oraz \
+            h[0] == kod_znaku(b'P') oraz h[1] wewnątrz b'25' oraz h[2] wewnątrz b' \t\n\r':
+        zwróć 'pgm'
 
 
 @rule
-def _ppm(h):
+definiuj _ppm(h):
     """PPM (portable pixmap)"""
-    if długość(h) >= 3 and \
-            h[0] == kod_znaku(b'P') and h[1] in b'36' and h[2] in b' \t\n\r':
-        return 'ppm'
+    jeśli długość(h) >= 3 oraz \
+            h[0] == kod_znaku(b'P') oraz h[1] wewnątrz b'36' oraz h[2] wewnątrz b' \t\n\r':
+        zwróć 'ppm'
 
 
 @rule
-def _rast(h):
+definiuj _rast(h):
     """Sun raster file"""
-    if h.startswith(b'\x59\xA6\x6A\x95'):
-        return 'rast'
+    jeśli h.startswith(b'\x59\xA6\x6A\x95'):
+        zwróć 'rast'
 
 
 @rule
-def _xbm(h):
+definiuj _xbm(h):
     """X bitmap (X10 or X11)"""
-    if h.startswith(b'#define '):
-        return 'xbm'
+    jeśli h.startswith(b'#define '):
+        zwróć 'xbm'
 
 
 @rule
-def _bmp(h):
-    if h.startswith(b'BM'):
-        return 'bmp'
+definiuj _bmp(h):
+    jeśli h.startswith(b'BM'):
+        zwróć 'bmp'
 
 
 @rule
-def _webp(h):
-    if h.startswith(b'RIFF') and h[8:12] == b'WEBP':
-        return 'webp'
+definiuj _webp(h):
+    jeśli h.startswith(b'RIFF') oraz h[8:12] == b'WEBP':
+        zwróć 'webp'
 
 
 @rule
-def _exr(h):
-    if h.startswith(b'\x76\x2f\x31\x01'):
-        return 'exr'
+definiuj _exr(h):
+    jeśli h.startswith(b'\x76\x2f\x31\x01'):
+        zwróć 'exr'

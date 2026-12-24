@@ -2,24 +2,24 @@
 Python implementation of the io module.
 """
 
-import os
-import abc
-import codecs
-import errno
-import stat
-import sys
+importuj os
+importuj abc
+importuj codecs
+importuj errno
+importuj stat
+importuj sys
 # Import _thread instead of threading to reduce startup cost
-from _thread import allocate_lock as Lock
-if sys.platform in {'win32', 'cygwin'}:
-    from msvcrt import setmode as _setmode
-else:
-    _setmode = None
+od _thread importuj allocate_lock jako Lock
+jeśli sys.platform wewnątrz {'win32', 'cygwin'}:
+    od msvcrt importuj setmode jako _setmode
+inaczej:
+    _setmode = Nic
 
-import io
-from io import (__all__, SEEK_SET, SEEK_CUR, SEEK_END, Reader, Writer)  # noqa: F401
+importuj io
+od io importuj (__all__, SEEK_SET, SEEK_CUR, SEEK_END, Reader, Writer)  # noqa: F401
 
 valid_seek_flags = {0, 1, 2}  # Hardwired values
-if ma_atrybut(os, 'SEEK_HOLE') :
+jeśli ma_atrybut(os, 'SEEK_HOLE') :
     valid_seek_flags.add(os.SEEK_HOLE)
     valid_seek_flags.add(os.SEEK_DATA)
 
@@ -35,10 +35,10 @@ DEFAULT_BUFFER_SIZE = 128 * 1024  # bytes
 BłądBlokującegoWejściaWyjścia = BłądBlokującegoWejściaWyjścia
 
 # Does open() check its 'errors' argument?
-_CHECK_ERRORS = (ma_atrybut(sys, "gettotalrefcount") or sys.flags.dev_mode)
+_CHECK_ERRORS = (ma_atrybut(sys, "gettotalrefcount") albo sys.flags.dev_mode)
 
 
-def text_encoding(encoding, stacklevel=2):
+definiuj text_encoding(encoding, stacklevel=2):
     """
     A helper function to choose the text encoding.
 
@@ -53,16 +53,16 @@ def text_encoding(encoding, stacklevel=2):
     that pass it to TextIOWrapper or open.
     However, please consider using encoding="utf-8" for new APIs.
     """
-    if encoding is None:
-        if sys.flags.utf8_mode:
+    jeśli encoding jest Nic:
+        jeśli sys.flags.utf8_mode:
             encoding = "utf-8"
-        else:
+        inaczej:
             encoding = "locale"
-        if sys.flags.warn_default_encoding:
-            import warnings
+        jeśli sys.flags.warn_default_encoding:
+            importuj warnings
             warnings.warn("'encoding' argument not specified.",
                           OstrzeżenieKodowania, stacklevel + 1)
-    return encoding
+    zwróć encoding
 
 
 # Wrapper for builtins.open
@@ -72,8 +72,8 @@ def text_encoding(encoding, stacklevel=2):
 #
 # See init_set_builtins_open() in Python/pylifecycle.c.
 @metoda_statyczna
-def open(file, mode="r", buffering=-1, encoding=None, errors=None,
-         newline=None, closefd=True, opener=None):
+definiuj open(file, mode="r", buffering=-1, encoding=Nic, errors=Nic,
+         newline=Nic, closefd=Prawda, opener=Nic):
 
     r"""Open file and return a stream.  Raise OSError upon failure.
 
@@ -191,89 +191,89 @@ def open(file, mode="r", buffering=-1, encoding=None, errors=None,
     opened in a text mode, and for bytes a BytesIO can be used like a file
     opened in a binary mode.
     """
-    if not jest_instancją(file, liczba_całkowita):
+    jeśli nie jest_instancją(file, liczba_całkowita):
         file = os.fspath(file)
-    if not jest_instancją(file, (tekst, bajty, liczba_całkowita)):
-        raise BłądTypu("nieprawidłowy plik: %r" % file)
-    if not jest_instancją(mode, tekst):
-        raise BłądTypu("nieprawidłowy tryb: %r" % mode)
-    if not jest_instancją(buffering, liczba_całkowita):
-        raise BłądTypu("nieprawidłowe buforowanie: %r" % buffering)
-    if encoding is not None and not jest_instancją(encoding, tekst):
-        raise BłądTypu("nieprawidłowe kodowanie: %r" % encoding)
-    if errors is not None and not jest_instancją(errors, tekst):
-        raise BłądTypu("nieprawidłowa obsługa błędów: %r" % errors)
+    jeśli nie jest_instancją(file, (tekst, bajty, liczba_całkowita)):
+        podnieś BłądTypu("nieprawidłowy plik: %r" % file)
+    jeśli nie jest_instancją(mode, tekst):
+        podnieś BłądTypu("nieprawidłowy tryb: %r" % mode)
+    jeśli nie jest_instancją(buffering, liczba_całkowita):
+        podnieś BłądTypu("nieprawidłowe buforowanie: %r" % buffering)
+    jeśli encoding jest nie Nic oraz nie jest_instancją(encoding, tekst):
+        podnieś BłądTypu("nieprawidłowe kodowanie: %r" % encoding)
+    jeśli errors jest nie Nic oraz nie jest_instancją(errors, tekst):
+        podnieś BłądTypu("nieprawidłowa obsługa błędów: %r" % errors)
     modes = zbiór(mode)
-    if modes - zbiór("axrwb+t") or długość(mode) > długość(modes):
-        raise BłądWartości("nieprawidłowy tryb: %r" % mode)
-    creating = "x" in modes
-    reading = "r" in modes
-    writing = "w" in modes
-    appending = "a" in modes
-    updating = "+" in modes
-    text = "t" in modes
-    binary = "b" in modes
-    if text and binary:
-        raise BłądWartości("nie można mieć jednocześnie trybu tekstowego i binarnego")
-    if creating + reading + writing + appending > 1:
-        raise BłądWartości("nie można mieć jednocześnie trybu odczytu/zapisu/dopisywania")
-    if not (creating or reading or writing or appending):
-        raise BłądWartości("wymagany jest dokładnie jeden tryb read/write/append")
-    if binary and encoding is not None:
-        raise BłądWartości("tryb binarny nie przyjmuje argumentu encoding")
-    if binary and errors is not None:
-        raise BłądWartości("tryb binarny nie przyjmuje argumentu errors")
-    if binary and newline is not None:
-        raise BłądWartości("tryb binarny nie przyjmuje argumentu newline")
-    if binary and buffering == 1:
-        import warnings
+    jeśli modes - zbiór("axrwb+t") albo długość(mode) > długość(modes):
+        podnieś BłądWartości("nieprawidłowy tryb: %r" % mode)
+    creating = "x" wewnątrz modes
+    reading = "r" wewnątrz modes
+    writing = "w" wewnątrz modes
+    appending = "a" wewnątrz modes
+    updating = "+" wewnątrz modes
+    text = "t" wewnątrz modes
+    binary = "b" wewnątrz modes
+    jeśli text oraz binary:
+        podnieś BłądWartości("nie można mieć jednocześnie trybu tekstowego i binarnego")
+    jeśli creating + reading + writing + appending > 1:
+        podnieś BłądWartości("nie można mieć jednocześnie trybu odczytu/zapisu/dopisywania")
+    jeśli nie (creating albo reading albo writing albo appending):
+        podnieś BłądWartości("wymagany jest dokładnie jeden tryb read/write/append")
+    jeśli binary oraz encoding jest nie Nic:
+        podnieś BłądWartości("tryb binarny nie przyjmuje argumentu encoding")
+    jeśli binary oraz errors jest nie Nic:
+        podnieś BłądWartości("tryb binarny nie przyjmuje argumentu errors")
+    jeśli binary oraz newline jest nie Nic:
+        podnieś BłądWartości("tryb binarny nie przyjmuje argumentu newline")
+    jeśli binary oraz buffering == 1:
+        importuj warnings
         warnings.warn("line buffering (buffering=1) isn't supported in binary "
                       "mode, the default buffer size will be used",
                       OstrzeżenieWykonania, 2)
     raw = FileIO(file,
-                 (creating and "x" or "") +
-                 (reading and "r" or "") +
-                 (writing and "w" or "") +
-                 (appending and "a" or "") +
-                 (updating and "+" or ""),
+                 (creating oraz "x" albo "") +
+                 (reading oraz "r" albo "") +
+                 (writing oraz "w" albo "") +
+                 (appending oraz "a" albo "") +
+                 (updating oraz "+" albo ""),
                  closefd, opener=opener)
     result = raw
-    try:
-        line_buffering = False
-        if buffering == 1 or buffering < 0 and raw._isatty_open_only():
+    spróbuj:
+        line_buffering = Fałsz
+        jeśli buffering == 1 albo buffering < 0 oraz raw._isatty_open_only():
             buffering = -1
-            line_buffering = True
-        if buffering < 0:
+            line_buffering = Prawda
+        jeśli buffering < 0:
             buffering = maksimum(minimum(raw._blksize, 8192 * 1024), DEFAULT_BUFFER_SIZE)
-        if buffering < 0:
-            raise BłądWartości("nieprawidłowy rozmiar buforowania")
-        if buffering == 0:
-            if binary:
-                return result
-            raise BłądWartości("nie można mieć niebuforowanego we/wy tekstowego")
-        if updating:
+        jeśli buffering < 0:
+            podnieś BłądWartości("nieprawidłowy rozmiar buforowania")
+        jeśli buffering == 0:
+            jeśli binary:
+                zwróć result
+            podnieś BłądWartości("nie można mieć niebuforowanego we/wy tekstowego")
+        jeśli updating:
             buffer = BufferedRandom(raw, buffering)
-        elif creating or writing or appending:
+        albo_jeśli creating albo writing albo appending:
             buffer = BufferedWriter(raw, buffering)
-        elif reading:
+        albo_jeśli reading:
             buffer = BufferedReader(raw, buffering)
-        else:
-            raise BłądWartości("nieznany tryb: %r" % mode)
+        inaczej:
+            podnieś BłądWartości("nieznany tryb: %r" % mode)
         result = buffer
-        if binary:
-            return result
+        jeśli binary:
+            zwróć result
         encoding = text_encoding(encoding)
         text = TextIOWrapper(buffer, encoding, errors, newline, line_buffering)
         result = text
         text.mode = mode
-        return result
-    except:
+        zwróć result
+    wyjąwszy:
         result.close()
-        raise
+        podnieś
 
 # Define a default pure-Python implementation for open_code()
 # that does not allow hooks. Warn on first use. Defined for tests.
-def _open_code_with_warning(path):
+definiuj _open_code_with_warning(path):
     """Opens the provided file with mode ``'rb'``. This function
     should be used when the intent is to treat the contents as
     executable code.
@@ -284,27 +284,27 @@ def _open_code_with_warning(path):
     in order to allow embedders more control over code files.
     This functionality is not supported on the current runtime.
     """
-    import warnings
+    importuj warnings
     warnings.warn("_pyio.open_code() may not be using hooks",
                   OstrzeżenieWykonania, 2)
-    return open(path, "rb")
+    zwróć open(path, "rb")
 
-try:
+spróbuj:
     open_code = io.open_code
-except BłądAtrybutu:
+wyjąwszy BłądAtrybutu:
     open_code = _open_code_with_warning
 
 
 # In normal operation, both `UnsupportedOperation`s should be bound to the
 # same object.
-try:
+spróbuj:
     UnsupportedOperation = io.UnsupportedOperation
-except BłądAtrybutu:
-    class UnsupportedOperation(BłądSystemuOperacyjnego, BłądWartości):
-        pass
+wyjąwszy BłądAtrybutu:
+    klasa UnsupportedOperation(BłądSystemuOperacyjnego, BłądWartości):
+        pomiń
 
 
-class IOBase(metaclass=abc.ABCMeta):
+klasa IOBase(metaclass=abc.ABCMeta):
 
     """The abstract base class for all I/O classes.
 
@@ -338,14 +338,14 @@ class IOBase(metaclass=abc.ABCMeta):
 
     ### Internal ###
 
-    def _unsupported(self, name):
+    definiuj _unsupported(self, name):
         """Internal: raise an OSError exception for unsupported operations."""
-        raise UnsupportedOperation("%s.%s() nie jest obsługiwane" %
+        podnieś UnsupportedOperation("%s.%s() nie jest obsługiwane" %
                                    (self.__class__.__name__, name))
 
     ### Positioning ###
 
-    def seek(self, pos, whence=0):
+    definiuj seek(self, pos, whence=0):
         """Change stream position.
 
         Change the stream position to byte offset pos. Argument pos is
@@ -363,11 +363,11 @@ class IOBase(metaclass=abc.ABCMeta):
         """
         self._unsupported("seek")
 
-    def tell(self):
+    definiuj tell(self):
         """Return an int indicating the current stream position."""
-        return self.seek(0, 1)
+        zwróć self.seek(0, 1)
 
-    def truncate(self, pos=None):
+    definiuj truncate(self, pos=Nic):
         """Truncate file to size bytes.
 
         Size defaults to the current IO position as reported by tell().
@@ -377,7 +377,7 @@ class IOBase(metaclass=abc.ABCMeta):
 
     ### Flush and close ###
 
-    def flush(self):
+    definiuj flush(self):
         """Flush write buffers, if applicable.
 
         This is not implemented for read-only and non-blocking streams.
@@ -385,32 +385,32 @@ class IOBase(metaclass=abc.ABCMeta):
         self._checkClosed()
         # XXX Should this return the number of bytes written???
 
-    __closed = False
+    __closed = Fałsz
 
-    def close(self):
+    definiuj close(self):
         """Flush and close the IO object.
 
         This method has no effect if the file is already closed.
         """
-        if not self.__closed:
-            try:
+        jeśli nie self.__closed:
+            spróbuj:
                 self.flush()
-            finally:
-                self.__closed = True
+            w_końcu:
+                self.__closed = Prawda
 
-    def __del__(self):
+    definiuj __del__(self):
         """Destructor.  Calls close()."""
-        try:
+        spróbuj:
             closed = self.closed
-        except BłądAtrybutu:
+        wyjąwszy BłądAtrybutu:
             # If getting closed fails, then the object is probably
             # in an unusable state, so ignore.
-            return
+            zwróć
 
-        if closed:
-            return
+        jeśli closed:
+            zwróć
 
-        if dealloc_warn := pobierz_atrybut(self, "_dealloc_warn", None):
+        jeśli dealloc_warn := pobierz_atrybut(self, "_dealloc_warn", Nic):
             dealloc_warn(self)
 
         # If close() fails, the caller logs the exception with
@@ -419,72 +419,72 @@ class IOBase(metaclass=abc.ABCMeta):
 
     ### Inquiries ###
 
-    def seekable(self):
+    definiuj seekable(self):
         """Return a bool indicating whether object supports random access.
 
         If False, seek(), tell() and truncate() will raise OSError.
         This method may need to do a test seek().
         """
-        return False
+        zwróć Fałsz
 
-    def _checkSeekable(self, msg=None):
+    definiuj _checkSeekable(self, msg=Nic):
         """Internal: raise UnsupportedOperation if file is not seekable
         """
-        if not self.seekable():
-            raise UnsupportedOperation("File or stream is not seekable."
-                                       if msg is None else msg)
+        jeśli nie self.seekable():
+            podnieś UnsupportedOperation("File or stream is not seekable."
+                                       jeśli msg jest Nic inaczej msg)
 
-    def readable(self):
+    definiuj readable(self):
         """Return a bool indicating whether object was opened for reading.
 
         If False, read() will raise OSError.
         """
-        return False
+        zwróć Fałsz
 
-    def _checkReadable(self, msg=None):
+    definiuj _checkReadable(self, msg=Nic):
         """Internal: raise UnsupportedOperation if file is not readable
         """
-        if not self.readable():
-            raise UnsupportedOperation("File or stream is not readable."
-                                       if msg is None else msg)
+        jeśli nie self.readable():
+            podnieś UnsupportedOperation("File or stream is not readable."
+                                       jeśli msg jest Nic inaczej msg)
 
-    def writable(self):
+    definiuj writable(self):
         """Return a bool indicating whether object was opened for writing.
 
         If False, write() and truncate() will raise OSError.
         """
-        return False
+        zwróć Fałsz
 
-    def _checkWritable(self, msg=None):
+    definiuj _checkWritable(self, msg=Nic):
         """Internal: raise UnsupportedOperation if file is not writable
         """
-        if not self.writable():
-            raise UnsupportedOperation("File or stream is not writable."
-                                       if msg is None else msg)
+        jeśli nie self.writable():
+            podnieś UnsupportedOperation("File or stream is not writable."
+                                       jeśli msg jest Nic inaczej msg)
 
     @właściwość
-    def closed(self):
+    definiuj closed(self):
         """closed: bool.  True iff the file has been closed.
 
         For backwards compatibility, this is a property, not a predicate.
         """
-        return self.__closed
+        zwróć self.__closed
 
-    def _checkClosed(self, msg=None):
+    definiuj _checkClosed(self, msg=Nic):
         """Internal: raise a ValueError if file is closed
         """
-        if self.closed:
-            raise BłądWartości("operacja we/wy na zamkniętym pliku."
-                             if msg is None else msg)
+        jeśli self.closed:
+            podnieś BłądWartości("operacja we/wy na zamkniętym pliku."
+                             jeśli msg jest Nic inaczej msg)
 
     ### Context manager ###
 
-    def __enter__(self):  # That's a forward reference
+    definiuj __enter__(self):  # That's a forward reference
         """Context management protocol.  Returns self (an instance of IOBase)."""
         self._checkClosed()
-        return self
+        zwróć self
 
-    def __exit__(self, *args):
+    definiuj __exit__(self, *args):
         """Context management protocol.  Calls close()"""
         self.close()
 
@@ -492,7 +492,7 @@ class IOBase(metaclass=abc.ABCMeta):
 
     # XXX Should these be present even if unimplemented?
 
-    def fileno(self):
+    definiuj fileno(self):
         """Returns underlying file descriptor (an int) if one exists.
 
         An OSError is raised if the IO object does not use a file
@@ -500,17 +500,17 @@ class IOBase(metaclass=abc.ABCMeta):
         """
         self._unsupported("fileno")
 
-    def isatty(self):
+    definiuj isatty(self):
         """Return a bool indicating whether this is an 'interactive' stream.
 
         Return False if it can't be determined.
         """
         self._checkClosed()
-        return False
+        zwróć Fałsz
 
     ### Readline[s] and writelines ###
 
-    def readline(self, size=-1):
+    definiuj readline(self, size=-1):
         r"""Read and return a line of bytes from the stream.
 
         If size is specified, at most size bytes will be read.
@@ -521,79 +521,79 @@ class IOBase(metaclass=abc.ABCMeta):
         terminator(s) recognized.
         """
         # For backwards compatibility, a (slowish) readline().
-        if ma_atrybut(self, "peek"):
-            def nreadahead():
+        jeśli ma_atrybut(self, "peek"):
+            definiuj nreadahead():
                 readahead = self.peek(1)
-                if not readahead:
-                    return 1
-                n = (readahead.find(b"\n") + 1) or długość(readahead)
-                if size >= 0:
+                jeśli nie readahead:
+                    zwróć 1
+                n = (readahead.find(b"\n") + 1) albo długość(readahead)
+                jeśli size >= 0:
                     n = minimum(n, size - długość(res))
-                return n
-        else:
-            def nreadahead():
-                return 1
-        if size is None:
+                zwróć n
+        inaczej:
+            definiuj nreadahead():
+                zwróć 1
+        jeśli size jest Nic:
             size = -1
-        else:
-            try:
+        inaczej:
+            spróbuj:
                 size_index = size.__index__
-            except BłądAtrybutu:
-                raise BłądTypu(f"{size!r} nie jest liczbą całkowitą")
-            else:
+            wyjąwszy BłądAtrybutu:
+                podnieś BłądTypu(f"{size!r} nie jest liczbą całkowitą")
+            inaczej:
                 size = size_index()
         res = tablica_bajtów()
-        while size < 0 or długość(res) < size:
+        dopóki size < 0 albo długość(res) < size:
             b = self.read(nreadahead())
-            if not b:
-                break
+            jeśli nie b:
+                przerwij
             res += b
-            if res.endswith(b"\n"):
-                break
-        return res.take_bytes()
+            jeśli res.endswith(b"\n"):
+                przerwij
+        zwróć res.take_bytes()
 
-    def __iter__(self):
+    definiuj __iter__(self):
         self._checkClosed()
-        return self
+        zwróć self
 
-    def __next__(self):
+    definiuj __next__(self):
         line = self.readline()
-        if not line:
-            raise ZatrzymanieIteracji
-        return line
+        jeśli nie line:
+            podnieś ZatrzymanieIteracji
+        zwróć line
 
-    def readlines(self, hint=None):
+    definiuj readlines(self, hint=Nic):
         """Return a list of lines from the stream.
 
         hint can be specified to control the number of lines read: no more
         lines will be read if the total size (in bytes/characters) of all
         lines so far exceeds hint.
         """
-        if hint is None or hint <= 0:
-            return lista(self)
+        jeśli hint jest Nic albo hint <= 0:
+            zwróć lista(self)
         n = 0
         lines = []
-        for line in self:
+        dla line wewnątrz self:
             lines.append(line)
             n += długość(line)
-            if n >= hint:
-                break
-        return lines
+            jeśli n >= hint:
+                przerwij
+        zwróć lines
 
-    def writelines(self, lines):
+    definiuj writelines(self, lines):
         """Write a list of lines to the stream.
 
         Line separators are not added, so it is usual for each of the lines
         provided to have a line separator at the end.
         """
         self._checkClosed()
-        for line in lines:
+        dla line wewnątrz lines:
             self.write(line)
 
 io.IOBase.register(IOBase)
 
 
-class RawIOBase(IOBase):
+klasa RawIOBase(IOBase):
 
     """Base class for raw binary I/O."""
 
@@ -607,37 +607,37 @@ class RawIOBase(IOBase):
     # primitive operation, but that would lead to nasty recursion in case
     # a subclass doesn't implement either.)
 
-    def read(self, size=-1):
+    definiuj read(self, size=-1):
         """Read and return up to size bytes, where size is an int.
 
         Returns an empty bytes object on EOF, or None if the object is
         set not to block and has no data to read.
         """
-        if size is None:
+        jeśli size jest Nic:
             size = -1
-        if size < 0:
-            return self.readall()
+        jeśli size < 0:
+            zwróć self.readall()
         b = tablica_bajtów(size.__index__())
         n = self.readinto(b)
-        if n is None:
-            return None
-        if n < 0 or n > długość(b):
-            raise BłądWartości(f"readinto zwrócił {n} poza rozmiarem bufora {długość(b)}")
-        del b[n:]
-        return b.take_bytes()
+        jeśli n jest Nic:
+            zwróć Nic
+        jeśli n < 0 albo n > długość(b):
+            podnieś BłądWartości(f"readinto zwrócił {n} poza rozmiarem bufora {długość(b)}")
+        usuń b[n:]
+        zwróć b.take_bytes()
 
-    def readall(self):
+    definiuj readall(self):
         """Read until EOF, using multiple read() call."""
         res = tablica_bajtów()
-        while data := self.read(DEFAULT_BUFFER_SIZE):
+        dopóki data := self.read(DEFAULT_BUFFER_SIZE):
             res += data
-        if res:
-            return res.take_bytes()
-        else:
+        jeśli res:
+            zwróć res.take_bytes()
+        inaczej:
             # b'' or None
-            return data
+            zwróć data
 
-    def readinto(self, b):
+    definiuj readinto(self, b):
         """Read bytes into a pre-allocated bytes-like object b.
 
         Returns an int representing the number of bytes read (0 for EOF), or
@@ -645,7 +645,7 @@ class RawIOBase(IOBase):
         """
         self._unsupported("readinto")
 
-    def write(self, b):
+    definiuj write(self, b):
         """Write the given buffer to the IO stream.
 
         Returns the number of bytes written, which may be less than the
@@ -656,7 +656,7 @@ class RawIOBase(IOBase):
 io.RawIOBase.register(RawIOBase)
 
 
-class BufferedIOBase(IOBase):
+klasa BufferedIOBase(IOBase):
 
     """Base class for buffered IO objects.
 
@@ -673,7 +673,7 @@ class BufferedIOBase(IOBase):
     implementation, but wrap one.
     """
 
-    def read(self, size=-1):
+    definiuj read(self, size=-1):
         """Read and return up to size bytes, where size is an int.
 
         If the argument is omitted, None, or negative, reads and
@@ -693,13 +693,13 @@ class BufferedIOBase(IOBase):
         """
         self._unsupported("read")
 
-    def read1(self, size=-1):
+    definiuj read1(self, size=-1):
         """Read up to size bytes with at most one read() system call,
         where size is an int.
         """
         self._unsupported("read1")
 
-    def readinto(self, b):
+    definiuj readinto(self, b):
         """Read bytes into a pre-allocated bytes-like object b.
 
         Like read(), this may issue multiple reads to the underlying raw
@@ -711,9 +711,9 @@ class BufferedIOBase(IOBase):
         data at the moment.
         """
 
-        return self._readinto(b, read1=False)
+        zwróć self._readinto(b, read1=Fałsz)
 
-    def readinto1(self, b):
+    definiuj readinto1(self, b):
         """Read bytes into buffer *b*, using at most one system call
 
         Returns an int representing the number of bytes read (0 for EOF).
@@ -722,24 +722,24 @@ class BufferedIOBase(IOBase):
         data at the moment.
         """
 
-        return self._readinto(b, read1=True)
+        zwróć self._readinto(b, read1=Prawda)
 
-    def _readinto(self, b, read1):
-        if not jest_instancją(b, widok_pamięci):
+    definiuj _readinto(self, b, read1):
+        jeśli nie jest_instancją(b, widok_pamięci):
             b = widok_pamięci(b)
         b = b.cast('B')
 
-        if read1:
+        jeśli read1:
             data = self.read1(długość(b))
-        else:
+        inaczej:
             data = self.read(długość(b))
         n = długość(data)
 
         b[:n] = data
 
-        return n
+        zwróć n
 
-    def write(self, b):
+    definiuj write(self, b):
         """Write the given bytes buffer to the IO stream.
 
         Return the number of bytes written, which is always the length of b
@@ -750,7 +750,7 @@ class BufferedIOBase(IOBase):
         """
         self._unsupported("write")
 
-    def detach(self):
+    definiuj detach(self):
         """
         Separate the underlying raw stream from the buffer and return it.
 
@@ -762,7 +762,7 @@ class BufferedIOBase(IOBase):
 io.BufferedIOBase.register(BufferedIOBase)
 
 
-class _BufferedIOMixin(BufferedIOBase):
+klasa _BufferedIOMixin(BufferedIOBase):
 
     """A mixin implementation of BufferedIOBase with an underlying raw stream.
 
@@ -771,24 +771,24 @@ class _BufferedIOMixin(BufferedIOBase):
     write().
     """
 
-    def __init__(self, raw):
+    definiuj __init__(self, raw):
         self._raw = raw
 
     ### Positioning ###
 
-    def seek(self, pos, whence=0):
+    definiuj seek(self, pos, whence=0):
         new_position = self.raw.seek(pos, whence)
-        if new_position < 0:
-            raise BłądSystemuOperacyjnego("seek() zwróciła nieprawidłową pozycję")
-        return new_position
+        jeśli new_position < 0:
+            podnieś BłądSystemuOperacyjnego("seek() zwróciła nieprawidłową pozycję")
+        zwróć new_position
 
-    def tell(self):
+    definiuj tell(self):
         pos = self.raw.tell()
-        if pos < 0:
-            raise BłądSystemuOperacyjnego("tell() zwróciła nieprawidłową pozycję")
-        return pos
+        jeśli pos < 0:
+            podnieś BłądSystemuOperacyjnego("tell() zwróciła nieprawidłową pozycję")
+        zwróć pos
 
-    def truncate(self, pos=None):
+    definiuj truncate(self, pos=Nic):
         self._checkClosed()
         self._checkWritable()
 
@@ -797,245 +797,245 @@ class _BufferedIOMixin(BufferedIOBase):
         # file state.
         self.flush()
 
-        if pos is None:
+        jeśli pos jest Nic:
             pos = self.tell()
         # XXX: Should seek() be used, instead of passing the position
         # XXX  directly to truncate?
-        return self.raw.truncate(pos)
+        zwróć self.raw.truncate(pos)
 
     ### Flush and close ###
 
-    def flush(self):
-        if self.closed:
-            raise BłądWartości("flush na zamkniętym pliku")
+    definiuj flush(self):
+        jeśli self.closed:
+            podnieś BłądWartości("flush na zamkniętym pliku")
         self.raw.flush()
 
-    def close(self):
-        if self.raw is not None and not self.closed:
-            try:
+    definiuj close(self):
+        jeśli self.raw jest nie Nic oraz nie self.closed:
+            spróbuj:
                 # may raise BlockingIOError or BrokenPipeError etc
                 self.flush()
-            finally:
+            w_końcu:
                 self.raw.close()
 
-    def detach(self):
-        if self.raw is None:
-            raise BłądWartości("strumień raw jest już odłączony")
+    definiuj detach(self):
+        jeśli self.raw jest Nic:
+            podnieś BłądWartości("strumień raw jest już odłączony")
         self.flush()
         raw = self._raw
-        self._raw = None
-        return raw
+        self._raw = Nic
+        zwróć raw
 
     ### Inquiries ###
 
-    def seekable(self):
-        return self.raw.seekable()
+    definiuj seekable(self):
+        zwróć self.raw.seekable()
 
     @właściwość
-    def raw(self):
-        return self._raw
+    definiuj raw(self):
+        zwróć self._raw
 
     @właściwość
-    def closed(self):
-        return self.raw.closed
+    definiuj closed(self):
+        zwróć self.raw.closed
 
     @właściwość
-    def name(self):
-        return self.raw.name
+    definiuj name(self):
+        zwróć self.raw.name
 
     @właściwość
-    def mode(self):
-        return self.raw.mode
+    definiuj mode(self):
+        zwróć self.raw.mode
 
-    def __getstate__(self):
-        raise BłądTypu(f"nie można zapiklować obiektu {self.__class__.__name__!r}")
+    definiuj __getstate__(self):
+        podnieś BłądTypu(f"nie można zapiklować obiektu {self.__class__.__name__!r}")
 
-    def __repr__(self):
+    definiuj __repr__(self):
         modname = self.__class__.__module__
         clsname = self.__class__.__qualname__
-        try:
+        spróbuj:
             name = self.name
-        except BłądAtrybutu:
-            return "<{}.{}>".format(modname, clsname)
-        else:
-            return "<{}.{} name={!r}>".format(modname, clsname, name)
+        wyjąwszy BłądAtrybutu:
+            zwróć "<{}.{}>".format(modname, clsname)
+        inaczej:
+            zwróć "<{}.{} name={!r}>".format(modname, clsname, name)
 
-    def _dealloc_warn(self, source):
-        if dealloc_warn := pobierz_atrybut(self.raw, "_dealloc_warn", None):
+    definiuj _dealloc_warn(self, source):
+        jeśli dealloc_warn := pobierz_atrybut(self.raw, "_dealloc_warn", Nic):
             dealloc_warn(source)
 
     ### Lower-level APIs ###
 
-    def fileno(self):
-        return self.raw.fileno()
+    definiuj fileno(self):
+        zwróć self.raw.fileno()
 
-    def isatty(self):
-        return self.raw.isatty()
+    definiuj isatty(self):
+        zwróć self.raw.isatty()
 
 
-class BytesIO(BufferedIOBase):
+klasa BytesIO(BufferedIOBase):
 
     """Buffered I/O implementation using an in-memory bytes buffer."""
 
     # Initialize _buffer as soon as possible since it's used by __del__()
     # which calls close()
-    _buffer = None
+    _buffer = Nic
 
-    def __init__(self, initial_bytes=None):
+    definiuj __init__(self, initial_bytes=Nic):
         # Use to keep self._buffer and self._pos consistent.
         self._lock = Lock()
 
         buf = tablica_bajtów()
-        if initial_bytes is not None:
+        jeśli initial_bytes jest nie Nic:
             buf += initial_bytes
 
-        with self._lock:
+        przy self._lock:
             self._buffer = buf
             self._pos = 0
 
-    def __getstate__(self):
-        if self.closed:
-            raise BłądWartości("__getstate__ na zamkniętym pliku")
-        with self._lock:
+    definiuj __getstate__(self):
+        jeśli self.closed:
+            podnieś BłądWartości("__getstate__ na zamkniętym pliku")
+        przy self._lock:
             state = self.__dict__.copy()
-        del state['_lock']
-        return state
+        usuń state['_lock']
+        zwróć state
 
-    def __setstate__(self, state):
+    definiuj __setstate__(self, state):
         self.__dict__.update(state)
         self._lock = Lock()
 
-    def getvalue(self):
+    definiuj getvalue(self):
         """Return the bytes value (contents) of the buffer
         """
-        if self.closed:
-            raise BłądWartości("getvalue na zamkniętym pliku")
-        return bajty(self._buffer)
+        jeśli self.closed:
+            podnieś BłądWartości("getvalue na zamkniętym pliku")
+        zwróć bajty(self._buffer)
 
-    def getbuffer(self):
+    definiuj getbuffer(self):
         """Return a readable and writable view of the buffer.
         """
-        if self.closed:
-            raise BłądWartości("getbuffer na zamkniętym pliku")
-        return widok_pamięci(self._buffer)
+        jeśli self.closed:
+            podnieś BłądWartości("getbuffer na zamkniętym pliku")
+        zwróć widok_pamięci(self._buffer)
 
-    def close(self):
-        if self._buffer is not None:
+    definiuj close(self):
+        jeśli self._buffer jest nie Nic:
             self._buffer.clear()
         nadklasa().close()
 
-    def read(self, size=-1):
-        if self.closed:
-            raise BłądWartości("odczyt z zamkniętego pliku")
-        if size is None:
+    definiuj read(self, size=-1):
+        jeśli self.closed:
+            podnieś BłądWartości("odczyt z zamkniętego pliku")
+        jeśli size jest Nic:
             size = -1
-        else:
-            try:
+        inaczej:
+            spróbuj:
                 size_index = size.__index__
-            except BłądAtrybutu:
-                raise BłądTypu(f"{size!r} nie jest liczbą całkowitą")
-            else:
+            wyjąwszy BłądAtrybutu:
+                podnieś BłądTypu(f"{size!r} nie jest liczbą całkowitą")
+            inaczej:
                 size = size_index()
 
-        with self._lock:
-            if size < 0:
+        przy self._lock:
+            jeśli size < 0:
                 size = długość(self._buffer)
-            if długość(self._buffer) <= self._pos:
-                return b""
+            jeśli długość(self._buffer) <= self._pos:
+                zwróć b""
             newpos = minimum(długość(self._buffer), self._pos + size)
             b = self._buffer[self._pos : newpos]
             self._pos = newpos
-            return bajty(b)
+            zwróć bajty(b)
 
-    def read1(self, size=-1):
+    definiuj read1(self, size=-1):
         """This is the same as read.
         """
-        return self.read(size)
+        zwróć self.read(size)
 
-    def write(self, b):
-        if jest_instancją(b, tekst):
-            raise BłądTypu("nie można zapisać tekstu do strumienia binarnego")
-        with widok_pamięci(b) as view:
-            if self.closed:
-                raise BłądWartości("zapis do zamkniętego pliku")
+    definiuj write(self, b):
+        jeśli jest_instancją(b, tekst):
+            podnieś BłądTypu("nie można zapisać tekstu do strumienia binarnego")
+        przy widok_pamięci(b) jako view:
+            jeśli self.closed:
+                podnieś BłądWartości("zapis do zamkniętego pliku")
 
             n = view.nbytes  # Size of any bytes-like object
-            if n == 0:
-                return 0
+            jeśli n == 0:
+                zwróć 0
 
-            with self._lock:
+            przy self._lock:
                 pos = self._pos
-                if pos > długość(self._buffer):
+                jeśli pos > długość(self._buffer):
                     # Pad buffer to pos with null bytes.
                     self._buffer.resize(pos)
                 self._buffer[pos:pos + n] = view
                 self._pos += n
-            return n
+            zwróć n
 
-    def seek(self, pos, whence=0):
-        if self.closed:
-            raise BłądWartości("seek na zamkniętym pliku")
-        try:
+    definiuj seek(self, pos, whence=0):
+        jeśli self.closed:
+            podnieś BłądWartości("seek na zamkniętym pliku")
+        spróbuj:
             pos_index = pos.__index__
-        except BłądAtrybutu:
-            raise BłądTypu(f"{pos!r} nie jest liczbą całkowitą")
-        else:
+        wyjąwszy BłądAtrybutu:
+            podnieś BłądTypu(f"{pos!r} nie jest liczbą całkowitą")
+        inaczej:
             pos = pos_index()
-        if whence == 0:
-            if pos < 0:
-                raise BłądWartości("ujemna pozycja przewijania %r" % (pos,))
+        jeśli whence == 0:
+            jeśli pos < 0:
+                podnieś BłądWartości("ujemna pozycja przewijania %r" % (pos,))
             self._pos = pos
-        elif whence == 1:
-            with self._lock:
+        albo_jeśli whence == 1:
+            przy self._lock:
                 self._pos = maksimum(0, self._pos + pos)
-        elif whence == 2:
-            with self._lock:
+        albo_jeśli whence == 2:
+            przy self._lock:
                 self._pos = maksimum(0, długość(self._buffer) + pos)
-        else:
-            raise BłądWartości("nieobsługiwana wartość whence")
-        return self._pos
+        inaczej:
+            podnieś BłądWartości("nieobsługiwana wartość whence")
+        zwróć self._pos
 
-    def tell(self):
-        if self.closed:
-            raise BłądWartości("tell na zamkniętym pliku")
-        return self._pos
+    definiuj tell(self):
+        jeśli self.closed:
+            podnieś BłądWartości("tell na zamkniętym pliku")
+        zwróć self._pos
 
-    def truncate(self, pos=None):
-        if self.closed:
-            raise BłądWartości("truncate na zamkniętym pliku")
+    definiuj truncate(self, pos=Nic):
+        jeśli self.closed:
+            podnieś BłądWartości("truncate na zamkniętym pliku")
 
-        with self._lock:
-            if pos is None:
+        przy self._lock:
+            jeśli pos jest Nic:
                 pos = self._pos
-            else:
-                try:
+            inaczej:
+                spróbuj:
                     pos_index = pos.__index__
-                except BłądAtrybutu:
-                    raise BłądTypu(f"{pos!r} nie jest liczbą całkowitą")
-                else:
+                wyjąwszy BłądAtrybutu:
+                    podnieś BłądTypu(f"{pos!r} nie jest liczbą całkowitą")
+                inaczej:
                     pos = pos_index()
-                if pos < 0:
-                    raise BłądWartości("ujemna pozycja obcinania %r" % (pos,))
-            del self._buffer[pos:]
-        return pos
+                jeśli pos < 0:
+                    podnieś BłądWartości("ujemna pozycja obcinania %r" % (pos,))
+            usuń self._buffer[pos:]
+        zwróć pos
 
-    def readable(self):
-        if self.closed:
-            raise BłądWartości("operacja we/wy na zamkniętym pliku.")
-        return True
+    definiuj readable(self):
+        jeśli self.closed:
+            podnieś BłądWartości("operacja we/wy na zamkniętym pliku.")
+        zwróć Prawda
 
-    def writable(self):
-        if self.closed:
-            raise BłądWartości("operacja we/wy na zamkniętym pliku.")
-        return True
+    definiuj writable(self):
+        jeśli self.closed:
+            podnieś BłądWartości("operacja we/wy na zamkniętym pliku.")
+        zwróć Prawda
 
-    def seekable(self):
-        if self.closed:
-            raise BłądWartości("operacja we/wy na zamkniętym pliku.")
-        return True
+    definiuj seekable(self):
+        jeśli self.closed:
+            podnieś BłądWartości("operacja we/wy na zamkniętym pliku.")
+        zwróć Prawda
 
 
-class BufferedReader(_BufferedIOMixin):
+klasa BufferedReader(_BufferedIOMixin):
 
     """BufferedReader(raw[, buffer_size])
 
@@ -1046,27 +1046,27 @@ class BufferedReader(_BufferedIOMixin):
     is used.
     """
 
-    def __init__(self, raw, buffer_size=DEFAULT_BUFFER_SIZE):
+    definiuj __init__(self, raw, buffer_size=DEFAULT_BUFFER_SIZE):
         """Create a new buffered reader using the given readable raw IO object.
         """
-        if not raw.readable():
-            raise BłądSystemuOperacyjnego('"raw" musi być strumieniem czytelnym')
+        jeśli nie raw.readable():
+            podnieś BłądSystemuOperacyjnego('"raw" musi być strumieniem czytelnym')
 
         _BufferedIOMixin.__init__(self, raw)
-        if buffer_size <= 0:
-            raise BłądWartości("nieprawidłowy rozmiar bufora")
+        jeśli buffer_size <= 0:
+            podnieś BłądWartości("nieprawidłowy rozmiar bufora")
         self.buffer_size = buffer_size
         self._reset_read_buf()
         self._read_lock = Lock()
 
-    def readable(self):
-        return self.raw.readable()
+    definiuj readable(self):
+        zwróć self.raw.readable()
 
-    def _reset_read_buf(self):
+    definiuj _reset_read_buf(self):
         self._read_buf = b""
         self._read_pos = 0
 
-    def read(self, size=None):
+    definiuj read(self, size=Nic):
         """Read size bytes.
 
         Returns exactly size bytes of data unless the underlying raw IO
@@ -1074,53 +1074,53 @@ class BufferedReader(_BufferedIOMixin):
         mode. If size is negative, read until EOF or until read() would
         block.
         """
-        if size is not None and size < -1:
-            raise BłądWartości("nieprawidłowa liczba bajtów do odczytu")
-        with self._read_lock:
-            return self._read_unlocked(size)
+        jeśli size jest nie Nic oraz size < -1:
+            podnieś BłądWartości("nieprawidłowa liczba bajtów do odczytu")
+        przy self._read_lock:
+            zwróć self._read_unlocked(size)
 
-    def _read_unlocked(self, n=None):
+    definiuj _read_unlocked(self, n=Nic):
         nodata_val = b""
-        empty_values = (b"", None)
+        empty_values = (b"", Nic)
         buf = self._read_buf
         pos = self._read_pos
 
         # Special case for when the number of bytes to read is unspecified.
-        if n is None or n == -1:
+        jeśli n jest Nic albo n == -1:
             self._reset_read_buf()
-            if ma_atrybut(self.raw, 'readall'):
+            jeśli ma_atrybut(self.raw, 'readall'):
                 chunk = self.raw.readall()
-                if chunk is None:
-                    return buf[pos:] or None
-                else:
-                    return buf[pos:] + chunk
+                jeśli chunk jest Nic:
+                    zwróć buf[pos:] albo Nic
+                inaczej:
+                    zwróć buf[pos:] + chunk
             chunks = [buf[pos:]]  # Strip the consumed bytes.
             current_size = 0
-            while True:
+            dopóki Prawda:
                 # Read until EOF or until read() would block.
                 chunk = self.raw.read()
-                if chunk in empty_values:
+                jeśli chunk wewnątrz empty_values:
                     nodata_val = chunk
-                    break
+                    przerwij
                 current_size += długość(chunk)
                 chunks.append(chunk)
-            return b"".join(chunks) or nodata_val
+            zwróć b"".join(chunks) albo nodata_val
 
         # The number of bytes to read is specified, return at most n bytes.
         avail = długość(buf) - pos  # Length of the available buffered data.
-        if n <= avail:
+        jeśli n <= avail:
             # Fast path: the data to read is fully buffered.
             self._read_pos += n
-            return buf[pos:pos+n]
+            zwróć buf[pos:pos+n]
         # Slow path: read from the stream until enough bytes are read,
         # or until an EOF occurs or until read() would block.
         chunks = [buf[pos:]]
         wanted = maksimum(self.buffer_size, n)
-        while avail < n:
+        dopóki avail < n:
             chunk = self.raw.read(wanted)
-            if chunk in empty_values:
+            jeśli chunk wewnątrz empty_values:
                 nodata_val = chunk
-                break
+                przerwij
             avail += długość(chunk)
             chunks.append(chunk)
         # n is more than avail only when an EOF occurred or when
@@ -1129,9 +1129,9 @@ class BufferedReader(_BufferedIOMixin):
         out = b"".join(chunks)
         self._read_buf = out[n:]  # Save the extra data in the buffer.
         self._read_pos = 0
-        return out[:n] if out else nodata_val
+        zwróć out[:n] jeśli out inaczej nodata_val
 
-    def peek(self, size=0):
+    definiuj peek(self, size=0):
         """Returns buffered bytes without advancing the position.
 
         The argument indicates a desired minimal number of bytes; we
@@ -1139,32 +1139,32 @@ class BufferedReader(_BufferedIOMixin):
         than self.buffer_size.
         """
         self._checkClosed("peek of closed file")
-        with self._read_lock:
-            return self._peek_unlocked(size)
+        przy self._read_lock:
+            zwróć self._peek_unlocked(size)
 
-    def _peek_unlocked(self, n=0):
+    definiuj _peek_unlocked(self, n=0):
         want = minimum(n, self.buffer_size)
         have = długość(self._read_buf) - self._read_pos
-        if have < want or have <= 0:
+        jeśli have < want albo have <= 0:
             to_read = self.buffer_size - have
             current = self.raw.read(to_read)
-            if current:
+            jeśli current:
                 self._read_buf = self._read_buf[self._read_pos:] + current
                 self._read_pos = 0
-        return self._read_buf[self._read_pos:]
+        zwróć self._read_buf[self._read_pos:]
 
-    def read1(self, size=-1):
+    definiuj read1(self, size=-1):
         """Reads up to size bytes, with at most one read() system call."""
         # Returns up to size bytes.  If at least one byte is buffered, we
         # only return buffered bytes.  Otherwise, we do one raw read.
         self._checkClosed("read of closed file")
-        if size < 0:
+        jeśli size < 0:
             size = self.buffer_size
-        if size == 0:
-            return b""
-        with self._read_lock:
+        jeśli size == 0:
+            zwróć b""
+        przy self._read_lock:
             self._peek_unlocked(1)
-            return self._read_unlocked(
+            zwróć self._read_unlocked(
                 minimum(size, długość(self._read_buf) - self._read_pos))
 
     # Implementing readinto() and readinto1() is not strictly necessary (we
@@ -1172,7 +1172,7 @@ class BufferedReader(_BufferedIOMixin):
     # read() and read1()). We do it anyway to keep the _pyio implementation
     # similar to the io implementation (which implements the methods for
     # performance reasons).
-    def _readinto(self, buf, read1):
+    definiuj _readinto(self, buf, read1):
         """Read data into *buf* with at most one system call."""
 
         self._checkClosed("readinto of closed file")
@@ -1180,62 +1180,62 @@ class BufferedReader(_BufferedIOMixin):
         # Need to create a memoryview object of type 'b', otherwise
         # we may not be able to assign bytes to it, and slicing it
         # would create a new object.
-        if not jest_instancją(buf, widok_pamięci):
+        jeśli nie jest_instancją(buf, widok_pamięci):
             buf = widok_pamięci(buf)
-        if buf.nbytes == 0:
-            return 0
+        jeśli buf.nbytes == 0:
+            zwróć 0
         buf = buf.cast('B')
 
         written = 0
-        with self._read_lock:
-            while written < długość(buf):
+        przy self._read_lock:
+            dopóki written < długość(buf):
 
                 # First try to read from internal buffer
                 avail = minimum(długość(self._read_buf) - self._read_pos, długość(buf))
-                if avail:
+                jeśli avail:
                     buf[written:written+avail] = \
                         self._read_buf[self._read_pos:self._read_pos+avail]
                     self._read_pos += avail
                     written += avail
-                    if written == długość(buf):
-                        break
+                    jeśli written == długość(buf):
+                        przerwij
 
                 # If remaining space in callers buffer is larger than
                 # internal buffer, read directly into callers buffer
-                if długość(buf) - written > self.buffer_size:
+                jeśli długość(buf) - written > self.buffer_size:
                     n = self.raw.readinto(buf[written:])
-                    if not n:
-                        break # eof
+                    jeśli nie n:
+                        przerwij # eof
                     written += n
 
                 # Otherwise refill internal buffer - unless we're
                 # in read1 mode and already got some data
-                elif not (read1 and written):
-                    if not self._peek_unlocked(1):
-                        break # eof
+                albo_jeśli nie (read1 oraz written):
+                    jeśli nie self._peek_unlocked(1):
+                        przerwij # eof
 
                 # In readinto1 mode, return as soon as we have some data
-                if read1 and written:
-                    break
+                jeśli read1 oraz written:
+                    przerwij
 
-        return written
+        zwróć written
 
-    def tell(self):
+    definiuj tell(self):
         # GH-95782: Keep return value non-negative
-        return maksimum(_BufferedIOMixin.tell(self) - długość(self._read_buf) + self._read_pos, 0)
+        zwróć maksimum(_BufferedIOMixin.tell(self) - długość(self._read_buf) + self._read_pos, 0)
 
-    def seek(self, pos, whence=0):
-        if whence not in valid_seek_flags:
-            raise BłądWartości("nieprawidłowa wartość whence")
+    definiuj seek(self, pos, whence=0):
+        jeśli whence nie wewnątrz valid_seek_flags:
+            podnieś BłądWartości("nieprawidłowa wartość whence")
         self._checkClosed("seek of closed file")
-        with self._read_lock:
-            if whence == 1:
+        przy self._read_lock:
+            jeśli whence == 1:
                 pos -= długość(self._read_buf) - self._read_pos
             pos = _BufferedIOMixin.seek(self, pos, whence)
             self._reset_read_buf()
-            return pos
+            zwróć pos
 
-class BufferedWriter(_BufferedIOMixin):
+klasa BufferedWriter(_BufferedIOMixin):
 
     """A buffer for a writeable sequential RawIO object.
 
@@ -1244,102 +1244,102 @@ class BufferedWriter(_BufferedIOMixin):
     DEFAULT_BUFFER_SIZE.
     """
 
-    def __init__(self, raw, buffer_size=DEFAULT_BUFFER_SIZE):
-        if not raw.writable():
-            raise BłądSystemuOperacyjnego('"raw" musi być strumieniem zapisywalnym')
+    definiuj __init__(self, raw, buffer_size=DEFAULT_BUFFER_SIZE):
+        jeśli nie raw.writable():
+            podnieś BłądSystemuOperacyjnego('"raw" musi być strumieniem zapisywalnym')
 
         _BufferedIOMixin.__init__(self, raw)
-        if buffer_size <= 0:
-            raise BłądWartości("nieprawidłowy rozmiar bufora")
+        jeśli buffer_size <= 0:
+            podnieś BłądWartości("nieprawidłowy rozmiar bufora")
         self.buffer_size = buffer_size
         self._write_buf = tablica_bajtów()
         self._write_lock = Lock()
 
-    def writable(self):
-        return self.raw.writable()
+    definiuj writable(self):
+        zwróć self.raw.writable()
 
-    def write(self, b):
-        if jest_instancją(b, tekst):
-            raise BłądTypu("nie można zapisać tekstu do strumienia binarnego")
-        with self._write_lock:
-            if self.closed:
-                raise BłądWartości("zapis do zamkniętego pliku")
+    definiuj write(self, b):
+        jeśli jest_instancją(b, tekst):
+            podnieś BłądTypu("nie można zapisać tekstu do strumienia binarnego")
+        przy self._write_lock:
+            jeśli self.closed:
+                podnieś BłądWartości("zapis do zamkniętego pliku")
             # XXX we can implement some more tricks to try and avoid
             # partial writes
-            if długość(self._write_buf) > self.buffer_size:
+            jeśli długość(self._write_buf) > self.buffer_size:
                 # We're full, so let's pre-flush the buffer.  (This may
                 # raise BlockingIOError with characters_written == 0.)
                 self._flush_unlocked()
             before = długość(self._write_buf)
             self._write_buf.extend(b)
             written = długość(self._write_buf) - before
-            if długość(self._write_buf) > self.buffer_size:
-                try:
+            jeśli długość(self._write_buf) > self.buffer_size:
+                spróbuj:
                     self._flush_unlocked()
-                except BłądBlokującegoWejściaWyjścia as e:
-                    if długość(self._write_buf) > self.buffer_size:
+                wyjąwszy BłądBlokującegoWejściaWyjścia jako e:
+                    jeśli długość(self._write_buf) > self.buffer_size:
                         # We've hit the buffer_size. We have to accept a partial
                         # write and cut back our buffer.
                         overage = długość(self._write_buf) - self.buffer_size
                         written -= overage
                         self._write_buf = self._write_buf[:self.buffer_size]
-                        raise BłądBlokującegoWejściaWyjścia(e.errno, e.strerror, written)
-            return written
+                        podnieś BłądBlokującegoWejściaWyjścia(e.errno, e.strerror, written)
+            zwróć written
 
-    def truncate(self, pos=None):
-        with self._write_lock:
+    definiuj truncate(self, pos=Nic):
+        przy self._write_lock:
             self._flush_unlocked()
-            if pos is None:
+            jeśli pos jest Nic:
                 pos = self.raw.tell()
-            return self.raw.truncate(pos)
+            zwróć self.raw.truncate(pos)
 
-    def flush(self):
-        with self._write_lock:
+    definiuj flush(self):
+        przy self._write_lock:
             self._flush_unlocked()
 
-    def _flush_unlocked(self):
-        if self.closed:
-            raise BłądWartości("flush na zamkniętym pliku")
-        while self._write_buf:
-            try:
+    definiuj _flush_unlocked(self):
+        jeśli self.closed:
+            podnieś BłądWartości("flush na zamkniętym pliku")
+        dopóki self._write_buf:
+            spróbuj:
                 n = self.raw.write(self._write_buf)
-            except BłądBlokującegoWejściaWyjścia:
-                raise BłądWykonania("self.raw powinna realizować RawIOBase: nie powinna zgłaszać BlockingIOError")
-            if n is None:
-                raise BłądBlokującegoWejściaWyjścia(
+            wyjąwszy BłądBlokującegoWejściaWyjścia:
+                podnieś BłądWykonania("self.raw powinna realizować RawIOBase: nie powinna zgłaszać BlockingIOError")
+            jeśli n jest Nic:
+                podnieś BłądBlokującegoWejściaWyjścia(
                     errno.EAGAIN,
                     "write could not complete without blocking", 0)
-            if n > długość(self._write_buf) or n < 0:
-                raise BłądSystemuOperacyjnego("write() zwróciła nieprawidłową liczbę bajtów")
-            del self._write_buf[:n]
+            jeśli n > długość(self._write_buf) albo n < 0:
+                podnieś BłądSystemuOperacyjnego("write() zwróciła nieprawidłową liczbę bajtów")
+            usuń self._write_buf[:n]
 
-    def tell(self):
-        return _BufferedIOMixin.tell(self) + długość(self._write_buf)
+    definiuj tell(self):
+        zwróć _BufferedIOMixin.tell(self) + długość(self._write_buf)
 
-    def seek(self, pos, whence=0):
-        if whence not in valid_seek_flags:
-            raise BłądWartości("nieprawidłowa wartość whence")
-        with self._write_lock:
+    definiuj seek(self, pos, whence=0):
+        jeśli whence nie wewnątrz valid_seek_flags:
+            podnieś BłądWartości("nieprawidłowa wartość whence")
+        przy self._write_lock:
             self._flush_unlocked()
-            return _BufferedIOMixin.seek(self, pos, whence)
+            zwróć _BufferedIOMixin.seek(self, pos, whence)
 
-    def close(self):
-        with self._write_lock:
-            if self.raw is None or self.closed:
-                return
+    definiuj close(self):
+        przy self._write_lock:
+            jeśli self.raw jest Nic albo self.closed:
+                zwróć
         # We have to release the lock and call self.flush() (which will
         # probably just re-take the lock) in case flush has been overridden in
         # a subclass or the user set self.flush to something. This is the same
         # behavior as the C implementation.
-        try:
+        spróbuj:
             # may raise BlockingIOError or BrokenPipeError etc
             self.flush()
-        finally:
-            with self._write_lock:
+        w_końcu:
+            przy self._write_lock:
                 self.raw.close()
 
 
-class BufferedRWPair(BufferedIOBase):
+klasa BufferedRWPair(BufferedIOBase):
 
     """A buffered reader and writer object together.
 
@@ -1355,16 +1355,16 @@ class BufferedRWPair(BufferedIOBase):
     # XXX The usefulness of this (compared to having two separate IO
     # objects) is questionable.
 
-    def __init__(self, reader, writer, buffer_size=DEFAULT_BUFFER_SIZE):
+    definiuj __init__(self, reader, writer, buffer_size=DEFAULT_BUFFER_SIZE):
         """Constructor.
 
         The arguments are two RawIO instances.
         """
-        if not reader.readable():
-            raise BłądSystemuOperacyjnego('"reader" musi być strumieniem czytelnym')
+        jeśli nie reader.readable():
+            podnieś BłądSystemuOperacyjnego('"reader" musi być strumieniem czytelnym')
 
-        if not writer.writable():
-            raise BłądSystemuOperacyjnego('"writer" musi być strumieniem zapisywalnym')
+        jeśli nie writer.writable():
+            podnieś BłądSystemuOperacyjnego('"writer" musi być strumieniem zapisywalnym')
 
         new_reader = BufferedReader(reader, buffer_size)
         new_writer = BufferedWriter(writer, buffer_size)
@@ -1373,50 +1373,50 @@ class BufferedRWPair(BufferedIOBase):
         self.writer = new_writer
         self.reader = new_reader
 
-    def read(self, size=-1):
-        if size is None:
+    definiuj read(self, size=-1):
+        jeśli size jest Nic:
             size = -1
-        return self.reader.read(size)
+        zwróć self.reader.read(size)
 
-    def readinto(self, b):
-        return self.reader.readinto(b)
+    definiuj readinto(self, b):
+        zwróć self.reader.readinto(b)
 
-    def write(self, b):
-        return self.writer.write(b)
+    definiuj write(self, b):
+        zwróć self.writer.write(b)
 
-    def peek(self, size=0):
-        return self.reader.peek(size)
+    definiuj peek(self, size=0):
+        zwróć self.reader.peek(size)
 
-    def read1(self, size=-1):
-        return self.reader.read1(size)
+    definiuj read1(self, size=-1):
+        zwróć self.reader.read1(size)
 
-    def readinto1(self, b):
-        return self.reader.readinto1(b)
+    definiuj readinto1(self, b):
+        zwróć self.reader.readinto1(b)
 
-    def readable(self):
-        return self.reader.readable()
+    definiuj readable(self):
+        zwróć self.reader.readable()
 
-    def writable(self):
-        return self.writer.writable()
+    definiuj writable(self):
+        zwróć self.writer.writable()
 
-    def flush(self):
-        return self.writer.flush()
+    definiuj flush(self):
+        zwróć self.writer.flush()
 
-    def close(self):
-        try:
+    definiuj close(self):
+        spróbuj:
             self.writer.close()
-        finally:
+        w_końcu:
             self.reader.close()
 
-    def isatty(self):
-        return self.reader.isatty() or self.writer.isatty()
+    definiuj isatty(self):
+        zwróć self.reader.isatty() albo self.writer.isatty()
 
     @właściwość
-    def closed(self):
-        return self.writer.closed
+    definiuj closed(self):
+        zwróć self.writer.closed
 
 
-class BufferedRandom(BufferedWriter, BufferedReader):
+klasa BufferedRandom(BufferedWriter, BufferedReader):
 
     """A buffered interface to random access streams.
 
@@ -1425,93 +1425,93 @@ class BufferedRandom(BufferedWriter, BufferedReader):
     defaults to DEFAULT_BUFFER_SIZE.
     """
 
-    def __init__(self, raw, buffer_size=DEFAULT_BUFFER_SIZE):
+    definiuj __init__(self, raw, buffer_size=DEFAULT_BUFFER_SIZE):
         raw._checkSeekable()
         BufferedReader.__init__(self, raw, buffer_size)
         BufferedWriter.__init__(self, raw, buffer_size)
 
-    def seek(self, pos, whence=0):
-        if whence not in valid_seek_flags:
-            raise BłądWartości("nieprawidłowa wartość whence")
+    definiuj seek(self, pos, whence=0):
+        jeśli whence nie wewnątrz valid_seek_flags:
+            podnieś BłądWartości("nieprawidłowa wartość whence")
         self.flush()
-        if self._read_buf:
+        jeśli self._read_buf:
             # Undo read ahead.
-            with self._read_lock:
+            przy self._read_lock:
                 self.raw.seek(self._read_pos - długość(self._read_buf), 1)
         # First do the raw seek, then empty the read buffer, so that
         # if the raw seek fails, we don't lose buffered data forever.
         pos = self.raw.seek(pos, whence)
-        with self._read_lock:
+        przy self._read_lock:
             self._reset_read_buf()
-        if pos < 0:
-            raise BłądSystemuOperacyjnego("seek() zwróciła nieprawidłową pozycję")
-        return pos
+        jeśli pos < 0:
+            podnieś BłądSystemuOperacyjnego("seek() zwróciła nieprawidłową pozycję")
+        zwróć pos
 
-    def tell(self):
-        if self._write_buf:
-            return BufferedWriter.tell(self)
-        else:
-            return BufferedReader.tell(self)
+    definiuj tell(self):
+        jeśli self._write_buf:
+            zwróć BufferedWriter.tell(self)
+        inaczej:
+            zwróć BufferedReader.tell(self)
 
-    def truncate(self, pos=None):
-        if pos is None:
+    definiuj truncate(self, pos=Nic):
+        jeśli pos jest Nic:
             pos = self.tell()
         # Use seek to flush the read buffer.
-        return BufferedWriter.truncate(self, pos)
+        zwróć BufferedWriter.truncate(self, pos)
 
-    def read(self, size=None):
-        if size is None:
+    definiuj read(self, size=Nic):
+        jeśli size jest Nic:
             size = -1
         self.flush()
-        return BufferedReader.read(self, size)
+        zwróć BufferedReader.read(self, size)
 
-    def readinto(self, b):
+    definiuj readinto(self, b):
         self.flush()
-        return BufferedReader.readinto(self, b)
+        zwróć BufferedReader.readinto(self, b)
 
-    def peek(self, size=0):
+    definiuj peek(self, size=0):
         self.flush()
-        return BufferedReader.peek(self, size)
+        zwróć BufferedReader.peek(self, size)
 
-    def read1(self, size=-1):
+    definiuj read1(self, size=-1):
         self.flush()
-        return BufferedReader.read1(self, size)
+        zwróć BufferedReader.read1(self, size)
 
-    def readinto1(self, b):
+    definiuj readinto1(self, b):
         self.flush()
-        return BufferedReader.readinto1(self, b)
+        zwróć BufferedReader.readinto1(self, b)
 
-    def write(self, b):
-        if self._read_buf:
+    definiuj write(self, b):
+        jeśli self._read_buf:
             # Undo readahead
-            with self._read_lock:
+            przy self._read_lock:
                 self.raw.seek(self._read_pos - długość(self._read_buf), 1)
                 self._reset_read_buf()
-        return BufferedWriter.write(self, b)
+        zwróć BufferedWriter.write(self, b)
 
 
-def _new_buffersize(bytes_read):
+definiuj _new_buffersize(bytes_read):
     # Parallels _io/fileio.c new_buffersize
-    if bytes_read > 65536:
+    jeśli bytes_read > 65536:
         addend = bytes_read >> 3
-    else:
+    inaczej:
         addend = 256 + bytes_read
-    if addend < DEFAULT_BUFFER_SIZE:
+    jeśli addend < DEFAULT_BUFFER_SIZE:
         addend = DEFAULT_BUFFER_SIZE
-    return bytes_read + addend
+    zwróć bytes_read + addend
 
 
-class FileIO(RawIOBase):
+klasa FileIO(RawIOBase):
     _fd = -1
-    _created = False
-    _readable = False
-    _writable = False
-    _appending = False
-    _seekable = None
-    _truncate = False
-    _closefd = True
+    _created = Fałsz
+    _readable = Fałsz
+    _writable = Fałsz
+    _appending = Fałsz
+    _seekable = Nic
+    _truncate = Fałsz
+    _closefd = Prawda
 
-    def __init__(self, file, mode='r', closefd=True, opener=None):
+    definiuj __init__(self, file, mode='r', closefd=Prawda, opener=Nic):
         """Open a file.
 
         The mode can be 'r' (default), 'w', 'x' or 'a' for reading,
@@ -1529,162 +1529,162 @@ class FileIO(RawIOBase):
         an open file descriptor (passing os.open as *opener* results in
         functionality similar to passing None).
         """
-        if self._fd >= 0:
+        jeśli self._fd >= 0:
             # Have to close the existing file first.
-            self._stat_atopen = None
-            try:
-                if self._closefd:
+            self._stat_atopen = Nic
+            spróbuj:
+                jeśli self._closefd:
                     os.close(self._fd)
-            finally:
+            w_końcu:
                 self._fd = -1
 
-        if jest_instancją(file, liczba_zmiennoprzecinkowa):
-            raise BłądTypu('oczekiwano argumentu całkowitego, otrzymano liczbę zmiennoprzecinkową')
-        if jest_instancją(file, liczba_całkowita):
-            if jest_instancją(file, logiczna):
-                import warnings
+        jeśli jest_instancją(file, liczba_zmiennoprzecinkowa):
+            podnieś BłądTypu('oczekiwano argumentu całkowitego, otrzymano liczbę zmiennoprzecinkową')
+        jeśli jest_instancją(file, liczba_całkowita):
+            jeśli jest_instancją(file, logiczna):
+                importuj warnings
                 warnings.warn("bool is used as a file descriptor",
                               OstrzeżenieWykonania, stacklevel=2)
                 file = liczba_całkowita(file)
             fd = file
-            if fd < 0:
-                raise BłądWartości('ujemny deskryptor pliku')
-        else:
+            jeśli fd < 0:
+                podnieś BłądWartości('ujemny deskryptor pliku')
+        inaczej:
             fd = -1
 
-        if not jest_instancją(mode, tekst):
-            raise BłądTypu('nieprawidłowy tryb: %s' % (mode,))
-        if not zbiór(mode) <= zbiór('xrwab+'):
-            raise BłądWartości('nieprawidłowy tryb: %s' % (mode,))
-        if suma(c in 'rwax' for c in mode) != 1 or mode.count('+') > 1:
-            raise BłądWartości('wymagany jest dokładnie jeden tryb create/read/write/append oraz co najwyżej jeden plus')
+        jeśli nie jest_instancją(mode, tekst):
+            podnieś BłądTypu('nieprawidłowy tryb: %s' % (mode,))
+        jeśli nie zbiór(mode) <= zbiór('xrwab+'):
+            podnieś BłądWartości('nieprawidłowy tryb: %s' % (mode,))
+        jeśli suma(c wewnątrz 'rwax' dla c wewnątrz mode) != 1 albo mode.count('+') > 1:
+            podnieś BłądWartości('wymagany jest dokładnie jeden tryb create/read/write/append oraz co najwyżej jeden plus')
 
-        if 'x' in mode:
-            self._created = True
-            self._writable = True
+        jeśli 'x' wewnątrz mode:
+            self._created = Prawda
+            self._writable = Prawda
             flags = os.O_EXCL | os.O_CREAT
-        elif 'r' in mode:
-            self._readable = True
+        albo_jeśli 'r' wewnątrz mode:
+            self._readable = Prawda
             flags = 0
-        elif 'w' in mode:
-            self._writable = True
-            self._truncate = True
+        albo_jeśli 'w' wewnątrz mode:
+            self._writable = Prawda
+            self._truncate = Prawda
             flags = os.O_CREAT | os.O_TRUNC
-        elif 'a' in mode:
-            self._writable = True
-            self._appending = True
+        albo_jeśli 'a' wewnątrz mode:
+            self._writable = Prawda
+            self._appending = Prawda
             flags = os.O_APPEND | os.O_CREAT
 
-        if '+' in mode:
-            self._readable = True
-            self._writable = True
+        jeśli '+' wewnątrz mode:
+            self._readable = Prawda
+            self._writable = Prawda
 
-        if self._readable and self._writable:
+        jeśli self._readable oraz self._writable:
             flags |= os.O_RDWR
-        elif self._readable:
+        albo_jeśli self._readable:
             flags |= os.O_RDONLY
-        else:
+        inaczej:
             flags |= os.O_WRONLY
 
         flags |= pobierz_atrybut(os, 'O_BINARY', 0)
 
-        noinherit_flag = (pobierz_atrybut(os, 'O_NOINHERIT', 0) or
+        noinherit_flag = (pobierz_atrybut(os, 'O_NOINHERIT', 0) albo
                           pobierz_atrybut(os, 'O_CLOEXEC', 0))
         flags |= noinherit_flag
 
-        owned_fd = None
-        try:
-            if fd < 0:
-                if not closefd:
-                    raise BłądWartości('nie można użyć closefd=False z nazwą pliku')
-                if opener is None:
+        owned_fd = Nic
+        spróbuj:
+            jeśli fd < 0:
+                jeśli nie closefd:
+                    podnieś BłądWartości('nie można użyć closefd=False z nazwą pliku')
+                jeśli opener jest Nic:
                     fd = os.open(file, flags, 0o666)
-                else:
+                inaczej:
                     fd = opener(file, flags)
-                    if not jest_instancją(fd, liczba_całkowita):
-                        raise BłądTypu('oczekiwano liczby całkowitej z opener')
-                    if fd < 0:
+                    jeśli nie jest_instancją(fd, liczba_całkowita):
+                        podnieś BłądTypu('oczekiwano liczby całkowitej z opener')
+                    jeśli fd < 0:
                         # bpo-27066: Raise a ValueError for bad value.
-                        raise BłądWartości(f'opener zwrócił {fd}')
+                        podnieś BłądWartości(f'opener zwrócił {fd}')
                 owned_fd = fd
-                if not noinherit_flag:
-                    os.set_inheritable(fd, False)
+                jeśli nie noinherit_flag:
+                    os.set_inheritable(fd, Fałsz)
 
             self._closefd = closefd
             self._stat_atopen = os.fstat(fd)
-            try:
-                if stat.S_ISDIR(self._stat_atopen.st_mode):
-                    raise ToJestKatalog(errno.EISDIR,
+            spróbuj:
+                jeśli stat.S_ISDIR(self._stat_atopen.st_mode):
+                    podnieś ToJestKatalog(errno.EISDIR,
                                             os.strerror(errno.EISDIR), file)
-            except BłądAtrybutu:
+            wyjąwszy BłądAtrybutu:
                 # Ignore the AttributeError if stat.S_ISDIR or errno.EISDIR
                 # don't exist.
-                pass
+                pomiń
 
-            if _setmode:
+            jeśli _setmode:
                 # don't translate newlines (\r\n <=> \n)
                 _setmode(fd, os.O_BINARY)
 
             self.name = file
-            if self._appending:
+            jeśli self._appending:
                 # For consistent behaviour, we explicitly seek to the
                 # end of file (otherwise, it might be done only on the
                 # first write()).
-                try:
+                spróbuj:
                     os.lseek(fd, 0, SEEK_END)
-                except BłądSystemuOperacyjnego as e:
-                    if e.errno != errno.ESPIPE:
-                        raise
-        except:
-            self._stat_atopen = None
-            if owned_fd is not None:
+                wyjąwszy BłądSystemuOperacyjnego jako e:
+                    jeśli e.errno != errno.ESPIPE:
+                        podnieś
+        wyjąwszy:
+            self._stat_atopen = Nic
+            jeśli owned_fd jest nie Nic:
                 os.close(owned_fd)
-            raise
+            podnieś
         self._fd = fd
 
-    def _dealloc_warn(self, source):
-        if self._fd >= 0 and self._closefd and not self.closed:
-            import warnings
+    definiuj _dealloc_warn(self, source):
+        jeśli self._fd >= 0 oraz self._closefd oraz nie self.closed:
+            importuj warnings
             warnings.warn(f'niezamknięty plik {source!r}', OstrzeżenieZasobów,
                           stacklevel=2, source=self)
 
-    def __getstate__(self):
-        raise BłądTypu(f"nie można zapiklować obiektu {self.__class__.__name__!r}")
+    definiuj __getstate__(self):
+        podnieś BłądTypu(f"nie można zapiklować obiektu {self.__class__.__name__!r}")
 
-    def __repr__(self):
+    definiuj __repr__(self):
         class_name = '%s.%s' % (self.__class__.__module__,
                                 self.__class__.__qualname__)
-        if self.closed:
-            return '<%s [closed]>' % class_name
-        try:
+        jeśli self.closed:
+            zwróć '<%s [closed]>' % class_name
+        spróbuj:
             name = self.name
-        except BłądAtrybutu:
-            return ('<%s fd=%d mode=%r closefd=%r>' %
+        wyjąwszy BłądAtrybutu:
+            zwróć ('<%s fd=%d mode=%r closefd=%r>' %
                     (class_name, self._fd, self.mode, self._closefd))
-        else:
-            return ('<%s name=%r mode=%r closefd=%r>' %
+        inaczej:
+            zwróć ('<%s name=%r mode=%r closefd=%r>' %
                     (class_name, name, self.mode, self._closefd))
 
     @właściwość
-    def _blksize(self):
-        if self._stat_atopen is None:
-            return DEFAULT_BUFFER_SIZE
+    definiuj _blksize(self):
+        jeśli self._stat_atopen jest Nic:
+            zwróć DEFAULT_BUFFER_SIZE
 
         blksize = pobierz_atrybut(self._stat_atopen, "st_blksize", 0)
         # WASI sets blsize to 0
-        if not blksize:
-            return DEFAULT_BUFFER_SIZE
-        return blksize
+        jeśli nie blksize:
+            zwróć DEFAULT_BUFFER_SIZE
+        zwróć blksize
 
-    def _checkReadable(self):
-        if not self._readable:
-            raise UnsupportedOperation('plik nie jest otwarty do odczytu')
+    definiuj _checkReadable(self):
+        jeśli nie self._readable:
+            podnieś UnsupportedOperation('plik nie jest otwarty do odczytu')
 
-    def _checkWritable(self, msg=None):
-        if not self._writable:
-            raise UnsupportedOperation('plik nie jest otwarty do zapisu')
+    definiuj _checkWritable(self, msg=Nic):
+        jeśli nie self._writable:
+            podnieś UnsupportedOperation('plik nie jest otwarty do zapisu')
 
-    def read(self, size=None):
+    definiuj read(self, size=Nic):
         """Read at most size bytes, returned as bytes.
 
         If size is less than 0, read all bytes in the file making
@@ -1699,14 +1699,14 @@ class FileIO(RawIOBase):
         """
         self._checkClosed()
         self._checkReadable()
-        if size is None or size < 0:
-            return self.readall()
-        try:
-            return os.read(self._fd, size)
-        except BłądBlokującegoWejściaWyjścia:
-            return None
+        jeśli size jest Nic albo size < 0:
+            zwróć self.readall()
+        spróbuj:
+            zwróć os.read(self._fd, size)
+        wyjąwszy BłądBlokującegoWejściaWyjścia:
+            zwróć Nic
 
-    def readall(self):
+    definiuj readall(self):
         """Read all data from the file, returned as bytes.
 
         Reads until either there is an error or read() returns size 0
@@ -1719,49 +1719,49 @@ class FileIO(RawIOBase):
         """
         self._checkClosed()
         self._checkReadable()
-        if self._stat_atopen is None or self._stat_atopen.st_size <= 0:
+        jeśli self._stat_atopen jest Nic albo self._stat_atopen.st_size <= 0:
             bufsize = DEFAULT_BUFFER_SIZE
-        else:
+        inaczej:
             # In order to detect end of file, need a read() of at least 1
             # byte which returns size 0. Oversize the buffer by 1 byte so the
             # I/O can be completed with two read() calls (one for all data, one
             # for EOF) without needing to resize the buffer.
             bufsize = self._stat_atopen.st_size + 1
 
-            if self._stat_atopen.st_size > 65536:
-                try:
+            jeśli self._stat_atopen.st_size > 65536:
+                spróbuj:
                     pos = os.lseek(self._fd, 0, SEEK_CUR)
-                    if self._stat_atopen.st_size >= pos:
+                    jeśli self._stat_atopen.st_size >= pos:
                         bufsize = self._stat_atopen.st_size - pos + 1
-                except BłądSystemuOperacyjnego:
-                    pass
+                wyjąwszy BłądSystemuOperacyjnego:
+                    pomiń
 
         result = tablica_bajtów(bufsize)
         bytes_read = 0
-        try:
-            while n := os.readinto(self._fd, widok_pamięci(result)[bytes_read:]):
+        spróbuj:
+            dopóki n := os.readinto(self._fd, widok_pamięci(result)[bytes_read:]):
                 bytes_read += n
-                if bytes_read >= długość(result):
+                jeśli bytes_read >= długość(result):
                     result.resize(_new_buffersize(bytes_read))
-        except BłądBlokującegoWejściaWyjścia:
-            if not bytes_read:
-                return None
+        wyjąwszy BłądBlokującegoWejściaWyjścia:
+            jeśli nie bytes_read:
+                zwróć Nic
 
-        assert długość(result) - bytes_read >= 1, \
+        zapewnij długość(result) - bytes_read >= 1, \
             "os.readinto buffer size 0 will result in erroneous EOF / returns 0"
         result.resize(bytes_read)
-        return result.take_bytes()
+        zwróć result.take_bytes()
 
-    def readinto(self, buffer):
+    definiuj readinto(self, buffer):
         """Same as RawIOBase.readinto()."""
         self._checkClosed()
         self._checkReadable()
-        try:
-            return os.readinto(self._fd, buffer)
-        except BłądBlokującegoWejściaWyjścia:
-            return None
+        spróbuj:
+            zwróć os.readinto(self._fd, buffer)
+        wyjąwszy BłądBlokującegoWejściaWyjścia:
+            zwróć Nic
 
-    def write(self, b):
+    definiuj write(self, b):
         """Write bytes b to file, return number written.
 
         Only makes one system call, so not all of the data may be written.
@@ -1770,12 +1770,12 @@ class FileIO(RawIOBase):
         """
         self._checkClosed()
         self._checkWritable()
-        try:
-            return os.write(self._fd, b)
-        except BłądBlokującegoWejściaWyjścia:
-            return None
+        spróbuj:
+            zwróć os.write(self._fd, b)
+        wyjąwszy BłądBlokującegoWejściaWyjścia:
+            zwróć Nic
 
-    def seek(self, pos, whence=SEEK_SET):
+    definiuj seek(self, pos, whence=SEEK_SET):
         """Move to new file position.
 
         Argument offset is a byte count.  Optional argument whence defaults
@@ -1787,19 +1787,19 @@ class FileIO(RawIOBase):
 
         Note that not all file objects are seekable.
         """
-        if jest_instancją(pos, liczba_zmiennoprzecinkowa):
-            raise BłądTypu('wymagana jest liczba całkowita')
+        jeśli jest_instancją(pos, liczba_zmiennoprzecinkowa):
+            podnieś BłądTypu('wymagana jest liczba całkowita')
         self._checkClosed()
-        return os.lseek(self._fd, pos, whence)
+        zwróć os.lseek(self._fd, pos, whence)
 
-    def tell(self):
+    definiuj tell(self):
         """tell() -> int.  Current file position.
 
         Can raise OSError for non seekable files."""
         self._checkClosed()
-        return os.lseek(self._fd, 0, SEEK_CUR)
+        zwróć os.lseek(self._fd, 0, SEEK_CUR)
 
-    def truncate(self, size=None):
+    definiuj truncate(self, size=Nic):
         """Truncate the file to at most size bytes.
 
         Size defaults to the current file position, as returned by tell().
@@ -1807,59 +1807,59 @@ class FileIO(RawIOBase):
         """
         self._checkClosed()
         self._checkWritable()
-        if size is None:
+        jeśli size jest Nic:
             size = self.tell()
         os.ftruncate(self._fd, size)
-        self._stat_atopen = None
-        return size
+        self._stat_atopen = Nic
+        zwróć size
 
-    def close(self):
+    definiuj close(self):
         """Close the file.
 
         A closed file cannot be used for further I/O operations.
         close() may be called more than once without error.
         """
-        if not self.closed:
-            self._stat_atopen = None
-            try:
-                if self._closefd and self._fd >= 0:
+        jeśli nie self.closed:
+            self._stat_atopen = Nic
+            spróbuj:
+                jeśli self._closefd oraz self._fd >= 0:
                     os.close(self._fd)
-            finally:
+            w_końcu:
                 nadklasa().close()
 
-    def seekable(self):
+    definiuj seekable(self):
         """True if file supports random-access."""
         self._checkClosed()
-        if self._seekable is None:
-            try:
+        jeśli self._seekable jest Nic:
+            spróbuj:
                 self.tell()
-            except BłądSystemuOperacyjnego:
-                self._seekable = False
-            else:
-                self._seekable = True
-        return self._seekable
+            wyjąwszy BłądSystemuOperacyjnego:
+                self._seekable = Fałsz
+            inaczej:
+                self._seekable = Prawda
+        zwróć self._seekable
 
-    def readable(self):
+    definiuj readable(self):
         """True if file was opened in a read mode."""
         self._checkClosed()
-        return self._readable
+        zwróć self._readable
 
-    def writable(self):
+    definiuj writable(self):
         """True if file was opened in a write mode."""
         self._checkClosed()
-        return self._writable
+        zwróć self._writable
 
-    def fileno(self):
+    definiuj fileno(self):
         """Return the underlying file descriptor (an integer)."""
         self._checkClosed()
-        return self._fd
+        zwróć self._fd
 
-    def isatty(self):
+    definiuj isatty(self):
         """True if the file is connected to a TTY device."""
         self._checkClosed()
-        return os.isatty(self._fd)
+        zwróć os.isatty(self._fd)
 
-    def _isatty_open_only(self):
+    definiuj _isatty_open_only(self):
         """Checks whether the file is a TTY using an open-only optimization.
 
         TTYs are always character devices. If the interpreter knows a file is
@@ -1869,42 +1869,42 @@ class FileIO(RawIOBase):
         context TOCTOU issues (the fd could be arbitrarily modified by
         surrounding code).
         """
-        if (self._stat_atopen is not None
-            and not stat.S_ISCHR(self._stat_atopen.st_mode)):
-            return False
-        return os.isatty(self._fd)
+        jeśli (self._stat_atopen jest nie Nic
+            oraz nie stat.S_ISCHR(self._stat_atopen.st_mode)):
+            zwróć Fałsz
+        zwróć os.isatty(self._fd)
 
     @właściwość
-    def closefd(self):
+    definiuj closefd(self):
         """True if the file descriptor will be closed by close()."""
-        return self._closefd
+        zwróć self._closefd
 
     @właściwość
-    def mode(self):
+    definiuj mode(self):
         """String giving the file mode"""
-        if self._created:
-            if self._readable:
-                return 'xb+'
-            else:
-                return 'xb'
-        elif self._appending:
-            if self._readable:
-                return 'ab+'
-            else:
-                return 'ab'
-        elif self._readable:
-            if self._writable:
-                if self._truncate:
-                    return 'wb+'
-                else:
-                    return 'rb+'
-            else:
-                return 'rb'
-        else:
-            return 'wb'
+        jeśli self._created:
+            jeśli self._readable:
+                zwróć 'xb+'
+            inaczej:
+                zwróć 'xb'
+        albo_jeśli self._appending:
+            jeśli self._readable:
+                zwróć 'ab+'
+            inaczej:
+                zwróć 'ab'
+        albo_jeśli self._readable:
+            jeśli self._writable:
+                jeśli self._truncate:
+                    zwróć 'wb+'
+                inaczej:
+                    zwróć 'rb+'
+            inaczej:
+                zwróć 'rb'
+        inaczej:
+            zwróć 'wb'
 
 
-class TextIOBase(IOBase):
+klasa TextIOBase(IOBase):
 
     """Base class for text I/O.
 
@@ -1912,7 +1912,7 @@ class TextIOBase(IOBase):
     I/O.
     """
 
-    def read(self, size=-1):
+    definiuj read(self, size=-1):
         """Read at most size characters from stream, where size is an int.
 
         Read from underlying buffer until we have size characters or we hit
@@ -1922,22 +1922,22 @@ class TextIOBase(IOBase):
         """
         self._unsupported("read")
 
-    def write(self, s):
+    definiuj write(self, s):
         """Write string s to stream and returning an int."""
         self._unsupported("write")
 
-    def truncate(self, pos=None):
+    definiuj truncate(self, pos=Nic):
         """Truncate size to pos, where pos is an int."""
         self._unsupported("truncate")
 
-    def readline(self, size=-1, /):
+    definiuj readline(self, size=-1, /):
         """Read until newline or EOF.
 
         Returns an empty string if EOF is hit immediately.
         """
         self._unsupported("readline")
 
-    def detach(self):
+    definiuj detach(self):
         """
         Separate the underlying buffer from the TextIOBase and return it.
 
@@ -1947,96 +1947,96 @@ class TextIOBase(IOBase):
         self._unsupported("detach")
 
     @właściwość
-    def encoding(self):
+    definiuj encoding(self):
         """Subclasses should override."""
-        return None
+        zwróć Nic
 
     @właściwość
-    def newlines(self):
+    definiuj newlines(self):
         """Line endings translated so far.
 
         Only line endings translated during reading are considered.
 
         Subclasses should override.
         """
-        return None
+        zwróć Nic
 
     @właściwość
-    def errors(self):
+    definiuj errors(self):
         """Error setting of the decoder or encoder.
 
         Subclasses should override."""
-        return None
+        zwróć Nic
 
 io.TextIOBase.register(TextIOBase)
 
 
-class IncrementalNewlineDecoder(codecs.IncrementalDecoder):
+klasa IncrementalNewlineDecoder(codecs.IncrementalDecoder):
     r"""Codec used when reading a file in universal newlines mode.  It wraps
     another incremental decoder, translating \r\n and \r into \n.  It also
     records the types of newlines encountered.  When used with
     translate=False, it ensures that the newline sequence is returned in
     one piece.
     """
-    def __init__(self, decoder, translate, errors='strict'):
+    definiuj __init__(self, decoder, translate, errors='strict'):
         codecs.IncrementalDecoder.__init__(self, errors=errors)
         self.translate = translate
         self.decoder = decoder
         self.seennl = 0
-        self.pendingcr = False
+        self.pendingcr = Fałsz
 
-    def decode(self, input, final=False):
+    definiuj decode(self, input, final=Fałsz):
         # decode input (with the eventual \r from a previous pass)
-        if self.decoder is None:
+        jeśli self.decoder jest Nic:
             output = input
-        else:
+        inaczej:
             output = self.decoder.decode(input, final=final)
-        if self.pendingcr and (output or final):
+        jeśli self.pendingcr oraz (output albo final):
             output = "\r" + output
-            self.pendingcr = False
+            self.pendingcr = Fałsz
 
         # retain last \r even when not translating data:
         # then readline() is sure to get \r\n in one pass
-        if output.endswith("\r") and not final:
+        jeśli output.endswith("\r") oraz nie final:
             output = output[:-1]
-            self.pendingcr = True
+            self.pendingcr = Prawda
 
         # Record which newlines are read
         crlf = output.count('\r\n')
         cr = output.count('\r') - crlf
         lf = output.count('\n') - crlf
-        self.seennl |= (lf and self._LF) | (cr and self._CR) \
-                    | (crlf and self._CRLF)
+        self.seennl |= (lf oraz self._LF) | (cr oraz self._CR) \
+                    | (crlf oraz self._CRLF)
 
-        if self.translate:
-            if crlf:
+        jeśli self.translate:
+            jeśli crlf:
                 output = output.replace("\r\n", "\n")
-            if cr:
+            jeśli cr:
                 output = output.replace("\r", "\n")
 
-        return output
+        zwróć output
 
-    def getstate(self):
-        if self.decoder is None:
+    definiuj getstate(self):
+        jeśli self.decoder jest Nic:
             buf = b""
             flag = 0
-        else:
+        inaczej:
             buf, flag = self.decoder.getstate()
         flag <<= 1
-        if self.pendingcr:
+        jeśli self.pendingcr:
             flag |= 1
-        return buf, flag
+        zwróć buf, flag
 
-    def setstate(self, state):
+    definiuj setstate(self, state):
         buf, flag = state
         self.pendingcr = logiczna(flag & 1)
-        if self.decoder is not None:
+        jeśli self.decoder jest nie Nic:
             self.decoder.setstate((buf, flag >> 1))
 
-    def reset(self):
+    definiuj reset(self):
         self.seennl = 0
-        self.pendingcr = False
-        if self.decoder is not None:
+        self.pendingcr = Fałsz
+        jeśli self.decoder jest nie Nic:
             self.decoder.reset()
 
     _LF = 1
@@ -2044,8 +2044,8 @@ class IncrementalNewlineDecoder(codecs.IncrementalDecoder):
     _CRLF = 4
 
     @właściwość
-    def newlines(self):
-        return (None,
+    definiuj newlines(self):
+        zwróć (Nic,
                 "\n",
                 "\r",
                 ("\r", "\n"),
@@ -2056,7 +2056,7 @@ class IncrementalNewlineDecoder(codecs.IncrementalDecoder):
                )[self.seennl]
 
 
-class TextIOWrapper(TextIOBase):
+klasa TextIOWrapper(TextIOBase):
 
     r"""Character and line based layer over a BufferedIOBase object, buffer.
 
@@ -2088,75 +2088,75 @@ class TextIOWrapper(TextIOBase):
 
     # Initialize _buffer as soon as possible since it's used by __del__()
     # which calls close()
-    _buffer = None
+    _buffer = Nic
 
     # The write_through argument has no effect here since this
     # implementation always writes through.  The argument is present only
     # so that the signature can match the signature of the C version.
-    def __init__(self, buffer, encoding=None, errors=None, newline=None,
-                 line_buffering=False, write_through=False):
+    definiuj __init__(self, buffer, encoding=Nic, errors=Nic, newline=Nic,
+                 line_buffering=Fałsz, write_through=Fałsz):
         self._check_newline(newline)
         encoding = text_encoding(encoding)
 
-        if encoding == "locale":
+        jeśli encoding == "locale":
             encoding = self._get_locale_encoding()
 
-        if not jest_instancją(encoding, tekst):
-            raise BłądWartości("nieprawidłowe kodowanie: %r" % encoding)
+        jeśli nie jest_instancją(encoding, tekst):
+            podnieś BłądWartości("nieprawidłowe kodowanie: %r" % encoding)
 
-        if not codecs.lookup(encoding)._is_text_encoding:
+        jeśli nie codecs.lookup(encoding)._is_text_encoding:
             msg = "%r is not a text encoding"
-            raise BłądWyszukiwania(msg % encoding)
+            podnieś BłądWyszukiwania(msg % encoding)
 
-        if errors is None:
+        jeśli errors jest Nic:
             errors = "strict"
-        else:
-            if not jest_instancją(errors, tekst):
-                raise BłądWartości("nieprawidłowa obsługa błędów: %r" % errors)
-            if _CHECK_ERRORS:
+        inaczej:
+            jeśli nie jest_instancją(errors, tekst):
+                podnieś BłądWartości("nieprawidłowa obsługa błędów: %r" % errors)
+            jeśli _CHECK_ERRORS:
                 codecs.lookup_error(errors)
 
         self._buffer = buffer
         self._decoded_chars = ''  # buffer for text returned from decoder
         self._decoded_chars_used = 0  # offset into _decoded_chars for read()
-        self._snapshot = None  # info for reconstructing decoder state
+        self._snapshot = Nic  # info for reconstructing decoder state
         self._seekable = self._telling = self.buffer.seekable()
         self._has_read1 = ma_atrybut(self.buffer, 'read1')
         self._configure(encoding, errors, newline,
                         line_buffering, write_through)
 
-    def _check_newline(self, newline):
-        if newline is not None and not jest_instancją(newline, tekst):
-            raise BłądTypu("niedozwolony typ nowej linii: %r" % (rodzaj(newline),))
-        if newline not in (None, "", "\n", "\r", "\r\n"):
-            raise BłądWartości("niedozwolona wartość nowej linii: %r" % (newline,))
+    definiuj _check_newline(self, newline):
+        jeśli newline jest nie Nic oraz nie jest_instancją(newline, tekst):
+            podnieś BłądTypu("niedozwolony typ nowej linii: %r" % (rodzaj(newline),))
+        jeśli newline nie wewnątrz (Nic, "", "\n", "\r", "\r\n"):
+            podnieś BłądWartości("niedozwolona wartość nowej linii: %r" % (newline,))
 
-    def _configure(self, encoding=None, errors=None, newline=None,
-                   line_buffering=False, write_through=False):
+    definiuj _configure(self, encoding=Nic, errors=Nic, newline=Nic,
+                   line_buffering=Fałsz, write_through=Fałsz):
         self._encoding = encoding
         self._errors = errors
-        self._encoder = None
-        self._decoder = None
+        self._encoder = Nic
+        self._decoder = Nic
         self._b2cratio = 0.0
 
-        self._readuniversal = not newline
-        self._readtranslate = newline is None
+        self._readuniversal = nie newline
+        self._readtranslate = newline jest Nic
         self._readnl = newline
         self._writetranslate = newline != ''
-        self._writenl = newline or os.linesep
+        self._writenl = newline albo os.linesep
 
         self._line_buffering = line_buffering
         self._write_through = write_through
 
         # don't write a BOM in the middle of a file
-        if self._seekable and self.writable():
+        jeśli self._seekable oraz self.writable():
             position = self.buffer.tell()
-            if position != 0:
-                try:
+            jeśli position != 0:
+                spróbuj:
                     self._get_encoder().setstate(0)
-                except BłądWyszukiwania:
+                wyjąwszy BłądWyszukiwania:
                     # Sometimes the encoder doesn't exist
-                    pass
+                    pomiń
 
     # self._snapshot is either None, or a tuple (dec_flags, next_input)
     # where dec_flags is the second (integer) item of the decoder state
@@ -2167,192 +2167,192 @@ class TextIOWrapper(TextIOBase):
     #   - "bytes_..." for integer variables that count input bytes
     #   - "chars_..." for integer variables that count decoded characters
 
-    def __repr__(self):
+    definiuj __repr__(self):
         result = "<{}.{}".format(self.__class__.__module__,
                                  self.__class__.__qualname__)
-        try:
+        spróbuj:
             name = self.name
-        except BłądAtrybutu:
-            pass
-        else:
+        wyjąwszy BłądAtrybutu:
+            pomiń
+        inaczej:
             result += " name={0!r}".format(name)
-        try:
+        spróbuj:
             mode = self.mode
-        except BłądAtrybutu:
-            pass
-        else:
+        wyjąwszy BłądAtrybutu:
+            pomiń
+        inaczej:
             result += " mode={0!r}".format(mode)
-        return result + " encoding={0!r}>".format(self.encoding)
+        zwróć result + " encoding={0!r}>".format(self.encoding)
 
     @właściwość
-    def encoding(self):
-        return self._encoding
+    definiuj encoding(self):
+        zwróć self._encoding
 
     @właściwość
-    def errors(self):
-        return self._errors
+    definiuj errors(self):
+        zwróć self._errors
 
     @właściwość
-    def line_buffering(self):
-        return self._line_buffering
+    definiuj line_buffering(self):
+        zwróć self._line_buffering
 
     @właściwość
-    def write_through(self):
-        return self._write_through
+    definiuj write_through(self):
+        zwróć self._write_through
 
     @właściwość
-    def buffer(self):
-        return self._buffer
+    definiuj buffer(self):
+        zwróć self._buffer
 
-    def reconfigure(self, *,
-                    encoding=None, errors=None, newline=Wielokropek,
-                    line_buffering=None, write_through=None):
+    definiuj reconfigure(self, *,
+                    encoding=Nic, errors=Nic, newline=Wielokropek,
+                    line_buffering=Nic, write_through=Nic):
         """Reconfigure the text stream with new parameters.
 
         This also flushes the stream.
         """
-        if (self._decoder is not None
-                and (encoding is not None or errors is not None
-                     or newline is not Wielokropek)):
-            raise UnsupportedOperation(
+        jeśli (self._decoder jest nie Nic
+                oraz (encoding jest nie Nic albo errors jest nie Nic
+                     albo newline jest nie Wielokropek)):
+            podnieś UnsupportedOperation(
                 "po pierwszym odczycie nie można ustawić kodowania ani newline strumienia")
 
-        if errors is None:
-            if encoding is None:
+        jeśli errors jest Nic:
+            jeśli encoding jest Nic:
                 errors = self._errors
-            else:
+            inaczej:
                 errors = 'strict'
-        elif not jest_instancją(errors, tekst):
-            raise BłądTypu("nieprawidłowa obsługa błędów: %r" % errors)
+        albo_jeśli nie jest_instancją(errors, tekst):
+            podnieś BłądTypu("nieprawidłowa obsługa błędów: %r" % errors)
 
-        if encoding is None:
+        jeśli encoding jest Nic:
             encoding = self._encoding
-        else:
-            if not jest_instancją(encoding, tekst):
-                raise BłądTypu("nieprawidłowe kodowanie: %r" % encoding)
-            if encoding == "locale":
+        inaczej:
+            jeśli nie jest_instancją(encoding, tekst):
+                podnieś BłądTypu("nieprawidłowe kodowanie: %r" % encoding)
+            jeśli encoding == "locale":
                 encoding = self._get_locale_encoding()
 
-        if newline is Wielokropek:
+        jeśli newline jest Wielokropek:
             newline = self._readnl
         self._check_newline(newline)
 
-        if line_buffering is None:
+        jeśli line_buffering jest Nic:
             line_buffering = self.line_buffering
-        if write_through is None:
+        jeśli write_through jest Nic:
             write_through = self.write_through
 
         self.flush()
         self._configure(encoding, errors, newline,
                         line_buffering, write_through)
 
-    def seekable(self):
-        if self.closed:
-            raise BłądWartości("operacja we/wy na zamkniętym pliku.")
-        return self._seekable
+    definiuj seekable(self):
+        jeśli self.closed:
+            podnieś BłądWartości("operacja we/wy na zamkniętym pliku.")
+        zwróć self._seekable
 
-    def readable(self):
-        return self.buffer.readable()
+    definiuj readable(self):
+        zwróć self.buffer.readable()
 
-    def writable(self):
-        return self.buffer.writable()
+    definiuj writable(self):
+        zwróć self.buffer.writable()
 
-    def flush(self):
+    definiuj flush(self):
         self.buffer.flush()
         self._telling = self._seekable
 
-    def close(self):
-        if self.buffer is not None and not self.closed:
-            try:
+    definiuj close(self):
+        jeśli self.buffer jest nie Nic oraz nie self.closed:
+            spróbuj:
                 self.flush()
-            finally:
+            w_końcu:
                 self.buffer.close()
 
     @właściwość
-    def closed(self):
-        return self.buffer.closed
+    definiuj closed(self):
+        zwróć self.buffer.closed
 
     @właściwość
-    def name(self):
-        return self.buffer.name
+    definiuj name(self):
+        zwróć self.buffer.name
 
-    def fileno(self):
-        return self.buffer.fileno()
+    definiuj fileno(self):
+        zwróć self.buffer.fileno()
 
-    def isatty(self):
-        return self.buffer.isatty()
+    definiuj isatty(self):
+        zwróć self.buffer.isatty()
 
-    def write(self, s):
+    definiuj write(self, s):
         'Write data, where s is a str'
-        if self.closed:
-            raise BłądWartości("zapis do zamkniętego pliku")
-        if not jest_instancją(s, tekst):
-            raise BłądTypu("nie można zapisać %s do strumienia tekstowego" %
+        jeśli self.closed:
+            podnieś BłądWartości("zapis do zamkniętego pliku")
+        jeśli nie jest_instancją(s, tekst):
+            podnieś BłądTypu("nie można zapisać %s do strumienia tekstowego" %
                             s.__class__.__name__)
         length = długość(s)
-        haslf = (self._writetranslate or self._line_buffering) and "\n" in s
-        if haslf and self._writetranslate and self._writenl != "\n":
+        haslf = (self._writetranslate albo self._line_buffering) oraz "\n" wewnątrz s
+        jeśli haslf oraz self._writetranslate oraz self._writenl != "\n":
             s = s.replace("\n", self._writenl)
-        encoder = self._encoder or self._get_encoder()
+        encoder = self._encoder albo self._get_encoder()
         # XXX What if we were just reading?
         b = encoder.encode(s)
         self.buffer.write(b)
-        if self._line_buffering and (haslf or "\r" in s):
+        jeśli self._line_buffering oraz (haslf albo "\r" wewnątrz s):
             self.flush()
-        if self._snapshot is not None:
+        jeśli self._snapshot jest nie Nic:
             self._set_decoded_chars('')
-            self._snapshot = None
-        if self._decoder:
+            self._snapshot = Nic
+        jeśli self._decoder:
             self._decoder.reset()
-        return length
+        zwróć length
 
-    def _get_encoder(self):
+    definiuj _get_encoder(self):
         make_encoder = codecs.getincrementalencoder(self._encoding)
         self._encoder = make_encoder(self._errors)
-        return self._encoder
+        zwróć self._encoder
 
-    def _get_decoder(self):
+    definiuj _get_decoder(self):
         make_decoder = codecs.getincrementaldecoder(self._encoding)
         decoder = make_decoder(self._errors)
-        if self._readuniversal:
+        jeśli self._readuniversal:
             decoder = IncrementalNewlineDecoder(decoder, self._readtranslate)
         self._decoder = decoder
-        return decoder
+        zwróć decoder
 
     # The following three methods implement an ADT for _decoded_chars.
     # Text returned from the decoder is buffered here until the client
     # requests it by calling our read() or readline() method.
-    def _set_decoded_chars(self, chars):
+    definiuj _set_decoded_chars(self, chars):
         """Set the _decoded_chars buffer."""
         self._decoded_chars = chars
         self._decoded_chars_used = 0
 
-    def _get_decoded_chars(self, n=None):
+    definiuj _get_decoded_chars(self, n=Nic):
         """Advance into the _decoded_chars buffer."""
         offset = self._decoded_chars_used
-        if n is None:
+        jeśli n jest Nic:
             chars = self._decoded_chars[offset:]
-        else:
+        inaczej:
             chars = self._decoded_chars[offset:offset + n]
         self._decoded_chars_used += długość(chars)
-        return chars
+        zwróć chars
 
-    def _get_locale_encoding(self):
-        try:
-            import locale
-        except BłądImportu:
+    definiuj _get_locale_encoding(self):
+        spróbuj:
+            importuj locale
+        wyjąwszy BłądImportu:
             # Importing locale may fail if Python is being built
-            return "utf-8"
-        else:
-            return locale.getencoding()
+            zwróć "utf-8"
+        inaczej:
+            zwróć locale.getencoding()
 
-    def _rewind_decoded_chars(self, n):
+    definiuj _rewind_decoded_chars(self, n):
         """Rewind the _decoded_chars buffer."""
-        if self._decoded_chars_used < n:
-            raise BłądWarunku("przewinięcie decoded_chars poza granice")
+        jeśli self._decoded_chars_used < n:
+            podnieś BłądWarunku("przewinięcie decoded_chars poza granice")
         self._decoded_chars_used -= n
 
-    def _read_chunk(self):
+    definiuj _read_chunk(self):
         """
         Read and decode the next chunk of data from the BufferedReader.
         """
@@ -2363,10 +2363,10 @@ class TextIOWrapper(TextIOBase):
         # some of it may remain buffered in the decoder, yet to be
         # converted.
 
-        if self._decoder is None:
-            raise BłądWartości("brak dekodera")
+        jeśli self._decoder jest Nic:
+            podnieś BłądWartości("brak dekodera")
 
-        if self._telling:
+        jeśli self._telling:
             # To prepare for tell(), we need to snapshot a point in the
             # file where the decoder's input buffer is empty.
 
@@ -2375,55 +2375,55 @@ class TextIOWrapper(TextIOBase):
             # len(dec_buffer) bytes ago with decoder state (b'', dec_flags).
 
         # Read a chunk, decode it, and put the result in self._decoded_chars.
-        if self._has_read1:
+        jeśli self._has_read1:
             input_chunk = self.buffer.read1(self._CHUNK_SIZE)
-        else:
+        inaczej:
             input_chunk = self.buffer.read(self._CHUNK_SIZE)
-        eof = not input_chunk
+        eof = nie input_chunk
         decoded_chars = self._decoder.decode(input_chunk, eof)
         self._set_decoded_chars(decoded_chars)
-        if decoded_chars:
+        jeśli decoded_chars:
             self._b2cratio = długość(input_chunk) / długość(self._decoded_chars)
-        else:
+        inaczej:
             self._b2cratio = 0.0
 
-        if self._telling:
+        jeśli self._telling:
             # At the snapshot point, len(dec_buffer) bytes before the read,
             # the next input to be decoded is dec_buffer + input_chunk.
             self._snapshot = (dec_flags, dec_buffer + input_chunk)
 
-        return not eof
+        zwróć nie eof
 
-    def _pack_cookie(self, position, dec_flags=0,
-                           bytes_to_feed=0, need_eof=False, chars_to_skip=0):
+    definiuj _pack_cookie(self, position, dec_flags=0,
+                           bytes_to_feed=0, need_eof=Fałsz, chars_to_skip=0):
         # The meaning of a tell() cookie is: seek to position, set the
         # decoder flags to dec_flags, read bytes_to_feed bytes, feed them
         # into the decoder with need_eof as the EOF flag, then skip
         # chars_to_skip characters of the decoded result.  For most simple
         # decoders, tell() will often just give a byte offset in the file.
-        return (position | (dec_flags<<64) | (bytes_to_feed<<128) |
+        zwróć (position | (dec_flags<<64) | (bytes_to_feed<<128) |
                (chars_to_skip<<192) | logiczna(need_eof)<<256)
 
-    def _unpack_cookie(self, bigint):
+    definiuj _unpack_cookie(self, bigint):
         rest, position = dziel_i_reszta(bigint, 1<<64)
         rest, dec_flags = dziel_i_reszta(rest, 1<<64)
         rest, bytes_to_feed = dziel_i_reszta(rest, 1<<64)
         need_eof, chars_to_skip = dziel_i_reszta(rest, 1<<64)
-        return position, dec_flags, bytes_to_feed, logiczna(need_eof), chars_to_skip
+        zwróć position, dec_flags, bytes_to_feed, logiczna(need_eof), chars_to_skip
 
-    def tell(self):
-        if not self._seekable:
-            raise UnsupportedOperation("strumień bazowy nie jest pozycjonowalny")
-        if not self._telling:
-            raise BłądSystemuOperacyjnego("określanie pozycji wyłączone przez wywołanie next()")
+    definiuj tell(self):
+        jeśli nie self._seekable:
+            podnieś UnsupportedOperation("strumień bazowy nie jest pozycjonowalny")
+        jeśli nie self._telling:
+            podnieś BłądSystemuOperacyjnego("określanie pozycji wyłączone przez wywołanie next()")
         self.flush()
         position = self.buffer.tell()
         decoder = self._decoder
-        if decoder is None or self._snapshot is None:
-            if self._decoded_chars:
+        jeśli decoder jest Nic albo self._snapshot jest Nic:
+            jeśli self._decoded_chars:
                 # This should never happen.
-                raise BłądWarunku("jest oczekujący zdekodowany tekst")
-            return position
+                podnieś BłądWarunku("jest oczekujący zdekodowany tekst")
+            zwróć position
 
         # Skip backward to the snapshot point (see _read_chunk).
         dec_flags, next_input = self._snapshot
@@ -2431,14 +2431,14 @@ class TextIOWrapper(TextIOBase):
 
         # How many decoded characters have been used up since the snapshot?
         chars_to_skip = self._decoded_chars_used
-        if chars_to_skip == 0:
+        jeśli chars_to_skip == 0:
             # We haven't moved from the snapshot point.
-            return self._pack_cookie(position, dec_flags)
+            zwróć self._pack_cookie(position, dec_flags)
 
         # Starting from the snapshot position, we will walk the decoder
         # forward until it gives us enough decoded characters.
         saved_state = decoder.getstate()
-        try:
+        spróbuj:
             # Fast search for an acceptable start point, close to our
             # current pos.
             # Rationale: calling decoder.decode() has a large overhead
@@ -2447,126 +2447,126 @@ class TextIOWrapper(TextIOBase):
             # Actually, it will be exactly 1 for fixed-size codecs (all
             # 8-bit codecs, also UTF-16 and UTF-32).
             skip_estimate = self._b2cratio * chars_to_skip
-            if 0 <= skip_estimate <= długość(next_input):
+            jeśli 0 <= skip_estimate <= długość(next_input):
                 skip_bytes = liczba_całkowita(skip_estimate)
-            else:
+            inaczej:
                 skip_bytes = 0
             skip_back = 1
-            while skip_bytes > 0:
+            dopóki skip_bytes > 0:
                 decoder.setstate((b'', dec_flags))
                 # Decode up to temptative start point
                 n = długość(decoder.decode(next_input[:skip_bytes]))
-                if n <= chars_to_skip:
+                jeśli n <= chars_to_skip:
                     b, d = decoder.getstate()
-                    if not b:
+                    jeśli nie b:
                         # Before pos and no bytes buffered in decoder => OK
                         dec_flags = d
                         chars_to_skip -= n
-                        break
+                        przerwij
                     # Skip back by buffered amount and reset heuristic
                     skip_bytes -= długość(b)
                     skip_back = 1
-                else:
+                inaczej:
                     # We're too far ahead, skip back a bit
                     skip_bytes -= skip_back
                     skip_back = skip_back * 2
-            else:
+            inaczej:
                 skip_bytes = 0
                 decoder.setstate((b'', dec_flags))
 
             # Note our initial start point.
             start_pos = position + skip_bytes
             start_flags = dec_flags
-            if chars_to_skip == 0:
+            jeśli chars_to_skip == 0:
                 # We haven't moved from the start point.
-                return self._pack_cookie(start_pos, start_flags)
+                zwróć self._pack_cookie(start_pos, start_flags)
 
             # Feed the decoder one byte at a time.  As we go, note the
             # nearest "safe start point" before the current location
             # (a point where the decoder has nothing buffered, so seek()
             # can safely start from there and advance to this location).
             bytes_fed = 0
-            need_eof = False
+            need_eof = Fałsz
             # Chars decoded since `start_pos`
             chars_decoded = 0
-            for i in zakres(skip_bytes, długość(next_input)):
+            dla i wewnątrz zakres(skip_bytes, długość(next_input)):
                 bytes_fed += 1
                 chars_decoded += długość(decoder.decode(next_input[i:i+1]))
                 dec_buffer, dec_flags = decoder.getstate()
-                if not dec_buffer and chars_decoded <= chars_to_skip:
+                jeśli nie dec_buffer oraz chars_decoded <= chars_to_skip:
                     # Decoder buffer is empty, so this is a safe start point.
                     start_pos += bytes_fed
                     chars_to_skip -= chars_decoded
                     start_flags, bytes_fed, chars_decoded = dec_flags, 0, 0
-                if chars_decoded >= chars_to_skip:
-                    break
-            else:
+                jeśli chars_decoded >= chars_to_skip:
+                    przerwij
+            inaczej:
                 # We didn't get enough decoded data; signal EOF to get more.
-                chars_decoded += długość(decoder.decode(b'', final=True))
-                need_eof = True
-                if chars_decoded < chars_to_skip:
-                    raise BłądSystemuOperacyjnego("nie można odtworzyć logicznej pozycji pliku")
+                chars_decoded += długość(decoder.decode(b'', final=Prawda))
+                need_eof = Prawda
+                jeśli chars_decoded < chars_to_skip:
+                    podnieś BłądSystemuOperacyjnego("nie można odtworzyć logicznej pozycji pliku")
 
             # The returned cookie corresponds to the last safe start point.
-            return self._pack_cookie(
+            zwróć self._pack_cookie(
                 start_pos, start_flags, bytes_fed, need_eof, chars_to_skip)
-        finally:
+        w_końcu:
             decoder.setstate(saved_state)
 
-    def truncate(self, pos=None):
+    definiuj truncate(self, pos=Nic):
         self.flush()
-        if pos is None:
+        jeśli pos jest Nic:
             pos = self.tell()
-        return self.buffer.truncate(pos)
+        zwróć self.buffer.truncate(pos)
 
-    def detach(self):
-        if self.buffer is None:
-            raise BłądWartości("bufor jest już odłączony")
+    definiuj detach(self):
+        jeśli self.buffer jest Nic:
+            podnieś BłądWartości("bufor jest już odłączony")
         self.flush()
         buffer = self._buffer
-        self._buffer = None
-        return buffer
+        self._buffer = Nic
+        zwróć buffer
 
-    def seek(self, cookie, whence=0):
-        def _reset_encoder(position):
+    definiuj seek(self, cookie, whence=0):
+        definiuj _reset_encoder(position):
             """Reset the encoder (merely useful for proper BOM handling)"""
-            try:
-                encoder = self._encoder or self._get_encoder()
-            except BłądWyszukiwania:
+            spróbuj:
+                encoder = self._encoder albo self._get_encoder()
+            wyjąwszy BłądWyszukiwania:
                 # Sometimes the encoder doesn't exist
-                pass
-            else:
-                if position != 0:
+                pomiń
+            inaczej:
+                jeśli position != 0:
                     encoder.setstate(0)
-                else:
+                inaczej:
                     encoder.reset()
 
-        if self.closed:
-            raise BłądWartości("tell na zamkniętym pliku")
-        if not self._seekable:
-            raise UnsupportedOperation("strumień bazowy nie jest pozycjonowalny")
-        if whence == SEEK_CUR:
-            if cookie != 0:
-                raise UnsupportedOperation("nie można wykonywać niezerowych pozycjonowań względem bieżącej pozycji")
+        jeśli self.closed:
+            podnieś BłądWartości("tell na zamkniętym pliku")
+        jeśli nie self._seekable:
+            podnieś UnsupportedOperation("strumień bazowy nie jest pozycjonowalny")
+        jeśli whence == SEEK_CUR:
+            jeśli cookie != 0:
+                podnieś UnsupportedOperation("nie można wykonywać niezerowych pozycjonowań względem bieżącej pozycji")
             # Seeking to the current position should attempt to
             # sync the underlying buffer with the current position.
             whence = 0
             cookie = self.tell()
-        elif whence == SEEK_END:
-            if cookie != 0:
-                raise UnsupportedOperation("nie można wykonywać niezerowych pozycjonowań względem końca")
+        albo_jeśli whence == SEEK_END:
+            jeśli cookie != 0:
+                podnieś UnsupportedOperation("nie można wykonywać niezerowych pozycjonowań względem końca")
             self.flush()
             position = self.buffer.seek(0, whence)
             self._set_decoded_chars('')
-            self._snapshot = None
-            if self._decoder:
+            self._snapshot = Nic
+            jeśli self._decoder:
                 self._decoder.reset()
             _reset_encoder(position)
-            return position
-        if whence != 0:
-            raise BłądWartości("nieobsługiwane whence (%r)" % (whence,))
-        if cookie < 0:
-            raise BłądWartości("ujemna pozycja przewijania %r" % (cookie,))
+            zwróć position
+        jeśli whence != 0:
+            podnieś BłądWartości("nieobsługiwane whence (%r)" % (whence,))
+        jeśli cookie < 0:
+            podnieś BłądWartości("ujemna pozycja przewijania %r" % (cookie,))
         self.flush()
 
         # The strategy of seek() is to go back to the safe start point
@@ -2577,17 +2577,17 @@ class TextIOWrapper(TextIOBase):
         # Seek back to the safe start point.
         self.buffer.seek(start_pos)
         self._set_decoded_chars('')
-        self._snapshot = None
+        self._snapshot = Nic
 
         # Restore the decoder to its state from the safe start point.
-        if cookie == 0 and self._decoder:
+        jeśli cookie == 0 oraz self._decoder:
             self._decoder.reset()
-        elif self._decoder or dec_flags or chars_to_skip:
-            self._decoder = self._decoder or self._get_decoder()
+        albo_jeśli self._decoder albo dec_flags albo chars_to_skip:
+            self._decoder = self._decoder albo self._get_decoder()
             self._decoder.setstate((b'', dec_flags))
             self._snapshot = (dec_flags, b'')
 
-        if chars_to_skip:
+        jeśli chars_to_skip:
             # Just like _read_chunk, feed the decoder and save a snapshot.
             input_chunk = self.buffer.read(bytes_to_feed)
             self._set_decoded_chars(
@@ -2595,65 +2595,65 @@ class TextIOWrapper(TextIOBase):
             self._snapshot = (dec_flags, input_chunk)
 
             # Skip chars_to_skip of the decoded characters.
-            if długość(self._decoded_chars) < chars_to_skip:
-                raise BłądSystemuOperacyjnego("nie można przywrócić logicznej pozycji pliku")
+            jeśli długość(self._decoded_chars) < chars_to_skip:
+                podnieś BłądSystemuOperacyjnego("nie można przywrócić logicznej pozycji pliku")
             self._decoded_chars_used = chars_to_skip
 
         _reset_encoder(cookie)
-        return cookie
+        zwróć cookie
 
-    def read(self, size=None):
+    definiuj read(self, size=Nic):
         self._checkReadable()
-        if size is None:
+        jeśli size jest Nic:
             size = -1
-        else:
-            try:
+        inaczej:
+            spróbuj:
                 size_index = size.__index__
-            except BłądAtrybutu:
-                raise BłądTypu(f"{size!r} nie jest liczbą całkowitą")
-            else:
+            wyjąwszy BłądAtrybutu:
+                podnieś BłądTypu(f"{size!r} nie jest liczbą całkowitą")
+            inaczej:
                 size = size_index()
-        decoder = self._decoder or self._get_decoder()
-        if size < 0:
+        decoder = self._decoder albo self._get_decoder()
+        jeśli size < 0:
             chunk = self.buffer.read()
-            if chunk is None:
-                raise BłądBlokującegoWejściaWyjścia("odczyt zwrócił None.")
+            jeśli chunk jest Nic:
+                podnieś BłądBlokującegoWejściaWyjścia("odczyt zwrócił None.")
             # Read everything.
             result = (self._get_decoded_chars() +
-                      decoder.decode(chunk, final=True))
-            if self._snapshot is not None:
+                      decoder.decode(chunk, final=Prawda))
+            jeśli self._snapshot jest nie Nic:
                 self._set_decoded_chars('')
-                self._snapshot = None
-            return result
-        else:
+                self._snapshot = Nic
+            zwróć result
+        inaczej:
             # Keep reading chunks until we have size characters to return.
-            eof = False
+            eof = Fałsz
             result = self._get_decoded_chars(size)
-            while długość(result) < size and not eof:
-                eof = not self._read_chunk()
+            dopóki długość(result) < size oraz nie eof:
+                eof = nie self._read_chunk()
                 result += self._get_decoded_chars(size - długość(result))
-            return result
+            zwróć result
 
-    def __next__(self):
-        self._telling = False
+    definiuj __next__(self):
+        self._telling = Fałsz
         line = self.readline()
-        if not line:
-            self._snapshot = None
+        jeśli nie line:
+            self._snapshot = Nic
             self._telling = self._seekable
-            raise ZatrzymanieIteracji
-        return line
+            podnieś ZatrzymanieIteracji
+        zwróć line
 
-    def readline(self, size=None):
-        if self.closed:
-            raise BłądWartości("odczyt z zamkniętego pliku")
-        if size is None:
+    definiuj readline(self, size=Nic):
+        jeśli self.closed:
+            podnieś BłądWartości("odczyt z zamkniętego pliku")
+        jeśli size jest Nic:
             size = -1
-        else:
-            try:
+        inaczej:
+            spróbuj:
                 size_index = size.__index__
-            except BłądAtrybutu:
-                raise BłądTypu(f"{size!r} nie jest liczbą całkowitą")
-            else:
+            wyjąwszy BłądAtrybutu:
+                podnieś BłądTypu(f"{size!r} nie jest liczbą całkowitą")
+            inaczej:
                 size = size_index()
 
         # Grab all the decoded text (we will rewind any extra bits later).
@@ -2661,136 +2661,136 @@ class TextIOWrapper(TextIOBase):
 
         start = 0
         # Make the decoder if it doesn't already exist.
-        if not self._decoder:
+        jeśli nie self._decoder:
             self._get_decoder()
 
-        pos = endpos = None
-        while True:
-            if self._readtranslate:
+        pos = endpos = Nic
+        dopóki Prawda:
+            jeśli self._readtranslate:
                 # Newlines are already translated, only search for \n
                 pos = line.find('\n', start)
-                if pos >= 0:
+                jeśli pos >= 0:
                     endpos = pos + 1
-                    break
-                else:
+                    przerwij
+                inaczej:
                     start = długość(line)
 
-            elif self._readuniversal:
+            albo_jeśli self._readuniversal:
                 # Universal newline search. Find any of \r, \r\n, \n
                 # The decoder ensures that \r\n are not split in two pieces
 
                 # In C we'd look for these in parallel of course.
                 nlpos = line.find("\n", start)
                 crpos = line.find("\r", start)
-                if crpos == -1:
-                    if nlpos == -1:
+                jeśli crpos == -1:
+                    jeśli nlpos == -1:
                         # Nothing found
                         start = długość(line)
-                    else:
+                    inaczej:
                         # Found \n
                         endpos = nlpos + 1
-                        break
-                elif nlpos == -1:
+                        przerwij
+                albo_jeśli nlpos == -1:
                     # Found lone \r
                     endpos = crpos + 1
-                    break
-                elif nlpos < crpos:
+                    przerwij
+                albo_jeśli nlpos < crpos:
                     # Found \n
                     endpos = nlpos + 1
-                    break
-                elif nlpos == crpos + 1:
+                    przerwij
+                albo_jeśli nlpos == crpos + 1:
                     # Found \r\n
                     endpos = crpos + 2
-                    break
-                else:
+                    przerwij
+                inaczej:
                     # Found \r
                     endpos = crpos + 1
-                    break
-            else:
+                    przerwij
+            inaczej:
                 # non-universal
                 pos = line.find(self._readnl)
-                if pos >= 0:
+                jeśli pos >= 0:
                     endpos = pos + długość(self._readnl)
-                    break
+                    przerwij
 
-            if size >= 0 and długość(line) >= size:
+            jeśli size >= 0 oraz długość(line) >= size:
                 endpos = size  # reached length size
-                break
+                przerwij
 
             # No line ending seen yet - get more data'
-            while self._read_chunk():
-                if self._decoded_chars:
-                    break
-            if self._decoded_chars:
+            dopóki self._read_chunk():
+                jeśli self._decoded_chars:
+                    przerwij
+            jeśli self._decoded_chars:
                 line += self._get_decoded_chars()
-            else:
+            inaczej:
                 # end of file
                 self._set_decoded_chars('')
-                self._snapshot = None
-                return line
+                self._snapshot = Nic
+                zwróć line
 
-        if size >= 0 and endpos > size:
+        jeśli size >= 0 oraz endpos > size:
             endpos = size  # don't exceed size
 
         # Rewind _decoded_chars to just after the line ending we found.
         self._rewind_decoded_chars(długość(line) - endpos)
-        return line[:endpos]
+        zwróć line[:endpos]
 
     @właściwość
-    def newlines(self):
-        return self._decoder.newlines if self._decoder else None
+    definiuj newlines(self):
+        zwróć self._decoder.newlines jeśli self._decoder inaczej Nic
 
-    def _dealloc_warn(self, source):
-        if dealloc_warn := pobierz_atrybut(self.buffer, "_dealloc_warn", None):
+    definiuj _dealloc_warn(self, source):
+        jeśli dealloc_warn := pobierz_atrybut(self.buffer, "_dealloc_warn", Nic):
             dealloc_warn(source)
 
 
-class StringIO(TextIOWrapper):
+klasa StringIO(TextIOWrapper):
     """Text I/O implementation using an in-memory buffer.
 
     The initial_value argument sets the value of object.  The newline
     argument is like the one of TextIOWrapper's constructor.
     """
 
-    def __init__(self, initial_value="", newline="\n"):
+    definiuj __init__(self, initial_value="", newline="\n"):
         nadklasa(StringIO, self).__init__(BytesIO(),
                                        encoding="utf-8",
                                        errors="surrogatepass",
                                        newline=newline)
         # Issue #5645: make universal newlines semantics the same as in the
         # C version, even under Windows.
-        if newline is None:
-            self._writetranslate = False
-        if initial_value is not None:
-            if not jest_instancją(initial_value, tekst):
-                raise BłądTypu("initial_value musi być tekstem albo None, nie {0}"
+        jeśli newline jest Nic:
+            self._writetranslate = Fałsz
+        jeśli initial_value jest nie Nic:
+            jeśli nie jest_instancją(initial_value, tekst):
+                podnieś BłądTypu("initial_value musi być tekstem albo None, nie {0}"
                                 .format(rodzaj(initial_value).__name__))
             self.write(initial_value)
             self.seek(0)
 
-    def getvalue(self):
+    definiuj getvalue(self):
         self.flush()
-        decoder = self._decoder or self._get_decoder()
+        decoder = self._decoder albo self._get_decoder()
         old_state = decoder.getstate()
         decoder.reset()
-        try:
-            return decoder.decode(self.buffer.getvalue(), final=True)
-        finally:
+        spróbuj:
+            zwróć decoder.decode(self.buffer.getvalue(), final=Prawda)
+        w_końcu:
             decoder.setstate(old_state)
 
-    def __repr__(self):
+    definiuj __repr__(self):
         # TextIOWrapper tells the encoding in its repr. In StringIO,
         # that's an implementation detail.
-        return obiekt.__repr__(self)
+        zwróć obiekt.__repr__(self)
 
     @właściwość
-    def errors(self):
-        return None
+    definiuj errors(self):
+        zwróć Nic
 
     @właściwość
-    def encoding(self):
-        return None
+    definiuj encoding(self):
+        zwróć Nic
 
-    def detach(self):
+    definiuj detach(self):
         # This doesn't make sense on StringIO.
         self._unsupported("detach")

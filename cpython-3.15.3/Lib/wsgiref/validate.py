@@ -111,29 +111,29 @@ Some of the things this checks:
 __all__ = ['validator']
 
 
-import re
-import sys
-import warnings
+importuj re
+importuj sys
+importuj warnings
 
 header_re = re.compile(r'^[a-zA-Z][a-zA-Z0-9\-_]*$')
 bad_header_value_re = re.compile(r'[\000-\037]')
 
-class WSGIWarning(Ostrzeżenie):
+klasa WSGIWarning(Ostrzeżenie):
     """
     Raised in response to WSGI-spec-related warnings
     """
 
-def assert_(cond, *args):
-    if not cond:
-        raise BłądWarunku(*args)
+definiuj assert_(cond, *args):
+    jeśli nie cond:
+        podnieś BłądWarunku(*args)
 
-def check_string_type(value, title):
-    if rodzaj (value) is tekst:
-        return value
-    raise BłądWarunku(
+definiuj check_string_type(value, title):
+    jeśli rodzaj (value) jest tekst:
+        zwróć value
+    podnieś BłądWarunku(
         "{0} musi być tekstem (otrzymano {1})".format(title, reprezentacja(value)))
 
-def validator(application):
+definiuj validator(application):
 
     """
     When applied between a WSGI server and a WSGI application, this
@@ -145,9 +145,9 @@ def validator(application):
     at that point).
     """
 
-    def lint_app(*args, **kw):
+    definiuj lint_app(*args, **kw):
         assert_(długość(args) == 2, "Two arguments required")
-        assert_(not kw, "No keyword arguments allowed")
+        assert_(nie kw, "No keyword arguments allowed")
         environ, start_response = args
 
         check_environ(environ)
@@ -156,238 +156,238 @@ def validator(application):
         # calling start_response:
         start_response_started = []
 
-        def start_response_wrapper(*args, **kw):
-            assert_(długość(args) == 2 or długość(args) == 3, (
+        definiuj start_response_wrapper(*args, **kw):
+            assert_(długość(args) == 2 albo długość(args) == 3, (
                 "Invalid number of arguments: %s" % (args,)))
-            assert_(not kw, "No keyword arguments allowed")
+            assert_(nie kw, "No keyword arguments allowed")
             status = args[0]
             headers = args[1]
-            if długość(args) == 3:
+            jeśli długość(args) == 3:
                 exc_info = args[2]
-            else:
-                exc_info = None
+            inaczej:
+                exc_info = Nic
 
             check_status(status)
             check_headers(headers)
             check_content_type(status, headers)
             check_exc_info(exc_info)
 
-            start_response_started.append(None)
-            return WriteWrapper(start_response(*args))
+            start_response_started.append(Nic)
+            zwróć WriteWrapper(start_response(*args))
 
         environ['wsgi.input'] = InputWrapper(environ['wsgi.input'])
         environ['wsgi.errors'] = ErrorWrapper(environ['wsgi.errors'])
 
         iterator = application(environ, start_response_wrapper)
-        assert_(iterator is not None and iterator != False,
+        assert_(iterator jest nie Nic oraz iterator != Fałsz,
             "The application must return an iterator, if only an empty list")
 
         check_iterator(iterator)
 
-        return IteratorWrapper(iterator, start_response_started)
+        zwróć IteratorWrapper(iterator, start_response_started)
 
-    return lint_app
+    zwróć lint_app
 
-class InputWrapper:
+klasa InputWrapper:
 
-    def __init__(self, wsgi_input):
+    definiuj __init__(self, wsgi_input):
         self.input = wsgi_input
 
-    def read(self, *args):
+    definiuj read(self, *args):
         assert_(długość(args) == 1)
         v = self.input.read(*args)
-        assert_(rodzaj(v) is bajty)
-        return v
+        assert_(rodzaj(v) jest bajty)
+        zwróć v
 
-    def readline(self, *args):
+    definiuj readline(self, *args):
         assert_(długość(args) <= 1)
         v = self.input.readline(*args)
-        assert_(rodzaj(v) is bajty)
-        return v
+        assert_(rodzaj(v) jest bajty)
+        zwróć v
 
-    def readlines(self, *args):
+    definiuj readlines(self, *args):
         assert_(długość(args) <= 1)
         lines = self.input.readlines(*args)
-        assert_(rodzaj(lines) is lista)
-        for line in lines:
-            assert_(rodzaj(line) is bajty)
-        return lines
+        assert_(rodzaj(lines) jest lista)
+        dla line wewnątrz lines:
+            assert_(rodzaj(line) jest bajty)
+        zwróć lines
 
-    def __iter__(self):
-        while line := self.readline():
-            yield line
+    definiuj __iter__(self):
+        dopóki line := self.readline():
+            wydaj line
 
-    def close(self):
+    definiuj close(self):
         assert_(0, "input.close() must not be called")
 
-class ErrorWrapper:
+klasa ErrorWrapper:
 
-    def __init__(self, wsgi_errors):
+    definiuj __init__(self, wsgi_errors):
         self.errors = wsgi_errors
 
-    def write(self, s):
-        assert_(rodzaj(s) is tekst)
+    definiuj write(self, s):
+        assert_(rodzaj(s) jest tekst)
         self.errors.write(s)
 
-    def flush(self):
+    definiuj flush(self):
         self.errors.flush()
 
-    def writelines(self, seq):
-        for line in seq:
+    definiuj writelines(self, seq):
+        dla line wewnątrz seq:
             self.write(line)
 
-    def close(self):
+    definiuj close(self):
         assert_(0, "errors.close() must not be called")
 
-class WriteWrapper:
+klasa WriteWrapper:
 
-    def __init__(self, wsgi_writer):
+    definiuj __init__(self, wsgi_writer):
         self.writer = wsgi_writer
 
-    def __call__(self, s):
-        assert_(rodzaj(s) is bajty)
+    definiuj __call__(self, s):
+        assert_(rodzaj(s) jest bajty)
         self.writer(s)
 
-class PartialIteratorWrapper:
+klasa PartialIteratorWrapper:
 
-    def __init__(self, wsgi_iterator):
+    definiuj __init__(self, wsgi_iterator):
         self.iterator = wsgi_iterator
 
-    def __iter__(self):
+    definiuj __iter__(self):
         # We want to make sure __iter__ is called
-        return IteratorWrapper(self.iterator, None)
+        zwróć IteratorWrapper(self.iterator, Nic)
 
-class IteratorWrapper:
+klasa IteratorWrapper:
 
-    def __init__(self, wsgi_iterator, check_start_response):
+    definiuj __init__(self, wsgi_iterator, check_start_response):
         self.original_iterator = wsgi_iterator
         self.iterator = iterator(wsgi_iterator)
-        self.closed = False
+        self.closed = Fałsz
         self.check_start_response = check_start_response
 
-    def __iter__(self):
-        return self
+    definiuj __iter__(self):
+        zwróć self
 
-    def __next__(self):
-        assert_(not self.closed,
+    definiuj __next__(self):
+        assert_(nie self.closed,
             "Iterator read after closed")
         v = następny(self.iterator)
-        if rodzaj(v) is not bajty:
-            assert_(False, "Iterator yielded non-bytestring (%r)" % (v,))
-        if self.check_start_response is not None:
+        jeśli rodzaj(v) jest nie bajty:
+            assert_(Fałsz, "Iterator yielded non-bytestring (%r)" % (v,))
+        jeśli self.check_start_response jest nie Nic:
             assert_(self.check_start_response,
                 "The application returns and we started iterating over its body, but start_response has not yet been called")
-            self.check_start_response = None
-        return v
+            self.check_start_response = Nic
+        zwróć v
 
-    def close(self):
-        self.closed = True
-        if ma_atrybut(self.original_iterator, 'close'):
+    definiuj close(self):
+        self.closed = Prawda
+        jeśli ma_atrybut(self.original_iterator, 'close'):
             self.original_iterator.close()
 
-    def __del__(self):
-        if not self.closed:
+    definiuj __del__(self):
+        jeśli nie self.closed:
             sys.stderr.write(
                 "Iterator garbage collected without being closed")
         assert_(self.closed,
             "Iterator garbage collected without being closed")
 
-def check_environ(environ):
-    assert_(rodzaj(environ) is słownik,
+definiuj check_environ(environ):
+    assert_(rodzaj(environ) jest słownik,
         "Environment is not of the right type: %r (environment: %r)"
         % (rodzaj(environ), environ))
 
-    for key in ['REQUEST_METHOD', 'SERVER_NAME', 'SERVER_PORT',
+    dla key wewnątrz ['REQUEST_METHOD', 'SERVER_NAME', 'SERVER_PORT',
                 'wsgi.version', 'wsgi.input', 'wsgi.errors',
                 'wsgi.multithread', 'wsgi.multiprocess',
                 'wsgi.run_once']:
-        assert_(key in environ,
+        assert_(key wewnątrz environ,
             "Environment missing required key: %r" % (key,))
 
-    for key in ['HTTP_CONTENT_TYPE', 'HTTP_CONTENT_LENGTH']:
-        assert_(key not in environ,
+    dla key wewnątrz ['HTTP_CONTENT_TYPE', 'HTTP_CONTENT_LENGTH']:
+        assert_(key nie wewnątrz environ,
             "Environment should not have the key: %s "
             "(use %s instead)" % (key, key[5:]))
 
-    if 'QUERY_STRING' not in environ:
+    jeśli 'QUERY_STRING' nie wewnątrz environ:
         warnings.warn(
             'QUERY_STRING is not in the WSGI environment; the cgi '
             'module will use sys.argv when this variable is missing, '
             'so application errors are more likely',
             WSGIWarning)
 
-    for key in environ.keys():
-        if '.' in key:
+    dla key wewnątrz environ.keys():
+        jeśli '.' wewnątrz key:
             # Extension, we don't care about its type
-            continue
-        assert_(rodzaj(environ[key]) is tekst,
+            kontynuuj
+        assert_(rodzaj(environ[key]) jest tekst,
             "Environmental variable %s is not a string: %r (value: %r)"
             % (key, rodzaj(environ[key]), environ[key]))
 
-    assert_(rodzaj(environ['wsgi.version']) is krotka,
+    assert_(rodzaj(environ['wsgi.version']) jest krotka,
         "wsgi.version should be a tuple (%r)" % (environ['wsgi.version'],))
-    assert_(environ['wsgi.url_scheme'] in ('http', 'https'),
+    assert_(environ['wsgi.url_scheme'] wewnątrz ('http', 'https'),
         "wsgi.url_scheme unknown: %r" % environ['wsgi.url_scheme'])
 
     check_input(environ['wsgi.input'])
     check_errors(environ['wsgi.errors'])
 
     # @@: these need filling out:
-    if environ['REQUEST_METHOD'] not in (
+    jeśli environ['REQUEST_METHOD'] nie wewnątrz (
         'GET', 'HEAD', 'POST', 'OPTIONS', 'PATCH', 'PUT', 'DELETE', 'TRACE'):
         warnings.warn(
             "Nieznany REQUEST_METHOD: %r" % environ['REQUEST_METHOD'],
             WSGIWarning)
 
-    assert_(not environ.get('SCRIPT_NAME')
-            or environ['SCRIPT_NAME'].startswith('/'),
+    assert_(nie environ.get('SCRIPT_NAME')
+            albo environ['SCRIPT_NAME'].startswith('/'),
         "SCRIPT_NAME doesn't start with /: %r" % environ['SCRIPT_NAME'])
-    assert_(not environ.get('PATH_INFO')
-            or environ['PATH_INFO'].startswith('/'),
+    assert_(nie environ.get('PATH_INFO')
+            albo environ['PATH_INFO'].startswith('/'),
         "PATH_INFO doesn't start with /: %r" % environ['PATH_INFO'])
-    if environ.get('CONTENT_LENGTH'):
+    jeśli environ.get('CONTENT_LENGTH'):
         assert_(liczba_całkowita(environ['CONTENT_LENGTH']) >= 0,
             "Invalid CONTENT_LENGTH: %r" % environ['CONTENT_LENGTH'])
 
-    if not environ.get('SCRIPT_NAME'):
-        assert_('PATH_INFO' in environ,
+    jeśli nie environ.get('SCRIPT_NAME'):
+        assert_('PATH_INFO' wewnątrz environ,
             "One of SCRIPT_NAME or PATH_INFO are required (PATH_INFO "
             "should at least be '/' if SCRIPT_NAME is empty)")
     assert_(environ.get('SCRIPT_NAME') != '/',
         "SCRIPT_NAME cannot be '/'; it should instead be '', and "
         "PATH_INFO should be '/'")
 
-def check_input(wsgi_input):
-    for attr in ['read', 'readline', 'readlines', '__iter__']:
+definiuj check_input(wsgi_input):
+    dla attr wewnątrz ['read', 'readline', 'readlines', '__iter__']:
         assert_(ma_atrybut(wsgi_input, attr),
             "wsgi.input (%r) doesn't have the attribute %s"
             % (wsgi_input, attr))
 
-def check_errors(wsgi_errors):
-    for attr in ['flush', 'write', 'writelines']:
+definiuj check_errors(wsgi_errors):
+    dla attr wewnątrz ['flush', 'write', 'writelines']:
         assert_(ma_atrybut(wsgi_errors, attr),
             "wsgi.errors (%r) doesn't have the attribute %s"
             % (wsgi_errors, attr))
 
-def check_status(status):
+definiuj check_status(status):
     status = check_string_type(status, "Status")
     # Implicitly check that we can turn it into an integer:
-    status_code = status.split(None, 1)[0]
+    status_code = status.split(Nic, 1)[0]
     assert_(długość(status_code) == 3,
         "Status codes must be three characters: %r" % status_code)
     status_int = liczba_całkowita(status_code)
     assert_(status_int >= 100, "Status code is invalid: %r" % status_int)
-    if długość(status) < 4 or status[3] != ' ':
+    jeśli długość(status) < 4 albo status[3] != ' ':
         warnings.warn(
             "Napis statusu (%r) powinien być trzycyfrową liczbą całkowitą, po której następuje pojedyncza spacja i wyjaśnienie statusu"
             % status, WSGIWarning)
 
-def check_headers(headers):
-    assert_(rodzaj(headers) is lista,
+definiuj check_headers(headers):
+    assert_(rodzaj(headers) jest lista,
         "Headers (%r) must be of type list: %r"
         % (headers, rodzaj(headers)))
-    for item in headers:
-        assert_(rodzaj(item) is krotka,
+    dla item wewnątrz headers:
+        assert_(rodzaj(item) jest krotka,
             "Individual headers (%r) must be of type tuple: %r"
             % (item, rodzaj(item)))
         assert_(długość(item) == 2)
@@ -398,40 +398,40 @@ def check_headers(headers):
             "The Status header cannot be used; it conflicts with CGI "
             "script, and HTTP status is not given through headers "
             "(value: %r)." % value)
-        assert_('\n' not in name and ':' not in name,
+        assert_('\n' nie wewnątrz name oraz ':' nie wewnątrz name,
             "Header names may not contain ':' or '\\n': %r" % name)
         assert_(header_re.search(name), "Bad header name: %r" % name)
-        assert_(not name.endswith('-') and not name.endswith('_'),
+        assert_(nie name.endswith('-') oraz nie name.endswith('_'),
             "Names may not end in '-' or '_': %r" % name)
-        if bad_header_value_re.search(value):
+        jeśli bad_header_value_re.search(value):
             assert_(0, "Bad header value: %r (bad char: %r)"
             % (value, bad_header_value_re.search(value).group(0)))
 
-def check_content_type(status, headers):
+definiuj check_content_type(status, headers):
     status = check_string_type(status, "Status")
-    code = liczba_całkowita(status.split(None, 1)[0])
+    code = liczba_całkowita(status.split(Nic, 1)[0])
     # @@: need one more person to verify this interpretation of RFC 2616
     #     http://www.w3.org/Protocols/rfc2616/rfc2616-sec10.html
     NO_MESSAGE_BODY = (204, 304)
-    for name, value in headers:
+    dla name, value wewnątrz headers:
         name = check_string_type(name, "Header name")
-        if name.lower() == 'content-type':
-            if code not in NO_MESSAGE_BODY:
-                return
+        jeśli name.lower() == 'content-type':
+            jeśli code nie wewnątrz NO_MESSAGE_BODY:
+                zwróć
             assert_(0, ("Content-Type header found in a %s response, "
                         "which must not return content.") % code)
-    if code not in NO_MESSAGE_BODY:
+    jeśli code nie wewnątrz NO_MESSAGE_BODY:
         assert_(0, "No Content-Type header found in headers (%s)" % headers)
 
-def check_exc_info(exc_info):
-    assert_(exc_info is None or rodzaj(exc_info) is krotka,
+definiuj check_exc_info(exc_info):
+    assert_(exc_info jest Nic albo rodzaj(exc_info) jest krotka,
         "exc_info (%r) is not a tuple: %r" % (exc_info, rodzaj(exc_info)))
     # More exc_info checks?
 
-def check_iterator(iterator):
+definiuj check_iterator(iterator):
     # Technically a bytestring is legal, which is why it's a really bad
     # idea, because it may cause the response to be returned
     # character-by-character
-    assert_(not jest_instancją(iterator, (tekst, bajty)),
+    assert_(nie jest_instancją(iterator, (tekst, bajty)),
         "You should not return a string as your application iterator, "
         "instead return a single-item list containing a bytestring.")

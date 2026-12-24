@@ -5,7 +5,7 @@
 
 __author__ = 'Brian Quinlan (brian@sweetapp.com)'
 
-from concurrent.futures._base import (FIRST_COMPLETED,
+od concurrent.futures._base importuj (FIRST_COMPLETED,
                                       FIRST_EXCEPTION,
                                       ALL_COMPLETED,
                                       CancelledError,
@@ -17,8 +17,8 @@ from concurrent.futures._base import (FIRST_COMPLETED,
                                       wait,
                                       as_completed)
 
-lazy from .process import ProcessPoolExecutor
-lazy from .thread import ThreadPoolExecutor
+lazy od .process importuj ProcessPoolExecutor
+lazy od .thread importuj ThreadPoolExecutor
 
 __all__ = [
     'FIRST_COMPLETED',
@@ -37,15 +37,15 @@ __all__ = [
 ]
 
 
-try:
-    import _interpreters
-except BłądImportu:
-    _interpreters = None
+spróbuj:
+    importuj _interpreters
+wyjąwszy BłądImportu:
+    _interpreters = Nic
 
-if _interpreters:
-    lazy from .interpreter import InterpreterPoolExecutor  # noqa: F401
+jeśli _interpreters:
+    lazy od .interpreter importuj InterpreterPoolExecutor  # noqa: F401
     __all__.append('InterpreterPoolExecutor')
 
 
-def __dir__():
-    return __all__ + ['__author__', '__doc__']
+definiuj __dir__():
+    zwróć __all__ + ['__author__', '__doc__']

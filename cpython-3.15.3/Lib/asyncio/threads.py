@@ -1,15 +1,15 @@
 """High-level support for working with threads in asyncio"""
 
-import functools
-import contextvars
+importuj functools
+importuj contextvars
 
-from . import events
+od . importuj events
 
 
 __all__ = "to_thread",
 
 
-async def to_thread(func, /, *args, **kwargs):
+asynchronicznie definiuj to_thread(func, /, *args, **kwargs):
     """Asynchronously run function *func* in a separate thread.
 
     Any *args and **kwargs supplied for this function are directly passed
@@ -23,4 +23,4 @@ async def to_thread(func, /, *args, **kwargs):
     loop = events.get_running_loop()
     ctx = contextvars.copy_context()
     func_call = functools.partial(ctx.run, func, *args, **kwargs)
-    return await loop.run_in_executor(None, func_call)
+    zwróć czekaj loop.run_in_executor(Nic, func_call)

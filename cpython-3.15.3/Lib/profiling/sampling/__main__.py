@@ -1,6 +1,6 @@
 """Run the sampling profiler from the command line."""
 
-import sys
+importuj sys
 
 MACOS_PERMISSION_ERROR = """🔒 Błąd uprawnień: brak dostępu do pamięci procesu na macOS
 
@@ -46,29 +46,29 @@ GENERIC_PERMISSION_ERROR = """
 ograniczeń systemu operacyjnego lub braku uprawnień.
 """
 
-from .cli import main
-from .errors import SamplingUnknownProcessError, SamplingModuleNotFoundError, SamplingScriptNotFoundError
+od .cli importuj main
+od .errors importuj SamplingUnknownProcessError, SamplingModuleNotFoundError, SamplingScriptNotFoundError
 
-def handle_permission_error():
+definiuj handle_permission_error():
     """Handle PermissionError by displaying appropriate error message."""
-    if sys.platform == "darwin":
+    jeśli sys.platform == "darwin":
         wyświetl(MACOS_PERMISSION_ERROR, file=sys.stderr)
-    elif sys.platform.startswith("linux"):
+    albo_jeśli sys.platform.startswith("linux"):
         wyświetl(LINUX_PERMISSION_ERROR, file=sys.stderr)
-    elif sys.platform.startswith("win"):
+    albo_jeśli sys.platform.startswith("win"):
         wyświetl(WINDOWS_PERMISSION_ERROR, file=sys.stderr)
-    else:
+    inaczej:
         wyświetl(GENERIC_PERMISSION_ERROR, file=sys.stderr)
 
-if __name__ == '__main__':
-    try:
+jeśli __name__ == '__main__':
+    spróbuj:
         main()
-    except BłądUprawnień:
+    wyjąwszy BłądUprawnień:
         handle_permission_error()
         sys.exit(1)
-    except SamplingUnknownProcessError as err:
+    wyjąwszy SamplingUnknownProcessError jako err:
         wyświetl(f"Tachyon cannot find the process: {err}", file=sys.stderr)
         sys.exit(1)
-    except (SamplingModuleNotFoundError, SamplingScriptNotFoundError) as err:
+    wyjąwszy (SamplingModuleNotFoundError, SamplingScriptNotFoundError) jako err:
         wyświetl(f"Tachyon cannot find the target: {err}", file=sys.stderr)
         sys.exit(1)

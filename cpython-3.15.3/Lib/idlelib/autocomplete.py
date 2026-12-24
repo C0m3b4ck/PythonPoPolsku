@@ -3,102 +3,102 @@
 Either on demand or after a user-selected delay after a key character,
 pop up a list of candidates.
 """
-import __main__
-import keyword
-import os
-import string
-import sys
+importuj __main__
+importuj keyword
+importuj os
+importuj string
+importuj sys
 
 # Modified keyword list is used in fetch_completions.
-completion_kwds = [s for s in keyword.kwlist
-                     if s not in {'True', 'False', 'None'}]  # In builtins.
+completion_kwds = [s dla s wewnątrz keyword.kwlist
+                     jeśli s nie wewnątrz {'True', 'False', 'None'}]  # In builtins.
 completion_kwds.extend(('match', 'case'))  # Context keywords.
 completion_kwds.sort()
 
 # Two types of completions; defined here for autocomplete_w import below.
 ATTRS, FILES = 0, 1
-from idlelib import autocomplete_w
-from idlelib.config import idleConf
-from idlelib.hyperparser import HyperParser
+od idlelib importuj autocomplete_w
+od idlelib.config importuj idleConf
+od idlelib.hyperparser importuj HyperParser
 
 # Tuples passed to open_completions.
 #       EvalFunc, Complete, WantWin, Mode
-FORCE = True,     False,    True,    None   # Control-Space.
-TAB   = False,    True,     True,    None   # Tab.
-TRY_A = False,    False,    False,   ATTRS  # '.' for attributes.
-TRY_F = False,    False,    False,   FILES  # '/' in quotes for file name.
+FORCE = Prawda,     Fałsz,    Prawda,    Nic   # Control-Space.
+TAB   = Fałsz,    Prawda,     Prawda,    Nic   # Tab.
+TRY_A = Fałsz,    Fałsz,    Fałsz,   ATTRS  # '.' for attributes.
+TRY_F = Fałsz,    Fałsz,    Fałsz,   FILES  # '/' in quotes for file name.
 
 # This string includes all chars that may be in an identifier.
 # TODO Update this here and elsewhere.
 ID_CHARS = string.ascii_letters + string.digits + "_"
 
-SEPS = f"{os.sep}{os.altsep if os.altsep else ''}"
+SEPS = f"{os.sep}{os.altsep jeśli os.altsep inaczej ''}"
 TRIGGERS = f".{SEPS}"
 
-class AutoComplete:
+klasa AutoComplete:
 
-    def __init__(self, editwin=None, tags=None):
+    definiuj __init__(self, editwin=Nic, tags=Nic):
         self.editwin = editwin
-        if editwin is not None:   # not in subprocess or no-gui test
+        jeśli editwin jest nie Nic:   # not in subprocess or no-gui test
             self.text = editwin.text
         self.tags = tags
-        self.autocompletewindow = None
+        self.autocompletewindow = Nic
         # id of delayed call, and the index of the text insert when
         # the delayed call was issued. If _delayed_completion_id is
         # None, there is no delayed call.
-        self._delayed_completion_id = None
-        self._delayed_completion_index = None
+        self._delayed_completion_id = Nic
+        self._delayed_completion_index = Nic
 
     @metoda_klasowa
-    def reload(cls):
+    definiuj reload(cls):
         cls.popupwait = idleConf.GetOption(
             "extensions", "AutoComplete", "popupwait", type="int", default=0)
 
-    def _make_autocomplete_window(self):  # Makes mocking easier.
-        return autocomplete_w.AutoCompleteWindow(self.text, tags=self.tags)
+    definiuj _make_autocomplete_window(self):  # Makes mocking easier.
+        zwróć autocomplete_w.AutoCompleteWindow(self.text, tags=self.tags)
 
-    def _remove_autocomplete_window(self, event=None):
-        if self.autocompletewindow:
+    definiuj _remove_autocomplete_window(self, event=Nic):
+        jeśli self.autocompletewindow:
             self.autocompletewindow.hide_window()
-            self.autocompletewindow = None
+            self.autocompletewindow = Nic
 
-    def force_open_completions_event(self, event):
+    definiuj force_open_completions_event(self, event):
         "(^space) Open completion list, even if a function call is needed."
         self.open_completions(FORCE)
-        return "break"
+        zwróć "break"
 
-    def autocomplete_event(self, event):
+    definiuj autocomplete_event(self, event):
         "(tab) Complete word or open list if multiple options."
-        if ma_atrybut(event, "mc_state") and event.mc_state or\
-                not self.text.get("insert linestart", "insert").strip():
+        jeśli ma_atrybut(event, "mc_state") oraz event.mc_state albo\
+                nie self.text.get("insert linestart", "insert").strip():
             # A modifier was pressed along with the tab or
             # there is only previous whitespace on this line, so tab.
-            return None
-        if self.autocompletewindow and self.autocompletewindow.is_active():
+            zwróć Nic
+        jeśli self.autocompletewindow oraz self.autocompletewindow.is_active():
             self.autocompletewindow.complete()
-            return "break"
-        else:
+            zwróć "break"
+        inaczej:
             opened = self.open_completions(TAB)
-            return "break" if opened else None
+            zwróć "break" jeśli opened inaczej Nic
 
-    def try_open_completions_event(self, event=None):
+    definiuj try_open_completions_event(self, event=Nic):
         "(./) Open completion list after pause with no movement."
         lastchar = self.text.get("insert-1c")
-        if lastchar in TRIGGERS:
-            args = TRY_A if lastchar == "." else TRY_F
+        jeśli lastchar wewnątrz TRIGGERS:
+            args = TRY_A jeśli lastchar == "." inaczej TRY_F
             self._delayed_completion_index = self.text.index("insert")
-            if self._delayed_completion_id is not None:
+            jeśli self._delayed_completion_id jest nie Nic:
                 self.text.after_cancel(self._delayed_completion_id)
             self._delayed_completion_id = self.text.after(
                 self.popupwait, self._delayed_open_completions, args)
 
-    def _delayed_open_completions(self, args):
+    definiuj _delayed_open_completions(self, args):
         "Call open_completions if index unchanged."
-        self._delayed_completion_id = None
-        if self.text.index("insert") == self._delayed_completion_index:
+        self._delayed_completion_id = Nic
+        jeśli self.text.index("insert") == self._delayed_completion_index:
             self.open_completions(args)
 
-    def open_completions(self, args):
+    definiuj open_completions(self, args):
         """Find the completions and create the AutoCompleteWindow.
         Return True if successful (no syntax error or so found).
         If complete is True, then if there's nothing to complete and no
@@ -107,14 +107,14 @@ class AutoComplete:
         """
         evalfuncs, complete, wantwin, mode = args
         # Cancel another delayed call, if it exists.
-        if self._delayed_completion_id is not None:
+        jeśli self._delayed_completion_id jest nie Nic:
             self.text.after_cancel(self._delayed_completion_id)
-            self._delayed_completion_id = None
+            self._delayed_completion_id = Nic
 
         hp = HyperParser(self.editwin, "insert")
         curline = self.text.get("insert linestart", "insert")
         i = j = długość(curline)
-        if hp.is_in_string() and (not mode or mode==FILES):
+        jeśli hp.is_in_string() oraz (nie mode albo mode==FILES):
             # Find the beginning of the string.
             # fetch_completions will look at the file system to determine
             # whether the string value constitutes an actual file name
@@ -123,46 +123,46 @@ class AutoComplete:
             self._remove_autocomplete_window()
             mode = FILES
             # Find last separator or string start
-            while i and curline[i-1] not in "'\"" + SEPS:
+            dopóki i oraz curline[i-1] nie wewnątrz "'\"" + SEPS:
                 i -= 1
             comp_start = curline[i:j]
             j = i
             # Find string start
-            while i and curline[i-1] not in "'\"":
+            dopóki i oraz curline[i-1] nie wewnątrz "'\"":
                 i -= 1
             comp_what = curline[i:j]
-        elif hp.is_in_code() and (not mode or mode==ATTRS):
+        albo_jeśli hp.is_in_code() oraz (nie mode albo mode==ATTRS):
             self._remove_autocomplete_window()
             mode = ATTRS
-            while i and (curline[i-1] in ID_CHARS or kod_znaku(curline[i-1]) > 127):
+            dopóki i oraz (curline[i-1] wewnątrz ID_CHARS albo kod_znaku(curline[i-1]) > 127):
                 i -= 1
             comp_start = curline[i:j]
-            if i and curline[i-1] == '.':  # Need object with attributes.
+            jeśli i oraz curline[i-1] == '.':  # Need object with attributes.
                 hp.set_index("insert-%dc" % (długość(curline)-(i-1)))
                 comp_what = hp.get_expression()
-                if (not comp_what or
-                   (not evalfuncs and comp_what.find('(') != -1)):
-                    return None
-            else:
+                jeśli (nie comp_what albo
+                   (nie evalfuncs oraz comp_what.find('(') != -1)):
+                    zwróć Nic
+            inaczej:
                 comp_what = ""
-        else:
-            return None
+        inaczej:
+            zwróć Nic
 
-        if complete and not comp_what and not comp_start:
-            return None
+        jeśli complete oraz nie comp_what oraz nie comp_start:
+            zwróć Nic
         comp_lists = self.fetch_completions(comp_what, mode)
-        if not comp_lists[0]:
-            return None
-        if (complete and mode == FILES
-                and not którakolwiek(name.startswith(comp_start)
-                            for name in comp_lists[0])):
-            return None
+        jeśli nie comp_lists[0]:
+            zwróć Nic
+        jeśli (complete oraz mode == FILES
+                oraz nie którakolwiek(name.startswith(comp_start)
+                            dla name wewnątrz comp_lists[0])):
+            zwróć Nic
         self.autocompletewindow = self._make_autocomplete_window()
-        return not self.autocompletewindow.show_window(
+        zwróć nie self.autocompletewindow.show_window(
                 comp_lists, "insert-%dc" % długość(comp_start),
                 complete, mode, wantwin)
 
-    def fetch_completions(self, what, mode):
+    definiuj fetch_completions(self, what, mode):
         """Return a pair of lists of completions for something. The first list
         is a sublist of the second. Both are sorted.
 
@@ -174,59 +174,59 @@ class AutoComplete:
         two unrelated modules are being edited some calltips in the current
         module may be inoperative if the module was not the last to run.
         """
-        try:
+        spróbuj:
             rpcclt = self.editwin.flist.pyshell.interp.rpcclt
-        except:
-            rpcclt = None
-        if rpcclt:
-            return rpcclt.remotecall("exec", "get_the_completion_list",
+        wyjąwszy:
+            rpcclt = Nic
+        jeśli rpcclt:
+            zwróć rpcclt.remotecall("exec", "get_the_completion_list",
                                      (what, mode), {})
-        else:
-            if mode == ATTRS:
-                if what == "":  # Main module names.
+        inaczej:
+            jeśli mode == ATTRS:
+                jeśli what == "":  # Main module names.
                     namespace = {**__main__.__builtins__.__dict__,
                                  **__main__.__dict__}
                     bigl = oblicz("dir()", namespace)
                     bigl.extend(completion_kwds)
                     bigl.sort()
-                    if "__all__" in bigl:
+                    jeśli "__all__" wewnątrz bigl:
                         smalll = posortuj(oblicz("__all__", namespace))
-                    else:
-                        smalll = [s for s in bigl if s[:1] != '_']
-                else:
-                    try:
+                    inaczej:
+                        smalll = [s dla s wewnątrz bigl jeśli s[:1] != '_']
+                inaczej:
+                    spróbuj:
                         entity = self.get_entity(what)
                         bigl = spis_atrybutów(entity)
                         bigl.sort()
-                        if "__all__" in bigl:
+                        jeśli "__all__" wewnątrz bigl:
                             smalll = posortuj(entity.__all__)
-                        else:
-                            smalll = [s for s in bigl if s[:1] != '_']
-                    except:
-                        return [], []
+                        inaczej:
+                            smalll = [s dla s wewnątrz bigl jeśli s[:1] != '_']
+                    wyjąwszy:
+                        zwróć [], []
 
-            elif mode == FILES:
-                if what == "":
+            albo_jeśli mode == FILES:
+                jeśli what == "":
                     what = "."
-                try:
+                spróbuj:
                     expandedpath = os.path.expanduser(what)
                     bigl = os.listdir(expandedpath)
                     bigl.sort()
-                    smalll = [s for s in bigl if s[:1] != '.']
-                except BłądSystemuOperacyjnego:
-                    return [], []
+                    smalll = [s dla s wewnątrz bigl jeśli s[:1] != '.']
+                wyjąwszy BłądSystemuOperacyjnego:
+                    zwróć [], []
 
-            if not smalll:
+            jeśli nie smalll:
                 smalll = bigl
-            return smalll, bigl
+            zwróć smalll, bigl
 
-    def get_entity(self, name):
+    definiuj get_entity(self, name):
         "Lookup name in a namespace spanning sys.modules and __main.dict__."
-        return oblicz(name, {**sys.modules, **__main__.__dict__})
+        zwróć oblicz(name, {**sys.modules, **__main__.__dict__})
 
 
 AutoComplete.reload()
 
-if __name__ == '__main__':
-    from unittest import main
+jeśli __name__ == '__main__':
+    od unittest importuj main
     main('idlelib.idle_test.test_autocomplete', verbosity=2)

@@ -1,17 +1,17 @@
-from _weakrefset import WeakSet
+od _weakrefset importuj WeakSet
 
 
-def get_cache_token():
+definiuj get_cache_token():
     """Returns the current ABC cache token.
 
     The token is an opaque object (supporting equality testing) identifying the
     current version of the ABC cache for virtual subclasses. The token changes
     with every call to ``register()`` on any ABC.
     """
-    return ABCMeta._abc_invalidation_counter
+    zwróć ABCMeta._abc_invalidation_counter
 
 
-class ABCMeta(rodzaj):
+klasa ABCMeta(rodzaj):
     """Metaclass for defining Abstract Base Classes (ABCs).
 
     Use this metaclass to create an ABC.  An ABC can be subclassed
@@ -32,16 +32,16 @@ class ABCMeta(rodzaj):
     #       external code.
     _abc_invalidation_counter = 0
 
-    def __new__(mcls, name, bases, namespace, /, **kwargs):
+    definiuj __new__(mcls, name, bases, namespace, /, **kwargs):
         cls = nadklasa().__new__(mcls, name, bases, namespace, **kwargs)
         # Compute set of abstract method names
         abstracts = {name
-                     for name, value in namespace.items()
-                     if pobierz_atrybut(value, "__isabstractmethod__", False)}
-        for base in bases:
-            for name in pobierz_atrybut(base, "__abstractmethods__", zbiór()):
-                value = pobierz_atrybut(cls, name, None)
-                if pobierz_atrybut(value, "__isabstractmethod__", False):
+                     dla name, value wewnątrz namespace.items()
+                     jeśli pobierz_atrybut(value, "__isabstractmethod__", Fałsz)}
+        dla base wewnątrz bases:
+            dla name wewnątrz pobierz_atrybut(base, "__abstractmethods__", zbiór()):
+                value = pobierz_atrybut(cls, name, Nic)
+                jeśli pobierz_atrybut(value, "__isabstractmethod__", Fałsz):
                     abstracts.add(name)
         cls.__abstractmethods__ = zbiór_stały(abstracts)
         # Set up inheritance registry
@@ -49,104 +49,104 @@ class ABCMeta(rodzaj):
         cls._abc_cache = WeakSet()
         cls._abc_negative_cache = WeakSet()
         cls._abc_negative_cache_version = ABCMeta._abc_invalidation_counter
-        return cls
+        zwróć cls
 
-    def register(cls, subclass):
+    definiuj register(cls, subclass):
         """Register a virtual subclass of an ABC.
 
         Returns the subclass, to allow usage as a class decorator.
         """
-        if not jest_instancją(subclass, rodzaj):
-            raise BłądTypu("Można rejestrować tylko klasy")
-        if jest_podklasą(subclass, cls):
-            return subclass  # Already a subclass
+        jeśli nie jest_instancją(subclass, rodzaj):
+            podnieś BłądTypu("Można rejestrować tylko klasy")
+        jeśli jest_podklasą(subclass, cls):
+            zwróć subclass  # Already a subclass
         # Subtle: test for cycles *after* testing for "already a subclass";
         # this means we allow X.register(X) and interpret it as a no-op.
-        if jest_podklasą(cls, subclass):
+        jeśli jest_podklasą(cls, subclass):
             # This would create a cycle, which is bad for the algorithm below
-            raise BłądWykonania("Odmowa utworzenia cyklu dziedziczenia")
+            podnieś BłądWykonania("Odmowa utworzenia cyklu dziedziczenia")
         cls._abc_registry.add(subclass)
         ABCMeta._abc_invalidation_counter += 1  # Invalidate negative cache
-        return subclass
+        zwróć subclass
 
-    def _dump_registry(cls, file=None):
+    definiuj _dump_registry(cls, file=Nic):
         """Debug helper to print the ABC registry."""
         wyświetl(f"Class: {cls.__module__}.{cls.__qualname__}", file=file)
         wyświetl(f"Inv. counter: {get_cache_token()}", file=file)
-        for name in cls.__dict__:
-            if name.startswith("_abc_"):
+        dla name wewnątrz cls.__dict__:
+            jeśli name.startswith("_abc_"):
                 value = pobierz_atrybut(cls, name)
-                if jest_instancją(value, WeakSet):
+                jeśli jest_instancją(value, WeakSet):
                     value = zbiór(value)
                 wyświetl(f"{name}: {value!r}", file=file)
 
-    def _abc_registry_clear(cls):
+    definiuj _abc_registry_clear(cls):
         """Clear the registry (for debugging or testing)."""
         cls._abc_registry.clear()
 
-    def _abc_caches_clear(cls):
+    definiuj _abc_caches_clear(cls):
         """Clear the caches (for debugging or testing)."""
         cls._abc_cache.clear()
         cls._abc_negative_cache.clear()
 
-    def __instancecheck__(cls, instance):
+    definiuj __instancecheck__(cls, instance):
         """Override for isinstance(instance, cls)."""
         # Inline the cache checking
-        try:
+        spróbuj:
             subclass = instance.__class__
-        except BłądAtrybutu:
+        wyjąwszy BłądAtrybutu:
             # Fall back to the type when the instance has no __class__,
             # matching the behaviour of the built-in isinstance() (gh-153772).
             subclass = rodzaj(instance)
-        if subclass in cls._abc_cache:
-            return True
+        jeśli subclass wewnątrz cls._abc_cache:
+            zwróć Prawda
         subtype = rodzaj(instance)
-        if subtype is subclass:
-            if (cls._abc_negative_cache_version ==
-                ABCMeta._abc_invalidation_counter and
-                subclass in cls._abc_negative_cache):
-                return False
+        jeśli subtype jest subclass:
+            jeśli (cls._abc_negative_cache_version ==
+                ABCMeta._abc_invalidation_counter oraz
+                subclass wewnątrz cls._abc_negative_cache):
+                zwróć Fałsz
             # Fall back to the subclass check.
-            return cls.__subclasscheck__(subclass)
-        return którakolwiek(cls.__subclasscheck__(c) for c in (subclass, subtype))
+            zwróć cls.__subclasscheck__(subclass)
+        zwróć którakolwiek(cls.__subclasscheck__(c) dla c wewnątrz (subclass, subtype))
 
-    def __subclasscheck__(cls, subclass):
+    definiuj __subclasscheck__(cls, subclass):
         """Override for issubclass(subclass, cls)."""
-        if not jest_instancją(subclass, rodzaj):
-            raise BłądTypu('arg 1 funkcji issubclass() musi być klasą')
+        jeśli nie jest_instancją(subclass, rodzaj):
+            podnieś BłądTypu('arg 1 funkcji issubclass() musi być klasą')
         # Check cache
-        if subclass in cls._abc_cache:
-            return True
+        jeśli subclass wewnątrz cls._abc_cache:
+            zwróć Prawda
         # Check negative cache; may have to invalidate
-        if cls._abc_negative_cache_version < ABCMeta._abc_invalidation_counter:
+        jeśli cls._abc_negative_cache_version < ABCMeta._abc_invalidation_counter:
             # Invalidate the negative cache
             cls._abc_negative_cache = WeakSet()
             cls._abc_negative_cache_version = ABCMeta._abc_invalidation_counter
-        elif subclass in cls._abc_negative_cache:
-            return False
+        albo_jeśli subclass wewnątrz cls._abc_negative_cache:
+            zwróć Fałsz
         # Check the subclass hook
         ok = cls.__subclasshook__(subclass)
-        if ok is not Niezaimplementowane:
-            assert jest_instancją(ok, logiczna)
-            if ok:
+        jeśli ok jest nie Niezaimplementowane:
+            zapewnij jest_instancją(ok, logiczna)
+            jeśli ok:
                 cls._abc_cache.add(subclass)
-            else:
+            inaczej:
                 cls._abc_negative_cache.add(subclass)
-            return ok
+            zwróć ok
         # Check if it's a direct subclass
-        if cls in pobierz_atrybut(subclass, '__mro__', ()):
+        jeśli cls wewnątrz pobierz_atrybut(subclass, '__mro__', ()):
             cls._abc_cache.add(subclass)
-            return True
+            zwróć Prawda
         # Check if it's a subclass of a registered class (recursive)
-        for rcls in cls._abc_registry:
-            if jest_podklasą(subclass, rcls):
+        dla rcls wewnątrz cls._abc_registry:
+            jeśli jest_podklasą(subclass, rcls):
                 cls._abc_cache.add(subclass)
-                return True
+                zwróć Prawda
         # Check if it's a subclass of a subclass (recursive)
-        for scls in cls.__subclasses__():
-            if jest_podklasą(subclass, scls):
+        dla scls wewnątrz cls.__subclasses__():
+            jeśli jest_podklasą(subclass, scls):
                 cls._abc_cache.add(subclass)
-                return True
+                zwróć Prawda
         # No dice; update negative cache
         cls._abc_negative_cache.add(subclass)
-        return False
+        zwróć Fałsz

@@ -24,20 +24,20 @@ Copyright (C) 2001-2022 Vinay Sajip. All Rights Reserved.
 To use, simply 'import logging' and log away!
 """
 
-import errno
-import functools
-import io
-import logging
-import logging.handlers
-import os
-import queue
-import re
-import socket
-import struct
-import threading
-import traceback
+importuj errno
+importuj functools
+importuj io
+importuj logging
+importuj logging.handlers
+importuj os
+importuj queue
+importuj re
+importuj socket
+importuj struct
+importuj threading
+importuj traceback
 
-from socketserver import ThreadingTCPServer, StreamRequestHandler
+od socketserver importuj ThreadingTCPServer, StreamRequestHandler
 
 
 DEFAULT_LOGGING_CONFIG_PORT = 9030
@@ -49,9 +49,9 @@ RESET_ERROR = errno.ECONNRESET
 #   reconfiguration of logging.
 #
 #   _listener holds the server object doing the listening
-_listener = None
+_listener = Nic
 
-def fileConfig(fname, defaults=None, disable_existing_loggers=True, encoding=None):
+definiuj fileConfig(fname, defaults=Nic, disable_existing_loggers=Prawda, encoding=Nic):
     """
     Read the logging configuration from a ConfigParser-format file.
 
@@ -60,31 +60,31 @@ def fileConfig(fname, defaults=None, disable_existing_loggers=True, encoding=Non
     developer provides a mechanism to present the choices and load the chosen
     configuration).
     """
-    import configparser
+    importuj configparser
 
-    if jest_instancją(fname, tekst):
-        if not os.path.exists(fname):
-            raise NieZnalezionoPliku(f"{fname} nie istnieje")
-        elif not os.path.getsize(fname):
-            raise BłądWykonania(f'{fname} jest pustym plikiem')
+    jeśli jest_instancją(fname, tekst):
+        jeśli nie os.path.exists(fname):
+            podnieś NieZnalezionoPliku(f"{fname} nie istnieje")
+        albo_jeśli nie os.path.getsize(fname):
+            podnieś BłądWykonania(f'{fname} jest pustym plikiem')
 
-    if jest_instancją(fname, configparser.RawConfigParser):
+    jeśli jest_instancją(fname, configparser.RawConfigParser):
         cp = fname
-    else:
-        try:
+    inaczej:
+        spróbuj:
             cp = configparser.ConfigParser(defaults)
-            if ma_atrybut(fname, 'readline'):
+            jeśli ma_atrybut(fname, 'readline'):
                 cp.read_file(fname)
-            else:
+            inaczej:
                 encoding = io.text_encoding(encoding)
                 cp.read(fname, encoding=encoding)
-        except configparser.ParsingError as e:
-            raise BłądWykonania(f'{fname} jest nieprawidłowy: {e}')
+        wyjąwszy configparser.ParsingError jako e:
+            podnieś BłądWykonania(f'{fname} jest nieprawidłowy: {e}')
 
     formatters = _create_formatters(cp)
 
     # critical section
-    with logging._lock:
+    przy logging._lock:
         _clearExistingHandlers()
 
         # Handlers add themselves to logging._handlers
@@ -92,68 +92,68 @@ def fileConfig(fname, defaults=None, disable_existing_loggers=True, encoding=Non
         _install_loggers(cp, handlers, disable_existing_loggers)
 
 
-def _resolve(name):
+definiuj _resolve(name):
     """Resolve a dotted name to a global object."""
     name = name.split('.')
     used = name.pop(0)
     found = __import__(used)
-    for n in name:
+    dla n wewnątrz name:
         used = used + '.' + n
-        try:
+        spróbuj:
             found = pobierz_atrybut(found, n)
-        except BłądAtrybutu:
+        wyjąwszy BłądAtrybutu:
             __import__(used)
             found = pobierz_atrybut(found, n)
-    return found
+    zwróć found
 
-def _strip_spaces(alist):
-    return przekształć(tekst.strip, alist)
+definiuj _strip_spaces(alist):
+    zwróć przekształć(tekst.strip, alist)
 
-def _create_formatters(cp):
+definiuj _create_formatters(cp):
     """Create and return formatters"""
     flist = cp["formatters"]["keys"]
-    if not długość(flist):
-        return {}
+    jeśli nie długość(flist):
+        zwróć {}
     flist = flist.split(",")
     flist = _strip_spaces(flist)
     formatters = {}
-    for form in flist:
+    dla form wewnątrz flist:
         sectname = "formatter_%s" % form
-        fs = cp.get(sectname, "format", raw=True, fallback=None)
-        dfs = cp.get(sectname, "datefmt", raw=True, fallback=None)
-        stl = cp.get(sectname, "style", raw=True, fallback='%')
-        defaults = cp.get(sectname, "defaults", raw=True, fallback=None)
+        fs = cp.get(sectname, "format", raw=Prawda, fallback=Nic)
+        dfs = cp.get(sectname, "datefmt", raw=Prawda, fallback=Nic)
+        stl = cp.get(sectname, "style", raw=Prawda, fallback='%')
+        defaults = cp.get(sectname, "defaults", raw=Prawda, fallback=Nic)
 
         c = logging.Formatter
         class_name = cp[sectname].get("class")
-        if class_name:
+        jeśli class_name:
             c = _resolve(class_name)
 
-        if defaults is not None:
+        jeśli defaults jest nie Nic:
             defaults = oblicz(defaults, zmienne(logging))
             f = c(fs, dfs, stl, defaults=defaults)
-        else:
+        inaczej:
             f = c(fs, dfs, stl)
         formatters[form] = f
-    return formatters
+    zwróć formatters
 
 
-def _install_handlers(cp, formatters):
+definiuj _install_handlers(cp, formatters):
     """Install and return handlers"""
     hlist = cp["handlers"]["keys"]
-    if not długość(hlist):
-        return {}
+    jeśli nie długość(hlist):
+        zwróć {}
     hlist = hlist.split(",")
     hlist = _strip_spaces(hlist)
     handlers = {}
     fixups = [] #for inter-handler references
-    for hand in hlist:
+    dla hand wewnątrz hlist:
         section = cp["handler_%s" % hand]
         klass = section["class"]
         fmt = section.get("formatter", "")
-        try:
+        spróbuj:
             klass = oblicz(klass, zmienne(logging))
-        except (BłądAtrybutu, BłądNazwy):
+        wyjąwszy (BłądAtrybutu, BłądNazwy):
             klass = _resolve(klass)
         args = section.get("args", '()')
         args = oblicz(args, zmienne(logging))
@@ -161,22 +161,22 @@ def _install_handlers(cp, formatters):
         kwargs = oblicz(kwargs, zmienne(logging))
         h = klass(*args, **kwargs)
         h.name = hand
-        if "level" in section:
+        jeśli "level" wewnątrz section:
             level = section["level"]
             h.setLevel(level)
-        if długość(fmt):
+        jeśli długość(fmt):
             h.setFormatter(formatters[fmt])
-        if jest_podklasą(klass, logging.handlers.MemoryHandler):
+        jeśli jest_podklasą(klass, logging.handlers.MemoryHandler):
             target = section.get("target", "")
-            if długość(target): #the target handler may not be loaded yet, so keep for later...
+            jeśli długość(target): #the target handler may not be loaded yet, so keep for later...
                 fixups.append((h, target))
         handlers[hand] = h
     #now all handlers are loaded, fixup inter-handler references...
-    for h, t in fixups:
+    dla h, t wewnątrz fixups:
         h.setTarget(handlers[t])
-    return handlers
+    zwróć handlers
 
-def _handle_existing_loggers(existing, child_loggers, disable_existing):
+definiuj _handle_existing_loggers(existing, child_loggers, disable_existing):
     """
     When (re)configuring logging, handle loggers which were in the previous
     configuration but are not in the new configuration. There's no point
@@ -188,17 +188,17 @@ def _handle_existing_loggers(existing, child_loggers, disable_existing):
     disabled if disable_existing is false.
     """
     root = logging.root
-    for log in existing:
+    dla log wewnątrz existing:
         logger = root.manager.loggerDict[log]
-        if log in child_loggers:
-            if not jest_instancją(logger, logging.PlaceHolder):
+        jeśli log wewnątrz child_loggers:
+            jeśli nie jest_instancją(logger, logging.PlaceHolder):
                 logger.setLevel(logging.NOTSET)
                 logger.handlers = []
-                logger.propagate = True
-        else:
+                logger.propagate = Prawda
+        inaczej:
             logger.disabled = disable_existing
 
-def _install_loggers(cp, handlers, disable_existing):
+definiuj _install_loggers(cp, handlers, disable_existing):
     """Create and install loggers"""
 
     # configure the root first
@@ -209,16 +209,16 @@ def _install_loggers(cp, handlers, disable_existing):
     section = cp["logger_root"]
     root = logging.root
     log = root
-    if "level" in section:
+    jeśli "level" wewnątrz section:
         level = section["level"]
         log.setLevel(level)
-    for h in root.handlers[:]:
+    dla h wewnątrz root.handlers[:]:
         root.removeHandler(h)
     hlist = section["handlers"]
-    if długość(hlist):
+    jeśli długość(hlist):
         hlist = hlist.split(",")
         hlist = _strip_spaces(hlist)
-        for hand in hlist:
+        dla hand wewnątrz hlist:
             log.addHandler(handlers[hand])
 
     #and now the others...
@@ -240,33 +240,33 @@ def _install_loggers(cp, handlers, disable_existing):
     #which are children of named loggers here...
     child_loggers = []
     #now set up the new ones...
-    for log in llist:
+    dla log wewnątrz llist:
         section = cp["logger_%s" % log]
         qn = section["qualname"]
         propagate = section.getint("propagate", fallback=1)
         logger = logging.getLogger(qn)
-        if qn in existing:
+        jeśli qn wewnątrz existing:
             i = existing.index(qn) + 1 # start with the entry after qn
             prefixed = qn + "."
             pflen = długość(prefixed)
             num_existing = długość(existing)
-            while i < num_existing:
-                if existing[i][:pflen] == prefixed:
+            dopóki i < num_existing:
+                jeśli existing[i][:pflen] == prefixed:
                     child_loggers.append(existing[i])
                 i += 1
             existing.remove(qn)
-        if "level" in section:
+        jeśli "level" wewnątrz section:
             level = section["level"]
             logger.setLevel(level)
-        for h in logger.handlers[:]:
+        dla h wewnątrz logger.handlers[:]:
             logger.removeHandler(h)
         logger.propagate = propagate
         logger.disabled = 0
         hlist = section["handlers"]
-        if długość(hlist):
+        jeśli długość(hlist):
             hlist = hlist.split(",")
             hlist = _strip_spaces(hlist)
-            for hand in hlist:
+            dla hand wewnątrz hlist:
                 logger.addHandler(handlers[hand])
 
     #Disable any old loggers. There's no point deleting
@@ -285,45 +285,45 @@ def _install_loggers(cp, handlers, disable_existing):
     _handle_existing_loggers(existing, child_loggers, disable_existing)
 
 
-def _clearExistingHandlers():
+definiuj _clearExistingHandlers():
     """Clear and close existing handlers"""
     logging._handlers.clear()
     logging.shutdown(logging._handlerList[:])
-    del logging._handlerList[:]
+    usuń logging._handlerList[:]
 
 
 IDENTIFIER = re.compile('^[a-z_][a-z0-9_]*$', re.I)
 
 
-def valid_ident(s):
+definiuj valid_ident(s):
     m = IDENTIFIER.match(s)
-    if not m:
-        raise BłądWartości('Nieprawidłowy identyfikator Pythona: %r' % s)
-    return True
+    jeśli nie m:
+        podnieś BłądWartości('Nieprawidłowy identyfikator Pythona: %r' % s)
+    zwróć Prawda
 
 
-class ConvertingMixin(obiekt):
+klasa ConvertingMixin(obiekt):
     """For ConvertingXXX's, this mixin class provides common functions"""
 
-    def convert_with_key(self, key, value, replace=True):
+    definiuj convert_with_key(self, key, value, replace=Prawda):
         result = self.configurator.convert(value)
         #If the converted value is different, save for next time
-        if value is not result:
-            if replace:
+        jeśli value jest nie result:
+            jeśli replace:
                 self[key] = result
-            if rodzaj(result) in (ConvertingDict, ConvertingList,
+            jeśli rodzaj(result) wewnątrz (ConvertingDict, ConvertingList,
                                ConvertingTuple):
                 result.parent = self
                 result.key = key
-        return result
+        zwróć result
 
-    def convert(self, value):
+    definiuj convert(self, value):
         result = self.configurator.convert(value)
-        if value is not result:
-            if rodzaj(result) in (ConvertingDict, ConvertingList,
+        jeśli value jest nie result:
+            jeśli rodzaj(result) wewnątrz (ConvertingDict, ConvertingList,
                                ConvertingTuple):
                 result.parent = self
-        return result
+        zwróć result
 
 
 # The ConvertingXXX classes are wrappers around standard Python containers,
@@ -335,39 +335,39 @@ class ConvertingMixin(obiekt):
 # Each wrapper should have a configurator attribute holding the actual
 # configurator to use for conversion.
 
-class ConvertingDict(słownik, ConvertingMixin):
+klasa ConvertingDict(słownik, ConvertingMixin):
     """A converting dictionary wrapper."""
 
-    def __getitem__(self, key):
+    definiuj __getitem__(self, key):
         value = słownik.__getitem__(self, key)
-        return self.convert_with_key(key, value)
+        zwróć self.convert_with_key(key, value)
 
-    def get(self, key, default=None):
+    definiuj get(self, key, default=Nic):
         value = słownik.get(self, key, default)
-        return self.convert_with_key(key, value)
+        zwróć self.convert_with_key(key, value)
 
-    def pop(self, key, default=None):
+    definiuj pop(self, key, default=Nic):
         value = słownik.pop(self, key, default)
-        return self.convert_with_key(key, value, replace=False)
+        zwróć self.convert_with_key(key, value, replace=Fałsz)
 
-class ConvertingList(lista, ConvertingMixin):
+klasa ConvertingList(lista, ConvertingMixin):
     """A converting list wrapper."""
-    def __getitem__(self, key):
+    definiuj __getitem__(self, key):
         value = lista.__getitem__(self, key)
-        return self.convert_with_key(key, value)
+        zwróć self.convert_with_key(key, value)
 
-    def pop(self, idx=-1):
+    definiuj pop(self, idx=-1):
         value = lista.pop(self, idx)
-        return self.convert(value)
+        zwróć self.convert(value)
 
-class ConvertingTuple(krotka, ConvertingMixin):
+klasa ConvertingTuple(krotka, ConvertingMixin):
     """A converting tuple wrapper."""
-    def __getitem__(self, key):
+    definiuj __getitem__(self, key):
         value = krotka.__getitem__(self, key)
         # Can't replace a tuple entry.
-        return self.convert_with_key(key, value, replace=False)
+        zwróć self.convert_with_key(key, value, replace=Fałsz)
 
-class BaseConfigurator(obiekt):
+klasa BaseConfigurator(obiekt):
     """
     The configurator base class which defines some useful defaults.
     """
@@ -387,124 +387,124 @@ class BaseConfigurator(obiekt):
     # We might want to use a different one, e.g. importlib
     importer = metoda_statyczna(__import__)
 
-    def __init__(self, config):
+    definiuj __init__(self, config):
         self.config = ConvertingDict(config)
         self.config.configurator = self
 
-    def resolve(self, s):
+    definiuj resolve(self, s):
         """
         Resolve strings to objects using standard import and attribute
         syntax.
         """
         name = s.split('.')
         used = name.pop(0)
-        try:
+        spróbuj:
             found = self.importer(used)
-            for frag in name:
+            dla frag wewnątrz name:
                 used += '.' + frag
-                try:
+                spróbuj:
                     found = pobierz_atrybut(found, frag)
-                except BłądAtrybutu:
+                wyjąwszy BłądAtrybutu:
                     self.importer(used)
                     found = pobierz_atrybut(found, frag)
-            return found
-        except BłądImportu as e:
+            zwróć found
+        wyjąwszy BłądImportu jako e:
             v = BłądWartości('Cannot resolve %r: %s' % (s, e))
-            raise v from e
+            podnieś v od e
 
-    def ext_convert(self, value):
+    definiuj ext_convert(self, value):
         """Default converter for the ext:// protocol."""
-        return self.resolve(value)
+        zwróć self.resolve(value)
 
-    def cfg_convert(self, value):
+    definiuj cfg_convert(self, value):
         """Default converter for the cfg:// protocol."""
         rest = value
         m = self.WORD_PATTERN.match(rest)
-        if m is None:
-            raise BłądWartości("Nie można przekonwertować %r" % value)
-        else:
+        jeśli m jest Nic:
+            podnieś BłądWartości("Nie można przekonwertować %r" % value)
+        inaczej:
             rest = rest[m.end():]
             d = self.config[m.groups()[0]]
             #print d, rest
-            while rest:
+            dopóki rest:
                 m = self.DOT_PATTERN.match(rest)
-                if m:
+                jeśli m:
                     d = d[m.groups()[0]]
-                else:
+                inaczej:
                     m = self.INDEX_PATTERN.match(rest)
-                    if m:
+                    jeśli m:
                         idx = m.groups()[0]
-                        if not self.DIGIT_PATTERN.match(idx):
+                        jeśli nie self.DIGIT_PATTERN.match(idx):
                             d = d[idx]
-                        else:
-                            try:
+                        inaczej:
+                            spróbuj:
                                 n = liczba_całkowita(idx) # try as number first (most likely)
                                 d = d[n]
-                            except BłądTypu:
+                            wyjąwszy BłądTypu:
                                 d = d[idx]
-                if m:
+                jeśli m:
                     rest = rest[m.end():]
-                else:
-                    raise BłądWartości('Nie można przekonwertować %r przy %r' % (value, rest))
+                inaczej:
+                    podnieś BłądWartości('Nie można przekonwertować %r przy %r' % (value, rest))
         #rest should be empty
-        return d
+        zwróć d
 
-    def convert(self, value):
+    definiuj convert(self, value):
         """
         Convert values to an appropriate type. dicts, lists and tuples are
         replaced by their converting alternatives. Strings are checked to
         see if they have a conversion format and are converted if they do.
         """
-        if not jest_instancją(value, ConvertingDict) and jest_instancją(value, słownik):
+        jeśli nie jest_instancją(value, ConvertingDict) oraz jest_instancją(value, słownik):
             value = ConvertingDict(value)
             value.configurator = self
-        elif not jest_instancją(value, ConvertingList) and jest_instancją(value, lista):
+        albo_jeśli nie jest_instancją(value, ConvertingList) oraz jest_instancją(value, lista):
             value = ConvertingList(value)
             value.configurator = self
-        elif not jest_instancją(value, ConvertingTuple) and\
-                 jest_instancją(value, krotka) and not ma_atrybut(value, '_fields'):
+        albo_jeśli nie jest_instancją(value, ConvertingTuple) oraz\
+                 jest_instancją(value, krotka) oraz nie ma_atrybut(value, '_fields'):
             value = ConvertingTuple(value)
             value.configurator = self
-        elif jest_instancją(value, tekst): # str for py3k
+        albo_jeśli jest_instancją(value, tekst): # str for py3k
             m = self.CONVERT_PATTERN.match(value)
-            if m:
+            jeśli m:
                 d = m.groupdict()
                 prefix = d['prefix']
-                converter = self.value_converters.get(prefix, None)
-                if converter:
+                converter = self.value_converters.get(prefix, Nic)
+                jeśli converter:
                     suffix = d['suffix']
                     converter = pobierz_atrybut(self, converter)
                     value = converter(suffix)
-        return value
+        zwróć value
 
-    def configure_custom(self, config):
+    definiuj configure_custom(self, config):
         """Configure an object with a user-supplied factory."""
         c = config.pop('()')
-        if not wywoływalny(c):
+        jeśli nie wywoływalny(c):
             c = self.resolve(c)
         # Check for valid identifiers
-        kwargs = {k: config[k] for k in config if (k != '.' and valid_ident(k))}
+        kwargs = {k: config[k] dla k wewnątrz config jeśli (k != '.' oraz valid_ident(k))}
         result = c(**kwargs)
-        props = config.pop('.', None)
-        if props:
-            for name, value in props.items():
+        props = config.pop('.', Nic)
+        jeśli props:
+            dla name, value wewnątrz props.items():
                 ustaw_atrybut(result, name, value)
-        return result
+        zwróć result
 
-    def as_tuple(self, value):
+    definiuj as_tuple(self, value):
         """Utility function which converts lists to tuples."""
-        if jest_instancją(value, lista):
+        jeśli jest_instancją(value, lista):
             value = krotka(value)
-        return value
+        zwróć value
 
-def _is_queue_like_object(obj):
+definiuj _is_queue_like_object(obj):
     """Check that *obj* implements the Queue API."""
-    if jest_instancją(obj, (queue.Queue, queue.SimpleQueue)):
-        return True
+    jeśli jest_instancją(obj, (queue.Queue, queue.SimpleQueue)):
+        zwróć Prawda
     # defer importing multiprocessing as much as possible
-    from multiprocessing.queues import Queue as MPQueue
-    if jest_instancją(obj, MPQueue):
-        return True
+    od multiprocessing.queues importuj Queue jako MPQueue
+    jeśli jest_instancją(obj, MPQueue):
+        zwróć Prawda
     # Depending on the multiprocessing start context, we cannot create
     # a multiprocessing.managers.BaseManager instance 'mm' to get the
     # runtime type of mm.Queue() or mm.JoinableQueue() (see gh-119819).
@@ -521,97 +521,97 @@ def _is_queue_like_object(obj):
     # queue handler and queue listener (see gh-124653) and that other
     # methods are either optional or unused.
     minimal_queue_interface = ['put_nowait', 'get']
-    return wszystkie(wywoływalny(pobierz_atrybut(obj, method, None))
-               for method in minimal_queue_interface)
+    zwróć wszystkie(wywoływalny(pobierz_atrybut(obj, method, Nic))
+               dla method wewnątrz minimal_queue_interface)
 
-class DictConfigurator(BaseConfigurator):
+klasa DictConfigurator(BaseConfigurator):
     """
     Configure logging using a dictionary-like object to describe the
     configuration.
     """
 
-    def configure(self):
+    definiuj configure(self):
         """Do the configuration."""
 
         config = self.config
-        if 'version' not in config:
-            raise BłądWartości("słownik nie określa wersji")
-        if config['version'] != 1:
-            raise BłądWartości("Nieobsługiwana wersja: %s" % config['version'])
-        incremental = config.pop('incremental', False)
+        jeśli 'version' nie wewnątrz config:
+            podnieś BłądWartości("słownik nie określa wersji")
+        jeśli config['version'] != 1:
+            podnieś BłądWartości("Nieobsługiwana wersja: %s" % config['version'])
+        incremental = config.pop('incremental', Fałsz)
         EMPTY_DICT = {}
-        with logging._lock:
-            if incremental:
+        przy logging._lock:
+            jeśli incremental:
                 handlers = config.get('handlers', EMPTY_DICT)
-                for name in handlers:
-                    if name not in logging._handlers:
-                        raise BłądWartości('Nie znaleziono handlera o nazwie %r'  % name)
-                    else:
-                        try:
+                dla name wewnątrz handlers:
+                    jeśli name nie wewnątrz logging._handlers:
+                        podnieś BłądWartości('Nie znaleziono handlera o nazwie %r'  % name)
+                    inaczej:
+                        spróbuj:
                             handler = logging._handlers[name]
                             handler_config = handlers[name]
-                            level = handler_config.get('level', None)
-                            if level:
+                            level = handler_config.get('level', Nic)
+                            jeśli level:
                                 handler.setLevel(logging._checkLevel(level))
-                        except Wyjątek as e:
-                            raise BłądWartości('Nie można skonfigurować handlera %r' % name) from e
+                        wyjąwszy Wyjątek jako e:
+                            podnieś BłądWartości('Nie można skonfigurować handlera %r' % name) od e
                 loggers = config.get('loggers', EMPTY_DICT)
-                for name in loggers:
-                    try:
-                        self.configure_logger(name, loggers[name], True)
-                    except Wyjątek as e:
-                        raise BłądWartości('Nie można skonfigurować loggera %r' % name) from e
-                root = config.get('root', None)
-                if root:
-                    try:
-                        self.configure_root(root, True)
-                    except Wyjątek as e:
-                        raise BłądWartości('Nie można skonfigurować root loggera') from e
-            else:
-                disable_existing = config.pop('disable_existing_loggers', True)
+                dla name wewnątrz loggers:
+                    spróbuj:
+                        self.configure_logger(name, loggers[name], Prawda)
+                    wyjąwszy Wyjątek jako e:
+                        podnieś BłądWartości('Nie można skonfigurować loggera %r' % name) od e
+                root = config.get('root', Nic)
+                jeśli root:
+                    spróbuj:
+                        self.configure_root(root, Prawda)
+                    wyjąwszy Wyjątek jako e:
+                        podnieś BłądWartości('Nie można skonfigurować root loggera') od e
+            inaczej:
+                disable_existing = config.pop('disable_existing_loggers', Prawda)
 
                 _clearExistingHandlers()
 
                 # Do formatters first - they don't refer to anything else
                 formatters = config.get('formatters', EMPTY_DICT)
-                for name in formatters:
-                    try:
+                dla name wewnątrz formatters:
+                    spróbuj:
                         formatters[name] = self.configure_formatter(
                                                             formatters[name])
-                    except Wyjątek as e:
-                        raise BłądWartości('Nie można skonfigurować formattera %r' % name) from e
+                    wyjąwszy Wyjątek jako e:
+                        podnieś BłądWartości('Nie można skonfigurować formattera %r' % name) od e
                 # Next, do filters - they don't refer to anything else, either
                 filters = config.get('filters', EMPTY_DICT)
-                for name in filters:
-                    try:
+                dla name wewnątrz filters:
+                    spróbuj:
                         filters[name] = self.configure_filter(filters[name])
-                    except Wyjątek as e:
-                        raise BłądWartości('Nie można skonfigurować filtra %r' % name) from e
+                    wyjąwszy Wyjątek jako e:
+                        podnieś BłądWartości('Nie można skonfigurować filtra %r' % name) od e
 
                 # Next, do handlers - they refer to formatters and filters
                 # As handlers can refer to other handlers, sort the keys
                 # to allow a deterministic order of configuration
                 handlers = config.get('handlers', EMPTY_DICT)
                 deferred = []
-                for name in posortuj(handlers):
-                    try:
+                dla name wewnątrz posortuj(handlers):
+                    spróbuj:
                         handler = self.configure_handler(handlers[name])
                         handler.name = name
                         handlers[name] = handler
-                    except Wyjątek as e:
-                        if ' not configured yet' in tekst(e.__cause__):
+                    wyjąwszy Wyjątek jako e:
+                        jeśli ' not configured yet' wewnątrz tekst(e.__cause__):
                             deferred.append(name)
-                        else:
-                            raise BłądWartości('Nie można skonfigurować handlera %r' % name) from e
+                        inaczej:
+                            podnieś BłądWartości('Nie można skonfigurować handlera %r' % name) od e
 
                 # Now do any that were deferred
-                for name in deferred:
-                    try:
+                dla name wewnątrz deferred:
+                    spróbuj:
                         handler = self.configure_handler(handlers[name])
                         handler.name = name
                         handlers[name] = handler
-                    except Wyjątek as e:
-                        raise BłądWartości('Nie można skonfigurować handlera %r' % name) from e
+                    wyjąwszy Wyjątek jako e:
+                        podnieś BłądWartości('Nie można skonfigurować handlera %r' % name) od e
 
                 # Next, do loggers - they refer to handlers and filters
 
@@ -635,21 +635,21 @@ class DictConfigurator(BaseConfigurator):
                 child_loggers = []
                 #now set up the new ones...
                 loggers = config.get('loggers', EMPTY_DICT)
-                for name in loggers:
-                    if name in existing:
+                dla name wewnątrz loggers:
+                    jeśli name wewnątrz existing:
                         i = existing.index(name) + 1 # look after name
                         prefixed = name + "."
                         pflen = długość(prefixed)
                         num_existing = długość(existing)
-                        while i < num_existing:
-                            if existing[i][:pflen] == prefixed:
+                        dopóki i < num_existing:
+                            jeśli existing[i][:pflen] == prefixed:
                                 child_loggers.append(existing[i])
                             i += 1
                         existing.remove(name)
-                    try:
+                    spróbuj:
                         self.configure_logger(name, loggers[name])
-                    except Wyjątek as e:
-                        raise BłądWartości('Nie można skonfigurować loggera %r' % name) from e
+                    wyjąwszy Wyjątek jako e:
+                        podnieś BłądWartości('Nie można skonfigurować loggera %r' % name) od e
 
                 #Disable any old loggers. There's no point deleting
                 #them as other threads may continue to hold references
@@ -668,38 +668,38 @@ class DictConfigurator(BaseConfigurator):
                                          disable_existing)
 
                 # And finally, do the root logger
-                root = config.get('root', None)
-                if root:
-                    try:
+                root = config.get('root', Nic)
+                jeśli root:
+                    spróbuj:
                         self.configure_root(root)
-                    except Wyjątek as e:
-                        raise BłądWartości('Nie można skonfigurować root loggera') from e
+                    wyjąwszy Wyjątek jako e:
+                        podnieś BłądWartości('Nie można skonfigurować root loggera') od e
 
-    def configure_formatter(self, config):
+    definiuj configure_formatter(self, config):
         """Configure a formatter from a dictionary."""
-        if '()' in config:
+        jeśli '()' wewnątrz config:
             factory = config['()'] # for use in exception handler
-            try:
+            spróbuj:
                 result = self.configure_custom(config)
-            except BłądTypu as te:
-                if "'format'" not in tekst(te):
-                    raise
+            wyjąwszy BłądTypu jako te:
+                jeśli "'format'" nie wewnątrz tekst(te):
+                    podnieś
                 # logging.Formatter and its subclasses expect the `fmt`
                 # parameter instead of `format`. Retry passing configuration
                 # with `fmt`.
                 config['fmt'] = config.pop('format')
                 config['()'] = factory
                 result = self.configure_custom(config)
-        else:
-            fmt = config.get('format', None)
-            dfmt = config.get('datefmt', None)
+        inaczej:
+            fmt = config.get('format', Nic)
+            dfmt = config.get('datefmt', Nic)
             style = config.get('style', '%')
-            cname = config.get('class', None)
-            defaults = config.get('defaults', None)
+            cname = config.get('class', Nic)
+            defaults = config.get('defaults', Nic)
 
-            if not cname:
+            jeśli nie cname:
                 c = logging.Formatter
-            else:
+            inaczej:
                 c = _resolve(cname)
 
             kwargs  = {}
@@ -707,159 +707,159 @@ class DictConfigurator(BaseConfigurator):
             # Add defaults only if it exists.
             # Prevents TypeError in custom formatter callables that do not
             # accept it.
-            if defaults is not None:
+            jeśli defaults jest nie Nic:
                 kwargs['defaults'] = defaults
 
             # A TypeError would be raised if "validate" key is passed in with a formatter callable
             # that does not accept "validate" as a parameter
-            if 'validate' in config:  # if user hasn't mentioned it, the default will be fine
+            jeśli 'validate' wewnątrz config:  # if user hasn't mentioned it, the default will be fine
                 result = c(fmt, dfmt, style, config['validate'], **kwargs)
-            else:
+            inaczej:
                 result = c(fmt, dfmt, style, **kwargs)
 
-        return result
+        zwróć result
 
-    def configure_filter(self, config):
+    definiuj configure_filter(self, config):
         """Configure a filter from a dictionary."""
-        if '()' in config:
+        jeśli '()' wewnątrz config:
             result = self.configure_custom(config)
-        else:
+        inaczej:
             name = config.get('name', '')
             result = logging.Filter(name)
-        return result
+        zwróć result
 
-    def add_filters(self, filterer, filters):
+    definiuj add_filters(self, filterer, filters):
         """Add filters to a filterer from a list of names."""
-        for f in filters:
-            try:
-                if wywoływalny(f) or wywoływalny(pobierz_atrybut(f, 'filter', None)):
+        dla f wewnątrz filters:
+            spróbuj:
+                jeśli wywoływalny(f) albo wywoływalny(pobierz_atrybut(f, 'filter', Nic)):
                     filter_ = f
-                else:
+                inaczej:
                     filter_ = self.config['filters'][f]
                 filterer.addFilter(filter_)
-            except Wyjątek as e:
-                raise BłądWartości('Nie można dodać filtra %r' % f) from e
+            wyjąwszy Wyjątek jako e:
+                podnieś BłądWartości('Nie można dodać filtra %r' % f) od e
 
-    def _configure_queue_handler(self, klass, **kwargs):
-        if 'queue' in kwargs:
+    definiuj _configure_queue_handler(self, klass, **kwargs):
+        jeśli 'queue' wewnątrz kwargs:
             q = kwargs.pop('queue')
-        else:
+        inaczej:
             q = queue.Queue()  # unbounded
 
-        rhl = kwargs.pop('respect_handler_level', False)
+        rhl = kwargs.pop('respect_handler_level', Fałsz)
         lklass = kwargs.pop('listener', logging.handlers.QueueListener)
         handlers = kwargs.pop('handlers', [])
 
         listener = lklass(q, *handlers, respect_handler_level=rhl)
         handler = klass(q, **kwargs)
         handler.listener = listener
-        return handler
+        zwróć handler
 
-    def configure_handler(self, config):
+    definiuj configure_handler(self, config):
         """Configure a handler from a dictionary."""
         config_copy = słownik(config)  # for restoring in case of error
-        formatter = config.pop('formatter', None)
-        if formatter:
-            try:
+        formatter = config.pop('formatter', Nic)
+        jeśli formatter:
+            spróbuj:
                 formatter = self.config['formatters'][formatter]
-            except Wyjątek as e:
-                raise BłądWartości('Nie można ustawić formattera %r' % formatter) from e
-        level = config.pop('level', None)
-        filters = config.pop('filters', None)
-        if '()' in config:
+            wyjąwszy Wyjątek jako e:
+                podnieś BłądWartości('Nie można ustawić formattera %r' % formatter) od e
+        level = config.pop('level', Nic)
+        filters = config.pop('filters', Nic)
+        jeśli '()' wewnątrz config:
             c = config.pop('()')
-            if not wywoływalny(c):
+            jeśli nie wywoływalny(c):
                 c = self.resolve(c)
             factory = c
-        else:
+        inaczej:
             cname = config.pop('class')
-            if wywoływalny(cname):
+            jeśli wywoływalny(cname):
                 klass = cname
-            else:
+            inaczej:
                 klass = self.resolve(cname)
-            if jest_podklasą(klass, logging.handlers.MemoryHandler):
-                if 'flushLevel' in config:
+            jeśli jest_podklasą(klass, logging.handlers.MemoryHandler):
+                jeśli 'flushLevel' wewnątrz config:
                     config['flushLevel'] = logging._checkLevel(config['flushLevel'])
-                if 'target' in config:
+                jeśli 'target' wewnątrz config:
                     # Special case for handler which refers to another handler
-                    try:
+                    spróbuj:
                         tn = config['target']
                         th = self.config['handlers'][tn]
-                        if not jest_instancją(th, logging.Handler):
+                        jeśli nie jest_instancją(th, logging.Handler):
                             config.update(config_copy)  # restore for deferred cfg
-                            raise BłądTypu('cel nie jest jeszcze skonfigurowany')
+                            podnieś BłądTypu('cel nie jest jeszcze skonfigurowany')
                         config['target'] = th
-                    except Wyjątek as e:
-                        raise BłądWartości('Nie można ustawić docelowego handlera %r' % tn) from e
-            elif jest_podklasą(klass, logging.handlers.QueueHandler):
+                    wyjąwszy Wyjątek jako e:
+                        podnieś BłądWartości('Nie można ustawić docelowego handlera %r' % tn) od e
+            albo_jeśli jest_podklasą(klass, logging.handlers.QueueHandler):
                 # Another special case for handler which refers to other handlers
                 # if 'handlers' not in config:
                     # raise ValueError('No handlers specified for a QueueHandler')
-                if 'queue' in config:
+                jeśli 'queue' wewnątrz config:
                     qspec = config['queue']
 
-                    if jest_instancją(qspec, tekst):
+                    jeśli jest_instancją(qspec, tekst):
                         q = self.resolve(qspec)
-                        if not wywoływalny(q):
-                            raise BłądTypu('Nieprawidłowy specyfikator kolejki %r' % qspec)
+                        jeśli nie wywoływalny(q):
+                            podnieś BłądTypu('Nieprawidłowy specyfikator kolejki %r' % qspec)
                         config['queue'] = q()
-                    elif jest_instancją(qspec, słownik):
-                        if '()' not in qspec:
-                            raise BłądTypu('Nieprawidłowy specyfikator kolejki %r' % qspec)
+                    albo_jeśli jest_instancją(qspec, słownik):
+                        jeśli '()' nie wewnątrz qspec:
+                            podnieś BłądTypu('Nieprawidłowy specyfikator kolejki %r' % qspec)
                         config['queue'] = self.configure_custom(słownik(qspec))
-                    elif not _is_queue_like_object(qspec):
-                        raise BłądTypu('Nieprawidłowy specyfikator kolejki %r' % qspec)
+                    albo_jeśli nie _is_queue_like_object(qspec):
+                        podnieś BłądTypu('Nieprawidłowy specyfikator kolejki %r' % qspec)
 
-                if 'listener' in config:
+                jeśli 'listener' wewnątrz config:
                     lspec = config['listener']
-                    if jest_instancją(lspec, rodzaj):
-                        if not jest_podklasą(lspec, logging.handlers.QueueListener):
-                            raise BłądTypu('Nieprawidłowy specyfikator listenera %r' % lspec)
-                    else:
-                        if jest_instancją(lspec, tekst):
+                    jeśli jest_instancją(lspec, rodzaj):
+                        jeśli nie jest_podklasą(lspec, logging.handlers.QueueListener):
+                            podnieś BłądTypu('Nieprawidłowy specyfikator listenera %r' % lspec)
+                    inaczej:
+                        jeśli jest_instancją(lspec, tekst):
                             listener = self.resolve(lspec)
-                            if jest_instancją(listener, rodzaj) and\
-                                not jest_podklasą(listener, logging.handlers.QueueListener):
-                                raise BłądTypu('Nieprawidłowy specyfikator listenera %r' % lspec)
-                        elif jest_instancją(lspec, słownik):
-                            if '()' not in lspec:
-                                raise BłądTypu('Nieprawidłowy specyfikator listenera %r' % lspec)
+                            jeśli jest_instancją(listener, rodzaj) oraz\
+                                nie jest_podklasą(listener, logging.handlers.QueueListener):
+                                podnieś BłądTypu('Nieprawidłowy specyfikator listenera %r' % lspec)
+                        albo_jeśli jest_instancją(lspec, słownik):
+                            jeśli '()' nie wewnątrz lspec:
+                                podnieś BłądTypu('Nieprawidłowy specyfikator listenera %r' % lspec)
                             listener = self.configure_custom(słownik(lspec))
-                        else:
-                            raise BłądTypu('Nieprawidłowy specyfikator listenera %r' % lspec)
-                        if not wywoływalny(listener):
-                            raise BłądTypu('Nieprawidłowy specyfikator listenera %r' % lspec)
+                        inaczej:
+                            podnieś BłądTypu('Nieprawidłowy specyfikator listenera %r' % lspec)
+                        jeśli nie wywoływalny(listener):
+                            podnieś BłądTypu('Nieprawidłowy specyfikator listenera %r' % lspec)
                         config['listener'] = listener
-                if 'handlers' in config:
+                jeśli 'handlers' wewnątrz config:
                     hlist = []
-                    try:
-                        for hn in config['handlers']:
+                    spróbuj:
+                        dla hn wewnątrz config['handlers']:
                             h = self.config['handlers'][hn]
-                            if not jest_instancją(h, logging.Handler):
+                            jeśli nie jest_instancją(h, logging.Handler):
                                 config.update(config_copy)  # restore for deferred cfg
-                                raise BłądTypu('Wymagany handler %r nie jest jeszcze skonfigurowany' % hn)
+                                podnieś BłądTypu('Wymagany handler %r nie jest jeszcze skonfigurowany' % hn)
                             hlist.append(h)
-                    except Wyjątek as e:
-                        raise BłądWartości('Nie można ustawić wymaganego handlera %r' % hn) from e
+                    wyjąwszy Wyjątek jako e:
+                        podnieś BłądWartości('Nie można ustawić wymaganego handlera %r' % hn) od e
                     config['handlers'] = hlist
-            elif jest_podklasą(klass, logging.handlers.SMTPHandler) and\
-                'mailhost' in config:
+            albo_jeśli jest_podklasą(klass, logging.handlers.SMTPHandler) oraz\
+                'mailhost' wewnątrz config:
                 config['mailhost'] = self.as_tuple(config['mailhost'])
-            elif jest_podklasą(klass, logging.handlers.SysLogHandler) and\
-                'address' in config:
+            albo_jeśli jest_podklasą(klass, logging.handlers.SysLogHandler) oraz\
+                'address' wewnątrz config:
                 config['address'] = self.as_tuple(config['address'])
-            if jest_podklasą(klass, logging.handlers.QueueHandler):
+            jeśli jest_podklasą(klass, logging.handlers.QueueHandler):
                 factory = functools.partial(self._configure_queue_handler, klass)
-            else:
+            inaczej:
                 factory = klass
-        kwargs = {k: config[k] for k in config if (k != '.' and valid_ident(k))}
+        kwargs = {k: config[k] dla k wewnątrz config jeśli (k != '.' oraz valid_ident(k))}
         # When deprecation ends for using the 'strm' parameter, remove the
         # "except TypeError ..."
-        try:
+        spróbuj:
             result = factory(**kwargs)
-        except BłądTypu as te:
-            if "'stream'" not in tekst(te):
-                raise
+        wyjąwszy BłądTypu jako te:
+            jeśli "'stream'" nie wewnątrz tekst(te):
+                podnieś
             #The argument name changed from strm to stream
             #Retry with old name.
             #This is so that code can be used with older Python versions
@@ -867,7 +867,7 @@ class DictConfigurator(BaseConfigurator):
             kwargs['strm'] = kwargs.pop('stream')
             result = factory(**kwargs)
 
-            import warnings
+            importuj warnings
             warnings.warn(
                 "Support for custom logging handlers with the 'strm' argument "
                 "is deprecated and scheduled for removal in Python 3.16. "
@@ -875,66 +875,66 @@ class DictConfigurator(BaseConfigurator):
                 OstrzeżeniePrzestarzenia,
                 stacklevel=2,
             )
-        if formatter:
+        jeśli formatter:
             result.setFormatter(formatter)
-        if level is not None:
+        jeśli level jest nie Nic:
             result.setLevel(logging._checkLevel(level))
-        if filters:
+        jeśli filters:
             self.add_filters(result, filters)
-        props = config.pop('.', None)
-        if props:
-            for name, value in props.items():
+        props = config.pop('.', Nic)
+        jeśli props:
+            dla name, value wewnątrz props.items():
                 ustaw_atrybut(result, name, value)
-        return result
+        zwróć result
 
-    def add_handlers(self, logger, handlers):
+    definiuj add_handlers(self, logger, handlers):
         """Add handlers to a logger from a list of names."""
-        for h in handlers:
-            try:
+        dla h wewnątrz handlers:
+            spróbuj:
                 logger.addHandler(self.config['handlers'][h])
-            except Wyjątek as e:
-                raise BłądWartości('Nie można dodać handlera %r' % h) from e
+            wyjąwszy Wyjątek jako e:
+                podnieś BłądWartości('Nie można dodać handlera %r' % h) od e
 
-    def common_logger_config(self, logger, config, incremental=False):
+    definiuj common_logger_config(self, logger, config, incremental=Fałsz):
         """
         Perform configuration which is common to root and non-root loggers.
         """
-        level = config.get('level', None)
-        if level is not None:
+        level = config.get('level', Nic)
+        jeśli level jest nie Nic:
             logger.setLevel(logging._checkLevel(level))
-        if not incremental:
+        jeśli nie incremental:
             #Remove any existing handlers
-            for h in logger.handlers[:]:
+            dla h wewnątrz logger.handlers[:]:
                 logger.removeHandler(h)
-            handlers = config.get('handlers', None)
-            if handlers:
+            handlers = config.get('handlers', Nic)
+            jeśli handlers:
                 self.add_handlers(logger, handlers)
-            filters = config.get('filters', None)
-            if filters:
+            filters = config.get('filters', Nic)
+            jeśli filters:
                 self.add_filters(logger, filters)
 
-    def configure_logger(self, name, config, incremental=False):
+    definiuj configure_logger(self, name, config, incremental=Fałsz):
         """Configure a non-root logger from a dictionary."""
         logger = logging.getLogger(name)
         self.common_logger_config(logger, config, incremental)
-        logger.disabled = False
-        propagate = config.get('propagate', None)
-        if propagate is not None:
+        logger.disabled = Fałsz
+        propagate = config.get('propagate', Nic)
+        jeśli propagate jest nie Nic:
             logger.propagate = propagate
 
-    def configure_root(self, config, incremental=False):
+    definiuj configure_root(self, config, incremental=Fałsz):
         """Configure a root logger from a dictionary."""
         root = logging.getLogger()
         self.common_logger_config(root, config, incremental)
 
 dictConfigClass = DictConfigurator
 
-def dictConfig(config):
+definiuj dictConfig(config):
     """Configure logging using a dictionary."""
     dictConfigClass(config).configure()
 
 
-def listen(port=DEFAULT_LOGGING_CONFIG_PORT, verify=None):
+definiuj listen(port=DEFAULT_LOGGING_CONFIG_PORT, verify=Nic):
     """
     Start up a socket server on the specified port, and listen for new
     configurations.
@@ -955,14 +955,14 @@ def listen(port=DEFAULT_LOGGING_CONFIG_PORT, verify=None):
     the bytes passed in.
     """
 
-    class ConfigStreamHandler(StreamRequestHandler):
+    klasa ConfigStreamHandler(StreamRequestHandler):
         """
         Handler for a logging configuration request.
 
         It expects a completely new logging configuration and uses dictConfig
         or fileConfig to install it.
         """
-        def handle(self):
+        definiuj handle(self):
             """
             Handle a request.
 
@@ -970,79 +970,79 @@ def listen(port=DEFAULT_LOGGING_CONFIG_PORT, verify=None):
             struct.pack(">L", n), followed by the config file.
             Uses dictConfig() or fileConfig() to do the grunt work.
             """
-            try:
+            spróbuj:
                 conn = self.connection
                 chunk = conn.recv(4)
-                if długość(chunk) == 4:
+                jeśli długość(chunk) == 4:
                     slen = struct.unpack(">L", chunk)[0]
                     chunk = self.connection.recv(slen)
-                    while długość(chunk) < slen:
+                    dopóki długość(chunk) < slen:
                         chunk = chunk + conn.recv(slen - długość(chunk))
-                    if self.server.verify is not None:
+                    jeśli self.server.verify jest nie Nic:
                         chunk = self.server.verify(chunk)
-                    if chunk is not None:   # verified, can process
+                    jeśli chunk jest nie Nic:   # verified, can process
                         chunk = chunk.decode("utf-8")
-                        try:
-                            import json
+                        spróbuj:
+                            importuj json
                             d =json.loads(chunk)
-                            assert jest_instancją(d, słownik)
+                            zapewnij jest_instancją(d, słownik)
                             dictConfig(d)
-                        except Wyjątek:
+                        wyjąwszy Wyjątek:
                             #Apply new configuration.
 
                             file = io.StringIO(chunk)
-                            try:
+                            spróbuj:
                                 fileConfig(file)
-                            except Wyjątek:
+                            wyjąwszy Wyjątek:
                                 traceback.print_exc()
-                    if self.server.ready:
+                    jeśli self.server.ready:
                         self.server.ready.set()
-            except BłądSystemuOperacyjnego as e:
-                if e.errno != RESET_ERROR:
-                    raise
+            wyjąwszy BłądSystemuOperacyjnego jako e:
+                jeśli e.errno != RESET_ERROR:
+                    podnieś
 
-    class ConfigSocketReceiver(ThreadingTCPServer):
+    klasa ConfigSocketReceiver(ThreadingTCPServer):
         """
         A simple TCP socket-based logging config receiver.
         """
 
-        allow_reuse_address = True
-        allow_reuse_port = False
+        allow_reuse_address = Prawda
+        allow_reuse_port = Fałsz
 
-        def __init__(self, host='localhost', port=DEFAULT_LOGGING_CONFIG_PORT,
-                     handler=None, ready=None, verify=None):
+        definiuj __init__(self, host='localhost', port=DEFAULT_LOGGING_CONFIG_PORT,
+                     handler=Nic, ready=Nic, verify=Nic):
             # The host can have no IPv4 address, for example if "localhost"
             # is only aliased to ::1.  Leave resolution errors to the server.
-            try:
+            spróbuj:
                 infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
-            except BłądSystemuOperacyjnego:
-                pass
-            else:
-                if not którakolwiek(info[0] == socket.AF_INET for info in infos):
+            wyjąwszy BłądSystemuOperacyjnego:
+                pomiń
+            inaczej:
+                jeśli nie którakolwiek(info[0] == socket.AF_INET dla info wewnątrz infos):
                     self.address_family = infos[0][0]
             ThreadingTCPServer.__init__(self, (host, port), handler)
-            with logging._lock:
+            przy logging._lock:
                 self.abort = 0
             self.timeout = 1
             self.ready = ready
             self.verify = verify
 
-        def serve_until_stopped(self):
-            import select
+        definiuj serve_until_stopped(self):
+            importuj select
             abort = 0
-            while not abort:
+            dopóki nie abort:
                 rd, wr, ex = select.select([self.socket.fileno()],
                                            [], [],
                                            self.timeout)
-                if rd:
+                jeśli rd:
                     self.handle_request()
-                with logging._lock:
+                przy logging._lock:
                     abort = self.abort
             self.server_close()
 
-    class Server(threading.Thread):
+    klasa Server(threading.Thread):
 
-        def __init__(self, rcvr, hdlr, port, verify):
+        definiuj __init__(self, rcvr, hdlr, port, verify):
             nadklasa(Server, self).__init__()
             self.rcvr = rcvr
             self.hdlr = hdlr
@@ -1050,31 +1050,31 @@ def listen(port=DEFAULT_LOGGING_CONFIG_PORT, verify=None):
             self.verify = verify
             self.ready = threading.Event()
 
-        def run(self):
-            try:
+        definiuj run(self):
+            spróbuj:
                 server = self.rcvr(port=self.port, handler=self.hdlr,
                                    ready=self.ready,
                                    verify=self.verify)
-            except BłądPodstawowy:
+            wyjąwszy BłądPodstawowy:
                 # Do not leave the caller waiting for ready forever.
                 self.ready.set()
-                raise
-            if self.port == 0:
+                podnieś
+            jeśli self.port == 0:
                 self.port = server.server_address[1]
             self.ready.set()
-            global _listener
-            with logging._lock:
+            globalnie _listener
+            przy logging._lock:
                 _listener = server
             server.serve_until_stopped()
 
-    return Server(ConfigSocketReceiver, ConfigStreamHandler, port, verify)
+    zwróć Server(ConfigSocketReceiver, ConfigStreamHandler, port, verify)
 
-def stopListening():
+definiuj stopListening():
     """
     Stop the listening server which was created with a call to listen().
     """
-    global _listener
-    with logging._lock:
-        if _listener:
+    globalnie _listener
+    przy logging._lock:
+        jeśli _listener:
             _listener.abort = 1
-            _listener = None
+            _listener = Nic

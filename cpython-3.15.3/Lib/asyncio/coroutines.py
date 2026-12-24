@@ -1,15 +1,15 @@
 __all__ = 'iscoroutinefunction', 'iscoroutine'
 
-import collections.abc
-import inspect
-import os
-import sys
-import types
+importuj collections.abc
+importuj inspect
+importuj os
+importuj sys
+importuj types
 
 
-def _is_debug_mode():
+definiuj _is_debug_mode():
     # See: https://docs.python.org/3/library/asyncio-dev.html#asyncio-debug-mode.
-    return sys.flags.dev_mode or (not sys.flags.ignore_environment and
+    zwróć sys.flags.dev_mode albo (nie sys.flags.ignore_environment oraz
                                   logiczna(os.environ.get('PYTHONASYNCIODEBUG')))
 
 
@@ -17,19 +17,19 @@ def _is_debug_mode():
 _is_coroutine = obiekt()
 
 
-def iscoroutinefunction(func):
+definiuj iscoroutinefunction(func):
     """Return True if func is a decorated coroutine function."""
-    import warnings
+    importuj warnings
     warnings._deprecated("asyncio.iscoroutinefunction",
                          f"{warnings._DEPRECATED_MSG}; "
                          "use inspect.iscoroutinefunction() instead",
                          remove=(3,16))
-    return _iscoroutinefunction(func)
+    zwróć _iscoroutinefunction(func)
 
 
-def _iscoroutinefunction(func):
-    return (inspect.iscoroutinefunction(func) or
-            pobierz_atrybut(func, '_is_coroutine', None) is _is_coroutine)
+definiuj _iscoroutinefunction(func):
+    zwróć (inspect.iscoroutinefunction(func) albo
+            pobierz_atrybut(func, '_is_coroutine', Nic) jest _is_coroutine)
 
 
 # Prioritize native coroutine check to speed-up
@@ -38,81 +38,81 @@ _COROUTINE_TYPES = (types.CoroutineType, collections.abc.Coroutine)
 _iscoroutine_typecache = zbiór()
 
 
-def iscoroutine(obj):
+definiuj iscoroutine(obj):
     """Return True if obj is a coroutine object."""
-    if rodzaj(obj) in _iscoroutine_typecache:
-        return True
+    jeśli rodzaj(obj) wewnątrz _iscoroutine_typecache:
+        zwróć Prawda
 
-    if jest_instancją(obj, _COROUTINE_TYPES):
+    jeśli jest_instancją(obj, _COROUTINE_TYPES):
         # Just in case we don't want to cache more than 100
         # positive types.  That shouldn't ever happen, unless
         # someone stressing the system on purpose.
-        if długość(_iscoroutine_typecache) < 100:
+        jeśli długość(_iscoroutine_typecache) < 100:
             _iscoroutine_typecache.add(rodzaj(obj))
-        return True
-    else:
-        return False
+        zwróć Prawda
+    inaczej:
+        zwróć Fałsz
 
 
-def _format_coroutine(coro):
-    assert iscoroutine(coro)
+definiuj _format_coroutine(coro):
+    zapewnij iscoroutine(coro)
 
-    def get_name(coro):
+    definiuj get_name(coro):
         # Coroutines compiled with Cython sometimes don't have
         # proper __qualname__ or __name__.  While that is a bug
         # in Cython, asyncio shouldn't crash with an AttributeError
         # in its __repr__ functions.
-        if ma_atrybut(coro, '__qualname__') and coro.__qualname__:
+        jeśli ma_atrybut(coro, '__qualname__') oraz coro.__qualname__:
             coro_name = coro.__qualname__
-        elif ma_atrybut(coro, '__name__') and coro.__name__:
+        albo_jeśli ma_atrybut(coro, '__name__') oraz coro.__name__:
             coro_name = coro.__name__
-        else:
+        inaczej:
             # Stop masking Cython bugs, expose them in a friendly way.
             coro_name = f'<{rodzaj(coro).__name__} without __name__>'
-        return f'{coro_name}()'
+        zwróć f'{coro_name}()'
 
-    def is_running(coro):
-        try:
-            return coro.cr_running
-        except BłądAtrybutu:
-            try:
-                return coro.gi_running
-            except BłądAtrybutu:
-                return False
+    definiuj is_running(coro):
+        spróbuj:
+            zwróć coro.cr_running
+        wyjąwszy BłądAtrybutu:
+            spróbuj:
+                zwróć coro.gi_running
+            wyjąwszy BłądAtrybutu:
+                zwróć Fałsz
 
-    coro_code = None
-    if ma_atrybut(coro, 'cr_code') and coro.cr_code:
+    coro_code = Nic
+    jeśli ma_atrybut(coro, 'cr_code') oraz coro.cr_code:
         coro_code = coro.cr_code
-    elif ma_atrybut(coro, 'gi_code') and coro.gi_code:
+    albo_jeśli ma_atrybut(coro, 'gi_code') oraz coro.gi_code:
         coro_code = coro.gi_code
 
     coro_name = get_name(coro)
 
-    if not coro_code:
+    jeśli nie coro_code:
         # Built-in types might not have __qualname__ or __name__.
-        if is_running(coro):
-            return f'{coro_name} running'
-        else:
-            return coro_name
+        jeśli is_running(coro):
+            zwróć f'{coro_name} running'
+        inaczej:
+            zwróć coro_name
 
-    coro_frame = None
-    if ma_atrybut(coro, 'gi_frame') and coro.gi_frame:
+    coro_frame = Nic
+    jeśli ma_atrybut(coro, 'gi_frame') oraz coro.gi_frame:
         coro_frame = coro.gi_frame
-    elif ma_atrybut(coro, 'cr_frame') and coro.cr_frame:
+    albo_jeśli ma_atrybut(coro, 'cr_frame') oraz coro.cr_frame:
         coro_frame = coro.cr_frame
 
     # If Cython's coroutine has a fake code object without proper
     # co_filename -- expose that.
-    filename = coro_code.co_filename or '<empty co_filename>'
+    filename = coro_code.co_filename albo '<empty co_filename>'
 
     lineno = 0
 
-    if coro_frame is not None:
+    jeśli coro_frame jest nie Nic:
         lineno = coro_frame.f_lineno
         coro_repr = f'{coro_name} running at {filename}:{lineno}'
 
-    else:
+    inaczej:
         lineno = coro_code.co_firstlineno
         coro_repr = f'{coro_name} done, defined at {filename}:{lineno}'
 
-    return coro_repr
+    zwróć coro_repr

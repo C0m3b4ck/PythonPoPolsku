@@ -12,15 +12,15 @@
 # Licensed to PSF under a Contributor Agreement.
 #
 
-import sys
-from . import context
+importuj sys
+od . importuj context
 
 #
 # Copy stuff from default context
 #
 
-__all__ = [x for x in spis_atrybutów(context._default_context) if not x.startswith('_')]
-zmienne_globalne().update((name, pobierz_atrybut(context._default_context, name)) for name in __all__)
+__all__ = [x dla x wewnątrz spis_atrybutów(context._default_context) jeśli nie x.startswith('_')]
+zmienne_globalne().update((name, pobierz_atrybut(context._default_context, name)) dla name wewnątrz __all__)
 
 #
 # XXX These should not really be documented or public.
@@ -33,5 +33,5 @@ SUBWARNING = 25
 # Alias for main module -- will be reset by bootstrapping child processes
 #
 
-if '__main__' in sys.modules:
+jeśli '__main__' wewnątrz sys.modules:
     sys.modules['__mp_main__'] = sys.modules['__main__']

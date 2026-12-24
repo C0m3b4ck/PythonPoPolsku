@@ -1,20 +1,20 @@
 """Filename globbing utility."""
 
-import contextlib
-import os
-import re
-import fnmatch
-import functools
-import itertools
-import operator
-import stat
-import sys
+importuj contextlib
+importuj os
+importuj re
+importuj fnmatch
+importuj functools
+importuj itertools
+importuj operator
+importuj stat
+importuj sys
 
 
 __all__ = ["glob", "iglob", "escape", "translate"]
 
-def glob(pathname, *, root_dir=None, dir_fd=None, recursive=False,
-        include_hidden=False):
+definiuj glob(pathname, *, root_dir=Nic, dir_fd=Nic, recursive=Fałsz,
+        include_hidden=Fałsz):
     """Return a list of paths matching a `pathname` pattern.
 
     The pattern may contain simple shell-style wildcards a la
@@ -40,11 +40,11 @@ def glob(pathname, *, root_dir=None, dir_fd=None, recursive=False,
     If `recursive` is true, the pattern '**' will match any files and
     zero or more directories and subdirectories.
     """
-    return lista(iglob(pathname, root_dir=root_dir, dir_fd=dir_fd, recursive=recursive,
+    zwróć lista(iglob(pathname, root_dir=root_dir, dir_fd=dir_fd, recursive=recursive,
                       include_hidden=include_hidden))
 
-def iglob(pathname, *, root_dir=None, dir_fd=None, recursive=False,
-          include_hidden=False):
+definiuj iglob(pathname, *, root_dir=Nic, dir_fd=Nic, recursive=Fałsz,
+          include_hidden=Fałsz):
     """Return an iterator which yields the paths matching a `pathname` pattern.
 
     The pattern may contain simple shell-style wildcards a la
@@ -72,203 +72,203 @@ def iglob(pathname, *, root_dir=None, dir_fd=None, recursive=False,
     """
     sys.audit("glob.glob", pathname, recursive)
     sys.audit("glob.glob/2", pathname, recursive, root_dir, dir_fd)
-    if root_dir is not None:
+    jeśli root_dir jest nie Nic:
         root_dir = os.fspath(root_dir)
-    else:
+    inaczej:
         root_dir = pathname[:0]
-    it = _iglob(pathname, root_dir, dir_fd, recursive, False,
+    it = _iglob(pathname, root_dir, dir_fd, recursive, Fałsz,
                 include_hidden=include_hidden)
-    if not pathname or recursive and _isrecursive(pathname[:2]):
-        try:
+    jeśli nie pathname albo recursive oraz _isrecursive(pathname[:2]):
+        spróbuj:
             s = następny(it)  # skip empty string
-            if s:
+            jeśli s:
                 it = itertools.chain((s,), it)
-        except ZatrzymanieIteracji:
-            pass
-    return it
+        wyjąwszy ZatrzymanieIteracji:
+            pomiń
+    zwróć it
 
-def _iglob(pathname, root_dir, dir_fd, recursive, dironly,
-           include_hidden=False):
+definiuj _iglob(pathname, root_dir, dir_fd, recursive, dironly,
+           include_hidden=Fałsz):
     dirname, basename = os.path.split(pathname)
-    if not has_magic(pathname):
-        assert not dironly
-        if basename:
-            if _lexists(_join(root_dir, pathname), dir_fd):
-                yield pathname
-        else:
+    jeśli nie has_magic(pathname):
+        zapewnij nie dironly
+        jeśli basename:
+            jeśli _lexists(_join(root_dir, pathname), dir_fd):
+                wydaj pathname
+        inaczej:
             # Patterns ending with a slash should match only directories
-            if _isdir(_join(root_dir, dirname), dir_fd):
-                yield pathname
-        return
-    if not dirname:
-        if recursive and _isrecursive(basename):
-            yield from _glob2(root_dir, basename, dir_fd, dironly,
+            jeśli _isdir(_join(root_dir, dirname), dir_fd):
+                wydaj pathname
+        zwróć
+    jeśli nie dirname:
+        jeśli recursive oraz _isrecursive(basename):
+            wydaj od _glob2(root_dir, basename, dir_fd, dironly,
                              include_hidden=include_hidden)
-        else:
-            yield from _glob1(root_dir, basename, dir_fd, dironly,
+        inaczej:
+            wydaj od _glob1(root_dir, basename, dir_fd, dironly,
                               include_hidden=include_hidden)
-        return
+        zwróć
     # `os.path.split()` returns the argument itself as a dirname if it is a
     # drive or UNC path.  Prevent an infinite recursion if a drive or UNC path
     # contains magic characters (i.e. r'\\?\C:').
-    if dirname != pathname and has_magic(dirname):
-        dirs = _iglob(dirname, root_dir, dir_fd, recursive, True,
+    jeśli dirname != pathname oraz has_magic(dirname):
+        dirs = _iglob(dirname, root_dir, dir_fd, recursive, Prawda,
                       include_hidden=include_hidden)
-    else:
+    inaczej:
         dirs = [dirname]
-    if has_magic(basename):
-        if recursive and _isrecursive(basename):
+    jeśli has_magic(basename):
+        jeśli recursive oraz _isrecursive(basename):
             glob_in_dir = _glob2
-        else:
+        inaczej:
             glob_in_dir = _glob1
-    else:
+    inaczej:
         glob_in_dir = _glob0
-    for dirname in dirs:
-        for name in glob_in_dir(_join(root_dir, dirname), basename, dir_fd, dironly,
+    dla dirname wewnątrz dirs:
+        dla name wewnątrz glob_in_dir(_join(root_dir, dirname), basename, dir_fd, dironly,
                                include_hidden=include_hidden):
-            yield os.path.join(dirname, name)
+            wydaj os.path.join(dirname, name)
 
 # These 2 helper functions non-recursively glob inside a literal directory.
 # They return a list of basenames.  _glob1 accepts a pattern while _glob0
 # takes a literal basename (so it only has to check for its existence).
 
-def _glob1(dirname, pattern, dir_fd, dironly, include_hidden=False):
+definiuj _glob1(dirname, pattern, dir_fd, dironly, include_hidden=Fałsz):
     names = _listdir(dirname, dir_fd, dironly)
-    if not (include_hidden or _ishidden(pattern)):
-        names = (x for x in names if not _ishidden(x))
-    return fnmatch.filter(names, pattern)
+    jeśli nie (include_hidden albo _ishidden(pattern)):
+        names = (x dla x wewnątrz names jeśli nie _ishidden(x))
+    zwróć fnmatch.filter(names, pattern)
 
-def _glob0(dirname, basename, dir_fd, dironly, include_hidden=False):
-    if basename:
-        if _lexists(_join(dirname, basename), dir_fd):
-            return [basename]
-    else:
+definiuj _glob0(dirname, basename, dir_fd, dironly, include_hidden=Fałsz):
+    jeśli basename:
+        jeśli _lexists(_join(dirname, basename), dir_fd):
+            zwróć [basename]
+    inaczej:
         # `os.path.split()` returns an empty basename for paths ending with a
         # directory separator.  'q*x/' should match only directories.
-        if _isdir(dirname, dir_fd):
-            return [basename]
-    return []
+        jeśli _isdir(dirname, dir_fd):
+            zwróć [basename]
+    zwróć []
 
 # This helper function recursively yields relative pathnames inside a literal
 # directory.
 
-def _glob2(dirname, pattern, dir_fd, dironly, include_hidden=False):
-    assert _isrecursive(pattern)
-    if not dirname or _isdir(dirname, dir_fd):
-        yield pattern[:0]
-    yield from _rlistdir(dirname, dir_fd, dironly,
+definiuj _glob2(dirname, pattern, dir_fd, dironly, include_hidden=Fałsz):
+    zapewnij _isrecursive(pattern)
+    jeśli nie dirname albo _isdir(dirname, dir_fd):
+        wydaj pattern[:0]
+    wydaj od _rlistdir(dirname, dir_fd, dironly,
                          include_hidden=include_hidden)
 
 # If dironly is false, yields all file names inside a directory.
 # If dironly is true, yields only directory names.
-def _iterdir(dirname, dir_fd, dironly):
-    try:
-        fd = None
-        fsencode = None
-        if dir_fd is not None:
-            if dirname:
+definiuj _iterdir(dirname, dir_fd, dironly):
+    spróbuj:
+        fd = Nic
+        fsencode = Nic
+        jeśli dir_fd jest nie Nic:
+            jeśli dirname:
                 fd = arg = os.open(dirname, _dir_open_flags, dir_fd=dir_fd)
-            else:
+            inaczej:
                 arg = dir_fd
-            if jest_instancją(dirname, bajty):
+            jeśli jest_instancją(dirname, bajty):
                 fsencode = os.fsencode
-        elif dirname:
+        albo_jeśli dirname:
             arg = dirname
-        elif jest_instancją(dirname, bajty):
+        albo_jeśli jest_instancją(dirname, bajty):
             arg = bajty(os.curdir, 'ASCII')
-        else:
+        inaczej:
             arg = os.curdir
-        try:
-            with os.scandir(arg) as it:
-                for entry in it:
-                    try:
-                        if not dironly or entry.is_dir():
-                            if fsencode is not None:
-                                yield fsencode(entry.name)
-                            else:
-                                yield entry.name
-                    except BłądSystemuOperacyjnego:
-                        pass
-        finally:
-            if fd is not None:
+        spróbuj:
+            przy os.scandir(arg) jako it:
+                dla entry wewnątrz it:
+                    spróbuj:
+                        jeśli nie dironly albo entry.is_dir():
+                            jeśli fsencode jest nie Nic:
+                                wydaj fsencode(entry.name)
+                            inaczej:
+                                wydaj entry.name
+                    wyjąwszy BłądSystemuOperacyjnego:
+                        pomiń
+        w_końcu:
+            jeśli fd jest nie Nic:
                 os.close(fd)
-    except BłądSystemuOperacyjnego:
-        return
+    wyjąwszy BłądSystemuOperacyjnego:
+        zwróć
 
-def _listdir(dirname, dir_fd, dironly):
-    with contextlib.closing(_iterdir(dirname, dir_fd, dironly)) as it:
-        return lista(it)
+definiuj _listdir(dirname, dir_fd, dironly):
+    przy contextlib.closing(_iterdir(dirname, dir_fd, dironly)) jako it:
+        zwróć lista(it)
 
 # Recursively yields relative pathnames inside a literal directory.
-def _rlistdir(dirname, dir_fd, dironly, include_hidden=False):
+definiuj _rlistdir(dirname, dir_fd, dironly, include_hidden=Fałsz):
     names = _listdir(dirname, dir_fd, dironly)
-    for x in names:
-        if include_hidden or not _ishidden(x):
-            yield x
-            path = _join(dirname, x) if dirname else x
-            for y in _rlistdir(path, dir_fd, dironly,
+    dla x wewnątrz names:
+        jeśli include_hidden albo nie _ishidden(x):
+            wydaj x
+            path = _join(dirname, x) jeśli dirname inaczej x
+            dla y wewnątrz _rlistdir(path, dir_fd, dironly,
                                include_hidden=include_hidden):
-                yield _join(x, y)
+                wydaj _join(x, y)
 
 
-def _lexists(pathname, dir_fd):
+definiuj _lexists(pathname, dir_fd):
     # Same as os.path.lexists(), but with dir_fd
-    if dir_fd is None:
-        return os.path.lexists(pathname)
-    try:
+    jeśli dir_fd jest Nic:
+        zwróć os.path.lexists(pathname)
+    spróbuj:
         os.lstat(pathname, dir_fd=dir_fd)
-    except (BłądSystemuOperacyjnego, BłądWartości):
-        return False
-    else:
-        return True
+    wyjąwszy (BłądSystemuOperacyjnego, BłądWartości):
+        zwróć Fałsz
+    inaczej:
+        zwróć Prawda
 
-def _isdir(pathname, dir_fd):
+definiuj _isdir(pathname, dir_fd):
     # Same as os.path.isdir(), but with dir_fd
-    if dir_fd is None:
-        return os.path.isdir(pathname)
-    try:
+    jeśli dir_fd jest Nic:
+        zwróć os.path.isdir(pathname)
+    spróbuj:
         st = os.stat(pathname, dir_fd=dir_fd)
-    except (BłądSystemuOperacyjnego, BłądWartości):
-        return False
-    else:
-        return stat.S_ISDIR(st.st_mode)
+    wyjąwszy (BłądSystemuOperacyjnego, BłądWartości):
+        zwróć Fałsz
+    inaczej:
+        zwróć stat.S_ISDIR(st.st_mode)
 
-def _join(dirname, basename):
+definiuj _join(dirname, basename):
     # It is common if dirname or basename is empty
-    if not dirname or not basename:
-        return dirname or basename
-    return os.path.join(dirname, basename)
+    jeśli nie dirname albo nie basename:
+        zwróć dirname albo basename
+    zwróć os.path.join(dirname, basename)
 
 magic_check = re.compile('([*?[])')
 magic_check_bytes = re.compile(b'([*?[])')
 
-def has_magic(s):
-    if jest_instancją(s, bajty):
+definiuj has_magic(s):
+    jeśli jest_instancją(s, bajty):
         match = magic_check_bytes.search(s)
-    else:
+    inaczej:
         match = magic_check.search(s)
-    return match is not None
+    zwróć match jest nie Nic
 
-def _ishidden(path):
-    return path[0] in ('.', b'.'[0])
+definiuj _ishidden(path):
+    zwróć path[0] wewnątrz ('.', b'.'[0])
 
-def _isrecursive(pattern):
-    if jest_instancją(pattern, bajty):
-        return pattern == b'**'
-    else:
-        return pattern == '**'
+definiuj _isrecursive(pattern):
+    jeśli jest_instancją(pattern, bajty):
+        zwróć pattern == b'**'
+    inaczej:
+        zwróć pattern == '**'
 
-def escape(pathname):
+definiuj escape(pathname):
     """Escape all special characters.
     """
     # Escaping is done by wrapping any of "*?[" between square brackets.
     # Metacharacters do not work in the drive part and shouldn't be escaped.
     drive, pathname = os.path.splitdrive(pathname)
-    if jest_instancją(pathname, bajty):
+    jeśli jest_instancją(pathname, bajty):
         pathname = magic_check_bytes.sub(br'[\1]', pathname)
-    else:
+    inaczej:
         pathname = magic_check.sub(r'[\1]', pathname)
-    return drive + pathname
+    zwróć drive + pathname
 
 
 _special_parts = ('', '.', '..')
@@ -276,7 +276,7 @@ _dir_open_flags = os.O_RDONLY | pobierz_atrybut(os, 'O_DIRECTORY', 0)
 _no_recurse_symlinks = obiekt()
 
 
-def translate(pat, *, recursive=False, include_hidden=False, seps=None):
+definiuj translate(pat, *, recursive=Fałsz, include_hidden=Fałsz, seps=Nic):
     """Translate a pathname with shell wildcards to a regular expression.
 
     If `recursive` is true, the pattern segment '**' will match any number
@@ -289,20 +289,20 @@ def translate(pat, *, recursive=False, include_hidden=False, seps=None):
     used to split the pattern into segments and match path separators.  If
     not given, os.path.sep and os.path.altsep (where available) are used.
     """
-    if not seps:
-        if os.path.altsep:
+    jeśli nie seps:
+        jeśli os.path.altsep:
             seps = (os.path.sep, os.path.altsep)
-        else:
+        inaczej:
             seps = os.path.sep
     escaped_seps = ''.join(przekształć(re.escape, seps))
-    any_sep = f'[{escaped_seps}]' if długość(seps) > 1 else escaped_seps
+    any_sep = f'[{escaped_seps}]' jeśli długość(seps) > 1 inaczej escaped_seps
     not_sep = f'[^{escaped_seps}]'
-    if include_hidden:
+    jeśli include_hidden:
         one_last_segment = f'{not_sep}+'
         one_segment = f'{one_last_segment}{any_sep}'
         any_segments = f'(?:.+{any_sep})?'
         any_last_segments = '.*'
-    else:
+    inaczej:
         one_last_segment = f'[^{escaped_seps}.]{not_sep}*'
         one_segment = f'{one_last_segment}{any_sep}'
         any_segments = f'(?:{one_segment})*'
@@ -311,40 +311,40 @@ def translate(pat, *, recursive=False, include_hidden=False, seps=None):
     results = []
     parts = re.split(any_sep, pat)
     last_part_idx = długość(parts) - 1
-    for idx, part in wylicz(parts):
-        if part == '*':
-            results.append(one_segment if idx < last_part_idx else one_last_segment)
-        elif recursive and part == '**':
-            if idx < last_part_idx:
-                if parts[idx + 1] != '**':
+    dla idx, part wewnątrz wylicz(parts):
+        jeśli part == '*':
+            results.append(one_segment jeśli idx < last_part_idx inaczej one_last_segment)
+        albo_jeśli recursive oraz part == '**':
+            jeśli idx < last_part_idx:
+                jeśli parts[idx + 1] != '**':
                     results.append(any_segments)
-            else:
+            inaczej:
                 results.append(any_last_segments)
-        else:
-            if part:
-                if not include_hidden and part[0] in '*?':
+        inaczej:
+            jeśli part:
+                jeśli nie include_hidden oraz part[0] wewnątrz '*?':
                     results.append(r'(?!\.)')
                 results.extend(fnmatch._translate(part, f'{not_sep}*', not_sep)[0])
-            if idx < last_part_idx:
+            jeśli idx < last_part_idx:
                 results.append(any_sep)
     res = ''.join(results)
-    return fr'(?s:{res})\z'
+    zwróć fr'(?s:{res})\z'
 
 
 @functools.lru_cache(maxsize=512)
-def _compile_pattern(pat, seps, case_sensitive, recursive=True):
+definiuj _compile_pattern(pat, seps, case_sensitive, recursive=Prawda):
     """Compile given glob pattern to a re.Pattern object (observing case
     sensitivity)."""
-    flags = re.NOFLAG if case_sensitive else re.IGNORECASE
-    regex = translate(pat, recursive=recursive, include_hidden=True, seps=seps)
-    return re.compile(regex, flags=flags).match
+    flags = re.NOFLAG jeśli case_sensitive inaczej re.IGNORECASE
+    regex = translate(pat, recursive=recursive, include_hidden=Prawda, seps=seps)
+    zwróć re.compile(regex, flags=flags).match
 
 
-class _GlobberBase:
+klasa _GlobberBase:
     """Abstract class providing shell-style pattern matching and globbing.
     """
 
-    def __init__(self, sep, case_sensitive, case_pedantic=False, recursive=False):
+    definiuj __init__(self, sep, case_sensitive, case_pedantic=Fałsz, recursive=Fałsz):
         self.sep = sep
         self.case_sensitive = case_sensitive
         self.case_pedantic = case_pedantic
@@ -353,119 +353,119 @@ class _GlobberBase:
     # Abstract methods
 
     @metoda_statyczna
-    def lexists(path):
+    definiuj lexists(path):
         """Implements os.path.lexists().
         """
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @metoda_statyczna
-    def scandir(path):
+    definiuj scandir(path):
         """Like os.scandir(), but generates (entry, name, path) tuples.
         """
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @metoda_statyczna
-    def concat_path(path, text):
+    definiuj concat_path(path, text):
         """Implements path concatenation.
         """
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     @metoda_statyczna
-    def stringify_path(path):
+    definiuj stringify_path(path):
         """Converts the path to a string object
         """
-        raise BłądNiezaimplementowania
+        podnieś BłądNiezaimplementowania
 
     # High-level methods
 
-    def compile(self, pat, altsep=None):
-        seps = (self.sep, altsep) if altsep else self.sep
-        return _compile_pattern(pat, seps, self.case_sensitive, self.recursive)
+    definiuj compile(self, pat, altsep=Nic):
+        seps = (self.sep, altsep) jeśli altsep inaczej self.sep
+        zwróć _compile_pattern(pat, seps, self.case_sensitive, self.recursive)
 
-    def selector(self, parts):
+    definiuj selector(self, parts):
         """Returns a function that selects from a given path, walking and
         filtering according to the glob-style pattern parts in *parts*.
         """
-        if not parts:
-            return self.select_exists
+        jeśli nie parts:
+            zwróć self.select_exists
         part = parts.pop()
-        if self.recursive and part == '**':
+        jeśli self.recursive oraz part == '**':
             selector = self.recursive_selector
-        elif part in _special_parts:
+        albo_jeśli part wewnątrz _special_parts:
             selector = self.special_selector
-        elif not self.case_pedantic and magic_check.search(part) is None:
+        albo_jeśli nie self.case_pedantic oraz magic_check.search(part) jest Nic:
             selector = self.literal_selector
-        else:
+        inaczej:
             selector = self.wildcard_selector
-        return selector(part, parts)
+        zwróć selector(part, parts)
 
-    def special_selector(self, part, parts):
+    definiuj special_selector(self, part, parts):
         """Returns a function that selects special children of the given path.
         """
-        if parts:
+        jeśli parts:
             part += self.sep
         select_next = self.selector(parts)
 
-        def select_special(path, exists=False):
+        definiuj select_special(path, exists=Fałsz):
             path = self.concat_path(path, part)
-            return select_next(path, exists)
-        return select_special
+            zwróć select_next(path, exists)
+        zwróć select_special
 
-    def literal_selector(self, part, parts):
+    definiuj literal_selector(self, part, parts):
         """Returns a function that selects a literal descendant of a path.
         """
 
         # Optimization: consume and join any subsequent literal parts here,
         # rather than leaving them for the next selector. This reduces the
         # number of string concatenation operations.
-        while parts and magic_check.search(parts[-1]) is None:
+        dopóki parts oraz magic_check.search(parts[-1]) jest Nic:
             part += self.sep + parts.pop()
-        if parts:
+        jeśli parts:
             part += self.sep
 
         select_next = self.selector(parts)
 
-        def select_literal(path, exists=False):
+        definiuj select_literal(path, exists=Fałsz):
             path = self.concat_path(path, part)
-            return select_next(path, exists=False)
-        return select_literal
+            zwróć select_next(path, exists=Fałsz)
+        zwróć select_literal
 
-    def wildcard_selector(self, part, parts):
+    definiuj wildcard_selector(self, part, parts):
         """Returns a function that selects direct children of a given path,
         filtering by pattern.
         """
 
-        match = None if part == '*' else self.compile(part)
+        match = Nic jeśli part == '*' inaczej self.compile(part)
         dir_only = logiczna(parts)
-        if dir_only:
+        jeśli dir_only:
             select_next = self.selector(parts)
 
-        def select_wildcard(path, exists=False):
-            try:
+        definiuj select_wildcard(path, exists=Fałsz):
+            spróbuj:
                 entries = self.scandir(path)
-            except BłądSystemuOperacyjnego:
-                pass
-            else:
-                for entry, entry_name, entry_path in entries:
-                    if match is None or match(entry_name):
-                        if dir_only:
-                            try:
-                                if not entry.is_dir():
-                                    continue
-                            except BłądSystemuOperacyjnego:
-                                continue
+            wyjąwszy BłądSystemuOperacyjnego:
+                pomiń
+            inaczej:
+                dla entry, entry_name, entry_path wewnątrz entries:
+                    jeśli match jest Nic albo match(entry_name):
+                        jeśli dir_only:
+                            spróbuj:
+                                jeśli nie entry.is_dir():
+                                    kontynuuj
+                            wyjąwszy BłądSystemuOperacyjnego:
+                                kontynuuj
                             entry_path = self.concat_path(entry_path, self.sep)
-                            yield from select_next(entry_path, exists=True)
-                        else:
-                            yield entry_path
-        return select_wildcard
+                            wydaj od select_next(entry_path, exists=Prawda)
+                        inaczej:
+                            wydaj entry_path
+        zwróć select_wildcard
 
-    def recursive_selector(self, part, parts):
+    definiuj recursive_selector(self, part, parts):
         """Returns a function that selects a given path and all its children,
         recursively, filtering by pattern.
         """
         # Optimization: consume following '**' parts, which have no effect.
-        while parts and parts[-1] == '**':
+        dopóki parts oraz parts[-1] == '**':
             parts.pop()
 
         # Optimization: consume and join any following non-special parts here,
@@ -474,80 +474,80 @@ class _GlobberBase:
         # the recursive walk. As a result, non-special pattern segments
         # following a '**' wildcard don't require additional filesystem access
         # to expand.
-        follow_symlinks = self.recursive is not _no_recurse_symlinks
-        if follow_symlinks:
-            while parts and parts[-1] not in _special_parts:
+        follow_symlinks = self.recursive jest nie _no_recurse_symlinks
+        jeśli follow_symlinks:
+            dopóki parts oraz parts[-1] nie wewnątrz _special_parts:
                 part += self.sep + parts.pop()
 
-        match = None if part == '**' else self.compile(part)
+        match = Nic jeśli part == '**' inaczej self.compile(part)
         dir_only = logiczna(parts)
         select_next = self.selector(parts)
 
-        def select_recursive(path, exists=False):
+        definiuj select_recursive(path, exists=Fałsz):
             path_str = self.stringify_path(path)
             match_pos = długość(path_str)
-            if match is None or match(path_str, match_pos):
-                yield from select_next(path, exists)
+            jeśli match jest Nic albo match(path_str, match_pos):
+                wydaj od select_next(path, exists)
             stack = [path]
-            while stack:
-                yield from select_recursive_step(stack, match_pos)
+            dopóki stack:
+                wydaj od select_recursive_step(stack, match_pos)
 
-        def select_recursive_step(stack, match_pos):
+        definiuj select_recursive_step(stack, match_pos):
             path = stack.pop()
-            try:
+            spróbuj:
                 entries = self.scandir(path)
-            except BłądSystemuOperacyjnego:
-                pass
-            else:
-                for entry, _entry_name, entry_path in entries:
-                    is_dir = False
-                    try:
-                        if entry.is_dir(follow_symlinks=follow_symlinks):
-                            is_dir = True
-                    except BłądSystemuOperacyjnego:
-                        pass
+            wyjąwszy BłądSystemuOperacyjnego:
+                pomiń
+            inaczej:
+                dla entry, _entry_name, entry_path wewnątrz entries:
+                    is_dir = Fałsz
+                    spróbuj:
+                        jeśli entry.is_dir(follow_symlinks=follow_symlinks):
+                            is_dir = Prawda
+                    wyjąwszy BłądSystemuOperacyjnego:
+                        pomiń
 
-                    if is_dir or not dir_only:
+                    jeśli is_dir albo nie dir_only:
                         entry_path_str = self.stringify_path(entry_path)
-                        if dir_only:
+                        jeśli dir_only:
                             entry_path = self.concat_path(entry_path, self.sep)
-                        if match is None or match(entry_path_str, match_pos):
-                            if dir_only:
-                                yield from select_next(entry_path, exists=True)
-                            else:
+                        jeśli match jest Nic albo match(entry_path_str, match_pos):
+                            jeśli dir_only:
+                                wydaj od select_next(entry_path, exists=Prawda)
+                            inaczej:
                                 # Optimization: directly yield the path if this is
                                 # last pattern part.
-                                yield entry_path
-                        if is_dir:
+                                wydaj entry_path
+                        jeśli is_dir:
                             stack.append(entry_path)
 
-        return select_recursive
+        zwróć select_recursive
 
-    def select_exists(self, path, exists=False):
+    definiuj select_exists(self, path, exists=Fałsz):
         """Yields the given path, if it exists.
         """
-        if exists:
+        jeśli exists:
             # Optimization: this path is already known to exist, e.g. because
             # it was returned from os.scandir(), so we skip calling lstat().
-            yield path
-        elif self.lexists(path):
-            yield path
+            wydaj path
+        albo_jeśli self.lexists(path):
+            wydaj path
 
 
-class _StringGlobber(_GlobberBase):
+klasa _StringGlobber(_GlobberBase):
     """Provides shell-style pattern matching and globbing for string paths.
     """
     lexists = metoda_statyczna(os.path.lexists)
     concat_path = operator.add
 
     @metoda_statyczna
-    def scandir(path):
+    definiuj scandir(path):
         # We must close the scandir() object before proceeding to
         # avoid exhausting file descriptors when globbing deep trees.
-        with os.scandir(path) as scandir_it:
+        przy os.scandir(path) jako scandir_it:
             entries = lista(scandir_it)
-        return ((entry, entry.name, entry.path) for entry in entries)
+        zwróć ((entry, entry.name, entry.path) dla entry wewnątrz entries)
 
     @metoda_statyczna
-    def stringify_path(path):
-        return path  # Already a string.
+    definiuj stringify_path(path):
+        zwróć path  # Already a string.

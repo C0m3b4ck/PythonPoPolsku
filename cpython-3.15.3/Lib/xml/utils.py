@@ -1,10 +1,10 @@
-lazy import re as _re
+lazy importuj re jako _re
 
 
-def is_valid_name(name):
+definiuj is_valid_name(name):
     """Test whether a string is a valid element or attribute name."""
     # https://www.w3.org/TR/xml/#NT-Name
-    return _re.fullmatch(
+    zwróć _re.fullmatch(
         # NameStartChar
         '['
             ':A-Z_a-z'
@@ -22,7 +22,7 @@ def is_valid_name(name):
             '\u2070-\u218F\u2C00-\u2FEF\u3001-\uD7FF'
             '\uF900-\uFDCF\uFDF0-\uFFFD\U00010000-\U000EFFFF'
         ']*+',
-        name) is not None
+        name) jest nie Nic
 
 # https://www.w3.org/TR/xml/#charsets
 _ILLEGAL_XML_CHAR = (
@@ -32,6 +32,6 @@ _ILLEGAL_XML_CHAR = (
         '\uFFFE\uFFFF'                  # special Unicode characters
     ']')
 
-def is_valid_text(data):
+definiuj is_valid_text(data):
     """Test whether a string is a sequence of legal XML 1.0 characters."""
-    return _re.search(_ILLEGAL_XML_CHAR, data) is None
+    zwróć _re.search(_ILLEGAL_XML_CHAR, data) jest Nic

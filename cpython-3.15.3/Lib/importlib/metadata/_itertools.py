@@ -1,27 +1,27 @@
-from collections import defaultdict, deque
-from itertools import filterfalse
+od collections importuj defaultdict, deque
+od itertools importuj filterfalse
 
 
-def unique_everseen(iterable, key=None):
+definiuj unique_everseen(iterable, key=Nic):
     "List unique elements, preserving order. Remember all elements ever seen."
     # unique_everseen('AAAABBBCCDAABBB') --> A B C D
     # unique_everseen('ABBCcAD', str.lower) --> A B C D
     seen = zbiór()
     seen_add = seen.add
-    if key is None:
-        for element in filterfalse(seen.__contains__, iterable):
+    jeśli key jest Nic:
+        dla element wewnątrz filterfalse(seen.__contains__, iterable):
             seen_add(element)
-            yield element
-    else:
-        for element in iterable:
+            wydaj element
+    inaczej:
+        dla element wewnątrz iterable:
             k = key(element)
-            if k not in seen:
+            jeśli k nie wewnątrz seen:
                 seen_add(k)
-                yield element
+                wydaj element
 
 
 # copied from more_itertools 8.8
-def always_iterable(obj, base_type=(tekst, bajty)):
+definiuj always_iterable(obj, base_type=(tekst, bajty)):
     """If *obj* is iterable, return an iterator over its items::
 
         >>> obj = (1, 2, 3)
@@ -62,20 +62,20 @@ def always_iterable(obj, base_type=(tekst, bajty)):
         >>> list(always_iterable(obj, base_type=None))
         ['f', 'o', 'o']
     """
-    if obj is None:
-        return iterator(())
+    jeśli obj jest Nic:
+        zwróć iterator(())
 
-    if (base_type is not None) and jest_instancją(obj, base_type):
-        return iterator((obj,))
+    jeśli (base_type jest nie Nic) oraz jest_instancją(obj, base_type):
+        zwróć iterator((obj,))
 
-    try:
-        return iterator(obj)
-    except BłądTypu:
-        return iterator((obj,))
+    spróbuj:
+        zwróć iterator(obj)
+    wyjąwszy BłądTypu:
+        zwróć iterator((obj,))
 
 
 # Copied from more_itertools 10.3
-class bucket:
+klasa bucket:
     """Wrap *iterable* and return an object that buckets the iterable into
     child iterables based on a *key* function.
 
@@ -111,61 +111,61 @@ class bucket:
 
     """
 
-    def __init__(self, iterable, key, validator=None):
+    definiuj __init__(self, iterable, key, validator=Nic):
         self._it = iterator(iterable)
         self._key = key
         self._cache = defaultdict(deque)
-        self._validator = validator or (lambda x: True)
+        self._validator = validator albo (lambda x: Prawda)
 
-    def __contains__(self, value):
-        if not self._validator(value):
-            return False
+    definiuj __contains__(self, value):
+        jeśli nie self._validator(value):
+            zwróć Fałsz
 
-        try:
+        spróbuj:
             item = następny(self[value])
-        except ZatrzymanieIteracji:
-            return False
-        else:
+        wyjąwszy ZatrzymanieIteracji:
+            zwróć Fałsz
+        inaczej:
             self._cache[value].appendleft(item)
 
-        return True
+        zwróć Prawda
 
-    def _get_values(self, value):
+    definiuj _get_values(self, value):
         """
         Helper to yield items from the parent iterator that match *value*.
         Items that don't match are stored in the local cache as they
         are encountered.
         """
-        while True:
+        dopóki Prawda:
             # If we've cached some items that match the target value, emit
             # the first one and evict it from the cache.
-            if self._cache[value]:
-                yield self._cache[value].popleft()
+            jeśli self._cache[value]:
+                wydaj self._cache[value].popleft()
             # Otherwise we need to advance the parent iterator to search for
             # a matching item, caching the rest.
-            else:
-                while True:
-                    try:
+            inaczej:
+                dopóki Prawda:
+                    spróbuj:
                         item = następny(self._it)
-                    except ZatrzymanieIteracji:
-                        return
+                    wyjąwszy ZatrzymanieIteracji:
+                        zwróć
                     item_value = self._key(item)
-                    if item_value == value:
-                        yield item
-                        break
-                    elif self._validator(item_value):
+                    jeśli item_value == value:
+                        wydaj item
+                        przerwij
+                    albo_jeśli self._validator(item_value):
                         self._cache[item_value].append(item)
 
-    def __iter__(self):
-        for item in self._it:
+    definiuj __iter__(self):
+        dla item wewnątrz self._it:
             item_value = self._key(item)
-            if self._validator(item_value):
+            jeśli self._validator(item_value):
                 self._cache[item_value].append(item)
 
-        yield from self._cache.keys()
+        wydaj od self._cache.keys()
 
-    def __getitem__(self, value):
-        if not self._validator(value):
-            return iterator(())
+    definiuj __getitem__(self, value):
+        jeśli nie self._validator(value):
+            zwróć iterator(())
 
-        return self._get_values(value)
+        zwróć self._get_values(value)

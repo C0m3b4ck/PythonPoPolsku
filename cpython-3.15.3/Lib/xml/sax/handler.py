@@ -17,7 +17,7 @@ $Id$
 
 # ===== ERRORHANDLER =====
 
-class ErrorHandler:
+klasa ErrorHandler:
     """Basic interface for SAX error handlers.
 
     If you create an object that implements this interface, then
@@ -27,32 +27,32 @@ class ErrorHandler:
     recoverable errors, and unrecoverable errors. All methods take a
     SAXParseException as the only parameter."""
 
-    def error(self, exception):
+    definiuj error(self, exception):
         "Handle a recoverable error."
-        raise exception
+        podnieś exception
 
-    def fatalError(self, exception):
+    definiuj fatalError(self, exception):
         "Handle a non-recoverable error."
-        raise exception
+        podnieś exception
 
-    def warning(self, exception):
+    definiuj warning(self, exception):
         "Handle a warning."
         wyświetl(exception)
 
 
 # ===== CONTENTHANDLER =====
 
-class ContentHandler:
+klasa ContentHandler:
     """Interface for receiving logical document content events.
 
     This is the main callback interface in SAX, and the one most
     important to applications. The order of events in this interface
     mirrors the order of the information in the document."""
 
-    def __init__(self):
-        self._locator = None
+    definiuj __init__(self):
+        self._locator = Nic
 
-    def setDocumentLocator(self, locator):
+    definiuj setDocumentLocator(self, locator):
         """Called by the parser to give the application a locator for
         locating the origin of document events.
 
@@ -75,14 +75,14 @@ class ContentHandler:
         application should not attempt to use it at any other time."""
         self._locator = locator
 
-    def startDocument(self):
+    definiuj startDocument(self):
         """Receive notification of the beginning of a document.
 
         The SAX parser will invoke this method only once, before any
         other methods in this interface or in DTDHandler (except for
         setDocumentLocator)."""
 
-    def endDocument(self):
+    definiuj endDocument(self):
         """Receive notification of the end of a document.
 
         The SAX parser will invoke this method only once, and it will
@@ -91,7 +91,7 @@ class ContentHandler:
         (because of an unrecoverable error) or reached the end of
         input."""
 
-    def startPrefixMapping(self, prefix, uri):
+    definiuj startPrefixMapping(self, prefix, uri):
         """Begin the scope of a prefix-URI Namespace mapping.
 
         The information from this event is not necessary for normal
@@ -114,14 +114,14 @@ class ContentHandler:
         after the corresponding endElement event, but their order is
         not guaranteed."""
 
-    def endPrefixMapping(self, prefix):
+    definiuj endPrefixMapping(self, prefix):
         """End the scope of a prefix-URI mapping.
 
         See startPrefixMapping for details. This event will always
         occur after the corresponding endElement event, but the order
         of endPrefixMapping events is not otherwise guaranteed."""
 
-    def startElement(self, name, attrs):
+    definiuj startElement(self, name, attrs):
         """Signals the start of an element in non-namespace mode.
 
         The name parameter contains the raw XML 1.0 name of the
@@ -129,13 +129,13 @@ class ContentHandler:
         instance of the Attributes class containing the attributes of
         the element."""
 
-    def endElement(self, name):
+    definiuj endElement(self, name):
         """Signals the end of an element in non-namespace mode.
 
         The name parameter contains the name of the element type, just
         as with the startElement event."""
 
-    def startElementNS(self, name, qname, attrs):
+    definiuj startElementNS(self, name, qname, attrs):
         """Signals the start of an element in namespace mode.
 
         The name parameter contains the name of the element type as a
@@ -147,13 +147,13 @@ class ContentHandler:
         The uri part of the name tuple is None for elements which have
         no namespace."""
 
-    def endElementNS(self, name, qname):
+    definiuj endElementNS(self, name, qname):
         """Signals the end of an element in namespace mode.
 
         The name parameter contains the name of the element type, just
         as with the startElementNS event."""
 
-    def characters(self, content):
+    definiuj characters(self, content):
         """Receive notification of character data.
 
         The Parser will call this method to report each chunk of
@@ -163,7 +163,7 @@ class ContentHandler:
         event must come from the same external entity so that the
         Locator provides useful information."""
 
-    def ignorableWhitespace(self, whitespace):
+    definiuj ignorableWhitespace(self, whitespace):
         """Receive notification of ignorable whitespace in element content.
 
         Validating Parsers must use this method to report each chunk
@@ -177,7 +177,7 @@ class ContentHandler:
         external entity, so that the Locator provides useful
         information."""
 
-    def processingInstruction(self, target, data):
+    definiuj processingInstruction(self, target, data):
         """Receive notification of a processing instruction.
 
         The Parser will invoke this method once for each processing
@@ -188,7 +188,7 @@ class ContentHandler:
         section 2.8) or a text declaration (XML 1.0, section 4.3.1)
         using this method."""
 
-    def skippedEntity(self, name):
+    definiuj skippedEntity(self, name):
         """Receive notification of a skipped entity.
 
         The Parser will invoke this method once for each entity
@@ -203,33 +203,33 @@ class ContentHandler:
 
 # ===== DTDHandler =====
 
-class DTDHandler:
+klasa DTDHandler:
     """Handle DTD events.
 
     This interface specifies only those DTD events required for basic
     parsing (unparsed entities and attributes)."""
 
-    def notationDecl(self, name, publicId, systemId):
+    definiuj notationDecl(self, name, publicId, systemId):
         "Handle a notation declaration event."
 
-    def unparsedEntityDecl(self, name, publicId, systemId, ndata):
+    definiuj unparsedEntityDecl(self, name, publicId, systemId, ndata):
         "Handle an unparsed entity declaration event."
 
 
 # ===== ENTITYRESOLVER =====
 
-class EntityResolver:
+klasa EntityResolver:
     """Basic interface for resolving entities. If you create an object
     implementing this interface, then register the object with your
     Parser, the parser will call the method in your object to
     resolve all external entities. Note that DefaultHandler implements
     this interface with the default behaviour."""
 
-    def resolveEntity(self, publicId, systemId):
+    definiuj resolveEntity(self, publicId, systemId):
         """Resolve the system identifier of an entity and return either
         the system identifier to read from as a string, or an InputSource
         to read from."""
-        return systemId
+        zwróć systemId
 
 
 #============================================================================
@@ -340,7 +340,7 @@ all_properties = [property_lexical_handler,
                   property_interning_dict]
 
 
-class LexicalHandler:
+klasa LexicalHandler:
     """Optional SAX2 handler for lexical events.
 
     This handler is used to obtain lexical information about an XML
@@ -353,13 +353,13 @@ class LexicalHandler:
     method with the property identifier
     'http://xml.org/sax/properties/lexical-handler'."""
 
-    def comment(self, content):
+    definiuj comment(self, content):
         """Reports a comment anywhere in the document (including the
         DTD and outside the document element).
 
         content is a string that holds the contents of the comment."""
 
-    def startDTD(self, name, public_id, system_id):
+    definiuj startDTD(self, name, public_id, system_id):
         """Report the start of the DTD declarations, if the document
         has an associated DTD.
 
@@ -372,23 +372,23 @@ class LexicalHandler:
         and system_id the system identifier of the external subset (or
         None if none were supplied)."""
 
-    def endDTD(self):
+    definiuj endDTD(self):
         """Signals the end of DTD declarations."""
 
-    def startCDATA(self):
+    definiuj startCDATA(self):
         """Reports the beginning of a CDATA marked section.
 
         The contents of the CDATA marked section will be reported
         through the characters event."""
 
-    def endCDATA(self):
+    definiuj endCDATA(self):
         """Reports the end of a CDATA marked section."""
 
 
-def __getattr__(name):
-    if name == "version":
-        from warnings import _deprecated
+definiuj __getattr__(name):
+    jeśli name == "version":
+        od warnings importuj _deprecated
 
         _deprecated("version", remove=(3, 20))
-        return "2.0beta"  # Do not change
-    raise BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")
+        zwróć "2.0beta"  # Do not change
+    podnieś BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")

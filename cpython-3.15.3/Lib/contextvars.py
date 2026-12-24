@@ -1,5 +1,5 @@
-import _collections_abc
-from _contextvars import Context, ContextVar, Token, copy_context
+importuj _collections_abc
+od _contextvars importuj Context, ContextVar, Token, copy_context
 
 
 __all__ = ('Context', 'ContextVar', 'Token', 'copy_context')

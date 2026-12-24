@@ -1,25 +1,25 @@
 """Debugger basics"""
 
-import fnmatch
-import sys
-import threading
-import os
-import weakref
-from contextlib import contextmanager
-from inspect import CO_GENERATOR, CO_COROUTINE, CO_ASYNC_GENERATOR
+importuj fnmatch
+importuj sys
+importuj threading
+importuj os
+importuj weakref
+od contextlib importuj contextmanager
+od inspect importuj CO_GENERATOR, CO_COROUTINE, CO_ASYNC_GENERATOR
 
 __all__ = ["BdbQuit", "Bdb", "Breakpoint"]
 
 GENERATOR_AND_COROUTINE_FLAGS = CO_GENERATOR | CO_COROUTINE | CO_ASYNC_GENERATOR
 
 
-class BdbQuit(Wyjątek):
+klasa BdbQuit(Wyjątek):
     """Exception to give up completely."""
 
 
 E = sys.monitoring.events
 
-class _MonitoringTracer:
+klasa _MonitoringTracer:
     EVENT_CALLBACK_MAP = {
         E.PY_START: 'call',
         E.PY_RESUME: 'call',
@@ -37,147 +37,147 @@ class _MonitoringTracer:
     GLOBAL_EVENTS = E.PY_START | E.PY_RESUME | E.PY_THROW | E.PY_UNWIND | E.RAISE
     LOCAL_EVENTS = E.LINE | E.JUMP | E.PY_RETURN | E.PY_YIELD | E.STOP_ITERATION
 
-    def __init__(self):
+    definiuj __init__(self):
         self._tool_id = sys.monitoring.DEBUGGER_ID
         self._name = 'bdbtracer'
-        self._tracefunc = None
-        self._disable_current_event = False
-        self._tracing_thread = None
-        self._enabled = False
+        self._tracefunc = Nic
+        self._disable_current_event = Fałsz
+        self._tracing_thread = Nic
+        self._enabled = Fałsz
 
-    def start_trace(self, tracefunc):
+    definiuj start_trace(self, tracefunc):
         self._tracefunc = tracefunc
         self._tracing_thread = threading.current_thread()
         curr_tool = sys.monitoring.get_tool(self._tool_id)
-        if curr_tool is None:
+        jeśli curr_tool jest Nic:
             sys.monitoring.use_tool_id(self._tool_id, self._name)
-        elif curr_tool == self._name:
+        albo_jeśli curr_tool == self._name:
             sys.monitoring.clear_tool_id(self._tool_id)
-        else:
-            raise BłądWartości('Inny debugger korzysta z narzędzia monitorowania')
+        inaczej:
+            podnieś BłądWartości('Inny debugger korzysta z narzędzia monitorowania')
         E = sys.monitoring.events
         all_events = 0
-        for event, cb_name in self.EVENT_CALLBACK_MAP.items():
+        dla event, cb_name wewnątrz self.EVENT_CALLBACK_MAP.items():
             callback = self.callback_wrapper(pobierz_atrybut(self, f'{cb_name}_callback'), event)
             sys.monitoring.register_callback(self._tool_id, event, callback)
-            if event != E.INSTRUCTION:
+            jeśli event != E.INSTRUCTION:
                 all_events |= event
         self.update_local_events()
         sys.monitoring.set_events(self._tool_id, self.GLOBAL_EVENTS)
-        self._enabled = True
+        self._enabled = Prawda
 
-    def stop_trace(self):
-        self._enabled = False
-        self._tracing_thread = None
+    definiuj stop_trace(self):
+        self._enabled = Fałsz
+        self._tracing_thread = Nic
         curr_tool = sys.monitoring.get_tool(self._tool_id)
-        if curr_tool != self._name:
-            return
+        jeśli curr_tool != self._name:
+            zwróć
         sys.monitoring.clear_tool_id(self._tool_id)
         sys.monitoring.free_tool_id(self._tool_id)
 
-    def disable_current_event(self):
-        self._disable_current_event = True
+    definiuj disable_current_event(self):
+        self._disable_current_event = Prawda
 
-    def restart_events(self):
-        if sys.monitoring.get_tool(self._tool_id) == self._name:
+    definiuj restart_events(self):
+        jeśli sys.monitoring.get_tool(self._tool_id) == self._name:
             sys.monitoring.restart_events()
 
-    def callback_wrapper(self, func, event):
-        import functools
+    definiuj callback_wrapper(self, func, event):
+        importuj functools
 
         @functools.wraps(func)
-        def wrapper(*args):
-            if self._tracing_thread != threading.current_thread():
-                return
-            try:
+        definiuj wrapper(*args):
+            jeśli self._tracing_thread != threading.current_thread():
+                zwróć
+            spróbuj:
                 frame = sys._getframe().f_back
                 ret = func(frame, *args)
-                if self._enabled and frame.f_trace:
+                jeśli self._enabled oraz frame.f_trace:
                     self.update_local_events()
-                if (
+                jeśli (
                     self._disable_current_event
-                    and event not in (E.PY_THROW, E.PY_UNWIND, E.RAISE)
+                    oraz event nie wewnątrz (E.PY_THROW, E.PY_UNWIND, E.RAISE)
                 ):
-                    return sys.monitoring.DISABLE
-                else:
-                    return ret
-            except BłądPodstawowy:
+                    zwróć sys.monitoring.DISABLE
+                inaczej:
+                    zwróć ret
+            wyjąwszy BłądPodstawowy:
                 self.stop_trace()
-                sys._getframe().f_back.f_trace = None
-                raise
-            finally:
-                self._disable_current_event = False
+                sys._getframe().f_back.f_trace = Nic
+                podnieś
+            w_końcu:
+                self._disable_current_event = Fałsz
 
-        return wrapper
+        zwróć wrapper
 
-    def call_callback(self, frame, code, *args):
-        local_tracefunc = self._tracefunc(frame, 'call', None)
-        if local_tracefunc is not None:
+    definiuj call_callback(self, frame, code, *args):
+        local_tracefunc = self._tracefunc(frame, 'call', Nic)
+        jeśli local_tracefunc jest nie Nic:
             frame.f_trace = local_tracefunc
-            if self._enabled:
+            jeśli self._enabled:
                 sys.monitoring.set_local_events(self._tool_id, code, self.LOCAL_EVENTS)
 
-    def return_callback(self, frame, code, offset, retval):
-        if frame.f_trace:
+    definiuj return_callback(self, frame, code, offset, retval):
+        jeśli frame.f_trace:
             frame.f_trace(frame, 'return', retval)
 
-    def unwind_callback(self, frame, code, *args):
-        if frame.f_trace:
-            frame.f_trace(frame, 'return', None)
+    definiuj unwind_callback(self, frame, code, *args):
+        jeśli frame.f_trace:
+            frame.f_trace(frame, 'return', Nic)
 
-    def line_callback(self, frame, code, *args):
-        if frame.f_trace and frame.f_trace_lines:
-            frame.f_trace(frame, 'line', None)
+    definiuj line_callback(self, frame, code, *args):
+        jeśli frame.f_trace oraz frame.f_trace_lines:
+            frame.f_trace(frame, 'line', Nic)
 
-    def jump_callback(self, frame, code, inst_offset, dest_offset):
-        if dest_offset > inst_offset:
-            return sys.monitoring.DISABLE
+    definiuj jump_callback(self, frame, code, inst_offset, dest_offset):
+        jeśli dest_offset > inst_offset:
+            zwróć sys.monitoring.DISABLE
         inst_lineno = self._get_lineno(code, inst_offset)
         dest_lineno = self._get_lineno(code, dest_offset)
-        if inst_lineno != dest_lineno:
-            return sys.monitoring.DISABLE
-        if frame.f_trace and frame.f_trace_lines:
-            frame.f_trace(frame, 'line', None)
+        jeśli inst_lineno != dest_lineno:
+            zwróć sys.monitoring.DISABLE
+        jeśli frame.f_trace oraz frame.f_trace_lines:
+            frame.f_trace(frame, 'line', Nic)
 
-    def exception_callback(self, frame, code, offset, exc):
-        if frame.f_trace:
-            if exc.__traceback__ and ma_atrybut(exc.__traceback__, 'tb_frame'):
+    definiuj exception_callback(self, frame, code, offset, exc):
+        jeśli frame.f_trace:
+            jeśli exc.__traceback__ oraz ma_atrybut(exc.__traceback__, 'tb_frame'):
                 tb = exc.__traceback__
-                while tb:
-                    if tb.tb_frame.f_locals.get('self') is self:
-                        return
+                dopóki tb:
+                    jeśli tb.tb_frame.f_locals.get('self') jest self:
+                        zwróć
                     tb = tb.tb_next
             frame.f_trace(frame, 'exception', (rodzaj(exc), exc, exc.__traceback__))
 
-    def opcode_callback(self, frame, code, offset):
-        if frame.f_trace and frame.f_trace_opcodes:
-            frame.f_trace(frame, 'opcode', None)
+    definiuj opcode_callback(self, frame, code, offset):
+        jeśli frame.f_trace oraz frame.f_trace_opcodes:
+            frame.f_trace(frame, 'opcode', Nic)
 
-    def update_local_events(self, frame=None):
-        if sys.monitoring.get_tool(self._tool_id) != self._name:
-            return
-        if frame is None:
+    definiuj update_local_events(self, frame=Nic):
+        jeśli sys.monitoring.get_tool(self._tool_id) != self._name:
+            zwróć
+        jeśli frame jest Nic:
             frame = sys._getframe().f_back
-        while frame is not None:
-            if frame.f_trace is not None:
-                if frame.f_trace_opcodes:
+        dopóki frame jest nie Nic:
+            jeśli frame.f_trace jest nie Nic:
+                jeśli frame.f_trace_opcodes:
                     events = self.LOCAL_EVENTS | E.INSTRUCTION
-                else:
+                inaczej:
                     events = self.LOCAL_EVENTS
                 sys.monitoring.set_local_events(self._tool_id, frame.f_code, events)
             frame = frame.f_back
 
-    def _get_lineno(self, code, offset):
-        import dis
-        last_lineno = None
-        for start, lineno in dis.findlinestarts(code):
-            if offset < start:
-                return last_lineno
+    definiuj _get_lineno(self, code, offset):
+        importuj dis
+        last_lineno = Nic
+        dla start, lineno wewnątrz dis.findlinestarts(code):
+            jeśli offset < start:
+                zwróć last_lineno
             last_lineno = lineno
-        return last_lineno
+        zwróć last_lineno
 
 
-class Bdb:
+klasa Bdb:
     """Generic Python debugger base class.
 
     This class takes care of details of the trace facility;
@@ -191,28 +191,28 @@ class Bdb:
     is determined by the __name__ in the frame globals.
     """
 
-    def __init__(self, skip=None, backend='settrace'):
-        self.skip = zbiór(skip) if skip else None
+    definiuj __init__(self, skip=Nic, backend='settrace'):
+        self.skip = zbiór(skip) jeśli skip inaczej Nic
         self.breaks = {}
         self.fncache = {}
         self.frame_trace_lines_opcodes = {}
-        self.frame_returning = None
-        self.trace_opcodes = False
-        self.enterframe = None
-        self.cmdframe = None
-        self.cmdlineno = None
+        self.frame_returning = Nic
+        self.trace_opcodes = Fałsz
+        self.enterframe = Nic
+        self.cmdframe = Nic
+        self.cmdlineno = Nic
         self.code_linenos = weakref.WeakKeyDictionary()
         self.backend = backend
-        if backend == 'monitoring':
+        jeśli backend == 'monitoring':
             self.monitoring_tracer = _MonitoringTracer()
-        elif backend == 'settrace':
-            self.monitoring_tracer = None
-        else:
-            raise BłądWartości(f"Nieprawidłowy backend '{backend}'")
+        albo_jeśli backend == 'settrace':
+            self.monitoring_tracer = Nic
+        inaczej:
+            podnieś BłądWartości(f"Nieprawidłowy backend '{backend}'")
 
         self._load_breaks()
 
-    def canonic(self, filename):
+    definiuj canonic(self, filename):
         """Return canonical form of filename.
 
         For real filenames, the canonical form is a case-normalized (on
@@ -220,41 +220,41 @@ class Bdb:
         angle brackets, such as "<stdin>", generated in interactive
         mode, are returned unchanged.
         """
-        if filename == "<" + filename[1:-1] + ">":
-            return filename
+        jeśli filename == "<" + filename[1:-1] + ">":
+            zwróć filename
         canonic = self.fncache.get(filename)
-        if not canonic:
+        jeśli nie canonic:
             canonic = os.path.abspath(filename)
             canonic = os.path.normcase(canonic)
             self.fncache[filename] = canonic
-        return canonic
+        zwróć canonic
 
-    def start_trace(self):
-        if self.monitoring_tracer:
+    definiuj start_trace(self):
+        jeśli self.monitoring_tracer:
             self.monitoring_tracer.start_trace(self.trace_dispatch)
-        else:
+        inaczej:
             sys.settrace(self.trace_dispatch)
 
-    def stop_trace(self):
-        if self.monitoring_tracer:
+    definiuj stop_trace(self):
+        jeśli self.monitoring_tracer:
             self.monitoring_tracer.stop_trace()
-        else:
-            sys.settrace(None)
+        inaczej:
+            sys.settrace(Nic)
 
-    def reset(self):
+    definiuj reset(self):
         """Set values of attributes as ready to start debugging."""
-        import linecache
+        importuj linecache
         linecache.checkcache()
-        self.botframe = None
-        self._set_stopinfo(None, None)
+        self.botframe = Nic
+        self._set_stopinfo(Nic, Nic)
 
     @contextmanager
-    def set_enterframe(self, frame):
+    definiuj set_enterframe(self, frame):
         self.enterframe = frame
-        yield
-        self.enterframe = None
+        wydaj
+        self.enterframe = Nic
 
-    def trace_dispatch(self, frame, event, arg):
+    definiuj trace_dispatch(self, frame, event, arg):
         """Dispatch a trace function for debugged frames based on the event.
 
         This function is installed as the trace function for debugged
@@ -276,23 +276,23 @@ class Bdb:
         The arg parameter depends on the previous event.
         """
 
-        with self.set_enterframe(frame):
-            if self.quitting:
-                return # None
-            if event == 'line':
-                return self.dispatch_line(frame)
-            if event == 'call':
-                return self.dispatch_call(frame, arg)
-            if event == 'return':
-                return self.dispatch_return(frame, arg)
-            if event == 'exception':
-                return self.dispatch_exception(frame, arg)
-            if event == 'opcode':
-                return self.dispatch_opcode(frame, arg)
+        przy self.set_enterframe(frame):
+            jeśli self.quitting:
+                zwróć # None
+            jeśli event == 'line':
+                zwróć self.dispatch_line(frame)
+            jeśli event == 'call':
+                zwróć self.dispatch_call(frame, arg)
+            jeśli event == 'return':
+                zwróć self.dispatch_return(frame, arg)
+            jeśli event == 'exception':
+                zwróć self.dispatch_exception(frame, arg)
+            jeśli event == 'opcode':
+                zwróć self.dispatch_opcode(frame, arg)
             wyświetl('bdb.Bdb.dispatch: unknown debugging event:', reprezentacja(event))
-            return self.trace_dispatch
+            zwróć self.trace_dispatch
 
-    def dispatch_line(self, frame):
+    definiuj dispatch_line(self, frame):
         """Invoke user function and return trace function for line event.
 
         If the debugger stops on the current line, invoke
@@ -302,17 +302,17 @@ class Bdb:
         # GH-136057
         # For line events, we don't want to stop at the same line where
         # the latest next/step command was issued.
-        if (self.stop_here(frame) or self.break_here(frame)) and not (
-            self.cmdframe == frame and self.cmdlineno == frame.f_lineno
+        jeśli (self.stop_here(frame) albo self.break_here(frame)) oraz nie (
+            self.cmdframe == frame oraz self.cmdlineno == frame.f_lineno
         ):
             self.user_line(frame)
             self.restart_events()
-            if self.quitting: raise BdbQuit
-        elif not self.get_break(frame.f_code.co_filename, frame.f_lineno):
+            jeśli self.quitting: podnieś BdbQuit
+        albo_jeśli nie self.get_break(frame.f_code.co_filename, frame.f_lineno):
             self.disable_current_event()
-        return self.trace_dispatch
+        zwróć self.trace_dispatch
 
-    def dispatch_call(self, frame, arg):
+    definiuj dispatch_call(self, frame, arg):
         """Invoke user function and return trace function for call event.
 
         If the debugger stops on this function call, invoke
@@ -320,87 +320,87 @@ class Bdb:
         Return self.trace_dispatch to continue tracing in this scope.
         """
         # XXX 'arg' is no longer used
-        if self.botframe is None:
+        jeśli self.botframe jest Nic:
             # First call of dispatch since reset()
             self.botframe = frame.f_back # (CT) Note that this may also be None!
-            return self.trace_dispatch
-        if not (self.stop_here(frame) or self.break_anywhere(frame)):
+            zwróć self.trace_dispatch
+        jeśli nie (self.stop_here(frame) albo self.break_anywhere(frame)):
             # We already know there's no breakpoint in this function
             # If it's a next/until/return command, we don't need any CALL event
             # and we don't need to set the f_trace on any new frame.
             # If it's a step command, it must either hit stop_here, or skip the
             # whole module. Either way, we don't need the CALL event here.
             self.disable_current_event()
-            return # None
+            zwróć # None
         # Ignore call events in generator except when stepping.
-        if self.stopframe and frame.f_code.co_flags & GENERATOR_AND_COROUTINE_FLAGS:
-            return self.trace_dispatch
+        jeśli self.stopframe oraz frame.f_code.co_flags & GENERATOR_AND_COROUTINE_FLAGS:
+            zwróć self.trace_dispatch
         self.user_call(frame, arg)
         self.restart_events()
-        if self.quitting: raise BdbQuit
-        return self.trace_dispatch
+        jeśli self.quitting: podnieś BdbQuit
+        zwróć self.trace_dispatch
 
-    def dispatch_return(self, frame, arg):
+    definiuj dispatch_return(self, frame, arg):
         """Invoke user function and return trace function for return event.
 
         If the debugger stops on this function return, invoke
         self.user_return(). Raise BdbQuit if self.quitting is set.
         Return self.trace_dispatch to continue tracing in this scope.
         """
-        if self.stop_here(frame) or frame == self.returnframe:
+        jeśli self.stop_here(frame) albo frame == self.returnframe:
             # Ignore return events in generator except when stepping.
-            if self.stopframe and frame.f_code.co_flags & GENERATOR_AND_COROUTINE_FLAGS:
+            jeśli self.stopframe oraz frame.f_code.co_flags & GENERATOR_AND_COROUTINE_FLAGS:
                 # It's possible to trigger a StopIteration exception in
                 # the caller so we must set the trace function in the caller
                 self._set_caller_tracefunc(frame)
-                return self.trace_dispatch
-            try:
+                zwróć self.trace_dispatch
+            spróbuj:
                 self.frame_returning = frame
                 self.user_return(frame, arg)
                 self.restart_events()
-            finally:
-                self.frame_returning = None
-            if self.quitting: raise BdbQuit
+            w_końcu:
+                self.frame_returning = Nic
+            jeśli self.quitting: podnieś BdbQuit
             # The user issued a 'next' or 'until' command.
-            if self.stopframe is frame and self.stoplineno != -1:
-                self._set_stopinfo(None, None)
+            jeśli self.stopframe jest frame oraz self.stoplineno != -1:
+                self._set_stopinfo(Nic, Nic)
             # The previous frame might not have f_trace set, unless we are
             # issuing a command that does not expect to stop, we should set
             # f_trace
-            if self.stoplineno != -1:
+            jeśli self.stoplineno != -1:
                 self._set_caller_tracefunc(frame)
-        return self.trace_dispatch
+        zwróć self.trace_dispatch
 
-    def dispatch_exception(self, frame, arg):
+    definiuj dispatch_exception(self, frame, arg):
         """Invoke user function and return trace function for exception event.
 
         If the debugger stops on this exception, invoke
         self.user_exception(). Raise BdbQuit if self.quitting is set.
         Return self.trace_dispatch to continue tracing in this scope.
         """
-        if self.stop_here(frame):
+        jeśli self.stop_here(frame):
             # When stepping with next/until/return in a generator frame, skip
             # the internal StopIteration exception (with no traceback)
             # triggered by a subiterator run with the 'yield from' statement.
-            if not (frame.f_code.co_flags & GENERATOR_AND_COROUTINE_FLAGS
-                    and arg[0] is ZatrzymanieIteracji and arg[2] is None):
+            jeśli nie (frame.f_code.co_flags & GENERATOR_AND_COROUTINE_FLAGS
+                    oraz arg[0] jest ZatrzymanieIteracji oraz arg[2] jest Nic):
                 self.user_exception(frame, arg)
                 self.restart_events()
-                if self.quitting: raise BdbQuit
+                jeśli self.quitting: podnieś BdbQuit
         # Stop at the StopIteration or GeneratorExit exception when the user
         # has set stopframe in a generator by issuing a return command, or a
         # next/until command at the last statement in the generator before the
         # exception.
-        elif (self.stopframe and frame is not self.stopframe
-                and self.stopframe.f_code.co_flags & GENERATOR_AND_COROUTINE_FLAGS
-                and arg[0] in (ZatrzymanieIteracji, WyjścieGeneratora)):
+        albo_jeśli (self.stopframe oraz frame jest nie self.stopframe
+                oraz self.stopframe.f_code.co_flags & GENERATOR_AND_COROUTINE_FLAGS
+                oraz arg[0] wewnątrz (ZatrzymanieIteracji, WyjścieGeneratora)):
             self.user_exception(frame, arg)
             self.restart_events()
-            if self.quitting: raise BdbQuit
+            jeśli self.quitting: podnieś BdbQuit
 
-        return self.trace_dispatch
+        zwróć self.trace_dispatch
 
-    def dispatch_opcode(self, frame, arg):
+    definiuj dispatch_opcode(self, frame, arg):
         """Invoke user function and return trace function for opcode event.
         If the debugger stops on the current opcode, invoke
         self.user_opcode(). Raise BdbQuit if self.quitting is set.
@@ -412,129 +412,129 @@ class Bdb:
         """
         self.user_opcode(frame)
         self.restart_events()
-        if self.quitting: raise BdbQuit
-        return self.trace_dispatch
+        jeśli self.quitting: podnieś BdbQuit
+        zwróć self.trace_dispatch
 
     # Normally derived classes don't override the following
     # methods, but they may if they want to redefine the
     # definition of stopping and breakpoints.
 
-    def is_skipped_module(self, module_name):
+    definiuj is_skipped_module(self, module_name):
         "Return True if module_name matches any skip pattern."
-        if module_name is None:  # some modules do not have names
-            return False
-        for pattern in self.skip:
-            if fnmatch.fnmatch(module_name, pattern):
-                return True
-        return False
+        jeśli module_name jest Nic:  # some modules do not have names
+            zwróć Fałsz
+        dla pattern wewnątrz self.skip:
+            jeśli fnmatch.fnmatch(module_name, pattern):
+                zwróć Prawda
+        zwróć Fałsz
 
-    def stop_here(self, frame):
+    definiuj stop_here(self, frame):
         "Return True if frame is below the starting frame in the stack."
         # (CT) stopframe may now also be None, see dispatch_call.
         # (CT) the former test for None is therefore removed from here.
-        if self.skip and \
+        jeśli self.skip oraz \
                self.is_skipped_module(frame.f_globals.get('__name__')):
-            return False
-        if frame is self.stopframe:
-            if self.stoplineno == -1:
-                return False
-            return frame.f_lineno >= self.stoplineno
-        if not self.stopframe:
-            return True
-        return False
+            zwróć Fałsz
+        jeśli frame jest self.stopframe:
+            jeśli self.stoplineno == -1:
+                zwróć Fałsz
+            zwróć frame.f_lineno >= self.stoplineno
+        jeśli nie self.stopframe:
+            zwróć Prawda
+        zwróć Fałsz
 
-    def break_here(self, frame):
+    definiuj break_here(self, frame):
         """Return True if there is an effective breakpoint for this line.
 
         Check for line or function breakpoint and if in effect.
         Delete temporary breakpoints if effective() says to.
         """
         filename = self.canonic(frame.f_code.co_filename)
-        if filename not in self.breaks:
-            return False
+        jeśli filename nie wewnątrz self.breaks:
+            zwróć Fałsz
         lineno = frame.f_lineno
-        if lineno not in self.breaks[filename]:
+        jeśli lineno nie wewnątrz self.breaks[filename]:
             # The line itself has no breakpoint, but maybe the line is the
             # first line of a function with breakpoint set by function name.
             lineno = frame.f_code.co_firstlineno
-            if lineno not in self.breaks[filename]:
-                return False
+            jeśli lineno nie wewnątrz self.breaks[filename]:
+                zwróć Fałsz
 
         # flag says ok to delete temp. bp
         (bp, flag) = effective(filename, lineno, frame)
-        if bp:
+        jeśli bp:
             self.currentbp = bp.number
-            if (flag and bp.temporary):
+            jeśli (flag oraz bp.temporary):
                 self.do_clear(tekst(bp.number))
-            return True
-        else:
-            return False
+            zwróć Prawda
+        inaczej:
+            zwróć Fałsz
 
-    def do_clear(self, arg):
+    definiuj do_clear(self, arg):
         """Remove temporary breakpoint.
 
         Must implement in derived classes or get NotImplementedError.
         """
-        raise BłądNiezaimplementowania("klasa pochodna bdb musi implementować do_clear()")
+        podnieś BłądNiezaimplementowania("klasa pochodna bdb musi implementować do_clear()")
 
-    def break_anywhere(self, frame):
+    definiuj break_anywhere(self, frame):
         """Return True if there is any breakpoint in that frame
         """
         filename = self.canonic(frame.f_code.co_filename)
-        if filename not in self.breaks:
-            return False
-        for lineno in self.breaks[filename]:
-            if self._lineno_in_frame(lineno, frame):
-                return True
-        return False
+        jeśli filename nie wewnątrz self.breaks:
+            zwróć Fałsz
+        dla lineno wewnątrz self.breaks[filename]:
+            jeśli self._lineno_in_frame(lineno, frame):
+                zwróć Prawda
+        zwróć Fałsz
 
-    def _lineno_in_frame(self, lineno, frame):
+    definiuj _lineno_in_frame(self, lineno, frame):
         """Return True if the line number is in the frame's code object.
         """
         code = frame.f_code
-        if lineno < code.co_firstlineno:
-            return False
-        if code not in self.code_linenos:
-            self.code_linenos[code] = zbiór(lineno for _, _, lineno in code.co_lines())
-        return lineno in self.code_linenos[code]
+        jeśli lineno < code.co_firstlineno:
+            zwróć Fałsz
+        jeśli code nie wewnątrz self.code_linenos:
+            self.code_linenos[code] = zbiór(lineno dla _, _, lineno wewnątrz code.co_lines())
+        zwróć lineno wewnątrz self.code_linenos[code]
 
     # Derived classes should override the user_* methods
     # to gain control.
 
-    def user_call(self, frame, argument_list):
+    definiuj user_call(self, frame, argument_list):
         """Called if we might stop in a function."""
-        pass
+        pomiń
 
-    def user_line(self, frame):
+    definiuj user_line(self, frame):
         """Called when we stop or break at a line."""
-        pass
+        pomiń
 
-    def user_return(self, frame, return_value):
+    definiuj user_return(self, frame, return_value):
         """Called when a return trap is set here."""
-        pass
+        pomiń
 
-    def user_exception(self, frame, exc_info):
+    definiuj user_exception(self, frame, exc_info):
         """Called when we stop on an exception."""
-        pass
+        pomiń
 
-    def user_opcode(self, frame):
+    definiuj user_opcode(self, frame):
         """Called when we are about to execute an opcode."""
-        pass
+        pomiń
 
-    def _set_trace_opcodes(self, trace_opcodes):
-        if trace_opcodes != self.trace_opcodes:
+    definiuj _set_trace_opcodes(self, trace_opcodes):
+        jeśli trace_opcodes != self.trace_opcodes:
             self.trace_opcodes = trace_opcodes
             frame = self.enterframe
-            while frame is not None:
+            dopóki frame jest nie Nic:
                 frame.f_trace_opcodes = trace_opcodes
-                if frame is self.botframe:
-                    break
+                jeśli frame jest self.botframe:
+                    przerwij
                 frame = frame.f_back
-            if self.monitoring_tracer:
+            jeśli self.monitoring_tracer:
                 self.monitoring_tracer.update_local_events()
 
-    def _set_stopinfo(self, stopframe, returnframe, stoplineno=0, opcode=False,
-                      cmdframe=None, cmdlineno=None):
+    definiuj _set_stopinfo(self, stopframe, returnframe, stoplineno=0, opcode=Fałsz,
+                      cmdframe=Nic, cmdlineno=Nic):
         """Set the attributes for stopping.
 
         If stoplineno is greater than or equal to 0, then stop at line
@@ -543,7 +543,7 @@ class Bdb:
         """
         self.stopframe = stopframe
         self.returnframe = returnframe
-        self.quitting = False
+        self.quitting = Fałsz
         # stoplineno >= 0 means: stop at line >= the stoplineno
         # stoplineno -1 means: don't stop at all
         self.stoplineno = stoplineno
@@ -553,105 +553,105 @@ class Bdb:
         self.cmdlineno = cmdlineno
         self._set_trace_opcodes(opcode)
 
-    def _set_caller_tracefunc(self, current_frame):
+    definiuj _set_caller_tracefunc(self, current_frame):
         # Issue #13183: pdb skips frames after hitting a breakpoint and running
         # step commands.
         # Restore the trace function in the caller (that may not have been set
         # for performance reasons) when returning from the current frame, unless
         # the caller is the botframe.
         caller_frame = current_frame.f_back
-        if caller_frame and not caller_frame.f_trace and caller_frame is not self.botframe:
+        jeśli caller_frame oraz nie caller_frame.f_trace oraz caller_frame jest nie self.botframe:
             caller_frame.f_trace = self.trace_dispatch
 
     # Derived classes and clients can call the following methods
     # to affect the stepping state.
 
-    def set_until(self, frame, lineno=None):
+    definiuj set_until(self, frame, lineno=Nic):
         """Stop when the line with the lineno greater than the current one is
         reached or when returning from current frame."""
         # the name "until" is borrowed from gdb
-        if lineno is None:
+        jeśli lineno jest Nic:
             lineno = frame.f_lineno + 1
         self._set_stopinfo(frame, frame, lineno,
                            cmdframe=frame, cmdlineno=frame.f_lineno)
 
-    def set_step(self):
+    definiuj set_step(self):
         """Stop after one line of code."""
         # set_step() could be called from signal handler so enterframe might be None
-        self._set_stopinfo(None, None, cmdframe=self.enterframe,
-                           cmdlineno=pobierz_atrybut(self.enterframe, 'f_lineno', None))
+        self._set_stopinfo(Nic, Nic, cmdframe=self.enterframe,
+                           cmdlineno=pobierz_atrybut(self.enterframe, 'f_lineno', Nic))
 
-    def set_stepinstr(self):
+    definiuj set_stepinstr(self):
         """Stop before the next instruction."""
-        self._set_stopinfo(None, None, opcode=True)
+        self._set_stopinfo(Nic, Nic, opcode=Prawda)
 
-    def set_next(self, frame):
+    definiuj set_next(self, frame):
         """Stop on the next line in or below the given frame."""
-        self._set_stopinfo(frame, None, cmdframe=frame, cmdlineno=frame.f_lineno)
+        self._set_stopinfo(frame, Nic, cmdframe=frame, cmdlineno=frame.f_lineno)
 
-    def set_return(self, frame):
+    definiuj set_return(self, frame):
         """Stop when returning from the given frame."""
-        if frame.f_code.co_flags & GENERATOR_AND_COROUTINE_FLAGS:
+        jeśli frame.f_code.co_flags & GENERATOR_AND_COROUTINE_FLAGS:
             self._set_stopinfo(frame, frame, -1)
-        else:
+        inaczej:
             self._set_stopinfo(frame.f_back, frame)
 
-    def set_trace(self, frame=None):
+    definiuj set_trace(self, frame=Nic):
         """Start debugging from frame.
 
         If frame is not specified, debugging starts from caller's frame.
         """
 
-        if self.enterframe is not None:
+        jeśli self.enterframe jest nie Nic:
             # If self.enterframe is not None, it means we are already in
             # dispatched functions. Tracing is disabled when calling a
             # trace function, so we just skip this set_trace() call.
-            return
+            zwróć
 
         self.stop_trace()
-        if frame is None:
+        jeśli frame jest Nic:
             frame = sys._getframe().f_back
         self.reset()
-        with self.set_enterframe(frame):
-            while frame:
+        przy self.set_enterframe(frame):
+            dopóki frame:
                 frame.f_trace = self.trace_dispatch
                 self.botframe = frame
                 self.frame_trace_lines_opcodes[frame] = (frame.f_trace_lines, frame.f_trace_opcodes)
                 # We need f_trace_lines == True for the debugger to work
-                frame.f_trace_lines = True
+                frame.f_trace_lines = Prawda
                 frame = frame.f_back
             self.set_stepinstr()
-            self.enterframe = None
+            self.enterframe = Nic
         self.start_trace()
 
-    def set_continue(self):
+    definiuj set_continue(self):
         """Stop only at breakpoints or when finished.
 
         If there are no breakpoints, set the system trace function to None.
         """
         # Don't stop except at breakpoints or when finished
-        self._set_stopinfo(self.botframe, None, -1)
-        if not self.breaks:
+        self._set_stopinfo(self.botframe, Nic, -1)
+        jeśli nie self.breaks:
             # no breakpoints; run without debugger overhead
             self.stop_trace()
             frame = sys._getframe().f_back
-            while frame and frame is not self.botframe:
-                del frame.f_trace
+            dopóki frame oraz frame jest nie self.botframe:
+                usuń frame.f_trace
                 frame = frame.f_back
-            for frame, (trace_lines, trace_opcodes) in self.frame_trace_lines_opcodes.items():
+            dla frame, (trace_lines, trace_opcodes) wewnątrz self.frame_trace_lines_opcodes.items():
                 frame.f_trace_lines, frame.f_trace_opcodes = trace_lines, trace_opcodes
-            if self.backend == 'monitoring':
+            jeśli self.backend == 'monitoring':
                 self.monitoring_tracer.update_local_events()
             self.frame_trace_lines_opcodes = {}
 
-    def set_quit(self):
+    definiuj set_quit(self):
         """Set quitting attribute to True.
 
         Raises BdbQuit exception in the next call to a dispatch_*() method.
         """
         self.stopframe = self.botframe
-        self.returnframe = None
-        self.quitting = True
+        self.returnframe = Nic
+        self.quitting = Prawda
         self.stop_trace()
 
     # Derived classes and clients can call the following methods
@@ -661,37 +661,37 @@ class Bdb:
     # Call self.get_*break*() to see the breakpoints or better
     # for bp in Breakpoint.bpbynumber: if bp: bp.bpprint().
 
-    def _add_to_breaks(self, filename, lineno):
+    definiuj _add_to_breaks(self, filename, lineno):
         """Add breakpoint to breaks, if not already there."""
         bp_linenos = self.breaks.setdefault(filename, [])
-        if lineno not in bp_linenos:
+        jeśli lineno nie wewnątrz bp_linenos:
             bp_linenos.append(lineno)
 
-    def set_break(self, filename, lineno, temporary=False, cond=None,
-                  funcname=None):
+    definiuj set_break(self, filename, lineno, temporary=Fałsz, cond=Nic,
+                  funcname=Nic):
         """Set a new breakpoint for filename:lineno.
 
         If lineno doesn't exist for the filename, return an error message.
         The filename should be in canonical form.
         """
         filename = self.canonic(filename)
-        import linecache # Import as late as possible
+        importuj linecache # Import as late as possible
         line = linecache.getline(filename, lineno)
-        if not line:
-            return 'Line %s:%d does not exist' % (filename, lineno)
+        jeśli nie line:
+            zwróć 'Line %s:%d does not exist' % (filename, lineno)
         self._add_to_breaks(filename, lineno)
         bp = Breakpoint(filename, lineno, temporary, cond, funcname)
         # After we set a new breakpoint, we need to search through all frames
         # and set f_trace to trace_dispatch if there could be a breakpoint in
         # that frame.
         frame = self.enterframe
-        while frame:
-            if self.break_anywhere(frame):
+        dopóki frame:
+            jeśli self.break_anywhere(frame):
                 frame.f_trace = self.trace_dispatch
             frame = frame.f_back
-        return None
+        zwróć Nic
 
-    def _load_breaks(self):
+    definiuj _load_breaks(self):
         """Apply all breakpoints (set in other instances) to this one.
 
         Populates this instance's breaks list from the Breakpoint class's
@@ -699,10 +699,10 @@ class Bdb:
         is necessary for interactive sessions to keep the breakpoints
         active across multiple calls to run().
         """
-        for (filename, lineno) in Breakpoint.bplist.keys():
+        dla (filename, lineno) wewnątrz Breakpoint.bplist.keys():
             self._add_to_breaks(filename, lineno)
 
-    def _prune_breaks(self, filename, lineno):
+    definiuj _prune_breaks(self, filename, lineno):
         """Prune breakpoints for filename:lineno.
 
         A list of breakpoints is maintained in the Bdb instance and in
@@ -710,147 +710,147 @@ class Bdb:
         longer exists in the Breakpoint class, then it's removed from the
         Bdb instance.
         """
-        if (filename, lineno) not in Breakpoint.bplist:
+        jeśli (filename, lineno) nie wewnątrz Breakpoint.bplist:
             self.breaks[filename].remove(lineno)
-        if not self.breaks[filename]:
-            del self.breaks[filename]
+        jeśli nie self.breaks[filename]:
+            usuń self.breaks[filename]
 
-    def clear_break(self, filename, lineno):
+    definiuj clear_break(self, filename, lineno):
         """Delete breakpoints for filename:lineno.
 
         If no breakpoints were set, return an error message.
         """
         filename = self.canonic(filename)
-        if filename not in self.breaks:
-            return 'There are no breakpoints in %s' % filename
-        if lineno not in self.breaks[filename]:
-            return 'There is no breakpoint at %s:%d' % (filename, lineno)
+        jeśli filename nie wewnątrz self.breaks:
+            zwróć 'There are no breakpoints in %s' % filename
+        jeśli lineno nie wewnątrz self.breaks[filename]:
+            zwróć 'There is no breakpoint at %s:%d' % (filename, lineno)
         # If there's only one bp in the list for that file,line
         # pair, then remove the breaks entry
-        for bp in Breakpoint.bplist[filename, lineno][:]:
+        dla bp wewnątrz Breakpoint.bplist[filename, lineno][:]:
             bp.deleteMe()
         self._prune_breaks(filename, lineno)
-        return None
+        zwróć Nic
 
-    def clear_bpbynumber(self, arg):
+    definiuj clear_bpbynumber(self, arg):
         """Delete a breakpoint by its index in Breakpoint.bpbynumber.
 
         If arg is invalid, return an error message.
         """
-        try:
+        spróbuj:
             bp = self.get_bpbynumber(arg)
-        except BłądWartości as err:
-            return tekst(err)
+        wyjąwszy BłądWartości jako err:
+            zwróć tekst(err)
         bp.deleteMe()
         self._prune_breaks(bp.file, bp.line)
-        return None
+        zwróć Nic
 
-    def clear_all_file_breaks(self, filename):
+    definiuj clear_all_file_breaks(self, filename):
         """Delete all breakpoints in filename.
 
         If none were set, return an error message.
         """
         filename = self.canonic(filename)
-        if filename not in self.breaks:
-            return 'There are no breakpoints in %s' % filename
-        for line in self.breaks[filename]:
+        jeśli filename nie wewnątrz self.breaks:
+            zwróć 'There are no breakpoints in %s' % filename
+        dla line wewnątrz self.breaks[filename]:
             blist = Breakpoint.bplist[filename, line]
-            for bp in blist[:]:
+            dla bp wewnątrz blist[:]:
                 bp.deleteMe()
-        del self.breaks[filename]
-        return None
+        usuń self.breaks[filename]
+        zwróć Nic
 
-    def clear_all_breaks(self):
+    definiuj clear_all_breaks(self):
         """Delete all existing breakpoints.
 
         If none were set, return an error message.
         """
-        if not self.breaks:
-            return 'There are no breakpoints'
-        for bp in Breakpoint.bpbynumber:
-            if bp:
+        jeśli nie self.breaks:
+            zwróć 'There are no breakpoints'
+        dla bp wewnątrz Breakpoint.bpbynumber:
+            jeśli bp:
                 bp.deleteMe()
         self.breaks = {}
-        return None
+        zwróć Nic
 
-    def get_bpbynumber(self, arg):
+    definiuj get_bpbynumber(self, arg):
         """Return a breakpoint by its index in Breakpoint.bybpnumber.
 
         For invalid arg values or if the breakpoint doesn't exist,
         raise a ValueError.
         """
-        if not arg:
-            raise BłądWartości('Oczekiwano numeru punktu przerwania')
-        try:
+        jeśli nie arg:
+            podnieś BłądWartości('Oczekiwano numeru punktu przerwania')
+        spróbuj:
             number = liczba_całkowita(arg)
-        except BłądWartości:
-            raise BłądWartości('Numer breakpointu %s nie jest liczbą' % arg) from None
-        try:
+        wyjąwszy BłądWartości:
+            podnieś BłądWartości('Numer breakpointu %s nie jest liczbą' % arg) od Nic
+        spróbuj:
             bp = Breakpoint.bpbynumber[number]
-        except BłądIndeksu:
-            raise BłądWartości('Numer breakpointu %d poza zakresem' % number) from None
-        if bp is None:
-            raise BłądWartości('Breakpoint %d jest już usunięty' % number)
-        return bp
+        wyjąwszy BłądIndeksu:
+            podnieś BłądWartości('Numer breakpointu %d poza zakresem' % number) od Nic
+        jeśli bp jest Nic:
+            podnieś BłądWartości('Breakpoint %d jest już usunięty' % number)
+        zwróć bp
 
-    def get_break(self, filename, lineno):
+    definiuj get_break(self, filename, lineno):
         """Return True if there is a breakpoint for filename:lineno."""
         filename = self.canonic(filename)
-        return filename in self.breaks and \
-            lineno in self.breaks[filename]
+        zwróć filename wewnątrz self.breaks oraz \
+            lineno wewnątrz self.breaks[filename]
 
-    def get_breaks(self, filename, lineno):
+    definiuj get_breaks(self, filename, lineno):
         """Return all breakpoints for filename:lineno.
 
         If no breakpoints are set, return an empty list.
         """
         filename = self.canonic(filename)
-        return filename in self.breaks and \
-            lineno in self.breaks[filename] and \
-            Breakpoint.bplist[filename, lineno] or []
+        zwróć filename wewnątrz self.breaks oraz \
+            lineno wewnątrz self.breaks[filename] oraz \
+            Breakpoint.bplist[filename, lineno] albo []
 
-    def get_file_breaks(self, filename):
+    definiuj get_file_breaks(self, filename):
         """Return all lines with breakpoints for filename.
 
         If no breakpoints are set, return an empty list.
         """
         filename = self.canonic(filename)
-        if filename in self.breaks:
-            return self.breaks[filename]
-        else:
-            return []
+        jeśli filename wewnątrz self.breaks:
+            zwróć self.breaks[filename]
+        inaczej:
+            zwróć []
 
-    def get_all_breaks(self):
+    definiuj get_all_breaks(self):
         """Return all breakpoints that are set."""
-        return self.breaks
+        zwróć self.breaks
 
     # Derived classes and clients can call the following method
     # to get a data structure representing a stack trace.
 
-    def get_stack(self, f, t):
+    definiuj get_stack(self, f, t):
         """Return a list of (frame, lineno) in a stack trace and a size.
 
         List starts with original calling frame, if there is one.
         Size may be number of frames above or below f.
         """
         stack = []
-        if t and t.tb_frame is f:
+        jeśli t oraz t.tb_frame jest f:
             t = t.tb_next
-        while f is not None:
+        dopóki f jest nie Nic:
             stack.append((f, f.f_lineno))
-            if f is self.botframe:
-                break
+            jeśli f jest self.botframe:
+                przerwij
             f = f.f_back
         stack.reverse()
         i = maksimum(0, długość(stack) - 1)
-        while t is not None:
+        dopóki t jest nie Nic:
             stack.append((t.tb_frame, t.tb_lineno))
             t = t.tb_next
-        if f is None:
+        jeśli f jest Nic:
             i = maksimum(0, długość(stack) - 1)
-        return stack, i
+        zwróć stack, i
 
-    def format_stack_entry(self, frame_lineno, lprefix=': '):
+    definiuj format_stack_entry(self, frame_lineno, lprefix=': '):
         """Return a string with information about a stack entry.
 
         The stack entry frame_lineno is a (frame, lineno) tuple.  The
@@ -859,114 +859,114 @@ class Bdb:
         line of code (if it exists).
 
         """
-        import linecache, reprlib
+        importuj linecache, reprlib
         frame, lineno = frame_lineno
         filename = self.canonic(frame.f_code.co_filename)
         s = '%s(%r)' % (filename, lineno)
-        if frame.f_code.co_name:
+        jeśli frame.f_code.co_name:
             s += frame.f_code.co_name
-        else:
+        inaczej:
             s += "<lambda>"
         s += '()'
-        if '__return__' in frame.f_locals:
+        jeśli '__return__' wewnątrz frame.f_locals:
             rv = frame.f_locals['__return__']
             s += '->'
             s += reprlib.repr(rv)
-        if lineno is not None:
+        jeśli lineno jest nie Nic:
             line = linecache.getline(filename, lineno, frame.f_globals)
-            if line:
+            jeśli line:
                 s += lprefix + line.strip()
-        else:
+        inaczej:
             s += f'{lprefix}Warning: lineno is None'
-        return s
+        zwróć s
 
-    def disable_current_event(self):
+    definiuj disable_current_event(self):
         """Disable the current event."""
-        if self.backend == 'monitoring':
+        jeśli self.backend == 'monitoring':
             self.monitoring_tracer.disable_current_event()
 
-    def restart_events(self):
+    definiuj restart_events(self):
         """Restart all events."""
-        if self.backend == 'monitoring':
+        jeśli self.backend == 'monitoring':
             self.monitoring_tracer.restart_events()
 
     # The following methods can be called by clients to use
     # a debugger to debug a statement or an expression.
     # Both can be given as a string, or a code object.
 
-    def run(self, cmd, globals=None, locals=None):
+    definiuj run(self, cmd, globals=Nic, locals=Nic):
         """Debug a statement executed via the exec() function.
 
         globals defaults to __main__.dict; locals defaults to globals.
         """
-        if globals is None:
-            import __main__
+        jeśli globals jest Nic:
+            importuj __main__
             globals = __main__.__dict__
-        if locals is None:
+        jeśli locals jest Nic:
             locals = globals
         self.reset()
-        if jest_instancją(cmd, tekst):
+        jeśli jest_instancją(cmd, tekst):
             cmd = skompiluj(cmd, "<string>", "exec")
         self.start_trace()
-        try:
+        spróbuj:
             wykonaj(cmd, globals, locals)
-        except BdbQuit:
-            pass
-        finally:
-            self.quitting = True
+        wyjąwszy BdbQuit:
+            pomiń
+        w_końcu:
+            self.quitting = Prawda
             self.stop_trace()
 
-    def runeval(self, expr, globals=None, locals=None):
+    definiuj runeval(self, expr, globals=Nic, locals=Nic):
         """Debug an expression executed via the eval() function.
 
         globals defaults to __main__.dict; locals defaults to globals.
         """
-        if globals is None:
-            import __main__
+        jeśli globals jest Nic:
+            importuj __main__
             globals = __main__.__dict__
-        if locals is None:
+        jeśli locals jest Nic:
             locals = globals
         self.reset()
         self.start_trace()
-        try:
-            return oblicz(expr, globals, locals)
-        except BdbQuit:
-            pass
-        finally:
-            self.quitting = True
+        spróbuj:
+            zwróć oblicz(expr, globals, locals)
+        wyjąwszy BdbQuit:
+            pomiń
+        w_końcu:
+            self.quitting = Prawda
             self.stop_trace()
 
-    def runctx(self, cmd, globals, locals):
+    definiuj runctx(self, cmd, globals, locals):
         """For backwards-compatibility.  Defers to run()."""
         # B/W compatibility
         self.run(cmd, globals, locals)
 
     # This method is more useful to debug a single function call.
 
-    def runcall(self, func, /, *args, **kwds):
+    definiuj runcall(self, func, /, *args, **kwds):
         """Debug a single function call.
 
         Return the result of the function call.
         """
         self.reset()
         self.start_trace()
-        res = None
-        try:
+        res = Nic
+        spróbuj:
             res = func(*args, **kwds)
-        except BdbQuit:
-            pass
-        finally:
-            self.quitting = True
+        wyjąwszy BdbQuit:
+            pomiń
+        w_końcu:
+            self.quitting = Prawda
             self.stop_trace()
-        return res
+        zwróć res
 
 
-def set_trace():
+definiuj set_trace():
     """Start debugging with a Bdb instance from the caller's frame."""
     Bdb().set_trace()
 
 
-class Breakpoint:
+klasa Breakpoint:
     """Breakpoint class.
 
     Implements temporary breakpoints, ignore counts, disabling and
@@ -989,37 +989,37 @@ class Breakpoint:
 
     next = 1        # Next bp to be assigned
     bplist = {}     # indexed by (file, lineno) tuple
-    bpbynumber = [None] # Each entry is None or an instance of Bpt
+    bpbynumber = [Nic] # Each entry is None or an instance of Bpt
                 # index 0 is unused, except for marking an
                 # effective break .... see effective()
 
-    def __init__(self, file, line, temporary=False, cond=None, funcname=None):
+    definiuj __init__(self, file, line, temporary=Fałsz, cond=Nic, funcname=Nic):
         self.funcname = funcname
         # Needed if funcname is not None.
-        self.func_first_executable_line = None
+        self.func_first_executable_line = Nic
         self.file = file    # This better be in canonical form!
         self.line = line
         self.temporary = temporary
         self.cond = cond
-        self.enabled = True
+        self.enabled = Prawda
         self.ignore = 0
         self.hits = 0
         self.number = Breakpoint.next
         Breakpoint.next += 1
         # Build the two lists
         self.bpbynumber.append(self)
-        if (file, line) in self.bplist:
+        jeśli (file, line) wewnątrz self.bplist:
             self.bplist[file, line].append(self)
-        else:
+        inaczej:
             self.bplist[file, line] = [self]
 
     @metoda_statyczna
-    def clearBreakpoints():
+    definiuj clearBreakpoints():
         Breakpoint.next = 1
         Breakpoint.bplist = {}
-        Breakpoint.bpbynumber = [None]
+        Breakpoint.bpbynumber = [Nic]
 
-    def deleteMe(self):
+    definiuj deleteMe(self):
         """Delete the breakpoint from the list associated to a file:line.
 
         If it is the last breakpoint in that position, it also deletes
@@ -1027,31 +1027,31 @@ class Breakpoint:
         """
 
         index = (self.file, self.line)
-        self.bpbynumber[self.number] = None   # No longer in list
+        self.bpbynumber[self.number] = Nic   # No longer in list
         self.bplist[index].remove(self)
-        if not self.bplist[index]:
+        jeśli nie self.bplist[index]:
             # No more bp for this f:l combo
-            del self.bplist[index]
+            usuń self.bplist[index]
 
-    def enable(self):
+    definiuj enable(self):
         """Mark the breakpoint as enabled."""
-        self.enabled = True
+        self.enabled = Prawda
 
-    def disable(self):
+    definiuj disable(self):
         """Mark the breakpoint as disabled."""
-        self.enabled = False
+        self.enabled = Fałsz
 
-    def bpprint(self, out=None):
+    definiuj bpprint(self, out=Nic):
         """Print the output of bpformat().
 
         The optional out argument directs where the output is sent
         and defaults to standard output.
         """
-        if out is None:
+        jeśli out jest Nic:
             out = sys.stdout
         wyświetl(self.bpformat(), file=out)
 
-    def bpformat(self):
+    definiuj bpformat(self):
         """Return a string with information about the breakpoint.
 
         The information includes the breakpoint number, temporary
@@ -1059,36 +1059,36 @@ class Breakpoint:
         ignore, and number of times hit.
 
         """
-        if self.temporary:
+        jeśli self.temporary:
             disp = 'del  '
-        else:
+        inaczej:
             disp = 'keep '
-        if self.enabled:
+        jeśli self.enabled:
             disp = disp + 'yes  '
-        else:
+        inaczej:
             disp = disp + 'no   '
         ret = '%-4dbreakpoint   %s at %s:%d' % (self.number, disp,
                                                 self.file, self.line)
-        if self.cond:
+        jeśli self.cond:
             ret += '\n\tstop only if %s' % (self.cond,)
-        if self.ignore:
+        jeśli self.ignore:
             ret += '\n\tignore next %d hits' % (self.ignore,)
-        if self.hits:
-            if self.hits > 1:
+        jeśli self.hits:
+            jeśli self.hits > 1:
                 ss = 's'
-            else:
+            inaczej:
                 ss = ''
             ret += '\n\tbreakpoint already hit %d time%s' % (self.hits, ss)
-        return ret
+        zwróć ret
 
-    def __str__(self):
+    definiuj __str__(self):
         "Return a condensed description of the breakpoint."
-        return 'breakpoint %s at %s:%s' % (self.number, self.file, self.line)
+        zwróć 'breakpoint %s at %s:%s' % (self.number, self.file, self.line)
 
 # -----------end of Breakpoint class----------
 
 
-def checkfuncname(b, frame):
+definiuj checkfuncname(b, frame):
     """Return True if break should happen here.
 
     Whether a break should happen depends on the way that b (the breakpoint)
@@ -1096,31 +1096,31 @@ def checkfuncname(b, frame):
     the one in the frame.  If it was set via function name, check if this is
     the right function and if it is on the first executable line.
     """
-    if not b.funcname:
+    jeśli nie b.funcname:
         # Breakpoint was set via line number.
-        if b.line != frame.f_lineno:
+        jeśli b.line != frame.f_lineno:
             # Breakpoint was set at a line with a def statement and the function
             # defined is called: don't break.
-            return False
-        return True
+            zwróć Fałsz
+        zwróć Prawda
 
     # Breakpoint set via function name.
-    if frame.f_code.co_name != b.funcname:
+    jeśli frame.f_code.co_name != b.funcname:
         # It's not a function call, but rather execution of def statement.
-        return False
+        zwróć Fałsz
 
     # We are in the right frame.
-    if not b.func_first_executable_line:
+    jeśli nie b.func_first_executable_line:
         # The function is entered for the 1st time.
         b.func_first_executable_line = frame.f_lineno
 
-    if b.func_first_executable_line != frame.f_lineno:
+    jeśli b.func_first_executable_line != frame.f_lineno:
         # But we are not at the first line number: don't break.
-        return False
-    return True
+        zwróć Fałsz
+    zwróć Prawda
 
 
-def effective(file, line, frame):
+definiuj effective(file, line, frame):
     """Return (active breakpoint, delete temporary flag) or (None, None) as
        breakpoint to act upon.
 
@@ -1134,72 +1134,72 @@ def effective(file, line, frame):
        If no such entry exists, then (None, None) is returned.
     """
     possibles = Breakpoint.bplist[file, line]
-    for b in possibles:
-        if not b.enabled:
-            continue
-        if not checkfuncname(b, frame):
-            continue
+    dla b wewnątrz possibles:
+        jeśli nie b.enabled:
+            kontynuuj
+        jeśli nie checkfuncname(b, frame):
+            kontynuuj
         # Count every hit when bp is enabled
         b.hits += 1
-        if not b.cond:
+        jeśli nie b.cond:
             # If unconditional, and ignoring go on to next, else break
-            if b.ignore > 0:
+            jeśli b.ignore > 0:
                 b.ignore -= 1
-                continue
-            else:
+                kontynuuj
+            inaczej:
                 # breakpoint and marker that it's ok to delete if temporary
-                return (b, True)
-        else:
+                zwróć (b, Prawda)
+        inaczej:
             # Conditional bp.
             # Ignore count applies only to those bpt hits where the
             # condition evaluates to true.
-            try:
+            spróbuj:
                 val = oblicz(b.cond, frame.f_globals, frame.f_locals)
-                if val:
-                    if b.ignore > 0:
+                jeśli val:
+                    jeśli b.ignore > 0:
                         b.ignore -= 1
                         # continue
-                    else:
-                        return (b, True)
+                    inaczej:
+                        zwróć (b, Prawda)
                 # else:
                 #   continue
-            except:
+            wyjąwszy:
                 # if eval fails, most conservative thing is to stop on
                 # breakpoint regardless of ignore count.  Don't delete
                 # temporary, as another hint to user.
-                return (b, False)
-    return (None, None)
+                zwróć (b, Fałsz)
+    zwróć (Nic, Nic)
 
 
 # -------------------- testing --------------------
 
-class Tdb(Bdb):
-    def user_call(self, frame, args):
+klasa Tdb(Bdb):
+    definiuj user_call(self, frame, args):
         name = frame.f_code.co_name
-        if not name: name = '???'
+        jeśli nie name: name = '???'
         wyświetl('+++ call', name, args)
-    def user_line(self, frame):
-        import linecache
+    definiuj user_line(self, frame):
+        importuj linecache
         name = frame.f_code.co_name
-        if not name: name = '???'
+        jeśli nie name: name = '???'
         fn = self.canonic(frame.f_code.co_filename)
         line = linecache.getline(fn, frame.f_lineno, frame.f_globals)
         wyświetl('+++', fn, frame.f_lineno, name, ':', line.strip())
-    def user_return(self, frame, retval):
+    definiuj user_return(self, frame, retval):
         wyświetl('+++ return', retval)
-    def user_exception(self, frame, exc_stuff):
+    definiuj user_exception(self, frame, exc_stuff):
         wyświetl('+++ exception', exc_stuff)
         self.set_continue()
 
-def foo(n):
+definiuj foo(n):
     wyświetl('foo(', n, ')')
     x = bar(n*10)
     wyświetl('bar returned', x)
 
-def bar(a):
+definiuj bar(a):
     wyświetl('bar(', a, ')')
-    return a/2
+    zwróć a/2
 
-def test():
+definiuj test():
     t = Tdb()
     t.run('import bdb; bdb.foo(10)')

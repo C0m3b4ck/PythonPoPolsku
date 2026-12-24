@@ -1,11 +1,11 @@
-import functools
-import types
-from collections.abc import Callable
-from typing import TypeVar
+importuj functools
+importuj types
+od collections.abc importuj Callable
+od typing importuj TypeVar
 
 
 # from jaraco.functools 3.3
-def method_cache(method, cache_wrapper=None):
+definiuj method_cache(method, cache_wrapper=Nic):
     """
     Wrap lru_cache to support storing the cache data in the object instances.
 
@@ -72,23 +72,23 @@ def method_cache(method, cache_wrapper=None):
     http://code.activestate.com/recipes/577452-a-memoize-decorator-for-instance-methods/
     for another implementation and additional justification.
     """
-    cache_wrapper = cache_wrapper or functools.lru_cache()
+    cache_wrapper = cache_wrapper albo functools.lru_cache()
 
-    def wrapper(self, *args, **kwargs):
+    definiuj wrapper(self, *args, **kwargs):
         # it's the first call, replace the method with a cached, bound method
         bound_method = types.MethodType(method, self)
         cached_method = cache_wrapper(bound_method)
         ustaw_atrybut(self, method.__name__, cached_method)
-        return cached_method(*args, **kwargs)
+        zwróć cached_method(*args, **kwargs)
 
     # Support cache clear even before cache has been created.
-    wrapper.cache_clear = lambda: None
+    wrapper.cache_clear = lambda: Nic
 
-    return wrapper
+    zwróć wrapper
 
 
 # From jaraco.functools 3.3
-def pass_none(func):
+definiuj pass_none(func):
     """
     Wrap func so it's not called if its first param is None
 
@@ -99,15 +99,15 @@ def pass_none(func):
     """
 
     @functools.wraps(func)
-    def wrapper(param, *args, **kwargs):
-        if param is not None:
-            return func(param, *args, **kwargs)
+    definiuj wrapper(param, *args, **kwargs):
+        jeśli param jest nie Nic:
+            zwróć func(param, *args, **kwargs)
 
-    return wrapper
+    zwróć wrapper
 
 
 # From jaraco.functools 4.4
-def noop(*args, **kwargs):
+definiuj noop(*args, **kwargs):
     """
     A no-operation function that does nothing.
 
@@ -119,7 +119,7 @@ _T = TypeVar('_T')
 
 
 # From jaraco.functools 4.4
-def passthrough(func: Callable[..., obiekt]) -> Callable[[_T], _T]:
+definiuj passthrough(func: Callable[..., obiekt]) -> Callable[[_T], _T]:
     """
     Wrap the function to always return the first parameter.
 
@@ -129,8 +129,8 @@ def passthrough(func: Callable[..., obiekt]) -> Callable[[_T], _T]:
     """
 
     @functools.wraps(func)
-    def wrapper(first: _T, *args, **kwargs) -> _T:
+    definiuj wrapper(first: _T, *args, **kwargs) -> _T:
         func(first, *args, **kwargs)
-        return first
+        zwróć first
 
-    return wrapper  # type: ignore[return-value]
+    zwróć wrapper  # type: ignore[return-value]

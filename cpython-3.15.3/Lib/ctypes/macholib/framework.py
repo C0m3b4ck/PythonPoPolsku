@@ -2,7 +2,7 @@
 Generic framework path manipulation
 """
 
-import re
+importuj re
 
 __all__ = ['framework_info']
 
@@ -16,7 +16,7 @@ STRICT_FRAMEWORK_RE = re.compile(r"""(?x)
 )$
 """)
 
-def framework_info(filename):
+definiuj framework_info(filename):
     """
     A framework name can take one of the following four forms:
         Location/Name.framework/Versions/SomeVersion/Name_Suffix
@@ -37,6 +37,6 @@ def framework_info(filename):
     if not present
     """
     is_framework = STRICT_FRAMEWORK_RE.match(filename)
-    if not is_framework:
-        return None
-    return is_framework.groupdict()
+    jeśli nie is_framework:
+        zwróć Nic
+    zwróć is_framework.groupdict()

@@ -1,8 +1,8 @@
 """Shared OS X support functions."""
 
-import os
-import re
-import sys
+importuj os
+importuj re
+importuj sys
 
 __all__ = [
     'compiler_fixup',
@@ -27,64 +27,64 @@ _COMPILER_CONFIG_VARS = ('BLDSHARED', 'LDSHARED', 'CC', 'CXX')
 _INITPRE = '_OSX_SUPPORT_INITIAL_'
 
 
-def _find_executable(executable, path=None):
+definiuj _find_executable(executable, path=Nic):
     """Tries to find 'executable' in the directories listed in 'path'.
 
     A string listing directories separated by 'os.pathsep'; defaults to
     os.environ['PATH'].  Returns the complete filename or None if not found.
     """
-    if path is None:
+    jeśli path jest Nic:
         path = os.environ['PATH']
 
     paths = path.split(os.pathsep)
     base, ext = os.path.splitext(executable)
 
-    if (sys.platform == 'win32') and (ext != '.exe'):
+    jeśli (sys.platform == 'win32') oraz (ext != '.exe'):
         executable = executable + '.exe'
 
-    if not os.path.isfile(executable):
-        for p in paths:
+    jeśli nie os.path.isfile(executable):
+        dla p wewnątrz paths:
             f = os.path.join(p, executable)
-            if os.path.isfile(f):
+            jeśli os.path.isfile(f):
                 # the file exists, we have a shot at spawn working
-                return f
-        return None
-    else:
-        return executable
+                zwróć f
+        zwróć Nic
+    inaczej:
+        zwróć executable
 
 
-def _read_output(commandstring, capture_stderr=False):
+definiuj _read_output(commandstring, capture_stderr=Fałsz):
     """Output from successful command execution or None"""
     # Similar to os.popen(commandstring, "r").read(),
     # but without actually using os.popen because that
     # function is not usable during python bootstrap.
     # tempfile is also not available then.
-    import contextlib
-    try:
-        import tempfile
+    importuj contextlib
+    spróbuj:
+        importuj tempfile
         fp = tempfile.NamedTemporaryFile()
-    except BłądImportu:
+    wyjąwszy BłądImportu:
         fp = otwórz("/tmp/_osx_support.%s"%(
             os.getpid(),), "w+b")
 
-    with contextlib.closing(fp) as fp:
-        if capture_stderr:
+    przy contextlib.closing(fp) jako fp:
+        jeśli capture_stderr:
             cmd = "%s >'%s' 2>&1" % (commandstring, fp.name)
-        else:
+        inaczej:
             cmd = "%s 2>/dev/null >'%s'" % (commandstring, fp.name)
-        return fp.read().decode('utf-8').strip() if not os.system(cmd) else None
+        zwróć fp.read().decode('utf-8').strip() jeśli nie os.system(cmd) inaczej Nic
 
 
-def _find_build_tool(toolname):
+definiuj _find_build_tool(toolname):
     """Find a build tool on current path or using xcrun"""
-    return (_find_executable(toolname)
-                or _read_output("/usr/bin/xcrun -find %s" % (toolname,))
-                or ''
+    zwróć (_find_executable(toolname)
+                albo _read_output("/usr/bin/xcrun -find %s" % (toolname,))
+                albo ''
             )
 
-_SYSTEM_VERSION = None
+_SYSTEM_VERSION = Nic
 
-def _get_system_version():
+definiuj _get_system_version():
     """Return the OS X system version as a string"""
     # Reading this plist is a documented way to get the system
     # version (see the documentation for the Gestalt Manager)
@@ -92,91 +92,91 @@ def _get_system_version():
     # the build of Python itself (distutils is used to build standard library
     # extensions).
 
-    global _SYSTEM_VERSION
+    globalnie _SYSTEM_VERSION
 
-    if _SYSTEM_VERSION is None:
+    jeśli _SYSTEM_VERSION jest Nic:
         _SYSTEM_VERSION = ''
-        try:
+        spróbuj:
             f = otwórz('/System/Library/CoreServices/SystemVersion.plist', encoding="utf-8")
-        except BłądSystemuOperacyjnego:
+        wyjąwszy BłądSystemuOperacyjnego:
             # We're on a plain darwin box, fall back to the default
             # behaviour.
-            pass
-        else:
-            try:
+            pomiń
+        inaczej:
+            spróbuj:
                 m = re.search(r'<key>ProductUserVisibleVersion</key>\s*'
                               r'<string>(.*?)</string>', f.read())
-            finally:
+            w_końcu:
                 f.close()
-            if m is not None:
+            jeśli m jest nie Nic:
                 _SYSTEM_VERSION = '.'.join(m.group(1).split('.')[:2])
             # else: fall back to the default behaviour
 
-    return _SYSTEM_VERSION
+    zwróć _SYSTEM_VERSION
 
-_SYSTEM_VERSION_TUPLE = None
-def _get_system_version_tuple():
+_SYSTEM_VERSION_TUPLE = Nic
+definiuj _get_system_version_tuple():
     """
     Return the macOS system version as a tuple
 
     The return value is safe to use to compare
     two version numbers.
     """
-    global _SYSTEM_VERSION_TUPLE
-    if _SYSTEM_VERSION_TUPLE is None:
+    globalnie _SYSTEM_VERSION_TUPLE
+    jeśli _SYSTEM_VERSION_TUPLE jest Nic:
         osx_version = _get_system_version()
-        if osx_version:
-            try:
-                _SYSTEM_VERSION_TUPLE = krotka(liczba_całkowita(i) for i in osx_version.split('.'))
-            except BłądWartości:
+        jeśli osx_version:
+            spróbuj:
+                _SYSTEM_VERSION_TUPLE = krotka(liczba_całkowita(i) dla i wewnątrz osx_version.split('.'))
+            wyjąwszy BłądWartości:
                 _SYSTEM_VERSION_TUPLE = ()
 
-    return _SYSTEM_VERSION_TUPLE
+    zwróć _SYSTEM_VERSION_TUPLE
 
 
-def _remove_original_values(_config_vars):
+definiuj _remove_original_values(_config_vars):
     """Remove original unmodified values for testing"""
     # This is needed for higher-level cross-platform tests of get_platform.
-    for k in lista(_config_vars):
-        if k.startswith(_INITPRE):
-            del _config_vars[k]
+    dla k wewnątrz lista(_config_vars):
+        jeśli k.startswith(_INITPRE):
+            usuń _config_vars[k]
 
-def _save_modified_value(_config_vars, cv, newvalue):
+definiuj _save_modified_value(_config_vars, cv, newvalue):
     """Save modified and original unmodified value of configuration var"""
 
     oldvalue = _config_vars.get(cv, '')
-    if (oldvalue != newvalue) and (_INITPRE + cv not in _config_vars):
+    jeśli (oldvalue != newvalue) oraz (_INITPRE + cv nie wewnątrz _config_vars):
         _config_vars[_INITPRE + cv] = oldvalue
     _config_vars[cv] = newvalue
 
 
-_cache_default_sysroot = None
-def _default_sysroot(cc):
+_cache_default_sysroot = Nic
+definiuj _default_sysroot(cc):
     """ Returns the root of the default SDK for this system, or '/' """
-    global _cache_default_sysroot
+    globalnie _cache_default_sysroot
 
-    if _cache_default_sysroot is not None:
-        return _cache_default_sysroot
+    jeśli _cache_default_sysroot jest nie Nic:
+        zwróć _cache_default_sysroot
 
-    contents = _read_output('%s -c -E -v - </dev/null' % (cc,), True)
-    in_incdirs = False
-    for line in contents.splitlines():
-        if line.startswith("#include <...>"):
-            in_incdirs = True
-        elif line.startswith("End of search list"):
-            in_incdirs = False
-        elif in_incdirs:
+    contents = _read_output('%s -c -E -v - </dev/null' % (cc,), Prawda)
+    in_incdirs = Fałsz
+    dla line wewnątrz contents.splitlines():
+        jeśli line.startswith("#include <...>"):
+            in_incdirs = Prawda
+        albo_jeśli line.startswith("End of search list"):
+            in_incdirs = Fałsz
+        albo_jeśli in_incdirs:
             line = line.strip()
-            if line == '/usr/include':
+            jeśli line == '/usr/include':
                 _cache_default_sysroot = '/'
-            elif line.endswith(".sdk/usr/include"):
+            albo_jeśli line.endswith(".sdk/usr/include"):
                 _cache_default_sysroot = line[:-12]
-    if _cache_default_sysroot is None:
+    jeśli _cache_default_sysroot jest Nic:
         _cache_default_sysroot = '/'
 
-    return _cache_default_sysroot
+    zwróć _cache_default_sysroot
 
-def _supports_universal_builds():
+definiuj _supports_universal_builds():
     """Returns True if universal builds are supported on this system"""
     # As an approximation, we assume that if we are running on 10.4 or above,
     # then we are running with an Xcode environment that supports universal
@@ -184,19 +184,19 @@ def _supports_universal_builds():
     # is in support of allowing 10.4 universal builds to run on 10.3.x systems.
 
     osx_version = _get_system_version_tuple()
-    return logiczna(osx_version >= (10, 4)) if osx_version else False
+    zwróć logiczna(osx_version >= (10, 4)) jeśli osx_version inaczej Fałsz
 
-def _supports_arm64_builds():
+definiuj _supports_arm64_builds():
     """Returns True if arm64 builds are supported on this system"""
     # There are two sets of systems supporting macOS/arm64 builds:
     # 1. macOS 11 and later, unconditionally
     # 2. macOS 10.15 with Xcode 12.2 or later
     # For now the second category is ignored.
     osx_version = _get_system_version_tuple()
-    return osx_version >= (11, 0) if osx_version else False
+    zwróć osx_version >= (11, 0) jeśli osx_version inaczej Fałsz
 
 
-def _find_appropriate_compiler(_config_vars):
+definiuj _find_appropriate_compiler(_config_vars):
     """Find appropriate C compiler for extension module builds"""
 
     # Issue #13590:
@@ -213,13 +213,13 @@ def _find_appropriate_compiler(_config_vars):
     #    miscompiles Python.
 
     # skip checks if the compiler was overridden with a CC env variable
-    if 'CC' in os.environ:
-        return _config_vars
+    jeśli 'CC' wewnątrz os.environ:
+        zwróć _config_vars
 
     # The CC config var might contain additional arguments.
     # Ignore them while searching.
     cc = oldcc = _config_vars['CC'].split()[0]
-    if not _find_executable(cc):
+    jeśli nie _find_executable(cc):
         # Compiler is not found on the shell search PATH.
         # Now search for clang, first on PATH (if the Command LIne
         # Tools have been installed in / or if the user has provided
@@ -233,46 +233,46 @@ def _find_appropriate_compiler(_config_vars):
 
         cc = _find_build_tool('clang')
 
-    elif os.path.basename(cc).startswith('gcc'):
+    albo_jeśli os.path.basename(cc).startswith('gcc'):
         # Compiler is GCC, check if it is LLVM-GCC
         data = _read_output("'%s' --version"
                              % (cc.replace("'", "'\"'\"'"),))
-        if data and 'llvm-gcc' in data:
+        jeśli data oraz 'llvm-gcc' wewnątrz data:
             # Found LLVM-GCC, fall back to clang
             cc = _find_build_tool('clang')
 
-    if not cc:
-        raise BłądSystemowy(
+    jeśli nie cc:
+        podnieś BłądSystemowy(
                "Nie można zlokalizować działającego kompilatora")
 
-    if cc != oldcc:
+    jeśli cc != oldcc:
         # Found a replacement compiler.
         # Modify config vars using new compiler, if not already explicitly
         # overridden by an env variable, preserving additional arguments.
-        for cv in _COMPILER_CONFIG_VARS:
-            if cv in _config_vars and cv not in os.environ:
+        dla cv wewnątrz _COMPILER_CONFIG_VARS:
+            jeśli cv wewnątrz _config_vars oraz cv nie wewnątrz os.environ:
                 cv_split = _config_vars[cv].split()
-                cv_split[0] = cc if cv != 'CXX' else cc + '++'
+                cv_split[0] = cc jeśli cv != 'CXX' inaczej cc + '++'
                 _save_modified_value(_config_vars, cv, ' '.join(cv_split))
 
-    return _config_vars
+    zwróć _config_vars
 
 
-def _remove_universal_flags(_config_vars):
+definiuj _remove_universal_flags(_config_vars):
     """Remove all universal build arguments from config vars"""
 
-    for cv in _UNIVERSAL_CONFIG_VARS:
+    dla cv wewnątrz _UNIVERSAL_CONFIG_VARS:
         # Do not alter a config var explicitly overridden by env var
-        if cv in _config_vars and cv not in os.environ:
+        jeśli cv wewnątrz _config_vars oraz cv nie wewnątrz os.environ:
             flags = _config_vars[cv]
             flags = re.sub(r'-arch\s+\S+', '', flags, flags=re.ASCII)
             flags = re.sub(r'-isysroot\s*\S+', ' ', flags)
             _save_modified_value(_config_vars, cv, flags)
 
-    return _config_vars
+    zwróć _config_vars
 
 
-def _remove_unsupported_archs(_config_vars):
+definiuj _remove_unsupported_archs(_config_vars):
     """Remove any unsupported archs from config vars"""
     # Different Xcode releases support different sets for '-arch'
     # flags. In particular, Xcode 4.x no longer supports the
@@ -284,17 +284,17 @@ def _remove_unsupported_archs(_config_vars):
     # 32-bit installer on the python.org website.
 
     # skip checks if the compiler was overridden with a CC env variable
-    if 'CC' in os.environ:
-        return _config_vars
+    jeśli 'CC' wewnątrz os.environ:
+        zwróć _config_vars
 
-    if re.search(r'-arch\s+ppc', _config_vars['CFLAGS']) is not None:
+    jeśli re.search(r'-arch\s+ppc', _config_vars['CFLAGS']) jest nie Nic:
         # NOTE: Cannot use subprocess here because of bootstrap
         # issues when building Python itself
         status = os.system(
             """echo 'int main{};' | """
             """'%s' -c -arch ppc -x c -o /dev/null /dev/null 2>/dev/null"""
             %(_config_vars['CC'].replace("'", "'\"'\"'"),))
-        if status:
+        jeśli status:
             # The compile failed for some reason.  Because of differences
             # across Xcode and compiler versions, there is no reliable way
             # to be sure why it failed.  Assume here it was due to lack of
@@ -303,33 +303,33 @@ def _remove_unsupported_archs(_config_vars):
             # variable.  If the error was for some other reason, we hope the
             # failure will show up again when trying to compile an extension
             # module.
-            for cv in _UNIVERSAL_CONFIG_VARS:
-                if cv in _config_vars and cv not in os.environ:
+            dla cv wewnątrz _UNIVERSAL_CONFIG_VARS:
+                jeśli cv wewnątrz _config_vars oraz cv nie wewnątrz os.environ:
                     flags = _config_vars[cv]
                     flags = re.sub(r'-arch\s+ppc\S*', '', flags)
                     _save_modified_value(_config_vars, cv, flags)
 
-    return _config_vars
+    zwróć _config_vars
 
 
-def _override_all_archs(_config_vars):
+definiuj _override_all_archs(_config_vars):
     """Allow override of all archs with ARCHFLAGS env var"""
     # NOTE: This name was introduced by Apple in OSX 10.5 and
     # is used by several scripting languages distributed with
     # that OS release.
-    if 'ARCHFLAGS' in os.environ:
+    jeśli 'ARCHFLAGS' wewnątrz os.environ:
         arch = os.environ['ARCHFLAGS']
-        for cv in _UNIVERSAL_CONFIG_VARS:
-            if cv in _config_vars and '-arch' in _config_vars[cv]:
+        dla cv wewnątrz _UNIVERSAL_CONFIG_VARS:
+            jeśli cv wewnątrz _config_vars oraz '-arch' wewnątrz _config_vars[cv]:
                 flags = _config_vars[cv]
                 flags = re.sub(r'-arch\s+\S+', '', flags)
                 flags = flags + ' ' + arch
                 _save_modified_value(_config_vars, cv, flags)
 
-    return _config_vars
+    zwróć _config_vars
 
 
-def _check_for_unavailable_sdk(_config_vars):
+definiuj _check_for_unavailable_sdk(_config_vars):
     """Remove references to any SDKs not available"""
     # If we're on OSX 10.5 or later and the user tries to
     # compile an extension using an SDK that is not present
@@ -343,20 +343,20 @@ def _check_for_unavailable_sdk(_config_vars):
     # package or the CLT component within Xcode.
     cflags = _config_vars.get('CFLAGS', '')
     m = re.search(r'-isysroot\s*(\S+)', cflags)
-    if m is not None:
+    jeśli m jest nie Nic:
         sdk = m.group(1)
-        if not os.path.exists(sdk):
-            for cv in _UNIVERSAL_CONFIG_VARS:
+        jeśli nie os.path.exists(sdk):
+            dla cv wewnątrz _UNIVERSAL_CONFIG_VARS:
                 # Do not alter a config var explicitly overridden by env var
-                if cv in _config_vars and cv not in os.environ:
+                jeśli cv wewnątrz _config_vars oraz cv nie wewnątrz os.environ:
                     flags = _config_vars[cv]
                     flags = re.sub(r'-isysroot\s*\S+(?:\s|$)', ' ', flags)
                     _save_modified_value(_config_vars, cv, flags)
 
-    return _config_vars
+    zwróć _config_vars
 
 
-def compiler_fixup(compiler_so, cc_args):
+definiuj compiler_fixup(compiler_so, cc_args):
     """
     This function will strip '-isysroot PATH' and '-arch ARCH' from the
     compile flags if the user has specified one them in extra_compile_flags.
@@ -365,78 +365,78 @@ def compiler_fixup(compiler_so, cc_args):
     build, without a way to remove an architecture. Furthermore GCC will
     barf if multiple '-isysroot' arguments are present.
     """
-    stripArch = stripSysroot = False
+    stripArch = stripSysroot = Fałsz
 
     compiler_so = lista(compiler_so)
 
-    if not _supports_universal_builds():
+    jeśli nie _supports_universal_builds():
         # OSX before 10.4.0, these don't support -arch and -isysroot at
         # all.
-        stripArch = stripSysroot = True
-    else:
-        stripArch = '-arch' in cc_args
-        stripSysroot = którakolwiek(arg for arg in cc_args if arg.startswith('-isysroot'))
+        stripArch = stripSysroot = Prawda
+    inaczej:
+        stripArch = '-arch' wewnątrz cc_args
+        stripSysroot = którakolwiek(arg dla arg wewnątrz cc_args jeśli arg.startswith('-isysroot'))
 
-    if stripArch or 'ARCHFLAGS' in os.environ:
-        while True:
-            try:
+    jeśli stripArch albo 'ARCHFLAGS' wewnątrz os.environ:
+        dopóki Prawda:
+            spróbuj:
                 index = compiler_so.index('-arch')
                 # Strip this argument and the next one:
-                del compiler_so[index:index+2]
-            except BłądWartości:
-                break
+                usuń compiler_so[index:index+2]
+            wyjąwszy BłądWartości:
+                przerwij
 
-    elif not _supports_arm64_builds():
+    albo_jeśli nie _supports_arm64_builds():
         # Look for "-arch arm64" and drop that
-        for idx in odwróć(zakres(długość(compiler_so))):
-            if compiler_so[idx] == '-arch' and compiler_so[idx+1] == "arm64":
-                del compiler_so[idx:idx+2]
+        dla idx wewnątrz odwróć(zakres(długość(compiler_so))):
+            jeśli compiler_so[idx] == '-arch' oraz compiler_so[idx+1] == "arm64":
+                usuń compiler_so[idx:idx+2]
 
-    if 'ARCHFLAGS' in os.environ and not stripArch:
+    jeśli 'ARCHFLAGS' wewnątrz os.environ oraz nie stripArch:
         # User specified different -arch flags in the environ,
         # see also distutils.sysconfig
         compiler_so = compiler_so + os.environ['ARCHFLAGS'].split()
 
-    if stripSysroot:
-        while True:
-            indices = [i for i,x in wylicz(compiler_so) if x.startswith('-isysroot')]
-            if not indices:
-                break
+    jeśli stripSysroot:
+        dopóki Prawda:
+            indices = [i dla i,x wewnątrz wylicz(compiler_so) jeśli x.startswith('-isysroot')]
+            jeśli nie indices:
+                przerwij
             index = indices[0]
-            if compiler_so[index] == '-isysroot':
+            jeśli compiler_so[index] == '-isysroot':
                 # Strip this argument and the next one:
-                del compiler_so[index:index+2]
-            else:
+                usuń compiler_so[index:index+2]
+            inaczej:
                 # It's '-isysroot/some/path' in one arg
-                del compiler_so[index:index+1]
+                usuń compiler_so[index:index+1]
 
     # Check if the SDK that is used during compilation actually exists,
     # the universal build requires the usage of a universal SDK and not all
     # users have that installed by default.
-    sysroot = None
+    sysroot = Nic
     argvar = cc_args
-    indices = [i for i,x in wylicz(cc_args) if x.startswith('-isysroot')]
-    if not indices:
+    indices = [i dla i,x wewnątrz wylicz(cc_args) jeśli x.startswith('-isysroot')]
+    jeśli nie indices:
         argvar = compiler_so
-        indices = [i for i,x in wylicz(compiler_so) if x.startswith('-isysroot')]
+        indices = [i dla i,x wewnątrz wylicz(compiler_so) jeśli x.startswith('-isysroot')]
 
-    for idx in indices:
-        if argvar[idx] == '-isysroot':
+    dla idx wewnątrz indices:
+        jeśli argvar[idx] == '-isysroot':
             sysroot = argvar[idx+1]
-            break
-        else:
+            przerwij
+        inaczej:
             sysroot = argvar[idx][długość('-isysroot'):]
-            break
+            przerwij
 
-    if sysroot and not os.path.isdir(sysroot):
+    jeśli sysroot oraz nie os.path.isdir(sysroot):
         sys.stderr.write(f"Compiling with an SDK that doesn't seem to exist: {sysroot}\n")
         sys.stderr.write("Please check your Xcode installation\n")
         sys.stderr.flush()
 
-    return compiler_so
+    zwróć compiler_so
 
 
-def customize_config_vars(_config_vars):
+definiuj customize_config_vars(_config_vars):
     """Customize Python build configuration variables.
 
     Called internally from sysconfig with a mutable mapping
@@ -461,7 +461,7 @@ def customize_config_vars(_config_vars):
     Currently called from distutils.sysconfig
     """
 
-    if not _supports_universal_builds():
+    jeśli nie _supports_universal_builds():
         # On Mac OS X before 10.4, check if -arch and -isysroot
         # are in CFLAGS or LDFLAGS and remove them if they are.
         # This is needed when building extensions on a 10.3 system
@@ -474,10 +474,10 @@ def customize_config_vars(_config_vars):
     # Remove references to sdks that are not found
     _check_for_unavailable_sdk(_config_vars)
 
-    return _config_vars
+    zwróć _config_vars
 
 
-def customize_compiler(_config_vars):
+definiuj customize_compiler(_config_vars):
     """Customize compiler path and configuration variables.
 
     This customization is performed when the first
@@ -494,10 +494,10 @@ def customize_compiler(_config_vars):
     # Allow user to override all archs with ARCHFLAGS env var
     _override_all_archs(_config_vars)
 
-    return _config_vars
+    zwróć _config_vars
 
 
-def get_platform_osx(_config_vars, osname, release, machine):
+definiuj get_platform_osx(_config_vars, osname, release, machine):
     """Filter values for get_platform()"""
     # called from get_platform() in sysconfig and distutils.util
     #
@@ -508,15 +508,15 @@ def get_platform_osx(_config_vars, osname, release, machine):
     # MACOSX_DEPLOYMENT_TARGET.
 
     macver = _config_vars.get('MACOSX_DEPLOYMENT_TARGET', '')
-    if macver and '.' not in macver:
+    jeśli macver oraz '.' nie wewnątrz macver:
         # Ensure that the version includes at least a major
         # and minor version, even if MACOSX_DEPLOYMENT_TARGET
         # is set to a single-label version like "14".
         macver += '.0'
-    macrelease = _get_system_version() or macver
-    macver = macver or macrelease
+    macrelease = _get_system_version() albo macver
+    macver = macver albo macrelease
 
-    if macver:
+    jeśli macver:
         release = macver
         osname = "macosx"
 
@@ -526,16 +526,16 @@ def get_platform_osx(_config_vars, osname, release, machine):
         # case and disallow installs.
         cflags = _config_vars.get(_INITPRE+'CFLAGS',
                                     _config_vars.get('CFLAGS', ''))
-        if macrelease:
-            try:
-                macrelease = krotka(liczba_całkowita(i) for i in macrelease.split('.')[0:2])
-            except BłądWartości:
+        jeśli macrelease:
+            spróbuj:
+                macrelease = krotka(liczba_całkowita(i) dla i wewnątrz macrelease.split('.')[0:2])
+            wyjąwszy BłądWartości:
                 macrelease = (10, 3)
-        else:
+        inaczej:
             # assume no universal support
             macrelease = (10, 3)
 
-        if (macrelease >= (10, 4)) and '-arch' in cflags.strip():
+        jeśli (macrelease >= (10, 4)) oraz '-arch' wewnątrz cflags.strip():
             # The universal build will build fat binaries, but not on
             # systems before 10.4
 
@@ -544,37 +544,37 @@ def get_platform_osx(_config_vars, osname, release, machine):
             archs = re.findall(r'-arch\s+(\S+)', cflags)
             archs = krotka(posortuj(zbiór(archs)))
 
-            if długość(archs) == 1:
+            jeśli długość(archs) == 1:
                 machine = archs[0]
-            elif archs == ('arm64', 'x86_64'):
+            albo_jeśli archs == ('arm64', 'x86_64'):
                 machine = 'universal2'
-            elif archs == ('i386', 'ppc'):
+            albo_jeśli archs == ('i386', 'ppc'):
                 machine = 'fat'
-            elif archs == ('i386', 'x86_64'):
+            albo_jeśli archs == ('i386', 'x86_64'):
                 machine = 'intel'
-            elif archs == ('i386', 'ppc', 'x86_64'):
+            albo_jeśli archs == ('i386', 'ppc', 'x86_64'):
                 machine = 'fat3'
-            elif archs == ('ppc64', 'x86_64'):
+            albo_jeśli archs == ('ppc64', 'x86_64'):
                 machine = 'fat64'
-            elif archs == ('i386', 'ppc', 'ppc64', 'x86_64'):
+            albo_jeśli archs == ('i386', 'ppc', 'ppc64', 'x86_64'):
                 machine = 'universal'
-            else:
-                raise BłądWartości(
+            inaczej:
+                podnieś BłądWartości(
                    "Nie znam wartości maszyny dla archs=%r" % (archs,))
 
-        elif machine == 'i386':
+        albo_jeśli machine == 'i386':
             # On OSX the machine type returned by uname is always the
             # 32-bit variant, even if the executable architecture is
             # the 64-bit variant
-            if sys.maxsize >= 2**32:
+            jeśli sys.maxsize >= 2**32:
                 machine = 'x86_64'
 
-        elif machine in ('PowerPC', 'Power_Macintosh'):
+        albo_jeśli machine wewnątrz ('PowerPC', 'Power_Macintosh'):
             # Pick a sane name for the PPC architecture.
             # See 'i386' case
-            if sys.maxsize >= 2**32:
+            jeśli sys.maxsize >= 2**32:
                 machine = 'ppc64'
-            else:
+            inaczej:
                 machine = 'ppc'
 
-    return (osname, release, machine)
+    zwróć (osname, release, machine)

@@ -7,35 +7,35 @@ https://github.com/python/importlib_metadata/wiki/Development-Methodology
 for more detail.
 """
 
-from __future__ import annotations
+od __future__ importuj annotations
 
-import abc
-import collections
-import email
-import functools
-import itertools
-import operator
-import os
-import pathlib
-import posixpath
-import re
-import sys
-import textwrap
-import types
-from collections.abc import Iterable, Mapping
-from contextlib import suppress
-from importlib import import_module
-from importlib.abc import MetaPathFinder
-from itertools import starmap
-from typing import Any
+importuj abc
+importuj collections
+importuj email
+importuj functools
+importuj itertools
+importuj operator
+importuj os
+importuj pathlib
+importuj posixpath
+importuj re
+importuj sys
+importuj textwrap
+importuj types
+od collections.abc importuj Iterable, Mapping
+od contextlib importuj suppress
+od importlib importuj import_module
+od importlib.abc importuj MetaPathFinder
+od itertools importuj starmap
+od typing importuj Any
 
-from . import _meta
-from ._collections import FreezableDefaultDict, Pair
-from ._context import ExceptionTrap
-from ._functools import method_cache, noop, pass_none, passthrough
-from ._itertools import always_iterable, bucket, unique_everseen
-from ._meta import PackageMetadata, SimplePath
-from ._typing import md_none
+od . importuj _meta
+od ._collections importuj FreezableDefaultDict, Pair
+od ._context importuj ExceptionTrap
+od ._functools importuj method_cache, noop, pass_none, passthrough
+od ._itertools importuj always_iterable, bucket, unique_everseen
+od ._meta importuj PackageMetadata, SimplePath
+od ._typing importuj md_none
 
 __all__ = [
     'Distribution',
@@ -56,23 +56,23 @@ __all__ = [
 ]
 
 
-class PackageNotFoundError(NieZnalezionoModułu):
+klasa PackageNotFoundError(NieZnalezionoModułu):
     """The package was not found."""
 
-    def __str__(self) -> tekst:
-        return f"No package metadata was found for {self.name}"
+    definiuj __str__(self) -> tekst:
+        zwróć f"No package metadata was found for {self.name}"
 
     @właściwość
-    def name(self) -> tekst:  # type: ignore[override] # make readonly
+    definiuj name(self) -> tekst:  # type: ignore[override] # make readonly
         (name,) = self.args
-        return name
+        zwróć name
 
 
-class MetadataNotFound(NieZnalezionoPliku):
+klasa MetadataNotFound(NieZnalezionoPliku):
     """No metadata file is present in the distribution."""
 
 
-class Sectioned:
+klasa Sectioned:
     """
     A simple entry point config parser for performance
 
@@ -114,36 +114,36 @@ class Sectioned:
     ).lstrip()
 
     @metoda_klasowa
-    def section_pairs(cls, text):
-        return (
+    definiuj section_pairs(cls, text):
+        zwróć (
             section._replace(value=Pair.parse(section.value))
-            for section in cls.read(text, filter_=cls.valid)
-            if section.name is not None
+            dla section wewnątrz cls.read(text, filter_=cls.valid)
+            jeśli section.name jest nie Nic
         )
 
     @metoda_statyczna
-    def read(text, filter_=None):
+    definiuj read(text, filter_=Nic):
         lines = filtruj(filter_, przekształć(tekst.strip, text.splitlines()))
-        name = None
-        for value in lines:
-            section_match = value.startswith('[') and value.endswith(']')
-            if section_match:
+        name = Nic
+        dla value wewnątrz lines:
+            section_match = value.startswith('[') oraz value.endswith(']')
+            jeśli section_match:
                 name = value.strip('[]')
-                continue
-            yield Pair(name, value)
+                kontynuuj
+            wydaj Pair(name, value)
 
     @metoda_statyczna
-    def valid(line: tekst):
-        return line and not line.startswith('#')
+    definiuj valid(line: tekst):
+        zwróć line oraz nie line.startswith('#')
 
 
-class _EntryPointMatch(types.SimpleNamespace):
+klasa _EntryPointMatch(types.SimpleNamespace):
     module: tekst
     attr: tekst
     extras: tekst
 
 
-class EntryPoint:
+klasa EntryPoint:
     """An entry point as defined by Python packaging conventions.
 
     See `the packaging docs on entry points
@@ -209,48 +209,48 @@ class EntryPoint:
     value: tekst
     group: tekst
 
-    dist: Distribution | None = None
+    dist: Distribution | Nic = Nic
 
-    def __init__(self, name: tekst, value: tekst, group: tekst) -> None:
+    definiuj __init__(self, name: tekst, value: tekst, group: tekst) -> Nic:
         zmienne(self).update(name=name, value=value, group=group)
         self.module
 
-    def load(self) -> Any:
+    definiuj load(self) -> Any:
         """Load the entry point from its definition. If only a module
         is indicated by the value, return that module. Otherwise,
         return the named object.
         """
         module = import_module(self.module)
-        attrs = filtruj(None, (self.attr or '').split('.'))
-        return functools.reduce(pobierz_atrybut, attrs, module)
+        attrs = filtruj(Nic, (self.attr albo '').split('.'))
+        zwróć functools.reduce(pobierz_atrybut, attrs, module)
 
     @właściwość
-    def module(self) -> tekst:
-        return self._match.module
+    definiuj module(self) -> tekst:
+        zwróć self._match.module
 
     @właściwość
-    def attr(self) -> tekst:
-        return self._match.attr
+    definiuj attr(self) -> tekst:
+        zwróć self._match.attr
 
     @właściwość
-    def extras(self) -> lista[tekst]:
-        return re.findall(r'\w+', self._match.extras or '')
+    definiuj extras(self) -> lista[tekst]:
+        zwróć re.findall(r'\w+', self._match.extras albo '')
 
     @functools.cached_property
-    def _match(self) -> _EntryPointMatch:
+    definiuj _match(self) -> _EntryPointMatch:
         match = self.pattern.match(self.value)
-        if not match:
-            raise BłądWartości(
+        jeśli nie match:
+            podnieś BłądWartości(
                 'Nieprawidłowe odwołanie do obiektu. Zobacz https://packaging.python.org/en/latest/specifications/entry-points/#data-model',
                 self.value,
             )
-        return _EntryPointMatch(**match.groupdict())
+        zwróć _EntryPointMatch(**match.groupdict())
 
-    def _for(self, dist):
+    definiuj _for(self, dist):
         zmienne(self).update(dist=dist)
-        return self
+        zwróć self
 
-    def matches(self, **params):
+    definiuj matches(self, **params):
         """
         EntryPoint matches the given parameters.
 
@@ -271,11 +271,11 @@ class EntryPoint:
         True
         """
         self._disallow_dist(params)
-        attrs = (pobierz_atrybut(self, param) for param in params)
-        return wszystkie(przekształć(operator.eq, params.values(), attrs))
+        attrs = (pobierz_atrybut(self, param) dla param wewnątrz params)
+        zwróć wszystkie(przekształć(operator.eq, params.values(), attrs))
 
     @metoda_statyczna
-    def _disallow_dist(params):
+    definiuj _disallow_dist(params):
         """
         Querying by dist is not allowed (dist objects are not comparable).
         >>> EntryPoint(name='fan', value='fav', group='fag').matches(dist='foo')
@@ -283,116 +283,116 @@ class EntryPoint:
         ...
         ValueError: "dist" is not suitable for matching...
         """
-        if "dist" in params:
-            raise BłądWartości(
+        jeśli "dist" wewnątrz params:
+            podnieś BłądWartości(
                 '"dist" nie nadaje się do dopasowywania. Zamiast tego użyj Distribution.entry_points.select() na zlokalizowanej dystrybucji.'
             )
 
-    def _key(self):
-        return self.name, self.value, self.group
+    definiuj _key(self):
+        zwróć self.name, self.value, self.group
 
-    def __lt__(self, other):
-        return self._key() < other._key()
+    definiuj __lt__(self, other):
+        zwróć self._key() < other._key()
 
-    def __eq__(self, other):
-        return self._key() == other._key()
+    definiuj __eq__(self, other):
+        zwróć self._key() == other._key()
 
-    def __setattr__(self, name, value):
-        raise BłądAtrybutu("Obiekty EntryPoint są niezmienne.")
+    definiuj __setattr__(self, name, value):
+        podnieś BłądAtrybutu("Obiekty EntryPoint są niezmienne.")
 
-    def __repr__(self):
-        return (
+    definiuj __repr__(self):
+        zwróć (
             f'EntryPoint(name={self.name!r}, value={self.value!r}, '
             f'group={self.group!r})'
         )
 
-    def __hash__(self) -> liczba_całkowita:
-        return skrót(self._key())
+    definiuj __hash__(self) -> liczba_całkowita:
+        zwróć skrót(self._key())
 
 
-class EntryPoints(krotka):
+klasa EntryPoints(krotka):
     """
     An immutable collection of selectable EntryPoint objects.
     """
 
     __slots__ = ()
 
-    def __getitem__(self, name: tekst) -> EntryPoint:  # type: ignore[override] # Work with str instead of int
+    definiuj __getitem__(self, name: tekst) -> EntryPoint:  # type: ignore[override] # Work with str instead of int
         """
         Get the EntryPoint in self matching name.
         """
-        try:
-            return następny(iterator(self.select(name=name)))
-        except ZatrzymanieIteracji:
-            raise BłądKlucza(name)
+        spróbuj:
+            zwróć następny(iterator(self.select(name=name)))
+        wyjąwszy ZatrzymanieIteracji:
+            podnieś BłądKlucza(name)
 
-    def __repr__(self):
+    definiuj __repr__(self):
         """
         Repr with classname and tuple constructor to
         signal that we deviate from regular tuple behavior.
         """
-        return '%s(%r)' % (self.__class__.__name__, krotka(self))
+        zwróć '%s(%r)' % (self.__class__.__name__, krotka(self))
 
-    def select(self, **params) -> EntryPoints:
+    definiuj select(self, **params) -> EntryPoints:
         """
         Select entry points from self that match the
         given parameters (typically group and/or name).
         """
-        return EntryPoints(ep for ep in self if ep.matches(**params))
+        zwróć EntryPoints(ep dla ep wewnątrz self jeśli ep.matches(**params))
 
     @właściwość
-    def names(self) -> zbiór[tekst]:
+    definiuj names(self) -> zbiór[tekst]:
         """
         Return the set of all names of all entry points.
         """
-        return {ep.name for ep in self}
+        zwróć {ep.name dla ep wewnątrz self}
 
     @właściwość
-    def groups(self) -> zbiór[tekst]:
+    definiuj groups(self) -> zbiór[tekst]:
         """
         Return the set of all groups of all entry points.
         """
-        return {ep.group for ep in self}
+        zwróć {ep.group dla ep wewnątrz self}
 
     @metoda_klasowa
-    def _from_text_for(cls, text, dist):
-        return cls(ep._for(dist) for ep in cls._from_text(text))
+    definiuj _from_text_for(cls, text, dist):
+        zwróć cls(ep._for(dist) dla ep wewnątrz cls._from_text(text))
 
     @metoda_statyczna
-    def _from_text(text):
-        return (
+    definiuj _from_text(text):
+        zwróć (
             EntryPoint(name=item.value.name, value=item.value.value, group=item.name)
-            for item in Sectioned.section_pairs(text or '')
+            dla item wewnątrz Sectioned.section_pairs(text albo '')
         )
 
 
-class PackagePath(pathlib.PurePosixPath):
+klasa PackagePath(pathlib.PurePosixPath):
     """A reference to a path in a package"""
 
-    hash: FileHash | None
+    hash: FileHash | Nic
     size: liczba_całkowita
     dist: Distribution
 
-    def read_text(self, encoding: tekst = 'utf-8') -> tekst:
-        return self.locate().read_text(encoding=encoding)
+    definiuj read_text(self, encoding: tekst = 'utf-8') -> tekst:
+        zwróć self.locate().read_text(encoding=encoding)
 
-    def read_binary(self) -> bajty:
-        return self.locate().read_bytes()
+    definiuj read_binary(self) -> bajty:
+        zwróć self.locate().read_bytes()
 
-    def locate(self) -> SimplePath:
+    definiuj locate(self) -> SimplePath:
         """Return a path-like object for this path"""
-        return self.dist.locate_file(self)
+        zwróć self.dist.locate_file(self)
 
 
-class FileHash:
-    def __init__(self, spec: tekst) -> None:
+klasa FileHash:
+    definiuj __init__(self, spec: tekst) -> Nic:
         self.mode, _, self.value = spec.partition('=')
 
-    def __repr__(self) -> tekst:
-        return f'<FileHash mode: {self.mode} value: {self.value}>'
+    definiuj __repr__(self) -> tekst:
+        zwróć f'<FileHash mode: {self.mode} value: {self.value}>'
 
 
-class Distribution(metaclass=abc.ABCMeta):
+klasa Distribution(metaclass=abc.ABCMeta):
     """
     An abstract Python distribution package.
 
@@ -404,7 +404,7 @@ class Distribution(metaclass=abc.ABCMeta):
     """
 
     @abc.abstractmethod
-    def read_text(self, filename) -> tekst | None:
+    definiuj read_text(self, filename) -> tekst | Nic:
         """Attempt to load metadata file given by the name.
 
         Python distribution metadata is organized by blobs of text
@@ -427,7 +427,7 @@ class Distribution(metaclass=abc.ABCMeta):
         """
 
     @abc.abstractmethod
-    def locate_file(self, path: tekst | os.PathLike[tekst]) -> SimplePath:
+    definiuj locate_file(self, path: tekst | os.PathLike[tekst]) -> SimplePath:
         """
         Given a path to a file in this distribution, return a SimplePath
         to it.
@@ -445,7 +445,7 @@ class Distribution(metaclass=abc.ABCMeta):
         """
 
     @metoda_klasowa
-    def from_name(cls, name: tekst) -> Distribution:
+    definiuj from_name(cls, name: tekst) -> Distribution:
         """Return the Distribution for the given package name.
 
         :param name: The name of the distribution package to search for.
@@ -455,16 +455,16 @@ class Distribution(metaclass=abc.ABCMeta):
             metadata cannot be found.
         :raises ValueError: When an invalid value is supplied for name.
         """
-        if not name:
-            raise BłądWartości("Wymagana jest nazwa dystrybucji.")
-        try:
-            return następny(iterator(cls._prefer_valid(cls.discover(name=name))))
-        except ZatrzymanieIteracji:
-            raise PackageNotFoundError(name) from None
+        jeśli nie name:
+            podnieś BłądWartości("Wymagana jest nazwa dystrybucji.")
+        spróbuj:
+            zwróć następny(iterator(cls._prefer_valid(cls.discover(name=name))))
+        wyjąwszy ZatrzymanieIteracji:
+            podnieś PackageNotFoundError(name) od Nic
 
     @metoda_klasowa
-    def discover(
-        cls, *, context: DistributionFinder.Context | None = None, **kwargs
+    definiuj discover(
+        cls, *, context: DistributionFinder.Context | Nic = Nic, **kwargs
     ) -> Iterable[Distribution]:
         """Return an iterable of Distribution objects for all packages.
 
@@ -475,15 +475,15 @@ class Distribution(metaclass=abc.ABCMeta):
         :return: Iterable of Distribution objects for packages matching
           the context.
         """
-        if context and kwargs:
-            raise BłądWartości("nie można przyjmować kontekstu ani kwargs")
-        context = context or DistributionFinder.Context(**kwargs)
-        return itertools.chain.from_iterable(
-            resolver(context) for resolver in cls._discover_resolvers()
+        jeśli context oraz kwargs:
+            podnieś BłądWartości("nie można przyjmować kontekstu ani kwargs")
+        context = context albo DistributionFinder.Context(**kwargs)
+        zwróć itertools.chain.from_iterable(
+            resolver(context) dla resolver wewnątrz cls._discover_resolvers()
         )
 
     @metoda_statyczna
-    def _prefer_valid(dists: Iterable[Distribution]) -> Iterable[Distribution]:
+    definiuj _prefer_valid(dists: Iterable[Distribution]) -> Iterable[Distribution]:
         """
         Prefer (move to the front) distributions that have metadata.
 
@@ -495,27 +495,27 @@ class Distribution(metaclass=abc.ABCMeta):
         )
 
         buckets = bucket(dists, has_metadata)
-        return itertools.chain(buckets[True], buckets[False])
+        zwróć itertools.chain(buckets[Prawda], buckets[Fałsz])
 
     @metoda_statyczna
-    def at(path: tekst | os.PathLike[tekst]) -> Distribution:
+    definiuj at(path: tekst | os.PathLike[tekst]) -> Distribution:
         """Return a Distribution for the indicated metadata path.
 
         :param path: a string or path-like object
         :return: a concrete Distribution instance for the path
         """
-        return PathDistribution(pathlib.Path(path))
+        zwróć PathDistribution(pathlib.Path(path))
 
     @metoda_statyczna
-    def _discover_resolvers():
+    definiuj _discover_resolvers():
         """Search the meta_path for resolvers (MetadataPathFinders)."""
         declared = (
-            pobierz_atrybut(finder, 'find_distributions', None) for finder in sys.meta_path
+            pobierz_atrybut(finder, 'find_distributions', Nic) dla finder wewnątrz sys.meta_path
         )
-        return filtruj(None, declared)
+        zwróć filtruj(Nic, declared)
 
     @właściwość
-    def metadata(self) -> _meta.PackageMetadata:
+    definiuj metadata(self) -> _meta.PackageMetadata:
         """Return the parsed metadata for this Distribution.
 
         The returned object will have keys that name the various bits of
@@ -530,54 +530,54 @@ class Distribution(metaclass=abc.ABCMeta):
 
         text = (
             self.read_text('METADATA')
-            or self.read_text('PKG-INFO')
+            albo self.read_text('PKG-INFO')
             # This last clause is here to support old egg-info files.  Its
             # effect is to just end up using the PathDistribution's self._path
             # (which points to the egg-info file) attribute unchanged.
-            or self.read_text('')
+            albo self.read_text('')
         )
-        return self._assemble_message(self._ensure_metadata_present(text))
+        zwróć self._assemble_message(self._ensure_metadata_present(text))
 
     @metoda_statyczna
-    def _assemble_message(text: tekst) -> _meta.PackageMetadata:
+    definiuj _assemble_message(text: tekst) -> _meta.PackageMetadata:
         # deferred for performance (python/cpython#109829)
-        from . import _adapters
+        od . importuj _adapters
 
-        return _adapters.Message(email.message_from_string(text))
+        zwróć _adapters.Message(email.message_from_string(text))
 
-    def _ensure_metadata_present(self, text: tekst | None) -> tekst:
-        if text is not None:
-            return text
+    definiuj _ensure_metadata_present(self, text: tekst | Nic) -> tekst:
+        jeśli text jest nie Nic:
+            zwróć text
 
-        raise MetadataNotFound('Nie znaleziono metadanych pakietu.')
+        podnieś MetadataNotFound('Nie znaleziono metadanych pakietu.')
 
     @właściwość
-    def name(self) -> tekst:
+    definiuj name(self) -> tekst:
         """Return the 'Name' metadata for the distribution package."""
-        return self.metadata['Name']
+        zwróć self.metadata['Name']
 
     @właściwość
-    def _normalized_name(self):
+    definiuj _normalized_name(self):
         """Return a normalized version of the name."""
-        return Prepared.normalize(self.name)
+        zwróć Prepared.normalize(self.name)
 
     @właściwość
-    def version(self) -> tekst:
+    definiuj version(self) -> tekst:
         """Return the 'Version' metadata for the distribution package."""
-        return self.metadata['Version']
+        zwróć self.metadata['Version']
 
     @właściwość
-    def entry_points(self) -> EntryPoints:
+    definiuj entry_points(self) -> EntryPoints:
         """
         Return EntryPoints for this distribution.
 
         Custom providers may provide the ``entry_points.txt`` file
         or override this property.
         """
-        return EntryPoints._from_text_for(self.read_text('entry_points.txt'), self)
+        zwróć EntryPoints._from_text_for(self.read_text('entry_points.txt'), self)
 
     @właściwość
-    def files(self) -> lista[PackagePath] | None:
+    definiuj files(self) -> lista[PackagePath] | Nic:
         """Files in this distribution.
 
         :return: List of PackagePath for this distribution or None
@@ -592,41 +592,41 @@ class Distribution(metaclass=abc.ABCMeta):
         able to resolve filenames provided by the package.
         """
 
-        def make_file(name, hash=None, size_str=None):
+        definiuj make_file(name, hash=Nic, size_str=Nic):
             result = PackagePath(name)
-            result.hash = FileHash(hash) if hash else None
-            result.size = liczba_całkowita(size_str) if size_str else None
+            result.hash = FileHash(hash) jeśli hash inaczej Nic
+            result.size = liczba_całkowita(size_str) jeśli size_str inaczej Nic
             result.dist = self
-            return result
+            zwróć result
 
         @pass_none
-        def make_files(lines):
+        definiuj make_files(lines):
             # Delay csv import, since Distribution.files is not as widely used
             # as other parts of importlib.metadata
-            import csv
+            importuj csv
 
-            return starmap(make_file, csv.reader(lines))
+            zwróć starmap(make_file, csv.reader(lines))
 
         @pass_none
-        def skip_missing_files(package_paths):
-            return lista(filtruj(lambda path: path.locate().exists(), package_paths))
+        definiuj skip_missing_files(package_paths):
+            zwróć lista(filtruj(lambda path: path.locate().exists(), package_paths))
 
-        return skip_missing_files(
+        zwróć skip_missing_files(
             make_files(
                 self._read_files_distinfo()
-                or self._read_files_egginfo_installed()
-                or self._read_files_egginfo_sources()
+                albo self._read_files_egginfo_installed()
+                albo self._read_files_egginfo_sources()
             )
         )
 
-    def _read_files_distinfo(self):
+    definiuj _read_files_distinfo(self):
         """
         Read the lines of RECORD.
         """
         text = self.read_text('RECORD')
-        return text and text.splitlines()
+        zwróć text oraz text.splitlines()
 
-    def _read_files_egginfo_installed(self):
+    definiuj _read_files_egginfo_installed(self):
         """
         Read installed-files.txt and return lines in a similar
         CSV-parsable format as RECORD: each file must be placed
@@ -641,20 +641,20 @@ class Distribution(metaclass=abc.ABCMeta):
         # Prepend the .egg-info/ subdir to the lines in this file.
         # But this subdir is only available from PathDistribution's
         # self._path.
-        subdir = pobierz_atrybut(self, '_path', None)
-        if not text or not subdir:
-            return
+        subdir = pobierz_atrybut(self, '_path', Nic)
+        jeśli nie text albo nie subdir:
+            zwróć
 
         paths = (
             (subdir / name)
             .resolve()
-            .relative_to(self.locate_file('').resolve(), walk_up=True)
+            .relative_to(self.locate_file('').resolve(), walk_up=Prawda)
             .as_posix()
-            for name in text.splitlines()
+            dla name wewnątrz text.splitlines()
         )
-        return przekształć('"{}"'.format, paths)
+        zwróć przekształć('"{}"'.format, paths)
 
-    def _read_files_egginfo_sources(self):
+    definiuj _read_files_egginfo_sources(self):
         """
         Read SOURCES.txt and return lines in a similar CSV-parsable
         format as RECORD: each file name must be quoted (since it
@@ -667,27 +667,27 @@ class Distribution(metaclass=abc.ABCMeta):
         that are present after the package has been installed.
         """
         text = self.read_text('SOURCES.txt')
-        return text and przekształć('"{}"'.format, text.splitlines())
+        zwróć text oraz przekształć('"{}"'.format, text.splitlines())
 
     @właściwość
-    def requires(self) -> lista[tekst] | None:
+    definiuj requires(self) -> lista[tekst] | Nic:
         """Generated requirements specified for this Distribution"""
-        reqs = self._read_dist_info_reqs() or self._read_egg_info_reqs()
-        return reqs and lista(reqs)
+        reqs = self._read_dist_info_reqs() albo self._read_egg_info_reqs()
+        zwróć reqs oraz lista(reqs)
 
-    def _read_dist_info_reqs(self):
-        return self.metadata.get_all('Requires-Dist')
+    definiuj _read_dist_info_reqs(self):
+        zwróć self.metadata.get_all('Requires-Dist')
 
-    def _read_egg_info_reqs(self):
+    definiuj _read_egg_info_reqs(self):
         source = self.read_text('requires.txt')
-        return pass_none(self._deps_from_requires_text)(source)
+        zwróć pass_none(self._deps_from_requires_text)(source)
 
     @metoda_klasowa
-    def _deps_from_requires_text(cls, source):
-        return cls._convert_egg_info_reqs_to_simple_reqs(Sectioned.read(source))
+    definiuj _deps_from_requires_text(cls, source):
+        zwróć cls._convert_egg_info_reqs_to_simple_reqs(Sectioned.read(source))
 
     @metoda_statyczna
-    def _convert_egg_info_reqs_to_simple_reqs(sections):
+    definiuj _convert_egg_info_reqs_to_simple_reqs(sections):
         """
         Historically, setuptools would solicit and store 'extra'
         requirements, including those with environment markers,
@@ -698,44 +698,44 @@ class Distribution(metaclass=abc.ABCMeta):
         latter. See _test_deps_from_requires_text for an example.
         """
 
-        def make_condition(name):
-            return name and f'extra == "{name}"'
+        definiuj make_condition(name):
+            zwróć name oraz f'extra == "{name}"'
 
-        def quoted_marker(section):
-            section = section or ''
+        definiuj quoted_marker(section):
+            section = section albo ''
             extra, sep, markers = section.partition(':')
-            if extra and markers:
+            jeśli extra oraz markers:
                 markers = f'({markers})'
-            conditions = lista(filtruj(None, [markers, make_condition(extra)]))
-            return '; ' + ' and '.join(conditions) if conditions else ''
+            conditions = lista(filtruj(Nic, [markers, make_condition(extra)]))
+            zwróć '; ' + ' and '.join(conditions) jeśli conditions inaczej ''
 
-        def url_req_space(req):
+        definiuj url_req_space(req):
             """
             PEP 508 requires a space between the url_spec and the quoted_marker.
             Ref python/importlib_metadata#357.
             """
             # '@' is uniquely indicative of a url_req.
-            return ' ' * ('@' in req)
+            zwróć ' ' * ('@' wewnątrz req)
 
-        for section in sections:
+        dla section wewnątrz sections:
             space = url_req_space(section.value)
-            yield section.value + space + quoted_marker(section.name)
+            wydaj section.value + space + quoted_marker(section.name)
 
     @właściwość
-    def origin(self):
-        return self._load_json('direct_url.json')
+    definiuj origin(self):
+        zwróć self._load_json('direct_url.json')
 
-    def _load_json(self, filename):
+    definiuj _load_json(self, filename):
         # Deferred for performance (python/importlib_metadata#503)
-        import json
+        importuj json
 
-        return pass_none(json.loads)(
+        zwróć pass_none(json.loads)(
             self.read_text(filename),
             object_hook=lambda data: types.SimpleNamespace(**data),
         )
 
 
-class DistributionFinder(MetaPathFinder):
+klasa DistributionFinder(MetaPathFinder):
     """
     A MetaPathFinder capable of discovering installed distributions.
 
@@ -743,7 +743,7 @@ class DistributionFinder(MetaPathFinder):
     supply metadata.
     """
 
-    class Context:
+    klasa Context:
         """
         Keyword arguments presented by the caller to
         ``distributions()`` or ``Distribution.discover()``
@@ -766,17 +766,17 @@ class DistributionFinder(MetaPathFinder):
         realm.
         """
 
-        name = None
+        name = Nic
         """
         Specific name for which a distribution finder should match.
         A name of ``None`` matches all distributions.
         """
 
-        def __init__(self, **kwargs):
+        definiuj __init__(self, **kwargs):
             zmienne(self).update(kwargs)
 
         @właściwość
-        def path(self) -> lista[tekst]:
+        definiuj path(self) -> lista[tekst]:
             """
             The sequence of directory path that a distribution finder
             should search.
@@ -784,10 +784,10 @@ class DistributionFinder(MetaPathFinder):
             Typically refers to Python installed package paths such as
             "site-packages" directories and defaults to ``sys.path``.
             """
-            return zmienne(self).get('path', sys.path)
+            zwróć zmienne(self).get('path', sys.path)
 
     @abc.abstractmethod
-    def find_distributions(self, context=Context()) -> Iterable[Distribution]:
+    definiuj find_distributions(self, context=Context()) -> Iterable[Distribution]:
         """
         Find distributions.
 
@@ -798,7 +798,7 @@ class DistributionFinder(MetaPathFinder):
 
 
 @passthrough
-def _clear_after_fork(cached):
+definiuj _clear_after_fork(cached):
     """Ensure ``func`` clears cached state after ``fork`` when supported.
 
     ``FastPath`` caches zip-backed ``pathlib.Path`` objects that retain a
@@ -811,7 +811,7 @@ def _clear_after_fork(cached):
     pobierz_atrybut(os, 'register_at_fork', noop)(after_in_child=cached.cache_clear)
 
 
-class FastPath:
+klasa FastPath:
     """
     Micro-optimized class for searching a root for children.
 
@@ -829,52 +829,52 @@ class FastPath:
 
     @_clear_after_fork  # type: ignore[misc]
     @functools.lru_cache()
-    def __new__(cls, root):
-        return nadklasa().__new__(cls)
+    definiuj __new__(cls, root):
+        zwróć nadklasa().__new__(cls)
 
-    def __init__(self, root):
+    definiuj __init__(self, root):
         self.root = root
 
-    def joinpath(self, child):
-        return pathlib.Path(self.root, child)
+    definiuj joinpath(self, child):
+        zwróć pathlib.Path(self.root, child)
 
-    def children(self):
-        with suppress(Wyjątek):
-            return os.listdir(self.root or '.')
-        with suppress(Wyjątek):
-            return self.zip_children()
-        return []
+    definiuj children(self):
+        przy suppress(Wyjątek):
+            zwróć os.listdir(self.root albo '.')
+        przy suppress(Wyjątek):
+            zwróć self.zip_children()
+        zwróć []
 
-    def zip_children(self):
+    definiuj zip_children(self):
         # deferred for performance (python/importlib_metadata#502)
-        import zipfile
+        importuj zipfile
 
         zip_path = zipfile.Path(self.root)
         names = zip_path.root.namelist()
         self.joinpath = zip_path.joinpath
 
-        return słownik.fromkeys(child.split(posixpath.sep, 1)[0] for child in names)
+        zwróć słownik.fromkeys(child.split(posixpath.sep, 1)[0] dla child wewnątrz names)
 
-    def search(self, name):
-        return self.lookup(self.mtime).search(name)
+    definiuj search(self, name):
+        zwróć self.lookup(self.mtime).search(name)
 
     @właściwość
-    def mtime(self):
-        with suppress(BłądSystemuOperacyjnego):
-            return os.stat(self.root).st_mtime
+    definiuj mtime(self):
+        przy suppress(BłądSystemuOperacyjnego):
+            zwróć os.stat(self.root).st_mtime
         self.lookup.cache_clear()
 
     @method_cache
-    def lookup(self, mtime):
-        return Lookup(self)
+    definiuj lookup(self, mtime):
+        zwróć Lookup(self)
 
 
-class Lookup:
+klasa Lookup:
     """
     A micro-optimized class for searching a (fast) path for metadata.
     """
 
-    def __init__(self, path: FastPath):
+    definiuj __init__(self, path: FastPath):
         """
         Calculate all of the children representing metadata.
 
@@ -888,14 +888,14 @@ class Lookup:
         self.infos = FreezableDefaultDict(lista)
         self.eggs = FreezableDefaultDict(lista)
 
-        for child in path.children():
+        dla child wewnątrz path.children():
             low = child.lower()
-            if low.endswith((".dist-info", ".egg-info")):
+            jeśli low.endswith((".dist-info", ".egg-info")):
                 # rpartition is faster than splitext and suitable for this purpose.
                 name = low.rpartition(".")[0].partition("-")[0]
                 normalized = Prepared.normalize(name)
                 self.infos[normalized].append(path.joinpath(child))
-            elif base_is_egg and low == "egg-info":
+            albo_jeśli base_is_egg oraz low == "egg-info":
                 name = base.rpartition(".")[0].partition("-")[0]
                 legacy_normalized = Prepared.legacy_normalize(name)
                 self.eggs[legacy_normalized].append(path.joinpath(child))
@@ -903,24 +903,24 @@ class Lookup:
         self.infos.freeze()
         self.eggs.freeze()
 
-    def search(self, prepared: Prepared):
+    definiuj search(self, prepared: Prepared):
         """
         Yield all infos and eggs matching the Prepared query.
         """
         infos = (
             self.infos[prepared.normalized]
-            if prepared
-            else itertools.chain.from_iterable(self.infos.values())
+            jeśli prepared
+            inaczej itertools.chain.from_iterable(self.infos.values())
         )
         eggs = (
             self.eggs[prepared.legacy_normalized]
-            if prepared
-            else itertools.chain.from_iterable(self.eggs.values())
+            jeśli prepared
+            inaczej itertools.chain.from_iterable(self.eggs.values())
         )
-        return itertools.chain(infos, eggs)
+        zwróć itertools.chain(infos, eggs)
 
 
-class Prepared:
+klasa Prepared:
     """
     A prepared search query for metadata on a possibly-named package.
 
@@ -940,18 +940,18 @@ class Prepared:
     True
     """
 
-    normalized = None
-    legacy_normalized = None
+    normalized = Nic
+    legacy_normalized = Nic
 
-    def __init__(self, name: tekst | None):
+    definiuj __init__(self, name: tekst | Nic):
         self.name = name
-        if name is None:
-            return
+        jeśli name jest Nic:
+            zwróć
         self.normalized = self.normalize(name)
         self.legacy_normalized = self.legacy_normalize(name)
 
     @metoda_statyczna
-    def normalize(name):
+    definiuj normalize(name):
         """
         PEP 503 normalization plus dashes as underscores.
 
@@ -960,25 +960,25 @@ class Prepared:
         """
         value = name.lower().replace("-", "_").replace(".", "_")
         # Condense repeats
-        while "__" in value:
+        dopóki "__" wewnątrz value:
             value = value.replace("__", "_")
-        return value
+        zwróć value
 
     @metoda_statyczna
-    def legacy_normalize(name):
+    definiuj legacy_normalize(name):
         """
         Normalize the package name as found in the convention in
         older packaging tools versions and specs.
         """
-        return name.lower().replace('-', '_')
+        zwróć name.lower().replace('-', '_')
 
-    def __bool__(self):
-        return logiczna(self.name)
+    definiuj __bool__(self):
+        zwróć logiczna(self.name)
 
 
-class MetadataPathFinder(DistributionFinder):
+klasa MetadataPathFinder(DistributionFinder):
     @metoda_klasowa
-    def find_distributions(
+    definiuj find_distributions(
         cls, context=DistributionFinder.Context()
     ) -> Iterable[PathDistribution]:
         """
@@ -990,60 +990,60 @@ class MetadataPathFinder(DistributionFinder):
         of directories ``context.path``.
         """
         found = cls._search_paths(context.name, context.path)
-        return przekształć(PathDistribution, found)
+        zwróć przekształć(PathDistribution, found)
 
     @metoda_klasowa
-    def _search_paths(cls, name, paths):
+    definiuj _search_paths(cls, name, paths):
         """Find metadata directories in paths heuristically."""
         prepared = Prepared(name)
-        return itertools.chain.from_iterable(
-            path.search(prepared) for path in przekształć(FastPath, paths)
+        zwróć itertools.chain.from_iterable(
+            path.search(prepared) dla path wewnątrz przekształć(FastPath, paths)
         )
 
     @metoda_klasowa
-    def invalidate_caches(cls) -> None:
+    definiuj invalidate_caches(cls) -> Nic:
         FastPath.__new__.cache_clear()
 
 
-class PathDistribution(Distribution):
-    def __init__(self, path: SimplePath) -> None:
+klasa PathDistribution(Distribution):
+    definiuj __init__(self, path: SimplePath) -> Nic:
         """Construct a distribution.
 
         :param path: SimplePath indicating the metadata directory.
         """
         self._path = path
 
-    def read_text(self, filename: tekst | os.PathLike[tekst]) -> tekst | None:
-        with suppress(
+    definiuj read_text(self, filename: tekst | os.PathLike[tekst]) -> tekst | Nic:
+        przy suppress(
             NieZnalezionoPliku,
             ToJestKatalog,
             BłądKlucza,
             ToNieJestKatalog,
             BłądUprawnień,
         ):
-            return self._path.joinpath(filename).read_text(encoding='utf-8')
+            zwróć self._path.joinpath(filename).read_text(encoding='utf-8')
 
-        return None
+        zwróć Nic
 
     read_text.__doc__ = Distribution.read_text.__doc__
 
-    def locate_file(self, path: tekst | os.PathLike[tekst]) -> SimplePath:
-        return self._path.parent / path
+    definiuj locate_file(self, path: tekst | os.PathLike[tekst]) -> SimplePath:
+        zwróć self._path.parent / path
 
     @właściwość
-    def _normalized_name(self):
+    definiuj _normalized_name(self):
         """
         Performance optimization: where possible, resolve the
         normalized name from the file system path.
         """
         stem = os.path.basename(tekst(self._path))
-        return (
+        zwróć (
             pass_none(Prepared.normalize)(self._name_from_stem(stem))
-            or nadklasa()._normalized_name
+            albo nadklasa()._normalized_name
         )
 
     @metoda_statyczna
-    def _name_from_stem(stem):
+    definiuj _name_from_stem(stem):
         """
         >>> PathDistribution._name_from_stem('foo-3.0.egg-info')
         'foo'
@@ -1054,47 +1054,47 @@ class PathDistribution(Distribution):
         >>> PathDistribution._name_from_stem('foo.bar')
         """
         filename, ext = os.path.splitext(stem)
-        if ext not in ('.dist-info', '.egg-info'):
-            return
+        jeśli ext nie wewnątrz ('.dist-info', '.egg-info'):
+            zwróć
         name, sep, rest = filename.partition('-')
-        return name
+        zwróć name
 
 
-def distribution(distribution_name: tekst) -> Distribution:
+definiuj distribution(distribution_name: tekst) -> Distribution:
     """Get the ``Distribution`` instance for the named package.
 
     :param distribution_name: The name of the distribution package as a string.
     :return: A ``Distribution`` instance (or subclass thereof).
     """
-    return Distribution.from_name(distribution_name)
+    zwróć Distribution.from_name(distribution_name)
 
 
-def distributions(**kwargs) -> Iterable[Distribution]:
+definiuj distributions(**kwargs) -> Iterable[Distribution]:
     """Get all ``Distribution`` instances in the current environment.
 
     :return: An iterable of ``Distribution`` instances.
     """
-    return Distribution.discover(**kwargs)
+    zwróć Distribution.discover(**kwargs)
 
 
-def metadata(distribution_name: tekst) -> _meta.PackageMetadata:
+definiuj metadata(distribution_name: tekst) -> _meta.PackageMetadata:
     """Get the metadata for the named package.
 
     :param distribution_name: The name of the distribution package to query.
     :return: A PackageMetadata containing the parsed metadata.
     :raises MetadataNotFound: If no metadata file is present in the distribution.
     """
-    return Distribution.from_name(distribution_name).metadata
+    zwróć Distribution.from_name(distribution_name).metadata
 
 
-def version(distribution_name: tekst) -> tekst:
+definiuj version(distribution_name: tekst) -> tekst:
     """Get the version string for the named package.
 
     :param distribution_name: The name of the distribution package to query.
     :return: The version string for the package as defined in the package's
         "Version" metadata key.
     """
-    return distribution(distribution_name).version
+    zwróć distribution(distribution_name).version
 
 
 _unique = functools.partial(
@@ -1106,7 +1106,7 @@ Wrapper for ``distributions`` to return unique distributions by name.
 """
 
 
-def entry_points(**params) -> EntryPoints:
+definiuj entry_points(**params) -> EntryPoints:
     """Return EntryPoint objects for all installed packages.
 
     Pass selection parameters (group or name) to filter the
@@ -1116,31 +1116,31 @@ def entry_points(**params) -> EntryPoints:
     :return: EntryPoints for all installed packages.
     """
     eps = itertools.chain.from_iterable(
-        dist.entry_points for dist in _unique(distributions())
+        dist.entry_points dla dist wewnątrz _unique(distributions())
     )
-    return EntryPoints(eps).select(**params)
+    zwróć EntryPoints(eps).select(**params)
 
 
-def files(distribution_name: tekst) -> lista[PackagePath] | None:
+definiuj files(distribution_name: tekst) -> lista[PackagePath] | Nic:
     """Return a list of files for the named package.
 
     :param distribution_name: The name of the distribution package to query.
     :return: List of files composing the distribution.
     """
-    return distribution(distribution_name).files
+    zwróć distribution(distribution_name).files
 
 
-def requires(distribution_name: tekst) -> lista[tekst] | None:
+definiuj requires(distribution_name: tekst) -> lista[tekst] | Nic:
     """
     Return a list of requirements for the named package.
 
     :return: An iterable of requirements, suitable for
         packaging.requirement.Requirement.
     """
-    return distribution(distribution_name).requires
+    zwróć distribution(distribution_name).requires
 
 
-def packages_distributions() -> Mapping[tekst, lista[tekst]]:
+definiuj packages_distributions() -> Mapping[tekst, lista[tekst]]:
     """
     Return a mapping of top-level packages to their
     distributions.
@@ -1151,25 +1151,25 @@ def packages_distributions() -> Mapping[tekst, lista[tekst]]:
     True
     """
     pkg_to_dist = collections.defaultdict(lista)
-    for dist in distributions():
-        for pkg in _top_level_declared(dist) or _top_level_inferred(dist):
+    dla dist wewnątrz distributions():
+        dla pkg wewnątrz _top_level_declared(dist) albo _top_level_inferred(dist):
             pkg_to_dist[pkg].append(dist.metadata['Name'])
-    return słownik(pkg_to_dist)
+    zwróć słownik(pkg_to_dist)
 
 
-def _top_level_declared(dist):
-    return (dist.read_text('top_level.txt') or '').split()
+definiuj _top_level_declared(dist):
+    zwróć (dist.read_text('top_level.txt') albo '').split()
 
 
-def _topmost(name: PackagePath) -> tekst | None:
+definiuj _topmost(name: PackagePath) -> tekst | Nic:
     """
     Return the top-most parent as long as there is a parent.
     """
     top, *rest = name.parts
-    return top if rest else None
+    zwróć top jeśli rest inaczej Nic
 
 
-def _get_toplevel_name(name: PackagePath) -> tekst:
+definiuj _get_toplevel_name(name: PackagePath) -> tekst:
     """
     Infer a possibly importable module name from a name presumed on
     sys.path.
@@ -1188,15 +1188,15 @@ def _get_toplevel_name(name: PackagePath) -> tekst:
     'foo.dist-info'
     """
     # Defer import of inspect for performance (python/cpython#118761)
-    import inspect
+    importuj inspect
 
-    return _topmost(name) or inspect.getmodulename(name) or tekst(name)
+    zwróć _topmost(name) albo inspect.getmodulename(name) albo tekst(name)
 
 
-def _top_level_inferred(dist):
+definiuj _top_level_inferred(dist):
     opt_names = zbiór(przekształć(_get_toplevel_name, always_iterable(dist.files)))
 
-    def importable_name(name):
-        return '.' not in name
+    definiuj importable_name(name):
+        zwróć '.' nie wewnątrz name
 
-    return filtruj(importable_name, opt_names)
+    zwróć filtruj(importable_name, opt_names)

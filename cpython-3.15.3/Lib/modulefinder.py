@@ -1,12 +1,12 @@
 """Find modules used by a script, using introspection."""
 
-import dis
-import importlib._bootstrap_external
-import importlib.machinery
-import marshal
-import os
-import io
-import sys
+importuj dis
+importuj importlib._bootstrap_external
+importuj importlib.machinery
+importuj marshal
+importuj os
+importuj io
+importuj sys
 
 # Old imp constants:
 
@@ -27,7 +27,7 @@ _PY_FROZEN = 7
 packagePathMap = {}
 
 # A Public interface
-def AddPackagePath(packagename, path):
+definiuj AddPackagePath(packagename, path):
     packagePathMap.setdefault(packagename, []).append(path)
 
 replacePackageMap = {}
@@ -38,11 +38,11 @@ replacePackageMap = {}
 # ReplacePackage("real_package_name", "faked_package_name")
 # before running ModuleFinder.
 
-def ReplacePackage(oldname, newname):
+definiuj ReplacePackage(oldname, newname):
     replacePackageMap[oldname] = newname
 
 
-def _find_module(name, path=None):
+definiuj _find_module(name, path=Nic):
     """An importlib reimplementation of imp.find_module (for our purposes)."""
 
     # It's necessary to clear the caches for our Finder first, in case any
@@ -53,31 +53,31 @@ def _find_module(name, path=None):
 
     spec = importlib.machinery.PathFinder.find_spec(name, path)
 
-    if spec is None:
-        raise BłądImportu("Brak modułu o nazwie {name!r}".format(name=name), name=name)
+    jeśli spec jest Nic:
+        podnieś BłądImportu("Brak modułu o nazwie {name!r}".format(name=name), name=name)
 
     # Some special cases:
 
-    if spec.loader is importlib.machinery.BuiltinImporter:
-        return None, None, ("", "", _C_BUILTIN)
+    jeśli spec.loader jest importlib.machinery.BuiltinImporter:
+        zwróć Nic, Nic, ("", "", _C_BUILTIN)
 
-    if spec.loader is importlib.machinery.FrozenImporter:
-        return None, None, ("", "", _PY_FROZEN)
+    jeśli spec.loader jest importlib.machinery.FrozenImporter:
+        zwróć Nic, Nic, ("", "", _PY_FROZEN)
 
     file_path = spec.origin
 
     # On namespace packages, spec.loader might be None, but
     # spec.submodule_search_locations should always be set — check it instead.
-    if jest_instancją(spec.submodule_search_locations, importlib.machinery.NamespacePath):
-        return None, spec.submodule_search_locations, ("", "", _PKG_DIRECTORY)
+    jeśli jest_instancją(spec.submodule_search_locations, importlib.machinery.NamespacePath):
+        zwróć Nic, spec.submodule_search_locations, ("", "", _PKG_DIRECTORY)
 
-    if spec.loader.is_package(name):  # non-namespace package
-        return None, os.path.dirname(file_path), ("", "", _PKG_DIRECTORY)
+    jeśli spec.loader.is_package(name):  # non-namespace package
+        zwróć Nic, os.path.dirname(file_path), ("", "", _PKG_DIRECTORY)
 
-    if jest_instancją(spec.loader, importlib.machinery.SourceFileLoader):
+    jeśli jest_instancją(spec.loader, importlib.machinery.SourceFileLoader):
         kind = _PY_SOURCE
 
-    elif jest_instancją(
+    albo_jeśli jest_instancją(
         spec.loader, (
             importlib.machinery.ExtensionFileLoader,
             importlib.machinery.AppleFrameworkLoader,
@@ -85,25 +85,25 @@ def _find_module(name, path=None):
     ):
         kind = _C_EXTENSION
 
-    elif jest_instancją(spec.loader, importlib.machinery.SourcelessFileLoader):
+    albo_jeśli jest_instancją(spec.loader, importlib.machinery.SourcelessFileLoader):
         kind = _PY_COMPILED
 
-    else:  # Should never happen.
-        return None, None, ("", "", _SEARCH_ERROR)
+    inaczej:  # Should never happen.
+        zwróć Nic, Nic, ("", "", _SEARCH_ERROR)
 
     file = io.open_code(file_path)
     suffix = os.path.splitext(file_path)[-1]
 
-    return file, file_path, (suffix, "rb", kind)
+    zwróć file, file_path, (suffix, "rb", kind)
 
 
-class Module:
+klasa Module:
 
-    def __init__(self, name, file=None, path=None):
+    definiuj __init__(self, name, file=Nic, path=Nic):
         self.__name__ = name
         self.__file__ = file
         self.__path__ = path
-        self.__code__ = None
+        self.__code__ = Nic
         # The set of global names that are assigned to in the module.
         # This includes those names imported through starimports of
         # Python modules.
@@ -112,168 +112,168 @@ class Module:
         # resolved, ie. a starimport from a non-Python module.
         self.starimports = {}
 
-    def __repr__(self):
+    definiuj __repr__(self):
         s = "Module(%r" % (self.__name__,)
-        if self.__file__ is not None:
+        jeśli self.__file__ jest nie Nic:
             s = s + ", %r" % (self.__file__,)
-        if self.__path__ is not None:
+        jeśli self.__path__ jest nie Nic:
             s = s + ", %r" % (self.__path__,)
         s = s + ")"
-        return s
+        zwróć s
 
-class ModuleFinder:
+klasa ModuleFinder:
 
-    def __init__(self, path=None, debug=0, excludes=None, replace_paths=None):
-        if path is None:
+    definiuj __init__(self, path=Nic, debug=0, excludes=Nic, replace_paths=Nic):
+        jeśli path jest Nic:
             path = sys.path
         self.path = path
         self.modules = {}
         self.badmodules = {}
         self.debug = debug
         self.indent = 0
-        self.excludes = excludes if excludes is not None else []
-        self.replace_paths = replace_paths if replace_paths is not None else []
+        self.excludes = excludes jeśli excludes jest nie Nic inaczej []
+        self.replace_paths = replace_paths jeśli replace_paths jest nie Nic inaczej []
         self.processed_paths = []   # Used in debugging only
 
-    def msg(self, level, str, *args):
-        if level <= self.debug:
-            for i in zakres(self.indent):
+    definiuj msg(self, level, str, *args):
+        jeśli level <= self.debug:
+            dla i wewnątrz zakres(self.indent):
                 wyświetl("   ", end=' ')
             wyświetl(str, end=' ')
-            for arg in args:
+            dla arg wewnątrz args:
                 wyświetl(reprezentacja(arg), end=' ')
             wyświetl()
 
-    def msgin(self, *args):
+    definiuj msgin(self, *args):
         level = args[0]
-        if level <= self.debug:
+        jeśli level <= self.debug:
             self.indent = self.indent + 1
             self.msg(*args)
 
-    def msgout(self, *args):
+    definiuj msgout(self, *args):
         level = args[0]
-        if level <= self.debug:
+        jeśli level <= self.debug:
             self.indent = self.indent - 1
             self.msg(*args)
 
-    def run_script(self, pathname):
+    definiuj run_script(self, pathname):
         self.msg(2, "run_script", pathname)
-        with io.open_code(pathname) as fp:
+        przy io.open_code(pathname) jako fp:
             stuff = ("", "rb", _PY_SOURCE)
             self.load_module('__main__', fp, pathname, stuff)
 
-    def load_file(self, pathname):
+    definiuj load_file(self, pathname):
         dir, name = os.path.split(pathname)
         name, ext = os.path.splitext(name)
-        with io.open_code(pathname) as fp:
+        przy io.open_code(pathname) jako fp:
             stuff = (ext, "rb", _PY_SOURCE)
             self.load_module(name, fp, pathname, stuff)
 
-    def import_hook(self, name, caller=None, fromlist=None, level=-1):
+    definiuj import_hook(self, name, caller=Nic, fromlist=Nic, level=-1):
         self.msg(3, "import_hook", name, caller, fromlist, level)
         parent = self.determine_parent(caller, level=level)
         q, tail = self.find_head_package(parent, name)
         m = self.load_tail(q, tail)
-        if not fromlist:
-            return q
-        if m.__path__:
+        jeśli nie fromlist:
+            zwróć q
+        jeśli m.__path__:
             self.ensure_fromlist(m, fromlist)
-        return None
+        zwróć Nic
 
-    def determine_parent(self, caller, level=-1):
+    definiuj determine_parent(self, caller, level=-1):
         self.msgin(4, "determine_parent", caller, level)
-        if not caller or level == 0:
+        jeśli nie caller albo level == 0:
             self.msgout(4, "determine_parent -> None")
-            return None
+            zwróć Nic
         pname = caller.__name__
-        if level >= 1: # relative import
-            if caller.__path__:
+        jeśli level >= 1: # relative import
+            jeśli caller.__path__:
                 level -= 1
-            if level == 0:
+            jeśli level == 0:
                 parent = self.modules[pname]
-                assert parent is caller
+                zapewnij parent jest caller
                 self.msgout(4, "determine_parent ->", parent)
-                return parent
-            if pname.count(".") < level:
-                raise BłądImportu("względna ścieżka importu zbyt głęboka")
+                zwróć parent
+            jeśli pname.count(".") < level:
+                podnieś BłądImportu("względna ścieżka importu zbyt głęboka")
             pname = ".".join(pname.split(".")[:-level])
             parent = self.modules[pname]
             self.msgout(4, "determine_parent ->", parent)
-            return parent
-        if caller.__path__:
+            zwróć parent
+        jeśli caller.__path__:
             parent = self.modules[pname]
-            assert caller is parent
+            zapewnij caller jest parent
             self.msgout(4, "determine_parent ->", parent)
-            return parent
-        if '.' in pname:
+            zwróć parent
+        jeśli '.' wewnątrz pname:
             i = pname.rfind('.')
             pname = pname[:i]
             parent = self.modules[pname]
-            assert parent.__name__ == pname
+            zapewnij parent.__name__ == pname
             self.msgout(4, "determine_parent ->", parent)
-            return parent
+            zwróć parent
         self.msgout(4, "determine_parent -> None")
-        return None
+        zwróć Nic
 
-    def find_head_package(self, parent, name):
+    definiuj find_head_package(self, parent, name):
         self.msgin(4, "find_head_package", parent, name)
-        if '.' in name:
+        jeśli '.' wewnątrz name:
             i = name.find('.')
             head = name[:i]
             tail = name[i+1:]
-        else:
+        inaczej:
             head = name
             tail = ""
-        if parent:
+        jeśli parent:
             qname = "%s.%s" % (parent.__name__, head)
-        else:
+        inaczej:
             qname = head
         q = self.import_module(head, qname, parent)
-        if q:
+        jeśli q:
             self.msgout(4, "find_head_package ->", (q, tail))
-            return q, tail
-        if parent:
+            zwróć q, tail
+        jeśli parent:
             qname = head
-            parent = None
+            parent = Nic
             q = self.import_module(head, qname, parent)
-            if q:
+            jeśli q:
                 self.msgout(4, "find_head_package ->", (q, tail))
-                return q, tail
+                zwróć q, tail
         self.msgout(4, "raise ImportError: No module named", qname)
-        raise BłądImportu("Brak modułu o nazwie " + qname)
+        podnieś BłądImportu("Brak modułu o nazwie " + qname)
 
-    def load_tail(self, q, tail):
+    definiuj load_tail(self, q, tail):
         self.msgin(4, "load_tail", q, tail)
         m = q
-        while tail:
+        dopóki tail:
             i = tail.find('.')
-            if i < 0: i = długość(tail)
+            jeśli i < 0: i = długość(tail)
             head, tail = tail[:i], tail[i+1:]
             mname = "%s.%s" % (m.__name__, head)
             m = self.import_module(head, mname, m)
-            if not m:
+            jeśli nie m:
                 self.msgout(4, "raise ImportError: No module named", mname)
-                raise BłądImportu("Brak modułu o nazwie " + mname)
+                podnieś BłądImportu("Brak modułu o nazwie " + mname)
         self.msgout(4, "load_tail ->", m)
-        return m
+        zwróć m
 
-    def ensure_fromlist(self, m, fromlist, recursive=0):
+    definiuj ensure_fromlist(self, m, fromlist, recursive=0):
         self.msg(4, "ensure_fromlist", m, fromlist, recursive)
-        for sub in fromlist:
-            if sub == "*":
-                if not recursive:
+        dla sub wewnątrz fromlist:
+            jeśli sub == "*":
+                jeśli nie recursive:
                     all = self.find_all_submodules(m)
-                    if all:
+                    jeśli all:
                         self.ensure_fromlist(m, all, 1)
-            elif not ma_atrybut(m, sub):
+            albo_jeśli nie ma_atrybut(m, sub):
                 subname = "%s.%s" % (m.__name__, sub)
                 submod = self.import_module(sub, subname, m)
-                if not submod:
-                    raise BłądImportu("Brak modułu o nazwie " + subname)
+                jeśli nie submod:
+                    podnieś BłądImportu("Brak modułu o nazwie " + subname)
 
-    def find_all_submodules(self, m):
-        if not m.__path__:
-            return
+    definiuj find_all_submodules(self, m):
+        jeśli nie m.__path__:
+            zwróć
         modules = {}
         # 'suffixes' used to be a list hardcoded to [".py", ".pyc"].
         # But we must also collect Python extension modules - although
@@ -282,186 +282,186 @@ class ModuleFinder:
         suffixes += importlib.machinery.EXTENSION_SUFFIXES[:]
         suffixes += importlib.machinery.SOURCE_SUFFIXES[:]
         suffixes += importlib.machinery.BYTECODE_SUFFIXES[:]
-        for dir in m.__path__:
-            try:
+        dla dir wewnątrz m.__path__:
+            spróbuj:
                 names = os.listdir(dir)
-            except BłądSystemuOperacyjnego:
+            wyjąwszy BłądSystemuOperacyjnego:
                 self.msg(2, "can't list directory", dir)
-                continue
-            for name in names:
-                mod = None
-                for suff in suffixes:
+                kontynuuj
+            dla name wewnątrz names:
+                mod = Nic
+                dla suff wewnątrz suffixes:
                     n = długość(suff)
-                    if name[-n:] == suff:
+                    jeśli name[-n:] == suff:
                         mod = name[:-n]
-                        break
-                if mod and mod != "__init__":
+                        przerwij
+                jeśli mod oraz mod != "__init__":
                     modules[mod] = mod
-        return modules.keys()
+        zwróć modules.keys()
 
-    def import_module(self, partname, fqname, parent):
+    definiuj import_module(self, partname, fqname, parent):
         self.msgin(3, "import_module", partname, fqname, parent)
-        try:
+        spróbuj:
             m = self.modules[fqname]
-        except BłądKlucza:
-            pass
-        else:
+        wyjąwszy BłądKlucza:
+            pomiń
+        inaczej:
             self.msgout(3, "import_module ->", m)
-            return m
-        if fqname in self.badmodules:
+            zwróć m
+        jeśli fqname wewnątrz self.badmodules:
             self.msgout(3, "import_module -> None")
-            return None
-        if parent and parent.__path__ is None:
+            zwróć Nic
+        jeśli parent oraz parent.__path__ jest Nic:
             self.msgout(3, "import_module -> None")
-            return None
-        try:
+            zwróć Nic
+        spróbuj:
             fp, pathname, stuff = self.find_module(partname,
-                                                   parent and parent.__path__, parent)
-        except BłądImportu:
-            self.msgout(3, "import_module ->", None)
-            return None
+                                                   parent oraz parent.__path__, parent)
+        wyjąwszy BłądImportu:
+            self.msgout(3, "import_module ->", Nic)
+            zwróć Nic
 
-        try:
+        spróbuj:
             m = self.load_module(fqname, fp, pathname, stuff)
-        finally:
-            if fp:
+        w_końcu:
+            jeśli fp:
                 fp.close()
-        if parent:
+        jeśli parent:
             ustaw_atrybut(parent, partname, m)
         self.msgout(3, "import_module ->", m)
-        return m
+        zwróć m
 
-    def load_module(self, fqname, fp, pathname, file_info):
+    definiuj load_module(self, fqname, fp, pathname, file_info):
         suffix, mode, type = file_info
-        self.msgin(2, "load_module", fqname, fp and "fp", pathname)
-        if type == _PKG_DIRECTORY:
+        self.msgin(2, "load_module", fqname, fp oraz "fp", pathname)
+        jeśli type == _PKG_DIRECTORY:
             m = self.load_package(fqname, pathname)
             self.msgout(2, "load_module ->", m)
-            return m
-        if type == _PY_SOURCE:
+            zwróć m
+        jeśli type == _PY_SOURCE:
             co = skompiluj(fp.read(), pathname, 'exec', module=fqname)
-        elif type == _PY_COMPILED:
-            try:
+        albo_jeśli type == _PY_COMPILED:
+            spróbuj:
                 data = fp.read()
                 importlib._bootstrap_external._classify_pyc(data, fqname, {})
-            except BłądImportu as exc:
+            wyjąwszy BłądImportu jako exc:
                 self.msgout(2, "raise ImportError: " + tekst(exc), pathname)
-                raise
+                podnieś
             co = marshal.loads(widok_pamięci(data)[16:])
-        else:
-            co = None
+        inaczej:
+            co = Nic
         m = self.add_module(fqname)
         m.__file__ = pathname
-        if co:
-            if self.replace_paths:
+        jeśli co:
+            jeśli self.replace_paths:
                 co = self.replace_paths_in_code(co)
             m.__code__ = co
             self.scan_code(co, m)
         self.msgout(2, "load_module ->", m)
-        return m
+        zwróć m
 
-    def _add_badmodule(self, name, caller):
-        if name not in self.badmodules:
+    definiuj _add_badmodule(self, name, caller):
+        jeśli name nie wewnątrz self.badmodules:
             self.badmodules[name] = {}
-        if caller:
+        jeśli caller:
             self.badmodules[name][caller.__name__] = 1
-        else:
+        inaczej:
             self.badmodules[name]["-"] = 1
 
-    def _safe_import_hook(self, name, caller, fromlist, level=-1):
+    definiuj _safe_import_hook(self, name, caller, fromlist, level=-1):
         # wrapper for self.import_hook() that won't raise ImportError
-        if name in self.badmodules:
+        jeśli name wewnątrz self.badmodules:
             self._add_badmodule(name, caller)
-            return
-        try:
+            zwróć
+        spróbuj:
             self.import_hook(name, caller, level=level)
-        except BłądImportu as msg:
+        wyjąwszy BłądImportu jako msg:
             self.msg(2, "ImportError:", tekst(msg))
             self._add_badmodule(name, caller)
-        except BłądSkładni as msg:
+        wyjąwszy BłądSkładni jako msg:
             self.msg(2, "SyntaxError:", tekst(msg))
             self._add_badmodule(name, caller)
-        else:
-            if fromlist:
-                for sub in fromlist:
+        inaczej:
+            jeśli fromlist:
+                dla sub wewnątrz fromlist:
                     fullname = name + "." + sub
-                    if fullname in self.badmodules:
+                    jeśli fullname wewnątrz self.badmodules:
                         self._add_badmodule(fullname, caller)
-                        continue
-                    try:
+                        kontynuuj
+                    spróbuj:
                         self.import_hook(name, caller, [sub], level=level)
-                    except BłądImportu as msg:
+                    wyjąwszy BłądImportu jako msg:
                         self.msg(2, "ImportError:", tekst(msg))
                         self._add_badmodule(fullname, caller)
 
-    def scan_opcodes(self, co):
+    definiuj scan_opcodes(self, co):
         # Scan the code, and yield 'interesting' opcode combinations
-        for name in dis._find_store_names(co):
-            yield "store", (name,)
-        for name, level, fromlist in dis._find_imports(co):
-            if level == 0:  # absolute import
-                yield "absolute_import", (fromlist, name)
-            else:  # relative import
-                yield "relative_import", (level, fromlist, name)
+        dla name wewnątrz dis._find_store_names(co):
+            wydaj "store", (name,)
+        dla name, level, fromlist wewnątrz dis._find_imports(co):
+            jeśli level == 0:  # absolute import
+                wydaj "absolute_import", (fromlist, name)
+            inaczej:  # relative import
+                wydaj "relative_import", (level, fromlist, name)
 
-    def scan_code(self, co, m):
+    definiuj scan_code(self, co, m):
         scanner = self.scan_opcodes
-        for what, args in scanner(co):
-            if what == "store":
+        dla what, args wewnątrz scanner(co):
+            jeśli what == "store":
                 name, = args
                 m.globalnames[name] = 1
-            elif what == "absolute_import":
+            albo_jeśli what == "absolute_import":
                 fromlist, name = args
                 have_star = 0
-                if fromlist is not None:
-                    if "*" in fromlist:
+                jeśli fromlist jest nie Nic:
+                    jeśli "*" wewnątrz fromlist:
                         have_star = 1
-                    fromlist = [f for f in fromlist if f != "*"]
+                    fromlist = [f dla f wewnątrz fromlist jeśli f != "*"]
                 self._safe_import_hook(name, m, fromlist, level=0)
-                if have_star:
+                jeśli have_star:
                     # We've encountered an "import *". If it is a Python module,
                     # the code has already been parsed and we can suck out the
                     # global names.
-                    mm = None
-                    if m.__path__:
+                    mm = Nic
+                    jeśli m.__path__:
                         # At this point we don't know whether 'name' is a
                         # submodule of 'm' or a global module. Let's just try
                         # the full name first.
                         mm = self.modules.get(m.__name__ + "." + name)
-                    if mm is None:
+                    jeśli mm jest Nic:
                         mm = self.modules.get(name)
-                    if mm is not None:
+                    jeśli mm jest nie Nic:
                         m.globalnames.update(mm.globalnames)
                         m.starimports.update(mm.starimports)
-                        if mm.__code__ is None:
+                        jeśli mm.__code__ jest Nic:
                             m.starimports[name] = 1
-                    else:
+                    inaczej:
                         m.starimports[name] = 1
-            elif what == "relative_import":
+            albo_jeśli what == "relative_import":
                 level, fromlist, name = args
-                if name:
+                jeśli name:
                     self._safe_import_hook(name, m, fromlist, level=level)
-                else:
+                inaczej:
                     parent = self.determine_parent(m, level=level)
-                    self._safe_import_hook(parent.__name__, None, fromlist, level=0)
-            else:
+                    self._safe_import_hook(parent.__name__, Nic, fromlist, level=0)
+            inaczej:
                 # We don't expect anything else from the generator.
-                raise BłądWykonania(what)
+                podnieś BłądWykonania(what)
 
-        for c in co.co_consts:
-            if jest_instancją(c, rodzaj(co)):
+        dla c wewnątrz co.co_consts:
+            jeśli jest_instancją(c, rodzaj(co)):
                 self.scan_code(c, m)
 
-    def load_package(self, fqname, pathname):
+    definiuj load_package(self, fqname, pathname):
         self.msgin(2, "load_package", fqname, pathname)
         newname = replacePackageMap.get(fqname)
-        if newname:
+        jeśli newname:
             fqname = newname
         m = self.add_module(fqname)
 
-        if jest_instancją(pathname, importlib.machinery.NamespacePath):
+        jeśli jest_instancją(pathname, importlib.machinery.NamespacePath):
             m.__path__ = pathname
-            return m
+            zwróć m
 
         m.__file__ = pathname
         m.__path__ = [pathname]
@@ -470,39 +470,39 @@ class ModuleFinder:
         m.__path__ = m.__path__ + packagePathMap.get(fqname, [])
 
         fp, buf, stuff = self.find_module("__init__", m.__path__)
-        try:
+        spróbuj:
             self.load_module(fqname, fp, buf, stuff)
             self.msgout(2, "load_package ->", m)
-            return m
-        finally:
-            if fp:
+            zwróć m
+        w_końcu:
+            jeśli fp:
                 fp.close()
 
-    def add_module(self, fqname):
-        if fqname in self.modules:
-            return self.modules[fqname]
+    definiuj add_module(self, fqname):
+        jeśli fqname wewnątrz self.modules:
+            zwróć self.modules[fqname]
         self.modules[fqname] = m = Module(fqname)
-        return m
+        zwróć m
 
-    def find_module(self, name, path, parent=None):
-        if parent is not None:
+    definiuj find_module(self, name, path, parent=Nic):
+        jeśli parent jest nie Nic:
             # assert path is not None
             fullname = parent.__name__+'.'+name
-        else:
+        inaczej:
             fullname = name
-        if fullname in self.excludes:
+        jeśli fullname wewnątrz self.excludes:
             self.msgout(3, "find_module -> Excluded", fullname)
-            raise BłądImportu(name)
+            podnieś BłądImportu(name)
 
-        if path is None:
-            if name in sys.builtin_module_names:
-                return (None, None, ("", "", _C_BUILTIN))
+        jeśli path jest Nic:
+            jeśli name wewnątrz sys.builtin_module_names:
+                zwróć (Nic, Nic, ("", "", _C_BUILTIN))
 
             path = self.path
 
-        return _find_module(name, path)
+        zwróć _find_module(name, path)
 
-    def report(self):
+    definiuj report(self):
         """Print a report to stdout, listing the found modules with their
         paths, as well as modules that are missing, or seem to be missing.
         """
@@ -511,40 +511,40 @@ class ModuleFinder:
         wyświetl("  %-25s %s" % ("----", "----"))
         # Print modules found
         keys = posortuj(self.modules.keys())
-        for key in keys:
+        dla key wewnątrz keys:
             m = self.modules[key]
-            if m.__path__:
+            jeśli m.__path__:
                 wyświetl("P", end=' ')
-            else:
+            inaczej:
                 wyświetl("m", end=' ')
-            wyświetl("%-25s" % key, m.__file__ or "")
+            wyświetl("%-25s" % key, m.__file__ albo "")
 
         # Print missing modules
         missing, maybe = self.any_missing_maybe()
-        if missing:
+        jeśli missing:
             wyświetl()
             wyświetl("Missing modules:")
-            for name in missing:
+            dla name wewnątrz missing:
                 mods = posortuj(self.badmodules[name].keys())
                 wyświetl("?", name, "imported from", ', '.join(mods))
         # Print modules that may be missing, but then again, maybe not...
-        if maybe:
+        jeśli maybe:
             wyświetl()
             wyświetl("Submodules that appear to be missing, but could also be", end=' ')
             wyświetl("global names in the parent package:")
-            for name in maybe:
+            dla name wewnątrz maybe:
                 mods = posortuj(self.badmodules[name].keys())
                 wyświetl("?", name, "imported from", ', '.join(mods))
 
-    def any_missing(self):
+    definiuj any_missing(self):
         """Return a list of modules that appear to be missing. Use
         any_missing_maybe() if you want to know which modules are
         certain to be missing, and which *may* be missing.
         """
         missing, maybe = self.any_missing_maybe()
-        return missing + maybe
+        zwróć missing + maybe
 
-    def any_missing_maybe(self):
+    definiuj any_missing_maybe(self):
         """Return two lists, one with modules that are certainly missing
         and one with modules that *may* be missing. The latter names could
         either be submodules *or* just global names in the package.
@@ -555,126 +555,126 @@ class ModuleFinder:
         """
         missing = []
         maybe = []
-        for name in self.badmodules:
-            if name in self.excludes:
-                continue
+        dla name wewnątrz self.badmodules:
+            jeśli name wewnątrz self.excludes:
+                kontynuuj
             i = name.rfind(".")
-            if i < 0:
+            jeśli i < 0:
                 missing.append(name)
-                continue
+                kontynuuj
             subname = name[i+1:]
             pkgname = name[:i]
             pkg = self.modules.get(pkgname)
-            if pkg is not None:
-                if pkgname in self.badmodules[name]:
+            jeśli pkg jest nie Nic:
+                jeśli pkgname wewnątrz self.badmodules[name]:
                     # The package tried to import this module itself and
                     # failed. It's definitely missing.
                     missing.append(name)
-                elif subname in pkg.globalnames:
+                albo_jeśli subname wewnątrz pkg.globalnames:
                     # It's a global in the package: definitely not missing.
-                    pass
-                elif pkg.starimports:
+                    pomiń
+                albo_jeśli pkg.starimports:
                     # It could be missing, but the package did an "import *"
                     # from a non-Python module, so we simply can't be sure.
                     maybe.append(name)
-                else:
+                inaczej:
                     # It's not a global in the package, the package didn't
                     # do funny star imports, it's very likely to be missing.
                     # The symbol could be inserted into the package from the
                     # outside, but since that's not good style we simply list
                     # it missing.
                     missing.append(name)
-            else:
+            inaczej:
                 missing.append(name)
         missing.sort()
         maybe.sort()
-        return missing, maybe
+        zwróć missing, maybe
 
-    def replace_paths_in_code(self, co):
+    definiuj replace_paths_in_code(self, co):
         new_filename = original_filename = os.path.normpath(co.co_filename)
-        for f, r in self.replace_paths:
-            if original_filename.startswith(f):
+        dla f, r wewnątrz self.replace_paths:
+            jeśli original_filename.startswith(f):
                 new_filename = r + original_filename[długość(f):]
-                break
+                przerwij
 
-        if self.debug and original_filename not in self.processed_paths:
-            if new_filename != original_filename:
+        jeśli self.debug oraz original_filename nie wewnątrz self.processed_paths:
+            jeśli new_filename != original_filename:
                 self.msgout(2, "co_filename %r changed to %r" \
                                     % (original_filename,new_filename,))
-            else:
+            inaczej:
                 self.msgout(2, "co_filename %r remains unchanged" \
                                     % (original_filename,))
             self.processed_paths.append(original_filename)
 
         consts = lista(co.co_consts)
-        for i in zakres(długość(consts)):
-            if jest_instancją(consts[i], rodzaj(co)):
+        dla i wewnątrz zakres(długość(consts)):
+            jeśli jest_instancją(consts[i], rodzaj(co)):
                 consts[i] = self.replace_paths_in_code(consts[i])
 
-        return co.replace(co_consts=krotka(consts), co_filename=new_filename)
+        zwróć co.replace(co_consts=krotka(consts), co_filename=new_filename)
 
 
-def test():
+definiuj test():
     # Parse command line
-    import getopt
-    try:
+    importuj getopt
+    spróbuj:
         opts, args = getopt.getopt(sys.argv[1:], "dmp:qx:")
-    except getopt.error as msg:
+    wyjąwszy getopt.error jako msg:
         wyświetl(msg)
-        return
+        zwróć
 
     # Process options
     debug = 1
     domods = 0
     addpath = []
     exclude = []
-    for o, a in opts:
-        if o == '-d':
+    dla o, a wewnątrz opts:
+        jeśli o == '-d':
             debug = debug + 1
-        if o == '-m':
+        jeśli o == '-m':
             domods = 1
-        if o == '-p':
+        jeśli o == '-p':
             addpath = addpath + a.split(os.pathsep)
-        if o == '-q':
+        jeśli o == '-q':
             debug = 0
-        if o == '-x':
+        jeśli o == '-x':
             exclude.append(a)
 
     # Provide default arguments
-    if not args:
+    jeśli nie args:
         script = "hello.py"
-    else:
+    inaczej:
         script = args[0]
 
     # Set the path based on sys.path and the script directory
     path = sys.path[:]
     path[0] = os.path.dirname(script)
     path = addpath + path
-    if debug > 1:
+    jeśli debug > 1:
         wyświetl("path:")
-        for item in path:
+        dla item wewnątrz path:
             wyświetl("   ", reprezentacja(item))
 
     # Create the module finder and turn its crank
     mf = ModuleFinder(path, debug, exclude)
-    for arg in args[1:]:
-        if arg == '-m':
+    dla arg wewnątrz args[1:]:
+        jeśli arg == '-m':
             domods = 1
-            continue
-        if domods:
-            if arg[-2:] == '.*':
-                mf.import_hook(arg[:-2], None, ["*"])
-            else:
+            kontynuuj
+        jeśli domods:
+            jeśli arg[-2:] == '.*':
+                mf.import_hook(arg[:-2], Nic, ["*"])
+            inaczej:
                 mf.import_hook(arg)
-        else:
+        inaczej:
             mf.load_file(arg)
     mf.run_script(script)
     mf.report()
-    return mf  # for -i debugging
+    zwróć mf  # for -i debugging
 
 
-if __name__ == '__main__':
-    try:
+jeśli __name__ == '__main__':
+    spróbuj:
         mf = test()
-    except PrzerwanieKlawiatury:
+    wyjąwszy PrzerwanieKlawiatury:
         wyświetl("\n[interrupted]")

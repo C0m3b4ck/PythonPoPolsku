@@ -1,10 +1,10 @@
-import enum
+importuj enum
 
-from types import TracebackType
+od types importuj TracebackType
 
-from . import events
-from . import exceptions
-from . import tasks
+od . importuj events
+od . importuj exceptions
+od . importuj tasks
 
 
 __all__ = (
@@ -14,7 +14,7 @@ __all__ = (
 )
 
 
-class _State(enum.Enum):
+klasa _State(enum.Enum):
     CREATED = "created"
     ENTERED = "active"
     EXPIRING = "expiring"
@@ -22,14 +22,14 @@ class _State(enum.Enum):
     EXITED = "finished"
 
 
-class Timeout:
+klasa Timeout:
     """Asynchronous context manager for cancelling overdue coroutines.
 
     Use `timeout()` or `timeout_at()` rather than instantiating this class
     directly.
     """
 
-    def __init__(self, when: liczba_zmiennoprzecinkowa | None) -> None:
+    definiuj __init__(self, when: liczba_zmiennoprzecinkowa | Nic) -> Nic:
         """Schedule a timeout that will trigger at a given loop time.
 
         - If `when` is `None`, the timeout will never trigger.
@@ -38,110 +38,110 @@ class Timeout:
         """
         self._state = _State.CREATED
 
-        self._timeout_handler: events.TimerHandle | None = None
-        self._task: tasks.Task | None = None
+        self._timeout_handler: events.TimerHandle | Nic = Nic
+        self._task: tasks.Task | Nic = Nic
         self._when = when
 
-    def when(self) -> liczba_zmiennoprzecinkowa | None:
+    definiuj when(self) -> liczba_zmiennoprzecinkowa | Nic:
         """Return the current deadline."""
-        return self._when
+        zwróć self._when
 
-    def reschedule(self, when: liczba_zmiennoprzecinkowa | None) -> None:
+    definiuj reschedule(self, when: liczba_zmiennoprzecinkowa | Nic) -> Nic:
         """Reschedule the timeout."""
-        if self._state is not _State.ENTERED:
-            if self._state is _State.CREATED:
-                raise BłądWykonania("Timeout nie został otwarty")
-            raise BłądWykonania(
+        jeśli self._state jest nie _State.ENTERED:
+            jeśli self._state jest _State.CREATED:
+                podnieś BłądWykonania("Timeout nie został otwarty")
+            podnieś BłądWykonania(
                 f"Nie można zmienić stanu {self._state.value} Timeout",
             )
 
         self._when = when
 
-        if self._timeout_handler is not None:
+        jeśli self._timeout_handler jest nie Nic:
             self._timeout_handler.cancel()
 
-        if when is None:
-            self._timeout_handler = None
-        else:
+        jeśli when jest Nic:
+            self._timeout_handler = Nic
+        inaczej:
             loop = events.get_running_loop()
-            if when <= loop.time():
+            jeśli when <= loop.time():
                 self._timeout_handler = loop.call_soon(self._on_timeout)
-            else:
+            inaczej:
                 self._timeout_handler = loop.call_at(when, self._on_timeout)
 
-    def expired(self) -> logiczna:
+    definiuj expired(self) -> logiczna:
         """Is timeout expired during execution?"""
-        return self._state in (_State.EXPIRING, _State.EXPIRED)
+        zwróć self._state wewnątrz (_State.EXPIRING, _State.EXPIRED)
 
-    def __repr__(self) -> tekst:
+    definiuj __repr__(self) -> tekst:
         info = ['']
-        if self._state is _State.ENTERED:
-            when = zaokrąglij(self._when, 3) if self._when is not None else None
+        jeśli self._state jest _State.ENTERED:
+            when = zaokrąglij(self._when, 3) jeśli self._when jest nie Nic inaczej Nic
             info.append(f"when={when}")
         info_str = ' '.join(info)
-        return f"<Timeout [{self._state.value}]{info_str}>"
+        zwróć f"<Timeout [{self._state.value}]{info_str}>"
 
-    async def __aenter__(self) -> "Timeout":
-        if self._state is not _State.CREATED:
-            raise BłądWykonania("Timeout został już otwarty")
+    asynchronicznie definiuj __aenter__(self) -> "Timeout":
+        jeśli self._state jest nie _State.CREATED:
+            podnieś BłądWykonania("Timeout został już otwarty")
         task = tasks.current_task()
-        if task is None:
-            raise BłądWykonania("Timeout powinien być używany wewnątrz Taska")
+        jeśli task jest Nic:
+            podnieś BłądWykonania("Timeout powinien być używany wewnątrz Taska")
         self._state = _State.ENTERED
         self._task = task
         self._cancelling = self._task.cancelling()
         self.reschedule(self._when)
-        return self
+        zwróć self
 
-    async def __aexit__(
+    asynchronicznie definiuj __aexit__(
         self,
-        exc_type: rodzaj[BłądPodstawowy] | None,
-        exc_val: BłądPodstawowy | None,
-        exc_tb: TracebackType | None,
-    ) -> logiczna | None:
-        assert self._state in (_State.ENTERED, _State.EXPIRING)
+        exc_type: rodzaj[BłądPodstawowy] | Nic,
+        exc_val: BłądPodstawowy | Nic,
+        exc_tb: TracebackType | Nic,
+    ) -> logiczna | Nic:
+        zapewnij self._state wewnątrz (_State.ENTERED, _State.EXPIRING)
 
-        if self._timeout_handler is not None:
+        jeśli self._timeout_handler jest nie Nic:
             self._timeout_handler.cancel()
-            self._timeout_handler = None
+            self._timeout_handler = Nic
 
-        if self._state is _State.EXPIRING:
+        jeśli self._state jest _State.EXPIRING:
             self._state = _State.EXPIRED
 
-            if self._task.uncancel() <= self._cancelling and exc_type is not None:
+            jeśli self._task.uncancel() <= self._cancelling oraz exc_type jest nie Nic:
                 # Since there are no new cancel requests, we're
                 # handling this.
-                if jest_podklasą(exc_type, exceptions.CancelledError):
-                    raise PrzekroczonoCzas from exc_val
-                elif exc_val is not None:
+                jeśli jest_podklasą(exc_type, exceptions.CancelledError):
+                    podnieś PrzekroczonoCzas od exc_val
+                albo_jeśli exc_val jest nie Nic:
                     self._insert_timeout_error(exc_val)
-                    if jest_instancją(exc_val, GrupaBłędówPodstawowych):
-                        for exc in exc_val.exceptions:
+                    jeśli jest_instancją(exc_val, GrupaBłędówPodstawowych):
+                        dla exc wewnątrz exc_val.exceptions:
                             self._insert_timeout_error(exc)
-        elif self._state is _State.ENTERED:
+        albo_jeśli self._state jest _State.ENTERED:
             self._state = _State.EXITED
 
-        return None
+        zwróć Nic
 
-    def _on_timeout(self) -> None:
-        assert self._state is _State.ENTERED
+    definiuj _on_timeout(self) -> Nic:
+        zapewnij self._state jest _State.ENTERED
         self._task.cancel()
         self._state = _State.EXPIRING
         # drop the reference early
-        self._timeout_handler = None
+        self._timeout_handler = Nic
 
     @metoda_statyczna
-    def _insert_timeout_error(exc_val: BłądPodstawowy) -> None:
-        while exc_val.__context__ is not None:
-            if jest_instancją(exc_val.__context__, exceptions.CancelledError):
+    definiuj _insert_timeout_error(exc_val: BłądPodstawowy) -> Nic:
+        dopóki exc_val.__context__ jest nie Nic:
+            jeśli jest_instancją(exc_val.__context__, exceptions.CancelledError):
                 te = PrzekroczonoCzas()
                 te.__context__ = te.__cause__ = exc_val.__context__
                 exc_val.__context__ = te
-                break
+                przerwij
             exc_val = exc_val.__context__
 
 
-def timeout(delay: liczba_zmiennoprzecinkowa | None) -> Timeout:
+definiuj timeout(delay: liczba_zmiennoprzecinkowa | Nic) -> Timeout:
     """Timeout async context manager.
 
     Useful in cases when you want to apply timeout logic around block
@@ -158,10 +158,10 @@ def timeout(delay: liczba_zmiennoprzecinkowa | None) -> Timeout:
     into TimeoutError.
     """
     loop = events.get_running_loop()
-    return Timeout(loop.time() + delay if delay is not None else None)
+    zwróć Timeout(loop.time() + delay jeśli delay jest nie Nic inaczej Nic)
 
 
-def timeout_at(when: liczba_zmiennoprzecinkowa | None) -> Timeout:
+definiuj timeout_at(when: liczba_zmiennoprzecinkowa | Nic) -> Timeout:
     """Schedule the timeout at absolute time.
 
     Like timeout() but argument gives absolute time in the same clock system
@@ -180,4 +180,4 @@ def timeout_at(when: liczba_zmiennoprzecinkowa | None) -> Timeout:
     the top-most affected timeout() context manager converts CancelledError
     into TimeoutError.
     """
-    return Timeout(when)
+    zwróć Timeout(when)

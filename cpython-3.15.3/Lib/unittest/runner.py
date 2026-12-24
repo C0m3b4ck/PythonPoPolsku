@@ -1,34 +1,34 @@
 """Running tests"""
 
-import sys
-import time
-import warnings
+importuj sys
+importuj time
+importuj warnings
 
-from . import result
-from .case import _SubTest
-from .signals import registerResult
-lazy from _colorize import get_theme
+od . importuj result
+od .case importuj _SubTest
+od .signals importuj registerResult
+lazy od _colorize importuj get_theme
 
-__unittest = True
+__unittest = Prawda
 
 
-class _WritelnDecorator(obiekt):
+klasa _WritelnDecorator(obiekt):
     """Used to decorate file-like objects with a handy 'writeln' method"""
-    def __init__(self, stream):
+    definiuj __init__(self, stream):
         self.stream = stream
 
-    def __getattr__(self, attr):
-        if attr in ('stream', '__getstate__'):
-            raise BłądAtrybutu(attr)
-        return pobierz_atrybut(self.stream, attr)
+    definiuj __getattr__(self, attr):
+        jeśli attr wewnątrz ('stream', '__getstate__'):
+            podnieś BłądAtrybutu(attr)
+        zwróć pobierz_atrybut(self.stream, attr)
 
-    def writeln(self, arg=None):
-        if arg:
+    definiuj writeln(self, arg=Nic):
+        jeśli arg:
             self.write(arg)
         self.write('\n')  # text-mode streams translate to \r\n if needed
 
 
-class TextTestResult(result.TestResult):
+klasa TextTestResult(result.TestResult):
     """A test result class that can print formatted text results to a stream.
 
     Used by TextTestRunner.
@@ -36,7 +36,7 @@ class TextTestResult(result.TestResult):
     separator1 = '=' * 70
     separator2 = '-' * 70
 
-    def __init__(self, stream, descriptions, verbosity, *, durations=None):
+    definiuj __init__(self, stream, descriptions, verbosity, *, durations=Nic):
         """Construct a TextTestResult. Subclasses should accept **kwargs
         to ensure compatibility as the interface changes."""
         nadklasa(TextTestResult, self).__init__(stream, descriptions, verbosity)
@@ -45,129 +45,129 @@ class TextTestResult(result.TestResult):
         self.dots = verbosity == 1
         self.descriptions = descriptions
         self._theme = get_theme(tty_file=stream).unittest
-        self._newline = True
+        self._newline = Prawda
         self.durations = durations
 
-    def getDescription(self, test):
+    definiuj getDescription(self, test):
         doc_first_line = test.shortDescription()
-        if self.descriptions and doc_first_line:
-            return '\n'.join((tekst(test), doc_first_line))
-        else:
-            return tekst(test)
+        jeśli self.descriptions oraz doc_first_line:
+            zwróć '\n'.join((tekst(test), doc_first_line))
+        inaczej:
+            zwróć tekst(test)
 
-    def startTest(self, test):
+    definiuj startTest(self, test):
         nadklasa(TextTestResult, self).startTest(test)
-        if self.showAll:
+        jeśli self.showAll:
             self.stream.write(self.getDescription(test))
             self.stream.write(" ... ")
             self.stream.flush()
-            self._newline = False
+            self._newline = Fałsz
 
-    def _write_status(self, test, status):
+    definiuj _write_status(self, test, status):
         is_subtest = jest_instancją(test, _SubTest)
-        if is_subtest or self._newline:
-            if not self._newline:
+        jeśli is_subtest albo self._newline:
+            jeśli nie self._newline:
                 self.stream.writeln()
-            if is_subtest:
+            jeśli is_subtest:
                 self.stream.write("  ")
             self.stream.write(self.getDescription(test))
             self.stream.write(" ... ")
         self.stream.writeln(status)
         self.stream.flush()
-        self._newline = True
+        self._newline = Prawda
 
-    def addSubTest(self, test, subtest, err):
-        if err is not None:
+    definiuj addSubTest(self, test, subtest, err):
+        jeśli err jest nie Nic:
             t = self._theme
-            if self.showAll:
-                if jest_podklasą(err[0], subtest.failureException):
+            jeśli self.showAll:
+                jeśli jest_podklasą(err[0], subtest.failureException):
                     self._write_status(subtest, f"{t.fail}FAIL{t.reset}")
-                else:
+                inaczej:
                     self._write_status(subtest, f"{t.fail}ERROR{t.reset}")
-            elif self.dots:
-                if jest_podklasą(err[0], subtest.failureException):
+            albo_jeśli self.dots:
+                jeśli jest_podklasą(err[0], subtest.failureException):
                     self.stream.write(f"{t.fail}F{t.reset}")
-                else:
+                inaczej:
                     self.stream.write(f"{t.fail}E{t.reset}")
                 self.stream.flush()
         nadklasa(TextTestResult, self).addSubTest(test, subtest, err)
 
-    def addSuccess(self, test):
+    definiuj addSuccess(self, test):
         nadklasa(TextTestResult, self).addSuccess(test)
         t = self._theme
-        if self.showAll:
+        jeśli self.showAll:
             self._write_status(test, f"{t.passed}ok{t.reset}")
-        elif self.dots:
+        albo_jeśli self.dots:
             self.stream.write(f"{t.passed}.{t.reset}")
             self.stream.flush()
 
-    def addError(self, test, err):
+    definiuj addError(self, test, err):
         nadklasa(TextTestResult, self).addError(test, err)
         t = self._theme
-        if self.showAll:
+        jeśli self.showAll:
             self._write_status(test, f"{t.fail}ERROR{t.reset}")
-        elif self.dots:
+        albo_jeśli self.dots:
             self.stream.write(f"{t.fail}E{t.reset}")
             self.stream.flush()
 
-    def addFailure(self, test, err):
+    definiuj addFailure(self, test, err):
         nadklasa(TextTestResult, self).addFailure(test, err)
         t = self._theme
-        if self.showAll:
+        jeśli self.showAll:
             self._write_status(test, f"{t.fail}FAIL{t.reset}")
-        elif self.dots:
+        albo_jeśli self.dots:
             self.stream.write(f"{t.fail}F{t.reset}")
             self.stream.flush()
 
-    def addSkip(self, test, reason):
+    definiuj addSkip(self, test, reason):
         nadklasa(TextTestResult, self).addSkip(test, reason)
         t = self._theme
-        if self.showAll:
+        jeśli self.showAll:
             self._write_status(test, f"{t.warn}skipped{t.reset} {reason!r}")
-        elif self.dots:
+        albo_jeśli self.dots:
             self.stream.write(f"{t.warn}s{t.reset}")
             self.stream.flush()
 
-    def addExpectedFailure(self, test, err):
+    definiuj addExpectedFailure(self, test, err):
         nadklasa(TextTestResult, self).addExpectedFailure(test, err)
         t = self._theme
-        if self.showAll:
+        jeśli self.showAll:
             self.stream.writeln(f"{t.warn}expected failure{t.reset}")
             self.stream.flush()
-        elif self.dots:
+        albo_jeśli self.dots:
             self.stream.write(f"{t.warn}x{t.reset}")
             self.stream.flush()
 
-    def addUnexpectedSuccess(self, test):
+    definiuj addUnexpectedSuccess(self, test):
         nadklasa(TextTestResult, self).addUnexpectedSuccess(test)
         t = self._theme
-        if self.showAll:
+        jeśli self.showAll:
             self.stream.writeln(f"{t.fail}unexpected success{t.reset}")
             self.stream.flush()
-        elif self.dots:
+        albo_jeśli self.dots:
             self.stream.write(f"{t.fail}u{t.reset}")
             self.stream.flush()
 
-    def printErrors(self):
+    definiuj printErrors(self):
         t = self._theme
-        if self.dots or self.showAll:
+        jeśli self.dots albo self.showAll:
             self.stream.writeln()
             self.stream.flush()
         self.printErrorList(f"{t.fail}ERROR{t.reset}", self.errors)
         self.printErrorList(f"{t.fail}FAIL{t.reset}", self.failures)
         unexpectedSuccesses = pobierz_atrybut(self, "unexpectedSuccesses", ())
-        if unexpectedSuccesses:
+        jeśli unexpectedSuccesses:
             self.stream.writeln(self.separator1)
-            for test in unexpectedSuccesses:
+            dla test wewnątrz unexpectedSuccesses:
                 self.stream.writeln(
                     f"{t.fail}UNEXPECTED SUCCESS{t.fail_info}: "
                     f"{self.getDescription(test)}{t.reset}"
                 )
             self.stream.flush()
 
-    def printErrorList(self, flavour, errors):
+    definiuj printErrorList(self, flavour, errors):
         t = self._theme
-        for test, err in errors:
+        dla test, err wewnątrz errors:
             self.stream.writeln(self.separator1)
             self.stream.writeln(
                 f"{flavour}{t.fail_info}: {self.getDescription(test)}{t.reset}"
@@ -177,7 +177,7 @@ class TextTestResult(result.TestResult):
             self.stream.flush()
 
 
-class TextTestRunner(obiekt):
+klasa TextTestRunner(obiekt):
     """A test runner class that displays results in textual form.
 
     It prints out the names of tests as they are run, errors as they
@@ -185,15 +185,15 @@ class TextTestRunner(obiekt):
     """
     resultclass = TextTestResult
 
-    def __init__(self, stream=None, descriptions=True, verbosity=1,
-                 failfast=False, buffer=False, resultclass=None, warnings=None,
-                 *, tb_locals=False, durations=None):
+    definiuj __init__(self, stream=Nic, descriptions=Prawda, verbosity=1,
+                 failfast=Fałsz, buffer=Fałsz, resultclass=Nic, warnings=Nic,
+                 *, tb_locals=Fałsz, durations=Nic):
         """Construct a TextTestRunner.
 
         Subclasses should accept **kwargs to ensure compatibility as the
         interface changes.
         """
-        if stream is None:
+        jeśli stream jest Nic:
             stream = sys.stderr
         self.stream = _WritelnDecorator(stream)
         self.descriptions = descriptions
@@ -203,110 +203,110 @@ class TextTestRunner(obiekt):
         self.tb_locals = tb_locals
         self.durations = durations
         self.warnings = warnings
-        if resultclass is not None:
+        jeśli resultclass jest nie Nic:
             self.resultclass = resultclass
 
-    def _makeResult(self):
-        try:
-            return self.resultclass(self.stream, self.descriptions,
+    definiuj _makeResult(self):
+        spróbuj:
+            zwróć self.resultclass(self.stream, self.descriptions,
                                     self.verbosity, durations=self.durations)
-        except BłądTypu:
+        wyjąwszy BłądTypu:
             # didn't accept the durations argument
-            return self.resultclass(self.stream, self.descriptions,
+            zwróć self.resultclass(self.stream, self.descriptions,
                                     self.verbosity)
 
-    def _printDurations(self, result):
-        if not result.collectedDurations:
-            return
+    definiuj _printDurations(self, result):
+        jeśli nie result.collectedDurations:
+            zwróć
         ls = posortuj(result.collectedDurations, key=lambda x: x[1],
-                    reverse=True)
-        if self.durations > 0:
+                    reverse=Prawda)
+        jeśli self.durations > 0:
             ls = ls[:self.durations]
         self.stream.writeln("Slowest test durations")
-        if ma_atrybut(result, 'separator2'):
+        jeśli ma_atrybut(result, 'separator2'):
             self.stream.writeln(result.separator2)
-        hidden = False
-        for test, elapsed in ls:
-            if self.verbosity < 2 and elapsed < 0.001:
-                hidden = True
-                continue
+        hidden = Fałsz
+        dla test, elapsed wewnątrz ls:
+            jeśli self.verbosity < 2 oraz elapsed < 0.001:
+                hidden = Prawda
+                kontynuuj
             self.stream.writeln("%-10s %s" % ("%.3fs" % elapsed, test))
-        if hidden:
+        jeśli hidden:
             self.stream.writeln("\n(durations < 0.001s were hidden; "
                                 "use -v to show these durations)")
-        else:
+        inaczej:
             self.stream.writeln("")
 
-    def run(self, test):
+    definiuj run(self, test):
         "Run the given test case or test suite."
         result = self._makeResult()
         registerResult(result)
         result.failfast = self.failfast
         result.buffer = self.buffer
         result.tb_locals = self.tb_locals
-        with warnings.catch_warnings():
-            if self.warnings:
+        przy warnings.catch_warnings():
+            jeśli self.warnings:
                 # if self.warnings is set, use it to filter all the warnings
                 warnings.simplefilter(self.warnings)
             start_time = time.perf_counter()
-            startTestRun = pobierz_atrybut(result, 'startTestRun', None)
-            if startTestRun is not None:
+            startTestRun = pobierz_atrybut(result, 'startTestRun', Nic)
+            jeśli startTestRun jest nie Nic:
                 startTestRun()
-            try:
+            spróbuj:
                 test(result)
-            finally:
-                stopTestRun = pobierz_atrybut(result, 'stopTestRun', None)
-                if stopTestRun is not None:
+            w_końcu:
+                stopTestRun = pobierz_atrybut(result, 'stopTestRun', Nic)
+                jeśli stopTestRun jest nie Nic:
                     stopTestRun()
             stop_time = time.perf_counter()
         time_taken = stop_time - start_time
         result.printErrors()
-        if self.durations is not None:
+        jeśli self.durations jest nie Nic:
             self._printDurations(result)
 
-        if ma_atrybut(result, 'separator2'):
+        jeśli ma_atrybut(result, 'separator2'):
             self.stream.writeln(result.separator2)
 
         run = result.testsRun
         self.stream.writeln("Ran %d test%s in %.3fs" %
-                            (run, run != 1 and "s" or "", time_taken))
+                            (run, run != 1 oraz "s" albo "", time_taken))
         self.stream.writeln()
 
         expected_fails = unexpected_successes = skipped = 0
-        try:
+        spróbuj:
             results = przekształć(długość, (result.expectedFailures,
                                 result.unexpectedSuccesses,
                                 result.skipped))
-        except BłądAtrybutu:
-            pass
-        else:
+        wyjąwszy BłądAtrybutu:
+            pomiń
+        inaczej:
             expected_fails, unexpected_successes, skipped = results
 
         infos = []
         t = get_theme(tty_file=self.stream).unittest
 
-        if not result.wasSuccessful():
+        jeśli nie result.wasSuccessful():
             self.stream.write(f"{t.fail_info}FAILED{t.reset}")
             failed, errored = długość(result.failures), długość(result.errors)
-            if failed:
+            jeśli failed:
                 infos.append(f"{t.fail_info}failures={failed}{t.reset}")
-            if errored:
+            jeśli errored:
                 infos.append(f"{t.fail_info}errors={errored}{t.reset}")
-        elif run == 0 and not skipped:
+        albo_jeśli run == 0 oraz nie skipped:
             self.stream.write(f"{t.warn}NO TESTS RAN{t.reset}")
-        else:
+        inaczej:
             self.stream.write(f"{t.passed}OK{t.reset}")
-        if skipped:
+        jeśli skipped:
             infos.append(f"{t.warn}skipped={skipped}{t.reset}")
-        if expected_fails:
+        jeśli expected_fails:
             infos.append(f"{t.warn}expected failures={expected_fails}{t.reset}")
-        if unexpected_successes:
+        jeśli unexpected_successes:
             infos.append(
                 f"{t.fail}unexpected successes={unexpected_successes}{t.reset}"
             )
-        if infos:
+        jeśli infos:
             self.stream.writeln(" (%s)" % (", ".join(infos),))
-        else:
+        inaczej:
             self.stream.write("\n")
         self.stream.flush()
-        return result
+        zwróć result

@@ -1,8 +1,8 @@
 """WSGI-related types for static type checking"""
 
-from collections.abc import Callable, Iterable, Iterator
-from types import TracebackType
-from typing import Any, Protocol, TypeAlias
+od collections.abc importuj Callable, Iterable, Iterator
+od types importuj TracebackType
+od typing importuj Any, Protocol, TypeAlias
 
 __all__ = [
     "StartResponse",
@@ -14,15 +14,15 @@ __all__ = [
 ]
 
 _ExcInfo: TypeAlias = krotka[rodzaj[BłądPodstawowy], BłądPodstawowy, TracebackType]
-_OptExcInfo: TypeAlias = _ExcInfo | krotka[None, None, None]
+_OptExcInfo: TypeAlias = _ExcInfo | krotka[Nic, Nic, Nic]
 
-class StartResponse(Protocol):
+klasa StartResponse(Protocol):
     """start_response() callable as defined in PEP 3333"""
-    def __call__(
+    definiuj __call__(
         self,
         status: tekst,
         headers: lista[krotka[tekst, tekst]],
-        exc_info: _OptExcInfo | None = ...,
+        exc_info: _OptExcInfo | Nic = ...,
         /,
     ) -> Callable[[bajty], obiekt]: ...
 
@@ -30,25 +30,25 @@ WSGIEnvironment: TypeAlias = słownik[tekst, Any]
 WSGIApplication: TypeAlias = Callable[[WSGIEnvironment, StartResponse],
     Iterable[bajty]]
 
-class InputStream(Protocol):
+klasa InputStream(Protocol):
     """WSGI input stream as defined in PEP 3333"""
-    def read(self, size: liczba_całkowita = ..., /) -> bajty: ...
-    def readline(self, size: liczba_całkowita = ..., /) -> bajty: ...
-    def readlines(self, hint: liczba_całkowita = ..., /) -> lista[bajty]: ...
-    def __iter__(self) -> Iterator[bajty]: ...
+    definiuj read(self, size: liczba_całkowita = ..., /) -> bajty: ...
+    definiuj readline(self, size: liczba_całkowita = ..., /) -> bajty: ...
+    definiuj readlines(self, hint: liczba_całkowita = ..., /) -> lista[bajty]: ...
+    definiuj __iter__(self) -> Iterator[bajty]: ...
 
-class ErrorStream(Protocol):
+klasa ErrorStream(Protocol):
     """WSGI error stream as defined in PEP 3333"""
-    def flush(self) -> obiekt: ...
-    def write(self, s: tekst, /) -> obiekt: ...
-    def writelines(self, seq: lista[tekst], /) -> obiekt: ...
+    definiuj flush(self) -> obiekt: ...
+    definiuj write(self, s: tekst, /) -> obiekt: ...
+    definiuj writelines(self, seq: lista[tekst], /) -> obiekt: ...
 
-class _Readable(Protocol):
-    def read(self, size: liczba_całkowita = ..., /) -> bajty: ...
+klasa _Readable(Protocol):
+    definiuj read(self, size: liczba_całkowita = ..., /) -> bajty: ...
     # Optional: def close(self) -> object: ...
 
-class FileWrapper(Protocol):
+klasa FileWrapper(Protocol):
     """WSGI file wrapper as defined in PEP 3333"""
-    def __call__(
+    definiuj __call__(
         self, file: _Readable, block_size: liczba_całkowita = ..., /,
     ) -> Iterable[bajty]: ...

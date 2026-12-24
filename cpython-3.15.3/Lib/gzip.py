@@ -5,15 +5,15 @@ but random access is not allowed."""
 
 # based on Andrew Kuchling's minigzip.py distributed with the zlib module
 
-import builtins
-import io
-import os
-import struct
-import sys
-import time
-import weakref
-import zlib
-from compression._common import _streams
+importuj builtins
+importuj io
+importuj os
+importuj struct
+importuj sys
+importuj time
+importuj weakref
+importuj zlib
+od compression._common importuj _streams
 
 __all__ = ["BadGzipFile", "GzipFile", "open", "compress", "decompress"]
 
@@ -30,8 +30,8 @@ READ_BUFFER_SIZE = 128 * 1024
 _WRITE_BUFFER_SIZE = 4 * io.DEFAULT_BUFFER_SIZE
 
 
-def open(filename, mode="rb", compresslevel=_COMPRESS_LEVEL_TRADEOFF,
-         encoding=None, errors=None, newline=None):
+definiuj open(filename, mode="rb", compresslevel=_COMPRESS_LEVEL_TRADEOFF,
+         encoding=Nic, errors=Nic, newline=Nic):
     """Open a gzip-compressed file in binary or text mode.
 
     The filename argument can be an actual filename (a str or bytes object),
@@ -50,101 +50,101 @@ def open(filename, mode="rb", compresslevel=_COMPRESS_LEVEL_TRADEOFF,
     behavior, and line ending(s).
 
     """
-    if "t" in mode:
-        if "b" in mode:
-            raise BłądWartości("Nieprawidłowy tryb: %r" % (mode,))
-    else:
-        if encoding is not None:
-            raise BłądWartości("Argument 'encoding' nie jest obsługiwany w trybie binarnym")
-        if errors is not None:
-            raise BłądWartości("Argument 'errors' nie jest obsługiwany w trybie binarnym")
-        if newline is not None:
-            raise BłądWartości("Argument 'newline' nie jest obsługiwany w trybie binarnym")
+    jeśli "t" wewnątrz mode:
+        jeśli "b" wewnątrz mode:
+            podnieś BłądWartości("Nieprawidłowy tryb: %r" % (mode,))
+    inaczej:
+        jeśli encoding jest nie Nic:
+            podnieś BłądWartości("Argument 'encoding' nie jest obsługiwany w trybie binarnym")
+        jeśli errors jest nie Nic:
+            podnieś BłądWartości("Argument 'errors' nie jest obsługiwany w trybie binarnym")
+        jeśli newline jest nie Nic:
+            podnieś BłądWartości("Argument 'newline' nie jest obsługiwany w trybie binarnym")
 
     gz_mode = mode.replace("t", "")
-    if jest_instancją(filename, (tekst, bajty, os.PathLike)):
+    jeśli jest_instancją(filename, (tekst, bajty, os.PathLike)):
         binary_file = GzipFile(filename, gz_mode, compresslevel)
-    elif ma_atrybut(filename, "read") or ma_atrybut(filename, "write"):
-        binary_file = GzipFile(None, gz_mode, compresslevel, filename)
-    else:
-        raise BłądTypu("filename musi być obiektem str albo bytes, albo plikiem")
+    albo_jeśli ma_atrybut(filename, "read") albo ma_atrybut(filename, "write"):
+        binary_file = GzipFile(Nic, gz_mode, compresslevel, filename)
+    inaczej:
+        podnieś BłądTypu("filename musi być obiektem str albo bytes, albo plikiem")
 
-    if "t" in mode:
+    jeśli "t" wewnątrz mode:
         encoding = io.text_encoding(encoding)
-        return io.TextIOWrapper(binary_file, encoding, errors, newline)
-    else:
-        return binary_file
+        zwróć io.TextIOWrapper(binary_file, encoding, errors, newline)
+    inaczej:
+        zwróć binary_file
 
-def write32u(output, value):
+definiuj write32u(output, value):
     # The L format writes the bit pattern correctly whether signed
     # or unsigned.
     output.write(struct.pack("<L", value))
 
-class _PaddedFile:
+klasa _PaddedFile:
     """Minimal read-only file object that prepends a string to the contents
     of an actual file. Shouldn't be used outside of gzip.py, as it lacks
     essential functionality."""
 
-    def __init__(self, f, prepend=b''):
+    definiuj __init__(self, f, prepend=b''):
         self._buffer = prepend
         self._length = długość(prepend)
         self.file = f
         self._read = 0
 
-    def read(self, size):
-        if self._read is None:
-            return self.file.read(size)
-        if self._read + size <= self._length:
+    definiuj read(self, size):
+        jeśli self._read jest Nic:
+            zwróć self.file.read(size)
+        jeśli self._read + size <= self._length:
             read = self._read
             self._read += size
-            return self._buffer[read:self._read]
-        else:
+            zwróć self._buffer[read:self._read]
+        inaczej:
             read = self._read
-            self._read = None
-            return self._buffer[read:] + \
+            self._read = Nic
+            zwróć self._buffer[read:] + \
                    self.file.read(size-self._length+read)
 
-    def prepend(self, prepend=b''):
-        if self._read is None:
+    definiuj prepend(self, prepend=b''):
+        jeśli self._read jest Nic:
             self._buffer = prepend
-        else:  # Assume data was read since the last prepend() call
+        inaczej:  # Assume data was read since the last prepend() call
             self._read -= długość(prepend)
-            return
+            zwróć
         self._length = długość(self._buffer)
         self._read = 0
 
-    def seek(self, off):
-        self._read = None
-        self._buffer = None
-        return self.file.seek(off)
+    definiuj seek(self, off):
+        self._read = Nic
+        self._buffer = Nic
+        zwróć self.file.seek(off)
 
-    def seekable(self):
-        return True  # Allows fast-forwarding even in unseekable streams
+    definiuj seekable(self):
+        zwróć Prawda  # Allows fast-forwarding even in unseekable streams
 
 
-class BadGzipFile(BłądSystemuOperacyjnego):
+klasa BadGzipFile(BłądSystemuOperacyjnego):
     """Exception raised in some cases for invalid gzip files."""
 
 
-class _WriteBufferStream(io.RawIOBase):
+klasa _WriteBufferStream(io.RawIOBase):
     """Minimal object to pass WriteBuffer flushes into GzipFile"""
-    def __init__(self, gzip_file):
+    definiuj __init__(self, gzip_file):
         self.gzip_file = weakref.ref(gzip_file)
 
-    def write(self, data):
+    definiuj write(self, data):
         gzip_file = self.gzip_file()
-        if gzip_file is None:
-            raise BłądWykonania("utracono gzip_file")
-        return gzip_file._write_raw(data)
+        jeśli gzip_file jest Nic:
+            podnieś BłądWykonania("utracono gzip_file")
+        zwróć gzip_file._write_raw(data)
 
-    def seekable(self):
-        return False
+    definiuj seekable(self):
+        zwróć Fałsz
 
-    def writable(self):
-        return True
+    definiuj writable(self):
+        zwróć Prawda
 
 
-class GzipFile(_streams.BaseStream):
+klasa GzipFile(_streams.BaseStream):
     """The GzipFile class simulates most of the methods of a file object with
     the exception of the truncate() method.
 
@@ -155,10 +155,10 @@ class GzipFile(_streams.BaseStream):
 
     # Overridden with internal file object to be closed, if only a filename
     # is passed in
-    myfileobj = None
+    myfileobj = Nic
 
-    def __init__(self, filename=None, mode=None,
-                 compresslevel=_COMPRESS_LEVEL_TRADEOFF, fileobj=None, mtime=None):
+    definiuj __init__(self, filename=Nic, mode=Nic,
+                 compresslevel=_COMPRESS_LEVEL_TRADEOFF, fileobj=Nic, mtime=Nic):
         """Constructor for the GzipFile class.
 
         At least one of fileobj and filename must be given a
@@ -197,38 +197,38 @@ class GzipFile(_streams.BaseStream):
         """
 
         # Ensure attributes exist at __del__
-        self.mode = None
-        self.fileobj = None
-        self._buffer = None
+        self.mode = Nic
+        self.fileobj = Nic
+        self._buffer = Nic
 
-        if mode and ('t' in mode or 'U' in mode):
-            raise BłądWartości("nieprawidłowy tryb: {!r}".format(mode))
-        if mode and 'b' not in mode:
+        jeśli mode oraz ('t' wewnątrz mode albo 'U' wewnątrz mode):
+            podnieś BłądWartości("nieprawidłowy tryb: {!r}".format(mode))
+        jeśli mode oraz 'b' nie wewnątrz mode:
             mode += 'b'
 
-        try:
-            if fileobj is None:
-                fileobj = self.myfileobj = builtins.otwórz(filename, mode or 'rb')
-            if filename is None:
+        spróbuj:
+            jeśli fileobj jest Nic:
+                fileobj = self.myfileobj = builtins.otwórz(filename, mode albo 'rb')
+            jeśli filename jest Nic:
                 filename = pobierz_atrybut(fileobj, 'name', '')
-                if not jest_instancją(filename, (tekst, bajty)):
+                jeśli nie jest_instancją(filename, (tekst, bajty)):
                     filename = ''
-            else:
+            inaczej:
                 filename = os.fspath(filename)
             origmode = mode
-            if mode is None:
+            jeśli mode jest Nic:
                 mode = pobierz_atrybut(fileobj, 'mode', 'rb')
 
 
-            if mode.startswith('r'):
+            jeśli mode.startswith('r'):
                 self.mode = READ
                 raw = _GzipReader(fileobj)
                 self._buffer = io.BufferedReader(raw)
                 self.name = filename
 
-            elif mode.startswith(('w', 'a', 'x')):
-                if origmode is None:
-                    import warnings
+            albo_jeśli mode.startswith(('w', 'a', 'x')):
+                jeśli origmode jest Nic:
+                    importuj warnings
                     warnings.warn(
                         "GzipFile was opened for writing, but this will "
                         "change in future Python releases.  "
@@ -245,417 +245,417 @@ class GzipFile(_streams.BaseStream):
                 self._buffer_size = _WRITE_BUFFER_SIZE
                 self._buffer = io.BufferedWriter(_WriteBufferStream(self),
                                                  buffer_size=self._buffer_size)
-            else:
-                raise BłądWartości("nieprawidłowy tryb: {!r}".format(mode))
+            inaczej:
+                podnieś BłądWartości("nieprawidłowy tryb: {!r}".format(mode))
 
             self.fileobj = fileobj
 
-            if self.mode == WRITE:
+            jeśli self.mode == WRITE:
                 self._write_gzip_header(compresslevel)
-        except:
+        wyjąwszy:
             # Avoid a ResourceWarning if the write fails,
             # eg read-only file or KeyboardInterrupt
             self._close()
-            raise
+            podnieś
 
     @właściwość
-    def mtime(self):
+    definiuj mtime(self):
         """Last modification time read from stream, or None"""
-        return self._buffer.raw._last_mtime
+        zwróć self._buffer.raw._last_mtime
 
-    def __repr__(self):
+    definiuj __repr__(self):
         s = reprezentacja(self.fileobj)
-        return '<gzip ' + s[1:-1] + ' ' + szesnastkowo(identyfikator(self)) + '>'
+        zwróć '<gzip ' + s[1:-1] + ' ' + szesnastkowo(identyfikator(self)) + '>'
 
-    def _init_write(self, filename):
+    definiuj _init_write(self, filename):
         self.name = filename
         self.crc = zlib.crc32(b"")
         self.size = 0
         self.offset = 0  # Current file offset for seek(), tell(), etc
 
-    def tell(self):
+    definiuj tell(self):
         self._check_not_closed()
         self._buffer.flush()
-        return nadklasa().tell()
+        zwróć nadklasa().tell()
 
-    def _write_gzip_header(self, compresslevel):
+    definiuj _write_gzip_header(self, compresslevel):
         self.fileobj.write(b'\037\213')             # magic header
         self.fileobj.write(b'\010')                 # compression method
-        try:
+        spróbuj:
             # RFC 1952 requires the FNAME field to be Latin-1. Do not
             # include filenames that cannot be represented that way.
             fname = os.path.basename(self.name)
-            if not jest_instancją(fname, bajty):
+            jeśli nie jest_instancją(fname, bajty):
                 fname = fname.encode('latin-1')
-            if fname.endswith(b'.gz'):
+            jeśli fname.endswith(b'.gz'):
                 fname = fname[:-3]
-        except BłądKodowaniaUnicode:
+        wyjąwszy BłądKodowaniaUnicode:
             fname = b''
         flags = 0
-        if fname:
+        jeśli fname:
             flags = FNAME
         self.fileobj.write(znak(flags).encode('latin-1'))
         mtime = self._write_mtime
-        if mtime is None:
+        jeśli mtime jest Nic:
             mtime = time.time()
-        if not 0 <= mtime < 2**32:
+        jeśli nie 0 <= mtime < 2**32:
             mtime = 0
         write32u(self.fileobj, liczba_całkowita(mtime))
-        if compresslevel == _COMPRESS_LEVEL_BEST:
+        jeśli compresslevel == _COMPRESS_LEVEL_BEST:
             xfl = b'\002'
-        elif compresslevel == _COMPRESS_LEVEL_FAST:
+        albo_jeśli compresslevel == _COMPRESS_LEVEL_FAST:
             xfl = b'\004'
-        else:
+        inaczej:
             xfl = b'\000'
         self.fileobj.write(xfl)
         self.fileobj.write(b'\377')
-        if fname:
+        jeśli fname:
             self.fileobj.write(fname + b'\000')
 
-    def write(self,data):
+    definiuj write(self,data):
         self._check_not_closed()
-        if self.mode != WRITE:
-            import errno
-            raise BłądSystemuOperacyjnego(errno.EBADF, "write() on read-only GzipFile object")
+        jeśli self.mode != WRITE:
+            importuj errno
+            podnieś BłądSystemuOperacyjnego(errno.EBADF, "write() on read-only GzipFile object")
 
-        if self.fileobj is None:
-            raise BłądWartości("write() na zamkniętym obiekcie GzipFile")
+        jeśli self.fileobj jest Nic:
+            podnieś BłądWartości("write() na zamkniętym obiekcie GzipFile")
 
-        return self._buffer.write(data)
+        zwróć self._buffer.write(data)
 
-    def _write_raw(self, data):
+    definiuj _write_raw(self, data):
         # Called by our self._buffer underlying WriteBufferStream.
-        if jest_instancją(data, (bajty, tablica_bajtów)):
+        jeśli jest_instancją(data, (bajty, tablica_bajtów)):
             length = długość(data)
-        else:
+        inaczej:
             # accept any data that supports the buffer protocol
             data = widok_pamięci(data)
             length = data.nbytes
 
-        if length > 0:
+        jeśli length > 0:
             self.fileobj.write(self.compress.compress(data))
             self.size += length
             self.crc = zlib.crc32(data, self.crc)
             self.offset += length
 
-        return length
+        zwróć length
 
-    def _check_read(self, caller):
-        if self.mode != READ:
-            import errno
+    definiuj _check_read(self, caller):
+        jeśli self.mode != READ:
+            importuj errno
             msg = f"{caller}() on write-only GzipFile object"
-            raise BłądSystemuOperacyjnego(errno.EBADF, msg)
+            podnieś BłądSystemuOperacyjnego(errno.EBADF, msg)
 
-    def read(self, size=-1):
+    definiuj read(self, size=-1):
         self._check_not_closed()
         self._check_read("read")
-        return self._buffer.read(size)
+        zwróć self._buffer.read(size)
 
-    def read1(self, size=-1):
+    definiuj read1(self, size=-1):
         """Implements BufferedIOBase.read1()
 
         Reads up to a buffer's worth of data if size is negative."""
         self._check_not_closed()
         self._check_read("read1")
 
-        if size < 0:
+        jeśli size < 0:
             size = io.DEFAULT_BUFFER_SIZE
-        return self._buffer.read1(size)
+        zwróć self._buffer.read1(size)
 
-    def readinto(self, b):
+    definiuj readinto(self, b):
         self._check_not_closed()
         self._check_read("readinto")
-        return self._buffer.readinto(b)
+        zwróć self._buffer.readinto(b)
 
-    def readinto1(self, b):
+    definiuj readinto1(self, b):
         self._check_not_closed()
         self._check_read("readinto1")
-        return self._buffer.readinto1(b)
+        zwróć self._buffer.readinto1(b)
 
-    def peek(self, n):
+    definiuj peek(self, n):
         self._check_not_closed()
         self._check_read("peek")
-        return self._buffer.peek(n)
+        zwróć self._buffer.peek(n)
 
     @właściwość
-    def closed(self):
-        return self.fileobj is None
+    definiuj closed(self):
+        zwróć self.fileobj jest Nic
 
-    def close(self):
+    definiuj close(self):
         fileobj = self.fileobj
-        if fileobj is None:
-            return
-        if self._buffer is None or self._buffer.closed:
-            return
-        try:
-            if self.mode == WRITE:
+        jeśli fileobj jest Nic:
+            zwróć
+        jeśli self._buffer jest Nic albo self._buffer.closed:
+            zwróć
+        spróbuj:
+            jeśli self.mode == WRITE:
                 self._buffer.flush()
                 fileobj.write(self.compress.flush())
                 write32u(fileobj, self.crc)
                 # self.size may exceed 2 GiB, or even 4 GiB
                 write32u(fileobj, self.size & 0xffffffff)
-            elif self.mode == READ:
+            albo_jeśli self.mode == READ:
                 self._buffer.close()
-        finally:
+        w_końcu:
             self._close()
 
-    def _close(self):
-        self.fileobj = None
+    definiuj _close(self):
+        self.fileobj = Nic
         myfileobj = self.myfileobj
-        if myfileobj is not None:
-            self.myfileobj = None
+        jeśli myfileobj jest nie Nic:
+            self.myfileobj = Nic
             myfileobj.close()
 
-    def flush(self,zlib_mode=zlib.Z_SYNC_FLUSH):
+    definiuj flush(self,zlib_mode=zlib.Z_SYNC_FLUSH):
         self._check_not_closed()
-        if self.mode == WRITE:
+        jeśli self.mode == WRITE:
             self._buffer.flush()
             # Ensure the compressor's buffer is flushed
             self.fileobj.write(self.compress.flush(zlib_mode))
             self.fileobj.flush()
 
-    def fileno(self):
+    definiuj fileno(self):
         """Invoke the underlying file object's fileno() method.
 
         This will raise AttributeError if the underlying file object
         doesn't support fileno().
         """
-        return self.fileobj.fileno()
+        zwróć self.fileobj.fileno()
 
-    def rewind(self):
+    definiuj rewind(self):
         '''Return the uncompressed stream file position indicator to the
         beginning of the file'''
-        if self.mode != READ:
-            raise BłądSystemuOperacyjnego("nie można przewijać do początku w trybie zapisu")
+        jeśli self.mode != READ:
+            podnieś BłądSystemuOperacyjnego("nie można przewijać do początku w trybie zapisu")
         self._buffer.seek(0)
 
-    def readable(self):
-        return self.mode == READ
+    definiuj readable(self):
+        zwróć self.mode == READ
 
-    def writable(self):
-        return self.mode == WRITE
+    definiuj writable(self):
+        zwróć self.mode == WRITE
 
-    def seekable(self):
-        return True
+    definiuj seekable(self):
+        zwróć Prawda
 
-    def seek(self, offset, whence=io.SEEK_SET):
-        if self.mode == WRITE:
+    definiuj seek(self, offset, whence=io.SEEK_SET):
+        jeśli self.mode == WRITE:
             self._check_not_closed()
             # Flush buffer to ensure validity of self.offset
             self._buffer.flush()
-            if whence != io.SEEK_SET:
-                if whence == io.SEEK_CUR:
+            jeśli whence != io.SEEK_SET:
+                jeśli whence == io.SEEK_CUR:
                     offset = self.offset + offset
-                else:
-                    raise BłądWartości('przewijanie od końca nie jest obsługiwane')
-            if offset < self.offset:
-                raise BłądSystemuOperacyjnego('ujemne przewijanie w trybie zapisu')
+                inaczej:
+                    podnieś BłądWartości('przewijanie od końca nie jest obsługiwane')
+            jeśli offset < self.offset:
+                podnieś BłądSystemuOperacyjnego('ujemne przewijanie w trybie zapisu')
             count = offset - self.offset
             chunk = b'\0' * self._buffer_size
-            for i in zakres(count // self._buffer_size):
+            dla i wewnątrz zakres(count // self._buffer_size):
                 self.write(chunk)
             self.write(b'\0' * (count % self._buffer_size))
-        elif self.mode == READ:
+        albo_jeśli self.mode == READ:
             self._check_not_closed()
-            return self._buffer.seek(offset, whence)
+            zwróć self._buffer.seek(offset, whence)
 
-        return self.offset
+        zwróć self.offset
 
-    def readline(self, size=-1):
+    definiuj readline(self, size=-1):
         self._check_not_closed()
-        return self._buffer.readline(size)
+        zwróć self._buffer.readline(size)
 
-    def __del__(self):
-        if self.mode == WRITE and not self.closed:
-            import warnings
+    definiuj __del__(self):
+        jeśli self.mode == WRITE oraz nie self.closed:
+            importuj warnings
             warnings.warn("unclosed GzipFile",
                           OstrzeżenieZasobów, source=self, stacklevel=2)
 
         nadklasa().__del__()
 
-def _read_exact(fp, n):
+definiuj _read_exact(fp, n):
     '''Read exactly *n* bytes from `fp`
 
     This method is required because fp may be unbuffered,
     i.e. return short reads.
     '''
     data = fp.read(n)
-    while długość(data) < n:
+    dopóki długość(data) < n:
         b = fp.read(n - długość(data))
-        if not b:
-            raise BłądKońcaPliku("Skompresowany plik zakończył się przed osiągnięciem znacznika końca strumienia")
+        jeśli nie b:
+            podnieś BłądKońcaPliku("Skompresowany plik zakończył się przed osiągnięciem znacznika końca strumienia")
         data += b
-    return data
+    zwróć data
 
 
-def _read_until_null(fp, crc=None):
+definiuj _read_until_null(fp, crc=Nic):
     '''Read until the first encountered null byte in fp.
     If crc is not None, update and return the CRC.
     '''
-    if crc is None:
-        while True:
+    jeśli crc jest Nic:
+        dopóki Prawda:
             s = fp.read(1)
-            if not s or s == b'\000':
-                break
-    else:
-        while True:
+            jeśli nie s albo s == b'\000':
+                przerwij
+    inaczej:
+        dopóki Prawda:
             s = fp.read(1)
             crc = zlib.crc32(s, crc)
-            if not s or s == b'\000':
-                break
-    return crc
+            jeśli nie s albo s == b'\000':
+                przerwij
+    zwróć crc
 
 
-def _read_gzip_header(fp):
+definiuj _read_gzip_header(fp):
     '''Read a gzip header from `fp` and progress to the end of the header.
 
     Returns last mtime if header was present or None otherwise.
     '''
     magic = fp.read(2)
-    if not magic:
-        return None
+    jeśli nie magic:
+        zwróć Nic
 
-    if magic != b'\037\213':
-        raise BadGzipFile('to nie jest plik gzip (%r)' % magic)
+    jeśli magic != b'\037\213':
+        podnieś BadGzipFile('to nie jest plik gzip (%r)' % magic)
     base_header = _read_exact(fp, 8)
     (method, flag, last_mtime) = struct.unpack("<BBIxx", base_header)
-    if method != 8:
-        raise BadGzipFile('nieznana metoda kompresji')
+    jeśli method != 8:
+        podnieś BadGzipFile('nieznana metoda kompresji')
 
     # Most common cases are no flags (gzip.compress, zlib.compress) or only
     # FNAME set (GzipFile, gzip command line application). Exit early
     # in those cases.
-    if not flag:
-        return last_mtime
-    if flag == FNAME:
+    jeśli nie flag:
+        zwróć last_mtime
+    jeśli flag == FNAME:
         # Read and discard a null-terminated string containing the filename
         _read_until_null(fp)
-        return last_mtime
+        zwróć last_mtime
 
     # Processing for more complex flags. Save header parts for FHCRC checking.
-    if flag & FHCRC:
+    jeśli flag & FHCRC:
         crc = zlib.crc32(magic + base_header)
-    else:
-        crc = None
-    if flag & FEXTRA:
+    inaczej:
+        crc = Nic
+    jeśli flag & FEXTRA:
         extra_len_bytes = _read_exact(fp, 2)
         extra_len, = struct.unpack("<H", extra_len_bytes)
         extra = _read_exact(fp, extra_len)
-        if crc is not None:
+        jeśli crc jest nie Nic:
             crc = zlib.crc32(extra_len_bytes, crc)
             crc = zlib.crc32(extra, crc)
-    if flag & FNAME:
+    jeśli flag & FNAME:
         crc = _read_until_null(fp, crc)
-    if flag & FCOMMENT:
+    jeśli flag & FCOMMENT:
         crc = _read_until_null(fp, crc)
-    if crc is not None:
+    jeśli crc jest nie Nic:
         # Header CRC is the last 16 bits of a crc32.
         header_crc, = struct.unpack("<H", _read_exact(fp, 2))
         crc = crc & 0xFFFF
-        if header_crc != crc:
-            raise BadGzipFile(f"Uszkodzony nagłówek gzip. Sumy kontrolne nie "
+        jeśli header_crc != crc:
+            podnieś BadGzipFile(f"Uszkodzony nagłówek gzip. Sumy kontrolne nie "
                               f"zgadzają się: {crc:04x} != {header_crc:04x}")
-    return last_mtime
+    zwróć last_mtime
 
 
-class _GzipReader(_streams.DecompressReader):
-    def __init__(self, fp):
+klasa _GzipReader(_streams.DecompressReader):
+    definiuj __init__(self, fp):
         nadklasa().__init__(_PaddedFile(fp), zlib._ZlibDecompressor,
                          wbits=-zlib.MAX_WBITS)
         # Set flag indicating start of a new member
-        self._new_member = True
-        self._last_mtime = None
+        self._new_member = Prawda
+        self._last_mtime = Nic
 
-    def _init_read(self):
+    definiuj _init_read(self):
         self._crc = zlib.crc32(b"")
         self._stream_size = 0  # Decompressed size of unconcatenated stream
 
-    def _read_gzip_header(self):
+    definiuj _read_gzip_header(self):
         last_mtime = _read_gzip_header(self._fp)
-        if last_mtime is None:
-            return False
+        jeśli last_mtime jest Nic:
+            zwróć Fałsz
         self._last_mtime = last_mtime
-        return True
+        zwróć Prawda
 
-    def read(self, size=-1):
-        if size < 0:
-            return self.readall()
+    definiuj read(self, size=-1):
+        jeśli size < 0:
+            zwróć self.readall()
         # size=0 is special because decompress(max_length=0) is not supported
-        if not size:
-            return b""
+        jeśli nie size:
+            zwróć b""
 
         # For certain input data, a single
         # call to decompress() may not return
         # any data. In this case, retry until we get some data or reach EOF.
-        while True:
-            if self._decompressor.eof:
+        dopóki Prawda:
+            jeśli self._decompressor.eof:
                 # Ending case: we've come to the end of a member in the file,
                 # so finish up this member, and read a new gzip header.
                 # Check the CRC and file size, and set the flag so we read
                 # a new member
                 self._read_eof()
-                self._new_member = True
+                self._new_member = Prawda
                 self._decompressor = self._decomp_factory(
                     **self._decomp_args)
 
-            if self._new_member:
+            jeśli self._new_member:
                 # If the _new_member flag is set, we have to
                 # jump to the next member, if there is one.
                 self._init_read()
-                if not self._read_gzip_header():
+                jeśli nie self._read_gzip_header():
                     self._size = self._pos
-                    return b""
-                self._new_member = False
+                    zwróć b""
+                self._new_member = Fałsz
 
             # Read a chunk of data from the file
-            if self._decompressor.needs_input:
+            jeśli self._decompressor.needs_input:
                 buf = self._fp.read(READ_BUFFER_SIZE)
-            else:
+            inaczej:
                 buf = b""
 
             uncompress = self._decompressor.decompress(buf, size)
-            if self._decompressor.unused_data != b"":
+            jeśli self._decompressor.unused_data != b"":
                 # Prepend the already read bytes to the fileobj so they can
                 # be seen by _read_eof() and _read_gzip_header()
                 self._fp.prepend(self._decompressor.unused_data)
 
-            if uncompress != b"":
-                break
-            if buf == b"":
-                raise BłądKońcaPliku("Skompresowany plik zakończył się przed osiągnięciem znacznika końca strumienia")
+            jeśli uncompress != b"":
+                przerwij
+            jeśli buf == b"":
+                podnieś BłądKońcaPliku("Skompresowany plik zakończył się przed osiągnięciem znacznika końca strumienia")
 
         self._crc = zlib.crc32(uncompress, self._crc)
         self._stream_size += długość(uncompress)
         self._pos += długość(uncompress)
-        return uncompress
+        zwróć uncompress
 
-    def _read_eof(self):
+    definiuj _read_eof(self):
         # We've read to the end of the file
         # We check that the computed CRC and size of the
         # uncompressed data matches the stored values.  Note that the size
         # stored is the true file size mod 2**32.
         crc32, isize = struct.unpack("<II", _read_exact(self._fp, 8))
-        if crc32 != self._crc:
-            raise BadGzipFile("Sprawdzenie CRC nie powiodło się %s != %s" % (szesnastkowo(crc32),
+        jeśli crc32 != self._crc:
+            podnieś BadGzipFile("Sprawdzenie CRC nie powiodło się %s != %s" % (szesnastkowo(crc32),
                                                              szesnastkowo(self._crc)))
-        elif isize != (self._stream_size & 0xffffffff):
-            raise BadGzipFile("nieprawidłowa długość wytworzonych danych")
+        albo_jeśli isize != (self._stream_size & 0xffffffff):
+            podnieś BadGzipFile("nieprawidłowa długość wytworzonych danych")
 
         # Gzip files can be padded with zeroes and still have archives.
         # Consume all zero bytes and set the file position to the first
         # non-zero byte. See http://www.gzip.org/#faq8
         c = b"\x00"
-        while c == b"\x00":
+        dopóki c == b"\x00":
             c = self._fp.read(1)
-        if c:
+        jeśli c:
             self._fp.prepend(c)
 
-    def _rewind(self):
+    definiuj _rewind(self):
         nadklasa()._rewind()
-        self._new_member = True
+        self._new_member = Prawda
 
 
-def compress(data, compresslevel=_COMPRESS_LEVEL_TRADEOFF, *, mtime=0):
+definiuj compress(data, compresslevel=_COMPRESS_LEVEL_TRADEOFF, *, mtime=0):
     """Compress data in one shot and return the compressed string.
 
     compresslevel sets the compression level in range of 0-9.
@@ -664,17 +664,17 @@ def compress(data, compresslevel=_COMPRESS_LEVEL_TRADEOFF, *, mtime=0):
     """
     # Wbits=31 automatically includes a gzip header and trailer.
     gzip_data = zlib.compress(data, level=compresslevel, wbits=31)
-    if mtime is None:
+    jeśli mtime jest Nic:
         mtime = time.time()
-    if not 0 <= mtime < 2**32:
+    jeśli nie 0 <= mtime < 2**32:
         mtime = 0
     # Reuse gzip header created by zlib, replace mtime and OS byte for
     # consistency.
     header = struct.pack("<4sLBB", gzip_data, liczba_całkowita(mtime), gzip_data[8], 255)
-    return header + gzip_data[10:]
+    zwróć header + gzip_data[10:]
 
 
-def decompress(data):
+definiuj decompress(data):
     """Decompress a gzip compressed string in one shot.
     Return the decompressed string.
     """
@@ -683,9 +683,9 @@ def decompress(data):
     # There is usually a single member: the first chunk is all of the data,
     # to decompress it in one go.
     chunk_size = długość(data)
-    while True:
-        if _read_gzip_header(fp) is None:
-            return b"".join(decompressed_members)
+    dopóki Prawda:
+        jeśli _read_gzip_header(fp) jest Nic:
+            zwróć b"".join(decompressed_members)
         # Use a zlib raw deflate compressor
         do = zlib.decompressobj(wbits=-zlib.MAX_WBITS)
         crc = zlib.crc32(b"")
@@ -693,7 +693,7 @@ def decompress(data):
         # Feed the member in chunks of increasing size, so that what is read
         # past its end (and copied into unused_data) is bounded by the size
         # of the member, not by the size of all the members that follow it.
-        while not do.eof and (chunk := fp.read(chunk_size)):
+        dopóki nie do.eof oraz (chunk := fp.read(chunk_size)):
             decompressed = do.decompress(chunk)
             crc = zlib.crc32(decompressed, crc)
             length += długość(decompressed)
@@ -705,25 +705,25 @@ def decompress(data):
         # Rewind to the end of the deflate stream and read the trailer
         fp.seek(-długość(do.unused_data), io.SEEK_CUR)
         trailer = fp.read(8)
-        if not do.eof or długość(trailer) < 8:
-            raise BłądKońcaPliku("Skompresowany plik zakończył się przed osiągnięciem znacznika końca strumienia")
+        jeśli nie do.eof albo długość(trailer) < 8:
+            podnieś BłądKońcaPliku("Skompresowany plik zakończył się przed osiągnięciem znacznika końca strumienia")
         crc32, isize = struct.unpack("<II", trailer)
-        if crc32 != crc:
-            raise BadGzipFile("Sprawdzenie CRC nie powiodło się")
-        if isize != (length & 0xffffffff):
-            raise BadGzipFile("nieprawidłowa długość wytworzonych danych")
+        jeśli crc32 != crc:
+            podnieś BadGzipFile("Sprawdzenie CRC nie powiodło się")
+        jeśli isize != (length & 0xffffffff):
+            podnieś BadGzipFile("nieprawidłowa długość wytworzonych danych")
         # Gzip files can be padded with zeroes and still have archives.
         # Consume all zero bytes and set the file position to the first
         # non-zero byte.
-        while chunk := fp.read(chunk_size):
-            if chunk := chunk.lstrip(b"\x00"):
+        dopóki chunk := fp.read(chunk_size):
+            jeśli chunk := chunk.lstrip(b"\x00"):
                 fp.seek(-długość(chunk), io.SEEK_CUR)
-                break
+                przerwij
 
 
-def main():
-    from argparse import ArgumentParser
-    import runpy
+definiuj main():
+    od argparse importuj ArgumentParser
+    importuj runpy
 
     # Prevent shadowing a stdlib module from the extracted file
     runpy._remove_sys_path0()
@@ -742,38 +742,38 @@ def main():
     args = parser.parse_args()
 
     compresslevel = _COMPRESS_LEVEL_TRADEOFF
-    if args.fast:
+    jeśli args.fast:
         compresslevel = _COMPRESS_LEVEL_FAST
-    elif args.best:
+    albo_jeśli args.best:
         compresslevel = _COMPRESS_LEVEL_BEST
 
-    for arg in args.args:
-        if args.decompress:
-            if arg == "-":
+    dla arg wewnątrz args.args:
+        jeśli args.decompress:
+            jeśli arg == "-":
                 f = GzipFile(filename="", mode="rb", fileobj=sys.stdin.buffer)
                 g = sys.stdout.buffer
-            else:
-                if arg[-3:] != ".gz":
+            inaczej:
+                jeśli arg[-3:] != ".gz":
                     sys.exit(f"filename doesn't end in .gz: {arg!r}")
                 f = open(arg, "rb")
                 g = builtins.otwórz(arg[:-3], "wb")
-        else:
-            if arg == "-":
+        inaczej:
+            jeśli arg == "-":
                 f = sys.stdin.buffer
                 g = GzipFile(filename="", mode="wb", fileobj=sys.stdout.buffer,
                              compresslevel=compresslevel)
-            else:
+            inaczej:
                 f = builtins.otwórz(arg, "rb")
                 g = open(arg + ".gz", "wb", compresslevel=compresslevel)
-        while True:
+        dopóki Prawda:
             chunk = f.read(READ_BUFFER_SIZE)
-            if not chunk:
-                break
+            jeśli nie chunk:
+                przerwij
             g.write(chunk)
-        if g is not sys.stdout.buffer:
+        jeśli g jest nie sys.stdout.buffer:
             g.close()
-        if f is not sys.stdin.buffer:
+        jeśli f jest nie sys.stdin.buffer:
             f.close()
 
-if __name__ == '__main__':
+jeśli __name__ == '__main__':
     main()

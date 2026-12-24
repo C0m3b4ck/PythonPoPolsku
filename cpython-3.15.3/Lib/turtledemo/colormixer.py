@@ -1,9 +1,9 @@
 """turtledemo/colormixer.py"""
-from turtle import Screen, Turtle, mainloop
+od turtle importuj Screen, Turtle, mainloop
 
-class ColorTurtle(Turtle):
+klasa ColorTurtle(Turtle):
 
-    def __init__(self, x, y):
+    definiuj __init__(self, x, y):
         Turtle.__init__(self)
         self.shape("turtle")
         self.resizemode("user")
@@ -24,17 +24,17 @@ class ColorTurtle(Turtle):
         self.pencolor("gray25")
         self.ondrag(self.shift)
 
-    def shift(self, x, y):
+    definiuj shift(self, x, y):
         self.sety(maksimum(0,minimum(y,1)))
         self._color[self.x] = self.ycor()
         self.fillcolor(self._color)
         setbgcolor()
 
-def setbgcolor():
+definiuj setbgcolor():
     screen.bgcolor(red.ycor(), green.ycor(), blue.ycor())
 
-def main():
-    global screen, red, green, blue
+definiuj main():
+    globalnie screen, red, green, blue
     screen = Screen()
     screen.delay(0)
     screen.setworldcoordinates(-1, -0.3, 3, 1.3)
@@ -49,9 +49,9 @@ def main():
     writer.pu()
     writer.goto(1,1.15)
     writer.write("DRAG!",align="center",font=("Arial",30,("bold","italic")))
-    return "EVENTLOOP"
+    zwróć "EVENTLOOP"
 
-if __name__ == "__main__":
+jeśli __name__ == "__main__":
     msg = main()
     wyświetl(msg)
     mainloop()

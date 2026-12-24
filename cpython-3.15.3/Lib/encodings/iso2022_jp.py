@@ -4,31 +4,31 @@
 # Written by Hye-Shik Chang <perky@FreeBSD.org>
 #
 
-import _codecs_iso2022, codecs
-import _multibytecodec as mbc
+importuj _codecs_iso2022, codecs
+importuj _multibytecodec jako mbc
 
 codec = _codecs_iso2022.getcodec('iso2022_jp')
 
-class Codec(codecs.Codec):
+klasa Codec(codecs.Codec):
     encode = codec.encode
     decode = codec.decode
 
-class IncrementalEncoder(mbc.MultibyteIncrementalEncoder,
+klasa IncrementalEncoder(mbc.MultibyteIncrementalEncoder,
                          codecs.IncrementalEncoder):
     codec = codec
 
-class IncrementalDecoder(mbc.MultibyteIncrementalDecoder,
+klasa IncrementalDecoder(mbc.MultibyteIncrementalDecoder,
                          codecs.IncrementalDecoder):
     codec = codec
 
-class StreamReader(Codec, mbc.MultibyteStreamReader, codecs.StreamReader):
+klasa StreamReader(Codec, mbc.MultibyteStreamReader, codecs.StreamReader):
     codec = codec
 
-class StreamWriter(Codec, mbc.MultibyteStreamWriter, codecs.StreamWriter):
+klasa StreamWriter(Codec, mbc.MultibyteStreamWriter, codecs.StreamWriter):
     codec = codec
 
-def getregentry():
-    return codecs.CodecInfo(
+definiuj getregentry():
+    zwróć codecs.CodecInfo(
         name='iso2022_jp',
         encode=Codec().encode,
         decode=Codec().decode,

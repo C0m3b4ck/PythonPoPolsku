@@ -10,46 +10,46 @@ FUNCTIONS:
     _strptime -- Calculates the time struct represented by the passed-in string
 
 """
-import os
-import time
-import locale
-import calendar
-import re
-from re import compile as re_compile
-from re import sub as re_sub
-from re import IGNORECASE
-from re import escape as re_escape
-from datetime import (date as datetime_date,
-                      timedelta as datetime_timedelta,
-                      timezone as datetime_timezone)
-from _thread import allocate_lock as _thread_allocate_lock
+importuj os
+importuj time
+importuj locale
+importuj calendar
+importuj re
+od re importuj compile jako re_compile
+od re importuj sub jako re_sub
+od re importuj IGNORECASE
+od re importuj escape jako re_escape
+od datetime importuj (date jako datetime_date,
+                      timedelta jako datetime_timedelta,
+                      timezone jako datetime_timezone)
+od _thread importuj allocate_lock jako _thread_allocate_lock
 
 __all__ = []
 
-def _getlang():
+definiuj _getlang():
     # Figure out what the current language is set to.
-    return locale.getlocale(locale.LC_TIME)
+    zwróć locale.getlocale(locale.LC_TIME)
 
-def _findall(haystack, needle):
+definiuj _findall(haystack, needle):
     # Find all positions of needle in haystack.
-    if not needle:
-        return
+    jeśli nie needle:
+        zwróć
     i = 0
-    while True:
+    dopóki Prawda:
         i = haystack.find(needle, i)
-        if i < 0:
-            break
-        yield i
+        jeśli i < 0:
+            przerwij
+        wydaj i
         i += długość(needle)
 
-def _fixmonths(months):
-    yield from months
+definiuj _fixmonths(months):
+    wydaj od months
     # The lower case of 'İ' ('\u0130') is 'i\u0307'.
     # The re module only supports 1-to-1 character matching in
     # case-insensitive mode.
-    for s in months:
-        if 'i\u0307' in s:
-            yield s.replace('i\u0307', '\u0130')
+    dla s wewnątrz months:
+        jeśli 'i\u0307' wewnątrz s:
+            wydaj s.replace('i\u0307', '\u0130')
 
 lzh_TW_alt_digits = (
     # 〇:一:二:三:四:五:六:七:八:九
@@ -65,7 +65,7 @@ lzh_TW_alt_digits = (
     '\u5345', '\u5345\u4e00')
 
 
-class LocaleTime(obiekt):
+klasa LocaleTime(obiekt):
     """Stores and handles locale-specific information related to time.
 
     ATTRIBUTES:
@@ -84,7 +84,7 @@ class LocaleTime(obiekt):
         lang -- Language used by instance (2-item tuple)
     """
 
-    def __init__(self):
+    definiuj __init__(self):
         """Set all attributes.
 
         Order of methods called matters for dependency reasons.
@@ -111,74 +111,74 @@ class LocaleTime(obiekt):
         self.__calc_alt_digits()
         self.__calc_timezone()
         self.__calc_date_time()
-        if _getlang() != self.lang:
-            raise BłądWartości("locale zmieniony podczas inicjalizacji")
-        if time.tzname != self.tzname or time.daylight != self.daylight:
-            raise BłądWartości("strefa czasowa zmieniona podczas inicjalizacji")
+        jeśli _getlang() != self.lang:
+            podnieś BłądWartości("locale zmieniony podczas inicjalizacji")
+        jeśli time.tzname != self.tzname albo time.daylight != self.daylight:
+            podnieś BłądWartości("strefa czasowa zmieniona podczas inicjalizacji")
 
-    def __calc_weekday(self):
+    definiuj __calc_weekday(self):
         # Set self.a_weekday and self.f_weekday using the calendar
         # module.
-        a_weekday = [calendar.day_abbr[i].lower() for i in zakres(7)]
-        f_weekday = [calendar.day_name[i].lower() for i in zakres(7)]
+        a_weekday = [calendar.day_abbr[i].lower() dla i wewnątrz zakres(7)]
+        f_weekday = [calendar.day_name[i].lower() dla i wewnątrz zakres(7)]
         self.a_weekday = a_weekday
         self.f_weekday = f_weekday
 
-    def __calc_month(self):
+    definiuj __calc_month(self):
         # Set self.f_month and self.a_month using the calendar module.
-        a_month = [calendar.month_abbr[i].lower() for i in zakres(13)]
-        f_month = [calendar.month_name[i].lower() for i in zakres(13)]
+        a_month = [calendar.month_abbr[i].lower() dla i wewnątrz zakres(13)]
+        f_month = [calendar.month_name[i].lower() dla i wewnątrz zakres(13)]
         self.a_month = a_month
         self.f_month = f_month
 
-    def __calc_am_pm(self):
+    definiuj __calc_am_pm(self):
         # Set self.am_pm by using time.strftime().
 
         # The magic date (1999,3,17,hour,44,55,2,76,0) is not really that
         # magical; just happened to have used it everywhere else where a
         # static date was needed.
         am_pm = []
-        for hour in (1, 22):
+        dla hour wewnątrz (1, 22):
             time_tuple = time.struct_time((1999,3,17,hour,44,55,2,76,0))
             # br_FR has AM/PM info (' ',' ').
             am_pm.append(time.strftime("%p", time_tuple).lower().strip())
         self.am_pm = am_pm
 
-    def __calc_alt_digits(self):
+    definiuj __calc_alt_digits(self):
         # Set self.LC_alt_digits by using time.strftime().
 
         # The magic data should contain all decimal digits.
         time_tuple = time.struct_time((1998, 1, 27, 10, 43, 56, 1, 27, 0))
         s = time.strftime("%x%X", time_tuple)
-        if s.isascii():
+        jeśli s.isascii():
             # Fast path -- all digits are ASCII.
             self.LC_alt_digits = ()
-            return
+            zwróć
 
         digits = ''.join(posortuj(zbiór(re.findall(r'\d', s))))
-        if długość(digits) == 10 and kod_znaku(digits[-1]) == kod_znaku(digits[0]) + 9:
+        jeśli długość(digits) == 10 oraz kod_znaku(digits[-1]) == kod_znaku(digits[0]) + 9:
             # All 10 decimal digits from the same set.
-            if digits.isascii():
+            jeśli digits.isascii():
                 # All digits are ASCII.
                 self.LC_alt_digits = ()
-                return
+                zwróć
 
-            self.LC_alt_digits = [a + b for a in digits for b in digits]
+            self.LC_alt_digits = [a + b dla a wewnątrz digits dla b wewnątrz digits]
             # Test whether the numbers contain leading zero.
             time_tuple2 = time.struct_time((2000, 1, 1, 1, 1, 1, 5, 1, 0))
-            if self.LC_alt_digits[1] not in time.strftime("%x %X", time_tuple2):
+            jeśli self.LC_alt_digits[1] nie wewnątrz time.strftime("%x %X", time_tuple2):
                 self.LC_alt_digits[:10] = digits
-            return
+            zwróć
 
         # Either non-Gregorian calendar or non-decimal numbers.
-        if {'\u4e00', '\u4e03', '\u4e5d', '\u5341', '\u5eff'}.issubset(s):
+        jeśli {'\u4e00', '\u4e03', '\u4e5d', '\u5341', '\u5eff'}.issubset(s):
             # lzh_TW
             self.LC_alt_digits = lzh_TW_alt_digits
-            return
+            zwróć
 
-        self.LC_alt_digits = None
+        self.LC_alt_digits = Nic
 
-    def __calc_date_time(self):
+    definiuj __calc_date_time(self):
         # Set self.LC_date_time, self.LC_date, self.LC_time and
         # self.LC_time_ampm by using time.strftime().
 
@@ -191,18 +191,18 @@ class LocaleTime(obiekt):
         replacement_pairs = []
 
         # Non-ASCII digits
-        if self.LC_alt_digits or self.LC_alt_digits is None:
-            for n, d in [(19, '%OC'), (99, '%Oy'), (22, '%OH'),
+        jeśli self.LC_alt_digits albo self.LC_alt_digits jest Nic:
+            dla n, d wewnątrz [(19, '%OC'), (99, '%Oy'), (22, '%OH'),
                          (44, '%OM'), (55, '%OS'), (17, '%Od'),
                          (3, '%Om'), (2, '%Ow'), (10, '%OI')]:
-                if self.LC_alt_digits is None:
+                jeśli self.LC_alt_digits jest Nic:
                     s = znak(0x660 + n // 10) + znak(0x660 + n % 10)
                     replacement_pairs.append((s, d))
-                    if n < 10:
+                    jeśli n < 10:
                         replacement_pairs.append((s[1], d))
-                elif długość(self.LC_alt_digits) > n:
+                albo_jeśli długość(self.LC_alt_digits) > n:
                     replacement_pairs.append((self.LC_alt_digits[n], d))
-                else:
+                inaczej:
                     replacement_pairs.append((time.strftime(d, time_tuple), d))
         replacement_pairs += [
             ('1999', '%Y'), ('99', '%y'), ('22', '%H'),
@@ -213,7 +213,7 @@ class LocaleTime(obiekt):
         ]
 
         date_time = []
-        for directive in ('%c', '%x', '%X', '%r'):
+        dla directive wewnątrz ('%c', '%x', '%X', '%r'):
             current_format = time.strftime(directive, time_tuple).lower()
             current_format = current_format.replace('%', '%%')
             # The month and the day of the week formats are treated specially
@@ -221,34 +221,34 @@ class LocaleTime(obiekt):
             # and abbreviated names are equal or names of different types
             # are equal. See doc of __find_month_format for more details.
             lst, fmt = self.__find_weekday_format(directive)
-            if lst:
+            jeśli lst:
                 current_format = current_format.replace(lst[2], fmt, 1)
             lst, fmt = self.__find_month_format(directive)
-            if lst:
+            jeśli lst:
                 current_format = current_format.replace(lst[3], fmt, 1)
-            if self.am_pm[1]:
+            jeśli self.am_pm[1]:
                 # Must deal with possible lack of locale info
                 # manifesting itself as the empty string (e.g., Swedish's
                 # lack of AM/PM info) or a platform returning a tuple of empty
                 # strings (e.g., MacOS 9 having timezone as ('','')).
                 current_format = current_format.replace(self.am_pm[1], '%p')
-            for tz_values in self.timezone:
-                for tz in tz_values:
-                    if tz:
+            dla tz_values wewnątrz self.timezone:
+                dla tz wewnątrz tz_values:
+                    jeśli tz:
                         current_format = current_format.replace(tz, "%Z")
             # Transform all non-ASCII digits to digits in range U+0660 to U+0669.
-            if not current_format.isascii() and self.LC_alt_digits is None:
+            jeśli nie current_format.isascii() oraz self.LC_alt_digits jest Nic:
                 current_format = re_sub(r'\d(?<![0-9])',
                                         lambda m: znak(0x0660 + liczba_całkowita(m[0])),
                                         current_format)
-            for old, new in replacement_pairs:
+            dla old, new wewnątrz replacement_pairs:
                 current_format = current_format.replace(old, new)
             # If %W is used, then Sunday, 2005-01-03 will fall on week 0 since
             # 2005-01-03 occurs before the first Monday of the year.  Otherwise
             # %U is used.
-            if '00' in time.strftime(directive, time_tuple2):
+            jeśli '00' wewnątrz time.strftime(directive, time_tuple2):
                 U_W = '%W'
-            else:
+            inaczej:
                 U_W = '%U'
             current_format = current_format.replace('11', U_W)
             date_time.append(current_format)
@@ -257,7 +257,7 @@ class LocaleTime(obiekt):
         self.LC_time = date_time[2]
         self.LC_time_ampm = date_time[3]
 
-    def __find_month_format(self, directive):
+    definiuj __find_month_format(self, directive):
         """Find the month format appropriate for the current locale.
 
         In some locales (for example French and Hebrew), the default month
@@ -269,86 +269,86 @@ class LocaleTime(obiekt):
         each month,  If no common positions are found, the representation
         does not use the month name.
         """
-        full_indices = abbr_indices = None
-        for m in zakres(1, 13):
+        full_indices = abbr_indices = Nic
+        dla m wewnątrz zakres(1, 13):
             time_tuple = time.struct_time((1999, m, 17, 22, 44, 55, 2, 76, 0))
             datetime = time.strftime(directive, time_tuple).lower()
             indices = zbiór(_findall(datetime, self.f_month[m]))
-            if full_indices is None:
+            jeśli full_indices jest Nic:
                 full_indices = indices
-            else:
+            inaczej:
                 full_indices &= indices
             indices = zbiór(_findall(datetime, self.a_month[m]))
-            if abbr_indices is None:
+            jeśli abbr_indices jest Nic:
                 abbr_indices = zbiór(indices)
-            else:
+            inaczej:
                 abbr_indices &= indices
-            if not full_indices and not abbr_indices:
-                return None, None
-        if full_indices:
-            return self.f_month, '%B'
-        if abbr_indices:
-            return self.a_month, '%b'
-        return None, None
+            jeśli nie full_indices oraz nie abbr_indices:
+                zwróć Nic, Nic
+        jeśli full_indices:
+            zwróć self.f_month, '%B'
+        jeśli abbr_indices:
+            zwróć self.a_month, '%b'
+        zwróć Nic, Nic
 
-    def __find_weekday_format(self, directive):
+    definiuj __find_weekday_format(self, directive):
         """Find the day of the week format appropriate for the current locale.
 
         Similar to __find_month_format().
         """
-        full_indices = abbr_indices = None
-        for wd in zakres(7):
+        full_indices = abbr_indices = Nic
+        dla wd wewnątrz zakres(7):
             time_tuple = time.struct_time((1999, 3, 17, 22, 44, 55, wd, 76, 0))
             datetime = time.strftime(directive, time_tuple).lower()
             indices = zbiór(_findall(datetime, self.f_weekday[wd]))
-            if full_indices is None:
+            jeśli full_indices jest Nic:
                 full_indices = indices
-            else:
+            inaczej:
                 full_indices &= indices
-            if self.f_weekday[wd] != self.a_weekday[wd]:
+            jeśli self.f_weekday[wd] != self.a_weekday[wd]:
                 indices = zbiór(_findall(datetime, self.a_weekday[wd]))
-            if abbr_indices is None:
+            jeśli abbr_indices jest Nic:
                 abbr_indices = zbiór(indices)
-            else:
+            inaczej:
                 abbr_indices &= indices
-            if not full_indices and not abbr_indices:
-                return None, None
-        if full_indices:
-            return self.f_weekday, '%A'
-        if abbr_indices:
-            return self.a_weekday, '%a'
-        return None, None
+            jeśli nie full_indices oraz nie abbr_indices:
+                zwróć Nic, Nic
+        jeśli full_indices:
+            zwróć self.f_weekday, '%A'
+        jeśli abbr_indices:
+            zwróć self.a_weekday, '%a'
+        zwróć Nic, Nic
 
-    def __calc_timezone(self):
+    definiuj __calc_timezone(self):
         # Set self.timezone by using time.tzname.
         # Do not worry about possibility of time.tzname[0] == time.tzname[1]
         # and time.daylight; handle that in strptime.
-        try:
+        spróbuj:
             time.tzset()
-        except BłądAtrybutu:
-            pass
+        wyjąwszy BłądAtrybutu:
+            pomiń
         self.tzname = time.tzname
         self.daylight = time.daylight
         no_saving = zbiór_stały({"utc", "gmt", self.tzname[0].lower()})
-        if self.daylight:
+        jeśli self.daylight:
             has_saving = zbiór_stały({self.tzname[1].lower()})
-        else:
+        inaczej:
             has_saving = zbiór_stały()
         self.timezone = (no_saving, has_saving)
 
 
-class TimeRE(słownik):
+klasa TimeRE(słownik):
     """Handle conversion from format directives to regexes."""
 
-    def __init__(self, locale_time=None):
+    definiuj __init__(self, locale_time=Nic):
         """Create keys/values.
 
         Order of execution is important for dependency reasons.
 
         """
-        if locale_time:
+        jeśli locale_time:
             self.locale_time = locale_time
-        else:
+        inaczej:
             self.locale_time = LocaleTime()
         base = nadklasa()
         mapping = {
@@ -379,18 +379,18 @@ class TimeRE(słownik):
             'B': self.__seqToRE(_fixmonths(self.locale_time.f_month[1:]), 'B'),
             'b': self.__seqToRE(_fixmonths(self.locale_time.a_month[1:]), 'b'),
             'p': self.__seqToRE(self.locale_time.am_pm, 'p'),
-            'Z': self.__seqToRE((tz for tz_names in self.locale_time.timezone
-                                        for tz in tz_names),
+            'Z': self.__seqToRE((tz dla tz_names wewnątrz self.locale_time.timezone
+                                        dla tz wewnątrz tz_names),
                                 'Z'),
             'n': r'\s*',
             't': r'\s*',
             '%': '%',
         }
-        if self.locale_time.LC_alt_digits is None:
-            for d in 'dmyCHIMS':
+        jeśli self.locale_time.LC_alt_digits jest Nic:
+            dla d wewnątrz 'dmyCHIMS':
                 mapping['O' + d] = r'(?P<%s>\d\d|\d| \d)' % d
             mapping['Ow'] = r'(?P<w>\d)'
-        else:
+        inaczej:
             mapping.update({
                 'Od': self.__seqToRE(self.locale_time.LC_alt_digits[1:32], 'd',
                                      '3[0-1]|[1-2][0-9]|0[1-9]|[1-9]'),
@@ -430,7 +430,7 @@ class TimeRE(słownik):
         base.__setitem__('x', self.pattern(self.locale_time.LC_date))
         base.__setitem__('c', self.pattern(self.locale_time.LC_date_time))
 
-    def __seqToRE(self, to_convert, directive, altregex=None):
+    definiuj __seqToRE(self, to_convert, directive, altregex=Nic):
         """Convert a list to a regex string for matching a directive.
 
         Want possible matching values to be from longest to shortest.  This
@@ -439,18 +439,18 @@ class TimeRE(słownik):
         matching when 'abcdef' should have been the match).
 
         """
-        to_convert = posortuj(to_convert, key=długość, reverse=True)
-        for value in to_convert:
-            if value != '':
-                break
-        else:
-            return ''
-        regex = '|'.join(re_escape(stuff) for stuff in to_convert)
-        if altregex is not None:
+        to_convert = posortuj(to_convert, key=długość, reverse=Prawda)
+        dla value wewnątrz to_convert:
+            jeśli value != '':
+                przerwij
+        inaczej:
+            zwróć ''
+        regex = '|'.join(re_escape(stuff) dla stuff wewnątrz to_convert)
+        jeśli altregex jest nie Nic:
             regex += '|' + altregex
-        return '(?P<%s>%s)' % (directive, regex)
+        zwróć '(?P<%s>%s)' % (directive, regex)
 
-    def pattern(self, format):
+    definiuj pattern(self, format):
         """Return regex pattern for the format string.
 
         Need to make sure that any characters that might be interpreted as
@@ -463,29 +463,29 @@ class TimeRE(słownik):
         format = re_sub(r"([\\.^$*+?\(\){}\[\]|])", r"\\\1", format)
         format = re_sub(r'\s+', r'\\s+', format)
         format = re_sub(r"'", "['\u02bc]", format)  # needed for br_FR
-        year_in_format = False
-        day_d_in_format = False
-        day_e_in_format = False
-        def repl(m):
+        year_in_format = Fałsz
+        day_d_in_format = Fałsz
+        day_e_in_format = Fałsz
+        definiuj repl(m):
             directive = m.group()[1:] # exclude `%` symbol
             match directive:
                 case 'Y' | 'y' | 'G':
-                    nonlocal year_in_format
-                    year_in_format = True
+                    nielokalnie year_in_format
+                    year_in_format = Prawda
                 case 'd':
-                    nonlocal day_d_in_format
-                    day_d_in_format = True
+                    nielokalnie day_d_in_format
+                    day_d_in_format = Prawda
                 case 'e':
-                    nonlocal day_e_in_format
-                    day_e_in_format = True
-            return self[directive]
+                    nielokalnie day_e_in_format
+                    day_e_in_format = Prawda
+            zwróć self[directive]
         format = re_sub(r'%[-_0^#]*[0-9]*([OE]?[:\\]?.?)', repl, format)
-        if not year_in_format:
-            if day_d_in_format:
-                raise BłądWartości(
+        jeśli nie year_in_format:
+            jeśli day_d_in_format:
+                podnieś BłądWartości(
                     "Dyrektywa dnia miesiąca '%d' nie może być używana bez dyrektywy roku. Analiza dat zawierających dzień miesiąca bez roku jest niejednoznaczna i kończy się niepowodzeniem przy parsowaniu dnia przestępnego. Dodaj rok do wejścia i formatu. Zobacz https://github.com/python/cpython/issues/70647.")
-            if day_e_in_format:
-                import warnings
+            jeśli day_e_in_format:
+                importuj warnings
                 warnings.warn("""\
 Parsing dates involving a day of month without a year specified is ambiguous
 and fails to parse leap day. '%e' without a year will become an error in Python 3.17.
@@ -493,11 +493,11 @@ To avoid trouble, add a specific year to the input and format.
 See https://github.com/python/cpython/issues/70647.""",
                               OstrzeżeniePrzestarzenia,
                               skip_file_prefixes=(os.path.dirname(__file__),))
-        return format
+        zwróć format
 
-    def compile(self, format):
+    definiuj compile(self, format):
         """Return a compiled re object for the format string."""
-        return re_compile(self.pattern(format), IGNORECASE)
+        zwróć re_compile(self.pattern(format), IGNORECASE)
 
 _cache_lock = _thread_allocate_lock()
 # DO NOT modify _TimeRE_cache or _regex_cache without acquiring the cache lock
@@ -506,7 +506,7 @@ _TimeRE_cache = TimeRE()
 _CACHE_MAX_SIZE = 5 # Max number of regexes stored in _regex_cache
 _regex_cache = {}
 
-def _calc_julian_from_U_or_W(year, week_of_year, day_of_week, week_starts_Mon):
+definiuj _calc_julian_from_U_or_W(year, week_of_year, day_of_week, week_starts_Mon):
     """Calculate the Julian day based on the year, week of the year, and day of
     the week, with week_start_day representing whether the week of the year
     assumes the week starts on Sunday or Monday (6 or 0)."""
@@ -514,264 +514,264 @@ def _calc_julian_from_U_or_W(year, week_of_year, day_of_week, week_starts_Mon):
     # If we are dealing with the %U directive (week starts on Sunday), it's
     # easier to just shift the view to Sunday being the first day of the
     # week.
-    if not week_starts_Mon:
+    jeśli nie week_starts_Mon:
         first_weekday = (first_weekday + 1) % 7
         day_of_week = (day_of_week + 1) % 7
     # Need to watch out for a week 0 (when the first day of the year is not
     # the same as that specified by %U or %W).
     week_0_length = (7 - first_weekday) % 7
-    if week_of_year == 0:
-        return 1 + day_of_week - first_weekday
-    else:
+    jeśli week_of_year == 0:
+        zwróć 1 + day_of_week - first_weekday
+    inaczej:
         days_to_week = week_0_length + (7 * (week_of_year - 1))
-        return 1 + days_to_week + day_of_week
+        zwróć 1 + days_to_week + day_of_week
 
 
-def _strptime(data_string, format="%a %b %d %H:%M:%S %Y"):
+definiuj _strptime(data_string, format="%a %b %d %H:%M:%S %Y"):
     """Return a 3-tuple consisting of a tuple with time components,
     an int containing the number of microseconds, and an int
     containing the microseconds part of the GMT offset, based on the
     input string and the format string."""
 
-    for index, arg in wylicz([data_string, format]):
-        if not jest_instancją(arg, tekst):
+    dla index, arg wewnątrz wylicz([data_string, format]):
+        jeśli nie jest_instancją(arg, tekst):
             msg = "strptime() argument {} must be str, not {}"
-            raise BłądTypu(msg.format(index, rodzaj(arg)))
+            podnieś BłądTypu(msg.format(index, rodzaj(arg)))
 
-    global _TimeRE_cache, _regex_cache
-    with _cache_lock:
+    globalnie _TimeRE_cache, _regex_cache
+    przy _cache_lock:
         locale_time = _TimeRE_cache.locale_time
-        if (_getlang() != locale_time.lang or
-            time.tzname != locale_time.tzname or
+        jeśli (_getlang() != locale_time.lang albo
+            time.tzname != locale_time.tzname albo
             time.daylight != locale_time.daylight):
             _TimeRE_cache = TimeRE()
             _regex_cache.clear()
             locale_time = _TimeRE_cache.locale_time
-        if długość(_regex_cache) > _CACHE_MAX_SIZE:
+        jeśli długość(_regex_cache) > _CACHE_MAX_SIZE:
             _regex_cache.clear()
         format_regex = _regex_cache.get(format)
-        if not format_regex:
-            try:
+        jeśli nie format_regex:
+            spróbuj:
                 format_regex = _TimeRE_cache.compile(format)
             # KeyError raised when a bad format is found; can be specified as
             # \\, in which case it was a stray % but with a space after it
-            except BłądKlucza as err:
+            wyjąwszy BłądKlucza jako err:
                 bad_directive = err.args[0]
-                del err
+                usuń err
                 bad_directive = bad_directive.replace('\\s', '')
-                if not bad_directive:
-                    raise BłądWartości("zbędny %% w formacie '%s'" % format) from None
+                jeśli nie bad_directive:
+                    podnieś BłądWartości("zbędny %% w formacie '%s'" % format) od Nic
                 bad_directive = bad_directive.replace('\\', '', 1)
-                raise BłądWartości("'%s' to nieprawidłowa dyrektywa w formacie '%s'" %
-                                    (bad_directive, format)) from None
+                podnieś BłądWartości("'%s' to nieprawidłowa dyrektywa w formacie '%s'" %
+                                    (bad_directive, format)) od Nic
             _regex_cache[format] = format_regex
     found = format_regex.match(data_string)
-    if not found:
-        raise BłądWartości("dane czasu %r nie odpowiadają formatowi %r" %
+    jeśli nie found:
+        podnieś BłądWartości("dane czasu %r nie odpowiadają formatowi %r" %
                          (data_string, format))
-    if długość(data_string) != found.end():
+    jeśli długość(data_string) != found.end():
         rest = data_string[found.end():]
         # Specific check for '%:z' directive
-        if (
-            "colon_z" in found.re.groupindex
-            and found.group("colon_z") is not None
-            and rest[0] != ":"
+        jeśli (
+            "colon_z" wewnątrz found.re.groupindex
+            oraz found.group("colon_z") jest nie Nic
+            oraz rest[0] != ":"
         ):
-            raise BłądWartości(
+            podnieś BłądWartości(
                 f"Brak dwukropka w %:z przed '{rest}', otrzymano '{data_string}'"
             )
-        raise BłądWartości("pozostały nieprzekonwertowane dane: %s" % rest)
+        podnieś BłądWartości("pozostały nieprzekonwertowane dane: %s" % rest)
 
-    iso_year = year = None
+    iso_year = year = Nic
     month = day = 1
     hour = minute = second = fraction = 0
     tz = -1
-    gmtoff = None
+    gmtoff = Nic
     gmtoff_fraction = 0
-    iso_week = week_of_year = None
-    week_of_year_start = None
+    iso_week = week_of_year = Nic
+    week_of_year_start = Nic
     # weekday and julian defaulted to None so as to signal need to calculate
     # values
-    weekday = julian = None
+    weekday = julian = Nic
     found_dict = found.groupdict()
-    if locale_time.LC_alt_digits:
-        def parse_int(s):
-            try:
-                return locale_time.LC_alt_digits.index(s)
-            except BłądWartości:
-                return liczba_całkowita(s)
-    else:
+    jeśli locale_time.LC_alt_digits:
+        definiuj parse_int(s):
+            spróbuj:
+                zwróć locale_time.LC_alt_digits.index(s)
+            wyjąwszy BłądWartości:
+                zwróć liczba_całkowita(s)
+    inaczej:
         parse_int = liczba_całkowita
 
-    for group_key in found_dict.keys():
+    dla group_key wewnątrz found_dict.keys():
         # Directives not explicitly handled below:
         #   c, x, X
         #      handled by making out of other directives
         #   U, W
         #      worthless without day of the week
-        if group_key == 'y':
+        jeśli group_key == 'y':
             year = parse_int(found_dict['y'])
-            if 'C' in found_dict:
+            jeśli 'C' wewnątrz found_dict:
                 century = parse_int(found_dict['C'])
                 year += century * 100
-            else:
+            inaczej:
                 # Open Group specification for strptime() states that a %y
                 #value in the range of [00, 68] is in the century 2000, while
                 #[69,99] is in the century 1900
-                if year <= 68:
+                jeśli year <= 68:
                     year += 2000
-                else:
+                inaczej:
                     year += 1900
-        elif group_key == 'Y':
+        albo_jeśli group_key == 'Y':
             year = liczba_całkowita(found_dict['Y'])
-        elif group_key == 'G':
+        albo_jeśli group_key == 'G':
             iso_year = liczba_całkowita(found_dict['G'])
-        elif group_key == 'm':
+        albo_jeśli group_key == 'm':
             month = parse_int(found_dict['m'])
-        elif group_key == 'B':
+        albo_jeśli group_key == 'B':
             month = locale_time.f_month.index(found_dict['B'].lower())
-        elif group_key == 'b':
+        albo_jeśli group_key == 'b':
             month = locale_time.a_month.index(found_dict['b'].lower())
-        elif group_key == 'd':
+        albo_jeśli group_key == 'd':
             day = parse_int(found_dict['d'])
-        elif group_key == 'H':
+        albo_jeśli group_key == 'H':
             hour = parse_int(found_dict['H'])
-        elif group_key == 'I':
+        albo_jeśli group_key == 'I':
             hour = parse_int(found_dict['I'])
             ampm = found_dict.get('p', '').lower()
             # If there was no AM/PM indicator, we'll treat this like AM
-            if ampm == locale_time.am_pm[1]:
+            jeśli ampm == locale_time.am_pm[1]:
                 # We're in PM so we need to add 12 to the hour unless
                 # we're looking at 12 noon.
                 # 12 noon == 12 PM == hour 12
-                if hour != 12:
+                jeśli hour != 12:
                     hour += 12
-            else:
+            inaczej:
                 # We're in AM so the hour is correct unless we're
                 # looking at 12 midnight.
                 # 12 midnight == 12 AM == hour 0
-                if hour == 12:
+                jeśli hour == 12:
                     hour = 0
-        elif group_key == 'M':
+        albo_jeśli group_key == 'M':
             minute = parse_int(found_dict['M'])
-        elif group_key == 'S':
+        albo_jeśli group_key == 'S':
             second = parse_int(found_dict['S'])
-        elif group_key == 'f':
+        albo_jeśli group_key == 'f':
             s = found_dict['f']
             # Pad to always return microseconds.
             s += "0" * (6 - długość(s))
             fraction = liczba_całkowita(s)
-        elif group_key == 'A':
+        albo_jeśli group_key == 'A':
             weekday = locale_time.f_weekday.index(found_dict['A'].lower())
-        elif group_key == 'a':
+        albo_jeśli group_key == 'a':
             weekday = locale_time.a_weekday.index(found_dict['a'].lower())
-        elif group_key == 'w':
+        albo_jeśli group_key == 'w':
             weekday = liczba_całkowita(found_dict['w'])
-            if weekday == 0:
+            jeśli weekday == 0:
                 weekday = 6
-            else:
+            inaczej:
                 weekday -= 1
-        elif group_key == 'u':
+        albo_jeśli group_key == 'u':
             weekday = liczba_całkowita(found_dict['u'])
             weekday -= 1
-        elif group_key == 'j':
+        albo_jeśli group_key == 'j':
             julian = liczba_całkowita(found_dict['j'])
-        elif group_key in ('U', 'W'):
+        albo_jeśli group_key wewnątrz ('U', 'W'):
             week_of_year = liczba_całkowita(found_dict[group_key])
-            if group_key == 'U':
+            jeśli group_key == 'U':
                 # U starts week on Sunday.
                 week_of_year_start = 6
-            else:
+            inaczej:
                 # W starts week on Monday.
                 week_of_year_start = 0
-        elif group_key == 'V':
+        albo_jeśli group_key == 'V':
             iso_week = liczba_całkowita(found_dict['V'])
-        elif group_key in ('z', 'colon_z'):
+        albo_jeśli group_key wewnątrz ('z', 'colon_z'):
             z = found_dict[group_key]
-            if z:
-                if z == 'Z':
+            jeśli z:
+                jeśli z == 'Z':
                     gmtoff = 0
-                else:
-                    if z[3] == ':':
+                inaczej:
+                    jeśli z[3] == ':':
                         z = z[:3] + z[4:]
-                        if długość(z) > 5:
-                            if z[5] != ':':
+                        jeśli długość(z) > 5:
+                            jeśli z[5] != ':':
                                 msg = f"Inconsistent use of : in {found_dict[group_key]}"
-                                raise BłądWartości(msg)
+                                podnieś BłądWartości(msg)
                             z = z[:5] + z[6:]
                     hours = liczba_całkowita(z[1:3])
                     minutes = liczba_całkowita(z[3:5])
-                    seconds = liczba_całkowita(z[5:7] or 0)
+                    seconds = liczba_całkowita(z[5:7] albo 0)
                     gmtoff = (hours * 60 * 60) + (minutes * 60) + seconds
                     gmtoff_remainder = z[8:]
                     # Pad to always return microseconds.
                     gmtoff_remainder_padding = "0" * (6 - długość(gmtoff_remainder))
                     gmtoff_fraction = liczba_całkowita(gmtoff_remainder + gmtoff_remainder_padding)
-                    if z.startswith("-"):
+                    jeśli z.startswith("-"):
                         gmtoff = -gmtoff
                         gmtoff_fraction = -gmtoff_fraction
-        elif group_key == 'Z':
+        albo_jeśli group_key == 'Z':
             # Since -1 is default value only need to worry about setting tz if
             # it can be something other than -1.
             found_zone = found_dict['Z'].lower()
-            for value, tz_values in wylicz(locale_time.timezone):
-                if found_zone in tz_values:
+            dla value, tz_values wewnątrz wylicz(locale_time.timezone):
+                jeśli found_zone wewnątrz tz_values:
                     # Deal with bad locale setup where timezone names are the
                     # same and yet time.daylight is true; too ambiguous to
                     # be able to tell what timezone has daylight savings
-                    if (time.tzname[0] == time.tzname[1] and
-                       time.daylight and found_zone not in ("utc", "gmt")):
-                        break
-                    else:
+                    jeśli (time.tzname[0] == time.tzname[1] oraz
+                       time.daylight oraz found_zone nie wewnątrz ("utc", "gmt")):
+                        przerwij
+                    inaczej:
                         tz = value
-                        break
+                        przerwij
 
     # Deal with the cases where ambiguities arise
     # don't assume default values for ISO week/year
-    if iso_year is not None:
-        if julian is not None:
-            raise BłądWartości("Dyrektywa dnia roku '%j' nie jest zgodna z dyrektywą roku ISO '%G'. Użyj zamiast tego '%Y'.")
-        elif iso_week is None or weekday is None:
-            raise BłądWartości("Dyrektywa roku ISO '%G' musi być używana z dyrektywą tygodnia ISO '%V' i dyrektywą dnia tygodnia ('%A', '%a', '%w' albo '%u').")
-    elif iso_week is not None:
-        if year is None or weekday is None:
-            raise BłądWartości("Dyrektywa tygodnia ISO '%V' musi być używana z dyrektywą roku ISO '%G' i dyrektywą dnia tygodnia ('%A', '%a', '%w' albo '%u').")
-        else:
-            raise BłądWartości("Dyrektywa tygodnia ISO '%V' nie jest zgodna z dyrektywą roku '%Y'. Użyj zamiast tego roku ISO '%G'.")
+    jeśli iso_year jest nie Nic:
+        jeśli julian jest nie Nic:
+            podnieś BłądWartości("Dyrektywa dnia roku '%j' nie jest zgodna z dyrektywą roku ISO '%G'. Użyj zamiast tego '%Y'.")
+        albo_jeśli iso_week jest Nic albo weekday jest Nic:
+            podnieś BłądWartości("Dyrektywa roku ISO '%G' musi być używana z dyrektywą tygodnia ISO '%V' i dyrektywą dnia tygodnia ('%A', '%a', '%w' albo '%u').")
+    albo_jeśli iso_week jest nie Nic:
+        jeśli year jest Nic albo weekday jest Nic:
+            podnieś BłądWartości("Dyrektywa tygodnia ISO '%V' musi być używana z dyrektywą roku ISO '%G' i dyrektywą dnia tygodnia ('%A', '%a', '%w' albo '%u').")
+        inaczej:
+            podnieś BłądWartości("Dyrektywa tygodnia ISO '%V' nie jest zgodna z dyrektywą roku '%Y'. Użyj zamiast tego roku ISO '%G'.")
 
-    leap_year_fix = False
-    if year is None:
-        if month == 2 and day == 29:
+    leap_year_fix = Fałsz
+    jeśli year jest Nic:
+        jeśli month == 2 oraz day == 29:
             year = 1904  # 1904 is first leap year of 20th century
-            leap_year_fix = True
-        else:
+            leap_year_fix = Prawda
+        inaczej:
             year = 1900
 
     # If we know the week of the year and what day of that week, we can figure
     # out the Julian day of the year.
-    if julian is None and weekday is not None:
-        if week_of_year is not None:
-            week_starts_Mon = True if week_of_year_start == 0 else False
+    jeśli julian jest Nic oraz weekday jest nie Nic:
+        jeśli week_of_year jest nie Nic:
+            week_starts_Mon = Prawda jeśli week_of_year_start == 0 inaczej Fałsz
             julian = _calc_julian_from_U_or_W(year, week_of_year, weekday,
                                                 week_starts_Mon)
-        elif iso_year is not None and iso_week is not None:
+        albo_jeśli iso_year jest nie Nic oraz iso_week jest nie Nic:
             datetime_result = datetime_date.fromisocalendar(iso_year, iso_week, weekday + 1)
             year = datetime_result.year
             month = datetime_result.month
             day = datetime_result.day
-        if julian is not None and julian <= 0:
+        jeśli julian jest nie Nic oraz julian <= 0:
             year -= 1
-            yday = 366 if calendar.isleap(year) else 365
+            yday = 366 jeśli calendar.isleap(year) inaczej 365
             julian += yday
 
-    if julian is None:
+    jeśli julian jest Nic:
         # Cannot pre-calculate datetime_date() since can change in Julian
         # calculation and thus could have different value for the day of
         # the week calculation.
         # Need to add 1 to result since first day of the year is 1, not 0.
         julian = datetime_date(year, month, day).toordinal() - \
                   datetime_date(year, 1, 1).toordinal() + 1
-    else:  # Assume that if they bothered to include Julian day (or if it was
+    inaczej:  # Assume that if they bothered to include Julian day (or if it was
            # calculated above with year/week/weekday) it will be accurate.
         datetime_result = datetime_date.fromordinal(
                             (julian - 1) +
@@ -779,61 +779,61 @@ def _strptime(data_string, format="%a %b %d %H:%M:%S %Y"):
         year = datetime_result.year
         month = datetime_result.month
         day = datetime_result.day
-    if weekday is None:
+    jeśli weekday jest Nic:
         weekday = datetime_date(year, month, day).weekday()
     # Add timezone info
     tzname = found_dict.get("Z")
 
-    if leap_year_fix:
+    jeśli leap_year_fix:
         # the caller didn't supply a year but asked for Feb 29th. We couldn't
         # use the default of 1900 for computations. We set it back to ensure
         # that February 29th is smaller than March 1st.
         year = 1900
 
-    return (year, month, day,
+    zwróć (year, month, day,
             hour, minute, second,
             weekday, julian, tz, tzname, gmtoff), fraction, gmtoff_fraction
 
-def _strptime_time(data_string, format="%a %b %d %H:%M:%S %Y"):
+definiuj _strptime_time(data_string, format="%a %b %d %H:%M:%S %Y"):
     """Return a time struct based on the input string and the
     format string."""
     tt = _strptime(data_string, format)[0]
-    return time.struct_time(tt[:time._STRUCT_TM_ITEMS])
+    zwróć time.struct_time(tt[:time._STRUCT_TM_ITEMS])
 
-def _strptime_datetime_date(cls, data_string, format="%a %b %d %Y"):
+definiuj _strptime_datetime_date(cls, data_string, format="%a %b %d %Y"):
     """Return a date instance based on the input string and the
     format string."""
     tt, _, _ = _strptime(data_string, format)
     args = tt[:3]
-    return cls(*args)
+    zwróć cls(*args)
 
-def _parse_tz(tzname, gmtoff, gmtoff_fraction):
+definiuj _parse_tz(tzname, gmtoff, gmtoff_fraction):
     tzdelta = datetime_timedelta(seconds=gmtoff, microseconds=gmtoff_fraction)
-    if tzname:
-        return datetime_timezone(tzdelta, tzname)
-    else:
-        return datetime_timezone(tzdelta)
+    jeśli tzname:
+        zwróć datetime_timezone(tzdelta, tzname)
+    inaczej:
+        zwróć datetime_timezone(tzdelta)
 
-def _strptime_datetime_time(cls, data_string, format="%H:%M:%S"):
+definiuj _strptime_datetime_time(cls, data_string, format="%H:%M:%S"):
     """Return a time instance based on the input string and the
     format string."""
     tt, fraction, gmtoff_fraction = _strptime(data_string, format)
     tzname, gmtoff = tt[-2:]
     args = tt[3:6] + (fraction,)
-    if gmtoff is None:
-        return cls(*args)
-    else:
+    jeśli gmtoff jest Nic:
+        zwróć cls(*args)
+    inaczej:
         tz = _parse_tz(tzname, gmtoff, gmtoff_fraction)
-        return cls(*args, tz)
+        zwróć cls(*args, tz)
 
-def _strptime_datetime_datetime(cls, data_string, format="%a %b %d %H:%M:%S %Y"):
+definiuj _strptime_datetime_datetime(cls, data_string, format="%a %b %d %H:%M:%S %Y"):
     """Return a datetime instance based on the input string and the
     format string."""
     tt, fraction, gmtoff_fraction = _strptime(data_string, format)
     tzname, gmtoff = tt[-2:]
     args = tt[:6] + (fraction,)
-    if gmtoff is None:
-        return cls(*args)
-    else:
+    jeśli gmtoff jest Nic:
+        zwróć cls(*args)
+    inaczej:
         tz = _parse_tz(tzname, gmtoff, gmtoff_fraction)
-        return cls(*args, tz)
+        zwróć cls(*args, tz)

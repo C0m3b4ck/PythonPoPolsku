@@ -25,29 +25,29 @@ configuration problem notification and resolution.
 """
 # TODOs added Oct 2014, tjr
 
-from configparser import ConfigParser, Error as ConfigParserError
-import os
-import sys
+od configparser importuj ConfigParser, Error jako ConfigParserError
+importuj os
+importuj sys
 
-from tkinter.font import Font
-import idlelib
+od tkinter.font importuj Font
+importuj idlelib
 
-class InvalidConfigType(Wyjątek): pass
-class InvalidConfigSet(Wyjątek): pass
-class InvalidTheme(Wyjątek): pass
+klasa InvalidConfigType(Wyjątek): pomiń
+klasa InvalidConfigSet(Wyjątek): pomiń
+klasa InvalidTheme(Wyjątek): pomiń
 
-class IdleConfParser(ConfigParser):
+klasa IdleConfParser(ConfigParser):
     """
     A ConfigParser specialised for idle configuration file handling
     """
-    def __init__(self, cfgFile, cfgDefaults=None):
+    definiuj __init__(self, cfgFile, cfgDefaults=Nic):
         """
         cfgFile - string, fully specified configuration file name
         """
         self.file = cfgFile  # This is currently '' when testing.
-        ConfigParser.__init__(self, defaults=cfgDefaults, strict=False)
+        ConfigParser.__init__(self, defaults=cfgDefaults, strict=Fałsz)
 
-    def Get(self, section, option, type=None, default=None, raw=False):
+    definiuj Get(self, section, option, type=Nic, default=Nic, raw=Fałsz):
         """
         Get an option value for given section/option or return default.
         If type is specified, return as type.
@@ -55,95 +55,95 @@ class IdleConfParser(ConfigParser):
         # TODO Use default as fallback, at least if not None
         # Should also print Warning(file, section, option).
         # Currently may raise ValueError
-        if not self.has_option(section, option):
-            return default
-        if type == 'bool':
-            return self.getboolean(section, option)
-        elif type == 'int':
-            return self.getint(section, option)
-        else:
-            return self.get(section, option, raw=raw)
+        jeśli nie self.has_option(section, option):
+            zwróć default
+        jeśli type == 'bool':
+            zwróć self.getboolean(section, option)
+        albo_jeśli type == 'int':
+            zwróć self.getint(section, option)
+        inaczej:
+            zwróć self.get(section, option, raw=raw)
 
-    def GetOptionList(self, section):
+    definiuj GetOptionList(self, section):
         "Return a list of options for given section, else []."
-        if self.has_section(section):
-            return self.options(section)
-        else:  #return a default value
-            return []
+        jeśli self.has_section(section):
+            zwróć self.options(section)
+        inaczej:  #return a default value
+            zwróć []
 
-    def Load(self):
+    definiuj Load(self):
         "Load the configuration file from disk."
-        if self.file and os.path.exists(self.file):
-            with otwórz(self.file, encoding='utf-8') as f:
+        jeśli self.file oraz os.path.exists(self.file):
+            przy otwórz(self.file, encoding='utf-8') jako f:
                 self.read_file(f)
 
-class IdleUserConfParser(IdleConfParser):
+klasa IdleUserConfParser(IdleConfParser):
     """
     IdleConfigParser specialised for user configuration handling.
     """
 
-    def SetOption(self, section, option, value):
+    definiuj SetOption(self, section, option, value):
         """Return True if option is added or changed to value, else False.
 
         Add section if required.  False means option already had value.
         """
-        if self.has_option(section, option):
-            if self.get(section, option) == value:
-                return False
-            else:
+        jeśli self.has_option(section, option):
+            jeśli self.get(section, option) == value:
+                zwróć Fałsz
+            inaczej:
                 self.set(section, option, value)
-                return True
-        else:
-            if not self.has_section(section):
+                zwróć Prawda
+        inaczej:
+            jeśli nie self.has_section(section):
                 self.add_section(section)
             self.set(section, option, value)
-            return True
+            zwróć Prawda
 
-    def RemoveOption(self, section, option):
+    definiuj RemoveOption(self, section, option):
         """Return True if option is removed from section, else False.
 
         False if either section does not exist or did not have option.
         """
-        if self.has_section(section):
-            return self.remove_option(section, option)
-        return False
+        jeśli self.has_section(section):
+            zwróć self.remove_option(section, option)
+        zwróć Fałsz
 
-    def AddSection(self, section):
+    definiuj AddSection(self, section):
         "If section doesn't exist, add it."
-        if not self.has_section(section):
+        jeśli nie self.has_section(section):
             self.add_section(section)
 
-    def RemoveEmptySections(self):
+    definiuj RemoveEmptySections(self):
         "Remove any sections that have no options."
-        for section in self.sections():
-            if not self.GetOptionList(section):
+        dla section wewnątrz self.sections():
+            jeśli nie self.GetOptionList(section):
                 self.remove_section(section)
 
-    def IsEmpty(self):
+    definiuj IsEmpty(self):
         "Return True if no sections after removing empty sections."
         self.RemoveEmptySections()
-        return not self.sections()
+        zwróć nie self.sections()
 
-    def Save(self):
+    definiuj Save(self):
         """Update user configuration file.
 
         If self not empty after removing empty sections, write the file
         to disk. Otherwise, remove the file from disk if it exists.
         """
         fname = self.file
-        if fname and fname[0] != '#':
-            if not self.IsEmpty():
-                try:
+        jeśli fname oraz fname[0] != '#':
+            jeśli nie self.IsEmpty():
+                spróbuj:
                     cfgFile = otwórz(fname, 'w', encoding='utf-8')
-                except BłądSystemuOperacyjnego:
+                wyjąwszy BłądSystemuOperacyjnego:
                     os.unlink(fname)
                     cfgFile = otwórz(fname, 'w', encoding='utf-8')
-                with cfgFile:
+                przy cfgFile:
                     self.write(cfgFile)
-            elif os.path.exists(self.file):
+            albo_jeśli os.path.exists(self.file):
                 os.remove(self.file)
 
-class IdleConf:
+klasa IdleConf:
     """Hold config parsers for all idle config files in singleton instance.
 
     Default config files, self.defaultCfg --
@@ -154,7 +154,7 @@ class IdleConf:
         for config_type in self.config_types:
         (user home dir)/.idlerc/config-{config-type}.cfg
     """
-    def __init__(self, _utest=False):
+    definiuj __init__(self, _utest=Fałsz):
         self.config_types = ('main', 'highlight', 'keys', 'extensions')
         self.defaultCfg = {}
         self.userCfg = {}
@@ -164,58 +164,58 @@ class IdleConf:
         # See https://bugs.python.org/issue4630#msg356516 for following.
         # self.blink_off_time = <first editor text>['insertofftime']
 
-        if not _utest:
+        jeśli nie _utest:
             self.CreateConfigHandlers()
             self.LoadCfgFiles()
 
-    def CreateConfigHandlers(self):
+    definiuj CreateConfigHandlers(self):
         "Populate default and user config parser dictionaries."
         idledir = os.path.dirname(__file__)
-        self.userdir = userdir = '' if idlelib.testing else self.GetUserCfgDir()
-        for cfg_type in self.config_types:
+        self.userdir = userdir = '' jeśli idlelib.testing inaczej self.GetUserCfgDir()
+        dla cfg_type wewnątrz self.config_types:
             self.defaultCfg[cfg_type] = IdleConfParser(
                 os.path.join(idledir, f'config-{cfg_type}.def'))
             self.userCfg[cfg_type] = IdleUserConfParser(
-                os.path.join(userdir or '#', f'config-{cfg_type}.cfg'))
+                os.path.join(userdir albo '#', f'config-{cfg_type}.cfg'))
 
-    def GetUserCfgDir(self):
+    definiuj GetUserCfgDir(self):
         """Return a filesystem directory for storing user config files.
 
         Creates it if required.
         """
         cfgDir = '.idlerc'
         userDir = os.path.expanduser('~')
-        if userDir != '~': # expanduser() found user home dir
-            if not os.path.exists(userDir):
-                if not idlelib.testing:
+        jeśli userDir != '~': # expanduser() found user home dir
+            jeśli nie os.path.exists(userDir):
+                jeśli nie idlelib.testing:
                     warn = ('\n Warning: os.path.expanduser("~") points to\n ' +
                             userDir + ',\n but the path does not exist.')
-                    try:
+                    spróbuj:
                         wyświetl(warn, file=sys.stderr)
-                    except BłądSystemuOperacyjnego:
-                        pass
+                    wyjąwszy BłądSystemuOperacyjnego:
+                        pomiń
                 userDir = '~'
-        if userDir == "~": # still no path to home!
+        jeśli userDir == "~": # still no path to home!
             # traditionally IDLE has defaulted to os.getcwd(), is this adequate?
             userDir = os.getcwd()
         userDir = os.path.join(userDir, cfgDir)
-        if not os.path.exists(userDir):
-            try:
+        jeśli nie os.path.exists(userDir):
+            spróbuj:
                 os.mkdir(userDir)
-            except BłądSystemuOperacyjnego:
-                if not idlelib.testing:
+            wyjąwszy BłądSystemuOperacyjnego:
+                jeśli nie idlelib.testing:
                     warn = ('\n Warning: unable to create user config directory\n' +
                             userDir + '\n Check path and permissions.\n Exiting!\n')
-                    try:
+                    spróbuj:
                         wyświetl(warn, file=sys.stderr)
-                    except BłądSystemuOperacyjnego:
-                        pass
-                raise WyjścieSystemowe
+                    wyjąwszy BłądSystemuOperacyjnego:
+                        pomiń
+                podnieś WyjścieSystemowe
         # TODO continue without userDIr instead of exit
-        return userDir
+        zwróć userDir
 
-    def GetOption(self, configType, section, option, default=None, type=None,
-                  warn_on_default=True, raw=False):
+    definiuj GetOption(self, configType, section, option, default=Nic, type=Nic,
+                  warn_on_default=Prawda, raw=Fałsz):
         """Return a value for configType section option, or default.
 
         If type is not None, return a value of that type.  Also pass raw
@@ -227,69 +227,69 @@ class IdleConf:
         Warn if either user or default configurations have an invalid value.
         Warn if default is returned and warn_on_default is True.
         """
-        try:
-            if self.userCfg[configType].has_option(section, option):
-                return self.userCfg[configType].Get(section, option,
+        spróbuj:
+            jeśli self.userCfg[configType].has_option(section, option):
+                zwróć self.userCfg[configType].Get(section, option,
                                                     type=type, raw=raw)
-        except BłądWartości:
+        wyjąwszy BłądWartości:
             warning = ('\n Warning: config.py - IdleConf.GetOption -\n'
                        ' invalid %r value for configuration option %r\n'
                        ' from section %r: %r' %
                        (type, option, section,
                        self.userCfg[configType].Get(section, option, raw=raw)))
             _warn(warning, configType, section, option)
-        try:
-            if self.defaultCfg[configType].has_option(section,option):
-                return self.defaultCfg[configType].Get(
+        spróbuj:
+            jeśli self.defaultCfg[configType].has_option(section,option):
+                zwróć self.defaultCfg[configType].Get(
                         section, option, type=type, raw=raw)
-        except BłądWartości:
-            pass
+        wyjąwszy BłądWartości:
+            pomiń
         #returning default, print warning
-        if warn_on_default:
+        jeśli warn_on_default:
             warning = ('\n Warning: config.py - IdleConf.GetOption -\n'
                        ' problem retrieving configuration option %r\n'
                        ' from section %r.\n'
                        ' returning default value: %r' %
                        (option, section, default))
             _warn(warning, configType, section, option)
-        return default
+        zwróć default
 
-    def SetOption(self, configType, section, option, value):
+    definiuj SetOption(self, configType, section, option, value):
         """Set section option to value in user config file."""
         self.userCfg[configType].SetOption(section, option, value)
 
-    def GetSectionList(self, configSet, configType):
+    definiuj GetSectionList(self, configSet, configType):
         """Return sections for configSet configType configuration.
 
         configSet must be either 'user' or 'default'
         configType must be in self.config_types.
         """
-        if not (configType in self.config_types):
-            raise InvalidConfigType('Invalid configType specified')
-        if configSet == 'user':
+        jeśli nie (configType wewnątrz self.config_types):
+            podnieś InvalidConfigType('Invalid configType specified')
+        jeśli configSet == 'user':
             cfgParser = self.userCfg[configType]
-        elif configSet == 'default':
+        albo_jeśli configSet == 'default':
             cfgParser=self.defaultCfg[configType]
-        else:
-            raise InvalidConfigSet('Invalid configSet specified')
-        return cfgParser.sections()
+        inaczej:
+            podnieś InvalidConfigSet('Invalid configSet specified')
+        zwróć cfgParser.sections()
 
-    def GetHighlight(self, theme, element):
+    definiuj GetHighlight(self, theme, element):
         """Return dict of theme element highlight colors.
 
         The keys are 'foreground' and 'background'.  The values are
         tkinter color strings for configuring backgrounds and tags.
         """
-        cfg = ('default' if self.defaultCfg['highlight'].has_section(theme)
-               else 'user')
+        cfg = ('default' jeśli self.defaultCfg['highlight'].has_section(theme)
+               inaczej 'user')
         theme_dict = self.GetThemeDict(cfg, theme)
         fore = theme_dict[element + '-foreground']
-        if element == 'cursor':
+        jeśli element == 'cursor':
             element = 'normal'
         back = theme_dict[element + '-background']
-        return {"foreground": fore, "background": back}
+        zwróć {"foreground": fore, "background": back}
 
-    def GetThemeDict(self, type, themeName):
+    definiuj GetThemeDict(self, type, themeName):
         """Return {option:value} dict for elements in themeName.
 
         type - string, 'default' or 'user' theme type
@@ -297,12 +297,12 @@ class IdleConf:
         Values are loaded over ultimate fallback defaults to guarantee
         that all theme elements are present in a newly created theme.
         """
-        if type == 'user':
+        jeśli type == 'user':
             cfgParser = self.userCfg['highlight']
-        elif type == 'default':
+        albo_jeśli type == 'default':
             cfgParser = self.defaultCfg['highlight']
-        else:
-            raise InvalidTheme('Invalid theme type specified')
+        inaczej:
+            podnieś InvalidTheme('Invalid theme type specified')
         # Provide foreground and background colors for each theme
         # element (other than cursor) even though some values are not
         # yet used by idle, to allow for their use in the future.
@@ -342,8 +342,8 @@ class IdleConf:
                 'console-foreground':'#000000',
                 'console-background':'#ffffff',
                 }
-        for element in theme:
-            if not (cfgParser.has_option(themeName, element) or
+        dla element wewnątrz theme:
+            jeśli nie (cfgParser.has_option(themeName, element) albo
                     # Skip warning for new elements.
                     element.startswith(('context-', 'linenumber-'))):
                 # Print warning that will return a default color
@@ -355,17 +355,17 @@ class IdleConf:
                 _warn(warning, 'highlight', themeName, element)
             theme[element] = cfgParser.Get(
                     themeName, element, default=theme[element])
-        return theme
+        zwróć theme
 
-    def CurrentTheme(self):
+    definiuj CurrentTheme(self):
         "Return the name of the currently active text color theme."
-        return self.current_colors_and_keys('Theme')
+        zwróć self.current_colors_and_keys('Theme')
 
-    def CurrentKeys(self):
+    definiuj CurrentKeys(self):
         """Return the name of the currently active key set."""
-        return self.current_colors_and_keys('Keys')
+        zwróć self.current_colors_and_keys('Keys')
 
-    def current_colors_and_keys(self, section):
+    definiuj current_colors_and_keys(self, section):
         """Return the currently active name for Theme or Keys section.
 
         idlelib.config-main.def ('default') includes these sections
@@ -389,31 +389,31 @@ class IdleConf:
         while older IDLEs will just use name.  When default = False,
         'name2' may still be set, but it is ignored.
         """
-        cfgname = 'highlight' if section == 'Theme' else 'keys'
+        cfgname = 'highlight' jeśli section == 'Theme' inaczej 'keys'
         default = self.GetOption('main', section, 'default',
-                                 type='bool', default=True)
+                                 type='bool', default=Prawda)
         name = ''
-        if default:
+        jeśli default:
             name = self.GetOption('main', section, 'name2', default='')
-        if not name:
+        jeśli nie name:
             name = self.GetOption('main', section, 'name', default='')
-        if name:
-            source = self.defaultCfg if default else self.userCfg
-            if source[cfgname].has_section(name):
-                return name
-        return "IDLE Classic" if section == 'Theme' else self.default_keys()
+        jeśli name:
+            source = self.defaultCfg jeśli default inaczej self.userCfg
+            jeśli source[cfgname].has_section(name):
+                zwróć name
+        zwróć "IDLE Classic" jeśli section == 'Theme' inaczej self.default_keys()
 
     @metoda_statyczna
-    def default_keys():
-        if sys.platform[:3] == 'win':
-            return 'IDLE Classic Windows'
-        elif sys.platform == 'darwin':
-            return 'IDLE Classic OSX'
-        else:
-            return 'IDLE Modern Unix'
+    definiuj default_keys():
+        jeśli sys.platform[:3] == 'win':
+            zwróć 'IDLE Classic Windows'
+        albo_jeśli sys.platform == 'darwin':
+            zwróć 'IDLE Classic OSX'
+        inaczej:
+            zwróć 'IDLE Modern Unix'
 
-    def GetExtensions(self, active_only=True,
-                      editor_only=False, shell_only=False):
+    definiuj GetExtensions(self, active_only=Prawda,
+                      editor_only=Fałsz, shell_only=Fałsz):
         """Return extensions in default and user config-extensions files.
 
         If active_only True, only return active (enabled) extensions
@@ -424,54 +424,54 @@ class IdleConf:
                 self.GetSectionList('default', 'extensions'))
         userExtns = self.RemoveKeyBindNames(
                 self.GetSectionList('user', 'extensions'))
-        for extn in userExtns:
-            if extn not in extns: #user has added own extension
+        dla extn wewnątrz userExtns:
+            jeśli extn nie wewnątrz extns: #user has added own extension
                 extns.append(extn)
-        for extn in ('AutoComplete','CodeContext',
+        dla extn wewnątrz ('AutoComplete','CodeContext',
                      'FormatParagraph','ParenMatch'):
             extns.remove(extn)
             # specific exclusions because we are storing config for mainlined old
             # extensions in config-extensions.def for backward compatibility
-        if active_only:
+        jeśli active_only:
             activeExtns = []
-            for extn in extns:
-                if self.GetOption('extensions', extn, 'enable', default=True,
+            dla extn wewnątrz extns:
+                jeśli self.GetOption('extensions', extn, 'enable', default=Prawda,
                                   type='bool'):
                     #the extension is enabled
-                    if editor_only or shell_only:  # TODO both True contradict
-                        if editor_only:
+                    jeśli editor_only albo shell_only:  # TODO both True contradict
+                        jeśli editor_only:
                             option = "enable_editor"
-                        else:
+                        inaczej:
                             option = "enable_shell"
-                        if self.GetOption('extensions', extn,option,
-                                          default=True, type='bool',
-                                          warn_on_default=False):
+                        jeśli self.GetOption('extensions', extn,option,
+                                          default=Prawda, type='bool',
+                                          warn_on_default=Fałsz):
                             activeExtns.append(extn)
-                    else:
+                    inaczej:
                         activeExtns.append(extn)
-            return activeExtns
-        else:
-            return extns
+            zwróć activeExtns
+        inaczej:
+            zwróć extns
 
-    def RemoveKeyBindNames(self, extnNameList):
+    definiuj RemoveKeyBindNames(self, extnNameList):
         "Return extnNameList with keybinding section names removed."
-        return [n for n in extnNameList if not n.endswith(('_bindings', '_cfgBindings'))]
+        zwróć [n dla n wewnątrz extnNameList jeśli nie n.endswith(('_bindings', '_cfgBindings'))]
 
-    def GetExtnNameForEvent(self, virtualEvent):
+    definiuj GetExtnNameForEvent(self, virtualEvent):
         """Return the name of the extension binding virtualEvent, or None.
 
         virtualEvent - string, name of the virtual event to test for,
                        without the enclosing '<< >>'
         """
-        extName = None
+        extName = Nic
         vEvent = '<<' + virtualEvent + '>>'
-        for extn in self.GetExtensions(active_only=0):
-            for event in self.GetExtensionKeys(extn):
-                if event == vEvent:
+        dla extn wewnątrz self.GetExtensions(active_only=0):
+            dla event wewnątrz self.GetExtensionKeys(extn):
+                jeśli event == vEvent:
                     extName = extn  # TODO return here?
-        return extName
+        zwróć extName
 
-    def GetExtensionKeys(self, extensionName):
+    definiuj GetExtensionKeys(self, extensionName):
         """Return dict: {configurable extensionName event : active keybinding}.
 
         Events come from default config extension_cfgBindings section.
@@ -483,24 +483,24 @@ class IdleConf:
         extension_keys = {}
 
         event_names = zbiór()
-        if self.userCfg['extensions'].has_section(bindings_section):
+        jeśli self.userCfg['extensions'].has_section(bindings_section):
             event_names |= zbiór(
                 self.userCfg['extensions'].GetOptionList(bindings_section)
             )
-        if self.defaultCfg['extensions'].has_section(bindings_section):
+        jeśli self.defaultCfg['extensions'].has_section(bindings_section):
             event_names |= zbiór(
                 self.defaultCfg['extensions'].GetOptionList(bindings_section)
             )
 
-        for event_name in event_names:
+        dla event_name wewnątrz event_names:
             event = f'<<{event_name}>>'
-            binding = current_keyset.get(event, None)
-            if binding is None:
-                continue
+            binding = current_keyset.get(event, Nic)
+            jeśli binding jest Nic:
+                kontynuuj
             extension_keys[event] = binding
-        return extension_keys
+        zwróć extension_keys
 
-    def __GetRawExtensionKeys(self, extension_name):
+    definiuj __GetRawExtensionKeys(self, extension_name):
         """Return dict {configurable extensionName event : keybinding list}.
 
         Events come from default config extension_cfgBindings section.
@@ -511,16 +511,16 @@ class IdleConf:
         extension_keys = {}
 
         event_names = zbiór()
-        if self.userCfg['extensions'].has_section(bindings_section):
+        jeśli self.userCfg['extensions'].has_section(bindings_section):
             event_names |= zbiór(
                 self.userCfg['extensions'].GetOptionList(bindings_section)
             )
-        if self.defaultCfg['extensions'].has_section(bindings_section):
+        jeśli self.defaultCfg['extensions'].has_section(bindings_section):
             event_names |= zbiór(
                 self.defaultCfg['extensions'].GetOptionList(bindings_section)
             )
 
-        for event_name in event_names:
+        dla event_name wewnątrz event_names:
             binding = self.GetOption(
                 'extensions',
                 bindings_section,
@@ -529,9 +529,9 @@ class IdleConf:
             ).split()
             event = f'<<{event_name}>>'
             extension_keys[event] = binding
-        return extension_keys
+        zwróć extension_keys
 
-    def GetExtensionBindings(self, extensionName):
+    definiuj GetExtensionBindings(self, extensionName):
         """Return dict {extensionName event : active or defined keybinding}.
 
         Augment self.GetExtensionKeys(extensionName) with mapping of non-
@@ -543,16 +543,16 @@ class IdleConf:
 
         # add the non-configurable bindings
         event_names = zbiór()
-        if self.userCfg['extensions'].has_section(bindings_section):
+        jeśli self.userCfg['extensions'].has_section(bindings_section):
             event_names |= zbiór(
                 self.userCfg['extensions'].GetOptionList(bindings_section)
             )
-        if self.defaultCfg['extensions'].has_section(bindings_section):
+        jeśli self.defaultCfg['extensions'].has_section(bindings_section):
             event_names |= zbiór(
                 self.defaultCfg['extensions'].GetOptionList(bindings_section)
             )
 
-        for event_name in event_names:
+        dla event_name wewnątrz event_names:
             binding = self.GetOption(
                 'extensions',
                 bindings_section,
@@ -561,9 +561,9 @@ class IdleConf:
             ).split()
             event = f'<<{event_name}>>'
             extension_keys[event] = binding
-        return extension_keys
+        zwróć extension_keys
 
-    def GetKeyBinding(self, keySetName, eventStr):
+    definiuj GetKeyBinding(self, keySetName, eventStr):
         """Return the keybinding list for keySetName eventStr.
 
         keySetName - name of key binding set (config-keys section).
@@ -571,27 +571,27 @@ class IdleConf:
         """
         eventName = eventStr[2:-2] #trim off the angle brackets
         binding = self.GetOption('keys', keySetName, eventName, default='',
-                                 warn_on_default=False).split()
-        return binding
+                                 warn_on_default=Fałsz).split()
+        zwróć binding
 
-    def GetCurrentKeySet(self):
+    definiuj GetCurrentKeySet(self):
         "Return CurrentKeys with 'darwin' modifications."
         result = self.GetKeySet(self.CurrentKeys())
 
-        if sys.platform == "darwin":
+        jeśli sys.platform == "darwin":
             # macOS (OS X) Tk variants do not support the "Alt"
             # keyboard modifier.  Replace it with "Option".
             # TODO (Ned?): the "Option" modifier does not work properly
             #     for Cocoa Tk and XQuartz Tk so we should not use it
             #     in the default 'OSX' keyset.
-            for k, v in result.items():
-                v2 = [ x.replace('<Alt-', '<Option-') for x in v ]
-                if v != v2:
+            dla k, v wewnątrz result.items():
+                v2 = [ x.replace('<Alt-', '<Option-') dla x wewnątrz v ]
+                jeśli v != v2:
                     result[k] = v2
 
-        return result
+        zwróć result
 
-    def GetKeySet(self, keySetName):
+    definiuj GetKeySet(self, keySetName):
         """Return event-key dict for keySetName core plus active extensions.
 
         If a binding defined in an extension is already in use, the
@@ -599,23 +599,23 @@ class IdleConf:
         """
         keySet = self.GetCoreKeys(keySetName)
         activeExtns = self.GetExtensions(active_only=1)
-        for extn in activeExtns:
+        dla extn wewnątrz activeExtns:
             extKeys = self.__GetRawExtensionKeys(extn)
-            if extKeys: #the extension defines keybindings
-                for event in extKeys:
-                    if extKeys[event] in keySet.values():
+            jeśli extKeys: #the extension defines keybindings
+                dla event wewnątrz extKeys:
+                    jeśli extKeys[event] wewnątrz keySet.values():
                         #the binding is already in use
                         extKeys[event] = '' #disable this binding
                     keySet[event] = extKeys[event] #add binding
-        return keySet
+        zwróć keySet
 
-    def IsCoreBinding(self, virtualEvent):
+    definiuj IsCoreBinding(self, virtualEvent):
         """Return True if the virtual event is one of the core idle key events.
 
         virtualEvent - string, name of the virtual event to test for,
                        without the enclosing '<< >>'
         """
-        return ('<<'+virtualEvent+'>>') in self.GetCoreKeys()
+        zwróć ('<<'+virtualEvent+'>>') wewnątrz self.GetCoreKeys()
 
 # TODO make keyBindings a file or class attribute used for test above
 # and copied in function below.
@@ -627,7 +627,7 @@ class IdleConf:
          '<<run-custom>>',
          }
 
-    def GetCoreKeys(self, keySetName=None):
+    definiuj GetCoreKeys(self, keySetName=Nic):
         """Return dict of core virtual-key keybindings for keySetName.
 
         The default keySetName None corresponds to the keyBindings base
@@ -699,8 +699,8 @@ class IdleConf:
             '<<zoom-height>>': ['<Alt-Key-2>'],
             }
 
-        if keySetName:
-            if not (self.userCfg['keys'].has_section(keySetName) or
+        jeśli keySetName:
+            jeśli nie (self.userCfg['keys'].has_section(keySetName) albo
                     self.defaultCfg['keys'].has_section(keySetName)):
                 warning = (
                     '\n Warning: config.py - IdleConf.GetCoreKeys -\n'
@@ -708,13 +708,13 @@ class IdleConf:
                     (keySetName,)
                 )
                 _warn(warning, 'keys', keySetName)
-            else:
-                for event in keyBindings:
+            inaczej:
+                dla event wewnątrz keyBindings:
                     binding = self.GetKeyBinding(keySetName, event)
-                    if binding:
+                    jeśli binding:
                         keyBindings[event] = binding
                     # Otherwise return default in keyBindings.
-                    elif event not in self.former_extension_events:
+                    albo_jeśli event nie wewnątrz self.former_extension_events:
                         warning = (
                             '\n Warning: config.py - IdleConf.GetCoreKeys -\n'
                             ' problem retrieving key binding for event %r\n'
@@ -723,9 +723,9 @@ class IdleConf:
                             (event, keySetName, keyBindings[event])
                         )
                         _warn(warning, 'keys', keySetName, event)
-        return keyBindings
+        zwróć keyBindings
 
-    def GetExtraHelpSourceList(self, configSet):
+    definiuj GetExtraHelpSourceList(self, configSet):
         """Return list of extra help sources from a given configSet.
 
         Valid configSets are 'user' or 'default'.  Return a list of tuples of
@@ -736,37 +736,37 @@ class IdleConf:
 
         """
         helpSources = []
-        if configSet == 'user':
+        jeśli configSet == 'user':
             cfgParser = self.userCfg['main']
-        elif configSet == 'default':
+        albo_jeśli configSet == 'default':
             cfgParser = self.defaultCfg['main']
-        else:
-            raise InvalidConfigSet('Invalid configSet specified')
+        inaczej:
+            podnieś InvalidConfigSet('Invalid configSet specified')
         options=cfgParser.GetOptionList('HelpFiles')
-        for option in options:
+        dla option wewnątrz options:
             value=cfgParser.Get('HelpFiles', option, default=';')
-            if value.find(';') == -1: #malformed config entry with no ';'
+            jeśli value.find(';') == -1: #malformed config entry with no ';'
                 menuItem = '' #make these empty
                 helpPath = '' #so value won't be added to list
-            else: #config entry contains ';' as expected
+            inaczej: #config entry contains ';' as expected
                 value=value.split(';')
                 menuItem=value[0].strip()
                 helpPath=value[1].strip()
-            if menuItem and helpPath: #neither are empty strings
+            jeśli menuItem oraz helpPath: #neither are empty strings
                 helpSources.append( (menuItem,helpPath,option) )
         helpSources.sort(key=lambda x: x[2])
-        return helpSources
+        zwróć helpSources
 
-    def GetAllExtraHelpSourcesList(self):
+    definiuj GetAllExtraHelpSourcesList(self):
         """Return a list of the details of all additional help sources.
 
         Tuples in the list are those of GetExtraHelpSourceList.
         """
         allHelpSources = (self.GetExtraHelpSourceList('default') +
                 self.GetExtraHelpSourceList('user') )
-        return allHelpSources
+        zwróć allHelpSources
 
-    def GetFont(self, root, configType, section):
+    definiuj GetFont(self, root, configType, section):
         """Retrieve a font from configuration (font, font-size, font-bold)
         Intercept the special value 'TkFixedFont' and substitute
         the actual font, factoring in some tweaks if needed for
@@ -782,63 +782,63 @@ class IdleConf:
                               default='10')
         bold = self.GetOption(configType, section, 'font-bold', default=0,
                               type='bool')
-        if (family == 'TkFixedFont'):
-            f = Font(name='TkFixedFont', exists=True, root=root)
+        jeśli (family == 'TkFixedFont'):
+            f = Font(name='TkFixedFont', exists=Prawda, root=root)
             actualFont = Font.actual(f)
             family = actualFont['family']
             size = actualFont['size']
-            if size <= 0:
+            jeśli size <= 0:
                 size = 10  # if font in pixels, ignore actual size
             bold = actualFont['weight'] == 'bold'
-        return (family, size, 'bold' if bold else 'normal')
+        zwróć (family, size, 'bold' jeśli bold inaczej 'normal')
 
-    def LoadCfgFiles(self):
+    definiuj LoadCfgFiles(self):
         "Load all configuration files."
-        for key in self.defaultCfg:
+        dla key wewnątrz self.defaultCfg:
             self.defaultCfg[key].Load()
-            try:
+            spróbuj:
                 self.userCfg[key].Load()  # same keys
-            except (ConfigParserError, BłądDekodowaniaUnicode) as err:
+            wyjąwszy (ConfigParserError, BłądDekodowaniaUnicode) jako err:
                 # Move an invalid user file aside instead of losing it
                 # or failing to start (gh-66172).
                 file = self.userCfg[key].file
                 self.file_load_errors.append((file, err))
-                try:
+                spróbuj:
                     os.replace(file, file + '.bad')
-                except BłądSystemuOperacyjnego:
-                    pass
+                wyjąwszy BłądSystemuOperacyjnego:
+                    pomiń
 
-    def file_load_error_message(self):
+    definiuj file_load_error_message(self):
         "Return a warning about invalid config files, or None."
-        if not self.file_load_errors:
-            return None
+        jeśli nie self.file_load_errors:
+            zwróć Nic
         files = '\n'.join(
             f'  {file}:\n    {rodzaj(err).__name__}: {tekst(err).splitlines()[0]}'
-            for file, err in self.file_load_errors)
-        return ('The following IDLE configuration files could not be read.  '
+            dla file, err wewnątrz self.file_load_errors)
+        zwróć ('The following IDLE configuration files could not be read.  '
                 'They were renamed by appending ".bad", and default settings '
                 'are used instead:\n\n' + files)
 
-    def SaveUserCfgFiles(self):
+    definiuj SaveUserCfgFiles(self):
         "Write all loaded user configuration files to disk."
-        for key in self.userCfg:
+        dla key wewnątrz self.userCfg:
             self.userCfg[key].Save()
 
 
 idleConf = IdleConf()
 
 _warned = zbiór()
-def _warn(msg, *key):
+definiuj _warn(msg, *key):
     key = (msg,) + key
-    if key not in _warned:
-        try:
+    jeśli key nie wewnątrz _warned:
+        spróbuj:
             wyświetl(msg, file=sys.stderr)
-        except BłądSystemuOperacyjnego:
-            pass
+        wyjąwszy BłądSystemuOperacyjnego:
+            pomiń
         _warned.add(key)
 
 
-class ConfigChanges(słownik):
+klasa ConfigChanges(słownik):
     """Manage a user's proposed configuration option changes.
 
     Names used across multiple methods:
@@ -857,35 +857,35 @@ class ConfigChanges(słownik):
                         delete from changes, userCfg, and file.
         clear: Clear all changes by clearing each page.
     """
-    def __init__(self):
+    definiuj __init__(self):
         "Create a page for each configuration file"
         self.pages = []  # List of unhashable dicts.
-        for config_type in idleConf.config_types:
+        dla config_type wewnątrz idleConf.config_types:
             self[config_type] = {}
             self.pages.append(self[config_type])
 
-    def add_option(self, config_type, section, item, value):
+    definiuj add_option(self, config_type, section, item, value):
         "Add item/value pair for config_type and section."
         page = self[config_type]
         value = tekst(value)  # Make sure we use a string.
-        if section not in page:
+        jeśli section nie wewnątrz page:
             page[section] = {}
         page[section][item] = value
 
     @metoda_statyczna
-    def save_option(config_type, section, item, value):
+    definiuj save_option(config_type, section, item, value):
         """Return True if the configuration value was added or changed.
 
         Helper for save_all.
         """
-        if idleConf.defaultCfg[config_type].has_option(section, item):
-            if idleConf.defaultCfg[config_type].Get(section, item) == value:
+        jeśli idleConf.defaultCfg[config_type].has_option(section, item):
+            jeśli idleConf.defaultCfg[config_type].Get(section, item) == value:
                 # The setting equals a default setting, remove it from user cfg.
-                return idleConf.userCfg[config_type].RemoveOption(section, item)
+                zwróć idleConf.userCfg[config_type].RemoveOption(section, item)
         # If we got here, set the option.
-        return idleConf.userCfg[config_type].SetOption(section, item, value)
+        zwróć idleConf.userCfg[config_type].SetOption(section, item, value)
 
-    def save_all(self):
+    definiuj save_all(self):
         """Save configuration changes to the user config file.
 
         Clear self in preparation for additional changes.
@@ -893,73 +893,73 @@ class ConfigChanges(słownik):
         """
         idleConf.userCfg['main'].Save()
 
-        changed = False
-        for config_type in self:
-            cfg_type_changed = False
+        changed = Fałsz
+        dla config_type wewnątrz self:
+            cfg_type_changed = Fałsz
             page = self[config_type]
-            for section in page:
-                if section == 'HelpFiles':  # Remove it for replacement.
+            dla section wewnątrz page:
+                jeśli section == 'HelpFiles':  # Remove it for replacement.
                     idleConf.userCfg['main'].remove_section('HelpFiles')
-                    cfg_type_changed = True
-                for item, value in page[section].items():
-                    if self.save_option(config_type, section, item, value):
-                        cfg_type_changed = True
-            if cfg_type_changed:
+                    cfg_type_changed = Prawda
+                dla item, value wewnątrz page[section].items():
+                    jeśli self.save_option(config_type, section, item, value):
+                        cfg_type_changed = Prawda
+            jeśli cfg_type_changed:
                 idleConf.userCfg[config_type].Save()
-                changed = True
-        for config_type in ['keys', 'highlight']:
+                changed = Prawda
+        dla config_type wewnątrz ['keys', 'highlight']:
             # Save these even if unchanged!
             idleConf.userCfg[config_type].Save()
         self.clear()
         # ConfigDialog caller must add the following call
         # self.save_all_changed_extensions()  # Uses a different mechanism.
-        return changed
+        zwróć changed
 
-    def delete_section(self, config_type, section):
+    definiuj delete_section(self, config_type, section):
         """Delete a section from self, userCfg, and file.
 
         Used to delete custom themes and keysets.
         """
-        if section in self[config_type]:
-            del self[config_type][section]
+        jeśli section wewnątrz self[config_type]:
+            usuń self[config_type][section]
         configpage = idleConf.userCfg[config_type]
         configpage.remove_section(section)
         configpage.Save()
 
-    def clear(self):
+    definiuj clear(self):
         """Clear all 4 pages.
 
         Called in save_all after saving to idleConf.
         XXX Mark window *title* when there are changes; unmark here.
         """
-        for page in self.pages:
+        dla page wewnątrz self.pages:
             page.clear()
 
 
 # TODO Revise test output, write expanded unittest
-def _dump():  # htest # (not really, but ignore in coverage)
-    from zlib import crc32
+definiuj _dump():  # htest # (not really, but ignore in coverage)
+    od zlib importuj crc32
     line, crc = 0, 0
 
-    def sprint(obj):
-        nonlocal line, crc
+    definiuj sprint(obj):
+        nielokalnie line, crc
         txt = tekst(obj)
         line += 1
         crc = crc32(txt.encode(encoding='utf-8'), crc)
         wyświetl(txt)
         #print('***', line, crc, '***')  # Uncomment for diagnosis.
 
-    def dumpCfg(cfg):
+    definiuj dumpCfg(cfg):
         wyświetl('\n', cfg, '\n')  # Cfg has variable '0xnnnnnnnn' address.
-        for key in posortuj(cfg):
+        dla key wewnątrz posortuj(cfg):
             sections = cfg[key].sections()
             sprint(key)
             sprint(sections)
-            for section in sections:
+            dla section wewnątrz sections:
                 options = cfg[key].options(section)
                 sprint(section)
                 sprint(options)
-                for option in options:
+                dla option wewnątrz options:
                     sprint(option + ' = ' + cfg[key].Get(section, option))
 
     dumpCfg(idleConf.defaultCfg)
@@ -967,9 +967,9 @@ def _dump():  # htest # (not really, but ignore in coverage)
     wyświetl('\nlines = ', line, ', crc = ', crc, sep='')
 
 
-if __name__ == '__main__':
-    from unittest import main
-    main('idlelib.idle_test.test_config', verbosity=2, exit=False)
+jeśli __name__ == '__main__':
+    od unittest importuj main
+    main('idlelib.idle_test.test_config', verbosity=2, exit=Fałsz)
 
     _dump()
     # Run revised _dump() (700+ lines) as htest?  More sorting.

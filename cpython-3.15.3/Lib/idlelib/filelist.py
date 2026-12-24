@@ -1,132 +1,132 @@
 "idlelib.filelist"
 
-import os
-from tkinter import messagebox
+importuj os
+od tkinter importuj messagebox
 
 
-class FileList:
+klasa FileList:
 
     # N.B. this import overridden in PyShellFileList.
-    from idlelib.editor import EditorWindow
+    od idlelib.editor importuj EditorWindow
 
-    def __init__(self, root):
+    definiuj __init__(self, root):
         self.root = root
         self.dict = {}
         self.inversedict = {}
         self.vars = {} # For EditorWindow.getrawvar (shared Tcl variables)
 
-    def open(self, filename, action=None):
-        assert filename
+    definiuj open(self, filename, action=Nic):
+        zapewnij filename
         filename = self.canonize(filename)
-        if os.path.isdir(filename):
+        jeśli os.path.isdir(filename):
             # This can happen when bad filename is passed on command line:
             messagebox.showerror(
                 "File Error",
                 f"{filename!r} is a directory.",
                 master=self.root)
-            return None
+            zwróć Nic
         key = os.path.normcase(filename)
-        if key in self.dict:
+        jeśli key wewnątrz self.dict:
             edit = self.dict[key]
             edit.top.wakeup()
-            return edit
-        if action:
+            zwróć edit
+        jeśli action:
             # Don't create window, perform 'action', e.g. open in same window
-            return action(filename)
-        else:
+            zwróć action(filename)
+        inaczej:
             edit = self.EditorWindow(self, filename, key)
-            if edit.good_load:
-                return edit
-            else:
+            jeśli edit.good_load:
+                zwróć edit
+            inaczej:
                 edit._close()
-                return None
+                zwróć Nic
 
-    def gotofileline(self, filename, lineno=None):
+    definiuj gotofileline(self, filename, lineno=Nic):
         edit = self.open(filename)
-        if edit is not None and lineno is not None:
+        jeśli edit jest nie Nic oraz lineno jest nie Nic:
             edit.gotoline(lineno)
 
-    def new(self, filename=None):
-        return self.EditorWindow(self, filename)
+    definiuj new(self, filename=Nic):
+        zwróć self.EditorWindow(self, filename)
 
-    def close_all_callback(self, *args, **kwds):
-        for edit in lista(self.inversedict):
+    definiuj close_all_callback(self, *args, **kwds):
+        dla edit wewnątrz lista(self.inversedict):
             reply = edit.close()
-            if reply == "cancel":
-                break
-        return "break"
+            jeśli reply == "cancel":
+                przerwij
+        zwróć "break"
 
-    def unregister_maybe_terminate(self, edit):
-        try:
+    definiuj unregister_maybe_terminate(self, edit):
+        spróbuj:
             key = self.inversedict[edit]
-        except BłądKlucza:
+        wyjąwszy BłądKlucza:
             wyświetl("Don't know this EditorWindow object.  (close)")
-            return
-        if key:
-            del self.dict[key]
-        del self.inversedict[edit]
-        if not self.inversedict:
+            zwróć
+        jeśli key:
+            usuń self.dict[key]
+        usuń self.inversedict[edit]
+        jeśli nie self.inversedict:
             self.root.quit()
 
-    def filename_changed_edit(self, edit):
+    definiuj filename_changed_edit(self, edit):
         edit.saved_change_hook()
-        try:
+        spróbuj:
             key = self.inversedict[edit]
-        except BłądKlucza:
+        wyjąwszy BłądKlucza:
             wyświetl("Don't know this EditorWindow object.  (rename)")
-            return
+            zwróć
         filename = edit.io.filename
-        if not filename:
-            if key:
-                del self.dict[key]
-            self.inversedict[edit] = None
-            return
+        jeśli nie filename:
+            jeśli key:
+                usuń self.dict[key]
+            self.inversedict[edit] = Nic
+            zwróć
         filename = self.canonize(filename)
         newkey = os.path.normcase(filename)
-        if newkey == key:
-            return
-        if newkey in self.dict:
+        jeśli newkey == key:
+            zwróć
+        jeśli newkey wewnątrz self.dict:
             conflict = self.dict[newkey]
-            self.inversedict[conflict] = None
+            self.inversedict[conflict] = Nic
             messagebox.showerror(
                 "Name Conflict",
                 f"You now have multiple edit windows open for {filename!r}",
                 master=self.root)
         self.dict[newkey] = edit
         self.inversedict[edit] = newkey
-        if key:
-            try:
-                del self.dict[key]
-            except BłądKlucza:
-                pass
+        jeśli key:
+            spróbuj:
+                usuń self.dict[key]
+            wyjąwszy BłądKlucza:
+                pomiń
 
-    def canonize(self, filename):
-        if not os.path.isabs(filename):
-            try:
+    definiuj canonize(self, filename):
+        jeśli nie os.path.isabs(filename):
+            spróbuj:
                 pwd = os.getcwd()
-            except BłądSystemuOperacyjnego:
-                pass
-            else:
+            wyjąwszy BłądSystemuOperacyjnego:
+                pomiń
+            inaczej:
                 filename = os.path.join(pwd, filename)
-        return os.path.normpath(filename)
+        zwróć os.path.normpath(filename)
 
 
-def _test():  # TODO check and convert to htest
+definiuj _test():  # TODO check and convert to htest
     # Maybe redundant with test_filelist.FileListTest.test_new_empty.
-    from tkinter import Tk
-    from idlelib.util import fix_scaling, fix_word_breaks
+    od tkinter importuj Tk
+    od idlelib.util importuj fix_scaling, fix_word_breaks
     root = Tk()
     fix_scaling(root)
     fix_word_breaks(root)
     root.withdraw()
     flist = FileList(root)
     flist.new()
-    if flist.inversedict:
+    jeśli flist.inversedict:
         root.mainloop()
 
 
-if __name__ == '__main__':
-    from unittest import main
+jeśli __name__ == '__main__':
+    od unittest importuj main
     main('idlelib.idle_test.test_filelist', verbosity=2)
 
 #    _test()

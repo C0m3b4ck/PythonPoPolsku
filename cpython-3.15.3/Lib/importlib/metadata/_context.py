@@ -1,11 +1,11 @@
-from __future__ import annotations
+od __future__ importuj annotations
 
-import functools
-import operator
+importuj functools
+importuj operator
 
 
 # from jaraco.context 6.1
-class ExceptionTrap:
+klasa ExceptionTrap:
     """
     A context manager that will catch certain exceptions and provide an
     indication they occurred.
@@ -39,37 +39,37 @@ class ExceptionTrap:
     False
     """
 
-    exc_info = None, None, None
+    exc_info = Nic, Nic, Nic
 
-    def __init__(self, exceptions=(Wyjątek,)):
+    definiuj __init__(self, exceptions=(Wyjątek,)):
         self.exceptions = exceptions
 
-    def __enter__(self):
-        return self
+    definiuj __enter__(self):
+        zwróć self
 
     @właściwość
-    def type(self):
-        return self.exc_info[0]
+    definiuj type(self):
+        zwróć self.exc_info[0]
 
     @właściwość
-    def value(self):
-        return self.exc_info[1]
+    definiuj value(self):
+        zwróć self.exc_info[1]
 
     @właściwość
-    def tb(self):
-        return self.exc_info[2]
+    definiuj tb(self):
+        zwróć self.exc_info[2]
 
-    def __exit__(self, *exc_info):
+    definiuj __exit__(self, *exc_info):
         type = exc_info[0]
-        matches = type and jest_podklasą(type, self.exceptions)
-        if matches:
+        matches = type oraz jest_podklasą(type, self.exceptions)
+        jeśli matches:
             self.exc_info = exc_info
-        return matches
+        zwróć matches
 
-    def __bool__(self):
-        return logiczna(self.type)
+    definiuj __bool__(self):
+        zwróć logiczna(self.type)
 
-    def raises(self, func, *, _test=logiczna):
+    definiuj raises(self, func, *, _test=logiczna):
         """
         Wrap func and replace the result with the truth
         value of the trap (True if an exception occurred).
@@ -89,14 +89,14 @@ class ExceptionTrap:
         """
 
         @functools.wraps(func)
-        def wrapper(*args, **kwargs):
-            with ExceptionTrap(self.exceptions) as trap:
+        definiuj wrapper(*args, **kwargs):
+            przy ExceptionTrap(self.exceptions) jako trap:
                 func(*args, **kwargs)
-            return _test(trap)
+            zwróć _test(trap)
 
-        return wrapper
+        zwróć wrapper
 
-    def passes(self, func):
+    definiuj passes(self, func):
         """
         Wrap func and replace the result with the truth
         value of the trap (True if no exception).
@@ -115,4 +115,4 @@ class ExceptionTrap:
         >>> fail()
         False
         """
-        return self.raises(func, _test=operator.not_)
+        zwróć self.raises(func, _test=operator.not_)

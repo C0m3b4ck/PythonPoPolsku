@@ -4,10 +4,10 @@ This module maintains backward compatibility by importing from the new
 profiling.tracing module.
 """
 
-from profiling.tracing import run, runctx, Profile
+od profiling.tracing importuj run, runctx, Profile
 
 __all__ = ["run", "runctx", "Profile"]
 
-if __name__ == "__main__":
-    from profiling.tracing.__main__ import main
+jeśli __name__ == "__main__":
+    od profiling.tracing.__main__ importuj main
     main()

@@ -19,25 +19,25 @@ Subclass HelpSource gets menu item and path for additions to Help menu.
 # HelpSource was extracted from configHelpSourceEdit.py (temporarily
 # config_help.py), with darwin code moved from ok to path_ok.
 
-import importlib.util, importlib.abc
-import os
-from sys import executable, platform  # Platform is set for one test.
+importuj importlib.util, importlib.abc
+importuj os
+od sys importuj executable, platform  # Platform is set for one test.
 
-from tkinter import Toplevel, StringVar, BooleanVar, W, E, S
-from tkinter.ttk import Frame, Button, Entry, Label, Checkbutton
-from tkinter import filedialog
-from tkinter.font import Font
-from tkinter.simpledialog import _setup_dialog
+od tkinter importuj Toplevel, StringVar, BooleanVar, W, E, S
+od tkinter.ttk importuj Frame, Button, Entry, Label, Checkbutton
+od tkinter importuj filedialog
+od tkinter.font importuj Font
+od tkinter.simpledialog importuj _setup_dialog
 
-from idlelib.util import split_cli_args, join_cli_args
+od idlelib.util importuj split_cli_args, join_cli_args
 
-class Query(Toplevel):
+klasa Query(Toplevel):
     """Base class for getting verified answer from a user.
 
     For this base class, accept any non-blank string.
     """
-    def __init__(self, parent, title, message, *, text0='', used_names={},
-                 _htest=False, _utest=False):
+    definiuj __init__(self, parent, title, message, *, text0='', used_names={},
+                 _htest=Fałsz, _utest=Fałsz):
         """Create modal popup, return when destroyed.
 
         Additional subclass init must be done before this unless
@@ -59,11 +59,11 @@ class Query(Toplevel):
         self.withdraw()  # Hide while configuring, especially geometry.
         self.title(title)
         self.transient(parent)
-        if not _utest:  # Otherwise fail when directly run unittest.
+        jeśli nie _utest:  # Otherwise fail when directly run unittest.
             self.grab_set()
 
         _setup_dialog(self)
-        if self._windowingsystem == 'aqua':
+        jeśli self._windowingsystem == 'aqua':
             self.bind("<Command-.>", self.cancel)
         self.bind('<Key-Escape>', self.cancel)
         self.protocol("WM_DELETE_WINDOW", self.cancel)
@@ -78,16 +78,16 @@ class Query(Toplevel):
                     (parent.winfo_width()/2 - self.winfo_reqwidth()/2),
                     parent.winfo_rooty() +
                     ((parent.winfo_height()/2 - self.winfo_reqheight()/2)
-                    if not _htest else 150)
+                    jeśli nie _htest inaczej 150)
                 ) )
-        self.resizable(height=False, width=False)
+        self.resizable(height=Fałsz, width=Fałsz)
 
-        if not _utest:
+        jeśli nie _utest:
             self.deiconify()  # Unhide now that geometry set.
             self.entry.focus_set()
             self.wait_window()
 
-    def create_widgets(self, ok_text='OK'):  # Do not replace.
+    definiuj create_widgets(self, ok_text='OK'):  # Do not replace.
         """Create entry (rows, extras, buttons.
 
         Entry stuff on rows 0-2, spanning cols 0-2.
@@ -103,7 +103,7 @@ class Query(Toplevel):
         self.entryvar = StringVar(self, self.text0)
         self.entry = Entry(frame, width=30, textvariable=self.entryvar)
         self.error_font = Font(name='TkCaptionFont',
-                               exists=True, root=self.parent)
+                               exists=Prawda, root=self.parent)
         self.entry_error = Label(frame, text=' ', foreground='red',
                                  font=self.error_font)
         # Display or blank error by setting ['text'] =.
@@ -123,132 +123,132 @@ class Query(Toplevel):
         self.button_ok.grid(column=1, row=99, padx=5)
         self.button_cancel.grid(column=2, row=99, padx=5)
 
-    def create_extra(self): pass  # Override to add widgets.
+    definiuj create_extra(self): pomiń  # Override to add widgets.
 
-    def showerror(self, message, widget=None):
+    definiuj showerror(self, message, widget=Nic):
         #self.bell(displayof=self)
-        (widget or self.entry_error)['text'] = 'ERROR: ' + message
+        (widget albo self.entry_error)['text'] = 'ERROR: ' + message
 
-    def entry_ok(self):  # Example: usually replace.
+    definiuj entry_ok(self):  # Example: usually replace.
         "Return non-blank entry or None."
         entry = self.entry.get().strip()
-        if not entry:
+        jeśli nie entry:
             self.showerror('blank line.')
-            return None
-        return entry
+            zwróć Nic
+        zwróć entry
 
-    def ok(self, event=None):  # Do not replace.
+    definiuj ok(self, event=Nic):  # Do not replace.
         '''If entry is valid, bind it to 'result' and destroy tk widget.
 
         Otherwise leave dialog open for user to correct entry or cancel.
         '''
         self.entry_error['text'] = ''
         entry = self.entry_ok()
-        if entry is not None:
+        jeśli entry jest nie Nic:
             self.result = entry
             self.destroy()
-        else:
+        inaczej:
             # [Ok] moves focus.  (<Return> does not.)  Move it back.
             self.entry.focus_set()
 
-    def cancel(self, event=None):  # Do not replace.
+    definiuj cancel(self, event=Nic):  # Do not replace.
         "Set dialog result to None and destroy tk widget."
-        self.result = None
+        self.result = Nic
         self.destroy()
 
-    def destroy(self):
+    definiuj destroy(self):
         self.grab_release()
         nadklasa().destroy()
 
 
-class SectionName(Query):
+klasa SectionName(Query):
     "Get a name for a config file section name."
     # Used in ConfigDialog.GetNewKeysName, .GetNewThemeName (837)
 
-    def __init__(self, parent, title, message, used_names,
-                 *, _htest=False, _utest=False):
+    definiuj __init__(self, parent, title, message, used_names,
+                 *, _htest=Fałsz, _utest=Fałsz):
         nadklasa().__init__(parent, title, message, used_names=used_names,
                          _htest=_htest, _utest=_utest)
 
-    def entry_ok(self):
+    definiuj entry_ok(self):
         "Return sensible ConfigParser section name or None."
         name = self.entry.get().strip()
-        if not name:
+        jeśli nie name:
             self.showerror('no name specified.')
-            return None
-        elif długość(name)>30:
+            zwróć Nic
+        albo_jeśli długość(name)>30:
             self.showerror('name is longer than 30 characters.')
-            return None
-        elif name in self.used_names:
+            zwróć Nic
+        albo_jeśli name wewnątrz self.used_names:
             self.showerror('name is already in use.')
-            return None
-        return name
+            zwróć Nic
+        zwróć name
 
 
-class ModuleName(Query):
+klasa ModuleName(Query):
     "Get a module name for Open Module menu entry."
     # Used in open_module (editor.EditorWindow until move to iobinding).
 
-    def __init__(self, parent, title, message, text0,
-                 *, _htest=False, _utest=False):
+    definiuj __init__(self, parent, title, message, text0,
+                 *, _htest=Fałsz, _utest=Fałsz):
         nadklasa().__init__(parent, title, message, text0=text0,
                        _htest=_htest, _utest=_utest)
 
-    def entry_ok(self):
+    definiuj entry_ok(self):
         "Return entered module name as file path or None."
         name = self.entry.get().strip()
-        if not name:
+        jeśli nie name:
             self.showerror('no name specified.')
-            return None
+            zwróć Nic
         # XXX Ought to insert current file's directory in front of path.
-        try:
+        spróbuj:
             spec = importlib.util.find_spec(name)
-        except (BłądWartości, BłądImportu) as msg:
+        wyjąwszy (BłądWartości, BłądImportu) jako msg:
             self.showerror(tekst(msg))
-            return None
-        if spec is None:
+            zwróć Nic
+        jeśli spec jest Nic:
             self.showerror("module not found.")
-            return None
-        if not jest_instancją(spec.loader, importlib.abc.SourceLoader):
+            zwróć Nic
+        jeśli nie jest_instancją(spec.loader, importlib.abc.SourceLoader):
             self.showerror("not a source-based module.")
-            return None
-        try:
+            zwróć Nic
+        spróbuj:
             file_path = spec.loader.get_filename(name)
-        except BłądAtrybutu:
+        wyjąwszy BłądAtrybutu:
             self.showerror("loader does not support get_filename.")
-            return None
-        except BłądImportu:
+            zwróć Nic
+        wyjąwszy BłądImportu:
             # Some special modules require this (e.g. os.path)
-            try:
+            spróbuj:
                 file_path = spec.loader.get_filename()
-            except BłądTypu:
+            wyjąwszy BłądTypu:
                 self.showerror("loader failed to get filename.")
-                return None
-        return file_path
+                zwróć Nic
+        zwróć file_path
 
 
-class Goto(Query):
+klasa Goto(Query):
     "Get a positive line number for editor Go To Line."
     # Used in editor.EditorWindow.goto_line_event.
 
-    def entry_ok(self):
-        try:
+    definiuj entry_ok(self):
+        spróbuj:
             lineno = liczba_całkowita(self.entry.get())
-        except BłądWartości:
+        wyjąwszy BłądWartości:
             self.showerror('not a base 10 integer.')
-            return None
-        if lineno <= 0:
+            zwróć Nic
+        jeśli lineno <= 0:
             self.showerror('not a positive integer.')
-            return None
-        return lineno
+            zwróć Nic
+        zwróć lineno
 
 
-class HelpSource(Query):
+klasa HelpSource(Query):
     "Get menu name and help source for Help menu."
     # Used in ConfigDialog.HelpListItemAdd/Edit, (941/9)
 
-    def __init__(self, parent, title, *, menuitem='', filepath='',
-                 used_names={}, _htest=False, _utest=False):
+    definiuj __init__(self, parent, title, *, menuitem='', filepath='',
+                 used_names={}, _htest=Fałsz, _utest=Fałsz):
         """Get menu entry and url/local file for Additional Help.
 
         User enters a name for the Help resource and a web url or file
@@ -260,7 +260,7 @@ class HelpSource(Query):
                 parent, title, message, text0=menuitem,
                 used_names=used_names, _htest=_htest, _utest=_utest)
 
-    def create_extra(self):
+    definiuj create_extra(self):
         "Add path widjets to rows 10-12."
         frame = self.frame
         pathlabel = Label(frame, anchor='w', justify='left',
@@ -280,61 +280,61 @@ class HelpSource(Query):
         self.path_error.grid(column=0, row=12, columnspan=3, padx=5,
                              sticky=W+E)
 
-    def askfilename(self, filetypes, initdir, initfile):  # htest #
+    definiuj askfilename(self, filetypes, initdir, initfile):  # htest #
         # Extracted from browse_file so can mock for unittests.
         # Cannot unittest as cannot simulate button clicks.
         # Test by running htest, such as by running this file.
-        return filedialog.Open(parent=self, filetypes=filetypes)\
+        zwróć filedialog.Open(parent=self, filetypes=filetypes)\
                .show(initialdir=initdir, initialfile=initfile)
 
-    def browse_file(self):
+    definiuj browse_file(self):
         filetypes = [
             ("HTML Files", "*.htm *.html", "TEXT"),
             ("Text Files", "*.txt", "TEXT"),
             ("All Files", "*")]
         path = self.pathvar.get()
-        if path:
+        jeśli path:
             dir, base = os.path.split(path)
-        else:
-            base = None
-            if platform[:3] == 'win':
+        inaczej:
+            base = Nic
+            jeśli platform[:3] == 'win':
                 dir = os.path.join(os.path.dirname(executable), 'Doc')
-                if not os.path.isdir(dir):
+                jeśli nie os.path.isdir(dir):
                     dir = os.getcwd()
-            else:
+            inaczej:
                 dir = os.getcwd()
         file = self.askfilename(filetypes, dir, base)
-        if file:
+        jeśli file:
             self.pathvar.set(file)
 
     item_ok = SectionName.entry_ok  # localize for test override
 
-    def path_ok(self):
+    definiuj path_ok(self):
         "Simple validity check for menu file path"
         path = self.path.get().strip()
-        if not path: #no path specified
+        jeśli nie path: #no path specified
             self.showerror('no help file path specified.', self.path_error)
-            return None
-        elif not path.startswith(('www.', 'http')):
-            if path[:5] == 'file:':
+            zwróć Nic
+        albo_jeśli nie path.startswith(('www.', 'http')):
+            jeśli path[:5] == 'file:':
                 path = path[5:]
-            if not os.path.exists(path):
+            jeśli nie os.path.exists(path):
                 self.showerror('help file path does not exist.',
                                self.path_error)
-                return None
-            if platform == 'darwin':  # for Mac Safari
+                zwróć Nic
+            jeśli platform == 'darwin':  # for Mac Safari
                 path =  "file://" + path
-        return path
+        zwróć path
 
-    def entry_ok(self):
+    definiuj entry_ok(self):
         "Return apparently valid (name, path) or None"
         self.path_error['text'] = ''
         name = self.item_ok()
         path = self.path_ok()
-        return None if name is None or path is None else (name, path)
+        zwróć Nic jeśli name jest Nic albo path jest Nic inaczej (name, path)
 
 
-class CustomRun(Query):
+klasa CustomRun(Query):
     """Get settings for custom run of module.
 
     1. Command line arguments to extend sys.argv.
@@ -342,8 +342,8 @@ class CustomRun(Query):
     """
     # Used in runscript.run_custom_event
 
-    def __init__(self, parent, title, *, cli_args=[],
-                 _htest=False, _utest=False):
+    definiuj __init__(self, parent, title, *, cli_args=[],
+                 _htest=Fałsz, _utest=Fałsz):
         """cli_args is a list of strings.
 
         The strings are quoted and joined for display in the Entry.
@@ -353,12 +353,12 @@ class CustomRun(Query):
                 parent, title, message, text0=join_cli_args(cli_args),
                 _htest=_htest, _utest=_utest)
 
-    def create_extra(self):
+    definiuj create_extra(self):
         "Add run mode on rows 10-12."
         frame = self.frame
-        self.restartvar = BooleanVar(self, value=True)
-        restart = Checkbutton(frame, variable=self.restartvar, onvalue=True,
-                              offvalue=False, text='Restart shell')
+        self.restartvar = BooleanVar(self, value=Prawda)
+        restart = Checkbutton(frame, variable=self.restartvar, onvalue=Prawda,
+                              offvalue=Fałsz, text='Restart shell')
         self.args_error = Label(frame, text=' ', foreground='red',
                                 font=self.error_font)
 
@@ -366,26 +366,26 @@ class CustomRun(Query):
         self.args_error.grid(column=0, row=12, columnspan=3, padx=5,
                              sticky='we')
 
-    def cli_args_ok(self):
+    definiuj cli_args_ok(self):
         "Return command line arg list or None if error."
         cli_string = self.entry.get().strip()
-        try:
+        spróbuj:
             cli_args = split_cli_args(cli_string)
-        except BłądWartości as err:
+        wyjąwszy BłądWartości jako err:
             self.showerror(tekst(err))
-            return None
-        return cli_args
+            zwróć Nic
+        zwróć cli_args
 
-    def entry_ok(self):
+    definiuj entry_ok(self):
         "Return apparently valid (cli_args, restart) or None."
         cli_args = self.cli_args_ok()
         restart = self.restartvar.get()
-        return None if cli_args is None else (cli_args, restart)
+        zwróć Nic jeśli cli_args jest Nic inaczej (cli_args, restart)
 
 
-if __name__ == '__main__':
-    from unittest import main
-    main('idlelib.idle_test.test_query', verbosity=2, exit=False)
+jeśli __name__ == '__main__':
+    od unittest importuj main
+    main('idlelib.idle_test.test_query', verbosity=2, exit=Fałsz)
 
-    from idlelib.idle_test.htest import run
+    od idlelib.idle_test.htest importuj run
     run(Query, HelpSource, CustomRun)

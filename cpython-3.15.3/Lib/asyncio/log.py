@@ -1,6 +1,6 @@
 """Logging configuration."""
 
-import logging
+importuj logging
 
 
 # Name the logger after the package.

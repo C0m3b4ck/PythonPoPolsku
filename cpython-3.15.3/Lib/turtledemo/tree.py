@@ -12,30 +12,30 @@ always yields None.
 the current pen is cloned. So in the end
 there are 1024 turtles.
 """
-from turtle import Turtle, mainloop
-from time import perf_counter as clock
+od turtle importuj Turtle, mainloop
+od time importuj perf_counter jako clock
 
-def tree(plist, l, a, f):
+definiuj tree(plist, l, a, f):
     """ plist is list of pens
     l is length of branch
     a is half of the angle between 2 branches
     f is factor by which branch is shortened
     from level to level."""
-    if l > 3:
+    jeśli l > 3:
         lst = []
-        for p in plist:
+        dla p wewnątrz plist:
             p.forward(l)
             q = p.clone()
             p.left(a)
             q.right(a)
             lst.append(p)
             lst.append(q)
-        for x in tree(lst, l*f, a, f):
-            yield None
+        dla x wewnątrz tree(lst, l*f, a, f):
+            wydaj Nic
 
-def maketree():
+definiuj maketree():
     p = Turtle()
-    p.setundobuffer(None)
+    p.setundobuffer(Nic)
     p.hideturtle()
     p.speed(0)
     p.getscreen().tracer(30,0)
@@ -44,16 +44,16 @@ def maketree():
     p.forward(-210)
     p.pendown()
     t = tree([p], 200, 65, 0.6375)
-    for x in t:
-        pass
+    dla x wewnątrz t:
+        pomiń
 
-def main():
+definiuj main():
     a=clock()
     maketree()
     b=clock()
-    return "done: %.2f sec." % (b-a)
+    zwróć "done: %.2f sec." % (b-a)
 
-if __name__ == "__main__":
+jeśli __name__ == "__main__":
     msg = main()
     wyświetl(msg)
     mainloop()

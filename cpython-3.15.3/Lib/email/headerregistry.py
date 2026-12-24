@@ -3,13 +3,13 @@
 This module provides an implementation of the HeaderRegistry API.
 The implementation is designed to flexibly follow RFC5322 rules.
 """
-from email import utils
-from email import errors
-from email import _header_value_parser as parser
+od email importuj utils
+od email importuj errors
+od email importuj _header_value_parser jako parser
 
-class Address:
+klasa Address:
 
-    def __init__(self, display_name='', username='', domain='', addr_spec=None):
+    definiuj __init__(self, display_name='', username='', domain='', addr_spec=Nic):
         """Create an object representing a full email address.
 
         An address can have a 'display_name', a 'username', and a 'domain'.  In
@@ -26,23 +26,23 @@ class Address:
 
         """
 
-        inputs = ''.join(filtruj(None, (display_name, username, domain, addr_spec)))
-        if '\r' in inputs or '\n' in inputs:
-            raise BłądWartości("nieprawidłowe argumenty; części adresu nie mogą zawierać CR lub LF")
+        inputs = ''.join(filtruj(Nic, (display_name, username, domain, addr_spec)))
+        jeśli '\r' wewnątrz inputs albo '\n' wewnątrz inputs:
+            podnieś BłądWartości("nieprawidłowe argumenty; części adresu nie mogą zawierać CR lub LF")
 
         # This clause with its potential 'raise' may only happen when an
         # application program creates an Address object using an addr_spec
         # keyword.  The email library code itself must always supply username
         # and domain.
-        if addr_spec is not None:
-            if username or domain:
-                raise BłądTypu("addrspec podano, gdy username i/lub domain również podano")
+        jeśli addr_spec jest nie Nic:
+            jeśli username albo domain:
+                podnieś BłądTypu("addrspec podano, gdy username i/lub domain również podano")
             a_s, rest = parser.get_addr_spec(addr_spec)
-            if rest:
-                raise BłądWartości("Nieprawidłowy addr_spec; tylko '{}' można sparsować z '{}'".format(
+            jeśli rest:
+                podnieś BłądWartości("Nieprawidłowy addr_spec; tylko '{}' można sparsować z '{}'".format(
                                     a_s, addr_spec))
-            if a_s.all_defects:
-                raise a_s.all_defects[0]
+            jeśli a_s.all_defects:
+                podnieś a_s.all_defects[0]
             username = a_s.local_part
             domain = a_s.domain
         self._display_name = display_name
@@ -50,56 +50,56 @@ class Address:
         self._domain = domain
 
     @właściwość
-    def display_name(self):
-        return self._display_name
+    definiuj display_name(self):
+        zwróć self._display_name
 
     @właściwość
-    def username(self):
-        return self._username
+    definiuj username(self):
+        zwróć self._username
 
     @właściwość
-    def domain(self):
-        return self._domain
+    definiuj domain(self):
+        zwróć self._domain
 
     @właściwość
-    def addr_spec(self):
+    definiuj addr_spec(self):
         """The addr_spec (username@domain) portion of the address, quoted
         according to RFC 5322 rules, but with no Content Transfer Encoding.
         """
         lp = self.username
-        if not parser.DOT_ATOM_ENDS.isdisjoint(lp):
+        jeśli nie parser.DOT_ATOM_ENDS.isdisjoint(lp):
             lp = parser.quote_string(lp)
-        if self.domain:
-            return lp + '@' + self.domain
-        if not lp:
-            return '<>'
-        return lp
+        jeśli self.domain:
+            zwróć lp + '@' + self.domain
+        jeśli nie lp:
+            zwróć '<>'
+        zwróć lp
 
-    def __repr__(self):
-        return "{}(display_name={!r}, username={!r}, domain={!r})".format(
+    definiuj __repr__(self):
+        zwróć "{}(display_name={!r}, username={!r}, domain={!r})".format(
                         self.__class__.__name__,
                         self.display_name, self.username, self.domain)
 
-    def __str__(self):
+    definiuj __str__(self):
         disp = self.display_name
-        if not parser.SPECIALS.isdisjoint(disp):
+        jeśli nie parser.SPECIALS.isdisjoint(disp):
             disp = parser.quote_string(disp)
-        if disp:
-            addr_spec = '' if self.addr_spec=='<>' else self.addr_spec
-            return "{} <{}>".format(disp, addr_spec)
-        return self.addr_spec
+        jeśli disp:
+            addr_spec = '' jeśli self.addr_spec=='<>' inaczej self.addr_spec
+            zwróć "{} <{}>".format(disp, addr_spec)
+        zwróć self.addr_spec
 
-    def __eq__(self, other):
-        if not jest_instancją(other, Address):
-            return Niezaimplementowane
-        return (self.display_name == other.display_name and
-                self.username == other.username and
+    definiuj __eq__(self, other):
+        jeśli nie jest_instancją(other, Address):
+            zwróć Niezaimplementowane
+        zwróć (self.display_name == other.display_name oraz
+                self.username == other.username oraz
                 self.domain == other.domain)
 
 
-class Group:
+klasa Group:
 
-    def __init__(self, display_name=None, addresses=None):
+    definiuj __init__(self, display_name=Nic, addresses=Nic):
         """Create an object representing an address group.
 
         An address group consists of a display_name followed by colon and a
@@ -115,41 +115,41 @@ class Group:
 
         """
         self._display_name = display_name
-        self._addresses = krotka(addresses) if addresses else krotka()
+        self._addresses = krotka(addresses) jeśli addresses inaczej krotka()
 
     @właściwość
-    def display_name(self):
-        return self._display_name
+    definiuj display_name(self):
+        zwróć self._display_name
 
     @właściwość
-    def addresses(self):
-        return self._addresses
+    definiuj addresses(self):
+        zwróć self._addresses
 
-    def __repr__(self):
-        return "{}(display_name={!r}, addresses={!r}".format(
+    definiuj __repr__(self):
+        zwróć "{}(display_name={!r}, addresses={!r}".format(
                  self.__class__.__name__,
                  self.display_name, self.addresses)
 
-    def __str__(self):
-        if self.display_name is None and długość(self.addresses)==1:
-            return tekst(self.addresses[0])
+    definiuj __str__(self):
+        jeśli self.display_name jest Nic oraz długość(self.addresses)==1:
+            zwróć tekst(self.addresses[0])
         disp = self.display_name
-        if disp is not None and not parser.SPECIALS.isdisjoint(disp):
+        jeśli disp jest nie Nic oraz nie parser.SPECIALS.isdisjoint(disp):
             disp = parser.quote_string(disp)
-        adrstr = ", ".join(tekst(x) for x in self.addresses)
-        adrstr = ' ' + adrstr if adrstr else adrstr
-        return "{}:{};".format(disp, adrstr)
+        adrstr = ", ".join(tekst(x) dla x wewnątrz self.addresses)
+        adrstr = ' ' + adrstr jeśli adrstr inaczej adrstr
+        zwróć "{}:{};".format(disp, adrstr)
 
-    def __eq__(self, other):
-        if not jest_instancją(other, Group):
-            return Niezaimplementowane
-        return (self.display_name == other.display_name and
+    definiuj __eq__(self, other):
+        jeśli nie jest_instancją(other, Group):
+            zwróć Niezaimplementowane
+        zwróć (self.display_name == other.display_name oraz
                 self.addresses == other.addresses)
 
 
 # Header Classes #
 
-class BaseHeader(tekst):
+klasa BaseHeader(tekst):
 
     """Base class for message headers.
 
@@ -183,31 +183,31 @@ class BaseHeader(tekst):
 
     """
 
-    def __new__(cls, name, value):
+    definiuj __new__(cls, name, value):
         kwds = {'defects': []}
         cls.parse(value, kwds)
-        if utils._has_surrogates(kwds['decoded']):
+        jeśli utils._has_surrogates(kwds['decoded']):
             kwds['decoded'] = utils._sanitize(kwds['decoded'])
         self = tekst.__new__(cls, kwds['decoded'])
-        del kwds['decoded']
+        usuń kwds['decoded']
         self.init(name, **kwds)
-        return self
+        zwróć self
 
-    def init(self, name, *, parse_tree, defects):
+    definiuj init(self, name, *, parse_tree, defects):
         self._name = name
         self._parse_tree = parse_tree
         self._defects = defects
 
     @właściwość
-    def name(self):
-        return self._name
+    definiuj name(self):
+        zwróć self._name
 
     @właściwość
-    def defects(self):
-        return krotka(self._defects)
+    definiuj defects(self):
+        zwróć krotka(self._defects)
 
-    def __reduce__(self):
-        return (
+    definiuj __reduce__(self):
+        zwróć (
             _reconstruct_header,
             (
                 self.__class__.__name__,
@@ -217,10 +217,10 @@ class BaseHeader(tekst):
             self.__getstate__())
 
     @metoda_klasowa
-    def _reconstruct(cls, value):
-        return tekst.__new__(cls, value)
+    definiuj _reconstruct(cls, value):
+        zwróć tekst.__new__(cls, value)
 
-    def fold(self, *, policy):
+    definiuj fold(self, *, policy):
         """Fold header according to policy.
 
         The parsed representation of the header is folded according to
@@ -242,34 +242,34 @@ class BaseHeader(tekst):
                 parser.ValueTerminal(self.name, 'header-name'),
                 parser.ValueTerminal(':', 'header-sep')]),
             ])
-        if self._parse_tree:
+        jeśli self._parse_tree:
             header.append(
                 parser.CFWSList([parser.WhiteSpaceTerminal(' ', 'fws')]))
         header.append(self._parse_tree)
-        return header.fold(policy=policy)
+        zwróć header.fold(policy=policy)
 
 
-def _reconstruct_header(cls_name, bases, value):
-    return rodzaj(cls_name, bases, {})._reconstruct(value)
+definiuj _reconstruct_header(cls_name, bases, value):
+    zwróć rodzaj(cls_name, bases, {})._reconstruct(value)
 
 
-class UnstructuredHeader:
+klasa UnstructuredHeader:
 
-    max_count = None
+    max_count = Nic
     value_parser = metoda_statyczna(parser.get_unstructured)
 
     @metoda_klasowa
-    def parse(cls, value, kwds):
+    definiuj parse(cls, value, kwds):
         kwds['parse_tree'] = cls.value_parser(value)
         kwds['decoded'] = tekst(kwds['parse_tree'])
 
 
-class UniqueUnstructuredHeader(UnstructuredHeader):
+klasa UniqueUnstructuredHeader(UnstructuredHeader):
 
     max_count = 1
 
 
-class DateHeader:
+klasa DateHeader:
 
     """Header whose value consists of a single timestamp.
 
@@ -280,158 +280,158 @@ class DateHeader:
     which means it is the output of format_datetime on the datetime.
     """
 
-    max_count = None
+    max_count = Nic
 
     # This is used only for folding, not for creating 'decoded'.
     value_parser = metoda_statyczna(parser.get_unstructured)
 
     @metoda_klasowa
-    def parse(cls, value, kwds):
-        if not value:
+    definiuj parse(cls, value, kwds):
+        jeśli nie value:
             kwds['defects'].append(errors.HeaderMissingRequiredValue())
-            kwds['datetime'] = None
+            kwds['datetime'] = Nic
             kwds['decoded'] = ''
             kwds['parse_tree'] = parser.TokenList()
-            return
-        if jest_instancją(value, tekst):
+            zwróć
+        jeśli jest_instancją(value, tekst):
             kwds['decoded'] = value
-            try:
+            spróbuj:
                 value = utils.parsedate_to_datetime(value)
-            except BłądWartości:
+            wyjąwszy BłądWartości:
                 kwds['defects'].append(errors.InvalidDateDefect('Invalid date value or format'))
-                kwds['datetime'] = None
+                kwds['datetime'] = Nic
                 kwds['parse_tree'] = parser.TokenList()
-                return
+                zwróć
         kwds['datetime'] = value
         kwds['decoded'] = utils.format_datetime(kwds['datetime'])
         kwds['parse_tree'] = cls.value_parser(kwds['decoded'])
 
-    def init(self, *args, **kw):
+    definiuj init(self, *args, **kw):
         self._datetime = kw.pop('datetime')
         nadklasa().init(*args, **kw)
 
     @właściwość
-    def datetime(self):
-        return self._datetime
+    definiuj datetime(self):
+        zwróć self._datetime
 
 
-class UniqueDateHeader(DateHeader):
+klasa UniqueDateHeader(DateHeader):
 
     max_count = 1
 
 
-class AddressHeader:
+klasa AddressHeader:
 
-    max_count = None
+    max_count = Nic
 
     @metoda_statyczna
-    def value_parser(value):
+    definiuj value_parser(value):
         address_list, value = parser.get_address_list(value)
-        assert not value, 'this should not happen'
-        return address_list
+        zapewnij nie value, 'this should not happen'
+        zwróć address_list
 
     @metoda_klasowa
-    def parse(cls, value, kwds):
-        if jest_instancją(value, tekst):
+    definiuj parse(cls, value, kwds):
+        jeśli jest_instancją(value, tekst):
             # We are translating here from the RFC language (address/mailbox)
             # to our API language (group/address).
             kwds['parse_tree'] = address_list = cls.value_parser(value)
             groups = []
-            for addr in address_list.addresses:
+            dla addr wewnątrz address_list.addresses:
                 groups.append(Group(addr.display_name,
-                                    [Address(mb.display_name or '',
-                                             mb.local_part or '',
-                                             mb.domain or '')
-                                     for mb in addr.all_mailboxes]))
+                                    [Address(mb.display_name albo '',
+                                             mb.local_part albo '',
+                                             mb.domain albo '')
+                                     dla mb wewnątrz addr.all_mailboxes]))
             defects = lista(address_list.all_defects)
-        else:
+        inaczej:
             # Assume it is Address/Group stuff
-            if not ma_atrybut(value, '__iter__'):
+            jeśli nie ma_atrybut(value, '__iter__'):
                 value = [value]
-            groups = [Group(None, [item]) if not ma_atrybut(item, 'addresses')
-                                          else item
-                                    for item in value]
+            groups = [Group(Nic, [item]) jeśli nie ma_atrybut(item, 'addresses')
+                                          inaczej item
+                                    dla item wewnątrz value]
             defects = []
         kwds['groups'] = groups
         kwds['defects'] = defects
-        kwds['decoded'] = ', '.join([tekst(item) for item in groups])
-        if 'parse_tree' not in kwds:
+        kwds['decoded'] = ', '.join([tekst(item) dla item wewnątrz groups])
+        jeśli 'parse_tree' nie wewnątrz kwds:
             kwds['parse_tree'] = cls.value_parser(kwds['decoded'])
 
-    def init(self, *args, **kw):
+    definiuj init(self, *args, **kw):
         self._groups = krotka(kw.pop('groups'))
-        self._addresses = None
+        self._addresses = Nic
         nadklasa().init(*args, **kw)
 
     @właściwość
-    def groups(self):
-        return self._groups
+    definiuj groups(self):
+        zwróć self._groups
 
     @właściwość
-    def addresses(self):
-        if self._addresses is None:
-            self._addresses = krotka(address for group in self._groups
-                                            for address in group.addresses)
-        return self._addresses
+    definiuj addresses(self):
+        jeśli self._addresses jest Nic:
+            self._addresses = krotka(address dla group wewnątrz self._groups
+                                            dla address wewnątrz group.addresses)
+        zwróć self._addresses
 
 
-class UniqueAddressHeader(AddressHeader):
+klasa UniqueAddressHeader(AddressHeader):
 
     max_count = 1
 
 
-class SingleAddressHeader(AddressHeader):
+klasa SingleAddressHeader(AddressHeader):
 
     @właściwość
-    def address(self):
-        if długość(self.addresses)!=1:
-            raise BłądWartości(("wartość nagłówka z pojedynczym adresem {} nie jest pojedynczym adresem").format(self.name))
-        return self.addresses[0]
+    definiuj address(self):
+        jeśli długość(self.addresses)!=1:
+            podnieś BłądWartości(("wartość nagłówka z pojedynczym adresem {} nie jest pojedynczym adresem").format(self.name))
+        zwróć self.addresses[0]
 
 
-class UniqueSingleAddressHeader(SingleAddressHeader):
+klasa UniqueSingleAddressHeader(SingleAddressHeader):
 
     max_count = 1
 
 
-class MIMEVersionHeader:
+klasa MIMEVersionHeader:
 
     max_count = 1
 
     value_parser = metoda_statyczna(parser.parse_mime_version)
 
     @metoda_klasowa
-    def parse(cls, value, kwds):
+    definiuj parse(cls, value, kwds):
         kwds['parse_tree'] = parse_tree = cls.value_parser(value)
         kwds['decoded'] = tekst(parse_tree)
         kwds['defects'].extend(parse_tree.all_defects)
-        kwds['major'] = None if parse_tree.minor is None else parse_tree.major
+        kwds['major'] = Nic jeśli parse_tree.minor jest Nic inaczej parse_tree.major
         kwds['minor'] = parse_tree.minor
-        if parse_tree.minor is not None:
+        jeśli parse_tree.minor jest nie Nic:
             kwds['version'] = '{}.{}'.format(kwds['major'], kwds['minor'])
-        else:
-            kwds['version'] = None
+        inaczej:
+            kwds['version'] = Nic
 
-    def init(self, *args, **kw):
+    definiuj init(self, *args, **kw):
         self._version = kw.pop('version')
         self._major = kw.pop('major')
         self._minor = kw.pop('minor')
         nadklasa().init(*args, **kw)
 
     @właściwość
-    def major(self):
-        return self._major
+    definiuj major(self):
+        zwróć self._major
 
     @właściwość
-    def minor(self):
-        return self._minor
+    definiuj minor(self):
+        zwróć self._minor
 
     @właściwość
-    def version(self):
-        return self._version
+    definiuj version(self):
+        zwróć self._version
 
 
-class ParameterizedMIMEHeader:
+klasa ParameterizedMIMEHeader:
 
     # Mixin that handles the params dict.  Must be subclassed and
     # a property value_parser for the specific header provided.
@@ -439,103 +439,103 @@ class ParameterizedMIMEHeader:
     max_count = 1
 
     @metoda_klasowa
-    def parse(cls, value, kwds):
+    definiuj parse(cls, value, kwds):
         kwds['parse_tree'] = parse_tree = cls.value_parser(value)
         kwds['decoded'] = tekst(parse_tree)
         kwds['defects'].extend(parse_tree.all_defects)
-        if parse_tree.params is None:
+        jeśli parse_tree.params jest Nic:
             kwds['params'] = {}
-        else:
+        inaczej:
             # The MIME RFCs specify that parameter ordering is arbitrary.
             kwds['params'] = {utils._sanitize(name).lower():
                                     utils._sanitize(value)
-                               for name, value in parse_tree.params}
+                               dla name, value wewnątrz parse_tree.params}
 
-    def init(self, *args, **kw):
+    definiuj init(self, *args, **kw):
         self._params = kw.pop('params')
         nadklasa().init(*args, **kw)
 
     @właściwość
-    def params(self):
-        return słownik_stały(self._params)
+    definiuj params(self):
+        zwróć słownik_stały(self._params)
 
 
-class ContentTypeHeader(ParameterizedMIMEHeader):
+klasa ContentTypeHeader(ParameterizedMIMEHeader):
 
     value_parser = metoda_statyczna(parser.parse_content_type_header)
 
-    def init(self, *args, **kw):
+    definiuj init(self, *args, **kw):
         nadklasa().init(*args, **kw)
         self._maintype = utils._sanitize(self._parse_tree.maintype)
         self._subtype = utils._sanitize(self._parse_tree.subtype)
 
     @właściwość
-    def maintype(self):
-        return self._maintype
+    definiuj maintype(self):
+        zwróć self._maintype
 
     @właściwość
-    def subtype(self):
-        return self._subtype
+    definiuj subtype(self):
+        zwróć self._subtype
 
     @właściwość
-    def content_type(self):
-        return self.maintype + '/' + self.subtype
+    definiuj content_type(self):
+        zwróć self.maintype + '/' + self.subtype
 
 
-class ContentDispositionHeader(ParameterizedMIMEHeader):
+klasa ContentDispositionHeader(ParameterizedMIMEHeader):
 
     value_parser = metoda_statyczna(parser.parse_content_disposition_header)
 
-    def init(self, *args, **kw):
+    definiuj init(self, *args, **kw):
         nadklasa().init(*args, **kw)
         cd = self._parse_tree.content_disposition
-        self._content_disposition = cd if cd is None else utils._sanitize(cd)
+        self._content_disposition = cd jeśli cd jest Nic inaczej utils._sanitize(cd)
 
     @właściwość
-    def content_disposition(self):
-        return self._content_disposition
+    definiuj content_disposition(self):
+        zwróć self._content_disposition
 
 
-class ContentTransferEncodingHeader:
+klasa ContentTransferEncodingHeader:
 
     max_count = 1
 
     value_parser = metoda_statyczna(parser.parse_content_transfer_encoding_header)
 
     @metoda_klasowa
-    def parse(cls, value, kwds):
+    definiuj parse(cls, value, kwds):
         kwds['parse_tree'] = parse_tree = cls.value_parser(value)
         kwds['decoded'] = tekst(parse_tree)
         kwds['defects'].extend(parse_tree.all_defects)
 
-    def init(self, *args, **kw):
+    definiuj init(self, *args, **kw):
         nadklasa().init(*args, **kw)
         self._cte = utils._sanitize(self._parse_tree.cte)
 
     @właściwość
-    def cte(self):
-        return self._cte
+    definiuj cte(self):
+        zwróć self._cte
 
 
-class MessageIDHeader:
+klasa MessageIDHeader:
 
     max_count = 1
     value_parser = metoda_statyczna(parser.parse_message_id)
 
     @metoda_klasowa
-    def parse(cls, value, kwds):
+    definiuj parse(cls, value, kwds):
         kwds['parse_tree'] = parse_tree = cls.value_parser(value)
         kwds['decoded'] = tekst(parse_tree)
         kwds['defects'].extend(parse_tree.all_defects)
 
 
-class ReferencesHeader:
+klasa ReferencesHeader:
 
     max_count = 1
     value_parser = metoda_statyczna(parser.parse_message_ids)
 
     @metoda_klasowa
-    def parse(cls, value, kwds):
+    definiuj parse(cls, value, kwds):
         kwds['parse_tree'] = parse_tree = cls.value_parser(value)
         kwds['decoded'] = tekst(parse_tree)
         kwds['defects'].extend(parse_tree.all_defects)
@@ -568,12 +568,12 @@ _default_header_map = {
     'references':                   ReferencesHeader,
     }
 
-class HeaderRegistry:
+klasa HeaderRegistry:
 
     """A header_factory and header registry."""
 
-    def __init__(self, base_class=BaseHeader, default_class=UnstructuredHeader,
-                       use_default_map=True):
+    definiuj __init__(self, base_class=BaseHeader, default_class=UnstructuredHeader,
+                       use_default_map=Prawda):
         """Create a header_factory that works with the Policy API.
 
         base_class is the class that will be the last class in the created
@@ -587,20 +587,20 @@ class HeaderRegistry:
         self.registry = {}
         self.base_class = base_class
         self.default_class = default_class
-        if use_default_map:
+        jeśli use_default_map:
             self.registry.update(_default_header_map)
 
-    def map_to_type(self, name, cls):
+    definiuj map_to_type(self, name, cls):
         """Register cls as the specialized class for handling "name" headers.
 
         """
         self.registry[name.lower()] = cls
 
-    def __getitem__(self, name):
+    definiuj __getitem__(self, name):
         cls = self.registry.get(name.lower(), self.default_class)
-        return rodzaj('_'+cls.__name__, (cls, self.base_class), {})
+        zwróć rodzaj('_'+cls.__name__, (cls, self.base_class), {})
 
-    def __call__(self, name, value):
+    definiuj __call__(self, name, value):
         """Create a header instance for header 'name' from 'value'.
 
         Creates a header instance by creating a specialized class for parsing
@@ -610,4 +610,4 @@ class HeaderRegistry:
         class's constructor.
 
         """
-        return self[name](name, value)
+        zwróć self[name](name, value)

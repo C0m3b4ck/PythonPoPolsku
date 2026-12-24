@@ -8,9 +8,9 @@ design pattern.
 """
 
 
-import turtle
-import random
-import time
+importuj turtle
+importuj random
+importuj time
 
 SCREENWIDTH = 640
 SCREENHEIGHT = 480
@@ -25,68 +25,68 @@ SCOLOR = (63, 63, 31)
 HCOLOR = (255, 204, 204)
 COLOR = (204, 204, 255)
 
-def randomrow():
-    return random.randint(MINSTICKS, MAXSTICKS)
+definiuj randomrow():
+    zwróć random.randint(MINSTICKS, MAXSTICKS)
 
-def computerzug(state):
+definiuj computerzug(state):
     xored = state[0] ^ state[1] ^ state[2]
-    if xored == 0:
-        return randommove(state)
-    for z in zakres(3):
+    jeśli xored == 0:
+        zwróć randommove(state)
+    dla z wewnątrz zakres(3):
         s = state[z] ^ xored
-        if s <= state[z]:
+        jeśli s <= state[z]:
             move = (z, s)
-            return move
+            zwróć move
 
-def randommove(state):
+definiuj randommove(state):
     m = maksimum(state)
-    while True:
+    dopóki Prawda:
         z = random.randint(0,2)
-        if state[z] > (m > 1):
-            break
+        jeśli state[z] > (m > 1):
+            przerwij
     rand = random.randint(m > 1, state[z]-1)
-    return z, rand
+    zwróć z, rand
 
 
-class NimModel(obiekt):
-    def __init__(self, game):
+klasa NimModel(obiekt):
+    definiuj __init__(self, game):
         self.game = game
 
-    def setup(self):
-        if self.game.state not in [Nim.CREATED, Nim.OVER]:
-            return
+    definiuj setup(self):
+        jeśli self.game.state nie wewnątrz [Nim.CREATED, Nim.OVER]:
+            zwróć
         self.sticks = [randomrow(), randomrow(), randomrow()]
         self.player = 0
-        self.winner = None
+        self.winner = Nic
         self.game.view.setup()
         self.game.state = Nim.RUNNING
 
-    def move(self, row, col):
+    definiuj move(self, row, col):
         maxspalte = self.sticks[row]
         self.sticks[row] = col
         self.game.view.notify_move(row, col, maxspalte, self.player)
-        if self.game_over():
+        jeśli self.game_over():
             self.game.state = Nim.OVER
             self.winner = self.player
             self.game.view.notify_over()
-        elif self.player == 0:
+        albo_jeśli self.player == 0:
             self.player = 1
             row, col = computerzug(self.sticks)
             self.move(row, col)
             self.player = 0
 
-    def game_over(self):
-        return self.sticks == [0, 0, 0]
+    definiuj game_over(self):
+        zwróć self.sticks == [0, 0, 0]
 
-    def notify_move(self, row, col):
-        if self.sticks[row] <= col:
-            return
+    definiuj notify_move(self, row, col):
+        jeśli self.sticks[row] <= col:
+            zwróć
         self.move(row, col)
 
 
-class Stick(turtle.Turtle):
-    def __init__(self, row, col, game):
-        turtle.Turtle.__init__(self, visible=False)
+klasa Stick(turtle.Turtle):
+    definiuj __init__(self, row, col, game):
+        turtle.Turtle.__init__(self, visible=Fałsz)
         self.row = row
         self.col = col
         self.game = game
@@ -99,112 +99,112 @@ class Stick(turtle.Turtle):
         self.color("white")
         self.showturtle()
 
-    def coords(self, row, col):
+    definiuj coords(self, row, col):
         packet, remainder = dziel_i_reszta(col, 5)
         x = (3 + 11 * packet + 2 * remainder) * WUNIT
         y = (2 + 3 * row) * HUNIT
-        return x - SCREENWIDTH // 2 + WUNIT // 2, SCREENHEIGHT // 2 - y - HUNIT // 2
+        zwróć x - SCREENWIDTH // 2 + WUNIT // 2, SCREENHEIGHT // 2 - y - HUNIT // 2
 
-    def makemove(self, x, y):
-        if self.game.state != Nim.RUNNING:
-            return
+    definiuj makemove(self, x, y):
+        jeśli self.game.state != Nim.RUNNING:
+            zwróć
         self.game.controller.notify_move(self.row, self.col)
 
 
-class NimView(obiekt):
-    def __init__(self, game):
+klasa NimView(obiekt):
+    definiuj __init__(self, game):
         self.game = game
         self.screen = game.screen
         self.model = game.model
         self.screen.colormode(255)
-        self.screen.tracer(False)
+        self.screen.tracer(Fałsz)
         self.screen.bgcolor((240, 240, 255))
-        self.writer = turtle.Turtle(visible=False)
+        self.writer = turtle.Turtle(visible=Fałsz)
         self.writer.pu()
         self.writer.speed(0)
         self.sticks = {}
-        for row in zakres(3):
-            for col in zakres(MAXSTICKS):
+        dla row wewnątrz zakres(3):
+            dla col wewnątrz zakres(MAXSTICKS):
                 self.sticks[(row, col)] = Stick(row, col, game)
         self.display("... a moment please ...")
-        self.screen.tracer(True)
+        self.screen.tracer(Prawda)
 
-    def display(self, msg1, msg2=None):
-        self.screen.tracer(False)
+    definiuj display(self, msg1, msg2=Nic):
+        self.screen.tracer(Fałsz)
         self.writer.clear()
-        if msg2 is not None:
+        jeśli msg2 jest nie Nic:
             self.writer.goto(0, - SCREENHEIGHT // 2 + 48)
             self.writer.pencolor("red")
             self.writer.write(msg2, align="center", font=("Courier",18,"bold"))
         self.writer.goto(0, - SCREENHEIGHT // 2 + 20)
         self.writer.pencolor("black")
         self.writer.write(msg1, align="center", font=("Courier",14,"bold"))
-        self.screen.tracer(True)
+        self.screen.tracer(Prawda)
 
-    def setup(self):
-        self.screen.tracer(False)
-        for row in zakres(3):
-            for col in zakres(self.model.sticks[row]):
+    definiuj setup(self):
+        self.screen.tracer(Fałsz)
+        dla row wewnątrz zakres(3):
+            dla col wewnątrz zakres(self.model.sticks[row]):
                 self.sticks[(row, col)].color(SCOLOR)
-        for row in zakres(3):
-            for col in zakres(self.model.sticks[row], MAXSTICKS):
+        dla row wewnątrz zakres(3):
+            dla col wewnątrz zakres(self.model.sticks[row], MAXSTICKS):
                 self.sticks[(row, col)].color("white")
         self.display("Your turn! Click leftmost stick to remove.")
-        self.screen.tracer(True)
+        self.screen.tracer(Prawda)
 
-    def notify_move(self, row, col, maxspalte, player):
-        if player == 0:
+    definiuj notify_move(self, row, col, maxspalte, player):
+        jeśli player == 0:
             farbe = HCOLOR
-            for s in zakres(col, maxspalte):
+            dla s wewnątrz zakres(col, maxspalte):
                 self.sticks[(row, s)].color(farbe)
-        else:
+        inaczej:
             self.display(" ... thinking ...         ")
             time.sleep(0.5)
             self.display(" ... thinking ... aaah ...")
             farbe = COLOR
-            for s in zakres(maxspalte-1, col-1, -1):
+            dla s wewnątrz zakres(maxspalte-1, col-1, -1):
                 time.sleep(0.2)
                 self.sticks[(row, s)].color(farbe)
             self.display("Your turn! Click leftmost stick to remove.")
 
-    def notify_over(self):
-        if self.game.model.winner == 0:
+    definiuj notify_over(self):
+        jeśli self.game.model.winner == 0:
             msg2 = "Congrats. You're the winner!!!"
-        else:
+        inaczej:
             msg2 = "Sorry, the computer is the winner."
         self.display("To play again press space bar. To leave press ESC.", msg2)
 
-    def clear(self):
-        if self.game.state == Nim.OVER:
+    definiuj clear(self):
+        jeśli self.game.state == Nim.OVER:
             self.screen.clear()
 
 
-class NimController(obiekt):
+klasa NimController(obiekt):
 
-    def __init__(self, game):
+    definiuj __init__(self, game):
         self.game = game
         self.sticks = game.view.sticks
-        self.BUSY = False
-        for stick in self.sticks.values():
+        self.BUSY = Fałsz
+        dla stick wewnątrz self.sticks.values():
             stick.onclick(stick.makemove)
         self.game.screen.onkey(self.game.model.setup, "space")
         self.game.screen.onkey(self.game.view.clear, "Escape")
         self.game.view.display("Press space bar to start game")
         self.game.screen.listen()
 
-    def notify_move(self, row, col):
-        if self.BUSY:
-            return
-        self.BUSY = True
+    definiuj notify_move(self, row, col):
+        jeśli self.BUSY:
+            zwróć
+        self.BUSY = Prawda
         self.game.model.notify_move(row, col)
-        self.BUSY = False
+        self.BUSY = Fałsz
 
 
-class Nim(obiekt):
+klasa Nim(obiekt):
     CREATED = 0
     RUNNING = 1
     OVER = 2
-    def __init__(self, screen):
+    definiuj __init__(self, screen):
         self.state = Nim.CREATED
         self.screen = screen
         self.model = NimModel(self)
@@ -212,13 +212,13 @@ class Nim(obiekt):
         self.controller = NimController(self)
 
 
-def main():
+definiuj main():
     mainscreen = turtle.Screen()
     mainscreen.mode("standard")
     mainscreen.setup(SCREENWIDTH, SCREENHEIGHT)
     nim = Nim(mainscreen)
-    return "EVENTLOOP"
+    zwróć "EVENTLOOP"
 
-if __name__ == "__main__":
+jeśli __name__ == "__main__":
     main()
     turtle.mainloop()

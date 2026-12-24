@@ -1,30 +1,30 @@
-import io
-import os
-import shlex
-import sys
-import tempfile
-import tokenize
+importuj io
+importuj os
+importuj shlex
+importuj sys
+importuj tempfile
+importuj tokenize
 
-from tkinter import TclVersion
-from tkinter import filedialog
-from tkinter import messagebox
-from tkinter.simpledialog import askstring  # loadfile encoding.
+od tkinter importuj TclVersion
+od tkinter importuj filedialog
+od tkinter importuj messagebox
+od tkinter.simpledialog importuj askstring  # loadfile encoding.
 
-from idlelib.config import idleConf
-from idlelib import macosx
-from idlelib.util import py_extensions
+od idlelib.config importuj idleConf
+od idlelib importuj macosx
+od idlelib.util importuj py_extensions
 
-py_extensions = ' '.join("*"+ext for ext in py_extensions)
+py_extensions = ' '.join("*"+ext dla ext wewnątrz py_extensions)
 encoding = 'utf-8'
-errors = 'surrogatepass' if sys.platform == 'win32' else 'surrogateescape'
+errors = 'surrogatepass' jeśli sys.platform == 'win32' inaczej 'surrogateescape'
 
 
-class IOBinding:
+klasa IOBinding:
 # One instance per editor Window so methods know which to save, close.
 # Open returns focus to self.editwin if aborted.
 # EditorWindow.open_module, others, belong here.
 
-    def __init__(self, editwin):
+    definiuj __init__(self, editwin):
         self.editwin = editwin
         self.text = editwin.text
         self.__id_open = self.text.bind("<<open-window-from-file>>", self.open)
@@ -36,7 +36,7 @@ class IOBinding:
         self.fileencoding = 'utf-8'
         self.__id_print = self.text.bind("<<print-window>>", self.print_window)
 
-    def close(self):
+    definiuj close(self):
         # Undo command bindings
         self.text.unbind("<<open-window-from-file>>", self.__id_open)
         self.text.unbind("<<save-window>>", self.__id_save)
@@ -44,48 +44,48 @@ class IOBinding:
         self.text.unbind("<<save-copy-of-window-as-file>>", self.__id_savecopy)
         self.text.unbind("<<print-window>>", self.__id_print)
         # Break cycles
-        self.editwin = None
-        self.text = None
-        self.filename_change_hook = None
+        self.editwin = Nic
+        self.text = Nic
+        self.filename_change_hook = Nic
 
-    def get_saved(self):
-        return self.editwin.get_saved()
+    definiuj get_saved(self):
+        zwróć self.editwin.get_saved()
 
-    def set_saved(self, flag):
+    definiuj set_saved(self, flag):
         self.editwin.set_saved(flag)
 
-    def reset_undo(self):
+    definiuj reset_undo(self):
         self.editwin.reset_undo()
 
-    filename_change_hook = None
+    filename_change_hook = Nic
 
-    def set_filename_change_hook(self, hook):
+    definiuj set_filename_change_hook(self, hook):
         self.filename_change_hook = hook
 
-    filename = None
-    file_timestamp = None
-    dirname = None
+    filename = Nic
+    file_timestamp = Nic
+    dirname = Nic
 
-    def set_filename(self, filename):
-        if filename and os.path.isdir(filename):
-            self.filename = None
+    definiuj set_filename(self, filename):
+        jeśli filename oraz os.path.isdir(filename):
+            self.filename = Nic
             self.dirname = filename
-        else:
+        inaczej:
             self.filename = filename
-            self.dirname = None
+            self.dirname = Nic
             self.set_saved(1)
-            if self.filename_change_hook:
+            jeśli self.filename_change_hook:
                 self.filename_change_hook()
 
-    def open(self, event=None, editFile=None):
+    definiuj open(self, event=Nic, editFile=Nic):
         flist = self.editwin.flist
         # Save in case parent window is closed (ie, during askopenfile()).
-        if flist:
-            if not editFile:
+        jeśli flist:
+            jeśli nie editFile:
                 filename = self.askopenfile()
-            else:
+            inaczej:
                 filename=editFile
-            if filename:
+            jeśli filename:
                 # If editFile is valid and already open, flist.open will
                 # shift focus to its existing window.
                 # If the current window exists and is a fresh unnamed,
@@ -93,46 +93,46 @@ class IOBinding:
                 # pass self.loadfile to flist.open so it will load the file
                 # in the current window (if the file is not already open)
                 # instead of a new window.
-                if (self.editwin and
-                        not pobierz_atrybut(self.editwin, 'interp', None) and
-                        not self.filename and
+                jeśli (self.editwin oraz
+                        nie pobierz_atrybut(self.editwin, 'interp', Nic) oraz
+                        nie self.filename oraz
                         self.get_saved()):
                     flist.open(filename, self.loadfile)
-                else:
+                inaczej:
                     flist.open(filename)
-            else:
-                if self.text:
+            inaczej:
+                jeśli self.text:
                     self.text.focus_set()
-            return "break"
+            zwróć "break"
 
         # Code for use outside IDLE:
-        if self.get_saved():
+        jeśli self.get_saved():
             reply = self.maybesave()
-            if reply == "cancel":
+            jeśli reply == "cancel":
                 self.text.focus_set()
-                return "break"
-        if not editFile:
+                zwróć "break"
+        jeśli nie editFile:
             filename = self.askopenfile()
-        else:
+        inaczej:
             filename=editFile
-        if filename:
+        jeśli filename:
             self.loadfile(filename)
-        else:
+        inaczej:
             self.text.focus_set()
-        return "break"
+        zwróć "break"
 
     eol_convention = os.linesep  # default
 
-    def loadfile(self, filename):
-        try:
-            try:
-                with tokenize.open(filename) as f:
+    definiuj loadfile(self, filename):
+        spróbuj:
+            spróbuj:
+                przy tokenize.open(filename) jako f:
                     chars = f.read()
                     fileencoding = f.encoding
                     eol_convention = f.newlines
                     file_timestamp = self.getmtime(filename)
-                    converted = False
-            except (BłądDekodowaniaUnicode, BłądSkładni):
+                    converted = Fałsz
+            wyjąwszy (BłądDekodowaniaUnicode, BłądSkładni):
                 # Wait for the editor window to appear
                 self.editwin.text.update()
                 enc = askstring(
@@ -142,84 +142,84 @@ class IOBinding:
                     "What is the current encoding of the file?",
                     initialvalue='utf-8',
                     parent=self.editwin.text)
-                with otwórz(filename, encoding=enc) as f:
+                przy otwórz(filename, encoding=enc) jako f:
                     chars = f.read()
                     fileencoding = f.encoding
                     eol_convention = f.newlines
                     file_timestamp = self.getmtime(filename)
-                    converted = True
-        except BłądSystemuOperacyjnego as err:
+                    converted = Prawda
+        wyjąwszy BłądSystemuOperacyjnego jako err:
             messagebox.showerror("I/O Error", tekst(err), parent=self.text)
-            return False
-        except BłądDekodowaniaUnicode:
+            zwróć Fałsz
+        wyjąwszy BłądDekodowaniaUnicode:
             messagebox.showerror("Decoding Error",
                                    "File %s\nFailed to Decode" % filename,
                                    parent=self.text)
-            return False
+            zwróć Fałsz
 
-        if not jest_instancją(eol_convention, tekst):
+        jeśli nie jest_instancją(eol_convention, tekst):
             # If the file does not contain line separators, it is None.
             # If the file contains mixed line separators, it is a tuple.
-            if eol_convention is not None:
+            jeśli eol_convention jest nie Nic:
                 messagebox.showwarning("Mixed Newlines",
                                          "Mixed newlines detected.\n"
                                          "The file will be changed on save.",
                                          parent=self.text)
-                converted = True
+                converted = Prawda
             eol_convention = os.linesep  # default
 
         self.text.delete("1.0", "end")
-        self.set_filename(None)
+        self.set_filename(Nic)
         self.fileencoding = fileencoding
         self.eol_convention = eol_convention
         self.text.insert("1.0", chars)
         self.reset_undo()
         self.set_filename(filename)
         self.file_timestamp = file_timestamp
-        if converted:
+        jeśli converted:
             # We need to save the conversion results first
             # before being able to execute the code
-            self.set_saved(False)
+            self.set_saved(Fałsz)
         self.text.mark_set("insert", "1.0")
         self.text.yview("insert")
         self.updaterecentfileslist(filename)
-        return True
+        zwróć Prawda
 
-    def maybesave(self):
+    definiuj maybesave(self):
         """Return 'yes', 'no', 'cancel' as appropriate.
 
         Tkinter messagebox.askyesnocancel converts these tk responses
         to True, False, None.  Convert back, as now expected elsewhere.
         """
-        if self.get_saved():
-            return "yes"
+        jeśli self.get_saved():
+            zwróć "yes"
         message = ("Do you want to save "
-                   f"{self.filename or 'this untitled document'}"
+                   f"{self.filename albo 'this untitled document'}"
                    " before closing?")
         confirm = messagebox.askyesnocancel(
                   title="Save On Close",
                   message=message,
                   default=messagebox.YES,
                   parent=self.text)
-        if confirm:
-            self.save(None)
-            reply = "yes" if self.get_saved() else "cancel"
-        else:  reply = "cancel" if confirm is None else "no"
+        jeśli confirm:
+            self.save(Nic)
+            reply = "yes" jeśli self.get_saved() inaczej "cancel"
+        inaczej:  reply = "cancel" jeśli confirm jest Nic inaczej "no"
         self.text.focus_set()
-        return reply
+        zwróć reply
 
-    def save(self, event):
-        if not self.filename:
+    definiuj save(self, event):
+        jeśli nie self.filename:
             self.save_as(event)
-        else:
+        inaczej:
             # Check the time of most recent content modification so the
             # user doesn't accidentally overwrite a newer version of the file.
-            try:
+            spróbuj:
                 file_timestamp = self.getmtime(self.filename)
-            except BłądSystemuOperacyjnego:
-                pass
-            else:
-                if self.file_timestamp != file_timestamp:
+            wyjąwszy BłądSystemuOperacyjnego:
+                pomiń
+            inaczej:
+                jeśli self.file_timestamp != file_timestamp:
                     confirm = messagebox.askokcancel(
                         title="File has changed",
                         message=(
@@ -227,97 +227,97 @@ class IOBinding:
                             "Do you really want to overwrite it?"),
                         default=messagebox.CANCEL,
                         parent=self.text)
-                    if not confirm:
-                        return "break"
+                    jeśli nie confirm:
+                        zwróć "break"
 
-            if self.writefile(self.filename):
+            jeśli self.writefile(self.filename):
                 self.file_timestamp = self.getmtime(self.filename)
-                self.set_saved(True)
-                try:
+                self.set_saved(Prawda)
+                spróbuj:
                     self.editwin.store_file_breaks()
-                except BłądAtrybutu:  # may be a PyShell
-                    pass
+                wyjąwszy BłądAtrybutu:  # may be a PyShell
+                    pomiń
         self.text.focus_set()
-        return "break"
+        zwróć "break"
 
-    def save_as(self, event):
+    definiuj save_as(self, event):
         filename = self.asksavefile()
-        if filename:
-            if self.writefile(filename):
+        jeśli filename:
+            jeśli self.writefile(filename):
                 self.file_timestamp = self.getmtime(filename)
                 self.set_filename(filename)
                 self.set_saved(1)
-                try:
+                spróbuj:
                     self.editwin.store_file_breaks()
-                except BłądAtrybutu:
-                    pass
+                wyjąwszy BłądAtrybutu:
+                    pomiń
         self.text.focus_set()
         self.updaterecentfileslist(filename)
-        return "break"
+        zwróć "break"
 
-    def save_a_copy(self, event):
+    definiuj save_a_copy(self, event):
         filename = self.asksavefile()
-        if filename:
+        jeśli filename:
             self.writefile(filename)
         self.text.focus_set()
         self.updaterecentfileslist(filename)
-        return "break"
+        zwróć "break"
 
-    def writefile(self, filename):
+    definiuj writefile(self, filename):
         text = self.fixnewlines()
         chars = self.encode(text)
-        try:
-            with otwórz(filename, "wb") as f:
+        spróbuj:
+            przy otwórz(filename, "wb") jako f:
                 f.write(chars)
                 f.flush()
                 os.fsync(f.fileno())
-            return True
-        except BłądSystemuOperacyjnego as msg:
+            zwróć Prawda
+        wyjąwszy BłądSystemuOperacyjnego jako msg:
             messagebox.showerror("I/O Error", tekst(msg),
                                    parent=self.text)
-            return False
+            zwróć Fałsz
 
-    def getmtime(self, filename):
-        return os.stat(filename).st_mtime
+    definiuj getmtime(self, filename):
+        zwróć os.stat(filename).st_mtime
 
-    def fixnewlines(self):
+    definiuj fixnewlines(self):
         """Return text with os eols.
 
         Add prompts if shell else final \n if missing.
         """
 
-        if ma_atrybut(self.editwin, "interp"):  # Saving shell.
+        jeśli ma_atrybut(self.editwin, "interp"):  # Saving shell.
             text = self.editwin.get_prompt_text('1.0', self.text.index('end-1c'))
-        else:
-            if self.text.get("end-2c") != '\n':
+        inaczej:
+            jeśli self.text.get("end-2c") != '\n':
                 self.text.insert("end-1c", "\n")  # Changes 'end-1c' value.
             text = self.text.get('1.0', "end-1c")
-        if self.eol_convention != "\n":
+        jeśli self.eol_convention != "\n":
             text = text.replace("\n", self.eol_convention)
-        return text
+        zwróć text
 
-    def encode(self, chars):
-        if jest_instancją(chars, bajty):
+    definiuj encode(self, chars):
+        jeśli jest_instancją(chars, bajty):
             # This is either plain ASCII, or Tk was returning mixed-encoding
             # text to us. Don't try to guess further.
-            return chars
+            zwróć chars
         # Preserve a BOM that might have been present on opening
-        if self.fileencoding == 'utf-8-sig':
-            return chars.encode('utf-8-sig')
+        jeśli self.fileencoding == 'utf-8-sig':
+            zwróć chars.encode('utf-8-sig')
         # See whether there is anything non-ASCII in it.
         # If not, no need to figure out the encoding.
-        try:
-            return chars.encode('ascii')
-        except BłądKodowaniaUnicode:
-            pass
+        spróbuj:
+            zwróć chars.encode('ascii')
+        wyjąwszy BłądKodowaniaUnicode:
+            pomiń
         # Check if there is an encoding declared
-        try:
+        spróbuj:
             encoded = chars.encode('ascii', 'replace')
             enc, _ = tokenize.detect_encoding(io.BytesIO(encoded).readline)
-            return chars.encode(enc)
-        except BłądSkładni as err:
+            zwróć chars.encode(enc)
+        wyjąwszy BłądSkładni jako err:
             failed = tekst(err)
-        except BłądKodowaniaUnicode:
+        wyjąwszy BłądKodowaniaUnicode:
             failed = "Invalid encoding '%s'" % enc
         messagebox.showerror(
             "I/O Error",
@@ -325,60 +325,60 @@ class IOBinding:
             parent=self.text)
         # Fallback: save as UTF-8, with BOM - ignoring the incorrect
         # declared encoding
-        return chars.encode('utf-8-sig')
+        zwróć chars.encode('utf-8-sig')
 
-    def print_window(self, event):
+    definiuj print_window(self, event):
         confirm = messagebox.askokcancel(
                   title="Print",
                   message="Print to Default Printer",
                   default=messagebox.OK,
                   parent=self.text)
-        if not confirm:
+        jeśli nie confirm:
             self.text.focus_set()
-            return "break"
-        tempfilename = None
+            zwróć "break"
+        tempfilename = Nic
         saved = self.get_saved()
-        if saved:
+        jeśli saved:
             filename = self.filename
         # shell undo is reset after every prompt, looks saved, probably isn't
-        if not saved or filename is None:
+        jeśli nie saved albo filename jest Nic:
             (tfd, tempfilename) = tempfile.mkstemp(prefix='IDLE_tmp_')
             filename = tempfilename
             os.close(tfd)
-            if not self.writefile(tempfilename):
+            jeśli nie self.writefile(tempfilename):
                 os.unlink(tempfilename)
-                return "break"
+                zwróć "break"
         platform = os.name
-        printPlatform = True
-        if platform == 'posix': #posix platform
+        printPlatform = Prawda
+        jeśli platform == 'posix': #posix platform
             command = idleConf.GetOption('main','General',
                                          'print-command-posix')
             command = command + " 2>&1"
-        elif platform == 'nt': #win32 platform
+        albo_jeśli platform == 'nt': #win32 platform
             command = idleConf.GetOption('main','General','print-command-win')
-        else: #no printing for this platform
-            printPlatform = False
-        if printPlatform:  #we can try to print for this platform
+        inaczej: #no printing for this platform
+            printPlatform = Fałsz
+        jeśli printPlatform:  #we can try to print for this platform
             command = command % shlex.quote(filename)
             pipe = os.popen(command, "r")
             # things can get ugly on NT if there is no printer available.
             output = pipe.read().strip()
             status = pipe.close()
-            if status:
+            jeśli status:
                 output = "Printing failed (exit status 0x%x)\n" % \
                          status + output
-            if output:
+            jeśli output:
                 output = "Printing command: %s\n" % reprezentacja(command) + output
                 messagebox.showerror("Print status", output, parent=self.text)
-        else:  #no printing for this platform
+        inaczej:  #no printing for this platform
             message = "Printing is not enabled for this platform: %s" % platform
             messagebox.showinfo("Print status", message, parent=self.text)
-        if tempfilename:
+        jeśli tempfilename:
             os.unlink(tempfilename)
-        return "break"
+        zwróć "break"
 
-    opendialog = None
-    savedialog = None
+    opendialog = Nic
+    savedialog = Nic
 
     filetypes = (
         ("Python files", py_extensions, "TEXT"),
@@ -396,79 +396,79 @@ class IOBinding:
         ("All files", "*"),
         )
 
-    defaultextension = '.py' if sys.platform == 'darwin' else ''
+    defaultextension = '.py' jeśli sys.platform == 'darwin' inaczej ''
     text_defaultextension = '.txt'
 
-    def askopenfile(self):
+    definiuj askopenfile(self):
         dir, base = self.defaultfilename("open")
-        if not self.opendialog:
+        jeśli nie self.opendialog:
             self.opendialog = filedialog.Open(parent=self.text,
                                                 filetypes=self.filetypes)
         filename = self.opendialog.show(initialdir=dir, initialfile=base)
-        return filename
+        zwróć filename
 
-    def defaultfilename(self, mode="open"):
-        if self.filename:
+    definiuj defaultfilename(self, mode="open"):
+        jeśli self.filename:
             dirname, base = os.path.split(self.filename)
-            if base[:1] == '~' and TclVersion < 9 and not macosx.isAquaTk():
+            jeśli base[:1] == '~' oraz TclVersion < 9 oraz nie macosx.isAquaTk():
                 # Tcl before version 9 substitutes a leading tilde in
                 # a file name (gh-59568).  The macOS dialog does not.
                 base = os.path.join(os.curdir, base)
-            return dirname, base
-        elif self.dirname:
-            return self.dirname, ""
-        else:
-            try:
+            zwróć dirname, base
+        albo_jeśli self.dirname:
+            zwróć self.dirname, ""
+        inaczej:
+            spróbuj:
                 pwd = os.getcwd()
-            except BłądSystemuOperacyjnego:
+            wyjąwszy BłądSystemuOperacyjnego:
                 pwd = ""
-            return pwd, ""
+            zwróć pwd, ""
 
-    def asksavefile(self):
+    definiuj asksavefile(self):
         dir, base = self.defaultfilename("save")
-        if not self.savedialog:
+        jeśli nie self.savedialog:
             self.savedialog = filedialog.SaveAs(
                     parent=self.text,
                     filetypes=self.save_filetypes,
                     defaultextension=self.defaultextension)
         filename = self.savedialog.show(initialdir=dir, initialfile=base)
-        return filename
+        zwróć filename
 
-    def updaterecentfileslist(self,filename):
+    definiuj updaterecentfileslist(self,filename):
         "Update recent file list on all editor windows"
-        if self.editwin.flist:
+        jeśli self.editwin.flist:
             self.editwin.update_recent_files_list(filename)
 
 
-def _io_binding(parent):  # htest #
-    from tkinter import Toplevel, Text
+definiuj _io_binding(parent):  # htest #
+    od tkinter importuj Toplevel, Text
 
     top = Toplevel(parent)
     top.title("Test IOBinding")
     x, y = przekształć(liczba_całkowita, parent.geometry().split('+')[1:])
     top.geometry("+%d+%d" % (x, y + 175))
 
-    class MyEditWin:
-        def __init__(self, text):
+    klasa MyEditWin:
+        definiuj __init__(self, text):
             self.text = text
-            self.flist = None
+            self.flist = Nic
             self.text.bind("<Control-o>", self.open)
             self.text.bind('<Control-p>', self.print)
             self.text.bind("<Control-s>", self.save)
             self.text.bind("<Alt-s>", self.saveas)
             self.text.bind('<Control-c>', self.savecopy)
-        def get_saved(self): return 0
-        def set_saved(self, flag): pass
-        def reset_undo(self): pass
-        def open(self, event):
+        definiuj get_saved(self): zwróć 0
+        definiuj set_saved(self, flag): pomiń
+        definiuj reset_undo(self): pomiń
+        definiuj open(self, event):
             self.text.event_generate("<<open-window-from-file>>")
-        def print(self, event):
+        definiuj print(self, event):
             self.text.event_generate("<<print-window>>")
-        def save(self, event):
+        definiuj save(self, event):
             self.text.event_generate("<<save-window>>")
-        def saveas(self, event):
+        definiuj saveas(self, event):
             self.text.event_generate("<<save-window-as-file>>")
-        def savecopy(self, event):
+        definiuj savecopy(self, event):
             self.text.event_generate("<<save-copy-of-window-as-file>>")
 
     text = Text(top)
@@ -478,9 +478,9 @@ def _io_binding(parent):  # htest #
     IOBinding(editwin)
 
 
-if __name__ == "__main__":
-    from unittest import main
-    main('idlelib.idle_test.test_iomenu', verbosity=2, exit=False)
+jeśli __name__ == "__main__":
+    od unittest importuj main
+    main('idlelib.idle_test.test_iomenu', verbosity=2, exit=Fałsz)
 
-    from idlelib.idle_test.htest import run
+    od idlelib.idle_test.htest importuj run
     run(_io_binding)

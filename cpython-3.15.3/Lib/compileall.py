@@ -10,45 +10,45 @@ packages -- for now, you'll have to deal with packages separately.)
 
 See module py_compile for details of the actual byte-compilation.
 """
-import os
-import sys
-import importlib.util
-import py_compile
-import struct
-import filecmp
+importuj os
+importuj sys
+importuj importlib.util
+importuj py_compile
+importuj struct
+importuj filecmp
 
-from functools import partial
-from pathlib import Path
+od functools importuj partial
+od pathlib importuj Path
 
 __all__ = ["compile_dir","compile_file","compile_path"]
 
-def _walk_dir(dir, maxlevels, quiet=0):
-    if quiet < 2 and jest_instancją(dir, os.PathLike):
+definiuj _walk_dir(dir, maxlevels, quiet=0):
+    jeśli quiet < 2 oraz jest_instancją(dir, os.PathLike):
         dir = os.fspath(dir)
-    if not quiet:
+    jeśli nie quiet:
         wyświetl('Listing {!r}...'.format(dir))
-    try:
+    spróbuj:
         names = os.listdir(dir)
-    except BłądSystemuOperacyjnego:
-        if quiet < 2:
+    wyjąwszy BłądSystemuOperacyjnego:
+        jeśli quiet < 2:
             wyświetl("Can't list {!r}".format(dir))
         names = []
     names.sort()
-    for name in names:
-        if name == '__pycache__':
-            continue
+    dla name wewnątrz names:
+        jeśli name == '__pycache__':
+            kontynuuj
         fullname = os.path.join(dir, name)
-        if not os.path.isdir(fullname):
-            yield fullname
-        elif (maxlevels > 0 and name != os.curdir and name != os.pardir and
-              os.path.isdir(fullname) and not os.path.islink(fullname)):
-            yield from _walk_dir(fullname, maxlevels=maxlevels - 1,
+        jeśli nie os.path.isdir(fullname):
+            wydaj fullname
+        albo_jeśli (maxlevels > 0 oraz name != os.curdir oraz name != os.pardir oraz
+              os.path.isdir(fullname) oraz nie os.path.islink(fullname)):
+            wydaj od _walk_dir(fullname, maxlevels=maxlevels - 1,
                                  quiet=quiet)
 
-def compile_dir(dir, maxlevels=None, ddir=None, force=False,
-                rx=None, quiet=0, legacy=False, optimize=-1, workers=1,
-                invalidation_mode=None, *, stripdir=None,
-                prependdir=None, limit_sl_dest=None, hardlink_dupes=False):
+definiuj compile_dir(dir, maxlevels=Nic, ddir=Nic, force=Fałsz,
+                rx=Nic, quiet=0, legacy=Fałsz, optimize=-1, workers=1,
+                invalidation_mode=Nic, *, stripdir=Nic,
+                prependdir=Nic, limit_sl_dest=Nic, hardlink_dupes=Fałsz):
     """Byte-compile all modules in the given directory tree.
 
     Arguments (only dir is required):
@@ -73,38 +73,38 @@ def compile_dir(dir, maxlevels=None, ddir=None, force=False,
                    the defined path
     hardlink_dupes: hardlink duplicated pyc files
     """
-    ProcessPoolExecutor = None
-    if ddir is not None and (stripdir is not None or prependdir is not None):
-        raise BłądWartości(("Katalog docelowy (ddir) nie może być używany w połączeniu z stripdir lub prependdir"))
-    if ddir is not None:
+    ProcessPoolExecutor = Nic
+    jeśli ddir jest nie Nic oraz (stripdir jest nie Nic albo prependdir jest nie Nic):
+        podnieś BłądWartości(("Katalog docelowy (ddir) nie może być używany w połączeniu z stripdir lub prependdir"))
+    jeśli ddir jest nie Nic:
         stripdir = dir
         prependdir = ddir
-        ddir = None
-    if workers < 0:
-        raise BłądWartości('workers musi być większe albo równe 0')
-    if workers != 1:
+        ddir = Nic
+    jeśli workers < 0:
+        podnieś BłądWartości('workers musi być większe albo równe 0')
+    jeśli workers != 1:
         # Check if this is a system where ProcessPoolExecutor can function.
-        from concurrent.futures.process import _check_system_limits
-        try:
+        od concurrent.futures.process importuj _check_system_limits
+        spróbuj:
             _check_system_limits()
-        except BłądNiezaimplementowania:
+        wyjąwszy BłądNiezaimplementowania:
             workers = 1
-        else:
-            from concurrent.futures import ProcessPoolExecutor
-    if maxlevels is None:
+        inaczej:
+            od concurrent.futures importuj ProcessPoolExecutor
+    jeśli maxlevels jest Nic:
         maxlevels = sys.getrecursionlimit()
     files = _walk_dir(dir, quiet=quiet, maxlevels=maxlevels)
-    success = True
-    if workers != 1 and ProcessPoolExecutor is not None:
-        import multiprocessing
-        if multiprocessing.get_start_method() == 'fork':
+    success = Prawda
+    jeśli workers != 1 oraz ProcessPoolExecutor jest nie Nic:
+        importuj multiprocessing
+        jeśli multiprocessing.get_start_method() == 'fork':
             mp_context = multiprocessing.get_context('forkserver')
-        else:
-            mp_context = None
+        inaczej:
+            mp_context = Nic
         # If workers == 0, let ProcessPoolExecutor choose
-        workers = workers or None
-        with ProcessPoolExecutor(max_workers=workers,
-                                 mp_context=mp_context) as executor:
+        workers = workers albo Nic
+        przy ProcessPoolExecutor(max_workers=workers,
+                                 mp_context=mp_context) jako executor:
             results = executor.map(partial(compile_file,
                                            ddir=ddir, force=force,
                                            rx=rx, quiet=quiet,
@@ -117,21 +117,21 @@ def compile_dir(dir, maxlevels=None, ddir=None, force=False,
                                            hardlink_dupes=hardlink_dupes),
                                    files,
                                    chunksize=4)
-            success = minimum(results, default=True)
-    else:
-        for file in files:
-            if not compile_file(file, ddir, force, rx, quiet,
+            success = minimum(results, default=Prawda)
+    inaczej:
+        dla file wewnątrz files:
+            jeśli nie compile_file(file, ddir, force, rx, quiet,
                                 legacy, optimize, invalidation_mode,
                                 stripdir=stripdir, prependdir=prependdir,
                                 limit_sl_dest=limit_sl_dest,
                                 hardlink_dupes=hardlink_dupes):
-                success = False
-    return success
+                success = Fałsz
+    zwróć success
 
-def compile_file(fullname, ddir=None, force=False, rx=None, quiet=0,
-                 legacy=False, optimize=-1,
-                 invalidation_mode=None, *, stripdir=None, prependdir=None,
-                 limit_sl_dest=None, hardlink_dupes=False):
+definiuj compile_file(fullname, ddir=Nic, force=Fałsz, rx=Nic, quiet=0,
+                 legacy=Fałsz, optimize=-1,
+                 invalidation_mode=Nic, *, stripdir=Nic, prependdir=Nic,
+                 limit_sl_dest=Nic, hardlink_dupes=Fałsz):
     """Byte-compile one file.
 
     Arguments (only fullname is required):
@@ -155,137 +155,137 @@ def compile_file(fullname, ddir=None, force=False, rx=None, quiet=0,
     hardlink_dupes: hardlink duplicated pyc files
     """
 
-    if ddir is not None and (stripdir is not None or prependdir is not None):
-        raise BłądWartości(("Katalog docelowy (ddir) nie może być używany w połączeniu z stripdir lub prependdir"))
+    jeśli ddir jest nie Nic oraz (stripdir jest nie Nic albo prependdir jest nie Nic):
+        podnieś BłądWartości(("Katalog docelowy (ddir) nie może być używany w połączeniu z stripdir lub prependdir"))
 
-    success = True
+    success = Prawda
     fullname = os.fspath(fullname)
-    stripdir = os.fspath(stripdir) if stripdir is not None else None
+    stripdir = os.fspath(stripdir) jeśli stripdir jest nie Nic inaczej Nic
     name = os.path.basename(fullname)
 
     # Without a cache_tag, we can only create legacy .pyc files. None of our
     # callers seem to expect this, so the best we can do is fail without raising
-    if not legacy and sys.implementation.cache_tag is None:
-        if not quiet:
+    jeśli nie legacy oraz sys.implementation.cache_tag jest Nic:
+        jeśli nie quiet:
             wyświetl("No cache tag is available to generate .pyc path for",
                   reprezentacja(fullname))
-        return False
+        zwróć Fałsz
 
-    dfile = None
+    dfile = Nic
 
-    if ddir is not None:
+    jeśli ddir jest nie Nic:
         dfile = os.path.join(ddir, name)
 
-    if stripdir is not None:
+    jeśli stripdir jest nie Nic:
         fullname_parts = fullname.split(os.path.sep)
         stripdir_parts = stripdir.split(os.path.sep)
 
-        if stripdir_parts != fullname_parts[:długość(stripdir_parts)]:
-            if quiet < 2:
+        jeśli stripdir_parts != fullname_parts[:długość(stripdir_parts)]:
+            jeśli quiet < 2:
                 wyświetl("The stripdir path {!r} is not a valid prefix for "
                       "source path {!r}; ignoring".format(stripdir, fullname))
-        else:
+        inaczej:
             dfile = os.path.join(*fullname_parts[długość(stripdir_parts):])
 
-    if prependdir is not None:
-        if dfile is None:
+    jeśli prependdir jest nie Nic:
+        jeśli dfile jest Nic:
             dfile = os.path.join(prependdir, fullname)
-        else:
+        inaczej:
             dfile = os.path.join(prependdir, dfile)
 
-    if jest_instancją(optimize, liczba_całkowita):
+    jeśli jest_instancją(optimize, liczba_całkowita):
         optimize = [optimize]
 
     # Use set() to remove duplicates.
     # Use sorted() to create pyc files in a deterministic order.
     optimize = posortuj(zbiór(optimize))
 
-    if hardlink_dupes and długość(optimize) < 2:
-        raise BłądWartości("Hardlinkowanie zduplikowanego bajtkodu ma sens tylko dla więcej niż jednego poziomu optymalizacji")
+    jeśli hardlink_dupes oraz długość(optimize) < 2:
+        podnieś BłądWartości("Hardlinkowanie zduplikowanego bajtkodu ma sens tylko dla więcej niż jednego poziomu optymalizacji")
 
-    if rx is not None:
+    jeśli rx jest nie Nic:
         mo = rx.search(fullname)
-        if mo:
-            return success
+        jeśli mo:
+            zwróć success
 
-    if limit_sl_dest is not None and os.path.islink(fullname):
-        if Path(limit_sl_dest).resolve() not in Path(fullname).resolve().parents:
-            return success
+    jeśli limit_sl_dest jest nie Nic oraz os.path.islink(fullname):
+        jeśli Path(limit_sl_dest).resolve() nie wewnątrz Path(fullname).resolve().parents:
+            zwróć success
 
     opt_cfiles = {}
 
-    if os.path.isfile(fullname):
-        for opt_level in optimize:
-            if legacy:
+    jeśli os.path.isfile(fullname):
+        dla opt_level wewnątrz optimize:
+            jeśli legacy:
                 opt_cfiles[opt_level] = fullname + 'c'
-            else:
-                if opt_level >= 0:
-                    opt = opt_level if opt_level >= 1 else ''
+            inaczej:
+                jeśli opt_level >= 0:
+                    opt = opt_level jeśli opt_level >= 1 inaczej ''
                     cfile = (importlib.util.cache_from_source(
                              fullname, optimization=opt))
                     opt_cfiles[opt_level] = cfile
-                else:
+                inaczej:
                     cfile = importlib.util.cache_from_source(fullname)
                     opt_cfiles[opt_level] = cfile
 
         tail = name[-3:]
-        if tail == '.py':
-            if not force:
-                try:
+        jeśli tail == '.py':
+            jeśli nie force:
+                spróbuj:
                     mtime = liczba_całkowita(os.stat(fullname).st_mtime)
                     expect = struct.pack('<4sLL', importlib.util.MAGIC_NUMBER,
                                          0, mtime & 0xFFFF_FFFF)
-                    for cfile in opt_cfiles.values():
-                        with otwórz(cfile, 'rb') as chandle:
+                    dla cfile wewnątrz opt_cfiles.values():
+                        przy otwórz(cfile, 'rb') jako chandle:
                             actual = chandle.read(12)
-                        if expect != actual:
-                            break
-                    else:
-                        return success
-                except BłądSystemuOperacyjnego:
-                    pass
-            if not quiet:
+                        jeśli expect != actual:
+                            przerwij
+                    inaczej:
+                        zwróć success
+                wyjąwszy BłądSystemuOperacyjnego:
+                    pomiń
+            jeśli nie quiet:
                 wyświetl('Compiling {!r}...'.format(fullname))
-            try:
-                for index, opt_level in wylicz(optimize):
+            spróbuj:
+                dla index, opt_level wewnątrz wylicz(optimize):
                     cfile = opt_cfiles[opt_level]
-                    ok = py_compile.compile(fullname, cfile, dfile, True,
+                    ok = py_compile.compile(fullname, cfile, dfile, Prawda,
                                             optimize=opt_level,
                                             invalidation_mode=invalidation_mode)
-                    if index > 0 and hardlink_dupes:
+                    jeśli index > 0 oraz hardlink_dupes:
                         previous_cfile = opt_cfiles[optimize[index - 1]]
-                        if filecmp.cmp(cfile, previous_cfile, shallow=False):
+                        jeśli filecmp.cmp(cfile, previous_cfile, shallow=Fałsz):
                             os.unlink(cfile)
                             os.link(previous_cfile, cfile)
-            except py_compile.PyCompileError as err:
-                success = False
-                if quiet >= 2:
-                    return success
-                elif quiet:
+            wyjąwszy py_compile.PyCompileError jako err:
+                success = Fałsz
+                jeśli quiet >= 2:
+                    zwróć success
+                albo_jeśli quiet:
                     wyświetl('*** Error compiling {!r}...'.format(fullname))
-                else:
+                inaczej:
                     wyświetl('*** ', end='')
                 # escape non-printable characters in msg
-                encoding = sys.stdout.encoding or sys.getdefaultencoding()
+                encoding = sys.stdout.encoding albo sys.getdefaultencoding()
                 msg = err.msg.encode(encoding, errors='backslashreplace').decode(encoding)
                 wyświetl(msg)
-            except (BłądSkładni, BłądUnicode, BłądSystemuOperacyjnego) as e:
-                success = False
-                if quiet >= 2:
-                    return success
-                elif quiet:
+            wyjąwszy (BłądSkładni, BłądUnicode, BłądSystemuOperacyjnego) jako e:
+                success = Fałsz
+                jeśli quiet >= 2:
+                    zwróć success
+                albo_jeśli quiet:
                     wyświetl('*** Error compiling {!r}...'.format(fullname))
-                else:
+                inaczej:
                     wyświetl('*** ', end='')
                 wyświetl(e.__class__.__name__ + ':', e)
-            else:
-                if ok == 0:
-                    success = False
-    return success
+            inaczej:
+                jeśli ok == 0:
+                    success = Fałsz
+    zwróć success
 
-def compile_path(skip_curdir=1, maxlevels=0, force=False, quiet=0,
-                 legacy=False, optimize=-1,
-                 invalidation_mode=None):
+definiuj compile_path(skip_curdir=1, maxlevels=0, force=Fałsz, quiet=0,
+                 legacy=Fałsz, optimize=-1,
+                 invalidation_mode=Nic):
     """Byte-compile all module on sys.path.
 
     Arguments (all optional):
@@ -298,34 +298,34 @@ def compile_path(skip_curdir=1, maxlevels=0, force=False, quiet=0,
     optimize: as for compile_dir() (default -1)
     invalidation_mode: as for compiler_dir()
     """
-    success = True
-    for dir in sys.path:
-        if (not dir or dir == os.curdir) and skip_curdir:
-            if quiet < 2:
+    success = Prawda
+    dla dir wewnątrz sys.path:
+        jeśli (nie dir albo dir == os.curdir) oraz skip_curdir:
+            jeśli quiet < 2:
                 wyświetl('Skipping current directory')
-        else:
-            success = success and compile_dir(
+        inaczej:
+            success = success oraz compile_dir(
                 dir,
                 maxlevels,
-                None,
+                Nic,
                 force,
                 quiet=quiet,
                 legacy=legacy,
                 optimize=optimize,
                 invalidation_mode=invalidation_mode,
             )
-    return success
+    zwróć success
 
 
-def main():
+definiuj main():
     """Script main program."""
-    import argparse
+    importuj argparse
 
     parser = argparse.ArgumentParser(
         description='Utilities to support installing Python libraries.',
     )
     parser.add_argument('-l', action='store_const', const=0,
-                        default=None, dest='maxlevels',
+                        default=Nic, dest='maxlevels',
                         help="don't recurse into subdirectories")
     parser.add_argument('-r', type=liczba_całkowita, dest='recursion',
                         help=('control the maximum recursion level. '
@@ -338,26 +338,26 @@ def main():
                              'the error messages as well.')
     parser.add_argument('-b', action='store_true', dest='legacy',
                         help='use legacy (pre-PEP 3147) compiled file locations')
-    parser.add_argument('-d', metavar='DESTDIR',  dest='ddir', default=None,
+    parser.add_argument('-d', metavar='DESTDIR',  dest='ddir', default=Nic,
                         help=('directory to prepend to file paths for use in '
                               'compile-time tracebacks and in runtime '
                               'tracebacks in cases where the source file is '
                               'unavailable'))
     parser.add_argument('-s', metavar='STRIPDIR',  dest='stripdir',
-                        default=None,
+                        default=Nic,
                         help=('part of path to left-strip from path '
                               'to source file - for example buildroot. '
                               '`-d` and `-s` options cannot be '
                               'specified together.'))
     parser.add_argument('-p', metavar='PREPENDDIR',  dest='prependdir',
-                        default=None,
+                        default=Nic,
                         help=('path to add as prefix to path '
                               'to source file - for example / to make '
                               'it absolute when some part is removed '
                               'by `-s` option. '
                               '`-d` and `-p` options cannot be '
                               'specified together.'))
-    parser.add_argument('-x', metavar='REGEXP', dest='rx', default=None,
+    parser.add_argument('-x', metavar='REGEXP', dest='rx', default=Nic,
                         help=('skip files matching the regular expression; '
                               'the regexp is searched for in the full path '
                               'of each file considered for compilation'))
@@ -372,7 +372,7 @@ def main():
     parser.add_argument('-j', '--workers', default=1,
                         type=liczba_całkowita, help='Run compileall concurrently')
     invalidation_modes = [mode.name.lower().replace('_', '-')
-                          for mode in py_compile.PycInvalidationMode]
+                          dla mode wewnątrz py_compile.PycInvalidationMode]
     parser.add_argument('--invalidation-mode',
                         choices=posortuj(invalidation_modes),
                         help=('set `.pyc` invalidation mode; defaults to '
@@ -392,54 +392,54 @@ def main():
     args = parser.parse_args()
     compile_dests = args.compile_dest
 
-    if args.rx:
-        import re
+    jeśli args.rx:
+        importuj re
         args.rx = re.compile(args.rx)
 
-    if args.limit_sl_dest == "":
-        args.limit_sl_dest = None
+    jeśli args.limit_sl_dest == "":
+        args.limit_sl_dest = Nic
 
-    if args.recursion is not None:
+    jeśli args.recursion jest nie Nic:
         maxlevels = args.recursion
-    else:
+    inaczej:
         maxlevels = args.maxlevels
 
-    if args.opt_levels is None:
+    jeśli args.opt_levels jest Nic:
         args.opt_levels = [-1]
 
-    if długość(args.opt_levels) == 1 and args.hardlink_dupes:
+    jeśli długość(args.opt_levels) == 1 oraz args.hardlink_dupes:
         parser.error(("Hardlinking of duplicated bytecode makes sense "
                       "only for more than one optimization level."))
 
-    if args.ddir is not None and (
-        args.stripdir is not None or args.prependdir is not None
+    jeśli args.ddir jest nie Nic oraz (
+        args.stripdir jest nie Nic albo args.prependdir jest nie Nic
     ):
         parser.error("-d cannot be used in combination with -s or -p")
 
     # if flist is provided then load it
-    if args.flist:
-        try:
-            with (sys.stdin if args.flist=='-' else
-                    otwórz(args.flist, encoding="utf-8")) as f:
-                for line in f:
+    jeśli args.flist:
+        spróbuj:
+            przy (sys.stdin jeśli args.flist=='-' inaczej
+                    otwórz(args.flist, encoding="utf-8")) jako f:
+                dla line wewnątrz f:
                     compile_dests.append(line.strip())
-        except BłądSystemuOperacyjnego:
-            if args.quiet < 2:
+        wyjąwszy BłądSystemuOperacyjnego:
+            jeśli args.quiet < 2:
                 wyświetl("Error reading file list {}".format(args.flist))
-            return False
+            zwróć Fałsz
 
-    if args.invalidation_mode:
+    jeśli args.invalidation_mode:
         ivl_mode = args.invalidation_mode.replace('-', '_').upper()
         invalidation_mode = py_compile.PycInvalidationMode[ivl_mode]
-    else:
-        invalidation_mode = None
+    inaczej:
+        invalidation_mode = Nic
 
-    success = True
-    try:
-        if compile_dests:
-            for dest in compile_dests:
-                if os.path.isfile(dest):
-                    if not compile_file(dest, args.ddir, args.force, args.rx,
+    success = Prawda
+    spróbuj:
+        jeśli compile_dests:
+            dla dest wewnątrz compile_dests:
+                jeśli os.path.isfile(dest):
+                    jeśli nie compile_file(dest, args.ddir, args.force, args.rx,
                                         args.quiet, args.legacy,
                                         invalidation_mode=invalidation_mode,
                                         stripdir=args.stripdir,
@@ -447,9 +447,9 @@ def main():
                                         optimize=args.opt_levels,
                                         limit_sl_dest=args.limit_sl_dest,
                                         hardlink_dupes=args.hardlink_dupes):
-                        success = False
-                else:
-                    if not compile_dir(dest, maxlevels, args.ddir,
+                        success = Fałsz
+                inaczej:
+                    jeśli nie compile_dir(dest, maxlevels, args.ddir,
                                        args.force, args.rx, args.quiet,
                                        args.legacy, workers=args.workers,
                                        invalidation_mode=invalidation_mode,
@@ -458,19 +458,19 @@ def main():
                                        optimize=args.opt_levels,
                                        limit_sl_dest=args.limit_sl_dest,
                                        hardlink_dupes=args.hardlink_dupes):
-                        success = False
-            return success
-        else:
-            return compile_path(legacy=args.legacy, force=args.force,
+                        success = Fałsz
+            zwróć success
+        inaczej:
+            zwróć compile_path(legacy=args.legacy, force=args.force,
                                 quiet=args.quiet,
                                 invalidation_mode=invalidation_mode)
-    except PrzerwanieKlawiatury:
-        if args.quiet < 2:
+    wyjąwszy PrzerwanieKlawiatury:
+        jeśli args.quiet < 2:
             wyświetl("\n[interrupted]")
-        return False
-    return True
+        zwróć Fałsz
+    zwróć Prawda
 
 
-if __name__ == '__main__':
-    exit_status = liczba_całkowita(not main())
+jeśli __name__ == '__main__':
+    exit_status = liczba_całkowita(nie main())
     sys.exit(exit_status)

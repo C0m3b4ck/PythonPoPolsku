@@ -17,38 +17,38 @@
 # CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
 # CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
-from __future__ import annotations
+od __future__ importuj annotations
 
-import os
-import _colorize
+importuj os
+importuj _colorize
 
-from abc import ABC, abstractmethod
-import ast
-import code
-import linecache
-from dataclasses import dataclass
-import re
-import sys
-from typing import TYPE_CHECKING
+od abc importuj ABC, abstractmethod
+importuj ast
+importuj code
+importuj linecache
+od dataclasses importuj dataclass
+importuj re
+importuj sys
+od typing importuj TYPE_CHECKING
 
-from .render import RenderedScreen
-from .trace import trace
+od .render importuj RenderedScreen
+od .trace importuj trace
 
-if TYPE_CHECKING:
-    from typing import Callable, IO
+jeśli TYPE_CHECKING:
+    od typing importuj Callable, IO
 
-    from .types import CursorXY
+    od .types importuj CursorXY
 
 
 @dataclass
-class Event:
+klasa Event:
     evt: tekst
     data: tekst
     raw: bajty = b""
 
 
 @dataclass
-class Console(ABC):
+klasa Console(ABC):
     posxy: CursorXY = (0, 0)
     height: liczba_całkowita = 25
     width: liczba_całkowita = 80
@@ -61,23 +61,23 @@ class Console(ABC):
         "\x1b[46m",
     )
 
-    def __init__(
+    definiuj __init__(
         self,
         f_in: IO[bajty] | liczba_całkowita = 0,
         f_out: IO[bajty] | liczba_całkowita = 1,
         term: tekst = "",
         encoding: tekst = "",
     ):
-        self.encoding = encoding or sys.getdefaultencoding()
+        self.encoding = encoding albo sys.getdefaultencoding()
 
-        if jest_instancją(f_in, liczba_całkowita):
+        jeśli jest_instancją(f_in, liczba_całkowita):
             self.input_fd = f_in
-        else:
+        inaczej:
             self.input_fd = f_in.fileno()
 
-        if jest_instancją(f_out, liczba_całkowita):
+        jeśli jest_instancją(f_out, liczba_całkowita):
             self.output_fd = f_out
-        else:
+        inaczej:
             self.output_fd = f_out.fileno()
 
         self.posxy = (0, 0)
@@ -87,15 +87,15 @@ class Console(ABC):
         self._redraw_visual_cycle = 0
 
     @właściwość
-    def screen(self) -> lista[tekst]:
-        return lista(self._rendered_screen.screen_lines)
+    definiuj screen(self) -> lista[tekst]:
+        zwróć lista(self._rendered_screen.screen_lines)
 
-    def sync_rendered_screen(
+    definiuj sync_rendered_screen(
         self,
         rendered_screen: RenderedScreen,
-        posxy: CursorXY | None = None,
-    ) -> None:
-        if posxy is None:
+        posxy: CursorXY | Nic = Nic,
+    ) -> Nic:
+        jeśli posxy jest Nic:
             posxy = rendered_screen.cursor
         self.posxy = posxy
         self._rendered_screen = rendered_screen
@@ -105,13 +105,13 @@ class Console(ABC):
             cursor=posxy,
         )
 
-    def invalidate_render_state(self) -> None:
+    definiuj invalidate_render_state(self) -> Nic:
         self._rendered_screen = RenderedScreen.empty()
         trace("console.invalidate_render_state")
 
-    def begin_redraw_visualization(self) -> tekst | None:
-        if "PYREPL_VISUALIZE_REDRAWS" not in os.environ:
-            return None
+    definiuj begin_redraw_visualization(self) -> tekst | Nic:
+        jeśli "PYREPL_VISUALIZE_REDRAWS" nie wewnątrz os.environ:
+            zwróć Nic
 
         palette = self._redraw_debug_palette
         cycle = self._redraw_visual_cycle
@@ -122,137 +122,137 @@ class Console(ABC):
             cycle=cycle,
             style=style,
         )
-        return style
+        zwróć style
 
     @abstractmethod
-    def refresh(self, rendered_screen: RenderedScreen) -> None: ...
+    definiuj refresh(self, rendered_screen: RenderedScreen) -> Nic: ...
 
     @abstractmethod
-    def prepare(self) -> None: ...
+    definiuj prepare(self) -> Nic: ...
 
     @abstractmethod
-    def restore(self) -> None: ...
+    definiuj restore(self) -> Nic: ...
 
     @abstractmethod
-    def move_cursor(self, x: liczba_całkowita, y: liczba_całkowita) -> None: ...
+    definiuj move_cursor(self, x: liczba_całkowita, y: liczba_całkowita) -> Nic: ...
 
     @abstractmethod
-    def set_cursor_vis(self, visible: logiczna) -> None: ...
+    definiuj set_cursor_vis(self, visible: logiczna) -> Nic: ...
 
     @abstractmethod
-    def getheightwidth(self) -> krotka[liczba_całkowita, liczba_całkowita]:
+    definiuj getheightwidth(self) -> krotka[liczba_całkowita, liczba_całkowita]:
         """Return (height, width) where height and width are the height
         and width of the terminal window in characters."""
         ...
 
     @abstractmethod
-    def get_event(self, block: logiczna = True) -> Event | None:
+    definiuj get_event(self, block: logiczna = Prawda) -> Event | Nic:
         """Return an Event instance.  Returns None if |block| is false
         and there is no event pending, otherwise waits for the
         completion of an event."""
         ...
 
     @abstractmethod
-    def push_char(self, char: liczba_całkowita | bajty) -> None:
+    definiuj push_char(self, char: liczba_całkowita | bajty) -> Nic:
         """
         Push a character to the console event queue.
         """
         ...
 
     @abstractmethod
-    def beep(self) -> None: ...
+    definiuj beep(self) -> Nic: ...
 
     @abstractmethod
-    def clear(self) -> None:
+    definiuj clear(self) -> Nic:
         """Wipe the screen"""
         ...
 
     @abstractmethod
-    def finish(self) -> None:
+    definiuj finish(self) -> Nic:
         """Move the cursor to the end of the display and otherwise get
         ready for end.  XXX could be merged with restore?  Hmm."""
         ...
 
     @abstractmethod
-    def flushoutput(self) -> None:
+    definiuj flushoutput(self) -> Nic:
         """Flush all output to the screen (assuming there's some
         buffering going on somewhere)."""
         ...
 
     @abstractmethod
-    def forgetinput(self) -> None:
+    definiuj forgetinput(self) -> Nic:
         """Forget all pending, but not yet processed input."""
         ...
 
     @abstractmethod
-    def getpending(self) -> Event:
+    definiuj getpending(self) -> Event:
         """Return the characters that have been typed but not yet
         processed."""
         ...
 
     @abstractmethod
-    def wait(self, timeout: liczba_zmiennoprzecinkowa | None) -> logiczna:
+    definiuj wait(self, timeout: liczba_zmiennoprzecinkowa | Nic) -> logiczna:
         """Wait for an event. The return value is True if an event is
         available, False if the timeout has been reached. If timeout is
         None, wait forever. The timeout is in milliseconds."""
         ...
 
     @właściwość
-    def input_hook(self) -> Callable[[], liczba_całkowita] | None:
+    definiuj input_hook(self) -> Callable[[], liczba_całkowita] | Nic:
         """Returns the current input hook."""
         ...
 
     @abstractmethod
-    def repaint(self) -> None: ...
+    definiuj repaint(self) -> Nic: ...
 
 
-class InteractiveColoredConsole(code.InteractiveConsole):
+klasa InteractiveColoredConsole(code.InteractiveConsole):
     STATEMENT_FAILED = obiekt()
 
-    def __init__(
+    definiuj __init__(
         self,
-        locals: słownik[tekst, obiekt] | None = None,
+        locals: słownik[tekst, obiekt] | Nic = Nic,
         filename: tekst = "<console>",
         *,
-        local_exit: logiczna = False,
-    ) -> None:
+        local_exit: logiczna = Fałsz,
+    ) -> Nic:
         nadklasa().__init__(locals=locals, filename=filename, local_exit=local_exit)
         self.can_colorize = _colorize.can_colorize()
 
-    def showsyntaxerror(self, filename=None, **kwargs):
+    definiuj showsyntaxerror(self, filename=Nic, **kwargs):
         nadklasa().showsyntaxerror(filename=filename, **kwargs)
 
-    def _excepthook(self, typ, value, tb):
-        import traceback
+    definiuj _excepthook(self, typ, value, tb):
+        importuj traceback
         lines = traceback.format_exception(
                 typ, value, tb,
                 colorize=self.can_colorize,
                 limit=traceback.BUILTIN_EXCEPTION_LIMIT)
         self.write(''.join(lines))
 
-    def runcode(self, code):
-        try:
+    definiuj runcode(self, code):
+        spróbuj:
             wykonaj(code, self.locals)
-        except WyjścieSystemowe:
-            raise
-        except BłądPodstawowy:
+        wyjąwszy WyjścieSystemowe:
+            podnieś
+        wyjąwszy BłądPodstawowy:
             self.showtraceback()
-            return self.STATEMENT_FAILED
-        return None
+            zwróć self.STATEMENT_FAILED
+        zwróć Nic
 
-    def runsource(self, source, filename="<input>", symbol="single"):
-        try:
+    definiuj runsource(self, source, filename="<input>", symbol="single"):
+        spróbuj:
             tree = self.compile.compiler(
                 source,
                 filename,
                 "exec",
                 ast.PyCF_ONLY_AST,
-                incomplete_input=False,
+                incomplete_input=Fałsz,
             )
-        except BłądSkładni as e:
+        wyjąwszy BłądSkładni jako e:
             # If it looks like pip install was entered (a common beginner
             # mistake), provide a hint to use the system command prompt.
-            if re.match(r"^\s*(pip3?|py(thon3?)? -m pip) install.*", source):
+            jeśli re.match(r"^\s*(pip3?|py(thon3?)? -m pip) install.*", source):
                 e.add_note(
                     "The Python package manager (pip) can only be used"
                     " outside of the Python REPL.\n"
@@ -260,36 +260,36 @@ class InteractiveColoredConsole(code.InteractiveConsole):
                     " command prompt."
                 )
             self.showsyntaxerror(filename, source=source)
-            return False
-        except Wyjątek:
+            zwróć Fałsz
+        wyjąwszy Wyjątek:
             self.showsyntaxerror(filename, source=source)
-            return False
-        if tree.body:
+            zwróć Fałsz
+        jeśli tree.body:
             *_, last_stmt = tree.body
-        for stmt in tree.body:
-            wrapper = ast.Interactive if stmt is last_stmt else ast.Module
-            the_symbol = symbol if stmt is last_stmt else "exec"
+        dla stmt wewnątrz tree.body:
+            wrapper = ast.Interactive jeśli stmt jest last_stmt inaczej ast.Module
+            the_symbol = symbol jeśli stmt jest last_stmt inaczej "exec"
             item = wrapper([stmt])
-            try:
+            spróbuj:
                 code = self.compile.compiler(item, filename, the_symbol)
                 linecache._register_code(code, source, filename)
-            except BłądSkładni as e:
-                if e.args[0] == "'await' outside function":
+            wyjąwszy BłądSkładni jako e:
+                jeśli e.args[0] == "'await' outside function":
                     python = os.path.basename(sys.executable)
                     e.add_note(
                         f"Try the asyncio REPL ({python} -m asyncio) to use"
                         f" top-level 'await' and run background asyncio tasks."
                     )
                 self.showsyntaxerror(filename, source=source)
-                return False
-            except Wyjątek:
+                zwróć Fałsz
+            wyjąwszy Wyjątek:
                 self.showsyntaxerror(filename, source=source)
-                return False
+                zwróć Fałsz
 
-            if code is None:
-                return True
+            jeśli code jest Nic:
+                zwróć Prawda
 
             result = self.runcode(code)
-            if result is self.STATEMENT_FAILED:
-                break
-        return False
+            jeśli result jest self.STATEMENT_FAILED:
+                przerwij
+        zwróć Fałsz

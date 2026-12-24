@@ -13,7 +13,7 @@ __all__ = [
     'quote',
     ]
 
-import time
+importuj time
 
 SPACE = ' '
 EMPTYSTRING = ''
@@ -42,19 +42,19 @@ _timezones = {'UT':0, 'UTC':0, 'GMT':0, 'Z':0,
               }
 
 
-def parsedate_tz(data):
+definiuj parsedate_tz(data):
     """Convert a date string to a time tuple.
 
     Accounts for military timezones.
     """
     res = _parsedate_tz(data)
-    if not res:
-        return
-    if res[9] is None:
+    jeśli nie res:
+        zwróć
+    jeśli res[9] jest Nic:
         res[9] = 0
-    return krotka(res)
+    zwróć krotka(res)
 
-def _parsedate_tz(data):
+definiuj _parsedate_tz(data):
     """Convert date to extended time tuple.
 
     The last (additional) element is the time zone offset in seconds, except if
@@ -64,155 +64,155 @@ def _parsedate_tz(data):
     source timezone really was UTC.
 
     """
-    if not data:
-        return None
+    jeśli nie data:
+        zwróć Nic
     data = data.split()
-    if not data:  # This happens for whitespace-only input.
-        return None
+    jeśli nie data:  # This happens for whitespace-only input.
+        zwróć Nic
     # The FWS after the comma after the day-of-week is optional, so search and
     # adjust for this.
-    if data[0].endswith(',') or data[0].lower() in _daynames:
+    jeśli data[0].endswith(',') albo data[0].lower() wewnątrz _daynames:
         # There's a dayname here. Skip it
-        del data[0]
-    else:
+        usuń data[0]
+    inaczej:
         i = data[0].rfind(',')
-        if i >= 0:
+        jeśli i >= 0:
             data[0] = data[0][i+1:]
-    if długość(data) == 3: # RFC 850 date, deprecated
+    jeśli długość(data) == 3: # RFC 850 date, deprecated
         stuff = data[0].split('-')
-        if długość(stuff) == 3:
+        jeśli długość(stuff) == 3:
             data = stuff + data[1:]
-    if długość(data) == 4:
+    jeśli długość(data) == 4:
         s = data[3]
         i = s.find('+')
-        if i == -1:
+        jeśli i == -1:
             i = s.find('-')
-        if i > 0:
+        jeśli i > 0:
             data[3:] = [s[:i], s[i:]]
-        else:
+        inaczej:
             data.append('') # Dummy tz
-    if długość(data) < 5:
-        return None
+    jeśli długość(data) < 5:
+        zwróć Nic
     data = data[:5]
     [dd, mm, yy, tm, tz] = data
-    if not (dd and mm and yy):
-        return None
+    jeśli nie (dd oraz mm oraz yy):
+        zwróć Nic
     mm = mm.lower()
-    if mm not in _monthnames:
+    jeśli mm nie wewnątrz _monthnames:
         dd, mm = mm, dd.lower()
-        if mm not in _monthnames:
-            return None
+        jeśli mm nie wewnątrz _monthnames:
+            zwróć Nic
     mm = _monthnames.index(mm) + 1
-    if mm > 12:
+    jeśli mm > 12:
         mm -= 12
-    if dd[-1] == ',':
+    jeśli dd[-1] == ',':
         dd = dd[:-1]
     i = yy.find(':')
-    if i > 0:
+    jeśli i > 0:
         yy, tm = tm, yy
-    if yy[-1] == ',':
+    jeśli yy[-1] == ',':
         yy = yy[:-1]
-        if not yy:
-            return None
-    if not yy[0].isdigit():
+        jeśli nie yy:
+            zwróć Nic
+    jeśli nie yy[0].isdigit():
         yy, tz = tz, yy
-    if tm[-1] == ',':
+    jeśli tm[-1] == ',':
         tm = tm[:-1]
     tm = tm.split(':')
-    if długość(tm) == 2:
+    jeśli długość(tm) == 2:
         [thh, tmm] = tm
         tss = '0'
-    elif długość(tm) == 3:
+    albo_jeśli długość(tm) == 3:
         [thh, tmm, tss] = tm
-    elif długość(tm) == 1 and '.' in tm[0]:
+    albo_jeśli długość(tm) == 1 oraz '.' wewnątrz tm[0]:
         # Some non-compliant MUAs use '.' to separate time elements.
         tm = tm[0].split('.')
-        if długość(tm) == 2:
+        jeśli długość(tm) == 2:
             [thh, tmm] = tm
             tss = 0
-        elif długość(tm) == 3:
+        albo_jeśli długość(tm) == 3:
             [thh, tmm, tss] = tm
-        else:
-            return None
-    else:
-        return None
-    try:
+        inaczej:
+            zwróć Nic
+    inaczej:
+        zwróć Nic
+    spróbuj:
         yy = liczba_całkowita(yy)
         dd = liczba_całkowita(dd)
         thh = liczba_całkowita(thh)
         tmm = liczba_całkowita(tmm)
         tss = liczba_całkowita(tss)
-    except BłądWartości:
-        return None
+    wyjąwszy BłądWartości:
+        zwróć Nic
     # Check for a yy specified in two-digit format, then convert it to the
     # appropriate four-digit format, according to the POSIX standard. RFC 822
     # calls for a two-digit yy, but RFC 2822 (which obsoletes RFC 822) already
     # mandated a 4-digit yy, and RFC 5322 (which obsoletes RFC 2822) continues
     # this requirement. For more information, see the documentation for
     # the time module.
-    if yy < 100:
+    jeśli yy < 100:
         # The year is between 1969 and 1999 (inclusive).
-        if yy > 68:
+        jeśli yy > 68:
             yy += 1900
         # The year is between 2000 and 2068 (inclusive).
-        else:
+        inaczej:
             yy += 2000
-    tzoffset = None
+    tzoffset = Nic
     tz = tz.upper()
-    if tz in _timezones:
+    jeśli tz wewnątrz _timezones:
         tzoffset = _timezones[tz]
-    else:
-        try:
+    inaczej:
+        spróbuj:
             tzoffset = liczba_całkowita(tz)
-        except BłądWartości:
-            pass
-        if tzoffset==0 and tz.startswith('-'):
-            tzoffset = None
+        wyjąwszy BłądWartości:
+            pomiń
+        jeśli tzoffset==0 oraz tz.startswith('-'):
+            tzoffset = Nic
     # Convert a timezone offset into seconds ; -0500 -> -18000
-    if tzoffset:
-        if tzoffset < 0:
+    jeśli tzoffset:
+        jeśli tzoffset < 0:
             tzsign = -1
             tzoffset = -tzoffset
-        else:
+        inaczej:
             tzsign = 1
         tzoffset = tzsign * ( (tzoffset//100)*3600 + (tzoffset % 100)*60)
     # Daylight Saving Time flag is set to -1, since DST is unknown.
-    return [yy, mm, dd, thh, tmm, tss, 0, 1, -1, tzoffset]
+    zwróć [yy, mm, dd, thh, tmm, tss, 0, 1, -1, tzoffset]
 
 
-def parsedate(data):
+definiuj parsedate(data):
     """Convert a time string to a time tuple."""
     t = parsedate_tz(data)
-    if jest_instancją(t, krotka):
-        return t[:9]
-    else:
-        return t
+    jeśli jest_instancją(t, krotka):
+        zwróć t[:9]
+    inaczej:
+        zwróć t
 
 
-def mktime_tz(data):
+definiuj mktime_tz(data):
     """Turn a 10-tuple as returned by parsedate_tz() into a POSIX timestamp."""
-    if data[9] is None:
+    jeśli data[9] jest Nic:
         # No zone info, so localtime is better assumption than GMT
-        return time.mktime(data[:8] + (-1,))
-    else:
+        zwróć time.mktime(data[:8] + (-1,))
+    inaczej:
         # Delay the import, since mktime_tz is rarely used
-        import calendar
+        importuj calendar
 
         t = calendar.timegm(data)
-        return t - data[9]
+        zwróć t - data[9]
 
 
-def quote(str):
+definiuj quote(str):
     """Prepare string to be used in a quoted string.
 
     Turns backslash and double quote characters into quoted pairs.  These
     are the only characters that need to be quoted inside a quoted string.
     Does not add the surrounding double quotes.
     """
-    return str.replace('\\', '\\\\').replace('"', '\\"')
+    zwróć str.replace('\\', '\\\\').replace('"', '\\"')
 
 
-class AddrlistClass:
+klasa AddrlistClass:
     """Address parser class by Ben Escoto.
 
     To understand what this class does, it helps to have a copy of RFC 2822 in
@@ -222,7 +222,7 @@ class AddrlistClass:
     Use email.utils.AddressList instead.
     """
 
-    def __init__(self, field):
+    definiuj __init__(self, field):
         """Initialize a new instance.
 
         'field' is an unparsed address header field, containing
@@ -243,35 +243,35 @@ class AddrlistClass:
         self.field = field
         self.commentlist = []
 
-    def gotonext(self):
+    definiuj gotonext(self):
         """Skip white space and extract comments."""
         wslist = []
-        while self.pos < długość(self.field):
-            if self.field[self.pos] in self.LWS + '\n\r':
-                if self.field[self.pos] not in '\n\r':
+        dopóki self.pos < długość(self.field):
+            jeśli self.field[self.pos] wewnątrz self.LWS + '\n\r':
+                jeśli self.field[self.pos] nie wewnątrz '\n\r':
                     wslist.append(self.field[self.pos])
                 self.pos += 1
-            elif self.field[self.pos] == '(':
+            albo_jeśli self.field[self.pos] == '(':
                 self.commentlist.append(self.getcomment())
-            else:
-                break
-        return EMPTYSTRING.join(wslist)
+            inaczej:
+                przerwij
+        zwróć EMPTYSTRING.join(wslist)
 
-    def getaddrlist(self):
+    definiuj getaddrlist(self):
         """Parse all addresses.
 
         Returns a list containing all of the addresses.
         """
         result = []
-        while self.pos < długość(self.field):
+        dopóki self.pos < długość(self.field):
             ad = self.getaddress()
-            if ad:
+            jeśli ad:
                 result += ad
-            else:
+            inaczej:
                 result.append(('', ''))
-        return result
+        zwróć result
 
-    def getaddress(self):
+    definiuj getaddress(self):
         """Parse the next address."""
         self.commentlist = []
         self.gotonext()
@@ -283,12 +283,12 @@ class AddrlistClass:
         self.gotonext()
         returnlist = []
 
-        if self.pos >= długość(self.field):
+        jeśli self.pos >= długość(self.field):
             # Bad email address technically, no domain.
-            if plist:
+            jeśli plist:
                 returnlist = [(SPACE.join(self.commentlist), plist[0])]
 
-        elif self.field[self.pos] in '.@':
+        albo_jeśli self.field[self.pos] wewnątrz '.@':
             # email address is just an addrspec
             # this isn't very efficient since we start over
             self.pos = oldpos
@@ -296,134 +296,134 @@ class AddrlistClass:
             addrspec = self.getaddrspec()
             returnlist = [(SPACE.join(self.commentlist), addrspec)]
 
-        elif self.field[self.pos] == ':':
+        albo_jeśli self.field[self.pos] == ':':
             # address is a group
             returnlist = []
 
             fieldlen = długość(self.field)
             self.pos += 1
-            while self.pos < długość(self.field):
+            dopóki self.pos < długość(self.field):
                 self.gotonext()
-                if self.pos < fieldlen and self.field[self.pos] == ';':
+                jeśli self.pos < fieldlen oraz self.field[self.pos] == ';':
                     self.pos += 1
-                    break
+                    przerwij
                 returnlist = returnlist + self.getaddress()
 
-        elif self.field[self.pos] == '<':
+        albo_jeśli self.field[self.pos] == '<':
             # Address is a phrase then a route addr
             routeaddr = self.getrouteaddr()
 
-            if self.commentlist:
+            jeśli self.commentlist:
                 returnlist = [(SPACE.join(plist) + ' (' +
                                ' '.join(self.commentlist) + ')', routeaddr)]
-            else:
+            inaczej:
                 returnlist = [(SPACE.join(plist), routeaddr)]
 
-        else:
-            if plist:
+        inaczej:
+            jeśli plist:
                 returnlist = [(SPACE.join(self.commentlist), plist[0])]
-            elif self.field[self.pos] in self.specials:
+            albo_jeśli self.field[self.pos] wewnątrz self.specials:
                 self.pos += 1
 
         self.gotonext()
-        if self.pos < długość(self.field) and self.field[self.pos] == ',':
+        jeśli self.pos < długość(self.field) oraz self.field[self.pos] == ',':
             self.pos += 1
-        return returnlist
+        zwróć returnlist
 
-    def getrouteaddr(self):
+    definiuj getrouteaddr(self):
         """Parse a route address (Return-path value).
 
         This method just skips all the route stuff and returns the addrspec.
         """
-        if self.field[self.pos] != '<':
-            return
+        jeśli self.field[self.pos] != '<':
+            zwróć
 
-        expectroute = False
+        expectroute = Fałsz
         self.pos += 1
         self.gotonext()
         adlist = ''
-        while self.pos < długość(self.field):
-            if expectroute:
+        dopóki self.pos < długość(self.field):
+            jeśli expectroute:
                 self.getdomain()
-                expectroute = False
-            elif self.field[self.pos] == '>':
+                expectroute = Fałsz
+            albo_jeśli self.field[self.pos] == '>':
                 self.pos += 1
-                break
-            elif self.field[self.pos] == '@':
+                przerwij
+            albo_jeśli self.field[self.pos] == '@':
                 self.pos += 1
-                expectroute = True
-            elif self.field[self.pos] == ':':
+                expectroute = Prawda
+            albo_jeśli self.field[self.pos] == ':':
                 self.pos += 1
-            else:
+            inaczej:
                 adlist = self.getaddrspec()
                 self.pos += 1
-                break
+                przerwij
             self.gotonext()
 
-        return adlist
+        zwróć adlist
 
-    def getaddrspec(self):
+    definiuj getaddrspec(self):
         """Parse an RFC 2822 addr-spec."""
         aslist = []
 
         self.gotonext()
-        while self.pos < długość(self.field):
-            preserve_ws = True
-            if self.field[self.pos] == '.':
-                if aslist and not aslist[-1].strip():
+        dopóki self.pos < długość(self.field):
+            preserve_ws = Prawda
+            jeśli self.field[self.pos] == '.':
+                jeśli aslist oraz nie aslist[-1].strip():
                     aslist.pop()
                 aslist.append('.')
                 self.pos += 1
-                preserve_ws = False
-            elif self.field[self.pos] == '"':
+                preserve_ws = Fałsz
+            albo_jeśli self.field[self.pos] == '"':
                 aslist.append('"%s"' % quote(self.getquote()))
-            elif self.field[self.pos] in self.atomends:
-                if aslist and not aslist[-1].strip():
+            albo_jeśli self.field[self.pos] wewnątrz self.atomends:
+                jeśli aslist oraz nie aslist[-1].strip():
                     aslist.pop()
-                break
-            else:
+                przerwij
+            inaczej:
                 aslist.append(self.getatom())
             ws = self.gotonext()
-            if preserve_ws and ws:
+            jeśli preserve_ws oraz ws:
                 aslist.append(ws)
 
-        if self.pos >= długość(self.field) or self.field[self.pos] != '@':
-            return EMPTYSTRING.join(aslist)
+        jeśli self.pos >= długość(self.field) albo self.field[self.pos] != '@':
+            zwróć EMPTYSTRING.join(aslist)
 
         aslist.append('@')
         self.pos += 1
         self.gotonext()
         domain = self.getdomain()
-        if not domain:
+        jeśli nie domain:
             # Invalid domain, return an empty address instead of returning a
             # local part to denote failed parsing.
-            return EMPTYSTRING
-        return EMPTYSTRING.join(aslist) + domain
+            zwróć EMPTYSTRING
+        zwróć EMPTYSTRING.join(aslist) + domain
 
-    def getdomain(self):
+    definiuj getdomain(self):
         """Get the complete domain name from an address."""
         sdlist = []
-        while self.pos < długość(self.field):
-            if self.field[self.pos] in self.LWS:
+        dopóki self.pos < długość(self.field):
+            jeśli self.field[self.pos] wewnątrz self.LWS:
                 self.pos += 1
-            elif self.field[self.pos] == '(':
+            albo_jeśli self.field[self.pos] == '(':
                 self.commentlist.append(self.getcomment())
-            elif self.field[self.pos] == '[':
+            albo_jeśli self.field[self.pos] == '[':
                 sdlist.append(self.getdomainliteral())
-            elif self.field[self.pos] == '.':
+            albo_jeśli self.field[self.pos] == '.':
                 self.pos += 1
                 sdlist.append('.')
-            elif self.field[self.pos] == '@':
+            albo_jeśli self.field[self.pos] == '@':
                 # bpo-34155: Don't parse domains with two `@` like
                 # `a@malicious.org@important.com`.
-                return EMPTYSTRING
-            elif self.field[self.pos] in self.atomends:
-                break
-            else:
+                zwróć EMPTYSTRING
+            albo_jeśli self.field[self.pos] wewnątrz self.atomends:
+                przerwij
+            inaczej:
                 sdlist.append(self.getatom())
-        return EMPTYSTRING.join(sdlist)
+        zwróć EMPTYSTRING.join(sdlist)
 
-    def getdelimited(self, beginchar, endchars, allowcomments=True):
+    definiuj getdelimited(self, beginchar, endchars, allowcomments=Prawda):
         """Parse a header fragment delimited by special characters.
 
         'beginchar' is the start character for the fragment.
@@ -436,43 +436,43 @@ class AddrlistClass:
         If 'allowcomments' is non-zero, embedded RFC 2822 comments are allowed
         within the parsed fragment.
         """
-        if self.field[self.pos] != beginchar:
-            return ''
+        jeśli self.field[self.pos] != beginchar:
+            zwróć ''
 
         slist = ['']
-        quote = False
+        quote = Fałsz
         self.pos += 1
-        while self.pos < długość(self.field):
-            if quote:
+        dopóki self.pos < długość(self.field):
+            jeśli quote:
                 slist.append(self.field[self.pos])
-                quote = False
-            elif self.field[self.pos] in endchars:
+                quote = Fałsz
+            albo_jeśli self.field[self.pos] wewnątrz endchars:
                 self.pos += 1
-                break
-            elif allowcomments and self.field[self.pos] == '(':
+                przerwij
+            albo_jeśli allowcomments oraz self.field[self.pos] == '(':
                 slist.append(self.getcomment())
-                continue        # have already advanced pos from getcomment
-            elif self.field[self.pos] == '\\':
-                quote = True
-            else:
+                kontynuuj        # have already advanced pos from getcomment
+            albo_jeśli self.field[self.pos] == '\\':
+                quote = Prawda
+            inaczej:
                 slist.append(self.field[self.pos])
             self.pos += 1
 
-        return EMPTYSTRING.join(slist)
+        zwróć EMPTYSTRING.join(slist)
 
-    def getquote(self):
+    definiuj getquote(self):
         """Get a quote-delimited fragment from self's field."""
-        return self.getdelimited('"', '"\r', False)
+        zwróć self.getdelimited('"', '"\r', Fałsz)
 
-    def getcomment(self):
+    definiuj getcomment(self):
         """Get a parenthesis-delimited fragment from self's field."""
-        return self.getdelimited('(', ')\r', True)
+        zwróć self.getdelimited('(', ')\r', Prawda)
 
-    def getdomainliteral(self):
+    definiuj getdomainliteral(self):
         """Parse an RFC 2822 domain-literal."""
-        return '[%s]' % self.getdelimited('[', ']\r', False)
+        zwróć '[%s]' % self.getdelimited('[', ']\r', Fałsz)
 
-    def getatom(self, atomends=None):
+    definiuj getatom(self, atomends=Nic):
         """Parse an RFC 2822 atom.
 
         Optional atomends specifies a different set of end token delimiters
@@ -480,19 +480,19 @@ class AddrlistClass:
         getphraselist() since phrase endings must not include the '.' (which
         is legal in phrases)."""
         atomlist = ['']
-        if atomends is None:
+        jeśli atomends jest Nic:
             atomends = self.atomends
 
-        while self.pos < długość(self.field):
-            if self.field[self.pos] in atomends:
-                break
-            else:
+        dopóki self.pos < długość(self.field):
+            jeśli self.field[self.pos] wewnątrz atomends:
+                przerwij
+            inaczej:
                 atomlist.append(self.field[self.pos])
             self.pos += 1
 
-        return EMPTYSTRING.join(atomlist)
+        zwróć EMPTYSTRING.join(atomlist)
 
-    def getphraselist(self):
+    definiuj getphraselist(self):
         """Parse a sequence of RFC 2822 phrases.
 
         A phrase is a sequence of words, which are in turn either RFC 2822
@@ -501,63 +501,63 @@ class AddrlistClass:
         """
         plist = []
 
-        while self.pos < długość(self.field):
-            if self.field[self.pos] in self.FWS:
+        dopóki self.pos < długość(self.field):
+            jeśli self.field[self.pos] wewnątrz self.FWS:
                 self.pos += 1
-            elif self.field[self.pos] == '"':
+            albo_jeśli self.field[self.pos] == '"':
                 plist.append(self.getquote())
-            elif self.field[self.pos] == '(':
+            albo_jeśli self.field[self.pos] == '(':
                 self.commentlist.append(self.getcomment())
-            elif self.field[self.pos] in self.phraseends:
-                break
-            else:
+            albo_jeśli self.field[self.pos] wewnątrz self.phraseends:
+                przerwij
+            inaczej:
                 plist.append(self.getatom(self.phraseends))
 
-        return plist
+        zwróć plist
 
-class AddressList(AddrlistClass):
+klasa AddressList(AddrlistClass):
     """An AddressList encapsulates a list of parsed RFC 2822 addresses."""
-    def __init__(self, field):
+    definiuj __init__(self, field):
         AddrlistClass.__init__(self, field)
-        if field:
+        jeśli field:
             self.addresslist = self.getaddrlist()
-        else:
+        inaczej:
             self.addresslist = []
 
-    def __len__(self):
-        return długość(self.addresslist)
+    definiuj __len__(self):
+        zwróć długość(self.addresslist)
 
-    def __add__(self, other):
+    definiuj __add__(self, other):
         # Set union
-        newaddr = AddressList(None)
+        newaddr = AddressList(Nic)
         newaddr.addresslist = self.addresslist[:]
-        for x in other.addresslist:
-            if not x in self.addresslist:
+        dla x wewnątrz other.addresslist:
+            jeśli nie x wewnątrz self.addresslist:
                 newaddr.addresslist.append(x)
-        return newaddr
+        zwróć newaddr
 
-    def __iadd__(self, other):
+    definiuj __iadd__(self, other):
         # Set union, in-place
-        for x in other.addresslist:
-            if not x in self.addresslist:
+        dla x wewnątrz other.addresslist:
+            jeśli nie x wewnątrz self.addresslist:
                 self.addresslist.append(x)
-        return self
+        zwróć self
 
-    def __sub__(self, other):
+    definiuj __sub__(self, other):
         # Set difference
-        newaddr = AddressList(None)
-        for x in self.addresslist:
-            if not x in other.addresslist:
+        newaddr = AddressList(Nic)
+        dla x wewnątrz self.addresslist:
+            jeśli nie x wewnątrz other.addresslist:
                 newaddr.addresslist.append(x)
-        return newaddr
+        zwróć newaddr
 
-    def __isub__(self, other):
+    definiuj __isub__(self, other):
         # Set difference, in-place
-        for x in other.addresslist:
-            if x in self.addresslist:
+        dla x wewnątrz other.addresslist:
+            jeśli x wewnątrz self.addresslist:
                 self.addresslist.remove(x)
-        return self
+        zwróć self
 
-    def __getitem__(self, index):
+    definiuj __getitem__(self, index):
         # Make indexing, slices, and 'in' work
-        return self.addresslist[index]
+        zwróć self.addresslist[index]

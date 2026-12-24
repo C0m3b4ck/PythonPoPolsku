@@ -1,10 +1,10 @@
-import functools
-import os
-import sys
-import threading
+importuj functools
+importuj os
+importuj sys
+importuj threading
 
-from . import process
-from . import reduction
+od . importuj process
+od . importuj reduction
 
 __all__ = ()
 
@@ -12,23 +12,23 @@ __all__ = ()
 # Exceptions
 #
 
-class ProcessError(Wyjątek):
-    pass
+klasa ProcessError(Wyjątek):
+    pomiń
 
-class BufferTooShort(ProcessError):
-    pass
+klasa BufferTooShort(ProcessError):
+    pomiń
 
-class TimeoutError(ProcessError):
-    pass
+klasa TimeoutError(ProcessError):
+    pomiń
 
-class AuthenticationError(ProcessError):
-    pass
+klasa AuthenticationError(ProcessError):
+    pomiń
 
 #
 # Base type for contexts. Bound methods of an instance of this type are included in __all__ of __init__.py
 #
 
-class BaseContext(obiekt):
+klasa BaseContext(obiekt):
 
     ProcessError = ProcessError
     BufferTooShort = BufferTooShort
@@ -39,110 +39,110 @@ class BaseContext(obiekt):
     parent_process = metoda_statyczna(process.parent_process)
     active_children = metoda_statyczna(process.active_children)
 
-    def cpu_count(self):
+    definiuj cpu_count(self):
         '''Returns the number of CPUs in the system'''
         num = os.cpu_count()
-        if num is None:
-            raise BłądNiezaimplementowania('nie można ustalić liczby procesorów')
-        else:
-            return num
+        jeśli num jest Nic:
+            podnieś BłądNiezaimplementowania('nie można ustalić liczby procesorów')
+        inaczej:
+            zwróć num
 
-    def Manager(self):
+    definiuj Manager(self):
         '''Returns a manager associated with a running server process
 
         The managers methods such as `Lock()`, `Condition()` and `Queue()`
         can be used to create shared objects.
         '''
-        from .managers import SyncManager
+        od .managers importuj SyncManager
         m = SyncManager(ctx=self.get_context())
         m.start()
-        return m
+        zwróć m
 
-    def Pipe(self, duplex=True):
+    definiuj Pipe(self, duplex=Prawda):
         '''Returns two connection object connected by a pipe'''
-        from .connection import Pipe
-        return Pipe(duplex)
+        od .connection importuj Pipe
+        zwróć Pipe(duplex)
 
-    def Lock(self):
+    definiuj Lock(self):
         '''Returns a non-recursive lock object'''
-        from .synchronize import Lock
-        return Lock(ctx=self.get_context())
+        od .synchronize importuj Lock
+        zwróć Lock(ctx=self.get_context())
 
-    def RLock(self):
+    definiuj RLock(self):
         '''Returns a recursive lock object'''
-        from .synchronize import RLock
-        return RLock(ctx=self.get_context())
+        od .synchronize importuj RLock
+        zwróć RLock(ctx=self.get_context())
 
-    def Condition(self, lock=None):
+    definiuj Condition(self, lock=Nic):
         '''Returns a condition object'''
-        from .synchronize import Condition
-        return Condition(lock, ctx=self.get_context())
+        od .synchronize importuj Condition
+        zwróć Condition(lock, ctx=self.get_context())
 
-    def Semaphore(self, value=1):
+    definiuj Semaphore(self, value=1):
         '''Returns a semaphore object'''
-        from .synchronize import Semaphore
-        return Semaphore(value, ctx=self.get_context())
+        od .synchronize importuj Semaphore
+        zwróć Semaphore(value, ctx=self.get_context())
 
-    def BoundedSemaphore(self, value=1):
+    definiuj BoundedSemaphore(self, value=1):
         '''Returns a bounded semaphore object'''
-        from .synchronize import BoundedSemaphore
-        return BoundedSemaphore(value, ctx=self.get_context())
+        od .synchronize importuj BoundedSemaphore
+        zwróć BoundedSemaphore(value, ctx=self.get_context())
 
-    def Event(self):
+    definiuj Event(self):
         '''Returns an event object'''
-        from .synchronize import Event
-        return Event(ctx=self.get_context())
+        od .synchronize importuj Event
+        zwróć Event(ctx=self.get_context())
 
-    def Barrier(self, parties, action=None, timeout=None):
+    definiuj Barrier(self, parties, action=Nic, timeout=Nic):
         '''Returns a barrier object'''
-        from .synchronize import Barrier
-        return Barrier(parties, action, timeout, ctx=self.get_context())
+        od .synchronize importuj Barrier
+        zwróć Barrier(parties, action, timeout, ctx=self.get_context())
 
-    def Queue(self, maxsize=0):
+    definiuj Queue(self, maxsize=0):
         '''Returns a queue object'''
-        from .queues import Queue
-        return Queue(maxsize, ctx=self.get_context())
+        od .queues importuj Queue
+        zwróć Queue(maxsize, ctx=self.get_context())
 
-    def JoinableQueue(self, maxsize=0):
+    definiuj JoinableQueue(self, maxsize=0):
         '''Returns a queue object'''
-        from .queues import JoinableQueue
-        return JoinableQueue(maxsize, ctx=self.get_context())
+        od .queues importuj JoinableQueue
+        zwróć JoinableQueue(maxsize, ctx=self.get_context())
 
-    def SimpleQueue(self):
+    definiuj SimpleQueue(self):
         '''Returns a queue object'''
-        from .queues import SimpleQueue
-        return SimpleQueue(ctx=self.get_context())
+        od .queues importuj SimpleQueue
+        zwróć SimpleQueue(ctx=self.get_context())
 
-    def Pool(self, processes=None, initializer=None, initargs=(),
-             maxtasksperchild=None):
+    definiuj Pool(self, processes=Nic, initializer=Nic, initargs=(),
+             maxtasksperchild=Nic):
         '''Returns a process pool object'''
-        from .pool import Pool
-        return Pool(processes, initializer, initargs, maxtasksperchild,
+        od .pool importuj Pool
+        zwróć Pool(processes, initializer, initargs, maxtasksperchild,
                     context=self.get_context())
 
-    def RawValue(self, typecode_or_type, *args):
+    definiuj RawValue(self, typecode_or_type, *args):
         '''Returns a shared object'''
-        from .sharedctypes import RawValue
-        return RawValue(typecode_or_type, *args)
+        od .sharedctypes importuj RawValue
+        zwróć RawValue(typecode_or_type, *args)
 
-    def RawArray(self, typecode_or_type, size_or_initializer):
+    definiuj RawArray(self, typecode_or_type, size_or_initializer):
         '''Returns a shared array'''
-        from .sharedctypes import RawArray
-        return RawArray(typecode_or_type, size_or_initializer)
+        od .sharedctypes importuj RawArray
+        zwróć RawArray(typecode_or_type, size_or_initializer)
 
-    def Value(self, typecode_or_type, *args, lock=True):
+    definiuj Value(self, typecode_or_type, *args, lock=Prawda):
         '''Returns a synchronized shared object'''
-        from .sharedctypes import Value
-        return Value(typecode_or_type, *args, lock=lock,
+        od .sharedctypes importuj Value
+        zwróć Value(typecode_or_type, *args, lock=lock,
                      ctx=self.get_context())
 
-    def Array(self, typecode_or_type, size_or_initializer, *, lock=True):
+    definiuj Array(self, typecode_or_type, size_or_initializer, *, lock=Prawda):
         '''Returns a synchronized shared array'''
-        from .sharedctypes import Array
-        return Array(typecode_or_type, size_or_initializer, lock=lock,
+        od .sharedctypes importuj Array
+        zwróć Array(typecode_or_type, size_or_initializer, lock=lock,
                      ctx=self.get_context())
 
-    def freeze_support(self):
+    definiuj freeze_support(self):
         '''Check whether this is a fake forked process in a frozen executable.
         If so then run code specified by commandline and exit.
         '''
@@ -151,187 +151,187 @@ class BaseContext(obiekt):
         # None is safe to pass through: spawn.freeze_support()
         # independently detects whether this process is a spawned
         # child, so the start method check here is only an optimization.
-        if (pobierz_atrybut(sys, 'frozen', False)
-                and self.get_start_method(allow_none=True) in ('spawn', None)):
-            from .spawn import freeze_support
+        jeśli (pobierz_atrybut(sys, 'frozen', Fałsz)
+                oraz self.get_start_method(allow_none=Prawda) wewnątrz ('spawn', Nic)):
+            od .spawn importuj freeze_support
             freeze_support()
 
-    def get_logger(self):
+    definiuj get_logger(self):
         '''Return package logger -- if it does not already exist then
         it is created.
         '''
-        from .util import get_logger
-        return get_logger()
+        od .util importuj get_logger
+        zwróć get_logger()
 
-    def log_to_stderr(self, level=None):
+    definiuj log_to_stderr(self, level=Nic):
         '''Turn on logging and add a handler which prints to stderr'''
-        from .util import log_to_stderr
-        return log_to_stderr(level)
+        od .util importuj log_to_stderr
+        zwróć log_to_stderr(level)
 
-    def allow_connection_pickling(self):
+    definiuj allow_connection_pickling(self):
         '''Install support for sending connections and sockets
         between processes
         '''
         # This is undocumented.  In previous versions of multiprocessing
         # its only effect was to make socket objects inheritable on Windows.
-        from . import connection  # noqa: F401
+        od . importuj connection  # noqa: F401
 
-    def set_executable(self, executable):
+    definiuj set_executable(self, executable):
         '''Sets the path to a python.exe or pythonw.exe binary used to run
         child processes instead of sys.executable when using the 'spawn'
         start method.  Useful for people embedding Python.
         '''
-        from .spawn import set_executable
+        od .spawn importuj set_executable
         set_executable(executable)
 
-    def set_forkserver_preload(self, module_names, *, on_error='ignore'):
+    definiuj set_forkserver_preload(self, module_names, *, on_error='ignore'):
         '''Set list of module names to try to load in forkserver process.
 
         The on_error parameter controls how import failures are handled:
         "ignore" (default) silently ignores failures, "warn" emits warnings,
         and "fail" raises exceptions breaking the forkserver context.
         '''
-        from .forkserver import set_forkserver_preload
+        od .forkserver importuj set_forkserver_preload
         set_forkserver_preload(module_names, on_error=on_error)
 
-    def get_context(self, method=None):
-        if method is None:
-            return self
-        try:
+    definiuj get_context(self, method=Nic):
+        jeśli method jest Nic:
+            zwróć self
+        spróbuj:
             ctx = _concrete_contexts[method]
-        except BłądKlucza:
-            raise BłądWartości('nie można znaleźć kontekstu dla %r' % method) from None
+        wyjąwszy BłądKlucza:
+            podnieś BłądWartości('nie można znaleźć kontekstu dla %r' % method) od Nic
         ctx._check_available()
-        return ctx
+        zwróć ctx
 
-    def get_start_method(self, allow_none=False):
-        return self._name
+    definiuj get_start_method(self, allow_none=Fałsz):
+        zwróć self._name
 
-    def set_start_method(self, method, force=False):
-        raise BłądWartości('nie można ustawić metody startu konkretnego kontekstu')
+    definiuj set_start_method(self, method, force=Fałsz):
+        podnieś BłądWartości('nie można ustawić metody startu konkretnego kontekstu')
 
     @właściwość
-    def reducer(self):
+    definiuj reducer(self):
         '''Controls how objects will be reduced to a form that can be
         shared with other processes.'''
-        return zmienne_globalne().get('reduction')
+        zwróć zmienne_globalne().get('reduction')
 
     @reducer.setter
-    def reducer(self, reduction):
+    definiuj reducer(self, reduction):
         zmienne_globalne()['reduction'] = reduction
 
-    def _check_available(self):
-        pass
+    definiuj _check_available(self):
+        pomiń
 
 #
 # Type of default context -- underlying context can be set at most once
 #
 
-class Process(process.BaseProcess):
-    _start_method = None
+klasa Process(process.BaseProcess):
+    _start_method = Nic
     @metoda_statyczna
-    def _Popen(process_obj):
-        return _default_context.get_context().Process._Popen(process_obj)
+    definiuj _Popen(process_obj):
+        zwróć _default_context.get_context().Process._Popen(process_obj)
 
     @metoda_statyczna
-    def _after_fork():
-        return _default_context.get_context().Process._after_fork()
+    definiuj _after_fork():
+        zwróć _default_context.get_context().Process._after_fork()
 
-class DefaultContext(BaseContext):
+klasa DefaultContext(BaseContext):
     Process = Process
 
-    def __init__(self, context=None):
-        if context is not None:
+    definiuj __init__(self, context=Nic):
+        jeśli context jest nie Nic:
             self._default_context = context
-        self._actual_context = None
+        self._actual_context = Nic
 
     # The platform default is only determined when first needed, as doing
     # so can be costly; importing multiprocessing must stay cheap.
     # A cached_property rather than a property so that the attribute can
     # still be assigned, deleted and patched like a plain one.
     @functools.cached_property
-    def _default_context(self):
-        return _get_platform_default_context()
+    definiuj _default_context(self):
+        zwróć _get_platform_default_context()
 
-    def get_context(self, method=None):
-        if method is None:
-            if self._actual_context is None:
+    definiuj get_context(self, method=Nic):
+        jeśli method jest Nic:
+            jeśli self._actual_context jest Nic:
                 self._actual_context = self._default_context
-            return self._actual_context
-        else:
-            return nadklasa().get_context(method)
+            zwróć self._actual_context
+        inaczej:
+            zwróć nadklasa().get_context(method)
 
-    def set_start_method(self, method, force=False):
-        if self._actual_context is not None and not force:
-            raise BłądWykonania('kontekst został już ustawiony')
-        if method is None and force:
-            self._actual_context = None
-            return
+    definiuj set_start_method(self, method, force=Fałsz):
+        jeśli self._actual_context jest nie Nic oraz nie force:
+            podnieś BłądWykonania('kontekst został już ustawiony')
+        jeśli method jest Nic oraz force:
+            self._actual_context = Nic
+            zwróć
         self._actual_context = self.get_context(method)
 
-    def get_start_method(self, allow_none=False):
-        if self._actual_context is None:
-            if allow_none:
-                return None
+    definiuj get_start_method(self, allow_none=Fałsz):
+        jeśli self._actual_context jest Nic:
+            jeśli allow_none:
+                zwróć Nic
             self._actual_context = self._default_context
-        return self._actual_context._name
+        zwróć self._actual_context._name
 
-    def get_all_start_methods(self):
+    definiuj get_all_start_methods(self):
         """Returns a list of the supported start methods, default first."""
         default = self._default_context.get_start_method()
         start_method_names = [default]
         start_method_names.extend(
-            name for name in _concrete_contexts if name != default
+            name dla name wewnątrz _concrete_contexts jeśli name != default
         )
-        return start_method_names
+        zwróć start_method_names
 
 
 #
 # Context types for fixed start method
 #
 
-if sys.platform != 'win32':
+jeśli sys.platform != 'win32':
 
-    class ForkProcess(process.BaseProcess):
+    klasa ForkProcess(process.BaseProcess):
         _start_method = 'fork'
         @metoda_statyczna
-        def _Popen(process_obj):
-            from .popen_fork import Popen
-            return Popen(process_obj)
+        definiuj _Popen(process_obj):
+            od .popen_fork importuj Popen
+            zwróć Popen(process_obj)
 
-    class SpawnProcess(process.BaseProcess):
+    klasa SpawnProcess(process.BaseProcess):
         _start_method = 'spawn'
         @metoda_statyczna
-        def _Popen(process_obj):
-            from .popen_spawn_posix import Popen
-            return Popen(process_obj)
+        definiuj _Popen(process_obj):
+            od .popen_spawn_posix importuj Popen
+            zwróć Popen(process_obj)
 
         @metoda_statyczna
-        def _after_fork():
+        definiuj _after_fork():
             # process is spawned, nothing to do
-            pass
+            pomiń
 
-    class ForkServerProcess(process.BaseProcess):
+    klasa ForkServerProcess(process.BaseProcess):
         _start_method = 'forkserver'
         @metoda_statyczna
-        def _Popen(process_obj):
-            from .popen_forkserver import Popen
-            return Popen(process_obj)
+        definiuj _Popen(process_obj):
+            od .popen_forkserver importuj Popen
+            zwróć Popen(process_obj)
 
-    class ForkContext(BaseContext):
+    klasa ForkContext(BaseContext):
         _name = 'fork'
         Process = ForkProcess
 
-    class SpawnContext(BaseContext):
+    klasa SpawnContext(BaseContext):
         _name = 'spawn'
         Process = SpawnProcess
 
-    class ForkServerContext(BaseContext):
+    klasa ForkServerContext(BaseContext):
         _name = 'forkserver'
         Process = ForkServerProcess
-        def _check_available(self):
-            if not reduction.HAVE_SEND_HANDLE:
-                raise BłądWartości('metoda startu forkserver nie jest dostępna')
+        definiuj _check_available(self):
+            jeśli nie reduction.HAVE_SEND_HANDLE:
+                podnieś BłądWartości('metoda startu forkserver nie jest dostępna')
 
     _concrete_contexts = {
         'fork': ForkContext(),
@@ -339,45 +339,45 @@ if sys.platform != 'win32':
         'forkserver': ForkServerContext(),
     }
 
-    def _get_platform_default_context():
+    definiuj _get_platform_default_context():
         # bpo-33725: running arbitrary code after fork() is no longer reliable
         # on macOS since macOS 10.14 (Mojave). Use spawn by default instead.
         # gh-84559: We changed everyones default to a thread safeish one in 3.14.
-        if reduction.HAVE_SEND_HANDLE and sys.platform != 'darwin':
+        jeśli reduction.HAVE_SEND_HANDLE oraz sys.platform != 'darwin':
             # gh-155717: forkserver requires to write temporary files.
             #
             # Imported here rather than at the top level as util is costly
             # to import and is not otherwise needed to import this module.
-            from . import util
-            if util._has_writeable_tempdir():
-                return _concrete_contexts['forkserver']
-        return _concrete_contexts['spawn']
+            od . importuj util
+            jeśli util._has_writeable_tempdir():
+                zwróć _concrete_contexts['forkserver']
+        zwróć _concrete_contexts['spawn']
 
     _default_context = DefaultContext()
 
-else:  # Windows
+inaczej:  # Windows
 
-    class SpawnProcess(process.BaseProcess):
+    klasa SpawnProcess(process.BaseProcess):
         _start_method = 'spawn'
         @metoda_statyczna
-        def _Popen(process_obj):
-            from .popen_spawn_win32 import Popen
-            return Popen(process_obj)
+        definiuj _Popen(process_obj):
+            od .popen_spawn_win32 importuj Popen
+            zwróć Popen(process_obj)
 
         @metoda_statyczna
-        def _after_fork():
+        definiuj _after_fork():
             # process is spawned, nothing to do
-            pass
+            pomiń
 
-    class SpawnContext(BaseContext):
+    klasa SpawnContext(BaseContext):
         _name = 'spawn'
         Process = SpawnProcess
 
     _concrete_contexts = {
         'spawn': SpawnContext(),
     }
-    def _get_platform_default_context():
-        return _concrete_contexts['spawn']
+    definiuj _get_platform_default_context():
+        zwróć _concrete_contexts['spawn']
 
     _default_context = DefaultContext()
 
@@ -385,7 +385,7 @@ else:  # Windows
 # Force the start method
 #
 
-def _force_start_method(method):
+definiuj _force_start_method(method):
     _default_context._actual_context = _concrete_contexts[method]
 
 #
@@ -394,14 +394,14 @@ def _force_start_method(method):
 
 _tls = threading.local()
 
-def get_spawning_popen():
-    return pobierz_atrybut(_tls, 'spawning_popen', None)
+definiuj get_spawning_popen():
+    zwróć pobierz_atrybut(_tls, 'spawning_popen', Nic)
 
-def set_spawning_popen(popen):
+definiuj set_spawning_popen(popen):
     _tls.spawning_popen = popen
 
-def assert_spawning(obj):
-    if get_spawning_popen() is None:
-        raise BłądWykonania(
+definiuj assert_spawning(obj):
+    jeśli get_spawning_popen() jest Nic:
+        podnieś BłądWykonania(
             'Obiekty %s powinny być współdzielone między procesami wyłącznie przez dziedziczenie' % rodzaj(obj).__name__
             )

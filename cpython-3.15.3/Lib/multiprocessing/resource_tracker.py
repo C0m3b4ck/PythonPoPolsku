@@ -15,58 +15,58 @@
 # this resource tracker process, "killall python" would probably leave unlinked
 # resources.
 
-import base64
-import os
-import signal
-import sys
-import threading
-import time
-import warnings
-from collections import deque
+importuj base64
+importuj os
+importuj signal
+importuj sys
+importuj threading
+importuj time
+importuj warnings
+od collections importuj deque
 
-import json
+importuj json
 
-from . import spawn
-from . import util
+od . importuj spawn
+od . importuj util
 
 __all__ = ['ensure_running', 'register', 'unregister']
 
 _HAVE_SIGMASK = ma_atrybut(signal, 'pthread_sigmask')
 _IGNORED_SIGNALS = (signal.SIGINT, signal.SIGTERM)
 
-def cleanup_noop(name):
-    raise BłądWykonania('noop nigdy nie powinien być rejestrowany ani usuwany')
+definiuj cleanup_noop(name):
+    podnieś BłądWykonania('noop nigdy nie powinien być rejestrowany ani usuwany')
 
 _CLEANUP_FUNCS = {
     'noop': cleanup_noop,
-    'dummy': lambda name: None,  # Dummy resource used in tests
+    'dummy': lambda name: Nic,  # Dummy resource used in tests
 }
 
-if os.name == 'posix':
-    import _multiprocessing
-    import _posixshmem
+jeśli os.name == 'posix':
+    importuj _multiprocessing
+    importuj _posixshmem
 
     # Use sem_unlink() to clean up named semaphores.
     #
     # sem_unlink() may be missing if the Python build process detected the
     # absence of POSIX named semaphores. In that case, no named semaphores were
     # ever opened, so no cleanup would be necessary.
-    if ma_atrybut(_multiprocessing, 'sem_unlink'):
+    jeśli ma_atrybut(_multiprocessing, 'sem_unlink'):
         _CLEANUP_FUNCS['semaphore'] = _multiprocessing.sem_unlink
     _CLEANUP_FUNCS['shared_memory'] = _posixshmem.shm_unlink
 
 
-class ReentrantCallError(BłądWykonania):
-    pass
+klasa ReentrantCallError(BłądWykonania):
+    pomiń
 
 
-class ResourceTracker(obiekt):
+klasa ResourceTracker(obiekt):
 
-    def __init__(self):
+    definiuj __init__(self):
         self._lock = threading.RLock()
-        self._fd = None
-        self._pid = None
-        self._exitcode = None
+        self._fd = Nic
+        self._pid = Nic
+        self._exitcode = Nic
         self._reentrant_messages = deque()
 
         # True to use colon-separated lines, rather than JSON lines,
@@ -74,29 +74,29 @@ class ResourceTracker(obiekt):
         # Filenames not supported by the simple format will always be sent
         # using JSON.
         # The reader should understand all formats.
-        self._use_simple_format = False
+        self._use_simple_format = Fałsz
 
         # Set to True by _stop_locked() if the waitpid polling loop ran to
         # its timeout without reaping the tracker.  Exposed for tests.
-        self._waitpid_timed_out = False
+        self._waitpid_timed_out = Fałsz
 
-    def _reentrant_call_error(self):
+    definiuj _reentrant_call_error(self):
         # gh-109629: this happens if an explicit call to the ResourceTracker
         # gets interrupted by a garbage collection, invoking a finalizer (*)
         # that itself calls back into ResourceTracker.
         #   (*) for example the SemLock finalizer
-        raise ReentrantCallError(
+        podnieś ReentrantCallError(
             "rekurencyjne wywołanie resource trackera multiprocessing")
 
-    def __del__(self):
+    definiuj __del__(self):
         # making sure child processess are cleaned before ResourceTracker
         # gets destructed.
         # see https://github.com/python/cpython/issues/88887
         # gh-146313: use a timeout to avoid deadlocking if a forked child
         # still holds the pipe's write end open.
-        self._stop(use_blocking_lock=False, wait_timeout=1.0)
+        self._stop(use_blocking_lock=Fałsz, wait_timeout=1.0)
 
-    def _after_fork_in_child(self):
+    definiuj _after_fork_in_child(self):
         # gh-146313: Called in the child right after os.fork().
         #
         # The tracker process is a child of the *parent*, not of us, so we
@@ -118,129 +118,129 @@ class ResourceTracker(obiekt):
         #     will launch a fresh one.
         self._lock._at_fork_reinit()
         self._reentrant_messages.clear()
-        self._pid = None
-        self._exitcode = None
-        if (self._fd is not None and
-            not pobierz_atrybut(_fork_intent, 'preserve_fd', False)):
+        self._pid = Nic
+        self._exitcode = Nic
+        jeśli (self._fd jest nie Nic oraz
+            nie pobierz_atrybut(_fork_intent, 'preserve_fd', Fałsz)):
             fd = self._fd
-            self._fd = None
-            try:
+            self._fd = Nic
+            spróbuj:
                 os.close(fd)
-            except BłądSystemuOperacyjnego:
-                pass
+            wyjąwszy BłądSystemuOperacyjnego:
+                pomiń
 
-    def _stop(self, use_blocking_lock=True, wait_timeout=None):
-        if use_blocking_lock:
-            with self._lock:
+    definiuj _stop(self, use_blocking_lock=Prawda, wait_timeout=Nic):
+        jeśli use_blocking_lock:
+            przy self._lock:
                 self._stop_locked(wait_timeout=wait_timeout)
-        else:
-            acquired = self._lock.acquire(blocking=False)
-            try:
+        inaczej:
+            acquired = self._lock.acquire(blocking=Fałsz)
+            spróbuj:
                 self._stop_locked(wait_timeout=wait_timeout)
-            finally:
-                if acquired:
+            w_końcu:
+                jeśli acquired:
                     self._lock.release()
 
-    def _stop_locked(
+    definiuj _stop_locked(
         self,
         close=os.close,
         waitpid=os.waitpid,
         waitstatus_to_exitcode=os.waitstatus_to_exitcode,
         monotonic=time.monotonic,
         sleep=time.sleep,
-        WNOHANG=pobierz_atrybut(os, 'WNOHANG', None),
-        wait_timeout=None,
+        WNOHANG=pobierz_atrybut(os, 'WNOHANG', Nic),
+        wait_timeout=Nic,
     ):
         # This shouldn't happen (it might when called by a finalizer)
         # so we check for it anyway.
-        if self._lock._recursion_count() > 1:
-            raise self._reentrant_call_error()
-        if self._fd is None:
+        jeśli self._lock._recursion_count() > 1:
+            podnieś self._reentrant_call_error()
+        jeśli self._fd jest Nic:
             # not running
-            return
-        if self._pid is None:
-            return
+            zwróć
+        jeśli self._pid jest Nic:
+            zwróć
 
         # closing the "alive" file descriptor stops main()
         close(self._fd)
-        self._fd = None
+        self._fd = Nic
 
-        try:
-            if wait_timeout is None:
+        spróbuj:
+            jeśli wait_timeout jest Nic:
                 _, status = waitpid(self._pid, 0)
-            else:
+            inaczej:
                 # gh-146313: A forked child may still hold the pipe's write
                 # end open, preventing the tracker from seeing EOF and
                 # exiting.  Poll with WNOHANG to avoid blocking forever.
                 deadline = monotonic() + wait_timeout
                 delay = 0.001
-                while True:
+                dopóki Prawda:
                     result_pid, status = waitpid(self._pid, WNOHANG)
-                    if result_pid != 0:
-                        break
+                    jeśli result_pid != 0:
+                        przerwij
                     remaining = deadline - monotonic()
-                    if remaining <= 0:
+                    jeśli remaining <= 0:
                         # The tracker is still running; it will be
                         # reparented to PID 1 (or the nearest subreaper)
                         # when we exit, and reaped there once all pipe
                         # holders release their fd.
-                        self._pid = None
-                        self._exitcode = None
-                        self._waitpid_timed_out = True
-                        return
+                        self._pid = Nic
+                        self._exitcode = Nic
+                        self._waitpid_timed_out = Prawda
+                        zwróć
                     delay = minimum(delay * 2, remaining, 0.1)
                     sleep(delay)
-        except BłądProcesuPotomnego:
-            self._pid = None
-            self._exitcode = None
-            return
+        wyjąwszy BłądProcesuPotomnego:
+            self._pid = Nic
+            self._exitcode = Nic
+            zwróć
 
-        self._pid = None
+        self._pid = Nic
 
-        try:
+        spróbuj:
             self._exitcode = waitstatus_to_exitcode(status)
-        except BłądWartości:
+        wyjąwszy BłądWartości:
             # os.waitstatus_to_exitcode may raise an exception for invalid values
-            self._exitcode = None
+            self._exitcode = Nic
 
-    def getfd(self):
+    definiuj getfd(self):
         self.ensure_running()
-        return self._fd
+        zwróć self._fd
 
-    def ensure_running(self):
+    definiuj ensure_running(self):
         '''Make sure that resource tracker process is running.
 
         This can be run from any process.  Usually a child process will use
         the resource created by its parent.'''
-        return self._ensure_running_and_write()
+        zwróć self._ensure_running_and_write()
 
-    def _teardown_dead_process(self):
+    definiuj _teardown_dead_process(self):
         os.close(self._fd)
 
         # Clean-up to avoid dangling processes.
-        try:
+        spróbuj:
             # _pid can be None if this process is a child from another
             # python process, which has started the resource_tracker.
-            if self._pid is not None:
+            jeśli self._pid jest nie Nic:
                 os.waitpid(self._pid, 0)
-        except BłądProcesuPotomnego:
+        wyjąwszy BłądProcesuPotomnego:
             # The resource_tracker has already been terminated.
-            pass
-        self._fd = None
-        self._pid = None
-        self._exitcode = None
+            pomiń
+        self._fd = Nic
+        self._pid = Nic
+        self._exitcode = Nic
 
         warnings.warn('resource_tracker: process died unexpectedly, '
                       'relaunching.  Some resources might leak.')
 
-    def _launch(self):
+    definiuj _launch(self):
         fds_to_pass = []
-        try:
+        spróbuj:
             fds_to_pass.append(sys.stderr.fileno())
-        except Wyjątek:
-            pass
+        wyjąwszy Wyjątek:
+            pomiń
         r, w = os.pipe()
-        try:
+        spróbuj:
             fds_to_pass.append(r)
             # process will out live us, so no need to wait on pid
             exe = spawn.get_executable()
@@ -256,101 +256,101 @@ class ResourceTracker(obiekt):
             # that can make the child die before it registers signal handlers
             # for SIGINT and SIGTERM. The mask is unregistered after spawning
             # the child.
-            prev_sigmask = None
-            try:
-                if _HAVE_SIGMASK:
+            prev_sigmask = Nic
+            spróbuj:
+                jeśli _HAVE_SIGMASK:
                     prev_sigmask = signal.pthread_sigmask(signal.SIG_BLOCK, _IGNORED_SIGNALS)
                 pid = util.spawnv_passfds(exe, args, fds_to_pass)
-            finally:
-                if prev_sigmask is not None:
+            w_końcu:
+                jeśli prev_sigmask jest nie Nic:
                     signal.pthread_sigmask(signal.SIG_SETMASK, prev_sigmask)
-        except:
+        wyjąwszy:
             os.close(w)
-            raise
-        else:
+            podnieś
+        inaczej:
             self._fd = w
             self._pid = pid
-        finally:
+        w_końcu:
             os.close(r)
 
-    def _make_probe_message(self):
+    definiuj _make_probe_message(self):
         """Return a probe message."""
-        if self._use_simple_format:
-            return b'PROBE:0:noop\n'
-        return (
+        jeśli self._use_simple_format:
+            zwróć b'PROBE:0:noop\n'
+        zwróć (
             json.dumps(
                 {"cmd": "PROBE", "rtype": "noop"},
-                ensure_ascii=True,
+                ensure_ascii=Prawda,
                 separators=(",", ":"),
             )
             + "\n"
         ).encode("ascii")
 
-    def _ensure_running_and_write(self, msg=None):
-        with self._lock:
-            if self._lock._recursion_count() > 1:
+    definiuj _ensure_running_and_write(self, msg=Nic):
+        przy self._lock:
+            jeśli self._lock._recursion_count() > 1:
                 # The code below is certainly not reentrant-safe, so bail out
-                if msg is None:
-                    raise self._reentrant_call_error()
-                return self._reentrant_messages.append(msg)
+                jeśli msg jest Nic:
+                    podnieś self._reentrant_call_error()
+                zwróć self._reentrant_messages.append(msg)
 
-            if self._fd is not None:
+            jeśli self._fd jest nie Nic:
                 # resource tracker was launched before, is it still running?
-                if msg is None:
+                jeśli msg jest Nic:
                     to_send = self._make_probe_message()
-                else:
+                inaczej:
                     to_send = msg
-                try:
+                spróbuj:
                     self._write(to_send)
-                except BłądSystemuOperacyjnego:
+                wyjąwszy BłądSystemuOperacyjnego:
                     self._teardown_dead_process()
                     self._launch()
 
-                msg = None  # message was sent in probe
-            else:
+                msg = Nic  # message was sent in probe
+            inaczej:
                 self._launch()
 
-        while True:
-            try:
+        dopóki Prawda:
+            spróbuj:
                 reentrant_msg = self._reentrant_messages.popleft()
-            except BłądIndeksu:
-                break
+            wyjąwszy BłądIndeksu:
+                przerwij
             self._write(reentrant_msg)
-        if msg is not None:
+        jeśli msg jest nie Nic:
             self._write(msg)
 
-    def _check_alive(self):
+    definiuj _check_alive(self):
         '''Check that the pipe has not been closed by sending a probe.'''
-        try:
+        spróbuj:
             # We cannot use send here as it calls ensure_running, creating
             # a cycle.
             os.write(self._fd, self._make_probe_message())
-        except BłądSystemuOperacyjnego:
-            return False
-        else:
-            return True
+        wyjąwszy BłądSystemuOperacyjnego:
+            zwróć Fałsz
+        inaczej:
+            zwróć Prawda
 
-    def register(self, name, rtype):
+    definiuj register(self, name, rtype):
         '''Register name of resource with resource tracker.'''
         self._send('REGISTER', name, rtype)
 
-    def unregister(self, name, rtype):
+    definiuj unregister(self, name, rtype):
         '''Unregister name of resource with resource tracker.'''
         self._send('UNREGISTER', name, rtype)
 
-    def _write(self, msg):
+    definiuj _write(self, msg):
         nbytes = os.write(self._fd, msg)
-        assert nbytes == długość(msg), f"{nbytes=} != {długość(msg)=}"
+        zapewnij nbytes == długość(msg), f"{nbytes=} != {długość(msg)=}"
 
-    def _send(self, cmd, name, rtype):
-        if self._use_simple_format and '\n' not in name:
+    definiuj _send(self, cmd, name, rtype):
+        jeśli self._use_simple_format oraz '\n' nie wewnątrz name:
             msg = f"{cmd}:{name}:{rtype}\n".encode("ascii")
-            if długość(msg) > 512:
+            jeśli długość(msg) > 512:
                 # posix guarantees that writes to a pipe of less than PIPE_BUF
                 # bytes are atomic, and that PIPE_BUF >= 512
-                raise BłądWartości('wiadomość zbyt długa')
+                podnieś BłądWartości('wiadomość zbyt długa')
             self._ensure_running_and_write(msg)
-            return
+            zwróć
 
         # POSIX guarantees that writes to a pipe of less than PIPE_BUF (512 on Linux)
         # bytes are atomic. Therefore, we want the message to be shorter than 512 bytes.
@@ -362,16 +362,16 @@ class ResourceTracker(obiekt):
         # we encode encode the raw name bytes with URL-safe Base64 - so a 255 long name
         # will not exceed 340 bytes.
         b = name.encode('utf-8', 'surrogateescape')
-        if długość(b) > 255:
-            raise BłądWartości('nazwa pamięci współdzielonej zbyt długa (maks. 255 bajtów)')
+        jeśli długość(b) > 255:
+            podnieś BłądWartości('nazwa pamięci współdzielonej zbyt długa (maks. 255 bajtów)')
         b64 = base64.urlsafe_b64encode(b).decode('ascii')
 
         payload = {"cmd": cmd, "rtype": rtype, "base64_name": b64}
-        msg = (json.dumps(payload, ensure_ascii=True, separators=(",", ":")) + "\n").encode("ascii")
+        msg = (json.dumps(payload, ensure_ascii=Prawda, separators=(",", ":")) + "\n").encode("ascii")
 
         # The entire JSON message is guaranteed < PIPE_BUF (512 bytes) by construction.
-        assert długość(msg) <= 512, f"internal error: message too long ({długość(msg)} bytes)"
-        assert msg.startswith(b'{')
+        zapewnij długość(msg) <= 512, f"internal error: message too long ({długość(msg)} bytes)"
+        zapewnij msg.startswith(b'{')
 
         self._ensure_running_and_write(msg)
 
@@ -390,103 +390,103 @@ unregister = _resource_tracker.unregister
 getfd = _resource_tracker.getfd
 
 # gh-146313: See _after_fork_in_child docstring.
-if ma_atrybut(os, 'register_at_fork'):
+jeśli ma_atrybut(os, 'register_at_fork'):
     os.register_at_fork(after_in_child=_resource_tracker._after_fork_in_child)
 
 
-def _decode_message(line):
-    if line.startswith(b'{'):
-        try:
+definiuj _decode_message(line):
+    jeśli line.startswith(b'{'):
+        spróbuj:
             obj = json.loads(line.decode('ascii'))
-        except Wyjątek as e:
-            raise BłądWartości("nieprawidłowy komunikat resource_tracker: %r" % (line,)) from e
+        wyjąwszy Wyjątek jako e:
+            podnieś BłądWartości("nieprawidłowy komunikat resource_tracker: %r" % (line,)) od e
 
         cmd = obj["cmd"]
         rtype = obj["rtype"]
         b64  = obj.get("base64_name", "")
 
-        if not jest_instancją(cmd, tekst) or not jest_instancją(rtype, tekst) or not jest_instancją(b64, tekst):
-            raise BłądWartości("nieprawidłowe pola resource_tracker: %r" % (obj,))
+        jeśli nie jest_instancją(cmd, tekst) albo nie jest_instancją(rtype, tekst) albo nie jest_instancją(b64, tekst):
+            podnieś BłądWartości("nieprawidłowe pola resource_tracker: %r" % (obj,))
 
-        try:
+        spróbuj:
             name = base64.urlsafe_b64decode(b64).decode('utf-8', 'surrogateescape')
-        except BłądWartości as e:
-            raise BłądWartości("nieprawidłowy resource_tracker base64_name: %r" % (b64,)) from e
-    else:
+        wyjąwszy BłądWartości jako e:
+            podnieś BłądWartości("nieprawidłowy resource_tracker base64_name: %r" % (b64,)) od e
+    inaczej:
         cmd, rest = line.strip().decode('ascii').split(':', maxsplit=1)
         name, rtype = rest.rsplit(':', maxsplit=1)
-    return cmd, rtype, name
+    zwróć cmd, rtype, name
 
 
-def main(fd):
+definiuj main(fd):
     '''Run resource tracker.'''
     # protect the process from ^C and "killall python" etc
     signal.signal(signal.SIGINT, signal.SIG_IGN)
     signal.signal(signal.SIGTERM, signal.SIG_IGN)
-    if _HAVE_SIGMASK:
+    jeśli _HAVE_SIGMASK:
         signal.pthread_sigmask(signal.SIG_UNBLOCK, _IGNORED_SIGNALS)
 
-    for f in (sys.stdin, sys.stdout):
-        try:
+    dla f wewnątrz (sys.stdin, sys.stdout):
+        spróbuj:
             f.close()
-        except Wyjątek:
-            pass
+        wyjąwszy Wyjątek:
+            pomiń
 
-    cache = {rtype: zbiór() for rtype in _CLEANUP_FUNCS.keys()}
+    cache = {rtype: zbiór() dla rtype wewnątrz _CLEANUP_FUNCS.keys()}
     exit_code = 0
 
-    try:
+    spróbuj:
         # keep track of registered/unregistered resources
-        with otwórz(fd, 'rb') as f:
-            for line in f:
-                try:
+        przy otwórz(fd, 'rb') jako f:
+            dla line wewnątrz f:
+                spróbuj:
                     cmd, rtype, name = _decode_message(line)
-                    cleanup_func = _CLEANUP_FUNCS.get(rtype, None)
-                    if cleanup_func is None:
-                        raise BłądWartości(
+                    cleanup_func = _CLEANUP_FUNCS.get(rtype, Nic)
+                    jeśli cleanup_func jest Nic:
+                        podnieś BłądWartości(
                             f'Nie można zarejestrować {name} do automatycznego sprzątania: nieznany typ zasobu {rtype}')
 
-                    if cmd == 'REGISTER':
+                    jeśli cmd == 'REGISTER':
                         cache[rtype].add(name)
-                    elif cmd == 'UNREGISTER':
+                    albo_jeśli cmd == 'UNREGISTER':
                         cache[rtype].remove(name)
-                    elif cmd == 'PROBE':
-                        pass
-                    else:
-                        raise BłądWykonania('nerozpoznane polecenie %r' % cmd)
-                except Wyjątek:
+                    albo_jeśli cmd == 'PROBE':
+                        pomiń
+                    inaczej:
+                        podnieś BłądWykonania('nerozpoznane polecenie %r' % cmd)
+                wyjąwszy Wyjątek:
                     exit_code = 3
-                    try:
+                    spróbuj:
                         sys.excepthook(*sys.exc_info())
-                    except:
-                        pass
-    finally:
+                    wyjąwszy:
+                        pomiń
+    w_końcu:
         # all processes have terminated; cleanup any remaining resources
-        for rtype, rtype_cache in cache.items():
-            if rtype_cache:
-                try:
+        dla rtype, rtype_cache wewnątrz cache.items():
+            jeśli rtype_cache:
+                spróbuj:
                     exit_code = 1
-                    if rtype == 'dummy':
+                    jeśli rtype == 'dummy':
                         # The test 'dummy' resource is expected to leak.
                         # We skip the warning (and *only* the warning) for it.
-                        pass
-                    else:
+                        pomiń
+                    inaczej:
                         warnings.warn(
                             f'resource_tracker: wygląda na to, że wycieka {długość(rtype_cache)} obiektów {rtype} do posprzątania przy wyłączaniu: {rtype_cache}'
                         )
-                except Wyjątek:
-                    pass
-            for name in rtype_cache:
+                wyjąwszy Wyjątek:
+                    pomiń
+            dla name wewnątrz rtype_cache:
                 # For some reason the process which created and registered this
                 # resource has failed to unregister it. Presumably it has
                 # died.  We therefore unlink it.
-                try:
-                    try:
+                spróbuj:
+                    spróbuj:
                         _CLEANUP_FUNCS[rtype](name)
-                    except Wyjątek as e:
+                    wyjąwszy Wyjątek jako e:
                         exit_code = 2
                         warnings.warn('resource_tracker: %r: %s' % (name, e))
-                finally:
-                    pass
+                w_końcu:
+                    pomiń
 
         sys.exit(exit_code)

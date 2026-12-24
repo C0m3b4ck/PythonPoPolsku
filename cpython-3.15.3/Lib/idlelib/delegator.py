@@ -1,34 +1,34 @@
-class Delegator:
+klasa Delegator:
 
-    def __init__(self, delegate=None):
+    definiuj __init__(self, delegate=Nic):
         self.delegate = delegate
         self.__cache = zbiór()
         # Cache is used to only remove added attributes
         # when changing the delegate.
 
-    def __getattr__(self, name):
+    definiuj __getattr__(self, name):
         attr = pobierz_atrybut(self.delegate, name) # May raise AttributeError
         ustaw_atrybut(self, name, attr)
         self.__cache.add(name)
-        return attr
+        zwróć attr
 
-    def resetcache(self):
+    definiuj resetcache(self):
         "Removes added attributes while leaving original attributes."
         # Function is really about resetting delegator dict
         # to original state.  Cache is just a means
-        for key in self.__cache:
-            try:
+        dla key wewnątrz self.__cache:
+            spróbuj:
                 usuń_atrybut(self, key)
-            except BłądAtrybutu:
-                pass
+            wyjąwszy BłądAtrybutu:
+                pomiń
         self.__cache.clear()
 
-    def setdelegate(self, delegate):
+    definiuj setdelegate(self, delegate):
         "Reset attributes and change delegate."
         self.resetcache()
         self.delegate = delegate
 
 
-if __name__ == '__main__':
-    from unittest import main
+jeśli __name__ == '__main__':
+    od unittest importuj main
     main('idlelib.idle_test.test_delegator', verbosity=2)

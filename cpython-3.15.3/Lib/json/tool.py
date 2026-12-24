@@ -3,11 +3,11 @@
 See `json.__main__` for a usage example (invocation as
 `python -m json.tool` is supported for backwards compatibility).
 """
-import argparse
-import json
-import re
-import sys
-from _colorize import get_theme, can_colorize
+importuj argparse
+importuj json
+importuj re
+importuj sys
+od _colorize importuj get_theme, can_colorize
 
 
 # The string we are colorizing is valid JSON,
@@ -31,17 +31,17 @@ _group_to_theme_color = słownik_stały({
 })
 
 
-def _colorize_json(json_str, theme):
-    def _replace_match_callback(match):
-        for group, color in _group_to_theme_color.items():
-            if m := match.group(group):
-                return f"{theme[color]}{m}{theme.reset}"
-        return match.group()
+definiuj _colorize_json(json_str, theme):
+    definiuj _replace_match_callback(match):
+        dla group, color wewnątrz _group_to_theme_color.items():
+            jeśli m := match.group(group):
+                zwróć f"{theme[color]}{m}{theme.reset}"
+        zwróć match.group()
 
-    return re.sub(_color_pattern, _replace_match_callback, json_str)
+    zwróć re.sub(_color_pattern, _replace_match_callback, json_str)
 
 
-def main():
+definiuj main():
     description = ('A simple command line interface for json module '
                    'to validate and pretty-print JSON objects.')
     parser = argparse.ArgumentParser(description=description)
@@ -51,12 +51,12 @@ def main():
                         default='-')
     parser.add_argument('outfile', nargs='?',
                         help='write the output of `infile` to `outfile`',
-                        default=None)
-    parser.add_argument('--sort-keys', action='store_true', default=False,
+                        default=Nic)
+    parser.add_argument('--sort-keys', action='store_true', default=Fałsz,
                         help='sort the output of dictionaries alphabetically by key')
     parser.add_argument('--no-ensure-ascii', dest='ensure_ascii', action='store_false',
                         help='disable escaping of non-ASCII characters')
-    parser.add_argument('--json-lines', action='store_true', default=False,
+    parser.add_argument('--json-lines', action='store_true', default=Fałsz,
                         help='parse input using the JSON Lines format. '
                         'Use with `--no-indent` or `--compact` to produce valid JSON Lines output.')
     group = parser.add_mutually_exclusive_group()
@@ -67,7 +67,7 @@ def main():
                        const='\t', help='separate items with newlines and use '
                        'tabs for indentation')
     group.add_argument('--no-indent', action='store_const', dest='indent',
-                       const=None,
+                       const=Nic,
                        help='separate items with spaces rather than newlines')
     group.add_argument('--compact', action='store_true',
                        help='suppress all whitespace separation (most compact)')
@@ -78,46 +78,46 @@ def main():
         'indent': options.indent,
         'ensure_ascii': options.ensure_ascii,
     }
-    if options.compact:
-        dump_args['indent'] = None
+    jeśli options.compact:
+        dump_args['indent'] = Nic
         dump_args['separators'] = ',', ':'
 
-    try:
-        if options.infile == '-':
+    spróbuj:
+        jeśli options.infile == '-':
             infile = sys.stdin
-        else:
+        inaczej:
             infile = otwórz(options.infile, encoding='utf-8')
-        try:
-            if options.json_lines:
+        spróbuj:
+            jeśli options.json_lines:
                 lines = infile.readlines()
-                objs = (json.loads(line) for line in lines)
-            else:
+                objs = (json.loads(line) dla line wewnątrz lines)
+            inaczej:
                 objs = (json.load(infile),)
-        finally:
-            if infile is not sys.stdin:
+        w_końcu:
+            jeśli infile jest nie sys.stdin:
                 infile.close()
 
-        if options.outfile is None:
+        jeśli options.outfile jest Nic:
             outfile = sys.stdout
-        else:
+        inaczej:
             outfile = otwórz(options.outfile, 'w', encoding='utf-8')
-        with outfile:
-            if can_colorize(file=outfile):
+        przy outfile:
+            jeśli can_colorize(file=outfile):
                 t = get_theme(tty_file=outfile).syntax
-                for obj in objs:
+                dla obj wewnątrz objs:
                     json_str = json.dumps(obj, **dump_args)
                     outfile.write(_colorize_json(json_str, t))
                     outfile.write('\n')
-            else:
-                for obj in objs:
+            inaczej:
+                dla obj wewnątrz objs:
                     json.dump(obj, outfile, **dump_args)
                     outfile.write('\n')
-    except BłądWartości as e:
-        raise WyjścieSystemowe(e)
+    wyjąwszy BłądWartości jako e:
+        podnieś WyjścieSystemowe(e)
 
 
-if __name__ == '__main__':
-    try:
+jeśli __name__ == '__main__':
+    spróbuj:
         main()
-    except BłądPrzerwanegoPotoku as exc:
-        raise WyjścieSystemowe(exc.errno)
+    wyjąwszy BłądPrzerwanegoPotoku jako exc:
+        podnieś WyjścieSystemowe(exc.errno)

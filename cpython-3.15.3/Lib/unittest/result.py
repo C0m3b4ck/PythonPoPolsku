@@ -1,27 +1,27 @@
 """Test result object"""
 
-import io
-import sys
-import traceback
+importuj io
+importuj sys
+importuj traceback
 
-from . import util
-from functools import wraps
+od . importuj util
+od functools importuj wraps
 
-__unittest = True
+__unittest = Prawda
 
-def failfast(method):
+definiuj failfast(method):
     @wraps(method)
-    def inner(self, *args, **kw):
-        if pobierz_atrybut(self, 'failfast', False):
+    definiuj inner(self, *args, **kw):
+        jeśli pobierz_atrybut(self, 'failfast', Fałsz):
             self.stop()
-        return method(self, *args, **kw)
-    return inner
+        zwróć method(self, *args, **kw)
+    zwróć inner
 
 STDOUT_LINE = '\nStdout:\n%s'
 STDERR_LINE = '\nStderr:\n%s'
 
 
-class TestResult(obiekt):
+klasa TestResult(obiekt):
     """Holder for test result information.
 
     Test results are automatically managed by the TestCase and TestSuite
@@ -32,11 +32,11 @@ class TestResult(obiekt):
     contain tuples of (testcase, exceptioninfo), where exceptioninfo is the
     formatted traceback of the error that occurred.
     """
-    _previousTestClass = None
-    _testRunEntered = False
-    _moduleSetUpFailed = False
-    def __init__(self, stream=None, descriptions=None, verbosity=None):
-        self.failfast = False
+    _previousTestClass = Nic
+    _testRunEntered = Fałsz
+    _moduleSetUpFailed = Fałsz
+    definiuj __init__(self, stream=Nic, descriptions=Nic, verbosity=Nic):
+        self.failfast = Fałsz
         self.failures = []
         self.errors = []
         self.testsRun = 0
@@ -44,54 +44,54 @@ class TestResult(obiekt):
         self.expectedFailures = []
         self.unexpectedSuccesses = []
         self.collectedDurations = []
-        self.shouldStop = False
-        self.buffer = False
-        self.tb_locals = False
-        self._stdout_buffer = None
-        self._stderr_buffer = None
+        self.shouldStop = Fałsz
+        self.buffer = Fałsz
+        self.tb_locals = Fałsz
+        self._stdout_buffer = Nic
+        self._stderr_buffer = Nic
         self._original_stdout = sys.stdout
         self._original_stderr = sys.stderr
-        self._mirrorOutput = False
+        self._mirrorOutput = Fałsz
 
-    def printErrors(self):
+    definiuj printErrors(self):
         "Called by TestRunner after test run"
 
-    def startTest(self, test):
+    definiuj startTest(self, test):
         "Called when the given test is about to be run"
         self.testsRun += 1
-        self._mirrorOutput = False
+        self._mirrorOutput = Fałsz
         self._setupStdout()
 
-    def _setupStdout(self):
-        if self.buffer:
-            if self._stderr_buffer is None:
+    definiuj _setupStdout(self):
+        jeśli self.buffer:
+            jeśli self._stderr_buffer jest Nic:
                 self._stderr_buffer = io.StringIO()
                 self._stdout_buffer = io.StringIO()
             sys.stdout = self._stdout_buffer
             sys.stderr = self._stderr_buffer
 
-    def startTestRun(self):
+    definiuj startTestRun(self):
         """Called once before any tests are executed.
 
         See startTest for a method called before each test.
         """
 
-    def stopTest(self, test):
+    definiuj stopTest(self, test):
         """Called when the given test has been run"""
         self._restoreStdout()
-        self._mirrorOutput = False
+        self._mirrorOutput = Fałsz
 
-    def _restoreStdout(self):
-        if self.buffer:
-            if self._mirrorOutput:
+    definiuj _restoreStdout(self):
+        jeśli self.buffer:
+            jeśli self._mirrorOutput:
                 output = sys.stdout.getvalue()
                 error = sys.stderr.getvalue()
-                if output:
-                    if not output.endswith('\n'):
+                jeśli output:
+                    jeśli nie output.endswith('\n'):
                         output += '\n'
                     self._original_stdout.write(STDOUT_LINE % output)
-                if error:
-                    if not error.endswith('\n'):
+                jeśli error:
+                    jeśli nie error.endswith('\n'):
                         error += '\n'
                     self._original_stderr.write(STDERR_LINE % error)
 
@@ -102,143 +102,143 @@ class TestResult(obiekt):
             self._stderr_buffer.seek(0)
             self._stderr_buffer.truncate()
 
-    def stopTestRun(self):
+    definiuj stopTestRun(self):
         """Called once after all tests are executed.
 
         See stopTest for a method called after each test.
         """
 
     @failfast
-    def addError(self, test, err):
+    definiuj addError(self, test, err):
         """Called when an error has occurred. 'err' is a tuple of values as
         returned by sys.exc_info().
         """
         self.errors.append((test, self._exc_info_to_string(err, test)))
-        self._mirrorOutput = True
+        self._mirrorOutput = Prawda
 
     @failfast
-    def addFailure(self, test, err):
+    definiuj addFailure(self, test, err):
         """Called when an error has occurred. 'err' is a tuple of values as
         returned by sys.exc_info()."""
         self.failures.append((test, self._exc_info_to_string(err, test)))
-        self._mirrorOutput = True
+        self._mirrorOutput = Prawda
 
-    def addSubTest(self, test, subtest, err):
+    definiuj addSubTest(self, test, subtest, err):
         """Called at the end of a subtest.
         'err' is None if the subtest ended successfully, otherwise it's a
         tuple of values as returned by sys.exc_info().
         """
         # By default, we don't do anything with successful subtests, but
         # more sophisticated test results might want to record them.
-        if err is not None:
-            if pobierz_atrybut(self, 'failfast', False):
+        jeśli err jest nie Nic:
+            jeśli pobierz_atrybut(self, 'failfast', Fałsz):
                 self.stop()
-            if jest_podklasą(err[0], test.failureException):
+            jeśli jest_podklasą(err[0], test.failureException):
                 errors = self.failures
-            else:
+            inaczej:
                 errors = self.errors
             errors.append((subtest, self._exc_info_to_string(err, test)))
-            self._mirrorOutput = True
+            self._mirrorOutput = Prawda
 
-    def addSuccess(self, test):
+    definiuj addSuccess(self, test):
         "Called when a test has completed successfully"
-        pass
+        pomiń
 
-    def addSkip(self, test, reason):
+    definiuj addSkip(self, test, reason):
         """Called when a test is skipped."""
         self.skipped.append((test, reason))
 
-    def addExpectedFailure(self, test, err):
+    definiuj addExpectedFailure(self, test, err):
         """Called when an expected failure/error occurred."""
         self.expectedFailures.append(
             (test, self._exc_info_to_string(err, test)))
 
     @failfast
-    def addUnexpectedSuccess(self, test):
+    definiuj addUnexpectedSuccess(self, test):
         """Called when a test was expected to fail, but succeed."""
         self.unexpectedSuccesses.append(test)
 
-    def addDuration(self, test, elapsed):
+    definiuj addDuration(self, test, elapsed):
         """Called when a test finished to run, regardless of its outcome.
         *test* is the test case corresponding to the test method.
         *elapsed* is the time represented in seconds, and it includes the
         execution of cleanup functions.
         """
         # support for a TextTestRunner using an old TestResult class
-        if ma_atrybut(self, "collectedDurations"):
+        jeśli ma_atrybut(self, "collectedDurations"):
             # Pass test repr and not the test object itself to avoid resources leak
             self.collectedDurations.append((tekst(test), elapsed))
 
-    def wasSuccessful(self):
+    definiuj wasSuccessful(self):
         """Tells whether or not this result was a success."""
         # The hasattr check is for test_result's OldResult test.  That
         # way this method works on objects that lack the attribute.
         # (where would such result instances come from? old stored pickles?)
-        return ((długość(self.failures) == długość(self.errors) == 0) and
-                (not ma_atrybut(self, 'unexpectedSuccesses') or
+        zwróć ((długość(self.failures) == długość(self.errors) == 0) oraz
+                (nie ma_atrybut(self, 'unexpectedSuccesses') albo
                  długość(self.unexpectedSuccesses) == 0))
 
-    def stop(self):
+    definiuj stop(self):
         """Indicates that the tests should be aborted."""
-        self.shouldStop = True
+        self.shouldStop = Prawda
 
-    def _exc_info_to_string(self, err, test):
+    definiuj _exc_info_to_string(self, err, test):
         """Converts a sys.exc_info()-style tuple of values into a string."""
         exctype, value, tb = err
         tb = self._clean_tracebacks(exctype, value, tb, test)
         tb_e = traceback.TracebackException(
             exctype, value, tb,
-            capture_locals=self.tb_locals, compact=True)
-        from _colorize import can_colorize
+            capture_locals=self.tb_locals, compact=Prawda)
+        od _colorize importuj can_colorize
 
-        colorize = ma_atrybut(self, "stream") and can_colorize(file=self.stream)
+        colorize = ma_atrybut(self, "stream") oraz can_colorize(file=self.stream)
         msgLines = lista(tb_e.format(colorize=colorize))
 
-        if self.buffer:
+        jeśli self.buffer:
             output = sys.stdout.getvalue()
             error = sys.stderr.getvalue()
-            if output:
-                if not output.endswith('\n'):
+            jeśli output:
+                jeśli nie output.endswith('\n'):
                     output += '\n'
                 msgLines.append(STDOUT_LINE % output)
-            if error:
-                if not error.endswith('\n'):
+            jeśli error:
+                jeśli nie error.endswith('\n'):
                     error += '\n'
                 msgLines.append(STDERR_LINE % error)
-        return ''.join(msgLines)
+        zwróć ''.join(msgLines)
 
-    def _clean_tracebacks(self, exctype, value, tb, test):
-        ret = None
-        first = True
+    definiuj _clean_tracebacks(self, exctype, value, tb, test):
+        ret = Nic
+        first = Prawda
         excs = [(exctype, value, tb)]
         seen = {identyfikator(value)}  # Detect loops in chained exceptions.
-        while excs:
+        dopóki excs:
             (exctype, value, tb) = excs.pop()
             # Skip test runner traceback levels
-            while tb and self._is_relevant_tb_level(tb):
+            dopóki tb oraz self._is_relevant_tb_level(tb):
                 tb = tb.tb_next
 
             # Skip assert*() traceback levels
-            if exctype is test.failureException:
+            jeśli exctype jest test.failureException:
                 self._remove_unittest_tb_frames(tb)
 
-            if first:
+            jeśli first:
                 ret = tb
-                first = False
-            else:
+                first = Fałsz
+            inaczej:
                 value.__traceback__ = tb
 
-            if value is not None:
-                for c in (value.__cause__, value.__context__):
-                    if c is not None and identyfikator(c) not in seen:
+            jeśli value jest nie Nic:
+                dla c wewnątrz (value.__cause__, value.__context__):
+                    jeśli c jest nie Nic oraz identyfikator(c) nie wewnątrz seen:
                         excs.append((rodzaj(c), c, c.__traceback__))
                         seen.add(identyfikator(c))
-        return ret
+        zwróć ret
 
-    def _is_relevant_tb_level(self, tb):
-        return '__unittest' in tb.tb_frame.f_globals
+    definiuj _is_relevant_tb_level(self, tb):
+        zwróć '__unittest' wewnątrz tb.tb_frame.f_globals
 
-    def _remove_unittest_tb_frames(self, tb):
+    definiuj _remove_unittest_tb_frames(self, tb):
         '''Truncates usercode tb at the first unittest frame.
 
         If the first frame of the traceback is in user code,
@@ -246,14 +246,14 @@ class TestResult(obiekt):
         If the first frame is already in the unittest module,
         the traceback is not modified.
         '''
-        prev = None
-        while tb and not self._is_relevant_tb_level(tb):
+        prev = Nic
+        dopóki tb oraz nie self._is_relevant_tb_level(tb):
             prev = tb
             tb = tb.tb_next
-        if prev is not None:
-            prev.tb_next = None
+        jeśli prev jest nie Nic:
+            prev.tb_next = Nic
 
-    def __repr__(self):
-        return ("<%s run=%i errors=%i failures=%i>" %
+    definiuj __repr__(self):
+        zwróć ("<%s run=%i errors=%i failures=%i>" %
                (util.strclass(self.__class__), self.testsRun, długość(self.errors),
                 długość(self.failures)))

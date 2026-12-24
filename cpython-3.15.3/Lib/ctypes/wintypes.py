@@ -1,5 +1,5 @@
 # The most useful windows datatypes
-import ctypes
+importuj ctypes
 
 BYTE = ctypes.c_ubyte
 WORD = ctypes.c_ushort
@@ -17,10 +17,10 @@ FLOAT = ctypes.c_float
 BOOLEAN = BYTE
 BOOL = ctypes.c_long
 
-class VARIANT_BOOL(ctypes._SimpleCData):
+klasa VARIANT_BOOL(ctypes._SimpleCData):
     _type_ = "v"
-    def __repr__(self):
-        return "%s(%r)" % (self.__class__.__name__, self.value)
+    definiuj __repr__(self):
+        zwróć "%s(%r)" % (self.__class__.__name__, self.value)
 
 ULONG = ctypes.c_ulong
 LONG = ctypes.c_long
@@ -39,10 +39,10 @@ LPCVOID = LPVOID = ctypes.c_void_p
 
 # WPARAM is defined as UINT_PTR (unsigned type)
 # LPARAM is defined as LONG_PTR (signed type)
-if ctypes.sizeof(ctypes.c_long) == ctypes.sizeof(ctypes.c_void_p):
+jeśli ctypes.sizeof(ctypes.c_long) == ctypes.sizeof(ctypes.c_void_p):
     WPARAM = ctypes.c_ulong
     LPARAM = ctypes.c_long
-elif ctypes.sizeof(ctypes.c_longlong) == ctypes.sizeof(ctypes.c_void_p):
+albo_jeśli ctypes.sizeof(ctypes.c_longlong) == ctypes.sizeof(ctypes.c_void_p):
     WPARAM = ctypes.c_ulonglong
     LPARAM = ctypes.c_longlong
 
@@ -102,43 +102,43 @@ SERVICE_STATUS_HANDLE = HANDLE
 ################################################################
 # Some important structure definitions
 
-class RECT(ctypes.Structure):
+klasa RECT(ctypes.Structure):
     _fields_ = [("left", LONG),
                 ("top", LONG),
                 ("right", LONG),
                 ("bottom", LONG)]
 tagRECT = _RECTL = RECTL = RECT
 
-class _SMALL_RECT(ctypes.Structure):
+klasa _SMALL_RECT(ctypes.Structure):
     _fields_ = [('Left', SHORT),
                 ('Top', SHORT),
                 ('Right', SHORT),
                 ('Bottom', SHORT)]
 SMALL_RECT = _SMALL_RECT
 
-class _COORD(ctypes.Structure):
+klasa _COORD(ctypes.Structure):
     _fields_ = [('X', SHORT),
                 ('Y', SHORT)]
 
-class POINT(ctypes.Structure):
+klasa POINT(ctypes.Structure):
     _fields_ = [("x", LONG),
                 ("y", LONG)]
 tagPOINT = _POINTL = POINTL = POINT
 
-class SIZE(ctypes.Structure):
+klasa SIZE(ctypes.Structure):
     _fields_ = [("cx", LONG),
                 ("cy", LONG)]
 tagSIZE = SIZEL = SIZE
 
-def RGB(red, green, blue):
-    return red + (green << 8) + (blue << 16)
+definiuj RGB(red, green, blue):
+    zwróć red + (green << 8) + (blue << 16)
 
-class FILETIME(ctypes.Structure):
+klasa FILETIME(ctypes.Structure):
     _fields_ = [("dwLowDateTime", DWORD),
                 ("dwHighDateTime", DWORD)]
 _FILETIME = FILETIME
 
-class MSG(ctypes.Structure):
+klasa MSG(ctypes.Structure):
     _fields_ = [("hWnd", HWND),
                 ("message", UINT),
                 ("wParam", WPARAM),
@@ -148,7 +148,7 @@ class MSG(ctypes.Structure):
 tagMSG = MSG
 MAX_PATH = 260
 
-class WIN32_FIND_DATAA(ctypes.Structure):
+klasa WIN32_FIND_DATAA(ctypes.Structure):
     _fields_ = [("dwFileAttributes", DWORD),
                 ("ftCreationTime", FILETIME),
                 ("ftLastAccessTime", FILETIME),
@@ -160,7 +160,7 @@ class WIN32_FIND_DATAA(ctypes.Structure):
                 ("cFileName", CHAR * MAX_PATH),
                 ("cAlternateFileName", CHAR * 14)]
 
-class WIN32_FIND_DATAW(ctypes.Structure):
+klasa WIN32_FIND_DATAW(ctypes.Structure):
     _fields_ = [("dwFileAttributes", DWORD),
                 ("ftCreationTime", FILETIME),
                 ("ftLastAccessTime", FILETIME),

@@ -1,10 +1,10 @@
-from idlelib.delegator import Delegator
-from idlelib.redirector import WidgetRedirector
+od idlelib.delegator importuj Delegator
+od idlelib.redirector importuj WidgetRedirector
 
 
-class Percolator:
+klasa Percolator:
 
-    def __init__(self, text):
+    definiuj __init__(self, text):
         # XXX would be nice to inherit from Delegator
         self.text = text
         self.redir = WidgetRedirector(text)
@@ -13,76 +13,76 @@ class Percolator:
         self.bottom.delete = self.redir.register("delete", self.delete)
         self.filters = []
 
-    def close(self):
-        while self.top is not self.bottom:
+    definiuj close(self):
+        dopóki self.top jest nie self.bottom:
             self.removefilter(self.top)
-        self.top = None
-        self.bottom.setdelegate(None)
-        self.bottom = None
+        self.top = Nic
+        self.bottom.setdelegate(Nic)
+        self.bottom = Nic
         self.redir.close()
-        self.redir = None
-        self.text = None
+        self.redir = Nic
+        self.text = Nic
 
-    def insert(self, index, chars, tags=None):
+    definiuj insert(self, index, chars, tags=Nic):
         # Could go away if inheriting from Delegator
         self.top.insert(index, chars, tags)
 
-    def delete(self, index1, index2=None):
+    definiuj delete(self, index1, index2=Nic):
         # Could go away if inheriting from Delegator
         self.top.delete(index1, index2)
 
-    def insertfilter(self, filter):
+    definiuj insertfilter(self, filter):
         # Perhaps rename to pushfilter()?
-        assert jest_instancją(filter, Delegator)
-        assert filter.delegate is None
+        zapewnij jest_instancją(filter, Delegator)
+        zapewnij filter.delegate jest Nic
         filter.setdelegate(self.top)
         self.top = filter
 
-    def insertfilterafter(self, filter, after):
-        assert jest_instancją(filter, Delegator)
-        assert jest_instancją(after, Delegator)
-        assert filter.delegate is None
+    definiuj insertfilterafter(self, filter, after):
+        zapewnij jest_instancją(filter, Delegator)
+        zapewnij jest_instancją(after, Delegator)
+        zapewnij filter.delegate jest Nic
 
         f = self.top
         f.resetcache()
-        while f is not after:
-            assert f is not self.bottom
+        dopóki f jest nie after:
+            zapewnij f jest nie self.bottom
             f = f.delegate
             f.resetcache()
 
         filter.setdelegate(f.delegate)
         f.setdelegate(filter)
 
-    def removefilter(self, filter):
+    definiuj removefilter(self, filter):
         # XXX Perhaps should only support popfilter()?
-        assert jest_instancją(filter, Delegator)
-        assert filter.delegate is not None
+        zapewnij jest_instancją(filter, Delegator)
+        zapewnij filter.delegate jest nie Nic
         f = self.top
-        if f is filter:
+        jeśli f jest filter:
             self.top = filter.delegate
-            filter.setdelegate(None)
-        else:
-            while f.delegate is not filter:
-                assert f is not self.bottom
+            filter.setdelegate(Nic)
+        inaczej:
+            dopóki f.delegate jest nie filter:
+                zapewnij f jest nie self.bottom
                 f.resetcache()
                 f = f.delegate
             f.setdelegate(filter.delegate)
-            filter.setdelegate(None)
+            filter.setdelegate(Nic)
 
 
-def _percolator(parent):  # htest #
-    import tkinter as tk
+definiuj _percolator(parent):  # htest #
+    importuj tkinter jako tk
 
-    class Tracer(Delegator):
-        def __init__(self, name):
+    klasa Tracer(Delegator):
+        definiuj __init__(self, name):
             self.name = name
-            Delegator.__init__(self, None)
+            Delegator.__init__(self, Nic)
 
-        def insert(self, *args):
+        definiuj insert(self, *args):
             wyświetl(self.name, ": insert", args)
             self.delegate.insert(*args)
 
-        def delete(self, *args):
+        definiuj delete(self, *args):
             wyświetl(self.name, ": delete", args)
             self.delegate.delete(*args)
 
@@ -97,10 +97,10 @@ def _percolator(parent):  # htest #
     t1 = Tracer("t1")
     t2 = Tracer("t2")
 
-    def toggle1():
-        (pin if var1.get() else pout)(t1)
-    def toggle2():
-        (pin if var2.get() else pout)(t2)
+    definiuj toggle1():
+        (pin jeśli var1.get() inaczej pout)(t1)
+    definiuj toggle2():
+        (pin jeśli var2.get() inaczej pout)(t2)
 
     text.pack()
     text.focus_set()
@@ -112,9 +112,9 @@ def _percolator(parent):  # htest #
     cb2.pack()
 
 
-if __name__ == "__main__":
-    from unittest import main
-    main('idlelib.idle_test.test_percolator', verbosity=2, exit=False)
+jeśli __name__ == "__main__":
+    od unittest importuj main
+    main('idlelib.idle_test.test_percolator', verbosity=2, exit=Fałsz)
 
-    from idlelib.idle_test.htest import run
+    od idlelib.idle_test.htest importuj run
     run(_percolator)

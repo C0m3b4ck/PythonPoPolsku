@@ -7,14 +7,14 @@
 __all__ = ['Parser', 'HeaderParser', 'BytesParser', 'BytesHeaderParser',
            'FeedParser', 'BytesFeedParser']
 
-from io import StringIO, TextIOWrapper
+od io importuj StringIO, TextIOWrapper
 
-from email.feedparser import FeedParser, BytesFeedParser
-from email._policybase import compat32
+od email.feedparser importuj FeedParser, BytesFeedParser
+od email._policybase importuj compat32
 
 
-class Parser:
-    def __init__(self, _class=None, *, policy=compat32):
+klasa Parser:
+    definiuj __init__(self, _class=Nic, *, policy=compat32):
         """Parser of RFC 5322 and MIME email messages.
 
         Creates an in-memory object tree representing the email message, which
@@ -38,7 +38,7 @@ class Parser:
         self._class = _class
         self.policy = policy
 
-    def parse(self, fp, headersonly=False):
+    definiuj parse(self, fp, headersonly=Fałsz):
         """Create a message structure from the data in a file.
 
         Reads all the data from the file and returns the root of the message
@@ -47,13 +47,13 @@ class Parser:
         meaning it parses the entire contents of the file.
         """
         feedparser = FeedParser(self._class, policy=self.policy)
-        if headersonly:
+        jeśli headersonly:
             feedparser._set_headersonly()
-        while data := fp.read(8192):
+        dopóki data := fp.read(8192):
             feedparser.feed(data)
-        return feedparser.close()
+        zwróć feedparser.close()
 
-    def parsestr(self, text, headersonly=False):
+    definiuj parsestr(self, text, headersonly=Fałsz):
         """Create a message structure from a string.
 
         Returns the root of the message structure.  Optional headersonly is a
@@ -61,20 +61,20 @@ class Parser:
         not.  The default is False, meaning it parses the entire contents of
         the file.
         """
-        return self.parse(StringIO(text), headersonly=headersonly)
+        zwróć self.parse(StringIO(text), headersonly=headersonly)
 
 
-class HeaderParser(Parser):
-    def parse(self, fp, headersonly=True):
-        return Parser.parse(self, fp, True)
+klasa HeaderParser(Parser):
+    definiuj parse(self, fp, headersonly=Prawda):
+        zwróć Parser.parse(self, fp, Prawda)
 
-    def parsestr(self, text, headersonly=True):
-        return Parser.parsestr(self, text, True)
+    definiuj parsestr(self, text, headersonly=Prawda):
+        zwróć Parser.parsestr(self, text, Prawda)
 
 
-class BytesParser:
+klasa BytesParser:
 
-    def __init__(self, *args, **kw):
+    definiuj __init__(self, *args, **kw):
         """Parser of binary RFC 5322 and MIME email messages.
 
         Creates an in-memory object tree representing the email message, which
@@ -92,7 +92,7 @@ class BytesParser:
         """
         self.parser = Parser(*args, **kw)
 
-    def parse(self, fp, headersonly=False):
+    definiuj parse(self, fp, headersonly=Fałsz):
         """Create a message structure from the data in a binary file.
 
         Reads all the data from the file and returns the root of the message
@@ -101,13 +101,13 @@ class BytesParser:
         meaning it parses the entire contents of the file.
         """
         fp = TextIOWrapper(fp, encoding='ascii', errors='surrogateescape')
-        try:
-            return self.parser.parse(fp, headersonly)
-        finally:
+        spróbuj:
+            zwróć self.parser.parse(fp, headersonly)
+        w_końcu:
             fp.detach()
 
 
-    def parsebytes(self, text, headersonly=False):
+    definiuj parsebytes(self, text, headersonly=Fałsz):
         """Create a message structure from a byte string.
 
         Returns the root of the message structure.  Optional headersonly is a
@@ -116,12 +116,12 @@ class BytesParser:
         the file.
         """
         text = text.decode('ASCII', errors='surrogateescape')
-        return self.parser.parsestr(text, headersonly)
+        zwróć self.parser.parsestr(text, headersonly)
 
 
-class BytesHeaderParser(BytesParser):
-    def parse(self, fp, headersonly=True):
-        return BytesParser.parse(self, fp, headersonly=True)
+klasa BytesHeaderParser(BytesParser):
+    definiuj parse(self, fp, headersonly=Prawda):
+        zwróć BytesParser.parse(self, fp, headersonly=Prawda)
 
-    def parsebytes(self, text, headersonly=True):
-        return BytesParser.parsebytes(self, text, headersonly=True)
+    definiuj parsebytes(self, text, headersonly=Prawda):
+        zwróć BytesParser.parsebytes(self, text, headersonly=Prawda)

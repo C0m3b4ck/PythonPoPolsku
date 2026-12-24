@@ -3,21 +3,21 @@ SAX driver for the pyexpat C module.  This driver works with
 pyexpat.__version__ == '2.22'.
 """
 
-from xml.sax._exceptions import *
-from xml.sax.handler import feature_validation, feature_namespaces
-from xml.sax.handler import feature_namespace_prefixes
-from xml.sax.handler import feature_external_ges, feature_external_pes
-from xml.sax.handler import feature_string_interning
-from xml.sax.handler import property_xml_string, property_interning_dict
+od xml.sax._exceptions importuj *
+od xml.sax.handler importuj feature_validation, feature_namespaces
+od xml.sax.handler importuj feature_namespace_prefixes
+od xml.sax.handler importuj feature_external_ges, feature_external_pes
+od xml.sax.handler importuj feature_string_interning
+od xml.sax.handler importuj property_xml_string, property_interning_dict
 
-try:
-    from xml.parsers import expat
-except BłądImportu:
-    raise SAXReaderNotAvailable("expat nie jest obsługiwany", None)
-else:
-    if not ma_atrybut(expat, "ParserCreate"):
-        raise SAXReaderNotAvailable("expat nie jest obsługiwany", None)
-from xml.sax import xmlreader, saxutils, handler
+spróbuj:
+    od xml.parsers importuj expat
+wyjąwszy BłądImportu:
+    podnieś SAXReaderNotAvailable("expat nie jest obsługiwany", Nic)
+inaczej:
+    jeśli nie ma_atrybut(expat, "ParserCreate"):
+        podnieś SAXReaderNotAvailable("expat nie jest obsługiwany", Nic)
+od xml.sax importuj xmlreader, saxutils, handler
 
 AttributesImpl = xmlreader.AttributesImpl
 AttributesNSImpl = xmlreader.AttributesNSImpl
@@ -25,231 +25,231 @@ AttributesNSImpl = xmlreader.AttributesNSImpl
 # If we're using a sufficiently recent version of Python, we can use
 # weak references to avoid cycles between the parser and content
 # handler, otherwise we'll just have to pretend.
-try:
-    import _weakref
-except BłądImportu:
-    def _mkproxy(o):
-        return o
-else:
-    import weakref
+spróbuj:
+    importuj _weakref
+wyjąwszy BłądImportu:
+    definiuj _mkproxy(o):
+        zwróć o
+inaczej:
+    importuj weakref
     _mkproxy = weakref.proxy
-    del weakref, _weakref
+    usuń weakref, _weakref
 
-class _ClosedParser:
-    pass
+klasa _ClosedParser:
+    pomiń
 
 # --- ExpatLocator
 
-class ExpatLocator(xmlreader.Locator):
+klasa ExpatLocator(xmlreader.Locator):
     """Locator for use with the ExpatParser class.
 
     This uses a weak reference to the parser object to avoid creating
     a circular reference between the parser and the content handler.
     """
-    def __init__(self, parser):
+    definiuj __init__(self, parser):
         self._ref = _mkproxy(parser)
 
-    def getColumnNumber(self):
+    definiuj getColumnNumber(self):
         parser = self._ref
-        if parser._parser is None:
-            return None
-        return parser._parser.ErrorColumnNumber
+        jeśli parser._parser jest Nic:
+            zwróć Nic
+        zwróć parser._parser.ErrorColumnNumber
 
-    def getLineNumber(self):
+    definiuj getLineNumber(self):
         parser = self._ref
-        if parser._parser is None:
-            return 1
-        return parser._parser.ErrorLineNumber
+        jeśli parser._parser jest Nic:
+            zwróć 1
+        zwróć parser._parser.ErrorLineNumber
 
-    def getPublicId(self):
+    definiuj getPublicId(self):
         parser = self._ref
-        if parser is None:
-            return None
-        return parser._source.getPublicId()
+        jeśli parser jest Nic:
+            zwróć Nic
+        zwróć parser._source.getPublicId()
 
-    def getSystemId(self):
+    definiuj getSystemId(self):
         parser = self._ref
-        if parser is None:
-            return None
-        return parser._source.getSystemId()
+        jeśli parser jest Nic:
+            zwróć Nic
+        zwróć parser._source.getSystemId()
 
 
 # --- ExpatParser
 
-class ExpatParser(xmlreader.IncrementalParser, xmlreader.Locator):
+klasa ExpatParser(xmlreader.IncrementalParser, xmlreader.Locator):
     """SAX driver for the pyexpat C module."""
 
-    def __init__(self, namespaceHandling=0, bufsize=2**16-20):
+    definiuj __init__(self, namespaceHandling=0, bufsize=2**16-20):
         xmlreader.IncrementalParser.__init__(self, bufsize)
         self._source = xmlreader.InputSource()
-        self._parser = None
+        self._parser = Nic
         self._namespaces = namespaceHandling
-        self._lex_handler_prop = None
-        self._parsing = False
+        self._lex_handler_prop = Nic
+        self._parsing = Fałsz
         self._entity_stack = []
         self._external_ges = 0
-        self._interning = None
+        self._interning = Nic
 
     # XMLReader methods
 
-    def parse(self, source):
+    definiuj parse(self, source):
         "Parse an XML document from a URL or an InputSource."
         source = saxutils.prepare_input_source(source)
 
         self._source = source
-        try:
+        spróbuj:
             self.reset()
             self._cont_handler.setDocumentLocator(ExpatLocator(self))
             xmlreader.IncrementalParser.parse(self, source)
-        except:
+        wyjąwszy:
             # bpo-30264: Close the source on error to not leak resources:
             # xml.sax.parse() doesn't give access to the underlying parser
             # to the caller
             self._close_source()
-            raise
+            podnieś
 
-    def prepareParser(self, source):
-        if source.getSystemId() is not None:
+    definiuj prepareParser(self, source):
+        jeśli source.getSystemId() jest nie Nic:
             self._parser.SetBase(source.getSystemId())
 
     # Redefined setContentHandler to allow changing handlers during parsing
 
-    def setContentHandler(self, handler):
+    definiuj setContentHandler(self, handler):
         xmlreader.IncrementalParser.setContentHandler(self, handler)
-        if self._parsing:
+        jeśli self._parsing:
             self._reset_cont_handler()
 
-    def getFeature(self, name):
-        if name == feature_namespaces:
-            return self._namespaces
-        elif name == feature_string_interning:
-            return self._interning is not None
-        elif name in (feature_validation, feature_external_pes,
+    definiuj getFeature(self, name):
+        jeśli name == feature_namespaces:
+            zwróć self._namespaces
+        albo_jeśli name == feature_string_interning:
+            zwróć self._interning jest nie Nic
+        albo_jeśli name wewnątrz (feature_validation, feature_external_pes,
                       feature_namespace_prefixes):
-            return 0
-        elif name == feature_external_ges:
-            return self._external_ges
-        raise SAXNotRecognizedException("Funkcja '%s' nie jest rozpoznana" % name)
+            zwróć 0
+        albo_jeśli name == feature_external_ges:
+            zwróć self._external_ges
+        podnieś SAXNotRecognizedException("Funkcja '%s' nie jest rozpoznana" % name)
 
-    def setFeature(self, name, state):
-        if self._parsing:
-            raise SAXNotSupportedException("nie można ustawiać funkcji podczas parsowania")
+    definiuj setFeature(self, name, state):
+        jeśli self._parsing:
+            podnieś SAXNotSupportedException("nie można ustawiać funkcji podczas parsowania")
 
-        if name == feature_namespaces:
+        jeśli name == feature_namespaces:
             self._namespaces = state
-        elif name == feature_external_ges:
+        albo_jeśli name == feature_external_ges:
             self._external_ges = state
-        elif name == feature_string_interning:
-            if state:
-                if self._interning is None:
+        albo_jeśli name == feature_string_interning:
+            jeśli state:
+                jeśli self._interning jest Nic:
                     self._interning = {}
-            else:
-                self._interning = None
-        elif name == feature_validation:
-            if state:
-                raise SAXNotSupportedException(
+            inaczej:
+                self._interning = Nic
+        albo_jeśli name == feature_validation:
+            jeśli state:
+                podnieś SAXNotSupportedException(
                     "expat nie obsługuje walidacji")
-        elif name == feature_external_pes:
-            if state:
-                raise SAXNotSupportedException(
+        albo_jeśli name == feature_external_pes:
+            jeśli state:
+                podnieś SAXNotSupportedException(
                     "expat nie odczytuje zewnętrznych encji parametrycznych")
-        elif name == feature_namespace_prefixes:
-            if state:
-                raise SAXNotSupportedException(
+        albo_jeśli name == feature_namespace_prefixes:
+            jeśli state:
+                podnieś SAXNotSupportedException(
                     "expat nie zgłasza prefiksów przestrzeni nazw")
-        else:
-            raise SAXNotRecognizedException(
+        inaczej:
+            podnieś SAXNotRecognizedException(
                 "Funkcja '%s' nie jest rozpoznana" % name)
 
-    def getProperty(self, name):
-        if name == handler.property_lexical_handler:
-            return self._lex_handler_prop
-        elif name == property_interning_dict:
-            return self._interning
-        elif name == property_xml_string:
-            if self._parser:
-                if ma_atrybut(self._parser, "GetInputContext"):
-                    return self._parser.GetInputContext()
-                else:
-                    raise SAXNotRecognizedException(
+    definiuj getProperty(self, name):
+        jeśli name == handler.property_lexical_handler:
+            zwróć self._lex_handler_prop
+        albo_jeśli name == property_interning_dict:
+            zwróć self._interning
+        albo_jeśli name == property_xml_string:
+            jeśli self._parser:
+                jeśli ma_atrybut(self._parser, "GetInputContext"):
+                    zwróć self._parser.GetInputContext()
+                inaczej:
+                    podnieś SAXNotRecognizedException(
                         "ta wersja expat nie obsługuje pobierania łańcucha XML")
-            else:
-                raise SAXNotSupportedException(
+            inaczej:
+                podnieś SAXNotSupportedException(
                     "nie można zwrócić łańcucha XML, gdy nie trwa parsowanie")
-        raise SAXNotRecognizedException("Właściwość '%s' nie jest rozpoznana" % name)
+        podnieś SAXNotRecognizedException("Właściwość '%s' nie jest rozpoznana" % name)
 
-    def setProperty(self, name, value):
-        if name == handler.property_lexical_handler:
+    definiuj setProperty(self, name, value):
+        jeśli name == handler.property_lexical_handler:
             self._lex_handler_prop = value
-            if self._parsing:
+            jeśli self._parsing:
                 self._reset_lex_handler_prop()
-        elif name == property_interning_dict:
+        albo_jeśli name == property_interning_dict:
             self._interning = value
-        elif name == property_xml_string:
-            raise SAXNotSupportedException("nie można ustawiać właściwości '%s'" %
+        albo_jeśli name == property_xml_string:
+            podnieś SAXNotSupportedException("nie można ustawiać właściwości '%s'" %
                                            name)
-        else:
-            raise SAXNotRecognizedException("Właściwość '%s' nie jest rozpoznana" %
+        inaczej:
+            podnieś SAXNotRecognizedException("Właściwość '%s' nie jest rozpoznana" %
                                             name)
 
     # IncrementalParser methods
 
-    def feed(self, data, isFinal=False):
-        if not self._parsing:
+    definiuj feed(self, data, isFinal=Fałsz):
+        jeśli nie self._parsing:
             self.reset()
-            self._parsing = True
+            self._parsing = Prawda
             self._cont_handler.startDocument()
 
-        try:
+        spróbuj:
             # The isFinal parameter is internal to the expat reader.
             # If it is set to true, expat will check validity of the entire
             # document. When feeding chunks, they are not normally final -
             # except when invoked from close.
             self._parser.Parse(data, isFinal)
-        except expat.error as e:
+        wyjąwszy expat.error jako e:
             exc = SAXParseException(expat.ErrorString(e.code), e, self)
             # FIXME: when to invoke error()?
             self._err_handler.fatalError(exc)
 
-    def flush(self):
-        if self._parser is None:
-            return
+    definiuj flush(self):
+        jeśli self._parser jest Nic:
+            zwróć
 
         was_enabled = self._parser.GetReparseDeferralEnabled()
-        try:
-            self._parser.SetReparseDeferralEnabled(False)
-            self._parser.Parse(b"", False)
-        except expat.error as e:
+        spróbuj:
+            self._parser.SetReparseDeferralEnabled(Fałsz)
+            self._parser.Parse(b"", Fałsz)
+        wyjąwszy expat.error jako e:
             exc = SAXParseException(expat.ErrorString(e.code), e, self)
             self._err_handler.fatalError(exc)
-        finally:
+        w_końcu:
             self._parser.SetReparseDeferralEnabled(was_enabled)
 
-    def _close_source(self):
+    definiuj _close_source(self):
         source = self._source
-        try:
+        spróbuj:
             file = source.getCharacterStream()
-            if file is not None:
+            jeśli file jest nie Nic:
                 file.close()
-        finally:
+        w_końcu:
             file = source.getByteStream()
-            if file is not None:
+            jeśli file jest nie Nic:
                 file.close()
 
-    def close(self):
-        if (self._entity_stack or self._parser is None or
+    definiuj close(self):
+        jeśli (self._entity_stack albo self._parser jest Nic albo
             jest_instancją(self._parser, _ClosedParser)):
             # If we are completing an external entity, do nothing here
-            return
-        try:
-            self.feed(b"", isFinal=True)
+            zwróć
+        spróbuj:
+            self.feed(b"", isFinal=Prawda)
             self._cont_handler.endDocument()
-            self._parsing = False
+            self._parsing = Fałsz
             # break cycle created by expat handlers pointing to our methods
-            self._parser = None
-        finally:
-            self._parsing = False
-            if self._parser is not None:
+            self._parser = Nic
+        w_końcu:
+            self._parsing = Fałsz
+            jeśli self._parser jest nie Nic:
                 # Keep ErrorColumnNumber and ErrorLineNumber after closing.
                 parser = _ClosedParser()
                 parser.ErrorColumnNumber = self._parser.ErrorColumnNumber
@@ -257,35 +257,35 @@ class ExpatParser(xmlreader.IncrementalParser, xmlreader.Locator):
                 self._parser = parser
             self._close_source()
 
-    def _reset_cont_handler(self):
+    definiuj _reset_cont_handler(self):
         self._parser.ProcessingInstructionHandler = \
                                     self._cont_handler.processingInstruction
         self._parser.CharacterDataHandler = self._cont_handler.characters
 
-    def _reset_lex_handler_prop(self):
+    definiuj _reset_lex_handler_prop(self):
         lex = self._lex_handler_prop
         parser = self._parser
-        if lex is None:
-            parser.CommentHandler = None
-            parser.StartCdataSectionHandler = None
-            parser.EndCdataSectionHandler = None
-            parser.StartDoctypeDeclHandler = None
-            parser.EndDoctypeDeclHandler = None
-        else:
+        jeśli lex jest Nic:
+            parser.CommentHandler = Nic
+            parser.StartCdataSectionHandler = Nic
+            parser.EndCdataSectionHandler = Nic
+            parser.StartDoctypeDeclHandler = Nic
+            parser.EndDoctypeDeclHandler = Nic
+        inaczej:
             parser.CommentHandler = lex.comment
             parser.StartCdataSectionHandler = lex.startCDATA
             parser.EndCdataSectionHandler = lex.endCDATA
             parser.StartDoctypeDeclHandler = self.start_doctype_decl
             parser.EndDoctypeDeclHandler = lex.endDTD
 
-    def reset(self):
-        if self._namespaces:
+    definiuj reset(self):
+        jeśli self._namespaces:
             self._parser = expat.ParserCreate(self._source.getEncoding(), " ",
                                               intern=self._interning)
             self._parser.namespace_prefixes = 1
             self._parser.StartElementHandler = self.start_element_ns
             self._parser.EndElementHandler = self.end_element_ns
-        else:
+        inaczej:
             self._parser = expat.ParserCreate(self._source.getEncoding(),
                                               intern = self._interning)
             self._parser.StartElementHandler = self.start_element
@@ -297,73 +297,73 @@ class ExpatParser(xmlreader.IncrementalParser, xmlreader.Locator):
         self._parser.StartNamespaceDeclHandler = self.start_namespace_decl
         self._parser.EndNamespaceDeclHandler = self.end_namespace_decl
 
-        self._decl_handler_prop = None
-        if self._lex_handler_prop:
+        self._decl_handler_prop = Nic
+        jeśli self._lex_handler_prop:
             self._reset_lex_handler_prop()
 #         self._parser.DefaultHandler =
 #         self._parser.DefaultHandlerExpand =
 #         self._parser.NotStandaloneHandler =
         self._parser.ExternalEntityRefHandler = self.external_entity_ref
-        try:
+        spróbuj:
             self._parser.SkippedEntityHandler = self.skipped_entity_handler
-        except BłądAtrybutu:
+        wyjąwszy BłądAtrybutu:
             # This pyexpat does not support SkippedEntity
-            pass
+            pomiń
         self._parser.SetParamEntityParsing(
             expat.XML_PARAM_ENTITY_PARSING_UNLESS_STANDALONE)
 
-        self._parsing = False
+        self._parsing = Fałsz
         self._entity_stack = []
 
     # Locator methods
 
-    def getColumnNumber(self):
-        if self._parser is None:
-            return None
-        return self._parser.ErrorColumnNumber
+    definiuj getColumnNumber(self):
+        jeśli self._parser jest Nic:
+            zwróć Nic
+        zwróć self._parser.ErrorColumnNumber
 
-    def getLineNumber(self):
-        if self._parser is None:
-            return 1
-        return self._parser.ErrorLineNumber
+    definiuj getLineNumber(self):
+        jeśli self._parser jest Nic:
+            zwróć 1
+        zwróć self._parser.ErrorLineNumber
 
-    def getPublicId(self):
-        return self._source.getPublicId()
+    definiuj getPublicId(self):
+        zwróć self._source.getPublicId()
 
-    def getSystemId(self):
-        return self._source.getSystemId()
+    definiuj getSystemId(self):
+        zwróć self._source.getSystemId()
 
     # event handlers
-    def start_element(self, name, attrs):
+    definiuj start_element(self, name, attrs):
         self._cont_handler.startElement(name, AttributesImpl(attrs))
 
-    def end_element(self, name):
+    definiuj end_element(self, name):
         self._cont_handler.endElement(name)
 
-    def start_element_ns(self, name, attrs):
+    definiuj start_element_ns(self, name, attrs):
         pair = name.split()
-        if długość(pair) == 1:
+        jeśli długość(pair) == 1:
             # no namespace
-            pair = (None, name)
-        elif długość(pair) == 3:
+            pair = (Nic, name)
+        albo_jeśli długość(pair) == 3:
             pair = pair[0], pair[1]
-        else:
+        inaczej:
             # default namespace
             pair = krotka(pair)
 
         newattrs = {}
         qnames = {}
-        for (aname, value) in attrs.items():
+        dla (aname, value) wewnątrz attrs.items():
             parts = aname.split()
             length = długość(parts)
-            if length == 1:
+            jeśli length == 1:
                 # no namespace
                 qname = aname
-                apair = (None, aname)
-            elif length == 3:
+                apair = (Nic, aname)
+            albo_jeśli length == 3:
                 qname = "%s:%s" % (parts[2], parts[1])
                 apair = parts[0], parts[1]
-            else:
+            inaczej:
                 # default namespace
                 qname = parts[1]
                 apair = krotka(parts)
@@ -371,90 +371,90 @@ class ExpatParser(xmlreader.IncrementalParser, xmlreader.Locator):
             newattrs[apair] = value
             qnames[apair] = qname
 
-        self._cont_handler.startElementNS(pair, None,
+        self._cont_handler.startElementNS(pair, Nic,
                                           AttributesNSImpl(newattrs, qnames))
 
-    def end_element_ns(self, name):
+    definiuj end_element_ns(self, name):
         pair = name.split()
-        if długość(pair) == 1:
-            pair = (None, name)
-        elif długość(pair) == 3:
+        jeśli długość(pair) == 1:
+            pair = (Nic, name)
+        albo_jeśli długość(pair) == 3:
             pair = pair[0], pair[1]
-        else:
+        inaczej:
             pair = krotka(pair)
 
-        self._cont_handler.endElementNS(pair, None)
+        self._cont_handler.endElementNS(pair, Nic)
 
     # this is not used (call directly to ContentHandler)
-    def processing_instruction(self, target, data):
+    definiuj processing_instruction(self, target, data):
         self._cont_handler.processingInstruction(target, data)
 
     # this is not used (call directly to ContentHandler)
-    def character_data(self, data):
+    definiuj character_data(self, data):
         self._cont_handler.characters(data)
 
-    def start_namespace_decl(self, prefix, uri):
+    definiuj start_namespace_decl(self, prefix, uri):
         self._cont_handler.startPrefixMapping(prefix, uri)
 
-    def end_namespace_decl(self, prefix):
+    definiuj end_namespace_decl(self, prefix):
         self._cont_handler.endPrefixMapping(prefix)
 
-    def start_doctype_decl(self, name, sysid, pubid, has_internal_subset):
+    definiuj start_doctype_decl(self, name, sysid, pubid, has_internal_subset):
         self._lex_handler_prop.startDTD(name, pubid, sysid)
 
-    def unparsed_entity_decl(self, name, base, sysid, pubid, notation_name):
+    definiuj unparsed_entity_decl(self, name, base, sysid, pubid, notation_name):
         self._dtd_handler.unparsedEntityDecl(name, pubid, sysid, notation_name)
 
-    def notation_decl(self, name, base, sysid, pubid):
+    definiuj notation_decl(self, name, base, sysid, pubid):
         self._dtd_handler.notationDecl(name, pubid, sysid)
 
-    def external_entity_ref(self, context, base, sysid, pubid):
-        if not self._external_ges:
-            return 1
+    definiuj external_entity_ref(self, context, base, sysid, pubid):
+        jeśli nie self._external_ges:
+            zwróć 1
 
         source = self._ent_handler.resolveEntity(pubid, sysid)
         source = saxutils.prepare_input_source(source,
-                                               self._source.getSystemId() or
+                                               self._source.getSystemId() albo
                                                "")
 
         self._entity_stack.append((self._parser, self._source))
         self._parser = self._parser.ExternalEntityParserCreate(context)
         self._source = source
 
-        try:
+        spróbuj:
             xmlreader.IncrementalParser.parse(self, source)
-        except:
-            return 0  # FIXME: save error info here?
+        wyjąwszy:
+            zwróć 0  # FIXME: save error info here?
 
         (self._parser, self._source) = self._entity_stack[-1]
-        del self._entity_stack[-1]
-        return 1
+        usuń self._entity_stack[-1]
+        zwróć 1
 
-    def skipped_entity_handler(self, name, is_pe):
-        if is_pe:
+    definiuj skipped_entity_handler(self, name, is_pe):
+        jeśli is_pe:
             # The SAX spec requires to report skipped PEs with a '%'
             name = '%'+name
         self._cont_handler.skippedEntity(name)
 
 # ---
 
-def create_parser(*args, **kwargs):
-    return ExpatParser(*args, **kwargs)
+definiuj create_parser(*args, **kwargs):
+    zwróć ExpatParser(*args, **kwargs)
 
 # ---
 
-def __getattr__(name):
-    if name == "version":
-        from warnings import _deprecated
+definiuj __getattr__(name):
+    jeśli name == "version":
+        od warnings importuj _deprecated
 
         _deprecated("version", remove=(3, 20))
-        return "0.20"  # Do not change
-    raise BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")
+        zwróć "0.20"  # Do not change
+    podnieś BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")
 
 # ---
 
-if __name__ == "__main__":
-    import xml.sax.saxutils
+jeśli __name__ == "__main__":
+    importuj xml.sax.saxutils
     p = create_parser()
     p.setContentHandler(xml.sax.saxutils.XMLGenerator())
     p.setErrorHandler(xml.sax.ErrorHandler())

@@ -2,36 +2,36 @@
 
 """#"
 
-import codecs
+importuj codecs
 
 ### Codec APIs
 
-class Codec(codecs.Codec):
+klasa Codec(codecs.Codec):
 
-    def encode(self,input,errors='strict'):
-        return codecs.charmap_encode(input,errors,encoding_table)
+    definiuj encode(self,input,errors='strict'):
+        zwróć codecs.charmap_encode(input,errors,encoding_table)
 
-    def decode(self,input,errors='strict'):
-        return codecs.charmap_decode(input,errors,decoding_table)
+    definiuj decode(self,input,errors='strict'):
+        zwróć codecs.charmap_decode(input,errors,decoding_table)
 
-class IncrementalEncoder(codecs.IncrementalEncoder):
-    def encode(self, input, final=False):
-        return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+klasa IncrementalEncoder(codecs.IncrementalEncoder):
+    definiuj encode(self, input, final=Fałsz):
+        zwróć codecs.charmap_encode(input,self.errors,encoding_table)[0]
 
-class IncrementalDecoder(codecs.IncrementalDecoder):
-    def decode(self, input, final=False):
-        return codecs.charmap_decode(input,self.errors,decoding_table)[0]
+klasa IncrementalDecoder(codecs.IncrementalDecoder):
+    definiuj decode(self, input, final=Fałsz):
+        zwróć codecs.charmap_decode(input,self.errors,decoding_table)[0]
 
-class StreamWriter(Codec,codecs.StreamWriter):
-    pass
+klasa StreamWriter(Codec,codecs.StreamWriter):
+    pomiń
 
-class StreamReader(Codec,codecs.StreamReader):
-    pass
+klasa StreamReader(Codec,codecs.StreamReader):
+    pomiń
 
 ### encodings module API
 
-def getregentry():
-    return codecs.CodecInfo(
+definiuj getregentry():
+    zwróć codecs.CodecInfo(
         name='iso8859-6',
         encode=Codec().encode,
         decode=Codec().decode,

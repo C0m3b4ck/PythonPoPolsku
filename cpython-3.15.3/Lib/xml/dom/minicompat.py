@@ -42,68 +42,68 @@ should not be imported; use xml.dom.minidom instead.
 
 __all__ = ["NodeList", "EmptyNodeList", "StringTypes", "defproperty"]
 
-import xml.dom
+importuj xml.dom
 
 StringTypes = (tekst,)
 
 
-class NodeList(lista):
+klasa NodeList(lista):
     __slots__ = ()
 
-    def item(self, index):
-        if 0 <= index < długość(self):
-            return self[index]
+    definiuj item(self, index):
+        jeśli 0 <= index < długość(self):
+            zwróć self[index]
 
-    def _get_length(self):
-        return długość(self)
+    definiuj _get_length(self):
+        zwróć długość(self)
 
-    def _set_length(self, value):
-        raise xml.dom.NoModificationAllowedErr(
+    definiuj _set_length(self, value):
+        podnieś xml.dom.NoModificationAllowedErr(
             "próba modyfikacji atrybutu 'length' tylko do odczytu")
 
     length = właściwość(_get_length, _set_length,
                       doc="The number of nodes in the NodeList.")
 
     # For backward compatibility
-    def __setstate__(self, state):
-        if state is None:
+    definiuj __setstate__(self, state):
+        jeśli state jest Nic:
             state = []
         self[:] = state
 
 
-class EmptyNodeList(krotka):
+klasa EmptyNodeList(krotka):
     __slots__ = ()
 
-    def __add__(self, other):
+    definiuj __add__(self, other):
         NL = NodeList()
         NL.extend(other)
-        return NL
+        zwróć NL
 
-    def __radd__(self, other):
+    definiuj __radd__(self, other):
         NL = NodeList()
         NL.extend(other)
-        return NL
+        zwróć NL
 
-    def item(self, index):
-        return None
+    definiuj item(self, index):
+        zwróć Nic
 
-    def _get_length(self):
-        return 0
+    definiuj _get_length(self):
+        zwróć 0
 
-    def _set_length(self, value):
-        raise xml.dom.NoModificationAllowedErr(
+    definiuj _set_length(self, value):
+        podnieś xml.dom.NoModificationAllowedErr(
             "próba modyfikacji atrybutu 'length' tylko do odczytu")
 
     length = właściwość(_get_length, _set_length,
                       doc="The number of nodes in the NodeList.")
 
 
-def defproperty(klass, name, doc):
+definiuj defproperty(klass, name, doc):
     get = pobierz_atrybut(klass, ("_get_" + name))
-    def set(self, value, name=name):
-        raise xml.dom.NoModificationAllowedErr(
+    definiuj set(self, value, name=name):
+        podnieś xml.dom.NoModificationAllowedErr(
             "attempt to modify read-only attribute " + reprezentacja(name))
-    assert not ma_atrybut(klass, "_set_" + name), \
+    zapewnij nie ma_atrybut(klass, "_set_" + name), \
            "expected not to find _set_" + name
     prop = właściwość(get, set, doc=doc)
     ustaw_atrybut(klass, name, prop)

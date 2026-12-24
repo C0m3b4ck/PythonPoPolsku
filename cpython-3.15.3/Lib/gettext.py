@@ -43,9 +43,9 @@ internationalized, to the local language and cultural habits.
 #   you'll need to study the GNU gettext code to do this.
 
 
-import operator
-import os
-import sys
+importuj operator
+importuj os
+importuj sys
 
 
 __all__ = ['NullTranslations', 'GNUTranslations', 'Catalog',
@@ -66,12 +66,12 @@ _default_localedir = os.path.join(sys.base_prefix, 'share', 'locale')
 # https://www.gnu.org/software/gettext/manual/gettext.html#Plural-forms
 # http://git.savannah.gnu.org/cgit/gettext.git/tree/gettext-runtime/intl/plural.y
 
-_token_pattern = None
+_token_pattern = Nic
 
-def _tokenize(plural):
-    global _token_pattern
-    if _token_pattern is None:
-        import re
+definiuj _tokenize(plural):
+    globalnie _token_pattern
+    jeśli _token_pattern jest Nic:
+        importuj re
         _token_pattern = re.compile(r"""
                 (?P<WHITESPACES>[ \t]+)                    | # spaces and horizontal tabs
                 (?P<NUMBER>[0-9]+\b)                       | # decimal integer
@@ -85,22 +85,22 @@ def _tokenize(plural):
                 (?P<INVALID>\w+|.)                           # invalid token
             """, re.VERBOSE|re.DOTALL)
 
-    for mo in _token_pattern.finditer(plural):
+    dla mo wewnątrz _token_pattern.finditer(plural):
         kind = mo.lastgroup
-        if kind == 'WHITESPACES':
-            continue
+        jeśli kind == 'WHITESPACES':
+            kontynuuj
         value = mo.group(kind)
-        if kind == 'INVALID':
-            raise BłądWartości('nieprawidłowy token w formie mnogiej: %s' % value)
-        yield value
-    yield ''
+        jeśli kind == 'INVALID':
+            podnieś BłądWartości('nieprawidłowy token w formie mnogiej: %s' % value)
+        wydaj value
+    wydaj ''
 
 
-def _error(value):
-    if value:
-        return BłądWartości('unexpected token in plural form: %s' % value)
-    else:
-        return BłądWartości('unexpected end of plural form')
+definiuj _error(value):
+    jeśli value:
+        zwróć BłądWartości('unexpected token in plural form: %s' % value)
+    inaczej:
+        zwróć BłądWartości('unexpected end of plural form')
 
 
 _binary_ops = (
@@ -111,112 +111,112 @@ _binary_ops = (
     ('+', '-'),
     ('*', '/', '%'),
 )
-_binary_ops = słownik_stały({op: i for i, ops in wylicz(_binary_ops, 1)
-                          for op in ops})
+_binary_ops = słownik_stały({op: i dla i, ops wewnątrz wylicz(_binary_ops, 1)
+                          dla op wewnątrz ops})
 _c2py_ops = słownik_stały({'||': 'or', '&&': 'and', '/': '//'})
 
 
-def _parse(tokens, priority=-1):
+definiuj _parse(tokens, priority=-1):
     result = ''
     nexttok = następny(tokens)
-    while nexttok == '!':
+    dopóki nexttok == '!':
         result += 'not '
         nexttok = następny(tokens)
 
-    if nexttok == '(':
+    jeśli nexttok == '(':
         sub, nexttok = _parse(tokens)
         result = '%s(%s)' % (result, sub)
-        if nexttok != ')':
-            raise BłądWartości('niezrównoważony nawias w formie mnogiej')
-    elif nexttok == 'n':
+        jeśli nexttok != ')':
+            podnieś BłądWartości('niezrównoważony nawias w formie mnogiej')
+    albo_jeśli nexttok == 'n':
         result = '%s%s' % (result, nexttok)
-    else:
-        try:
+    inaczej:
+        spróbuj:
             value = liczba_całkowita(nexttok, 10)
-        except BłądWartości:
-            raise _error(nexttok) from None
+        wyjąwszy BłądWartości:
+            podnieś _error(nexttok) od Nic
         result = '%s%d' % (result, value)
     # Unary '!' binds tighter than binary operators in C, unlike 'not'.
-    if result.startswith('not '):
+    jeśli result.startswith('not '):
         result = '(%s)' % result
     nexttok = następny(tokens)
 
     j = 100
-    while nexttok in _binary_ops:
+    dopóki nexttok wewnątrz _binary_ops:
         i = _binary_ops[nexttok]
-        if i < priority:
-            break
+        jeśli i < priority:
+            przerwij
         # Break chained comparisons
-        if i in (3, 4) and j in (3, 4):  # '==', '!=', '<', '>', '<=', '>='
+        jeśli i wewnątrz (3, 4) oraz j wewnątrz (3, 4):  # '==', '!=', '<', '>', '<=', '>='
             result = '(%s)' % result
         # Replace some C operators by their Python equivalents
         op = _c2py_ops.get(nexttok, nexttok)
         right, nexttok = _parse(tokens, i + 1)
         result = '%s %s %s' % (result, op, right)
         j = i
-    if j == priority == 4:  # '<', '>', '<=', '>='
+    jeśli j == priority == 4:  # '<', '>', '<=', '>='
         result = '(%s)' % result
 
-    if nexttok == '?' and priority <= 0:
+    jeśli nexttok == '?' oraz priority <= 0:
         if_true, nexttok = _parse(tokens, 0)
-        if nexttok != ':':
-            raise _error(nexttok)
+        jeśli nexttok != ':':
+            podnieś _error(nexttok)
         if_false, nexttok = _parse(tokens)
         result = '%s if %s else %s' % (if_true, result, if_false)
-        if priority == 0:
+        jeśli priority == 0:
             result = '(%s)' % result
 
-    return result, nexttok
+    zwróć result, nexttok
 
 
-def _as_int(n):
-    try:
+definiuj _as_int(n):
+    spróbuj:
         zaokrąglij(n)
-    except BłądTypu:
-        raise BłądTypu('Wartość mnoga musi być liczbą całkowitą, otrzymano %s' %
-                        (n.__class__.__name__,)) from None
-    return _as_int2(n)
+    wyjąwszy BłądTypu:
+        podnieś BłądTypu('Wartość mnoga musi być liczbą całkowitą, otrzymano %s' %
+                        (n.__class__.__name__,)) od Nic
+    zwróć _as_int2(n)
 
-def _as_int2(n):
-    try:
-        return operator.index(n)
-    except BłądTypu:
-        pass
+definiuj _as_int2(n):
+    spróbuj:
+        zwróć operator.index(n)
+    wyjąwszy BłądTypu:
+        pomiń
 
-    import warnings
+    importuj warnings
     frame = sys._getframe(1)
     stacklevel = 2
-    while frame.f_back is not None and frame.f_globals.get('__name__') == __name__:
+    dopóki frame.f_back jest nie Nic oraz frame.f_globals.get('__name__') == __name__:
         stacklevel += 1
         frame = frame.f_back
     warnings.warn('Wartość mnoga musi być liczbą całkowitą, otrzymano %s' %
                   (n.__class__.__name__,),
                   OstrzeżeniePrzestarzenia,
                   stacklevel)
-    return n
+    zwróć n
 
 
-def c2py(plural):
+definiuj c2py(plural):
     """Gets a C expression as used in PO files for plural forms and returns a
     Python function that implements an equivalent expression.
     """
 
-    if długość(plural) > 1000:
-        raise BłądWartości('Wyrażenie formy mnogiej jest zbyt długie')
-    try:
+    jeśli długość(plural) > 1000:
+        podnieś BłądWartości('Wyrażenie formy mnogiej jest zbyt długie')
+    spróbuj:
         result, nexttok = _parse(_tokenize(plural))
-        if nexttok:
-            raise _error(nexttok)
+        jeśli nexttok:
+            podnieś _error(nexttok)
 
         depth = 0
-        for c in result:
-            if c == '(':
+        dla c wewnątrz result:
+            jeśli c == '(':
                 depth += 1
-                if depth > 20:
+                jeśli depth > 20:
                     # Python compiler limit is about 90.
                     # The most complex example has 2.
-                    raise BłądWartości('Wyrażenie formy mnogiej jest zbyt złożone')
-            elif c == ')':
+                    podnieś BłądWartości('Wyrażenie formy mnogiej jest zbyt złożone')
+            albo_jeśli c == ')':
                 depth -= 1
 
         ns = {'_as_int': _as_int, '__name__': __name__}
@@ -226,14 +226,14 @@ def c2py(plural):
                     n = _as_int(n)
                 return int(%s)
             ''' % result, ns)
-        return ns['func']
-    except BłądRekurencji:
+        zwróć ns['func']
+    wyjąwszy BłądRekurencji:
         # Recursion error can be raised in _parse() or exec().
-        raise BłądWartości('Wyrażenie formy mnogiej jest zbyt złożone')
+        podnieś BłądWartości('Wyrażenie formy mnogiej jest zbyt złożone')
 
 
-def _expand_lang(loc):
-    import locale
+definiuj _expand_lang(loc):
+    importuj locale
     loc = locale.normalize(loc)
     COMPONENT_CODESET   = 1 << 0
     COMPONENT_TERRITORY = 1 << 1
@@ -241,100 +241,100 @@ def _expand_lang(loc):
     # split up the locale into its base components
     mask = 0
     pos = loc.find('@')
-    if pos >= 0:
+    jeśli pos >= 0:
         modifier = loc[pos:]
         loc = loc[:pos]
         mask |= COMPONENT_MODIFIER
-    else:
+    inaczej:
         modifier = ''
     pos = loc.find('.')
-    if pos >= 0:
+    jeśli pos >= 0:
         codeset = loc[pos:]
         loc = loc[:pos]
         mask |= COMPONENT_CODESET
-    else:
+    inaczej:
         codeset = ''
     pos = loc.find('_')
-    if pos >= 0:
+    jeśli pos >= 0:
         territory = loc[pos:]
         loc = loc[:pos]
         mask |= COMPONENT_TERRITORY
-    else:
+    inaczej:
         territory = ''
     language = loc
     ret = []
-    for i in zakres(mask+1):
-        if not (i & ~mask):  # if all components for this combo exist ...
+    dla i wewnątrz zakres(mask+1):
+        jeśli nie (i & ~mask):  # if all components for this combo exist ...
             val = language
-            if i & COMPONENT_TERRITORY: val += territory
-            if i & COMPONENT_CODESET:   val += codeset
-            if i & COMPONENT_MODIFIER:  val += modifier
+            jeśli i & COMPONENT_TERRITORY: val += territory
+            jeśli i & COMPONENT_CODESET:   val += codeset
+            jeśli i & COMPONENT_MODIFIER:  val += modifier
             ret.append(val)
     ret.reverse()
-    return ret
+    zwróć ret
 
 
-class NullTranslations:
-    def __init__(self, fp=None):
+klasa NullTranslations:
+    definiuj __init__(self, fp=Nic):
         self._info = {}
-        self._charset = None
-        self._fallback = None
-        if fp is not None:
+        self._charset = Nic
+        self._fallback = Nic
+        jeśli fp jest nie Nic:
             self._parse(fp)
 
-    def _parse(self, fp):
-        pass
+    definiuj _parse(self, fp):
+        pomiń
 
-    def add_fallback(self, fallback):
-        if self._fallback:
+    definiuj add_fallback(self, fallback):
+        jeśli self._fallback:
             self._fallback.add_fallback(fallback)
-        else:
+        inaczej:
             self._fallback = fallback
 
-    def gettext(self, message):
-        if self._fallback:
-            return self._fallback.gettext(message)
-        return message
+    definiuj gettext(self, message):
+        jeśli self._fallback:
+            zwróć self._fallback.gettext(message)
+        zwróć message
 
-    def ngettext(self, msgid1, msgid2, n):
-        if self._fallback:
-            return self._fallback.ngettext(msgid1, msgid2, n)
+    definiuj ngettext(self, msgid1, msgid2, n):
+        jeśli self._fallback:
+            zwróć self._fallback.ngettext(msgid1, msgid2, n)
         n = _as_int2(n)
-        if n == 1:
-            return msgid1
-        else:
-            return msgid2
+        jeśli n == 1:
+            zwróć msgid1
+        inaczej:
+            zwróć msgid2
 
-    def pgettext(self, context, message):
-        if self._fallback:
-            return self._fallback.pgettext(context, message)
-        return message
+    definiuj pgettext(self, context, message):
+        jeśli self._fallback:
+            zwróć self._fallback.pgettext(context, message)
+        zwróć message
 
-    def npgettext(self, context, msgid1, msgid2, n):
-        if self._fallback:
-            return self._fallback.npgettext(context, msgid1, msgid2, n)
+    definiuj npgettext(self, context, msgid1, msgid2, n):
+        jeśli self._fallback:
+            zwróć self._fallback.npgettext(context, msgid1, msgid2, n)
         n = _as_int2(n)
-        if n == 1:
-            return msgid1
-        else:
-            return msgid2
+        jeśli n == 1:
+            zwróć msgid1
+        inaczej:
+            zwróć msgid2
 
-    def info(self):
-        return self._info
+    definiuj info(self):
+        zwróć self._info
 
-    def charset(self):
-        return self._charset
+    definiuj charset(self):
+        zwróć self._charset
 
-    def install(self, names=None):
-        import builtins
+    definiuj install(self, names=Nic):
+        importuj builtins
         builtins.__dict__['_'] = self.gettext
-        if names is not None:
+        jeśli names jest nie Nic:
             allowed = {'gettext', 'ngettext', 'npgettext', 'pgettext'}
-            for name in allowed & zbiór(names):
+            dla name wewnątrz allowed & zbiór(names):
                 builtins.__dict__[name] = pobierz_atrybut(self, name)
 
 
-class GNUTranslations(NullTranslations):
+klasa GNUTranslations(NullTranslations):
     # Magic number of .mo files
     LE_MAGIC = 0x950412de
     BE_MAGIC = 0xde120495
@@ -346,15 +346,15 @@ class GNUTranslations(NullTranslations):
     # Acceptable .mo versions
     VERSIONS = (0, 1)
 
-    def _get_versions(self, version):
+    definiuj _get_versions(self, version):
         """Returns a tuple of major version, minor version"""
-        return (version >> 16, version & 0xffff)
+        zwróć (version >> 16, version & 0xffff)
 
-    def _parse(self, fp):
+    definiuj _parse(self, fp):
         """Override this method to support alternative .mo formats."""
         # Delay struct import for speeding up gettext import when .mo files
         # are not used.
-        from struct import unpack
+        od struct importuj unpack
         filename = pobierz_atrybut(fp, 'name', '')
         # Parse the .mo file header, which consists of 5 little endian 32
         # bit words.
@@ -364,55 +364,55 @@ class GNUTranslations(NullTranslations):
         buflen = długość(buf)
         # Are we big endian or little endian?
         magic = unpack('<I', buf[:4])[0]
-        if magic == self.LE_MAGIC:
+        jeśli magic == self.LE_MAGIC:
             version, msgcount, masteridx, transidx = unpack('<4I', buf[4:20])
             ii = '<II'
-        elif magic == self.BE_MAGIC:
+        albo_jeśli magic == self.BE_MAGIC:
             version, msgcount, masteridx, transidx = unpack('>4I', buf[4:20])
             ii = '>II'
-        else:
-            raise BłądSystemuOperacyjnego(0, 'Bad magic number', filename)
+        inaczej:
+            podnieś BłądSystemuOperacyjnego(0, 'Bad magic number', filename)
 
         major_version, minor_version = self._get_versions(version)
 
-        if major_version not in self.VERSIONS:
-            raise BłądSystemuOperacyjnego(0, 'Bad version number ' + tekst(major_version), filename)
+        jeśli major_version nie wewnątrz self.VERSIONS:
+            podnieś BłądSystemuOperacyjnego(0, 'Bad version number ' + tekst(major_version), filename)
 
         # Now put all messages from the .mo file buffer into the catalog
         # dictionary.
-        for i in zakres(0, msgcount):
+        dla i wewnątrz zakres(0, msgcount):
             mlen, moff = unpack(ii, buf[masteridx:masteridx+8])
             mend = moff + mlen
             tlen, toff = unpack(ii, buf[transidx:transidx+8])
             tend = toff + tlen
-            if mend < buflen and tend < buflen:
+            jeśli mend < buflen oraz tend < buflen:
                 msg = buf[moff:mend]
                 tmsg = buf[toff:tend]
-            else:
-                raise BłądSystemuOperacyjnego(0, 'File is corrupt', filename)
+            inaczej:
+                podnieś BłądSystemuOperacyjnego(0, 'File is corrupt', filename)
             # See if we're looking at GNU .mo conventions for metadata
-            if mlen == 0:
+            jeśli mlen == 0:
                 # Catalog description
-                lastk = None
-                for b_item in tmsg.split(b'\n'):
+                lastk = Nic
+                dla b_item wewnątrz tmsg.split(b'\n'):
                     item = b_item.decode().strip()
-                    if not item:
-                        continue
+                    jeśli nie item:
+                        kontynuuj
                     # Skip over comment lines:
-                    if item.startswith('#-#-#-#-#') and item.endswith('#-#-#-#-#'):
-                        continue
-                    k = v = None
-                    if ':' in item:
+                    jeśli item.startswith('#-#-#-#-#') oraz item.endswith('#-#-#-#-#'):
+                        kontynuuj
+                    k = v = Nic
+                    jeśli ':' wewnątrz item:
                         k, v = item.split(':', 1)
                         k = k.strip().lower()
                         v = v.strip()
                         self._info[k] = v
                         lastk = k
-                    elif lastk:
+                    albo_jeśli lastk:
                         self._info[lastk] += '\n' + item
-                    if k == 'content-type':
+                    jeśli k == 'content-type':
                         self._charset = v.split('charset=')[1]
-                    elif k == 'plural-forms':
+                    albo_jeśli k == 'plural-forms':
                         v = v.split(';')
                         plural = v[1].split('plural=')[1]
                         self.plural = c2py(plural)
@@ -425,146 +425,146 @@ class GNUTranslations(NullTranslations):
             # cause no problems since us-ascii should always be a subset of
             # the charset encoding.  We may want to fall back to 8-bit msgids
             # if the Unicode conversion fails.
-            charset = self._charset or 'ascii'
-            if b'\x00' in msg:
+            charset = self._charset albo 'ascii'
+            jeśli b'\x00' wewnątrz msg:
                 # Plural forms
                 msgid1, msgid2 = msg.split(b'\x00')
                 tmsg = tmsg.split(b'\x00')
                 msgid1 = tekst(msgid1, charset)
-                for i, x in wylicz(tmsg):
+                dla i, x wewnątrz wylicz(tmsg):
                     catalog[(msgid1, i)] = tekst(x, charset)
-            else:
+            inaczej:
                 catalog[tekst(msg, charset)] = tekst(tmsg, charset)
             # advance to next entry in the seek tables
             masteridx += 8
             transidx += 8
 
-    def gettext(self, message):
+    definiuj gettext(self, message):
         missing = obiekt()
         tmsg = self._catalog.get(message, missing)
-        if tmsg is missing:
+        jeśli tmsg jest missing:
             tmsg = self._catalog.get((message, self.plural(1)), missing)
-        if tmsg is not missing:
-            return tmsg
-        if self._fallback:
-            return self._fallback.gettext(message)
-        return message
+        jeśli tmsg jest nie missing:
+            zwróć tmsg
+        jeśli self._fallback:
+            zwróć self._fallback.gettext(message)
+        zwróć message
 
-    def ngettext(self, msgid1, msgid2, n):
-        try:
+    definiuj ngettext(self, msgid1, msgid2, n):
+        spróbuj:
             tmsg = self._catalog[(msgid1, self.plural(n))]
-        except BłądKlucza:
-            if self._fallback:
-                return self._fallback.ngettext(msgid1, msgid2, n)
-            if n == 1:
+        wyjąwszy BłądKlucza:
+            jeśli self._fallback:
+                zwróć self._fallback.ngettext(msgid1, msgid2, n)
+            jeśli n == 1:
                 tmsg = msgid1
-            else:
+            inaczej:
                 tmsg = msgid2
-        return tmsg
+        zwróć tmsg
 
-    def pgettext(self, context, message):
+    definiuj pgettext(self, context, message):
         ctxt_msg_id = self.CONTEXT % (context, message)
         missing = obiekt()
         tmsg = self._catalog.get(ctxt_msg_id, missing)
-        if tmsg is missing:
+        jeśli tmsg jest missing:
             tmsg = self._catalog.get((ctxt_msg_id, self.plural(1)), missing)
-        if tmsg is not missing:
-            return tmsg
-        if self._fallback:
-            return self._fallback.pgettext(context, message)
-        return message
+        jeśli tmsg jest nie missing:
+            zwróć tmsg
+        jeśli self._fallback:
+            zwróć self._fallback.pgettext(context, message)
+        zwróć message
 
-    def npgettext(self, context, msgid1, msgid2, n):
+    definiuj npgettext(self, context, msgid1, msgid2, n):
         ctxt_msg_id = self.CONTEXT % (context, msgid1)
-        try:
+        spróbuj:
             tmsg = self._catalog[ctxt_msg_id, self.plural(n)]
-        except BłądKlucza:
-            if self._fallback:
-                return self._fallback.npgettext(context, msgid1, msgid2, n)
-            if n == 1:
+        wyjąwszy BłądKlucza:
+            jeśli self._fallback:
+                zwróć self._fallback.npgettext(context, msgid1, msgid2, n)
+            jeśli n == 1:
                 tmsg = msgid1
-            else:
+            inaczej:
                 tmsg = msgid2
-        return tmsg
+        zwróć tmsg
 
 
 # Locate a .mo file using the gettext strategy
-def find(domain, localedir=None, languages=None, all=False):
+definiuj find(domain, localedir=Nic, languages=Nic, all=Fałsz):
     # Get some reasonable defaults for arguments that were not supplied
-    if localedir is None:
+    jeśli localedir jest Nic:
         localedir = _default_localedir
-    if languages is None:
+    jeśli languages jest Nic:
         languages = []
-        for envar in ('LANGUAGE', 'LC_ALL', 'LC_MESSAGES', 'LANG'):
+        dla envar wewnątrz ('LANGUAGE', 'LC_ALL', 'LC_MESSAGES', 'LANG'):
             val = os.environ.get(envar)
-            if val:
+            jeśli val:
                 languages = val.split(':')
-                break
-        if 'C' not in languages:
+                przerwij
+        jeśli 'C' nie wewnątrz languages:
             languages.append('C')
     # now normalize and expand the languages
     nelangs = []
-    for lang in languages:
-        for nelang in _expand_lang(lang):
-            if nelang not in nelangs:
+    dla lang wewnątrz languages:
+        dla nelang wewnątrz _expand_lang(lang):
+            jeśli nelang nie wewnątrz nelangs:
                 nelangs.append(nelang)
     # select a language
-    if all:
+    jeśli all:
         result = []
-    else:
-        result = None
-    for lang in nelangs:
-        if lang == 'C':
-            break
+    inaczej:
+        result = Nic
+    dla lang wewnątrz nelangs:
+        jeśli lang == 'C':
+            przerwij
         mofile = os.path.join(localedir, lang, 'LC_MESSAGES', '%s.mo' % domain)
-        if os.path.exists(mofile):
-            if all:
+        jeśli os.path.exists(mofile):
+            jeśli all:
                 result.append(mofile)
-            else:
-                return mofile
-    return result
+            inaczej:
+                zwróć mofile
+    zwróć result
 
 
 # a mapping between absolute .mo file path and Translation object
 _translations = {}
 
 
-def translation(domain, localedir=None, languages=None,
-                class_=None, fallback=False):
-    if class_ is None:
+definiuj translation(domain, localedir=Nic, languages=Nic,
+                class_=Nic, fallback=Fałsz):
+    jeśli class_ jest Nic:
         class_ = GNUTranslations
-    mofiles = find(domain, localedir, languages, all=True)
-    if not mofiles:
-        if fallback:
-            return NullTranslations()
-        from errno import ENOENT
-        raise NieZnalezionoPliku(ENOENT,
+    mofiles = find(domain, localedir, languages, all=Prawda)
+    jeśli nie mofiles:
+        jeśli fallback:
+            zwróć NullTranslations()
+        od errno importuj ENOENT
+        podnieś NieZnalezionoPliku(ENOENT,
                                 'No translation file found for domain', domain)
     # Avoid opening, reading, and parsing the .mo file after it's been done
     # once.
-    result = None
-    for mofile in mofiles:
+    result = Nic
+    dla mofile wewnątrz mofiles:
         key = (class_, os.path.abspath(mofile))
         t = _translations.get(key)
-        if t is None:
-            with otwórz(mofile, 'rb') as fp:
+        jeśli t jest Nic:
+            przy otwórz(mofile, 'rb') jako fp:
                 t = _translations.setdefault(key, class_(fp))
         # Copy the translation object to allow setting fallbacks and
         # output charset. All other instance data is shared with the
         # cached object.
         # Delay copy import for speeding up gettext import when .mo files
         # are not used.
-        import copy
+        importuj copy
         t = copy.copy(t)
-        if result is None:
+        jeśli result jest Nic:
             result = t
-        else:
+        inaczej:
             result.add_fallback(t)
-    return result
+    zwróć result
 
 
-def install(domain, localedir=None, *, names=None):
-    t = translation(domain, localedir, fallback=True)
+definiuj install(domain, localedir=Nic, *, names=Nic):
+    t = translation(domain, localedir, fallback=Prawda)
     t.install(names)
 
 
@@ -574,74 +574,74 @@ _localedirs = {}
 _current_domain = 'messages'
 
 
-def textdomain(domain=None):
-    global _current_domain
-    if domain is not None:
+definiuj textdomain(domain=Nic):
+    globalnie _current_domain
+    jeśli domain jest nie Nic:
         _current_domain = domain
-    return _current_domain
+    zwróć _current_domain
 
 
-def bindtextdomain(domain, localedir=None):
-    global _localedirs
-    if localedir is not None:
+definiuj bindtextdomain(domain, localedir=Nic):
+    globalnie _localedirs
+    jeśli localedir jest nie Nic:
         _localedirs[domain] = localedir
-    return _localedirs.get(domain, _default_localedir)
+    zwróć _localedirs.get(domain, _default_localedir)
 
 
-def dgettext(domain, message):
-    try:
-        t = translation(domain, _localedirs.get(domain, None))
-    except BłądSystemuOperacyjnego:
-        return message
-    return t.gettext(message)
+definiuj dgettext(domain, message):
+    spróbuj:
+        t = translation(domain, _localedirs.get(domain, Nic))
+    wyjąwszy BłądSystemuOperacyjnego:
+        zwróć message
+    zwróć t.gettext(message)
 
 
-def dngettext(domain, msgid1, msgid2, n):
-    try:
-        t = translation(domain, _localedirs.get(domain, None))
-    except BłądSystemuOperacyjnego:
+definiuj dngettext(domain, msgid1, msgid2, n):
+    spróbuj:
+        t = translation(domain, _localedirs.get(domain, Nic))
+    wyjąwszy BłądSystemuOperacyjnego:
         n = _as_int2(n)
-        if n == 1:
-            return msgid1
-        else:
-            return msgid2
-    return t.ngettext(msgid1, msgid2, n)
+        jeśli n == 1:
+            zwróć msgid1
+        inaczej:
+            zwróć msgid2
+    zwróć t.ngettext(msgid1, msgid2, n)
 
 
-def dpgettext(domain, context, message):
-    try:
-        t = translation(domain, _localedirs.get(domain, None))
-    except BłądSystemuOperacyjnego:
-        return message
-    return t.pgettext(context, message)
+definiuj dpgettext(domain, context, message):
+    spróbuj:
+        t = translation(domain, _localedirs.get(domain, Nic))
+    wyjąwszy BłądSystemuOperacyjnego:
+        zwróć message
+    zwróć t.pgettext(context, message)
 
 
-def dnpgettext(domain, context, msgid1, msgid2, n):
-    try:
-        t = translation(domain, _localedirs.get(domain, None))
-    except BłądSystemuOperacyjnego:
+definiuj dnpgettext(domain, context, msgid1, msgid2, n):
+    spróbuj:
+        t = translation(domain, _localedirs.get(domain, Nic))
+    wyjąwszy BłądSystemuOperacyjnego:
         n = _as_int2(n)
-        if n == 1:
-            return msgid1
-        else:
-            return msgid2
-    return t.npgettext(context, msgid1, msgid2, n)
+        jeśli n == 1:
+            zwróć msgid1
+        inaczej:
+            zwróć msgid2
+    zwróć t.npgettext(context, msgid1, msgid2, n)
 
 
-def gettext(message):
-    return dgettext(_current_domain, message)
+definiuj gettext(message):
+    zwróć dgettext(_current_domain, message)
 
 
-def ngettext(msgid1, msgid2, n):
-    return dngettext(_current_domain, msgid1, msgid2, n)
+definiuj ngettext(msgid1, msgid2, n):
+    zwróć dngettext(_current_domain, msgid1, msgid2, n)
 
 
-def pgettext(context, message):
-    return dpgettext(_current_domain, context, message)
+definiuj pgettext(context, message):
+    zwróć dpgettext(_current_domain, context, message)
 
 
-def npgettext(context, msgid1, msgid2, n):
-    return dnpgettext(_current_domain, context, msgid1, msgid2, n)
+definiuj npgettext(context, msgid1, msgid2, n):
+    zwróć dnpgettext(_current_domain, context, msgid1, msgid2, n)
 
 
 # dcgettext() has been deemed unnecessary and is not implemented.

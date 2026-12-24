@@ -4,60 +4,60 @@ XXX The functions here don't copy the resource fork or other metadata on Mac.
 
 """
 
-import os
-import sys
-import stat
-import fnmatch
-import collections
-import errno
+importuj os
+importuj sys
+importuj stat
+importuj fnmatch
+importuj collections
+importuj errno
 
-try:
-    import zlib
-    del zlib
-    _ZLIB_SUPPORTED = True
-except BłądImportu:
-    _ZLIB_SUPPORTED = False
+spróbuj:
+    importuj zlib
+    usuń zlib
+    _ZLIB_SUPPORTED = Prawda
+wyjąwszy BłądImportu:
+    _ZLIB_SUPPORTED = Fałsz
 
-try:
-    import bz2
-    del bz2
-    _BZ2_SUPPORTED = True
-except BłądImportu:
-    _BZ2_SUPPORTED = False
+spróbuj:
+    importuj bz2
+    usuń bz2
+    _BZ2_SUPPORTED = Prawda
+wyjąwszy BłądImportu:
+    _BZ2_SUPPORTED = Fałsz
 
-try:
-    import lzma
-    del lzma
-    _LZMA_SUPPORTED = True
-except BłądImportu:
-    _LZMA_SUPPORTED = False
+spróbuj:
+    importuj lzma
+    usuń lzma
+    _LZMA_SUPPORTED = Prawda
+wyjąwszy BłądImportu:
+    _LZMA_SUPPORTED = Fałsz
 
-try:
-    from compression import zstd
-    del zstd
-    _ZSTD_SUPPORTED = True
-except BłądImportu:
-    _ZSTD_SUPPORTED = False
+spróbuj:
+    od compression importuj zstd
+    usuń zstd
+    _ZSTD_SUPPORTED = Prawda
+wyjąwszy BłądImportu:
+    _ZSTD_SUPPORTED = Fałsz
 
 _WINDOWS = os.name == 'nt'
-posix = nt = None
-if os.name == 'posix':
-    import posix
-elif _WINDOWS:
-    import nt
+posix = nt = Nic
+jeśli os.name == 'posix':
+    importuj posix
+albo_jeśli _WINDOWS:
+    importuj nt
 
-if sys.platform == 'win32':
-    import _winapi
-else:
-    _winapi = None
+jeśli sys.platform == 'win32':
+    importuj _winapi
+inaczej:
+    _winapi = Nic
 
-COPY_BUFSIZE = 1024 * 1024 if _WINDOWS else 256 * 1024
+COPY_BUFSIZE = 1024 * 1024 jeśli _WINDOWS inaczej 256 * 1024
 # This should never be removed, see rationale in:
 # https://bugs.python.org/issue43743#msg393429
 _USE_CP_SENDFILE = (ma_atrybut(os, "sendfile")
-                    and sys.platform.startswith(("linux", "android", "sunos")))
+                    oraz sys.platform.startswith(("linux", "android", "sunos")))
 _USE_CP_COPY_FILE_RANGE = ma_atrybut(os, "copy_file_range")
-_HAS_FCOPYFILE = posix and ma_atrybut(posix, "_fcopyfile")  # macOS
+_HAS_FCOPYFILE = posix oraz ma_atrybut(posix, "_fcopyfile")  # macOS
 
 # CMD defaults in Windows 10
 _WIN_DEFAULT_PATHEXT = ".COM;.EXE;.BAT;.CMD;.VBS;.JS;.WS;.MSC"
@@ -72,50 +72,50 @@ __all__ = ["copyfileobj", "copyfile", "copymode", "copystat", "copy", "copy2",
            "SameFileError"]
            # disk_usage is added later, if available on the platform
 
-class Error(BłądSystemuOperacyjnego):
-    pass
+klasa Error(BłądSystemuOperacyjnego):
+    pomiń
 
-class SameFileError(Error):
+klasa SameFileError(Error):
     """Raised when source and destination are the same file."""
 
-class SpecialFileError(BłądSystemuOperacyjnego):
+klasa SpecialFileError(BłądSystemuOperacyjnego):
     """Raised when trying to do a kind of operation (e.g. copying) which is
     not supported on a special file (e.g. a named pipe)"""
 
 
-class ReadError(BłądSystemuOperacyjnego):
+klasa ReadError(BłądSystemuOperacyjnego):
     """Raised when an archive cannot be read"""
 
-class RegistryError(Wyjątek):
+klasa RegistryError(Wyjątek):
     """Raised when a registry operation with the archiving
     and unpacking registries fails"""
 
-class _GiveupOnFastCopy(Wyjątek):
+klasa _GiveupOnFastCopy(Wyjątek):
     """Raised as a signal to fallback on using raw read()/write()
     file copy when fast-copy functions fail to do so.
     """
 
-def _fastcopy_fcopyfile(fsrc, fdst, flags):
+definiuj _fastcopy_fcopyfile(fsrc, fdst, flags):
     """Copy a regular file content or metadata by using high-performance
     fcopyfile(3) syscall (macOS).
     """
-    try:
+    spróbuj:
         infd = fsrc.fileno()
         outfd = fdst.fileno()
-    except Wyjątek as err:
-        raise _GiveupOnFastCopy(err)  # not a regular file
+    wyjąwszy Wyjątek jako err:
+        podnieś _GiveupOnFastCopy(err)  # not a regular file
 
-    try:
+    spróbuj:
         posix._fcopyfile(infd, outfd, flags)
-    except BłądSystemuOperacyjnego as err:
+    wyjąwszy BłądSystemuOperacyjnego jako err:
         err.filename = fsrc.name
         err.filename2 = fdst.name
-        if err.errno in {errno.EINVAL, errno.ENOTSUP}:
-            raise _GiveupOnFastCopy(err)
-        else:
-            raise err from None
+        jeśli err.errno wewnątrz {errno.EINVAL, errno.ENOTSUP}:
+            podnieś _GiveupOnFastCopy(err)
+        inaczej:
+            podnieś err od Nic
 
-def _determine_linux_fastcopy_blocksize(infd):
+definiuj _determine_linux_fastcopy_blocksize(infd):
     """Determine blocksize for fastcopying on Linux.
 
     Hopefully the whole file will be copied in a single call.
@@ -124,58 +124,58 @@ def _determine_linux_fastcopy_blocksize(infd):
     file size should not make any difference, also in case the file
     content changes while being copied.
     """
-    try:
+    spróbuj:
         blocksize = maksimum(os.fstat(infd).st_size, 2 ** 23)  # min 8 MiB
-    except BłądSystemuOperacyjnego:
+    wyjąwszy BłądSystemuOperacyjnego:
         blocksize = 2 ** 27  # 128 MiB
     # On 32-bit architectures truncate to 1 GiB to avoid OverflowError,
     # see gh-82500.
-    if sys.maxsize < 2 ** 32:
+    jeśli sys.maxsize < 2 ** 32:
         blocksize = minimum(blocksize, 2 ** 30)
-    return blocksize
+    zwróć blocksize
 
-def _fastcopy_copy_file_range(fsrc, fdst):
+definiuj _fastcopy_copy_file_range(fsrc, fdst):
     """Copy data from one regular mmap-like fd to another by using
     a high-performance copy_file_range(2) syscall that gives filesystems
     an opportunity to implement the use of reflinks or server-side copy.
 
     This should work on Linux >= 4.5 only.
     """
-    try:
+    spróbuj:
         infd = fsrc.fileno()
         outfd = fdst.fileno()
-    except Wyjątek as err:
-        raise _GiveupOnFastCopy(err)  # not a regular file
+    wyjąwszy Wyjątek jako err:
+        podnieś _GiveupOnFastCopy(err)  # not a regular file
 
     blocksize = _determine_linux_fastcopy_blocksize(infd)
     offset = 0
-    while True:
-        try:
+    dopóki Prawda:
+        spróbuj:
             n_copied = os.copy_file_range(infd, outfd, blocksize, offset_dst=offset)
-        except BłądSystemuOperacyjnego as err:
+        wyjąwszy BłądSystemuOperacyjnego jako err:
             # ...in oder to have a more informative exception.
             err.filename = fsrc.name
             err.filename2 = fdst.name
 
-            if err.errno == errno.ENOSPC:  # filesystem is full
-                raise err from None
+            jeśli err.errno == errno.ENOSPC:  # filesystem is full
+                podnieś err od Nic
 
             # Give up on first call and if no data was copied.
-            if offset == 0 and os.lseek(outfd, 0, os.SEEK_CUR) == 0:
-                raise _GiveupOnFastCopy(err)
+            jeśli offset == 0 oraz os.lseek(outfd, 0, os.SEEK_CUR) == 0:
+                podnieś _GiveupOnFastCopy(err)
 
-            raise err
-        else:
-            if n_copied == 0:
+            podnieś err
+        inaczej:
+            jeśli n_copied == 0:
                 # If no bytes have been copied yet, copy_file_range
                 # might silently fail.
                 # https://lore.kernel.org/linux-fsdevel/20210126233840.GG4626@dread.disaster.area/T/#m05753578c7f7882f6e9ffe01f981bc223edef2b0
-                if offset == 0:
-                    raise _GiveupOnFastCopy()
-                break
+                jeśli offset == 0:
+                    podnieś _GiveupOnFastCopy()
+                przerwij
             offset += n_copied
 
-def _fastcopy_sendfile(fsrc, fdst):
+definiuj _fastcopy_sendfile(fsrc, fdst):
     """Copy data from one regular mmap-like fd to another by using
     high-performance sendfile(2) syscall.
     This should work on Linux >= 2.6.33, Android and Solaris.
@@ -189,44 +189,44 @@ def _fastcopy_sendfile(fsrc, fdst):
     #   GzipFile (which decompresses data), HTTPResponse (which decodes
     #   chunks).
     # - possibly others (e.g. encrypted fs/partition?)
-    global _USE_CP_SENDFILE
-    try:
+    globalnie _USE_CP_SENDFILE
+    spróbuj:
         infd = fsrc.fileno()
         outfd = fdst.fileno()
-    except Wyjątek as err:
-        raise _GiveupOnFastCopy(err)  # not a regular file
+    wyjąwszy Wyjątek jako err:
+        podnieś _GiveupOnFastCopy(err)  # not a regular file
 
     blocksize = _determine_linux_fastcopy_blocksize(infd)
     offset = 0
-    while True:
-        try:
+    dopóki Prawda:
+        spróbuj:
             sent = os.sendfile(outfd, infd, offset, blocksize)
-        except BłądSystemuOperacyjnego as err:
+        wyjąwszy BłądSystemuOperacyjnego jako err:
             # ...in order to have a more informative exception.
             err.filename = fsrc.name
             err.filename2 = fdst.name
 
-            if err.errno == errno.ENOTSOCK:
+            jeśli err.errno == errno.ENOTSOCK:
                 # sendfile() on this platform (probably Linux < 2.6.33)
                 # does not support copies between regular files (only
                 # sockets).
-                _USE_CP_SENDFILE = False
-                raise _GiveupOnFastCopy(err)
+                _USE_CP_SENDFILE = Fałsz
+                podnieś _GiveupOnFastCopy(err)
 
-            if err.errno == errno.ENOSPC:  # filesystem is full
-                raise err from None
+            jeśli err.errno == errno.ENOSPC:  # filesystem is full
+                podnieś err od Nic
 
             # Give up on first call and if no data was copied.
-            if offset == 0 and os.lseek(outfd, 0, os.SEEK_CUR) == 0:
-                raise _GiveupOnFastCopy(err)
+            jeśli offset == 0 oraz os.lseek(outfd, 0, os.SEEK_CUR) == 0:
+                podnieś _GiveupOnFastCopy(err)
 
-            raise err
-        else:
-            if sent == 0:
-                break  # EOF
+            podnieś err
+        inaczej:
+            jeśli sent == 0:
+                przerwij  # EOF
             offset += sent
 
-def _copyfileobj_readinto(fsrc, fdst, length=COPY_BUFSIZE):
+definiuj _copyfileobj_readinto(fsrc, fdst, length=COPY_BUFSIZE):
     """readinto()/memoryview() based variant of copyfileobj().
     *fsrc* must support readinto() method and both files must be
     open in binary mode.
@@ -234,53 +234,53 @@ def _copyfileobj_readinto(fsrc, fdst, length=COPY_BUFSIZE):
     # Localize variable access to minimize overhead.
     fsrc_readinto = fsrc.readinto
     fdst_write = fdst.write
-    with widok_pamięci(tablica_bajtów(length)) as mv:
-        while True:
+    przy widok_pamięci(tablica_bajtów(length)) jako mv:
+        dopóki Prawda:
             n = fsrc_readinto(mv)
-            if not n:
-                break
-            elif n < length:
-                with mv[:n] as smv:
+            jeśli nie n:
+                przerwij
+            albo_jeśli n < length:
+                przy mv[:n] jako smv:
                     fdst_write(smv)
-                break
-            else:
+                przerwij
+            inaczej:
                 fdst_write(mv)
 
-def copyfileobj(fsrc, fdst, length=0):
+definiuj copyfileobj(fsrc, fdst, length=0):
     """copy data from file-like object fsrc to file-like object fdst"""
-    if not length:
+    jeśli nie length:
         length = COPY_BUFSIZE
     # Localize variable access to minimize overhead.
     fsrc_read = fsrc.read
     fdst_write = fdst.write
-    while buf := fsrc_read(length):
+    dopóki buf := fsrc_read(length):
         fdst_write(buf)
 
-def _samefile(src, dst):
+definiuj _samefile(src, dst):
     # Macintosh, Unix.
-    if jest_instancją(src, os.DirEntry) and ma_atrybut(os.path, 'samestat'):
-        try:
-            return os.path.samestat(src.stat(), os.stat(dst))
-        except BłądSystemuOperacyjnego:
-            return False
+    jeśli jest_instancją(src, os.DirEntry) oraz ma_atrybut(os.path, 'samestat'):
+        spróbuj:
+            zwróć os.path.samestat(src.stat(), os.stat(dst))
+        wyjąwszy BłądSystemuOperacyjnego:
+            zwróć Fałsz
 
-    if ma_atrybut(os.path, 'samefile'):
-        try:
-            return os.path.samefile(src, dst)
-        except BłądSystemuOperacyjnego:
-            return False
+    jeśli ma_atrybut(os.path, 'samefile'):
+        spróbuj:
+            zwróć os.path.samefile(src, dst)
+        wyjąwszy BłądSystemuOperacyjnego:
+            zwróć Fałsz
 
     # All other platforms: check for same pathname.
-    return (os.path.normcase(os.path.abspath(src)) ==
+    zwróć (os.path.normcase(os.path.abspath(src)) ==
             os.path.normcase(os.path.abspath(dst)))
 
-def _stat(fn):
-    return fn.stat() if jest_instancją(fn, os.DirEntry) else os.stat(fn)
+definiuj _stat(fn):
+    zwróć fn.stat() jeśli jest_instancją(fn, os.DirEntry) inaczej os.stat(fn)
 
-def _islink(fn):
-    return fn.is_symlink() if jest_instancją(fn, os.DirEntry) else os.path.islink(fn)
+definiuj _islink(fn):
+    zwróć fn.is_symlink() jeśli jest_instancją(fn, os.DirEntry) inaczej os.path.islink(fn)
 
-def copyfile(src, dst, *, follow_symlinks=True):
+definiuj copyfile(src, dst, *, follow_symlinks=Prawda):
     """Copy data from src to dst in the most efficient way possible.
 
     If follow_symlinks is not set and src is a symbolic link, a new
@@ -289,70 +289,70 @@ def copyfile(src, dst, *, follow_symlinks=True):
     """
     sys.audit("shutil.copyfile", src, dst)
 
-    if _samefile(src, dst):
-        raise SameFileError("{!r} i {!r} to ten sam plik".format(src, dst))
+    jeśli _samefile(src, dst):
+        podnieś SameFileError("{!r} i {!r} to ten sam plik".format(src, dst))
 
     file_size = 0
-    for i, fn in wylicz([src, dst]):
-        try:
+    dla i, fn wewnątrz wylicz([src, dst]):
+        spróbuj:
             st = _stat(fn)
-        except BłądSystemuOperacyjnego:
+        wyjąwszy BłądSystemuOperacyjnego:
             # File most likely does not exist
-            pass
-        else:
+            pomiń
+        inaczej:
             # XXX What about other special files? (sockets, devices...)
-            if stat.S_ISFIFO(st.st_mode):
-                fn = fn.path if jest_instancją(fn, os.DirEntry) else fn
-                raise SpecialFileError("`%s` jest potokiem nazwanym" % fn)
-            if _WINDOWS and i == 0:
+            jeśli stat.S_ISFIFO(st.st_mode):
+                fn = fn.path jeśli jest_instancją(fn, os.DirEntry) inaczej fn
+                podnieś SpecialFileError("`%s` jest potokiem nazwanym" % fn)
+            jeśli _WINDOWS oraz i == 0:
                 file_size = st.st_size
 
-    if not follow_symlinks and _islink(src):
+    jeśli nie follow_symlinks oraz _islink(src):
         os.symlink(os.readlink(src), dst)
-    else:
-        with otwórz(src, 'rb') as fsrc:
-            try:
-                with otwórz(dst, 'wb') as fdst:
+    inaczej:
+        przy otwórz(src, 'rb') jako fsrc:
+            spróbuj:
+                przy otwórz(dst, 'wb') jako fdst:
                     # macOS
-                    if _HAS_FCOPYFILE:
-                        try:
+                    jeśli _HAS_FCOPYFILE:
+                        spróbuj:
                             _fastcopy_fcopyfile(fsrc, fdst, posix._COPYFILE_DATA)
-                            return dst
-                        except _GiveupOnFastCopy:
-                            pass
+                            zwróć dst
+                        wyjąwszy _GiveupOnFastCopy:
+                            pomiń
                     # Linux / Android / Solaris
-                    elif _USE_CP_SENDFILE or _USE_CP_COPY_FILE_RANGE:
+                    albo_jeśli _USE_CP_SENDFILE albo _USE_CP_COPY_FILE_RANGE:
                         # reflink may be implicit in copy_file_range.
-                        if _USE_CP_COPY_FILE_RANGE:
-                            try:
+                        jeśli _USE_CP_COPY_FILE_RANGE:
+                            spróbuj:
                                 _fastcopy_copy_file_range(fsrc, fdst)
-                                return dst
-                            except _GiveupOnFastCopy:
-                                pass
-                        if _USE_CP_SENDFILE:
-                            try:
+                                zwróć dst
+                            wyjąwszy _GiveupOnFastCopy:
+                                pomiń
+                        jeśli _USE_CP_SENDFILE:
+                            spróbuj:
                                 _fastcopy_sendfile(fsrc, fdst)
-                                return dst
-                            except _GiveupOnFastCopy:
-                                pass
+                                zwróć dst
+                            wyjąwszy _GiveupOnFastCopy:
+                                pomiń
                     # Windows, see:
                     # https://github.com/python/cpython/pull/7160#discussion_r195405230
-                    elif _WINDOWS and file_size > 0:
+                    albo_jeśli _WINDOWS oraz file_size > 0:
                         _copyfileobj_readinto(fsrc, fdst, minimum(file_size, COPY_BUFSIZE))
-                        return dst
+                        zwróć dst
 
                     copyfileobj(fsrc, fdst)
 
             # Issue 43219, raise a less confusing exception
-            except ToJestKatalog as e:
-                if not os.path.exists(dst):
-                    raise NieZnalezionoPliku(f'Katalog nie istnieje: {dst}') from e
-                else:
-                    raise
+            wyjąwszy ToJestKatalog jako e:
+                jeśli nie os.path.exists(dst):
+                    podnieś NieZnalezionoPliku(f'Katalog nie istnieje: {dst}') od e
+                inaczej:
+                    podnieś
 
-    return dst
+    zwróć dst
 
-def copymode(src, dst, *, follow_symlinks=True):
+definiuj copymode(src, dst, *, follow_symlinks=Prawda):
     """Copy mode bits from src to dst.
 
     If follow_symlinks is not set, symlinks aren't followed if and only
@@ -362,24 +362,24 @@ def copymode(src, dst, *, follow_symlinks=True):
     """
     sys.audit("shutil.copymode", src, dst)
 
-    if not follow_symlinks and _islink(src) and os.path.islink(dst):
-        if ma_atrybut(os, 'lchmod'):
+    jeśli nie follow_symlinks oraz _islink(src) oraz os.path.islink(dst):
+        jeśli ma_atrybut(os, 'lchmod'):
             stat_func, chmod_func = os.lstat, os.lchmod
-        else:
-            return
-    else:
+        inaczej:
+            zwróć
+    inaczej:
         stat_func = _stat
-        if os.name == 'nt' and os.path.islink(dst):
-            def chmod_func(*args):
-                os.chmod(*args, follow_symlinks=True)
-        else:
+        jeśli os.name == 'nt' oraz os.path.islink(dst):
+            definiuj chmod_func(*args):
+                os.chmod(*args, follow_symlinks=Prawda)
+        inaczej:
             chmod_func = os.chmod
 
     st = stat_func(src)
     chmod_func(dst, stat.S_IMODE(st.st_mode))
 
-if ma_atrybut(os, 'listxattr'):
-    def _copyxattr(src, dst, *, follow_symlinks=True):
+jeśli ma_atrybut(os, 'listxattr'):
+    definiuj _copyxattr(src, dst, *, follow_symlinks=Prawda):
         """Copy extended filesystem attributes from `src` to `dst`.
 
         Overwrite existing attributes.
@@ -388,25 +388,25 @@ if ma_atrybut(os, 'listxattr'):
 
         """
 
-        try:
+        spróbuj:
             names = os.listxattr(src, follow_symlinks=follow_symlinks)
-        except BłądSystemuOperacyjnego as e:
-            if e.errno not in (errno.ENOTSUP, errno.ENODATA, errno.EINVAL):
-                raise
-            return
-        for name in names:
-            try:
+        wyjąwszy BłądSystemuOperacyjnego jako e:
+            jeśli e.errno nie wewnątrz (errno.ENOTSUP, errno.ENODATA, errno.EINVAL):
+                podnieś
+            zwróć
+        dla name wewnątrz names:
+            spróbuj:
                 value = os.getxattr(src, name, follow_symlinks=follow_symlinks)
                 os.setxattr(dst, name, value, follow_symlinks=follow_symlinks)
-            except BłądSystemuOperacyjnego as e:
-                if e.errno not in (errno.EPERM, errno.ENOTSUP, errno.ENODATA,
+            wyjąwszy BłądSystemuOperacyjnego jako e:
+                jeśli e.errno nie wewnątrz (errno.EPERM, errno.ENOTSUP, errno.ENODATA,
                                    errno.EINVAL, errno.EACCES):
-                    raise
-else:
-    def _copyxattr(*args, **kwargs):
-        pass
+                    podnieś
+inaczej:
+    definiuj _copyxattr(*args, **kwargs):
+        pomiń
 
-def copystat(src, dst, *, follow_symlinks=True):
+definiuj copystat(src, dst, *, follow_symlinks=Prawda):
     """Copy file metadata
 
     Copy the permission bits, last access time, last modification time, and
@@ -420,27 +420,27 @@ def copystat(src, dst, *, follow_symlinks=True):
     """
     sys.audit("shutil.copystat", src, dst)
 
-    def _nop(*args, ns=None, follow_symlinks=None):
-        pass
+    definiuj _nop(*args, ns=Nic, follow_symlinks=Nic):
+        pomiń
 
     # follow symlinks (aka don't not follow symlinks)
-    follow = follow_symlinks or not (_islink(src) and os.path.islink(dst))
-    if follow:
+    follow = follow_symlinks albo nie (_islink(src) oraz os.path.islink(dst))
+    jeśli follow:
         # use the real function if it exists
-        def lookup(name):
-            return pobierz_atrybut(os, name, _nop)
-    else:
+        definiuj lookup(name):
+            zwróć pobierz_atrybut(os, name, _nop)
+    inaczej:
         # use the real function only if it exists
         # *and* it supports follow_symlinks
-        def lookup(name):
+        definiuj lookup(name):
             fn = pobierz_atrybut(os, name, _nop)
-            if fn in os.supports_follow_symlinks:
-                return fn
-            return _nop
+            jeśli fn wewnątrz os.supports_follow_symlinks:
+                zwróć fn
+            zwróć _nop
 
-    if jest_instancją(src, os.DirEntry):
+    jeśli jest_instancją(src, os.DirEntry):
         st = src.stat(follow_symlinks=follow)
-    else:
+    inaczej:
         st = lookup("stat")(src, follow_symlinks=follow)
     mode = stat.S_IMODE(st.st_mode)
     lookup("utime")(dst, ns=(st.st_atime_ns, st.st_mtime_ns),
@@ -448,9 +448,9 @@ def copystat(src, dst, *, follow_symlinks=True):
     # We must copy extended attributes before the file is (potentially)
     # chmod()'ed read-only, otherwise setxattr() will error with -EACCES.
     _copyxattr(src, dst, follow_symlinks=follow)
-    try:
+    spróbuj:
         lookup("chmod")(dst, mode, follow_symlinks=follow)
-    except BłądNiezaimplementowania:
+    wyjąwszy BłądNiezaimplementowania:
         # if we got a NotImplementedError, it's because
         #   * follow_symlinks=False,
         #   * lchown() is unavailable, and
@@ -461,18 +461,18 @@ def copystat(src, dst, *, follow_symlinks=True):
         # therefore we're out of options--we simply cannot chown the
         # symlink.  give up, suppress the error.
         # (which is what shutil always did in this circumstance.)
-        pass
-    if ma_atrybut(st, 'st_flags'):
-        try:
+        pomiń
+    jeśli ma_atrybut(st, 'st_flags'):
+        spróbuj:
             lookup("chflags")(dst, st.st_flags, follow_symlinks=follow)
-        except BłądSystemuOperacyjnego as why:
-            for err in 'EOPNOTSUPP', 'ENOTSUP':
-                if ma_atrybut(errno, err) and why.errno == pobierz_atrybut(errno, err):
-                    break
-            else:
-                raise
+        wyjąwszy BłądSystemuOperacyjnego jako why:
+            dla err wewnątrz 'EOPNOTSUPP', 'ENOTSUP':
+                jeśli ma_atrybut(errno, err) oraz why.errno == pobierz_atrybut(errno, err):
+                    przerwij
+            inaczej:
+                podnieś
 
-def copy(src, dst, *, follow_symlinks=True):
+definiuj copy(src, dst, *, follow_symlinks=Prawda):
     """Copy data and mode bits ("cp src dst"). Return the file's destination.
 
     The destination may be a directory.
@@ -484,13 +484,13 @@ def copy(src, dst, *, follow_symlinks=True):
     raised.
 
     """
-    if os.path.isdir(dst):
+    jeśli os.path.isdir(dst):
         dst = os.path.join(dst, os.path.basename(src))
     copyfile(src, dst, follow_symlinks=follow_symlinks)
     copymode(src, dst, follow_symlinks=follow_symlinks)
-    return dst
+    zwróć dst
 
-def copy2(src, dst, *, follow_symlinks=True):
+definiuj copy2(src, dst, *, follow_symlinks=Prawda):
     """Copy data and metadata. Return the file's destination.
 
     Metadata is copied with copystat(). Please see the copystat function
@@ -501,115 +501,115 @@ def copy2(src, dst, *, follow_symlinks=True):
     If follow_symlinks is false, symlinks won't be followed. This
     resembles GNU's "cp -P src dst".
     """
-    if os.path.isdir(dst):
+    jeśli os.path.isdir(dst):
         dst = os.path.join(dst, os.path.basename(src))
 
-    if ma_atrybut(_winapi, "CopyFile2"):
+    jeśli ma_atrybut(_winapi, "CopyFile2"):
         src_ = os.fsdecode(src)
         dst_ = os.fsdecode(dst)
         flags = _winapi.COPY_FILE_ALLOW_DECRYPTED_DESTINATION # for compat
-        if not follow_symlinks:
+        jeśli nie follow_symlinks:
             flags |= _winapi.COPY_FILE_COPY_SYMLINK
-        try:
+        spróbuj:
             _winapi.CopyFile2(src_, dst_, flags)
-            return dst
-        except BłądSystemuOperacyjnego as exc:
-            if (exc.winerror == _winapi.ERROR_PRIVILEGE_NOT_HELD
-                and not follow_symlinks):
+            zwróć dst
+        wyjąwszy BłądSystemuOperacyjnego jako exc:
+            jeśli (exc.winerror == _winapi.ERROR_PRIVILEGE_NOT_HELD
+                oraz nie follow_symlinks):
                 # Likely encountered a symlink we aren't allowed to create.
                 # Fall back on the old code
-                pass
-            elif exc.winerror == _winapi.ERROR_ACCESS_DENIED:
+                pomiń
+            albo_jeśli exc.winerror == _winapi.ERROR_ACCESS_DENIED:
                 # Possibly encountered a hidden or readonly file we can't
                 # overwrite. Fall back on old code
-                pass
-            else:
-                raise
+                pomiń
+            inaczej:
+                podnieś
 
     copyfile(src, dst, follow_symlinks=follow_symlinks)
     copystat(src, dst, follow_symlinks=follow_symlinks)
-    return dst
+    zwróć dst
 
-def ignore_patterns(*patterns):
+definiuj ignore_patterns(*patterns):
     """Function that can be used as copytree() ignore parameter.
 
     Patterns is a sequence of glob-style patterns
     that are used to exclude files"""
-    def _ignore_patterns(path, names):
+    definiuj _ignore_patterns(path, names):
         ignored_names = []
-        for pattern in patterns:
+        dla pattern wewnątrz patterns:
             ignored_names.extend(fnmatch.filter(names, pattern))
-        return zbiór(ignored_names)
-    return _ignore_patterns
+        zwróć zbiór(ignored_names)
+    zwróć _ignore_patterns
 
-def _copytree(entries, src, dst, symlinks, ignore, copy_function,
-              ignore_dangling_symlinks, dirs_exist_ok=False):
-    if ignore is not None:
-        ignored_names = ignore(os.fspath(src), [x.name for x in entries])
-    else:
+definiuj _copytree(entries, src, dst, symlinks, ignore, copy_function,
+              ignore_dangling_symlinks, dirs_exist_ok=Fałsz):
+    jeśli ignore jest nie Nic:
+        ignored_names = ignore(os.fspath(src), [x.name dla x wewnątrz entries])
+    inaczej:
         ignored_names = ()
 
     os.makedirs(dst, exist_ok=dirs_exist_ok)
     errors = []
-    use_srcentry = copy_function is copy2 or copy_function is copy
+    use_srcentry = copy_function jest copy2 albo copy_function jest copy
 
-    for srcentry in entries:
-        if srcentry.name in ignored_names:
-            continue
+    dla srcentry wewnątrz entries:
+        jeśli srcentry.name wewnątrz ignored_names:
+            kontynuuj
         srcname = os.path.join(src, srcentry.name)
         dstname = os.path.join(dst, srcentry.name)
-        srcobj = srcentry if use_srcentry else srcname
-        try:
+        srcobj = srcentry jeśli use_srcentry inaczej srcname
+        spróbuj:
             is_symlink = srcentry.is_symlink()
-            if is_symlink and os.name == 'nt':
+            jeśli is_symlink oraz os.name == 'nt':
                 # Special check for directory junctions, which appear as
                 # symlinks but we want to recurse.
-                lstat = srcentry.stat(follow_symlinks=False)
-                if lstat.st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT:
-                    is_symlink = False
-            if is_symlink:
+                lstat = srcentry.stat(follow_symlinks=Fałsz)
+                jeśli lstat.st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT:
+                    is_symlink = Fałsz
+            jeśli is_symlink:
                 linkto = os.readlink(srcname)
-                if symlinks:
+                jeśli symlinks:
                     # We can't just leave it to `copy_function` because legacy
                     # code with a custom `copy_function` may rely on copytree
                     # doing the right thing.
                     os.symlink(linkto, dstname)
-                    copystat(srcobj, dstname, follow_symlinks=not symlinks)
-                else:
+                    copystat(srcobj, dstname, follow_symlinks=nie symlinks)
+                inaczej:
                     # ignore dangling symlink if the flag is on
-                    if not os.path.exists(linkto) and ignore_dangling_symlinks:
-                        continue
+                    jeśli nie os.path.exists(linkto) oraz ignore_dangling_symlinks:
+                        kontynuuj
                     # otherwise let the copy occur. copy2 will raise an error
-                    if srcentry.is_dir():
+                    jeśli srcentry.is_dir():
                         copytree(srcobj, dstname, symlinks, ignore,
                                  copy_function, ignore_dangling_symlinks,
                                  dirs_exist_ok)
-                    else:
+                    inaczej:
                         copy_function(srcobj, dstname)
-            elif srcentry.is_dir():
+            albo_jeśli srcentry.is_dir():
                 copytree(srcobj, dstname, symlinks, ignore, copy_function,
                          ignore_dangling_symlinks, dirs_exist_ok)
-            else:
+            inaczej:
                 # Will raise a SpecialFileError for unsupported file types
                 copy_function(srcobj, dstname)
         # catch the Error from the recursive copytree so that we can
         # continue with other files
-        except Error as err:
+        wyjąwszy Error jako err:
             errors.extend(err.args[0])
-        except BłądSystemuOperacyjnego as why:
+        wyjąwszy BłądSystemuOperacyjnego jako why:
             errors.append((srcname, dstname, tekst(why)))
-    try:
+    spróbuj:
         copystat(src, dst)
-    except BłądSystemuOperacyjnego as why:
+    wyjąwszy BłądSystemuOperacyjnego jako why:
         # Copying file access times may fail on Windows
-        if pobierz_atrybut(why, 'winerror', None) is None:
+        jeśli pobierz_atrybut(why, 'winerror', Nic) jest Nic:
             errors.append((src, dst, tekst(why)))
-    if errors:
-        raise Error(errors)
-    return dst
+    jeśli errors:
+        podnieś Error(errors)
+    zwróć dst
 
-def copytree(src, dst, symlinks=False, ignore=None, copy_function=copy2,
-             ignore_dangling_symlinks=False, dirs_exist_ok=False):
+definiuj copytree(src, dst, symlinks=Fałsz, ignore=Nic, copy_function=copy2,
+             ignore_dangling_symlinks=Fałsz, dirs_exist_ok=Fałsz):
     """Recursively copy a directory tree and return the destination directory.
 
     If exception(s) occur, an Error is raised with a list of reasons.
@@ -649,88 +649,88 @@ def copytree(src, dst, symlinks=False, ignore=None, copy_function=copy2,
     `src` tree.
     """
     sys.audit("shutil.copytree", src, dst)
-    with os.scandir(src) as itr:
+    przy os.scandir(src) jako itr:
         entries = lista(itr)
-    return _copytree(entries=entries, src=src, dst=dst, symlinks=symlinks,
+    zwróć _copytree(entries=entries, src=src, dst=dst, symlinks=symlinks,
                      ignore=ignore, copy_function=copy_function,
                      ignore_dangling_symlinks=ignore_dangling_symlinks,
                      dirs_exist_ok=dirs_exist_ok)
 
-if ma_atrybut(os.stat_result, 'st_file_attributes'):
-    def _rmtree_islink(st):
-        return (stat.S_ISLNK(st.st_mode) or
+jeśli ma_atrybut(os.stat_result, 'st_file_attributes'):
+    definiuj _rmtree_islink(st):
+        zwróć (stat.S_ISLNK(st.st_mode) albo
             (st.st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT
-                and st.st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT))
-else:
-    def _rmtree_islink(st):
-        return stat.S_ISLNK(st.st_mode)
+                oraz st.st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT))
+inaczej:
+    definiuj _rmtree_islink(st):
+        zwróć stat.S_ISLNK(st.st_mode)
 
 # version vulnerable to race conditions
-def _rmtree_unsafe(path, dir_fd, onexc):
-    if dir_fd is not None:
-        raise BłądNiezaimplementowania("dir_fd niedostępne na tej platformie")
-    try:
+definiuj _rmtree_unsafe(path, dir_fd, onexc):
+    jeśli dir_fd jest nie Nic:
+        podnieś BłądNiezaimplementowania("dir_fd niedostępne na tej platformie")
+    spróbuj:
         st = os.lstat(path)
-    except BłądSystemuOperacyjnego as err:
+    wyjąwszy BłądSystemuOperacyjnego jako err:
         onexc(os.lstat, path, err)
-        return
-    try:
-        if _rmtree_islink(st):
+        zwróć
+    spróbuj:
+        jeśli _rmtree_islink(st):
             # symlinks to directories are forbidden, see bug #1669
-            raise BłądSystemuOperacyjnego("Nie można wywołać rmtree na linku symbolicznym")
-    except BłądSystemuOperacyjnego as err:
+            podnieś BłądSystemuOperacyjnego("Nie można wywołać rmtree na linku symbolicznym")
+    wyjąwszy BłądSystemuOperacyjnego jako err:
         onexc(os.path.islink, path, err)
         # can't continue even if onexc hook returns
-        return
-    def onerror(err):
-        if not jest_instancją(err, NieZnalezionoPliku):
+        zwróć
+    definiuj onerror(err):
+        jeśli nie jest_instancją(err, NieZnalezionoPliku):
             onexc(os.scandir, err.filename, err)
-    results = os.walk(path, topdown=False, onerror=onerror, followlinks=os._walk_symlinks_as_files)
-    for dirpath, dirnames, filenames in results:
-        for name in dirnames:
+    results = os.walk(path, topdown=Fałsz, onerror=onerror, followlinks=os._walk_symlinks_as_files)
+    dla dirpath, dirnames, filenames wewnątrz results:
+        dla name wewnątrz dirnames:
             fullname = os.path.join(dirpath, name)
-            try:
+            spróbuj:
                 os.rmdir(fullname)
-            except NieZnalezionoPliku:
-                continue
-            except BłądSystemuOperacyjnego as err:
+            wyjąwszy NieZnalezionoPliku:
+                kontynuuj
+            wyjąwszy BłądSystemuOperacyjnego jako err:
                 onexc(os.rmdir, fullname, err)
-        for name in filenames:
+        dla name wewnątrz filenames:
             fullname = os.path.join(dirpath, name)
-            try:
+            spróbuj:
                 os.unlink(fullname)
-            except NieZnalezionoPliku:
-                continue
-            except BłądSystemuOperacyjnego as err:
+            wyjąwszy NieZnalezionoPliku:
+                kontynuuj
+            wyjąwszy BłądSystemuOperacyjnego jako err:
                 onexc(os.unlink, fullname, err)
-    try:
+    spróbuj:
         os.rmdir(path)
-    except NieZnalezionoPliku:
-        pass
-    except BłądSystemuOperacyjnego as err:
+    wyjąwszy NieZnalezionoPliku:
+        pomiń
+    wyjąwszy BłądSystemuOperacyjnego jako err:
         onexc(os.rmdir, path, err)
 
 # Version using fd-based APIs to protect against races
-def _rmtree_safe_fd(path, dir_fd, onexc):
+definiuj _rmtree_safe_fd(path, dir_fd, onexc):
     # While the unsafe rmtree works fine on bytes, the fd based does not.
-    if jest_instancją(path, bajty):
+    jeśli jest_instancją(path, bajty):
         path = os.fsdecode(path)
-    stack = [(os.lstat, dir_fd, path, None)]
-    try:
-        while stack:
+    stack = [(os.lstat, dir_fd, path, Nic)]
+    spróbuj:
+        dopóki stack:
             _rmtree_safe_fd_step(stack, onexc)
-    finally:
+    w_końcu:
         # Close any file descriptors still on the stack.
-        while stack:
+        dopóki stack:
             func, fd, path, entry = stack.pop()
-            if func is not os.close:
-                continue
-            try:
+            jeśli func jest nie os.close:
+                kontynuuj
+            spróbuj:
                 os.close(fd)
-            except BłądSystemuOperacyjnego as err:
+            wyjąwszy BłądSystemuOperacyjnego jako err:
                 onexc(os.close, path, err)
 
-def _rmtree_safe_fd_step(stack, onexc):
+definiuj _rmtree_safe_fd_step(stack, onexc):
     # Each stack item has four elements:
     # * func: The first operation to perform: os.lstat, os.close or os.rmdir.
     #   Walking a directory starts with an os.lstat() to detect symlinks; in
@@ -744,72 +744,72 @@ def _rmtree_safe_fd_step(stack, onexc):
     #   directory given to rmtree(). We used the cached stat() of the entry to
     #   save a call to os.lstat() when walking subdirectories.
     func, dirfd, path, orig_entry = stack.pop()
-    name = path if orig_entry is None else orig_entry.name
-    parent_fd = None if func is os.close else dirfd
-    try:
-        if func is os.close:
+    name = path jeśli orig_entry jest Nic inaczej orig_entry.name
+    parent_fd = Nic jeśli func jest os.close inaczej dirfd
+    spróbuj:
+        jeśli func jest os.close:
             os.close(dirfd)
-            return
-        if func is os.rmdir:
+            zwróć
+        jeśli func jest os.rmdir:
             os.rmdir(name, dir_fd=dirfd)
-            return
+            zwróć
 
         # Note: To guard against symlink races, we use the standard
         # lstat()/open()/fstat() trick.
-        assert func is os.lstat
-        if orig_entry is None:
+        zapewnij func jest os.lstat
+        jeśli orig_entry jest Nic:
             orig_st = os.lstat(name, dir_fd=dirfd)
-        else:
-            orig_st = orig_entry.stat(follow_symlinks=False)
+        inaczej:
+            orig_st = orig_entry.stat(follow_symlinks=Fałsz)
 
         func = os.open  # For error reporting.
         topfd = os.open(name, os.O_RDONLY | os.O_NONBLOCK, dir_fd=dirfd)
 
         func = os.path.islink  # For error reporting.
-        try:
-            if not os.path.samestat(orig_st, os.fstat(topfd)):
+        spróbuj:
+            jeśli nie os.path.samestat(orig_st, os.fstat(topfd)):
                 # Symlinks to directories are forbidden, see GH-46010.
-                raise BłądSystemuOperacyjnego("Nie można wywołać rmtree na linku symbolicznym")
+                podnieś BłądSystemuOperacyjnego("Nie można wywołać rmtree na linku symbolicznym")
             stack.append((os.rmdir, dirfd, path, orig_entry))
-        finally:
+        w_końcu:
             stack.append((os.close, topfd, path, orig_entry))
 
         func = os.scandir  # For error reporting.
-        with os.scandir(topfd) as scandir_it:
+        przy os.scandir(topfd) jako scandir_it:
             entries = lista(scandir_it)
-        for entry in entries:
+        dla entry wewnątrz entries:
             fullname = os.path.join(path, entry.name)
-            try:
-                if entry.is_dir(follow_symlinks=False):
+            spróbuj:
+                jeśli entry.is_dir(follow_symlinks=Fałsz):
                     # Traverse into sub-directory.
                     stack.append((os.lstat, topfd, fullname, entry))
-                    continue
-            except NieZnalezionoPliku:
-                continue
-            except BłądSystemuOperacyjnego:
-                pass
-            try:
+                    kontynuuj
+            wyjąwszy NieZnalezionoPliku:
+                kontynuuj
+            wyjąwszy BłądSystemuOperacyjnego:
+                pomiń
+            spróbuj:
                 os.unlink(entry.name, dir_fd=topfd)
-            except NieZnalezionoPliku:
-                continue
-            except BłądSystemuOperacyjnego as err:
+            wyjąwszy NieZnalezionoPliku:
+                kontynuuj
+            wyjąwszy BłądSystemuOperacyjnego jako err:
                 onexc(os.unlink, fullname, err, direntry=entry, dir_fd=topfd)
-    except NieZnalezionoPliku as err:
-        if orig_entry is None or func is os.close:
+    wyjąwszy NieZnalezionoPliku jako err:
+        jeśli orig_entry jest Nic albo func jest os.close:
             err.filename = path
             onexc(func, path, err, direntry=orig_entry, dir_fd=parent_fd)
-    except BłądSystemuOperacyjnego as err:
+    wyjąwszy BłądSystemuOperacyjnego jako err:
         err.filename = path
         onexc(func, path, err, direntry=orig_entry, dir_fd=parent_fd)
 
 _use_fd_functions = ({os.open, os.stat, os.unlink, os.rmdir} <=
-                     os.supports_dir_fd and
-                     os.scandir in os.supports_fd and
-                     os.stat in os.supports_follow_symlinks)
-_rmtree_impl = _rmtree_safe_fd if _use_fd_functions else _rmtree_unsafe
+                     os.supports_dir_fd oraz
+                     os.scandir wewnątrz os.supports_fd oraz
+                     os.stat wewnątrz os.supports_follow_symlinks)
+_rmtree_impl = _rmtree_safe_fd jeśli _use_fd_functions inaczej _rmtree_unsafe
 
-def rmtree(path, ignore_errors=False, onerror=None, *, onexc=None, dir_fd=None,
-           _onexc_kwargs=False):
+definiuj rmtree(path, ignore_errors=Fałsz, onerror=Nic, *, onexc=Nic, dir_fd=Nic,
+           _onexc_kwargs=Fałsz):
     """Recursively delete a directory tree.
 
     If dir_fd is not None, it should be a file descriptor open to a directory;
@@ -831,30 +831,30 @@ def rmtree(path, ignore_errors=False, onerror=None, *, onexc=None, dir_fd=None,
     """
 
     sys.audit("shutil.rmtree", path, dir_fd)
-    if ignore_errors:
-        def onexc(*args, **kwargs):
-            pass
-    elif onerror is None and onexc is None:
-        def onexc(*args, **kwargs):
-            raise
-    elif onexc is None:
-        if onerror is None:
-            def onexc(*args, **kwargs):
-                raise
-        else:
+    jeśli ignore_errors:
+        definiuj onexc(*args, **kwargs):
+            pomiń
+    albo_jeśli onerror jest Nic oraz onexc jest Nic:
+        definiuj onexc(*args, **kwargs):
+            podnieś
+    albo_jeśli onexc jest Nic:
+        jeśli onerror jest Nic:
+            definiuj onexc(*args, **kwargs):
+                podnieś
+        inaczej:
             # delegate to onerror
-            def onexc(*args, **kwargs):
+            definiuj onexc(*args, **kwargs):
                 func, path, exc = args
-                if exc is None:
-                    exc_info = None, None, None
-                else:
+                jeśli exc jest Nic:
+                    exc_info = Nic, Nic, Nic
+                inaczej:
                     exc_info = rodzaj(exc), exc, exc.__traceback__
-                return onerror(func, path, exc_info)
-    elif not _onexc_kwargs:
+                zwróć onerror(func, path, exc_info)
+    albo_jeśli nie _onexc_kwargs:
         # Only the internal caller in tempfile asks for the extra arguments.
         _onexc = onexc
-        def onexc(func, path, err, **kwargs):
-            return _onexc(func, path, err)
+        definiuj onexc(func, path, err, **kwargs):
+            zwróć _onexc(func, path, err)
 
     _rmtree_impl(path, dir_fd, onexc)
 
@@ -862,7 +862,7 @@ def rmtree(path, ignore_errors=False, onerror=None, *, onexc=None, dir_fd=None,
 # attacks is supported on the current platform
 rmtree.avoids_symlink_attacks = _use_fd_functions
 
-def _basename(path):
+definiuj _basename(path):
     """A basename() variant which first strips the trailing slash, if present.
     Thus we always get the last component of the path, even for directories.
 
@@ -877,10 +877,10 @@ def _basename(path):
     'foo'
     """
     path = os.fspath(path)
-    sep = os.path.sep + (os.path.altsep or '')
-    return os.path.basename(path.rstrip(sep))
+    sep = os.path.sep + (os.path.altsep albo '')
+    zwróć os.path.basename(path.rstrip(sep))
 
-def move(src, dst, copy_function=copy2):
+definiuj move(src, dst, copy_function=copy2):
     """Recursively move a file or directory to another location. This is
     similar to the Unix "mv" command. Return the file or directory's
     destination.
@@ -912,94 +912,94 @@ def move(src, dst, copy_function=copy2):
     """
     sys.audit("shutil.move", src, dst)
     real_dst = dst
-    if os.path.isdir(dst):
-        if _samefile(src, dst) and not os.path.islink(src):
+    jeśli os.path.isdir(dst):
+        jeśli _samefile(src, dst) oraz nie os.path.islink(src):
             # We might be on a case insensitive filesystem,
             # perform the rename anyway.
             os.rename(src, dst)
-            return
+            zwróć
 
         # Using _basename instead of os.path.basename is important, as we must
         # ignore any trailing slash to avoid the basename returning ''
         real_dst = os.path.join(dst, _basename(src))
 
-        if os.path.exists(real_dst):
-            raise Error("Ścieżka docelowa '%s' już istnieje" % real_dst)
-    try:
+        jeśli os.path.exists(real_dst):
+            podnieś Error("Ścieżka docelowa '%s' już istnieje" % real_dst)
+    spróbuj:
         os.rename(src, real_dst)
-    except BłądSystemuOperacyjnego:
-        if os.path.islink(src):
+    wyjąwszy BłądSystemuOperacyjnego:
+        jeśli os.path.islink(src):
             linkto = os.readlink(src)
             os.symlink(linkto, real_dst)
             os.unlink(src)
-        elif os.path.isdir(src):
-            if _destinsrc(src, dst):
-                raise Error("Nie można przenieść katalogu '%s' do samego siebie '%s'." % (src, dst))
-            if (_is_immutable(src)
-                    or (not os.access(src, os.W_OK) and os.listdir(src)
-                        and sys.platform == 'darwin')):
-                raise BłądUprawnień("Nie można przenieść niepustego katalogu '%s': brak uprawnień do zapisu do '%s'."
+        albo_jeśli os.path.isdir(src):
+            jeśli _destinsrc(src, dst):
+                podnieś Error("Nie można przenieść katalogu '%s' do samego siebie '%s'." % (src, dst))
+            jeśli (_is_immutable(src)
+                    albo (nie os.access(src, os.W_OK) oraz os.listdir(src)
+                        oraz sys.platform == 'darwin')):
+                podnieś BłądUprawnień("Nie można przenieść niepustego katalogu '%s': brak uprawnień do zapisu do '%s'."
                                       % (src, src))
             copytree(src, real_dst, copy_function=copy_function,
-                     symlinks=True)
+                     symlinks=Prawda)
             rmtree(src)
-        else:
+        inaczej:
             copy_function(src, real_dst)
             os.unlink(src)
-    return real_dst
+    zwróć real_dst
 
-def _destinsrc(src, dst):
+definiuj _destinsrc(src, dst):
     src = os.path.realpath(src)
     dst = os.path.realpath(dst)
-    if not src.endswith(os.path.sep):
+    jeśli nie src.endswith(os.path.sep):
         src += os.path.sep
-    if not dst.endswith(os.path.sep):
+    jeśli nie dst.endswith(os.path.sep):
         dst += os.path.sep
-    return dst.startswith(src)
+    zwróć dst.startswith(src)
 
-def _is_immutable(src):
+definiuj _is_immutable(src):
     st = _stat(src)
     immutable_states = [stat.UF_IMMUTABLE, stat.SF_IMMUTABLE]
-    return ma_atrybut(st, 'st_flags') and st.st_flags in immutable_states
+    zwróć ma_atrybut(st, 'st_flags') oraz st.st_flags wewnątrz immutable_states
 
-def _get_gid(name):
+definiuj _get_gid(name):
     """Returns a gid, given a group name."""
-    if name is None:
-        return None
+    jeśli name jest Nic:
+        zwróć Nic
 
-    try:
-        from grp import getgrnam
-    except BłądImportu:
-        return None
+    spróbuj:
+        od grp importuj getgrnam
+    wyjąwszy BłądImportu:
+        zwróć Nic
 
-    try:
+    spróbuj:
         result = getgrnam(name)
-    except BłądKlucza:
-        result = None
-    if result is not None:
-        return result[2]
-    return None
+    wyjąwszy BłądKlucza:
+        result = Nic
+    jeśli result jest nie Nic:
+        zwróć result[2]
+    zwróć Nic
 
-def _get_uid(name):
+definiuj _get_uid(name):
     """Returns an uid, given a user name."""
-    if name is None:
-        return None
+    jeśli name jest Nic:
+        zwróć Nic
 
-    try:
-        from pwd import getpwnam
-    except BłądImportu:
-        return None
+    spróbuj:
+        od pwd importuj getpwnam
+    wyjąwszy BłądImportu:
+        zwróć Nic
 
-    try:
+    spróbuj:
         result = getpwnam(name)
-    except BłądKlucza:
-        result = None
-    if result is not None:
-        return result[2]
-    return None
+    wyjąwszy BłądKlucza:
+        result = Nic
+    jeśli result jest nie Nic:
+        zwróć result[2]
+    zwróć Nic
 
-def _make_tarball(base_name, base_dir, compress="gzip", verbose=0, dry_run=0,
-                  owner=None, group=None, logger=None, root_dir=None):
+definiuj _make_tarball(base_name, base_dir, compress="gzip", verbose=0, dry_run=0,
+                  owner=Nic, group=Nic, logger=Nic, root_dir=Nic):
     """Create a (possibly compressed) tar file from all the files under
     'base_dir'.
 
@@ -1014,165 +1014,165 @@ def _make_tarball(base_name, base_dir, compress="gzip", verbose=0, dry_run=0,
 
     Returns the output filename.
     """
-    if compress is None:
+    jeśli compress jest Nic:
         tar_compression = ''
-    elif _ZLIB_SUPPORTED and compress == 'gzip':
+    albo_jeśli _ZLIB_SUPPORTED oraz compress == 'gzip':
         tar_compression = 'gz'
-    elif _BZ2_SUPPORTED and compress == 'bzip2':
+    albo_jeśli _BZ2_SUPPORTED oraz compress == 'bzip2':
         tar_compression = 'bz2'
-    elif _LZMA_SUPPORTED and compress == 'xz':
+    albo_jeśli _LZMA_SUPPORTED oraz compress == 'xz':
         tar_compression = 'xz'
-    elif _ZSTD_SUPPORTED and compress == 'zst':
+    albo_jeśli _ZSTD_SUPPORTED oraz compress == 'zst':
         tar_compression = 'zst'
-    else:
-        raise BłądWartości("nieprawidłowa wartość 'compress' lub nieobsługiwany format kompresji: {0}".format(compress))
+    inaczej:
+        podnieś BłądWartości("nieprawidłowa wartość 'compress' lub nieobsługiwany format kompresji: {0}".format(compress))
 
-    import tarfile  # late import for breaking circular dependency
+    importuj tarfile  # late import for breaking circular dependency
 
-    compress_ext = '.' + tar_compression if compress else ''
+    compress_ext = '.' + tar_compression jeśli compress inaczej ''
     archive_name = base_name + '.tar' + compress_ext
     archive_dir = os.path.dirname(archive_name)
 
-    if archive_dir and not os.path.exists(archive_dir):
-        if logger is not None:
+    jeśli archive_dir oraz nie os.path.exists(archive_dir):
+        jeśli logger jest nie Nic:
             logger.info("tworzenie %s", archive_dir)
-        if not dry_run:
+        jeśli nie dry_run:
             os.makedirs(archive_dir)
 
     # creating the tarball
-    if logger is not None:
+    jeśli logger jest nie Nic:
         logger.info('Tworzenie archiwum tar')
 
     uid = _get_uid(owner)
     gid = _get_gid(group)
 
-    def _set_uid_gid(tarinfo):
-        if gid is not None:
+    definiuj _set_uid_gid(tarinfo):
+        jeśli gid jest nie Nic:
             tarinfo.gid = gid
             tarinfo.gname = group
-        if uid is not None:
+        jeśli uid jest nie Nic:
             tarinfo.uid = uid
             tarinfo.uname = owner
-        return tarinfo
+        zwróć tarinfo
 
-    if not dry_run:
+    jeśli nie dry_run:
         tar = tarfile.open(archive_name, 'w|%s' % tar_compression)
         arcname = base_dir
-        if root_dir is not None:
+        jeśli root_dir jest nie Nic:
             base_dir = os.path.join(root_dir, base_dir)
-        try:
+        spróbuj:
             tar.add(base_dir, arcname, filter=_set_uid_gid)
-        finally:
+        w_końcu:
             tar.close()
 
-    if root_dir is not None:
+    jeśli root_dir jest nie Nic:
         archive_name = os.path.abspath(archive_name)
-    return archive_name
+    zwróć archive_name
 
-def _make_zipfile(base_name, base_dir, verbose=0, dry_run=0,
-                  logger=None, owner=None, group=None, root_dir=None):
+definiuj _make_zipfile(base_name, base_dir, verbose=0, dry_run=0,
+                  logger=Nic, owner=Nic, group=Nic, root_dir=Nic):
     """Create a zip file from all the files under 'base_dir'.
 
     The output zip file will be named 'base_name' + ".zip".  Returns the
     name of the output zip file.
     """
-    import zipfile  # late import for breaking circular dependency
+    importuj zipfile  # late import for breaking circular dependency
 
     zip_filename = base_name + ".zip"
     archive_dir = os.path.dirname(base_name)
 
-    if archive_dir and not os.path.exists(archive_dir):
-        if logger is not None:
+    jeśli archive_dir oraz nie os.path.exists(archive_dir):
+        jeśli logger jest nie Nic:
             logger.info("tworzenie %s", archive_dir)
-        if not dry_run:
+        jeśli nie dry_run:
             os.makedirs(archive_dir)
 
-    if logger is not None:
+    jeśli logger jest nie Nic:
         logger.info("tworzenie '%s' i dodawanie '%s' do niego",
                     zip_filename, base_dir)
 
-    if not dry_run:
-        with zipfile.ZipFile(zip_filename, "w",
-                             compression=zipfile.ZIP_DEFLATED) as zf:
+    jeśli nie dry_run:
+        przy zipfile.ZipFile(zip_filename, "w",
+                             compression=zipfile.ZIP_DEFLATED) jako zf:
             arcname = os.path.normpath(base_dir)
-            if root_dir is not None:
+            jeśli root_dir jest nie Nic:
                 base_dir = os.path.join(root_dir, base_dir)
             base_dir = os.path.normpath(base_dir)
             zip_stat = os.stat(zip_filename)
-            if arcname != os.curdir:
+            jeśli arcname != os.curdir:
                 zf.write(base_dir, arcname)
-                if logger is not None:
+                jeśli logger jest nie Nic:
                     logger.info("dodawanie '%s'", base_dir)
-            for dirpath, dirnames, filenames in os.walk(base_dir):
+            dla dirpath, dirnames, filenames wewnątrz os.walk(base_dir):
                 arcdirpath = dirpath
-                if root_dir is not None:
+                jeśli root_dir jest nie Nic:
                     arcdirpath = os.path.relpath(arcdirpath, root_dir)
                 arcdirpath = os.path.normpath(arcdirpath)
-                for name in posortuj(dirnames):
+                dla name wewnątrz posortuj(dirnames):
                     path = os.path.join(dirpath, name)
                     arcname = os.path.join(arcdirpath, name)
                     zf.write(path, arcname)
-                    if logger is not None:
+                    jeśli logger jest nie Nic:
                         logger.info("dodawanie '%s'", path)
-                for name in filenames:
+                dla name wewnątrz filenames:
                     path = os.path.join(dirpath, name)
                     path = os.path.normpath(path)
-                    try:
+                    spróbuj:
                         st = os.stat(path)
-                    except BłądSystemuOperacyjnego:
-                        continue
+                    wyjąwszy BłądSystemuOperacyjnego:
+                        kontynuuj
                     # Do not add the archive to itself.
-                    if (stat.S_ISREG(st.st_mode) and
-                            not os.path.samestat(st, zip_stat)):
+                    jeśli (stat.S_ISREG(st.st_mode) oraz
+                            nie os.path.samestat(st, zip_stat)):
                         arcname = os.path.join(arcdirpath, name)
                         zf.write(path, arcname)
-                        if logger is not None:
+                        jeśli logger jest nie Nic:
                             logger.info("dodawanie '%s'", path)
 
-    if root_dir is not None:
+    jeśli root_dir jest nie Nic:
         zip_filename = os.path.abspath(zip_filename)
-    return zip_filename
+    zwróć zip_filename
 
-_make_tarball.supports_root_dir = True
-_make_zipfile.supports_root_dir = True
+_make_tarball.supports_root_dir = Prawda
+_make_zipfile.supports_root_dir = Prawda
 
 # Maps the name of the archive format to a tuple containing:
 # * the archiving function
 # * extra keyword arguments
 # * description
 _ARCHIVE_FORMATS = {
-    'tar':   (_make_tarball, [('compress', None)],
+    'tar':   (_make_tarball, [('compress', Nic)],
               "plik tar bez kompresji"),
 }
 
-if _ZLIB_SUPPORTED:
+jeśli _ZLIB_SUPPORTED:
     _ARCHIVE_FORMATS['gztar'] = (_make_tarball, [('compress', 'gzip')],
                                 "plik tar z kompresją gzip")
     _ARCHIVE_FORMATS['zip'] = (_make_zipfile, [], "plik ZIP")
 
-if _BZ2_SUPPORTED:
+jeśli _BZ2_SUPPORTED:
     _ARCHIVE_FORMATS['bztar'] = (_make_tarball, [('compress', 'bzip2')],
                                 "plik tar z kompresją bzip2")
 
-if _LZMA_SUPPORTED:
+jeśli _LZMA_SUPPORTED:
     _ARCHIVE_FORMATS['xztar'] = (_make_tarball, [('compress', 'xz')],
                                 "plik tar z kompresją xz")
 
-if _ZSTD_SUPPORTED:
+jeśli _ZSTD_SUPPORTED:
     _ARCHIVE_FORMATS['zstdtar'] = (_make_tarball, [('compress', 'zst')],
                                   "plik tar z kompresją zstd")
 
-def get_archive_formats():
+definiuj get_archive_formats():
     """Returns a list of supported formats for archiving and unarchiving.
 
     Each element of the returned sequence is a tuple (name, description)
     """
-    formats = [(name, registry[2]) for name, registry in
+    formats = [(name, registry[2]) dla name, registry wewnątrz
                _ARCHIVE_FORMATS.items()]
     formats.sort()
-    return formats
+    zwróć formats
 
-def register_archive_format(name, function, extra_args=None, description=''):
+definiuj register_archive_format(name, function, extra_args=Nic, description=''):
     """Registers an archive format.
 
     name is the name of the format. function is the callable that will be
@@ -1181,23 +1181,23 @@ def register_archive_format(name, function, extra_args=None, description=''):
     description can be provided to describe the format, and will be returned
     by the get_archive_formats() function.
     """
-    if extra_args is None:
+    jeśli extra_args jest Nic:
         extra_args = []
-    if not wywoływalny(function):
-        raise BłądTypu('Obiekt %s nie jest wywoływalny' % function)
-    if not jest_instancją(extra_args, (krotka, lista)):
-        raise BłądTypu('extra_args musi być sekwencją')
-    for element in extra_args:
-        if not jest_instancją(element, (krotka, lista)) or długość(element) !=2:
-            raise BłądTypu('Elementy extra_args to: (arg_name, value)')
+    jeśli nie wywoływalny(function):
+        podnieś BłądTypu('Obiekt %s nie jest wywoływalny' % function)
+    jeśli nie jest_instancją(extra_args, (krotka, lista)):
+        podnieś BłądTypu('extra_args musi być sekwencją')
+    dla element wewnątrz extra_args:
+        jeśli nie jest_instancją(element, (krotka, lista)) albo długość(element) !=2:
+            podnieś BłądTypu('Elementy extra_args to: (arg_name, value)')
 
     _ARCHIVE_FORMATS[name] = (function, extra_args, description)
 
-def unregister_archive_format(name):
-    del _ARCHIVE_FORMATS[name]
+definiuj unregister_archive_format(name):
+    usuń _ARCHIVE_FORMATS[name]
 
-def make_archive(base_name, format, root_dir=None, base_dir=None, verbose=0,
-                 dry_run=0, owner=None, group=None, logger=None):
+definiuj make_archive(base_name, format, root_dir=Nic, base_dir=Nic, verbose=0,
+                 dry_run=0, owner=Nic, group=Nic, logger=Nic):
     """Create an archive file (eg. zip or tar).
 
     'base_name' is the name of the file to create, minus any format-specific
@@ -1215,84 +1215,84 @@ def make_archive(base_name, format, root_dir=None, base_dir=None, verbose=0,
     uses the current owner and group.
     """
     sys.audit("shutil.make_archive", base_name, format, root_dir, base_dir)
-    try:
+    spróbuj:
         format_info = _ARCHIVE_FORMATS[format]
-    except BłądKlucza:
-        raise BłądWartości("nieznany format archiwum '%s'" % format) from None
+    wyjąwszy BłądKlucza:
+        podnieś BłądWartości("nieznany format archiwum '%s'" % format) od Nic
 
     kwargs = {'dry_run': dry_run, 'logger': logger,
               'owner': owner, 'group': group}
 
     func = format_info[0]
-    for arg, val in format_info[1]:
+    dla arg, val wewnątrz format_info[1]:
         kwargs[arg] = val
 
     base_name = os.fspath(base_name)
 
-    if base_dir is None:
+    jeśli base_dir jest Nic:
         base_dir = os.curdir
-    else:
+    inaczej:
         base_dir = os.fspath(base_dir)
 
-    supports_root_dir = pobierz_atrybut(func, 'supports_root_dir', False)
-    save_cwd = None
-    if root_dir is not None:
+    supports_root_dir = pobierz_atrybut(func, 'supports_root_dir', Fałsz)
+    save_cwd = Nic
+    jeśli root_dir jest nie Nic:
         root_dir = os.fspath(root_dir)
         stmd = os.stat(root_dir).st_mode
-        if not stat.S_ISDIR(stmd):
-            raise ToNieJestKatalog(errno.ENOTDIR, 'Nie jest katalogiem', root_dir)
+        jeśli nie stat.S_ISDIR(stmd):
+            podnieś ToNieJestKatalog(errno.ENOTDIR, 'Nie jest katalogiem', root_dir)
 
-        if supports_root_dir:
+        jeśli supports_root_dir:
             kwargs['root_dir'] = root_dir
-        else:
+        inaczej:
             save_cwd = os.getcwd()
-            if logger is not None:
+            jeśli logger jest nie Nic:
                 logger.debug("zmienianie katalogu na '%s'", root_dir)
             base_name = os.path.abspath(base_name)
-            if not dry_run:
+            jeśli nie dry_run:
                 os.chdir(root_dir)
 
-    try:
+    spróbuj:
         filename = func(base_name, base_dir, **kwargs)
-    finally:
-        if save_cwd is not None:
-            if logger is not None:
+    w_końcu:
+        jeśli save_cwd jest nie Nic:
+            jeśli logger jest nie Nic:
                 logger.debug("powracanie do '%s'", save_cwd)
             os.chdir(save_cwd)
 
-    return filename
+    zwróć filename
 
 
-def get_unpack_formats():
+definiuj get_unpack_formats():
     """Returns a list of supported formats for unpacking.
 
     Each element of the returned sequence is a tuple
     (name, extensions, description)
     """
-    formats = [(name, info[0], info[3]) for name, info in
+    formats = [(name, info[0], info[3]) dla name, info wewnątrz
                _UNPACK_FORMATS.items()]
     formats.sort()
-    return formats
+    zwróć formats
 
-def _check_unpack_options(extensions, function, extra_args):
+definiuj _check_unpack_options(extensions, function, extra_args):
     """Checks what gets registered as an unpacker."""
     # first make sure no other unpacker is registered for this extension
     existing_extensions = {}
-    for name, info in _UNPACK_FORMATS.items():
-        for ext in info[0]:
+    dla name, info wewnątrz _UNPACK_FORMATS.items():
+        dla ext wewnątrz info[0]:
             existing_extensions[ext] = name
 
-    for extension in extensions:
-        if extension in existing_extensions:
+    dla extension wewnątrz extensions:
+        jeśli extension wewnątrz existing_extensions:
             msg = '%s jest już zarejestrowany dla "%s"'
-            raise RegistryError(msg % (extension,
+            podnieś RegistryError(msg % (extension,
                                        existing_extensions[extension]))
 
-    if not wywoływalny(function):
-        raise BłądTypu('Zarejestrowana funkcja musi być wywoływalna')
+    jeśli nie wywoływalny(function):
+        podnieś BłądTypu('Zarejestrowana funkcja musi być wywoływalna')
 
 
-def register_unpack_format(name, extensions, function, extra_args=None,
+definiuj register_unpack_format(name, extensions, function, extra_args=Nic,
                            description=''):
     """Registers an unpack format.
 
@@ -1309,45 +1309,45 @@ def register_unpack_format(name, extensions, function, extra_args=None,
     description can be provided to describe the format, and will be returned
     by the get_unpack_formats() function.
     """
-    if extra_args is None:
+    jeśli extra_args jest Nic:
         extra_args = []
     _check_unpack_options(extensions, function, extra_args)
     _UNPACK_FORMATS[name] = extensions, function, extra_args, description
 
-def unregister_unpack_format(name):
+definiuj unregister_unpack_format(name):
     """Removes the pack format from the registry."""
-    del _UNPACK_FORMATS[name]
+    usuń _UNPACK_FORMATS[name]
 
-def _ensure_directory(path):
+definiuj _ensure_directory(path):
     """Ensure that the parent directory of `path` exists"""
     dirname = os.path.dirname(path)
-    if not os.path.isdir(dirname):
+    jeśli nie os.path.isdir(dirname):
         os.makedirs(dirname)
 
-def _unpack_zipfile(filename, extract_dir):
+definiuj _unpack_zipfile(filename, extract_dir):
     """Unpack zip `filename` to `extract_dir`
     """
-    import zipfile  # late import for breaking circular dependency
+    importuj zipfile  # late import for breaking circular dependency
 
-    if not zipfile.is_zipfile(filename):
-        raise ReadError("%s nie jest plikiem ZIP" % filename)
+    jeśli nie zipfile.is_zipfile(filename):
+        podnieś ReadError("%s nie jest plikiem ZIP" % filename)
 
-    with zipfile.ZipFile(filename) as zip:
-        zip._ignore_invalid_names = True
+    przy zipfile.ZipFile(filename) jako zip:
+        zip._ignore_invalid_names = Prawda
         zip.extractall(extract_dir)
 
-def _unpack_tarfile(filename, extract_dir, *, filter=None):
+definiuj _unpack_tarfile(filename, extract_dir, *, filter=Nic):
     """Unpack tar/tar.gz/tar.bz2/tar.xz/tar.zst `filename` to `extract_dir`
     """
-    import tarfile  # late import for breaking circular dependency
-    try:
+    importuj tarfile  # late import for breaking circular dependency
+    spróbuj:
         tarobj = tarfile.open(filename)
-    except tarfile.TarError:
-        raise ReadError(
+    wyjąwszy tarfile.TarError:
+        podnieś ReadError(
             "%s nie jest ani skompresowanym, ani nieskompresowanym plikiem tar" % filename)
-    try:
+    spróbuj:
         tarobj.extractall(extract_dir, filter=filter)
-    finally:
+    w_końcu:
         tarobj.close()
 
 # Maps the name of the unpack format to a tuple containing:
@@ -1360,30 +1360,30 @@ _UNPACK_FORMATS = {
     'zip':   (['.zip'], _unpack_zipfile, [], "plik ZIP"),
 }
 
-if _ZLIB_SUPPORTED:
+jeśli _ZLIB_SUPPORTED:
     _UNPACK_FORMATS['gztar'] = (['.tar.gz', '.tgz'], _unpack_tarfile, [],
                                 "plik tar z kompresją gzip")
 
-if _BZ2_SUPPORTED:
+jeśli _BZ2_SUPPORTED:
     _UNPACK_FORMATS['bztar'] = (['.tar.bz2', '.tbz2'], _unpack_tarfile, [],
                                 "plik tar z kompresją bzip2")
 
-if _LZMA_SUPPORTED:
+jeśli _LZMA_SUPPORTED:
     _UNPACK_FORMATS['xztar'] = (['.tar.xz', '.txz'], _unpack_tarfile, [],
                                 "plik tar z kompresją xz")
 
-if _ZSTD_SUPPORTED:
+jeśli _ZSTD_SUPPORTED:
     _UNPACK_FORMATS['zstdtar'] = (['.tar.zst', '.tzst'], _unpack_tarfile, [],
                                   "plik tar z kompresją zstd")
 
-def _find_unpack_format(filename):
-    for name, info in _UNPACK_FORMATS.items():
-        for extension in info[0]:
-            if filename.endswith(extension):
-                return name
-    return None
+definiuj _find_unpack_format(filename):
+    dla name, info wewnątrz _UNPACK_FORMATS.items():
+        dla extension wewnątrz info[0]:
+            jeśli filename.endswith(extension):
+                zwróć name
+    zwróć Nic
 
-def unpack_archive(filename, extract_dir=None, format=None, *, filter=None):
+definiuj unpack_archive(filename, extract_dir=Nic, format=Nic, *, filter=Nic):
     """Unpack an archive.
 
     `filename` is the name of the archive.
@@ -1403,36 +1403,36 @@ def unpack_archive(filename, extract_dir=None, format=None, *, filter=None):
     """
     sys.audit("shutil.unpack_archive", filename, extract_dir, format)
 
-    if extract_dir is None:
+    jeśli extract_dir jest Nic:
         extract_dir = os.getcwd()
 
     extract_dir = os.fspath(extract_dir)
     filename = os.fspath(filename)
 
-    if filter is None:
+    jeśli filter jest Nic:
         filter_kwargs = {}
-    else:
+    inaczej:
         filter_kwargs = {'filter': filter}
-    if format is not None:
-        try:
+    jeśli format jest nie Nic:
+        spróbuj:
             format_info = _UNPACK_FORMATS[format]
-        except BłądKlucza:
-            raise BłądWartości("Nieznany format rozpakowania '{0}'".format(format)) from None
+        wyjąwszy BłądKlucza:
+            podnieś BłądWartości("Nieznany format rozpakowania '{0}'".format(format)) od Nic
 
         func = format_info[1]
         func(filename, extract_dir, **słownik(format_info[2]), **filter_kwargs)
-    else:
+    inaczej:
         # we need to look at the registered unpackers supported extensions
         format = _find_unpack_format(filename)
-        if format is None:
-            raise ReadError("Nieznany format archiwum '{0}'".format(filename))
+        jeśli format jest Nic:
+            podnieś ReadError("Nieznany format archiwum '{0}'".format(filename))
 
         func = _UNPACK_FORMATS[format][1]
         kwargs = słownik(_UNPACK_FORMATS[format][2]) | filter_kwargs
         func(filename, extract_dir, **kwargs)
 
 
-if ma_atrybut(os, 'statvfs'):
+jeśli ma_atrybut(os, 'statvfs'):
 
     __all__.append('disk_usage')
     _ntuple_diskusage = collections.namedtuple('usage', 'total used free')
@@ -1440,7 +1440,7 @@ if ma_atrybut(os, 'statvfs'):
     _ntuple_diskusage.used.__doc__ = 'Used space in bytes'
     _ntuple_diskusage.free.__doc__ = 'Free space in bytes'
 
-    def disk_usage(path):
+    definiuj disk_usage(path):
         """Return disk usage statistics about the given path.
 
         Returned value is a named tuple with attributes 'total', 'used' and
@@ -1450,14 +1450,14 @@ if ma_atrybut(os, 'statvfs'):
         free = st.f_bavail * st.f_frsize
         total = st.f_blocks * st.f_frsize
         used = (st.f_blocks - st.f_bfree) * st.f_frsize
-        return _ntuple_diskusage(total, used, free)
+        zwróć _ntuple_diskusage(total, used, free)
 
-elif _WINDOWS:
+albo_jeśli _WINDOWS:
 
     __all__.append('disk_usage')
     _ntuple_diskusage = collections.namedtuple('usage', 'total used free')
 
-    def disk_usage(path):
+    definiuj disk_usage(path):
         """Return disk usage statistics about the given path.
 
         Returned values is a named tuple with attributes 'total', 'used' and
@@ -1465,10 +1465,10 @@ elif _WINDOWS:
         """
         total, free = nt._getdiskusage(path)
         used = total - free
-        return _ntuple_diskusage(total, used, free)
+        zwróć _ntuple_diskusage(total, used, free)
 
 
-def chown(path, user=None, group=None, *, dir_fd=None, follow_symlinks=True):
+definiuj chown(path, user=Nic, group=Nic, *, dir_fd=Nic, follow_symlinks=Prawda):
     """Change owner user and group of the given path.
 
     user and group can be the uid/gid or the user/group names, and in that case,
@@ -1483,32 +1483,32 @@ def chown(path, user=None, group=None, *, dir_fd=None, follow_symlinks=True):
     """
     sys.audit('shutil.chown', path, user, group)
 
-    if user is None and group is None:
-        raise BłądWartości("user i/lub group muszą być ustawione")
+    jeśli user jest Nic oraz group jest Nic:
+        podnieś BłądWartości("user i/lub group muszą być ustawione")
 
     _user = user
     _group = group
 
     # -1 means don't change it
-    if user is None:
+    jeśli user jest Nic:
         _user = -1
     # user can either be an int (the uid) or a string (the system username)
-    elif jest_instancją(user, tekst):
+    albo_jeśli jest_instancją(user, tekst):
         _user = _get_uid(user)
-        if _user is None:
-            raise BłądWyszukiwania("nie ma takiego użytkownika: {!r}".format(user))
+        jeśli _user jest Nic:
+            podnieś BłądWyszukiwania("nie ma takiego użytkownika: {!r}".format(user))
 
-    if group is None:
+    jeśli group jest Nic:
         _group = -1
-    elif not jest_instancją(group, liczba_całkowita):
+    albo_jeśli nie jest_instancją(group, liczba_całkowita):
         _group = _get_gid(group)
-        if _group is None:
-            raise BłądWyszukiwania("nie ma takiej grupy: {!r}".format(group))
+        jeśli _group jest Nic:
+            podnieś BłądWyszukiwania("nie ma takiej grupy: {!r}".format(group))
 
     os.chown(path, _user, _group, dir_fd=dir_fd,
              follow_symlinks=follow_symlinks)
 
-def get_terminal_size(fallback=(80, 24)):
+definiuj get_terminal_size(fallback=(80, 24)):
     """Get the size of the terminal window.
 
     For each of the two dimensions, the environment variable, COLUMNS
@@ -1528,51 +1528,51 @@ def get_terminal_size(fallback=(80, 24)):
     The value returned is a named tuple of type os.terminal_size.
     """
     # columns, lines are the working values
-    try:
+    spróbuj:
         columns = liczba_całkowita(os.environ['COLUMNS'])
-    except (BłądKlucza, BłądWartości):
+    wyjąwszy (BłądKlucza, BłądWartości):
         columns = 0
 
-    try:
+    spróbuj:
         lines = liczba_całkowita(os.environ['LINES'])
-    except (BłądKlucza, BłądWartości):
+    wyjąwszy (BłądKlucza, BłądWartości):
         lines = 0
 
     # only query if necessary
-    if columns <= 0 or lines <= 0:
-        try:
+    jeśli columns <= 0 albo lines <= 0:
+        spróbuj:
             size = os.get_terminal_size(sys.__stdout__.fileno())
-        except (BłądAtrybutu, BłądWartości, BłądSystemuOperacyjnego):
+        wyjąwszy (BłądAtrybutu, BłądWartości, BłądSystemuOperacyjnego):
             # stdout is None, closed, detached, or not a terminal, or
             # os.get_terminal_size() is unsupported
             size = os.terminal_size(fallback)
-        if columns <= 0:
-            columns = size.columns or fallback[0]
-        if lines <= 0:
-            lines = size.lines or fallback[1]
+        jeśli columns <= 0:
+            columns = size.columns albo fallback[0]
+        jeśli lines <= 0:
+            lines = size.lines albo fallback[1]
 
-    return os.terminal_size((columns, lines))
+    zwróć os.terminal_size((columns, lines))
 
 
 # Check that a given file can be accessed with the correct mode.
 # Additionally check that `file` is not a directory, as on Windows
 # directories pass the os.access check.
-def _access_check(fn, mode):
-    return (os.path.exists(fn) and os.access(fn, mode)
-            and not os.path.isdir(fn))
+definiuj _access_check(fn, mode):
+    zwróć (os.path.exists(fn) oraz os.access(fn, mode)
+            oraz nie os.path.isdir(fn))
 
 
-def _win_path_needs_curdir(cmd, mode):
+definiuj _win_path_needs_curdir(cmd, mode):
     """
     On Windows, we can use NeedCurrentDirectoryForExePath to figure out
     if we should add the cwd to PATH when searching for executables if
     the mode is executable.
     """
-    return (not (mode & os.X_OK)) or _winapi.NeedCurrentDirectoryForExePath(
+    zwróć (nie (mode & os.X_OK)) albo _winapi.NeedCurrentDirectoryForExePath(
                 os.fsdecode(cmd))
 
 
-def which(cmd, mode=os.F_OK | os.X_OK, path=None):
+definiuj which(cmd, mode=os.F_OK | os.X_OK, path=Nic):
     """Given a command, mode, and a PATH string, return the path which
     conforms to the given mode on the PATH, or None if there is no such
     file.
@@ -1588,15 +1588,15 @@ def which(cmd, mode=os.F_OK | os.X_OK, path=None):
     # than referring to PATH directories. This includes checking relative to
     # the current directory, e.g. ./script
     dirname, cmd = os.path.split(cmd)
-    if dirname:
+    jeśli dirname:
         path = [dirname]
-    else:
-        if path is None:
-            path = os.environ.get("PATH", None)
-            if path is None:
-                try:
+    inaczej:
+        jeśli path jest Nic:
+            path = os.environ.get("PATH", Nic)
+            jeśli path jest Nic:
+                spróbuj:
                     path = os.confstr("CS_PATH")
-                except (BłądAtrybutu, BłądWartości):
+                wyjąwszy (BłądAtrybutu, BłądWartości):
                     # os.confstr() or CS_PATH is not available
                     path = os.defpath
             # bpo-35755: Don't use os.defpath if the PATH environment variable
@@ -1604,63 +1604,63 @@ def which(cmd, mode=os.F_OK | os.X_OK, path=None):
 
         # PATH='' doesn't match, whereas PATH=':' looks in the current
         # directory
-        if not path:
-            return None
+        jeśli nie path:
+            zwróć Nic
 
-        if use_bytes:
+        jeśli use_bytes:
             path = os.fsencode(path)
             path = path.split(os.fsencode(os.pathsep))
-        else:
+        inaczej:
             path = os.fsdecode(path)
             path = path.split(os.pathsep)
 
-        if sys.platform == "win32" and _win_path_needs_curdir(cmd, mode):
+        jeśli sys.platform == "win32" oraz _win_path_needs_curdir(cmd, mode):
             curdir = os.curdir
-            if use_bytes:
+            jeśli use_bytes:
                 curdir = os.fsencode(curdir)
             path.insert(0, curdir)
 
-    if sys.platform == "win32":
+    jeśli sys.platform == "win32":
         # PATHEXT is necessary to check on Windows.
-        pathext_source = os.getenv("PATHEXT") or _WIN_DEFAULT_PATHEXT
+        pathext_source = os.getenv("PATHEXT") albo _WIN_DEFAULT_PATHEXT
         pathext = pathext_source.split(os.pathsep)
-        pathext = [ext.rstrip('.') for ext in pathext if ext]
+        pathext = [ext.rstrip('.') dla ext wewnątrz pathext jeśli ext]
 
-        if use_bytes:
-            pathext = [os.fsencode(ext) for ext in pathext]
+        jeśli use_bytes:
+            pathext = [os.fsencode(ext) dla ext wewnątrz pathext]
 
-        files = [cmd + ext for ext in pathext]
+        files = [cmd + ext dla ext wewnątrz pathext]
 
         # If X_OK in mode, simulate the cmd.exe behavior: look at direct
         # match if and only if the extension is in PATHEXT.
         # If X_OK not in mode, simulate the first result of where.exe:
         # always look at direct match before a PATHEXT match.
         normcmd = cmd.upper()
-        if not (mode & os.X_OK) or którakolwiek(normcmd.endswith(ext.upper()) for ext in pathext):
+        jeśli nie (mode & os.X_OK) albo którakolwiek(normcmd.endswith(ext.upper()) dla ext wewnątrz pathext):
             files.insert(0, cmd)
-    else:
+    inaczej:
         # On other platforms you don't have things like PATHEXT to tell you
         # what file suffixes are executable, so just pass on cmd as-is.
         files = [cmd]
 
     seen = zbiór()
-    for dir in path:
+    dla dir wewnątrz path:
         normdir = os.path.normcase(dir)
-        if normdir not in seen:
+        jeśli normdir nie wewnątrz seen:
             seen.add(normdir)
-            for thefile in files:
+            dla thefile wewnątrz files:
                 name = os.path.join(dir, thefile)
-                if _access_check(name, mode):
-                    return name
-    return None
+                jeśli _access_check(name, mode):
+                    zwróć name
+    zwróć Nic
 
-def __getattr__(name):
-    if name == "ExecError":
-        import warnings
+definiuj __getattr__(name):
+    jeśli name == "ExecError":
+        importuj warnings
         warnings._deprecated(
             "shutil.ExecError",
             f"{warnings._DEPRECATED_MSG}; nie jest zgłaszany przez żadną funkcję shutil.",
             remove=(3, 16)
         )
-        return BłądWykonania
-    raise BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")
+        zwróć BłądWykonania
+    podnieś BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")

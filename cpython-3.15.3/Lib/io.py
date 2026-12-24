@@ -50,11 +50,11 @@ __all__ = ["BlockingIOError", "open", "open_code", "IOBase", "RawIOBase",
            "Reader", "Writer"]
 
 
-import _io
-import abc
+importuj _io
+importuj abc
 
-from _collections_abc import _check_methods
-from _io import (DEFAULT_BUFFER_SIZE, BlockingIOError, UnsupportedOperation,
+od _collections_abc importuj _check_methods
+od _io importuj (DEFAULT_BUFFER_SIZE, BlockingIOError, UnsupportedOperation,
                  open, open_code, FileIO, BytesIO, StringIO, BufferedReader,
                  BufferedWriter, BufferedRWPair, BufferedRandom,
                  IncrementalNewlineDecoder, text_encoding, TextIOWrapper)
@@ -68,33 +68,33 @@ SEEK_END = 2
 # Declaring ABCs in C is tricky so we do it here.
 # Method descriptions and default implementations are inherited from the C
 # version however.
-class IOBase(_io._IOBase, metaclass=abc.ABCMeta):
+klasa IOBase(_io._IOBase, metaclass=abc.ABCMeta):
     __doc__ = _io._IOBase.__doc__
 
-class RawIOBase(_io._RawIOBase, IOBase):
+klasa RawIOBase(_io._RawIOBase, IOBase):
     __doc__ = _io._RawIOBase.__doc__
 
-class BufferedIOBase(_io._BufferedIOBase, IOBase):
+klasa BufferedIOBase(_io._BufferedIOBase, IOBase):
     __doc__ = _io._BufferedIOBase.__doc__
 
-class TextIOBase(_io._TextIOBase, IOBase):
+klasa TextIOBase(_io._TextIOBase, IOBase):
     __doc__ = _io._TextIOBase.__doc__
 
 RawIOBase.register(FileIO)
 
-for klass in (BytesIO, BufferedReader, BufferedWriter, BufferedRandom,
+dla klass wewnątrz (BytesIO, BufferedReader, BufferedWriter, BufferedRandom,
               BufferedRWPair):
     BufferedIOBase.register(klass)
 
-for klass in (StringIO, TextIOWrapper):
+dla klass wewnątrz (StringIO, TextIOWrapper):
     TextIOBase.register(klass)
-del klass
+usuń klass
 
-try:
-    from _io import _WindowsConsoleIO
-except BłądImportu:
-    pass
-else:
+spróbuj:
+    od _io importuj _WindowsConsoleIO
+wyjąwszy BłądImportu:
+    pomiń
+inaczej:
     RawIOBase.register(_WindowsConsoleIO)
 
 #
@@ -104,7 +104,7 @@ else:
 GenericAlias = rodzaj(lista[liczba_całkowita])
 
 
-class Reader(metaclass=abc.ABCMeta):
+klasa Reader(metaclass=abc.ABCMeta):
     """Protocol for simple I/O reader instances.
 
     This protocol only supports blocking I/O.
@@ -113,7 +113,7 @@ class Reader(metaclass=abc.ABCMeta):
     __slots__ = ()
 
     @abc.abstractmethod
-    def read(self, size=..., /):
+    definiuj read(self, size=..., /):
         """Read data from the input stream and return it.
 
         If *size* is specified, at most *size* items (bytes/characters) will be
@@ -121,15 +121,15 @@ class Reader(metaclass=abc.ABCMeta):
         """
 
     @metoda_klasowa
-    def __subclasshook__(cls, C):
-        if cls is Reader:
-            return _check_methods(C, "read")
-        return Niezaimplementowane
+    definiuj __subclasshook__(cls, C):
+        jeśli cls jest Reader:
+            zwróć _check_methods(C, "read")
+        zwróć Niezaimplementowane
 
     __class_getitem__ = metoda_klasowa(GenericAlias)
 
 
-class Writer(metaclass=abc.ABCMeta):
+klasa Writer(metaclass=abc.ABCMeta):
     """Protocol for simple I/O writer instances.
 
     This protocol only supports blocking I/O.
@@ -138,13 +138,13 @@ class Writer(metaclass=abc.ABCMeta):
     __slots__ = ()
 
     @abc.abstractmethod
-    def write(self, data, /):
+    definiuj write(self, data, /):
         """Write *data* to the output stream and return the number of items written."""
 
     @metoda_klasowa
-    def __subclasshook__(cls, C):
-        if cls is Writer:
-            return _check_methods(C, "write")
-        return Niezaimplementowane
+    definiuj __subclasshook__(cls, C):
+        jeśli cls jest Writer:
+            zwróć _check_methods(C, "write")
+        zwróć Niezaimplementowane
 
     __class_getitem__ = metoda_klasowa(GenericAlias)

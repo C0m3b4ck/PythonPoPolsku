@@ -10,11 +10,11 @@ For example usage, see the 'if __name__=="__main__"' block at the end of the
 module.  See also the BaseHTTPServer module docs for other API information.
 """
 
-from http.server import BaseHTTPRequestHandler, HTTPServer
-import sys
-import urllib.parse
-from wsgiref.handlers import SimpleHandler
-from platform import python_implementation
+od http.server importuj BaseHTTPRequestHandler, HTTPServer
+importuj sys
+importuj urllib.parse
+od wsgiref.handlers importuj SimpleHandler
+od platform importuj python_implementation
 
 __all__ = ['WSGIServer', 'WSGIRequestHandler', 'demo_app', 'make_server']
 
@@ -24,32 +24,32 @@ sys_version = python_implementation() + "/" + sys.version.split()[0]
 software_version = server_version + ' ' + sys_version
 
 
-class ServerHandler(SimpleHandler):
+klasa ServerHandler(SimpleHandler):
 
     server_software = software_version
 
-    def close(self):
-        try:
+    definiuj close(self):
+        spróbuj:
             self.request_handler.log_request(
                 self.status.split(' ',1)[0], self.bytes_sent
             )
-        finally:
+        w_końcu:
             SimpleHandler.close(self)
 
 
 
-class WSGIServer(HTTPServer):
+klasa WSGIServer(HTTPServer):
 
     """BaseHTTPServer that implements the Python WSGI protocol"""
 
-    application = None
+    application = Nic
 
-    def server_bind(self):
+    definiuj server_bind(self):
         """Override server_bind to store the server name."""
         HTTPServer.server_bind(self)
         self.setup_environ()
 
-    def setup_environ(self):
+    definiuj setup_environ(self):
         # Set up base environment
         env = self.base_environ = {}
         env['SERVER_NAME'] = self.server_name
@@ -59,111 +59,111 @@ class WSGIServer(HTTPServer):
         env['CONTENT_LENGTH']=''
         env['SCRIPT_NAME'] = ''
 
-    def get_app(self):
-        return self.application
+    definiuj get_app(self):
+        zwróć self.application
 
-    def set_app(self,application):
+    definiuj set_app(self,application):
         self.application = application
 
 
 
-class WSGIRequestHandler(BaseHTTPRequestHandler):
+klasa WSGIRequestHandler(BaseHTTPRequestHandler):
 
     server_version = "WSGIServer"
 
-    def get_environ(self):
+    definiuj get_environ(self):
         env = self.server.base_environ.copy()
         env['SERVER_PROTOCOL'] = self.request_version
         env['SERVER_SOFTWARE'] = self.server_version
         env['REQUEST_METHOD'] = self.command
-        if '?' in self.path:
+        jeśli '?' wewnątrz self.path:
             path,query = self.path.split('?',1)
-        else:
+        inaczej:
             path,query = self.path,''
 
         env['PATH_INFO'] = urllib.parse.unquote(path, 'iso-8859-1')
         env['QUERY_STRING'] = query
         env['REMOTE_ADDR'] = self.client_address[0]
 
-        if self.headers.get('content-type') is None:
+        jeśli self.headers.get('content-type') jest Nic:
             env['CONTENT_TYPE'] = self.headers.get_content_type()
-        else:
+        inaczej:
             env['CONTENT_TYPE'] = self.headers['content-type']
 
         length = self.headers.get('content-length')
-        if length:
+        jeśli length:
             env['CONTENT_LENGTH'] = length
 
-        for k, v in self.headers.items():
+        dla k, v wewnątrz self.headers.items():
             k=k.replace('-','_').upper(); v=v.strip()
-            if k in env:
-                continue                    # skip content length, type,etc.
-            if 'HTTP_'+k in env:
+            jeśli k wewnątrz env:
+                kontynuuj                    # skip content length, type,etc.
+            jeśli 'HTTP_'+k wewnątrz env:
                 env['HTTP_'+k] += ','+v     # comma-separate multiple headers
-            else:
+            inaczej:
                 env['HTTP_'+k] = v
-        return env
+        zwróć env
 
-    def get_stderr(self):
-        return sys.stderr
+    definiuj get_stderr(self):
+        zwróć sys.stderr
 
-    def handle(self):
+    definiuj handle(self):
         """Handle a single HTTP request"""
 
         self.raw_requestline = self.rfile.readline(65537)
-        if długość(self.raw_requestline) > 65536:
+        jeśli długość(self.raw_requestline) > 65536:
             self.requestline = ''
             self.request_version = ''
             self.command = ''
             self.send_error(414)
-            return
+            zwróć
 
-        if not self.parse_request(): # An error code has been sent, just exit
-            return
+        jeśli nie self.parse_request(): # An error code has been sent, just exit
+            zwróć
 
         handler = ServerHandler(
             self.rfile, self.wfile, self.get_stderr(), self.get_environ(),
-            multithread=False,
+            multithread=Fałsz,
         )
         handler.request_handler = self      # backpointer for logging
         handler.run(self.server.get_app())
 
 
 
-def demo_app(environ,start_response):
-    from io import StringIO
+definiuj demo_app(environ,start_response):
+    od io importuj StringIO
     stdout = StringIO()
     wyświetl("Hello world!", file=stdout)
     wyświetl(file=stdout)
     h = posortuj(environ.items())
-    for k,v in h:
+    dla k,v wewnątrz h:
         wyświetl(k,'=',reprezentacja(v), file=stdout)
     start_response("200 OK", [('Content-Type','text/plain; charset=utf-8')])
-    return [stdout.getvalue().encode("utf-8")]
+    zwróć [stdout.getvalue().encode("utf-8")]
 
 
-def make_server(
+definiuj make_server(
     host, port, app, server_class=WSGIServer, handler_class=WSGIRequestHandler
 ):
     """Create a new WSGI server listening on `host` and `port` for `app`"""
     server = server_class((host, port), handler_class)
     server.set_app(app)
-    return server
+    zwróć server
 
 
-def __getattr__(name):
-    if name == "__version__":
-        from warnings import _deprecated
+definiuj __getattr__(name):
+    jeśli name == "__version__":
+        od warnings importuj _deprecated
 
         _deprecated("__version__", remove=(3, 20))
-        return "0.2"  # Do not change
-    raise BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")
+        zwróć "0.2"  # Do not change
+    podnieś BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")
 
 
-if __name__ == '__main__':
-    with make_server('', 8000, demo_app) as httpd:
+jeśli __name__ == '__main__':
+    przy make_server('', 8000, demo_app) jako httpd:
         sa = httpd.socket.getsockname()
         wyświetl("Serving HTTP on", sa[0], "port", sa[1], "...")
-        import webbrowser
+        importuj webbrowser
         webbrowser.open('http://localhost:8000/xyz?abc')
         httpd.handle_request()  # serve one request, then exit

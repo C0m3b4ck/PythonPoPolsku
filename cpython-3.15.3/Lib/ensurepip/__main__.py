@@ -1,5 +1,5 @@
-import ensurepip
-import sys
+importuj ensurepip
+importuj sys
 
-if __name__ == "__main__":
+jeśli __name__ == "__main__":
     sys.exit(ensurepip._main())

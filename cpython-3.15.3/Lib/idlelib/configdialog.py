@@ -9,32 +9,32 @@ Note that tab width in IDLE is currently fixed at eight due to Tk issues.
 Refer to comments in EditorWindow autoindent code for details.
 
 """
-import re
+importuj re
 
-from tkinter import (Toplevel, Listbox, Canvas,
+od tkinter importuj (Toplevel, Listbox, Canvas,
                      StringVar, BooleanVar, IntVar, TRUE, FALSE,
                      TOP, BOTTOM, RIGHT, LEFT, SOLID, GROOVE,
                      NONE, BOTH, X, Y, W, E, EW, NS, NSEW, NW,
                      HORIZONTAL, VERTICAL, ANCHOR, ACTIVE, END, TclError)
-from tkinter.ttk import (Frame, LabelFrame, Button, Checkbutton, Entry, Label,
+od tkinter.ttk importuj (Frame, LabelFrame, Button, Checkbutton, Entry, Label,
                          OptionMenu, Notebook, Radiobutton, Scrollbar, Style,
                          Spinbox, Combobox)
-from tkinter import colorchooser
-import tkinter.font as tkfont
-from tkinter import messagebox
+od tkinter importuj colorchooser
+importuj tkinter.font jako tkfont
+od tkinter importuj messagebox
 
-from idlelib.config import idleConf, ConfigChanges
-from idlelib.config_key import GetKeysWindow
-from idlelib.dynoption import DynOptionMenu
-from idlelib import macosx
-from idlelib.query import SectionName, HelpSource
-from idlelib.textview import view_text
-from idlelib.autocomplete import AutoComplete
-from idlelib.codecontext import CodeContext
-from idlelib.parenmatch import ParenMatch
-from idlelib.format import FormatParagraph
-from idlelib.squeezer import Squeezer
-from idlelib.textview import ScrollableTextFrame
+od idlelib.config importuj idleConf, ConfigChanges
+od idlelib.config_key importuj GetKeysWindow
+od idlelib.dynoption importuj DynOptionMenu
+od idlelib importuj macosx
+od idlelib.query importuj SectionName, HelpSource
+od idlelib.textview importuj view_text
+od idlelib.autocomplete importuj AutoComplete
+od idlelib.codecontext importuj CodeContext
+od idlelib.parenmatch importuj ParenMatch
+od idlelib.format importuj FormatParagraph
+od idlelib.squeezer importuj Squeezer
+od idlelib.textview importuj ScrollableTextFrame
 
 changes = ConfigChanges()
 # Reload changed options in the following classes.
@@ -42,11 +42,11 @@ reloadables = (AutoComplete, CodeContext, ParenMatch, FormatParagraph,
                Squeezer)
 
 
-class ConfigDialog(Toplevel):
+klasa ConfigDialog(Toplevel):
     """Config dialog for IDLE.
     """
 
-    def __init__(self, parent, title='', *, _htest=False, _utest=False):
+    definiuj __init__(self, parent, title='', *, _htest=Fałsz, _utest=Fałsz):
         """Show the tabbed dialog for user configuration.
 
         Args:
@@ -63,14 +63,14 @@ class ConfigDialog(Toplevel):
         """
         Toplevel.__init__(self, parent)
         self.parent = parent
-        if _htest:
+        jeśli _htest:
             parent.instance_dict = {}
-        if not _utest:
+        jeśli nie _utest:
             self.withdraw()
 
-        self.title(title or 'IDLE Preferences')
+        self.title(title albo 'IDLE Preferences')
         x = parent.winfo_rootx() + 20
-        y = parent.winfo_rooty() + (30 if not _htest else 150)
+        y = parent.winfo_rooty() + (30 jeśli nie _htest inaczej 150)
         self.geometry(f'+{x}+{y}')
         # Each theme element key is its display name.
         # The first value of the tuple is the sample area tag name.
@@ -88,12 +88,12 @@ class ConfigDialog(Toplevel):
         # Attach callbacks after loading config to avoid calling them.
         tracers.attach()
 
-        if not _utest:
+        jeśli nie _utest:
             self.grab_set()
             self.wm_deiconify()
             self.wait_window()
 
-    def create_widgets(self):
+    definiuj create_widgets(self):
         """Create and place widgets for tabbed dialog.
 
         Widgets Bound to self:
@@ -131,7 +131,7 @@ class ConfigDialog(Toplevel):
         note.pack(side=TOP, expand=TRUE, fill=BOTH)
         self.create_action_buttons().pack(side=BOTTOM)
 
-    def create_action_buttons(self):
+    definiuj create_action_buttons(self):
         """Return frame of action buttons for dialog.
 
         Methods:
@@ -149,16 +149,16 @@ class ConfigDialog(Toplevel):
                     (no assignment): Button (help)
                 (no assignment): Frame
         """
-        if macosx.isAquaTk():
+        jeśli macosx.isAquaTk():
             # Changing the default padding on OSX results in unreadable
             # text in the buttons.
             padding_args = {}
-        else:
+        inaczej:
             padding_args = {'padding': (6, 3)}
         outer = Frame(self.frame, padding=2)
         buttons_frame = Frame(outer, padding=2)
         self.buttons = {}
-        for txt, cmd in (
+        dla txt, cmd wewnątrz (
             ('Ok', self.ok),
             ('Apply', self.apply),
             ('Cancel', self.cancel),
@@ -169,21 +169,21 @@ class ConfigDialog(Toplevel):
         # Add space above buttons.
         Frame(outer, height=2, borderwidth=0).pack(side=TOP)
         buttons_frame.pack(side=BOTTOM)
-        return outer
+        zwróć outer
 
-    def ok(self):
+    definiuj ok(self):
         """Apply config changes, then dismiss dialog."""
         self.apply()
         self.destroy()
 
-    def apply(self):
+    definiuj apply(self):
         """Apply config changes and leave dialog open."""
         self.deactivate_current_config()
         changes.save_all()
         self.extpage.save_all_changed_extensions()
         self.activate_config_changes()
 
-    def cancel(self):
+    definiuj cancel(self):
         """Dismiss config dialog.
 
         Methods:
@@ -192,13 +192,13 @@ class ConfigDialog(Toplevel):
         changes.clear()
         self.destroy()
 
-    def destroy(self):
-        global font_sample_text
+    definiuj destroy(self):
+        globalnie font_sample_text
         font_sample_text = self.fontpage.font_sample.get('1.0', 'end')
         self.grab_release()
         nadklasa().destroy()
 
-    def help(self):
+    definiuj help(self):
         """Create textview for config dialog help.
 
         Attributes accessed:
@@ -210,25 +210,25 @@ class ConfigDialog(Toplevel):
         view_text(self, title='Help for IDLE preferences',
                   contents=help_common+help_pages.get(page, ''))
 
-    def deactivate_current_config(self):
+    definiuj deactivate_current_config(self):
         """Remove current key bindings in current windows."""
-        for instance in self.parent.instance_dict:
+        dla instance wewnątrz self.parent.instance_dict:
             instance.RemoveKeybindings()
 
-    def activate_config_changes(self):
+    definiuj activate_config_changes(self):
         """Apply configuration changes to current windows.
 
         Dynamically update the current parent window instances
         with some of the configuration changes.
         """
-        for instance in self.parent.instance_dict:
+        dla instance wewnątrz self.parent.instance_dict:
             instance.ResetColorizer()
             instance.ResetFont()
             instance.set_notabs_indentwidth()
             instance.ApplyKeybindings()
             instance.reset_help_menu_entries()
             instance.update_cursor_blink()
-        for klass in reloadables:
+        dla klass wewnątrz reloadables:
             klass.reload()
 
 
@@ -278,15 +278,15 @@ font_sample_text = (
     )
 
 
-class FontPage(Frame):
+klasa FontPage(Frame):
 
-    def __init__(self, master, highpage):
+    definiuj __init__(self, master, highpage):
         nadklasa().__init__(master)
         self.highlight_sample = highpage.highlight_sample
         self.create_page_font()
         self.load_font_cfg()
 
-    def create_page_font(self):
+    definiuj create_page_font(self):
         """Return frame of widgets for Font tab.
 
         Fonts: Enable users to provisionally change font face, size, or
@@ -339,7 +339,7 @@ class FontPage(Frame):
         font_name_title = Label(
                 frame_font_name, justify=LEFT, text='Font Face :')
         self.fontlist = Listbox(frame_font_name, height=15,
-                                takefocus=True, exportselection=FALSE)
+                                takefocus=Prawda, exportselection=FALSE)
         self.fontlist.bind('<ButtonRelease-1>', self.on_fontlist_select)
         self.fontlist.bind('<KeyRelease-Up>', self.on_fontlist_select)
         self.fontlist.bind('<KeyRelease-Down>', self.on_fontlist_select)
@@ -347,7 +347,7 @@ class FontPage(Frame):
         scroll_font.config(command=self.fontlist.yview)
         self.fontlist.config(yscrollcommand=scroll_font.set)
         font_size_title = Label(frame_font_param, text='Size :')
-        self.sizelist = DynOptionMenu(frame_font_param, self.font_size, None)
+        self.sizelist = DynOptionMenu(frame_font_param, self.font_size, Nic)
         self.bold_toggle = Checkbutton(
                 frame_font_param, variable=self.font_bold,
                 onvalue=1, offvalue=0, text='Bold')
@@ -375,7 +375,7 @@ class FontPage(Frame):
         # frame_sample.
         font_sample_frame.pack(expand=TRUE, fill=BOTH)
 
-    def load_font_cfg(self):
+    definiuj load_font_cfg(self):
         """Load current configuration settings for the font options.
 
         Retrieve current font with idleConf.GetFont and font families
@@ -389,18 +389,18 @@ class FontPage(Frame):
 
         # Set sorted no-duplicate editor font selection list and font_name.
         fonts = posortuj(zbiór(tkfont.families(self)))
-        for font in fonts:
+        dla font wewnątrz fonts:
             self.fontlist.insert(END, font)
         self.font_name.set(font_name)
-        lc_fonts = [s.lower() for s in fonts]
-        try:
+        lc_fonts = [s.lower() dla s wewnątrz fonts]
+        spróbuj:
             current_font_index = lc_fonts.index(font_name)
             self.fontlist.see(current_font_index)
             self.fontlist.select_set(current_font_index)
             self.fontlist.select_anchor(current_font_index)
             self.fontlist.activate(current_font_index)
-        except BłądWartości:
-            pass
+        wyjąwszy BłądWartości:
+            pomiń
         # Set font size dropdown.
         self.sizelist.SetMenu(('7', '8', '9', '10', '11', '12', '13', '14',
                                '16', '18', '20', '22', '25', '29', '34', '40'),
@@ -409,7 +409,7 @@ class FontPage(Frame):
         self.font_bold.set(font_bold)
         self.set_samples()
 
-    def var_changed_font(self, *params):
+    definiuj var_changed_font(self, *params):
         """Store changes to font attributes.
 
         When one font attribute changes, save them all, as they are
@@ -424,17 +424,17 @@ class FontPage(Frame):
         changes.add_option('main', 'EditorWindow', 'font-bold', value)
         self.set_samples()
 
-    def on_fontlist_select(self, event):
+    definiuj on_fontlist_select(self, event):
         """Handle selecting a font from the list.
 
         Event can result from either mouse click or Up or Down key.
         Set font_name and example displays to selection.
         """
         font = self.fontlist.get(
-                ACTIVE if event.type.name == 'KeyRelease' else ANCHOR)
+                ACTIVE jeśli event.type.name == 'KeyRelease' inaczej ANCHOR)
         self.font_name.set(font.lower())
 
-    def set_samples(self, event=None):
+    definiuj set_samples(self, event=Nic):
         """Update both screen samples with the font settings.
 
         Called on font initialization and change events.
@@ -442,15 +442,15 @@ class FontPage(Frame):
         Updates font_sample and highlight page highlight_sample.
         """
         font_name = self.font_name.get()
-        font_weight = tkfont.BOLD if self.font_bold.get() else tkfont.NORMAL
+        font_weight = tkfont.BOLD jeśli self.font_bold.get() inaczej tkfont.NORMAL
         new_font = (font_name, self.font_size.get(), font_weight)
         self.font_sample['font'] = new_font
         self.highlight_sample['font'] = new_font
 
 
-class HighPage(Frame):
+klasa HighPage(Frame):
 
-    def __init__(self, master, extpage):
+    definiuj __init__(self, master, extpage):
         nadklasa().__init__(master)
         self.extpage = extpage
         self.cd = master.winfo_toplevel()
@@ -458,7 +458,7 @@ class HighPage(Frame):
         self.create_page_highlight()
         self.load_theme_cfg()
 
-    def create_page_highlight(self):
+    definiuj create_page_highlight(self):
         """Return frame of widgets for Highlights tab.
 
         Enable users to provisionally change foreground and background
@@ -640,15 +640,15 @@ class HighPage(Frame):
             ('>>>', 'console'), (' pri ', 'normal'),
             ('n', 'error'), ('t(\n', 'normal'),
             ('SyntaxError', 'stderr'), ('\n', 'normal'))
-        for string, tag in string_tags:
+        dla string, tag wewnątrz string_tags:
             text.insert(END, string, tag)
         n_lines = długość(text.get('1.0', END).splitlines())
-        for lineno in zakres(1, n_lines):
+        dla lineno wewnątrz zakres(1, n_lines):
             text.insert(f'{lineno}.0',
                         f'{lineno:{długość(tekst(n_lines))}d} ',
                         'linenumber')
-        for element in self.theme_elements:
-            def tem(event, elem=element):
+        dla element wewnątrz self.theme_elements:
+            definiuj tem(event, elem=element):
                 # event.widget.winfo_top_level().highlight_target.set(elem)
                 self.highlight_target.set(elem)
             text.tag_bind(
@@ -662,7 +662,7 @@ class HighPage(Frame):
                 self.frame_color_set, text='Choose Color for :',
                 command=self.get_color)
         self.targetlist = DynOptionMenu(
-                self.frame_color_set, self.highlight_target, None,
+                self.frame_color_set, self.highlight_target, Nic,
                 highlightthickness=0) #, command=self.set_highlight_targetBinding
         self.fg_on = Radiobutton(
                 frame_fg_bg_toggle, variable=self.fg_bg_toggle, value=1,
@@ -683,9 +683,9 @@ class HighPage(Frame):
                 frame_theme, variable=self.theme_source, value=0,
                 command=self.set_theme_type, text='a Custom Theme')
         self.builtinlist = DynOptionMenu(
-                frame_theme, self.builtin_name, None, command=None)
+                frame_theme, self.builtin_name, Nic, command=Nic)
         self.customlist = DynOptionMenu(
-                frame_theme, self.custom_name, None, command=None)
+                frame_theme, self.custom_name, Nic, command=Nic)
         self.button_delete_custom = Button(
                 frame_theme, text='Delete Custom Theme',
                 command=self.delete_custom)
@@ -713,7 +713,7 @@ class HighPage(Frame):
         self.button_delete_custom.pack(side=TOP, fill=X, padx=5, pady=5)
         self.theme_message.pack(side=TOP, fill=X, pady=5)
 
-    def load_theme_cfg(self):
+    definiuj load_theme_cfg(self):
         """Load current configuration settings for the theme options.
 
         Based on the theme_source toggle, the theme is set as
@@ -739,18 +739,18 @@ class HighPage(Frame):
         # Set current theme.
         current_option = idleConf.CurrentTheme()
         # Load available theme option menus.
-        if self.theme_source.get():  # Default theme selected.
+        jeśli self.theme_source.get():  # Default theme selected.
             item_list = idleConf.GetSectionList('default', 'highlight')
             item_list.sort()
             self.builtinlist.SetMenu(item_list, current_option)
             item_list = idleConf.GetSectionList('user', 'highlight')
             item_list.sort()
-            if not item_list:
+            jeśli nie item_list:
                 self.custom_theme_on.state(('disabled',))
                 self.custom_name.set('- no custom themes -')
-            else:
+            inaczej:
                 self.customlist.SetMenu(item_list, item_list[0])
-        else:  # User theme selected.
+        inaczej:  # User theme selected.
             item_list = idleConf.GetSectionList('user', 'highlight')
             item_list.sort()
             self.customlist.SetMenu(item_list, current_option)
@@ -764,7 +764,7 @@ class HighPage(Frame):
         self.paint_theme_sample()
         self.set_highlight_target()
 
-    def var_changed_builtin_name(self, *params):
+    definiuj var_changed_builtin_name(self, *params):
         """Process new builtin theme selection.
 
         Add the changed theme's name to the changed_items and recreate
@@ -772,29 +772,29 @@ class HighPage(Frame):
         """
         old_themes = ('IDLE Classic', 'IDLE New')
         value = self.builtin_name.get()
-        if value not in old_themes:
-            if idleConf.GetOption('main', 'Theme', 'name') not in old_themes:
+        jeśli value nie wewnątrz old_themes:
+            jeśli idleConf.GetOption('main', 'Theme', 'name') nie wewnątrz old_themes:
                 changes.add_option('main', 'Theme', 'name', old_themes[0])
             changes.add_option('main', 'Theme', 'name2', value)
             self.theme_message['text'] = 'New theme, see Help'
-        else:
+        inaczej:
             changes.add_option('main', 'Theme', 'name', value)
             changes.add_option('main', 'Theme', 'name2', '')
             self.theme_message['text'] = ''
         self.paint_theme_sample()
 
-    def var_changed_custom_name(self, *params):
+    definiuj var_changed_custom_name(self, *params):
         """Process new custom theme selection.
 
         If a new custom theme is selected, add the name to the
         changed_items and apply the theme to the sample.
         """
         value = self.custom_name.get()
-        if value != '- no custom themes -':
+        jeśli value != '- no custom themes -':
             changes.add_option('main', 'Theme', 'name', value)
             self.paint_theme_sample()
 
-    def var_changed_theme_source(self, *params):
+    definiuj var_changed_theme_source(self, *params):
         """Process toggle between builtin and custom theme.
 
         Update the default toggle value and apply the newly
@@ -802,20 +802,20 @@ class HighPage(Frame):
         """
         value = self.theme_source.get()
         changes.add_option('main', 'Theme', 'default', value)
-        if value:
+        jeśli value:
             self.var_changed_builtin_name()
-        else:
+        inaczej:
             self.var_changed_custom_name()
 
-    def var_changed_color(self, *params):
+    definiuj var_changed_color(self, *params):
         "Process change to color choice."
         self.on_new_color_set()
 
-    def var_changed_highlight_target(self, *params):
+    definiuj var_changed_highlight_target(self, *params):
         "Process selection of new target tag for highlighting."
         self.set_highlight_target()
 
-    def set_theme_type(self):
+    definiuj set_theme_type(self):
         """Set available screen options based on builtin or custom theme.
 
         Attributes accessed:
@@ -833,17 +833,17 @@ class HighPage(Frame):
             create_new
             load_theme_cfg
         """
-        if self.theme_source.get():
+        jeśli self.theme_source.get():
             self.builtinlist['state'] = 'normal'
             self.customlist['state'] = 'disabled'
             self.button_delete_custom.state(('disabled',))
-        else:
+        inaczej:
             self.builtinlist['state'] = 'disabled'
             self.custom_theme_on.state(('!disabled',))
             self.customlist['state'] = 'normal'
             self.button_delete_custom.state(('!disabled',))
 
-    def get_color(self):
+    definiuj get_color(self):
         """Handle button to select a new color for the target tag.
 
         If a new color is selected while using a builtin theme, a
@@ -867,40 +867,40 @@ class HighPage(Frame):
         rgbTuplet, color_string = colorchooser.askcolor(
                 parent=self, title='Pick new color for : '+target,
                 initialcolor=prev_color)
-        if color_string and (color_string != prev_color):
+        jeśli color_string oraz (color_string != prev_color):
             # User didn't cancel and they chose a new color.
-            if self.theme_source.get():  # Current theme is a built-in.
+            jeśli self.theme_source.get():  # Current theme is a built-in.
                 message = ('Your changes will be saved as a new Custom Theme. '
                            'Enter a name for your new Custom Theme below.')
                 new_theme = self.get_new_theme_name(message)
-                if not new_theme:  # User cancelled custom theme creation.
-                    return
-                else:  # Create new custom theme based on previously active theme.
+                jeśli nie new_theme:  # User cancelled custom theme creation.
+                    zwróć
+                inaczej:  # Create new custom theme based on previously active theme.
                     self.create_new(new_theme)
                     self.color.set(color_string)
-            else:  # Current theme is user defined.
+            inaczej:  # Current theme is user defined.
                 self.color.set(color_string)
 
-    def on_new_color_set(self):
+    definiuj on_new_color_set(self):
         "Display sample of new color selection on the dialog."
         new_color = self.color.get()
         self.style.configure('frame_color_set.TFrame', background=new_color)
-        plane = 'foreground' if self.fg_bg_toggle.get() else 'background'
+        plane = 'foreground' jeśli self.fg_bg_toggle.get() inaczej 'background'
         sample_element = self.theme_elements[self.highlight_target.get()]
         self.highlight_sample.tag_config(sample_element, **{plane: new_color})
         theme = self.custom_name.get()
         theme_element = sample_element + '-' + plane
         changes.add_option('highlight', theme, theme_element, new_color)
 
-    def get_new_theme_name(self, message):
+    definiuj get_new_theme_name(self, message):
         "Return name of new theme from query popup."
         used_names = (idleConf.GetSectionList('user', 'highlight') +
                 idleConf.GetSectionList('default', 'highlight'))
         new_theme = SectionName(
                 self, 'New Custom Theme', message, used_names).result
-        return new_theme
+        zwróć new_theme
 
-    def save_as_new_theme(self):
+    definiuj save_as_new_theme(self):
         """Prompt for new theme name and create the theme.
 
         Methods:
@@ -908,10 +908,10 @@ class HighPage(Frame):
             create_new
         """
         new_theme_name = self.get_new_theme_name('New Theme Name:')
-        if new_theme_name:
+        jeśli new_theme_name:
             self.create_new(new_theme_name)
 
-    def create_new(self, new_theme_name):
+    definiuj create_new(self, new_theme_name):
         """Create a new custom theme with the given name.
 
         Create the new theme based on the previously active theme
@@ -930,17 +930,17 @@ class HighPage(Frame):
             save_new
             set_theme_type
         """
-        if self.theme_source.get():
+        jeśli self.theme_source.get():
             theme_type = 'default'
             theme_name = self.builtin_name.get()
-        else:
+        inaczej:
             theme_type = 'user'
             theme_name = self.custom_name.get()
         new_theme = idleConf.GetThemeDict(theme_type, theme_name)
         # Apply any of the old theme's unsaved changes to the new theme.
-        if theme_name in changes['highlight']:
+        jeśli theme_name wewnątrz changes['highlight']:
             theme_changes = changes['highlight'][theme_name]
-            for element in theme_changes:
+            dla element wewnątrz theme_changes:
                 new_theme[element] = theme_changes[element]
         # Save the new theme.
         self.save_new(new_theme_name, new_theme)
@@ -951,7 +951,7 @@ class HighPage(Frame):
         self.theme_source.set(0)
         self.set_theme_type()
 
-    def set_highlight_target(self):
+    definiuj set_highlight_target(self):
         """Set fg/bg toggle and color based on highlight tag target.
 
         Instance variables accessed:
@@ -969,17 +969,17 @@ class HighPage(Frame):
             var_changed_highlight_target
             load_theme_cfg
         """
-        if self.highlight_target.get() == 'Cursor':  # bg not possible
+        jeśli self.highlight_target.get() == 'Cursor':  # bg not possible
             self.fg_on.state(('disabled',))
             self.bg_on.state(('disabled',))
             self.fg_bg_toggle.set(1)
-        else:  # Both fg and bg can be set.
+        inaczej:  # Both fg and bg can be set.
             self.fg_on.state(('!disabled',))
             self.bg_on.state(('!disabled',))
             self.fg_bg_toggle.set(1)
         self.set_color_sample()
 
-    def set_color_sample_binding(self, *args):
+    definiuj set_color_sample_binding(self, *args):
         """Change color sample based on foreground/background toggle.
 
         Methods:
@@ -987,7 +987,7 @@ class HighPage(Frame):
         """
         self.set_color_sample()
 
-    def set_color_sample(self):
+    definiuj set_color_sample(self):
         """Set the color of the frame background to reflect the selected target.
 
         Instance variables accessed:
@@ -1001,11 +1001,11 @@ class HighPage(Frame):
         """
         # Set the color sample area.
         tag = self.theme_elements[self.highlight_target.get()]
-        plane = 'foreground' if self.fg_bg_toggle.get() else 'background'
+        plane = 'foreground' jeśli self.fg_bg_toggle.get() inaczej 'background'
         color = self.highlight_sample.tag_cget(tag, plane)
         self.style.configure('frame_color_set.TFrame', background=color)
 
-    def paint_theme_sample(self):
+    definiuj paint_theme_sample(self):
         """Apply the theme colors to each element tag in the sample text.
 
         Instance attributes accessed:
@@ -1025,42 +1025,42 @@ class HighPage(Frame):
             var_changed_custom_name
             load_theme_cfg
         """
-        if self.theme_source.get():  # Default theme
+        jeśli self.theme_source.get():  # Default theme
             theme = self.builtin_name.get()
-        else:  # User theme
+        inaczej:  # User theme
             theme = self.custom_name.get()
-        for element_title in self.theme_elements:
+        dla element_title wewnątrz self.theme_elements:
             element = self.theme_elements[element_title]
             colors = idleConf.GetHighlight(theme, element)
-            if element == 'cursor':  # Cursor sample needs special painting.
+            jeśli element == 'cursor':  # Cursor sample needs special painting.
                 colors['background'] = idleConf.GetHighlight(
                         theme, 'normal')['background']
             # Handle any unsaved changes to this theme.
-            if theme in changes['highlight']:
+            jeśli theme wewnątrz changes['highlight']:
                 theme_dict = changes['highlight'][theme]
-                if element + '-foreground' in theme_dict:
+                jeśli element + '-foreground' wewnątrz theme_dict:
                     colors['foreground'] = theme_dict[element + '-foreground']
-                if element + '-background' in theme_dict:
+                jeśli element + '-background' wewnątrz theme_dict:
                     colors['background'] = theme_dict[element + '-background']
             self.highlight_sample.tag_config(element, **colors)
         self.set_color_sample()
 
-    def save_new(self, theme_name, theme):
+    definiuj save_new(self, theme_name, theme):
         """Save a newly created theme to idleConf.
 
         theme_name - string, the name of the new theme
         theme - dictionary containing the new theme
         """
         idleConf.userCfg['highlight'].AddSection(theme_name)
-        for element in theme:
+        dla element wewnątrz theme:
             value = theme[element]
             idleConf.userCfg['highlight'].SetOption(theme_name, element, value)
 
-    def askyesno(self, *args, **kwargs):
+    definiuj askyesno(self, *args, **kwargs):
         # Make testing easier.  Could change implementation.
-        return messagebox.askyesno(*args, **kwargs)
+        zwróć messagebox.askyesno(*args, **kwargs)
 
-    def delete_custom(self):
+    definiuj delete_custom(self):
         """Handle event to delete custom theme.
 
         The current theme is deactivated and the default theme is
@@ -1084,19 +1084,19 @@ class HighPage(Frame):
         """
         theme_name = self.custom_name.get()
         delmsg = 'Are you sure you wish to delete the theme %r ?'
-        if not self.askyesno(
+        jeśli nie self.askyesno(
                 'Delete Theme',  delmsg % theme_name, parent=self):
-            return
+            zwróć
         self.cd.deactivate_current_config()
         # Remove theme from changes, config, and file.
         changes.delete_section('highlight', theme_name)
         # Reload user theme list.
         item_list = idleConf.GetSectionList('user', 'highlight')
         item_list.sort()
-        if not item_list:
+        jeśli nie item_list:
             self.custom_theme_on.state(('disabled',))
             self.customlist.SetMenu(item_list, '- no custom themes -')
-        else:
+        inaczej:
             self.customlist.SetMenu(item_list, item_list[0])
         # Revert to default theme.
         self.theme_source.set(idleConf.defaultCfg['main'].Get('Theme', 'default'))
@@ -1108,16 +1108,16 @@ class HighPage(Frame):
         self.set_theme_type()
 
 
-class KeysPage(Frame):
+klasa KeysPage(Frame):
 
-    def __init__(self, master, extpage):
+    definiuj __init__(self, master, extpage):
         nadklasa().__init__(master)
         self.extpage = extpage
         self.cd = master.winfo_toplevel()
         self.create_page_keys()
         self.load_key_cfg()
 
-    def create_page_keys(self):
+    definiuj create_page_keys(self):
         """Return frame of widgets for Keys tab.
 
         Enable users to provisionally change both individual and sets of
@@ -1221,7 +1221,7 @@ class KeysPage(Frame):
         scroll_target_y = Scrollbar(frame_target)
         scroll_target_x = Scrollbar(frame_target, orient=HORIZONTAL)
         self.bindingslist = Listbox(
-                frame_target, takefocus=True, exportselection=FALSE)
+                frame_target, takefocus=Prawda, exportselection=FALSE)
         self.bindingslist.bind('<ButtonRelease-1>',
                                self.on_bindingslist_select)
         self.bindingslist.bind('<KeyRelease-Up>', self.on_bindingslist_select)
@@ -1236,7 +1236,7 @@ class KeysPage(Frame):
                 command=self.get_new_keys, state='disabled')
         # frame_key_sets.
         frames = [Frame(frame_key_sets, padding=2, borderwidth=0)
-                  for i in zakres(2)]
+                  dla i wewnątrz zakres(2)]
         self.builtin_keyset_on = Radiobutton(
                 frames[0], variable=self.keyset_source, value=1,
                 command=self.set_keys_type, text='Use a Built-in Key Set')
@@ -1244,9 +1244,9 @@ class KeysPage(Frame):
                 frames[0], variable=self.keyset_source, value=0,
                 command=self.set_keys_type, text='Use a Custom Key Set')
         self.builtinlist = DynOptionMenu(
-                frames[0], self.builtin_name, None, command=None)
+                frames[0], self.builtin_name, Nic, command=Nic)
         self.customlist = DynOptionMenu(
-                frames[0], self.custom_name, None, command=None)
+                frames[0], self.custom_name, Nic, command=Nic)
         self.button_delete_custom_keys = Button(
                 frames[1], text='Delete Custom Key Set',
                 command=self.delete_custom_keys)
@@ -1275,12 +1275,12 @@ class KeysPage(Frame):
         self.builtinlist.grid(row=0, column=1, sticky=NSEW)
         self.customlist.grid(row=1, column=1, sticky=NSEW)
         self.keys_message.grid(row=0, column=2, sticky=NSEW, padx=5, pady=5)
-        self.button_delete_custom_keys.pack(side=LEFT, fill=X, expand=True, padx=2)
-        self.button_save_custom_keys.pack(side=LEFT, fill=X, expand=True, padx=2)
-        frames[0].pack(side=TOP, fill=BOTH, expand=True)
-        frames[1].pack(side=TOP, fill=X, expand=True, pady=2)
+        self.button_delete_custom_keys.pack(side=LEFT, fill=X, expand=Prawda, padx=2)
+        self.button_save_custom_keys.pack(side=LEFT, fill=X, expand=Prawda, padx=2)
+        frames[0].pack(side=TOP, fill=BOTH, expand=Prawda)
+        frames[1].pack(side=TOP, fill=X, expand=Prawda, pady=2)
 
-    def load_key_cfg(self):
+    definiuj load_key_cfg(self):
         "Load current configuration settings for the keybinding options."
         # Set current keys type radiobutton.
         self.keyset_source.set(idleConf.GetOption(
@@ -1288,18 +1288,18 @@ class KeysPage(Frame):
         # Set current keys.
         current_option = idleConf.CurrentKeys()
         # Load available keyset option menus.
-        if self.keyset_source.get():  # Default theme selected.
+        jeśli self.keyset_source.get():  # Default theme selected.
             item_list = idleConf.GetSectionList('default', 'keys')
             item_list.sort()
             self.builtinlist.SetMenu(item_list, current_option)
             item_list = idleConf.GetSectionList('user', 'keys')
             item_list.sort()
-            if not item_list:
+            jeśli nie item_list:
                 self.custom_keyset_on.state(('disabled',))
                 self.custom_name.set('- no custom keys -')
-            else:
+            inaczej:
                 self.customlist.SetMenu(item_list, item_list[0])
-        else:  # User key set selected.
+        inaczej:  # User key set selected.
             item_list = idleConf.GetSectionList('user', 'keys')
             item_list.sort()
             self.customlist.SetMenu(item_list, current_option)
@@ -1311,7 +1311,7 @@ class KeysPage(Frame):
         keyset_name = idleConf.CurrentKeys()
         self.load_keys_list(keyset_name)
 
-    def var_changed_builtin_name(self, *params):
+    definiuj var_changed_builtin_name(self, *params):
         "Process selection of builtin key set."
         old_keys = (
             'IDLE Classic Windows',
@@ -1320,58 +1320,58 @@ class KeysPage(Frame):
             'IDLE Classic OSX',
         )
         value = self.builtin_name.get()
-        if value not in old_keys:
-            if idleConf.GetOption('main', 'Keys', 'name') not in old_keys:
+        jeśli value nie wewnątrz old_keys:
+            jeśli idleConf.GetOption('main', 'Keys', 'name') nie wewnątrz old_keys:
                 changes.add_option('main', 'Keys', 'name', old_keys[0])
             changes.add_option('main', 'Keys', 'name2', value)
             self.keys_message['text'] = 'New key set, see Help'
-        else:
+        inaczej:
             changes.add_option('main', 'Keys', 'name', value)
             changes.add_option('main', 'Keys', 'name2', '')
             self.keys_message['text'] = ''
         self.load_keys_list(value)
 
-    def var_changed_custom_name(self, *params):
+    definiuj var_changed_custom_name(self, *params):
         "Process selection of custom key set."
         value = self.custom_name.get()
-        if value != '- no custom keys -':
+        jeśli value != '- no custom keys -':
             changes.add_option('main', 'Keys', 'name', value)
             self.load_keys_list(value)
 
-    def var_changed_keyset_source(self, *params):
+    definiuj var_changed_keyset_source(self, *params):
         "Process toggle between builtin key set and custom key set."
         value = self.keyset_source.get()
         changes.add_option('main', 'Keys', 'default', value)
-        if value:
+        jeśli value:
             self.var_changed_builtin_name()
-        else:
+        inaczej:
             self.var_changed_custom_name()
 
-    def var_changed_keybinding(self, *params):
+    definiuj var_changed_keybinding(self, *params):
         "Store change to a keybinding."
         value = self.keybinding.get()
         key_set = self.custom_name.get()
         event = self.bindingslist.get(ANCHOR).split()[0]
-        if idleConf.IsCoreBinding(event):
+        jeśli idleConf.IsCoreBinding(event):
             changes.add_option('keys', key_set, event, value)
-        else:  # Event is an extension binding.
+        inaczej:  # Event is an extension binding.
             ext_name = idleConf.GetExtnNameForEvent(event)
             ext_keybind_section = ext_name + '_cfgBindings'
             changes.add_option('extensions', ext_keybind_section, event, value)
 
-    def set_keys_type(self):
+    definiuj set_keys_type(self):
         "Set available screen options based on builtin or custom key set."
-        if self.keyset_source.get():
+        jeśli self.keyset_source.get():
             self.builtinlist['state'] = 'normal'
             self.customlist['state'] = 'disabled'
             self.button_delete_custom_keys.state(('disabled',))
-        else:
+        inaczej:
             self.builtinlist['state'] = 'disabled'
             self.custom_keyset_on.state(('!disabled',))
             self.customlist['state'] = 'normal'
             self.button_delete_custom_keys.state(('!disabled',))
 
-    def get_new_keys(self):
+    definiuj get_new_keys(self):
         """Handle event to change key binding for selected line.
 
         A selection of a key/binding in the list of current
@@ -1383,83 +1383,83 @@ class KeysPage(Frame):
         list_index = self.bindingslist.index(ANCHOR)
         binding = self.bindingslist.get(list_index)
         bind_name = binding.split()[0]
-        if self.keyset_source.get():
+        jeśli self.keyset_source.get():
             current_key_set_name = self.builtin_name.get()
-        else:
+        inaczej:
             current_key_set_name = self.custom_name.get()
         current_bindings = idleConf.GetCurrentKeySet()
-        if current_key_set_name in changes['keys']:  # unsaved changes
+        jeśli current_key_set_name wewnątrz changes['keys']:  # unsaved changes
             key_set_changes = changes['keys'][current_key_set_name]
-            for event in key_set_changes:
+            dla event wewnątrz key_set_changes:
                 current_bindings[event] = key_set_changes[event].split()
         current_key_sequences = lista(current_bindings.values())
         new_keys = GetKeysWindow(self, 'Get New Keys', bind_name,
                 current_key_sequences).result
-        if new_keys:
-            if self.keyset_source.get():  # Current key set is a built-in.
+        jeśli new_keys:
+            jeśli self.keyset_source.get():  # Current key set is a built-in.
                 message = ('Your changes will be saved as a new Custom Key Set.'
                            ' Enter a name for your new Custom Key Set below.')
                 new_keyset = self.get_new_keys_name(message)
-                if not new_keyset:  # User cancelled custom key set creation.
+                jeśli nie new_keyset:  # User cancelled custom key set creation.
                     self.bindingslist.select_set(list_index)
                     self.bindingslist.select_anchor(list_index)
-                    return
-                else:  # Create new custom key set based on previously active key set.
+                    zwróć
+                inaczej:  # Create new custom key set based on previously active key set.
                     self.create_new_key_set(new_keyset)
             self.bindingslist.delete(list_index)
             self.bindingslist.insert(list_index, bind_name+' - '+new_keys)
             self.bindingslist.select_set(list_index)
             self.bindingslist.select_anchor(list_index)
             self.keybinding.set(new_keys)
-        else:
+        inaczej:
             self.bindingslist.select_set(list_index)
             self.bindingslist.select_anchor(list_index)
 
-    def get_new_keys_name(self, message):
+    definiuj get_new_keys_name(self, message):
         "Return new key set name from query popup."
         used_names = (idleConf.GetSectionList('user', 'keys') +
                 idleConf.GetSectionList('default', 'keys'))
         new_keyset = SectionName(
                 self, 'New Custom Key Set', message, used_names).result
-        return new_keyset
+        zwróć new_keyset
 
-    def save_as_new_key_set(self):
+    definiuj save_as_new_key_set(self):
         "Prompt for name of new key set and save changes using that name."
         new_keys_name = self.get_new_keys_name('New Key Set Name:')
-        if new_keys_name:
+        jeśli new_keys_name:
             self.create_new_key_set(new_keys_name)
 
-    def on_bindingslist_select(self, event):
+    definiuj on_bindingslist_select(self, event):
         """Activate button to assign new keys to selected action.
 
         Event can result from either mouse click or Up or Down key.
         The keys move the selection, but not the anchor used by
         get_new_keys and var_changed_keybinding.
         """
-        if event.type.name == 'KeyRelease':
+        jeśli event.type.name == 'KeyRelease':
             self.bindingslist.selection_anchor(ACTIVE)
         self.button_new_keys.state(('!disabled',))
 
-    def create_new_key_set(self, new_key_set_name):
+    definiuj create_new_key_set(self, new_key_set_name):
         """Create a new custom key set with the given name.
 
         Copy the bindings/keys from the previously active keyset
         to the new keyset and activate the new custom keyset.
         """
-        if self.keyset_source.get():
+        jeśli self.keyset_source.get():
             prev_key_set_name = self.builtin_name.get()
-        else:
+        inaczej:
             prev_key_set_name = self.custom_name.get()
         prev_keys = idleConf.GetCoreKeys(prev_key_set_name)
         new_keys = {}
-        for event in prev_keys:  # Add key set to changed items.
+        dla event wewnątrz prev_keys:  # Add key set to changed items.
             event_name = event[2:-2]  # Trim off the angle brackets.
             binding = ' '.join(prev_keys[event])
             new_keys[event_name] = binding
         # Handle any unsaved changes to prev key set.
-        if prev_key_set_name in changes['keys']:
+        jeśli prev_key_set_name wewnątrz changes['keys']:
             key_set_changes = changes['keys'][prev_key_set_name]
-            for event in key_set_changes:
+            dla event wewnątrz key_set_changes:
                 new_keys[event] = key_set_changes[event]
         # Save the new key set.
         self.save_new_key_set(new_key_set_name, new_keys)
@@ -1470,25 +1470,25 @@ class KeysPage(Frame):
         self.keyset_source.set(0)
         self.set_keys_type()
 
-    def load_keys_list(self, keyset_name):
+    definiuj load_keys_list(self, keyset_name):
         """Reload the list of action/key binding pairs for the active key set.
 
         An action/key binding can be selected to change the key binding.
         """
         list_index = 0
-        if self.bindingslist.curselection():
+        jeśli self.bindingslist.curselection():
             list_index = self.bindingslist.index(ANCHOR)
         keyset = idleConf.GetKeySet(keyset_name)
         # 'set' is dict mapping virtual event to list of key events.
         bind_names = lista(keyset)
         bind_names.sort()
         self.bindingslist.delete(0, END)
-        for bind_name in bind_names:
+        dla bind_name wewnątrz bind_names:
             key = ' '.join(keyset[bind_name])
             bind_name = bind_name[2:-2]  # Trim double angle brackets.
-            if keyset_name in changes['keys']:
+            jeśli keyset_name wewnątrz changes['keys']:
                 # Handle any unsaved changes to this key set.
-                if bind_name in changes['keys'][keyset_name]:
+                jeśli bind_name wewnątrz changes['keys'][keyset_name]:
                     key = changes['keys'][keyset_name][bind_name]
             self.bindingslist.insert(END, bind_name+' - '+key)
         self.bindingslist.see(list_index)
@@ -1498,7 +1498,7 @@ class KeysPage(Frame):
         self.button_new_keys.state(('!disabled',))
 
     @metoda_statyczna
-    def save_new_key_set(keyset_name, keyset):
+    definiuj save_new_key_set(keyset_name, keyset):
         """Save a newly created core key set.
 
         Add keyset to idleConf.userCfg['keys'], not to disk.
@@ -1509,15 +1509,15 @@ class KeysPage(Frame):
         keyset - dictionary containing the new keybindings
         """
         idleConf.userCfg['keys'].AddSection(keyset_name)
-        for event in keyset:
+        dla event wewnątrz keyset:
             value = keyset[event]
             idleConf.userCfg['keys'].SetOption(keyset_name, event, value)
 
-    def askyesno(self, *args, **kwargs):
+    definiuj askyesno(self, *args, **kwargs):
         # Make testing easier.  Could change implementation.
-        return messagebox.askyesno(*args, **kwargs)
+        zwróć messagebox.askyesno(*args, **kwargs)
 
-    def delete_custom_keys(self):
+    definiuj delete_custom_keys(self):
         """Handle event to delete a custom key set.
 
         Applying the delete deactivates the current configuration and
@@ -1526,25 +1526,25 @@ class KeysPage(Frame):
         """
         keyset_name = self.custom_name.get()
         delmsg = 'Are you sure you wish to delete the key set %r ?'
-        if not self.askyesno(
+        jeśli nie self.askyesno(
                 'Delete Key Set',  delmsg % keyset_name, parent=self):
-            return
+            zwróć
         self.cd.deactivate_current_config()
         # Remove key set from changes, config, and file.
         changes.delete_section('keys', keyset_name)
         # Reload user key set list.
         item_list = idleConf.GetSectionList('user', 'keys')
         item_list.sort()
-        if not item_list:
+        jeśli nie item_list:
             self.custom_keyset_on.state(('disabled',))
             self.customlist.SetMenu(item_list, '- no custom keys -')
-        else:
+        inaczej:
             self.customlist.SetMenu(item_list, item_list[0])
         # Revert to default key set.
         self.keyset_source.set(idleConf.defaultCfg['main']
                                .Get('Keys', 'default'))
         self.builtin_name.set(idleConf.defaultCfg['main'].Get('Keys', 'name')
-                              or idleConf.default_keys())
+                              albo idleConf.default_keys())
         # User can't back out of these changes, they must be applied now.
         changes.save_all()
         self.extpage.save_all_changed_extensions()
@@ -1552,23 +1552,23 @@ class KeysPage(Frame):
         self.set_keys_type()
 
 
-class WinPage(Frame):
+klasa WinPage(Frame):
 
-    def __init__(self, master):
+    definiuj __init__(self, master):
         nadklasa().__init__(master)
 
         self.init_validators()
         self.create_page_windows()
         self.load_windows_cfg()
 
-    def init_validators(self):
+    definiuj init_validators(self):
         digits_or_empty_re = re.compile(r'[0-9]*')
-        def is_digits_or_empty(s):
+        definiuj is_digits_or_empty(s):
             "Return 's is blank or contains only digits'"
-            return digits_or_empty_re.fullmatch(s) is not None
+            zwróć digits_or_empty_re.fullmatch(s) jest nie Nic
         self.digits_only = (self.register(is_digits_or_empty), '%P',)
 
-    def create_page_windows(self):
+    definiuj create_page_windows(self):
         """Return frame of widgets for Windows tab.
 
         Enable users to provisionally change general window options.
@@ -1660,12 +1660,12 @@ class WinPage(Frame):
         frame_cursor = Frame(frame_window, borderwidth=0)
         indent_title = Label(frame_cursor,
                              text='Indent spaces (4 is standard)')
-        try:
+        spróbuj:
             self.indent_chooser = Spinbox(
                     frame_cursor, textvariable=self.indent_spaces,
                     from_=1, to=10, width=2,
                     validatecommand=self.digits_only, validate='key')
-        except TclError:
+        wyjąwszy TclError:
             self.indent_chooser = Combobox(
                     frame_cursor, textvariable=self.indent_spaces,
                     state="readonly", values=lista(zakres(1,11)), width=3)
@@ -1738,7 +1738,7 @@ class WinPage(Frame):
         format_width_title.pack(side=LEFT, anchor=W, padx=5, pady=5)
         self.format_width_int.pack(side=TOP, padx=10, pady=5)
 
-    def load_windows_cfg(self):
+    definiuj load_windows_cfg(self):
         # Set variables for all windows.
         self.startup_edit.set(idleConf.GetOption(
                 'main', 'General', 'editor-on-startup', type='bool'))
@@ -1762,23 +1762,23 @@ class WinPage(Frame):
                 'extensions', 'FormatParagraph', 'max-width', type='int'))
 
 
-class ShedPage(Frame):
+klasa ShedPage(Frame):
 
-    def __init__(self, master):
+    definiuj __init__(self, master):
         nadklasa().__init__(master)
 
         self.init_validators()
         self.create_page_shed()
         self.load_shelled_cfg()
 
-    def init_validators(self):
+    definiuj init_validators(self):
         digits_or_empty_re = re.compile(r'[0-9]*')
-        def is_digits_or_empty(s):
+        definiuj is_digits_or_empty(s):
             "Return 's is blank or contains only digits'"
-            return digits_or_empty_re.fullmatch(s) is not None
+            zwróć digits_or_empty_re.fullmatch(s) jest nie Nic
         self.digits_only = (self.register(is_digits_or_empty), '%P',)
 
-    def create_page_shed(self):
+    definiuj create_page_shed(self):
         """Return frame of widgets for Shell/Ed tab.
 
         Enable users to provisionally change shell and editor options.
@@ -1882,7 +1882,7 @@ class ShedPage(Frame):
         context_title.pack(side=LEFT, anchor=W, padx=5, pady=5)
         self.context_int.pack(side=TOP, padx=5, pady=5)
 
-    def load_shelled_cfg(self):
+    definiuj load_shelled_cfg(self):
         # Set variables for shell windows.
         self.auto_squeeze_min_lines.set(idleConf.GetOption(
                 'main', 'PyShell', 'auto-squeeze-min-lines', type='int'))
@@ -1895,8 +1895,8 @@ class ShedPage(Frame):
                 'extensions', 'CodeContext', 'maxlines', type='int'))
 
 
-class ExtPage(Frame):
-    def __init__(self, master):
+klasa ExtPage(Frame):
+    definiuj __init__(self, master):
         nadklasa().__init__(master)
         self.ext_defaultCfg = idleConf.defaultCfg['extensions']
         self.ext_userCfg = idleConf.userCfg['extensions']
@@ -1904,7 +1904,7 @@ class ExtPage(Frame):
         self.load_extensions()
         self.create_page_extensions()  # Requires extension names.
 
-    def create_page_extensions(self):
+    definiuj create_page_extensions(self):
         """Configure IDLE feature extensions and help menu extensions.
 
         List the feature extensions and a configuration box for the
@@ -1948,67 +1948,67 @@ class ExtPage(Frame):
         self.details_frame.grid(column=2, row=0, sticky='nsew', padx=[10, 0])
         frame_ext.configure(padding=10)
         self.config_frame = {}
-        self.current_extension = None
+        self.current_extension = Nic
 
         self.outerframe = self                      # TEMPORARY
         self.tabbed_page_set = self.extension_list  # TEMPORARY
 
         # Create the frame holding controls for each extension.
         ext_names = ''
-        for ext_name in posortuj(self.extensions):
+        dla ext_name wewnątrz posortuj(self.extensions):
             self.create_extension_frame(ext_name)
             ext_names = ext_names + '{' + ext_name + '} '
         self.extension_names.set(ext_names)
         self.extension_list.selection_set(0)
-        self.extension_selected(None)
+        self.extension_selected(Nic)
 
 
         frame_ext.grid(row=0, column=0, sticky='nsew')
         Label(self).grid(row=1, column=0)  # Spacer.  Replace with config?
         self.frame_help.grid(row=2, column=0, sticky='sew')
 
-    def load_extensions(self):
+    definiuj load_extensions(self):
         "Fill self.extensions with data from the default and user configs."
         self.extensions = {}
 
-        for ext_name in idleConf.GetExtensions(active_only=False):
+        dla ext_name wewnątrz idleConf.GetExtensions(active_only=Fałsz):
             # Former built-in extensions are already filtered out.
             self.extensions[ext_name] = []
 
-        for ext_name in self.extensions:
+        dla ext_name wewnątrz self.extensions:
             default = zbiór(self.ext_defaultCfg.GetOptionList(ext_name))
             user = zbiór(self.ext_userCfg.GetOptionList(ext_name))
             opt_list = posortuj(default | user)
 
             # Bring 'enable' options to the beginning of the list.
-            enables = [opt_name for opt_name in opt_list
-                       if opt_name.startswith('enable')]
-            for opt_name in enables:
+            enables = [opt_name dla opt_name wewnątrz opt_list
+                       jeśli opt_name.startswith('enable')]
+            dla opt_name wewnątrz enables:
                 opt_list.remove(opt_name)
             opt_list = enables + opt_list
 
-            for opt_name in opt_list:
-                if opt_name in default:
+            dla opt_name wewnątrz opt_list:
+                jeśli opt_name wewnątrz default:
                     def_str = self.ext_defaultCfg.Get(
-                            ext_name, opt_name, raw=True)
-                else:
+                            ext_name, opt_name, raw=Prawda)
+                inaczej:
                     def_str = self.ext_userCfg.Get(
-                            ext_name, opt_name, raw=True)
-                try:
-                    def_obj = {'True':True, 'False':False}[def_str]
+                            ext_name, opt_name, raw=Prawda)
+                spróbuj:
+                    def_obj = {'True':Prawda, 'False':Fałsz}[def_str]
                     opt_type = 'bool'
-                except BłądKlucza:
-                    try:
+                wyjąwszy BłądKlucza:
+                    spróbuj:
                         def_obj = liczba_całkowita(def_str)
                         opt_type = 'int'
-                    except BłądWartości:
+                    wyjąwszy BłądWartości:
                         def_obj = def_str
-                        opt_type = None
-                try:
+                        opt_type = Nic
+                spróbuj:
                     value = self.ext_userCfg.Get(
-                            ext_name, opt_name, type=opt_type, raw=True,
+                            ext_name, opt_name, type=opt_type, raw=Prawda,
                             default=def_obj)
-                except BłądWartości:  # Need this until .Get fixed.
+                wyjąwszy BłądWartości:  # Need this until .Get fixed.
                     value = def_obj  # Bad values overwritten by entry.
                 var = StringVar(self)
                 var.set(tekst(value))
@@ -2020,48 +2020,48 @@ class ExtPage(Frame):
                                                   'var': var,
                                                  })
 
-    def extension_selected(self, event):
+    definiuj extension_selected(self, event):
         "Handle selection of an extension from the list."
         newsel = self.extension_list.curselection()
-        if newsel:
+        jeśli newsel:
             newsel = self.extension_list.get(newsel)
-        if newsel is None or newsel != self.current_extension:
-            if self.current_extension:
+        jeśli newsel jest Nic albo newsel != self.current_extension:
+            jeśli self.current_extension:
                 self.details_frame.config(text='')
                 self.config_frame[self.current_extension].grid_forget()
-                self.current_extension = None
-        if newsel:
+                self.current_extension = Nic
+        jeśli newsel:
             self.details_frame.config(text=newsel)
             self.config_frame[newsel].grid(column=0, row=0, sticky='nsew')
             self.current_extension = newsel
 
-    def create_extension_frame(self, ext_name):
+    definiuj create_extension_frame(self, ext_name):
         """Create a frame holding the widgets to configure one extension"""
         f = VerticalScrolledFrame(self.details_frame, height=250, width=250)
         self.config_frame[ext_name] = f
         entry_area = f.interior
         # Create an entry for each configuration option.
-        for row, opt in wylicz(self.extensions[ext_name]):
+        dla row, opt wewnątrz wylicz(self.extensions[ext_name]):
             # Create a row with a label and entry/checkbutton.
             label = Label(entry_area, text=opt['name'])
             label.grid(row=row, column=0, sticky=NW)
             var = opt['var']
-            if opt['type'] == 'bool':
+            jeśli opt['type'] == 'bool':
                 Checkbutton(entry_area, variable=var,
                             onvalue='True', offvalue='False', width=8
                             ).grid(row=row, column=1, sticky=W, padx=7)
-            elif opt['type'] == 'int':
+            albo_jeśli opt['type'] == 'int':
                 Entry(entry_area, textvariable=var, validate='key',
                       validatecommand=(self.is_int, '%P'), width=10
                       ).grid(row=row, column=1, sticky=NSEW, padx=7)
 
-            else:  # type == 'str'
+            inaczej:  # type == 'str'
                 # Limit size to fit non-expanding space with larger font.
                 Entry(entry_area, textvariable=var, width=15
                       ).grid(row=row, column=1, sticky=NSEW, padx=7)
-        return
+        zwróć
 
-    def set_extension_value(self, section, opt):
+    definiuj set_extension_value(self, section, opt):
         """Return True if the configuration was added or changed.
 
         If the value is the same as the default, then remove it
@@ -2069,17 +2069,17 @@ class ExtPage(Frame):
         """
         name = opt['name']
         default = opt['default']
-        value = opt['var'].get().strip() or default
+        value = opt['var'].get().strip() albo default
         opt['var'].set(value)
 
         # Only save option in user config if it differs from the default
-        if self.ext_defaultCfg.has_section(section) and value == default:
-            return self.ext_userCfg.RemoveOption(section, name)
+        jeśli self.ext_defaultCfg.has_section(section) oraz value == default:
+            zwróć self.ext_userCfg.RemoveOption(section, name)
 
         # Set the option.
-        return self.ext_userCfg.SetOption(section, name, value)
+        zwróć self.ext_userCfg.SetOption(section, name, value)
 
-    def save_all_changed_extensions(self):
+    definiuj save_all_changed_extensions(self):
         """Save configuration changes to the user config file.
 
         Attributes accessed:
@@ -2088,24 +2088,24 @@ class ExtPage(Frame):
         Methods:
             set_extension_value
         """
-        has_changes = False
-        for ext_name in self.extensions:
+        has_changes = Fałsz
+        dla ext_name wewnątrz self.extensions:
             options = self.extensions[ext_name]
-            for opt in options:
-                if self.set_extension_value(ext_name, opt):
-                    has_changes = True
-        if has_changes:
+            dla opt wewnątrz options:
+                jeśli self.set_extension_value(ext_name, opt):
+                    has_changes = Prawda
+        jeśli has_changes:
             self.ext_userCfg.Save()
 
 
-class HelpFrame(LabelFrame):
+klasa HelpFrame(LabelFrame):
 
-    def __init__(self, master, **cfg):
+    definiuj __init__(self, master, **cfg):
         nadklasa().__init__(master, **cfg)
         self.create_frame_help()
         self.load_helplist()
 
-    def create_frame_help(self):
+    definiuj create_frame_help(self):
         """Create LabelFrame for additional help menu sources.
 
         load_helplist loads list user_helplist with
@@ -2128,7 +2128,7 @@ class HelpFrame(LabelFrame):
         # self = frame_help in dialog (until ExtPage class).
         frame_helplist = Frame(self)
         self.helplist = Listbox(
-                frame_helplist, height=5, takefocus=True,
+                frame_helplist, height=5, takefocus=Prawda,
                 exportselection=FALSE)
         scroll_helplist = Scrollbar(frame_helplist)
         scroll_helplist['command'] = self.helplist.yview
@@ -2157,43 +2157,43 @@ class HelpFrame(LabelFrame):
         self.button_helplist_add.pack(side=TOP, anchor=W)
         self.button_helplist_remove.pack(side=TOP, anchor=W, pady=5)
 
-    def help_source_selected(self, event):
+    definiuj help_source_selected(self, event):
         """Handle event for selecting additional help.
 
         Event can result from either mouse click or Up or Down key.
         The keys move the selection, but not the anchor used by
         helplist_item_edit and helplist_item_remove.
         """
-        if event.type.name == 'KeyRelease':
+        jeśli event.type.name == 'KeyRelease':
             self.helplist.selection_anchor(ACTIVE)
         self.set_add_delete_state()
 
-    def set_add_delete_state(self):
+    definiuj set_add_delete_state(self):
         "Toggle the state for the help list buttons based on list entries."
-        if self.helplist.size() < 1:  # No entries in list.
+        jeśli self.helplist.size() < 1:  # No entries in list.
             self.button_helplist_edit.state(('disabled',))
             self.button_helplist_remove.state(('disabled',))
-        else:  # Some entries.
-            if self.helplist.curselection():  # There currently is a selection.
+        inaczej:  # Some entries.
+            jeśli self.helplist.curselection():  # There currently is a selection.
                 self.button_helplist_edit.state(('!disabled',))
                 self.button_helplist_remove.state(('!disabled',))
-            else:  # There currently is not a selection.
+            inaczej:  # There currently is not a selection.
                 self.button_helplist_edit.state(('disabled',))
                 self.button_helplist_remove.state(('disabled',))
 
-    def helplist_item_add(self):
+    definiuj helplist_item_add(self):
         """Handle add button for the help list.
 
         Query for name and location of new help sources and add
         them to the list.
         """
         help_source = HelpSource(self, 'New Help Source').result
-        if help_source:
+        jeśli help_source:
             self.user_helplist.append(help_source)
             self.helplist.insert(END, help_source[0])
             self.update_help_changes()
 
-    def helplist_item_edit(self):
+    definiuj helplist_item_edit(self):
         """Handle edit button for the help list.
 
         Query with existing help source information and update
@@ -2206,45 +2206,45 @@ class HelpFrame(LabelFrame):
                 menuitem=help_source[0],
                 filepath=help_source[1],
                 ).result
-        if new_help_source and new_help_source != help_source:
+        jeśli new_help_source oraz new_help_source != help_source:
             self.user_helplist[item_index] = new_help_source
             self.helplist.delete(item_index)
             self.helplist.insert(item_index, new_help_source[0])
             self.update_help_changes()
             self.set_add_delete_state()  # Selected will be un-selected
 
-    def helplist_item_remove(self):
+    definiuj helplist_item_remove(self):
         """Handle remove button for the help list.
 
         Delete the help list item from config.
         """
         item_index = self.helplist.index(ANCHOR)
-        del(self.user_helplist[item_index])
+        usuń(self.user_helplist[item_index])
         self.helplist.delete(item_index)
         self.update_help_changes()
         self.set_add_delete_state()
 
-    def update_help_changes(self):
+    definiuj update_help_changes(self):
         "Clear and rebuild the HelpFiles section in changes"
         changes['main']['HelpFiles'] = {}
-        for num in zakres(1, długość(self.user_helplist) + 1):
+        dla num wewnątrz zakres(1, długość(self.user_helplist) + 1):
             changes.add_option(
                     'main', 'HelpFiles', tekst(num),
                     ';'.join(self.user_helplist[num-1][:2]))
 
-    def load_helplist(self):
+    definiuj load_helplist(self):
         # Set additional help sources.
         self.user_helplist = idleConf.GetAllExtraHelpSourcesList()
         self.helplist.delete(0, 'end')
-        for help_item in self.user_helplist:
+        dla help_item wewnątrz self.user_helplist:
             self.helplist.insert(END, help_item[0])
         self.set_add_delete_state()
 
 
-class VarTrace:
+klasa VarTrace:
     """Maintain Tk variables trace state."""
 
-    def __init__(self):
+    definiuj __init__(self):
         """Store Tk variables and callbacks.
 
         untraced: List of tuples (var, callback)
@@ -2256,13 +2256,13 @@ class VarTrace:
         self.untraced = []
         self.traced = []
 
-    def clear(self):
+    definiuj clear(self):
         "Clear lists (for tests)."
         # Call after all tests in a module to avoid memory leaks.
         self.untraced.clear()
         self.traced.clear()
 
-    def add(self, var, callback):
+    definiuj add(self, var, callback):
         """Add (var, callback) tuple to untraced list.
 
         Args:
@@ -2274,36 +2274,36 @@ class VarTrace:
         Return:
             Tk variable instance.
         """
-        if jest_instancją(callback, krotka):
+        jeśli jest_instancją(callback, krotka):
             callback = self.make_callback(var, callback)
         self.untraced.append((var, callback))
-        return var
+        zwróć var
 
     @metoda_statyczna
-    def make_callback(var, config):
+    definiuj make_callback(var, config):
         "Return default callback function to add values to changes instance."
-        def default_callback(*params):
+        definiuj default_callback(*params):
             "Add config values to changes instance."
             value = var.get()
-            if value != '':
+            jeśli value != '':
                 changes.add_option(*config, value)
-            else:
+            inaczej:
                 # A blanked int entry: do not save an invalid value, and
                 # forget the value recorded while editing (gh-75487).
                 config_type, section, item = config
-                changes[config_type].get(section, {}).pop(item, None)
-        return default_callback
+                changes[config_type].get(section, {}).pop(item, Nic)
+        zwróć default_callback
 
-    def attach(self):
+    definiuj attach(self):
         "Attach callback to all vars that are not traced."
-        while self.untraced:
+        dopóki self.untraced:
             var, callback = self.untraced.pop()
             var.trace_add('write', callback)
             self.traced.append((var, callback))
 
-    def detach(self):
+    definiuj detach(self):
         "Remove callback from traced vars."
-        while self.traced:
+        dopóki self.traced:
             var, callback = self.traced.pop()
             var.trace_remove('write', var.trace_info()[0][1])
             self.untraced.append((var, callback))
@@ -2380,25 +2380,25 @@ or the current line if no selection.
 }
 
 
-def is_int(s):
+definiuj is_int(s):
     "Return 's is blank or represents an int'"
-    if not s:
-        return True
-    try:
+    jeśli nie s:
+        zwróć Prawda
+    spróbuj:
         liczba_całkowita(s)
-        return True
-    except BłądWartości:
-        return False
+        zwróć Prawda
+    wyjąwszy BłądWartości:
+        zwróć Fałsz
 
 
-class VerticalScrolledFrame(Frame):
+klasa VerticalScrolledFrame(Frame):
     """A pure Tkinter vertically scrollable frame.
 
     * Use the 'interior' attribute to place widgets inside the scrollable frame
     * Construct and pack/place/grid normally
     * This frame only allows vertical scrolling
     """
-    def __init__(self, parent, *args, **kw):
+    definiuj __init__(self, parent, *args, **kw):
         Frame.__init__(self, parent, *args, **kw)
 
         # Create a canvas object and a vertical scrollbar for scrolling it.
@@ -2419,24 +2419,24 @@ class VerticalScrolledFrame(Frame):
 
         # Track changes to the canvas and frame width and sync them,
         # also updating the scrollbar.
-        def _configure_interior(event):
+        definiuj _configure_interior(event):
             # Update the scrollbars to match the size of the inner frame.
             size = (interior.winfo_reqwidth(), interior.winfo_reqheight())
             canvas.config(scrollregion="0 0 %s %s" % size)
         interior.bind('<Configure>', _configure_interior)
 
-        def _configure_canvas(event):
-            if interior.winfo_reqwidth() != canvas.winfo_width():
+        definiuj _configure_canvas(event):
+            jeśli interior.winfo_reqwidth() != canvas.winfo_width():
                 # Update the inner frame's width to fill the canvas.
                 canvas.itemconfigure(interior_id, width=canvas.winfo_width())
         canvas.bind('<Configure>', _configure_canvas)
 
-        return
+        zwróć
 
 
-if __name__ == '__main__':
-    from unittest import main
-    main('idlelib.idle_test.test_configdialog', verbosity=2, exit=False)
+jeśli __name__ == '__main__':
+    od unittest importuj main
+    main('idlelib.idle_test.test_configdialog', verbosity=2, exit=Fałsz)
 
-    from idlelib.idle_test.htest import run
+    od idlelib.idle_test.htest importuj run
     run(ConfigDialog)

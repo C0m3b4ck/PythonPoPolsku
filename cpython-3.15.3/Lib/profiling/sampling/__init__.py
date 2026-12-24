@@ -4,13 +4,13 @@ This module provides low-overhead profiling by periodically sampling the
 call stack rather than tracing every function call.
 """
 
-from .collector import Collector
-from .pstats_collector import PstatsCollector
-from .stack_collector import CollapsedStackCollector
-from .heatmap_collector import HeatmapCollector
-from .gecko_collector import GeckoCollector
-from .jsonl_collector import JsonlCollector
-from .string_table import StringTable
+od .collector importuj Collector
+od .pstats_collector importuj PstatsCollector
+od .stack_collector importuj CollapsedStackCollector
+od .heatmap_collector importuj HeatmapCollector
+od .gecko_collector importuj GeckoCollector
+od .jsonl_collector importuj JsonlCollector
+od .string_table importuj StringTable
 
 __all__ = (
     "Collector",

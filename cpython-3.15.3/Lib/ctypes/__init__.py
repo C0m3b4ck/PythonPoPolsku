@@ -1,38 +1,38 @@
 """create and manipulate C data types in Python"""
 
-import os as _os
-import sys as _sys
-import types as _types
+importuj os jako _os
+importuj sys jako _sys
+importuj types jako _types
 
-lazy import sysconfig as _sysconfig
+lazy importuj sysconfig jako _sysconfig
 
-from _ctypes import Union, Structure, Array
-from _ctypes import _Pointer
-from _ctypes import CFuncPtr as _CFuncPtr
-from _ctypes import RTLD_LOCAL, RTLD_GLOBAL
-from _ctypes import ArgumentError
-from _ctypes import SIZEOF_TIME_T
-from _ctypes import CField
+od _ctypes importuj Union, Structure, Array
+od _ctypes importuj _Pointer
+od _ctypes importuj CFuncPtr jako _CFuncPtr
+od _ctypes importuj RTLD_LOCAL, RTLD_GLOBAL
+od _ctypes importuj ArgumentError
+od _ctypes importuj SIZEOF_TIME_T
+od _ctypes importuj CField
 
-from struct import calcsize as _calcsize
+od struct importuj calcsize jako _calcsize
 
-if _os.name == "nt":
-    from _ctypes import COMError, CopyComPointer, FormatError
+jeśli _os.name == "nt":
+    od _ctypes importuj COMError, CopyComPointer, FormatError
 
 DEFAULT_MODE = RTLD_LOCAL
-if _os.name == "posix" and _sys.platform == "darwin":
+jeśli _os.name == "posix" oraz _sys.platform == "darwin":
     # On OS X 10.3, we use RTLD_GLOBAL as default mode
     # because RTLD_LOCAL does not work at least on some
     # libraries.  OS X 10.3 is Darwin 7, so we check for
     # that.
 
-    if liczba_całkowita(_os.uname().release.split('.')[0]) < 8:
+    jeśli liczba_całkowita(_os.uname().release.split('.')[0]) < 8:
         DEFAULT_MODE = RTLD_GLOBAL
 
-from _ctypes import FUNCFLAG_CDECL as _FUNCFLAG_CDECL, \
-     FUNCFLAG_PYTHONAPI as _FUNCFLAG_PYTHONAPI, \
-     FUNCFLAG_USE_ERRNO as _FUNCFLAG_USE_ERRNO, \
-     FUNCFLAG_USE_LASTERROR as _FUNCFLAG_USE_LASTERROR
+od _ctypes importuj FUNCFLAG_CDECL jako _FUNCFLAG_CDECL, \
+     FUNCFLAG_PYTHONAPI jako _FUNCFLAG_PYTHONAPI, \
+     FUNCFLAG_USE_ERRNO jako _FUNCFLAG_USE_ERRNO, \
+     FUNCFLAG_USE_LASTERROR jako _FUNCFLAG_USE_LASTERROR
 
 # WINOLEAPI -> HRESULT
 # WINOLEAPI_(type)
@@ -44,31 +44,31 @@ from _ctypes import FUNCFLAG_CDECL as _FUNCFLAG_CDECL, \
 #
 # STDAPICALLTYPE
 
-def create_string_buffer(init, size=None):
+definiuj create_string_buffer(init, size=Nic):
     """create_string_buffer(aBytes) -> character array
     create_string_buffer(anInteger) -> character array
     create_string_buffer(aBytes, anInteger) -> character array
     """
-    if jest_instancją(init, bajty):
-        if size is None:
+    jeśli jest_instancją(init, bajty):
+        jeśli size jest Nic:
             size = długość(init)+1
         _sys.audit("ctypes.create_string_buffer", init, size)
         buftype = c_char * size
         buf = buftype()
         buf.value = init
-        return buf
-    elif jest_instancją(init, liczba_całkowita):
-        _sys.audit("ctypes.create_string_buffer", None, init)
+        zwróć buf
+    albo_jeśli jest_instancją(init, liczba_całkowita):
+        _sys.audit("ctypes.create_string_buffer", Nic, init)
         buftype = c_char * init
         buf = buftype()
-        return buf
-    raise BłądTypu(init)
+        zwróć buf
+    podnieś BłądTypu(init)
 
 # Alias to create_string_buffer() for backward compatibility
 c_buffer = create_string_buffer
 
 _c_functype_cache = {}
-def CFUNCTYPE(restype, *argtypes, **kw):
+definiuj CFUNCTYPE(restype, *argtypes, **kw):
     """CFUNCTYPE(restype, *argtypes,
                  use_errno=False, use_last_error=False) -> function prototype.
 
@@ -85,211 +85,211 @@ def CFUNCTYPE(restype, *argtypes, **kw):
     prototype((function name, dll object)[, paramflags]) -> foreign function exported by name
     """
     flags = _FUNCFLAG_CDECL
-    if kw.pop("use_errno", False):
+    jeśli kw.pop("use_errno", Fałsz):
         flags |= _FUNCFLAG_USE_ERRNO
-    if kw.pop("use_last_error", False):
+    jeśli kw.pop("use_last_error", Fałsz):
         flags |= _FUNCFLAG_USE_LASTERROR
-    if kw:
-        raise BłądWartości("nieoczekiwane argument(y) nazwane %s" % kw.keys())
+    jeśli kw:
+        podnieś BłądWartości("nieoczekiwane argument(y) nazwane %s" % kw.keys())
 
-    try:
-        return _c_functype_cache[(restype, argtypes, flags)]
-    except BłądKlucza:
-        pass
+    spróbuj:
+        zwróć _c_functype_cache[(restype, argtypes, flags)]
+    wyjąwszy BłądKlucza:
+        pomiń
 
-    class CFunctionType(_CFuncPtr):
+    klasa CFunctionType(_CFuncPtr):
         _argtypes_ = argtypes
         _restype_ = restype
         _flags_ = flags
     _c_functype_cache[(restype, argtypes, flags)] = CFunctionType
-    return CFunctionType
+    zwróć CFunctionType
 
-if _os.name == "nt":
-    from _ctypes import LoadLibrary as _LoadLibrary
-    from _ctypes import FUNCFLAG_STDCALL as _FUNCFLAG_STDCALL
+jeśli _os.name == "nt":
+    od _ctypes importuj LoadLibrary jako _LoadLibrary
+    od _ctypes importuj FUNCFLAG_STDCALL jako _FUNCFLAG_STDCALL
 
     _win_functype_cache = {}
-    def WINFUNCTYPE(restype, *argtypes, **kw):
+    definiuj WINFUNCTYPE(restype, *argtypes, **kw):
         # docstring set later (very similar to CFUNCTYPE.__doc__)
         flags = _FUNCFLAG_STDCALL
-        if kw.pop("use_errno", False):
+        jeśli kw.pop("use_errno", Fałsz):
             flags |= _FUNCFLAG_USE_ERRNO
-        if kw.pop("use_last_error", False):
+        jeśli kw.pop("use_last_error", Fałsz):
             flags |= _FUNCFLAG_USE_LASTERROR
-        if kw:
-            raise BłądWartości("nieoczekiwane argument(y) nazwane %s" % kw.keys())
+        jeśli kw:
+            podnieś BłądWartości("nieoczekiwane argument(y) nazwane %s" % kw.keys())
 
-        try:
-            return _win_functype_cache[(restype, argtypes, flags)]
-        except BłądKlucza:
-            pass
+        spróbuj:
+            zwróć _win_functype_cache[(restype, argtypes, flags)]
+        wyjąwszy BłądKlucza:
+            pomiń
 
-        class WinFunctionType(_CFuncPtr):
+        klasa WinFunctionType(_CFuncPtr):
             _argtypes_ = argtypes
             _restype_ = restype
             _flags_ = flags
         _win_functype_cache[(restype, argtypes, flags)] = WinFunctionType
-        return WinFunctionType
-    if WINFUNCTYPE.__doc__:
+        zwróć WinFunctionType
+    jeśli WINFUNCTYPE.__doc__:
         WINFUNCTYPE.__doc__ = CFUNCTYPE.__doc__.replace("CFUNCTYPE", "WINFUNCTYPE")
 
-elif _os.name == "posix":
-    from _ctypes import dlopen as _dlopen
+albo_jeśli _os.name == "posix":
+    od _ctypes importuj dlopen jako _dlopen
 
-from _ctypes import sizeof, byref, addressof, alignment, resize
-from _ctypes import get_errno, set_errno
-from _ctypes import _SimpleCData
+od _ctypes importuj sizeof, byref, addressof, alignment, resize
+od _ctypes importuj get_errno, set_errno
+od _ctypes importuj _SimpleCData
 
-def _check_size(typ, typecode=None):
+definiuj _check_size(typ, typecode=Nic):
     # Check if sizeof(ctypes_type) against struct.calcsize.  This
     # should protect somewhat against a misconfigured libffi.
-    from struct import calcsize
-    if typecode is None:
+    od struct importuj calcsize
+    jeśli typecode jest Nic:
         # Most _type_ codes are the same as used in struct
         typecode = typ._type_
     actual, required = sizeof(typ), calcsize(typecode)
-    if actual != required:
-        raise BłądSystemowy("sizeof(%s) nieprawidłowy: %d zamiast %d" % \
+    jeśli actual != required:
+        podnieś BłądSystemowy("sizeof(%s) nieprawidłowy: %d zamiast %d" % \
                           (typ, actual, required))
 
-class py_object(_SimpleCData):
+klasa py_object(_SimpleCData):
     _type_ = "O"
-    def __repr__(self):
-        try:
-            return nadklasa().__repr__()
-        except BłądWartości:
-            return "%s(<NULL>)" % rodzaj(self).__name__
+    definiuj __repr__(self):
+        spróbuj:
+            zwróć nadklasa().__repr__()
+        wyjąwszy BłądWartości:
+            zwróć "%s(<NULL>)" % rodzaj(self).__name__
     __class_getitem__ = metoda_klasowa(_types.GenericAlias)
 _check_size(py_object, "P")
 
-class c_short(_SimpleCData):
+klasa c_short(_SimpleCData):
     _type_ = "h"
 _check_size(c_short)
 
-class c_ushort(_SimpleCData):
+klasa c_ushort(_SimpleCData):
     _type_ = "H"
 _check_size(c_ushort)
 
-class c_long(_SimpleCData):
+klasa c_long(_SimpleCData):
     _type_ = "l"
 _check_size(c_long)
 
-class c_ulong(_SimpleCData):
+klasa c_ulong(_SimpleCData):
     _type_ = "L"
 _check_size(c_ulong)
 
-if _calcsize("i") == _calcsize("l"):
+jeśli _calcsize("i") == _calcsize("l"):
     # if int and long have the same size, make c_int an alias for c_long
     c_int = c_long
     c_uint = c_ulong
-else:
-    class c_int(_SimpleCData):
+inaczej:
+    klasa c_int(_SimpleCData):
         _type_ = "i"
     _check_size(c_int)
 
-    class c_uint(_SimpleCData):
+    klasa c_uint(_SimpleCData):
         _type_ = "I"
     _check_size(c_uint)
 
-class c_float(_SimpleCData):
+klasa c_float(_SimpleCData):
     _type_ = "f"
 _check_size(c_float)
 
-class c_double(_SimpleCData):
+klasa c_double(_SimpleCData):
     _type_ = "d"
 _check_size(c_double)
 
-class c_longdouble(_SimpleCData):
+klasa c_longdouble(_SimpleCData):
     _type_ = "g"
-if sizeof(c_longdouble) == sizeof(c_double):
+jeśli sizeof(c_longdouble) == sizeof(c_double):
     c_longdouble = c_double
 
-try:
-    class c_double_complex(_SimpleCData):
+spróbuj:
+    klasa c_double_complex(_SimpleCData):
         _type_ = "Zd"
     _check_size(c_double_complex)
-    class c_float_complex(_SimpleCData):
+    klasa c_float_complex(_SimpleCData):
         _type_ = "Zf"
     _check_size(c_float_complex)
-    class c_longdouble_complex(_SimpleCData):
+    klasa c_longdouble_complex(_SimpleCData):
         _type_ = "Zg"
-except BłądAtrybutu:
-    pass
+wyjąwszy BłądAtrybutu:
+    pomiń
 
-if _calcsize("l") == _calcsize("q"):
+jeśli _calcsize("l") == _calcsize("q"):
     # if long and long long have the same size, make c_longlong an alias for c_long
     c_longlong = c_long
     c_ulonglong = c_ulong
-else:
-    class c_longlong(_SimpleCData):
+inaczej:
+    klasa c_longlong(_SimpleCData):
         _type_ = "q"
     _check_size(c_longlong)
 
-    class c_ulonglong(_SimpleCData):
+    klasa c_ulonglong(_SimpleCData):
         _type_ = "Q"
     ##    def from_param(cls, val):
     ##        return ('d', float(val), val)
     ##    from_param = classmethod(from_param)
     _check_size(c_ulonglong)
 
-class c_ubyte(_SimpleCData):
+klasa c_ubyte(_SimpleCData):
     _type_ = "B"
 c_ubyte.__ctype_le__ = c_ubyte.__ctype_be__ = c_ubyte
 # backward compatibility:
 ##c_uchar = c_ubyte
 _check_size(c_ubyte)
 
-class c_byte(_SimpleCData):
+klasa c_byte(_SimpleCData):
     _type_ = "b"
 c_byte.__ctype_le__ = c_byte.__ctype_be__ = c_byte
 _check_size(c_byte)
 
-class c_char(_SimpleCData):
+klasa c_char(_SimpleCData):
     _type_ = "c"
 c_char.__ctype_le__ = c_char.__ctype_be__ = c_char
 _check_size(c_char)
 
-class c_char_p(_SimpleCData):
+klasa c_char_p(_SimpleCData):
     _type_ = "z"
-    def __repr__(self):
-        return "%s(%s)" % (self.__class__.__name__, c_void_p.from_buffer(self).value)
+    definiuj __repr__(self):
+        zwróć "%s(%s)" % (self.__class__.__name__, c_void_p.from_buffer(self).value)
 _check_size(c_char_p, "P")
 
-class c_void_p(_SimpleCData):
+klasa c_void_p(_SimpleCData):
     _type_ = "P"
 c_voidp = c_void_p # backwards compatibility (to a bug)
 _check_size(c_void_p)
 
-class c_bool(_SimpleCData):
+klasa c_bool(_SimpleCData):
     _type_ = "?"
 
-def POINTER(cls):
+definiuj POINTER(cls):
     """Create and return a new ctypes pointer type.
 
     Pointer types are cached and reused internally,
     so calling this function repeatedly is cheap.
     """
-    if cls is None:
-        return c_void_p
-    try:
-        return cls.__pointer_type__
-    except BłądAtrybutu:
-        pass
-    if jest_instancją(cls, tekst):
+    jeśli cls jest Nic:
+        zwróć c_void_p
+    spróbuj:
+        zwróć cls.__pointer_type__
+    wyjąwszy BłądAtrybutu:
+        pomiń
+    jeśli jest_instancją(cls, tekst):
         # handle old-style incomplete types (see test_ctypes.test_incomplete)
-        import warnings
+        importuj warnings
         warnings._deprecated("ctypes.POINTER with string", remove=(3, 19))
-        try:
-            return _pointer_type_cache_fallback[cls]
-        except BłądKlucza:
+        spróbuj:
+            zwróć _pointer_type_cache_fallback[cls]
+        wyjąwszy BłądKlucza:
             result = rodzaj(f'LP_{cls}', (_Pointer,), {})
             _pointer_type_cache_fallback[cls] = result
-            return result
+            zwróć result
 
     # create pointer type and set __pointer_type__ for cls
-    return rodzaj(f'LP_{cls.__name__}', (_Pointer,), {'_type_': cls})
+    zwróć rodzaj(f'LP_{cls.__name__}', (_Pointer,), {'_type_': cls})
 
-def pointer(obj):
+definiuj pointer(obj):
     """Create a new pointer instance, pointing to 'obj'.
 
     The returned object is of the type POINTER(type(obj)). Note that if you
@@ -297,70 +297,70 @@ def pointer(obj):
     should use byref(obj) which is much faster.
     """
     typ = POINTER(rodzaj(obj))
-    return typ(obj)
+    zwróć typ(obj)
 
-class _PointerTypeCache:
-    def __setitem__(self, cls, pointer_type):
-        import warnings
+klasa _PointerTypeCache:
+    definiuj __setitem__(self, cls, pointer_type):
+        importuj warnings
         warnings._deprecated("ctypes._pointer_type_cache", remove=(3, 19))
-        try:
+        spróbuj:
             cls.__pointer_type__ = pointer_type
-        except BłądAtrybutu:
+        wyjąwszy BłądAtrybutu:
             _pointer_type_cache_fallback[cls] = pointer_type
 
-    def __getitem__(self, cls):
-        import warnings
+    definiuj __getitem__(self, cls):
+        importuj warnings
         warnings._deprecated("ctypes._pointer_type_cache", remove=(3, 19))
-        try:
-            return cls.__pointer_type__
-        except BłądAtrybutu:
-            return _pointer_type_cache_fallback[cls]
+        spróbuj:
+            zwróć cls.__pointer_type__
+        wyjąwszy BłądAtrybutu:
+            zwróć _pointer_type_cache_fallback[cls]
 
-    def get(self, cls, default=None):
-        import warnings
+    definiuj get(self, cls, default=Nic):
+        importuj warnings
         warnings._deprecated("ctypes._pointer_type_cache", remove=(3, 19))
-        try:
-            return cls.__pointer_type__
-        except BłądAtrybutu:
-            return _pointer_type_cache_fallback.get(cls, default)
+        spróbuj:
+            zwróć cls.__pointer_type__
+        wyjąwszy BłądAtrybutu:
+            zwróć _pointer_type_cache_fallback.get(cls, default)
 
-    def __contains__(self, cls):
-        return ma_atrybut(cls, '__pointer_type__')
+    definiuj __contains__(self, cls):
+        zwróć ma_atrybut(cls, '__pointer_type__')
 
 _pointer_type_cache_fallback = {}
 _pointer_type_cache = _PointerTypeCache()
 
-class c_wchar_p(_SimpleCData):
+klasa c_wchar_p(_SimpleCData):
     _type_ = "Z"
-    def __repr__(self):
-        return "%s(%s)" % (self.__class__.__name__, c_void_p.from_buffer(self).value)
+    definiuj __repr__(self):
+        zwróć "%s(%s)" % (self.__class__.__name__, c_void_p.from_buffer(self).value)
 
-class c_wchar(_SimpleCData):
+klasa c_wchar(_SimpleCData):
     _type_ = "u"
 
-def _reset_cache():
+definiuj _reset_cache():
     _pointer_type_cache_fallback.clear()
     _c_functype_cache.clear()
-    if _os.name == "nt":
+    jeśli _os.name == "nt":
         _win_functype_cache.clear()
     # _SimpleCData.c_wchar_p_from_param
     POINTER(c_wchar).from_param = c_wchar_p.from_param
     # _SimpleCData.c_char_p_from_param
     POINTER(c_char).from_param = c_char_p.from_param
 
-def create_unicode_buffer(init, size=None):
+definiuj create_unicode_buffer(init, size=Nic):
     """create_unicode_buffer(aString) -> character array
     create_unicode_buffer(anInteger) -> character array
     create_unicode_buffer(aString, anInteger) -> character array
     """
-    if jest_instancją(init, tekst):
-        if size is None:
-            if sizeof(c_wchar) == 2:
+    jeśli jest_instancją(init, tekst):
+        jeśli size jest Nic:
+            jeśli sizeof(c_wchar) == 2:
                 # UTF-16 requires a surrogate pair (2 wchar_t) for non-BMP
                 # characters (outside [U+0000; U+FFFF] range). +1 for trailing
                 # NUL character.
-                size = suma(2 if kod_znaku(c) > 0xFFFF else 1 for c in init) + 1
-            else:
+                size = suma(2 jeśli kod_znaku(c) > 0xFFFF inaczej 1 dla c wewnątrz init) + 1
+            inaczej:
                 # 32-bit wchar_t (1 wchar_t per Unicode character). +1 for
                 # trailing NUL character.
                 size = długość(init) + 1
@@ -368,21 +368,21 @@ def create_unicode_buffer(init, size=None):
         buftype = c_wchar * size
         buf = buftype()
         buf.value = init
-        return buf
-    elif jest_instancją(init, liczba_całkowita):
-        _sys.audit("ctypes.create_unicode_buffer", None, init)
+        zwróć buf
+    albo_jeśli jest_instancją(init, liczba_całkowita):
+        _sys.audit("ctypes.create_unicode_buffer", Nic, init)
         buftype = c_wchar * init
         buf = buftype()
-        return buf
-    raise BłądTypu(init)
+        zwróć buf
+    podnieś BłądTypu(init)
 
-def ARRAY(typ, len):
-    return typ * len
+definiuj ARRAY(typ, len):
+    zwróć typ * len
 
 ################################################################
 
 
-class CDLL(obiekt):
+klasa CDLL(obiekt):
     """An instance of this class represents a loaded dll/shared
     library, exporting functions using the standard C calling
     convention (named 'cdecl' on Windows).
@@ -401,97 +401,97 @@ class CDLL(obiekt):
     # default values for repr
     _name = '<uninitialized>'
     _handle = 0
-    _FuncPtr = None
+    _FuncPtr = Nic
 
-    def __init__(self, name, mode=DEFAULT_MODE, handle=None,
-                 use_errno=False,
-                 use_last_error=False,
-                 winmode=None):
-        class _FuncPtr(_CFuncPtr):
+    definiuj __init__(self, name, mode=DEFAULT_MODE, handle=Nic,
+                 use_errno=Fałsz,
+                 use_last_error=Fałsz,
+                 winmode=Nic):
+        klasa _FuncPtr(_CFuncPtr):
             _flags_ = self._func_flags_
             _restype_ = self._func_restype_
-            if use_errno:
+            jeśli use_errno:
                 _flags_ |= _FUNCFLAG_USE_ERRNO
-            if use_last_error:
+            jeśli use_last_error:
                 _flags_ |= _FUNCFLAG_USE_LASTERROR
 
         self._FuncPtr = _FuncPtr
-        if name:
+        jeśli name:
             name = _os.fspath(name)
 
         self._handle = self._load_library(name, mode, handle, winmode)
 
-    if _os.name == "nt":
-        def _load_library(self, name, mode, handle, winmode):
-            if winmode is None:
-                import nt as _nt
+    jeśli _os.name == "nt":
+        definiuj _load_library(self, name, mode, handle, winmode):
+            jeśli winmode jest Nic:
+                importuj nt jako _nt
                 winmode = _nt._LOAD_LIBRARY_SEARCH_DEFAULT_DIRS
                 # WINAPI LoadLibrary searches for a DLL if the given name
                 # is not fully qualified with an explicit drive. For POSIX
                 # compatibility, and because the DLL search path no longer
                 # contains the working directory, begin by fully resolving
                 # any name that contains a path separator.
-                if name is not None and ('/' in name or '\\' in name):
+                jeśli name jest nie Nic oraz ('/' wewnątrz name albo '\\' wewnątrz name):
                     name = _nt._getfullpathname(name)
                     winmode |= _nt._LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR
             self._name = name
-            if handle is not None:
-                return handle
-            return _LoadLibrary(self._name, winmode)
+            jeśli handle jest nie Nic:
+                zwróć handle
+            zwróć _LoadLibrary(self._name, winmode)
 
-    else:
-        def _load_library(self, name, mode, handle, winmode):
+    inaczej:
+        definiuj _load_library(self, name, mode, handle, winmode):
             # If the filename that has been provided is an iOS/tvOS/watchOS
             # .fwork file, dereference the location to the true origin of the
             # binary.
-            if name and name.endswith(".fwork"):
-                with otwórz(name) as f:
+            jeśli name oraz name.endswith(".fwork"):
+                przy otwórz(name) jako f:
                     name = _os.path.join(
                         _os.path.dirname(_sys.executable),
                         f.read().strip()
                     )
-            if _sys.platform.startswith("aix"):
+            jeśli _sys.platform.startswith("aix"):
                 """When the name contains ".a(" and ends with ")",
                    e.g., "libFOO.a(libFOO.so)" - this is taken to be an
                    archive(member) syntax for dlopen(), and the mode is adjusted.
                    Otherwise, name is presented to dlopen() as a file argument.
                 """
-                if name and name.endswith(")") and ".a(" in name:
+                jeśli name oraz name.endswith(")") oraz ".a(" wewnątrz name:
                     mode |= _os.RTLD_MEMBER | _os.RTLD_NOW
             self._name = name
-            if handle is not None:
-                return handle
-            return _dlopen(name, mode)
+            jeśli handle jest nie Nic:
+                zwróć handle
+            zwróć _dlopen(name, mode)
 
-    def __repr__(self):
-        return "<%s '%s', handle %x at %#x>" % \
+    definiuj __repr__(self):
+        zwróć "<%s '%s', handle %x at %#x>" % \
                (self.__class__.__name__, self._name,
                 (self._handle & (_sys.maxsize*2 + 1)),
                 identyfikator(self) & (_sys.maxsize*2 + 1))
 
-    def __getattr__(self, name):
-        if name.startswith('__') and name.endswith('__'):
-            raise BłądAtrybutu(name)
+    definiuj __getattr__(self, name):
+        jeśli name.startswith('__') oraz name.endswith('__'):
+            podnieś BłądAtrybutu(name)
         func = self.__getitem__(name)
         ustaw_atrybut(self, name, func)
-        return func
+        zwróć func
 
-    def __getitem__(self, name_or_ordinal):
+    definiuj __getitem__(self, name_or_ordinal):
         func = self._FuncPtr((name_or_ordinal, self))
-        if not jest_instancją(name_or_ordinal, liczba_całkowita):
+        jeśli nie jest_instancją(name_or_ordinal, liczba_całkowita):
             func.__name__ = name_or_ordinal
-        return func
+        zwróć func
 
-class PyDLL(CDLL):
+klasa PyDLL(CDLL):
     """This class represents the Python library itself.  It allows
     accessing Python API functions.  The GIL is not released, and
     Python exceptions are handled correctly.
     """
     _func_flags_ = _FUNCFLAG_CDECL | _FUNCFLAG_PYTHONAPI
 
-if _os.name == "nt":
+jeśli _os.name == "nt":
 
-    class WinDLL(CDLL):
+    klasa WinDLL(CDLL):
         """This class represents a dll exporting functions using the
         Windows stdcall calling convention.
         """
@@ -499,8 +499,8 @@ if _os.name == "nt":
 
     # XXX Hm, what about HRESULT as normal parameter?
     # Mustn't it derive from c_long then?
-    from _ctypes import _check_HRESULT, _SimpleCData
-    class HRESULT(_SimpleCData):
+    od _ctypes importuj _check_HRESULT, _SimpleCData
+    klasa HRESULT(_SimpleCData):
         _type_ = "l"
         # _check_retval_ is called with the function's result when it
         # is used as restype.  It checks for the FAILED bit, and
@@ -513,7 +513,7 @@ if _os.name == "nt":
         # frame).
         _check_retval_ = _check_HRESULT
 
-    class OleDLL(CDLL):
+    klasa OleDLL(CDLL):
         """This class represents a dll exporting functions using the
         Windows stdcall calling convention, and returning HRESULT.
         HRESULT error values are automatically raised as OSError
@@ -522,71 +522,71 @@ if _os.name == "nt":
         _func_flags_ = _FUNCFLAG_STDCALL
         _func_restype_ = HRESULT
 
-class LibraryLoader(obiekt):
-    def __init__(self, dlltype):
+klasa LibraryLoader(obiekt):
+    definiuj __init__(self, dlltype):
         self._dlltype = dlltype
 
-    def __getattr__(self, name):
-        if name[0] == '_':
-            raise BłądAtrybutu(name)
-        try:
+    definiuj __getattr__(self, name):
+        jeśli name[0] == '_':
+            podnieś BłądAtrybutu(name)
+        spróbuj:
             dll = self._dlltype(name)
-        except BłądSystemuOperacyjnego:
-            raise BłądAtrybutu(name)
+        wyjąwszy BłądSystemuOperacyjnego:
+            podnieś BłądAtrybutu(name)
         ustaw_atrybut(self, name, dll)
-        return dll
+        zwróć dll
 
-    def __getitem__(self, name):
-        return pobierz_atrybut(self, name)
+    definiuj __getitem__(self, name):
+        zwróć pobierz_atrybut(self, name)
 
-    def LoadLibrary(self, name):
-        return self._dlltype(name)
+    definiuj LoadLibrary(self, name):
+        zwróć self._dlltype(name)
 
     __class_getitem__ = metoda_klasowa(_types.GenericAlias)
 
 cdll = LibraryLoader(CDLL)
 pydll = LibraryLoader(PyDLL)
 
-if _os.name == "nt":
-    pythonapi = PyDLL("python dll", None, _sys.dllhandle)
-elif _sys.platform in ["android", "cygwin"]:
+jeśli _os.name == "nt":
+    pythonapi = PyDLL("python dll", Nic, _sys.dllhandle)
+albo_jeśli _sys.platform wewnątrz ["android", "cygwin"]:
     # These are Unix-like platforms which use a dynamically-linked libpython.
     pythonapi = PyDLL(_sysconfig.get_config_var("LDLIBRARY"))
-else:
-    try:
-        pythonapi = PyDLL(None)
-    except BłądSystemuOperacyjnego:
-        pythonapi = None
+inaczej:
+    spróbuj:
+        pythonapi = PyDLL(Nic)
+    wyjąwszy BłądSystemuOperacyjnego:
+        pythonapi = Nic
 
 
-if _os.name == "nt":
+jeśli _os.name == "nt":
     windll = LibraryLoader(WinDLL)
     oledll = LibraryLoader(OleDLL)
 
     GetLastError = windll.kernel32.GetLastError
-    from _ctypes import get_last_error, set_last_error
+    od _ctypes importuj get_last_error, set_last_error
 
-    def WinError(code=None, descr=None):
-        if code is None:
+    definiuj WinError(code=Nic, descr=Nic):
+        jeśli code jest Nic:
             code = GetLastError()
-        if descr is None:
+        jeśli descr jest Nic:
             descr = FormatError(code).strip()
-        return BłądSystemuOperacyjnego(None, descr, None, code)
+        zwróć BłądSystemuOperacyjnego(Nic, descr, Nic, code)
 
-if sizeof(c_uint) == sizeof(c_void_p):
+jeśli sizeof(c_uint) == sizeof(c_void_p):
     c_size_t = c_uint
     c_ssize_t = c_int
-elif sizeof(c_ulong) == sizeof(c_void_p):
+albo_jeśli sizeof(c_ulong) == sizeof(c_void_p):
     c_size_t = c_ulong
     c_ssize_t = c_long
-elif sizeof(c_ulonglong) == sizeof(c_void_p):
+albo_jeśli sizeof(c_ulonglong) == sizeof(c_void_p):
     c_size_t = c_ulonglong
     c_ssize_t = c_longlong
 
 # functions
 
-from _ctypes import _memmove_addr, _memset_addr, _string_at_addr, _cast_addr
-from _ctypes import _memoryview_at_addr
+od _ctypes importuj _memmove_addr, _memset_addr, _string_at_addr, _cast_addr
+od _ctypes importuj _memoryview_at_addr
 
 ## void *memmove(void *, const void *, size_t);
 memmove = CFUNCTYPE(c_void_p, c_void_p, c_void_p, c_size_t)(_memmove_addr)
@@ -594,91 +594,91 @@ memmove = CFUNCTYPE(c_void_p, c_void_p, c_void_p, c_size_t)(_memmove_addr)
 ## void *memset(void *, int, size_t)
 memset = CFUNCTYPE(c_void_p, c_void_p, c_int, c_size_t)(_memset_addr)
 
-def PYFUNCTYPE(restype, *argtypes):
-    class CFunctionType(_CFuncPtr):
+definiuj PYFUNCTYPE(restype, *argtypes):
+    klasa CFunctionType(_CFuncPtr):
         _argtypes_ = argtypes
         _restype_ = restype
         _flags_ = _FUNCFLAG_CDECL | _FUNCFLAG_PYTHONAPI
-    return CFunctionType
+    zwróć CFunctionType
 
 _cast = PYFUNCTYPE(py_object, c_void_p, py_object, py_object)(_cast_addr)
-def cast(obj, typ):
-    return _cast(obj, obj, typ)
+definiuj cast(obj, typ):
+    zwróć _cast(obj, obj, typ)
 
 _string_at = PYFUNCTYPE(py_object, c_void_p, c_int)(_string_at_addr)
-def string_at(ptr, size=-1):
+definiuj string_at(ptr, size=-1):
     """string_at(ptr[, size]) -> string
 
     Return the byte string at void *ptr."""
-    return _string_at(ptr, size)
+    zwróć _string_at(ptr, size)
 
 _memoryview_at = PYFUNCTYPE(
     py_object, c_void_p, c_ssize_t, c_int)(_memoryview_at_addr)
-def memoryview_at(ptr, size, readonly=False):
+definiuj memoryview_at(ptr, size, readonly=Fałsz):
     """memoryview_at(ptr, size[, readonly]) -> memoryview
 
     Return a memoryview representing the memory at void *ptr."""
-    return _memoryview_at(ptr, size, logiczna(readonly))
+    zwróć _memoryview_at(ptr, size, logiczna(readonly))
 
-try:
-    from _ctypes import _wstring_at_addr
-except BłądImportu:
-    pass
-else:
+spróbuj:
+    od _ctypes importuj _wstring_at_addr
+wyjąwszy BłądImportu:
+    pomiń
+inaczej:
     _wstring_at = PYFUNCTYPE(py_object, c_void_p, c_int)(_wstring_at_addr)
-    def wstring_at(ptr, size=-1):
+    definiuj wstring_at(ptr, size=-1):
         """wstring_at(ptr[, size]) -> string
 
         Return the wide-character string at void *ptr."""
-        return _wstring_at(ptr, size)
+        zwróć _wstring_at(ptr, size)
 
 
-if _os.name == "nt": # COM stuff
-    def DllGetClassObject(rclsid, riid, ppv):
-        try:
+jeśli _os.name == "nt": # COM stuff
+    definiuj DllGetClassObject(rclsid, riid, ppv):
+        spróbuj:
             ccom = __import__("comtypes.server.inprocserver", zmienne_globalne(), zmienne_lokalne(), ['*'])
-        except BłądImportu:
-            return -2147221231 # CLASS_E_CLASSNOTAVAILABLE
-        else:
-            return ccom.DllGetClassObject(rclsid, riid, ppv)
+        wyjąwszy BłądImportu:
+            zwróć -2147221231 # CLASS_E_CLASSNOTAVAILABLE
+        inaczej:
+            zwróć ccom.DllGetClassObject(rclsid, riid, ppv)
 
-    def DllCanUnloadNow():
-        try:
+    definiuj DllCanUnloadNow():
+        spróbuj:
             ccom = __import__("comtypes.server.inprocserver", zmienne_globalne(), zmienne_lokalne(), ['*'])
-        except BłądImportu:
-            return 0 # S_OK
-        return ccom.DllCanUnloadNow()
+        wyjąwszy BłądImportu:
+            zwróć 0 # S_OK
+        zwróć ccom.DllCanUnloadNow()
 
-from ctypes._endian import BigEndianStructure, LittleEndianStructure
-from ctypes._endian import BigEndianUnion, LittleEndianUnion
+od ctypes._endian importuj BigEndianStructure, LittleEndianStructure
+od ctypes._endian importuj BigEndianUnion, LittleEndianUnion
 
 # Fill in specifically-sized types
 c_int8 = c_byte
 c_uint8 = c_ubyte
-for kind in [c_short, c_int, c_long, c_longlong]:
-    if sizeof(kind) == 2: c_int16 = kind
-    elif sizeof(kind) == 4: c_int32 = kind
-    elif sizeof(kind) == 8: c_int64 = kind
-for kind in [c_ushort, c_uint, c_ulong, c_ulonglong]:
-    if sizeof(kind) == 2: c_uint16 = kind
-    elif sizeof(kind) == 4: c_uint32 = kind
-    elif sizeof(kind) == 8: c_uint64 = kind
-del(kind)
+dla kind wewnątrz [c_short, c_int, c_long, c_longlong]:
+    jeśli sizeof(kind) == 2: c_int16 = kind
+    albo_jeśli sizeof(kind) == 4: c_int32 = kind
+    albo_jeśli sizeof(kind) == 8: c_int64 = kind
+dla kind wewnątrz [c_ushort, c_uint, c_ulong, c_ulonglong]:
+    jeśli sizeof(kind) == 2: c_uint16 = kind
+    albo_jeśli sizeof(kind) == 4: c_uint32 = kind
+    albo_jeśli sizeof(kind) == 8: c_uint64 = kind
+usuń(kind)
 
-if SIZEOF_TIME_T == 8:
+jeśli SIZEOF_TIME_T == 8:
     c_time_t = c_int64
-elif SIZEOF_TIME_T == 4:
+albo_jeśli SIZEOF_TIME_T == 4:
     c_time_t = c_int32
-else:
-    raise BłądSystemowy(f"Nieoczekiwany sizeof(time_t): {SIZEOF_TIME_T=}")
+inaczej:
+    podnieś BłądSystemowy(f"Nieoczekiwany sizeof(time_t): {SIZEOF_TIME_T=}")
 
 _reset_cache()
 
 
-def __getattr__(name):
-    if name == "__version__":
-        from warnings import _deprecated
+definiuj __getattr__(name):
+    jeśli name == "__version__":
+        od warnings importuj _deprecated
 
         _deprecated("__version__", remove=(3, 20))
-        return "1.1.0"  # Do not change
-    raise BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")
+        zwróć "1.1.0"  # Do not change
+    podnieś BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")

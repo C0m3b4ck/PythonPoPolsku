@@ -50,17 +50,17 @@ General notes on the underlying Mersenne Twister core generator:
 # Adrian Baddeley.  Adapted by Raymond Hettinger for use with
 # the Mersenne Twister  and os.urandom() core generators.
 
-from math import log as _log, exp as _exp, pi as _pi, e as _e, ceil as _ceil
-from math import sqrt as _sqrt, acos as _acos, cos as _cos, sin as _sin
-from math import tau as TWOPI, floor as _floor, isfinite as _isfinite
-from math import lgamma as _lgamma, fabs as _fabs, log2 as _log2
-from os import urandom as _urandom
-from _collections_abc import Sequence as _Sequence
-from operator import index as _index
-from itertools import accumulate as _accumulate, repeat as _repeat
-from bisect import bisect as _bisect
-import os as _os
-import _random
+od math importuj log jako _log, exp jako _exp, pi jako _pi, e jako _e, ceil jako _ceil
+od math importuj sqrt jako _sqrt, acos jako _acos, cos jako _cos, sin jako _sin
+od math importuj tau jako TWOPI, floor jako _floor, isfinite jako _isfinite
+od math importuj lgamma jako _lgamma, fabs jako _fabs, log2 jako _log2
+od os importuj urandom jako _urandom
+od _collections_abc importuj Sequence jako _Sequence
+od operator importuj index jako _index
+od itertools importuj accumulate jako _accumulate, repeat jako _repeat
+od bisect importuj bisect jako _bisect
+importuj os jako _os
+importuj _random
 
 __all__ = [
     "Random",
@@ -97,10 +97,10 @@ SG_MAGICCONST = 1.0 + _log(4.5)
 BPF = 53        # Number of bits in a float
 RECIP_BPF = 2 ** -BPF
 _ONE = 1
-_sha512 = None
+_sha512 = Nic
 
 
-class Random(_random.Random):
+klasa Random(_random.Random):
     """Random number generator base class used by bound module functions.
 
     Used to instantiate instances of Random to get generators that don't
@@ -116,16 +116,16 @@ class Random(_random.Random):
 
     VERSION = 3     # used by getstate/setstate
 
-    def __init__(self, x=None):
+    definiuj __init__(self, x=Nic):
         """Initialize an instance.
 
         Optional argument x controls seeding, as for Random.seed().
         """
 
         self.seed(x)
-        self.gauss_next = None
+        self.gauss_next = Nic
 
-    def seed(self, a=None, version=2):
+    definiuj seed(self, a=Nic, version=2):
         """Initialize internal state from a seed.
 
         The only supported seed types are None, int, float,
@@ -143,58 +143,58 @@ class Random(_random.Random):
 
         """
 
-        if version == 1 and jest_instancją(a, (tekst, bajty)):
-            a = a.decode('latin-1') if jest_instancją(a, bajty) else a
-            x = kod_znaku(a[0]) << 7 if a else 0
-            for c in przekształć(kod_znaku, a):
+        jeśli version == 1 oraz jest_instancją(a, (tekst, bajty)):
+            a = a.decode('latin-1') jeśli jest_instancją(a, bajty) inaczej a
+            x = kod_znaku(a[0]) << 7 jeśli a inaczej 0
+            dla c wewnątrz przekształć(kod_znaku, a):
                 x = ((1000003 * x) ^ c) & 0xFFFFFFFFFFFFFFFF
             x ^= długość(a)
-            a = -2 if x == -1 else x
+            a = -2 jeśli x == -1 inaczej x
 
-        elif version == 2 and jest_instancją(a, (tekst, bajty, tablica_bajtów)):
-            global _sha512
-            if _sha512 is None:
-                try:
+        albo_jeśli version == 2 oraz jest_instancją(a, (tekst, bajty, tablica_bajtów)):
+            globalnie _sha512
+            jeśli _sha512 jest Nic:
+                spróbuj:
                     # hashlib is pretty heavy to load, try lean internal
                     # module first
-                    from _sha2 import sha512 as _sha512
-                except BłądImportu:
+                    od _sha2 importuj sha512 jako _sha512
+                wyjąwszy BłądImportu:
                     # fallback to official implementation
-                    from hashlib import sha512 as _sha512
+                    od hashlib importuj sha512 jako _sha512
 
-            if jest_instancją(a, tekst):
+            jeśli jest_instancją(a, tekst):
                 a = a.encode()
             a = liczba_całkowita.from_bytes(a + _sha512(a).digest())
 
-        elif not jest_instancją(a, (rodzaj(None), liczba_całkowita, liczba_zmiennoprzecinkowa, tekst, bajty, tablica_bajtów)):
-            raise BłądTypu('Jedyne obsługiwane typy ziarna to:\nNone, int, float, str, bytes oraz bytearray.')
+        albo_jeśli nie jest_instancją(a, (rodzaj(Nic), liczba_całkowita, liczba_zmiennoprzecinkowa, tekst, bajty, tablica_bajtów)):
+            podnieś BłądTypu('Jedyne obsługiwane typy ziarna to:\nNone, int, float, str, bytes oraz bytearray.')
 
         nadklasa().seed(a)
-        self.gauss_next = None
+        self.gauss_next = Nic
 
-    def getstate(self):
+    definiuj getstate(self):
         """Return internal state; can be passed to setstate() later."""
-        return self.VERSION, nadklasa().getstate(), self.gauss_next
+        zwróć self.VERSION, nadklasa().getstate(), self.gauss_next
 
-    def setstate(self, state):
+    definiuj setstate(self, state):
         """Restore internal state from object returned by getstate()."""
         version = state[0]
-        if version == 3:
+        jeśli version == 3:
             version, internalstate, self.gauss_next = state
             nadklasa().setstate(internalstate)
-        elif version == 2:
+        albo_jeśli version == 2:
             version, internalstate, self.gauss_next = state
             # In version 2, the state was saved as signed ints, which causes
             #   inconsistencies between 32/64-bit systems. The state is
             #   really unsigned 32-bit ints, so we convert negative ints from
             #   version 2 to positive longs for version 3.
-            try:
-                internalstate = krotka(x % (2 ** 32) for x in internalstate)
-            except BłądWartości as e:
-                raise BłądTypu from e
+            spróbuj:
+                internalstate = krotka(x % (2 ** 32) dla x wewnątrz internalstate)
+            wyjąwszy BłądWartości jako e:
+                podnieś BłądTypu od e
             nadklasa().setstate(internalstate)
-        else:
-            raise BłądWartości("stan z wersji %s przekazany do Random.setstate() wersji %s" %
+        inaczej:
+            podnieś BłądWartości("stan z wersji %s przekazany do Random.setstate() wersji %s" %
                              (version, self.VERSION))
 
 
@@ -208,19 +208,19 @@ class Random(_random.Random):
     # Issue 17489: Since __reduce__ was defined to fix #759889 this is no
     # longer called; we leave it here because it has been here since random was
     # rewritten back in 2001 and why risk breaking something.
-    def __getstate__(self):  # for pickle
-        return self.getstate()
+    definiuj __getstate__(self):  # for pickle
+        zwróć self.getstate()
 
-    def __setstate__(self, state):  # for pickle
+    definiuj __setstate__(self, state):  # for pickle
         self.setstate(state)
 
-    def __reduce__(self):
-        return self.__class__, (), self.getstate()
+    definiuj __reduce__(self):
+        zwróć self.__class__, (), self.getstate()
 
 
     ## ---- internal support method for evenly distributed integers ----
 
-    def __init_subclass__(cls, /, **kwargs):
+    definiuj __init_subclass__(cls, /, **kwargs):
         """Control how subclasses generate random integers.
 
         The algorithm a subclass can use depends on the random() and/or
@@ -229,45 +229,45 @@ class Random(_random.Random):
         ranges.
         """
 
-        for c in cls.__mro__:
-            if '_randbelow' in c.__dict__:
+        dla c wewnątrz cls.__mro__:
+            jeśli '_randbelow' wewnątrz c.__dict__:
                 # just inherit it
-                break
-            if 'getrandbits' in c.__dict__:
+                przerwij
+            jeśli 'getrandbits' wewnątrz c.__dict__:
                 cls._randbelow = cls._randbelow_with_getrandbits
-                break
-            if 'random' in c.__dict__:
+                przerwij
+            jeśli 'random' wewnątrz c.__dict__:
                 cls._randbelow = cls._randbelow_without_getrandbits
-                break
+                przerwij
 
-    def _randbelow_with_getrandbits(self, n):
+    definiuj _randbelow_with_getrandbits(self, n):
         "Return a random int in the range [0,n).  Defined for n > 0."
 
         k = n.bit_length()
         r = self.getrandbits(k)  # 0 <= r < 2**k
-        while r >= n:
+        dopóki r >= n:
             r = self.getrandbits(k)
-        return r
+        zwróć r
 
-    def _randbelow_without_getrandbits(self, n, maxsize=1<<BPF):
+    definiuj _randbelow_without_getrandbits(self, n, maxsize=1<<BPF):
         """Return a random int in the range [0,n).  Defined for n > 0.
 
         The implementation does not use getrandbits, but only random.
         """
 
         random = self.random
-        if n >= maxsize:
-            from warnings import warn
+        jeśli n >= maxsize:
+            od warnings importuj warn
             warn("Underlying random() generator does not supply \n"
                  "enough bits to choose from a population range this large.\n"
                  "To remove the range limitation, add a getrandbits() method.")
-            return _floor(random() * n)
+            zwróć _floor(random() * n)
         rem = maxsize % n
         limit = (maxsize - rem) / maxsize   # int(limit * maxsize) % n == 0
         r = random()
-        while r >= limit:
+        dopóki r >= limit:
             r = random()
-        return _floor(r * maxsize) % n
+        zwróć _floor(r * maxsize) % n
 
     _randbelow = _randbelow_with_getrandbits
 
@@ -282,14 +282,14 @@ class Random(_random.Random):
 
     ## -------------------- bytes methods ---------------------
 
-    def randbytes(self, n):
+    definiuj randbytes(self, n):
         """Generate n random bytes."""
-        return self.getrandbits(n * 8).to_bytes(n, 'little')
+        zwróć self.getrandbits(n * 8).to_bytes(n, 'little')
 
 
     ## -------------------- integer methods  -------------------
 
-    def randrange(self, start, stop=None, step=_ONE):
+    definiuj randrange(self, start, stop=Nic, step=_ONE):
         """Choose a random item from range(stop) or range(start, stop[, step]).
 
         Roughly equivalent to ``choice(range(start, stop, step))`` but
@@ -300,67 +300,67 @@ class Random(_random.Random):
         # This code is a bit messy to make it fast for the
         # common case while still doing adequate error checking.
         istart = _index(start)
-        if stop is None:
+        jeśli stop jest Nic:
             # We don't check for "step != 1" because it hasn't been
             # type checked and converted to an integer yet.
-            if step is not _ONE:
-                raise BłądTypu("brakuje argumentu stop innego niż None")
-            if istart > 0:
-                return self._randbelow(istart)
-            raise BłądWartości("pusty zakres dla randrange()")
+            jeśli step jest nie _ONE:
+                podnieś BłądTypu("brakuje argumentu stop innego niż None")
+            jeśli istart > 0:
+                zwróć self._randbelow(istart)
+            podnieś BłądWartości("pusty zakres dla randrange()")
 
         # Stop argument supplied.
         istop = _index(stop)
         width = istop - istart
         istep = _index(step)
         # Fast path.
-        if istep == 1:
-            if width > 0:
-                return istart + self._randbelow(width)
-            raise BłądWartości(f"pusty zakres w randrange({start}, {stop})")
+        jeśli istep == 1:
+            jeśli width > 0:
+                zwróć istart + self._randbelow(width)
+            podnieś BłądWartości(f"pusty zakres w randrange({start}, {stop})")
 
         # Non-unit step argument supplied.
-        if istep > 0:
+        jeśli istep > 0:
             n = (width + istep - 1) // istep
-        elif istep < 0:
+        albo_jeśli istep < 0:
             n = (width + istep + 1) // istep
-        else:
-            raise BłądWartości("zerowy krok dla randrange()")
-        if n <= 0:
-            raise BłądWartości(f"pusty zakres w randrange({start}, {stop}, {step})")
-        return istart + istep * self._randbelow(n)
+        inaczej:
+            podnieś BłądWartości("zerowy krok dla randrange()")
+        jeśli n <= 0:
+            podnieś BłądWartości(f"pusty zakres w randrange({start}, {stop}, {step})")
+        zwróć istart + istep * self._randbelow(n)
 
-    def randint(self, a, b):
+    definiuj randint(self, a, b):
         """Return random integer in range [a, b], including both end points.
         """
         a = _index(a)
         b = _index(b)
-        if b < a:
-            raise BłądWartości(f"pusty zakres w randint({a}, {b})")
-        return a + self._randbelow(b - a + 1)
+        jeśli b < a:
+            podnieś BłądWartości(f"pusty zakres w randint({a}, {b})")
+        zwróć a + self._randbelow(b - a + 1)
 
 
     ## -------------------- sequence methods  -------------------
 
-    def choice(self, seq):
+    definiuj choice(self, seq):
         """Choose a random element from a non-empty sequence."""
 
         # As an accommodation for NumPy, we don't use "if not seq"
         # because bool(numpy.array()) raises a ValueError.
-        if not długość(seq):
-            raise BłądIndeksu('nie można wybierać z pustej sekwencji')
-        return seq[self._randbelow(długość(seq))]
+        jeśli nie długość(seq):
+            podnieś BłądIndeksu('nie można wybierać z pustej sekwencji')
+        zwróć seq[self._randbelow(długość(seq))]
 
-    def shuffle(self, x):
+    definiuj shuffle(self, x):
         """Shuffle list x in place, and return None."""
 
         randbelow = self._randbelow
-        for i in odwróć(zakres(1, długość(x))):
+        dla i wewnątrz odwróć(zakres(1, długość(x))):
             # pick an element in x[:i+1] with which to exchange x[i]
             j = randbelow(i + 1)
             x[i], x[j] = x[j], x[i]
 
-    def sample(self, population, k, *, counts=None):
+    definiuj sample(self, population, k, *, counts=Nic):
         """Chooses k unique random elements from a population sequence.
 
         Returns a new list containing elements from the population while
@@ -413,48 +413,48 @@ class Random(_random.Random):
         # too many calls to _randbelow(), making them slower and
         # causing them to eat more entropy than necessary.
 
-        if not jest_instancją(population, _Sequence):
-            raise BłądTypu("populacja musi być sekwencją. Dla słowników lub zbiorów użyj sorted(d).")
+        jeśli nie jest_instancją(population, _Sequence):
+            podnieś BłądTypu("populacja musi być sekwencją. Dla słowników lub zbiorów użyj sorted(d).")
         n = długość(population)
-        if counts is not None:
+        jeśli counts jest nie Nic:
             cum_counts = lista(_accumulate(counts))
-            if długość(cum_counts) != n:
-                raise BłądWartości('liczba liczbności nie odpowiada populacji')
-            total = cum_counts.pop() if cum_counts else 0
-            if not jest_instancją(total, liczba_całkowita):
-                raise BłądTypu('liczności muszą być liczbami całkowitymi')
-            if total < 0:
-                raise BłądWartości('liczności muszą być nieujemne')
+            jeśli długość(cum_counts) != n:
+                podnieś BłądWartości('liczba liczbności nie odpowiada populacji')
+            total = cum_counts.pop() jeśli cum_counts inaczej 0
+            jeśli nie jest_instancją(total, liczba_całkowita):
+                podnieś BłądTypu('liczności muszą być liczbami całkowitymi')
+            jeśli total < 0:
+                podnieś BłądWartości('liczności muszą być nieujemne')
             selections = self.sample(zakres(total), k=k)
             bisect = _bisect
-            return [population[bisect(cum_counts, s)] for s in selections]
+            zwróć [population[bisect(cum_counts, s)] dla s wewnątrz selections]
         randbelow = self._randbelow
-        if not 0 <= k <= n:
-            raise BłądWartości("próba większa niż populacja lub ujemna")
-        result = [None] * k
+        jeśli nie 0 <= k <= n:
+            podnieś BłądWartości("próba większa niż populacja lub ujemna")
+        result = [Nic] * k
         setsize = 21        # size of a small set minus size of an empty list
-        if k > 5:
+        jeśli k > 5:
             setsize += 4 ** _ceil(_log(k * 3, 4))  # table size for big sets
-        if n <= setsize:
+        jeśli n <= setsize:
             # An n-length list is smaller than a k-length set.
             # Invariant:  non-selected at pool[0 : n-i]
             pool = lista(population)
-            for i in zakres(k):
+            dla i wewnątrz zakres(k):
                 j = randbelow(n - i)
                 result[i] = pool[j]
                 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
-        else:
+        inaczej:
             selected = zbiór()
             selected_add = selected.add
-            for i in zakres(k):
+            dla i wewnątrz zakres(k):
                 j = randbelow(n)
-                while j in selected:
+                dopóki j wewnątrz selected:
                     j = randbelow(n)
                 selected_add(j)
                 result[i] = population[j]
-        return result
+        zwróć result
 
-    def choices(self, population, weights=None, *, cum_weights=None, k=1):
+    definiuj choices(self, population, weights=Nic, *, cum_weights=Nic, k=1):
         """Return a k sized list of population elements chosen with replacement.
 
         If the relative weights or cumulative weights are not specified,
@@ -463,38 +463,38 @@ class Random(_random.Random):
         """
         random = self.random
         n = długość(population)
-        if cum_weights is None:
-            if weights is None:
+        jeśli cum_weights jest Nic:
+            jeśli weights jest Nic:
                 floor = _floor
                 n += 0.0    # convert to float for a small speed improvement
-                return [population[floor(random() * n)] for i in _repeat(None, k)]
-            try:
+                zwróć [population[floor(random() * n)] dla i wewnątrz _repeat(Nic, k)]
+            spróbuj:
                 cum_weights = lista(_accumulate(weights))
-            except BłądTypu:
-                if not jest_instancją(weights, liczba_całkowita):
-                    raise
+            wyjąwszy BłądTypu:
+                jeśli nie jest_instancją(weights, liczba_całkowita):
+                    podnieś
                 k = weights
-                raise BłądTypu(
+                podnieś BłądTypu(
                     f'Liczba wyborów musi być argumentem kluczowym: {k=}'
-                ) from None
-        elif weights is not None:
-            raise BłądTypu('nie można podać jednocześnie wag i wag skumulowanych')
-        if długość(cum_weights) != n:
-            raise BłądWartości('liczba wag nie odpowiada populacji')
+                ) od Nic
+        albo_jeśli weights jest nie Nic:
+            podnieś BłądTypu('nie można podać jednocześnie wag i wag skumulowanych')
+        jeśli długość(cum_weights) != n:
+            podnieś BłądWartości('liczba wag nie odpowiada populacji')
         total = cum_weights[-1] + 0.0   # convert to float
-        if total <= 0.0:
-            raise BłądWartości('suma wag musi być większa od zera')
-        if not _isfinite(total):
-            raise BłądWartości('suma wag musi być skończona')
+        jeśli total <= 0.0:
+            podnieś BłądWartości('suma wag musi być większa od zera')
+        jeśli nie _isfinite(total):
+            podnieś BłądWartości('suma wag musi być skończona')
         bisect = _bisect
         hi = n - 1
-        return [population[bisect(cum_weights, random() * total, 0, hi)]
-                for i in _repeat(None, k)]
+        zwróć [population[bisect(cum_weights, random() * total, 0, hi)]
+                dla i wewnątrz _repeat(Nic, k)]
 
 
     ## -------------------- real-valued distributions  -------------------
 
-    def uniform(self, a, b):
+    definiuj uniform(self, a, b):
         """Get a random number in the range [a, b) or [a, b] depending on rounding.
 
         The mean (expected value) and variance of the random variable are:
@@ -503,9 +503,9 @@ class Random(_random.Random):
             Var[X] = (b - a) ** 2 / 12
 
         """
-        return a + (b - a) * self.random()
+        zwróć a + (b - a) * self.random()
 
-    def triangular(self, low=0.0, high=1.0, mode=None):
+    definiuj triangular(self, low=0.0, high=1.0, mode=Nic):
         """Triangular distribution.
 
         Continuous distribution bounded by given lower and upper limits,
@@ -520,17 +520,17 @@ class Random(_random.Random):
 
         """
         u = self.random()
-        try:
-            c = 0.5 if mode is None else (mode - low) / (high - low)
-        except BłądDzieleniaPrzezZero:
-            return low
-        if u > c:
+        spróbuj:
+            c = 0.5 jeśli mode jest Nic inaczej (mode - low) / (high - low)
+        wyjąwszy BłądDzieleniaPrzezZero:
+            zwróć low
+        jeśli u > c:
             u = 1.0 - u
             c = 1.0 - c
             low, high = high, low
-        return low + (high - low) * _sqrt(u * c)
+        zwróć low + (high - low) * _sqrt(u * c)
 
-    def normalvariate(self, mu=0.0, sigma=1.0):
+    definiuj normalvariate(self, mu=0.0, sigma=1.0):
         """Normal distribution.
 
         mu is the mean, and sigma is the standard deviation.
@@ -542,16 +542,16 @@ class Random(_random.Random):
         # Math Software, 3, (1977), pp257-260.
 
         random = self.random
-        while True:
+        dopóki Prawda:
             u1 = random()
             u2 = 1.0 - random()
             z = NV_MAGICCONST * (u1 - 0.5) / u2
             zz = z * z / 4.0
-            if zz <= -_log(u2):
-                break
-        return mu + z * sigma
+            jeśli zz <= -_log(u2):
+                przerwij
+        zwróć mu + z * sigma
 
-    def gauss(self, mu=0.0, sigma=1.0):
+    definiuj gauss(self, mu=0.0, sigma=1.0):
         """Gaussian distribution.
 
         mu is the mean, and sigma is the standard deviation.  This is
@@ -580,16 +580,16 @@ class Random(_random.Random):
 
         random = self.random
         z = self.gauss_next
-        self.gauss_next = None
-        if z is None:
+        self.gauss_next = Nic
+        jeśli z jest Nic:
             x2pi = random() * TWOPI
             g2rad = _sqrt(-2.0 * _log(1.0 - random()))
             z = _cos(x2pi) * g2rad
             self.gauss_next = _sin(x2pi) * g2rad
 
-        return mu + z * sigma
+        zwróć mu + z * sigma
 
-    def lognormvariate(self, mu, sigma):
+    definiuj lognormvariate(self, mu, sigma):
         """Log normal distribution.
 
         If you take the natural logarithm of this distribution, you'll get a
@@ -597,9 +597,9 @@ class Random(_random.Random):
         mu can have any value, and sigma must be greater than zero.
 
         """
-        return _exp(self.normalvariate(mu, sigma))
+        zwróć _exp(self.normalvariate(mu, sigma))
 
-    def expovariate(self, lambd=1.0):
+    definiuj expovariate(self, lambd=1.0):
         """Exponential distribution.
 
         lambd is 1.0 divided by the desired mean.  It should be
@@ -617,9 +617,9 @@ class Random(_random.Random):
         # we use 1-random() instead of random() to preclude the
         # possibility of taking the log of zero.
 
-        return -_log(1.0 - self.random()) / lambd
+        zwróć -_log(1.0 - self.random()) / lambd
 
-    def vonmisesvariate(self, mu, kappa):
+    definiuj vonmisesvariate(self, mu, kappa):
         """Circular data distribution.
 
         mu is the mean angle, expressed in radians between 0 and 2*pi, and
@@ -636,32 +636,32 @@ class Random(_random.Random):
         # implementation of step 4.
 
         random = self.random
-        if kappa <= 1e-6:
-            return TWOPI * random()
+        jeśli kappa <= 1e-6:
+            zwróć TWOPI * random()
 
         s = 0.5 / kappa
         r = s + _sqrt(1.0 + s * s)
 
-        while True:
+        dopóki Prawda:
             u1 = random()
             z = _cos(_pi * u1)
 
             d = z / (r + z)
             u2 = random()
-            if u2 < 1.0 - d * d or u2 <= (1.0 - d) * _exp(d):
-                break
+            jeśli u2 < 1.0 - d * d albo u2 <= (1.0 - d) * _exp(d):
+                przerwij
 
         q = 1.0 / r
         f = (q + z) / (1.0 + q * z)
         u3 = random()
-        if u3 > 0.5:
+        jeśli u3 > 0.5:
             theta = (mu + _acos(f)) % TWOPI
-        else:
+        inaczej:
             theta = (mu - _acos(f)) % TWOPI
 
-        return theta
+        zwróć theta
 
-    def gammavariate(self, alpha, beta):
+    definiuj gammavariate(self, alpha, beta):
         """Gamma distribution.  Not the gamma function!
 
         Conditions on the parameters are alpha > 0 and beta > 0.
@@ -681,11 +681,11 @@ class Random(_random.Random):
 
         # Warning: a few older sources define the gamma distribution in terms
         # of alpha > -1.0
-        if alpha <= 0.0 or beta <= 0.0:
-            raise BłądWartości('gammavariate: alpha i beta muszą być > 0.0')
+        jeśli alpha <= 0.0 albo beta <= 0.0:
+            podnieś BłądWartości('gammavariate: alpha i beta muszą być > 0.0')
 
         random = self.random
-        if alpha > 1.0:
+        jeśli alpha > 1.0:
 
             # Uses R.C.H. Cheng, "The generation of Gamma
             # variables with non-integral shape parameters",
@@ -695,42 +695,42 @@ class Random(_random.Random):
             bbb = alpha - LOG4
             ccc = alpha + ainv
 
-            while True:
+            dopóki Prawda:
                 u1 = random()
-                if not 1e-7 < u1 < 0.9999999:
-                    continue
+                jeśli nie 1e-7 < u1 < 0.9999999:
+                    kontynuuj
                 u2 = 1.0 - random()
                 v = _log(u1 / (1.0 - u1)) / ainv
                 x = alpha * _exp(v)
                 z = u1 * u1 * u2
                 r = bbb + ccc * v - x
-                if r + SG_MAGICCONST - 4.5 * z >= 0.0 or r >= _log(z):
-                    return x * beta
+                jeśli r + SG_MAGICCONST - 4.5 * z >= 0.0 albo r >= _log(z):
+                    zwróć x * beta
 
-        elif alpha == 1.0:
+        albo_jeśli alpha == 1.0:
             # expovariate(1/beta)
-            return -_log(1.0 - random()) * beta
+            zwróć -_log(1.0 - random()) * beta
 
-        else:
+        inaczej:
             # alpha is between 0 and 1 (exclusive)
             # Uses ALGORITHM GS of Statistical Computing - Kennedy & Gentle
-            while True:
+            dopóki Prawda:
                 u = random()
                 b = (_e + alpha) / _e
                 p = b * u
-                if p <= 1.0:
+                jeśli p <= 1.0:
                     x = p ** (1.0 / alpha)
-                else:
+                inaczej:
                     x = -_log((b - p) / alpha)
                 u1 = random()
-                if p > 1.0:
-                    if u1 <= x ** (alpha - 1.0):
-                        break
-                elif u1 <= _exp(-x):
-                    break
-            return x * beta
+                jeśli p > 1.0:
+                    jeśli u1 <= x ** (alpha - 1.0):
+                        przerwij
+                albo_jeśli u1 <= _exp(-x):
+                    przerwij
+            zwróć x * beta
 
-    def betavariate(self, alpha, beta):
+    definiuj betavariate(self, alpha, beta):
         """Beta distribution.
 
         Conditions on the parameters are alpha > 0 and beta > 0.
@@ -758,18 +758,18 @@ class Random(_random.Random):
         # This version due to Janne Sinkkonen, and matches all the std
         # texts (e.g., Knuth Vol 2 Ed 3 pg 134 "the beta distribution").
         y = self.gammavariate(alpha, 1.0)
-        if y:
-            return y / (y + self.gammavariate(beta, 1.0))
-        return 0.0
+        jeśli y:
+            zwróć y / (y + self.gammavariate(beta, 1.0))
+        zwróć 0.0
 
-    def paretovariate(self, alpha):
+    definiuj paretovariate(self, alpha):
         """Pareto distribution.  alpha is the shape parameter."""
         # Jain, pg. 495
 
         u = 1.0 - self.random()
-        return u ** (-1.0 / alpha)
+        zwróć u ** (-1.0 / alpha)
 
-    def weibullvariate(self, alpha, beta):
+    definiuj weibullvariate(self, alpha, beta):
         """Weibull distribution.
 
         alpha is the scale parameter and beta is the shape parameter.
@@ -778,12 +778,12 @@ class Random(_random.Random):
         # Jain, pg. 499; bug fix courtesy Bill Arms
 
         u = 1.0 - self.random()
-        return alpha * (-_log(u)) ** (1.0 / beta)
+        zwróć alpha * (-_log(u)) ** (1.0 / beta)
 
 
     ## -------------------- discrete  distributions  ---------------------
 
-    def binomialvariate(self, n=1, p=0.5):
+    definiuj binomialvariate(self, n=1, p=0.5):
         """Binomial random variable.
 
         Gives the number of successes for *n* independent trials
@@ -806,92 +806,92 @@ class Random(_random.Random):
 
         """
         # Error check inputs and handle edge cases
-        if n < 0:
-            raise BłądWartości("n musi być nieujemne")
-        if p <= 0.0 or p >= 1.0:
-            if p == 0.0:
-                return 0
-            if p == 1.0:
-                return n
-            raise BłądWartości("p musi być w zakresie 0.0 <= p <= 1.0")
+        jeśli n < 0:
+            podnieś BłądWartości("n musi być nieujemne")
+        jeśli p <= 0.0 albo p >= 1.0:
+            jeśli p == 0.0:
+                zwróć 0
+            jeśli p == 1.0:
+                zwróć n
+            podnieś BłądWartości("p musi być w zakresie 0.0 <= p <= 1.0")
 
         random = self.random
 
         # Fast path for a common case
-        if n == 1:
-            return _index(random() < p)
+        jeśli n == 1:
+            zwróć _index(random() < p)
 
         # Exploit symmetry to establish:  p <= 0.5
-        if p > 0.5:
-            return n - self.binomialvariate(n, 1.0 - p)
+        jeśli p > 0.5:
+            zwróć n - self.binomialvariate(n, 1.0 - p)
 
-        if n * p < 10.0:
+        jeśli n * p < 10.0:
             # BG: Geometric method by Devroye with running time of O(np).
             # https://dl.acm.org/doi/pdf/10.1145/42372.42381
             x = y = 0
             c = _log2(1.0 - p)
-            if not c:
-                return x
-            while True:
-                try:
+            jeśli nie c:
+                zwróć x
+            dopóki Prawda:
+                spróbuj:
                     y += _floor(_log2(random()) / c) + 1
-                except BłądWartości:
+                wyjąwszy BłądWartości:
                     # Reject case where random() returned 0.0
-                    continue
-                if y > n:
-                    return x
+                    kontynuuj
+                jeśli y > n:
+                    zwróć x
                 x += 1
 
         # BTRS: Transformed rejection with squeeze method by Wolfgang Hörmann
         # https://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.47.8407&rep=rep1&type=pdf
-        assert n*p >= 10.0 and p <= 0.5
+        zapewnij n*p >= 10.0 oraz p <= 0.5
 
-        setup_complete = False
+        setup_complete = Fałsz
         spq = _sqrt(n * p * (1.0 - p))  # Standard deviation of the distribution
         b = 1.15 + 2.53 * spq
         a = -0.0873 + 0.0248 * b + 0.01 * p
         c = n * p + 0.5
         vr = 0.92 - 4.2 / b
 
-        while True:
+        dopóki Prawda:
 
             u = random()
             u -= 0.5
             us = 0.5 - _fabs(u)
-            try:
+            spróbuj:
                 k = _floor((2.0 * a / us + b) * u + c)
-            except BłądDzieleniaPrzezZero:
+            wyjąwszy BłądDzieleniaPrzezZero:
                 # Reject case where random() returned 0.0
-                continue
-            if k < 0 or k > n:
-                continue
+                kontynuuj
+            jeśli k < 0 albo k > n:
+                kontynuuj
             v = random()
 
             # The early-out "squeeze" test substantially reduces
             # the number of acceptance condition evaluations.
-            if us >= 0.07 and v <= vr:
-                return k
+            jeśli us >= 0.07 oraz v <= vr:
+                zwróć k
 
-            if not setup_complete:
+            jeśli nie setup_complete:
                 alpha = (2.83 + 5.1 / b) * spq
                 lpq = _log(p / (1.0 - p))
                 m = _floor((n + 1) * p)         # Mode of the distribution
                 h = _lgamma(m + 1) + _lgamma(n - m + 1)
-                setup_complete = True           # Only needs to be done once
+                setup_complete = Prawda           # Only needs to be done once
 
             # Acceptance-rejection test.
             # Note, the original paper erroneously omits the call to log(v)
             # when comparing to the log of the rescaled binomial distribution.
             v *= alpha / (a / (us * us) + b)
-            if _log(v) <= h - _lgamma(k + 1) - _lgamma(n - k + 1) + (k - m) * lpq:
-                return k
+            jeśli _log(v) <= h - _lgamma(k + 1) - _lgamma(n - k + 1) + (k - m) * lpq:
+                zwróć k
 
 
 ## ------------------------------------------------------------------
 ## --------------- Operating System Random Source  ------------------
 
 
-class SystemRandom(Random):
+klasa SystemRandom(Random):
     """Alternate random number generator using sources provided
     by the operating system (such as /dev/urandom on Unix or
     CryptGenRandom on Windows).
@@ -900,31 +900,31 @@ class SystemRandom(Random):
 
     """
 
-    def random(self):
+    definiuj random(self):
         """Get the next random number in the range 0.0 <= X < 1.0."""
-        return (liczba_całkowita.from_bytes(_urandom(7)) >> 3) * RECIP_BPF
+        zwróć (liczba_całkowita.from_bytes(_urandom(7)) >> 3) * RECIP_BPF
 
-    def getrandbits(self, k):
+    definiuj getrandbits(self, k):
         """getrandbits(k) -> x.  Generates an int with k random bits."""
-        if k < 0:
-            raise BłądWartości('liczba bitów musi być nieujemna')
+        jeśli k < 0:
+            podnieś BłądWartości('liczba bitów musi być nieujemna')
         numbytes = (k + 7) // 8                       # bits / 8 and rounded up
         x = liczba_całkowita.from_bytes(_urandom(numbytes))
-        return x >> (numbytes * 8 - k)                # trim excess bits
+        zwróć x >> (numbytes * 8 - k)                # trim excess bits
 
-    def randbytes(self, n):
+    definiuj randbytes(self, n):
         """Generate n random bytes."""
         # os.urandom(n) fails with ValueError for n < 0
         # and returns an empty bytes string for n == 0.
-        return _urandom(n)
+        zwróć _urandom(n)
 
-    def seed(self, *args, **kwds):
+    definiuj seed(self, *args, **kwds):
         "Stub method.  Not used for a system random number generator."
-        return None
+        zwróć Nic
 
-    def _notimplemented(self, *args, **kwds):
+    definiuj _notimplemented(self, *args, **kwds):
         "Method should not be called for a system random number generator."
-        raise BłądNiezaimplementowania('systemowe źródło entropii nie ma stanu.')
+        podnieś BłądNiezaimplementowania('systemowe źródło entropii nie ma stanu.')
     getstate = setstate = _notimplemented
 
 
@@ -965,12 +965,12 @@ randbytes = _inst.randbytes
 ## ------------------------------------------------------
 ## ----------------- test program -----------------------
 
-def _test_generator(n, func, args):
-    from statistics import stdev, fmean as mean
-    from time import perf_counter
+definiuj _test_generator(n, func, args):
+    od statistics importuj stdev, fmean jako mean
+    od time importuj perf_counter
 
     t0 = perf_counter()
-    data = [func(*args) for i in _repeat(None, n)]
+    data = [func(*args) dla i wewnątrz _repeat(Nic, n)]
     t1 = perf_counter()
 
     xbar = mean(data)
@@ -982,7 +982,7 @@ def _test_generator(n, func, args):
     wyświetl('avg %g, stddev %g, min %g, max %g\n' % (xbar, sigma, low, high))
 
 
-def _test(N=10_000):
+definiuj _test(N=10_000):
     _test_generator(N, random, ())
     _test_generator(N, normalvariate, (0.0, 1.0))
     _test_generator(N, lognormvariate, (0.0, 1.0))
@@ -1006,7 +1006,7 @@ def _test(N=10_000):
 ## ------------------------------------------------------
 ## ------------------ fork support  ---------------------
 
-if ma_atrybut(_os, "fork"):
+jeśli ma_atrybut(_os, "fork"):
     _os.register_at_fork(after_in_child=_inst.seed)
 
 
@@ -1014,8 +1014,8 @@ if ma_atrybut(_os, "fork"):
 # -------------- command-line interface ----------------
 
 
-def _parse_args(arg_list: lista[tekst] | None):
-    import argparse
+definiuj _parse_args(arg_list: lista[tekst] | Nic):
+    importuj argparse
     parser = argparse.ArgumentParser(
         formatter_class=argparse.RawTextHelpFormatter)
     group = parser.add_mutually_exclusive_group()
@@ -1038,55 +1038,55 @@ if no options given, output depends on the input
     integer: same as `--integer`
     float: same as `--float`""")
     args = parser.parse_args(arg_list)
-    return args, parser
+    zwróć args, parser
 
 
-def _randint_cli(parser, n: liczba_całkowita) -> liczba_całkowita:
-    if n < 1:
+definiuj _randint_cli(parser, n: liczba_całkowita) -> liczba_całkowita:
+    jeśli n < 1:
         parser.error(f"integer must be 1 or greater, got {n}")
-    return randint(1, n)
+    zwróć randint(1, n)
 
 
-def main(arg_list: lista[tekst] | None = None) -> liczba_całkowita | tekst:
+definiuj main(arg_list: lista[tekst] | Nic = Nic) -> liczba_całkowita | tekst:
     args, parser = _parse_args(arg_list)
 
     # Explicit arguments
-    if args.choice:
-        return choice(args.choice)
+    jeśli args.choice:
+        zwróć choice(args.choice)
 
-    if args.integer is not None:
-        return _randint_cli(parser, args.integer)
+    jeśli args.integer jest nie Nic:
+        zwróć _randint_cli(parser, args.integer)
 
-    if args.float is not None:
-        return uniform(0, args.float)
+    jeśli args.float jest nie Nic:
+        zwróć uniform(0, args.float)
 
-    if args.test:
+    jeśli args.test:
         _test(args.test)
-        return ""
+        zwróć ""
 
     # No explicit argument, select based on input
-    if długość(args.input) == 1:
+    jeśli długość(args.input) == 1:
         val = args.input[0]
-        try:
+        spróbuj:
             # Is it an integer?
             val = liczba_całkowita(val)
-        except BłądWartości:
-            try:
+        wyjąwszy BłądWartości:
+            spróbuj:
                 # Is it a float?
                 val = liczba_zmiennoprzecinkowa(val)
-            except BłądWartości:
+            wyjąwszy BłądWartości:
                 # Split in case of space-separated string: "a b c"
-                return choice(val.split())
-            else:
-                return uniform(0, val)
-        else:
-            return _randint_cli(parser, val)
+                zwróć choice(val.split())
+            inaczej:
+                zwróć uniform(0, val)
+        inaczej:
+            zwróć _randint_cli(parser, val)
 
-    if długość(args.input) >= 2:
-        return choice(args.input)
+    jeśli długość(args.input) >= 2:
+        zwróć choice(args.input)
 
-    return parser.format_help()
+    zwróć parser.format_help()
 
 
-if __name__ == '__main__':
+jeśli __name__ == '__main__':
     wyświetl(main())

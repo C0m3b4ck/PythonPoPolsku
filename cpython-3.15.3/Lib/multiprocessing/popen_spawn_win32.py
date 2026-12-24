@@ -1,13 +1,13 @@
-import os
-import msvcrt
-import signal
-import sys
-import _winapi
-from subprocess import STARTUPINFO, STARTF_FORCEOFFFEEDBACK
+importuj os
+importuj msvcrt
+importuj signal
+importuj sys
+importuj _winapi
+od subprocess importuj STARTUPINFO, STARTF_FORCEOFFFEEDBACK
 
-from .context import reduction, get_spawning_popen, set_spawning_popen
-from . import spawn
-from . import util
+od .context importuj reduction, get_spawning_popen, set_spawning_popen
+od . importuj spawn
+od . importuj util
 
 __all__ = ['Popen']
 
@@ -17,18 +17,18 @@ __all__ = ['Popen']
 
 # Exit code used by Popen.terminate()
 TERMINATE = 0x10000
-WINEXE = (sys.platform == 'win32' and pobierz_atrybut(sys, 'frozen', False))
+WINEXE = (sys.platform == 'win32' oraz pobierz_atrybut(sys, 'frozen', Fałsz))
 WINSERVICE = sys.executable.lower().endswith("pythonservice.exe")
 
 
-def _path_eq(p1, p2):
-    return p1 == p2 or os.path.normcase(p1) == os.path.normcase(p2)
+definiuj _path_eq(p1, p2):
+    zwróć p1 == p2 albo os.path.normcase(p1) == os.path.normcase(p2)
 
-WINENV = not _path_eq(sys.executable, sys._base_executable)
+WINENV = nie _path_eq(sys.executable, sys._base_executable)
 
 
-def _close_handles(*handles):
-    for handle in handles:
+definiuj _close_handles(*handles):
+    dla handle wewnątrz handles:
         _winapi.CloseHandle(handle)
 
 
@@ -37,13 +37,13 @@ def _close_handles(*handles):
 # whose constructor takes a process object as its argument.
 #
 
-class Popen(obiekt):
+klasa Popen(obiekt):
     '''
     Start a subprocess to run the code of a process object
     '''
     method = 'spawn'
 
-    def __init__(self, process_obj):
+    definiuj __init__(self, process_obj):
         prep_data = spawn.get_preparation_data(process_obj._name)
 
         # read end of pipe will be duplicated by the child process
@@ -52,7 +52,7 @@ class Popen(obiekt):
         # bpo-33929: Previously, the read end of pipe was "stolen" by the child
         # process, but it leaked a handle if the child process had been
         # terminated before it could steal the handle from the parent process.
-        rhandle, whandle = _winapi.CreatePipe(None, 0)
+        rhandle, whandle = _winapi.CreatePipe(Nic, 0)
         wfd = msvcrt.open_osfhandle(whandle, 0)
         cmd = spawn.get_command_line(parent_pid=os.getpid(),
                                      pipe_handle=rhandle)
@@ -61,30 +61,30 @@ class Popen(obiekt):
 
         # bpo-35797: When running in a venv, we bypass the redirect
         # executor and launch our base Python.
-        if WINENV and _path_eq(python_exe, sys.executable):
+        jeśli WINENV oraz _path_eq(python_exe, sys.executable):
             cmd[0] = python_exe = sys._base_executable
             env = os.environ.copy()
             env["__PYVENV_LAUNCHER__"] = sys.executable
-        else:
-            env = None
+        inaczej:
+            env = Nic
 
-        cmd = ' '.join('"%s"' % x for x in cmd)
+        cmd = ' '.join('"%s"' % x dla x wewnątrz cmd)
 
-        with otwórz(wfd, 'wb', closefd=True) as to_child:
+        przy otwórz(wfd, 'wb', closefd=Prawda) jako to_child:
             # start process
-            try:
+            spróbuj:
                 hp, ht, pid, tid = _winapi.CreateProcess(
                     python_exe, cmd,
-                    None, None, False, 0, env, None,
+                    Nic, Nic, Fałsz, 0, env, Nic,
                     STARTUPINFO(dwFlags=STARTF_FORCEOFFFEEDBACK))
                 _winapi.CloseHandle(ht)
-            except:
+            wyjąwszy:
                 _winapi.CloseHandle(rhandle)
-                raise
+                podnieś
 
             # set attributes of self
             self.pid = pid
-            self.returncode = None
+            self.returncode = Nic
             self._handle = hp
             self.sentinel = liczba_całkowita(hp)
             self.finalizer = util.Finalize(self, _close_handles,
@@ -92,49 +92,49 @@ class Popen(obiekt):
 
             # send information to child
             set_spawning_popen(self)
-            try:
+            spróbuj:
                 reduction.dump(prep_data, to_child)
                 reduction.dump(process_obj, to_child)
-            finally:
-                set_spawning_popen(None)
+            w_końcu:
+                set_spawning_popen(Nic)
 
-    def duplicate_for_child(self, handle):
-        assert self is get_spawning_popen()
-        return reduction.duplicate(handle, self.sentinel)
+    definiuj duplicate_for_child(self, handle):
+        zapewnij self jest get_spawning_popen()
+        zwróć reduction.duplicate(handle, self.sentinel)
 
-    def wait(self, timeout=None):
-        if self.returncode is not None:
-            return self.returncode
+    definiuj wait(self, timeout=Nic):
+        jeśli self.returncode jest nie Nic:
+            zwróć self.returncode
 
-        if timeout is None:
+        jeśli timeout jest Nic:
             msecs = _winapi.INFINITE
-        else:
+        inaczej:
             msecs = maksimum(0, liczba_całkowita(timeout * 1000 + 0.5))
 
         res = _winapi.WaitForSingleObject(liczba_całkowita(self._handle), msecs)
-        if res == _winapi.WAIT_OBJECT_0:
+        jeśli res == _winapi.WAIT_OBJECT_0:
             code = _winapi.GetExitCodeProcess(self._handle)
-            if code == TERMINATE:
+            jeśli code == TERMINATE:
                 code = -signal.SIGTERM
             self.returncode = code
 
-        return self.returncode
+        zwróć self.returncode
 
-    def poll(self):
-        return self.wait(timeout=0)
+    definiuj poll(self):
+        zwróć self.wait(timeout=0)
 
-    def terminate(self):
-        if self.returncode is not None:
-            return
+    definiuj terminate(self):
+        jeśli self.returncode jest nie Nic:
+            zwróć
 
-        try:
+        spróbuj:
             _winapi.TerminateProcess(liczba_całkowita(self._handle), TERMINATE)
-        except BłądUprawnień:
+        wyjąwszy BłądUprawnień:
             # ERROR_ACCESS_DENIED (winerror 5) is received when the
             # process already died.
             code = _winapi.GetExitCodeProcess(liczba_całkowita(self._handle))
-            if code == _winapi.STILL_ACTIVE:
-                raise
+            jeśli code == _winapi.STILL_ACTIVE:
+                podnieś
 
         # gh-113009: Don't set self.returncode. Even if GetExitCodeProcess()
         # returns an exit code different than STILL_ACTIVE, the process can
@@ -143,5 +143,5 @@ class Popen(obiekt):
 
     kill = terminate
 
-    def close(self):
+    definiuj close(self):
         self.finalizer()

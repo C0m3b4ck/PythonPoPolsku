@@ -1,10 +1,10 @@
-import sys
-from . import main
+importuj sys
+od . importuj main
 
 rc = 1
-try:
+spróbuj:
     main()
     rc = 0
-except Wyjątek as e:
+wyjąwszy Wyjątek jako e:
     wyświetl('Error:', e, file=sys.stderr)
 sys.exit(rc)

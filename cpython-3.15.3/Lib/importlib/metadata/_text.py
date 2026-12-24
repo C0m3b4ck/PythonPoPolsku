@@ -1,10 +1,10 @@
-import re
+importuj re
 
-from ._functools import method_cache
+od ._functools importuj method_cache
 
 
 # from jaraco.text 3.5
-class FoldedCase(tekst):
+klasa FoldedCase(tekst):
     """
     A case insensitive string class; behaves just like str
     except compares equal when the only variation is case.
@@ -64,36 +64,36 @@ class FoldedCase(tekst):
     False
     """
 
-    def __lt__(self, other):
-        return self.lower() < other.lower()
+    definiuj __lt__(self, other):
+        zwróć self.lower() < other.lower()
 
-    def __gt__(self, other):
-        return self.lower() > other.lower()
+    definiuj __gt__(self, other):
+        zwróć self.lower() > other.lower()
 
-    def __eq__(self, other):
-        return self.lower() == other.lower()
+    definiuj __eq__(self, other):
+        zwróć self.lower() == other.lower()
 
-    def __ne__(self, other):
-        return self.lower() != other.lower()
+    definiuj __ne__(self, other):
+        zwróć self.lower() != other.lower()
 
-    def __hash__(self):
-        return skrót(self.lower())
+    definiuj __hash__(self):
+        zwróć skrót(self.lower())
 
-    def __contains__(self, other):
-        return nadklasa().lower().__contains__(other.lower())
+    definiuj __contains__(self, other):
+        zwróć nadklasa().lower().__contains__(other.lower())
 
-    def in_(self, other):
+    definiuj in_(self, other):
         "Does self appear in other?"
-        return self in FoldedCase(other)
+        zwróć self wewnątrz FoldedCase(other)
 
     # cache lower since it's likely to be called frequently.
     @method_cache
-    def lower(self):
-        return nadklasa().lower()
+    definiuj lower(self):
+        zwróć nadklasa().lower()
 
-    def index(self, sub):
-        return self.lower().index(sub.lower())
+    definiuj index(self, sub):
+        zwróć self.lower().index(sub.lower())
 
-    def split(self, splitter=' ', maxsplit=0):
+    definiuj split(self, splitter=' ', maxsplit=0):
         pattern = re.compile(re.escape(splitter), re.I)
-        return pattern.split(self, maxsplit)
+        zwróć pattern.split(self, maxsplit)

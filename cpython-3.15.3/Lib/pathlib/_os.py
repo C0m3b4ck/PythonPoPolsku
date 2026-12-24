@@ -2,25 +2,25 @@
 Low-level OS functionality wrappers used by pathlib.
 """
 
-from errno import *
-from io import TextIOWrapper, text_encoding
-import os
-import sys
-try:
-    import fcntl
-except BłądImportu:
-    fcntl = None
-try:
-    import posix
-except BłądImportu:
-    posix = None
-try:
-    import _winapi
-except BłądImportu:
-    _winapi = None
+od errno importuj *
+od io importuj TextIOWrapper, text_encoding
+importuj os
+importuj sys
+spróbuj:
+    importuj fcntl
+wyjąwszy BłądImportu:
+    fcntl = Nic
+spróbuj:
+    importuj posix
+wyjąwszy BłądImportu:
+    posix = Nic
+spróbuj:
+    importuj _winapi
+wyjąwszy BłądImportu:
+    _winapi = Nic
 
 
-def _get_copy_blocksize(infd):
+definiuj _get_copy_blocksize(infd):
     """Determine blocksize for fastcopying on Linux.
     Hopefully the whole file will be copied in a single call.
     The copying itself should be performed in a loop 'till EOF is
@@ -28,42 +28,42 @@ def _get_copy_blocksize(infd):
     file size should not make any difference, also in case the file
     content changes while being copied.
     """
-    try:
+    spróbuj:
         blocksize = maksimum(os.fstat(infd).st_size, 2 ** 23)  # min 8 MiB
-    except BłądSystemuOperacyjnego:
+    wyjąwszy BłądSystemuOperacyjnego:
         blocksize = 2 ** 27  # 128 MiB
     # On 32-bit architectures truncate to 1 GiB to avoid OverflowError,
     # see gh-82500.
-    if sys.maxsize < 2 ** 32:
+    jeśli sys.maxsize < 2 ** 32:
         blocksize = minimum(blocksize, 2 ** 30)
-    return blocksize
+    zwróć blocksize
 
 
-if fcntl and ma_atrybut(fcntl, 'FICLONE'):
-    def _ficlone(source_fd, target_fd):
+jeśli fcntl oraz ma_atrybut(fcntl, 'FICLONE'):
+    definiuj _ficlone(source_fd, target_fd):
         """
         Perform a lightweight copy of two files, where the data blocks are
         copied only when modified. This is known as Copy on Write (CoW),
         instantaneous copy or reflink.
         """
         fcntl.ioctl(target_fd, fcntl.FICLONE, source_fd)
-else:
-    _ficlone = None
+inaczej:
+    _ficlone = Nic
 
 
-if posix and ma_atrybut(posix, '_fcopyfile'):
-    def _fcopyfile(source_fd, target_fd):
+jeśli posix oraz ma_atrybut(posix, '_fcopyfile'):
+    definiuj _fcopyfile(source_fd, target_fd):
         """
         Copy a regular file content using high-performance fcopyfile(3)
         syscall (macOS).
         """
         posix._fcopyfile(source_fd, target_fd, posix._COPYFILE_DATA)
-else:
-    _fcopyfile = None
+inaczej:
+    _fcopyfile = Nic
 
 
-if ma_atrybut(os, 'copy_file_range'):
-    def _copy_file_range(source_fd, target_fd):
+jeśli ma_atrybut(os, 'copy_file_range'):
+    definiuj _copy_file_range(source_fd, target_fd):
         """
         Copy data from one regular mmap-like fd to another by using a
         high-performance copy_file_range(2) syscall that gives filesystems
@@ -73,133 +73,133 @@ if ma_atrybut(os, 'copy_file_range'):
         """
         blocksize = _get_copy_blocksize(source_fd)
         offset = 0
-        while True:
+        dopóki Prawda:
             sent = os.copy_file_range(source_fd, target_fd, blocksize,
                                       offset_dst=offset)
-            if sent == 0:
-                break  # EOF
+            jeśli sent == 0:
+                przerwij  # EOF
             offset += sent
-else:
-    _copy_file_range = None
+inaczej:
+    _copy_file_range = Nic
 
 
-if ma_atrybut(os, 'sendfile'):
-    def _sendfile(source_fd, target_fd):
+jeśli ma_atrybut(os, 'sendfile'):
+    definiuj _sendfile(source_fd, target_fd):
         """Copy data from one regular mmap-like fd to another by using
         high-performance sendfile(2) syscall.
         This should work on Linux >= 2.6.33 only.
         """
         blocksize = _get_copy_blocksize(source_fd)
         offset = 0
-        while True:
+        dopóki Prawda:
             sent = os.sendfile(target_fd, source_fd, offset, blocksize)
-            if sent == 0:
-                break  # EOF
+            jeśli sent == 0:
+                przerwij  # EOF
             offset += sent
-else:
-    _sendfile = None
+inaczej:
+    _sendfile = Nic
 
 
-if _winapi and ma_atrybut(_winapi, 'CopyFile2'):
-    def copyfile2(source, target):
+jeśli _winapi oraz ma_atrybut(_winapi, 'CopyFile2'):
+    definiuj copyfile2(source, target):
         """
         Copy from one file to another using CopyFile2 (Windows only).
         """
         _winapi.CopyFile2(source, target, 0)
-else:
-    copyfile2 = None
+inaczej:
+    copyfile2 = Nic
 
 
-def copyfileobj(source_f, target_f):
+definiuj copyfileobj(source_f, target_f):
     """
     Copy data from file-like object source_f to file-like object target_f.
     """
-    try:
+    spróbuj:
         source_fd = source_f.fileno()
         target_fd = target_f.fileno()
-    except Wyjątek:
-        pass  # Fall through to generic code.
-    else:
-        try:
+    wyjąwszy Wyjątek:
+        pomiń  # Fall through to generic code.
+    inaczej:
+        spróbuj:
             # Use OS copy-on-write where available.
-            if _ficlone:
-                try:
+            jeśli _ficlone:
+                spróbuj:
                     _ficlone(source_fd, target_fd)
-                    return
-                except BłądSystemuOperacyjnego as err:
-                    if err.errno not in (EBADF, EOPNOTSUPP, ETXTBSY, EXDEV):
-                        raise err
+                    zwróć
+                wyjąwszy BłądSystemuOperacyjnego jako err:
+                    jeśli err.errno nie wewnątrz (EBADF, EOPNOTSUPP, ETXTBSY, EXDEV):
+                        podnieś err
 
             # Use OS copy where available.
-            if _fcopyfile:
-                try:
+            jeśli _fcopyfile:
+                spróbuj:
                     _fcopyfile(source_fd, target_fd)
-                    return
-                except BłądSystemuOperacyjnego as err:
-                    if err.errno not in (EINVAL, ENOTSUP):
-                        raise err
-            if _copy_file_range:
-                try:
+                    zwróć
+                wyjąwszy BłądSystemuOperacyjnego jako err:
+                    jeśli err.errno nie wewnątrz (EINVAL, ENOTSUP):
+                        podnieś err
+            jeśli _copy_file_range:
+                spróbuj:
                     _copy_file_range(source_fd, target_fd)
-                    return
-                except BłądSystemuOperacyjnego as err:
-                    if err.errno not in (ETXTBSY, EXDEV):
-                        raise err
-            if _sendfile:
-                try:
+                    zwróć
+                wyjąwszy BłądSystemuOperacyjnego jako err:
+                    jeśli err.errno nie wewnątrz (ETXTBSY, EXDEV):
+                        podnieś err
+            jeśli _sendfile:
+                spróbuj:
                     _sendfile(source_fd, target_fd)
-                    return
-                except BłądSystemuOperacyjnego as err:
-                    if err.errno != ENOTSOCK:
-                        raise err
-        except BłądSystemuOperacyjnego as err:
+                    zwróć
+                wyjąwszy BłądSystemuOperacyjnego jako err:
+                    jeśli err.errno != ENOTSOCK:
+                        podnieś err
+        wyjąwszy BłądSystemuOperacyjnego jako err:
             # Produce more useful error messages.
             err.filename = source_f.name
             err.filename2 = target_f.name
-            raise err
+            podnieś err
 
     # Last resort: copy with fileobj read() and write().
     read_source = source_f.read
     write_target = target_f.write
-    while buf := read_source(1024 * 1024):
+    dopóki buf := read_source(1024 * 1024):
         write_target(buf)
 
 
-def _open_reader(obj):
+definiuj _open_reader(obj):
     cls = rodzaj(obj)
-    try:
+    spróbuj:
         open_reader = cls.__open_reader__
-    except BłądAtrybutu:
+    wyjąwszy BłądAtrybutu:
         cls_name = cls.__name__
-        raise BłądTypu(f"{cls_name} nie można otworzyć do odczytu") from None
-    else:
-        return open_reader(obj)
+        podnieś BłądTypu(f"{cls_name} nie można otworzyć do odczytu") od Nic
+    inaczej:
+        zwróć open_reader(obj)
 
 
-def _open_writer(obj, mode):
+definiuj _open_writer(obj, mode):
     cls = rodzaj(obj)
-    try:
+    spróbuj:
         open_writer = cls.__open_writer__
-    except BłądAtrybutu:
+    wyjąwszy BłądAtrybutu:
         cls_name = cls.__name__
-        raise BłądTypu(f"{cls_name} nie można otworzyć do zapisu") from None
-    else:
-        return open_writer(obj, mode)
+        podnieś BłądTypu(f"{cls_name} nie można otworzyć do zapisu") od Nic
+    inaczej:
+        zwróć open_writer(obj, mode)
 
 
-def _open_updater(obj, mode):
+definiuj _open_updater(obj, mode):
     cls = rodzaj(obj)
-    try:
+    spróbuj:
         open_updater = cls.__open_updater__
-    except BłądAtrybutu:
+    wyjąwszy BłądAtrybutu:
         cls_name = cls.__name__
-        raise BłądTypu(f"{cls_name} nie można otworzyć do aktualizacji") from None
-    else:
-        return open_updater(obj, mode)
+        podnieś BłądTypu(f"{cls_name} nie można otworzyć do aktualizacji") od Nic
+    inaczej:
+        zwróć open_updater(obj, mode)
 
 
-def vfsopen(obj, mode='r', buffering=-1, encoding=None, errors=None,
-            newline=None):
+definiuj vfsopen(obj, mode='r', buffering=-1, encoding=Nic, errors=Nic,
+            newline=Nic):
     """
     Open the file pointed to by this path and return a file object, as
     the built-in open() function does.
@@ -215,53 +215,53 @@ def vfsopen(obj, mode='r', buffering=-1, encoding=None, errors=None,
     and 'x' modes; and '__open_updater__' for 'r+' and 'w+' modes. If text
     mode is requested, the result is wrapped in an io.TextIOWrapper object.
     """
-    if buffering != -1:
-        raise BłądWartości("rozmiaru bufora nie można dostosować")
-    text = 'b' not in mode
-    if text:
+    jeśli buffering != -1:
+        podnieś BłądWartości("rozmiaru bufora nie można dostosować")
+    text = 'b' nie wewnątrz mode
+    jeśli text:
         # Call io.text_encoding() here to ensure any warning is raised at an
         # appropriate stack level.
         encoding = text_encoding(encoding)
-    try:
-        return otwórz(obj, mode, buffering, encoding, errors, newline)
-    except BłądTypu:
-        pass
-    if not text:
-        if encoding is not None:
-            raise BłądWartości("tryb binarny nie przyjmuje argumentu encoding")
-        if errors is not None:
-            raise BłądWartości("tryb binarny nie przyjmuje argumentu errors")
-        if newline is not None:
-            raise BłądWartości("tryb binarny nie przyjmuje argumentu newline")
-    mode = ''.join(posortuj(c for c in mode if c not in 'bt'))
-    if mode == 'r':
+    spróbuj:
+        zwróć otwórz(obj, mode, buffering, encoding, errors, newline)
+    wyjąwszy BłądTypu:
+        pomiń
+    jeśli nie text:
+        jeśli encoding jest nie Nic:
+            podnieś BłądWartości("tryb binarny nie przyjmuje argumentu encoding")
+        jeśli errors jest nie Nic:
+            podnieś BłądWartości("tryb binarny nie przyjmuje argumentu errors")
+        jeśli newline jest nie Nic:
+            podnieś BłądWartości("tryb binarny nie przyjmuje argumentu newline")
+    mode = ''.join(posortuj(c dla c wewnątrz mode jeśli c nie wewnątrz 'bt'))
+    jeśli mode == 'r':
         stream = _open_reader(obj)
-    elif mode in ('a', 'w', 'x'):
+    albo_jeśli mode wewnątrz ('a', 'w', 'x'):
         stream = _open_writer(obj, mode)
-    elif mode in ('+r', '+w'):
+    albo_jeśli mode wewnątrz ('+r', '+w'):
         stream = _open_updater(obj, mode[1])
-    else:
-        raise BłądWartości(f'nieprawidłowy tryb: {mode}')
-    if text:
+    inaczej:
+        podnieś BłądWartości(f'nieprawidłowy tryb: {mode}')
+    jeśli text:
         stream = TextIOWrapper(stream, encoding, errors, newline)
-    return stream
+    zwróć stream
 
 
-def vfspath(obj):
+definiuj vfspath(obj):
     """
     Return the string representation of a virtual path object.
     """
     cls = rodzaj(obj)
-    try:
+    spróbuj:
         vfspath_method = cls.__vfspath__
-    except BłądAtrybutu:
+    wyjąwszy BłądAtrybutu:
         cls_name = cls.__name__
-        raise BłądTypu(f"oczekiwano obiektu JoinablePath, nie {cls_name}") from None
-    else:
-        return vfspath_method(obj)
+        podnieś BłądTypu(f"oczekiwano obiektu JoinablePath, nie {cls_name}") od Nic
+    inaczej:
+        zwróć vfspath_method(obj)
 
 
-def ensure_distinct_paths(source, target):
+definiuj ensure_distinct_paths(source, target):
     """
     Raise OSError(EINVAL) if the other path is within this path.
     """
@@ -270,34 +270,34 @@ def ensure_distinct_paths(source, target):
     # would be a single network share mounted in one location via NFS, and
     # in another location via CIFS), so we simply checks whether the
     # other path is lexically equal to, or within, this path.
-    if source == target:
+    jeśli source == target:
         err = BłądSystemuOperacyjnego(EINVAL, "Source and target are the same path")
-    elif source in target.parents:
+    albo_jeśli source wewnątrz target.parents:
         err = BłądSystemuOperacyjnego(EINVAL, "Source path is a parent of target path")
-    else:
-        return
+    inaczej:
+        zwróć
     err.filename = vfspath(source)
     err.filename2 = vfspath(target)
-    raise err
+    podnieś err
 
 
-def ensure_different_files(source, target):
+definiuj ensure_different_files(source, target):
     """
     Raise OSError(EINVAL) if both paths refer to the same file.
     """
-    try:
+    spróbuj:
         source_file_id = source.info._file_id
         target_file_id = target.info._file_id
-    except BłądAtrybutu:
-        if source != target:
-            return
-    else:
-        try:
-            if source_file_id() != target_file_id():
-                return
-        except (BłądSystemuOperacyjnego, BłądWartości):
-            return
+    wyjąwszy BłądAtrybutu:
+        jeśli source != target:
+            zwróć
+    inaczej:
+        spróbuj:
+            jeśli source_file_id() != target_file_id():
+                zwróć
+        wyjąwszy (BłądSystemuOperacyjnego, BłądWartości):
+            zwróć
     err = BłądSystemuOperacyjnego(EINVAL, "Source and target are the same file")
     err.filename = vfspath(source)
     err.filename2 = vfspath(target)
-    raise err
+    podnieś err

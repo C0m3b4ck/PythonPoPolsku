@@ -1,9 +1,9 @@
 """Access to Python's configuration information."""
 
-import os
-import sys
-import threading
-from os.path import realpath
+importuj os
+importuj sys
+importuj threading
+od os.path importuj realpath
 
 __all__ = [
     'get_config_h_filename',
@@ -101,43 +101,43 @@ _INSTALL_SCHEMES = {
     }
 
 # For the OS-native venv scheme, we essentially provide an alias:
-if os.name == 'nt':
+jeśli os.name == 'nt':
     _INSTALL_SCHEMES['venv'] = _INSTALL_SCHEMES['nt_venv']
-else:
+inaczej:
     _INSTALL_SCHEMES['venv'] = _INSTALL_SCHEMES['posix_venv']
 
-def _get_implementation():
-    return 'Python'
+definiuj _get_implementation():
+    zwróć 'Python'
 
 # NOTE: site.py has copy of this function.
 # Sync it when modify this function.
-def _getuserbase():
-    env_base = os.environ.get("PYTHONUSERBASE", None)
-    if env_base:
-        return env_base
+definiuj _getuserbase():
+    env_base = os.environ.get("PYTHONUSERBASE", Nic)
+    jeśli env_base:
+        zwróć env_base
 
     # Emscripten, iOS, tvOS, VxWorks, WASI, and watchOS have no home directories.
     # Use _PYTHON_HOST_PLATFORM to get the correct platform when cross-compiling.
     system_name = os.environ.get('_PYTHON_HOST_PLATFORM', sys.platform).split('-')[0]
-    if system_name in {"emscripten", "ios", "tvos", "vxworks", "wasi", "watchos"}:
-        return None
+    jeśli system_name wewnątrz {"emscripten", "ios", "tvos", "vxworks", "wasi", "watchos"}:
+        zwróć Nic
 
-    def joinuser(*args):
-        return os.path.expanduser(os.path.join(*args))
+    definiuj joinuser(*args):
+        zwróć os.path.expanduser(os.path.join(*args))
 
-    if os.name == "nt":
-        base = os.environ.get("APPDATA") or "~"
-        return joinuser(base,  _get_implementation())
+    jeśli os.name == "nt":
+        base = os.environ.get("APPDATA") albo "~"
+        zwróć joinuser(base,  _get_implementation())
 
-    if sys.platform == "darwin" and sys._framework:
-        return joinuser("~", "Library", sys._framework,
+    jeśli sys.platform == "darwin" oraz sys._framework:
+        zwróć joinuser("~", "Library", sys._framework,
                         f"{sys.version_info[0]}.{sys.version_info[1]}")
 
-    return joinuser("~", ".local")
+    zwróć joinuser("~", ".local")
 
-_HAS_USER_BASE = (_getuserbase() is not None)
+_HAS_USER_BASE = (_getuserbase() jest nie Nic)
 
-if _HAS_USER_BASE:
+jeśli _HAS_USER_BASE:
     _INSTALL_SCHEMES |= {
         # NOTE: When modifying "purelib" scheme, update site._get_path() too.
         'nt_user': {
@@ -179,21 +179,21 @@ _BASE_PREFIX = os.path.normpath(sys.base_prefix)
 _BASE_EXEC_PREFIX = os.path.normpath(sys.base_exec_prefix)
 # Mutex guarding initialization of _CONFIG_VARS.
 _CONFIG_VARS_LOCK = threading.RLock()
-_CONFIG_VARS = None
+_CONFIG_VARS = Nic
 # True iff _CONFIG_VARS has been fully initialized.
-_CONFIG_VARS_INITIALIZED = False
-_USER_BASE = None
+_CONFIG_VARS_INITIALIZED = Fałsz
+_USER_BASE = Nic
 
 
-def _safe_realpath(path):
-    try:
-        return realpath(path)
-    except BłądSystemuOperacyjnego:
-        return path
+definiuj _safe_realpath(path):
+    spróbuj:
+        zwróć realpath(path)
+    wyjąwszy BłądSystemuOperacyjnego:
+        zwróć path
 
-if sys.executable:
+jeśli sys.executable:
     _PROJECT_BASE = os.path.dirname(_safe_realpath(sys.executable))
-else:
+inaczej:
     # sys.executable can be empty if argv[0] has been changed and Python is
     # unable to retrieve the real program name
     _PROJECT_BASE = _safe_realpath(os.getcwd())
@@ -201,34 +201,34 @@ else:
 # In a virtual environment, `sys._home` gives us the target directory
 # `_PROJECT_BASE` for the executable that created it when the virtual
 # python is an actual executable ('venv --copies' or Windows).
-_sys_home = pobierz_atrybut(sys, '_home', None)
-if _sys_home:
+_sys_home = pobierz_atrybut(sys, '_home', Nic)
+jeśli _sys_home:
     _PROJECT_BASE = _sys_home
 
-if os.name == 'nt':
+jeśli os.name == 'nt':
     # In a source build, the executable is in a subdirectory of the root
     # that we want (<root>\PCbuild\<platname>).
     # `_BASE_PREFIX` is used as the base installation is where the source
     # will be.  The realpath is needed to prevent mount point confusion
     # that can occur with just string comparisons.
-    if _safe_realpath(_PROJECT_BASE).startswith(
+    jeśli _safe_realpath(_PROJECT_BASE).startswith(
             _safe_realpath(f'{_BASE_PREFIX}\\PCbuild')):
         _PROJECT_BASE = _BASE_PREFIX
 
 # set for cross builds
-if "_PYTHON_PROJECT_BASE" in os.environ:
+jeśli "_PYTHON_PROJECT_BASE" wewnątrz os.environ:
     _PROJECT_BASE = _safe_realpath(os.environ["_PYTHON_PROJECT_BASE"])
 
-def is_python_build():
-    for fn in ("Setup", "Setup.local"):
-        if os.path.isfile(os.path.join(_PROJECT_BASE, "Modules", fn)):
-            return True
-    return False
+definiuj is_python_build():
+    dla fn wewnątrz ("Setup", "Setup.local"):
+        jeśli os.path.isfile(os.path.join(_PROJECT_BASE, "Modules", fn)):
+            zwróć Prawda
+    zwróć Fałsz
 
 _PYTHON_BUILD = is_python_build()
 
-if _PYTHON_BUILD:
-    for scheme in ('posix_prefix', 'posix_home'):
+jeśli _PYTHON_BUILD:
+    dla scheme wewnątrz ('posix_prefix', 'posix_home'):
         # On POSIX-y platforms, Python will:
         # - Build from .h files in 'headers' (which is only added to the
         #   scheme when building CPython)
@@ -237,155 +237,155 @@ if _PYTHON_BUILD:
         scheme['headers'] = scheme['include']
         scheme['include'] = '{srcdir}/Include'
         scheme['platinclude'] = '{projectbase}/.'
-    del scheme
+    usuń scheme
 
 
-def _subst_vars(s, local_vars):
-    try:
-        return s.format(**local_vars)
-    except BłądKlucza as var:
-        try:
-            return s.format(**os.environ)
-        except BłądKlucza:
-            raise BłądAtrybutu(f'{var}') from None
+definiuj _subst_vars(s, local_vars):
+    spróbuj:
+        zwróć s.format(**local_vars)
+    wyjąwszy BłądKlucza jako var:
+        spróbuj:
+            zwróć s.format(**os.environ)
+        wyjąwszy BłądKlucza:
+            podnieś BłądAtrybutu(f'{var}') od Nic
 
-def _extend_dict(target_dict, other_dict):
+definiuj _extend_dict(target_dict, other_dict):
     target_keys = target_dict.keys()
-    for key, value in other_dict.items():
-        if key in target_keys:
-            continue
+    dla key, value wewnątrz other_dict.items():
+        jeśli key wewnątrz target_keys:
+            kontynuuj
         target_dict[key] = value
 
 
-def _expand_vars(scheme, vars):
+definiuj _expand_vars(scheme, vars):
     res = {}
-    if vars is None:
+    jeśli vars jest Nic:
         vars = {}
     _extend_dict(vars, get_config_vars())
-    if os.name == 'nt':
+    jeśli os.name == 'nt':
         # On Windows we want to substitute 'lib' for schemes rather
         # than the native value (without modifying vars, in case it
         # was passed in)
         vars = vars | {'platlibdir': 'lib'}
 
-    for key, value in _INSTALL_SCHEMES[scheme].items():
-        if os.name in ('posix', 'nt'):
+    dla key, value wewnątrz _INSTALL_SCHEMES[scheme].items():
+        jeśli os.name wewnątrz ('posix', 'nt'):
             value = os.path.expanduser(value)
         res[key] = os.path.normpath(_subst_vars(value, vars))
-    return res
+    zwróć res
 
 
-def _get_preferred_schemes():
-    if os.name == 'nt':
-        return {
+definiuj _get_preferred_schemes():
+    jeśli os.name == 'nt':
+        zwróć {
             'prefix': 'nt',
             'home': 'posix_home',
             'user': 'nt_user',
         }
-    if sys.platform == 'darwin' and sys._framework:
-        return {
+    jeśli sys.platform == 'darwin' oraz sys._framework:
+        zwróć {
             'prefix': 'posix_prefix',
             'home': 'posix_home',
             'user': 'osx_framework_user',
         }
 
-    return {
+    zwróć {
         'prefix': 'posix_prefix',
         'home': 'posix_home',
         'user': 'posix_user',
     }
 
 
-def get_preferred_scheme(key):
-    if key == 'prefix' and sys.prefix != sys.base_prefix:
-        return 'venv'
+definiuj get_preferred_scheme(key):
+    jeśli key == 'prefix' oraz sys.prefix != sys.base_prefix:
+        zwróć 'venv'
     scheme = _get_preferred_schemes()[key]
-    if scheme not in _INSTALL_SCHEMES:
-        raise BłądWartości(
+    jeśli scheme nie wewnątrz _INSTALL_SCHEMES:
+        podnieś BłądWartości(
             f"{key!r} zwrócił {scheme!r}, co nie jest prawidłowym schematem "
             f"na tej platformie"
         )
-    return scheme
+    zwróć scheme
 
 
-def get_default_scheme():
-    return get_preferred_scheme('prefix')
+definiuj get_default_scheme():
+    zwróć get_preferred_scheme('prefix')
 
 
-def get_makefile_filename():
+definiuj get_makefile_filename():
     """Return the path of the Makefile."""
 
     # GH-127429: When cross-compiling, use the Makefile from the target, instead of the host Python.
-    if cross_base := os.environ.get('_PYTHON_PROJECT_BASE'):
-        return os.path.join(cross_base, 'Makefile')
+    jeśli cross_base := os.environ.get('_PYTHON_PROJECT_BASE'):
+        zwróć os.path.join(cross_base, 'Makefile')
 
-    if _PYTHON_BUILD:
-        return os.path.join(_PROJECT_BASE, "Makefile")
+    jeśli _PYTHON_BUILD:
+        zwróć os.path.join(_PROJECT_BASE, "Makefile")
 
-    if ma_atrybut(sys, 'abiflags'):
+    jeśli ma_atrybut(sys, 'abiflags'):
         config_dir_name = f'config-{_PY_VERSION_SHORT}{sys.abiflags}'
-    else:
+    inaczej:
         config_dir_name = 'config'
 
-    if ma_atrybut(sys.implementation, '_multiarch'):
+    jeśli ma_atrybut(sys.implementation, '_multiarch'):
         config_dir_name += f'-{sys.implementation._multiarch}'
 
-    return os.path.join(get_path('stdlib'), config_dir_name, 'Makefile')
+    zwróć os.path.join(get_path('stdlib'), config_dir_name, 'Makefile')
 
 
-def _import_from_directory(path, name):
-    if name not in sys.modules:
-        import importlib.machinery
-        import importlib.util
+definiuj _import_from_directory(path, name):
+    jeśli name nie wewnątrz sys.modules:
+        importuj importlib.machinery
+        importuj importlib.util
 
         spec = importlib.machinery.PathFinder.find_spec(name, [path])
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         sys.modules[name] = module
-    return sys.modules[name]
+    zwróć sys.modules[name]
 
 
-def _get_sysconfigdata_name():
+definiuj _get_sysconfigdata_name():
     multiarch = pobierz_atrybut(sys.implementation, '_multiarch', '')
-    return os.environ.get(
+    zwróć os.environ.get(
         '_PYTHON_SYSCONFIGDATA_NAME',
         f'_sysconfigdata_{sys.abiflags}_{sys.platform}_{multiarch}',
     )
 
 
-def _get_sysconfigdata():
-    import importlib
+definiuj _get_sysconfigdata():
+    importuj importlib
 
     name = _get_sysconfigdata_name()
     path = os.environ.get('_PYTHON_SYSCONFIGDATA_PATH')
-    module = _import_from_directory(path, name) if path else importlib.import_module(name)
+    module = _import_from_directory(path, name) jeśli path inaczej importlib.import_module(name)
 
-    return module.build_time_vars
+    zwróć module.build_time_vars
 
 
-def _installation_is_relocated():
+definiuj _installation_is_relocated():
     """Is the Python installation running from a different prefix than what was targeted when building?"""
-    if os.name != 'posix':
-        raise BłądNiezaimplementowania('sysconfig._installation_is_relocated() jest obecnie obsługiwane tylko na POSIX')
+    jeśli os.name != 'posix':
+        podnieś BłądNiezaimplementowania('sysconfig._installation_is_relocated() jest obecnie obsługiwane tylko na POSIX')
 
     data = _get_sysconfigdata()
-    return (
+    zwróć (
         data['prefix'] != pobierz_atrybut(sys, 'base_prefix', '')
-        or data['exec_prefix'] != pobierz_atrybut(sys, 'base_exec_prefix', '')
+        albo data['exec_prefix'] != pobierz_atrybut(sys, 'base_exec_prefix', '')
     )
 
 
-def _init_posix(vars):
+definiuj _init_posix(vars):
     """Initialize the module as appropriate for POSIX systems."""
     # GH-126920: Make sure we don't overwrite any of the keys already set
     vars.update(_get_sysconfigdata() | vars)
 
 
-def _init_non_posix(vars):
+definiuj _init_non_posix(vars):
     """Initialize the module as appropriate for NT"""
     # set basic install directories
-    import _winapi
-    import _sysconfig
+    importuj _winapi
+    importuj _sysconfig
     vars['LIBDEST'] = get_path('stdlib')
     vars['BINLIBDEST'] = get_path('platstdlib')
     vars['INCLUDEPY'] = get_path('include')
@@ -399,13 +399,13 @@ def _init_non_posix(vars):
     #       empty string.
     vars['ABIFLAGS'] = ''.join(
         (
-            't' if vars['Py_GIL_DISABLED'] else '',
-            '_d' if vars['Py_DEBUG'] else '',
+            't' jeśli vars['Py_GIL_DISABLED'] inaczej '',
+            '_d' jeśli vars['Py_DEBUG'] inaczej '',
         ),
     )
 
     vars['LIBDIR'] = _safe_realpath(os.path.join(get_config_var('installed_base'), 'libs'))
-    if ma_atrybut(sys, 'dllhandle'):
+    jeśli ma_atrybut(sys, 'dllhandle'):
         dllhandle = _winapi.GetModuleFileName(sys.dllhandle)
         vars['LIBRARY'] = os.path.basename(_safe_realpath(dllhandle))
         vars['LDLIBRARY'] = vars['LIBRARY']
@@ -415,9 +415,9 @@ def _init_non_posix(vars):
     # No standard path exists on Windows for this, but we'll check
     # whether someone is imitating a POSIX-like layout
     check_tzpath = os.path.join(vars['prefix'], 'share', 'zoneinfo')
-    if os.path.exists(check_tzpath):
+    jeśli os.path.exists(check_tzpath):
         vars['TZPATH'] = check_tzpath
-    else:
+    inaczej:
         vars['TZPATH'] = ''
 
 #
@@ -425,88 +425,88 @@ def _init_non_posix(vars):
 #
 
 
-def parse_config_h(fp, vars=None):
+definiuj parse_config_h(fp, vars=Nic):
     """Parse a config.h-style file.
 
     A dictionary containing name/value pairs is returned.  If an
     optional dictionary is passed in as the second argument, it is
     used instead of a new dictionary.
     """
-    if vars is None:
+    jeśli vars jest Nic:
         vars = {}
-    import re
+    importuj re
     name_rx = '(?:[A-Z]|_Py_)[A-Za-z0-9_]+'
     define_rx = re.compile(fr"#define ({name_rx}) (.*)\n")
     undef_rx = re.compile(fr"/[*] #undef ({name_rx}) [*]/\n")
     quoted_re = re.compile(r'"(.*)"')
 
-    while True:
+    dopóki Prawda:
         line = fp.readline()
-        if not line:
-            break
+        jeśli nie line:
+            przerwij
         m = define_rx.match(line)
-        if m:
+        jeśli m:
             n, v = m.group(1, 2)
-            if mq := quoted_re.fullmatch(v):
+            jeśli mq := quoted_re.fullmatch(v):
                 v = mq.group(1)
-            try:
-                if n in _ALWAYS_STR:
-                    raise BłądWartości
+            spróbuj:
+                jeśli n wewnątrz _ALWAYS_STR:
+                    podnieś BłądWartości
                 v = liczba_całkowita(v)
-            except BłądWartości:
-                pass
+            wyjąwszy BłądWartości:
+                pomiń
             vars[n] = v
-        else:
+        inaczej:
             m = undef_rx.match(line)
-            if m:
+            jeśli m:
                 vars[m.group(1)] = 0
-    return vars
+    zwróć vars
 
 
-def get_config_h_filename():
+definiuj get_config_h_filename():
     """Return the path of pyconfig.h."""
-    if _PYTHON_BUILD:
-        if os.name == "nt":
+    jeśli _PYTHON_BUILD:
+        jeśli os.name == "nt":
             inc_dir = os.path.join(_PROJECT_BASE, 'PC')
-        else:
+        inaczej:
             inc_dir = _PROJECT_BASE
-    else:
+    inaczej:
         inc_dir = get_path('platinclude')
-    return os.path.join(inc_dir, 'pyconfig.h')
+    zwróć os.path.join(inc_dir, 'pyconfig.h')
 
 
-def get_scheme_names():
+definiuj get_scheme_names():
     """Return a tuple containing the schemes names."""
-    return krotka(posortuj(_INSTALL_SCHEMES))
+    zwróć krotka(posortuj(_INSTALL_SCHEMES))
 
 
-def get_path_names():
+definiuj get_path_names():
     """Return a tuple containing the paths names."""
-    return _SCHEME_KEYS
+    zwróć _SCHEME_KEYS
 
 
-def get_paths(scheme=get_default_scheme(), vars=None, expand=True):
+definiuj get_paths(scheme=get_default_scheme(), vars=Nic, expand=Prawda):
     """Return a mapping containing an install scheme.
 
     ``scheme`` is the install scheme name. If not provided, it will
     return the default scheme for the current platform.
     """
-    if expand:
-        return _expand_vars(scheme, vars)
-    else:
-        return _INSTALL_SCHEMES[scheme]
+    jeśli expand:
+        zwróć _expand_vars(scheme, vars)
+    inaczej:
+        zwróć _INSTALL_SCHEMES[scheme]
 
 
-def get_path(name, scheme=get_default_scheme(), vars=None, expand=True):
+definiuj get_path(name, scheme=get_default_scheme(), vars=Nic, expand=Prawda):
     """Return a path corresponding to the scheme.
 
     ``scheme`` is the install scheme name.
     """
-    return get_paths(scheme, vars, expand)[name]
+    zwróć get_paths(scheme, vars, expand)[name]
 
 
-def _init_config_vars():
-    global _CONFIG_VARS
+definiuj _init_config_vars():
+    globalnie _CONFIG_VARS
     _CONFIG_VARS = {}
 
     prefix = os.path.normpath(sys.prefix)
@@ -514,15 +514,15 @@ def _init_config_vars():
     base_prefix = _BASE_PREFIX
     base_exec_prefix = _BASE_EXEC_PREFIX
 
-    try:
+    spróbuj:
         abiflags = sys.abiflags
-    except BłądAtrybutu:
+    wyjąwszy BłądAtrybutu:
         abiflags = ''
 
-    if os.name == 'posix':
+    jeśli os.name == 'posix':
         _init_posix(_CONFIG_VARS)
         # If we are cross-compiling, load the prefixes from the Makefile instead.
-        if '_PYTHON_PROJECT_BASE' in os.environ:
+        jeśli '_PYTHON_PROJECT_BASE' wewnątrz os.environ:
             prefix = _CONFIG_VARS['host_prefix']
             exec_prefix = _CONFIG_VARS['host_exec_prefix']
             base_prefix = _CONFIG_VARS['host_prefix']
@@ -546,33 +546,33 @@ def _init_config_vars():
     _CONFIG_VARS['implementation'] = _get_implementation()
     _CONFIG_VARS['implementation_lower'] = _get_implementation().lower()
     _CONFIG_VARS['abiflags'] = abiflags
-    try:
+    spróbuj:
         _CONFIG_VARS['py_version_nodot_plat'] = sys.winver.replace('.', '')
-    except BłądAtrybutu:
+    wyjąwszy BłądAtrybutu:
         _CONFIG_VARS['py_version_nodot_plat'] = ''
 
-    if os.name == 'nt':
+    jeśli os.name == 'nt':
         _init_non_posix(_CONFIG_VARS)
         _CONFIG_VARS['VPATH'] = sys._vpath
-    if _HAS_USER_BASE:
+    jeśli _HAS_USER_BASE:
         # Setting 'userbase' is done below the call to the
         # init function to enable using 'get_config_var' in
         # the init-function.
         _CONFIG_VARS['userbase'] = _getuserbase()
 
     # e.g., 't' for free-threaded or '' for default build
-    _CONFIG_VARS['abi_thread'] = 't' if _CONFIG_VARS.get('Py_GIL_DISABLED') else ''
+    _CONFIG_VARS['abi_thread'] = 't' jeśli _CONFIG_VARS.get('Py_GIL_DISABLED') inaczej ''
 
     # Always convert srcdir to an absolute path
     srcdir = _CONFIG_VARS.get('srcdir', _PROJECT_BASE)
-    if os.name == 'posix':
-        if _PYTHON_BUILD:
+    jeśli os.name == 'posix':
+        jeśli _PYTHON_BUILD:
             # If srcdir is a relative path (typically '.' or '..')
             # then it should be interpreted relative to the directory
             # containing Makefile.
             base = os.path.dirname(get_makefile_filename())
             srcdir = os.path.join(base, srcdir)
-        else:
+        inaczej:
             # srcdir is not meaningful since the installation is
             # spread about the filesystem.  We choose the
             # directory containing the Makefile since we know it
@@ -582,15 +582,15 @@ def _init_config_vars():
 
     # OS X platforms require special customization to handle
     # multi-architecture, multi-os-version installers
-    if sys.platform == 'darwin':
-        import _osx_support
+    jeśli sys.platform == 'darwin':
+        importuj _osx_support
         _osx_support.customize_config_vars(_CONFIG_VARS)
 
-    global _CONFIG_VARS_INITIALIZED
-    _CONFIG_VARS_INITIALIZED = True
+    globalnie _CONFIG_VARS_INITIALIZED
+    _CONFIG_VARS_INITIALIZED = Prawda
 
 
-def get_config_vars(*args):
+definiuj get_config_vars(*args):
     """With no arguments, return a dictionary of all configuration
     variables relevant for the current platform.
 
@@ -600,46 +600,46 @@ def get_config_vars(*args):
     With arguments, return a list of values that result from looking up
     each argument in the configuration variable dictionary.
     """
-    global _CONFIG_VARS_INITIALIZED
+    globalnie _CONFIG_VARS_INITIALIZED
 
     # Avoid claiming the lock once initialization is complete.
-    if _CONFIG_VARS_INITIALIZED:
+    jeśli _CONFIG_VARS_INITIALIZED:
         # GH-126789: If sys.prefix or sys.exec_prefix were updated, invalidate the cache.
         prefix = os.path.normpath(sys.prefix)
         exec_prefix = os.path.normpath(sys.exec_prefix)
-        if _CONFIG_VARS['prefix'] != prefix or _CONFIG_VARS['exec_prefix'] != exec_prefix:
-            with _CONFIG_VARS_LOCK:
-                _CONFIG_VARS_INITIALIZED = False
+        jeśli _CONFIG_VARS['prefix'] != prefix albo _CONFIG_VARS['exec_prefix'] != exec_prefix:
+            przy _CONFIG_VARS_LOCK:
+                _CONFIG_VARS_INITIALIZED = Fałsz
                 _init_config_vars()
-    else:
+    inaczej:
         # Initialize the config_vars cache.
-        with _CONFIG_VARS_LOCK:
+        przy _CONFIG_VARS_LOCK:
             # Test again with the lock held to avoid races. Note that
             # we test _CONFIG_VARS here, not _CONFIG_VARS_INITIALIZED,
             # to ensure that recursive calls to get_config_vars()
             # don't re-enter init_config_vars().
-            if _CONFIG_VARS is None:
+            jeśli _CONFIG_VARS jest Nic:
                 _init_config_vars()
 
-    if args:
+    jeśli args:
         vals = []
-        for name in args:
+        dla name wewnątrz args:
             vals.append(_CONFIG_VARS.get(name))
-        return vals
-    else:
-        return _CONFIG_VARS
+        zwróć vals
+    inaczej:
+        zwróć _CONFIG_VARS
 
 
-def get_config_var(name):
+definiuj get_config_var(name):
     """Return the value of a single variable using the dictionary returned by
     'get_config_vars()'.
 
     Equivalent to get_config_vars().get(name)
     """
-    return get_config_vars().get(name)
+    zwróć get_config_vars().get(name)
 
 
-def get_platform():
+definiuj get_platform():
     """Return a string that identifies the current platform.
 
     This is used mainly to distinguish platform-specific build directories and
@@ -668,22 +668,22 @@ def get_platform():
     - android-24-arm64_v8a
 
     For other non-POSIX platforms, currently just returns :data:`sys.platform`."""
-    if os.name == 'nt':
-        import _sysconfig
+    jeśli os.name == 'nt':
+        importuj _sysconfig
         platform = _sysconfig.get_platform()
-        if platform:
-            return platform
-        return sys.platform
+        jeśli platform:
+            zwróć platform
+        zwróć sys.platform
 
-    if os.name != "posix" or not ma_atrybut(os, 'uname'):
+    jeśli os.name != "posix" albo nie ma_atrybut(os, 'uname'):
         # XXX what about the architecture? NT is Intel or Alpha
-        return sys.platform
+        zwróć sys.platform
 
     # Set for cross builds explicitly
-    if "_PYTHON_HOST_PLATFORM" in os.environ:
+    jeśli "_PYTHON_HOST_PLATFORM" wewnątrz os.environ:
         osname, _, machine = os.environ["_PYTHON_HOST_PLATFORM"].partition('-')
-        release = None
-    else:
+        release = Nic
+    inaczej:
         # Try to distinguish various flavours of Unix
         osname, host, release, version, machine = os.uname()
 
@@ -693,7 +693,7 @@ def get_platform():
         machine = machine.replace(' ', '_')
         machine = machine.replace('/', '-')
 
-    if osname == "android" or sys.platform == "android":
+    jeśli osname == "android" albo sys.platform == "android":
         osname = "android"
         release = get_config_var("ANDROID_API_LEVEL")
 
@@ -712,13 +712,13 @@ def get_platform():
             "i686": "x86",
             "x86_64": "x86_64",
         }[machine]
-    elif osname == "linux":
+    albo_jeśli osname == "linux":
         # At least on Linux/Intel, 'machine' is the processor --
         # i386, etc.
         # XXX what about Alpha, SPARC, etc?
-        return  f"{osname}-{machine}"
-    elif osname[:5] == "sunos":
-        if release[0] >= "5":           # SunOS 5 == Solaris 2
+        zwróć  f"{osname}-{machine}"
+    albo_jeśli osname[:5] == "sunos":
+        jeśli release[0] >= "5":           # SunOS 5 == Solaris 2
             osname = "solaris"
             release = f"{liczba_całkowita(release[0]) - 3}.{release[2:]}"
             # We can't use "platform.architecture()[0]" because a
@@ -727,39 +727,39 @@ def get_platform():
             bitness = {2147483647:"32bit", 9223372036854775807:"64bit"}
             machine += f".{bitness[sys.maxsize]}"
         # fall through to standard osname-release-machine representation
-    elif osname[:3] == "aix":
-        from _aix_support import aix_platform
-        return aix_platform()
-    elif osname[:6] == "cygwin":
+    albo_jeśli osname[:3] == "aix":
+        od _aix_support importuj aix_platform
+        zwróć aix_platform()
+    albo_jeśli osname[:6] == "cygwin":
         osname = "cygwin"
-        import re
+        importuj re
         rel_re = re.compile(r'[\d.]+')
         m = rel_re.match(release)
-        if m:
+        jeśli m:
             release = m.group()
-    elif osname[:6] == "darwin":
-        if sys.platform == "ios":
+    albo_jeśli osname[:6] == "darwin":
+        jeśli sys.platform == "ios":
             release = get_config_vars().get("IPHONEOS_DEPLOYMENT_TARGET", "13.0")
             osname = sys.platform
             machine = sys.implementation._multiarch
-        else:
-            import _osx_support
+        inaczej:
+            importuj _osx_support
             osname, release, machine = _osx_support.get_platform_osx(
                                                 get_config_vars(),
                                                 osname, release, machine)
 
-    return '-'.join(przekształć(tekst, filtruj(None, (osname, release, machine))))
+    zwróć '-'.join(przekształć(tekst, filtruj(Nic, (osname, release, machine))))
 
 
-def get_python_version():
-    return _PY_VERSION_SHORT
+definiuj get_python_version():
+    zwróć _PY_VERSION_SHORT
 
 
-def _get_python_version_abi():
-    return _PY_VERSION_SHORT + get_config_var("abi_thread")
+definiuj _get_python_version_abi():
+    zwróć _PY_VERSION_SHORT + get_config_var("abi_thread")
 
 
-def expand_makefile_vars(s, vars):
+definiuj expand_makefile_vars(s, vars):
     """Expand Makefile-style variables -- "${foo}" or "$(foo)" -- in
     'string' according to 'vars' (a dictionary mapping variable names to
     values).  Variables not present in 'vars' are silently expanded to the
@@ -768,7 +768,7 @@ def expand_makefile_vars(s, vars):
     you're fine.  Returns a variable-expanded version of 's'.
     """
 
-    import warnings
+    importuj warnings
     warnings.warn(
         'sysconfig.expand_makefile_vars is deprecated and will be removed in '
         'Python 3.16. Use sysconfig.get_paths(vars=...) instead.',
@@ -776,7 +776,7 @@ def expand_makefile_vars(s, vars):
         stacklevel=2,
     )
 
-    import re
+    importuj re
 
     _findvar1_rx = r"\$\(([A-Za-z][A-Za-z0-9_]*)\)"
     _findvar2_rx = r"\${([A-Za-z][A-Za-z0-9_]*)}"
@@ -787,11 +787,11 @@ def expand_makefile_vars(s, vars):
     # 'parse_makefile()', which takes care of such expansions eagerly,
     # according to make's variable expansion semantics.
 
-    while True:
-        m = re.search(_findvar1_rx, s) or re.search(_findvar2_rx, s)
-        if m:
+    dopóki Prawda:
+        m = re.search(_findvar1_rx, s) albo re.search(_findvar2_rx, s)
+        jeśli m:
             (beg, end) = m.span()
             s = s[0:beg] + vars.get(m.group(1)) + s[end:]
-        else:
-            break
-    return s
+        inaczej:
+            przerwij
+    zwróć s

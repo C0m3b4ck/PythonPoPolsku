@@ -29,19 +29,19 @@ Notes:
 
 """
 
-import atexit
-import builtins
-import inspect
-import keyword
-import re
-import __main__
-import warnings
-import types
+importuj atexit
+importuj builtins
+importuj inspect
+importuj keyword
+importuj re
+importuj __main__
+importuj warnings
+importuj types
 
 __all__ = ["Completer"]
 
-class Completer:
-    def __init__(self, namespace = None):
+klasa Completer:
+    definiuj __init__(self, namespace = Nic):
         """Create a new completer for the command line.
 
         Completer([namespace]) -> completer instance.
@@ -56,62 +56,62 @@ class Completer:
         readline.set_completer(Completer(my_namespace).complete)
         """
 
-        if namespace and not jest_instancją(namespace, słownik):
-            raise BłądTypu('przestrzeń nazw musi być słownikiem')
+        jeśli namespace oraz nie jest_instancją(namespace, słownik):
+            podnieś BłądTypu('przestrzeń nazw musi być słownikiem')
 
         # Don't bind to namespace quite yet, but flag whether the user wants a
         # specific namespace or to use __main__.__dict__. This will allow us
         # to bind to __main__.__dict__ at completion time, not now.
-        if namespace is None:
+        jeśli namespace jest Nic:
             self.use_main_ns = 1
-        else:
+        inaczej:
             self.use_main_ns = 0
             self.namespace = namespace
 
-    def complete(self, text, state):
+    definiuj complete(self, text, state):
         """Return the next possible completion for 'text'.
 
         This is called successively with state == 0, 1, 2, ... until it
         returns None.  The completion should begin with 'text'.
 
         """
-        if self.use_main_ns:
+        jeśli self.use_main_ns:
             self.namespace = __main__.__dict__
 
-        if not text.strip():
-            if state == 0:
-                if _readline_available:
+        jeśli nie text.strip():
+            jeśli state == 0:
+                jeśli _readline_available:
                     readline.insert_text('\t')
                     readline.redisplay()
-                    return ''
-                else:
-                    return '\t'
-            else:
-                return None
+                    zwróć ''
+                inaczej:
+                    zwróć '\t'
+            inaczej:
+                zwróć Nic
 
-        if state == 0:
-            with warnings.catch_warnings(action="ignore"):
-                if "." in text:
+        jeśli state == 0:
+            przy warnings.catch_warnings(action="ignore"):
+                jeśli "." wewnątrz text:
                     self.matches = self.attr_matches(text)
-                else:
+                inaczej:
                     self.matches = self.global_matches(text)
-        try:
-            return self.matches[state]
-        except BłądIndeksu:
-            return None
+        spróbuj:
+            zwróć self.matches[state]
+        wyjąwszy BłądIndeksu:
+            zwróć Nic
 
-    def _callable_postfix(self, val, word):
-        if wywoływalny(val):
+    definiuj _callable_postfix(self, val, word):
+        jeśli wywoływalny(val):
             word += "("
-            try:
-                if not inspect.signature(val).parameters:
+            spróbuj:
+                jeśli nie inspect.signature(val).parameters:
                     word += ")"
-            except BłądWartości:
-                pass
+            wyjąwszy BłądWartości:
+                pomiń
 
-        return word
+        zwróć word
 
-    def global_matches(self, text):
+    definiuj global_matches(self, text):
         """Compute matches when text is a simple name.
 
         Return a list of all keywords, built-in functions and names currently
@@ -121,24 +121,24 @@ class Completer:
         matches = []
         seen = {"__builtins__"}
         n = długość(text)
-        for word in keyword.kwlist + keyword.softkwlist:
-            if word[:n] == text:
+        dla word wewnątrz keyword.kwlist + keyword.softkwlist:
+            jeśli word[:n] == text:
                 seen.add(word)
-                if word in {'finally', 'try'}:
+                jeśli word wewnątrz {'finally', 'try'}:
                     word = word + ':'
-                elif word not in {'False', 'None', 'True',
+                albo_jeśli word nie wewnątrz {'False', 'None', 'True',
                                   'break', 'continue', 'pass',
                                   'else', '_'}:
                     word = word + ' '
                 matches.append(word)
-        for nspace in [self.namespace, builtins.__dict__]:
-            for word, val in nspace.items():
-                if word[:n] == text and word not in seen:
+        dla nspace wewnątrz [self.namespace, builtins.__dict__]:
+            dla word, val wewnątrz nspace.items():
+                jeśli word[:n] == text oraz word nie wewnątrz seen:
                     seen.add(word)
                     matches.append(self._callable_postfix(val, word))
-        return matches
+        zwróć matches
 
-    def attr_matches(self, text):
+    definiuj attr_matches(self, text):
         """Compute matches when text contains a dot.
 
         Assuming the text is of the form NAME.NAME....[NAME], and is
@@ -151,82 +151,82 @@ class Completer:
 
         """
         m = re.match(r"(\w+(\.\w+)*)\.(\w*)", text)
-        if not m:
-            return []
+        jeśli nie m:
+            zwróć []
         expr, attr = m.group(1, 3)
-        try:
+        spróbuj:
             thisobject = oblicz(expr, self.namespace)
-        except Wyjątek:
-            return []
+        wyjąwszy Wyjątek:
+            zwróć []
 
         # get the content of the object, except __builtins__
         words = zbiór(spis_atrybutów(thisobject))
         words.discard("__builtins__")
 
-        if ma_atrybut(thisobject, '__class__'):
+        jeśli ma_atrybut(thisobject, '__class__'):
             words.add('__class__')
             words.update(get_class_members(thisobject.__class__))
         matches = []
         n = długość(attr)
-        if attr == '':
+        jeśli attr == '':
             noprefix = '_'
-        elif attr == '_':
+        albo_jeśli attr == '_':
             noprefix = '__'
-        else:
-            noprefix = None
-        while True:
-            for word in words:
-                if (word[:n] == attr and
-                    not (noprefix and word[:n+1] == noprefix)):
+        inaczej:
+            noprefix = Nic
+        dopóki Prawda:
+            dla word wewnątrz words:
+                jeśli (word[:n] == attr oraz
+                    nie (noprefix oraz word[:n+1] == noprefix)):
                     match = "%s.%s" % (expr, word)
 
-                    class_attr = pobierz_atrybut(rodzaj(thisobject), word, None)
-                    if jest_instancją(
+                    class_attr = pobierz_atrybut(rodzaj(thisobject), word, Nic)
+                    jeśli jest_instancją(
                         class_attr,
                         (właściwość, types.GetSetDescriptorType, types.MemberDescriptorType)
-                    ) or (ma_atrybut(class_attr, '__get__') and not wywoływalny(class_attr)):
+                    ) albo (ma_atrybut(class_attr, '__get__') oraz nie wywoływalny(class_attr)):
                         # Avoid evaluating descriptors, which could run
                         # arbitrary code or raise exceptions.
                         matches.append(match)
-                        continue
+                        kontynuuj
 
-                    if (jest_instancją(thisobject, types.ModuleType)
-                        and
+                    jeśli (jest_instancją(thisobject, types.ModuleType)
+                        oraz
                         jest_instancją(thisobject.__dict__.get(word),
                                    types.LazyImportType)
                     ):
                         value = thisobject.__dict__.get(word)
-                    else:
-                        value = pobierz_atrybut(thisobject, word, None)
+                    inaczej:
+                        value = pobierz_atrybut(thisobject, word, Nic)
 
-                    if value is not None:
+                    jeśli value jest nie Nic:
                         matches.append(self._callable_postfix(value, match))
-                    else:
+                    inaczej:
                         matches.append(match)
-            if matches or not noprefix:
-                break
-            if noprefix == '_':
+            jeśli matches albo nie noprefix:
+                przerwij
+            jeśli noprefix == '_':
                 noprefix = '__'
-            else:
-                noprefix = None
+            inaczej:
+                noprefix = Nic
         matches.sort()
-        return matches
+        zwróć matches
 
-def get_class_members(klass):
+definiuj get_class_members(klass):
     ret = spis_atrybutów(klass)
-    if ma_atrybut(klass,'__bases__'):
-        for base in klass.__bases__:
+    jeśli ma_atrybut(klass,'__bases__'):
+        dla base wewnątrz klass.__bases__:
             ret = ret + get_class_members(base)
-    return ret
+    zwróć ret
 
-try:
-    import readline
-except BłądImportu:
-    _readline_available = False
-else:
+spróbuj:
+    importuj readline
+wyjąwszy BłądImportu:
+    _readline_available = Fałsz
+inaczej:
     readline.set_completer(Completer().complete)
     # Release references early at shutdown (the readline module's
     # contents are quasi-immortal, and the completer function holds a
     # reference to globals).
-    atexit.register(lambda: readline.set_completer(None))
-    _readline_available = True
+    atexit.register(lambda: readline.set_completer(Nic))
+    _readline_available = Prawda

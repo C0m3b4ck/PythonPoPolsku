@@ -17,17 +17,17 @@ cloning turtles. The animation is
 controlled through update().
 """
 
-from turtle import *
+od turtle importuj *
 
-def stop():
-    global running
-    running = False
+definiuj stop():
+    globalnie running
+    running = Fałsz
 
-def main():
-    global running
+definiuj main():
+    globalnie running
     clearscreen()
     bgcolor("gray10")
-    tracer(False)
+    tracer(Fałsz)
     shape("triangle")
     f =   0.793402
     phi = 9.064678
@@ -35,7 +35,7 @@ def main():
     c = 1
     # create compound shape
     sh = Shape("compound")
-    for i in zakres(10):
+    dla i wewnątrz zakres(10):
         shapesize(s)
         p =get_shapepoly()
         s *= f
@@ -49,33 +49,33 @@ def main():
     pu()
     setpos(0, -200)
     dancers = []
-    for i in zakres(180):
+    dla i wewnątrz zakres(180):
         fd(7)
         tilt(-4)
         lt(2)
         update()
-        if i % 12 == 0:
+        jeśli i % 12 == 0:
             dancers.append(clone())
     home()
     # dance
-    running = True
+    running = Prawda
     onkeypress(stop)
     listen()
     cs = 1
-    while running:
+    dopóki running:
         ta = -4
-        for dancer in dancers:
+        dla dancer wewnątrz dancers:
             dancer.fd(7)
             dancer.lt(2)
             dancer.tilt(ta)
-            ta = -4 if ta > 0 else 2
-        if cs < 180:
+            ta = -4 jeśli ta > 0 inaczej 2
+        jeśli cs < 180:
             right(4)
             shapesize(cs)
             cs *= 1.005
         update()
-    return "DONE!"
+    zwróć "DONE!"
 
-if __name__=='__main__':
+jeśli __name__=='__main__':
     wyświetl(main())
     mainloop()

@@ -33,83 +33,83 @@
 # [meta-key] is identified with [esc key].  We demand that any console
 # class does quite a lot towards emulating a unix terminal.
 
-from __future__ import annotations
+od __future__ importuj annotations
 
-from abc import ABC, abstractmethod
-import unicodedata
-from collections import deque
-from typing import TYPE_CHECKING
+od abc importuj ABC, abstractmethod
+importuj unicodedata
+od collections importuj deque
+od typing importuj TYPE_CHECKING
 
 
 # types
-if TYPE_CHECKING:
-    from .types import EventTuple
+jeśli TYPE_CHECKING:
+    od .types importuj EventTuple
 
 
-class InputTranslator(ABC):
+klasa InputTranslator(ABC):
     @abstractmethod
-    def push(self, evt: EventTuple) -> None:
-        pass
-
-    @abstractmethod
-    def get(self) -> EventTuple | None:
-        return None
+    definiuj push(self, evt: EventTuple) -> Nic:
+        pomiń
 
     @abstractmethod
-    def empty(self) -> logiczna:
-        return True
+    definiuj get(self) -> EventTuple | Nic:
+        zwróć Nic
+
+    @abstractmethod
+    definiuj empty(self) -> logiczna:
+        zwróć Prawda
 
 
-class KeymapTranslator(InputTranslator):
-    def __init__(self, keymap, verbose=False, invalid_cls=None, character_cls=None):
+klasa KeymapTranslator(InputTranslator):
+    definiuj __init__(self, keymap, verbose=Fałsz, invalid_cls=Nic, character_cls=Nic):
         self.verbose = verbose
-        from .keymap import compile_keymap, parse_keys
+        od .keymap importuj compile_keymap, parse_keys
 
         self.keymap = keymap
         self.invalid_cls = invalid_cls
         self.character_cls = character_cls
         d = {}
-        for keyspec, command in keymap:
+        dla keyspec, command wewnątrz keymap:
             keyseq = krotka(parse_keys(keyspec))
             d[keyseq] = command
-        if self.verbose:
+        jeśli self.verbose:
             wyświetl(d)
         self.k = self.ck = compile_keymap(d, ())
         self.results = deque()
         self.stack = []
 
-    def push(self, evt):
-        if self.verbose:
+    definiuj push(self, evt):
+        jeśli self.verbose:
             wyświetl("pushed", evt.data, end="")
         key = evt.data
         d = self.k.get(key)
-        if jest_instancją(d, słownik):
-            if self.verbose:
+        jeśli jest_instancją(d, słownik):
+            jeśli self.verbose:
                 wyświetl("transition")
             self.stack.append(key)
             self.k = d
-        else:
-            if d is None:
-                if self.verbose:
+        inaczej:
+            jeśli d jest Nic:
+                jeśli self.verbose:
                     wyświetl("invalid")
-                if self.stack or długość(key) > 1 or unicodedata.category(key) == "C":
+                jeśli self.stack albo długość(key) > 1 albo unicodedata.category(key) == "C":
                     self.results.append((self.invalid_cls, self.stack + [key]))
-                else:
+                inaczej:
                     # small optimization:
                     self.k[key] = self.character_cls
                     self.results.append((self.character_cls, [key]))
-            else:
-                if self.verbose:
+            inaczej:
+                jeśli self.verbose:
                     wyświetl("matched", d)
                 self.results.append((d, self.stack + [key]))
             self.stack = []
             self.k = self.ck
 
-    def get(self):
-        if self.results:
-            return self.results.popleft()
-        else:
-            return None
+    definiuj get(self):
+        jeśli self.results:
+            zwróć self.results.popleft()
+        inaczej:
+            zwróć Nic
 
-    def empty(self) -> logiczna:
-        return not self.results
+    definiuj empty(self) -> logiczna:
+        zwróć nie self.results

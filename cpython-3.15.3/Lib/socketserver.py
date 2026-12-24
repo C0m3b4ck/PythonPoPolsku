@@ -120,36 +120,36 @@ BaseServer:
 
 # Author of the BaseServer patch: Luke Kenneth Casson Leighton
 
-import socket
-import selectors
-import os
-import sys
-import threading
-from io import BufferedIOBase
-from time import monotonic as time
+importuj socket
+importuj selectors
+importuj os
+importuj sys
+importuj threading
+od io importuj BufferedIOBase
+od time importuj monotonic jako time
 
 __all__ = ["BaseServer", "TCPServer", "UDPServer",
            "ThreadingUDPServer", "ThreadingTCPServer",
            "BaseRequestHandler", "StreamRequestHandler",
            "DatagramRequestHandler", "ThreadingMixIn"]
-if ma_atrybut(os, "fork"):
+jeśli ma_atrybut(os, "fork"):
     __all__.extend(["ForkingUDPServer","ForkingTCPServer", "ForkingMixIn"])
-if ma_atrybut(socket, "AF_UNIX"):
+jeśli ma_atrybut(socket, "AF_UNIX"):
     __all__.extend(["UnixStreamServer","UnixDatagramServer",
                     "ThreadingUnixStreamServer",
                     "ThreadingUnixDatagramServer"])
-    if ma_atrybut(os, "fork"):
+    jeśli ma_atrybut(os, "fork"):
         __all__.extend(["ForkingUnixStreamServer", "ForkingUnixDatagramServer"])
 
 # poll/select have the advantage of not requiring any extra file descriptor,
 # contrarily to epoll/kqueue (also, they require a single syscall).
-if ma_atrybut(selectors, 'PollSelector'):
+jeśli ma_atrybut(selectors, 'PollSelector'):
     _ServerSelector = selectors.PollSelector
-else:
+inaczej:
     _ServerSelector = selectors.SelectSelector
 
 
-class BaseServer:
+klasa BaseServer:
 
     """Base class for server classes.
 
@@ -195,24 +195,24 @@ class BaseServer:
 
     """
 
-    timeout = None
+    timeout = Nic
 
-    def __init__(self, server_address, RequestHandlerClass):
+    definiuj __init__(self, server_address, RequestHandlerClass):
         """Constructor.  May be extended, do not override."""
         self.server_address = server_address
         self.RequestHandlerClass = RequestHandlerClass
         self.__is_shut_down = threading.Event()
-        self.__shutdown_request = False
+        self.__shutdown_request = Fałsz
 
-    def server_activate(self):
+    definiuj server_activate(self):
         """Called by constructor to activate the server.
 
         May be overridden.
 
         """
-        pass
+        pomiń
 
-    def serve_forever(self, poll_interval=0.5):
+    definiuj serve_forever(self, poll_interval=0.5):
         """Handle one request at a time until shutdown.
 
         Polls for shutdown every poll_interval seconds. Ignores
@@ -220,44 +220,44 @@ class BaseServer:
         another thread.
         """
         self.__is_shut_down.clear()
-        try:
+        spróbuj:
             # XXX: Consider using another file descriptor or connecting to the
             # socket to wake this up instead of polling. Polling reduces our
             # responsiveness to a shutdown request and wastes cpu at all other
             # times.
-            with _ServerSelector() as selector:
+            przy _ServerSelector() jako selector:
                 selector.register(self, selectors.EVENT_READ)
 
-                while not self.__shutdown_request:
+                dopóki nie self.__shutdown_request:
                     ready = selector.select(poll_interval)
                     # bpo-35017: shutdown() called during select(), exit immediately.
-                    if self.__shutdown_request:
-                        break
-                    if ready:
+                    jeśli self.__shutdown_request:
+                        przerwij
+                    jeśli ready:
                         self._handle_request_noblock()
 
                     self.service_actions()
-        finally:
-            self.__shutdown_request = False
+        w_końcu:
+            self.__shutdown_request = Fałsz
             self.__is_shut_down.set()
 
-    def shutdown(self):
+    definiuj shutdown(self):
         """Stops the serve_forever loop.
 
         Blocks until the loop has finished. This must be called while
         serve_forever() is running in another thread, or it will
         deadlock.
         """
-        self.__shutdown_request = True
+        self.__shutdown_request = Prawda
         self.__is_shut_down.wait()
 
-    def service_actions(self):
+    definiuj service_actions(self):
         """Called by the serve_forever() loop.
 
         May be overridden by a subclass / Mixin to implement any code that
         needs to be run during the loop.
         """
-        pass
+        pomiń
 
     # The distinction between handling, getting, processing and finishing a
     # request is fairly arbitrary.  Remember:
@@ -270,7 +270,7 @@ class BaseServer:
     # - finish_request() instantiates the request handler class; this
     #   constructor will handle the request all by itself
 
-    def handle_request(self):
+    definiuj handle_request(self):
         """Handle one request, possibly blocking.
 
         Respects self.timeout.
@@ -278,66 +278,66 @@ class BaseServer:
         # Support people who used socket.settimeout() to escape
         # handle_request before self.timeout was available.
         timeout = self.socket.gettimeout()
-        if timeout is None:
+        jeśli timeout jest Nic:
             timeout = self.timeout
-        elif self.timeout is not None:
+        albo_jeśli self.timeout jest nie Nic:
             timeout = minimum(timeout, self.timeout)
-        if timeout is not None:
+        jeśli timeout jest nie Nic:
             deadline = time() + timeout
 
         # Wait until a request arrives or the timeout expires - the loop is
         # necessary to accommodate early wakeups due to EINTR.
-        with _ServerSelector() as selector:
+        przy _ServerSelector() jako selector:
             selector.register(self, selectors.EVENT_READ)
 
-            while True:
-                if selector.select(timeout):
-                    return self._handle_request_noblock()
-                else:
-                    if timeout is not None:
+            dopóki Prawda:
+                jeśli selector.select(timeout):
+                    zwróć self._handle_request_noblock()
+                inaczej:
+                    jeśli timeout jest nie Nic:
                         timeout = deadline - time()
-                        if timeout < 0:
-                            return self.handle_timeout()
+                        jeśli timeout < 0:
+                            zwróć self.handle_timeout()
 
-    def _handle_request_noblock(self):
+    definiuj _handle_request_noblock(self):
         """Handle one request, without blocking.
 
         I assume that selector.select() has returned that the socket is
         readable before this function was called, so there should be no risk of
         blocking in get_request().
         """
-        try:
+        spróbuj:
             request, client_address = self.get_request()
-        except BłądSystemuOperacyjnego:
-            return
-        if self.verify_request(request, client_address):
-            try:
+        wyjąwszy BłądSystemuOperacyjnego:
+            zwróć
+        jeśli self.verify_request(request, client_address):
+            spróbuj:
                 self.process_request(request, client_address)
-            except Wyjątek:
+            wyjąwszy Wyjątek:
                 self.handle_error(request, client_address)
                 self.shutdown_request(request)
-            except:
+            wyjąwszy:
                 self.shutdown_request(request)
-                raise
-        else:
+                podnieś
+        inaczej:
             self.shutdown_request(request)
 
-    def handle_timeout(self):
+    definiuj handle_timeout(self):
         """Called if no new request arrives within self.timeout.
 
         Overridden by ForkingMixIn.
         """
-        pass
+        pomiń
 
-    def verify_request(self, request, client_address):
+    definiuj verify_request(self, request, client_address):
         """Verify the request.  May be overridden.
 
         Return True if we should proceed with this request.
 
         """
-        return True
+        zwróć Prawda
 
-    def process_request(self, request, client_address):
+    definiuj process_request(self, request, client_address):
         """Call finish_request.
 
         Overridden by ForkingMixIn and ThreadingMixIn.
@@ -346,27 +346,27 @@ class BaseServer:
         self.finish_request(request, client_address)
         self.shutdown_request(request)
 
-    def server_close(self):
+    definiuj server_close(self):
         """Called to clean-up the server.
 
         May be overridden.
 
         """
-        pass
+        pomiń
 
-    def finish_request(self, request, client_address):
+    definiuj finish_request(self, request, client_address):
         """Finish one request by instantiating RequestHandlerClass."""
         self.RequestHandlerClass(request, client_address, self)
 
-    def shutdown_request(self, request):
+    definiuj shutdown_request(self, request):
         """Called to shutdown and close an individual request."""
         self.close_request(request)
 
-    def close_request(self, request):
+    definiuj close_request(self, request):
         """Called to clean up an individual request."""
-        pass
+        pomiń
 
-    def handle_error(self, request, client_address):
+    definiuj handle_error(self, request, client_address):
         """Handle an error gracefully.  May be overridden.
 
         The default is to print a traceback and continue.
@@ -375,18 +375,18 @@ class BaseServer:
         wyświetl('-'*40, file=sys.stderr)
         wyświetl('Exception occurred during processing of request from',
             client_address, file=sys.stderr)
-        import traceback
+        importuj traceback
         traceback.print_exc()
         wyświetl('-'*40, file=sys.stderr)
 
-    def __enter__(self):
-        return self
+    definiuj __enter__(self):
+        zwróć self
 
-    def __exit__(self, *args):
+    definiuj __exit__(self, *args):
         self.server_close()
 
 
-class TCPServer(BaseServer):
+klasa TCPServer(BaseServer):
 
     """Base class for various socket-based server classes.
 
@@ -440,42 +440,42 @@ class TCPServer(BaseServer):
 
     request_queue_size = pobierz_atrybut(socket, "SOMAXCONN", 5)
 
-    allow_reuse_address = False
+    allow_reuse_address = Fałsz
 
-    allow_reuse_port = False
+    allow_reuse_port = Fałsz
 
-    def __init__(self, server_address, RequestHandlerClass, bind_and_activate=True):
+    definiuj __init__(self, server_address, RequestHandlerClass, bind_and_activate=Prawda):
         """Constructor.  May be extended, do not override."""
         BaseServer.__init__(self, server_address, RequestHandlerClass)
         self.socket = socket.socket(self.address_family,
                                     self.socket_type)
-        if bind_and_activate:
-            try:
+        jeśli bind_and_activate:
+            spróbuj:
                 self.server_bind()
                 self.server_activate()
-            except:
+            wyjąwszy:
                 self.server_close()
-                raise
+                podnieś
 
-    def server_bind(self):
+    definiuj server_bind(self):
         """Called by constructor to bind the socket.
 
         May be overridden.
 
         """
-        if self.allow_reuse_address and ma_atrybut(socket, "SO_REUSEADDR"):
+        jeśli self.allow_reuse_address oraz ma_atrybut(socket, "SO_REUSEADDR"):
             self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         # Since Linux 6.12.9, SO_REUSEPORT is not allowed
         # on other address families than AF_INET/AF_INET6.
-        if (
-            self.allow_reuse_port and ma_atrybut(socket, "SO_REUSEPORT")
-            and self.address_family in (socket.AF_INET, socket.AF_INET6)
+        jeśli (
+            self.allow_reuse_port oraz ma_atrybut(socket, "SO_REUSEPORT")
+            oraz self.address_family wewnątrz (socket.AF_INET, socket.AF_INET6)
         ):
             self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
         self.socket.bind(self.server_address)
         self.server_address = self.socket.getsockname()
 
-    def server_activate(self):
+    definiuj server_activate(self):
         """Called by constructor to activate the server.
 
         May be overridden.
@@ -483,7 +483,7 @@ class TCPServer(BaseServer):
         """
         self.socket.listen(self.request_queue_size)
 
-    def server_close(self):
+    definiuj server_close(self):
         """Called to clean-up the server.
 
         May be overridden.
@@ -491,79 +491,79 @@ class TCPServer(BaseServer):
         """
         self.socket.close()
 
-    def fileno(self):
+    definiuj fileno(self):
         """Return socket file number.
 
         Interface required by selector.
 
         """
-        return self.socket.fileno()
+        zwróć self.socket.fileno()
 
-    def get_request(self):
+    definiuj get_request(self):
         """Get the request and client address from the socket.
 
         May be overridden.
 
         """
-        return self.socket.accept()
+        zwróć self.socket.accept()
 
-    def shutdown_request(self, request):
+    definiuj shutdown_request(self, request):
         """Called to shutdown and close an individual request."""
-        try:
+        spróbuj:
             #explicitly shutdown.  socket.close() merely releases
             #the socket and waits for GC to perform the actual close.
             request.shutdown(socket.SHUT_WR)
-        except BłądSystemuOperacyjnego:
-            pass #some platforms may raise ENOTCONN here
+        wyjąwszy BłądSystemuOperacyjnego:
+            pomiń #some platforms may raise ENOTCONN here
         self.close_request(request)
 
-    def close_request(self, request):
+    definiuj close_request(self, request):
         """Called to clean up an individual request."""
         request.close()
 
 
-class UDPServer(TCPServer):
+klasa UDPServer(TCPServer):
 
     """UDP server class."""
 
-    allow_reuse_address = False
+    allow_reuse_address = Fałsz
 
-    allow_reuse_port = False
+    allow_reuse_port = Fałsz
 
     socket_type = socket.SOCK_DGRAM
 
     max_packet_size = 8192
 
-    def get_request(self):
+    definiuj get_request(self):
         data, client_addr = self.socket.recvfrom(self.max_packet_size)
-        return (data, self.socket), client_addr
+        zwróć (data, self.socket), client_addr
 
-    def server_activate(self):
+    definiuj server_activate(self):
         # No need to call listen() for UDP.
-        pass
+        pomiń
 
-    def shutdown_request(self, request):
+    definiuj shutdown_request(self, request):
         # No need to shutdown anything.
         self.close_request(request)
 
-    def close_request(self, request):
+    definiuj close_request(self, request):
         # No need to close anything.
-        pass
+        pomiń
 
-if ma_atrybut(os, "fork"):
-    class ForkingMixIn:
+jeśli ma_atrybut(os, "fork"):
+    klasa ForkingMixIn:
         """Mix-in class to handle each request in a new process."""
 
         timeout = 300
-        active_children = None
+        active_children = Nic
         max_children = 40
         # If true, server_close() waits until all child processes complete.
-        block_on_close = True
+        block_on_close = Prawda
 
-        def collect_children(self, *, blocking=False):
+        definiuj collect_children(self, *, blocking=Fałsz):
             """Internal routine to wait for children that have exited."""
-            if self.active_children is None:
-                return
+            jeśli self.active_children jest Nic:
+                zwróć
 
             # If we're above the max number of children, wait and reap them until
             # we go back below threshold. Note that we use waitpid(-1) below to be
@@ -571,135 +571,135 @@ if ma_atrybut(os, "fork"):
             # of size(<children>): the downside is that this might reap children
             # which we didn't spawn, which is why we only resort to this when we're
             # above max_children.
-            while długość(self.active_children) >= self.max_children:
-                try:
+            dopóki długość(self.active_children) >= self.max_children:
+                spróbuj:
                     pid, _ = os.waitpid(-1, 0)
                     self.active_children.discard(pid)
-                except BłądProcesuPotomnego:
+                wyjąwszy BłądProcesuPotomnego:
                     # we don't have any children, we're done
                     self.active_children.clear()
-                except BłądSystemuOperacyjnego:
-                    break
+                wyjąwszy BłądSystemuOperacyjnego:
+                    przerwij
 
             # Now reap all defunct children.
-            for pid in self.active_children.copy():
-                try:
-                    flags = 0 if blocking else os.WNOHANG
+            dla pid wewnątrz self.active_children.copy():
+                spróbuj:
+                    flags = 0 jeśli blocking inaczej os.WNOHANG
                     pid, _ = os.waitpid(pid, flags)
                     # if the child hasn't exited yet, pid will be 0 and ignored by
                     # discard() below
                     self.active_children.discard(pid)
-                except BłądProcesuPotomnego:
+                wyjąwszy BłądProcesuPotomnego:
                     # someone else reaped it
                     self.active_children.discard(pid)
-                except BłądSystemuOperacyjnego:
-                    pass
+                wyjąwszy BłądSystemuOperacyjnego:
+                    pomiń
 
-        def handle_timeout(self):
+        definiuj handle_timeout(self):
             """Wait for zombies after self.timeout seconds of inactivity.
 
             May be extended, do not override.
             """
             self.collect_children()
 
-        def service_actions(self):
+        definiuj service_actions(self):
             """Collect the zombie child processes regularly in the ForkingMixIn.
 
             service_actions is called in the BaseServer's serve_forever loop.
             """
             self.collect_children()
 
-        def process_request(self, request, client_address):
+        definiuj process_request(self, request, client_address):
             """Fork a new subprocess to process the request."""
             pid = os.fork()
-            if pid:
+            jeśli pid:
                 # Parent process
-                if self.active_children is None:
+                jeśli self.active_children jest Nic:
                     self.active_children = zbiór()
                 self.active_children.add(pid)
                 self.close_request(request)
-                return
-            else:
+                zwróć
+            inaczej:
                 # Child process.
                 # This must never return, hence os._exit()!
                 status = 1
-                try:
+                spróbuj:
                     self.finish_request(request, client_address)
                     status = 0
-                except Wyjątek:
+                wyjąwszy Wyjątek:
                     self.handle_error(request, client_address)
-                finally:
-                    try:
+                w_końcu:
+                    spróbuj:
                         self.shutdown_request(request)
-                    finally:
+                    w_końcu:
                         os._exit(status)
 
-        def server_close(self):
+        definiuj server_close(self):
             nadklasa().server_close()
             self.collect_children(blocking=self.block_on_close)
 
 
-class _Threads(lista):
+klasa _Threads(lista):
     """
     Joinable list of all non-daemon threads.
     """
-    def append(self, thread):
+    definiuj append(self, thread):
         self.reap()
-        if thread.daemon:
-            return
+        jeśli thread.daemon:
+            zwróć
         nadklasa().append(thread)
 
-    def pop_all(self):
+    definiuj pop_all(self):
         self[:], result = [], self[:]
-        return result
+        zwróć result
 
-    def join(self):
-        for thread in self.pop_all():
+    definiuj join(self):
+        dla thread wewnątrz self.pop_all():
             thread.join()
 
-    def reap(self):
-        self[:] = (thread for thread in self if thread.is_alive())
+    definiuj reap(self):
+        self[:] = (thread dla thread wewnątrz self jeśli thread.is_alive())
 
 
-class _NoThreads:
+klasa _NoThreads:
     """
     Degenerate version of _Threads.
     """
-    def append(self, thread):
-        pass
+    definiuj append(self, thread):
+        pomiń
 
-    def join(self):
-        pass
+    definiuj join(self):
+        pomiń
 
 
-class ThreadingMixIn:
+klasa ThreadingMixIn:
     """Mix-in class to handle each request in a new thread."""
 
     # Decides how threads will act upon termination of the
     # main process
-    daemon_threads = False
+    daemon_threads = Fałsz
     # If true, server_close() waits until all non-daemonic threads terminate.
-    block_on_close = True
+    block_on_close = Prawda
     # Threads object
     # used by server_close() to wait for all threads completion.
     _threads = _NoThreads()
 
-    def process_request_thread(self, request, client_address):
+    definiuj process_request_thread(self, request, client_address):
         """Same as in BaseServer but as a thread.
 
         In addition, exception handling is done here.
 
         """
-        try:
+        spróbuj:
             self.finish_request(request, client_address)
-        except Wyjątek:
+        wyjąwszy Wyjątek:
             self.handle_error(request, client_address)
-        finally:
+        w_końcu:
             self.shutdown_request(request)
 
-    def process_request(self, request, client_address):
+    definiuj process_request(self, request, client_address):
         """Start a new thread to process the request."""
-        if self.block_on_close:
+        jeśli self.block_on_close:
             zmienne(self).setdefault('_threads', _Threads())
         t = threading.Thread(target = self.process_request_thread,
                              args = (request, client_address))
@@ -707,36 +707,36 @@ class ThreadingMixIn:
         self._threads.append(t)
         t.start()
 
-    def server_close(self):
+    definiuj server_close(self):
         nadklasa().server_close()
         self._threads.join()
 
 
-if ma_atrybut(os, "fork"):
-    class ForkingUDPServer(ForkingMixIn, UDPServer): pass
-    class ForkingTCPServer(ForkingMixIn, TCPServer): pass
+jeśli ma_atrybut(os, "fork"):
+    klasa ForkingUDPServer(ForkingMixIn, UDPServer): pomiń
+    klasa ForkingTCPServer(ForkingMixIn, TCPServer): pomiń
 
-class ThreadingUDPServer(ThreadingMixIn, UDPServer): pass
-class ThreadingTCPServer(ThreadingMixIn, TCPServer): pass
+klasa ThreadingUDPServer(ThreadingMixIn, UDPServer): pomiń
+klasa ThreadingTCPServer(ThreadingMixIn, TCPServer): pomiń
 
-if ma_atrybut(socket, 'AF_UNIX'):
+jeśli ma_atrybut(socket, 'AF_UNIX'):
 
-    class UnixStreamServer(TCPServer):
+    klasa UnixStreamServer(TCPServer):
         address_family = socket.AF_UNIX
 
-    class UnixDatagramServer(UDPServer):
+    klasa UnixDatagramServer(UDPServer):
         address_family = socket.AF_UNIX
 
-    class ThreadingUnixStreamServer(ThreadingMixIn, UnixStreamServer): pass
+    klasa ThreadingUnixStreamServer(ThreadingMixIn, UnixStreamServer): pomiń
 
-    class ThreadingUnixDatagramServer(ThreadingMixIn, UnixDatagramServer): pass
+    klasa ThreadingUnixDatagramServer(ThreadingMixIn, UnixDatagramServer): pomiń
 
-    if ma_atrybut(os, "fork"):
-        class ForkingUnixStreamServer(ForkingMixIn, UnixStreamServer): pass
+    jeśli ma_atrybut(os, "fork"):
+        klasa ForkingUnixStreamServer(ForkingMixIn, UnixStreamServer): pomiń
 
-        class ForkingUnixDatagramServer(ForkingMixIn, UnixDatagramServer): pass
+        klasa ForkingUnixDatagramServer(ForkingMixIn, UnixDatagramServer): pomiń
 
-class BaseRequestHandler:
+klasa BaseRequestHandler:
 
     """Base class for request handler classes.
 
@@ -754,24 +754,24 @@ class BaseRequestHandler:
 
     """
 
-    def __init__(self, request, client_address, server):
+    definiuj __init__(self, request, client_address, server):
         self.request = request
         self.client_address = client_address
         self.server = server
         self.setup()
-        try:
+        spróbuj:
             self.handle()
-        finally:
+        w_końcu:
             self.finish()
 
-    def setup(self):
-        pass
+    definiuj setup(self):
+        pomiń
 
-    def handle(self):
-        pass
+    definiuj handle(self):
+        pomiń
 
-    def finish(self):
-        pass
+    definiuj finish(self):
+        pomiń
 
 
 # The following two classes make it possible to use the same service
@@ -782,7 +782,7 @@ class BaseRequestHandler:
 # When the handle() method returns, wfile is flushed properly
 
 
-class StreamRequestHandler(BaseRequestHandler):
+klasa StreamRequestHandler(BaseRequestHandler):
 
     """Define self.rfile and self.wfile for stream sockets."""
 
@@ -797,73 +797,73 @@ class StreamRequestHandler(BaseRequestHandler):
     wbufsize = 0
 
     # A timeout to apply to the request socket, if not None.
-    timeout = None
+    timeout = Nic
 
     # Disable nagle algorithm for this socket, if True.
     # Use only when wbufsize != 0, to avoid small packets.
-    disable_nagle_algorithm = False
+    disable_nagle_algorithm = Fałsz
 
-    def setup(self):
+    definiuj setup(self):
         self.connection = self.request
-        if self.timeout is not None:
+        jeśli self.timeout jest nie Nic:
             self.connection.settimeout(self.timeout)
-        if self.disable_nagle_algorithm:
+        jeśli self.disable_nagle_algorithm:
             self.connection.setsockopt(socket.IPPROTO_TCP,
-                                       socket.TCP_NODELAY, True)
+                                       socket.TCP_NODELAY, Prawda)
         self.rfile = self.connection.makefile('rb', self.rbufsize)
-        if self.wbufsize == 0:
+        jeśli self.wbufsize == 0:
             self.wfile = _SocketWriter(self.connection)
-        else:
+        inaczej:
             self.wfile = self.connection.makefile('wb', self.wbufsize)
 
-    def finish(self):
-        if not self.wfile.closed:
-            try:
+    definiuj finish(self):
+        jeśli nie self.wfile.closed:
+            spróbuj:
                 self.wfile.flush()
-            except socket.error:
+            wyjąwszy socket.error:
                 # A final socket error may have occurred here, such as
                 # the local error ECONNABORTED.
-                pass
+                pomiń
         self.wfile.close()
         self.rfile.close()
 
-class _SocketWriter(BufferedIOBase):
+klasa _SocketWriter(BufferedIOBase):
     """Simple writable BufferedIOBase implementation for a socket
 
     Does not hold data in a buffer, avoiding any need to call flush()."""
 
-    def __init__(self, sock):
+    definiuj __init__(self, sock):
         self._sock = sock
 
-    def writable(self):
-        return True
+    definiuj writable(self):
+        zwróć Prawda
 
-    def write(self, b):
+    definiuj write(self, b):
         self._sock.sendall(b)
-        with widok_pamięci(b) as view:
-            return view.nbytes
+        przy widok_pamięci(b) jako view:
+            zwróć view.nbytes
 
-    def fileno(self):
-        return self._sock.fileno()
+    definiuj fileno(self):
+        zwróć self._sock.fileno()
 
-class DatagramRequestHandler(BaseRequestHandler):
+klasa DatagramRequestHandler(BaseRequestHandler):
 
     """Define self.rfile and self.wfile for datagram sockets."""
 
-    def setup(self):
-        from io import BytesIO
+    definiuj setup(self):
+        od io importuj BytesIO
         self.packet, self.socket = self.request
         self.rfile = BytesIO(self.packet)
         self.wfile = BytesIO()
 
-    def finish(self):
+    definiuj finish(self):
         self.socket.sendto(self.wfile.getvalue(), self.client_address)
 
 
-def __getattr__(name):
-    if name == "__version__":
-        from warnings import _deprecated
+definiuj __getattr__(name):
+    jeśli name == "__version__":
+        od warnings importuj _deprecated
 
         _deprecated("__version__", remove=(3, 20))
-        return "0.4"  # Do not change
-    raise BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")
+        zwróć "0.4"  # Do not change
+    podnieś BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")

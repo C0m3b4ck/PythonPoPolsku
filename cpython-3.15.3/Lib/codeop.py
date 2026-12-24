@@ -32,11 +32,11 @@ Compile():
     but with 'memory' in the sense described above.
 """
 
-import __future__
-import warnings
+importuj __future__
+importuj warnings
 
 _features = [pobierz_atrybut(__future__, fname)
-             for fname in __future__.all_feature_names]
+             dla fname wewnątrz __future__.all_feature_names]
 
 __all__ = ["compile_command", "Compile", "CommandCompiler"]
 
@@ -47,40 +47,40 @@ PyCF_DONT_IMPLY_DEDENT = 0x200
 PyCF_ONLY_AST = 0x400
 PyCF_ALLOW_INCOMPLETE_INPUT = 0x4000
 
-def _maybe_compile(compiler, source, filename, symbol, flags):
+definiuj _maybe_compile(compiler, source, filename, symbol, flags):
     # Check for source consisting of only blank lines and comments.
-    for line in source.split("\n"):
+    dla line wewnątrz source.split("\n"):
         line = line.strip()
-        if line and line[0] != '#':
-            break               # Leave it alone.
-    else:
-        if symbol != "eval":
+        jeśli line oraz line[0] != '#':
+            przerwij               # Leave it alone.
+    inaczej:
+        jeśli symbol != "eval":
             source = "pass"     # Replace it with a 'pass' statement
 
     # Disable compiler warnings when checking for incomplete input.
-    with warnings.catch_warnings():
+    przy warnings.catch_warnings():
         warnings.simplefilter("ignore", (OstrzeżenieSkładni, OstrzeżeniePrzestarzenia))
-        try:
+        spróbuj:
             compiler(source, filename, symbol, flags=flags)
-        except BłądSkładni:  # Let other compile() errors propagate.
-            try:
+        wyjąwszy BłądSkładni:  # Let other compile() errors propagate.
+            spróbuj:
                 compiler(source + "\n", filename, symbol, flags=flags)
-                return None
-            except BłądNiekompletnegoWejścia:
-                return None
-            except BłądSkładni:
-                pass
+                zwróć Nic
+            wyjąwszy BłądNiekompletnegoWejścia:
+                zwróć Nic
+            wyjąwszy BłądSkładni:
+                pomiń
                 # fallthrough
 
-    return compiler(source, filename, symbol, incomplete_input=False)
+    zwróć compiler(source, filename, symbol, incomplete_input=Fałsz)
 
-def _compile(source, filename, symbol, incomplete_input=True, *, flags=0):
-    if incomplete_input:
+definiuj _compile(source, filename, symbol, incomplete_input=Prawda, *, flags=0):
+    jeśli incomplete_input:
         flags |= PyCF_ALLOW_INCOMPLETE_INPUT
         flags |= PyCF_DONT_IMPLY_DEDENT
-    return skompiluj(source, filename, symbol, flags)
+    zwróć skompiluj(source, filename, symbol, flags)
 
-def compile_command(source, filename="<input>", symbol="single", flags=0):
+definiuj compile_command(source, filename="<input>", symbol="single", flags=0):
     r"""Compile a command and determine whether it is incomplete.
 
     Arguments:
@@ -99,40 +99,40 @@ def compile_command(source, filename="<input>", symbol="single", flags=0):
       syntax error (OverflowError and ValueError can be produced by
       malformed literals).
     """
-    return _maybe_compile(_compile, source, filename, symbol, flags)
+    zwróć _maybe_compile(_compile, source, filename, symbol, flags)
 
-class Compile:
+klasa Compile:
     """Instances of this class behave much like the built-in compile
     function, but if one is used to compile text containing a future
     statement, it "remembers" and compiles all subsequent program texts
     with the statement in force."""
-    def __init__(self):
+    definiuj __init__(self):
         self.flags = PyCF_DONT_IMPLY_DEDENT | PyCF_ALLOW_INCOMPLETE_INPUT
 
-    def __call__(self, source, filename, symbol, flags=0, **kwargs):
+    definiuj __call__(self, source, filename, symbol, flags=0, **kwargs):
         flags |= self.flags
-        if kwargs.get('incomplete_input', True) is False:
+        jeśli kwargs.get('incomplete_input', Prawda) jest Fałsz:
             flags &= ~PyCF_DONT_IMPLY_DEDENT
             flags &= ~PyCF_ALLOW_INCOMPLETE_INPUT
-        codeob = skompiluj(source, filename, symbol, flags, True)
-        if flags & PyCF_ONLY_AST:
-            return codeob  # this is an ast.Module in this case
-        for feature in _features:
-            if codeob.co_flags & feature.compiler_flag:
+        codeob = skompiluj(source, filename, symbol, flags, Prawda)
+        jeśli flags & PyCF_ONLY_AST:
+            zwróć codeob  # this is an ast.Module in this case
+        dla feature wewnątrz _features:
+            jeśli codeob.co_flags & feature.compiler_flag:
                 self.flags |= feature.compiler_flag
-        return codeob
+        zwróć codeob
 
-class CommandCompiler:
+klasa CommandCompiler:
     """Instances of this class have __call__ methods identical in
     signature to compile_command; the difference is that if the
     instance compiles program text containing a __future__ statement,
     the instance 'remembers' and compiles all subsequent program texts
     with the statement in force."""
 
-    def __init__(self,):
+    definiuj __init__(self,):
         self.compiler = Compile()
 
-    def __call__(self, source, filename="<input>", symbol="single"):
+    definiuj __call__(self, source, filename="<input>", symbol="single"):
         r"""Compile a command and determine whether it is incomplete.
 
         Arguments:
@@ -151,4 +151,4 @@ class CommandCompiler:
           syntax error (OverflowError and ValueError can be produced by
           malformed literals).
         """
-        return _maybe_compile(self.compiler, source, filename, symbol, flags=self.compiler.flags)
+        zwróć _maybe_compile(self.compiler, source, filename, symbol, flags=self.compiler.flags)

@@ -40,24 +40,24 @@ getstatusoutput(...): Runs a command in the shell, waits for it to complete,
     then returns a (exitcode, output) tuple
 """
 
-import builtins
-import errno
-import io
-import locale
-import os
-import time
-import signal
-import sys
-import threading
-import warnings
-import contextlib
-from time import monotonic as _time
-import types
+importuj builtins
+importuj errno
+importuj io
+importuj locale
+importuj os
+importuj time
+importuj signal
+importuj sys
+importuj threading
+importuj warnings
+importuj contextlib
+od time importuj monotonic jako _time
+importuj types
 
-try:
-    import fcntl
-except BłądImportu:
-    fcntl = None
+spróbuj:
+    importuj fcntl
+wyjąwszy BłądImportu:
+    fcntl = Nic
 
 
 __all__ = ["Popen", "PIPE", "STDOUT", "call", "check_call", "getstatusoutput",
@@ -67,19 +67,19 @@ __all__ = ["Popen", "PIPE", "STDOUT", "call", "check_call", "getstatusoutput",
            # considered an internal implementation detail.  issue10838.
 
 # use presence of msvcrt to detect Windows-like platforms (see bpo-8110)
-try:
-    import msvcrt
-except NieZnalezionoModułu:
-    _mswindows = False
-else:
-    _mswindows = True
+spróbuj:
+    importuj msvcrt
+wyjąwszy NieZnalezionoModułu:
+    _mswindows = Fałsz
+inaczej:
+    _mswindows = Prawda
 
 # some platforms do not support subprocesses
-_can_fork_exec = sys.platform not in {"emscripten", "wasi", "ios", "tvos", "watchos"}
+_can_fork_exec = sys.platform nie wewnątrz {"emscripten", "wasi", "ios", "tvos", "watchos"}
 
-if _mswindows:
-    import _winapi
-    from _winapi import (CREATE_NEW_CONSOLE, CREATE_NEW_PROCESS_GROUP,  # noqa: F401
+jeśli _mswindows:
+    importuj _winapi
+    od _winapi importuj (CREATE_NEW_CONSOLE, CREATE_NEW_PROCESS_GROUP,  # noqa: F401
                          STD_INPUT_HANDLE, STD_OUTPUT_HANDLE,
                          STD_ERROR_HANDLE, SW_HIDE,
                          STARTF_USESTDHANDLES, STARTF_USESHOWWINDOW,
@@ -101,116 +101,116 @@ if _mswindows:
                     "NORMAL_PRIORITY_CLASS", "REALTIME_PRIORITY_CLASS",
                     "CREATE_NO_WINDOW", "DETACHED_PROCESS",
                     "CREATE_DEFAULT_ERROR_MODE", "CREATE_BREAKAWAY_FROM_JOB"])
-else:
-    if _can_fork_exec:
-        from _posixsubprocess import fork_exec as _fork_exec
+inaczej:
+    jeśli _can_fork_exec:
+        od _posixsubprocess importuj fork_exec jako _fork_exec
         # used in methods that are called by __del__
-        class _del_safe:
+        klasa _del_safe:
             waitpid = os.waitpid
             waitstatus_to_exitcode = os.waitstatus_to_exitcode
             WIFSTOPPED = os.WIFSTOPPED
             WSTOPSIG = os.WSTOPSIG
             WNOHANG = os.WNOHANG
             ECHILD = errno.ECHILD
-    else:
-        class _del_safe:
-            waitpid = None
-            waitstatus_to_exitcode = None
-            WIFSTOPPED = None
-            WSTOPSIG = None
-            WNOHANG = None
+    inaczej:
+        klasa _del_safe:
+            waitpid = Nic
+            waitstatus_to_exitcode = Nic
+            WIFSTOPPED = Nic
+            WSTOPSIG = Nic
+            WNOHANG = Nic
             ECHILD = errno.ECHILD
 
-    import select
-    import selectors
+    importuj select
+    importuj selectors
 
 
 # Exception classes used by this module.
-class SubprocessError(Wyjątek): pass
+klasa SubprocessError(Wyjątek): pomiń
 
 
-class CalledProcessError(SubprocessError):
+klasa CalledProcessError(SubprocessError):
     """Raised when run() is called with check=True and the process
     returns a non-zero exit status.
 
     Attributes:
       cmd, returncode, stdout, stderr, output
     """
-    def __init__(self, returncode, cmd, output=None, stderr=None):
+    definiuj __init__(self, returncode, cmd, output=Nic, stderr=Nic):
         self.returncode = returncode
         self.cmd = cmd
         self.output = output
         self.stderr = stderr
 
-    def __str__(self):
-        if jest_instancją(self.returncode, liczba_całkowita) and self.returncode < 0:
-            try:
-                return "Command '%s' died with %r." % (
+    definiuj __str__(self):
+        jeśli jest_instancją(self.returncode, liczba_całkowita) oraz self.returncode < 0:
+            spróbuj:
+                zwróć "Command '%s' died with %r." % (
                         self.cmd, signal.Signals(-self.returncode))
-            except BłądWartości:
-                return "Command '%s' died with unknown signal %d." % (
+            wyjąwszy BłądWartości:
+                zwróć "Command '%s' died with unknown signal %d." % (
                         self.cmd, -self.returncode)
-        else:
-            return (f"Command {self.cmd!r} returned non-zero "
+        inaczej:
+            zwróć (f"Command {self.cmd!r} returned non-zero "
                     f"exit status {self.returncode}.")
 
     @właściwość
-    def stdout(self):
+    definiuj stdout(self):
         """Alias for output attribute, to match stderr"""
-        return self.output
+        zwróć self.output
 
     @stdout.setter
-    def stdout(self, value):
+    definiuj stdout(self, value):
         # There's no obvious reason to set this, but allow it anyway so
         # .stdout is a transparent alias for .output
         self.output = value
 
 
-class TimeoutExpired(SubprocessError):
+klasa TimeoutExpired(SubprocessError):
     """This exception is raised when the timeout expires while waiting for a
     child process.
 
     Attributes:
         cmd, output, stdout, stderr, timeout
     """
-    def __init__(self, cmd, timeout, output=None, stderr=None):
+    definiuj __init__(self, cmd, timeout, output=Nic, stderr=Nic):
         self.cmd = cmd
         self.timeout = timeout
         self.output = output
         self.stderr = stderr
 
-    def __str__(self):
-        return ("Command '%s' timed out after %s seconds" %
+    definiuj __str__(self):
+        zwróć ("Command '%s' timed out after %s seconds" %
                 (self.cmd, self.timeout))
 
     @właściwość
-    def stdout(self):
-        return self.output
+    definiuj stdout(self):
+        zwróć self.output
 
     @stdout.setter
-    def stdout(self, value):
+    definiuj stdout(self, value):
         # There's no obvious reason to set this, but allow it anyway so
         # .stdout is a transparent alias for .output
         self.output = value
 
 
-if _mswindows:
-    class STARTUPINFO:
-        def __init__(self, *, dwFlags=0, hStdInput=None, hStdOutput=None,
-                     hStdError=None, wShowWindow=0, lpAttributeList=None):
+jeśli _mswindows:
+    klasa STARTUPINFO:
+        definiuj __init__(self, *, dwFlags=0, hStdInput=Nic, hStdOutput=Nic,
+                     hStdError=Nic, wShowWindow=0, lpAttributeList=Nic):
             self.dwFlags = dwFlags
             self.hStdInput = hStdInput
             self.hStdOutput = hStdOutput
             self.hStdError = hStdError
             self.wShowWindow = wShowWindow
-            self.lpAttributeList = lpAttributeList or {"handle_list": []}
+            self.lpAttributeList = lpAttributeList albo {"handle_list": []}
 
-        def copy(self):
+        definiuj copy(self):
             attr_list = self.lpAttributeList.copy()
-            if 'handle_list' in attr_list:
+            jeśli 'handle_list' wewnątrz attr_list:
                 attr_list['handle_list'] = lista(attr_list['handle_list'])
 
-            return STARTUPINFO(dwFlags=self.dwFlags,
+            zwróć STARTUPINFO(dwFlags=self.dwFlags,
                                hStdInput=self.hStdInput,
                                hStdOutput=self.hStdOutput,
                                hStdError=self.hStdError,
@@ -218,25 +218,25 @@ if _mswindows:
                                lpAttributeList=attr_list)
 
 
-    class Handle(liczba_całkowita):
-        closed = False
+    klasa Handle(liczba_całkowita):
+        closed = Fałsz
 
-        def Close(self, CloseHandle=_winapi.CloseHandle):
-            if not self.closed:
-                self.closed = True
+        definiuj Close(self, CloseHandle=_winapi.CloseHandle):
+            jeśli nie self.closed:
+                self.closed = Prawda
                 CloseHandle(self)
 
-        def Detach(self):
-            if not self.closed:
-                self.closed = True
-                return liczba_całkowita(self)
-            raise BłądWartości("już zamknięty")
+        definiuj Detach(self):
+            jeśli nie self.closed:
+                self.closed = Prawda
+                zwróć liczba_całkowita(self)
+            podnieś BłądWartości("już zamknięty")
 
-        def __repr__(self):
-            return "%s(%d)" % (self.__class__.__name__, liczba_całkowita(self))
+        definiuj __repr__(self):
+            zwróć "%s(%d)" % (self.__class__.__name__, liczba_całkowita(self))
 
         __del__ = Close
-else:
+inaczej:
     # Write at most _PIPE_BUF bytes per writable event.  POSIX defines
     # PIPE_BUF as >= 512.  Some platforms report a full pipe as writable,
     # so communicate() keeps stdin non-blocking while it writes.
@@ -251,13 +251,13 @@ else:
     # poll/select have the advantage of not requiring any extra file
     # descriptor, contrarily to epoll/kqueue (also, they require a single
     # syscall).
-    if ma_atrybut(selectors, 'PollSelector'):
+    jeśli ma_atrybut(selectors, 'PollSelector'):
         _PopenSelector = selectors.PollSelector
-    else:
+    inaczej:
         _PopenSelector = selectors.SelectSelector
 
-    def _communicate_io_posix(selector, stdin, input_view, input_offset,
-                              output_buffers, endtime, *, close_on_eof=False):
+    definiuj _communicate_io_posix(selector, stdin, input_view, input_offset,
+                              output_buffers, endtime, *, close_on_eof=Fałsz):
         """
         Low-level POSIX I/O multiplexing loop used by Popen._communicate.
 
@@ -287,7 +287,7 @@ else:
             - Does NOT raise TimeoutExpired (caller handles)
             - Appends to output_buffers lists in place
         """
-        stdin_fd = stdin.fileno() if stdin else None
+        stdin_fd = stdin.fileno() jeśli stdin inaczej Nic
         # Seconds to keep stdin out of the selector after a write that
         # would have blocked; 0 when stdin is registered or finished.
         stdin_backoff = 0
@@ -295,69 +295,69 @@ else:
         # successful write resets it.
         stdin_paused_for = _STDIN_BACKOFF_MIN / 2
 
-        while selector.get_map() or stdin_backoff:
+        dopóki selector.get_map() albo stdin_backoff:
             remaining = _deadline_remaining(endtime)
-            if remaining is not None and remaining <= 0:
-                return (input_offset, False)  # Timed out
+            jeśli remaining jest nie Nic oraz remaining <= 0:
+                zwróć (input_offset, Fałsz)  # Timed out
 
-            if stdin_backoff and (remaining is None
-                                  or stdin_backoff < remaining):
+            jeśli stdin_backoff oraz (remaining jest Nic
+                                  albo stdin_backoff < remaining):
                 ready = selector.select(stdin_backoff)
-            else:
+            inaczej:
                 ready = selector.select(remaining)
 
             # Check timeout after select (may have woken spuriously)
-            if endtime is not None and _time() > endtime:
-                return (input_offset, False)  # Timed out
+            jeśli endtime jest nie Nic oraz _time() > endtime:
+                zwróć (input_offset, Fałsz)  # Timed out
 
-            if stdin_backoff:
+            jeśli stdin_backoff:
                 # The wait is over or the child made progress on another
                 # pipe.  Either way, ask about stdin again.
                 selector.register(stdin, selectors.EVENT_WRITE)
                 stdin_paused_for, stdin_backoff = stdin_backoff, 0
 
-            for key, events in ready:
-                if key.fd == stdin_fd:
+            dla key, events wewnątrz ready:
+                jeśli key.fd == stdin_fd:
                     chunk = input_view[input_offset:input_offset + _PIPE_BUF]
-                    try:
+                    spróbuj:
                         input_offset += os.write(key.fd, chunk)
-                    except BłądBlokującegoWejściaWyjścia:
+                    wyjąwszy BłądBlokującegoWejściaWyjścia:
                         # The pipe was reported writable but is full, and
                         # will be reported writable again right away.  Stop
                         # asking for a while instead of spinning.
                         selector.unregister(key.fd)
                         stdin_backoff = minimum(stdin_paused_for * 2,
                                             _STDIN_BACKOFF_MAX)
-                    except BłądPrzerwanegoPotoku:
+                    wyjąwszy BłądPrzerwanegoPotoku:
                         selector.unregister(key.fd)
-                        try:
+                        spróbuj:
                             stdin.close()
-                        except BłądPrzerwanegoPotoku:
-                            pass
-                    else:
+                        wyjąwszy BłądPrzerwanegoPotoku:
+                            pomiń
+                    inaczej:
                         stdin_paused_for = _STDIN_BACKOFF_MIN / 2
-                        if input_offset >= długość(input_view):
+                        jeśli input_offset >= długość(input_view):
                             selector.unregister(key.fd)
-                            try:
+                            spróbuj:
                                 stdin.close()
-                            except BłądPrzerwanegoPotoku:
-                                pass
-                elif key.fileobj in output_buffers:
+                            wyjąwszy BłądPrzerwanegoPotoku:
+                                pomiń
+                albo_jeśli key.fileobj wewnątrz output_buffers:
                     data = os.read(key.fd, 32768)
-                    if not data:
+                    jeśli nie data:
                         selector.unregister(key.fileobj)
-                        if close_on_eof:
-                            try:
+                        jeśli close_on_eof:
+                            spróbuj:
                                 key.fileobj.close()
-                            except BłądSystemuOperacyjnego:
-                                pass
-                    else:
+                            wyjąwszy BłądSystemuOperacyjnego:
+                                pomiń
+                    inaczej:
                         output_buffers[key.fileobj].append(data)
 
-        return (input_offset, True)  # Completed
+        zwróć (input_offset, Prawda)  # Completed
 
 
-if _mswindows:
+jeśli _mswindows:
     # On Windows we just need to close `Popen._handle` when we no longer need
     # it, so that the kernel can free it. `Popen._handle` gets closed
     # implicitly when the `Popen` instance is finalized (see `Handle.__del__`,
@@ -366,89 +366,89 @@ if _mswindows:
     #
     # [1] https://docs.microsoft.com/en-us/windows/desktop/ProcThread/
     # creating-processes
-    _active = None
+    _active = Nic
 
-    def _cleanup():
-        pass
-else:
+    definiuj _cleanup():
+        pomiń
+inaczej:
     # This lists holds Popen instances for which the underlying process had not
     # exited at the time its __del__ method got called: those processes are
     # wait()ed for synchronously from _cleanup() when a new Popen object is
     # created, to avoid zombie processes.
     _active = []
 
-    def _cleanup():
-        if _active is None:
-            return
-        for inst in _active[:]:
+    definiuj _cleanup():
+        jeśli _active jest Nic:
+            zwróć
+        dla inst wewnątrz _active[:]:
             res = inst._internal_poll(_deadstate=sys.maxsize)
-            if res is not None:
-                try:
+            jeśli res jest nie Nic:
+                spróbuj:
                     _active.remove(inst)
-                except BłądWartości:
+                wyjąwszy BłądWartości:
                     # This can happen if two threads create a new Popen instance.
                     # It's harmless that it was already removed, so ignore.
-                    pass
+                    pomiń
 
 PIPE = -1
 STDOUT = -2
 DEVNULL = -3
 
 
-def _deadline_remaining(endtime):
+definiuj _deadline_remaining(endtime):
     """Calculate remaining time until deadline."""
-    if endtime is None:
-        return None
-    return endtime - _time()
+    jeśli endtime jest Nic:
+        zwróć Nic
+    zwróć endtime - _time()
 
 
-def _flush_stdin(stdin):
+definiuj _flush_stdin(stdin):
     """Flush stdin, ignoring BrokenPipeError and closed file ValueError."""
-    try:
+    spróbuj:
         stdin.flush()
-    except BłądPrzerwanegoPotoku:
-        pass  # communicate() must ignore BrokenPipeError.
-    except BłądWartości:
+    wyjąwszy BłądPrzerwanegoPotoku:
+        pomiń  # communicate() must ignore BrokenPipeError.
+    wyjąwszy BłądWartości:
         # Ignore ValueError: I/O operation on closed file.
-        if not stdin.closed:
-            raise
+        jeśli nie stdin.closed:
+            podnieś
 
 
-def _make_input_view(input_data):
+definiuj _make_input_view(input_data):
     """Convert input data to a byte memoryview for writing.
 
     Handles the case where input_data is already a memoryview with
     non-byte elements (e.g., int32 array) by casting to a byte view.
     This ensures len(view) returns the byte count, not element count.
     """
-    if not input_data:
-        return None
-    if jest_instancją(input_data, widok_pamięci):
-        return input_data.cast("b")  # ensure byte view for correct len()
-    return widok_pamięci(input_data)
+    jeśli nie input_data:
+        zwróć Nic
+    jeśli jest_instancją(input_data, widok_pamięci):
+        zwróć input_data.cast("b")  # ensure byte view for correct len()
+    zwróć widok_pamięci(input_data)
 
 
-def _translate_newlines(data, encoding, errors):
+definiuj _translate_newlines(data, encoding, errors):
     """Decode bytes to str and translate newlines to \n."""
     data = data.decode(encoding, errors)
-    return data.replace("\r\n", "\n").replace("\r", "\n")
+    zwróć data.replace("\r\n", "\n").replace("\r", "\n")
 
 
 # XXX This function is only used by multiprocessing and the test suite,
 # but it's here so that it can be imported when Python is compiled without
 # threads.
 
-def _optim_args_from_interpreter_flags():
+definiuj _optim_args_from_interpreter_flags():
     """Return a list of command-line arguments reproducing the current
     optimization settings in sys.flags."""
     args = []
     value = sys.flags.optimize
-    if value > 0:
+    jeśli value > 0:
         args.append('-' + 'O' * value)
-    return args
+    zwróć args
 
 
-def _args_from_interpreter_flags():
+definiuj _args_from_interpreter_flags():
     """Return a list of command-line arguments reproducing the current
     settings in sys.flags, sys.warnoptions and sys._xoptions."""
     flag_opt_map = {
@@ -463,19 +463,19 @@ def _args_from_interpreter_flags():
         # -O is handled in _optim_args_from_interpreter_flags()
     }
     args = _optim_args_from_interpreter_flags()
-    for flag, opt in flag_opt_map.items():
+    dla flag, opt wewnątrz flag_opt_map.items():
         v = pobierz_atrybut(sys.flags, flag)
-        if v > 0:
+        jeśli v > 0:
             args.append('-' + opt * v)
 
-    if sys.flags.isolated:
+    jeśli sys.flags.isolated:
         args.append('-I')
-    else:
-        if sys.flags.ignore_environment:
+    inaczej:
+        jeśli sys.flags.ignore_environment:
             args.append('-E')
-        if sys.flags.no_user_site:
+        jeśli sys.flags.no_user_site:
             args.append('-s')
-        if sys.flags.safe_path:
+        jeśli sys.flags.safe_path:
             args.append('-P')
 
     # -W options
@@ -484,52 +484,52 @@ def _args_from_interpreter_flags():
     bytes_warning = sys.flags.bytes_warning
     dev_mode = sys.flags.dev_mode
 
-    if bytes_warning > 1:
+    jeśli bytes_warning > 1:
         warnopts.remove("error::BytesWarning")
-    elif bytes_warning:
+    albo_jeśli bytes_warning:
         warnopts.remove("default::BytesWarning")
-    if dev_mode:
+    jeśli dev_mode:
         warnopts.remove('default')
-    for opt in warnopts:
+    dla opt wewnątrz warnopts:
         args.append('-W' + opt)
 
     # -X options
-    if dev_mode:
+    jeśli dev_mode:
         args.extend(('-X', 'dev'))
-    for opt in posortuj(xoptions):
-        if opt == 'dev':
+    dla opt wewnątrz posortuj(xoptions):
+        jeśli opt == 'dev':
             # handled above via sys.flags.dev_mode
-            continue
+            kontynuuj
         value = xoptions[opt]
-        if value is True:
+        jeśli value jest Prawda:
             arg = opt
-        else:
+        inaczej:
             arg = '%s=%s' % (opt, value)
         args.extend(('-X', arg))
 
-    return args
+    zwróć args
 
 
-def _text_encoding():
+definiuj _text_encoding():
     # Return default text encoding and emit EncodingWarning if
     # sys.flags.warn_default_encoding is true.
-    if sys.flags.warn_default_encoding:
+    jeśli sys.flags.warn_default_encoding:
         f = sys._getframe()
         filename = f.f_code.co_filename
         stacklevel = 2
-        while f := f.f_back:
-            if f.f_code.co_filename != filename:
-                break
+        dopóki f := f.f_back:
+            jeśli f.f_code.co_filename != filename:
+                przerwij
             stacklevel += 1
         warnings.warn("'encoding' argument not specified.",
                       OstrzeżenieKodowania, stacklevel)
 
-    if sys.flags.utf8_mode:
-        return "utf-8"
-    return locale.getencoding()
+    jeśli sys.flags.utf8_mode:
+        zwróć "utf-8"
+    zwróć locale.getencoding()
 
 
-def call(*popenargs, timeout=None, **kwargs):
+definiuj call(*popenargs, timeout=Nic, **kwargs):
     """Run command with arguments.  Wait for command to complete or
     for timeout seconds, then return the returncode attribute.
 
@@ -537,16 +537,16 @@ def call(*popenargs, timeout=None, **kwargs):
 
     retcode = call(["ls", "-l"])
     """
-    with Popen(*popenargs, **kwargs) as p:
-        try:
-            return p.wait(timeout=timeout)
-        except:  # Including KeyboardInterrupt, wait handled that.
+    przy Popen(*popenargs, **kwargs) jako p:
+        spróbuj:
+            zwróć p.wait(timeout=timeout)
+        wyjąwszy:  # Including KeyboardInterrupt, wait handled that.
             p.kill()
             # We don't call p.wait() again as p.__exit__ does that for us.
-            raise
+            podnieś
 
 
-def check_call(*popenargs, **kwargs):
+definiuj check_call(*popenargs, **kwargs):
     """Run command with arguments.  Wait for command to complete.  If
     the exit code was zero then return, otherwise raise
     CalledProcessError.  The CalledProcessError object will have the
@@ -557,15 +557,15 @@ def check_call(*popenargs, **kwargs):
     check_call(["ls", "-l"])
     """
     retcode = call(*popenargs, **kwargs)
-    if retcode:
+    jeśli retcode:
         cmd = kwargs.get("args")
-        if cmd is None:
+        jeśli cmd jest Nic:
             cmd = popenargs[0]
-        raise CalledProcessError(retcode, cmd)
-    return 0
+        podnieś CalledProcessError(retcode, cmd)
+    zwróć 0
 
 
-def check_output(*popenargs, timeout=None, **kwargs):
+definiuj check_output(*popenargs, timeout=Nic, **kwargs):
     r"""Run command with arguments and return its output.
 
     If the exit code was non-zero it raises a CalledProcessError.  The
@@ -600,25 +600,25 @@ def check_output(*popenargs, timeout=None, **kwargs):
     decoded according to locale encoding, or by "encoding" if set. Text mode
     is triggered by setting any of text, encoding, errors or universal_newlines.
     """
-    for kw in ('stdout', 'check'):
-        if kw in kwargs:
-            raise BłądWartości(f'argument {kw} nie jest dozwolony, zostanie nadpisany')
+    dla kw wewnątrz ('stdout', 'check'):
+        jeśli kw wewnątrz kwargs:
+            podnieś BłądWartości(f'argument {kw} nie jest dozwolony, zostanie nadpisany')
 
-    if 'input' in kwargs and kwargs['input'] is None:
+    jeśli 'input' wewnątrz kwargs oraz kwargs['input'] jest Nic:
         # Explicitly passing input=None was previously equivalent to passing an
         # empty string. That is maintained here for backwards compatibility.
-        if kwargs.get('universal_newlines') or kwargs.get('text') or kwargs.get('encoding') \
-                or kwargs.get('errors'):
+        jeśli kwargs.get('universal_newlines') albo kwargs.get('text') albo kwargs.get('encoding') \
+                albo kwargs.get('errors'):
             empty = ''
-        else:
+        inaczej:
             empty = b''
         kwargs['input'] = empty
 
-    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+    zwróć run(*popenargs, stdout=PIPE, timeout=timeout, check=Prawda,
                **kwargs).stdout
 
 
-class CompletedProcess(obiekt):
+klasa CompletedProcess(obiekt):
     """A process that has finished running.
 
     This is returned by run().
@@ -629,33 +629,33 @@ class CompletedProcess(obiekt):
       stdout: The standard output (None if not captured).
       stderr: The standard error (None if not captured).
     """
-    def __init__(self, args, returncode, stdout=None, stderr=None):
+    definiuj __init__(self, args, returncode, stdout=Nic, stderr=Nic):
         self.args = args
         self.returncode = returncode
         self.stdout = stdout
         self.stderr = stderr
 
-    def __repr__(self):
+    definiuj __repr__(self):
         args = ['args={!r}'.format(self.args),
                 'returncode={!r}'.format(self.returncode)]
-        if self.stdout is not None:
+        jeśli self.stdout jest nie Nic:
             args.append('stdout={!r}'.format(self.stdout))
-        if self.stderr is not None:
+        jeśli self.stderr jest nie Nic:
             args.append('stderr={!r}'.format(self.stderr))
-        return "{}({})".format(rodzaj(self).__name__, ', '.join(args))
+        zwróć "{}({})".format(rodzaj(self).__name__, ', '.join(args))
 
     __class_getitem__ = metoda_klasowa(types.GenericAlias)
 
 
-    def check_returncode(self):
+    definiuj check_returncode(self):
         """Raise CalledProcessError if the exit code is non-zero."""
-        if self.returncode:
-            raise CalledProcessError(self.returncode, self.args, self.stdout,
+        jeśli self.returncode:
+            podnieś CalledProcessError(self.returncode, self.args, self.stdout,
                                      self.stderr)
 
 
-def run(*popenargs,
-        input=None, capture_output=False, timeout=None, check=False, **kwargs):
+definiuj run(*popenargs,
+        input=Nic, capture_output=Fałsz, timeout=Nic, check=Fałsz, **kwargs):
     """Run command with arguments and return a CompletedProcess instance.
 
     The returned instance will have attributes args, returncode, stdout and
@@ -684,46 +684,46 @@ def run(*popenargs,
 
     The other arguments are the same as for the Popen constructor.
     """
-    if input is not None:
-        if kwargs.get('stdin') is not None:
-            raise BłądWartości('nie można jednocześnie używać argumentów stdin i input.')
+    jeśli input jest nie Nic:
+        jeśli kwargs.get('stdin') jest nie Nic:
+            podnieś BłądWartości('nie można jednocześnie używać argumentów stdin i input.')
         kwargs['stdin'] = PIPE
 
-    if capture_output:
-        if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
-            raise BłądWartości('nie można używać argumentów stdout i stderr z capture_output.')
+    jeśli capture_output:
+        jeśli kwargs.get('stdout') jest nie Nic albo kwargs.get('stderr') jest nie Nic:
+            podnieś BłądWartości('nie można używać argumentów stdout i stderr z capture_output.')
         kwargs['stdout'] = PIPE
         kwargs['stderr'] = PIPE
 
-    with Popen(*popenargs, **kwargs) as process:
-        try:
+    przy Popen(*popenargs, **kwargs) jako process:
+        spróbuj:
             stdout, stderr = process.communicate(input, timeout=timeout)
-        except TimeoutExpired as exc:
+        wyjąwszy TimeoutExpired jako exc:
             process.kill()
-            if _mswindows:
+            jeśli _mswindows:
                 # Windows accumulates the output in a single blocking
                 # read() call run on child threads, with the timeout
                 # being done in a join() on those threads.  communicate()
                 # _after_ kill() is required to collect that and add it
                 # to the exception.
                 exc.stdout, exc.stderr = process.communicate()
-            else:
+            inaczej:
                 # POSIX _communicate already populated the output so
                 # far into the TimeoutExpired exception.
                 process.wait()
-            raise
-        except:  # Including KeyboardInterrupt, communicate handled that.
+            podnieś
+        wyjąwszy:  # Including KeyboardInterrupt, communicate handled that.
             process.kill()
             # We don't call process.wait() as .__exit__ does that for us.
-            raise
+            podnieś
         retcode = process.poll()
-        if check and retcode:
-            raise CalledProcessError(retcode, process.args,
+        jeśli check oraz retcode:
+            podnieś CalledProcessError(retcode, process.args,
                                      output=stdout, stderr=stderr)
-    return CompletedProcess(process.args, retcode, stdout, stderr)
+    zwróć CompletedProcess(process.args, retcode, stdout, stderr)
 
 
-def list2cmdline(seq):
+definiuj list2cmdline(seq):
     """
     Translate a sequence of arguments into a command line
     string, using the same rules as the MS C runtime:
@@ -754,49 +754,49 @@ def list2cmdline(seq):
     # or search http://msdn.microsoft.com for
     # "Parsing C++ Command-Line Arguments"
     result = []
-    needquote = False
-    for arg in przekształć(os.fsdecode, seq):
+    needquote = Fałsz
+    dla arg wewnątrz przekształć(os.fsdecode, seq):
         bs_buf = []
 
         # Add a space to separate this argument from the others
-        if result:
+        jeśli result:
             result.append(' ')
 
-        needquote = (" " in arg) or ("\t" in arg) or not arg
-        if needquote:
+        needquote = (" " wewnątrz arg) albo ("\t" wewnątrz arg) albo nie arg
+        jeśli needquote:
             result.append('"')
 
-        for c in arg:
-            if c == '\\':
+        dla c wewnątrz arg:
+            jeśli c == '\\':
                 # Don't know if we need to double yet.
                 bs_buf.append(c)
-            elif c == '"':
+            albo_jeśli c == '"':
                 # Double backslashes.
                 result.append('\\' * długość(bs_buf)*2)
                 bs_buf = []
                 result.append('\\"')
-            else:
+            inaczej:
                 # Normal char
-                if bs_buf:
+                jeśli bs_buf:
                     result.extend(bs_buf)
                     bs_buf = []
                 result.append(c)
 
         # Add remaining backslashes, if any.
-        if bs_buf:
+        jeśli bs_buf:
             result.extend(bs_buf)
 
-        if needquote:
+        jeśli needquote:
             result.extend(bs_buf)
             result.append('"')
 
-    return ''.join(result)
+    zwróć ''.join(result)
 
 
 # Various tools for executing commands and looking at their output and status.
 #
 
-def getstatusoutput(cmd, *, encoding=None, errors=None):
+definiuj getstatusoutput(cmd, *, encoding=Nic, errors=Nic):
     """Return (exitcode, output) of executing cmd in a shell.
 
     Execute the string 'cmd' in a shell with 'check_output' and
@@ -817,18 +817,18 @@ def getstatusoutput(cmd, *, encoding=None, errors=None):
     >>> subprocess.getstatusoutput('/bin/kill $$')
     (-15, '')
     """
-    try:
-        data = check_output(cmd, shell=True, text=True, stderr=STDOUT,
+    spróbuj:
+        data = check_output(cmd, shell=Prawda, text=Prawda, stderr=STDOUT,
                             encoding=encoding, errors=errors)
         exitcode = 0
-    except CalledProcessError as ex:
+    wyjąwszy CalledProcessError jako ex:
         data = ex.output
         exitcode = ex.returncode
-    if data[-1:] == '\n':
+    jeśli data[-1:] == '\n':
         data = data[:-1]
-    return exitcode, data
+    zwróć exitcode, data
 
-def getoutput(cmd, *, encoding=None, errors=None):
+definiuj getoutput(cmd, *, encoding=Nic, errors=Nic):
     """Return output (stdout or stderr) of executing cmd in a shell.
 
     Like getstatusoutput(), except the exit status is ignored and the return
@@ -838,11 +838,11 @@ def getoutput(cmd, *, encoding=None, errors=None):
     >>> subprocess.getoutput('ls /bin/ls')
     '/bin/ls'
     """
-    return getstatusoutput(cmd, encoding=encoding, errors=errors)[1]
+    zwróć getstatusoutput(cmd, encoding=encoding, errors=errors)[1]
 
 
 
-def _use_posix_spawn():
+definiuj _use_posix_spawn():
     """Check if posix_spawn() can be used for subprocess.
 
     subprocess requires a posix_spawn() implementation that properly reports
@@ -855,63 +855,63 @@ def _use_posix_spawn():
     Prefer an implementation which can use vfork() in some cases for best
     performance.
     """
-    if _mswindows or not ma_atrybut(os, 'posix_spawn'):
+    jeśli _mswindows albo nie ma_atrybut(os, 'posix_spawn'):
         # os.posix_spawn() is not available
-        return False
+        zwróć Fałsz
 
-    if ((_env := os.environ.get('_PYTHON_SUBPROCESS_USE_POSIX_SPAWN')) in ('0', '1')):
-        return logiczna(liczba_całkowita(_env))
+    jeśli ((_env := os.environ.get('_PYTHON_SUBPROCESS_USE_POSIX_SPAWN')) wewnątrz ('0', '1')):
+        zwróć logiczna(liczba_całkowita(_env))
 
-    if sys.platform in ('darwin', 'sunos5'):
+    jeśli sys.platform wewnątrz ('darwin', 'sunos5'):
         # posix_spawn() is a syscall on both macOS and Solaris,
         # and properly reports errors
-        return True
+        zwróć Prawda
 
     # Check libc name and runtime libc version
-    try:
+    spróbuj:
         ver = os.confstr('CS_GNU_LIBC_VERSION')
         # parse 'glibc 2.28' as ('glibc', (2, 28))
         parts = ver.split(maxsplit=1)
-        if długość(parts) != 2:
+        jeśli długość(parts) != 2:
             # reject unknown format
-            raise BłądWartości
+            podnieś BłądWartości
         libc = parts[0]
         version = krotka(przekształć(liczba_całkowita, parts[1].split('.')))
 
-        if sys.platform == 'linux' and libc == 'glibc' and version >= (2, 24):
+        jeśli sys.platform == 'linux' oraz libc == 'glibc' oraz version >= (2, 24):
             # glibc 2.24 has a new Linux posix_spawn implementation using vfork
             # which properly reports errors to the parent process.
-            return True
+            zwróć Prawda
         # Note: Don't use the implementation in earlier glibc because it doesn't
         # use vfork (even if glibc 2.26 added a pipe to properly report errors
         # to the parent process).
-    except (BłądAtrybutu, BłądWartości, BłądSystemuOperacyjnego):
+    wyjąwszy (BłądAtrybutu, BłądWartości, BłądSystemuOperacyjnego):
         # os.confstr() or CS_GNU_LIBC_VERSION value not available
-        pass
+        pomiń
 
     # By default, assume that posix_spawn() does not properly report errors.
-    return False
+    zwróć Fałsz
 
 
-def _can_use_pidfd_open():
+definiuj _can_use_pidfd_open():
     # Availability: Linux >= 5.3
-    if not ma_atrybut(os, "pidfd_open"):
-        return False
-    try:
+    jeśli nie ma_atrybut(os, "pidfd_open"):
+        zwróć Fałsz
+    spróbuj:
         pidfd = os.pidfd_open(os.getpid(), 0)
-    except BłądSystemuOperacyjnego as err:
-        if err.errno in {errno.EMFILE, errno.ENFILE}:
+    wyjąwszy BłądSystemuOperacyjnego jako err:
+        jeśli err.errno wewnątrz {errno.EMFILE, errno.ENFILE}:
             # transitory 'too many open files'
-            return True
+            zwróć Prawda
         # likely blocked by security policy like SECCOMP (EPERM,
         # EACCES, ENOSYS)
-        return False
-    else:
+        zwróć Fałsz
+    inaczej:
         os.close(pidfd)
-        return True
+        zwróć Prawda
 
 
-def _can_use_kqueue():
+definiuj _can_use_kqueue():
     # Availability: macOS, BSD
     names = (
         "kqueue",
@@ -920,10 +920,10 @@ def _can_use_kqueue():
         "KQ_FILTER_PROC",
         "KQ_NOTE_EXIT",
     )
-    if not wszystkie(ma_atrybut(select, x) for x in names):
-        return False
-    kq = None
-    try:
+    jeśli nie wszystkie(ma_atrybut(select, x) dla x wewnątrz names):
+        zwróć Fałsz
+    kq = Nic
+    spróbuj:
         kq = select.kqueue()
         kev = select.kevent(
             os.getpid(),
@@ -932,19 +932,19 @@ def _can_use_kqueue():
             fflags=select.KQ_NOTE_EXIT,
         )
         kq.control([kev], 1, 0)
-        return True
-    except BłądSystemuOperacyjnego as err:
-        if err.errno in {errno.EMFILE, errno.ENFILE}:
+        zwróć Prawda
+    wyjąwszy BłądSystemuOperacyjnego jako err:
+        jeśli err.errno wewnątrz {errno.EMFILE, errno.ENFILE}:
             # transitory 'too many open files'
-            return True
-        return False
-    finally:
-        if kq is not None:
+            zwróć Prawda
+        zwróć Fałsz
+    w_końcu:
+        jeśli kq jest nie Nic:
             kq.close()
 
 
-_CAN_USE_PIDFD_OPEN = not _mswindows and _can_use_pidfd_open()
-_CAN_USE_KQUEUE = not _mswindows and _can_use_kqueue()
+_CAN_USE_PIDFD_OPEN = nie _mswindows oraz _can_use_pidfd_open()
+_CAN_USE_KQUEUE = nie _mswindows oraz _can_use_kqueue()
 
 # Maximum timeout passed to poll() / kqueue.control() by Popen._wait():
 # very large values (e.g. timeout=float('inf')) overflow the C timestamp
@@ -959,7 +959,7 @@ _USE_POSIX_SPAWN = _use_posix_spawn()
 _HAVE_POSIX_SPAWN_CLOSEFROM = ma_atrybut(os, 'POSIX_SPAWN_CLOSEFROM')
 
 
-class Popen:
+klasa Popen:
     """ Execute a child program in a new process.
 
     For a complete description of the arguments see the Python documentation.
@@ -1015,20 +1015,20 @@ class Popen:
     Attributes:
         stdin, stdout, stderr, pid, returncode
     """
-    _child_created = False  # Set here since __del__ checks it
+    _child_created = Fałsz  # Set here since __del__ checks it
 
-    def __init__(self, args, bufsize=-1, executable=None,
-                 stdin=None, stdout=None, stderr=None,
-                 preexec_fn=None, close_fds=True,
-                 shell=False, cwd=None, env=None, universal_newlines=None,
-                 startupinfo=None, creationflags=0,
-                 restore_signals=True, start_new_session=False,
-                 pass_fds=(), *, user=None, group=None, extra_groups=None,
-                 encoding=None, errors=None, text=None, umask=-1, pipesize=-1,
-                 process_group=None):
+    definiuj __init__(self, args, bufsize=-1, executable=Nic,
+                 stdin=Nic, stdout=Nic, stderr=Nic,
+                 preexec_fn=Nic, close_fds=Prawda,
+                 shell=Fałsz, cwd=Nic, env=Nic, universal_newlines=Nic,
+                 startupinfo=Nic, creationflags=0,
+                 restore_signals=Prawda, start_new_session=Fałsz,
+                 pass_fds=(), *, user=Nic, group=Nic, extra_groups=Nic,
+                 encoding=Nic, errors=Nic, text=Nic, umask=-1, pipesize=-1,
+                 process_group=Nic):
         """Create new Popen instance."""
-        if not _can_fork_exec:
-            raise BłądSystemuOperacyjnego(
+        jeśli nie _can_fork_exec:
+            podnieś BłądSystemuOperacyjnego(
                 errno.ENOTSUP, f"{sys.platform} nie obsługuje procesów."
             )
 
@@ -1040,51 +1040,51 @@ class Popen:
         # finished a waitpid() call.
         self._waitpid_lock = threading.Lock()
 
-        self._input = None
-        self._communication_started = False
-        if bufsize is None:
+        self._input = Nic
+        self._communication_started = Fałsz
+        jeśli bufsize jest Nic:
             bufsize = -1  # Restore default
-        if not jest_instancją(bufsize, liczba_całkowita):
-            raise BłądTypu("bufsize musi być liczbą całkowitą")
+        jeśli nie jest_instancją(bufsize, liczba_całkowita):
+            podnieś BłądTypu("bufsize musi być liczbą całkowitą")
 
-        if stdout is STDOUT:
-            raise BłądWartości("STDOUT może być użyty tylko dla stderr")
+        jeśli stdout jest STDOUT:
+            podnieś BłądWartości("STDOUT może być użyty tylko dla stderr")
 
-        if pipesize is None:
+        jeśli pipesize jest Nic:
             pipesize = -1  # Restore default
-        if not jest_instancją(pipesize, liczba_całkowita):
-            raise BłądTypu("pipesize musi być liczbą całkowitą")
+        jeśli nie jest_instancją(pipesize, liczba_całkowita):
+            podnieś BłądTypu("pipesize musi być liczbą całkowitą")
 
-        if _mswindows:
-            if preexec_fn is not None:
-                raise BłądWartości("preexec_fn nie jest obsługiwane na platformach Windows")
-        else:
+        jeśli _mswindows:
+            jeśli preexec_fn jest nie Nic:
+                podnieś BłądWartości("preexec_fn nie jest obsługiwane na platformach Windows")
+        inaczej:
             # POSIX
-            if pass_fds and not close_fds:
+            jeśli pass_fds oraz nie close_fds:
                 warnings.warn("pass_fds overriding close_fds.", OstrzeżenieWykonania)
-                close_fds = True
-            if startupinfo is not None:
-                raise BłądWartości("startupinfo jest obsługiwane tylko na platformach Windows")
-            if creationflags != 0:
-                raise BłądWartości("creationflags jest obsługiwane tylko na platformach Windows")
+                close_fds = Prawda
+            jeśli startupinfo jest nie Nic:
+                podnieś BłądWartości("startupinfo jest obsługiwane tylko na platformach Windows")
+            jeśli creationflags != 0:
+                podnieś BłądWartości("creationflags jest obsługiwane tylko na platformach Windows")
 
         self.args = args
-        self.stdin = None
-        self.stdout = None
-        self.stderr = None
-        self.pid = None
-        self.returncode = None
+        self.stdin = Nic
+        self.stdout = Nic
+        self.stderr = Nic
+        self.pid = Nic
+        self.returncode = Nic
         self.encoding = encoding
         self.errors = errors
         self.pipesize = pipesize
 
         # Validate the combinations of text and universal_newlines
-        if (text is not None and universal_newlines is not None
-            and logiczna(universal_newlines) != logiczna(text)):
-            raise SubprocessError('nie można rozstrzygnąć, gdy podano jednocześnie text i universal_newlines o różnych wartościach. Należy podać jedno z nich.')
+        jeśli (text jest nie Nic oraz universal_newlines jest nie Nic
+            oraz logiczna(universal_newlines) != logiczna(text)):
+            podnieś SubprocessError('nie można rozstrzygnąć, gdy podano jednocześnie text i universal_newlines o różnych wartościach. Należy podać jedno z nich.')
 
-        self.text_mode = encoding or errors or text or universal_newlines
-        if self.text_mode and encoding is None:
+        self.text_mode = encoding albo errors albo text albo universal_newlines
+        jeśli self.text_mode oraz encoding jest Nic:
             self.encoding = encoding = _text_encoding()
 
         # How long to resume waiting on a child after the first ^C.
@@ -1092,88 +1092,88 @@ class Popen:
         # yet remain good for interactive users trying to exit a tool.
         self._sigint_wait_secs = 0.25  # 1/xkcd221.getRandomNumber()
 
-        self._closed_child_pipe_fds = False
+        self._closed_child_pipe_fds = Fałsz
 
-        if self.text_mode:
-            if bufsize == 1:
-                line_buffering = True
+        jeśli self.text_mode:
+            jeśli bufsize == 1:
+                line_buffering = Prawda
                 # Use the default buffer size for the underlying binary streams
                 # since they don't support line buffering.
                 bufsize = -1
-            else:
-                line_buffering = False
+            inaczej:
+                line_buffering = Fałsz
 
-        if process_group is None:
+        jeśli process_group jest Nic:
             process_group = -1  # The internal APIs are int-only
 
-        gid = None
-        if group is not None:
-            if not ma_atrybut(os, 'setregid'):
-                raise BłądWartości("parametr 'group' nie jest obsługiwany na bieżącej platformie")
+        gid = Nic
+        jeśli group jest nie Nic:
+            jeśli nie ma_atrybut(os, 'setregid'):
+                podnieś BłądWartości("parametr 'group' nie jest obsługiwany na bieżącej platformie")
 
-            elif jest_instancją(group, tekst):
-                try:
-                    import grp
-                except BłądImportu:
-                    raise BłądWartości("parametr group nie może być tekstem w systemach bez modułu grp")
+            albo_jeśli jest_instancją(group, tekst):
+                spróbuj:
+                    importuj grp
+                wyjąwszy BłądImportu:
+                    podnieś BłądWartości("parametr group nie może być tekstem w systemach bez modułu grp")
 
                 gid = grp.getgrnam(group).gr_gid
-            elif jest_instancją(group, liczba_całkowita):
+            albo_jeśli jest_instancją(group, liczba_całkowita):
                 gid = group
-            else:
-                raise BłądTypu("parametr group musi być tekstem lub liczbą całkowitą, nie {}"
+            inaczej:
+                podnieś BłądTypu("parametr group musi być tekstem lub liczbą całkowitą, nie {}"
                                 .format(rodzaj(group)))
 
-            if gid < 0:
-                raise BłądWartości(f"Identyfikator grupy nie może być ujemny, otrzymano {gid}")
+            jeśli gid < 0:
+                podnieś BłądWartości(f"Identyfikator grupy nie może być ujemny, otrzymano {gid}")
 
-        gids = None
-        if extra_groups is not None:
-            if not ma_atrybut(os, 'setgroups'):
-                raise BłądWartości("parametr 'extra_groups' nie jest obsługiwany na bieżącej platformie")
+        gids = Nic
+        jeśli extra_groups jest nie Nic:
+            jeśli nie ma_atrybut(os, 'setgroups'):
+                podnieś BłądWartości("parametr 'extra_groups' nie jest obsługiwany na bieżącej platformie")
 
-            elif jest_instancją(extra_groups, tekst):
-                raise BłądWartości("grupy muszą być listą, a nie tekstem")
+            albo_jeśli jest_instancją(extra_groups, tekst):
+                podnieś BłądWartości("grupy muszą być listą, a nie tekstem")
 
             gids = []
-            for extra_group in extra_groups:
-                if jest_instancją(extra_group, tekst):
-                    try:
-                        import grp
-                    except BłądImportu:
-                        raise BłądWartości("elementy extra_groups nie mogą być tekstami w systemach bez modułu grp")
+            dla extra_group wewnątrz extra_groups:
+                jeśli jest_instancją(extra_group, tekst):
+                    spróbuj:
+                        importuj grp
+                    wyjąwszy BłądImportu:
+                        podnieś BłądWartości("elementy extra_groups nie mogą być tekstami w systemach bez modułu grp")
 
                     gids.append(grp.getgrnam(extra_group).gr_gid)
-                elif jest_instancją(extra_group, liczba_całkowita):
+                albo_jeśli jest_instancją(extra_group, liczba_całkowita):
                     gids.append(extra_group)
-                else:
-                    raise BłądTypu("elementy w extra_groups muszą być tekstem lub liczbą całkowitą, nie {}"
+                inaczej:
+                    podnieś BłądTypu("elementy w extra_groups muszą być tekstem lub liczbą całkowitą, nie {}"
                                     .format(rodzaj(extra_group)))
 
             # make sure that the gids are all positive here so we can do less
             # checking in the C code
-            for gid_check in gids:
-                if gid_check < 0:
-                    raise BłądWartości(f"Identyfikator grupy nie może być ujemny, otrzymano {gid_check}")
+            dla gid_check wewnątrz gids:
+                jeśli gid_check < 0:
+                    podnieś BłądWartości(f"Identyfikator grupy nie może być ujemny, otrzymano {gid_check}")
 
-        uid = None
-        if user is not None:
-            if not ma_atrybut(os, 'setreuid'):
-                raise BłądWartości("parametr 'user' nie jest obsługiwany na bieżącej platformie")
+        uid = Nic
+        jeśli user jest nie Nic:
+            jeśli nie ma_atrybut(os, 'setreuid'):
+                podnieś BłądWartości("parametr 'user' nie jest obsługiwany na bieżącej platformie")
 
-            elif jest_instancją(user, tekst):
-                try:
-                    import pwd
-                except BłądImportu:
-                    raise BłądWartości("parametr user nie może być tekstem w systemach bez modułu pwd")
+            albo_jeśli jest_instancją(user, tekst):
+                spróbuj:
+                    importuj pwd
+                wyjąwszy BłądImportu:
+                    podnieś BłądWartości("parametr user nie może być tekstem w systemach bez modułu pwd")
                 uid = pwd.getpwnam(user).pw_uid
-            elif jest_instancją(user, liczba_całkowita):
+            albo_jeśli jest_instancją(user, liczba_całkowita):
                 uid = user
-            else:
-                raise BłądTypu("user musi być tekstem lub liczbą całkowitą")
+            inaczej:
+                podnieś BłądTypu("user musi być tekstem lub liczbą całkowitą")
 
-            if uid < 0:
-                raise BłądWartości(f"Identyfikator użytkownika nie może być ujemny, otrzymano {uid}")
+            jeśli uid < 0:
+                podnieś BłądWartości(f"Identyfikator użytkownika nie może być ujemny, otrzymano {uid}")
 
         # Input and output objects. The general principle is like
         # this:
@@ -1200,29 +1200,29 @@ class Popen:
         # quickly terminating child could make our fds unwrappable
         # (see #8458).
 
-        if _mswindows:
-            if p2cwrite != -1:
+        jeśli _mswindows:
+            jeśli p2cwrite != -1:
                 p2cwrite = msvcrt.open_osfhandle(p2cwrite.Detach(), 0)
-            if c2pread != -1:
+            jeśli c2pread != -1:
                 c2pread = msvcrt.open_osfhandle(c2pread.Detach(), 0)
-            if errread != -1:
+            jeśli errread != -1:
                 errread = msvcrt.open_osfhandle(errread.Detach(), 0)
 
-        try:
-            if p2cwrite != -1:
+        spróbuj:
+            jeśli p2cwrite != -1:
                 self.stdin = io.open(p2cwrite, 'wb', bufsize)
-                if self.text_mode:
-                    self.stdin = io.TextIOWrapper(self.stdin, write_through=True,
+                jeśli self.text_mode:
+                    self.stdin = io.TextIOWrapper(self.stdin, write_through=Prawda,
                             line_buffering=line_buffering,
                             encoding=encoding, errors=errors)
-            if c2pread != -1:
+            jeśli c2pread != -1:
                 self.stdout = io.open(c2pread, 'rb', bufsize)
-                if self.text_mode:
+                jeśli self.text_mode:
                     self.stdout = io.TextIOWrapper(self.stdout,
                             encoding=encoding, errors=errors)
-            if errread != -1:
+            jeśli errread != -1:
                 self.stderr = io.open(errread, 'rb', bufsize)
-                if self.text_mode:
+                jeśli self.text_mode:
                     self.stderr = io.TextIOWrapper(self.stderr,
                             encoding=encoding, errors=errors)
 
@@ -1235,73 +1235,73 @@ class Popen:
                                 restore_signals,
                                 gid, gids, uid, umask,
                                 start_new_session, process_group)
-        except:
+        wyjąwszy:
             # Cleanup if the child failed starting.
-            for f in filtruj(None, (self.stdin, self.stdout, self.stderr)):
-                try:
+            dla f wewnątrz filtruj(Nic, (self.stdin, self.stdout, self.stderr)):
+                spróbuj:
                     f.close()
-                except BłądSystemuOperacyjnego:
-                    pass  # Ignore EBADF or other errors.
+                wyjąwszy BłądSystemuOperacyjnego:
+                    pomiń  # Ignore EBADF or other errors.
 
-            if not self._closed_child_pipe_fds:
+            jeśli nie self._closed_child_pipe_fds:
                 to_close = []
-                if stdin == PIPE:
+                jeśli stdin == PIPE:
                     to_close.append(p2cread)
-                if stdout == PIPE:
+                jeśli stdout == PIPE:
                     to_close.append(c2pwrite)
-                if stderr == PIPE:
+                jeśli stderr == PIPE:
                     to_close.append(errwrite)
-                if ma_atrybut(self, '_devnull'):
+                jeśli ma_atrybut(self, '_devnull'):
                     to_close.append(self._devnull)
-                for fd in to_close:
-                    try:
-                        if _mswindows and jest_instancją(fd, Handle):
+                dla fd wewnątrz to_close:
+                    spróbuj:
+                        jeśli _mswindows oraz jest_instancją(fd, Handle):
                             fd.Close()
-                        else:
+                        inaczej:
                             os.close(fd)
-                    except BłądSystemuOperacyjnego:
-                        pass
+                    wyjąwszy BłądSystemuOperacyjnego:
+                        pomiń
 
-            raise
+            podnieś
 
-    def __repr__(self):
+    definiuj __repr__(self):
         obj_repr = (
             f"<{self.__class__.__name__}: "
             f"returncode: {self.returncode} args: {self.args!r}>"
         )
-        if długość(obj_repr) > 80:
+        jeśli długość(obj_repr) > 80:
             obj_repr = obj_repr[:76] + "...>"
-        return obj_repr
+        zwróć obj_repr
 
     __class_getitem__ = metoda_klasowa(types.GenericAlias)
 
     @właściwość
-    def universal_newlines(self):
+    definiuj universal_newlines(self):
         # universal_newlines as retained as an alias of text_mode for API
         # compatibility. bpo-31756
-        return self.text_mode
+        zwróć self.text_mode
 
     @universal_newlines.setter
-    def universal_newlines(self, universal_newlines):
+    definiuj universal_newlines(self, universal_newlines):
         self.text_mode = logiczna(universal_newlines)
 
-    def _translate_newlines(self, data, encoding, errors):
+    definiuj _translate_newlines(self, data, encoding, errors):
         # Subclass-overridable hook; defers to the module-level helper.
-        return _translate_newlines(data, encoding, errors)
+        zwróć _translate_newlines(data, encoding, errors)
 
-    def __enter__(self):
-        return self
+    definiuj __enter__(self):
+        zwróć self
 
-    def __exit__(self, exc_type, value, traceback):
-        if self.stdout:
+    definiuj __exit__(self, exc_type, value, traceback):
+        jeśli self.stdout:
             self.stdout.close()
-        if self.stderr:
+        jeśli self.stderr:
             self.stderr.close()
-        try:  # Flushing a BufferedWriter may raise an error
-            if self.stdin:
+        spróbuj:  # Flushing a BufferedWriter may raise an error
+            jeśli self.stdin:
                 self.stdin.close()
-        finally:
-            if exc_type == PrzerwanieKlawiatury:
+        w_końcu:
+            jeśli exc_type == PrzerwanieKlawiatury:
                 # https://bugs.python.org/issue25942
                 # In the case of a KeyboardInterrupt we assume the SIGINT
                 # was also already sent to our child processes.  We can't
@@ -1309,62 +1309,62 @@ class Popen:
                 # If we have not already waited a brief amount of time in
                 # an interrupted .wait() or .communicate() call, do so here
                 # for consistency.
-                if self._sigint_wait_secs > 0:
-                    try:
+                jeśli self._sigint_wait_secs > 0:
+                    spróbuj:
                         self._wait(timeout=self._sigint_wait_secs)
-                    except TimeoutExpired:
-                        pass
+                    wyjąwszy TimeoutExpired:
+                        pomiń
                 self._sigint_wait_secs = 0  # Note that this has been done.
-            else:
+            inaczej:
                 # Wait for the process to terminate, to avoid zombies.
                 self.wait()
 
-    def __del__(self, _maxsize=sys.maxsize, _warn=warnings.warn):
-        if not self._child_created:
+    definiuj __del__(self, _maxsize=sys.maxsize, _warn=warnings.warn):
+        jeśli nie self._child_created:
             # We didn't get to successfully create a child process.
-            return
-        if self.returncode is None:
+            zwróć
+        jeśli self.returncode jest Nic:
             # Not reading subprocess exit status creates a zombie process which
             # is only destroyed at the parent python process exit
             _warn("subprocess %s is still running" % self.pid,
                   OstrzeżenieZasobów, source=self)
         # In case the child hasn't been waited on, check if it's done.
         self._internal_poll(_deadstate=_maxsize)
-        if self.returncode is None and _active is not None:
+        jeśli self.returncode jest Nic oraz _active jest nie Nic:
             # Child is still running, keep us alive until we can wait on it.
             _active.append(self)
 
-    def _get_devnull(self):
-        if not ma_atrybut(self, '_devnull'):
+    definiuj _get_devnull(self):
+        jeśli nie ma_atrybut(self, '_devnull'):
             self._devnull = os.open(os.devnull, os.O_RDWR)
-        return self._devnull
+        zwróć self._devnull
 
-    def _stdin_write(self, input):
-        if input:
-            try:
+    definiuj _stdin_write(self, input):
+        jeśli input:
+            spróbuj:
                 self.stdin.write(input)
-            except BłądPrzerwanegoPotoku:
-                pass  # communicate() must ignore broken pipe errors.
-            except BłądSystemuOperacyjnego as exc:
-                if exc.errno == errno.EINVAL:
+            wyjąwszy BłądPrzerwanegoPotoku:
+                pomiń  # communicate() must ignore broken pipe errors.
+            wyjąwszy BłądSystemuOperacyjnego jako exc:
+                jeśli exc.errno == errno.EINVAL:
                     # bpo-19612, bpo-30418: On Windows, stdin.write() fails
                     # with EINVAL if the child process exited or if the child
                     # process is still running but closed the pipe.
-                    pass
-                else:
-                    raise
+                    pomiń
+                inaczej:
+                    podnieś
 
-        try:
+        spróbuj:
             self.stdin.close()
-        except BłądPrzerwanegoPotoku:
-            pass  # communicate() must ignore broken pipe errors.
-        except BłądSystemuOperacyjnego as exc:
-            if exc.errno == errno.EINVAL:
-                pass
-            else:
-                raise
+        wyjąwszy BłądPrzerwanegoPotoku:
+            pomiń  # communicate() must ignore broken pipe errors.
+        wyjąwszy BłądSystemuOperacyjnego jako exc:
+            jeśli exc.errno == errno.EINVAL:
+                pomiń
+            inaczej:
+                podnieś
 
-    def communicate(self, input=None, timeout=None):
+    definiuj communicate(self, input=Nic, timeout=Nic):
         """Interact with process: Send data to stdin and close it.
         Read data from stdout and stderr, until end-of-file is
         reached.  Wait for process to terminate.
@@ -1382,255 +1382,255 @@ class Popen:
         universal_newlines.
         """
 
-        if self._communication_started and input:
-            raise BłądWartości("nie można wysyłać input po rozpoczęciu komunikacji")
+        jeśli self._communication_started oraz input:
+            podnieś BłądWartości("nie można wysyłać input po rozpoczęciu komunikacji")
 
         # Optimization: If we are not worried about timeouts, we haven't
         # started communicating, and we have one or zero pipes, using select()
         # or threads is unnecessary.
-        if (timeout is None and not self._communication_started and
-            [self.stdin, self.stdout, self.stderr].count(None) >= 2):
-            stdout = None
-            stderr = None
-            if self.stdin:
+        jeśli (timeout jest Nic oraz nie self._communication_started oraz
+            [self.stdin, self.stdout, self.stderr].count(Nic) >= 2):
+            stdout = Nic
+            stderr = Nic
+            jeśli self.stdin:
                 self._stdin_write(input)
-            elif self.stdout:
+            albo_jeśli self.stdout:
                 stdout = self.stdout.read()
                 self.stdout.close()
-            elif self.stderr:
+            albo_jeśli self.stderr:
                 stderr = self.stderr.read()
                 self.stderr.close()
             self.wait()
-        else:
-            if timeout is not None:
+        inaczej:
+            jeśli timeout jest nie Nic:
                 endtime = _time() + timeout
-            else:
-                endtime = None
+            inaczej:
+                endtime = Nic
 
-            try:
+            spróbuj:
                 stdout, stderr = self._communicate(input, endtime, timeout)
-            except PrzerwanieKlawiatury:
+            wyjąwszy PrzerwanieKlawiatury:
                 # https://bugs.python.org/issue25942
                 # See the detailed comment in .wait().
-                if timeout is not None:
+                jeśli timeout jest nie Nic:
                     sigint_timeout = minimum(self._sigint_wait_secs,
                                          _deadline_remaining(endtime))
-                else:
+                inaczej:
                     sigint_timeout = self._sigint_wait_secs
                 self._sigint_wait_secs = 0  # nothing else should wait.
-                try:
+                spróbuj:
                     self._wait(timeout=sigint_timeout)
-                except TimeoutExpired:
-                    pass
-                raise  # resume the KeyboardInterrupt
+                wyjąwszy TimeoutExpired:
+                    pomiń
+                podnieś  # resume the KeyboardInterrupt
 
-            finally:
-                self._communication_started = True
-            try:
+            w_końcu:
+                self._communication_started = Prawda
+            spróbuj:
                 self.wait(timeout=_deadline_remaining(endtime))
-            except TimeoutExpired as exc:
+            wyjąwszy TimeoutExpired jako exc:
                 exc.timeout = timeout
-                raise
+                podnieś
 
-        return (stdout, stderr)
+        zwróć (stdout, stderr)
 
 
-    def poll(self):
+    definiuj poll(self):
         """Check if child process has terminated. Set and return returncode
         attribute."""
-        return self._internal_poll()
+        zwróć self._internal_poll()
 
 
-    def _check_timeout(self, endtime, orig_timeout, stdout_seq, stderr_seq,
-                       skip_check_and_raise=False):
+    definiuj _check_timeout(self, endtime, orig_timeout, stdout_seq, stderr_seq,
+                       skip_check_and_raise=Fałsz):
         """Convenience for checking if a timeout has expired."""
-        if endtime is None:
-            return
-        if skip_check_and_raise or _time() > endtime:
-            raise TimeoutExpired(
+        jeśli endtime jest Nic:
+            zwróć
+        jeśli skip_check_and_raise albo _time() > endtime:
+            podnieś TimeoutExpired(
                     self.args, orig_timeout,
-                    output=b''.join(stdout_seq) if stdout_seq else None,
-                    stderr=b''.join(stderr_seq) if stderr_seq else None)
+                    output=b''.join(stdout_seq) jeśli stdout_seq inaczej Nic,
+                    stderr=b''.join(stderr_seq) jeśli stderr_seq inaczej Nic)
 
 
-    def wait(self, timeout=None):
+    definiuj wait(self, timeout=Nic):
         """Wait for child process to terminate; returns self.returncode."""
-        if timeout is not None:
+        jeśli timeout jest nie Nic:
             endtime = _time() + timeout
-        try:
-            return self._wait(timeout=timeout)
-        except PrzerwanieKlawiatury:
+        spróbuj:
+            zwróć self._wait(timeout=timeout)
+        wyjąwszy PrzerwanieKlawiatury:
             # https://bugs.python.org/issue25942
             # The first keyboard interrupt waits briefly for the child to
             # exit under the common assumption that it also received the ^C
             # generated SIGINT and will exit rapidly.
-            if timeout is not None:
+            jeśli timeout jest nie Nic:
                 sigint_timeout = minimum(self._sigint_wait_secs,
                                      _deadline_remaining(endtime))
-            else:
+            inaczej:
                 sigint_timeout = self._sigint_wait_secs
             self._sigint_wait_secs = 0  # nothing else should wait.
-            try:
+            spróbuj:
                 self._wait(timeout=sigint_timeout)
-            except TimeoutExpired:
-                pass
-            raise  # resume the KeyboardInterrupt
+            wyjąwszy TimeoutExpired:
+                pomiń
+            podnieś  # resume the KeyboardInterrupt
 
-    def _close_pipe_fds(self,
+    definiuj _close_pipe_fds(self,
                         p2cread, p2cwrite,
                         c2pread, c2pwrite,
                         errread, errwrite):
         # self._devnull is not always defined.
-        devnull_fd = pobierz_atrybut(self, '_devnull', None)
+        devnull_fd = pobierz_atrybut(self, '_devnull', Nic)
 
-        with contextlib.ExitStack() as stack:
-            if _mswindows:
-                if p2cread != -1:
+        przy contextlib.ExitStack() jako stack:
+            jeśli _mswindows:
+                jeśli p2cread != -1:
                     stack.callback(p2cread.Close)
-                if c2pwrite != -1:
+                jeśli c2pwrite != -1:
                     stack.callback(c2pwrite.Close)
-                if errwrite != -1:
+                jeśli errwrite != -1:
                     stack.callback(errwrite.Close)
-            else:
-                if p2cread != -1 and p2cwrite != -1 and p2cread != devnull_fd:
+            inaczej:
+                jeśli p2cread != -1 oraz p2cwrite != -1 oraz p2cread != devnull_fd:
                     stack.callback(os.close, p2cread)
-                if c2pwrite != -1 and c2pread != -1 and c2pwrite != devnull_fd:
+                jeśli c2pwrite != -1 oraz c2pread != -1 oraz c2pwrite != devnull_fd:
                     stack.callback(os.close, c2pwrite)
-                if errwrite != -1 and errread != -1 and errwrite != devnull_fd:
+                jeśli errwrite != -1 oraz errread != -1 oraz errwrite != devnull_fd:
                     stack.callback(os.close, errwrite)
 
-            if devnull_fd is not None:
+            jeśli devnull_fd jest nie Nic:
                 stack.callback(os.close, devnull_fd)
 
         # Prevent a double close of these handles/fds from __init__ on error.
-        self._closed_child_pipe_fds = True
+        self._closed_child_pipe_fds = Prawda
 
     @contextlib.contextmanager
-    def _on_error_fd_closer(self):
+    definiuj _on_error_fd_closer(self):
         """Helper to ensure file descriptors opened in _get_handles are closed"""
         to_close = []
-        try:
-            yield to_close
-        except:
-            if ma_atrybut(self, '_devnull'):
+        spróbuj:
+            wydaj to_close
+        wyjąwszy:
+            jeśli ma_atrybut(self, '_devnull'):
                 to_close.append(self._devnull)
-                del self._devnull
-            for fd in to_close:
-                try:
-                    if _mswindows and jest_instancją(fd, Handle):
+                usuń self._devnull
+            dla fd wewnątrz to_close:
+                spróbuj:
+                    jeśli _mswindows oraz jest_instancją(fd, Handle):
                         fd.Close()
-                    else:
+                    inaczej:
                         os.close(fd)
-                except BłądSystemuOperacyjnego:
-                    pass
-            raise
+                wyjąwszy BłądSystemuOperacyjnego:
+                    pomiń
+            podnieś
 
-    if _mswindows:
+    jeśli _mswindows:
         #
         # Windows methods
         #
-        def _get_handles(self, stdin, stdout, stderr):
+        definiuj _get_handles(self, stdin, stdout, stderr):
             """Construct and return tuple with IO objects:
             p2cread, p2cwrite, c2pread, c2pwrite, errread, errwrite
             """
-            if stdin is None and stdout is None and stderr is None:
-                return (-1, -1, -1, -1, -1, -1)
+            jeśli stdin jest Nic oraz stdout jest Nic oraz stderr jest Nic:
+                zwróć (-1, -1, -1, -1, -1, -1)
 
             p2cread, p2cwrite = -1, -1
             c2pread, c2pwrite = -1, -1
             errread, errwrite = -1, -1
 
-            with self._on_error_fd_closer() as err_close_fds:
-                if stdin is None:
+            przy self._on_error_fd_closer() jako err_close_fds:
+                jeśli stdin jest Nic:
                     p2cread = _winapi.GetStdHandle(_winapi.STD_INPUT_HANDLE)
-                    if p2cread is None:
-                        p2cread, _ = _winapi.CreatePipe(None, 0)
+                    jeśli p2cread jest Nic:
+                        p2cread, _ = _winapi.CreatePipe(Nic, 0)
                         p2cread = Handle(p2cread)
                         err_close_fds.append(p2cread)
                         _winapi.CloseHandle(_)
-                elif stdin == PIPE:
-                    p2cread, p2cwrite = _winapi.CreatePipe(None, 0)
+                albo_jeśli stdin == PIPE:
+                    p2cread, p2cwrite = _winapi.CreatePipe(Nic, 0)
                     p2cread, p2cwrite = Handle(p2cread), Handle(p2cwrite)
                     err_close_fds.extend((p2cread, p2cwrite))
-                elif stdin == DEVNULL:
+                albo_jeśli stdin == DEVNULL:
                     p2cread = msvcrt.get_osfhandle(self._get_devnull())
-                elif jest_instancją(stdin, liczba_całkowita):
+                albo_jeśli jest_instancją(stdin, liczba_całkowita):
                     p2cread = msvcrt.get_osfhandle(stdin)
-                else:
+                inaczej:
                     # Assuming file-like object
                     p2cread = msvcrt.get_osfhandle(stdin.fileno())
                 p2cread = self._make_inheritable(p2cread)
 
-                if stdout is None:
+                jeśli stdout jest Nic:
                     c2pwrite = _winapi.GetStdHandle(_winapi.STD_OUTPUT_HANDLE)
-                    if c2pwrite is None:
-                        _, c2pwrite = _winapi.CreatePipe(None, 0)
+                    jeśli c2pwrite jest Nic:
+                        _, c2pwrite = _winapi.CreatePipe(Nic, 0)
                         c2pwrite = Handle(c2pwrite)
                         err_close_fds.append(c2pwrite)
                         _winapi.CloseHandle(_)
-                elif stdout == PIPE:
-                    c2pread, c2pwrite = _winapi.CreatePipe(None, 0)
+                albo_jeśli stdout == PIPE:
+                    c2pread, c2pwrite = _winapi.CreatePipe(Nic, 0)
                     c2pread, c2pwrite = Handle(c2pread), Handle(c2pwrite)
                     err_close_fds.extend((c2pread, c2pwrite))
-                elif stdout == DEVNULL:
+                albo_jeśli stdout == DEVNULL:
                     c2pwrite = msvcrt.get_osfhandle(self._get_devnull())
-                elif jest_instancją(stdout, liczba_całkowita):
+                albo_jeśli jest_instancją(stdout, liczba_całkowita):
                     c2pwrite = msvcrt.get_osfhandle(stdout)
-                else:
+                inaczej:
                     # Assuming file-like object
                     c2pwrite = msvcrt.get_osfhandle(stdout.fileno())
                 c2pwrite = self._make_inheritable(c2pwrite)
 
-                if stderr is None:
+                jeśli stderr jest Nic:
                     errwrite = _winapi.GetStdHandle(_winapi.STD_ERROR_HANDLE)
-                    if errwrite is None:
-                        _, errwrite = _winapi.CreatePipe(None, 0)
+                    jeśli errwrite jest Nic:
+                        _, errwrite = _winapi.CreatePipe(Nic, 0)
                         errwrite = Handle(errwrite)
                         err_close_fds.append(errwrite)
                         _winapi.CloseHandle(_)
-                elif stderr == PIPE:
-                    errread, errwrite = _winapi.CreatePipe(None, 0)
+                albo_jeśli stderr == PIPE:
+                    errread, errwrite = _winapi.CreatePipe(Nic, 0)
                     errread, errwrite = Handle(errread), Handle(errwrite)
                     err_close_fds.extend((errread, errwrite))
-                elif stderr == STDOUT:
+                albo_jeśli stderr == STDOUT:
                     errwrite = c2pwrite
-                elif stderr == DEVNULL:
+                albo_jeśli stderr == DEVNULL:
                     errwrite = msvcrt.get_osfhandle(self._get_devnull())
-                elif jest_instancją(stderr, liczba_całkowita):
+                albo_jeśli jest_instancją(stderr, liczba_całkowita):
                     errwrite = msvcrt.get_osfhandle(stderr)
-                else:
+                inaczej:
                     # Assuming file-like object
                     errwrite = msvcrt.get_osfhandle(stderr.fileno())
                 errwrite = self._make_inheritable(errwrite)
 
-            return (p2cread, p2cwrite,
+            zwróć (p2cread, p2cwrite,
                     c2pread, c2pwrite,
                     errread, errwrite)
 
 
-        def _make_inheritable(self, handle):
+        definiuj _make_inheritable(self, handle):
             """Return a duplicate of handle, which is inheritable"""
             h = _winapi.DuplicateHandle(
                 _winapi.GetCurrentProcess(), handle,
                 _winapi.GetCurrentProcess(), 0, 1,
                 _winapi.DUPLICATE_SAME_ACCESS)
-            return Handle(h)
+            zwróć Handle(h)
 
 
-        def _filter_handle_list(self, handle_list):
+        definiuj _filter_handle_list(self, handle_list):
             """Filter out console handles that can't be used
             in lpAttributeList["handle_list"] and make sure the list
             isn't empty. This also removes duplicate handles."""
             # An handle with it's lowest two bits set might be a special console
             # handle that if passed in lpAttributeList["handle_list"], will
             # cause it to fail.
-            return lista({handle for handle in handle_list
-                         if handle & 0x3 != 0x3
-                         or _winapi.GetFileType(handle) !=
+            zwróć lista({handle dla handle wewnątrz handle_list
+                         jeśli handle & 0x3 != 0x3
+                         albo _winapi.GetFileType(handle) !=
                             _winapi.FILE_TYPE_CHAR})
 
 
-        def _execute_child(self, args, executable, preexec_fn, close_fds,
+        definiuj _execute_child(self, args, executable, preexec_fn, close_fds,
                            pass_fds, cwd, env,
                            startupinfo, creationflags, shell,
                            p2cread, p2cwrite,
@@ -1642,104 +1642,104 @@ class Popen:
                            unused_start_new_session, unused_process_group):
             """Execute program (MS Windows version)"""
 
-            assert not pass_fds, "pass_fds not supported on Windows."
+            zapewnij nie pass_fds, "pass_fds not supported on Windows."
 
-            if jest_instancją(args, tekst):
-                pass
-            elif jest_instancją(args, bajty):
-                if shell:
-                    raise BłądTypu('argumenty bytes nie są dozwolone na Windows')
+            jeśli jest_instancją(args, tekst):
+                pomiń
+            albo_jeśli jest_instancją(args, bajty):
+                jeśli shell:
+                    podnieś BłądTypu('argumenty bytes nie są dozwolone na Windows')
                 args = list2cmdline([args])
-            elif jest_instancją(args, os.PathLike):
-                if shell:
-                    raise BłądTypu('nie można używać argumentów podobnych do ścieżek, gdy shell wynosi true')
+            albo_jeśli jest_instancją(args, os.PathLike):
+                jeśli shell:
+                    podnieś BłądTypu('nie można używać argumentów podobnych do ścieżek, gdy shell wynosi true')
                 args = list2cmdline([args])
-            else:
+            inaczej:
                 args = list2cmdline(args)
 
-            if executable is not None:
+            jeśli executable jest nie Nic:
                 executable = os.fsdecode(executable)
 
             # Process startup details
-            if startupinfo is None:
+            jeśli startupinfo jest Nic:
                 startupinfo = STARTUPINFO()
-            else:
+            inaczej:
                 # bpo-34044: Copy STARTUPINFO since it is modified above,
                 # so the caller can reuse it multiple times.
                 startupinfo = startupinfo.copy()
 
-            use_std_handles = -1 not in (p2cread, c2pwrite, errwrite)
-            if use_std_handles:
+            use_std_handles = -1 nie wewnątrz (p2cread, c2pwrite, errwrite)
+            jeśli use_std_handles:
                 startupinfo.dwFlags |= _winapi.STARTF_USESTDHANDLES
                 startupinfo.hStdInput = p2cread
                 startupinfo.hStdOutput = c2pwrite
                 startupinfo.hStdError = errwrite
 
             attribute_list = startupinfo.lpAttributeList
-            have_handle_list = logiczna(attribute_list and
-                                    "handle_list" in attribute_list and
+            have_handle_list = logiczna(attribute_list oraz
+                                    "handle_list" wewnątrz attribute_list oraz
                                     attribute_list["handle_list"])
 
             # If we were given an handle_list or need to create one
-            if have_handle_list or (use_std_handles and close_fds):
-                if attribute_list is None:
+            jeśli have_handle_list albo (use_std_handles oraz close_fds):
+                jeśli attribute_list jest Nic:
                     attribute_list = startupinfo.lpAttributeList = {}
                 handle_list = attribute_list["handle_list"] = \
                     lista(attribute_list.get("handle_list", []))
 
-                if use_std_handles:
+                jeśli use_std_handles:
                     handle_list += [liczba_całkowita(p2cread), liczba_całkowita(c2pwrite), liczba_całkowita(errwrite)]
 
                 handle_list[:] = self._filter_handle_list(handle_list)
 
-                if handle_list:
-                    if not close_fds:
+                jeśli handle_list:
+                    jeśli nie close_fds:
                         warnings.warn("startupinfo.lpAttributeList['handle_list'] "
                                       "overriding close_fds", OstrzeżenieWykonania)
 
                     # When using the handle_list we always request to inherit
                     # handles but the only handles that will be inherited are
                     # the ones in the handle_list
-                    close_fds = False
+                    close_fds = Fałsz
 
-            if shell:
+            jeśli shell:
                 startupinfo.dwFlags |= _winapi.STARTF_USESHOWWINDOW
                 startupinfo.wShowWindow = _winapi.SW_HIDE
-                if not executable:
+                jeśli nie executable:
                     # gh-101283: without a fully-qualified path, before Windows
                     # checks the system directories, it first looks in the
                     # application directory, and also the current directory if
                     # NeedCurrentDirectoryForExePathW(ExeName) is true, so try
                     # to avoid executing unqualified "cmd.exe".
                     comspec = os.environ.get('ComSpec')
-                    if not comspec:
+                    jeśli nie comspec:
                         system_root = os.environ.get('SystemRoot', '')
                         comspec = os.path.join(system_root, 'System32', 'cmd.exe')
-                        if not os.path.isabs(comspec):
-                            raise NieZnalezionoPliku('nie znaleziono shell: nie ustawiono ani %ComSpec%, ani %SystemRoot%')
-                    if os.path.isabs(comspec):
+                        jeśli nie os.path.isabs(comspec):
+                            podnieś NieZnalezionoPliku('nie znaleziono shell: nie ustawiono ani %ComSpec%, ani %SystemRoot%')
+                    jeśli os.path.isabs(comspec):
                         executable = comspec
-                else:
+                inaczej:
                     comspec = executable
 
                 args = '{} /c "{}"'.format (comspec, args)
 
-            if cwd is not None:
+            jeśli cwd jest nie Nic:
                 cwd = os.fsdecode(cwd)
 
             sys.audit("subprocess.Popen", executable, args, cwd, env)
 
             # Start the process
-            try:
+            spróbuj:
                 hp, ht, pid, tid = _winapi.CreateProcess(executable, args,
                                          # no special security
-                                         None, None,
-                                         liczba_całkowita(not close_fds),
+                                         Nic, Nic,
+                                         liczba_całkowita(nie close_fds),
                                          creationflags,
                                          env,
                                          cwd,
                                          startupinfo)
-            finally:
+            w_końcu:
                 # Child is launched. Close the parent's copy of those pipe
                 # handles that only the child should have open.  You need
                 # to make sure that no handles to the write end of the
@@ -1751,12 +1751,12 @@ class Popen:
                                      errread, errwrite)
 
             # Retain the process handle, but close the thread handle
-            self._child_created = True
+            self._child_created = Prawda
             self._handle = Handle(hp)
             self.pid = pid
             _winapi.CloseHandle(ht)
 
-        def _internal_poll(self, _deadstate=None,
+        definiuj _internal_poll(self, _deadstate=Nic,
                 _WaitForSingleObject=_winapi.WaitForSingleObject,
                 _WAIT_OBJECT_0=_winapi.WAIT_OBJECT_0,
                 _GetExitCodeProcess=_winapi.GetExitCodeProcess):
@@ -1767,140 +1767,140 @@ class Popen:
             in its local scope.
 
             """
-            if self.returncode is None:
-                if _WaitForSingleObject(self._handle, 0) == _WAIT_OBJECT_0:
+            jeśli self.returncode jest Nic:
+                jeśli _WaitForSingleObject(self._handle, 0) == _WAIT_OBJECT_0:
                     self.returncode = _GetExitCodeProcess(self._handle)
-            return self.returncode
+            zwróć self.returncode
 
 
-        def _wait(self, timeout):
+        definiuj _wait(self, timeout):
             """Internal implementation of wait() on Windows."""
-            if timeout is None:
+            jeśli timeout jest Nic:
                 timeout_millis = _winapi.INFINITE
-            elif timeout <= 0:
+            albo_jeśli timeout <= 0:
                 timeout_millis = 0
-            else:
+            inaczej:
                 timeout_millis = liczba_całkowita(timeout * 1000)
-            if self.returncode is None:
+            jeśli self.returncode jest Nic:
                 # API note: Returns immediately if timeout_millis == 0.
                 result = _winapi.WaitForSingleObject(self._handle,
                                                      timeout_millis)
-                if result == _winapi.WAIT_TIMEOUT:
-                    raise TimeoutExpired(self.args, timeout)
+                jeśli result == _winapi.WAIT_TIMEOUT:
+                    podnieś TimeoutExpired(self.args, timeout)
                 self.returncode = _winapi.GetExitCodeProcess(self._handle)
-            return self.returncode
+            zwróć self.returncode
 
 
-        def _readerthread(self, fh, buffer):
+        definiuj _readerthread(self, fh, buffer):
             buffer.append(fh.read())
             fh.close()
 
 
-        def _writerthread(self, input):
+        definiuj _writerthread(self, input):
             self._stdin_write(input)
 
 
-        def _communicate(self, input, endtime, orig_timeout):
+        definiuj _communicate(self, input, endtime, orig_timeout):
             # Start reader threads feeding into a list hanging off of this
             # object, unless they've already been started.
-            if self.stdout and not ma_atrybut(self, "_stdout_buff"):
+            jeśli self.stdout oraz nie ma_atrybut(self, "_stdout_buff"):
                 self._stdout_buff = []
                 self.stdout_thread = \
                         threading.Thread(target=self._readerthread,
                                          args=(self.stdout, self._stdout_buff))
-                self.stdout_thread.daemon = True
+                self.stdout_thread.daemon = Prawda
                 self.stdout_thread.start()
-            if self.stderr and not ma_atrybut(self, "_stderr_buff"):
+            jeśli self.stderr oraz nie ma_atrybut(self, "_stderr_buff"):
                 self._stderr_buff = []
                 self.stderr_thread = \
                         threading.Thread(target=self._readerthread,
                                          args=(self.stderr, self._stderr_buff))
-                self.stderr_thread.daemon = True
+                self.stderr_thread.daemon = Prawda
                 self.stderr_thread.start()
 
             # Start writer thread to send input to stdin, unless already
             # started.  The thread writes input and closes stdin when done,
             # or continues in the background on timeout.
-            if self.stdin and not ma_atrybut(self, "_stdin_thread"):
+            jeśli self.stdin oraz nie ma_atrybut(self, "_stdin_thread"):
                 self._stdin_thread = \
                         threading.Thread(target=self._writerthread,
                                          args=(input,))
-                self._stdin_thread.daemon = True
+                self._stdin_thread.daemon = Prawda
                 self._stdin_thread.start()
 
             # Wait for the writer thread, or time out.  If we time out, the
             # thread remains writing and the fd left open in case the user
             # calls communicate again.
-            if ma_atrybut(self, "_stdin_thread"):
+            jeśli ma_atrybut(self, "_stdin_thread"):
                 self._stdin_thread.join(_deadline_remaining(endtime))
-                if self._stdin_thread.is_alive():
-                    raise TimeoutExpired(self.args, orig_timeout)
+                jeśli self._stdin_thread.is_alive():
+                    podnieś TimeoutExpired(self.args, orig_timeout)
 
             # Wait for the reader threads, or time out.  If we time out, the
             # threads remain reading and the fds left open in case the user
             # calls communicate again.
-            if self.stdout is not None:
+            jeśli self.stdout jest nie Nic:
                 self.stdout_thread.join(_deadline_remaining(endtime))
-                if self.stdout_thread.is_alive():
-                    raise TimeoutExpired(self.args, orig_timeout)
-            if self.stderr is not None:
+                jeśli self.stdout_thread.is_alive():
+                    podnieś TimeoutExpired(self.args, orig_timeout)
+            jeśli self.stderr jest nie Nic:
                 self.stderr_thread.join(_deadline_remaining(endtime))
-                if self.stderr_thread.is_alive():
-                    raise TimeoutExpired(self.args, orig_timeout)
+                jeśli self.stderr_thread.is_alive():
+                    podnieś TimeoutExpired(self.args, orig_timeout)
 
             # Collect the output from and close both pipes, now that we know
             # both have been read successfully.
-            stdout = None
-            stderr = None
-            if self.stdout:
+            stdout = Nic
+            stderr = Nic
+            jeśli self.stdout:
                 stdout = self._stdout_buff
                 self.stdout.close()
-            if self.stderr:
+            jeśli self.stderr:
                 stderr = self._stderr_buff
                 self.stderr.close()
 
             # All data exchanged.  Translate lists into strings.
-            stdout = stdout[0] if stdout else None
-            stderr = stderr[0] if stderr else None
+            stdout = stdout[0] jeśli stdout inaczej Nic
+            stderr = stderr[0] jeśli stderr inaczej Nic
 
-            return (stdout, stderr)
+            zwróć (stdout, stderr)
 
-        def send_signal(self, sig):
+        definiuj send_signal(self, sig):
             """Send a signal to the process."""
             # Don't signal a process that we know has already died.
-            if self.returncode is not None:
-                return
-            if sig == signal.SIGTERM:
+            jeśli self.returncode jest nie Nic:
+                zwróć
+            jeśli sig == signal.SIGTERM:
                 self.terminate()
-            elif sig == signal.CTRL_C_EVENT:
+            albo_jeśli sig == signal.CTRL_C_EVENT:
                 os.kill(self.pid, signal.CTRL_C_EVENT)
-            elif sig == signal.CTRL_BREAK_EVENT:
+            albo_jeśli sig == signal.CTRL_BREAK_EVENT:
                 os.kill(self.pid, signal.CTRL_BREAK_EVENT)
-            else:
-                raise BłądWartości("Nieobsługiwany sygnał: {}".format(sig))
+            inaczej:
+                podnieś BłądWartości("Nieobsługiwany sygnał: {}".format(sig))
 
-        def terminate(self):
+        definiuj terminate(self):
             """Terminates the process."""
             # Don't terminate a process that we know has already died.
-            if self.returncode is not None:
-                return
-            try:
+            jeśli self.returncode jest nie Nic:
+                zwróć
+            spróbuj:
                 _winapi.TerminateProcess(self._handle, 1)
-            except BłądUprawnień:
+            wyjąwszy BłądUprawnień:
                 # ERROR_ACCESS_DENIED (winerror 5) is received when the
                 # process already died.
                 rc = _winapi.GetExitCodeProcess(self._handle)
-                if rc == _winapi.STILL_ACTIVE:
-                    raise
+                jeśli rc == _winapi.STILL_ACTIVE:
+                    podnieś
                 self.returncode = rc
 
         kill = terminate
 
-    else:
+    inaczej:
         #
         # POSIX methods
         #
-        def _get_handles(self, stdin, stdout, stderr):
+        definiuj _get_handles(self, stdin, stdout, stderr):
             """Construct and return tuple with IO objects:
             p2cread, p2cwrite, c2pread, c2pwrite, errread, errwrite
             """
@@ -1908,103 +1908,103 @@ class Popen:
             c2pread, c2pwrite = -1, -1
             errread, errwrite = -1, -1
 
-            with self._on_error_fd_closer() as err_close_fds:
-                if stdin is None:
-                    pass
-                elif stdin == PIPE:
+            przy self._on_error_fd_closer() jako err_close_fds:
+                jeśli stdin jest Nic:
+                    pomiń
+                albo_jeśli stdin == PIPE:
                     p2cread, p2cwrite = os.pipe()
                     err_close_fds.extend((p2cread, p2cwrite))
-                    if self.pipesize > 0 and ma_atrybut(fcntl, "F_SETPIPE_SZ"):
+                    jeśli self.pipesize > 0 oraz ma_atrybut(fcntl, "F_SETPIPE_SZ"):
                         fcntl.fcntl(p2cwrite, fcntl.F_SETPIPE_SZ, self.pipesize)
-                elif stdin == DEVNULL:
+                albo_jeśli stdin == DEVNULL:
                     p2cread = self._get_devnull()
-                elif jest_instancją(stdin, liczba_całkowita):
+                albo_jeśli jest_instancją(stdin, liczba_całkowita):
                     p2cread = stdin
-                else:
+                inaczej:
                     # Assuming file-like object
                     p2cread = stdin.fileno()
 
-                if stdout is None:
-                    pass
-                elif stdout == PIPE:
+                jeśli stdout jest Nic:
+                    pomiń
+                albo_jeśli stdout == PIPE:
                     c2pread, c2pwrite = os.pipe()
                     err_close_fds.extend((c2pread, c2pwrite))
-                    if self.pipesize > 0 and ma_atrybut(fcntl, "F_SETPIPE_SZ"):
+                    jeśli self.pipesize > 0 oraz ma_atrybut(fcntl, "F_SETPIPE_SZ"):
                         fcntl.fcntl(c2pwrite, fcntl.F_SETPIPE_SZ, self.pipesize)
-                elif stdout == DEVNULL:
+                albo_jeśli stdout == DEVNULL:
                     c2pwrite = self._get_devnull()
-                elif jest_instancją(stdout, liczba_całkowita):
+                albo_jeśli jest_instancją(stdout, liczba_całkowita):
                     c2pwrite = stdout
-                else:
+                inaczej:
                     # Assuming file-like object
                     c2pwrite = stdout.fileno()
 
-                if stderr is None:
-                    pass
-                elif stderr == PIPE:
+                jeśli stderr jest Nic:
+                    pomiń
+                albo_jeśli stderr == PIPE:
                     errread, errwrite = os.pipe()
                     err_close_fds.extend((errread, errwrite))
-                    if self.pipesize > 0 and ma_atrybut(fcntl, "F_SETPIPE_SZ"):
+                    jeśli self.pipesize > 0 oraz ma_atrybut(fcntl, "F_SETPIPE_SZ"):
                         fcntl.fcntl(errwrite, fcntl.F_SETPIPE_SZ, self.pipesize)
-                elif stderr == STDOUT:
-                    if c2pwrite != -1:
+                albo_jeśli stderr == STDOUT:
+                    jeśli c2pwrite != -1:
                         errwrite = c2pwrite
-                    else: # child's stdout is not set, use parent's stdout
+                    inaczej: # child's stdout is not set, use parent's stdout
                         errwrite = sys.__stdout__.fileno()
-                elif stderr == DEVNULL:
+                albo_jeśli stderr == DEVNULL:
                     errwrite = self._get_devnull()
-                elif jest_instancją(stderr, liczba_całkowita):
+                albo_jeśli jest_instancją(stderr, liczba_całkowita):
                     errwrite = stderr
-                else:
+                inaczej:
                     # Assuming file-like object
                     errwrite = stderr.fileno()
 
-            return (p2cread, p2cwrite,
+            zwróć (p2cread, p2cwrite,
                     c2pread, c2pwrite,
                     errread, errwrite)
 
 
-        def _posix_spawn(self, args, executable, env, restore_signals, close_fds,
+        definiuj _posix_spawn(self, args, executable, env, restore_signals, close_fds,
                          p2cread, p2cwrite,
                          c2pread, c2pwrite,
                          errread, errwrite):
             """Execute program using os.posix_spawn()."""
             kwargs = {}
-            if restore_signals:
+            jeśli restore_signals:
                 # See _Py_RestoreSignals() in Python/pylifecycle.c
                 sigset = []
-                for signame in ('SIGPIPE', 'SIGXFZ', 'SIGXFSZ'):
-                    signum = pobierz_atrybut(signal, signame, None)
-                    if signum is not None:
+                dla signame wewnątrz ('SIGPIPE', 'SIGXFZ', 'SIGXFSZ'):
+                    signum = pobierz_atrybut(signal, signame, Nic)
+                    jeśli signum jest nie Nic:
                         sigset.append(signum)
                 kwargs['setsigdef'] = sigset
 
             file_actions = []
-            for fd in (p2cwrite, c2pread, errread):
-                if fd != -1:
+            dla fd wewnątrz (p2cwrite, c2pread, errread):
+                jeśli fd != -1:
                     file_actions.append((os.POSIX_SPAWN_CLOSE, fd))
-            for fd, fd2 in (
+            dla fd, fd2 wewnątrz (
                 (p2cread, 0),
                 (c2pwrite, 1),
                 (errwrite, 2),
             ):
-                if fd != -1:
+                jeśli fd != -1:
                     file_actions.append((os.POSIX_SPAWN_DUP2, fd, fd2))
 
-            if close_fds:
+            jeśli close_fds:
                 file_actions.append((os.POSIX_SPAWN_CLOSEFROM, 3))
 
-            if file_actions:
+            jeśli file_actions:
                 kwargs['file_actions'] = file_actions
 
             self.pid = os.posix_spawn(executable, args, env, **kwargs)
-            self._child_created = True
+            self._child_created = Prawda
 
             self._close_pipe_fds(p2cread, p2cwrite,
                                  c2pread, c2pwrite,
                                  errread, errwrite)
 
-        def _execute_child(self, args, executable, preexec_fn, close_fds,
+        definiuj _execute_child(self, args, executable, preexec_fn, close_fds,
                            pass_fds, cwd, env,
                            startupinfo, creationflags, shell,
                            p2cread, p2cwrite,
@@ -2015,48 +2015,48 @@ class Popen:
                            start_new_session, process_group):
             """Execute program (POSIX version)"""
 
-            if jest_instancją(args, (tekst, bajty)):
+            jeśli jest_instancją(args, (tekst, bajty)):
                 args = [args]
-            elif jest_instancją(args, os.PathLike):
-                if shell:
-                    raise BłądTypu('nie można używać argumentów podobnych do ścieżek, gdy shell wynosi true')
+            albo_jeśli jest_instancją(args, os.PathLike):
+                jeśli shell:
+                    podnieś BłądTypu('nie można używać argumentów podobnych do ścieżek, gdy shell wynosi true')
                 args = [args]
-            else:
+            inaczej:
                 args = lista(args)
 
-            if shell:
+            jeśli shell:
                 # On Android the default shell is at '/system/bin/sh'.
-                unix_shell = ('/system/bin/sh' if
-                          ma_atrybut(sys, 'getandroidapilevel') else '/bin/sh')
+                unix_shell = ('/system/bin/sh' jeśli
+                          ma_atrybut(sys, 'getandroidapilevel') inaczej '/bin/sh')
                 args = [unix_shell, "-c"] + args
-                if executable:
+                jeśli executable:
                     args[0] = executable
 
-            if executable is None:
+            jeśli executable jest Nic:
                 executable = args[0]
 
             sys.audit("subprocess.Popen", executable, args, cwd, env)
 
-            if (_USE_POSIX_SPAWN
-                    and os.path.dirname(executable)
-                    and preexec_fn is None
-                    and (not close_fds or _HAVE_POSIX_SPAWN_CLOSEFROM)
-                    and not pass_fds
-                    and cwd is None
-                    and (p2cread == -1 or p2cread > 2)
-                    and (c2pwrite == -1 or c2pwrite > 2)
-                    and (errwrite == -1 or errwrite > 2)
-                    and not start_new_session
-                    and process_group == -1
-                    and gid is None
-                    and gids is None
-                    and uid is None
-                    and umask < 0):
+            jeśli (_USE_POSIX_SPAWN
+                    oraz os.path.dirname(executable)
+                    oraz preexec_fn jest Nic
+                    oraz (nie close_fds albo _HAVE_POSIX_SPAWN_CLOSEFROM)
+                    oraz nie pass_fds
+                    oraz cwd jest Nic
+                    oraz (p2cread == -1 albo p2cread > 2)
+                    oraz (c2pwrite == -1 albo c2pwrite > 2)
+                    oraz (errwrite == -1 albo errwrite > 2)
+                    oraz nie start_new_session
+                    oraz process_group == -1
+                    oraz gid jest Nic
+                    oraz gids jest Nic
+                    oraz uid jest Nic
+                    oraz umask < 0):
                 self._posix_spawn(args, executable, env, restore_signals, close_fds,
                                   p2cread, p2cwrite,
                                   c2pread, c2pwrite,
                                   errread, errwrite)
-                return
+                zwróć
 
             orig_executable = executable
 
@@ -2066,35 +2066,35 @@ class Popen:
             errpipe_read, errpipe_write = os.pipe()
             # errpipe_write must not be in the standard io 0, 1, or 2 fd range.
             low_fds_to_close = []
-            while errpipe_write < 3:
+            dopóki errpipe_write < 3:
                 low_fds_to_close.append(errpipe_write)
                 errpipe_write = os.dup(errpipe_write)
-            for low_fd in low_fds_to_close:
+            dla low_fd wewnątrz low_fds_to_close:
                 os.close(low_fd)
-            try:
-                try:
+            spróbuj:
+                spróbuj:
                     # We must avoid complex work that could involve
                     # malloc or free in the child process to avoid
                     # potential deadlocks, thus we do all this here.
                     # and pass it to fork_exec()
 
-                    if env is not None:
+                    jeśli env jest nie Nic:
                         env_list = []
-                        for k, v in env.items():
+                        dla k, v wewnątrz env.items():
                             k = os.fsencode(k)
-                            if b'=' in k:
-                                raise BłądWartości("niedozwolona nazwa zmiennej środowiskowej")
+                            jeśli b'=' wewnątrz k:
+                                podnieś BłądWartości("niedozwolona nazwa zmiennej środowiskowej")
                             env_list.append(k + b'=' + os.fsencode(v))
-                    else:
-                        env_list = None  # Use execv instead of execve.
+                    inaczej:
+                        env_list = Nic  # Use execv instead of execve.
                     executable = os.fsencode(executable)
-                    if os.path.dirname(executable):
+                    jeśli os.path.dirname(executable):
                         executable_list = (executable,)
-                    else:
+                    inaczej:
                         # This matches the behavior of os._execvpe().
                         executable_list = krotka(
                             os.path.join(os.fsencode(dir), executable)
-                            for dir in os.get_exec_path(env))
+                            dla dir wewnątrz os.get_exec_path(env))
                     fds_to_keep = zbiór(pass_fds)
                     fds_to_keep.add(errpipe_write)
                     self.pid = _fork_exec(
@@ -2107,8 +2107,8 @@ class Popen:
                             restore_signals, start_new_session,
                             process_group, gid, gids, uid, umask,
                             preexec_fn)
-                    self._child_created = True
-                finally:
+                    self._child_created = Prawda
+                w_końcu:
                     # be sure the FD is closed no matter what
                     os.close(errpipe_write)
 
@@ -2119,33 +2119,33 @@ class Popen:
                 # Wait for exec to fail or succeed; possibly raising an
                 # exception (limited in size)
                 errpipe_data = tablica_bajtów()
-                while True:
+                dopóki Prawda:
                     part = os.read(errpipe_read, 50000)
                     errpipe_data += part
-                    if not part or długość(errpipe_data) > 50000:
-                        break
-            finally:
+                    jeśli nie part albo długość(errpipe_data) > 50000:
+                        przerwij
+            w_końcu:
                 # be sure the FD is closed no matter what
                 os.close(errpipe_read)
 
-            if errpipe_data:
-                try:
+            jeśli errpipe_data:
+                spróbuj:
                     pid, sts = os.waitpid(self.pid, 0)
-                    if pid == self.pid:
+                    jeśli pid == self.pid:
                         self._handle_exitstatus(sts)
-                    else:
+                    inaczej:
                         self.returncode = sys.maxsize
-                except BłądProcesuPotomnego:
-                    pass
+                wyjąwszy BłądProcesuPotomnego:
+                    pomiń
 
-                try:
+                spróbuj:
                     exception_name, hex_errno, err_msg = (
                             errpipe_data.split(b':', 2))
                     # The encoding here should match the encoding
                     # written in by the subprocess implementations
                     # like _posixsubprocess
                     err_msg = err_msg.decode()
-                except BłądWartości:
+                wyjąwszy BłądWartości:
                     exception_name = b'SubprocessError'
                     hex_errno = b'0'
                     err_msg = 'Bad exception data from child: {!r}'.format(
@@ -2153,36 +2153,36 @@ class Popen:
                 child_exception_type = pobierz_atrybut(
                         builtins, exception_name.decode('ascii'),
                         SubprocessError)
-                if jest_podklasą(child_exception_type, BłądSystemuOperacyjnego) and hex_errno:
+                jeśli jest_podklasą(child_exception_type, BłądSystemuOperacyjnego) oraz hex_errno:
                     errno_num = liczba_całkowita(hex_errno, 16)
-                    if err_msg == "noexec:chdir":
+                    jeśli err_msg == "noexec:chdir":
                         err_msg = ""
                         # The error must be from chdir(cwd).
                         err_filename = cwd
-                    elif err_msg == "noexec":
+                    albo_jeśli err_msg == "noexec":
                         err_msg = ""
-                        err_filename = None
-                    else:
+                        err_filename = Nic
+                    inaczej:
                         err_filename = orig_executable
-                    if errno_num != 0:
+                    jeśli errno_num != 0:
                         err_msg = os.strerror(errno_num)
-                    if err_filename is not None:
-                        raise child_exception_type(errno_num, err_msg, err_filename)
-                    else:
-                        raise child_exception_type(errno_num, err_msg)
-                raise child_exception_type(err_msg)
+                    jeśli err_filename jest nie Nic:
+                        podnieś child_exception_type(errno_num, err_msg, err_filename)
+                    inaczej:
+                        podnieś child_exception_type(errno_num, err_msg)
+                podnieś child_exception_type(err_msg)
 
 
-        def _handle_exitstatus(self, sts, _del_safe=_del_safe):
+        definiuj _handle_exitstatus(self, sts, _del_safe=_del_safe):
             """All callers to this function MUST hold self._waitpid_lock."""
             # This method is called (indirectly) by __del__, so it cannot
             # refer to anything outside of its local scope.
-            if _del_safe.WIFSTOPPED(sts):
+            jeśli _del_safe.WIFSTOPPED(sts):
                 self.returncode = -_del_safe.WSTOPSIG(sts)
-            else:
+            inaczej:
                 self.returncode = _del_safe.waitstatus_to_exitcode(sts)
 
-        def _internal_poll(self, _deadstate=None, _del_safe=_del_safe):
+        definiuj _internal_poll(self, _deadstate=Nic, _del_safe=_del_safe):
             """Check if child process has terminated.  Returns returncode
             attribute.
 
@@ -2190,66 +2190,66 @@ class Popen:
             outside of the local scope (nor can any methods it calls).
 
             """
-            if self.returncode is None:
-                if not self._waitpid_lock.acquire(False):
+            jeśli self.returncode jest Nic:
+                jeśli nie self._waitpid_lock.acquire(Fałsz):
                     # Something else is busy calling waitpid.  Don't allow two
                     # at once.  We know nothing yet.
-                    return None
-                try:
-                    if self.returncode is not None:
-                        return self.returncode  # Another thread waited.
+                    zwróć Nic
+                spróbuj:
+                    jeśli self.returncode jest nie Nic:
+                        zwróć self.returncode  # Another thread waited.
                     pid, sts = _del_safe.waitpid(self.pid, _del_safe.WNOHANG)
-                    if pid == self.pid:
+                    jeśli pid == self.pid:
                         self._handle_exitstatus(sts)
-                except BłądSystemuOperacyjnego as e:
-                    if _deadstate is not None:
+                wyjąwszy BłądSystemuOperacyjnego jako e:
+                    jeśli _deadstate jest nie Nic:
                         self.returncode = _deadstate
-                    elif e.errno == _del_safe.ECHILD:
+                    albo_jeśli e.errno == _del_safe.ECHILD:
                         # This happens if SIGCLD is set to be ignored or
                         # waiting for child processes has otherwise been
                         # disabled for our process.  This child is dead, we
                         # can't get the status.
                         # http://bugs.python.org/issue15756
                         self.returncode = 0
-                finally:
+                w_końcu:
                     self._waitpid_lock.release()
-            return self.returncode
+            zwróć self.returncode
 
 
-        def _try_wait(self, wait_flags):
+        definiuj _try_wait(self, wait_flags):
             """All callers to this function MUST hold self._waitpid_lock."""
-            try:
+            spróbuj:
                 (pid, sts) = os.waitpid(self.pid, wait_flags)
-            except BłądProcesuPotomnego:
+            wyjąwszy BłądProcesuPotomnego:
                 # This happens if SIGCLD is set to be ignored or waiting
                 # for child processes has otherwise been disabled for our
                 # process.  This child is dead, we can't get the status.
                 pid = self.pid
                 sts = 0
-            return (pid, sts)
+            zwróć (pid, sts)
 
-        def _wait_pidfd(self, timeout):
+        definiuj _wait_pidfd(self, timeout):
             """Wait for PID to terminate using pidfd_open() + poll().
             Linux >= 5.3 only.
             """
-            if not _CAN_USE_PIDFD_OPEN:
-                return False
-            try:
+            jeśli nie _CAN_USE_PIDFD_OPEN:
+                zwróć Fałsz
+            spróbuj:
                 pidfd = os.pidfd_open(self.pid, 0)
-            except BłądSystemuOperacyjnego:
+            wyjąwszy BłądSystemuOperacyjnego:
                 # May be:
                 # - ESRCH: no such process
                 # - EMFILE, ENFILE: too many open files (usually 1024)
                 # - ENODEV: anonymous inode filesystem not supported
                 # - EPERM, EACCES, ENOSYS: undocumented; may happen if
                 #   blocked by security policy like SECCOMP
-                return False
+                zwróć Fałsz
 
-            try:
+            spróbuj:
                 poller = select.poll()
                 poller.register(pidfd, select.POLLIN)
                 endtime = _time() + timeout
-                while True:
+                dopóki Prawda:
                     # Clamp very large timeouts (e.g. float('inf')):
                     # they overflow the C timestamp conversion in
                     # poll().  Wait in bounded slices until the real
@@ -2257,24 +2257,24 @@ class Popen:
                     delay = minimum(_deadline_remaining(endtime),
                                 _MAXIMUM_WAIT_TIMEOUT)
                     events = poller.poll(maksimum(delay, 0) * 1000)
-                    if events:
-                        return True
-                    if _deadline_remaining(endtime) <= 0:
-                        raise TimeoutExpired(self.args, timeout)
-            finally:
+                    jeśli events:
+                        zwróć Prawda
+                    jeśli _deadline_remaining(endtime) <= 0:
+                        podnieś TimeoutExpired(self.args, timeout)
+            w_końcu:
                 os.close(pidfd)
 
-        def _wait_kqueue(self, timeout):
+        definiuj _wait_kqueue(self, timeout):
             """Wait for PID to terminate using kqueue(). macOS and BSD only."""
-            if not _CAN_USE_KQUEUE:
-                return False
-            try:
+            jeśli nie _CAN_USE_KQUEUE:
+                zwróć Fałsz
+            spróbuj:
                 kq = select.kqueue()
-            except BłądSystemuOperacyjnego:
+            wyjąwszy BłądSystemuOperacyjnego:
                 # likely EMFILE / ENFILE (too many open files)
-                return False
+                zwróć Fałsz
 
-            try:
+            spróbuj:
                 kev = select.kevent(
                     self.pid,
                     filter=select.KQ_FILTER_PROC,
@@ -2283,58 +2283,58 @@ class Popen:
                 )
                 changelist = [kev]
                 endtime = _time() + timeout
-                while True:
+                dopóki Prawda:
                     # Clamp very large timeouts (e.g. float('inf')):
                     # they overflow the C timestamp conversion in
                     # kqueue.control().  Wait in bounded slices until
                     # the real deadline (gh-154836).
                     delay = minimum(_deadline_remaining(endtime),
                                 _MAXIMUM_WAIT_TIMEOUT)
-                    try:
+                    spróbuj:
                         events = kq.control(changelist, 1, maksimum(delay, 0))
-                    except BłądSystemuOperacyjnego:
-                        return False
-                    if events:
-                        return True
-                    if _deadline_remaining(endtime) <= 0:
-                        raise TimeoutExpired(self.args, timeout)
+                    wyjąwszy BłądSystemuOperacyjnego:
+                        zwróć Fałsz
+                    jeśli events:
+                        zwróć Prawda
+                    jeśli _deadline_remaining(endtime) <= 0:
+                        podnieś TimeoutExpired(self.args, timeout)
                     # The kevent was registered by the first control()
                     # call; don't re-add it on later slices.
-                    changelist = None
-            finally:
+                    changelist = Nic
+            w_końcu:
                 kq.close()
 
-        def _wait(self, timeout):
+        definiuj _wait(self, timeout):
             """Internal implementation of wait() on POSIX.
 
             Uses efficient pidfd_open() + poll() on Linux or kqueue()
             on macOS/BSD when available. Falls back to polling
             waitpid(WNOHANG) otherwise.
             """
-            if self.returncode is not None:
-                return self.returncode
+            jeśli self.returncode jest nie Nic:
+                zwróć self.returncode
 
-            if timeout is not None:
-                if timeout < 0:
-                    raise TimeoutExpired(self.args, timeout)
+            jeśli timeout jest nie Nic:
+                jeśli timeout < 0:
+                    podnieś TimeoutExpired(self.args, timeout)
                 started = _time()
                 endtime = started + timeout
 
                 # Try efficient wait first.
-                if self._wait_pidfd(timeout) or self._wait_kqueue(timeout):
+                jeśli self._wait_pidfd(timeout) albo self._wait_kqueue(timeout):
                     # Process is gone. At this point os.waitpid(pid, 0)
                     # will return immediately, but in very rare races
                     # the PID may have been reused.
                     # os.waitpid(pid, WNOHANG) ensures we attempt a
                     # non-blocking reap without blocking indefinitely.
-                    with self._waitpid_lock:
-                        if self.returncode is not None:
-                            return self.returncode  # Another thread waited.
+                    przy self._waitpid_lock:
+                        jeśli self.returncode jest nie Nic:
+                            zwróć self.returncode  # Another thread waited.
                         (pid, sts) = self._try_wait(os.WNOHANG)
-                        assert pid == self.pid or pid == 0
-                        if pid == self.pid:
+                        zapewnij pid == self.pid albo pid == 0
+                        jeśli pid == self.pid:
                             self._handle_exitstatus(sts)
-                            return self.returncode
+                            zwróć self.returncode
                         # os.waitpid(pid, WNOHANG) returned 0 instead
                         # of our PID, meaning PID has not yet exited,
                         # even though poll() / kqueue() said so. Very
@@ -2346,86 +2346,86 @@ class Popen:
                 # Enter a busy loop if we have a timeout.  This busy loop was
                 # cribbed from Lib/threading.py in Thread.wait() at r71065.
                 delay = 0.0005 # 500 us -> initial delay of 1 ms
-                while True:
-                    if self._waitpid_lock.acquire(False):
-                        try:
-                            if self.returncode is not None:
-                                break  # Another thread waited.
+                dopóki Prawda:
+                    jeśli self._waitpid_lock.acquire(Fałsz):
+                        spróbuj:
+                            jeśli self.returncode jest nie Nic:
+                                przerwij  # Another thread waited.
                             (pid, sts) = self._try_wait(os.WNOHANG)
-                            assert pid == self.pid or pid == 0
-                            if pid == self.pid:
+                            zapewnij pid == self.pid albo pid == 0
+                            jeśli pid == self.pid:
                                 self._handle_exitstatus(sts)
-                                break
-                        finally:
+                                przerwij
+                        w_końcu:
                             self._waitpid_lock.release()
                     remaining = _deadline_remaining(endtime)
-                    if remaining <= 0:
-                        raise TimeoutExpired(self.args, timeout)
+                    jeśli remaining <= 0:
+                        podnieś TimeoutExpired(self.args, timeout)
                     delay = minimum(delay * 2, remaining, .05)
                     time.sleep(delay)
-            else:
-                while self.returncode is None:
-                    with self._waitpid_lock:
-                        if self.returncode is not None:
-                            break  # Another thread waited.
+            inaczej:
+                dopóki self.returncode jest Nic:
+                    przy self._waitpid_lock:
+                        jeśli self.returncode jest nie Nic:
+                            przerwij  # Another thread waited.
                         (pid, sts) = self._try_wait(0)
                         # Check the pid and loop as waitpid has been known to
                         # return 0 even without WNOHANG in odd situations.
                         # http://bugs.python.org/issue14396.
-                        if pid == self.pid:
+                        jeśli pid == self.pid:
                             self._handle_exitstatus(sts)
 
-            return self.returncode
+            zwróć self.returncode
 
 
-        def _communicate(self, input, endtime, orig_timeout):
-            if self.stdin and not self._communication_started:
+        definiuj _communicate(self, input, endtime, orig_timeout):
+            jeśli self.stdin oraz nie self._communication_started:
                 # Flush stdio buffer.  This might block, if the user has
                 # been writing to .stdin in an uncontrolled fashion.
                 _flush_stdin(self.stdin)
-                if not input:
-                    try:
+                jeśli nie input:
+                    spróbuj:
                         self.stdin.close()
-                    except BłądPrzerwanegoPotoku:
-                        pass  # communicate() must ignore BrokenPipeError.
+                    wyjąwszy BłądPrzerwanegoPotoku:
+                        pomiń  # communicate() must ignore BrokenPipeError.
 
-            stdout = None
-            stderr = None
+            stdout = Nic
+            stderr = Nic
 
             # Only create this mapping if we haven't already.
-            if not self._communication_started:
+            jeśli nie self._communication_started:
                 self._fileobj2output = {}
-                if self.stdout:
+                jeśli self.stdout:
                     self._fileobj2output[self.stdout] = []
-                if self.stderr:
+                jeśli self.stderr:
                     self._fileobj2output[self.stderr] = []
 
-            if self.stdout:
+            jeśli self.stdout:
                 stdout = self._fileobj2output[self.stdout]
-            if self.stderr:
+            jeśli self.stderr:
                 stderr = self._fileobj2output[self.stderr]
 
             self._save_input(input)
 
             input_view = _make_input_view(self._input)
-            input_offset = self._input_offset if self._input else 0
+            input_offset = self._input_offset jeśli self._input inaczej 0
 
-            with _PopenSelector() as selector:
-                if self.stdin and not self.stdin.closed and self._input:
+            przy _PopenSelector() jako selector:
+                jeśli self.stdin oraz nie self.stdin.closed oraz self._input:
                     selector.register(self.stdin, selectors.EVENT_WRITE)
-                if self.stdout and not self.stdout.closed:
+                jeśli self.stdout oraz nie self.stdout.closed:
                     selector.register(self.stdout, selectors.EVENT_READ)
-                if self.stderr and not self.stderr.closed:
+                jeśli self.stderr oraz nie self.stderr.closed:
                     selector.register(self.stderr, selectors.EVENT_READ)
 
-                stdin_to_write = (self.stdin if self.stdin and self._input
-                                  and not self.stdin.closed else None)
-                if stdin_to_write is not None:
+                stdin_to_write = (self.stdin jeśli self.stdin oraz self._input
+                                  oraz nie self.stdin.closed inaczej Nic)
+                jeśli stdin_to_write jest nie Nic:
                     # poll() and select() can report a pipe as writable
                     # when it has no free space (gh-162016).  A blocking
                     # write() would then hang past the timeout.
-                    os.set_blocking(stdin_to_write.fileno(), False)
-                try:
+                    os.set_blocking(stdin_to_write.fileno(), Fałsz)
+                spróbuj:
                     new_offset, completed = _communicate_io_posix(
                         selector,
                         stdin_to_write,
@@ -2433,64 +2433,64 @@ class Popen:
                         input_offset,
                         self._fileobj2output,
                         endtime,
-                        close_on_eof=True)
-                finally:
+                        close_on_eof=Prawda)
+                w_końcu:
                     # Code that uses self.stdin after communicate() returns
                     # or times out expects writes to it to block.
-                    if stdin_to_write is not None and not stdin_to_write.closed:
-                        os.set_blocking(stdin_to_write.fileno(), True)
+                    jeśli stdin_to_write jest nie Nic oraz nie stdin_to_write.closed:
+                        os.set_blocking(stdin_to_write.fileno(), Prawda)
                 # Persist the returned offset on self so a subsequent
                 # communicate() after a TimeoutExpired resumes mid-input
                 # rather than re-sending bytes the child already consumed.
-                if self._input:
+                jeśli self._input:
                     self._input_offset = new_offset
 
-            if not completed:
+            jeśli nie completed:
                 self._check_timeout(endtime, orig_timeout, stdout, stderr,
-                                    skip_check_and_raise=True)
-                raise BłądWykonania(  # Impossible :)
+                                    skip_check_and_raise=Prawda)
+                podnieś BłądWykonania(  # Impossible :)
                     '_check_timeout(..., skip_check_and_raise=True) nie zgłosił TimeoutExpired.')
 
-            try:
+            spróbuj:
                 self.wait(timeout=_deadline_remaining(endtime))
-            except TimeoutExpired as exc:
+            wyjąwszy TimeoutExpired jako exc:
                 exc.timeout = orig_timeout
-                raise
+                podnieś
 
             # All data exchanged.  Translate lists into strings.
-            if stdout is not None:
+            jeśli stdout jest nie Nic:
                 stdout = b''.join(stdout)
-            if stderr is not None:
+            jeśli stderr jest nie Nic:
                 stderr = b''.join(stderr)
 
             # Translate newlines, if requested.
             # This also turns bytes into strings.
-            if self.text_mode:
-                if stdout is not None:
+            jeśli self.text_mode:
+                jeśli stdout jest nie Nic:
                     stdout = self._translate_newlines(stdout,
                                                       self.stdout.encoding,
                                                       self.stdout.errors)
-                if stderr is not None:
+                jeśli stderr jest nie Nic:
                     stderr = self._translate_newlines(stderr,
                                                       self.stderr.encoding,
                                                       self.stderr.errors)
 
-            return (stdout, stderr)
+            zwróć (stdout, stderr)
 
 
-        def _save_input(self, input):
+        definiuj _save_input(self, input):
             # This method is called from the _communicate_with_*() methods
             # so that if we time out while communicating, we can continue
             # sending input if we retry.
-            if self.stdin and self._input is None:
+            jeśli self.stdin oraz self._input jest Nic:
                 self._input_offset = 0
                 self._input = input
-                if input is not None and self.text_mode:
+                jeśli input jest nie Nic oraz self.text_mode:
                     self._input = self._input.encode(self.stdin.encoding,
                                                      self.stdin.errors)
 
 
-        def send_signal(self, sig):
+        definiuj send_signal(self, sig):
             """Send a signal to the process."""
             # bpo-38630: Polling reduces the risk of sending a signal to the
             # wrong process if the process completed, the Popen.returncode
@@ -2509,25 +2509,25 @@ class Popen:
             # Calling Popen.poll() will set returncode to a default value,
             # since waitpid() fails with ProcessLookupError.
             self.poll()
-            if self.returncode is not None:
+            jeśli self.returncode jest nie Nic:
                 # Skip signalling a process that we know has already died.
-                return
+                zwróć
 
             # The race condition can still happen if the race condition
             # described above happens between the returncode test
             # and the kill() call.
-            try:
+            spróbuj:
                 os.kill(self.pid, sig)
-            except NieZnalezionoProcesu:
+            wyjąwszy NieZnalezionoProcesu:
                 # Suppress the race condition error; bpo-40550.
-                pass
+                pomiń
 
-        def terminate(self):
+        definiuj terminate(self):
             """Terminate the process with SIGTERM
             """
             self.send_signal(signal.SIGTERM)
 
-        def kill(self):
+        definiuj kill(self):
             """Kill the process with SIGKILL
             """
             self.send_signal(signal.SIGKILL)

@@ -104,24 +104,24 @@ server.handle_request()
 # Written by Brian Quinlan (brian@sweetapp.com).
 # Based on code written by Fredrik Lundh.
 
-from xmlrpc.client import Fault, dumps, loads, gzip_encode, gzip_decode
-from http.server import BaseHTTPRequestHandler
-from functools import partial
-from inspect import signature
-import html
-import http.server
-import socketserver
-import sys
-import os
-import re
-import pydoc
-import traceback
-try:
-    import fcntl
-except BłądImportu:
-    fcntl = None
+od xmlrpc.client importuj Fault, dumps, loads, gzip_encode, gzip_decode
+od http.server importuj BaseHTTPRequestHandler
+od functools importuj partial
+od inspect importuj signature
+importuj html
+importuj http.server
+importuj socketserver
+importuj sys
+importuj os
+importuj re
+importuj pydoc
+importuj traceback
+spróbuj:
+    importuj fcntl
+wyjąwszy BłądImportu:
+    fcntl = Nic
 
-def resolve_dotted_attribute(obj, attr, allow_dotted_names=True):
+definiuj resolve_dotted_attribute(obj, attr, allow_dotted_names=Prawda):
     """resolve_dotted_attribute(a, 'b.c.d') => a.b.c.d
 
     Resolves a dotted attribute name to an object.  Raises
@@ -131,29 +131,29 @@ def resolve_dotted_attribute(obj, attr, allow_dotted_names=True):
     supported and this function operates similar to getattr(obj, attr).
     """
 
-    if allow_dotted_names:
+    jeśli allow_dotted_names:
         attrs = attr.split('.')
-    else:
+    inaczej:
         attrs = [attr]
 
-    for i in attrs:
-        if i.startswith('_'):
-            raise BłądAtrybutu(
+    dla i wewnątrz attrs:
+        jeśli i.startswith('_'):
+            podnieś BłądAtrybutu(
                 'próba dostępu do prywatnego atrybutu "%s"' % i
                 )
-        else:
+        inaczej:
             obj = pobierz_atrybut(obj,i)
-    return obj
+    zwróć obj
 
-def list_public_methods(obj):
+definiuj list_public_methods(obj):
     """Returns a list of attribute strings, found in the specified
     object, which represent callable attributes"""
 
-    return [member for member in spis_atrybutów(obj)
-                if not member.startswith('_') and
+    zwróć [member dla member wewnątrz spis_atrybutów(obj)
+                jeśli nie member.startswith('_') oraz
                     wywoływalny(pobierz_atrybut(obj, member))]
 
-class SimpleXMLRPCDispatcher:
+klasa SimpleXMLRPCDispatcher:
     """Mix-in class that dispatches XML-RPC requests.
 
     This class is used to register XML-RPC method handlers
@@ -162,15 +162,15 @@ class SimpleXMLRPCDispatcher:
     can be instanced when used by the MultiPathXMLRPCServer
     """
 
-    def __init__(self, allow_none=False, encoding=None,
-                 use_builtin_types=False):
+    definiuj __init__(self, allow_none=Fałsz, encoding=Nic,
+                 use_builtin_types=Fałsz):
         self.funcs = {}
-        self.instance = None
+        self.instance = Nic
         self.allow_none = allow_none
-        self.encoding = encoding or 'utf-8'
+        self.encoding = encoding albo 'utf-8'
         self.use_builtin_types = use_builtin_types
 
-    def register_instance(self, instance, allow_dotted_names=False):
+    definiuj register_instance(self, instance, allow_dotted_names=Fałsz):
         """Registers an instance to respond to XML-RPC requests.
 
         Only one instance can be installed at a time.
@@ -206,23 +206,23 @@ class SimpleXMLRPCDispatcher:
         self.instance = instance
         self.allow_dotted_names = allow_dotted_names
 
-    def register_function(self, function=None, name=None):
+    definiuj register_function(self, function=Nic, name=Nic):
         """Registers a function to respond to XML-RPC requests.
 
         The optional name argument can be used to set a Unicode name
         for the function.
         """
         # decorator factory
-        if function is None:
-            return partial(self.register_function, name=name)
+        jeśli function jest Nic:
+            zwróć partial(self.register_function, name=name)
 
-        if name is None:
+        jeśli name jest Nic:
             name = function.__name__
         self.funcs[name] = function
 
-        return function
+        zwróć function
 
-    def register_introspection_functions(self):
+    definiuj register_introspection_functions(self):
         """Registers the XML-RPC introspection methods in the system
         namespace.
 
@@ -233,7 +233,7 @@ class SimpleXMLRPCDispatcher:
                       'system.methodSignature' : self.system_methodSignature,
                       'system.methodHelp' : self.system_methodHelp})
 
-    def register_multicall_functions(self):
+    definiuj register_multicall_functions(self):
         """Registers the XML-RPC multicall method in the system
         namespace.
 
@@ -241,7 +241,7 @@ class SimpleXMLRPCDispatcher:
 
         self.funcs['system.multicall'] = self.system_multicall
 
-    def _marshaled_dispatch(self, data, dispatch_method = None, path = None):
+    definiuj _marshaled_dispatch(self, data, dispatch_method = Nic, path = Nic):
         """Dispatches an XML-RPC method from marshalled (XML) data.
 
         XML-RPC methods are dispatched from the marshalled (XML) data
@@ -253,48 +253,48 @@ class SimpleXMLRPCDispatcher:
         of changing method dispatch behavior.
         """
 
-        try:
+        spróbuj:
             params, method = loads(data, use_builtin_types=self.use_builtin_types)
 
             # generate response
-            if dispatch_method is not None:
+            jeśli dispatch_method jest nie Nic:
                 response = dispatch_method(method, params)
-            else:
+            inaczej:
                 response = self._dispatch(method, params)
             # wrap response in a singleton tuple
             response = (response,)
             response = dumps(response, methodresponse=1,
                              allow_none=self.allow_none, encoding=self.encoding)
-        except Fault as fault:
+        wyjąwszy Fault jako fault:
             response = dumps(fault, allow_none=self.allow_none,
                              encoding=self.encoding)
-        except BłądPodstawowy as exc:
+        wyjąwszy BłądPodstawowy jako exc:
             response = dumps(
                 Fault(1, "%s:%s" % (rodzaj(exc), exc)),
                 encoding=self.encoding, allow_none=self.allow_none,
                 )
 
-        return response.encode(self.encoding, 'xmlcharrefreplace')
+        zwróć response.encode(self.encoding, 'xmlcharrefreplace')
 
-    def system_listMethods(self):
+    definiuj system_listMethods(self):
         """system.listMethods() => ['add', 'subtract', 'multiple']
 
         Returns a list of the methods supported by the server."""
 
         methods = zbiór(self.funcs.keys())
-        if self.instance is not None:
+        jeśli self.instance jest nie Nic:
             # Instance can implement _listMethod to return a list of
             # methods
-            if ma_atrybut(self.instance, '_listMethods'):
+            jeśli ma_atrybut(self.instance, '_listMethods'):
                 methods |= zbiór(self.instance._listMethods())
             # if the instance has a _dispatch method then we
             # don't have enough information to provide a list
             # of methods
-            elif not ma_atrybut(self.instance, '_dispatch'):
+            albo_jeśli nie ma_atrybut(self.instance, '_dispatch'):
                 methods |= zbiór(list_public_methods(self.instance))
-        return posortuj(methods)
+        zwróć posortuj(methods)
 
-    def system_methodSignature(self, method_name):
+    definiuj system_methodSignature(self, method_name):
         """system.methodSignature('add') => [double, int, int]
 
         Returns a list describing the signature of the method. In the
@@ -305,40 +305,40 @@ class SimpleXMLRPCDispatcher:
 
         # See http://xmlrpc.usefulinc.com/doc/sysmethodsig.html
 
-        return 'signatures not supported'
+        zwróć 'signatures not supported'
 
-    def system_methodHelp(self, method_name):
+    definiuj system_methodHelp(self, method_name):
         """system.methodHelp('add') => "Adds two integers together"
 
         Returns a string containing documentation for the specified method."""
 
-        method = None
-        if method_name in self.funcs:
+        method = Nic
+        jeśli method_name wewnątrz self.funcs:
             method = self.funcs[method_name]
-        elif self.instance is not None:
+        albo_jeśli self.instance jest nie Nic:
             # Instance can implement _methodHelp to return help for a method
-            if ma_atrybut(self.instance, '_methodHelp'):
-                return self.instance._methodHelp(method_name)
+            jeśli ma_atrybut(self.instance, '_methodHelp'):
+                zwróć self.instance._methodHelp(method_name)
             # if the instance has a _dispatch method then we
             # don't have enough information to provide help
-            elif not ma_atrybut(self.instance, '_dispatch'):
-                try:
+            albo_jeśli nie ma_atrybut(self.instance, '_dispatch'):
+                spróbuj:
                     method = resolve_dotted_attribute(
                                 self.instance,
                                 method_name,
                                 self.allow_dotted_names
                                 )
-                except BłądAtrybutu:
-                    pass
+                wyjąwszy BłądAtrybutu:
+                    pomiń
 
         # Note that we aren't checking that the method actually
         # be a callable object of some kind
-        if method is None:
-            return ""
-        else:
-            return pydoc.getdoc(method)
+        jeśli method jest Nic:
+            zwróć ""
+        inaczej:
+            zwróć pydoc.getdoc(method)
 
-    def system_multicall(self, call_list):
+    definiuj system_multicall(self, call_list):
         """system.multicall([{'methodName': 'add', 'params': [2, 2]}, ...]) => \
 [[4], ...]
 
@@ -349,27 +349,27 @@ class SimpleXMLRPCDispatcher:
         """
 
         results = []
-        for call in call_list:
+        dla call wewnątrz call_list:
             method_name = call['methodName']
             params = call['params']
 
-            try:
+            spróbuj:
                 # XXX A marshalling error in any response will fail the entire
                 # multicall. If someone cares they should fix this.
                 results.append([self._dispatch(method_name, params)])
-            except Fault as fault:
+            wyjąwszy Fault jako fault:
                 results.append(
                     {'faultCode' : fault.faultCode,
                      'faultString' : fault.faultString}
                     )
-            except BłądPodstawowy as exc:
+            wyjąwszy BłądPodstawowy jako exc:
                 results.append(
                     {'faultCode' : 1,
                      'faultString' : "%s:%s" % (rodzaj(exc), exc)}
                     )
-        return results
+        zwróć results
 
-    def _dispatch(self, method, params):
+    definiuj _dispatch(self, method, params):
         """Dispatches the XML-RPC method.
 
         XML-RPC calls are forwarded to a registered function that
@@ -390,37 +390,37 @@ class SimpleXMLRPCDispatcher:
         not be called.
         """
 
-        try:
+        spróbuj:
             # call the matching registered function
             func = self.funcs[method]
-        except BłądKlucza:
-            pass
-        else:
-            if func is not None:
-                return func(*params)
-            raise Wyjątek('metoda "%s" nie jest obsługiwana' % method)
+        wyjąwszy BłądKlucza:
+            pomiń
+        inaczej:
+            jeśli func jest nie Nic:
+                zwróć func(*params)
+            podnieś Wyjątek('metoda "%s" nie jest obsługiwana' % method)
 
-        if self.instance is not None:
-            if ma_atrybut(self.instance, '_dispatch'):
+        jeśli self.instance jest nie Nic:
+            jeśli ma_atrybut(self.instance, '_dispatch'):
                 # call the `_dispatch` method on the instance
-                return self.instance._dispatch(method, params)
+                zwróć self.instance._dispatch(method, params)
 
             # call the instance's method directly
-            try:
+            spróbuj:
                 func = resolve_dotted_attribute(
                     self.instance,
                     method,
                     self.allow_dotted_names
                 )
-            except BłądAtrybutu:
-                pass
-            else:
-                if func is not None:
-                    return func(*params)
+            wyjąwszy BłądAtrybutu:
+                pomiń
+            inaczej:
+                jeśli func jest nie Nic:
+                    zwróć func(*params)
 
-        raise Wyjątek('metoda "%s" nie jest obsługiwana' % method)
+        podnieś Wyjątek('metoda "%s" nie jest obsługiwana' % method)
 
-class SimpleXMLRPCRequestHandler(BaseHTTPRequestHandler):
+klasa SimpleXMLRPCRequestHandler(BaseHTTPRequestHandler):
     """Simple XML-RPC request handler class.
 
     Handles all HTTP POST requests and attempts to decode them as
@@ -437,7 +437,7 @@ class SimpleXMLRPCRequestHandler(BaseHTTPRequestHandler):
     #Override form StreamRequestHandler: full buffering of output
     #and no Nagle.
     wbufsize = -1
-    disable_nagle_algorithm = True
+    disable_nagle_algorithm = Prawda
 
     # a re to match a gzip Accept-Encoding
     aepattern = re.compile(r"""
@@ -445,25 +445,25 @@ class SimpleXMLRPCRequestHandler(BaseHTTPRequestHandler):
                             (;\s* q \s*=\s* ([0-9\.]+))? #q
                             """, re.VERBOSE | re.IGNORECASE)
 
-    def accept_encodings(self):
+    definiuj accept_encodings(self):
         r = {}
         ae = self.headers.get("Accept-Encoding", "")
-        for e in ae.split(","):
+        dla e wewnątrz ae.split(","):
             match = self.aepattern.match(e)
-            if match:
+            jeśli match:
                 v = match.group(3)
-                v = liczba_zmiennoprzecinkowa(v) if v else 1.0
+                v = liczba_zmiennoprzecinkowa(v) jeśli v inaczej 1.0
                 r[match.group(1)] = v
-        return r
+        zwróć r
 
-    def is_rpc_path_valid(self):
-        if self.rpc_paths:
-            return self.path in self.rpc_paths
-        else:
+    definiuj is_rpc_path_valid(self):
+        jeśli self.rpc_paths:
+            zwróć self.path wewnątrz self.rpc_paths
+        inaczej:
             # If .rpc_paths is empty, just assume all paths are legal
-            return True
+            zwróć Prawda
 
-    def do_POST(self):
+    definiuj do_POST(self):
         """Handles the HTTP POST request.
 
         Attempts to interpret all HTTP POST requests as XML-RPC calls,
@@ -471,11 +471,11 @@ class SimpleXMLRPCRequestHandler(BaseHTTPRequestHandler):
         """
 
         # Check that the path is legal
-        if not self.is_rpc_path_valid():
+        jeśli nie self.is_rpc_path_valid():
             self.report_404()
-            return
+            zwróć
 
-        try:
+        spróbuj:
             # Get arguments by reading body of request.
             # We read this in chunks to avoid straining
             # socket.read(); around the 10 or 15Mb mark, some platforms
@@ -483,18 +483,18 @@ class SimpleXMLRPCRequestHandler(BaseHTTPRequestHandler):
             max_chunk_size = 10*1024*1024
             size_remaining = liczba_całkowita(self.headers["content-length"])
             L = []
-            while size_remaining:
+            dopóki size_remaining:
                 chunk_size = minimum(size_remaining, max_chunk_size)
                 chunk = self.rfile.read(chunk_size)
-                if not chunk:
-                    break
+                jeśli nie chunk:
+                    przerwij
                 L.append(chunk)
                 size_remaining -= długość(L[-1])
             data = b''.join(L)
 
             data = self.decode_request_content(data)
-            if data is None:
-                return #response has been sent
+            jeśli data jest Nic:
+                zwróć #response has been sent
 
             # In previous versions of SimpleXMLRPCServer, _dispatch
             # could be overridden in this class, instead of in
@@ -502,14 +502,14 @@ class SimpleXMLRPCRequestHandler(BaseHTTPRequestHandler):
             # check to see if a subclass implements _dispatch and dispatch
             # using that method if present.
             response = self.server._marshaled_dispatch(
-                    data, pobierz_atrybut(self, '_dispatch', None), self.path
+                    data, pobierz_atrybut(self, '_dispatch', Nic), self.path
                 )
-        except Wyjątek as e: # This should only happen if the module is buggy
+        wyjąwszy Wyjątek jako e: # This should only happen if the module is buggy
             # internal error, report as HTTP server error
             self.send_response(500)
 
             # Send information about the exception if requested
-            if ma_atrybut(self.server, '_send_traceback_header') and \
+            jeśli ma_atrybut(self.server, '_send_traceback_header') oraz \
                     self.server._send_traceback_header:
                 self.send_header("X-exception", tekst(e))
                 trace = traceback.format_exc()
@@ -518,40 +518,40 @@ class SimpleXMLRPCRequestHandler(BaseHTTPRequestHandler):
 
             self.send_header("Content-length", "0")
             self.end_headers()
-        else:
+        inaczej:
             self.send_response(200)
             self.send_header("Content-type", "text/xml")
-            if self.encode_threshold is not None:
-                if długość(response) > self.encode_threshold:
+            jeśli self.encode_threshold jest nie Nic:
+                jeśli długość(response) > self.encode_threshold:
                     q = self.accept_encodings().get("gzip", 0)
-                    if q:
-                        try:
+                    jeśli q:
+                        spróbuj:
                             response = gzip_encode(response)
                             self.send_header("Content-Encoding", "gzip")
-                        except BłądNiezaimplementowania:
-                            pass
+                        wyjąwszy BłądNiezaimplementowania:
+                            pomiń
             self.send_header("Content-length", tekst(długość(response)))
             self.end_headers()
             self.wfile.write(response)
 
-    def decode_request_content(self, data):
+    definiuj decode_request_content(self, data):
         #support gzip encoding of request
         encoding = self.headers.get("content-encoding", "identity").lower()
-        if encoding == "identity":
-            return data
-        if encoding == "gzip":
-            try:
-                return gzip_decode(data)
-            except BłądNiezaimplementowania:
+        jeśli encoding == "identity":
+            zwróć data
+        jeśli encoding == "gzip":
+            spróbuj:
+                zwróć gzip_decode(data)
+            wyjąwszy BłądNiezaimplementowania:
                 self.send_response(501, "encoding %r not supported" % encoding)
-            except BłądWartości:
+            wyjąwszy BłądWartości:
                 self.send_response(400, "error decoding gzip content")
-        else:
+        inaczej:
             self.send_response(501, "encoding %r not supported" % encoding)
         self.send_header("Content-length", "0")
         self.end_headers()
 
-    def report_404 (self):
+    definiuj report_404 (self):
             # Report a 404 error
         self.send_response(404)
         response = b'No such page'
@@ -560,13 +560,13 @@ class SimpleXMLRPCRequestHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(response)
 
-    def log_request(self, code='-', size='-'):
+    definiuj log_request(self, code='-', size='-'):
         """Selectively log an accepted request."""
 
-        if self.server.logRequests:
+        jeśli self.server.logRequests:
             BaseHTTPRequestHandler.log_request(self, code, size)
 
-class SimpleXMLRPCServer(socketserver.TCPServer,
+klasa SimpleXMLRPCServer(socketserver.TCPServer,
                          SimpleXMLRPCDispatcher):
     """Simple XML-RPC server.
 
@@ -577,25 +577,25 @@ class SimpleXMLRPCServer(socketserver.TCPServer,
     from SimpleXMLRPCDispatcher to change this behavior.
     """
 
-    allow_reuse_address = True
-    allow_reuse_port = False
+    allow_reuse_address = Prawda
+    allow_reuse_port = Fałsz
 
     # Warning: this is for debugging purposes only! Never set this to True in
     # production code, as will be sending out sensitive information (exception
     # and stack trace details) when exceptions are raised inside
     # SimpleXMLRPCRequestHandler.do_POST
-    _send_traceback_header = False
+    _send_traceback_header = Fałsz
 
-    def __init__(self, addr, requestHandler=SimpleXMLRPCRequestHandler,
-                 logRequests=True, allow_none=False, encoding=None,
-                 bind_and_activate=True, use_builtin_types=False):
+    definiuj __init__(self, addr, requestHandler=SimpleXMLRPCRequestHandler,
+                 logRequests=Prawda, allow_none=Fałsz, encoding=Nic,
+                 bind_and_activate=Prawda, use_builtin_types=Fałsz):
         self.logRequests = logRequests
 
         SimpleXMLRPCDispatcher.__init__(self, allow_none, encoding, use_builtin_types)
         socketserver.TCPServer.__init__(self, addr, requestHandler, bind_and_activate)
 
 
-class MultiPathXMLRPCServer(SimpleXMLRPCServer):
+klasa MultiPathXMLRPCServer(SimpleXMLRPCServer):
     """Multipath XML-RPC Server
     This specialization of SimpleXMLRPCServer allows the user to create
     multiple Dispatcher instances and assign them to different
@@ -603,28 +603,28 @@ class MultiPathXMLRPCServer(SimpleXMLRPCServer):
     'virtual XML-RPC servers' at the same port.
     Make sure that the requestHandler accepts the paths in question.
     """
-    def __init__(self, addr, requestHandler=SimpleXMLRPCRequestHandler,
-                 logRequests=True, allow_none=False, encoding=None,
-                 bind_and_activate=True, use_builtin_types=False):
+    definiuj __init__(self, addr, requestHandler=SimpleXMLRPCRequestHandler,
+                 logRequests=Prawda, allow_none=Fałsz, encoding=Nic,
+                 bind_and_activate=Prawda, use_builtin_types=Fałsz):
 
         SimpleXMLRPCServer.__init__(self, addr, requestHandler, logRequests, allow_none,
                                     encoding, bind_and_activate, use_builtin_types)
         self.dispatchers = {}
         self.allow_none = allow_none
-        self.encoding = encoding or 'utf-8'
+        self.encoding = encoding albo 'utf-8'
 
-    def add_dispatcher(self, path, dispatcher):
+    definiuj add_dispatcher(self, path, dispatcher):
         self.dispatchers[path] = dispatcher
-        return dispatcher
+        zwróć dispatcher
 
-    def get_dispatcher(self, path):
-        return self.dispatchers[path]
+    definiuj get_dispatcher(self, path):
+        zwróć self.dispatchers[path]
 
-    def _marshaled_dispatch(self, data, dispatch_method = None, path = None):
-        try:
+    definiuj _marshaled_dispatch(self, data, dispatch_method = Nic, path = Nic):
+        spróbuj:
             response = self.dispatchers[path]._marshaled_dispatch(
                data, dispatch_method, path)
-        except BłądPodstawowy as exc:
+        wyjąwszy BłądPodstawowy jako exc:
             # report low level exception back to server
             # (each dispatcher should have handled their own
             # exceptions)
@@ -632,15 +632,15 @@ class MultiPathXMLRPCServer(SimpleXMLRPCServer):
                 Fault(1, "%s:%s" % (rodzaj(exc), exc)),
                 encoding=self.encoding, allow_none=self.allow_none)
             response = response.encode(self.encoding, 'xmlcharrefreplace')
-        return response
+        zwróć response
 
-class CGIXMLRPCRequestHandler(SimpleXMLRPCDispatcher):
+klasa CGIXMLRPCRequestHandler(SimpleXMLRPCDispatcher):
     """Simple handler for XML-RPC data passed through CGI."""
 
-    def __init__(self, allow_none=False, encoding=None, use_builtin_types=False):
+    definiuj __init__(self, allow_none=Fałsz, encoding=Nic, use_builtin_types=Fałsz):
         SimpleXMLRPCDispatcher.__init__(self, allow_none, encoding, use_builtin_types)
 
-    def handle_xmlrpc(self, request_text):
+    definiuj handle_xmlrpc(self, request_text):
         """Handle a single XML-RPC request"""
 
         response = self._marshaled_dispatch(request_text)
@@ -652,7 +652,7 @@ class CGIXMLRPCRequestHandler(SimpleXMLRPCDispatcher):
         sys.stdout.buffer.write(response)
         sys.stdout.buffer.flush()
 
-    def handle_get(self):
+    definiuj handle_get(self):
         """Handle a single HTTP GET request.
 
         Default implementation indicates an error because
@@ -677,7 +677,7 @@ class CGIXMLRPCRequestHandler(SimpleXMLRPCDispatcher):
         sys.stdout.buffer.write(response)
         sys.stdout.buffer.flush()
 
-    def handle_request(self, request_text=None):
+    definiuj handle_request(self, request_text=Nic):
         """Handle a single XML-RPC request passed through a CGI post method.
 
         If no XML data is given then it is read from stdin. The resulting
@@ -685,16 +685,16 @@ class CGIXMLRPCRequestHandler(SimpleXMLRPCDispatcher):
         headers.
         """
 
-        if request_text is None and \
-            os.environ.get('REQUEST_METHOD', None) == 'GET':
+        jeśli request_text jest Nic oraz \
+            os.environ.get('REQUEST_METHOD', Nic) == 'GET':
             self.handle_get()
-        else:
+        inaczej:
             # POST data is normally available through stdin
-            try:
-                length = liczba_całkowita(os.environ.get('CONTENT_LENGTH', None))
-            except (BłądWartości, BłądTypu):
+            spróbuj:
+                length = liczba_całkowita(os.environ.get('CONTENT_LENGTH', Nic))
+            wyjąwszy (BłądWartości, BłądTypu):
                 length = -1
-            if request_text is None:
+            jeśli request_text jest Nic:
                 request_text = sys.stdin.read(length)
 
             self.handle_xmlrpc(request_text)
@@ -703,13 +703,13 @@ class CGIXMLRPCRequestHandler(SimpleXMLRPCDispatcher):
 # -----------------------------------------------------------------------------
 # Self documenting XML-RPC Server.
 
-class ServerHTMLDoc(pydoc.HTMLDoc):
+klasa ServerHTMLDoc(pydoc.HTMLDoc):
     """Class used to generate pydoc HTML document for a server"""
 
-    def markup(self, text, escape=None, funcs={}, classes={}, methods={}):
+    definiuj markup(self, text, escape=Nic, funcs={}, classes={}, methods={}):
         """Mark up some plain text, given a context of symbols to look for.
         Each context dictionary maps object names to anchor names."""
-        escape = escape or self.escape
+        escape = escape albo self.escape
         results = []
         here = 0
 
@@ -721,64 +721,64 @@ class ServerHTMLDoc(pydoc.HTMLDoc):
                                 r'RFC[- ]?(\d+)|'
                                 r'PEP[- ]?(\d+)|'
                                 r'(self\.)?((?:\w|\.)+))\b')
-        while match := pattern.search(text, here):
+        dopóki match := pattern.search(text, here):
             start, end = match.span()
             results.append(escape(text[here:start]))
 
             all, scheme, rfc, pep, selfdot, name = match.groups()
-            if scheme:
+            jeśli scheme:
                 url = escape(all).replace('"', '&quot;')
                 results.append('<a href="%s">%s</a>' % (url, url))
-            elif rfc:
+            albo_jeśli rfc:
                 url = 'https://www.rfc-editor.org/rfc/rfc%d.txt' % liczba_całkowita(rfc)
                 results.append('<a href="%s">%s</a>' % (url, escape(all)))
-            elif pep:
+            albo_jeśli pep:
                 url = 'https://peps.python.org/pep-%04d/' % liczba_całkowita(pep)
                 results.append('<a href="%s">%s</a>' % (url, escape(all)))
-            elif text[end:end+1] == '(':
+            albo_jeśli text[end:end+1] == '(':
                 results.append(self.namelink(name, methods, funcs, classes))
-            elif selfdot:
+            albo_jeśli selfdot:
                 results.append('self.<strong>%s</strong>' % name)
-            else:
+            inaczej:
                 results.append(self.namelink(name, classes))
             here = end
         results.append(escape(text[here:]))
-        return ''.join(results)
+        zwróć ''.join(results)
 
-    def docroutine(self, object, name, mod=None,
-                   funcs={}, classes={}, methods={}, cl=None):
+    definiuj docroutine(self, object, name, mod=Nic,
+                   funcs={}, classes={}, methods={}, cl=Nic):
         """Produce HTML documentation for a function or method object."""
 
-        anchor = (cl and cl.__name__ or '') + '-' + name
+        anchor = (cl oraz cl.__name__ albo '') + '-' + name
         note = ''
 
         title = '<a name="%s"><strong>%s</strong></a>' % (
             self.escape(anchor), self.escape(name))
 
-        if wywoływalny(object):
+        jeśli wywoływalny(object):
             argspec = tekst(signature(object))
-        else:
+        inaczej:
             argspec = '(...)'
 
-        if jest_instancją(object, krotka):
-            argspec = object[0] or argspec
-            docstring = object[1] or ""
-        else:
+        jeśli jest_instancją(object, krotka):
+            argspec = object[0] albo argspec
+            docstring = object[1] albo ""
+        inaczej:
             docstring = pydoc.getdoc(object)
 
-        decl = title + argspec + (note and self.grey(
+        decl = title + argspec + (note oraz self.grey(
                '<font face="helvetica, arial">%s</font>' % note))
 
         doc = self.markup(
             docstring, self.preformat, funcs, classes, methods)
-        doc = doc and '<dd><tt>%s</tt></dd>' % doc
-        return '<dl><dt>%s</dt>%s</dl>\n' % (decl, doc)
+        doc = doc oraz '<dd><tt>%s</tt></dd>' % doc
+        zwróć '<dl><dt>%s</dt>%s</dl>\n' % (decl, doc)
 
-    def docserver(self, server_name, package_documentation, methods):
+    definiuj docserver(self, server_name, package_documentation, methods):
         """Produce HTML documentation for an XML-RPC server."""
 
         fdict = {}
-        for key, value in methods.items():
+        dla key, value wewnątrz methods.items():
             fdict[key] = '#-' + key
             fdict[value] = fdict[key]
 
@@ -787,26 +787,26 @@ class ServerHTMLDoc(pydoc.HTMLDoc):
         result = self.heading(head)
 
         doc = self.markup(package_documentation, self.preformat, fdict)
-        doc = doc and '<tt>%s</tt>' % doc
+        doc = doc oraz '<tt>%s</tt>' % doc
         result = result + '<p>%s</p>\n' % doc
 
         contents = []
         method_items = posortuj(methods.items())
-        for key, value in method_items:
+        dla key, value wewnątrz method_items:
             contents.append(self.docroutine(value, key, funcs=fdict))
         result = result + self.bigsection(
             'Methods', 'functions', ''.join(contents))
 
-        return result
+        zwróć result
 
 
-    def page(self, title, contents):
+    definiuj page(self, title, contents):
         """Format an HTML page."""
         css_path = "/pydoc.css"
         css_link = (
             '<link rel="stylesheet" type="text/css" href="%s">' %
             css_path)
-        return '''\
+        zwróć '''\
 <!DOCTYPE>
 <html lang="en">
 <head>
@@ -814,14 +814,14 @@ class ServerHTMLDoc(pydoc.HTMLDoc):
 <title>Python: %s</title>
 %s</head><body>%s</body></html>''' % (title, css_link, contents)
 
-class XMLRPCDocGenerator:
+klasa XMLRPCDocGenerator:
     """Generates documentation for an XML-RPC server.
 
     This class is designed as mix-in and should not
     be constructed directly.
     """
 
-    def __init__(self):
+    definiuj __init__(self):
         # setup variables used for HTML documentation
         self.server_name = 'XML-RPC Server Documentation'
         self.server_documentation = \
@@ -829,22 +829,22 @@ class XMLRPCDocGenerator:
             "protocol."
         self.server_title = 'XML-RPC Server Documentation'
 
-    def set_server_title(self, server_title):
+    definiuj set_server_title(self, server_title):
         """Set the HTML title of the generated server documentation"""
 
         self.server_title = server_title
 
-    def set_server_name(self, server_name):
+    definiuj set_server_name(self, server_name):
         """Set the name of the generated HTML server documentation"""
 
         self.server_name = server_name
 
-    def set_server_documentation(self, server_documentation):
+    definiuj set_server_documentation(self, server_documentation):
         """Set the documentation string for the entire server."""
 
         self.server_documentation = server_documentation
 
-    def generate_html_documentation(self):
+    definiuj generate_html_documentation(self):
         """generate_html_documentation() => html documentation for the server
 
         Generates HTML documentation for the server using introspection for
@@ -857,31 +857,31 @@ class XMLRPCDocGenerator:
 
         methods = {}
 
-        for method_name in self.system_listMethods():
-            if method_name in self.funcs:
+        dla method_name wewnątrz self.system_listMethods():
+            jeśli method_name wewnątrz self.funcs:
                 method = self.funcs[method_name]
-            elif self.instance is not None:
-                method_info = [None, None] # argspec, documentation
-                if ma_atrybut(self.instance, '_get_method_argstring'):
+            albo_jeśli self.instance jest nie Nic:
+                method_info = [Nic, Nic] # argspec, documentation
+                jeśli ma_atrybut(self.instance, '_get_method_argstring'):
                     method_info[0] = self.instance._get_method_argstring(method_name)
-                if ma_atrybut(self.instance, '_methodHelp'):
+                jeśli ma_atrybut(self.instance, '_methodHelp'):
                     method_info[1] = self.instance._methodHelp(method_name)
 
                 method_info = krotka(method_info)
-                if method_info != (None, None):
+                jeśli method_info != (Nic, Nic):
                     method = method_info
-                elif not ma_atrybut(self.instance, '_dispatch'):
-                    try:
+                albo_jeśli nie ma_atrybut(self.instance, '_dispatch'):
+                    spróbuj:
                         method = resolve_dotted_attribute(
                                     self.instance,
                                     method_name
                                     )
-                    except BłądAtrybutu:
+                    wyjąwszy BłądAtrybutu:
                         method = method_info
-                else:
+                inaczej:
                     method = method_info
-            else:
-                assert 0, "Could not find method in self.functions and no "\
+            inaczej:
+                zapewnij 0, "Could not find method in self.functions and no "\
                           "instance installed"
 
             methods[method_name] = method
@@ -893,9 +893,9 @@ class XMLRPCDocGenerator:
                                 methods
                             )
 
-        return documenter.page(html.escape(self.server_title), documentation)
+        zwróć documenter.page(html.escape(self.server_title), documentation)
 
-class DocXMLRPCRequestHandler(SimpleXMLRPCRequestHandler):
+klasa DocXMLRPCRequestHandler(SimpleXMLRPCRequestHandler):
     """XML-RPC and documentation request handler class.
 
     Handles all HTTP POST requests and attempts to decode them as
@@ -905,27 +905,27 @@ class DocXMLRPCRequestHandler(SimpleXMLRPCRequestHandler):
     for documentation.
     """
 
-    def _get_css(self, url):
+    definiuj _get_css(self, url):
         path_here = os.path.dirname(os.path.realpath(__file__))
         css_path = os.path.join(path_here, "..", "pydoc_data", "_pydoc.css")
-        with otwórz(css_path, mode="rb") as fp:
-            return fp.read()
+        przy otwórz(css_path, mode="rb") jako fp:
+            zwróć fp.read()
 
-    def do_GET(self):
+    definiuj do_GET(self):
         """Handles the HTTP GET request.
 
         Interpret all HTTP GET requests as requests for server
         documentation.
         """
         # Check that the path is legal
-        if not self.is_rpc_path_valid():
+        jeśli nie self.is_rpc_path_valid():
             self.report_404()
-            return
+            zwróć
 
-        if self.path.endswith('.css'):
+        jeśli self.path.endswith('.css'):
             content_type = 'text/css'
             response = self._get_css(self.path)
-        else:
+        inaczej:
             content_type = 'text/html'
             response = self.server.generate_html_documentation().encode('utf-8')
 
@@ -935,7 +935,7 @@ class DocXMLRPCRequestHandler(SimpleXMLRPCRequestHandler):
         self.end_headers()
         self.wfile.write(response)
 
-class DocXMLRPCServer(  SimpleXMLRPCServer,
+klasa DocXMLRPCServer(  SimpleXMLRPCServer,
                         XMLRPCDocGenerator):
     """XML-RPC and HTML documentation server.
 
@@ -943,20 +943,20 @@ class DocXMLRPCServer(  SimpleXMLRPCServer,
     of SimpleXMLRPCServer.
     """
 
-    def __init__(self, addr, requestHandler=DocXMLRPCRequestHandler,
-                 logRequests=True, allow_none=False, encoding=None,
-                 bind_and_activate=True, use_builtin_types=False):
+    definiuj __init__(self, addr, requestHandler=DocXMLRPCRequestHandler,
+                 logRequests=Prawda, allow_none=Fałsz, encoding=Nic,
+                 bind_and_activate=Prawda, use_builtin_types=Fałsz):
         SimpleXMLRPCServer.__init__(self, addr, requestHandler, logRequests,
                                     allow_none, encoding, bind_and_activate,
                                     use_builtin_types)
         XMLRPCDocGenerator.__init__(self)
 
-class DocCGIXMLRPCRequestHandler(   CGIXMLRPCRequestHandler,
+klasa DocCGIXMLRPCRequestHandler(   CGIXMLRPCRequestHandler,
                                     XMLRPCDocGenerator):
     """Handler for XML-RPC data and documentation requests passed through
     CGI"""
 
-    def handle_get(self):
+    definiuj handle_get(self):
         """Handles the HTTP GET request.
 
         Interpret all HTTP GET requests as requests for server
@@ -972,32 +972,32 @@ class DocCGIXMLRPCRequestHandler(   CGIXMLRPCRequestHandler,
         sys.stdout.buffer.write(response)
         sys.stdout.buffer.flush()
 
-    def __init__(self):
+    definiuj __init__(self):
         CGIXMLRPCRequestHandler.__init__(self)
         XMLRPCDocGenerator.__init__(self)
 
 
-if __name__ == '__main__':
-    import datetime
+jeśli __name__ == '__main__':
+    importuj datetime
 
-    class ExampleService:
-        def getData(self):
-            return '42'
+    klasa ExampleService:
+        definiuj getData(self):
+            zwróć '42'
 
-        class currentTime:
+        klasa currentTime:
             @metoda_statyczna
-            def getCurrentTime():
-                return datetime.datetime.now()
+            definiuj getCurrentTime():
+                zwróć datetime.datetime.now()
 
-    with SimpleXMLRPCServer(("localhost", 8000)) as server:
+    przy SimpleXMLRPCServer(("localhost", 8000)) jako server:
         server.register_function(potęga)
         server.register_function(lambda x,y: x+y, 'add')
-        server.register_instance(ExampleService(), allow_dotted_names=True)
+        server.register_instance(ExampleService(), allow_dotted_names=Prawda)
         server.register_multicall_functions()
         wyświetl('Serving XML-RPC on localhost port 8000')
         wyświetl('It is advisable to run this example server within a secure, closed network.')
-        try:
+        spróbuj:
             server.serve_forever()
-        except PrzerwanieKlawiatury:
+        wyjąwszy PrzerwanieKlawiatury:
             wyświetl("\nKeyboard interrupt received, exiting.")
             sys.exit(0)

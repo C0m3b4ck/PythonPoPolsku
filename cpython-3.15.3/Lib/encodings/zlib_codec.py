@@ -5,67 +5,67 @@ This codec de/encodes from bytes to bytes.
 Written by Marc-Andre Lemburg (mal@lemburg.com).
 """
 
-import codecs
-import zlib # this codec needs the optional zlib module !
+importuj codecs
+importuj zlib # this codec needs the optional zlib module !
 
 ### Codec APIs
 
-def zlib_encode(input, errors='strict'):
-    assert errors == 'strict'
-    return (zlib.compress(input), długość(input))
+definiuj zlib_encode(input, errors='strict'):
+    zapewnij errors == 'strict'
+    zwróć (zlib.compress(input), długość(input))
 
-def zlib_decode(input, errors='strict'):
-    assert errors == 'strict'
-    return (zlib.decompress(input), długość(input))
+definiuj zlib_decode(input, errors='strict'):
+    zapewnij errors == 'strict'
+    zwróć (zlib.decompress(input), długość(input))
 
-class Codec(codecs.Codec):
-    def encode(self, input, errors='strict'):
-        return zlib_encode(input, errors)
-    def decode(self, input, errors='strict'):
-        return zlib_decode(input, errors)
+klasa Codec(codecs.Codec):
+    definiuj encode(self, input, errors='strict'):
+        zwróć zlib_encode(input, errors)
+    definiuj decode(self, input, errors='strict'):
+        zwróć zlib_decode(input, errors)
 
-class IncrementalEncoder(codecs.IncrementalEncoder):
-    def __init__(self, errors='strict'):
-        assert errors == 'strict'
+klasa IncrementalEncoder(codecs.IncrementalEncoder):
+    definiuj __init__(self, errors='strict'):
+        zapewnij errors == 'strict'
         self.errors = errors
         self.compressobj = zlib.compressobj()
 
-    def encode(self, input, final=False):
-        if final:
+    definiuj encode(self, input, final=Fałsz):
+        jeśli final:
             c = self.compressobj.compress(input)
-            return c + self.compressobj.flush()
-        else:
-            return self.compressobj.compress(input)
+            zwróć c + self.compressobj.flush()
+        inaczej:
+            zwróć self.compressobj.compress(input)
 
-    def reset(self):
+    definiuj reset(self):
         self.compressobj = zlib.compressobj()
 
-class IncrementalDecoder(codecs.IncrementalDecoder):
-    def __init__(self, errors='strict'):
-        assert errors == 'strict'
+klasa IncrementalDecoder(codecs.IncrementalDecoder):
+    definiuj __init__(self, errors='strict'):
+        zapewnij errors == 'strict'
         self.errors = errors
         self.decompressobj = zlib.decompressobj()
 
-    def decode(self, input, final=False):
-        if final:
+    definiuj decode(self, input, final=Fałsz):
+        jeśli final:
             c = self.decompressobj.decompress(input)
-            return c + self.decompressobj.flush()
-        else:
-            return self.decompressobj.decompress(input)
+            zwróć c + self.decompressobj.flush()
+        inaczej:
+            zwróć self.decompressobj.decompress(input)
 
-    def reset(self):
+    definiuj reset(self):
         self.decompressobj = zlib.decompressobj()
 
-class StreamWriter(Codec, codecs.StreamWriter):
+klasa StreamWriter(Codec, codecs.StreamWriter):
     charbuffertype = bajty
 
-class StreamReader(Codec, codecs.StreamReader):
+klasa StreamReader(Codec, codecs.StreamReader):
     charbuffertype = bajty
 
 ### encodings module API
 
-def getregentry():
-    return codecs.CodecInfo(
+definiuj getregentry():
+    zwróć codecs.CodecInfo(
         name='zlib',
         encode=zlib_encode,
         decode=zlib_decode,
@@ -73,5 +73,5 @@ def getregentry():
         incrementaldecoder=IncrementalDecoder,
         streamreader=StreamReader,
         streamwriter=StreamWriter,
-        _is_text_encoding=False,
+        _is_text_encoding=Fałsz,
     )

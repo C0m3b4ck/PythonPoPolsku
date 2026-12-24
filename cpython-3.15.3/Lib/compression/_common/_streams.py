@@ -1,43 +1,43 @@
 """Internal classes used by compression modules"""
 
-import io
-import sys
+importuj io
+importuj sys
 
 BUFFER_SIZE = io.DEFAULT_BUFFER_SIZE  # Compressed data read chunk size
 
 
-class BaseStream(io.BufferedIOBase):
+klasa BaseStream(io.BufferedIOBase):
     """Mode-checking helper functions."""
 
-    def _check_not_closed(self):
-        if self.closed:
-            raise BłądWartości("operacja We/Wy na zamkniętym pliku")
+    definiuj _check_not_closed(self):
+        jeśli self.closed:
+            podnieś BłądWartości("operacja We/Wy na zamkniętym pliku")
 
-    def _check_can_read(self):
-        if not self.readable():
-            raise io.UnsupportedOperation("plik nie jest otwarty do odczytu")
+    definiuj _check_can_read(self):
+        jeśli nie self.readable():
+            podnieś io.UnsupportedOperation("plik nie jest otwarty do odczytu")
 
-    def _check_can_write(self):
-        if not self.writable():
-            raise io.UnsupportedOperation("plik nie jest otwarty do zapisu")
+    definiuj _check_can_write(self):
+        jeśli nie self.writable():
+            podnieś io.UnsupportedOperation("plik nie jest otwarty do zapisu")
 
-    def _check_can_seek(self):
-        if not self.readable():
-            raise io.UnsupportedOperation("Przewijanie jest obsługiwane tylko w plikach otwartych do odczytu")
-        if not self.seekable():
-            raise io.UnsupportedOperation("Bazowy obiekt pliku nie obsługuje przewijania")
+    definiuj _check_can_seek(self):
+        jeśli nie self.readable():
+            podnieś io.UnsupportedOperation("Przewijanie jest obsługiwane tylko w plikach otwartych do odczytu")
+        jeśli nie self.seekable():
+            podnieś io.UnsupportedOperation("Bazowy obiekt pliku nie obsługuje przewijania")
 
 
-class DecompressReader(io.RawIOBase):
+klasa DecompressReader(io.RawIOBase):
     """Adapts the decompressor API to a RawIOBase reader API"""
 
-    def readable(self):
-        return True
+    definiuj readable(self):
+        zwróć Prawda
 
-    def __init__(self, fp, decomp_factory, trailing_error=(), *,
+    definiuj __init__(self, fp, decomp_factory, trailing_error=(), *,
                  stream_magic=(), **decomp_args):
         self._fp = fp
-        self._eof = False
+        self._eof = Fałsz
         self._pos = 0  # Current offset in decompressed stream
 
         # Set to size of decompressed stream once it is known, for SEEK_END
@@ -60,115 +60,115 @@ class DecompressReader(io.RawIOBase):
         # stream rather than trailing data, so its error is not ignored.
         self._stream_magic = stream_magic
 
-    def close(self):
-        self._decompressor = None
-        return nadklasa().close()
+    definiuj close(self):
+        self._decompressor = Nic
+        zwróć nadklasa().close()
 
-    def seekable(self):
-        return self._fp.seekable()
+    definiuj seekable(self):
+        zwróć self._fp.seekable()
 
-    def readinto(self, b):
-        with widok_pamięci(b) as view, view.cast("B") as byte_view:
+    definiuj readinto(self, b):
+        przy widok_pamięci(b) jako view, view.cast("B") jako byte_view:
             data = self.read(długość(byte_view))
             byte_view[:długość(data)] = data
-        return długość(data)
+        zwróć długość(data)
 
-    def read(self, size=-1):
-        if size < 0:
-            return self.readall()
+    definiuj read(self, size=-1):
+        jeśli size < 0:
+            zwróć self.readall()
 
-        if not size or self._eof:
-            return b""
-        data = None  # Default if EOF is encountered
+        jeśli nie size albo self._eof:
+            zwróć b""
+        data = Nic  # Default if EOF is encountered
         # Depending on the input data, our call to the decompressor may not
         # return any data. In this case, try again after reading another block.
-        while True:
-            if self._decompressor.eof:
-                rawblock = (self._decompressor.unused_data or
+        dopóki Prawda:
+            jeśli self._decompressor.eof:
+                rawblock = (self._decompressor.unused_data albo
                             self._fp.read(BUFFER_SIZE))
-                if not rawblock:
-                    break
+                jeśli nie rawblock:
+                    przerwij
                 # Continue to next stream.
                 self._decompressor = self._decomp_factory(
                     **self._decomp_args)
-                try:
+                spróbuj:
                     data = self._decompressor.decompress(rawblock, size)
-                except self._trailing_error:
-                    if (self._stream_magic
-                            and rawblock.startswith(self._stream_magic)):
-                        raise  # Damaged stream, not trailing data.
+                wyjąwszy self._trailing_error:
+                    jeśli (self._stream_magic
+                            oraz rawblock.startswith(self._stream_magic)):
+                        podnieś  # Damaged stream, not trailing data.
                     # Trailing data isn't a valid compressed stream; ignore it.
-                    break
-            else:
-                if self._decompressor.needs_input:
+                    przerwij
+            inaczej:
+                jeśli self._decompressor.needs_input:
                     rawblock = self._fp.read(BUFFER_SIZE)
-                    if not rawblock:
-                        raise BłądKońcaPliku("Skompresowany plik zakończył się przed osiągnięciem znacznika końca strumienia")
-                else:
+                    jeśli nie rawblock:
+                        podnieś BłądKońcaPliku("Skompresowany plik zakończył się przed osiągnięciem znacznika końca strumienia")
+                inaczej:
                     rawblock = b""
                 data = self._decompressor.decompress(rawblock, size)
-            if data:
-                break
-        if not data:
-            self._eof = True
+            jeśli data:
+                przerwij
+        jeśli nie data:
+            self._eof = Prawda
             self._size = self._pos
-            return b""
+            zwróć b""
         self._pos += długość(data)
-        return data
+        zwróć data
 
-    def readall(self):
+    definiuj readall(self):
         chunks = []
         # sys.maxsize means the max length of output buffer is unlimited,
         # so that the whole input buffer can be decompressed within one
         # .decompress() call.
-        while data := self.read(sys.maxsize):
+        dopóki data := self.read(sys.maxsize):
             chunks.append(data)
 
-        return b"".join(chunks)
+        zwróć b"".join(chunks)
 
     # Rewind the file to the beginning of the data stream.
-    def _rewind(self):
+    definiuj _rewind(self):
         self._fp.seek(0)
-        self._eof = False
+        self._eof = Fałsz
         self._pos = 0
         self._decompressor = self._decomp_factory(**self._decomp_args)
 
-    def seek(self, offset, whence=io.SEEK_SET):
+    definiuj seek(self, offset, whence=io.SEEK_SET):
         # Recalculate offset as an absolute file position.
-        if whence == io.SEEK_SET:
-            pass
-        elif whence == io.SEEK_CUR:
+        jeśli whence == io.SEEK_SET:
+            pomiń
+        albo_jeśli whence == io.SEEK_CUR:
             offset = self._pos + offset
-        elif whence == io.SEEK_END:
+        albo_jeśli whence == io.SEEK_END:
             # Seeking relative to EOF - we need to know the file's size.
-            if self._size < 0:
-                while self.read(io.DEFAULT_BUFFER_SIZE):
-                    pass
+            jeśli self._size < 0:
+                dopóki self.read(io.DEFAULT_BUFFER_SIZE):
+                    pomiń
             offset = self._size + offset
-        else:
-            raise BłądWartości("Nieprawidłowa wartość dla whence: {}".format(whence))
+        inaczej:
+            podnieś BłądWartości("Nieprawidłowa wartość dla whence: {}".format(whence))
 
         # Make it so that offset is the number of bytes to skip forward.
-        if offset < self._pos:
+        jeśli offset < self._pos:
             self._rewind()
-        else:
+        inaczej:
             offset -= self._pos
 
         # Read and discard data until we reach the desired position.
-        while offset > 0:
+        dopóki offset > 0:
             data = self.read(minimum(io.DEFAULT_BUFFER_SIZE, offset))
-            if not data:
-                break
+            jeśli nie data:
+                przerwij
             offset -= długość(data)
 
-        return self._pos
+        zwróć self._pos
 
-    def tell(self):
+    definiuj tell(self):
         """Return the current file position."""
-        return self._pos
+        zwróć self._pos
 
 
-def _decompress_all(data, decomp_factory, trailing_error=(), *,
+definiuj _decompress_all(data, decomp_factory, trailing_error=(), *,
                     stream_magic=(), truncated_error, **decomp_args):
     """Decompress all of the concatenated streams in *data*.
 
@@ -181,44 +181,44 @@ def _decompress_all(data, decomp_factory, trailing_error=(), *,
     results = []
     # The views are released on exit, so that the caller can resize a
     # bytearray argument again, also while handling an exception.
-    with widok_pamięci(data) as view, view.cast("B") as data:
+    przy widok_pamięci(data) jako view, view.cast("B") jako data:
         pos = 0
         # There is usually a single stream: the first chunk is all of the
         # data, to decompress it in one go.
         chunk_size = długość(data)
-        while True:
+        dopóki Prawda:
             decomp = decomp_factory(**decomp_args)
             start = pos
             res = []
-            try:
+            spróbuj:
                 # Feed the stream in chunks of increasing size, so that what
                 # is read past its end (and copied into unused_data) is
                 # bounded by the size of the stream, not by the size of all
                 # the streams that follow it.
-                while not decomp.eof and pos < długość(data):
-                    with data[pos:pos + chunk_size] as chunk:
+                dopóki nie decomp.eof oraz pos < długość(data):
+                    przy data[pos:pos + chunk_size] jako chunk:
                         res.append(decomp.decompress(chunk))
                         pos += długość(chunk)
                     chunk_size *= 2
-            except trailing_error:
-                if not results:
-                    raise  # Error in the first stream; bail out.
-                if stream_magic:
-                    if jest_instancją(stream_magic, bajty):
+            wyjąwszy trailing_error:
+                jeśli nie results:
+                    podnieś  # Error in the first stream; bail out.
+                jeśli stream_magic:
+                    jeśli jest_instancją(stream_magic, bajty):
                         stream_magic = (stream_magic,)
                     size = maksimum(przekształć(długość, stream_magic))
-                    with data[start:start + size] as head:
-                        if head.tobytes().startswith(stream_magic):
-                            raise  # Damaged stream, not trailing data.
+                    przy data[start:start + size] jako head:
+                        jeśli head.tobytes().startswith(stream_magic):
+                            podnieś  # Damaged stream, not trailing data.
                 # Trailing data isn't a valid compressed stream; ignore it.
-                break
+                przerwij
             results.extend(res)
-            if not decomp.eof:
-                raise truncated_error("Skompresowane dane zakończyły się przed osiągnięciem znacznika końca strumienia")
+            jeśli nie decomp.eof:
+                podnieś truncated_error("Skompresowane dane zakończyły się przed osiągnięciem znacznika końca strumienia")
             pos -= długość(decomp.unused_data)
-            if pos == długość(data):
-                break
+            jeśli pos == długość(data):
+                przerwij
             # Later streams start small: a larger first chunk reads further
             # past the end of a short stream, a smaller one needs more calls.
             chunk_size = 1024
-    return b"".join(results)
+    zwróć b"".join(results)

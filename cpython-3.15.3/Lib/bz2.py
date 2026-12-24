@@ -9,12 +9,12 @@ __all__ = ["BZ2File", "BZ2Compressor", "BZ2Decompressor",
 
 __author__ = "Nadeem Vawda <nadeem.vawda@gmail.com>"
 
-from builtins import otwórz as _builtin_open
-from compression._common import _streams
-import io
-import os
+od builtins importuj otwórz jako _builtin_open
+od compression._common importuj _streams
+importuj io
+importuj os
 
-from _bz2 import BZ2Compressor, BZ2Decompressor
+od _bz2 importuj BZ2Compressor, BZ2Decompressor
 
 
 # Value 0 no longer used
@@ -26,7 +26,7 @@ _MODE_WRITE    = 3
 _STREAM_MAGIC = (b'BZh1', b'BZh2', b'BZh3', b'BZh4', b'BZh5', b'BZh6', b'BZh7', b'BZh8', b'BZh9')
 
 
-class BZ2File(_streams.BaseStream):
+klasa BZ2File(_streams.BaseStream):
 
     """A file object providing transparent bzip2 (de)compression.
 
@@ -37,7 +37,7 @@ class BZ2File(_streams.BaseStream):
     returned as bytes, and data to be written should be given as bytes.
     """
 
-    def __init__(self, filename, mode="r", *, compresslevel=9):
+    definiuj __init__(self, filename, mode="r", *, compresslevel=9):
         """Open a bzip2-compressed file.
 
         If filename is a str, bytes, or PathLike object, it gives the
@@ -55,106 +55,106 @@ class BZ2File(_streams.BaseStream):
         If mode is 'r', the input file may be the concatenation of
         multiple compressed streams.
         """
-        self._fp = None
-        self._closefp = False
-        self._mode = None
+        self._fp = Nic
+        self._closefp = Fałsz
+        self._mode = Nic
 
-        if not (1 <= compresslevel <= 9):
-            raise BłądWartości("compresslevel musi być między 1 a 9")
+        jeśli nie (1 <= compresslevel <= 9):
+            podnieś BłądWartości("compresslevel musi być między 1 a 9")
 
-        if mode in ("", "r", "rb"):
+        jeśli mode wewnątrz ("", "r", "rb"):
             mode = "rb"
             mode_code = _MODE_READ
-        elif mode in ("w", "wb"):
+        albo_jeśli mode wewnątrz ("w", "wb"):
             mode = "wb"
             mode_code = _MODE_WRITE
             self._compressor = BZ2Compressor(compresslevel)
-        elif mode in ("x", "xb"):
+        albo_jeśli mode wewnątrz ("x", "xb"):
             mode = "xb"
             mode_code = _MODE_WRITE
             self._compressor = BZ2Compressor(compresslevel)
-        elif mode in ("a", "ab"):
+        albo_jeśli mode wewnątrz ("a", "ab"):
             mode = "ab"
             mode_code = _MODE_WRITE
             self._compressor = BZ2Compressor(compresslevel)
-        else:
-            raise BłądWartości("Nieprawidłowy tryb: %r" % (mode,))
+        inaczej:
+            podnieś BłądWartości("Nieprawidłowy tryb: %r" % (mode,))
 
-        if jest_instancją(filename, (tekst, bajty, os.PathLike)):
+        jeśli jest_instancją(filename, (tekst, bajty, os.PathLike)):
             self._fp = _builtin_open(filename, mode)
-            self._closefp = True
+            self._closefp = Prawda
             self._mode = mode_code
-        elif ma_atrybut(filename, "read") or ma_atrybut(filename, "write"):
+        albo_jeśli ma_atrybut(filename, "read") albo ma_atrybut(filename, "write"):
             self._fp = filename
             self._mode = mode_code
-        else:
-            raise BłądTypu("filename musi być tekstem, bajtami, plikiem albo obiektem PathLike")
+        inaczej:
+            podnieś BłądTypu("filename musi być tekstem, bajtami, plikiem albo obiektem PathLike")
 
-        if self._mode == _MODE_READ:
+        jeśli self._mode == _MODE_READ:
             raw = _streams.DecompressReader(self._fp,
                 BZ2Decompressor, trailing_error=BłądSystemuOperacyjnego,
                 stream_magic=_STREAM_MAGIC)
             self._buffer = io.BufferedReader(raw)
-        else:
+        inaczej:
             self._pos = 0
 
-    def close(self):
+    definiuj close(self):
         """Flush and close the file.
 
         May be called more than once without error. Once the file is
         closed, any other operation on it will raise a ValueError.
         """
-        if self.closed:
-            return
-        try:
-            if self._mode == _MODE_READ:
+        jeśli self.closed:
+            zwróć
+        spróbuj:
+            jeśli self._mode == _MODE_READ:
                 self._buffer.close()
-            elif self._mode == _MODE_WRITE:
+            albo_jeśli self._mode == _MODE_WRITE:
                 self._fp.write(self._compressor.flush())
-                self._compressor = None
-        finally:
-            try:
-                if self._closefp:
+                self._compressor = Nic
+        w_końcu:
+            spróbuj:
+                jeśli self._closefp:
                     self._fp.close()
-            finally:
-                self._fp = None
-                self._closefp = False
-                self._buffer = None
+            w_końcu:
+                self._fp = Nic
+                self._closefp = Fałsz
+                self._buffer = Nic
 
     @właściwość
-    def closed(self):
+    definiuj closed(self):
         """True if this file is closed."""
-        return self._fp is None
+        zwróć self._fp jest Nic
 
     @właściwość
-    def name(self):
+    definiuj name(self):
         self._check_not_closed()
-        return self._fp.name
+        zwróć self._fp.name
 
     @właściwość
-    def mode(self):
-        return 'wb' if self._mode == _MODE_WRITE else 'rb'
+    definiuj mode(self):
+        zwróć 'wb' jeśli self._mode == _MODE_WRITE inaczej 'rb'
 
-    def fileno(self):
+    definiuj fileno(self):
         """Return the file descriptor for the underlying file."""
         self._check_not_closed()
-        return self._fp.fileno()
+        zwróć self._fp.fileno()
 
-    def seekable(self):
+    definiuj seekable(self):
         """Return whether the file supports seeking."""
-        return self.readable() and self._buffer.seekable()
+        zwróć self.readable() oraz self._buffer.seekable()
 
-    def readable(self):
+    definiuj readable(self):
         """Return whether the file was opened for reading."""
         self._check_not_closed()
-        return self._mode == _MODE_READ
+        zwróć self._mode == _MODE_READ
 
-    def writable(self):
+    definiuj writable(self):
         """Return whether the file was opened for writing."""
         self._check_not_closed()
-        return self._mode == _MODE_WRITE
+        zwróć self._mode == _MODE_WRITE
 
-    def peek(self, n=0):
+    definiuj peek(self, n=0):
         """Return buffered data without advancing the file position.
 
         Always returns at least one byte of data, unless at EOF.
@@ -164,18 +164,18 @@ class BZ2File(_streams.BaseStream):
         # Relies on the undocumented fact that BufferedReader.peek()
         # always returns at least one byte (except at EOF), independent
         # of the value of n
-        return self._buffer.peek(n)
+        zwróć self._buffer.peek(n)
 
-    def read(self, size=-1):
+    definiuj read(self, size=-1):
         """Read up to size uncompressed bytes from the file.
 
         If size is negative or omitted, read until EOF is reached.
         Returns b'' if the file is already at EOF.
         """
         self._check_can_read()
-        return self._buffer.read(size)
+        zwróć self._buffer.read(size)
 
-    def read1(self, size=-1):
+    definiuj read1(self, size=-1):
         """Read up to size uncompressed bytes, while trying to avoid
         making multiple reads from the underlying stream. Reads up to a
         buffer's worth of data if size is negative.
@@ -183,47 +183,47 @@ class BZ2File(_streams.BaseStream):
         Returns b'' if the file is at EOF.
         """
         self._check_can_read()
-        if size < 0:
+        jeśli size < 0:
             size = io.DEFAULT_BUFFER_SIZE
-        return self._buffer.read1(size)
+        zwróć self._buffer.read1(size)
 
-    def readinto(self, b):
+    definiuj readinto(self, b):
         """Read bytes into b.
 
         Returns the number of bytes read (0 for EOF).
         """
         self._check_can_read()
-        return self._buffer.readinto(b)
+        zwróć self._buffer.readinto(b)
 
-    def readline(self, size=-1):
+    definiuj readline(self, size=-1):
         """Read a line of uncompressed bytes from the file.
 
         The terminating newline (if present) is retained. If size is
         non-negative, no more than size bytes will be read (in which
         case the line may be incomplete). Returns b'' if already at EOF.
         """
-        if not jest_instancją(size, liczba_całkowita):
-            if not ma_atrybut(size, "__index__"):
-                raise BłądTypu("Oczekiwano argumentu całkowitego")
+        jeśli nie jest_instancją(size, liczba_całkowita):
+            jeśli nie ma_atrybut(size, "__index__"):
+                podnieś BłądTypu("Oczekiwano argumentu całkowitego")
             size = size.__index__()
         self._check_can_read()
-        return self._buffer.readline(size)
+        zwróć self._buffer.readline(size)
 
-    def readlines(self, size=-1):
+    definiuj readlines(self, size=-1):
         """Read a list of lines of uncompressed bytes from the file.
 
         size can be specified to control the number of lines read: no
         further lines will be read once the total size of the lines read
         so far equals or exceeds size.
         """
-        if not jest_instancją(size, liczba_całkowita):
-            if not ma_atrybut(size, "__index__"):
-                raise BłądTypu("Oczekiwano argumentu całkowitego")
+        jeśli nie jest_instancją(size, liczba_całkowita):
+            jeśli nie ma_atrybut(size, "__index__"):
+                podnieś BłądTypu("Oczekiwano argumentu całkowitego")
             size = size.__index__()
         self._check_can_read()
-        return self._buffer.readlines(size)
+        zwróć self._buffer.readlines(size)
 
-    def write(self, data):
+    definiuj write(self, data):
         """Write a byte string to the file.
 
         Returns the number of uncompressed bytes written, which is
@@ -232,9 +232,9 @@ class BZ2File(_streams.BaseStream):
         is called.
         """
         self._check_can_write()
-        if jest_instancją(data, (bajty, tablica_bajtów)):
+        jeśli jest_instancją(data, (bajty, tablica_bajtów)):
             length = długość(data)
-        else:
+        inaczej:
             # accept any data that supports the buffer protocol
             data = widok_pamięci(data)
             length = data.nbytes
@@ -242,9 +242,9 @@ class BZ2File(_streams.BaseStream):
         compressed = self._compressor.compress(data)
         self._fp.write(compressed)
         self._pos += length
-        return length
+        zwróć length
 
-    def writelines(self, seq):
+    definiuj writelines(self, seq):
         """Write a sequence of byte strings to the file.
 
         Returns the number of uncompressed bytes written.
@@ -252,9 +252,9 @@ class BZ2File(_streams.BaseStream):
 
         Line separators are not added between the written byte strings.
         """
-        return _streams.BaseStream.writelines(self, seq)
+        zwróć _streams.BaseStream.writelines(self, seq)
 
-    def seek(self, offset, whence=io.SEEK_SET):
+    definiuj seek(self, offset, whence=io.SEEK_SET):
         """Change the file position.
 
         The new position is specified by offset, relative to the
@@ -270,18 +270,18 @@ class BZ2File(_streams.BaseStream):
         this operation may be extremely slow.
         """
         self._check_can_seek()
-        return self._buffer.seek(offset, whence)
+        zwróć self._buffer.seek(offset, whence)
 
-    def tell(self):
+    definiuj tell(self):
         """Return the current file position."""
         self._check_not_closed()
-        if self._mode == _MODE_READ:
-            return self._buffer.tell()
-        return self._pos
+        jeśli self._mode == _MODE_READ:
+            zwróć self._buffer.tell()
+        zwróć self._pos
 
 
-def open(filename, mode="rb", compresslevel=9,
-         encoding=None, errors=None, newline=None):
+definiuj open(filename, mode="rb", compresslevel=9,
+         encoding=Nic, errors=Nic, newline=Nic):
     """Open a bzip2-compressed file in binary or text mode.
 
     The filename argument can be an actual filename (a str, bytes, or
@@ -301,28 +301,28 @@ def open(filename, mode="rb", compresslevel=9,
     handling behavior, and line ending(s).
 
     """
-    if "t" in mode:
-        if "b" in mode:
-            raise BłądWartości("Nieprawidłowy tryb: %r" % (mode,))
-    else:
-        if encoding is not None:
-            raise BłądWartości("Argument 'encoding' nie jest obsługiwany w trybie binarnym")
-        if errors is not None:
-            raise BłądWartości("Argument 'errors' nie jest obsługiwany w trybie binarnym")
-        if newline is not None:
-            raise BłądWartości("Argument 'newline' nie jest obsługiwany w trybie binarnym")
+    jeśli "t" wewnątrz mode:
+        jeśli "b" wewnątrz mode:
+            podnieś BłądWartości("Nieprawidłowy tryb: %r" % (mode,))
+    inaczej:
+        jeśli encoding jest nie Nic:
+            podnieś BłądWartości("Argument 'encoding' nie jest obsługiwany w trybie binarnym")
+        jeśli errors jest nie Nic:
+            podnieś BłądWartości("Argument 'errors' nie jest obsługiwany w trybie binarnym")
+        jeśli newline jest nie Nic:
+            podnieś BłądWartości("Argument 'newline' nie jest obsługiwany w trybie binarnym")
 
     bz_mode = mode.replace("t", "")
     binary_file = BZ2File(filename, bz_mode, compresslevel=compresslevel)
 
-    if "t" in mode:
+    jeśli "t" wewnątrz mode:
         encoding = io.text_encoding(encoding)
-        return io.TextIOWrapper(binary_file, encoding, errors, newline)
-    else:
-        return binary_file
+        zwróć io.TextIOWrapper(binary_file, encoding, errors, newline)
+    inaczej:
+        zwróć binary_file
 
 
-def compress(data, compresslevel=9):
+definiuj compress(data, compresslevel=9):
     """Compress a block of data.
 
     compresslevel, if given, must be a number between 1 and 9.
@@ -330,16 +330,16 @@ def compress(data, compresslevel=9):
     For incremental compression, use a BZ2Compressor object instead.
     """
     comp = BZ2Compressor(compresslevel)
-    return comp.compress(data) + comp.flush()
+    zwróć comp.compress(data) + comp.flush()
 
 
-def decompress(data):
+definiuj decompress(data):
     """Decompress a block of data.
 
     For incremental decompression, use a BZ2Decompressor object instead.
     """
-    if not data:
-        return b""
-    return _streams._decompress_all(data, BZ2Decompressor, BłądSystemuOperacyjnego,
+    jeśli nie data:
+        zwróć b""
+    zwróć _streams._decompress_all(data, BZ2Decompressor, BłądSystemuOperacyjnego,
                                     stream_magic=_STREAM_MAGIC,
                                     truncated_error=BłądWartości)

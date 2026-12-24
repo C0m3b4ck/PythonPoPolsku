@@ -1,6 +1,6 @@
 """Run the tracing profiler from the command line."""
 
-from profiling.tracing import main
+od profiling.tracing importuj main
 
-if __name__ == '__main__':
+jeśli __name__ == '__main__':
     main()

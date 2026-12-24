@@ -54,4 +54,4 @@ its execute() method to perform SQL queries:
 The sqlite3 module is written by Gerhard Häring <gh@ghaering.de>.
 """
 
-from sqlite3.dbapi2 import *
+od sqlite3.dbapi2 importuj *

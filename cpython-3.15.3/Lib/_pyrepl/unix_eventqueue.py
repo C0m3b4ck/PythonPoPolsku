@@ -18,11 +18,11 @@
 # CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
 # CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
-from .terminfo import TermInfo
-from .trace import trace
-from .base_eventqueue import BaseEventQueue
-from termios import tcgetattr, VERASE
-import os
+od .terminfo importuj TermInfo
+od .trace importuj trace
+od .base_eventqueue importuj BaseEventQueue
+od termios importuj tcgetattr, VERASE
+importuj os
 
 
 # Mapping of human-readable key names to their terminal-specific codes
@@ -42,7 +42,7 @@ TERMINAL_KEYNAMES = {
 
 
 # Function keys F1-F20 mapping
-TERMINAL_KEYNAMES.update(("f%d" % i, "kf%d" % i) for i in zakres(1, 21))
+TERMINAL_KEYNAMES.update(("f%d" % i, "kf%d" % i) dla i wewnątrz zakres(1, 21))
 
 # Known CTRL-arrow keycodes
 CTRL_ARROW_KEYCODES= {
@@ -54,24 +54,24 @@ CTRL_ARROW_KEYCODES= {
     b'\033Oc': 'ctrl right',
 }
 
-def get_terminal_keycodes(ti: TermInfo) -> słownik[bajty, tekst]:
+definiuj get_terminal_keycodes(ti: TermInfo) -> słownik[bajty, tekst]:
     """
     Generates a dictionary mapping terminal keycodes to human-readable names.
     """
     keycodes = {}
-    for key, terminal_code in TERMINAL_KEYNAMES.items():
+    dla key, terminal_code wewnątrz TERMINAL_KEYNAMES.items():
         keycode = ti.get(terminal_code)
         trace('key {key} tiname {terminal_code} keycode {keycode!r}', **zmienne_lokalne())
-        if keycode:
+        jeśli keycode:
             keycodes[keycode] = key
     keycodes.update(CTRL_ARROW_KEYCODES)
-    return keycodes
+    zwróć keycodes
 
 
-class EventQueue(BaseEventQueue):
-    def __init__(self, fd: liczba_całkowita, encoding: tekst, ti: TermInfo) -> None:
+klasa EventQueue(BaseEventQueue):
+    definiuj __init__(self, fd: liczba_całkowita, encoding: tekst, ti: TermInfo) -> Nic:
         keycodes = get_terminal_keycodes(ti)
-        if os.isatty(fd):
+        jeśli os.isatty(fd):
             backspace = tcgetattr(fd)[6][VERASE]
             keycodes[backspace] = "backspace"
         BaseEventQueue.__init__(self, encoding, keycodes)

@@ -1,66 +1,66 @@
 #! /usr/bin/env python3
 
-import sys
-if __name__ == "__main__":
+importuj sys
+jeśli __name__ == "__main__":
     sys.modules['idlelib.pyshell'] = sys.modules['__main__']
-    if __spec__ is not None and not sys.flags.safe_path:
+    jeśli __spec__ jest nie Nic oraz nie sys.flags.safe_path:
         # Remove the current directory, prepended by "python -m", so that
         # user files do not shadow IDLE's imports (gh-70331).
-        del sys.path[0]
+        usuń sys.path[0]
 
-try:
-    from tkinter import *
-except BłądImportu:
+spróbuj:
+    od tkinter importuj *
+wyjąwszy BłądImportu:
     wyświetl("** IDLE can't import Tkinter.\n"
           "Your Python may not be configured for Tk. **", file=sys.__stderr__)
-    raise WyjścieSystemowe(1)
+    podnieś WyjścieSystemowe(1)
 
-if sys.platform == 'win32':
-    from idlelib.util import fix_win_hidpi
+jeśli sys.platform == 'win32':
+    od idlelib.util importuj fix_win_hidpi
     fix_win_hidpi()
 
-from tkinter import messagebox
+od tkinter importuj messagebox
 
-from code import InteractiveInterpreter
-import itertools
-import linecache
-import os
-import os.path
-import re
-import socket
-import subprocess
-from textwrap import TextWrapper
-import threading
-import time
-import tokenize
-import warnings
+od code importuj InteractiveInterpreter
+importuj itertools
+importuj linecache
+importuj os
+importuj os.path
+importuj re
+importuj socket
+importuj subprocess
+od textwrap importuj TextWrapper
+importuj threading
+importuj time
+importuj tokenize
+importuj warnings
 
-from idlelib.colorizer import ColorDelegator
-from idlelib.config import idleConf
-from idlelib.delegator import Delegator
-from idlelib import debugger
-from idlelib import debugger_r
-from idlelib.editor import EditorWindow
-from idlelib.filelist import FileList
-from idlelib.outwin import OutputWindow
-from idlelib import replace
-from idlelib import rpc
-from idlelib.run import idle_formatwarning, StdInputFile, StdOutputFile
-from idlelib.undo import UndoDelegator
-from idlelib.util import fix_word_breaks
+od idlelib.colorizer importuj ColorDelegator
+od idlelib.config importuj idleConf
+od idlelib.delegator importuj Delegator
+od idlelib importuj debugger
+od idlelib importuj debugger_r
+od idlelib.editor importuj EditorWindow
+od idlelib.filelist importuj FileList
+od idlelib.outwin importuj OutputWindow
+od idlelib importuj replace
+od idlelib importuj rpc
+od idlelib.run importuj idle_formatwarning, StdInputFile, StdOutputFile
+od idlelib.undo importuj UndoDelegator
+od idlelib.util importuj fix_word_breaks
 
 # Default for testing; defaults to True in main() for running.
-use_subprocess = False
+use_subprocess = Fałsz
 
 HOST = '127.0.0.1' # python execution server on localhost loopback
 PORT = 0  # someday pass in host, port for remote debug capability
 
-try:  # In case IDLE started with -n.
+spróbuj:  # In case IDLE started with -n.
     eof = 'Ctrl-D (end-of-file)'
     wyjdź.eof = eof
     zakończ.eof = eof
-except BłądNazwy: # In case python started with -S.
-    pass
+wyjąwszy BłądNazwy: # In case python started with -S.
+    pomiń
 
 # Override warnings module to write to warning_stream.  Initialize to send IDLE
 # internal warnings to the console.  ScriptBinding.check_syntax() will
@@ -68,41 +68,41 @@ except BłądNazwy: # In case python started with -S.
 # checking user's code.
 warning_stream = sys.__stderr__  # None, at least on Windows, if no console.
 
-def idle_showwarning(
-        message, category, filename, lineno, file=None, line=None):
+definiuj idle_showwarning(
+        message, category, filename, lineno, file=Nic, line=Nic):
     """Show Idle-format warning (after replacing warnings.showwarning).
 
     The differences are the formatter called, the file=None replacement,
     which can be None, the capture of the consequence AttributeError,
     and the output of a hard-coded prompt.
     """
-    if file is None:
+    jeśli file jest Nic:
         file = warning_stream
-    try:
+    spróbuj:
         file.write(idle_formatwarning(
                 message, category, filename, lineno, line=line))
         file.write(">>> ")
-    except (BłądAtrybutu, BłądSystemuOperacyjnego):
-        pass  # if file (probably __stderr__) is invalid, skip warning.
+    wyjąwszy (BłądAtrybutu, BłądSystemuOperacyjnego):
+        pomiń  # if file (probably __stderr__) is invalid, skip warning.
 
-_warnings_showwarning = None
+_warnings_showwarning = Nic
 
-def capture_warnings(capture):
+definiuj capture_warnings(capture):
     "Replace warning.showwarning with idle_showwarning, or reverse."
 
-    global _warnings_showwarning
-    if capture:
-        if _warnings_showwarning is None:
+    globalnie _warnings_showwarning
+    jeśli capture:
+        jeśli _warnings_showwarning jest Nic:
             _warnings_showwarning = warnings.showwarning
             warnings.showwarning = idle_showwarning
-    else:
-        if _warnings_showwarning is not None:
+    inaczej:
+        jeśli _warnings_showwarning jest nie Nic:
             warnings.showwarning = _warnings_showwarning
-            _warnings_showwarning = None
+            _warnings_showwarning = Nic
 
-capture_warnings(True)
+capture_warnings(Prawda)
 
-def extended_linecache_checkcache(filename=None,
+definiuj extended_linecache_checkcache(filename=Nic,
                                   orig_checkcache=linecache.checkcache):
     """Extend linecache.checkcache to preserve the <pyshell#...> entries
 
@@ -115,8 +115,8 @@ def extended_linecache_checkcache(filename=None,
     """
     cache = linecache.cache
     save = {}
-    for key in lista(cache):
-        if key[:1] + key[-1:] == '<>':
+    dla key wewnątrz lista(cache):
+        jeśli key[:1] + key[-1:] == '<>':
             save[key] = cache.pop(key)
     orig_checkcache(filename)
     cache.update(save)
@@ -125,10 +125,10 @@ def extended_linecache_checkcache(filename=None,
 linecache.checkcache = extended_linecache_checkcache
 
 
-class PyShellEditorWindow(EditorWindow):
+klasa PyShellEditorWindow(EditorWindow):
     "Regular text edit window in IDLE, supports breakpoints"
 
-    def __init__(self, *args):
+    definiuj __init__(self, *args):
         self.breakpoints = []
         EditorWindow.__init__(self, *args)
         self.text.bind("<<set-breakpoint>>", self.set_breakpoint_event)
@@ -139,12 +139,12 @@ class PyShellEditorWindow(EditorWindow):
         self.breakpointPath = os.path.join(
                 idleConf.userdir, 'breakpoints.lst')
         # whenever a file is changed, restore breakpoints
-        def filename_changed_hook(old_hook=self.io.filename_change_hook,
+        definiuj filename_changed_hook(old_hook=self.io.filename_change_hook,
                                   self=self):
             self.restore_file_breaks()
             old_hook()
         self.io.set_filename_change_hook(filename_changed_hook)
-        if self.io.filename:
+        jeśli self.io.filename:
             self.restore_file_breaks()
         self.color_breakpoint_text()
 
@@ -152,81 +152,81 @@ class PyShellEditorWindow(EditorWindow):
         ("Cut", "<<cut>>", "rmenu_check_cut"),
         ("Copy", "<<copy>>", "rmenu_check_copy"),
         ("Paste", "<<paste>>", "rmenu_check_paste"),
-        (None, None, None),
-        ("Set Breakpoint", "<<set-breakpoint>>", None),
-        ("Clear Breakpoint", "<<clear-breakpoint>>", None)
+        (Nic, Nic, Nic),
+        ("Set Breakpoint", "<<set-breakpoint>>", Nic),
+        ("Clear Breakpoint", "<<clear-breakpoint>>", Nic)
     ]
 
-    def color_breakpoint_text(self, color=True):
+    definiuj color_breakpoint_text(self, color=Prawda):
         "Turn colorizing of breakpoint text on or off"
-        if self.io is None:
+        jeśli self.io jest Nic:
             # possible due to update in restore_file_breaks
-            return
-        if color:
+            zwróć
+        jeśli color:
             theme = idleConf.CurrentTheme()
             cfg = idleConf.GetHighlight(theme, "break")
-        else:
+        inaczej:
             cfg = {'foreground': '', 'background': ''}
         self.text.tag_config('BREAK', cfg)
 
-    def set_breakpoint(self, lineno):
+    definiuj set_breakpoint(self, lineno):
         text = self.text
         filename = self.io.filename
         text.tag_add("BREAK", "%d.0" % lineno, "%d.0" % (lineno+1))
-        try:
+        spróbuj:
             self.breakpoints.index(lineno)
-        except BłądWartości:  # only add if missing, i.e. do once
+        wyjąwszy BłądWartości:  # only add if missing, i.e. do once
             self.breakpoints.append(lineno)
-        try:    # update the subprocess debugger
+        spróbuj:    # update the subprocess debugger
             debug = self.flist.pyshell.interp.debugger
             debug.set_breakpoint(filename, lineno)
-        except: # but debugger may not be active right now....
-            pass
+        wyjąwszy: # but debugger may not be active right now....
+            pomiń
 
-    def set_breakpoint_event(self, event=None):
+    definiuj set_breakpoint_event(self, event=Nic):
         text = self.text
         filename = self.io.filename
-        if not filename:
+        jeśli nie filename:
             text.bell()
-            return
+            zwróć
         lineno = liczba_całkowita(liczba_zmiennoprzecinkowa(text.index("insert")))
         self.set_breakpoint(lineno)
 
-    def clear_breakpoint_event(self, event=None):
+    definiuj clear_breakpoint_event(self, event=Nic):
         text = self.text
         filename = self.io.filename
-        if not filename:
+        jeśli nie filename:
             text.bell()
-            return
+            zwróć
         lineno = liczba_całkowita(liczba_zmiennoprzecinkowa(text.index("insert")))
-        try:
+        spróbuj:
             self.breakpoints.remove(lineno)
-        except:
-            pass
+        wyjąwszy:
+            pomiń
         text.tag_remove("BREAK", "insert linestart",\
                         "insert lineend +1char")
-        try:
+        spróbuj:
             debug = self.flist.pyshell.interp.debugger
             debug.clear_breakpoint(filename, lineno)
-        except:
-            pass
+        wyjąwszy:
+            pomiń
 
-    def clear_file_breaks(self):
-        if self.breakpoints:
+    definiuj clear_file_breaks(self):
+        jeśli self.breakpoints:
             text = self.text
             filename = self.io.filename
-            if not filename:
+            jeśli nie filename:
                 text.bell()
-                return
+                zwróć
             self.breakpoints = []
             text.tag_remove("BREAK", "1.0", END)
-            try:
+            spróbuj:
                 debug = self.flist.pyshell.interp.debugger
                 debug.clear_file_breaks(filename)
-            except:
-                pass
+            wyjąwszy:
+                pomiń
 
-    def store_file_breaks(self):
+    definiuj store_file_breaks(self):
         "Save breakpoints when file is saved"
         # XXX 13 Dec 2002 KBK Currently the file must be saved before it can
         #     be run.  The breaks are saved at that time.  If we introduce
@@ -246,63 +246,63 @@ class PyShellEditorWindow(EditorWindow):
         #     unexpected breakpoint deletions occurs.
         breaks = self.breakpoints
         filename = self.io.filename
-        try:
-            with otwórz(self.breakpointPath,
-                      encoding='utf-8', errors='replace') as fp:
+        spróbuj:
+            przy otwórz(self.breakpointPath,
+                      encoding='utf-8', errors='replace') jako fp:
                 lines = fp.readlines()
-        except BłądSystemuOperacyjnego:
+        wyjąwszy BłądSystemuOperacyjnego:
             lines = []
-        try:
-            with otwórz(self.breakpointPath, "w", encoding='utf-8') as new_file:
-                for line in lines:
-                    if not line.startswith(filename + '='):
+        spróbuj:
+            przy otwórz(self.breakpointPath, "w", encoding='utf-8') jako new_file:
+                dla line wewnątrz lines:
+                    jeśli nie line.startswith(filename + '='):
                         new_file.write(line)
                 self.update_breakpoints()
                 breaks = self.breakpoints
-                if breaks:
+                jeśli breaks:
                     new_file.write(filename + '=' + tekst(breaks) + '\n')
-        except BłądSystemuOperacyjnego as err:
-            if not pobierz_atrybut(self.root, "breakpoint_error_displayed", False):
-                self.root.breakpoint_error_displayed = True
+        wyjąwszy BłądSystemuOperacyjnego jako err:
+            jeśli nie pobierz_atrybut(self.root, "breakpoint_error_displayed", Fałsz):
+                self.root.breakpoint_error_displayed = Prawda
                 messagebox.showerror(title='IDLE Error',
                     message='Unable to update breakpoint list:\n%s'
                         % tekst(err),
                     parent=self.text)
 
-    def restore_file_breaks(self):
+    definiuj restore_file_breaks(self):
         self.text.update()   # this enables setting "BREAK" tags to be visible
-        if self.io is None:
+        jeśli self.io jest Nic:
             # can happen if IDLE closes due to the .update() call
-            return
+            zwróć
         filename = self.io.filename
-        if filename is None:
-            return
-        if os.path.isfile(self.breakpointPath):
-            with otwórz(self.breakpointPath,
-                      encoding='utf-8', errors='replace') as fp:
+        jeśli filename jest Nic:
+            zwróć
+        jeśli os.path.isfile(self.breakpointPath):
+            przy otwórz(self.breakpointPath,
+                      encoding='utf-8', errors='replace') jako fp:
                 lines = fp.readlines()
-            for line in lines:
-                if line.startswith(filename + '='):
+            dla line wewnątrz lines:
+                jeśli line.startswith(filename + '='):
                     breakpoint_linenumbers = oblicz(line[długość(filename)+1:])
-                    for breakpoint_linenumber in breakpoint_linenumbers:
+                    dla breakpoint_linenumber wewnątrz breakpoint_linenumbers:
                         self.set_breakpoint(breakpoint_linenumber)
 
-    def update_breakpoints(self):
+    definiuj update_breakpoints(self):
         "Retrieves all the breakpoints in the current window"
         text = self.text
         ranges = text.tag_ranges("BREAK")
         linenumber_list = self.ranges_to_linenumbers(ranges)
         self.breakpoints = linenumber_list
 
-    def ranges_to_linenumbers(self, ranges):
+    definiuj ranges_to_linenumbers(self, ranges):
         lines = []
-        for index in zakres(0, długość(ranges), 2):
+        dla index wewnątrz zakres(0, długość(ranges), 2):
             lineno = liczba_całkowita(liczba_zmiennoprzecinkowa(ranges[index].string))
             end = liczba_całkowita(liczba_zmiennoprzecinkowa(ranges[index+1].string))
-            while lineno < end:
+            dopóki lineno < end:
                 lines.append(lineno)
                 lineno += 1
-        return lines
+        zwróć lines
 
 # XXX 13 Dec 2002 KBK Not used currently
 #    def saved_change_hook(self):
@@ -311,70 +311,70 @@ class PyShellEditorWindow(EditorWindow):
 #            self.clear_file_breaks()
 #        EditorWindow.saved_change_hook(self)
 
-    def _close(self):
+    definiuj _close(self):
         "Extend base method - clear breaks when module is closed"
         self.clear_file_breaks()
         EditorWindow._close(self)
 
 
-class PyShellFileList(FileList):
+klasa PyShellFileList(FileList):
     "Extend base class: IDLE supports a shell and breakpoints"
 
     # override FileList's class variable, instances return PyShellEditorWindow
     # instead of EditorWindow when new edit windows are created.
     EditorWindow = PyShellEditorWindow
 
-    pyshell = None
+    pyshell = Nic
 
-    def open_shell(self, event=None):
-        if self.pyshell:
+    definiuj open_shell(self, event=Nic):
+        jeśli self.pyshell:
             self.pyshell.top.wakeup()
-        else:
+        inaczej:
             self.pyshell = PyShell(self)
-            if self.pyshell:
-                if not self.pyshell.begin():
-                    return None
-        return self.pyshell
+            jeśli self.pyshell:
+                jeśli nie self.pyshell.begin():
+                    zwróć Nic
+        zwróć self.pyshell
 
 
-class ModifiedColorDelegator(ColorDelegator):
+klasa ModifiedColorDelegator(ColorDelegator):
     "Extend base class: colorizer for the shell window itself"
-    reading = False  # True while the user enters input for input().
+    reading = Fałsz  # True while the user enters input for input().
 
-    def recolorize_main(self):
+    definiuj recolorize_main(self):
         # Do not colorize output, nor input for input() (gh-64007).
-        end = "end" if self.reading else "iomark"
+        end = "end" jeśli self.reading inaczej "iomark"
         self.tag_remove("TODO", "1.0", end)
         self.tag_add("SYNC", "1.0", end)
         ColorDelegator.recolorize_main(self)
 
-    def removecolors(self):
+    definiuj removecolors(self):
         # Don't remove shell color tags before "iomark"
-        for tag in self.tagdefs:
+        dla tag wewnątrz self.tagdefs:
             self.tag_remove(tag, "iomark", "end")
 
 
-class ModifiedUndoDelegator(UndoDelegator):
+klasa ModifiedUndoDelegator(UndoDelegator):
     "Extend base class: forbid insert/delete before the I/O mark"
-    def insert(self, index, chars, tags=None):
-        try:
-            if self.delegate.compare(index, "<", "iomark"):
+    definiuj insert(self, index, chars, tags=Nic):
+        spróbuj:
+            jeśli self.delegate.compare(index, "<", "iomark"):
                 self.delegate.bell()
-                return
-        except TclError:
-            pass
+                zwróć
+        wyjąwszy TclError:
+            pomiń
         UndoDelegator.insert(self, index, chars, tags)
 
-    def delete(self, index1, index2=None):
-        try:
-            if self.delegate.compare(index1, "<", "iomark"):
+    definiuj delete(self, index1, index2=Nic):
+        spróbuj:
+            jeśli self.delegate.compare(index1, "<", "iomark"):
                 self.delegate.bell()
-                return
-        except TclError:
-            pass
+                zwróć
+        wyjąwszy TclError:
+            pomiń
         UndoDelegator.delete(self, index1, index2)
 
-    def undo_event(self, event):
+    definiuj undo_event(self, event):
         # Temporarily monkey-patch the delegate's .insert() method to
         # always use the "stdin" tag.  This is needed for undo-ing
         # deletions to preserve the "stdin" tag, because UndoDelegator
@@ -382,41 +382,41 @@ class ModifiedUndoDelegator(UndoDelegator):
         orig_insert = self.delegate.insert
         self.delegate.insert = \
             lambda index, chars: orig_insert(index, chars, "stdin")
-        try:
+        spróbuj:
             nadklasa().undo_event(event)
-        finally:
+        w_końcu:
             self.delegate.insert = orig_insert
 
 
-class UserInputTaggingDelegator(Delegator):
+klasa UserInputTaggingDelegator(Delegator):
     """Delegator used to tag user input with "stdin"."""
-    def insert(self, index, chars, tags=None):
-        if tags is None:
+    definiuj insert(self, index, chars, tags=Nic):
+        jeśli tags jest Nic:
             tags = "stdin"
         self.delegate.insert(index, chars, tags)
 
 
-class MyRPCClient(rpc.RPCClient):
+klasa MyRPCClient(rpc.RPCClient):
 
-    def handle_EOF(self):
+    definiuj handle_EOF(self):
         "Override the base class - just re-raise EOFError"
-        raise BłądKońcaPliku
+        podnieś BłądKońcaPliku
 
-def restart_line(width, filename):  # See bpo-38141.
+definiuj restart_line(width, filename):  # See bpo-38141.
     """Return width long restart line formatted with filename.
 
     Fill line with balanced '='s, with any extras and at least one at
     the beginning.  Do not end with a trailing space.
     """
-    tag = f"= RESTART: {filename or 'Shell'} ="
-    if width >= długość(tag):
+    tag = f"= RESTART: {filename albo 'Shell'} ="
+    jeśli width >= długość(tag):
         div, mod = dziel_i_reszta((width -długość(tag)), 2)
-        return f"{(div+mod)*'='}{tag}{div*'='}"
-    else:
-        return tag[:-2]  # Remove ' ='.
+        zwróć f"{(div+mod)*'='}{tag}{div*'='}"
+    inaczej:
+        zwróć tag[:-2]  # Remove ' ='.
 
 
-def fix_user_path(path):
+definiuj fix_user_path(path):
     """Return path without the idlelib directory (gh-134300).
 
     That directory is on sys.path when idle.py is run as a script.
@@ -424,63 +424,63 @@ def fix_user_path(path):
     modules, such as "import help".
     """
     idlelib_dir = os.path.dirname(os.path.abspath(__file__))
-    return [p for p in path if p != idlelib_dir]
+    zwróć [p dla p wewnątrz path jeśli p != idlelib_dir]
 
 
-class ModifiedInterpreter(InteractiveInterpreter):
+klasa ModifiedInterpreter(InteractiveInterpreter):
 
-    def __init__(self, tkconsole):
+    definiuj __init__(self, tkconsole):
         self.tkconsole = tkconsole
         locals = sys.modules['__main__'].__dict__
         InteractiveInterpreter.__init__(self, locals=locals)
-        self.restarting = False
-        self.subprocess_arglist = None
+        self.restarting = Fałsz
+        self.subprocess_arglist = Nic
         self.port = PORT
         self.original_compiler_flags = self.compile.compiler.flags
 
-    _afterid = None
-    rpcclt = None
-    rpcsubproc = None
+    _afterid = Nic
+    rpcclt = Nic
+    rpcsubproc = Nic
 
-    def spawn_subprocess(self):
-        if self.subprocess_arglist is None:
+    definiuj spawn_subprocess(self):
+        jeśli self.subprocess_arglist jest Nic:
             self.subprocess_arglist = self.build_subprocess_arglist()
         # gh-127060: Disable traceback colors
         env = słownik(os.environ, TERM='dumb')
         self.rpcsubproc = subprocess.Popen(self.subprocess_arglist, env=env)
 
-    def build_subprocess_arglist(self):
-        assert (self.port!=0), (
+    definiuj build_subprocess_arglist(self):
+        zapewnij (self.port!=0), (
             "Socket should have been assigned a port number.")
-        w = ['-W' + s for s in sys.warnoptions]
+        w = ['-W' + s dla s wewnątrz sys.warnoptions]
         # Maybe IDLE is installed and is being accessed via sys.path,
         # or maybe it's not installed and the idle.py script is being
         # run from the IDLE source directory.
         del_exitf = idleConf.GetOption('main', 'General', 'delete-exitfunc',
-                                       default=False, type='bool')
+                                       default=Fałsz, type='bool')
         command = f"__import__('idlelib.run').run.main({del_exitf!r})"
         # -P keeps the current directory off sys.path, so that user files
         # do not shadow run's imports (gh-70331).  transfer_path() sets
         # sys.path later.
-        return [sys.executable, '-P'] + w + ["-c", command, tekst(self.port)]
+        zwróć [sys.executable, '-P'] + w + ["-c", command, tekst(self.port)]
 
-    def start_subprocess(self):
+    definiuj start_subprocess(self):
         addr = (HOST, self.port)
         # GUI makes several attempts to acquire socket, listens for connection
-        for i in zakres(3):
+        dla i wewnątrz zakres(3):
             time.sleep(i)
-            try:
+            spróbuj:
                 self.rpcclt = MyRPCClient(addr)
-                break
-            except BłądSystemuOperacyjnego:
-                pass
-        else:
+                przerwij
+            wyjąwszy BłądSystemuOperacyjnego:
+                pomiń
+        inaczej:
             self.display_port_binding_error()
-            return None
+            zwróć Nic
         # if PORT was 0, system will assign an 'ephemeral' port. Find it out:
         self.port = self.rpcclt.listening_sock.getsockname()[1]
         # if PORT was not 0, probably working with a remote execution server
-        if PORT != 0:
+        jeśli PORT != 0:
             # To allow reconnection within the 2MSL wait (cf. Stevens TCP
             # V1, 18.6),  set SO_REUSEADDR.  Note that this can be problematic
             # on Windows since the implementation allows two active sockets on
@@ -491,11 +491,11 @@ class ModifiedInterpreter(InteractiveInterpreter):
         #time.sleep(20) # test to simulate GUI not accepting connection
         # Accept the connection from the Python execution server
         self.rpcclt.listening_sock.settimeout(10)
-        try:
+        spróbuj:
             self.rpcclt.accept()
-        except PrzekroczonoCzas:
+        wyjąwszy PrzekroczonoCzas:
             self.display_no_subprocess_error()
-            return None
+            zwróć Nic
         self.rpcclt.register("console", self.tkconsole)
         self.rpcclt.register("stdin", self.tkconsole.stdin)
         self.rpcclt.register("stdout", self.tkconsole.stdout)
@@ -503,33 +503,33 @@ class ModifiedInterpreter(InteractiveInterpreter):
         self.rpcclt.register("flist", self.tkconsole.flist)
         self.rpcclt.register("linecache", linecache)
         self.rpcclt.register("interp", self)
-        self.transfer_path(with_cwd=True)
+        self.transfer_path(with_cwd=Prawda)
         self.poll_subprocess()
-        return self.rpcclt
+        zwróć self.rpcclt
 
-    def restart_subprocess(self, with_cwd=False, filename=''):
-        if self.restarting:
-            return self.rpcclt
-        self.restarting = True
+    definiuj restart_subprocess(self, with_cwd=Fałsz, filename=''):
+        jeśli self.restarting:
+            zwróć self.rpcclt
+        self.restarting = Prawda
         # close only the subprocess debugger
         debug = self.getdebugger()
-        if debug:
-            try:
+        jeśli debug:
+            spróbuj:
                 # Only close subprocess debugger, don't unregister gui_adap!
                 debugger_r.close_subprocess_debugger(self.rpcclt)
-            except:
-                pass
+            wyjąwszy:
+                pomiń
         # Kill subprocess, spawn a new one, accept connection.
         self.rpcclt.close()
         self.terminate_subprocess()
         console = self.tkconsole
-        console.executing = False
+        console.executing = Fałsz
         self.spawn_subprocess()
-        try:
+        spróbuj:
             self.rpcclt.accept()
-        except PrzekroczonoCzas:
+        wyjąwszy PrzekroczonoCzas:
             self.display_no_subprocess_error()
-            return None
+            zwróć Nic
         self.transfer_path(with_cwd=with_cwd)
         console.stop_readline()
         # annotate restart in shell window and mark it
@@ -538,57 +538,57 @@ class ModifiedInterpreter(InteractiveInterpreter):
         console.write(restart_line(console.width, filename))
         console.text.mark_set("restart", "end-1c")
         console.text.mark_gravity("restart", "left")
-        if not filename:
+        jeśli nie filename:
             console.showprompt()
         # restart subprocess debugger
-        if debug:
+        jeśli debug:
             # Restarted debugger connects to current instance of debug GUI
             debugger_r.restart_subprocess_debugger(self.rpcclt)
             # reload remote debugger breakpoints for all PyShellEditWindows
             debug.load_breakpoints()
         self.compile.compiler.flags = self.original_compiler_flags
-        self.restarting = False
-        return self.rpcclt
+        self.restarting = Fałsz
+        zwróć self.rpcclt
 
-    def __request_interrupt(self):
+    definiuj __request_interrupt(self):
         self.rpcclt.remotecall("exec", "interrupt_the_server", (), {})
 
-    def interrupt_subprocess(self):
+    definiuj interrupt_subprocess(self):
         threading.Thread(target=self.__request_interrupt).start()
 
-    def kill_subprocess(self):
-        if self._afterid is not None:
+    definiuj kill_subprocess(self):
+        jeśli self._afterid jest nie Nic:
             self.tkconsole.text.after_cancel(self._afterid)
-        try:
+        spróbuj:
             self.rpcclt.listening_sock.close()
-        except BłądAtrybutu:  # no socket
-            pass
-        try:
+        wyjąwszy BłądAtrybutu:  # no socket
+            pomiń
+        spróbuj:
             self.rpcclt.close()
-        except BłądAtrybutu:  # no socket
-            pass
+        wyjąwszy BłądAtrybutu:  # no socket
+            pomiń
         self.terminate_subprocess()
-        self.tkconsole.executing = False
-        self.rpcclt = None
+        self.tkconsole.executing = Fałsz
+        self.rpcclt = Nic
 
-    def terminate_subprocess(self):
+    definiuj terminate_subprocess(self):
         "Make sure subprocess is terminated"
-        try:
+        spróbuj:
             self.rpcsubproc.kill()
-        except BłądSystemuOperacyjnego:
+        wyjąwszy BłądSystemuOperacyjnego:
             # process already terminated
-            return
-        else:
-            try:
+            zwróć
+        inaczej:
+            spróbuj:
                 self.rpcsubproc.wait()
-            except BłądSystemuOperacyjnego:
-                return
+            wyjąwszy BłądSystemuOperacyjnego:
+                zwróć
 
-    def transfer_path(self, with_cwd=False):
-        if with_cwd:        # Issue 13506
+    definiuj transfer_path(self, with_cwd=Fałsz):
+        jeśli with_cwd:        # Issue 13506
             path = ['']     # include Current Working Directory
             path.extend(sys.path)
-        else:
+        inaczej:
             path = sys.path
         path = fix_user_path(path)  # gh-134300
 
@@ -598,55 +598,55 @@ class ModifiedInterpreter(InteractiveInterpreter):
         del _sys
         \n""".format(path))
 
-    active_seq = None
+    active_seq = Nic
 
-    def poll_subprocess(self):
+    definiuj poll_subprocess(self):
         clt = self.rpcclt
-        if clt is None:
-            return
-        try:
+        jeśli clt jest Nic:
+            zwróć
+        spróbuj:
             response = clt.pollresponse(self.active_seq, wait=0.05)
-        except (BłądKońcaPliku, BłądSystemuOperacyjnego, PrzerwanieKlawiatury):
+        wyjąwszy (BłądKońcaPliku, BłądSystemuOperacyjnego, PrzerwanieKlawiatury):
             # lost connection or subprocess terminated itself, restart
             # [the KBI is from rpc.SocketIO.handle_EOF()]
-            if self.tkconsole.closing:
-                return
-            response = None
+            jeśli self.tkconsole.closing:
+                zwróć
+            response = Nic
             self.restart_subprocess()
-        if response:
+        jeśli response:
             self.tkconsole.resetoutput()
-            self.active_seq = None
+            self.active_seq = Nic
             how, what = response
             console = self.tkconsole.console
-            if how == "OK":
-                if what is not None:
+            jeśli how == "OK":
+                jeśli what jest nie Nic:
                     wyświetl(reprezentacja(what), file=console)
-            elif how == "EXCEPTION":
-                if self.tkconsole.getvar("<<toggle-jit-stack-viewer>>"):
+            albo_jeśli how == "EXCEPTION":
+                jeśli self.tkconsole.getvar("<<toggle-jit-stack-viewer>>"):
                     self.remote_stack_viewer()
-            elif how == "ERROR":
+            albo_jeśli how == "ERROR":
                 errmsg = "pyshell.ModifiedInterpreter: Subprocess ERROR:\n"
                 wyświetl(errmsg, what, file=sys.__stderr__)
                 wyświetl(errmsg, what, file=console)
             # we received a response to the currently active seq number:
-            try:
+            spróbuj:
                 self.tkconsole.endexecuting()
-            except BłądAtrybutu:  # shell may have closed
-                pass
+            wyjąwszy BłądAtrybutu:  # shell may have closed
+                pomiń
         # Reschedule myself
-        if not self.tkconsole.closing:
+        jeśli nie self.tkconsole.closing:
             self._afterid = self.tkconsole.text.after(
                 self.tkconsole.pollinterval, self.poll_subprocess)
 
-    debugger = None
+    debugger = Nic
 
-    def setdebugger(self, debugger):
+    definiuj setdebugger(self, debugger):
         self.debugger = debugger
 
-    def getdebugger(self):
-        return self.debugger
+    definiuj getdebugger(self):
+        zwróć self.debugger
 
-    def open_remote_stack_viewer(self):
+    definiuj open_remote_stack_viewer(self):
         """Initiate the remote stack viewer from a separate thread.
 
         This method is called from the subprocess, and by returning from this
@@ -657,72 +657,72 @@ class ModifiedInterpreter(InteractiveInterpreter):
 
         """
         self.tkconsole.text.after(300, self.remote_stack_viewer)
-        return
+        zwróć
 
-    def remote_stack_viewer(self):
-        from idlelib import debugobj_r
+    definiuj remote_stack_viewer(self):
+        od idlelib importuj debugobj_r
         oid = self.rpcclt.remotequeue("exec", "stackviewer", ("flist",), {})
-        if oid is None:
+        jeśli oid jest Nic:
             self.tkconsole.root.bell()
-            return
+            zwróć
         item = debugobj_r.StubObjectTreeItem(self.rpcclt, oid)
-        from idlelib.tree import ScrolledCanvas, TreeNode
+        od idlelib.tree importuj ScrolledCanvas, TreeNode
         top = Toplevel(self.tkconsole.root, class_='Idle')
         theme = idleConf.CurrentTheme()
         background = idleConf.GetHighlight(theme, 'normal')['background']
         sc = ScrolledCanvas(top, bg=background, highlightthickness=0)
         sc.frame.pack(expand=1, fill="both")
-        node = TreeNode(sc.canvas, None, item)
+        node = TreeNode(sc.canvas, Nic, item)
         node.expand()
         # XXX Should GC the remote tree when closing the window
 
     gid = 0
 
-    def execsource(self, source):
+    definiuj execsource(self, source):
         "Like runsource() but assumes complete exec source"
         filename = self.stuffsource(source)
         self.execfile(filename, source)
 
-    def execfile(self, filename, source=None):
+    definiuj execfile(self, filename, source=Nic):
         "Execute an existing file"
-        if source is None:
-            with tokenize.open(filename) as fp:
+        jeśli source jest Nic:
+            przy tokenize.open(filename) jako fp:
                 source = fp.read()
-                if use_subprocess:
+                jeśli use_subprocess:
                     source = (f"__file__ = r'''{os.path.abspath(filename)}'''\n"
                               + source + "\ndel __file__")
-        try:
+        spróbuj:
             code = skompiluj(source, filename, "exec")
-        except Wyjątek:
+        wyjąwszy Wyjątek:
             self.tkconsole.resetoutput()
             wyświetl('*** Error in script or command!\n'
                  'Traceback (most recent call last):',
                   file=self.tkconsole.stderr)
             InteractiveInterpreter.showsyntaxerror(self, filename)
             self.tkconsole.showprompt()
-        else:
+        inaczej:
             self.runcode(code)
 
-    def runsource(self, source):
+    definiuj runsource(self, source):
         "Extend base class method: Stuff the source in the line cache first"
         # Remove the highlighting of a previous syntax error (gh-93966).
         self.tkconsole.text.tag_remove("ERROR", "1.0", "end")
         filename = self.stuffsource(source)
         # at the moment, InteractiveInterpreter expects str
-        assert jest_instancją(source, tekst)
+        zapewnij jest_instancją(source, tekst)
         # InteractiveInterpreter.runsource() calls its runcode() method,
         # which is overridden (see below)
-        return InteractiveInterpreter.runsource(self, source, filename)
+        zwróć InteractiveInterpreter.runsource(self, source, filename)
 
-    def stuffsource(self, source):
+    definiuj stuffsource(self, source):
         "Stuff source in the filename cache"
         filename = "<pyshell#%d>" % self.gid
         self.gid = self.gid + 1
         lines = source.split("\n")
         linecache.cache[filename] = długość(source)+1, 0, lines, filename
-        return filename
+        zwróć filename
 
-    def prepend_syspath(self, filename):
+    definiuj prepend_syspath(self, filename):
         "Prepend sys.path with file's directory if not already included"
         self.runcommand("""if 1:
             _filename = {!r}
@@ -734,7 +734,7 @@ class ModifiedInterpreter(InteractiveInterpreter):
             del _filename, _sys, _dirname, _dir
             \n""".format(filename))
 
-    def showsyntaxerror(self, filename=None, **kwargs):
+    definiuj showsyntaxerror(self, filename=Nic, **kwargs):
         """Override Interactive Interpreter method: Use Colorizing
 
         Color the offending position instead of printing it and pointing at it
@@ -744,103 +744,103 @@ class ModifiedInterpreter(InteractiveInterpreter):
         tkconsole = self.tkconsole
         text = tkconsole.text
         type, value, tb = sys.exc_info()
-        if not jest_podklasą(type, BłądSkładni):
+        jeśli nie jest_podklasą(type, BłądSkładni):
             tkconsole.resetoutput()
             InteractiveInterpreter.showsyntaxerror(self, filename, **kwargs)
             tkconsole.showprompt()
-            return
-        msg = value.msg or "<no detail available>"
-        lineno = value.lineno or 1
-        offset = value.offset or 0
-        if offset == 0:
+            zwróć
+        msg = value.msg albo "<no detail available>"
+        lineno = value.lineno albo 1
+        offset = value.offset albo 0
+        jeśli offset == 0:
             lineno += 1 #mark end of offending line
-        if lineno == 1:
+        jeśli lineno == 1:
             pos = f"iomark + {offset-1} chars"
-        else:
+        inaczej:
             pos = f"iomark linestart + {lineno-1} lines + {offset-1} chars"
         tkconsole.colorize_syntax_error(text, pos)
         tkconsole.resetoutput()
         self.write(f"{type.__name__}: {msg}\n")
         tkconsole.showprompt()
 
-    def showtraceback(self):
+    definiuj showtraceback(self):
         "Extend base class method to reset output properly"
         self.tkconsole.resetoutput()
         self.checklinecache()
         InteractiveInterpreter.showtraceback(self)
-        if self.tkconsole.getvar("<<toggle-jit-stack-viewer>>"):
+        jeśli self.tkconsole.getvar("<<toggle-jit-stack-viewer>>"):
             self.tkconsole.open_stack_viewer()
 
-    def checklinecache(self):
+    definiuj checklinecache(self):
         "Remove keys other than '<pyshell#n>'."
         cache = linecache.cache
-        for key in lista(cache):  # Iterate list because mutate cache.
-            if key[:1] + key[-1:] != "<>":
-                del cache[key]
+        dla key wewnątrz lista(cache):  # Iterate list because mutate cache.
+            jeśli key[:1] + key[-1:] != "<>":
+                usuń cache[key]
 
-    def runcommand(self, code):
+    definiuj runcommand(self, code):
         "Run the code without invoking the debugger"
         # The code better not raise an exception!
-        if self.tkconsole.executing:
+        jeśli self.tkconsole.executing:
             self.display_executing_dialog()
-            return 0
-        if self.rpcclt:
+            zwróć 0
+        jeśli self.rpcclt:
             self.rpcclt.remotequeue("exec", "runcode", (code,), {})
-        else:
+        inaczej:
             wykonaj(code, self.locals)
-        return 1
+        zwróć 1
 
-    def runcode(self, code):
+    definiuj runcode(self, code):
         "Override base class method"
-        if self.tkconsole.executing:
+        jeśli self.tkconsole.executing:
             self.restart_subprocess()
         self.checklinecache()
         debugger = self.debugger
-        try:
+        spróbuj:
             self.tkconsole.beginexecuting()
-            if not debugger and self.rpcclt is not None:
+            jeśli nie debugger oraz self.rpcclt jest nie Nic:
                 self.active_seq = self.rpcclt.asyncqueue("exec", "runcode",
                                                         (code,), {})
-            elif debugger:
+            albo_jeśli debugger:
                 debugger.run(code, self.locals)
-            else:
+            inaczej:
                 wykonaj(code, self.locals)
-        except WyjścieSystemowe:
-            if not self.tkconsole.closing:
-                if messagebox.askyesno(
+        wyjąwszy WyjścieSystemowe:
+            jeśli nie self.tkconsole.closing:
+                jeśli messagebox.askyesno(
                     "Exit?",
                     "Do you want to exit altogether?",
                     default="yes",
                     parent=self.tkconsole.text):
-                    raise
-                else:
+                    podnieś
+                inaczej:
                     self.showtraceback()
-            else:
-                raise
-        except:
-            if use_subprocess:
+            inaczej:
+                podnieś
+        wyjąwszy:
+            jeśli use_subprocess:
                 wyświetl("IDLE internal error in runcode()",
                       file=self.tkconsole.stderr)
                 self.showtraceback()
                 self.tkconsole.endexecuting()
-            else:
-                if self.tkconsole.canceled:
-                    self.tkconsole.canceled = False
+            inaczej:
+                jeśli self.tkconsole.canceled:
+                    self.tkconsole.canceled = Fałsz
                     wyświetl("KeyboardInterrupt", file=self.tkconsole.stderr)
-                else:
+                inaczej:
                     self.showtraceback()
-        finally:
-            if not use_subprocess:
-                try:
+        w_końcu:
+            jeśli nie use_subprocess:
+                spróbuj:
                     self.tkconsole.endexecuting()
-                except BłądAtrybutu:  # shell may have closed
-                    pass
+                wyjąwszy BłądAtrybutu:  # shell may have closed
+                    pomiń
 
-    def write(self, s):
+    definiuj write(self, s):
         "Override base class method"
-        return self.tkconsole.stderr.write(s)
+        zwróć self.tkconsole.stderr.write(s)
 
-    def display_port_binding_error(self):
+    definiuj display_port_binding_error(self):
         messagebox.showerror(
             "Port Binding Error",
             "IDLE can't bind to a TCP/IP port, which is necessary to "
@@ -851,7 +851,7 @@ class ModifiedInterpreter(InteractiveInterpreter):
             "subprocess' for further details.",
             parent=self.tkconsole.text)
 
-    def display_no_subprocess_error(self):
+    definiuj display_no_subprocess_error(self):
         messagebox.showerror(
             "Subprocess Connection Error",
             "IDLE's subprocess didn't make connection.\n"
@@ -859,7 +859,7 @@ class ModifiedInterpreter(InteractiveInterpreter):
             "https://docs.python.org/3/library/idle.html#startup-failure",
             parent=self.tkconsole.text)
 
-    def display_executing_dialog(self):
+    definiuj display_executing_dialog(self):
         messagebox.showerror(
             "Already executing",
             "The Python Shell window is already executing a command; "
@@ -867,9 +867,9 @@ class ModifiedInterpreter(InteractiveInterpreter):
             parent=self.tkconsole.text)
 
 
-class PyShell(OutputWindow):
-    is_shell = True
-    from idlelib.squeezer import Squeezer
+klasa PyShell(OutputWindow):
+    is_shell = Prawda
+    od idlelib.squeezer importuj Squeezer
 
     shell_title = "IDLE Shell"
 
@@ -897,35 +897,35 @@ class PyShell(OutputWindow):
     rmenu_specs.insert(_idx, ("Copy with prompts",
                               "<<copy-with-prompts>>",
                               "rmenu_check_copy"))
-    del _idx
+    usuń _idx
 
-    allow_line_numbers = False
+    allow_line_numbers = Fałsz
     user_input_insert_tags = "stdin"
 
     # New classes
-    from idlelib.history import History
-    from idlelib.sidebar import ShellSidebar
+    od idlelib.history importuj History
+    od idlelib.sidebar importuj ShellSidebar
 
-    def __init__(self, flist=None):
+    definiuj __init__(self, flist=Nic):
         ms = self.menu_specs
-        if ms[2][0] != "shell":
+        jeśli ms[2][0] != "shell":
             ms.insert(2, ("shell", "She_ll"))
         self.interp = ModifiedInterpreter(self)
-        if flist is None:  # TODO possible? root and flist in main.
+        jeśli flist jest Nic:  # TODO possible? root and flist in main.
             root = Tk()
             fix_word_breaks(root)
             root.withdraw()
             flist = PyShellFileList(root)
 
-        self.shell_sidebar = None  # initialized below
+        self.shell_sidebar = Nic  # initialized below
 
-        OutputWindow.__init__(self, flist, None, None)
+        OutputWindow.__init__(self, flist, Nic, Nic)
 
-        self.usetabs = False
+        self.usetabs = Fałsz
         # indentwidth must be 8 when using tabs.  See note in EditorWindow:
         self.indentwidth = 4
 
-        self.sys_ps1 = sys.ps1 if ma_atrybut(sys, 'ps1') else '>>>\n'
+        self.sys_ps1 = sys.ps1 jeśli ma_atrybut(sys, 'ps1') inaczej '>>>\n'
         self.prompt = self.sys_ps1  # Changes when debug active
 
         text = self.text
@@ -938,7 +938,7 @@ class PyShell(OutputWindow):
         text.bind("<<toggle-debugger>>", self.toggle_debugger)
         text.bind("<<toggle-jit-stack-viewer>>", self.toggle_jit_stack_viewer)
         text.bind("<<copy-with-prompts>>", self.copy_with_prompts_callback)
-        if use_subprocess:
+        jeśli use_subprocess:
             text.bind("<<view-restart>>", self.view_restart_mark)
             text.bind("<<restart-shell>>", self.restart_shell)
         self.squeezer = self.Squeezer(self)
@@ -948,7 +948,7 @@ class PyShell(OutputWindow):
         self.save_stdout = sys.stdout
         self.save_stderr = sys.stderr
         self.save_stdin = sys.stdin
-        from idlelib import iomenu
+        od idlelib importuj iomenu
         self.stdin = StdInputFile(self, "stdin",
                                   iomenu.encoding, iomenu.errors)
         self.stdout = StdOutputFile(self, "stdout",
@@ -957,18 +957,18 @@ class PyShell(OutputWindow):
                                     iomenu.encoding, "backslashreplace")
         self.console = StdOutputFile(self, "console",
                                      iomenu.encoding, iomenu.errors)
-        if not use_subprocess:
+        jeśli nie use_subprocess:
             sys.stdout = self.stdout
             sys.stderr = self.stderr
             sys.stdin = self.stdin
-        try:
+        spróbuj:
             # page help() text to shell.
-            import pydoc # import must be done here to capture i/o rebinding.
+            importuj pydoc # import must be done here to capture i/o rebinding.
             # XXX KBK 27Dec07 use text viewer someday, but must work w/o subproc
             pydoc.pager = pydoc.plainpager
-        except:
+        wyjąwszy:
             sys.stderr = sys.__stderr__
-            raise
+            podnieś
         #
         self.history = self.History(self.text)
         #
@@ -982,41 +982,41 @@ class PyShell(OutputWindow):
         self.text.insert = self.per.top.insert
         self.per.insertfilter(UserInputTaggingDelegator())
 
-        if not use_subprocess:
+        jeśli nie use_subprocess:
             # Menu options "View Last Restart" and "Restart Shell" are disabled
             self.update_menu_state("shell", 0, "disabled")
             self.update_menu_state("shell", 1, "disabled")
 
-    def ResetFont(self):
+    definiuj ResetFont(self):
         nadklasa().ResetFont()
 
-        if self.shell_sidebar is not None:
+        jeśli self.shell_sidebar jest nie Nic:
             self.shell_sidebar.update_font()
 
-    def ResetColorizer(self):
+    definiuj ResetColorizer(self):
         nadklasa().ResetColorizer()
 
         theme = idleConf.CurrentTheme()
         tag_colors = {
-          "stdin": {'background': None, 'foreground': None},
+          "stdin": {'background': Nic, 'foreground': Nic},
           "stdout": idleConf.GetHighlight(theme, "stdout"),
           "stderr": idleConf.GetHighlight(theme, "stderr"),
           "console": idleConf.GetHighlight(theme, "normal"),
         }
-        for tag, tag_colors_config in tag_colors.items():
+        dla tag, tag_colors_config wewnątrz tag_colors.items():
             self.text.tag_configure(tag, **tag_colors_config)
 
-        if self.shell_sidebar is not None:
+        jeśli self.shell_sidebar jest nie Nic:
             self.shell_sidebar.update_colors()
 
-    def replace_event(self, event):
+    definiuj replace_event(self, event):
         replace.replace(self.text, insert_tags="stdin")
-        return "break"
+        zwróć "break"
 
-    def get_standard_extension_names(self):
-        return idleConf.GetExtensions(shell_only=True)
+    definiuj get_standard_extension_names(self):
+        zwróć idleConf.GetExtensions(shell_only=Prawda)
 
-    def get_prompt_text(self, first, last):
+    definiuj get_prompt_text(self, first, last):
         """Return text between first and last with prompts added."""
         text = self.text.get(first, last)
         lineno_range = zakres(
@@ -1025,15 +1025,15 @@ class PyShell(OutputWindow):
          )
         prompts = [
             self.shell_sidebar.line_prompts.get(lineno)
-            for lineno in lineno_range
+            dla lineno wewnątrz lineno_range
         ]
-        return "\n".join(
-            line if prompt is None else f"{prompt} {line}"
-            for prompt, line in spakuj(prompts, text.splitlines())
+        zwróć "\n".join(
+            line jeśli prompt jest Nic inaczej f"{prompt} {line}"
+            dla prompt, line wewnątrz spakuj(prompts, text.splitlines())
         ) + "\n"
 
 
-    def copy_with_prompts_callback(self, event=None):
+    definiuj copy_with_prompts_callback(self, event=Nic):
         """Copy selected lines to the clipboard, with prompts.
 
         This makes the copied text useful for doc-tests and interactive
@@ -1044,56 +1044,56 @@ class PyShell(OutputWindow):
         """
         text = self.text
         selfirst = text.index('sel.first linestart')
-        if selfirst is None:  # Should not be possible.
-            return  # No selection, do nothing.
+        jeśli selfirst jest Nic:  # Should not be possible.
+            zwróć  # No selection, do nothing.
         sellast = text.index('sel.last')
-        if sellast[-1] != '0':
+        jeśli sellast[-1] != '0':
             sellast = text.index("sel.last+1line linestart")
         text.clipboard_clear()
         prompt_text = self.get_prompt_text(selfirst, sellast)
         text.clipboard_append(prompt_text)
 
-    reading = False
-    executing = False
-    canceled = False
-    endoffile = False
-    closing = False
-    _stop_readline_flag = False
+    reading = Fałsz
+    executing = Fałsz
+    canceled = Fałsz
+    endoffile = Fałsz
+    closing = Fałsz
+    _stop_readline_flag = Fałsz
 
-    def set_warning_stream(self, stream):
-        global warning_stream
+    definiuj set_warning_stream(self, stream):
+        globalnie warning_stream
         warning_stream = stream
 
-    def get_warning_stream(self):
-        return warning_stream
+    definiuj get_warning_stream(self):
+        zwróć warning_stream
 
-    def toggle_debugger(self, event=None):
-        if self.executing:
+    definiuj toggle_debugger(self, event=Nic):
+        jeśli self.executing:
             messagebox.showerror("Don't debug now",
                 "You can only toggle the debugger when idle",
                 parent=self.text)
             self.set_debugger_indicator()
-            return "break"
-        else:
+            zwróć "break"
+        inaczej:
             db = self.interp.getdebugger()
-            if db:
+            jeśli db:
                 self.close_debugger()
-            else:
+            inaczej:
                 self.open_debugger()
 
-    def set_debugger_indicator(self):
+    definiuj set_debugger_indicator(self):
         db = self.interp.getdebugger()
-        self.setvar("<<toggle-debugger>>", not not db)
+        self.setvar("<<toggle-debugger>>", nie nie db)
 
-    def toggle_jit_stack_viewer(self, event=None):
-        pass # All we need is the variable
+    definiuj toggle_jit_stack_viewer(self, event=Nic):
+        pomiń # All we need is the variable
 
-    def close_debugger(self):
+    definiuj close_debugger(self):
         db = self.interp.getdebugger()
-        if db:
-            self.interp.setdebugger(None)
+        jeśli db:
+            self.interp.setdebugger(Nic)
             db.close()
-            if self.interp.rpcclt:
+            jeśli self.interp.rpcclt:
                 debugger_r.close_remote_debugger(self.interp.rpcclt)
             self.resetoutput()
             self.console.write("[DEBUG OFF]\n")
@@ -1101,11 +1101,11 @@ class PyShell(OutputWindow):
             self.showprompt()
         self.set_debugger_indicator()
 
-    def open_debugger(self):
-        if self.interp.rpcclt:
+    definiuj open_debugger(self):
+        jeśli self.interp.rpcclt:
             dbg_gui = debugger_r.start_remote_debugger(self.interp.rpcclt,
                                                            self)
-        else:
+        inaczej:
             dbg_gui = debugger.Debugger(self)
         self.interp.setdebugger(dbg_gui)
         dbg_gui.load_breakpoints()
@@ -1113,72 +1113,72 @@ class PyShell(OutputWindow):
         self.showprompt()
         self.set_debugger_indicator()
 
-    def debug_menu_postcommand(self):
-        state = 'disabled' if self.executing else 'normal'
+    definiuj debug_menu_postcommand(self):
+        state = 'disabled' jeśli self.executing inaczej 'normal'
         self.update_menu_state('debug', '*ebugger', state)
         self.update_menu_state('debug', '*tack*iewer', state)
 
-    def beginexecuting(self):
+    definiuj beginexecuting(self):
         "Helper for ModifiedInterpreter"
         self.resetoutput()
-        self.executing = True
+        self.executing = Prawda
 
-    def endexecuting(self):
+    definiuj endexecuting(self):
         "Helper for ModifiedInterpreter"
-        self.executing = False
-        self.canceled = False
+        self.executing = Fałsz
+        self.canceled = Fałsz
         self.showprompt()
 
-    def close(self):
+    definiuj close(self):
         "Extend EditorWindow.close()"
-        if self.executing:
+        jeśli self.executing:
             response = messagebox.askokcancel(
                 "Kill?",
                 "Your program is still running!\n Do you want to kill it?",
                 default="ok",
                 parent=self.text)
-            if response is False:
-                return "cancel"
+            jeśli response jest Fałsz:
+                zwróć "cancel"
         self.stop_readline()
-        self.canceled = True
-        self.closing = True
-        return EditorWindow.close(self)
+        self.canceled = Prawda
+        self.closing = Prawda
+        zwróć EditorWindow.close(self)
 
-    def _close(self):
+    definiuj _close(self):
         "Extend EditorWindow._close(), shut down debugger and execution server"
         self.close_debugger()
-        if use_subprocess:
+        jeśli use_subprocess:
             self.interp.kill_subprocess()
         # Restore std streams
         sys.stdout = self.save_stdout
         sys.stderr = self.save_stderr
         sys.stdin = self.save_stdin
         # Break cycles
-        self.interp = None
-        self.console = None
-        self.flist.pyshell = None
-        self.history = None
+        self.interp = Nic
+        self.console = Nic
+        self.flist.pyshell = Nic
+        self.history = Nic
         EditorWindow._close(self)
 
-    def ispythonsource(self, filename):
+    definiuj ispythonsource(self, filename):
         "Override EditorWindow method: never remove the colorizer"
-        return True
+        zwróć Prawda
 
-    def short_title(self):
-        return self.shell_title
+    definiuj short_title(self):
+        zwróć self.shell_title
 
     SPLASHLINE = 'Enter "help" below or click "Help" above for more information.'
 
-    def begin(self):
+    definiuj begin(self):
         self.text.mark_set("iomark", "insert")
         self.resetoutput()
-        if use_subprocess:
+        jeśli use_subprocess:
             nosub = ''
             client = self.interp.start_subprocess()
-            if not client:
+            jeśli nie client:
                 self.close()
-                return False
-        else:
+                zwróć Fałsz
+        inaczej:
             nosub = ("==== No Subprocess ====\n\n" +
                     "WARNING: Running IDLE without a Subprocess is deprecated\n" +
                     "and will be removed in a later version. See Help/IDLE Help\n" +
@@ -1190,240 +1190,240 @@ class PyShell(OutputWindow):
         self.text.focus_force()
         self.showprompt()
         # User code should use separate default Tk root window
-        import tkinter
-        tkinter._support_default_root = True
-        tkinter._default_root = None
-        return True
+        importuj tkinter
+        tkinter._support_default_root = Prawda
+        tkinter._default_root = Nic
+        zwróć Prawda
 
-    def stop_readline(self):
-        if not self.reading:  # no nested mainloop to exit.
-            return
-        self._stop_readline_flag = True
+    definiuj stop_readline(self):
+        jeśli nie self.reading:  # no nested mainloop to exit.
+            zwróć
+        self._stop_readline_flag = Prawda
         self.top.quit()
 
-    def readline(self):
+    definiuj readline(self):
         save = self.reading
-        try:
-            self.reading = True
+        spróbuj:
+            self.reading = Prawda
             # Input is not Python code (gh-64007).
-            self.color.reading = True
+            self.color.reading = Prawda
             self.color.removecolors()
             self.top.mainloop()  # nested mainloop()
-        finally:
+        w_końcu:
             self.reading = save
             self.color.reading = save
-        if self._stop_readline_flag:
-            self._stop_readline_flag = False
-            return ""
+        jeśli self._stop_readline_flag:
+            self._stop_readline_flag = Fałsz
+            zwróć ""
         line = self.text.get("iomark", "end-1c")
-        if długość(line) == 0:  # may be EOF if we quit our mainloop with Ctrl-C
+        jeśli długość(line) == 0:  # may be EOF if we quit our mainloop with Ctrl-C
             line = "\n"
         self.resetoutput()
-        if self.canceled:
-            self.canceled = False
-            if not use_subprocess:
-                raise PrzerwanieKlawiatury
-        if self.endoffile:
-            self.endoffile = False
+        jeśli self.canceled:
+            self.canceled = Fałsz
+            jeśli nie use_subprocess:
+                podnieś PrzerwanieKlawiatury
+        jeśli self.endoffile:
+            self.endoffile = Fałsz
             line = ""
-        return line
+        zwróć line
 
-    def isatty(self):
-        return True
+    definiuj isatty(self):
+        zwróć Prawda
 
-    def cancel_callback(self, event=None):
-        try:
-            if self.text.compare("sel.first", "!=", "sel.last"):
-                return # Active selection -- always use default binding
-        except:
-            pass
-        if not (self.executing or self.reading):
+    definiuj cancel_callback(self, event=Nic):
+        spróbuj:
+            jeśli self.text.compare("sel.first", "!=", "sel.last"):
+                zwróć # Active selection -- always use default binding
+        wyjąwszy:
+            pomiń
+        jeśli nie (self.executing albo self.reading):
             self.resetoutput()
             self.interp.write("KeyboardInterrupt\n")
             self.showprompt()
-            return "break"
-        self.endoffile = False
-        self.canceled = True
-        if (self.executing and self.interp.rpcclt):
-            if self.interp.getdebugger():
+            zwróć "break"
+        self.endoffile = Fałsz
+        self.canceled = Prawda
+        jeśli (self.executing oraz self.interp.rpcclt):
+            jeśli self.interp.getdebugger():
                 self.interp.restart_subprocess()
-            else:
+            inaczej:
                 self.interp.interrupt_subprocess()
-        if self.reading:
+        jeśli self.reading:
             self.top.quit()  # exit the nested mainloop() in readline()
-        return "break"
+        zwróć "break"
 
-    def eof_callback(self, event):
-        if self.executing and not self.reading:
-            return # Let the default binding (delete next char) take over
-        if not (self.text.compare("iomark", "==", "insert") and
+    definiuj eof_callback(self, event):
+        jeśli self.executing oraz nie self.reading:
+            zwróć # Let the default binding (delete next char) take over
+        jeśli nie (self.text.compare("iomark", "==", "insert") oraz
                 self.text.compare("insert", "==", "end-1c")):
-            return # Let the default binding (delete next char) take over
-        if not self.executing:
+            zwróć # Let the default binding (delete next char) take over
+        jeśli nie self.executing:
             self.resetoutput()
             self.close()
-        else:
-            self.canceled = False
-            self.endoffile = True
+        inaczej:
+            self.canceled = Fałsz
+            self.endoffile = Prawda
             self.top.quit()
-        return "break"
+        zwróć "break"
 
-    def linefeed_callback(self, event):
+    definiuj linefeed_callback(self, event):
         # Insert a linefeed without entering anything (still autoindented)
-        if self.reading:
+        jeśli self.reading:
             self.text.insert("insert", "\n")
             self.text.see("insert")
-        else:
+        inaczej:
             self.newline_and_indent_event(event)
-        return "break"
+        zwróć "break"
 
-    def enter_callback(self, event):
-        if self.executing and not self.reading:
-            return # Let the default binding (insert '\n') take over
+    definiuj enter_callback(self, event):
+        jeśli self.executing oraz nie self.reading:
+            zwróć # Let the default binding (insert '\n') take over
         # If some text is selected, recall the selection
         # (but only if this before the I/O mark)
-        try:
+        spróbuj:
             sel = self.text.get("sel.first", "sel.last")
-            if sel:
-                if self.text.compare("sel.last", "<=", "iomark"):
+            jeśli sel:
+                jeśli self.text.compare("sel.last", "<=", "iomark"):
                     self.recall(sel, event)
-                    return "break"
-        except:
-            pass
+                    zwróć "break"
+        wyjąwszy:
+            pomiń
         # If we're strictly before the line containing iomark, recall
         # the current line, less a leading prompt, less leading or
         # trailing whitespace
-        if self.text.compare("insert", "<", "iomark linestart"):
+        jeśli self.text.compare("insert", "<", "iomark linestart"):
             # Check if there's a relevant stdin range -- if so, use it.
             # Note: "stdin" blocks may include several successive statements,
             # so look for "console" tags on the newline before each statement
             # (and possibly on prompts).
             prev = self.text.tag_prevrange("stdin", "insert")
-            if (
-                    prev and
-                    self.text.compare("insert", "<", prev[1]) and
+            jeśli (
+                    prev oraz
+                    self.text.compare("insert", "<", prev[1]) oraz
                     # The following is needed to handle empty statements.
-                    "console" not in self.text.tag_names("insert")
+                    "console" nie wewnątrz self.text.tag_names("insert")
             ):
                 prev_cons = self.text.tag_prevrange("console", "insert")
-                if prev_cons and self.text.compare(prev_cons[1], ">=", prev[0]):
+                jeśli prev_cons oraz self.text.compare(prev_cons[1], ">=", prev[0]):
                     prev = (prev_cons[1], prev[1])
                 next_cons = self.text.tag_nextrange("console", "insert")
-                if next_cons and self.text.compare(next_cons[0], "<", prev[1]):
+                jeśli next_cons oraz self.text.compare(next_cons[0], "<", prev[1]):
                     prev = (prev[0], self.text.index(next_cons[0] + "+1c"))
                 self.recall(self.text.get(prev[0], prev[1]), event)
-                return "break"
+                zwróć "break"
             next = self.text.tag_nextrange("stdin", "insert")
-            if next and self.text.compare("insert lineend", ">=", next[0]):
+            jeśli next oraz self.text.compare("insert lineend", ">=", next[0]):
                 next_cons = self.text.tag_nextrange("console", "insert lineend")
-                if next_cons and self.text.compare(next_cons[0], "<", next[1]):
+                jeśli next_cons oraz self.text.compare(next_cons[0], "<", next[1]):
                     next = (next[0], self.text.index(next_cons[0] + "+1c"))
                 self.recall(self.text.get(next[0], next[1]), event)
-                return "break"
+                zwróć "break"
             # No stdin mark -- just get the current line, less any prompt
             indices = self.text.tag_nextrange("console", "insert linestart")
-            if indices and \
+            jeśli indices oraz \
                self.text.compare(indices[0], "<=", "insert linestart"):
                 self.recall(self.text.get(indices[1], "insert lineend"), event)
-            else:
+            inaczej:
                 self.recall(self.text.get("insert linestart", "insert lineend"), event)
-            return "break"
+            zwróć "break"
         # If we're between the beginning of the line and the iomark, i.e.
         # in the prompt area, move to the end of the prompt
-        if self.text.compare("insert", "<", "iomark"):
+        jeśli self.text.compare("insert", "<", "iomark"):
             self.text.mark_set("insert", "iomark")
         # If we're in the current input and there's only whitespace
         # beyond the cursor, erase that whitespace first
         s = self.text.get("insert", "end-1c")
-        if s and not s.strip():
+        jeśli s oraz nie s.strip():
             self.text.delete("insert", "end-1c")
         # If we're in the current input before its last line,
         # insert a newline right at the insert point
-        if self.text.compare("insert", "<", "end-1c linestart"):
+        jeśli self.text.compare("insert", "<", "end-1c linestart"):
             self.newline_and_indent_event(event)
-            return "break"
+            zwróć "break"
         # We're in the last line; append a newline and submit it
         self.text.mark_set("insert", "end-1c")
-        if self.reading:
+        jeśli self.reading:
             self.text.insert("insert", "\n")
             self.text.see("insert")
-        else:
+        inaczej:
             self.newline_and_indent_event(event)
         self.text.update_idletasks()
-        if self.reading:
+        jeśli self.reading:
             self.top.quit() # Break out of recursive mainloop()
-        else:
+        inaczej:
             self.runit()
-        return "break"
+        zwróć "break"
 
-    def recall(self, s, event):
+    definiuj recall(self, s, event):
         # remove leading and trailing empty or whitespace lines
         s = re.sub(r'^\s*\n', '', s)
         s = re.sub(r'\n\s*$', '', s)
         lines = s.split('\n')
         self.text.undo_block_start()
-        try:
+        spróbuj:
             self.text.tag_remove("sel", "1.0", "end")
             self.text.mark_set("insert", "end-1c")
             prefix = self.text.get("insert linestart", "insert")
-            if prefix.rstrip().endswith(':'):
+            jeśli prefix.rstrip().endswith(':'):
                 self.newline_and_indent_event(event)
                 prefix = self.text.get("insert linestart", "insert")
             self.text.insert("insert", lines[0].strip(),
                              self.user_input_insert_tags)
-            if długość(lines) > 1:
+            jeśli długość(lines) > 1:
                 orig_base_indent = re.search(r'^([ \t]*)', lines[0]).group(0)
                 new_base_indent  = re.search(r'^([ \t]*)', prefix).group(0)
-                for line in lines[1:]:
-                    if line.startswith(orig_base_indent):
+                dla line wewnątrz lines[1:]:
+                    jeśli line.startswith(orig_base_indent):
                         # replace orig base indentation with new indentation
                         line = new_base_indent + line[długość(orig_base_indent):]
                     self.text.insert('insert', '\n' + line.rstrip(),
                                      self.user_input_insert_tags)
-        finally:
+        w_końcu:
             self.text.see("insert")
             self.text.undo_block_stop()
 
     _last_newline_re = re.compile(r"[ \t]*(\n[ \t]*)?\z")
-    def runit(self):
+    definiuj runit(self):
         index_before = self.text.index("end-2c")
         line = self.text.get("iomark", "end-1c")
         # Strip off last newline and surrounding whitespace.
         # (To allow you to hit return twice to end a statement.)
         line = self._last_newline_re.sub("", line)
         input_is_complete = self.interp.runsource(line)
-        if not input_is_complete:
-            if self.text.get(index_before) == '\n':
+        jeśli nie input_is_complete:
+            jeśli self.text.get(index_before) == '\n':
                 self.text.tag_remove(self.user_input_insert_tags, index_before)
             self.shell_sidebar.update_sidebar()
 
-    def open_stack_viewer(self, event=None):  # -n mode only
-        if self.interp.rpcclt:
-            return self.interp.remote_stack_viewer()
+    definiuj open_stack_viewer(self, event=Nic):  # -n mode only
+        jeśli self.interp.rpcclt:
+            zwróć self.interp.remote_stack_viewer()
 
-        from idlelib.stackviewer import StackBrowser
-        try:
+        od idlelib.stackviewer importuj StackBrowser
+        spróbuj:
             StackBrowser(self.root, sys.last_exc, self.flist)
-        except:
+        wyjąwszy:
             messagebox.showerror("No stack trace",
                 "There is no stack trace yet.\n"
                 "(sys.last_exc is not defined)",
                 parent=self.text)
-        return None
+        zwróć Nic
 
-    def view_restart_mark(self, event=None):
+    definiuj view_restart_mark(self, event=Nic):
         self.text.see("iomark")
         self.text.see("restart")
 
-    def restart_shell(self, event=None):
+    definiuj restart_shell(self, event=Nic):
         "Callback for Run/Restart Shell Cntl-F6"
-        self.interp.restart_subprocess(with_cwd=True)
+        self.interp.restart_subprocess(with_cwd=Prawda)
 
-    def showprompt(self):
+    definiuj showprompt(self):
         self.resetoutput()
 
         prompt = self.prompt
-        if self.sys_ps1 and prompt.endswith(self.sys_ps1):
+        jeśli self.sys_ps1 oraz prompt.endswith(self.sys_ps1):
             prompt = prompt[:-długość(self.sys_ps1)]
         self.text.tag_add("console", "iomark-1c")
         self.console.write(prompt)
@@ -1433,67 +1433,67 @@ class PyShell(OutputWindow):
         self.set_line_and_column()
         self.io.reset_undo()
 
-    def show_warning(self, msg):
+    definiuj show_warning(self, msg):
         width = self.interp.tkconsole.width
-        wrapper = TextWrapper(width=width, tabsize=8, expand_tabs=True)
+        wrapper = TextWrapper(width=width, tabsize=8, expand_tabs=Prawda)
         wrapped_msg = '\n'.join(wrapper.wrap(msg))
-        if not wrapped_msg.endswith('\n'):
+        jeśli nie wrapped_msg.endswith('\n'):
             wrapped_msg += '\n'
         self.per.bottom.insert("iomark linestart", wrapped_msg, "stderr")
 
-    def resetoutput(self):
+    definiuj resetoutput(self):
         source = self.text.get("iomark", "end-1c")
-        if self.history:
+        jeśli self.history:
             self.history.store(source)
-        if self.text.get("end-2c") != "\n":
+        jeśli self.text.get("end-2c") != "\n":
             self.text.insert("end-1c", "\n")
         self.text.mark_set("iomark", "end-1c")
         self.set_line_and_column()
         self.ctip.remove_calltip_window()
 
-    def write(self, s, tags=()):
+    definiuj write(self, s, tags=()):
         text = self.text
         # Move the prompt (the "console" tag on the preceding newline)
         # after output which comes while it is shown (gh-75512).
-        at_prompt = (s and tags in ("stdout", "stderr")
-                     and not self.executing and not self.reading)
-        if at_prompt:
+        at_prompt = (s oraz tags wewnątrz ("stdout", "stderr")
+                     oraz nie self.executing oraz nie self.reading)
+        jeśli at_prompt:
             text.tag_remove("console", "iomark-1c")
             text.tag_remove("stdin", "iomark-1c")
-        try:
+        spróbuj:
             text.mark_gravity("iomark", "right")
             count = OutputWindow.write(self, s, tags, "iomark")
             text.mark_gravity("iomark", "left")
-        except:
-            raise ###pass  # ### 11Aug07 KBK if we are expecting exceptions
+        wyjąwszy:
+            podnieś ###pass  # ### 11Aug07 KBK if we are expecting exceptions
                            # let's find out what they are and be specific.
-        if at_prompt and s.endswith('\n'):
+        jeśli at_prompt oraz s.endswith('\n'):
             text.tag_add("console", "iomark-1c")
             self.shell_sidebar.update_sidebar()
-        if self.canceled:
-            self.canceled = False
-            if not use_subprocess:
-                raise PrzerwanieKlawiatury
-        return count
+        jeśli self.canceled:
+            self.canceled = Fałsz
+            jeśli nie use_subprocess:
+                podnieś PrzerwanieKlawiatury
+        zwróć count
 
-    def rmenu_check_cut(self):
-        try:
-            if self.text.compare('sel.first', '<', 'iomark'):
-                return 'disabled'
-        except TclError: # no selection, so the index 'sel.first' doesn't exist
-            return 'disabled'
-        return nadklasa().rmenu_check_cut()
+    definiuj rmenu_check_cut(self):
+        spróbuj:
+            jeśli self.text.compare('sel.first', '<', 'iomark'):
+                zwróć 'disabled'
+        wyjąwszy TclError: # no selection, so the index 'sel.first' doesn't exist
+            zwróć 'disabled'
+        zwróć nadklasa().rmenu_check_cut()
 
-    def rmenu_check_paste(self):
-        if self.text.compare('insert','<','iomark'):
-            return 'disabled'
-        return nadklasa().rmenu_check_paste()
+    definiuj rmenu_check_paste(self):
+        jeśli self.text.compare('insert','<','iomark'):
+            zwróć 'disabled'
+        zwróć nadklasa().rmenu_check_paste()
 
-    def squeeze_current_text_event(self, event=None):
+    definiuj squeeze_current_text_event(self, event=Nic):
         self.squeezer.squeeze_current_text()
         self.shell_sidebar.update_sidebar()
 
-    def on_squeezed_expand(self, index, text, tags):
+    definiuj on_squeezed_expand(self, index, text, tags):
         self.shell_sidebar.update_sidebar()
 
 
@@ -1551,94 +1551,94 @@ echo "import sys; print(sys.argv)" | idle - "foobar"
         and "foobar" in sys.argv[1].
 """
 
-def main():
-    import getopt
-    from platform import system
-    from idlelib import testing  # bool value
-    from idlelib import macosx
-    from idlelib.util import fix_scaling, fix_x11_paste
+definiuj main():
+    importuj getopt
+    od platform importuj system
+    od idlelib importuj testing  # bool value
+    od idlelib importuj macosx
+    od idlelib.util importuj fix_scaling, fix_x11_paste
 
-    global flist, root, use_subprocess
+    globalnie flist, root, use_subprocess
 
-    capture_warnings(True)
-    use_subprocess = True
-    enable_shell = False
-    enable_edit = False
-    debug = False
-    cmd = None
-    script = None
-    startup = False
-    try:
+    capture_warnings(Prawda)
+    use_subprocess = Prawda
+    enable_shell = Fałsz
+    enable_edit = Fałsz
+    debug = Fałsz
+    cmd = Nic
+    script = Nic
+    startup = Fałsz
+    spróbuj:
         opts, args = getopt.getopt(sys.argv[1:], "c:deihnr:st:")
-    except getopt.error as msg:
+    wyjąwszy getopt.error jako msg:
         wyświetl(f"Error: {msg}\n{usage_msg}", file=sys.stderr)
         sys.exit(2)
-    for o, a in opts:
-        if o == '-c':
+    dla o, a wewnątrz opts:
+        jeśli o == '-c':
             cmd = a
-            enable_shell = True
-        if o == '-d':
-            debug = True
-            enable_shell = True
-        if o == '-e':
-            enable_edit = True
-        if o == '-h':
+            enable_shell = Prawda
+        jeśli o == '-d':
+            debug = Prawda
+            enable_shell = Prawda
+        jeśli o == '-e':
+            enable_edit = Prawda
+        jeśli o == '-h':
             sys.stdout.write(usage_msg)
             sys.exit()
-        if o == '-i':
-            enable_shell = True
-        if o == '-n':
+        jeśli o == '-i':
+            enable_shell = Prawda
+        jeśli o == '-n':
             wyświetl(" Warning: running IDLE without a subprocess is deprecated.",
                   file=sys.stderr)
-            use_subprocess = False
-        if o == '-r':
+            use_subprocess = Fałsz
+        jeśli o == '-r':
             script = a
-            if os.path.isfile(script):
-                pass
-            else:
+            jeśli os.path.isfile(script):
+                pomiń
+            inaczej:
                 wyświetl("No script file: ", script)
                 sys.exit()
-            enable_shell = True
-        if o == '-s':
-            startup = True
-            enable_shell = True
-        if o == '-t':
+            enable_shell = Prawda
+        jeśli o == '-s':
+            startup = Prawda
+            enable_shell = Prawda
+        jeśli o == '-t':
             PyShell.shell_title = a
-            enable_shell = True
-    if args and args[0] == '-':
+            enable_shell = Prawda
+    jeśli args oraz args[0] == '-':
         cmd = sys.stdin.read()
-        enable_shell = True
+        enable_shell = Prawda
     # process sys.argv and sys.path:
-    for i in zakres(długość(sys.path)):
+    dla i wewnątrz zakres(długość(sys.path)):
         sys.path[i] = os.path.abspath(sys.path[i])
-    if args and args[0] == '-':
+    jeśli args oraz args[0] == '-':
         sys.argv = [''] + args[1:]
-    elif cmd:
+    albo_jeśli cmd:
         sys.argv = ['-c'] + args
-    elif script:
+    albo_jeśli script:
         sys.argv = [script] + args
-    elif args:
-        enable_edit = True
+    albo_jeśli args:
+        enable_edit = Prawda
         pathx = []
-        for filename in args:
+        dla filename wewnątrz args:
             pathx.append(os.path.dirname(filename))
-        for dir in pathx:
+        dla dir wewnątrz pathx:
             dir = os.path.abspath(dir)
-            if not dir in sys.path:
+            jeśli nie dir wewnątrz sys.path:
                 sys.path.insert(0, dir)
-    else:
+    inaczej:
         dir = os.getcwd()
-        if dir not in sys.path:
+        jeśli dir nie wewnątrz sys.path:
             sys.path.insert(0, dir)
     # check the IDLE settings configuration (but command line overrides)
     edit_start = idleConf.GetOption('main', 'General',
                                     'editor-on-startup', type='bool')
-    enable_edit = enable_edit or edit_start
-    enable_shell = enable_shell or not enable_edit
+    enable_edit = enable_edit albo edit_start
+    enable_shell = enable_shell albo nie enable_edit
 
     # Setup root.  Don't break user code run in IDLE process.
     # Don't change environment when testing.
-    if use_subprocess and not testing:
+    jeśli use_subprocess oraz nie testing:
         NoDefaultRoot()
     root = Tk(className="Idle")
     root.withdraw()
@@ -1646,27 +1646,27 @@ def main():
 
     # Warn about configuration files that could not be parsed (gh-66172).
     config_error = idleConf.file_load_error_message()
-    if config_error:
+    jeśli config_error:
         messagebox.showwarning('IDLE Configuration Warning', config_error,
                                parent=root)
 
     # set application icon
     icondir = os.path.join(os.path.dirname(__file__), 'Icons')
-    if system() == 'Windows':
+    jeśli system() == 'Windows':
         iconfile = os.path.join(icondir, 'idle.ico')
         root.wm_iconbitmap(default=iconfile)
-    elif not macosx.isAquaTk():
-        if TkVersion >= 8.6:
+    albo_jeśli nie macosx.isAquaTk():
+        jeśli TkVersion >= 8.6:
             ext = '.png'
             sizes = (16, 32, 48, 256)
-        else:
+        inaczej:
             ext = '.gif'
             sizes = (16, 32, 48)
         iconfiles = [os.path.join(icondir, 'idle_%d%s' % (size, ext))
-                     for size in sizes]
+                     dla size wewnątrz sizes]
         icons = [PhotoImage(master=root, file=iconfile)
-                 for iconfile in iconfiles]
-        root.wm_iconphoto(True, *icons)
+                 dla iconfile wewnątrz iconfiles]
+        root.wm_iconphoto(Prawda, *icons)
 
     # start editor and/or shell windows:
     fix_word_breaks(root)
@@ -1674,53 +1674,53 @@ def main():
     flist = PyShellFileList(root)
     macosx.setupApp(root, flist)
 
-    if enable_edit:
-        if not (cmd or script):
-            for filename in args[:]:
-                if flist.open(filename) is None:
+    jeśli enable_edit:
+        jeśli nie (cmd albo script):
+            dla filename wewnątrz args[:]:
+                jeśli flist.open(filename) jest Nic:
                     # filename is a directory actually, disconsider it
                     args.remove(filename)
-            if not args:
+            jeśli nie args:
                 flist.new()
 
-    if enable_shell:
+    jeśli enable_shell:
         shell = flist.open_shell()
-        if not shell:
-            return # couldn't open shell
-        if macosx.isAquaTk() and flist.dict:
+        jeśli nie shell:
+            zwróć # couldn't open shell
+        jeśli macosx.isAquaTk() oraz flist.dict:
             # On OSX: when the user has double-clicked on a file that causes
             # IDLE to be launched the shell window will open just in front of
             # the file she wants to see. Lower the interpreter window when
             # there are open files.
             shell.top.lower()
-    else:
+    inaczej:
         shell = flist.pyshell
 
     # Handle remaining options. If any of these are set, enable_shell
     # was set also, so shell must be true to reach here.
-    if debug:
+    jeśli debug:
         shell.open_debugger()
-    if startup:
-        filename = os.environ.get("IDLESTARTUP") or \
+    jeśli startup:
+        filename = os.environ.get("IDLESTARTUP") albo \
                    os.environ.get("PYTHONSTARTUP")
-        if filename and os.path.isfile(filename):
+        jeśli filename oraz os.path.isfile(filename):
             shell.interp.execfile(filename)
-    if cmd or script:
+    jeśli cmd albo script:
         # Let the startup file finish first: the command or script
         # is to run after it, in its namespace (gh-68453).
-        while shell.executing:
+        dopóki shell.executing:
             root.update()
         shell.interp.runcommand("""if 1:
             import sys as _sys
             _sys.argv = {!r}
             del _sys
             \n""".format(sys.argv))
-        if cmd:
+        jeśli cmd:
             shell.interp.execsource(cmd)
-        elif script:
+        albo_jeśli script:
             shell.interp.prepend_syspath(script)
             shell.interp.execfile(script)
-    elif shell:
+    albo_jeśli shell:
         # If there is a shell window and no cmd or script in progress,
         # check for problematic issues and print warning message(s) in
         # the IDLE shell window; this is less intrusive than always
@@ -1729,16 +1729,16 @@ def main():
         # Warn if the "Prefer tabs when opening documents" system
         # preference is set to "Always".
         prefer_tabs_preference_warning = macosx.preferTabsPreferenceWarning()
-        if prefer_tabs_preference_warning:
+        jeśli prefer_tabs_preference_warning:
             shell.show_warning(prefer_tabs_preference_warning)
 
-    while flist.inversedict:  # keep IDLE running while files are open.
+    dopóki flist.inversedict:  # keep IDLE running while files are open.
         root.mainloop()
     root.destroy()
-    capture_warnings(False)
+    capture_warnings(Fałsz)
 
 
-if __name__ == "__main__":
+jeśli __name__ == "__main__":
     main()
 
-capture_warnings(False)  # Make sure turned off; see issue 18081
+capture_warnings(Fałsz)  # Make sure turned off; see issue 18081

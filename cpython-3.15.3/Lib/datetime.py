@@ -4,10 +4,10 @@ See https://data.iana.org/time-zones/tz-link.html for
 time zone and DST data sources.
 """
 
-try:
-    from _datetime import *
-except BłądImportu:
-    from _pydatetime import *
+spróbuj:
+    od _datetime importuj *
+wyjąwszy BłądImportu:
+    od _pydatetime importuj *
 
 __all__ = ("date", "datetime", "time", "timedelta", "timezone", "tzinfo",
            "MINYEAR", "MAXYEAR", "UTC")

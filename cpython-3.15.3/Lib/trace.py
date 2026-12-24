@@ -47,58 +47,58 @@ Sample use, programmatically
 """
 __all__ = ['Trace', 'CoverageResults']
 
-import io
-import linecache
-import os
-import sys
-import sysconfig
-import token
-import tokenize
-import inspect
-import gc
-import dis
-import pickle
-from time import monotonic as _time
+importuj io
+importuj linecache
+importuj os
+importuj sys
+importuj sysconfig
+importuj token
+importuj tokenize
+importuj inspect
+importuj gc
+importuj dis
+importuj pickle
+od time importuj monotonic jako _time
 
-import threading
+importuj threading
 
 PRAGMA_NOCOVER = "#pragma NO COVER"
 
-class _Ignore:
-    def __init__(self, modules=None, dirs=None):
-        self._mods = zbiór() if not modules else zbiór(modules)
-        self._dirs = [] if not dirs else [os.path.normpath(d)
-                                          for d in dirs]
+klasa _Ignore:
+    definiuj __init__(self, modules=Nic, dirs=Nic):
+        self._mods = zbiór() jeśli nie modules inaczej zbiór(modules)
+        self._dirs = [] jeśli nie dirs inaczej [os.path.normpath(d)
+                                          dla d wewnątrz dirs]
         self._ignore = { '<string>': 1 }
 
-    def names(self, filename, modulename):
-        if modulename in self._ignore:
-            return self._ignore[modulename]
+    definiuj names(self, filename, modulename):
+        jeśli modulename wewnątrz self._ignore:
+            zwróć self._ignore[modulename]
 
         # haven't seen this one before, so see if the module name is
         # on the ignore list.
-        if modulename in self._mods:  # Identical names, so ignore
+        jeśli modulename wewnątrz self._mods:  # Identical names, so ignore
             self._ignore[modulename] = 1
-            return 1
+            zwróć 1
 
         # check if the module is a proper submodule of something on
         # the ignore list
-        for mod in self._mods:
+        dla mod wewnątrz self._mods:
             # Need to take some care since ignoring
             # "cmp" mustn't mean ignoring "cmpcache" but ignoring
             # "Spam" must also mean ignoring "Spam.Eggs".
-            if modulename.startswith(mod + '.'):
+            jeśli modulename.startswith(mod + '.'):
                 self._ignore[modulename] = 1
-                return 1
+                zwróć 1
 
         # Now check that filename isn't in one of the directories
-        if filename is None:
+        jeśli filename jest Nic:
             # must be a built-in, so we must ignore
             self._ignore[modulename] = 1
-            return 1
+            zwróć 1
 
         # Ignore a file when it contains one of the ignorable paths
-        for d in self._dirs:
+        dla d wewnątrz self._dirs:
             # The '+ os.sep' is to ensure that d is a parent directory,
             # as compared to cases like:
             #  d = "/usr/local"
@@ -106,22 +106,22 @@ class _Ignore:
             # or
             #  d = "/usr/local.py"
             #  filename = "/usr/local.py"
-            if filename.startswith(d + os.sep):
+            jeśli filename.startswith(d + os.sep):
                 self._ignore[modulename] = 1
-                return 1
+                zwróć 1
 
         # Tried the different ways, so we don't ignore this module
         self._ignore[modulename] = 0
-        return 0
+        zwróć 0
 
-def _modname(path):
+definiuj _modname(path):
     """Return a plausible module name for the path."""
 
     base = os.path.basename(path)
     filename, ext = os.path.splitext(base)
-    return filename
+    zwróć filename
 
-def _fullmodname(path):
+definiuj _fullmodname(path):
     """Return a plausible module name for the path."""
 
     # If the file 'path' is part of a package, then the filename isn't
@@ -131,58 +131,58 @@ def _fullmodname(path):
 
     comparepath = os.path.normcase(path)
     longest = ""
-    for dir in sys.path:
+    dla dir wewnątrz sys.path:
         dir = os.path.normcase(dir)
-        if comparepath.startswith(dir) and comparepath[długość(dir)] == os.sep:
-            if długość(dir) > długość(longest):
+        jeśli comparepath.startswith(dir) oraz comparepath[długość(dir)] == os.sep:
+            jeśli długość(dir) > długość(longest):
                 longest = dir
 
-    if longest:
+    jeśli longest:
         base = path[długość(longest) + 1:]
-    else:
+    inaczej:
         base = path
     # the drive letter is never part of the module name
     drive, base = os.path.splitdrive(base)
     base = base.replace(os.sep, ".")
-    if os.altsep:
+    jeśli os.altsep:
         base = base.replace(os.altsep, ".")
     filename, ext = os.path.splitext(base)
-    return filename.lstrip(".")
+    zwróć filename.lstrip(".")
 
-class CoverageResults:
-    def __init__(self, counts=None, calledfuncs=None, infile=None,
-                 callers=None, outfile=None):
+klasa CoverageResults:
+    definiuj __init__(self, counts=Nic, calledfuncs=Nic, infile=Nic,
+                 callers=Nic, outfile=Nic):
         self.counts = counts
-        if self.counts is None:
+        jeśli self.counts jest Nic:
             self.counts = {}
         self.counter = self.counts.copy() # map (filename, lineno) to count
         self.calledfuncs = calledfuncs
-        if self.calledfuncs is None:
+        jeśli self.calledfuncs jest Nic:
             self.calledfuncs = {}
         self.calledfuncs = self.calledfuncs.copy()
         self.callers = callers
-        if self.callers is None:
+        jeśli self.callers jest Nic:
             self.callers = {}
         self.callers = self.callers.copy()
         self.infile = infile
         self.outfile = outfile
-        if self.infile:
+        jeśli self.infile:
             # Try to merge existing counts file.
-            try:
-                with otwórz(self.infile, 'rb') as f:
+            spróbuj:
+                przy otwórz(self.infile, 'rb') jako f:
                     counts, calledfuncs, callers = pickle.load(f)
                 self.update(self.__class__(counts, calledfuncs, callers=callers))
-            except (BłądSystemuOperacyjnego, BłądKońcaPliku, BłądWartości) as err:
+            wyjąwszy (BłądSystemuOperacyjnego, BłądKońcaPliku, BłądWartości) jako err:
                 wyświetl(("Skipping counts file %r: %s"
                                       % (self.infile, err)), file=sys.stderr)
 
-    def is_ignored_filename(self, filename):
+    definiuj is_ignored_filename(self, filename):
         """Return True if the filename does not refer to a file
         we want to have reported.
         """
-        return filename.startswith('<') and filename.endswith('>')
+        zwróć filename.startswith('<') oraz filename.endswith('>')
 
-    def update(self, other):
+    definiuj update(self, other):
         """Merge in the data from another CoverageResults"""
         counts = self.counts
         calledfuncs = self.calledfuncs
@@ -191,17 +191,17 @@ class CoverageResults:
         other_calledfuncs = other.calledfuncs
         other_callers = other.callers
 
-        for key in other_counts:
+        dla key wewnątrz other_counts:
             counts[key] = counts.get(key, 0) + other_counts[key]
 
-        for key in other_calledfuncs:
+        dla key wewnątrz other_calledfuncs:
             calledfuncs[key] = 1
 
-        for key in other_callers:
+        dla key wewnątrz other_callers:
             callers[key] = 1
 
-    def write_results(self, show_missing=True, summary=False, coverdir=None, *,
-                      ignore_missing_files=False):
+    definiuj write_results(self, show_missing=Prawda, summary=Fałsz, coverdir=Nic, *,
+                      ignore_missing_files=Fałsz):
         """
         Write the coverage results.
 
@@ -214,26 +214,26 @@ class CoverageResults:
                          exist are silently ignored. Otherwise, a missing file
                          will raise a FileNotFoundError.
         """
-        if self.calledfuncs:
+        jeśli self.calledfuncs:
             wyświetl()
             wyświetl("functions called:")
             calls = self.calledfuncs
-            for filename, modulename, funcname in posortuj(calls):
+            dla filename, modulename, funcname wewnątrz posortuj(calls):
                 wyświetl(("filename: %s, modulename: %s, funcname: %s"
                        % (filename, modulename, funcname)))
 
-        if self.callers:
+        jeśli self.callers:
             wyświetl()
             wyświetl("calling relationships:")
             lastfile = lastcfile = ""
-            for ((pfile, pmod, pfunc), (cfile, cmod, cfunc)) \
-                    in posortuj(self.callers):
-                if pfile != lastfile:
+            dla ((pfile, pmod, pfunc), (cfile, cmod, cfunc)) \
+                    wewnątrz posortuj(self.callers):
+                jeśli pfile != lastfile:
                     wyświetl()
                     wyświetl("***", pfile, "***")
                     lastfile = pfile
                     lastcfile = ""
-                if cfile != pfile and lastcfile != cfile:
+                jeśli cfile != pfile oraz lastcfile != cfile:
                     wyświetl("  -->", cfile)
                     lastcfile = cfile
                 wyświetl("    %s.%s -> %s.%s" % (pmod, pfunc, cmod, cfunc))
@@ -241,116 +241,116 @@ class CoverageResults:
         # turn the counts data ("(filename, lineno) = count") into something
         # accessible on a per-file basis
         per_file = {}
-        for filename, lineno in self.counts:
+        dla filename, lineno wewnątrz self.counts:
             lines_hit = per_file[filename] = per_file.get(filename, {})
             lines_hit[lineno] = self.counts[(filename, lineno)]
 
         # accumulate summary info, if needed
         sums = {}
 
-        for filename, count in per_file.items():
-            if self.is_ignored_filename(filename):
-                continue
+        dla filename, count wewnątrz per_file.items():
+            jeśli self.is_ignored_filename(filename):
+                kontynuuj
 
-            if filename.endswith(".pyc"):
+            jeśli filename.endswith(".pyc"):
                 filename = filename[:-1]
 
-            if ignore_missing_files and not os.path.isfile(filename):
-                continue
+            jeśli ignore_missing_files oraz nie os.path.isfile(filename):
+                kontynuuj
 
-            if coverdir is None:
+            jeśli coverdir jest Nic:
                 dir = os.path.dirname(os.path.abspath(filename))
                 modulename = _modname(filename)
-            else:
+            inaczej:
                 dir = coverdir
-                os.makedirs(dir, exist_ok=True)
+                os.makedirs(dir, exist_ok=Prawda)
                 modulename = _fullmodname(filename)
 
             # If desired, get a list of the line numbers which represent
             # executable content (returned as a dict for better lookup speed)
-            if show_missing:
+            jeśli show_missing:
                 lnotab = _find_executable_linenos(filename)
-            else:
+            inaczej:
                 lnotab = {}
             source = linecache.getlines(filename)
             coverpath = os.path.join(dir, modulename + ".cover")
-            with otwórz(filename, 'rb') as fp:
+            przy otwórz(filename, 'rb') jako fp:
                 encoding, _ = tokenize.detect_encoding(fp.readline)
             n_hits, n_lines = self.write_results_file(coverpath, source,
                                                       lnotab, count, encoding)
-            if summary and n_lines:
+            jeśli summary oraz n_lines:
                 sums[modulename] = n_lines, n_hits, modulename, filename
 
-        if summary and sums:
+        jeśli summary oraz sums:
             wyświetl("lines   cov%   module   (path)")
-            for m in posortuj(sums):
+            dla m wewnątrz posortuj(sums):
                 n_lines, n_hits, modulename, filename = sums[m]
                 wyświetl(f"{n_lines:5d}   {n_hits/n_lines:.1%}   {modulename}   ({filename})")
 
-        if self.outfile:
+        jeśli self.outfile:
             # try and store counts and module info into self.outfile
-            try:
-                with otwórz(self.outfile, 'wb') as f:
+            spróbuj:
+                przy otwórz(self.outfile, 'wb') jako f:
                     pickle.dump((self.counts, self.calledfuncs, self.callers),
                                 f, 1)
-            except BłądSystemuOperacyjnego as err:
+            wyjąwszy BłądSystemuOperacyjnego jako err:
                 wyświetl("Can't save counts files because %s" % err, file=sys.stderr)
 
-    def write_results_file(self, path, lines, lnotab, lines_hit, encoding=None):
+    definiuj write_results_file(self, path, lines, lnotab, lines_hit, encoding=Nic):
         """Return a coverage results file in path."""
         # ``lnotab`` is a dict of executable lines, or a line number "table"
 
-        try:
+        spróbuj:
             outfile = otwórz(path, "w", encoding=encoding)
-        except BłądSystemuOperacyjnego as err:
+        wyjąwszy BłądSystemuOperacyjnego jako err:
             wyświetl(("trace: Could not open %r for writing: %s "
                                   "- skipping" % (path, err)), file=sys.stderr)
-            return 0, 0
+            zwróć 0, 0
 
         n_lines = 0
         n_hits = 0
-        with outfile:
-            for lineno, line in wylicz(lines, 1):
+        przy outfile:
+            dla lineno, line wewnątrz wylicz(lines, 1):
                 # do the blank/comment match to try to mark more lines
                 # (help the reader find stuff that hasn't been covered)
-                if lineno in lines_hit:
+                jeśli lineno wewnątrz lines_hit:
                     outfile.write("%5d: " % lines_hit[lineno])
                     n_hits += 1
                     n_lines += 1
-                elif lineno in lnotab and not PRAGMA_NOCOVER in line:
+                albo_jeśli lineno wewnątrz lnotab oraz nie PRAGMA_NOCOVER wewnątrz line:
                     # Highlight never-executed lines, unless the line contains
                     # #pragma: NO COVER
                     outfile.write(">>>>>> ")
                     n_lines += 1
-                else:
+                inaczej:
                     outfile.write("       ")
                 outfile.write(line.expandtabs(8))
 
-        return n_hits, n_lines
+        zwróć n_hits, n_lines
 
-def _find_lines_from_code(code, strs):
+definiuj _find_lines_from_code(code, strs):
     """Return dict where keys are lines in the line number table."""
     linenos = {}
 
-    for _, lineno in dis.findlinestarts(code):
-        if lineno not in strs:
+    dla _, lineno wewnątrz dis.findlinestarts(code):
+        jeśli lineno nie wewnątrz strs:
             linenos[lineno] = 1
 
-    return linenos
+    zwróć linenos
 
-def _find_lines(code, strs):
+definiuj _find_lines(code, strs):
     """Return lineno dict for all code objects reachable from code."""
     # get all of the lineno information from the code of this scope level
     linenos = _find_lines_from_code(code, strs)
 
     # and check the constants for references to other code objects
-    for c in code.co_consts:
-        if inspect.iscode(c):
+    dla c wewnątrz code.co_consts:
+        jeśli inspect.iscode(c):
             # find another code object, so recurse into it
             linenos.update(_find_lines(c, strs))
-    return linenos
+    zwróć linenos
 
-def _find_strings(filename, encoding=None):
+definiuj _find_strings(filename, encoding=Nic):
     """Return a dict of possible docstring positions.
 
     The dict maps line numbers to strings.  There is an entry for
@@ -361,36 +361,36 @@ def _find_strings(filename, encoding=None):
     # If the first token is a string, then it's the module docstring.
     # Add this special case so that the test in the loop passes.
     prev_ttype = token.INDENT
-    with otwórz(filename, encoding=encoding) as f:
+    przy otwórz(filename, encoding=encoding) jako f:
         tok = tokenize.generate_tokens(f.readline)
-        for ttype, tstr, start, end, line in tok:
-            if ttype == token.STRING:
-                if prev_ttype == token.INDENT:
+        dla ttype, tstr, start, end, line wewnątrz tok:
+            jeśli ttype == token.STRING:
+                jeśli prev_ttype == token.INDENT:
                     sline, scol = start
                     eline, ecol = end
-                    for i in zakres(sline, eline + 1):
+                    dla i wewnątrz zakres(sline, eline + 1):
                         d[i] = 1
             prev_ttype = ttype
-    return d
+    zwróć d
 
-def _find_executable_linenos(filename):
+definiuj _find_executable_linenos(filename):
     """Return dict where keys are line numbers in the line number table."""
-    try:
-        with tokenize.open(filename) as f:
+    spróbuj:
+        przy tokenize.open(filename) jako f:
             prog = f.read()
             encoding = f.encoding
-    except BłądSystemuOperacyjnego as err:
+    wyjąwszy BłądSystemuOperacyjnego jako err:
         wyświetl(("Not printing coverage data for %r: %s"
                               % (filename, err)), file=sys.stderr)
-        return {}
+        zwróć {}
     code = skompiluj(prog, filename, "exec")
     strs = _find_strings(filename, encoding)
-    return _find_lines(code, strs)
+    zwróć _find_lines(code, strs)
 
-class Trace:
-    def __init__(self, count=1, trace=1, countfuncs=0, countcallers=0,
-                 ignoremods=(), ignoredirs=(), infile=None, outfile=None,
-                 timing=False):
+klasa Trace:
+    definiuj __init__(self, count=1, trace=1, countfuncs=0, countcallers=0,
+                 ignoremods=(), ignoredirs=(), infile=Nic, outfile=Nic,
+                 timing=Fałsz):
         """
         @param count true iff it should count number of times each
                      line is executed
@@ -418,84 +418,84 @@ class Trace:
         self._calledfuncs = {}
         self._callers = {}
         self._caller_cache = {}
-        self.start_time = None
-        if timing:
+        self.start_time = Nic
+        jeśli timing:
             self.start_time = _time()
-        if countcallers:
+        jeśli countcallers:
             self.globaltrace = self.globaltrace_trackcallers
-        elif countfuncs:
+        albo_jeśli countfuncs:
             self.globaltrace = self.globaltrace_countfuncs
-        elif trace and count:
+        albo_jeśli trace oraz count:
             self.globaltrace = self.globaltrace_lt
             self.localtrace = self.localtrace_trace_and_count
-        elif trace:
+        albo_jeśli trace:
             self.globaltrace = self.globaltrace_lt
             self.localtrace = self.localtrace_trace
-        elif count:
+        albo_jeśli count:
             self.globaltrace = self.globaltrace_lt
             self.localtrace = self.localtrace_count
-        else:
+        inaczej:
             # Ahem -- do nothing?  Okay.
             self.donothing = 1
 
-    def run(self, cmd):
-        import __main__
+    definiuj run(self, cmd):
+        importuj __main__
         dict = __main__.__dict__
         self.runctx(cmd, dict, dict)
 
-    def runctx(self, cmd, globals=None, locals=None):
-        if globals is None: globals = {}
-        if locals is None: locals = {}
-        if not self.donothing:
+    definiuj runctx(self, cmd, globals=Nic, locals=Nic):
+        jeśli globals jest Nic: globals = {}
+        jeśli locals jest Nic: locals = {}
+        jeśli nie self.donothing:
             threading.settrace(self.globaltrace)
             sys.settrace(self.globaltrace)
-        try:
+        spróbuj:
             wykonaj(cmd, globals, locals)
-        finally:
-            if not self.donothing:
-                sys.settrace(None)
-                threading.settrace(None)
+        w_końcu:
+            jeśli nie self.donothing:
+                sys.settrace(Nic)
+                threading.settrace(Nic)
 
-    def runfunc(self, func, /, *args, **kw):
-        result = None
-        if not self.donothing:
+    definiuj runfunc(self, func, /, *args, **kw):
+        result = Nic
+        jeśli nie self.donothing:
             sys.settrace(self.globaltrace)
-        try:
+        spróbuj:
             result = func(*args, **kw)
-        finally:
-            if not self.donothing:
-                sys.settrace(None)
-        return result
+        w_końcu:
+            jeśli nie self.donothing:
+                sys.settrace(Nic)
+        zwróć result
 
-    def file_module_function_of(self, frame):
+    definiuj file_module_function_of(self, frame):
         code = frame.f_code
         filename = code.co_filename
-        if filename:
+        jeśli filename:
             modulename = _modname(filename)
-        else:
-            modulename = None
+        inaczej:
+            modulename = Nic
 
         funcname = code.co_name
-        clsname = None
-        if code in self._caller_cache:
-            if self._caller_cache[code] is not None:
+        clsname = Nic
+        jeśli code wewnątrz self._caller_cache:
+            jeśli self._caller_cache[code] jest nie Nic:
                 clsname = self._caller_cache[code]
-        else:
-            self._caller_cache[code] = None
+        inaczej:
+            self._caller_cache[code] = Nic
             ## use of gc.get_referrers() was suggested by Michael Hudson
             # all functions which refer to this code object
-            funcs = [f for f in gc.get_referrers(code)
-                         if inspect.isfunction(f)]
+            funcs = [f dla f wewnątrz gc.get_referrers(code)
+                         jeśli inspect.isfunction(f)]
             # require len(func) == 1 to avoid ambiguity caused by calls to
             # new.function(): "In the face of ambiguity, refuse the
             # temptation to guess."
-            if długość(funcs) == 1:
-                dicts = [d for d in gc.get_referrers(funcs[0])
-                             if jest_instancją(d, słownik)]
-                if długość(dicts) == 1:
-                    classes = [c for c in gc.get_referrers(dicts[0])
-                                   if ma_atrybut(c, "__bases__")]
-                    if długość(classes) == 1:
+            jeśli długość(funcs) == 1:
+                dicts = [d dla d wewnątrz gc.get_referrers(funcs[0])
+                             jeśli jest_instancją(d, słownik)]
+                jeśli długość(dicts) == 1:
+                    classes = [c dla c wewnątrz gc.get_referrers(dicts[0])
+                                   jeśli ma_atrybut(c, "__bases__")]
+                    jeśli długość(classes) == 1:
                         # ditto for new.classobj()
                         clsname = classes[0].__name__
                         # cache the result - assumption is that new.* is
@@ -503,106 +503,106 @@ class Trace:
                         # _caller_cache could be flushed if functions in
                         # the new module get called.
                         self._caller_cache[code] = clsname
-        if clsname is not None:
+        jeśli clsname jest nie Nic:
             funcname = "%s.%s" % (clsname, funcname)
 
-        return filename, modulename, funcname
+        zwróć filename, modulename, funcname
 
-    def globaltrace_trackcallers(self, frame, why, arg):
+    definiuj globaltrace_trackcallers(self, frame, why, arg):
         """Handler for call events.
 
         Adds information about who called who to the self._callers dict.
         """
-        if why == 'call':
+        jeśli why == 'call':
             # XXX Should do a better job of identifying methods
             this_func = self.file_module_function_of(frame)
             parent_func = self.file_module_function_of(frame.f_back)
             self._callers[(parent_func, this_func)] = 1
 
-    def globaltrace_countfuncs(self, frame, why, arg):
+    definiuj globaltrace_countfuncs(self, frame, why, arg):
         """Handler for call events.
 
         Adds (filename, modulename, funcname) to the self._calledfuncs dict.
         """
-        if why == 'call':
+        jeśli why == 'call':
             this_func = self.file_module_function_of(frame)
             self._calledfuncs[this_func] = 1
 
-    def globaltrace_lt(self, frame, why, arg):
+    definiuj globaltrace_lt(self, frame, why, arg):
         """Handler for call events.
 
         If the code block being entered is to be ignored, returns 'None',
         else returns self.localtrace.
         """
-        if why == 'call':
+        jeśli why == 'call':
             code = frame.f_code
-            filename = frame.f_globals.get('__file__', None)
-            if filename:
+            filename = frame.f_globals.get('__file__', Nic)
+            jeśli filename:
                 # XXX _modname() doesn't work right for packages, so
                 # the ignore support won't work right for packages
                 modulename = _modname(filename)
-                if modulename is not None:
+                jeśli modulename jest nie Nic:
                     ignore_it = self.ignore.names(filename, modulename)
-                    if not ignore_it:
-                        if self.trace:
+                    jeśli nie ignore_it:
+                        jeśli self.trace:
                             wyświetl((" --- modulename: %s, funcname: %s"
                                    % (modulename, code.co_name)))
-                        return self.localtrace
-            else:
-                return None
+                        zwróć self.localtrace
+            inaczej:
+                zwróć Nic
 
-    def localtrace_trace_and_count(self, frame, why, arg):
-        if why == "line":
+    definiuj localtrace_trace_and_count(self, frame, why, arg):
+        jeśli why == "line":
             # record the file name and line number of every trace
             filename = frame.f_code.co_filename
             lineno = frame.f_lineno
             key = filename, lineno
             self.counts[key] = self.counts.get(key, 0) + 1
 
-            if self.start_time:
+            jeśli self.start_time:
                 wyświetl('%.2f' % (_time() - self.start_time), end=' ')
             bname = os.path.basename(filename)
             line = linecache.getline(filename, lineno)
             wyświetl("%s(%d)" % (bname, lineno), end='')
-            if line:
+            jeśli line:
                 wyświetl(": ", line, end='')
-            else:
+            inaczej:
                 wyświetl()
-        return self.localtrace
+        zwróć self.localtrace
 
-    def localtrace_trace(self, frame, why, arg):
-        if why == "line":
+    definiuj localtrace_trace(self, frame, why, arg):
+        jeśli why == "line":
             # record the file name and line number of every trace
             filename = frame.f_code.co_filename
             lineno = frame.f_lineno
 
-            if self.start_time:
+            jeśli self.start_time:
                 wyświetl('%.2f' % (_time() - self.start_time), end=' ')
             bname = os.path.basename(filename)
             line = linecache.getline(filename, lineno)
             wyświetl("%s(%d)" % (bname, lineno), end='')
-            if line:
+            jeśli line:
                 wyświetl(": ", line, end='')
-            else:
+            inaczej:
                 wyświetl()
-        return self.localtrace
+        zwróć self.localtrace
 
-    def localtrace_count(self, frame, why, arg):
-        if why == "line":
+    definiuj localtrace_count(self, frame, why, arg):
+        jeśli why == "line":
             filename = frame.f_code.co_filename
             lineno = frame.f_lineno
             key = filename, lineno
             self.counts[key] = self.counts.get(key, 0) + 1
-        return self.localtrace
+        zwróć self.localtrace
 
-    def results(self):
-        return CoverageResults(self.counts, infile=self.infile,
+    definiuj results(self):
+        zwróć CoverageResults(self.counts, infile=self.infile,
                                outfile=self.outfile,
                                calledfuncs=self._calledfuncs,
                                callers=self._callers)
 
-def main():
-    import argparse
+definiuj main():
+    importuj argparse
 
     parser = argparse.ArgumentParser()
     parser.add_argument('--version', action='version', version='trace 2.0')
@@ -663,7 +663,7 @@ def main():
             help='Ignore files in the given directory '
                  '(multiple directories can be joined by `os.pathsep`).')
 
-    parser.add_argument('--module', action='store_true', default=False,
+    parser.add_argument('--module', action='store_true', default=Fałsz,
                         help='Trace a module. ')
     parser.add_argument('progname', nargs='?',
             help='file to run as main program')
@@ -672,46 +672,46 @@ def main():
 
     opts = parser.parse_args()
 
-    if opts.ignore_dir:
+    jeśli opts.ignore_dir:
         _prefix = sysconfig.get_path("stdlib")
         _exec_prefix = sysconfig.get_path("platstdlib")
 
-    def parse_ignore_dir(s):
+    definiuj parse_ignore_dir(s):
         s = os.path.expanduser(os.path.expandvars(s))
         s = s.replace('$prefix', _prefix).replace('$exec_prefix', _exec_prefix)
-        return os.path.normpath(s)
+        zwróć os.path.normpath(s)
 
     opts.ignore_module = [mod.strip()
-                          for i in opts.ignore_module for mod in i.split(',')]
+                          dla i wewnątrz opts.ignore_module dla mod wewnątrz i.split(',')]
     opts.ignore_dir = [parse_ignore_dir(s)
-                       for i in opts.ignore_dir for s in i.split(os.pathsep)]
+                       dla i wewnątrz opts.ignore_dir dla s wewnątrz i.split(os.pathsep)]
 
-    if opts.report:
-        if not opts.file:
+    jeśli opts.report:
+        jeśli nie opts.file:
             parser.error('-r/--report requires -f/--file')
         results = CoverageResults(infile=opts.file, outfile=opts.file)
-        return results.write_results(opts.missing, opts.summary, opts.coverdir)
+        zwróć results.write_results(opts.missing, opts.summary, opts.coverdir)
 
-    if not którakolwiek([opts.trace, opts.count, opts.listfuncs, opts.trackcalls]):
+    jeśli nie którakolwiek([opts.trace, opts.count, opts.listfuncs, opts.trackcalls]):
         parser.error('must specify one of --trace, --count, --report, '
                      '--listfuncs, or --trackcalls')
 
-    if opts.listfuncs and (opts.count or opts.trace):
+    jeśli opts.listfuncs oraz (opts.count albo opts.trace):
         parser.error('cannot specify both --listfuncs and (--trace or --count)')
 
-    if opts.summary and not opts.count:
+    jeśli opts.summary oraz nie opts.count:
         parser.error('--summary can only be used with --count or --report')
 
-    if opts.progname is None:
+    jeśli opts.progname jest Nic:
         parser.error('progname is missing: required with the main options')
 
     t = Trace(opts.count, opts.trace, countfuncs=opts.listfuncs,
               countcallers=opts.trackcalls, ignoremods=opts.ignore_module,
               ignoredirs=opts.ignore_dir, infile=opts.file,
               outfile=opts.file, timing=opts.timing)
-    try:
-        if opts.module:
-            import runpy
+    spróbuj:
+        jeśli opts.module:
+            importuj runpy
             module_name = opts.progname
             mod_name, mod_spec, code = runpy._get_module_details(module_name)
             sys.argv = [code.co_filename, *opts.arguments]
@@ -722,28 +722,28 @@ def main():
                 '__loader__': mod_spec.loader,
                 '__spec__': mod_spec,
             }
-        else:
+        inaczej:
             sys.argv = [opts.progname, *opts.arguments]
             sys.path[0] = os.path.dirname(opts.progname)
 
-            with io.open_code(opts.progname) as fp:
+            przy io.open_code(opts.progname) jako fp:
                 code = skompiluj(fp.read(), opts.progname, 'exec')
             # try to emulate __main__ namespace as much as possible
             globs = {
                 '__file__': opts.progname,
                 '__name__': '__main__',
-                '__package__': None,
+                '__package__': Nic,
             }
         t.runctx(code, globs, globs)
-    except BłądSystemuOperacyjnego as err:
+    wyjąwszy BłądSystemuOperacyjnego jako err:
         sys.exit("Cannot run file %r because: %s" % (sys.argv[0], err))
-    except WyjścieSystemowe:
-        pass
+    wyjąwszy WyjścieSystemowe:
+        pomiń
 
     results = t.results()
 
-    if not opts.no_report:
+    jeśli nie opts.no_report:
         results.write_results(opts.missing, opts.summary, opts.coverdir)
 
-if __name__=='__main__':
+jeśli __name__=='__main__':
     main()

@@ -67,14 +67,14 @@ It is returned in place of lists of (ctext/quoted-pair) and
 XXX: provide complete list of token types.
 """
 
-import re
-import sys
-import urllib   # For urllib.parse.unquote
-from string import hexdigits
-from operator import itemgetter
-from email import _encoded_words as _ew
-from email import errors
-from email import utils
+importuj re
+importuj sys
+importuj urllib   # For urllib.parse.unquote
+od string importuj hexdigits
+od operator importuj itemgetter
+od email importuj _encoded_words jako _ew
+od email importuj errors
+od email importuj utils
 
 #
 # Useful constants and functions
@@ -97,20 +97,20 @@ NLSET = {'\n', '\r'}
 SPECIALSNL = SPECIALS | NLSET
 
 
-def make_quoted_pairs(value):
+definiuj make_quoted_pairs(value):
     """Escape dquote and backslash for use within a quoted-string."""
-    return tekst(value).replace('\\', '\\\\').replace('"', '\\"')
+    zwróć tekst(value).replace('\\', '\\\\').replace('"', '\\"')
 
 
-def make_parenthesis_pairs(value):
+definiuj make_parenthesis_pairs(value):
     """Escape parenthesis and backslash for use within a comment."""
-    return tekst(value).replace('\\', '\\\\') \
+    zwróć tekst(value).replace('\\', '\\\\') \
         .replace('(', '\\(').replace(')', '\\)')
 
 
-def quote_string(value):
+definiuj quote_string(value):
     escaped = make_quoted_pairs(value)
-    return f'"{escaped}"'
+    zwróć f'"{escaped}"'
 
 
 # Match a RFC 2047 word, looks like =?utf-8?q?someword?=
@@ -129,655 +129,655 @@ rfc2047_matcher = re.compile(r'''
 # TokenList and its subclasses
 #
 
-class TokenList(lista):
+klasa TokenList(lista):
 
-    token_type = None
-    syntactic_break = True
-    ew_combine_allowed = True
+    token_type = Nic
+    syntactic_break = Prawda
+    ew_combine_allowed = Prawda
 
-    def __init__(self, *args, **kw):
+    definiuj __init__(self, *args, **kw):
         nadklasa().__init__(*args, **kw)
         self.defects = []
 
-    def __str__(self):
-        return ''.join(tekst(x) for x in self)
+    definiuj __str__(self):
+        zwróć ''.join(tekst(x) dla x wewnątrz self)
 
-    def __repr__(self):
-        return '{}({})'.format(self.__class__.__name__,
+    definiuj __repr__(self):
+        zwróć '{}({})'.format(self.__class__.__name__,
                              nadklasa().__repr__())
 
     @właściwość
-    def value(self):
-        return ''.join(x.value for x in self if x.value)
+    definiuj value(self):
+        zwróć ''.join(x.value dla x wewnątrz self jeśli x.value)
 
     @właściwość
-    def all_defects(self):
-        return suma((x.all_defects for x in self), self.defects)
+    definiuj all_defects(self):
+        zwróć suma((x.all_defects dla x wewnątrz self), self.defects)
 
-    def startswith_fws(self):
-        return self[0].startswith_fws()
+    definiuj startswith_fws(self):
+        zwróć self[0].startswith_fws()
 
-    as_ew_allowed = True
+    as_ew_allowed = Prawda
 
     @właściwość
-    def comments(self):
+    definiuj comments(self):
         comments = []
-        for token in self:
+        dla token wewnątrz self:
             comments.extend(token.comments)
-        return comments
+        zwróć comments
 
-    def contains_token_type(self, *token_types):
-        if self.token_type in token_types:
-            return True
-        for t in self:
-            if t.contains_token_type(*token_types):
-                return True
-        return False
+    definiuj contains_token_type(self, *token_types):
+        jeśli self.token_type wewnątrz token_types:
+            zwróć Prawda
+        dla t wewnątrz self:
+            jeśli t.contains_token_type(*token_types):
+                zwróć Prawda
+        zwróć Fałsz
 
-    def fold(self, *, policy):
-        return _refold_parse_tree(self, policy=policy)
+    definiuj fold(self, *, policy):
+        zwróć _refold_parse_tree(self, policy=policy)
 
-    def pprint(self, indent=''):
+    definiuj pprint(self, indent=''):
         wyświetl(self.ppstr(indent=indent))
 
-    def ppstr(self, indent=''):
-        return '\n'.join(self._pp(indent=indent))
+    definiuj ppstr(self, indent=''):
+        zwróć '\n'.join(self._pp(indent=indent))
 
-    def _pp(self, indent=''):
-        yield '{}{}/{}('.format(
+    definiuj _pp(self, indent=''):
+        wydaj '{}{}/{}('.format(
             indent,
             self.__class__.__name__,
             self.token_type)
-        for token in self:
-            if not ma_atrybut(token, '_pp'):
-                yield (indent + '    !! invalid element in token '
+        dla token wewnątrz self:
+            jeśli nie ma_atrybut(token, '_pp'):
+                wydaj (indent + '    !! invalid element in token '
                                         'list: {!r}'.format(token))
-            else:
-                yield from token._pp(indent+'    ')
-        if self.defects:
+            inaczej:
+                wydaj od token._pp(indent+'    ')
+        jeśli self.defects:
             extra = ' Defects: {}'.format(self.defects)
-        else:
+        inaczej:
             extra = ''
-        yield '{}){}'.format(indent, extra)
+        wydaj '{}){}'.format(indent, extra)
 
 
-class WhiteSpaceTokenList(TokenList):
-
-    @właściwość
-    def value(self):
-        return ' '
+klasa WhiteSpaceTokenList(TokenList):
 
     @właściwość
-    def comments(self):
-        return [x.content for x in self if x.token_type=='comment']
+    definiuj value(self):
+        zwróć ' '
+
+    @właściwość
+    definiuj comments(self):
+        zwróć [x.content dla x wewnątrz self jeśli x.token_type=='comment']
 
 
-class UnstructuredTokenList(TokenList):
+klasa UnstructuredTokenList(TokenList):
     token_type = 'unstructured'
 
 
-class Phrase(TokenList):
+klasa Phrase(TokenList):
     token_type = 'phrase'
 
-class Word(TokenList):
+klasa Word(TokenList):
     token_type = 'word'
 
 
-class CFWSList(WhiteSpaceTokenList):
+klasa CFWSList(WhiteSpaceTokenList):
     token_type = 'cfws'
 
 
-class Atom(TokenList):
+klasa Atom(TokenList):
     token_type = 'atom'
 
 
-class Token(TokenList):
+klasa Token(TokenList):
     token_type = 'token'
-    encode_as_ew = False
+    encode_as_ew = Fałsz
 
 
-class EncodedWord(TokenList):
+klasa EncodedWord(TokenList):
     token_type = 'encoded-word'
-    cte = None
-    charset = None
-    lang = None
+    cte = Nic
+    charset = Nic
+    lang = Nic
 
 
-class QuotedString(TokenList):
+klasa QuotedString(TokenList):
 
     token_type = 'quoted-string'
 
     @właściwość
-    def content(self):
-        for x in self:
-            if x.token_type == 'bare-quoted-string':
-                return x.value
+    definiuj content(self):
+        dla x wewnątrz self:
+            jeśli x.token_type == 'bare-quoted-string':
+                zwróć x.value
 
     @właściwość
-    def quoted_value(self):
+    definiuj quoted_value(self):
         res = []
-        for x in self:
-            if x.token_type == 'bare-quoted-string':
+        dla x wewnątrz self:
+            jeśli x.token_type == 'bare-quoted-string':
                 res.append(tekst(x))
-            else:
+            inaczej:
                 res.append(x.value)
-        return ''.join(res)
+        zwróć ''.join(res)
 
     @właściwość
-    def stripped_value(self):
-        for token in self:
-            if token.token_type == 'bare-quoted-string':
-                return token.value
+    definiuj stripped_value(self):
+        dla token wewnątrz self:
+            jeśli token.token_type == 'bare-quoted-string':
+                zwróć token.value
 
 
-class BareQuotedString(QuotedString):
+klasa BareQuotedString(QuotedString):
 
     token_type = 'bare-quoted-string'
 
-    def __str__(self):
-        return quote_string(''.join(tekst(x) for x in self))
+    definiuj __str__(self):
+        zwróć quote_string(''.join(tekst(x) dla x wewnątrz self))
 
     @właściwość
-    def value(self):
-        return ''.join(tekst(x) for x in self)
+    definiuj value(self):
+        zwróć ''.join(tekst(x) dla x wewnątrz self)
 
 
-class Comment(WhiteSpaceTokenList):
+klasa Comment(WhiteSpaceTokenList):
 
     token_type = 'comment'
 
-    def __str__(self):
-        return ''.join(suma([
+    definiuj __str__(self):
+        zwróć ''.join(suma([
                             ["("],
-                            [self.quote(x) for x in self],
+                            [self.quote(x) dla x wewnątrz self],
                             [")"],
                             ], []))
 
-    def quote(self, value):
-        if value.token_type == 'comment':
-            return tekst(value)
-        return tekst(value).replace('\\', '\\\\').replace(
+    definiuj quote(self, value):
+        jeśli value.token_type == 'comment':
+            zwróć tekst(value)
+        zwróć tekst(value).replace('\\', '\\\\').replace(
                                   '(', r'\(').replace(
                                   ')', r'\)')
 
     @właściwość
-    def content(self):
-        return ''.join(tekst(x) for x in self)
+    definiuj content(self):
+        zwróć ''.join(tekst(x) dla x wewnątrz self)
 
     @właściwość
-    def comments(self):
-        return [self.content]
+    definiuj comments(self):
+        zwróć [self.content]
 
-class AddressList(TokenList):
+klasa AddressList(TokenList):
 
     token_type = 'address-list'
 
     @właściwość
-    def addresses(self):
-        return [x for x in self if x.token_type=='address']
+    definiuj addresses(self):
+        zwróć [x dla x wewnątrz self jeśli x.token_type=='address']
 
     @właściwość
-    def mailboxes(self):
-        return suma((x.mailboxes
-                    for x in self if x.token_type=='address'), [])
+    definiuj mailboxes(self):
+        zwróć suma((x.mailboxes
+                    dla x wewnątrz self jeśli x.token_type=='address'), [])
 
     @właściwość
-    def all_mailboxes(self):
-        return suma((x.all_mailboxes
-                    for x in self if x.token_type=='address'), [])
+    definiuj all_mailboxes(self):
+        zwróć suma((x.all_mailboxes
+                    dla x wewnątrz self jeśli x.token_type=='address'), [])
 
 
-class Address(TokenList):
+klasa Address(TokenList):
 
     token_type = 'address'
 
     @właściwość
-    def display_name(self):
-        if self[0].token_type == 'group':
-            return self[0].display_name
+    definiuj display_name(self):
+        jeśli self[0].token_type == 'group':
+            zwróć self[0].display_name
 
     @właściwość
-    def mailboxes(self):
-        if self[0].token_type == 'mailbox':
-            return [self[0]]
-        elif self[0].token_type == 'invalid-mailbox':
-            return []
-        return self[0].mailboxes
+    definiuj mailboxes(self):
+        jeśli self[0].token_type == 'mailbox':
+            zwróć [self[0]]
+        albo_jeśli self[0].token_type == 'invalid-mailbox':
+            zwróć []
+        zwróć self[0].mailboxes
 
     @właściwość
-    def all_mailboxes(self):
-        if self[0].token_type == 'mailbox':
-            return [self[0]]
-        elif self[0].token_type == 'invalid-mailbox':
-            return [self[0]]
-        return self[0].all_mailboxes
+    definiuj all_mailboxes(self):
+        jeśli self[0].token_type == 'mailbox':
+            zwróć [self[0]]
+        albo_jeśli self[0].token_type == 'invalid-mailbox':
+            zwróć [self[0]]
+        zwróć self[0].all_mailboxes
 
-class MailboxList(TokenList):
+klasa MailboxList(TokenList):
 
     token_type = 'mailbox-list'
 
     @właściwość
-    def mailboxes(self):
-        return [x for x in self if x.token_type=='mailbox']
+    definiuj mailboxes(self):
+        zwróć [x dla x wewnątrz self jeśli x.token_type=='mailbox']
 
     @właściwość
-    def all_mailboxes(self):
-        return [x for x in self
-            if x.token_type in ('mailbox', 'invalid-mailbox')]
+    definiuj all_mailboxes(self):
+        zwróć [x dla x wewnątrz self
+            jeśli x.token_type wewnątrz ('mailbox', 'invalid-mailbox')]
 
 
-class GroupList(TokenList):
+klasa GroupList(TokenList):
 
     token_type = 'group-list'
 
     @właściwość
-    def mailboxes(self):
-        if not self or self[0].token_type != 'mailbox-list':
-            return []
-        return self[0].mailboxes
+    definiuj mailboxes(self):
+        jeśli nie self albo self[0].token_type != 'mailbox-list':
+            zwróć []
+        zwróć self[0].mailboxes
 
     @właściwość
-    def all_mailboxes(self):
-        if not self or self[0].token_type != 'mailbox-list':
-            return []
-        return self[0].all_mailboxes
+    definiuj all_mailboxes(self):
+        jeśli nie self albo self[0].token_type != 'mailbox-list':
+            zwróć []
+        zwróć self[0].all_mailboxes
 
 
-class Group(TokenList):
+klasa Group(TokenList):
 
     token_type = "group"
 
     @właściwość
-    def mailboxes(self):
-        if self[2].token_type != 'group-list':
-            return []
-        return self[2].mailboxes
+    definiuj mailboxes(self):
+        jeśli self[2].token_type != 'group-list':
+            zwróć []
+        zwróć self[2].mailboxes
 
     @właściwość
-    def all_mailboxes(self):
-        if self[2].token_type != 'group-list':
-            return []
-        return self[2].all_mailboxes
+    definiuj all_mailboxes(self):
+        jeśli self[2].token_type != 'group-list':
+            zwróć []
+        zwróć self[2].all_mailboxes
 
     @właściwość
-    def display_name(self):
-        return self[0].display_name
+    definiuj display_name(self):
+        zwróć self[0].display_name
 
 
-class NameAddr(TokenList):
+klasa NameAddr(TokenList):
 
     token_type = 'name-addr'
 
     @właściwość
-    def display_name(self):
-        if długość(self) == 1:
-            return None
-        return self[0].display_name
+    definiuj display_name(self):
+        jeśli długość(self) == 1:
+            zwróć Nic
+        zwróć self[0].display_name
 
     @właściwość
-    def local_part(self):
-        return self[-1].local_part
+    definiuj local_part(self):
+        zwróć self[-1].local_part
 
     @właściwość
-    def domain(self):
-        return self[-1].domain
+    definiuj domain(self):
+        zwróć self[-1].domain
 
     @właściwość
-    def route(self):
-        return self[-1].route
+    definiuj route(self):
+        zwróć self[-1].route
 
     @właściwość
-    def addr_spec(self):
-        return self[-1].addr_spec
+    definiuj addr_spec(self):
+        zwróć self[-1].addr_spec
 
 
-class AngleAddr(TokenList):
+klasa AngleAddr(TokenList):
 
     token_type = 'angle-addr'
-    as_ew_allowed = False
+    as_ew_allowed = Fałsz
 
     @właściwość
-    def local_part(self):
-        for x in self:
-            if x.token_type == 'addr-spec':
-                return x.local_part
+    definiuj local_part(self):
+        dla x wewnątrz self:
+            jeśli x.token_type == 'addr-spec':
+                zwróć x.local_part
 
     @właściwość
-    def domain(self):
-        for x in self:
-            if x.token_type == 'addr-spec':
-                return x.domain
+    definiuj domain(self):
+        dla x wewnątrz self:
+            jeśli x.token_type == 'addr-spec':
+                zwróć x.domain
 
     @właściwość
-    def route(self):
-        for x in self:
-            if x.token_type == 'obs-route':
-                return x.domains
+    definiuj route(self):
+        dla x wewnątrz self:
+            jeśli x.token_type == 'obs-route':
+                zwróć x.domains
 
     @właściwość
-    def addr_spec(self):
-        for x in self:
-            if x.token_type == 'addr-spec':
-                if x.local_part:
-                    return x.addr_spec
-                else:
-                    return quote_string(x.local_part) + x.addr_spec
-        else:
-            return '<>'
+    definiuj addr_spec(self):
+        dla x wewnątrz self:
+            jeśli x.token_type == 'addr-spec':
+                jeśli x.local_part:
+                    zwróć x.addr_spec
+                inaczej:
+                    zwróć quote_string(x.local_part) + x.addr_spec
+        inaczej:
+            zwróć '<>'
 
 
-class ObsRoute(TokenList):
+klasa ObsRoute(TokenList):
 
     token_type = 'obs-route'
 
     @właściwość
-    def domains(self):
-        return [x.domain for x in self if x.token_type == 'domain']
+    definiuj domains(self):
+        zwróć [x.domain dla x wewnątrz self jeśli x.token_type == 'domain']
 
 
-class Mailbox(TokenList):
+klasa Mailbox(TokenList):
 
     token_type = 'mailbox'
 
     @właściwość
-    def display_name(self):
-        if self[0].token_type == 'name-addr':
-            return self[0].display_name
+    definiuj display_name(self):
+        jeśli self[0].token_type == 'name-addr':
+            zwróć self[0].display_name
 
     @właściwość
-    def local_part(self):
-        return self[0].local_part
+    definiuj local_part(self):
+        zwróć self[0].local_part
 
     @właściwość
-    def domain(self):
-        return self[0].domain
+    definiuj domain(self):
+        zwróć self[0].domain
 
     @właściwość
-    def route(self):
-        if self[0].token_type == 'name-addr':
-            return self[0].route
+    definiuj route(self):
+        jeśli self[0].token_type == 'name-addr':
+            zwróć self[0].route
 
     @właściwość
-    def addr_spec(self):
-        return self[0].addr_spec
+    definiuj addr_spec(self):
+        zwróć self[0].addr_spec
 
 
-class InvalidMailbox(TokenList):
+klasa InvalidMailbox(TokenList):
 
     token_type = 'invalid-mailbox'
 
     @właściwość
-    def display_name(self):
-        return None
+    definiuj display_name(self):
+        zwróć Nic
 
     local_part = domain = route = addr_spec = display_name
 
 
-class Domain(TokenList):
+klasa Domain(TokenList):
 
     token_type = 'domain'
-    as_ew_allowed = False
+    as_ew_allowed = Fałsz
 
     @właściwość
-    def domain(self):
-        return ''.join(nadklasa().value.split())
+    definiuj domain(self):
+        zwróć ''.join(nadklasa().value.split())
 
 
-class DotAtom(TokenList):
+klasa DotAtom(TokenList):
     token_type = 'dot-atom'
 
 
-class DotAtomText(TokenList):
+klasa DotAtomText(TokenList):
     token_type = 'dot-atom-text'
-    as_ew_allowed = True
+    as_ew_allowed = Prawda
 
 
-class NoFoldLiteral(TokenList):
+klasa NoFoldLiteral(TokenList):
     token_type = 'no-fold-literal'
-    as_ew_allowed = False
+    as_ew_allowed = Fałsz
 
 
-class AddrSpec(TokenList):
+klasa AddrSpec(TokenList):
 
     token_type = 'addr-spec'
-    as_ew_allowed = False
+    as_ew_allowed = Fałsz
 
     @właściwość
-    def local_part(self):
-        return self[0].local_part
+    definiuj local_part(self):
+        zwróć self[0].local_part
 
     @właściwość
-    def domain(self):
-        if długość(self) < 3:
-            return None
-        return self[-1].domain
+    definiuj domain(self):
+        jeśli długość(self) < 3:
+            zwróć Nic
+        zwróć self[-1].domain
 
     @właściwość
-    def value(self):
-        if długość(self) < 3:
-            return self[0].value
-        return self[0].value.rstrip()+self[1].value+self[2].value.lstrip()
+    definiuj value(self):
+        jeśli długość(self) < 3:
+            zwróć self[0].value
+        zwróć self[0].value.rstrip()+self[1].value+self[2].value.lstrip()
 
     @właściwość
-    def addr_spec(self):
+    definiuj addr_spec(self):
         nameset = zbiór(self.local_part)
-        if długość(nameset) > długość(nameset-DOT_ATOM_ENDS):
+        jeśli długość(nameset) > długość(nameset-DOT_ATOM_ENDS):
             lp = quote_string(self.local_part)
-        else:
+        inaczej:
             lp = self.local_part
-        if self.domain is not None:
-            return lp + '@' + self.domain
-        return lp
+        jeśli self.domain jest nie Nic:
+            zwróć lp + '@' + self.domain
+        zwróć lp
 
 
-class ObsLocalPart(TokenList):
+klasa ObsLocalPart(TokenList):
 
     token_type = 'obs-local-part'
-    as_ew_allowed = False
+    as_ew_allowed = Fałsz
 
 
-class DisplayName(Phrase):
+klasa DisplayName(Phrase):
 
     token_type = 'display-name'
-    ew_combine_allowed = False
+    ew_combine_allowed = Fałsz
 
     @właściwość
-    def display_name(self):
+    definiuj display_name(self):
         res = TokenList(self)
-        if długość(res) == 0:
-            return res.value
-        if res[0].token_type == 'cfws':
+        jeśli długość(res) == 0:
+            zwróć res.value
+        jeśli res[0].token_type == 'cfws':
             res.pop(0)
-        else:
-            if (jest_instancją(res[0], TokenList) and
+        inaczej:
+            jeśli (jest_instancją(res[0], TokenList) oraz
                     res[0][0].token_type == 'cfws'):
                 res[0] = TokenList(res[0][1:])
-        if res[-1].token_type == 'cfws':
+        jeśli res[-1].token_type == 'cfws':
             res.pop()
-        else:
-            if (jest_instancją(res[-1], TokenList) and
+        inaczej:
+            jeśli (jest_instancją(res[-1], TokenList) oraz
                     res[-1][-1].token_type == 'cfws'):
                 res[-1] = TokenList(res[-1][:-1])
-        return res.value
+        zwróć res.value
 
     @właściwość
-    def value(self):
-        quote = False
-        if self.defects:
-            quote = True
-        else:
-            for x in self:
-                if x.token_type == 'quoted-string':
-                    quote = True
-        if długość(self) != 0 and quote:
+    definiuj value(self):
+        quote = Fałsz
+        jeśli self.defects:
+            quote = Prawda
+        inaczej:
+            dla x wewnątrz self:
+                jeśli x.token_type == 'quoted-string':
+                    quote = Prawda
+        jeśli długość(self) != 0 oraz quote:
             pre = post = ''
-            if (self[0].token_type == 'cfws' or
-                jest_instancją(self[0], TokenList) and
+            jeśli (self[0].token_type == 'cfws' albo
+                jest_instancją(self[0], TokenList) oraz
                 self[0][0].token_type == 'cfws'):
                 pre = ' '
-            if (self[-1].token_type == 'cfws' or
-                jest_instancją(self[-1], TokenList) and
+            jeśli (self[-1].token_type == 'cfws' albo
+                jest_instancją(self[-1], TokenList) oraz
                 self[-1][-1].token_type == 'cfws'):
                 post = ' '
-            return pre+quote_string(self.display_name)+post
-        else:
-            return nadklasa().value
+            zwróć pre+quote_string(self.display_name)+post
+        inaczej:
+            zwróć nadklasa().value
 
 
-class LocalPart(TokenList):
+klasa LocalPart(TokenList):
 
     token_type = 'local-part'
-    as_ew_allowed = False
+    as_ew_allowed = Fałsz
 
     @właściwość
-    def value(self):
-        if self[0].token_type == "quoted-string":
-            return self[0].quoted_value
-        else:
-            return self[0].value
+    definiuj value(self):
+        jeśli self[0].token_type == "quoted-string":
+            zwróć self[0].quoted_value
+        inaczej:
+            zwróć self[0].value
 
     @właściwość
-    def local_part(self):
+    definiuj local_part(self):
         # Strip whitespace from front, back, and around dots.
         res = [DOT]
         last = DOT
-        last_is_tl = False
-        for tok in self[0] + [DOT]:
-            if tok.token_type == 'cfws':
-                continue
-            if (last_is_tl and tok.token_type == 'dot' and last and
+        last_is_tl = Fałsz
+        dla tok wewnątrz self[0] + [DOT]:
+            jeśli tok.token_type == 'cfws':
+                kontynuuj
+            jeśli (last_is_tl oraz tok.token_type == 'dot' oraz last oraz
                     last[-1].token_type == 'cfws'):
                 res[-1] = TokenList(last[:-1])
             is_tl = jest_instancją(tok, TokenList)
-            if (is_tl and last.token_type == 'dot' and tok and
+            jeśli (is_tl oraz last.token_type == 'dot' oraz tok oraz
                     tok[0].token_type == 'cfws'):
                 res.append(TokenList(tok[1:]))
-            else:
+            inaczej:
                 res.append(tok)
             last = res[-1]
             last_is_tl = is_tl
         res = TokenList(res[1:-1])
-        return res.value
+        zwróć res.value
 
 
-class DomainLiteral(TokenList):
+klasa DomainLiteral(TokenList):
 
     token_type = 'domain-literal'
-    as_ew_allowed = False
+    as_ew_allowed = Fałsz
 
     @właściwość
-    def domain(self):
-        return ''.join(nadklasa().value.split())
+    definiuj domain(self):
+        zwróć ''.join(nadklasa().value.split())
 
     @właściwość
-    def ip(self):
-        for x in self:
-            if x.token_type == 'ptext':
-                return x.value
+    definiuj ip(self):
+        dla x wewnątrz self:
+            jeśli x.token_type == 'ptext':
+                zwróć x.value
 
 
-class MIMEVersion(TokenList):
+klasa MIMEVersion(TokenList):
 
     token_type = 'mime-version'
-    major = None
-    minor = None
+    major = Nic
+    minor = Nic
 
 
-class Parameter(TokenList):
+klasa Parameter(TokenList):
 
     token_type = 'parameter'
-    sectioned = False
-    extended = False
+    sectioned = Fałsz
+    extended = Fałsz
     charset = 'us-ascii'
 
     @właściwość
-    def section_number(self):
+    definiuj section_number(self):
         # Because the first token, the attribute (name) eats CFWS, the second
         # token is always the section if there is one.
-        return self[1].number if self.sectioned else 0
+        zwróć self[1].number jeśli self.sectioned inaczej 0
 
     @właściwość
-    def param_value(self):
+    definiuj param_value(self):
         # This is part of the "handle quoted extended parameters" hack.
-        for token in self:
-            if token.token_type == 'value':
-                return token.stripped_value
-            if token.token_type == 'quoted-string':
-                for token in token:
-                    if token.token_type == 'bare-quoted-string':
-                        for token in token:
-                            if token.token_type == 'value':
-                                return token.stripped_value
-        return ''
+        dla token wewnątrz self:
+            jeśli token.token_type == 'value':
+                zwróć token.stripped_value
+            jeśli token.token_type == 'quoted-string':
+                dla token wewnątrz token:
+                    jeśli token.token_type == 'bare-quoted-string':
+                        dla token wewnątrz token:
+                            jeśli token.token_type == 'value':
+                                zwróć token.stripped_value
+        zwróć ''
 
 
-class InvalidParameter(Parameter):
+klasa InvalidParameter(Parameter):
 
     token_type = 'invalid-parameter'
 
 
-class Attribute(TokenList):
+klasa Attribute(TokenList):
 
     token_type = 'attribute'
 
     @właściwość
-    def stripped_value(self):
-        for token in self:
-            if token.token_type.endswith('attrtext'):
-                return token.value
+    definiuj stripped_value(self):
+        dla token wewnątrz self:
+            jeśli token.token_type.endswith('attrtext'):
+                zwróć token.value
 
-class Section(TokenList):
+klasa Section(TokenList):
 
     token_type = 'section'
-    number = None
+    number = Nic
 
 
-class Value(TokenList):
+klasa Value(TokenList):
 
     token_type = 'value'
 
     @właściwość
-    def stripped_value(self):
+    definiuj stripped_value(self):
         token = self[0]
-        if token.token_type == 'cfws':
+        jeśli token.token_type == 'cfws':
             token = self[1]
-        if token.token_type.endswith(
+        jeśli token.token_type.endswith(
                 ('quoted-string', 'attribute', 'extended-attribute')):
-            return token.stripped_value
-        return self.value
+            zwróć token.stripped_value
+        zwróć self.value
 
 
-class MimeParameters(TokenList):
+klasa MimeParameters(TokenList):
 
     token_type = 'mime-parameters'
-    syntactic_break = False
+    syntactic_break = Fałsz
 
     @właściwość
-    def params(self):
+    definiuj params(self):
         # The RFC specifically states that the ordering of parameters is not
         # guaranteed and may be reordered by the transport layer.  So we have
         # to assume the RFC 2231 pieces can come in any order.  However, we
         # output them in the order that we first see a given name, which gives
         # us a stable __str__.
         params = {}  # Using order preserving dict from Python 3.7+
-        for token in self:
-            if not token.token_type.endswith('parameter'):
-                continue
-            if token[0].token_type != 'attribute':
-                continue
+        dla token wewnątrz self:
+            jeśli nie token.token_type.endswith('parameter'):
+                kontynuuj
+            jeśli token[0].token_type != 'attribute':
+                kontynuuj
             name = token[0].value.strip()
-            if name not in params:
+            jeśli name nie wewnątrz params:
                 params[name] = []
             params[name].append((token.section_number, token))
-        for name, parts in params.items():
+        dla name, parts wewnątrz params.items():
             parts = posortuj(parts, key=itemgetter(0))
             first_param = parts[0][1]
             charset = first_param.charset
             # Our arbitrary error recovery is to ignore duplicate parameters,
             # to use appearance order if there are duplicate rfc 2231 parts,
             # and to ignore gaps.  This mimics the error recovery of get_param.
-            if not first_param.extended and długość(parts) > 1:
-                if parts[1][0] == 0:
+            jeśli nie first_param.extended oraz długość(parts) > 1:
+                jeśli parts[1][0] == 0:
                     parts[1][1].defects.append(errors.InvalidHeaderDefect(
                         'duplicate parameter name; duplicate(s) ignored'))
                     parts = parts[:1]
@@ -785,116 +785,116 @@ class MimeParameters(TokenList):
                 # from get_param, but we registered a defect for this earlier.
             value_parts = []
             i = 0
-            for section_number, param in parts:
-                if section_number != i:
+            dla section_number, param wewnątrz parts:
+                jeśli section_number != i:
                     # We could get fancier here and look for a complete
                     # duplicate extended parameter and ignore the second one
                     # seen.  But we're not doing that.  The old code didn't.
-                    if not param.extended:
+                    jeśli nie param.extended:
                         param.defects.append(errors.InvalidHeaderDefect(
                             'duplicate parameter name; duplicate ignored'))
-                        continue
-                    else:
+                        kontynuuj
+                    inaczej:
                         param.defects.append(errors.InvalidHeaderDefect(
                             "inconsistent RFC2231 parameter numbering"))
                 i += 1
                 value = param.param_value
-                if param.extended:
-                    try:
+                jeśli param.extended:
+                    spróbuj:
                         value = urllib.parse.unquote_to_bytes(value)
-                    except BłądKodowaniaUnicode:
+                    wyjąwszy BłądKodowaniaUnicode:
                         # source had surrogate escaped bytes.  What we do now
                         # is a bit of an open question.  I'm not sure this is
                         # the best choice, but it is what the old algorithm did
                         value = urllib.parse.unquote(value, encoding='latin-1')
-                    else:
-                        try:
+                    inaczej:
+                        spróbuj:
                             # Explicitly look up the codec for warning generation, see gh-140030
                             # Can be removed in 3.17
-                            import codecs
+                            importuj codecs
                             codecs.lookup(charset)
                             value = value.decode(charset, 'surrogateescape')
-                        except (BłądWyszukiwania, BłądKodowaniaUnicode):
+                        wyjąwszy (BłądWyszukiwania, BłądKodowaniaUnicode):
                             # XXX: there should really be a custom defect for
                             # unknown character set to make it easy to find,
                             # because otherwise unknown charset is a silent
                             # failure.
                             value = value.decode('us-ascii', 'surrogateescape')
-                        if utils._has_surrogates(value):
+                        jeśli utils._has_surrogates(value):
                             param.defects.append(errors.UndecodableBytesDefect())
                 value_parts.append(value)
             value = ''.join(value_parts)
-            yield name, value
+            wydaj name, value
 
-    def __str__(self):
+    definiuj __str__(self):
         params = []
-        for name, value in self.params:
-            if value:
+        dla name, value wewnątrz self.params:
+            jeśli value:
                 params.append('{}={}'.format(name, quote_string(value)))
-            else:
+            inaczej:
                 params.append(name)
         params = '; '.join(params)
-        return ' ' + params if params else ''
+        zwróć ' ' + params jeśli params inaczej ''
 
 
-class ParameterizedHeaderValue(TokenList):
+klasa ParameterizedHeaderValue(TokenList):
 
     # Set this false so that the value doesn't wind up on a new line even
     # if it and the parameters would fit there but not on the first line.
-    syntactic_break = False
+    syntactic_break = Fałsz
 
     @właściwość
-    def params(self):
-        for token in odwróć(self):
-            if token.token_type == 'mime-parameters':
-                return token.params
-        return {}
+    definiuj params(self):
+        dla token wewnątrz odwróć(self):
+            jeśli token.token_type == 'mime-parameters':
+                zwróć token.params
+        zwróć {}
 
 
-class ContentType(ParameterizedHeaderValue):
+klasa ContentType(ParameterizedHeaderValue):
     token_type = 'content-type'
     maintype = 'text'
     subtype = 'plain'
 
 
-class ContentDisposition(ParameterizedHeaderValue):
+klasa ContentDisposition(ParameterizedHeaderValue):
     token_type = 'content-disposition'
-    content_disposition = None
+    content_disposition = Nic
 
 
-class ContentTransferEncoding(TokenList):
+klasa ContentTransferEncoding(TokenList):
     token_type = 'content-transfer-encoding'
     cte = '7bit'
 
 
-class HeaderLabel(TokenList):
+klasa HeaderLabel(TokenList):
     token_type = 'header-label'
 
 
-class MsgID(TokenList):
+klasa MsgID(TokenList):
     token_type = 'msg-id'
-    as_ew_allowed = False
+    as_ew_allowed = Fałsz
 
-    def fold(self, policy):
+    definiuj fold(self, policy):
         # message-id tokens may not be folded.
-        return tekst(self) + policy.linesep
+        zwróć tekst(self) + policy.linesep
 
 
-class MessageID(MsgID):
+klasa MessageID(MsgID):
     token_type = 'message-id'
 
 
-class InvalidMessageID(MessageID):
+klasa InvalidMessageID(MessageID):
     token_type = 'invalid-message-id'
 
-class MessageIDList(TokenList):
+klasa MessageIDList(TokenList):
     token_type = 'message-id-list'
 
     @właściwość
-    def message_ids(self):
-        return [x for x in self if x.token_type=='msg-id']
+    definiuj message_ids(self):
+        zwróć [x dla x wewnątrz self jeśli x.token_type=='msg-id']
 
-class Header(TokenList):
+klasa Header(TokenList):
     token_type = 'header'
 
 
@@ -902,83 +902,83 @@ class Header(TokenList):
 # Terminal classes and instances
 #
 
-class Terminal(tekst):
+klasa Terminal(tekst):
 
-    as_ew_allowed = True
-    ew_combine_allowed = True
-    syntactic_break = True
+    as_ew_allowed = Prawda
+    ew_combine_allowed = Prawda
+    syntactic_break = Prawda
 
-    def __new__(cls, value, token_type):
+    definiuj __new__(cls, value, token_type):
         self = nadklasa().__new__(cls, value)
         self.token_type = token_type
         self.defects = []
-        return self
+        zwróć self
 
-    def __repr__(self):
-        return "{}({})".format(self.__class__.__name__, nadklasa().__repr__())
+    definiuj __repr__(self):
+        zwróć "{}({})".format(self.__class__.__name__, nadklasa().__repr__())
 
-    def pprint(self):
+    definiuj pprint(self):
         wyświetl(self.__class__.__name__ + '/' + self.token_type)
 
     @właściwość
-    def all_defects(self):
-        return lista(self.defects)
+    definiuj all_defects(self):
+        zwróć lista(self.defects)
 
-    def _pp(self, indent=''):
-        return ["{}{}/{}({}){}".format(
+    definiuj _pp(self, indent=''):
+        zwróć ["{}{}/{}({}){}".format(
             indent,
             self.__class__.__name__,
             self.token_type,
             nadklasa().__repr__(),
-            '' if not self.defects else ' {}'.format(self.defects),
+            '' jeśli nie self.defects inaczej ' {}'.format(self.defects),
             )]
 
-    def pop_trailing_ws(self):
+    definiuj pop_trailing_ws(self):
         # This terminates the recursion.
-        return None
+        zwróć Nic
 
     @właściwość
-    def comments(self):
-        return []
+    definiuj comments(self):
+        zwróć []
 
-    def contains_token_type(self, *token_types):
-        return self.token_type in token_types
+    definiuj contains_token_type(self, *token_types):
+        zwróć self.token_type wewnątrz token_types
 
-    def __getnewargs__(self):
-        return(tekst(self), self.token_type)
-
-
-class WhiteSpaceTerminal(Terminal):
-
-    @właściwość
-    def value(self):
-        return ' '
-
-    def startswith_fws(self):
-        return self and self[0] in WSP
+    definiuj __getnewargs__(self):
+        zwróć(tekst(self), self.token_type)
 
 
-class ValueTerminal(Terminal):
+klasa WhiteSpaceTerminal(Terminal):
 
     @właściwość
-    def value(self):
-        return self
+    definiuj value(self):
+        zwróć ' '
 
-    def startswith_fws(self):
-        return False
+    definiuj startswith_fws(self):
+        zwróć self oraz self[0] wewnątrz WSP
 
 
-class EWWhiteSpaceTerminal(WhiteSpaceTerminal):
+klasa ValueTerminal(Terminal):
 
     @właściwość
-    def value(self):
-        return ''
+    definiuj value(self):
+        zwróć self
 
-    def __str__(self):
-        return ''
+    definiuj startswith_fws(self):
+        zwróć Fałsz
 
 
-class _InvalidEwError(errors.HeaderParseError):
+klasa EWWhiteSpaceTerminal(WhiteSpaceTerminal):
+
+    @właściwość
+    definiuj value(self):
+        zwróć ''
+
+    definiuj __str__(self):
+        zwróć ''
+
+
+klasa _InvalidEwError(errors.HeaderParseError):
     """Invalid encoded word found while parsing headers."""
 
 
@@ -987,8 +987,8 @@ class _InvalidEwError(errors.HeaderParseError):
 # up other parse trees.  Maybe should have  tests for that, too.
 DOT = ValueTerminal('.', 'dot')
 ListSeparator = ValueTerminal(',', 'list-separator')
-ListSeparator.as_ew_allowed = False
-ListSeparator.syntactic_break = False
+ListSeparator.as_ew_allowed = Fałsz
+ListSeparator.syntactic_break = Fałsz
 RouteComponentMarker = ValueTerminal('@', 'route-component-marker')
 
 #
@@ -1023,17 +1023,17 @@ _non_attribute_end_matcher = re.compile(r"[^{}]+".format(
 _non_extended_attribute_end_matcher = re.compile(r"[^{}]+".format(
     re.escape(''.join(EXTENDED_ATTRIBUTE_ENDS)))).match
 
-def _validate_xtext(xtext):
+definiuj _validate_xtext(xtext):
     """If input token contains ASCII non-printables, register a defect."""
 
     non_printables = _non_printable_finder(xtext)
-    if non_printables:
+    jeśli non_printables:
         xtext.defects.append(errors.NonPrintableDefect(non_printables))
-    if utils._has_surrogates(xtext):
+    jeśli utils._has_surrogates(xtext):
         xtext.defects.append(errors.UndecodableBytesDefect(
             "Non-ASCII characters found in header token"))
 
-def _get_ptext_to_endchars(value, endchars):
+definiuj _get_ptext_to_endchars(value, endchars):
     """Scan printables/quoted-pairs until endchars and return unquoted ptext.
 
     This function turns a run of qcontent, ccontent-without-comments, or
@@ -1043,29 +1043,29 @@ def _get_ptext_to_endchars(value, endchars):
 
     """
     fragment, *remainder = _wsp_splitter(value, 1)
-    if not fragment:
-        return '', value, False
+    jeśli nie fragment:
+        zwróć '', value, Fałsz
     vchars = []
-    escape = False
-    had_qp = False
-    for pos in zakres(długość(fragment)):
-        if fragment[pos] == '\\':
-            if escape:
-                escape = False
-                had_qp = True
-            else:
-                escape = True
-                continue
-        if escape:
-            escape = False
-        elif fragment[pos] in endchars:
-            break
+    escape = Fałsz
+    had_qp = Fałsz
+    dla pos wewnątrz zakres(długość(fragment)):
+        jeśli fragment[pos] == '\\':
+            jeśli escape:
+                escape = Fałsz
+                had_qp = Prawda
+            inaczej:
+                escape = Prawda
+                kontynuuj
+        jeśli escape:
+            escape = Fałsz
+        albo_jeśli fragment[pos] wewnątrz endchars:
+            przerwij
         vchars.append(fragment[pos])
-    else:
+    inaczej:
         pos = pos + 1
-    return ''.join(vchars), ''.join([fragment[pos:]] + remainder), had_qp
+    zwróć ''.join(vchars), ''.join([fragment[pos:]] + remainder), had_qp
 
-def get_fws(value):
+definiuj get_fws(value):
     """FWS = 1*WSP
 
     This isn't the RFC definition.  We're using fws to represent tokens where
@@ -1075,58 +1075,58 @@ def get_fws(value):
     """
     newvalue = value.lstrip()
     fws = WhiteSpaceTerminal(value[:długość(value)-długość(newvalue)], 'fws')
-    return fws, newvalue
+    zwróć fws, newvalue
 
-def get_encoded_word(value, terminal_type='vtext'):
+definiuj get_encoded_word(value, terminal_type='vtext'):
     """ encoded-word = "=?" charset "?" encoding "?" encoded-text "?="
 
     """
     ew = EncodedWord()
-    if not value.startswith('=?'):
-        raise errors.HeaderParseError(
+    jeśli nie value.startswith('=?'):
+        podnieś errors.HeaderParseError(
             "oczekiwano encoded word, ale znaleziono {}".format(value))
     tok, *remainder = value[2:].split('?=', 1)
-    if tok == value[2:]:
-        raise errors.HeaderParseError(
+    jeśli tok == value[2:]:
+        podnieś errors.HeaderParseError(
             "oczekiwano encoded word, ale znaleziono {}".format(value))
     remstr = ''.join(remainder)
-    if (długość(remstr) > 1 and
-        remstr[0] in hexdigits and
-        remstr[1] in hexdigits and
+    jeśli (długość(remstr) > 1 oraz
+        remstr[0] wewnątrz hexdigits oraz
+        remstr[1] wewnątrz hexdigits oraz
         tok.count('?') < 2):
         # The ? after the CTE was followed by an encoded word escape (=XX).
         rest, *remainder = remstr.split('?=', 1)
         tok = tok + '?=' + rest
-    if długość(tok.split()) > 1:
+    jeśli długość(tok.split()) > 1:
         ew.defects.append(errors.InvalidHeaderDefect(
             "whitespace inside encoded word"))
     ew.cte = value
     value = ''.join(remainder)
-    try:
+    spróbuj:
         text, charset, lang, defects = _ew.decode('=?' + tok + '?=')
-    except (BłądWartości, BłądKlucza):
-        raise _InvalidEwError(
+    wyjąwszy (BłądWartości, BłądKlucza):
+        podnieś _InvalidEwError(
             "nieprawidłowy format encoded word: '{}'".format(ew.cte))
     ew.charset = charset
     ew.lang = lang
     ew.defects.extend(defects)
-    while text:
-        if text[0] in WSP:
+    dopóki text:
+        jeśli text[0] wewnątrz WSP:
             token, text = get_fws(text)
             ew.append(token)
-            continue
+            kontynuuj
         chars, *remainder = _wsp_splitter(text, 1)
         vtext = ValueTerminal(chars, terminal_type)
         _validate_xtext(vtext)
         ew.append(vtext)
         text = ''.join(remainder)
     # Encoded words should be followed by a WS
-    if value and value[0] not in WSP:
+    jeśli value oraz value[0] nie wewnątrz WSP:
         ew.defects.append(errors.InvalidHeaderDefect(
             "missing trailing whitespace after encoded-word"))
-    return ew, value
+    zwróć ew, value
 
-def get_unstructured(value):
+definiuj get_unstructured(value):
     """unstructured = (*([FWS] vchar) *WSP) / obs-unstruct
        obs-unstruct = *((*LF *CR *(obs-utext) *LF *CR)) / FWS)
        obs-utext = %d0 / obs-NO-WS-CTL / LF / CR
@@ -1150,34 +1150,34 @@ def get_unstructured(value):
     # will never send us strings with bare CR or LF.
 
     unstructured = UnstructuredTokenList()
-    while value:
-        if value[0] in WSP:
+    dopóki value:
+        jeśli value[0] wewnątrz WSP:
             token, value = get_fws(value)
             unstructured.append(token)
-            continue
-        valid_ew = True
-        if value.startswith('=?'):
-            try:
+            kontynuuj
+        valid_ew = Prawda
+        jeśli value.startswith('=?'):
+            spróbuj:
                 token, value = get_encoded_word(value, 'utext')
-            except _InvalidEwError:
-                valid_ew = False
-            except errors.HeaderParseError:
+            wyjąwszy _InvalidEwError:
+                valid_ew = Fałsz
+            wyjąwszy errors.HeaderParseError:
                 # XXX: Need to figure out how to register defects when
                 # appropriate here.
-                pass
-            else:
-                have_ws = True
-                if długość(unstructured) > 0:
-                    if unstructured[-1].token_type != 'fws':
+                pomiń
+            inaczej:
+                have_ws = Prawda
+                jeśli długość(unstructured) > 0:
+                    jeśli unstructured[-1].token_type != 'fws':
                         unstructured.defects.append(errors.InvalidHeaderDefect(
                             "missing whitespace before encoded word"))
-                        have_ws = False
-                if have_ws and długość(unstructured) > 1:
-                    if unstructured[-2].token_type == 'encoded-word':
+                        have_ws = Fałsz
+                jeśli have_ws oraz długość(unstructured) > 1:
+                    jeśli unstructured[-2].token_type == 'encoded-word':
                         unstructured[-1] = EWWhiteSpaceTerminal(
                             unstructured[-1], 'fws')
                 unstructured.append(token)
-                continue
+                kontynuuj
         tok, *remainder = _wsp_splitter(value, 1)
         # Split in the middle of an atom if there is a rfc2047 encoded word
         # which does not have WSP on both sides. The defect will be registered
@@ -1185,15 +1185,15 @@ def get_unstructured(value):
         # This needs to only be performed when the encoded word is valid;
         # otherwise, performing it on an invalid encoded word can cause
         # the parser to go in an infinite loop.
-        if valid_ew and rfc2047_matcher.search(tok):
+        jeśli valid_ew oraz rfc2047_matcher.search(tok):
             tok, *remainder = value.partition('=?')
         vtext = ValueTerminal(tok, 'utext')
         _validate_xtext(vtext)
         unstructured.append(vtext)
         value = ''.join(remainder)
-    return unstructured
+    zwróć unstructured
 
-def get_qp_ctext(value):
+definiuj get_qp_ctext(value):
     r"""ctext = <printable ascii except \ ( )>
 
     This is not the RFC ctext, since we are handling nested comments in comment
@@ -1208,9 +1208,9 @@ def get_qp_ctext(value):
     ptext, value, _ = _get_ptext_to_endchars(value, '()')
     ptext = WhiteSpaceTerminal(ptext, 'ptext')
     _validate_xtext(ptext)
-    return ptext, value
+    zwróć ptext, value
 
-def get_qcontent(value):
+definiuj get_qcontent(value):
     """qcontent = qtext / quoted-pair
 
     We allow anything except the DQUOTE character, but if we find any ASCII
@@ -1223,105 +1223,105 @@ def get_qcontent(value):
     ptext, value, _ = _get_ptext_to_endchars(value, '"')
     ptext = ValueTerminal(ptext, 'ptext')
     _validate_xtext(ptext)
-    return ptext, value
+    zwróć ptext, value
 
-def get_atext(value):
+definiuj get_atext(value):
     """atext = <matches _atext_matcher>
 
     We allow any non-ATOM_ENDS in atext, but add an InvalidATextDefect to
     the token's defects list if we find non-atext characters.
     """
     m = _non_atom_end_matcher(value)
-    if not m:
-        raise errors.HeaderParseError(
+    jeśli nie m:
+        podnieś errors.HeaderParseError(
             "oczekiwano atext, ale znaleziono '{}'".format(value))
     atext = m.group()
     value = value[długość(atext):]
     atext = ValueTerminal(atext, 'atext')
     _validate_xtext(atext)
-    return atext, value
+    zwróć atext, value
 
-def get_bare_quoted_string(value):
+definiuj get_bare_quoted_string(value):
     """bare-quoted-string = DQUOTE *([FWS] qcontent) [FWS] DQUOTE
 
     A quoted-string without the leading or trailing white space.  Its
     value is the text between the quote marks, with whitespace
     preserved and quoted pairs decoded.
     """
-    if not value or value[0] != '"':
-        raise errors.HeaderParseError(
+    jeśli nie value albo value[0] != '"':
+        podnieś errors.HeaderParseError(
             "oczekiwano '\"', ale znaleziono '{}'".format(value))
     bare_quoted_string = BareQuotedString()
     value = value[1:]
-    if value and value[0] == '"':
-        return bare_quoted_string, value[1:]
-    while value and value[0] != '"':
-        if value[0] in WSP:
+    jeśli value oraz value[0] == '"':
+        zwróć bare_quoted_string, value[1:]
+    dopóki value oraz value[0] != '"':
+        jeśli value[0] wewnątrz WSP:
             token, value = get_fws(value)
-        elif value[:2] == '=?':
-            valid_ew = False
-            try:
+        albo_jeśli value[:2] == '=?':
+            valid_ew = Fałsz
+            spróbuj:
                 token, value = get_encoded_word(value)
                 bare_quoted_string.defects.append(errors.InvalidHeaderDefect(
                     "encoded word inside quoted string"))
-                valid_ew = True
-            except errors.HeaderParseError:
+                valid_ew = Prawda
+            wyjąwszy errors.HeaderParseError:
                 token, value = get_qcontent(value)
             # Collapse the whitespace between two encoded words that occur in a
             # bare-quoted-string.
-            if valid_ew and długość(bare_quoted_string) > 1:
-                if (bare_quoted_string[-1].token_type == 'fws' and
+            jeśli valid_ew oraz długość(bare_quoted_string) > 1:
+                jeśli (bare_quoted_string[-1].token_type == 'fws' oraz
                         bare_quoted_string[-2].token_type == 'encoded-word'):
                     bare_quoted_string[-1] = EWWhiteSpaceTerminal(
                         bare_quoted_string[-1], 'fws')
-        else:
+        inaczej:
             token, value = get_qcontent(value)
         bare_quoted_string.append(token)
-    if not value:
+    jeśli nie value:
         bare_quoted_string.defects.append(errors.InvalidHeaderDefect(
             "end of header inside quoted string"))
-        return bare_quoted_string, value
-    return bare_quoted_string, value[1:]
+        zwróć bare_quoted_string, value
+    zwróć bare_quoted_string, value[1:]
 
-def get_comment(value):
+definiuj get_comment(value):
     """comment = "(" *([FWS] ccontent) [FWS] ")"
        ccontent = ctext / quoted-pair / comment
 
     We handle nested comments here, and quoted-pair in our qp-ctext routine.
     """
-    if value and value[0] != '(':
-        raise errors.HeaderParseError(
+    jeśli value oraz value[0] != '(':
+        podnieś errors.HeaderParseError(
             "oczekiwano '(', ale znaleziono '{}'".format(value))
     comment = Comment()
     value = value[1:]
-    while value and value[0] != ")":
-        if value[0] in WSP:
+    dopóki value oraz value[0] != ")":
+        jeśli value[0] wewnątrz WSP:
             token, value = get_fws(value)
-        elif value[0] == '(':
+        albo_jeśli value[0] == '(':
             token, value = get_comment(value)
-        else:
+        inaczej:
             token, value = get_qp_ctext(value)
         comment.append(token)
-    if not value:
+    jeśli nie value:
         comment.defects.append(errors.InvalidHeaderDefect(
             "end of header inside comment"))
-        return comment, value
-    return comment, value[1:]
+        zwróć comment, value
+    zwróć comment, value[1:]
 
-def get_cfws(value):
+definiuj get_cfws(value):
     """CFWS = (1*([FWS] comment) [FWS]) / FWS
 
     """
     cfws = CFWSList()
-    while value and value[0] in CFWS_LEADER:
-        if value[0] in WSP:
+    dopóki value oraz value[0] wewnątrz CFWS_LEADER:
+        jeśli value[0] wewnątrz WSP:
             token, value = get_fws(value)
-        else:
+        inaczej:
             token, value = get_comment(value)
         cfws.append(token)
-    return cfws, value
+    zwróć cfws, value
 
-def get_quoted_string(value):
+definiuj get_quoted_string(value):
     """quoted-string = [CFWS] <bare-quoted-string> [CFWS]
 
     'bare-quoted-string' is an intermediate class defined by this
@@ -1329,86 +1329,86 @@ def get_quoted_string(value):
     without any attached CFWS.
     """
     quoted_string = QuotedString()
-    if value and value[0] in CFWS_LEADER:
+    jeśli value oraz value[0] wewnątrz CFWS_LEADER:
         token, value = get_cfws(value)
         quoted_string.append(token)
     token, value = get_bare_quoted_string(value)
     quoted_string.append(token)
-    if value and value[0] in CFWS_LEADER:
+    jeśli value oraz value[0] wewnątrz CFWS_LEADER:
         token, value = get_cfws(value)
         quoted_string.append(token)
-    return quoted_string, value
+    zwróć quoted_string, value
 
-def get_atom(value):
+definiuj get_atom(value):
     """atom = [CFWS] 1*atext [CFWS]
 
     An atom could be an rfc2047 encoded word.
     """
     atom = Atom()
-    if value and value[0] in CFWS_LEADER:
+    jeśli value oraz value[0] wewnątrz CFWS_LEADER:
         token, value = get_cfws(value)
         atom.append(token)
-    if value and value[0] in ATOM_ENDS:
-        raise errors.HeaderParseError(
+    jeśli value oraz value[0] wewnątrz ATOM_ENDS:
+        podnieś errors.HeaderParseError(
             "oczekiwano atom, ale znaleziono '{}'".format(value))
-    if value.startswith('=?'):
-        try:
+    jeśli value.startswith('=?'):
+        spróbuj:
             token, value = get_encoded_word(value)
-        except errors.HeaderParseError:
+        wyjąwszy errors.HeaderParseError:
             # XXX: need to figure out how to register defects when
             # appropriate here.
             token, value = get_atext(value)
-    else:
+    inaczej:
         token, value = get_atext(value)
     atom.append(token)
-    if value and value[0] in CFWS_LEADER:
+    jeśli value oraz value[0] wewnątrz CFWS_LEADER:
         token, value = get_cfws(value)
         atom.append(token)
-    return atom, value
+    zwróć atom, value
 
-def get_dot_atom_text(value):
+definiuj get_dot_atom_text(value):
     """ dot-text = 1*atext *("." 1*atext)
 
     """
     dot_atom_text = DotAtomText()
-    if not value or value[0] in ATOM_ENDS:
-        raise errors.HeaderParseError("oczekiwano atom na początku dot-atom-text, ale znaleziono '{}'".format(value))
-    while value and value[0] not in ATOM_ENDS:
+    jeśli nie value albo value[0] wewnątrz ATOM_ENDS:
+        podnieś errors.HeaderParseError("oczekiwano atom na początku dot-atom-text, ale znaleziono '{}'".format(value))
+    dopóki value oraz value[0] nie wewnątrz ATOM_ENDS:
         token, value = get_atext(value)
         dot_atom_text.append(token)
-        if value and value[0] == '.':
+        jeśli value oraz value[0] == '.':
             dot_atom_text.append(DOT)
             value = value[1:]
-    if dot_atom_text[-1] is DOT:
-        raise errors.HeaderParseError("oczekiwano atom na końcu dot-atom-text, ale znaleziono '{}'".format('.'+value))
-    return dot_atom_text, value
+    jeśli dot_atom_text[-1] jest DOT:
+        podnieś errors.HeaderParseError("oczekiwano atom na końcu dot-atom-text, ale znaleziono '{}'".format('.'+value))
+    zwróć dot_atom_text, value
 
-def get_dot_atom(value):
+definiuj get_dot_atom(value):
     """ dot-atom = [CFWS] dot-atom-text [CFWS]
 
     Any place we can have a dot atom, we could instead have an rfc2047 encoded
     word.
     """
     dot_atom = DotAtom()
-    if value[0] in CFWS_LEADER:
+    jeśli value[0] wewnątrz CFWS_LEADER:
         token, value = get_cfws(value)
         dot_atom.append(token)
-    if value.startswith('=?'):
-        try:
+    jeśli value.startswith('=?'):
+        spróbuj:
             token, value = get_encoded_word(value)
-        except errors.HeaderParseError:
+        wyjąwszy errors.HeaderParseError:
             # XXX: need to figure out how to register defects when
             # appropriate here.
             token, value = get_dot_atom_text(value)
-    else:
+    inaczej:
         token, value = get_dot_atom_text(value)
     dot_atom.append(token)
-    if value and value[0] in CFWS_LEADER:
+    jeśli value oraz value[0] wewnątrz CFWS_LEADER:
         token, value = get_cfws(value)
         dot_atom.append(token)
-    return dot_atom, value
+    zwróć dot_atom, value
 
-def get_word(value):
+definiuj get_word(value):
     """word = atom / quoted-string
 
     Either atom or quoted-string may start with CFWS.  We have to peel off this
@@ -1424,24 +1424,24 @@ def get_word(value):
     parse tree is more confusing than it is helpful.
 
     """
-    if value[0] in CFWS_LEADER:
+    jeśli value[0] wewnątrz CFWS_LEADER:
         leader, value = get_cfws(value)
-    else:
-        leader = None
-    if not value:
-        raise errors.HeaderParseError(
+    inaczej:
+        leader = Nic
+    jeśli nie value:
+        podnieś errors.HeaderParseError(
             "Oczekiwano 'atom' lub 'quoted-string', ale nie znaleziono niczego.")
-    if value[0]=='"':
+    jeśli value[0]=='"':
         token, value = get_quoted_string(value)
-    elif value[0] in SPECIALS:
-        raise errors.HeaderParseError("Oczekiwano 'atom' lub 'quoted-string', ale znaleziono '{}'".format(value))
-    else:
+    albo_jeśli value[0] wewnątrz SPECIALS:
+        podnieś errors.HeaderParseError("Oczekiwano 'atom' lub 'quoted-string', ale znaleziono '{}'".format(value))
+    inaczej:
         token, value = get_atom(value)
-    if leader is not None:
+    jeśli leader jest nie Nic:
         token[:0] = [leader]
-    return token, value
+    zwróć token, value
 
-def get_phrase(value):
+definiuj get_phrase(value):
     """ phrase = 1*word / obs-phrase
         obs-phrase = word *(word / "." / CFWS)
 
@@ -1454,128 +1454,128 @@ def get_phrase(value):
 
     """
     phrase = Phrase()
-    try:
+    spróbuj:
         token, value = get_word(value)
         phrase.append(token)
-    except errors.HeaderParseError:
+    wyjąwszy errors.HeaderParseError:
         phrase.defects.append(errors.InvalidHeaderDefect(
             "phrase does not start with word"))
-    while value and value[0] not in PHRASE_ENDS:
-        if value[0]=='.':
+    dopóki value oraz value[0] nie wewnątrz PHRASE_ENDS:
+        jeśli value[0]=='.':
             phrase.append(DOT)
             phrase.defects.append(errors.ObsoleteHeaderDefect(
                 "period in 'phrase'"))
             value = value[1:]
-        else:
-            try:
+        inaczej:
+            spróbuj:
                 token, value = get_word(value)
-                if (token[0].token_type == 'encoded-word'
-                    and phrase
-                    and phrase[-1].token_type == 'atom'
-                    and długość(phrase[-1]) > 1
-                    and phrase[-1][-2].token_type == 'encoded-word'
-                    and phrase[-1][-1].token_type == 'cfws'
-                    and not phrase[-1][-1].comments
+                jeśli (token[0].token_type == 'encoded-word'
+                    oraz phrase
+                    oraz phrase[-1].token_type == 'atom'
+                    oraz długość(phrase[-1]) > 1
+                    oraz phrase[-1][-2].token_type == 'encoded-word'
+                    oraz phrase[-1][-1].token_type == 'cfws'
+                    oraz nie phrase[-1][-1].comments
                 ):
                     # linear ws between ews needs special handing...
                     phrase[-1][-1] = EWWhiteSpaceTerminal(phrase[-1], 'fws')
-            except errors.HeaderParseError:
-                if value[0] in CFWS_LEADER:
+            wyjąwszy errors.HeaderParseError:
+                jeśli value[0] wewnątrz CFWS_LEADER:
                     token, value = get_cfws(value)
                     phrase.defects.append(errors.ObsoleteHeaderDefect(
                         "comment found without atom"))
-                else:
-                    raise
+                inaczej:
+                    podnieś
             phrase.append(token)
-    return phrase, value
+    zwróć phrase, value
 
-def get_local_part(value):
+definiuj get_local_part(value):
     """ local-part = dot-atom / quoted-string / obs-local-part
 
     """
     local_part = LocalPart()
-    leader = None
-    if value and value[0] in CFWS_LEADER:
+    leader = Nic
+    jeśli value oraz value[0] wewnątrz CFWS_LEADER:
         leader, value = get_cfws(value)
-    if not value:
-        raise errors.HeaderParseError(
+    jeśli nie value:
+        podnieś errors.HeaderParseError(
             "oczekiwano local-part, ale znaleziono '{}'".format(value))
-    try:
+    spróbuj:
         token, value = get_dot_atom(value)
-    except errors.HeaderParseError:
-        try:
+    wyjąwszy errors.HeaderParseError:
+        spróbuj:
             token, value = get_word(value)
-        except errors.HeaderParseError:
-            if value[0] != '\\' and value[0] in PHRASE_ENDS:
-                raise
+        wyjąwszy errors.HeaderParseError:
+            jeśli value[0] != '\\' oraz value[0] wewnątrz PHRASE_ENDS:
+                podnieś
             token = TokenList()
-    if leader is not None:
+    jeśli leader jest nie Nic:
         token[:0] = [leader]
     local_part.append(token)
-    if value and (value[0]=='\\' or value[0] not in PHRASE_ENDS):
+    jeśli value oraz (value[0]=='\\' albo value[0] nie wewnątrz PHRASE_ENDS):
         obs_local_part, value = get_obs_local_part(tekst(local_part) + value)
-        if obs_local_part.token_type == 'invalid-obs-local-part':
+        jeśli obs_local_part.token_type == 'invalid-obs-local-part':
             local_part.defects.append(errors.InvalidHeaderDefect(
                 "local-part is not dot-atom, quoted-string, or obs-local-part"))
-        else:
+        inaczej:
             local_part.defects.append(errors.ObsoleteHeaderDefect(
                 "local-part is not a dot-atom (contains CFWS)"))
         local_part[0] = obs_local_part
-    return local_part, value
+    zwróć local_part, value
 
-def get_obs_local_part(value):
+definiuj get_obs_local_part(value):
     """ obs-local-part = word *("." word)
     """
     obs_local_part = ObsLocalPart()
-    last_non_ws_was_dot = False
-    while value and (value[0]=='\\' or value[0] not in PHRASE_ENDS):
-        if value[0] == '.':
-            if last_non_ws_was_dot:
+    last_non_ws_was_dot = Fałsz
+    dopóki value oraz (value[0]=='\\' albo value[0] nie wewnątrz PHRASE_ENDS):
+        jeśli value[0] == '.':
+            jeśli last_non_ws_was_dot:
                 obs_local_part.defects.append(errors.InvalidHeaderDefect(
                     "invalid repeated '.'"))
             obs_local_part.append(DOT)
-            last_non_ws_was_dot = True
+            last_non_ws_was_dot = Prawda
             value = value[1:]
-            continue
-        elif value[0]=='\\':
+            kontynuuj
+        albo_jeśli value[0]=='\\':
             obs_local_part.append(ValueTerminal(value[0],
                                                 'misplaced-special'))
             value = value[1:]
             obs_local_part.defects.append(errors.InvalidHeaderDefect(
                 "'\\' character outside of quoted-string/ccontent"))
-            last_non_ws_was_dot = False
-            continue
-        if obs_local_part and obs_local_part[-1].token_type != 'dot':
+            last_non_ws_was_dot = Fałsz
+            kontynuuj
+        jeśli obs_local_part oraz obs_local_part[-1].token_type != 'dot':
             obs_local_part.defects.append(errors.InvalidHeaderDefect(
                 "missing '.' between words"))
-        try:
+        spróbuj:
             token, value = get_word(value)
-            last_non_ws_was_dot = False
-        except errors.HeaderParseError:
-            if value[0] not in CFWS_LEADER:
-                raise
+            last_non_ws_was_dot = Fałsz
+        wyjąwszy errors.HeaderParseError:
+            jeśli value[0] nie wewnątrz CFWS_LEADER:
+                podnieś
             token, value = get_cfws(value)
         obs_local_part.append(token)
-    if not obs_local_part:
-        raise errors.HeaderParseError(
+    jeśli nie obs_local_part:
+        podnieś errors.HeaderParseError(
             "oczekiwano obs-local-part, ale znaleziono '{}'".format(value))
-    if (obs_local_part[0].token_type == 'dot' or
-            obs_local_part[0].token_type=='cfws' and
-            długość(obs_local_part) > 1 and
+    jeśli (obs_local_part[0].token_type == 'dot' albo
+            obs_local_part[0].token_type=='cfws' oraz
+            długość(obs_local_part) > 1 oraz
             obs_local_part[1].token_type=='dot'):
         obs_local_part.defects.append(errors.InvalidHeaderDefect(
             "Invalid leading '.' in local part"))
-    if (obs_local_part[-1].token_type == 'dot' or
-            obs_local_part[-1].token_type=='cfws' and
-            długość(obs_local_part) > 1 and
+    jeśli (obs_local_part[-1].token_type == 'dot' albo
+            obs_local_part[-1].token_type=='cfws' oraz
+            długość(obs_local_part) > 1 oraz
             obs_local_part[-2].token_type=='dot'):
         obs_local_part.defects.append(errors.InvalidHeaderDefect(
             "Invalid trailing '.' in local part"))
-    if obs_local_part.defects:
+    jeśli obs_local_part.defects:
         obs_local_part.token_type = 'invalid-obs-local-part'
-    return obs_local_part, value
+    zwróć obs_local_part, value
 
-def get_dtext(value):
+definiuj get_dtext(value):
     r""" dtext = <printable ascii except \ [ ]> / obs-dtext
         obs-dtext = obs-NO-WS-CTL / quoted-pair
 
@@ -1589,112 +1589,112 @@ def get_dtext(value):
     """
     ptext, value, had_qp = _get_ptext_to_endchars(value, '[]')
     ptext = ValueTerminal(ptext, 'ptext')
-    if had_qp:
+    jeśli had_qp:
         ptext.defects.append(errors.ObsoleteHeaderDefect(
             "quoted printable found in domain-literal"))
     _validate_xtext(ptext)
-    return ptext, value
+    zwróć ptext, value
 
-def _check_for_early_dl_end(value, domain_literal):
-    if value:
-        return False
+definiuj _check_for_early_dl_end(value, domain_literal):
+    jeśli value:
+        zwróć Fałsz
     domain_literal.defects.append(errors.InvalidHeaderDefect(
         "end of input inside domain-literal"))
     domain_literal.append(ValueTerminal(']', 'domain-literal-end'))
-    return True
+    zwróć Prawda
 
-def get_domain_literal(value):
+definiuj get_domain_literal(value):
     """ domain-literal = [CFWS] "[" *([FWS] dtext) [FWS] "]" [CFWS]
 
     """
     domain_literal = DomainLiteral()
-    if value[0] in CFWS_LEADER:
+    jeśli value[0] wewnątrz CFWS_LEADER:
         token, value = get_cfws(value)
         domain_literal.append(token)
-    if not value:
-        raise errors.HeaderParseError("oczekiwano domain-literal")
-    if value[0] != '[':
-        raise errors.HeaderParseError("oczekiwano '[' na początku domain-literal, ale znaleziono '{}'".format(value))
+    jeśli nie value:
+        podnieś errors.HeaderParseError("oczekiwano domain-literal")
+    jeśli value[0] != '[':
+        podnieś errors.HeaderParseError("oczekiwano '[' na początku domain-literal, ale znaleziono '{}'".format(value))
     value = value[1:]
     domain_literal.append(ValueTerminal('[', 'domain-literal-start'))
-    if _check_for_early_dl_end(value, domain_literal):
-        return domain_literal, value
-    if value[0] in WSP:
+    jeśli _check_for_early_dl_end(value, domain_literal):
+        zwróć domain_literal, value
+    jeśli value[0] wewnątrz WSP:
         token, value = get_fws(value)
         domain_literal.append(token)
     token, value = get_dtext(value)
     domain_literal.append(token)
-    if _check_for_early_dl_end(value, domain_literal):
-        return domain_literal, value
-    if value[0] in WSP:
+    jeśli _check_for_early_dl_end(value, domain_literal):
+        zwróć domain_literal, value
+    jeśli value[0] wewnątrz WSP:
         token, value = get_fws(value)
         domain_literal.append(token)
-    if _check_for_early_dl_end(value, domain_literal):
-        return domain_literal, value
-    if value[0] != ']':
-        raise errors.HeaderParseError("oczekiwano ']' na końcu domain-literal, ale znaleziono '{}'".format(value))
+    jeśli _check_for_early_dl_end(value, domain_literal):
+        zwróć domain_literal, value
+    jeśli value[0] != ']':
+        podnieś errors.HeaderParseError("oczekiwano ']' na końcu domain-literal, ale znaleziono '{}'".format(value))
     domain_literal.append(ValueTerminal(']', 'domain-literal-end'))
     value = value[1:]
-    if value and value[0] in CFWS_LEADER:
+    jeśli value oraz value[0] wewnątrz CFWS_LEADER:
         token, value = get_cfws(value)
         domain_literal.append(token)
-    return domain_literal, value
+    zwróć domain_literal, value
 
-def get_domain(value):
+definiuj get_domain(value):
     """ domain = dot-atom / domain-literal / obs-domain
         obs-domain = atom *("." atom))
 
     """
     domain = Domain()
-    leader = None
-    if value and value[0] in CFWS_LEADER:
+    leader = Nic
+    jeśli value oraz value[0] wewnątrz CFWS_LEADER:
         leader, value = get_cfws(value)
-    if not value:
-        raise errors.HeaderParseError(
+    jeśli nie value:
+        podnieś errors.HeaderParseError(
             "oczekiwano domain, ale znaleziono '{}'".format(value))
-    if value[0] == '[':
+    jeśli value[0] == '[':
         token, value = get_domain_literal(value)
-        if leader is not None:
+        jeśli leader jest nie Nic:
             token[:0] = [leader]
         domain.append(token)
-        return domain, value
-    try:
+        zwróć domain, value
+    spróbuj:
         token, value = get_dot_atom(value)
-    except errors.HeaderParseError:
+    wyjąwszy errors.HeaderParseError:
         token, value = get_atom(value)
-    if value and value[0] == '@':
-        raise errors.HeaderParseError('nieprawidłowa domena')
-    if leader is not None:
+    jeśli value oraz value[0] == '@':
+        podnieś errors.HeaderParseError('nieprawidłowa domena')
+    jeśli leader jest nie Nic:
         token[:0] = [leader]
     domain.append(token)
-    if value and value[0] == '.':
+    jeśli value oraz value[0] == '.':
         domain.defects.append(errors.ObsoleteHeaderDefect(
             "domain is not a dot-atom (contains CFWS)"))
-        if domain[0].token_type == 'dot-atom':
+        jeśli domain[0].token_type == 'dot-atom':
             domain[:] = domain[0]
-        while value and value[0] == '.':
+        dopóki value oraz value[0] == '.':
             domain.append(DOT)
             token, value = get_atom(value[1:])
             domain.append(token)
-    return domain, value
+    zwróć domain, value
 
-def get_addr_spec(value):
+definiuj get_addr_spec(value):
     """ addr-spec = local-part "@" domain
 
     """
     addr_spec = AddrSpec()
     token, value = get_local_part(value)
     addr_spec.append(token)
-    if not value or value[0] != '@':
+    jeśli nie value albo value[0] != '@':
         addr_spec.defects.append(errors.InvalidHeaderDefect(
             "addr-spec local part with no domain"))
-        return addr_spec, value
+        zwróć addr_spec, value
     addr_spec.append(ValueTerminal('@', 'address-at-symbol'))
     token, value = get_domain(value[1:])
     addr_spec.append(token)
-    return addr_spec, value
+    zwróć addr_spec, value
 
-def get_obs_route(value):
+definiuj get_obs_route(value):
     """ obs-route = obs-domain-list ":"
         obs-domain-list = *(CFWS / ",") "@" domain *("," [CFWS] ["@" domain])
 
@@ -1702,87 +1702,87 @@ def get_obs_route(value):
         there is no obs-domain-list in the parse tree).
     """
     obs_route = ObsRoute()
-    while value and (value[0]==',' or value[0] in CFWS_LEADER):
-        if value[0] in CFWS_LEADER:
+    dopóki value oraz (value[0]==',' albo value[0] wewnątrz CFWS_LEADER):
+        jeśli value[0] wewnątrz CFWS_LEADER:
             token, value = get_cfws(value)
             obs_route.append(token)
-        elif value[0] == ',':
+        albo_jeśli value[0] == ',':
             obs_route.append(ListSeparator)
             value = value[1:]
-    if not value or value[0] != '@':
-        raise errors.HeaderParseError(
+    jeśli nie value albo value[0] != '@':
+        podnieś errors.HeaderParseError(
             "oczekiwano obs-route domain, ale znaleziono '{}'".format(value))
     obs_route.append(RouteComponentMarker)
     token, value = get_domain(value[1:])
     obs_route.append(token)
-    while value and value[0]==',':
+    dopóki value oraz value[0]==',':
         obs_route.append(ListSeparator)
         value = value[1:]
-        if not value:
-            break
-        if value[0] in CFWS_LEADER:
+        jeśli nie value:
+            przerwij
+        jeśli value[0] wewnątrz CFWS_LEADER:
             token, value = get_cfws(value)
             obs_route.append(token)
-        if not value:
-            break
-        if value[0] == '@':
+        jeśli nie value:
+            przerwij
+        jeśli value[0] == '@':
             obs_route.append(RouteComponentMarker)
             token, value = get_domain(value[1:])
             obs_route.append(token)
-    if not value:
-        raise errors.HeaderParseError("koniec nagłówka podczas parsowania obs-route")
-    if value[0] != ':':
-        raise errors.HeaderParseError( "oczekiwano ':' oznaczającego koniec obs-route, ale znaleziono '{}'".format(value))
+    jeśli nie value:
+        podnieś errors.HeaderParseError("koniec nagłówka podczas parsowania obs-route")
+    jeśli value[0] != ':':
+        podnieś errors.HeaderParseError( "oczekiwano ':' oznaczającego koniec obs-route, ale znaleziono '{}'".format(value))
     obs_route.append(ValueTerminal(':', 'end-of-obs-route-marker'))
-    return obs_route, value[1:]
+    zwróć obs_route, value[1:]
 
-def get_angle_addr(value):
+definiuj get_angle_addr(value):
     """ angle-addr = [CFWS] "<" addr-spec ">" [CFWS] / obs-angle-addr
         obs-angle-addr = [CFWS] "<" obs-route addr-spec ">" [CFWS]
 
     """
     angle_addr = AngleAddr()
-    if value and value[0] in CFWS_LEADER:
+    jeśli value oraz value[0] wewnątrz CFWS_LEADER:
         token, value = get_cfws(value)
         angle_addr.append(token)
-    if not value or value[0] != '<':
-        raise errors.HeaderParseError(
+    jeśli nie value albo value[0] != '<':
+        podnieś errors.HeaderParseError(
             "oczekiwano angle-addr, ale znaleziono '{}'".format(value))
     angle_addr.append(ValueTerminal('<', 'angle-addr-start'))
     value = value[1:]
     # Although it is not legal per RFC5322, SMTP uses '<>' in certain
     # circumstances.
-    if value and value[0] == '>':
+    jeśli value oraz value[0] == '>':
         angle_addr.append(ValueTerminal('>', 'angle-addr-end'))
         angle_addr.defects.append(errors.InvalidHeaderDefect(
             "null addr-spec in angle-addr"))
         value = value[1:]
-        return angle_addr, value
-    try:
+        zwróć angle_addr, value
+    spróbuj:
         token, value = get_addr_spec(value)
-    except errors.HeaderParseError:
-        try:
+    wyjąwszy errors.HeaderParseError:
+        spróbuj:
             token, value = get_obs_route(value)
             angle_addr.defects.append(errors.ObsoleteHeaderDefect(
                 "obsolete route specification in angle-addr"))
-        except errors.HeaderParseError:
-            raise errors.HeaderParseError(
+        wyjąwszy errors.HeaderParseError:
+            podnieś errors.HeaderParseError(
                 "oczekiwano addr-spec lub obs-route, ale znaleziono '{}'".format(value))
         angle_addr.append(token)
         token, value = get_addr_spec(value)
     angle_addr.append(token)
-    if value and value[0] == '>':
+    jeśli value oraz value[0] == '>':
         value = value[1:]
-    else:
+    inaczej:
         angle_addr.defects.append(errors.InvalidHeaderDefect(
             "missing trailing '>' on angle-addr"))
     angle_addr.append(ValueTerminal('>', 'angle-addr-end'))
-    if value and value[0] in CFWS_LEADER:
+    jeśli value oraz value[0] wewnątrz CFWS_LEADER:
         token, value = get_cfws(value)
         angle_addr.append(token)
-    return angle_addr, value
+    zwróć angle_addr, value
 
-def get_display_name(value):
+definiuj get_display_name(value):
     """ display-name = phrase
 
     Because this is simply a name-rule, we don't return a display-name
@@ -1794,67 +1794,67 @@ def get_display_name(value):
     token, value = get_phrase(value)
     display_name.extend(token[:])
     display_name.defects = token.defects[:]
-    return display_name, value
+    zwróć display_name, value
 
 
-def get_name_addr(value):
+definiuj get_name_addr(value):
     """ name-addr = [display-name] angle-addr
 
     """
     name_addr = NameAddr()
     # Both the optional display name and the angle-addr can start with cfws.
-    leader = None
-    if not value:
-        raise errors.HeaderParseError(
+    leader = Nic
+    jeśli nie value:
+        podnieś errors.HeaderParseError(
             "oczekiwano name-addr, ale znaleziono '{}'".format(value))
-    if value[0] in CFWS_LEADER:
+    jeśli value[0] wewnątrz CFWS_LEADER:
         leader, value = get_cfws(value)
-        if not value:
-            raise errors.HeaderParseError(
+        jeśli nie value:
+            podnieś errors.HeaderParseError(
                 "oczekiwano name-addr, ale znaleziono '{}'".format(leader))
-    if value[0] != '<':
-        if value[0] in PHRASE_ENDS:
-            raise errors.HeaderParseError(
+    jeśli value[0] != '<':
+        jeśli value[0] wewnątrz PHRASE_ENDS:
+            podnieś errors.HeaderParseError(
                 "oczekiwano name-addr, ale znaleziono '{}'".format(value))
         token, value = get_display_name(value)
-        if not value:
-            raise errors.HeaderParseError(
+        jeśli nie value:
+            podnieś errors.HeaderParseError(
                 "oczekiwano name-addr, ale znaleziono '{}'".format(token))
-        if leader is not None:
-            if jest_instancją(token[0], TokenList):
+        jeśli leader jest nie Nic:
+            jeśli jest_instancją(token[0], TokenList):
                 token[0][:0] = [leader]
-            else:
+            inaczej:
                 token[:0] = [leader]
-            leader = None
+            leader = Nic
         name_addr.append(token)
     token, value = get_angle_addr(value)
-    if leader is not None:
+    jeśli leader jest nie Nic:
         token[:0] = [leader]
     name_addr.append(token)
-    return name_addr, value
+    zwróć name_addr, value
 
-def get_mailbox(value):
+definiuj get_mailbox(value):
     """ mailbox = name-addr / addr-spec
 
     """
     # The only way to figure out if we are dealing with a name-addr or an
     # addr-spec is to try parsing each one.
     mailbox = Mailbox()
-    try:
+    spróbuj:
         token, value = get_name_addr(value)
-    except errors.HeaderParseError:
-        try:
+    wyjąwszy errors.HeaderParseError:
+        spróbuj:
             token, value = get_addr_spec(value)
-        except errors.HeaderParseError:
-            raise errors.HeaderParseError(
+        wyjąwszy errors.HeaderParseError:
+            podnieś errors.HeaderParseError(
                 "oczekiwano mailbox, ale znaleziono '{}'".format(value))
-    if którakolwiek(jest_instancją(x, errors.InvalidHeaderDefect)
-                       for x in token.all_defects):
+    jeśli którakolwiek(jest_instancją(x, errors.InvalidHeaderDefect)
+                       dla x wewnątrz token.all_defects):
         mailbox.token_type = 'invalid-mailbox'
     mailbox.append(token)
-    return mailbox, value
+    zwróć mailbox, value
 
-def get_invalid_mailbox(value, endchars):
+definiuj get_invalid_mailbox(value, endchars):
     """ Read everything up to one of the chars in endchars.
 
     This is outside the formal grammar.  The InvalidMailbox TokenList that is
@@ -1862,17 +1862,17 @@ def get_invalid_mailbox(value, endchars):
 
     """
     invalid_mailbox = InvalidMailbox()
-    while value and value[0] not in endchars:
-        if value[0] in PHRASE_ENDS:
+    dopóki value oraz value[0] nie wewnątrz endchars:
+        jeśli value[0] wewnątrz PHRASE_ENDS:
             invalid_mailbox.append(ValueTerminal(value[0],
                                                  'misplaced-special'))
             value = value[1:]
-        else:
+        inaczej:
             token, value = get_phrase(value)
             invalid_mailbox.append(token)
-    return invalid_mailbox, value
+    zwróć invalid_mailbox, value
 
-def get_mailbox_list(value):
+definiuj get_mailbox_list(value):
     """ mailbox-list = (mailbox *("," mailbox)) / obs-mbox-list
         obs-mbox-list = *([CFWS] ",") mailbox *("," [mailbox / CFWS])
 
@@ -1885,36 +1885,36 @@ def get_mailbox_list(value):
 
     """
     mailbox_list = MailboxList()
-    while value and value[0] != ';':
-        try:
+    dopóki value oraz value[0] != ';':
+        spróbuj:
             token, value = get_mailbox(value)
             mailbox_list.append(token)
-        except errors.HeaderParseError:
-            leader = None
-            if value[0] in CFWS_LEADER:
+        wyjąwszy errors.HeaderParseError:
+            leader = Nic
+            jeśli value[0] wewnątrz CFWS_LEADER:
                 leader, value = get_cfws(value)
-                if not value or value[0] in ',;':
+                jeśli nie value albo value[0] wewnątrz ',;':
                     mailbox_list.append(leader)
                     mailbox_list.defects.append(errors.ObsoleteHeaderDefect(
                         "empty element in mailbox-list"))
-                else:
+                inaczej:
                     token, value = get_invalid_mailbox(value, ',;')
-                    if leader is not None:
+                    jeśli leader jest nie Nic:
                         token[:0] = [leader]
                     mailbox_list.append(token)
                     mailbox_list.defects.append(errors.InvalidHeaderDefect(
                         "invalid mailbox in mailbox-list"))
-            elif value[0] == ',':
+            albo_jeśli value[0] == ',':
                 mailbox_list.defects.append(errors.ObsoleteHeaderDefect(
                     "empty element in mailbox-list"))
-            else:
+            inaczej:
                 token, value = get_invalid_mailbox(value, ',;')
-                if leader is not None:
+                jeśli leader jest nie Nic:
                     token[:0] = [leader]
                 mailbox_list.append(token)
                 mailbox_list.defects.append(errors.InvalidHeaderDefect(
                     "invalid mailbox in mailbox-list"))
-        if value and value[0] not in ',;':
+        jeśli value oraz value[0] nie wewnątrz ',;':
             # Crap after mailbox; treat it as an invalid mailbox.
             # The mailbox info will still be available.
             mailbox = mailbox_list[-1]
@@ -1923,79 +1923,79 @@ def get_mailbox_list(value):
             mailbox.extend(token)
             mailbox_list.defects.append(errors.InvalidHeaderDefect(
                 "invalid mailbox in mailbox-list"))
-        if value and value[0] == ',':
+        jeśli value oraz value[0] == ',':
             mailbox_list.append(ListSeparator)
             value = value[1:]
-    return mailbox_list, value
+    zwróć mailbox_list, value
 
 
-def get_group_list(value):
+definiuj get_group_list(value):
     """ group-list = mailbox-list / CFWS / obs-group-list
         obs-group-list = 1*([CFWS] ",") [CFWS]
 
     """
     group_list = GroupList()
-    if not value:
+    jeśli nie value:
         group_list.defects.append(errors.InvalidHeaderDefect(
             "end of header before group-list"))
-        return group_list, value
-    leader = None
-    if value and value[0] in CFWS_LEADER:
+        zwróć group_list, value
+    leader = Nic
+    jeśli value oraz value[0] wewnątrz CFWS_LEADER:
         leader, value = get_cfws(value)
-        if not value:
+        jeśli nie value:
             # This should never happen in email parsing, since CFWS-only is a
             # legal alternative to group-list in a group, which is the only
             # place group-list appears.
             group_list.defects.append(errors.InvalidHeaderDefect(
                 "end of header in group-list"))
             group_list.append(leader)
-            return group_list, value
-        if value[0] == ';':
+            zwróć group_list, value
+        jeśli value[0] == ';':
             group_list.append(leader)
-            return group_list, value
+            zwróć group_list, value
     token, value = get_mailbox_list(value)
-    if długość(token.all_mailboxes)==0:
-        if leader is not None:
+    jeśli długość(token.all_mailboxes)==0:
+        jeśli leader jest nie Nic:
             group_list.append(leader)
         group_list.extend(token)
         group_list.defects.append(errors.ObsoleteHeaderDefect(
             "group-list with empty entries"))
-        return group_list, value
-    if leader is not None:
+        zwróć group_list, value
+    jeśli leader jest nie Nic:
         token[:0] = [leader]
     group_list.append(token)
-    return group_list, value
+    zwróć group_list, value
 
-def get_group(value):
+definiuj get_group(value):
     """ group = display-name ":" [group-list] ";" [CFWS]
 
     """
     group = Group()
     token, value = get_display_name(value)
-    if not value or value[0] != ':':
-        raise errors.HeaderParseError("oczekiwano ':' na końcu nazwy wyświetlanej grupy, ale znaleziono '{}'".format(value))
+    jeśli nie value albo value[0] != ':':
+        podnieś errors.HeaderParseError("oczekiwano ':' na końcu nazwy wyświetlanej grupy, ale znaleziono '{}'".format(value))
     group.append(token)
     group.append(ValueTerminal(':', 'group-display-name-terminator'))
     value = value[1:]
-    if value and value[0] == ';':
+    jeśli value oraz value[0] == ';':
         group.append(ValueTerminal(';', 'group-terminator'))
-        return group, value[1:]
+        zwróć group, value[1:]
     token, value = get_group_list(value)
     group.append(token)
-    if not value:
+    jeśli nie value:
         group.defects.append(errors.InvalidHeaderDefect(
             "end of header in group"))
-    elif value[0] != ';':
-        raise errors.HeaderParseError(
+    albo_jeśli value[0] != ';':
+        podnieś errors.HeaderParseError(
             "oczekiwano ';' na końcu grupy, ale znaleziono {}".format(value))
     group.append(ValueTerminal(';', 'group-terminator'))
     value = value[1:]
-    if value and value[0] in CFWS_LEADER:
+    jeśli value oraz value[0] wewnątrz CFWS_LEADER:
         token, value = get_cfws(value)
         group.append(token)
-    return group, value
+    zwróć group, value
 
-def get_address(value):
+definiuj get_address(value):
     """ address = mailbox / group
 
     Note that counter-intuitively, an address can be either a single address or
@@ -2013,18 +2013,18 @@ def get_address(value):
     # for a phrase and then branching based on the next character, but that
     # would be a premature optimization.
     address = Address()
-    try:
+    spróbuj:
         token, value = get_group(value)
-    except errors.HeaderParseError:
-        try:
+    wyjąwszy errors.HeaderParseError:
+        spróbuj:
             token, value = get_mailbox(value)
-        except errors.HeaderParseError:
-            raise errors.HeaderParseError(
+        wyjąwszy errors.HeaderParseError:
+            podnieś errors.HeaderParseError(
                 "oczekiwano address, ale znaleziono '{}'".format(value))
     address.append(token)
-    return address, value
+    zwróć address, value
 
-def get_address_list(value):
+definiuj get_address_list(value):
     """ address_list = (address *("," address)) / obs-addr-list
         obs-addr-list = *([CFWS] ",") address *("," [address / CFWS])
 
@@ -2035,162 +2035,162 @@ def get_address_list(value):
 
     """
     address_list = AddressList()
-    while value:
-        try:
+    dopóki value:
+        spróbuj:
             token, value = get_address(value)
             address_list.append(token)
-        except errors.HeaderParseError:
-            leader = None
-            if value[0] in CFWS_LEADER:
+        wyjąwszy errors.HeaderParseError:
+            leader = Nic
+            jeśli value[0] wewnątrz CFWS_LEADER:
                 leader, value = get_cfws(value)
-                if not value or value[0] == ',':
+                jeśli nie value albo value[0] == ',':
                     address_list.append(leader)
                     address_list.defects.append(errors.ObsoleteHeaderDefect(
                         "address-list entry with no content"))
-                else:
+                inaczej:
                     token, value = get_invalid_mailbox(value, ',')
-                    if leader is not None:
+                    jeśli leader jest nie Nic:
                         token[:0] = [leader]
                     address_list.append(Address([token]))
                     address_list.defects.append(errors.InvalidHeaderDefect(
                         "invalid address in address-list"))
-            elif value[0] == ',':
+            albo_jeśli value[0] == ',':
                 address_list.defects.append(errors.ObsoleteHeaderDefect(
                     "empty element in address-list"))
-            else:
+            inaczej:
                 token, value = get_invalid_mailbox(value, ',')
-                if leader is not None:
+                jeśli leader jest nie Nic:
                     token[:0] = [leader]
                 address_list.append(Address([token]))
                 address_list.defects.append(errors.InvalidHeaderDefect(
                     "invalid address in address-list"))
-        if value and value[0] != ',':
+        jeśli value oraz value[0] != ',':
             # Crap after address: add it to the address list
             # as an invalid mailbox
             token, value = get_invalid_mailbox(value, ',')
             address_list.append(Address([token]))
             address_list.defects.append(errors.InvalidHeaderDefect(
                 "invalid address in address-list"))
-        if value:  # Must be a , at this point.
+        jeśli value:  # Must be a , at this point.
             address_list.append(ListSeparator)
             value = value[1:]
-    return address_list, value
+    zwróć address_list, value
 
 
-def get_no_fold_literal(value):
+definiuj get_no_fold_literal(value):
     """ no-fold-literal = "[" *dtext "]"
     """
     no_fold_literal = NoFoldLiteral()
-    if not value:
-        raise errors.HeaderParseError(
+    jeśli nie value:
+        podnieś errors.HeaderParseError(
             "oczekiwano no-fold-literal, ale znaleziono '{}'".format(value))
-    if value[0] != '[':
-        raise errors.HeaderParseError(
+    jeśli value[0] != '[':
+        podnieś errors.HeaderParseError(
             "oczekiwano '[' na początku no-fold-literal, ale znaleziono '{}'".format(value))
     no_fold_literal.append(ValueTerminal('[', 'no-fold-literal-start'))
     value = value[1:]
     token, value = get_dtext(value)
     no_fold_literal.append(token)
-    if not value or value[0] != ']':
-        raise errors.HeaderParseError(
+    jeśli nie value albo value[0] != ']':
+        podnieś errors.HeaderParseError(
             "oczekiwano ']' na końcu no-fold-literal, ale znaleziono '{}'".format(value))
     no_fold_literal.append(ValueTerminal(']', 'no-fold-literal-end'))
-    return no_fold_literal, value[1:]
+    zwróć no_fold_literal, value[1:]
 
-def get_msg_id(value):
+definiuj get_msg_id(value):
     """msg-id = [CFWS] "<" id-left '@' id-right  ">" [CFWS]
        id-left = dot-atom-text / obs-id-left
        id-right = dot-atom-text / no-fold-literal / obs-id-right
        no-fold-literal = "[" *dtext "]"
     """
     msg_id = MsgID()
-    if value and value[0] in CFWS_LEADER:
+    jeśli value oraz value[0] wewnątrz CFWS_LEADER:
         token, value = get_cfws(value)
         msg_id.append(token)
-    if not value or value[0] != '<':
-        raise errors.HeaderParseError(
+    jeśli nie value albo value[0] != '<':
+        podnieś errors.HeaderParseError(
             "oczekiwano msg-id, ale znaleziono '{}'".format(value))
     msg_id.append(ValueTerminal('<', 'msg-id-start'))
     value = value[1:]
     # Parse id-left.
-    try:
+    spróbuj:
         token, value = get_dot_atom_text(value)
-    except errors.HeaderParseError:
-        try:
+    wyjąwszy errors.HeaderParseError:
+        spróbuj:
             # obs-id-left is same as local-part of add-spec.
             token, value = get_obs_local_part(value)
             msg_id.defects.append(errors.ObsoleteHeaderDefect(
                 "obsolete id-left in msg-id"))
-        except errors.HeaderParseError:
-            raise errors.HeaderParseError(
+        wyjąwszy errors.HeaderParseError:
+            podnieś errors.HeaderParseError(
                 "oczekiwano dot-atom-text lub obs-id-left, ale znaleziono '{}'".format(value))
     msg_id.append(token)
-    if not value or value[0] != '@':
+    jeśli nie value albo value[0] != '@':
         msg_id.defects.append(errors.InvalidHeaderDefect(
             "msg-id with no id-right"))
         # Even though there is no id-right, if the local part
         # ends with `>` let's just parse it too and return
         # along with the defect.
-        if value and value[0] == '>':
+        jeśli value oraz value[0] == '>':
             msg_id.append(ValueTerminal('>', 'msg-id-end'))
             value = value[1:]
-        return msg_id, value
+        zwróć msg_id, value
     msg_id.append(ValueTerminal('@', 'address-at-symbol'))
     value = value[1:]
     # Parse id-right.
-    try:
+    spróbuj:
         token, value = get_dot_atom_text(value)
-    except errors.HeaderParseError:
-        try:
+    wyjąwszy errors.HeaderParseError:
+        spróbuj:
             token, value = get_no_fold_literal(value)
-        except errors.HeaderParseError:
-            try:
+        wyjąwszy errors.HeaderParseError:
+            spróbuj:
                 token, value = get_domain(value)
                 msg_id.defects.append(errors.ObsoleteHeaderDefect(
                     "obsolete id-right in msg-id"))
-            except errors.HeaderParseError:
-                raise errors.HeaderParseError(
+            wyjąwszy errors.HeaderParseError:
+                podnieś errors.HeaderParseError(
                     "oczekiwano dot-atom-text, no-fold-literal lub obs-id-right, ale znaleziono '{}'".format(value))
     msg_id.append(token)
-    if value and value[0] == '>':
+    jeśli value oraz value[0] == '>':
         value = value[1:]
-    else:
+    inaczej:
         msg_id.defects.append(errors.InvalidHeaderDefect(
             "missing trailing '>' on msg-id"))
     msg_id.append(ValueTerminal('>', 'msg-id-end'))
-    if value and value[0] in CFWS_LEADER:
+    jeśli value oraz value[0] wewnątrz CFWS_LEADER:
         token, value = get_cfws(value)
         msg_id.append(token)
-    return msg_id, value
+    zwróć msg_id, value
 
 
-def parse_message_id(value):
+definiuj parse_message_id(value):
     """message-id      =   "Message-ID:" msg-id CRLF
     """
     message_id = MessageID()
-    try:
+    spróbuj:
         token, value = get_msg_id(value)
         message_id.append(token)
-    except errors.HeaderParseError as ex:
+    wyjąwszy errors.HeaderParseError jako ex:
         token = get_unstructured(value)
         message_id = InvalidMessageID(token)
         message_id.defects.append(
             errors.InvalidHeaderDefect("Invalid msg-id: {!r}".format(ex)))
-    else:
+    inaczej:
         # Value after parsing a valid msg_id should be None.
-        if value:
+        jeśli value:
             message_id.defects.append(errors.InvalidHeaderDefect(
                 "Unexpected {!r}".format(value)))
 
-    return message_id
+    zwróć message_id
 
-def parse_message_ids(value):
+definiuj parse_message_ids(value):
     """in-reply-to     =   "In-Reply-To:" 1*msg-id CRLF
        references      =   "References:" 1*msg-id CRLF
     """
     message_id_list = MessageIDList()
-    while value:
-        if value[0] == ',':
+    dopóki value:
+        jeśli value[0] == ',':
             # message id list separated with commas - this is invalid,
             # but happens rather frequently in the wild
             message_id_list.defects.append(
@@ -2198,17 +2198,17 @@ def parse_message_ids(value):
             message_id_list.append(
                 WhiteSpaceTerminal(' ', 'invalid-comma-replacement'))
             value = value[1:]
-            continue
-        try:
+            kontynuuj
+        spróbuj:
             token, value = get_msg_id(value)
             message_id_list.append(token)
-        except errors.HeaderParseError as ex:
+        wyjąwszy errors.HeaderParseError jako ex:
             token = get_unstructured(value)
             message_id_list.append(InvalidMessageID(token))
             message_id_list.defects.append(
                 errors.InvalidHeaderDefect("Invalid msg-id: {!r}".format(ex)))
-            break
-    return message_id_list
+            przerwij
+    zwróć message_id_list
 
 #
 # XXX: As I begin to add additional header parsers, I'm realizing we probably
@@ -2218,75 +2218,75 @@ def parse_message_ids(value):
 # be get_unstructured.
 #
 
-def parse_mime_version(value):
+definiuj parse_mime_version(value):
     """ mime-version = [CFWS] 1*digit [CFWS] "." [CFWS] 1*digit [CFWS]
 
     """
     # The [CFWS] is implicit in the RFC 2045 BNF.
     # XXX: This routine is a bit verbose, should factor out a get_int method.
     mime_version = MIMEVersion()
-    if not value:
+    jeśli nie value:
         mime_version.defects.append(errors.HeaderMissingRequiredValue(
             "Missing MIME version number (eg: 1.0)"))
-        return mime_version
-    if value[0] in CFWS_LEADER:
+        zwróć mime_version
+    jeśli value[0] wewnątrz CFWS_LEADER:
         token, value = get_cfws(value)
         mime_version.append(token)
-        if not value:
+        jeśli nie value:
             mime_version.defects.append(errors.HeaderMissingRequiredValue(
                 "Expected MIME version number but found only CFWS"))
     digits = ''
-    while value and value[0] != '.' and value[0] not in CFWS_LEADER:
+    dopóki value oraz value[0] != '.' oraz value[0] nie wewnątrz CFWS_LEADER:
         digits += value[0]
         value = value[1:]
-    if not digits.isdigit():
+    jeśli nie digits.isdigit():
         mime_version.defects.append(errors.InvalidHeaderDefect(
             "Expected MIME major version number but found {!r}".format(digits)))
         mime_version.append(ValueTerminal(digits, 'xtext'))
-    else:
+    inaczej:
         mime_version.major = liczba_całkowita(digits)
         mime_version.append(ValueTerminal(digits, 'digits'))
-    if value and value[0] in CFWS_LEADER:
+    jeśli value oraz value[0] wewnątrz CFWS_LEADER:
         token, value = get_cfws(value)
         mime_version.append(token)
-    if not value or value[0] != '.':
-        if mime_version.major is not None:
+    jeśli nie value albo value[0] != '.':
+        jeśli mime_version.major jest nie Nic:
             mime_version.defects.append(errors.InvalidHeaderDefect(
                 "Incomplete MIME version; found only major number"))
-        if value:
+        jeśli value:
             mime_version.append(ValueTerminal(value, 'xtext'))
-        return mime_version
+        zwróć mime_version
     mime_version.append(ValueTerminal('.', 'version-separator'))
     value = value[1:]
-    if value and value[0] in CFWS_LEADER:
+    jeśli value oraz value[0] wewnątrz CFWS_LEADER:
         token, value = get_cfws(value)
         mime_version.append(token)
-    if not value:
-        if mime_version.major is not None:
+    jeśli nie value:
+        jeśli mime_version.major jest nie Nic:
             mime_version.defects.append(errors.InvalidHeaderDefect(
                 "Incomplete MIME version; found only major number"))
-        return mime_version
+        zwróć mime_version
     digits = ''
-    while value and value[0] not in CFWS_LEADER:
+    dopóki value oraz value[0] nie wewnątrz CFWS_LEADER:
         digits += value[0]
         value = value[1:]
-    if not digits.isdigit():
+    jeśli nie digits.isdigit():
         mime_version.defects.append(errors.InvalidHeaderDefect(
             "Expected MIME minor version number but found {!r}".format(digits)))
         mime_version.append(ValueTerminal(digits, 'xtext'))
-    else:
+    inaczej:
         mime_version.minor = liczba_całkowita(digits)
         mime_version.append(ValueTerminal(digits, 'digits'))
-    if value and value[0] in CFWS_LEADER:
+    jeśli value oraz value[0] wewnątrz CFWS_LEADER:
         token, value = get_cfws(value)
         mime_version.append(token)
-    if value:
+    jeśli value:
         mime_version.defects.append(errors.InvalidHeaderDefect(
             "Excess non-CFWS text after MIME version"))
         mime_version.append(ValueTerminal(value, 'xtext'))
-    return mime_version
+    zwróć mime_version
 
-def get_invalid_parameter(value):
+definiuj get_invalid_parameter(value):
     """ Read everything up to the next ';'.
 
     This is outside the formal grammar.  The InvalidParameter TokenList that is
@@ -2294,17 +2294,17 @@ def get_invalid_parameter(value):
 
     """
     invalid_parameter = InvalidParameter()
-    while value and value[0] != ';':
-        if value[0] in PHRASE_ENDS:
+    dopóki value oraz value[0] != ';':
+        jeśli value[0] wewnątrz PHRASE_ENDS:
             invalid_parameter.append(ValueTerminal(value[0],
                                                    'misplaced-special'))
             value = value[1:]
-        else:
+        inaczej:
             token, value = get_phrase(value)
             invalid_parameter.append(token)
-    return invalid_parameter, value
+    zwróć invalid_parameter, value
 
-def get_ttext(value):
+definiuj get_ttext(value):
     """ttext = <matches _ttext_matcher>
 
     We allow any non-TOKEN_ENDS in ttext, but add defects to the token's
@@ -2314,16 +2314,16 @@ def get_ttext(value):
 
     """
     m = _non_token_end_matcher(value)
-    if not m:
-        raise errors.HeaderParseError(
+    jeśli nie m:
+        podnieś errors.HeaderParseError(
             "oczekiwano ttext, ale znaleziono '{}'".format(value))
     ttext = m.group()
     value = value[długość(ttext):]
     ttext = ValueTerminal(ttext, 'ttext')
     _validate_xtext(ttext)
-    return ttext, value
+    zwróć ttext, value
 
-def get_token(value):
+definiuj get_token(value):
     """token = [CFWS] 1*ttext [CFWS]
 
     The RFC equivalent of ttext is any US-ASCII chars except space, ctls, or
@@ -2333,20 +2333,20 @@ def get_token(value):
 
     """
     mtoken = Token()
-    if value and value[0] in CFWS_LEADER:
+    jeśli value oraz value[0] wewnątrz CFWS_LEADER:
         token, value = get_cfws(value)
         mtoken.append(token)
-    if value and value[0] in TOKEN_ENDS:
-        raise errors.HeaderParseError(
+    jeśli value oraz value[0] wewnątrz TOKEN_ENDS:
+        podnieś errors.HeaderParseError(
             "oczekiwano token, ale znaleziono '{}'".format(value))
     token, value = get_ttext(value)
     mtoken.append(token)
-    if value and value[0] in CFWS_LEADER:
+    jeśli value oraz value[0] wewnątrz CFWS_LEADER:
         token, value = get_cfws(value)
         mtoken.append(token)
-    return mtoken, value
+    zwróć mtoken, value
 
-def get_attrtext(value):
+definiuj get_attrtext(value):
     """attrtext = 1*(any non-ATTRIBUTE_ENDS character)
 
     We allow any non-ATTRIBUTE_ENDS in attrtext, but add defects to the
@@ -2356,16 +2356,16 @@ def get_attrtext(value):
 
     """
     m = _non_attribute_end_matcher(value)
-    if not m:
-        raise errors.HeaderParseError(
+    jeśli nie m:
+        podnieś errors.HeaderParseError(
             "oczekiwano attrtext, ale znaleziono {!r}".format(value))
     attrtext = m.group()
     value = value[długość(attrtext):]
     attrtext = ValueTerminal(attrtext, 'attrtext')
     _validate_xtext(attrtext)
-    return attrtext, value
+    zwróć attrtext, value
 
-def get_attribute(value):
+definiuj get_attribute(value):
     """ [CFWS] 1*attrtext [CFWS]
 
     This version of the BNF makes the CFWS explicit, and as usual we use a
@@ -2375,20 +2375,20 @@ def get_attribute(value):
 
     """
     attribute = Attribute()
-    if value and value[0] in CFWS_LEADER:
+    jeśli value oraz value[0] wewnątrz CFWS_LEADER:
         token, value = get_cfws(value)
         attribute.append(token)
-    if value and value[0] in ATTRIBUTE_ENDS:
-        raise errors.HeaderParseError(
+    jeśli value oraz value[0] wewnątrz ATTRIBUTE_ENDS:
+        podnieś errors.HeaderParseError(
             "oczekiwano token, ale znaleziono '{}'".format(value))
     token, value = get_attrtext(value)
     attribute.append(token)
-    if value and value[0] in CFWS_LEADER:
+    jeśli value oraz value[0] wewnątrz CFWS_LEADER:
         token, value = get_cfws(value)
         attribute.append(token)
-    return attribute, value
+    zwróć attribute, value
 
-def get_extended_attrtext(value):
+definiuj get_extended_attrtext(value):
     """attrtext = 1*(any non-ATTRIBUTE_ENDS character plus '%')
 
     This is a special parsing routine so that we get a value that
@@ -2397,16 +2397,16 @@ def get_extended_attrtext(value):
 
     """
     m = _non_extended_attribute_end_matcher(value)
-    if not m:
-        raise errors.HeaderParseError(
+    jeśli nie m:
+        podnieś errors.HeaderParseError(
             "oczekiwano extended attrtext, ale znaleziono {!r}".format(value))
     attrtext = m.group()
     value = value[długość(attrtext):]
     attrtext = ValueTerminal(attrtext, 'extended-attrtext')
     _validate_xtext(attrtext)
-    return attrtext, value
+    zwróć attrtext, value
 
-def get_extended_attribute(value):
+definiuj get_extended_attribute(value):
     """ [CFWS] 1*extended_attrtext [CFWS]
 
     This is like the non-extended version except we allow % characters, so that
@@ -2415,20 +2415,20 @@ def get_extended_attribute(value):
     """
     # XXX: should we have an ExtendedAttribute TokenList?
     attribute = Attribute()
-    if value and value[0] in CFWS_LEADER:
+    jeśli value oraz value[0] wewnątrz CFWS_LEADER:
         token, value = get_cfws(value)
         attribute.append(token)
-    if value and value[0] in EXTENDED_ATTRIBUTE_ENDS:
-        raise errors.HeaderParseError(
+    jeśli value oraz value[0] wewnątrz EXTENDED_ATTRIBUTE_ENDS:
+        podnieś errors.HeaderParseError(
             "oczekiwano token, ale znaleziono '{}'".format(value))
     token, value = get_extended_attrtext(value)
     attribute.append(token)
-    if value and value[0] in CFWS_LEADER:
+    jeśli value oraz value[0] wewnątrz CFWS_LEADER:
         token, value = get_cfws(value)
         attribute.append(token)
-    return attribute, value
+    zwróć attribute, value
 
-def get_section(value):
+definiuj get_section(value):
     """ '*' digits
 
     The formal BNF is more complicated because leading 0s are not allowed.  We
@@ -2438,47 +2438,47 @@ def get_section(value):
 
     """
     section = Section()
-    if not value or value[0] != '*':
-        raise errors.HeaderParseError("Oczekiwano sekcji, ale znaleziono {}".format(
+    jeśli nie value albo value[0] != '*':
+        podnieś errors.HeaderParseError("Oczekiwano sekcji, ale znaleziono {}".format(
                                         value))
     section.append(ValueTerminal('*', 'section-marker'))
     value = value[1:]
-    if not value or not value[0].isdigit():
-        raise errors.HeaderParseError("Oczekiwano numeru sekcji, ale znaleziono {}".format(value))
+    jeśli nie value albo nie value[0].isdigit():
+        podnieś errors.HeaderParseError("Oczekiwano numeru sekcji, ale znaleziono {}".format(value))
     digits = ''
-    while value and value[0].isdigit():
+    dopóki value oraz value[0].isdigit():
         digits += value[0]
         value = value[1:]
-    if digits[0] == '0' and digits != '0':
+    jeśli digits[0] == '0' oraz digits != '0':
         section.defects.append(errors.InvalidHeaderDefect(
                 "section number has an invalid leading 0"))
     section.number = liczba_całkowita(digits)
     section.append(ValueTerminal(digits, 'digits'))
-    return section, value
+    zwróć section, value
 
 
-def get_value(value):
+definiuj get_value(value):
     """ quoted-string / attribute
 
     """
     v = Value()
-    if not value:
-        raise errors.HeaderParseError("oczekiwano wartości, ale znaleziono koniec tekstu")
-    leader = None
-    if value[0] in CFWS_LEADER:
+    jeśli nie value:
+        podnieś errors.HeaderParseError("oczekiwano wartości, ale znaleziono koniec tekstu")
+    leader = Nic
+    jeśli value[0] wewnątrz CFWS_LEADER:
         leader, value = get_cfws(value)
-    if not value:
-        raise errors.HeaderParseError("Oczekiwano wartości, ale znaleziono tylko {}".format(leader))
-    if value[0] == '"':
+    jeśli nie value:
+        podnieś errors.HeaderParseError("Oczekiwano wartości, ale znaleziono tylko {}".format(leader))
+    jeśli value[0] == '"':
         token, value = get_quoted_string(value)
-    else:
+    inaczej:
         token, value = get_extended_attribute(value)
-    if leader is not None:
+    jeśli leader jest nie Nic:
         token[:0] = [leader]
     v.append(token)
-    return v, value
+    zwróć v, value
 
-def get_parameter(value):
+definiuj get_parameter(value):
     """ attribute [section] ["*"] [CFWS] "=" value
 
     The CFWS is implied by the RFC but not made explicit in the BNF.  This
@@ -2492,132 +2492,132 @@ def get_parameter(value):
     param = Parameter()
     token, value = get_attribute(value)
     param.append(token)
-    if not value or value[0] == ';':
+    jeśli nie value albo value[0] == ';':
         param.defects.append(errors.InvalidHeaderDefect("Parameter contains "
             "name ({}) but no value".format(token)))
-        return param, value
-    if value[0] == '*':
-        try:
+        zwróć param, value
+    jeśli value[0] == '*':
+        spróbuj:
             token, value = get_section(value)
-            param.sectioned = True
+            param.sectioned = Prawda
             param.append(token)
-        except errors.HeaderParseError:
-            pass
-        if not value:
-            raise errors.HeaderParseError("niekompletny parametr")
-        if value[0] == '*':
+        wyjąwszy errors.HeaderParseError:
+            pomiń
+        jeśli nie value:
+            podnieś errors.HeaderParseError("niekompletny parametr")
+        jeśli value[0] == '*':
             param.append(ValueTerminal('*', 'extended-parameter-marker'))
             value = value[1:]
-            param.extended = True
-    if value[0] != '=':
-        raise errors.HeaderParseError("po parametrze nie następuje '='")
+            param.extended = Prawda
+    jeśli value[0] != '=':
+        podnieś errors.HeaderParseError("po parametrze nie następuje '='")
     param.append(ValueTerminal('=', 'parameter-separator'))
     value = value[1:]
-    if value and value[0] in CFWS_LEADER:
+    jeśli value oraz value[0] wewnątrz CFWS_LEADER:
         token, value = get_cfws(value)
         param.append(token)
-    remainder = None
+    remainder = Nic
     appendto = param
-    if param.extended and value and value[0] == '"':
+    jeśli param.extended oraz value oraz value[0] == '"':
         # Now for some serious hackery to handle the common invalid case of
         # double quotes around an extended value.  We also accept (with defect)
         # a value marked as encoded that isn't really.
         qstring, remainder = get_quoted_string(value)
         inner_value = qstring.stripped_value
-        semi_valid = False
-        if param.section_number == 0:
-            if inner_value and inner_value[0] == "'":
-                semi_valid = True
-            else:
+        semi_valid = Fałsz
+        jeśli param.section_number == 0:
+            jeśli inner_value oraz inner_value[0] == "'":
+                semi_valid = Prawda
+            inaczej:
                 token, rest = get_attrtext(inner_value)
-                if rest and rest[0] == "'":
-                    semi_valid = True
-        else:
-            try:
+                jeśli rest oraz rest[0] == "'":
+                    semi_valid = Prawda
+        inaczej:
+            spróbuj:
                 token, rest = get_extended_attrtext(inner_value)
-            except:
-                pass
-            else:
-                if not rest:
-                    semi_valid = True
-        if semi_valid:
+            wyjąwszy:
+                pomiń
+            inaczej:
+                jeśli nie rest:
+                    semi_valid = Prawda
+        jeśli semi_valid:
             param.defects.append(errors.InvalidHeaderDefect(
                 "Quoted string value for extended parameter is invalid"))
             param.append(qstring)
-            for t in qstring:
-                if t.token_type == 'bare-quoted-string':
+            dla t wewnątrz qstring:
+                jeśli t.token_type == 'bare-quoted-string':
                     t[:] = []
                     appendto = t
-                    break
+                    przerwij
             value = inner_value
-        else:
-            remainder = None
+        inaczej:
+            remainder = Nic
             param.defects.append(errors.InvalidHeaderDefect(
                 "Parameter marked as extended but appears to have a "
                 "quoted string value that is non-encoded"))
-    if value and value[0] == "'":
-        token = None
-    else:
+    jeśli value oraz value[0] == "'":
+        token = Nic
+    inaczej:
         token, value = get_value(value)
-    if not param.extended or param.section_number > 0:
-        if not value or value[0] != "'":
+    jeśli nie param.extended albo param.section_number > 0:
+        jeśli nie value albo value[0] != "'":
             appendto.append(token)
-            if remainder is not None:
-                assert not value, value
+            jeśli remainder jest nie Nic:
+                zapewnij nie value, value
                 value = remainder
-            return param, value
+            zwróć param, value
         param.defects.append(errors.InvalidHeaderDefect(
             "Apparent initial-extended-value but attribute "
             "was not marked as extended or was not initial section"))
-    if not value:
+    jeśli nie value:
         # Assume the charset/lang is missing and the token is the value.
         param.defects.append(errors.InvalidHeaderDefect(
             "Missing required charset/lang delimiters"))
         appendto.append(token)
-        if remainder is None:
-            return param, value
-    else:
-        if token is not None:
-            for t in token:
-                if t.token_type == 'extended-attrtext':
-                    break
+        jeśli remainder jest Nic:
+            zwróć param, value
+    inaczej:
+        jeśli token jest nie Nic:
+            dla t wewnątrz token:
+                jeśli t.token_type == 'extended-attrtext':
+                    przerwij
             t.token_type == 'attrtext'
             appendto.append(t)
             param.charset = t.value
-        if value[0] != "'":
-            raise errors.HeaderParseError("Oczekiwano delimitera kodowania RFC2231 char/lang, ale znaleziono {!r}".format(value))
+        jeśli value[0] != "'":
+            podnieś errors.HeaderParseError("Oczekiwano delimitera kodowania RFC2231 char/lang, ale znaleziono {!r}".format(value))
         appendto.append(ValueTerminal("'", 'RFC2231-delimiter'))
         value = value[1:]
-        if value and value[0] != "'":
+        jeśli value oraz value[0] != "'":
             token, value = get_attrtext(value)
             appendto.append(token)
             param.lang = token.value
-            if not value or value[0] != "'":
-                raise errors.HeaderParseError("Oczekiwano delimitera kodowania RFC2231 char/lang, ale znaleziono {}".format(value))
+            jeśli nie value albo value[0] != "'":
+                podnieś errors.HeaderParseError("Oczekiwano delimitera kodowania RFC2231 char/lang, ale znaleziono {}".format(value))
         appendto.append(ValueTerminal("'", 'RFC2231-delimiter'))
         value = value[1:]
-    if remainder is not None:
+    jeśli remainder jest nie Nic:
         # Treat the rest of value as bare quoted string content.
         v = Value()
-        while value:
-            if value[0] in WSP:
+        dopóki value:
+            jeśli value[0] wewnątrz WSP:
                 token, value = get_fws(value)
-            elif value[0] == '"':
+            albo_jeśli value[0] == '"':
                 token = ValueTerminal('"', 'DQUOTE')
                 value = value[1:]
-            else:
+            inaczej:
                 token, value = get_qcontent(value)
             v.append(token)
         token = v
-    else:
+    inaczej:
         token, value = get_value(value)
     appendto.append(token)
-    if remainder is not None:
-        assert not value, value
+    jeśli remainder jest nie Nic:
+        zapewnij nie value, value
         value = remainder
-    return param, value
+    zwróć param, value
 
-def parse_mime_parameters(value):
+definiuj parse_mime_parameters(value):
     """ parameter *( ";" parameter )
 
     That BNF is meant to indicate this routine should only be called after
@@ -2631,30 +2631,30 @@ def parse_mime_parameters(value):
 
     """
     mime_parameters = MimeParameters()
-    while value:
-        try:
+    dopóki value:
+        spróbuj:
             token, value = get_parameter(value)
             mime_parameters.append(token)
-        except errors.HeaderParseError:
-            leader = None
-            if value[0] in CFWS_LEADER:
+        wyjąwszy errors.HeaderParseError:
+            leader = Nic
+            jeśli value[0] wewnątrz CFWS_LEADER:
                 leader, value = get_cfws(value)
-            if not value:
+            jeśli nie value:
                 mime_parameters.append(leader)
-                return mime_parameters
-            if value[0] == ';':
-                if leader is not None:
+                zwróć mime_parameters
+            jeśli value[0] == ';':
+                jeśli leader jest nie Nic:
                     mime_parameters.append(leader)
                 mime_parameters.defects.append(errors.InvalidHeaderDefect(
                     "parameter entry with no content"))
-            else:
+            inaczej:
                 token, value = get_invalid_parameter(value)
-                if leader:
+                jeśli leader:
                     token[:0] = [leader]
                 mime_parameters.append(token)
                 mime_parameters.defects.append(errors.InvalidHeaderDefect(
                     "invalid parameter {!r}".format(token)))
-        if value and value[0] != ';':
+        jeśli value oraz value[0] != ';':
             # Junk after the otherwise valid parameter.  Mark it as
             # invalid, but it will have a value.
             param = mime_parameters[-1]
@@ -2663,29 +2663,29 @@ def parse_mime_parameters(value):
             param.extend(token)
             mime_parameters.defects.append(errors.InvalidHeaderDefect(
                 "parameter with invalid trailing text {!r}".format(token)))
-        if value:
+        jeśli value:
             # Must be a ';' at this point.
             mime_parameters.append(ValueTerminal(';', 'parameter-separator'))
             value = value[1:]
-    return mime_parameters
+    zwróć mime_parameters
 
-def _find_mime_parameters(tokenlist, value):
+definiuj _find_mime_parameters(tokenlist, value):
     """Do our best to find the parameters in an invalid MIME header
 
     """
-    while value and value[0] != ';':
-        if value[0] in PHRASE_ENDS:
+    dopóki value oraz value[0] != ';':
+        jeśli value[0] wewnątrz PHRASE_ENDS:
             tokenlist.append(ValueTerminal(value[0], 'misplaced-special'))
             value = value[1:]
-        else:
+        inaczej:
             token, value = get_phrase(value)
             tokenlist.append(token)
-    if not value:
-        return
+    jeśli nie value:
+        zwróć
     tokenlist.append(ValueTerminal(';', 'parameter-separator'))
     tokenlist.append(parse_mime_parameters(value[1:]))
 
-def parse_content_type_header(value):
+definiuj parse_content_type_header(value):
     """ maintype "/" subtype *( ";" parameter )
 
     The maintype and substype are tokens.  Theoretically they could
@@ -2693,114 +2693,114 @@ def parse_content_type_header(value):
     don't do that.
     """
     ctype = ContentType()
-    if not value:
+    jeśli nie value:
         ctype.defects.append(errors.HeaderMissingRequiredValue(
             "Missing content type specification"))
-        return ctype
-    try:
+        zwróć ctype
+    spróbuj:
         token, value = get_token(value)
-    except errors.HeaderParseError:
+    wyjąwszy errors.HeaderParseError:
         ctype.defects.append(errors.InvalidHeaderDefect(
             "Expected content maintype but found {!r}".format(value)))
         _find_mime_parameters(ctype, value)
-        return ctype
+        zwróć ctype
     ctype.append(token)
     # XXX: If we really want to follow the formal grammar we should make
     # mantype and subtype specialized TokenLists here.  Probably not worth it.
-    if not value or value[0] != '/':
+    jeśli nie value albo value[0] != '/':
         ctype.defects.append(errors.InvalidHeaderDefect(
             "Invalid content type"))
-        if value:
+        jeśli value:
             _find_mime_parameters(ctype, value)
-        return ctype
+        zwróć ctype
     ctype.maintype = token.value.strip().lower()
     ctype.append(ValueTerminal('/', 'content-type-separator'))
     value = value[1:]
-    try:
+    spróbuj:
         token, value = get_token(value)
-    except errors.HeaderParseError:
+    wyjąwszy errors.HeaderParseError:
         ctype.defects.append(errors.InvalidHeaderDefect(
             "Expected content subtype but found {!r}".format(value)))
         _find_mime_parameters(ctype, value)
-        return ctype
+        zwróć ctype
     ctype.append(token)
     ctype.subtype = token.value.strip().lower()
-    if not value:
-        return ctype
-    if value[0] != ';':
+    jeśli nie value:
+        zwróć ctype
+    jeśli value[0] != ';':
         ctype.defects.append(errors.InvalidHeaderDefect(
             "Only parameters are valid after content type, but "
             "found {!r}".format(value)))
         # The RFC requires that a syntactically invalid content-type be treated
         # as text/plain.  Perhaps we should postel this, but we should probably
         # only do that if we were checking the subtype value against IANA.
-        del ctype.maintype, ctype.subtype
+        usuń ctype.maintype, ctype.subtype
         _find_mime_parameters(ctype, value)
-        return ctype
+        zwróć ctype
     ctype.append(ValueTerminal(';', 'parameter-separator'))
     ctype.append(parse_mime_parameters(value[1:]))
-    return ctype
+    zwróć ctype
 
-def parse_content_disposition_header(value):
+definiuj parse_content_disposition_header(value):
     """ disposition-type *( ";" parameter )
 
     """
     disp_header = ContentDisposition()
-    if not value:
+    jeśli nie value:
         disp_header.defects.append(errors.HeaderMissingRequiredValue(
             "Missing content disposition"))
-        return disp_header
-    try:
+        zwróć disp_header
+    spróbuj:
         token, value = get_token(value)
-    except errors.HeaderParseError:
+    wyjąwszy errors.HeaderParseError:
         disp_header.defects.append(errors.InvalidHeaderDefect(
             "Expected content disposition but found {!r}".format(value)))
         _find_mime_parameters(disp_header, value)
-        return disp_header
+        zwróć disp_header
     disp_header.append(token)
     disp_header.content_disposition = token.value.strip().lower()
-    if not value:
-        return disp_header
-    if value[0] != ';':
+    jeśli nie value:
+        zwróć disp_header
+    jeśli value[0] != ';':
         disp_header.defects.append(errors.InvalidHeaderDefect(
             "Only parameters are valid after content disposition, but "
             "found {!r}".format(value)))
         _find_mime_parameters(disp_header, value)
-        return disp_header
+        zwróć disp_header
     disp_header.append(ValueTerminal(';', 'parameter-separator'))
     disp_header.append(parse_mime_parameters(value[1:]))
-    return disp_header
+    zwróć disp_header
 
-def parse_content_transfer_encoding_header(value):
+definiuj parse_content_transfer_encoding_header(value):
     """ mechanism
 
     """
     # We should probably validate the values, since the list is fixed.
     cte_header = ContentTransferEncoding()
-    if not value:
+    jeśli nie value:
         cte_header.defects.append(errors.HeaderMissingRequiredValue(
             "Missing content transfer encoding"))
-        return cte_header
-    try:
+        zwróć cte_header
+    spróbuj:
         token, value = get_token(value)
-    except errors.HeaderParseError:
+    wyjąwszy errors.HeaderParseError:
         cte_header.defects.append(errors.InvalidHeaderDefect(
             "Expected content transfer encoding but found {!r}".format(value)))
-    else:
+    inaczej:
         cte_header.append(token)
         cte_header.cte = token.value.strip().lower()
-    if not value:
-        return cte_header
-    while value:
+    jeśli nie value:
+        zwróć cte_header
+    dopóki value:
         cte_header.defects.append(errors.InvalidHeaderDefect(
             "Extra text after content transfer encoding"))
-        if value[0] in PHRASE_ENDS:
+        jeśli value[0] wewnątrz PHRASE_ENDS:
             cte_header.append(ValueTerminal(value[0], 'misplaced-special'))
             value = value[1:]
-        else:
+        inaczej:
             token, value = get_phrase(value)
             cte_header.append(token)
-    return cte_header
+    zwróć cte_header
 
 
 #
@@ -2818,154 +2818,154 @@ def parse_content_transfer_encoding_header(value):
 # one of which should be less than policy.max_line_length ('maxlen').
 #
 
-def _steal_trailing_WSP_if_exists(lines):
+definiuj _steal_trailing_WSP_if_exists(lines):
     wsp = ''
-    if lines and lines[-1] and lines[-1][-1] in WSP:
+    jeśli lines oraz lines[-1] oraz lines[-1][-1] wewnątrz WSP:
         wsp = lines[-1][-1]
         lines[-1] = lines[-1][:-1]
         # gh-142006: if the line is now empty, remove it entirely.
-        if not lines[-1]:
+        jeśli nie lines[-1]:
             lines.pop()
-    return wsp
+    zwróć wsp
 
 
-def _refold_parse_tree(parse_tree, *, policy):
+definiuj _refold_parse_tree(parse_tree, *, policy):
     # max_line_length 0/None means no limit, ie: infinitely long.
-    maxlen = policy.max_line_length or sys.maxsize
-    encoding = 'utf-8' if policy.utf8 else 'us-ascii'
+    maxlen = policy.max_line_length albo sys.maxsize
+    encoding = 'utf-8' jeśli policy.utf8 inaczej 'us-ascii'
     lines = ['']  # Folded lines to be output
-    if parse_tree.as_ew_allowed:
+    jeśli parse_tree.as_ew_allowed:
         _refold_with_ew(parse_tree, lines, maxlen, encoding, policy=policy)
-    else:
+    inaczej:
         _refold_without_ew(parse_tree, lines, maxlen, encoding, policy=policy)
-    return policy.linesep.join(lines) + policy.linesep
+    zwróć policy.linesep.join(lines) + policy.linesep
 
-def _refold_without_ew(parse_tree, lines, maxlen, encoding, *, policy):
+definiuj _refold_without_ew(parse_tree, lines, maxlen, encoding, *, policy):
     parts = lista(parse_tree)
-    while parts:
+    dopóki parts:
         part = parts.pop(0)
         tstr = tekst(part)
-        try:
+        spróbuj:
             tstr.encode(encoding)
-        except BłądKodowaniaUnicode:
-            if którakolwiek(jest_instancją(x, errors.UndecodableBytesDefect)
-                   for x in part.all_defects):
+        wyjąwszy BłądKodowaniaUnicode:
+            jeśli którakolwiek(jest_instancją(x, errors.UndecodableBytesDefect)
+                   dla x wewnątrz part.all_defects):
                 # There is garbage data from parsing a message in binary mode,
                 # just pass it through.  Not good, but the best we can do.
-                pass
-            elif policy.utf8:
+                pomiń
+            albo_jeśli policy.utf8:
                 # If this happens, it's a programmer error.
-                raise
-            else:
-                raise errors.HeaderWriteError(
+                podnieś
+            inaczej:
+                podnieś errors.HeaderWriteError(
                     f"{part.token_type} '{part}' spoza ASCII jest nieprawidłowy w bieżących ustawieniach polityki (utf8=False)"
                 )
-        if długość(tstr) <= maxlen - długość(lines[-1]):
+        jeśli długość(tstr) <= maxlen - długość(lines[-1]):
             lines[-1] += tstr
-            continue
+            kontynuuj
         # This part is too long to fit.  The RFC wants us to break at
         # "major syntactic breaks", so unless we don't consider this
         # to be one, check if it will fit on the next line by itself.
-        if (part.syntactic_break and
+        jeśli (part.syntactic_break oraz
                 długość(tstr) + 1 <= maxlen):
             newline = _steal_trailing_WSP_if_exists(lines)
-            if newline or part.startswith_fws():
+            jeśli newline albo part.startswith_fws():
                 lines.append(newline + tstr)
-                continue
-        if not ma_atrybut(part, 'encode'):
+                kontynuuj
+        jeśli nie ma_atrybut(part, 'encode'):
             # It's not a terminal, try folding the subparts.
             newparts = lista(part)
             parts = newparts + parts
-            continue
+            kontynuuj
         # We can't figure out how to wrap, it, so give up.
         newline = _steal_trailing_WSP_if_exists(lines)
-        if newline or part.startswith_fws():
+        jeśli newline albo part.startswith_fws():
             lines.append(newline + tstr)
-        else:
+        inaczej:
             # We can't fold it onto the next line either...
             lines[-1] += tstr
-    return
+    zwróć
 
 
-def _refold_with_ew(parse_tree, lines, maxlen, encoding, *, policy):
+definiuj _refold_with_ew(parse_tree, lines, maxlen, encoding, *, policy):
     """Return string of contents of parse_tree folded according to RFC rules.
 
     """
-    last_word_is_ew = False
-    last_ew = None  # if there is an encoded word in the last line of lines,
+    last_word_is_ew = Fałsz
+    last_ew = Nic  # if there is an encoded word in the last line of lines,
                     # points to the encoded word's first character
-    last_charset = None
+    last_charset = Nic
     wrap_as_ew_blocked = 0
-    want_encoding = False  # This is set to True if we need to encode this part
+    want_encoding = Fałsz  # This is set to True if we need to encode this part
     end_ew_not_allowed = Terminal('', 'wrap_as_ew_blocked')
     parts = lista(parse_tree)
-    while parts:
+    dopóki parts:
         part = parts.pop(0)
-        if part is end_ew_not_allowed:
+        jeśli part jest end_ew_not_allowed:
             wrap_as_ew_blocked -= 1
-            continue
-        if part.token_type == 'mime-parameters':
+            kontynuuj
+        jeśli part.token_type == 'mime-parameters':
             # Mime parameter folding (using RFC2231) is extra special.
             _fold_mime_parameters(part, lines, maxlen, encoding)
-            last_word_is_ew = False
-            continue
+            last_word_is_ew = Fałsz
+            kontynuuj
         tstr = tekst(part)
-        if not want_encoding:
-            if part.token_type == 'ptext' or part.contains_token_type('vtext'):
+        jeśli nie want_encoding:
+            jeśli part.token_type == 'ptext' albo part.contains_token_type('vtext'):
                 # Encode if tstr contains special characters.
-                want_encoding = not SPECIALSNL.isdisjoint(tstr)
-            else:
+                want_encoding = nie SPECIALSNL.isdisjoint(tstr)
+            inaczej:
                 # Encode if tstr contains newlines.
-                want_encoding = not NLSET.isdisjoint(tstr)
-        try:
+                want_encoding = nie NLSET.isdisjoint(tstr)
+        spróbuj:
             tstr.encode(encoding)
             charset = encoding
-        except BłądKodowaniaUnicode:
-            if którakolwiek(jest_instancją(x, errors.UndecodableBytesDefect)
-                   for x in part.all_defects):
+        wyjąwszy BłądKodowaniaUnicode:
+            jeśli którakolwiek(jest_instancją(x, errors.UndecodableBytesDefect)
+                   dla x wewnątrz part.all_defects):
                 charset = 'unknown-8bit'
-            else:
+            inaczej:
                 # If policy.utf8 is false this should really be taken from a
                 # 'charset' property on the policy.
                 charset = 'utf-8'
-            want_encoding = True
+            want_encoding = Prawda
 
-        if want_encoding and not wrap_as_ew_blocked:
-            if którakolwiek(
-                    not x.as_ew_allowed for x in part
-                    if ma_atrybut(x, 'as_ew_allowed')
+        jeśli want_encoding oraz nie wrap_as_ew_blocked:
+            jeśli którakolwiek(
+                    nie x.as_ew_allowed dla x wewnątrz part
+                    jeśli ma_atrybut(x, 'as_ew_allowed')
                 ):
-                want_encoding = False
-                last_ew = None
-                if part.syntactic_break:
+                want_encoding = Fałsz
+                last_ew = Nic
+                jeśli part.syntactic_break:
                     encoded_part = part.fold(policy=policy)[:-długość(policy.linesep)]
-                    if policy.linesep not in encoded_part:
+                    jeśli policy.linesep nie wewnątrz encoded_part:
                         # It fits on a single line
-                        if długość(encoded_part) > maxlen - długość(lines[-1]):
+                        jeśli długość(encoded_part) > maxlen - długość(lines[-1]):
                             # But not on this one, so start a new one.
                             newline = _steal_trailing_WSP_if_exists(lines)
                             # XXX what if encoded_part has no leading FWS?
                             lines.append(newline)
                         lines[-1] += encoded_part
-                        last_word_is_ew = False
-                        continue
+                        last_word_is_ew = Fałsz
+                        kontynuuj
                 # Either this is not a major syntactic break, so we don't
                 # want it on a line by itself even if it fits, or it
                 # doesn't fit on a line by itself.  Either way, fall through
                 # to unpacking the subparts and wrapping them.
-            if not ma_atrybut(part, 'encode'):
+            jeśli nie ma_atrybut(part, 'encode'):
                 # It's not a Terminal, do each piece individually.
                 parts = lista(part) + parts
-                want_encoding = False
-                continue
-            elif part.as_ew_allowed:
+                want_encoding = Fałsz
+                kontynuuj
+            albo_jeśli part.as_ew_allowed:
                 # It's a terminal, wrap it as an encoded word, possibly
                 # combining it with previously encoded words if allowed.
-                if (last_ew is not None and
-                    charset != last_charset and
-                    (last_charset == 'unknown-8bit' or
-                     last_charset == 'utf-8' and charset != 'us-ascii')):
-                    last_ew = None
+                jeśli (last_ew jest nie Nic oraz
+                    charset != last_charset oraz
+                    (last_charset == 'unknown-8bit' albo
+                     last_charset == 'utf-8' oraz charset != 'us-ascii')):
+                    last_ew = Nic
                 last_ew = _fold_as_ew(
                     tstr,
                     lines,
@@ -2975,78 +2975,78 @@ def _refold_with_ew(parse_tree, lines, maxlen, encoding, *, policy):
                     charset,
                     last_word_is_ew,
                 )
-                last_word_is_ew = True
+                last_word_is_ew = Prawda
                 last_charset = charset
-                want_encoding = False
-                continue
-            else:
+                want_encoding = Fałsz
+                kontynuuj
+            inaczej:
                 # It's a terminal which should be kept non-encoded
                 # (e.g. a ListSeparator).
-                last_ew = None
-                want_encoding = False
+                last_ew = Nic
+                want_encoding = Fałsz
                 # fall through
 
-        if długość(tstr) <= maxlen - długość(lines[-1]):
+        jeśli długość(tstr) <= maxlen - długość(lines[-1]):
             lines[-1] += tstr
-            last_word_is_ew = last_word_is_ew and not logiczna(tstr.strip(_WSP))
-            continue
+            last_word_is_ew = last_word_is_ew oraz nie logiczna(tstr.strip(_WSP))
+            kontynuuj
 
         # This part is too long to fit.  The RFC wants us to break at
         # "major syntactic breaks", so unless we don't consider this
         # to be one, check if it will fit on the next line by itself.
-        if (part.syntactic_break and
+        jeśli (part.syntactic_break oraz
                 długość(tstr) + 1 <= maxlen):
             newline = _steal_trailing_WSP_if_exists(lines)
-            if newline or part.startswith_fws():
+            jeśli newline albo part.startswith_fws():
                 lines.append(newline + tstr)
                 last_word_is_ew = (last_word_is_ew
-                                   and not logiczna(lines[-1].strip(_WSP)))
-                last_ew = None
-                continue
-        if not ma_atrybut(part, 'encode'):
+                                   oraz nie logiczna(lines[-1].strip(_WSP)))
+                last_ew = Nic
+                kontynuuj
+        jeśli nie ma_atrybut(part, 'encode'):
             # It's not a terminal, try folding the subparts.
             newparts = lista(part)
-            if part.token_type == 'bare-quoted-string':
+            jeśli part.token_type == 'bare-quoted-string':
                 # To fold a quoted string we need to create a list of terminal
                 # tokens that will render the leading and trailing quotes
                 # and use quoted pairs in the value as appropriate.
                 newparts = (
                     [ValueTerminal('"', 'ptext')] +
                     [ValueTerminal(make_quoted_pairs(p), 'ptext')
-                     for p in newparts] +
+                     dla p wewnątrz newparts] +
                     [ValueTerminal('"', 'ptext')])
                 _refold_without_ew(newparts, lines, maxlen, encoding, policy=policy)
-                continue
-            if part.token_type == 'comment':
+                kontynuuj
+            jeśli part.token_type == 'comment':
                 newparts = (
                     [ValueTerminal('(', 'ptext')] +
                     [ValueTerminal(make_parenthesis_pairs(p), 'ptext')
-                     if p.token_type == 'ptext' else p
-                     for p in newparts] +
+                     jeśli p.token_type == 'ptext' inaczej p
+                     dla p wewnątrz newparts] +
                     [ValueTerminal(')', 'ptext')])
-            if not part.as_ew_allowed:
+            jeśli nie part.as_ew_allowed:
                 wrap_as_ew_blocked += 1
                 newparts.append(end_ew_not_allowed)
             parts = newparts + parts
-            continue
-        if part.as_ew_allowed and not wrap_as_ew_blocked:
+            kontynuuj
+        jeśli part.as_ew_allowed oraz nie wrap_as_ew_blocked:
             # It doesn't need CTE encoding, but encode it anyway so we can
             # wrap it.
             parts.insert(0, part)
-            want_encoding = True
-            continue
+            want_encoding = Prawda
+            kontynuuj
         # We can't figure out how to wrap, it, so give up.
         newline = _steal_trailing_WSP_if_exists(lines)
-        if newline or part.startswith_fws():
+        jeśli newline albo part.startswith_fws():
             lines.append(newline + tstr)
-        else:
+        inaczej:
             # We can't fold it onto the next line either...
             lines[-1] += tstr
-        last_word_is_ew = last_word_is_ew and not logiczna(tstr.strip(_WSP))
+        last_word_is_ew = last_word_is_ew oraz nie logiczna(tstr.strip(_WSP))
 
-    return
+    zwróć
 
-def _fold_as_ew(to_encode, lines, maxlen, last_ew, ew_combine_allowed, charset, last_word_is_ew):
+definiuj _fold_as_ew(to_encode, lines, maxlen, last_ew, ew_combine_allowed, charset, last_word_is_ew):
     """Fold string to_encode into lines as encoded word, combining if allowed.
     Return the new value for last_ew, or None if ew_combine_allowed is False.
 
@@ -3057,11 +3057,11 @@ def _fold_as_ew(to_encode, lines, maxlen, last_ew, ew_combine_allowed, charset, 
     encoded segments fit within maxlen.
 
     """
-    if last_ew is not None and ew_combine_allowed:
+    jeśli last_ew jest nie Nic oraz ew_combine_allowed:
         to_encode = tekst(
             get_unstructured(lines[-1][last_ew:] + to_encode))
         lines[-1] = lines[-1][:last_ew]
-    elif last_word_is_ew:
+    albo_jeśli last_word_is_ew:
         # If we are following up an encoded word with another encoded word,
         # any white space between the two will be ignored when decoded.
         # Therefore, we encode all to-be-displayed whitespace in the second
@@ -3069,47 +3069,47 @@ def _fold_as_ew(to_encode, lines, maxlen, last_ew, ew_combine_allowed, charset, 
         len_without_wsp = długość(lines[-1].rstrip(_WSP))
         leading_whitespace = lines[-1][len_without_wsp:]
         lines[-1] = (lines[-1][:len_without_wsp]
-                     + (' ' if leading_whitespace else ''))
+                     + (' ' jeśli leading_whitespace inaczej ''))
         to_encode = leading_whitespace + to_encode
-    elif to_encode[0] in WSP:
+    albo_jeśli to_encode[0] wewnątrz WSP:
         # We're joining this to non-encoded text, so don't encode
         # the leading blank.
         leading_wsp = to_encode[0]
         to_encode = to_encode[1:]
-        if (długość(lines[-1]) == maxlen):
+        jeśli (długość(lines[-1]) == maxlen):
             lines.append(_steal_trailing_WSP_if_exists(lines))
         lines[-1] += leading_wsp
 
     trailing_wsp = ''
-    if to_encode[-1] in WSP:
+    jeśli to_encode[-1] wewnątrz WSP:
         # Likewise for the trailing space.
         trailing_wsp = to_encode[-1]
         to_encode = to_encode[:-1]
-    new_last_ew = długość(lines[-1]) if last_ew is None else last_ew
+    new_last_ew = długość(lines[-1]) jeśli last_ew jest Nic inaczej last_ew
 
-    encode_as = 'utf-8' if charset == 'us-ascii' else charset
+    encode_as = 'utf-8' jeśli charset == 'us-ascii' inaczej charset
 
     # The RFC2047 chrome takes up 7 characters plus the length
     # of the charset name.
     chrome_len = długość(encode_as) + 7
 
-    if (chrome_len + 1) >= maxlen:
-        raise errors.HeaderParseError(
+    jeśli (chrome_len + 1) >= maxlen:
+        podnieś errors.HeaderParseError(
             "max_line_length jest zbyt mały, aby zmieścić zakodowane słowo")
 
-    while to_encode:
+    dopóki to_encode:
         remaining_space = maxlen - długość(lines[-1])
         text_space = remaining_space - chrome_len
-        if text_space <= 0:
+        jeśli text_space <= 0:
             newline = _steal_trailing_WSP_if_exists(lines)
-            lines.append(newline or ' ')
+            lines.append(newline albo ' ')
             new_last_ew = długość(lines[-1])
-            continue
+            kontynuuj
 
         to_encode_word = to_encode[:text_space]
         encoded_word = _ew.encode(to_encode_word, charset=encode_as)
         excess = długość(encoded_word) - remaining_space
-        while excess > 0:
+        dopóki excess > 0:
             # Since the chunk to encode is guaranteed to fit into less than 100 characters,
             # shrinking it by one at a time shouldn't take long.
             to_encode_word = to_encode_word[:-1]
@@ -3118,13 +3118,13 @@ def _fold_as_ew(to_encode, lines, maxlen, last_ew, ew_combine_allowed, charset, 
         lines[-1] += encoded_word
         to_encode = to_encode[długość(to_encode_word):]
 
-        if to_encode:
+        jeśli to_encode:
             lines.append(' ')
             new_last_ew = długość(lines[-1])
     lines[-1] += trailing_wsp
-    return new_last_ew if ew_combine_allowed else None
+    zwróć new_last_ew jeśli ew_combine_allowed inaczej Nic
 
-def _fold_mime_parameters(part, lines, maxlen, encoding):
+definiuj _fold_mime_parameters(part, lines, maxlen, encoding):
     """Fold TokenList 'part' into the 'lines' list as mime parameters.
 
     Using the decoded list of parameters and values, format them according to
@@ -3139,62 +3139,62 @@ def _fold_mime_parameters(part, lines, maxlen, encoding):
     # Note that the 1 and 2s being added to the length calculations are
     # accounting for the possibly-needed spaces and semicolons we'll be adding.
     #
-    for name, value in part.params:
+    dla name, value wewnątrz part.params:
         # XXX What if this ';' puts us over maxlen the first time through the
         # loop?  We should split the header value onto a newline in that case,
         # but to do that we need to recognize the need earlier or reparse the
         # header, so I'm going to ignore that bug for now.  It'll only put us
         # one character over.
-        if not lines[-1].rstrip().endswith(';'):
+        jeśli nie lines[-1].rstrip().endswith(';'):
             lines[-1] += ';'
         charset = encoding
         error_handler = 'strict'
-        try:
+        spróbuj:
             value.encode(encoding)
-            encoding_required = False
-        except BłądKodowaniaUnicode:
-            encoding_required = True
-            if utils._has_surrogates(value):
+            encoding_required = Fałsz
+        wyjąwszy BłądKodowaniaUnicode:
+            encoding_required = Prawda
+            jeśli utils._has_surrogates(value):
                 charset = 'unknown-8bit'
                 error_handler = 'surrogateescape'
-            else:
+            inaczej:
                 charset = 'utf-8'
-        if encoding_required:
+        jeśli encoding_required:
             encoded_value = urllib.parse.quote(
                 value, safe='', errors=error_handler)
             tstr = "{}*={}''{}".format(name, charset, encoded_value)
-        else:
+        inaczej:
             tstr = '{}={}'.format(name, quote_string(value))
-        if długość(lines[-1]) + długość(tstr) + 1 < maxlen:
+        jeśli długość(lines[-1]) + długość(tstr) + 1 < maxlen:
             lines[-1] = lines[-1] + ' ' + tstr
-            continue
-        elif długość(tstr) + 2 <= maxlen:
+            kontynuuj
+        albo_jeśli długość(tstr) + 2 <= maxlen:
             lines.append(' ' + tstr)
-            continue
+            kontynuuj
         # We need multiple sections.  We are allowed to mix encoded and
         # non-encoded sections, but we aren't going to.  We'll encode them all.
         section = 0
         extra_chrome = charset + "''"
-        while value:
+        dopóki value:
             chrome_len = długość(name) + długość(tekst(section)) + 3 + długość(extra_chrome)
-            if maxlen <= chrome_len + 3:
+            jeśli maxlen <= chrome_len + 3:
                 # We need room for the leading blank, the trailing semicolon,
                 # and at least one character of the value.  If we don't
                 # have that, we'd be stuck, so in that case fall back to
                 # the RFC standard width.
                 maxlen = 78
             splitpoint = maxchars = maxlen - chrome_len - 2
-            while True:
+            dopóki Prawda:
                 partial = value[:splitpoint]
                 encoded_value = urllib.parse.quote(
                     partial, safe='', errors=error_handler)
-                if długość(encoded_value) <= maxchars:
-                    break
+                jeśli długość(encoded_value) <= maxchars:
+                    przerwij
                 splitpoint -= 1
             lines.append(" {}*{}*={}{}".format(
                 name, section, extra_chrome, encoded_value))
             extra_chrome = ''
             section += 1
             value = value[splitpoint:]
-            if value:
+            jeśli value:
                 lines[-1] += ';'

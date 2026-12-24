@@ -6,40 +6,40 @@ Written by Marc-Andre Lemburg (mal@lemburg.com).
 (c) Copyright CNRI, All Rights Reserved. NO WARRANTY.
 
 """
-import codecs
+importuj codecs
 
 ### Codec APIs
 
-class Codec(codecs.Codec):
+klasa Codec(codecs.Codec):
 
     # Note: Binding these as C functions will result in the class not
     # converting them to methods. This is intended.
     encode = codecs.latin_1_encode
     decode = codecs.latin_1_decode
 
-class IncrementalEncoder(codecs.IncrementalEncoder):
-    def encode(self, input, final=False):
-        return codecs.latin_1_encode(input,self.errors)[0]
+klasa IncrementalEncoder(codecs.IncrementalEncoder):
+    definiuj encode(self, input, final=Fałsz):
+        zwróć codecs.latin_1_encode(input,self.errors)[0]
 
-class IncrementalDecoder(codecs.IncrementalDecoder):
-    def decode(self, input, final=False):
-        return codecs.latin_1_decode(input,self.errors)[0]
+klasa IncrementalDecoder(codecs.IncrementalDecoder):
+    definiuj decode(self, input, final=Fałsz):
+        zwróć codecs.latin_1_decode(input,self.errors)[0]
 
-class StreamWriter(Codec,codecs.StreamWriter):
-    pass
+klasa StreamWriter(Codec,codecs.StreamWriter):
+    pomiń
 
-class StreamReader(Codec,codecs.StreamReader):
-    pass
+klasa StreamReader(Codec,codecs.StreamReader):
+    pomiń
 
-class StreamConverter(StreamWriter,StreamReader):
+klasa StreamConverter(StreamWriter,StreamReader):
 
     encode = codecs.latin_1_decode
     decode = codecs.latin_1_encode
 
 ### encodings module API
 
-def getregentry():
-    return codecs.CodecInfo(
+definiuj getregentry():
+    zwróć codecs.CodecInfo(
         name='iso8859-1',
         encode=Codec.encode,
         decode=Codec.decode,

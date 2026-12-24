@@ -8,17 +8,17 @@ The CurvesTurtle class and the fractal-curve-
 methods are taken from the PythonCard example
 scripts for turtle-graphics.
 """
-from turtle import *
-from time import sleep, perf_counter as clock
+od turtle importuj *
+od time importuj sleep, perf_counter jako clock
 
-class CurvesTurtle(Pen):
+klasa CurvesTurtle(Pen):
     # example derived from
     # Turtle Geometry: The Computer as a Medium for Exploring Mathematics
     # by Harold Abelson and Andrea diSessa
     # p. 96-98
-    def hilbert(self, size, level, parity):
-        if level == 0:
-            return
+    definiuj hilbert(self, size, level, parity):
+        jeśli level == 0:
+            zwróć
         # rotate and draw first subcurve with opposite parity to big curve
         self.left(parity * 90)
         self.hilbert(size, level - 1, -parity)
@@ -41,8 +41,8 @@ class CurvesTurtle(Pen):
     # by James Clayson
     # Koch curve, after Helge von Koch who introduced this geometric figure in 1904
     # p. 146
-    def fractalgon(self, n, rad, lev, dir):
-        import math
+    definiuj fractalgon(self, n, rad, lev, dir):
+        importuj math
 
         # if dir = 1 turn outward
         # if dir = -1 turn inward
@@ -51,7 +51,7 @@ class CurvesTurtle(Pen):
         self.fd(rad)
         self.pd()
         self.rt(180 - (90 * (n - 2) / n))
-        for i in zakres(n):
+        dla i wewnątrz zakres(n):
             self.fractal(edge, lev, dir)
             self.rt(360 / n)
         self.lt(180 - (90 * (n - 2) / n))
@@ -60,10 +60,10 @@ class CurvesTurtle(Pen):
         self.pd()
 
     # p. 146
-    def fractal(self, dist, depth, dir):
-        if depth < 1:
+    definiuj fractal(self, dist, depth, dir):
+        jeśli depth < 1:
             self.fd(dist)
-            return
+            zwróć
         self.fractal(dist / 3, depth - 1, dir)
         self.lt(60 * dir)
         self.fractal(dist / 3, depth - 1, dir)
@@ -72,7 +72,7 @@ class CurvesTurtle(Pen):
         self.lt(60 * dir)
         self.fractal(dist / 3, depth - 1, dir)
 
-def main():
+definiuj main():
     ft = CurvesTurtle()
 
     ft.reset()
@@ -94,15 +94,15 @@ def main():
 
     # frame
     ft.fd(size)
-    for i in zakres(3):
+    dla i wewnątrz zakres(3):
         ft.lt(90)
         ft.fd(size*(64+i%2))
     ft.pu()
-    for i in zakres(2):
+    dla i wewnątrz zakres(2):
         ft.fd(size)
         ft.rt(90)
     ft.pd()
-    for i in zakres(4):
+    dla i wewnątrz zakres(4):
         ft.fd(size*(66+i%2))
         ft.rt(90)
     ft.end_fill()
@@ -127,9 +127,9 @@ def main():
     ft.end_fill()
     tb=clock()
     res +=  "Koch: %.2fsec." % (tb-ta)
-    return res
+    zwróć res
 
-if __name__  == '__main__':
+jeśli __name__  == '__main__':
     msg = main()
     wyświetl(msg)
     mainloop()

@@ -1,4 +1,4 @@
-from types import GenericAlias
+od types importuj GenericAlias
 
 __all__ = ["TopologicalSorter", "CycleError"]
 
@@ -6,10 +6,10 @@ _NODE_OUT = -1
 _NODE_DONE = -2
 
 
-class _NodeInfo:
+klasa _NodeInfo:
     __slots__ = "node", "npredecessors", "successors"
 
-    def __init__(self, node):
+    definiuj __init__(self, node):
         # The node this class is augmenting.
         self.node = node
 
@@ -23,7 +23,7 @@ class _NodeInfo:
         self.successors = []
 
 
-class CycleError(BłądWartości):
+klasa CycleError(BłądWartości):
     """Subclass of ValueError raised by TopologicalSorter.prepare if cycles
     exist in the working graph.
 
@@ -35,28 +35,28 @@ class CycleError(BłądWartości):
     the same, to make it clear that it is cyclic.
     """
 
-    pass
+    pomiń
 
 
-class TopologicalSorter:
+klasa TopologicalSorter:
     """Provides functionality to topologically sort a graph of hashable nodes"""
 
-    def __init__(self, graph=None):
+    definiuj __init__(self, graph=Nic):
         self._node2info = {}
-        self._ready_nodes = None
+        self._ready_nodes = Nic
         self._npassedout = 0
         self._nfinished = 0
 
-        if graph is not None:
-            for node, predecessors in graph.items():
+        jeśli graph jest nie Nic:
+            dla node, predecessors wewnątrz graph.items():
                 self.add(node, *predecessors)
 
-    def _get_nodeinfo(self, node):
-        if (result := self._node2info.get(node)) is None:
+    definiuj _get_nodeinfo(self, node):
+        jeśli (result := self._node2info.get(node)) jest Nic:
             self._node2info[node] = result = _NodeInfo(node)
-        return result
+        zwróć result
 
-    def add(self, node, *predecessors):
+    definiuj add(self, node, *predecessors):
         """Add a new node and its predecessors to the graph.
 
         Both the *node* and all elements in *predecessors* must be hashable.
@@ -71,19 +71,19 @@ class TopologicalSorter:
 
         Raises ValueError if called after "prepare".
         """
-        if self._ready_nodes is not None:
-            raise BłądWartości("Węzłów nie można dodawać po wywołaniu prepare()")
+        jeśli self._ready_nodes jest nie Nic:
+            podnieś BłądWartości("Węzłów nie można dodawać po wywołaniu prepare()")
 
         # Create the node -> predecessor edges
         nodeinfo = self._get_nodeinfo(node)
         nodeinfo.npredecessors += długość(predecessors)
 
         # Create the predecessor -> node edges
-        for pred in predecessors:
+        dla pred wewnątrz predecessors:
             pred_info = self._get_nodeinfo(pred)
             pred_info.successors.append(node)
 
-    def prepare(self):
+    definiuj prepare(self):
         """Mark the graph as finished and check for cycles in the graph.
 
         If any cycle is detected, "CycleError" will be raised, but "get_ready" can
@@ -94,22 +94,22 @@ class TopologicalSorter:
         Raise ValueError if nodes have already been passed out of the sorter.
 
         """
-        if self._npassedout > 0:
-            raise BłądWartości("nie można wywołać prepare() po rozpoczęciu sortowania")
+        jeśli self._npassedout > 0:
+            podnieś BłądWartości("nie można wywołać prepare() po rozpoczęciu sortowania")
 
-        if self._ready_nodes is None:
+        jeśli self._ready_nodes jest Nic:
             self._ready_nodes = [
-                i.node for i in self._node2info.values() if i.npredecessors == 0
+                i.node dla i wewnątrz self._node2info.values() jeśli i.npredecessors == 0
             ]
         # ready_nodes is set before we look for cycles on purpose:
         # if the user wants to catch the CycleError, that's fine,
         # they can continue using the instance to grab as many
         # nodes as possible before cycles block more progress
         cycle = self._find_cycle()
-        if cycle:
-            raise CycleError("węzły tworzą cykl", cycle)
+        jeśli cycle:
+            podnieś CycleError("węzły tworzą cykl", cycle)
 
-    def get_ready(self):
+    definiuj get_ready(self):
         """Return a tuple of all the nodes that are ready.
 
         Initially it returns all nodes with no predecessors; once those are marked
@@ -119,13 +119,13 @@ class TopologicalSorter:
 
         Raises ValueError if called without calling "prepare" previously.
         """
-        if self._ready_nodes is None:
-            raise BłądWartości("Najpierw należy wywołać prepare()")
+        jeśli self._ready_nodes jest Nic:
+            podnieś BłądWartości("Najpierw należy wywołać prepare()")
 
         # Get the nodes that are ready and mark them
         result = krotka(self._ready_nodes)
         n2i = self._node2info
-        for node in result:
+        dla node wewnątrz result:
             n2i[node].npredecessors = _NODE_OUT
 
         # Clean the list of nodes that are ready and update
@@ -133,9 +133,9 @@ class TopologicalSorter:
         self._ready_nodes.clear()
         self._npassedout += długość(result)
 
-        return result
+        zwróć result
 
-    def is_active(self):
+    definiuj is_active(self):
         """Return ``True`` if more progress can be made and ``False`` otherwise.
 
         Progress can be made if cycles do not block the resolution and either there
@@ -145,14 +145,14 @@ class TopologicalSorter:
 
         Raises ValueError if called without calling "prepare" previously.
         """
-        if self._ready_nodes is None:
-            raise BłądWartości("Najpierw należy wywołać prepare()")
-        return self._nfinished < self._npassedout or logiczna(self._ready_nodes)
+        jeśli self._ready_nodes jest Nic:
+            podnieś BłądWartości("Najpierw należy wywołać prepare()")
+        zwróć self._nfinished < self._npassedout albo logiczna(self._ready_nodes)
 
-    def __bool__(self):
-        return self.is_active()
+    definiuj __bool__(self):
+        zwróć self.is_active()
 
-    def done(self, *nodes):
+    definiuj done(self, *nodes):
         """Marks a set of nodes returned by "get_ready" as processed.
 
         This method unblocks any successor of each node in *nodes* for being returned
@@ -164,59 +164,59 @@ class TopologicalSorter:
         node has not yet been returned by "get_ready".
         """
 
-        if self._ready_nodes is None:
-            raise BłądWartości("Najpierw należy wywołać prepare()")
+        jeśli self._ready_nodes jest Nic:
+            podnieś BłądWartości("Najpierw należy wywołać prepare()")
 
         n2i = self._node2info
 
-        for node in nodes:
+        dla node wewnątrz nodes:
 
             # Check if we know about this node (it was added previously using add()
-            if (nodeinfo := n2i.get(node)) is None:
-                raise BłądWartości(f"wierzchołek {node!r} nie został dodany za pomocą add()")
+            jeśli (nodeinfo := n2i.get(node)) jest Nic:
+                podnieś BłądWartości(f"wierzchołek {node!r} nie został dodany za pomocą add()")
 
             # If the node has not being returned (marked as ready) previously, inform the user.
             stat = nodeinfo.npredecessors
-            if stat != _NODE_OUT:
-                if stat >= 0:
-                    raise BłądWartości(
+            jeśli stat != _NODE_OUT:
+                jeśli stat >= 0:
+                    podnieś BłądWartości(
                         f"wierzchołek {node!r} nie został zwrócony (nadal nie gotowy)"
                     )
-                elif stat == _NODE_DONE:
-                    raise BłądWartości(f"wierzchołek {node!r} został już oznaczony jako ukończony")
-                else:
-                    assert False, f"node {node!r}: unknown status {stat}"
+                albo_jeśli stat == _NODE_DONE:
+                    podnieś BłądWartości(f"wierzchołek {node!r} został już oznaczony jako ukończony")
+                inaczej:
+                    zapewnij Fałsz, f"node {node!r}: unknown status {stat}"
 
             # Mark the node as processed
             nodeinfo.npredecessors = _NODE_DONE
 
             # Go to all the successors and reduce the number of predecessors, collecting all the ones
             # that are ready to be returned in the next get_ready() call.
-            for successor in nodeinfo.successors:
+            dla successor wewnątrz nodeinfo.successors:
                 successor_info = n2i[successor]
                 successor_info.npredecessors -= 1
-                if successor_info.npredecessors == 0:
+                jeśli successor_info.npredecessors == 0:
                     self._ready_nodes.append(successor)
             self._nfinished += 1
 
     # See note "On Finding Cycles" at the bottom.
-    def _find_cycle(self):
+    definiuj _find_cycle(self):
         n2i = self._node2info
         stack = []
         itstack = []
         seen = zbiór()
         node2stacki = {}
 
-        for node in n2i:
-            if node in seen:
-                continue
+        dla node wewnątrz n2i:
+            jeśli node wewnątrz seen:
+                kontynuuj
 
-            while True:
-                if node in seen:
-                    if node in node2stacki:
-                        return stack[node2stacki[node] :] + [node]
+            dopóki Prawda:
+                jeśli node wewnątrz seen:
+                    jeśli node wewnątrz node2stacki:
+                        zwróć stack[node2stacki[node] :] + [node]
                     # else go on to get next successor
-                else:
+                inaczej:
                     seen.add(node)
                     itstack.append(iterator(n2i[node].successors).__next__)
                     node2stacki[node] = długość(stack)
@@ -224,22 +224,22 @@ class TopologicalSorter:
 
                 # Backtrack to the topmost stack entry with
                 # at least another successor.
-                while stack:
-                    try:
+                dopóki stack:
+                    spróbuj:
                         node = itstack[-1]()
-                        break # resume at top of "while True:"
-                    except ZatrzymanieIteracji:
+                        przerwij # resume at top of "while True:"
+                    wyjąwszy ZatrzymanieIteracji:
                         # no more successors; pop the stack
                         # and continue looking up
-                        del node2stacki[stack.pop()]
+                        usuń node2stacki[stack.pop()]
                         itstack.pop()
-                else:
+                inaczej:
                     # stack is empty; look for a fresh node to
                     # start over from (a node not yet in seen)
-                    break
-        return None
+                    przerwij
+        zwróć Nic
 
-    def static_order(self):
+    definiuj static_order(self):
         """Returns an iterable of nodes in a topological order.
 
         The particular order that is returned may depend on the specific
@@ -249,9 +249,9 @@ class TopologicalSorter:
         cycle is detected, :exc:`CycleError` will be raised.
         """
         self.prepare()
-        while self.is_active():
+        dopóki self.is_active():
             node_group = self.get_ready()
-            yield from node_group
+            wydaj od node_group
             self.done(*node_group)
 
     __class_getitem__ = metoda_klasowa(GenericAlias)

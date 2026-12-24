@@ -21,12 +21,12 @@ __all__ = [
     "open", "compress", "decompress", "is_check_supported",
 ]
 
-import builtins
-import io
-import os
-from compression._common import _streams
-from _lzma import *
-from _lzma import _encode_filter_properties, _decode_filter_properties  # noqa: F401
+importuj builtins
+importuj io
+importuj os
+od compression._common importuj _streams
+od _lzma importuj *
+od _lzma importuj _encode_filter_properties, _decode_filter_properties  # noqa: F401
 
 
 # Value 0 no longer used
@@ -35,14 +35,14 @@ _MODE_READ     = 1
 _MODE_WRITE    = 3
 
 
-def _stream_magic(format):
+definiuj _stream_magic(format):
     # Every stream of an .xz file starts with these bytes.  The other
     # formats, including an .lzma stream read with FORMAT_AUTO, have
     # nothing that tells a damaged stream from trailing data.
-    return b"\xfd7zXZ\x00" if format in (FORMAT_AUTO, FORMAT_XZ) else b""
+    zwróć b"\xfd7zXZ\x00" jeśli format wewnątrz (FORMAT_AUTO, FORMAT_XZ) inaczej b""
 
 
-class LZMAFile(_streams.BaseStream):
+klasa LZMAFile(_streams.BaseStream):
 
     """A file object providing transparent LZMA (de)compression.
 
@@ -53,8 +53,8 @@ class LZMAFile(_streams.BaseStream):
     is returned as bytes, and data to be written must be given as bytes.
     """
 
-    def __init__(self, filename=None, mode="r", *,
-                 format=None, check=-1, preset=None, filters=None):
+    definiuj __init__(self, filename=Nic, mode="r", *,
+                 format=Nic, check=-1, preset=Nic, filters=Nic):
         """Open an LZMA-compressed file in binary mode.
 
         filename can be either an actual file name (given as a str,
@@ -97,103 +97,103 @@ class LZMAFile(_streams.BaseStream):
         should have an entry for "id" indicating ID of the filter, plus
         additional entries for options to the filter.
         """
-        self._fp = None
-        self._closefp = False
-        self._mode = None
+        self._fp = Nic
+        self._closefp = Fałsz
+        self._mode = Nic
 
-        if mode in ("r", "rb"):
-            if check != -1:
-                raise BłądWartości("Nie można określić kontroli integralności przy otwieraniu pliku do odczytu")
-            if preset is not None:
-                raise BłądWartości("Nie można określić wstępnie ustawionego poziomu kompresji przy otwieraniu pliku do odczytu")
-            if format is None:
+        jeśli mode wewnątrz ("r", "rb"):
+            jeśli check != -1:
+                podnieś BłądWartości("Nie można określić kontroli integralności przy otwieraniu pliku do odczytu")
+            jeśli preset jest nie Nic:
+                podnieś BłądWartości("Nie można określić wstępnie ustawionego poziomu kompresji przy otwieraniu pliku do odczytu")
+            jeśli format jest Nic:
                 format = FORMAT_AUTO
             mode_code = _MODE_READ
-        elif mode in ("w", "wb", "a", "ab", "x", "xb"):
-            if format is None:
+        albo_jeśli mode wewnątrz ("w", "wb", "a", "ab", "x", "xb"):
+            jeśli format jest Nic:
                 format = FORMAT_XZ
             mode_code = _MODE_WRITE
             self._compressor = LZMACompressor(format=format, check=check,
                                               preset=preset, filters=filters)
             self._pos = 0
-        else:
-            raise BłądWartości("nieprawidłowy tryb: {!r}".format(mode))
+        inaczej:
+            podnieś BłądWartości("nieprawidłowy tryb: {!r}".format(mode))
 
-        if jest_instancją(filename, (tekst, bajty, os.PathLike)):
-            if "b" not in mode:
+        jeśli jest_instancją(filename, (tekst, bajty, os.PathLike)):
+            jeśli "b" nie wewnątrz mode:
                 mode += "b"
             self._fp = builtins.otwórz(filename, mode)
-            self._closefp = True
+            self._closefp = Prawda
             self._mode = mode_code
-        elif ma_atrybut(filename, "read") or ma_atrybut(filename, "write"):
+        albo_jeśli ma_atrybut(filename, "read") albo ma_atrybut(filename, "write"):
             self._fp = filename
             self._mode = mode_code
-        else:
-            raise BłądTypu("filename musi być tekstem, bajtami, plikiem albo obiektem PathLike")
+        inaczej:
+            podnieś BłądTypu("filename musi być tekstem, bajtami, plikiem albo obiektem PathLike")
 
-        if self._mode == _MODE_READ:
+        jeśli self._mode == _MODE_READ:
             raw = _streams.DecompressReader(self._fp, LZMADecompressor,
                 trailing_error=LZMAError, stream_magic=_stream_magic(format),
                 format=format, filters=filters)
             self._buffer = io.BufferedReader(raw)
 
-    def close(self):
+    definiuj close(self):
         """Flush and close the file.
 
         May be called more than once without error. Once the file is
         closed, any other operation on it will raise a ValueError.
         """
-        if self.closed:
-            return
-        try:
-            if self._mode == _MODE_READ:
+        jeśli self.closed:
+            zwróć
+        spróbuj:
+            jeśli self._mode == _MODE_READ:
                 self._buffer.close()
-                self._buffer = None
-            elif self._mode == _MODE_WRITE:
+                self._buffer = Nic
+            albo_jeśli self._mode == _MODE_WRITE:
                 self._fp.write(self._compressor.flush())
-                self._compressor = None
-        finally:
-            try:
-                if self._closefp:
+                self._compressor = Nic
+        w_końcu:
+            spróbuj:
+                jeśli self._closefp:
                     self._fp.close()
-            finally:
-                self._fp = None
-                self._closefp = False
+            w_końcu:
+                self._fp = Nic
+                self._closefp = Fałsz
 
     @właściwość
-    def closed(self):
+    definiuj closed(self):
         """True if this file is closed."""
-        return self._fp is None
+        zwróć self._fp jest Nic
 
     @właściwość
-    def name(self):
+    definiuj name(self):
         self._check_not_closed()
-        return self._fp.name
+        zwróć self._fp.name
 
     @właściwość
-    def mode(self):
-        return 'wb' if self._mode == _MODE_WRITE else 'rb'
+    definiuj mode(self):
+        zwróć 'wb' jeśli self._mode == _MODE_WRITE inaczej 'rb'
 
-    def fileno(self):
+    definiuj fileno(self):
         """Return the file descriptor for the underlying file."""
         self._check_not_closed()
-        return self._fp.fileno()
+        zwróć self._fp.fileno()
 
-    def seekable(self):
+    definiuj seekable(self):
         """Return whether the file supports seeking."""
-        return self.readable() and self._buffer.seekable()
+        zwróć self.readable() oraz self._buffer.seekable()
 
-    def readable(self):
+    definiuj readable(self):
         """Return whether the file was opened for reading."""
         self._check_not_closed()
-        return self._mode == _MODE_READ
+        zwróć self._mode == _MODE_READ
 
-    def writable(self):
+    definiuj writable(self):
         """Return whether the file was opened for writing."""
         self._check_not_closed()
-        return self._mode == _MODE_WRITE
+        zwróć self._mode == _MODE_WRITE
 
-    def peek(self, size=-1):
+    definiuj peek(self, size=-1):
         """Return buffered data without advancing the file position.
 
         Always returns at least one byte of data, unless at EOF.
@@ -202,18 +202,18 @@ class LZMAFile(_streams.BaseStream):
         self._check_can_read()
         # Relies on the undocumented fact that BufferedReader.peek() always
         # returns at least one byte (except at EOF)
-        return self._buffer.peek(size)
+        zwróć self._buffer.peek(size)
 
-    def read(self, size=-1):
+    definiuj read(self, size=-1):
         """Read up to size uncompressed bytes from the file.
 
         If size is negative or omitted, read until EOF is reached.
         Returns b"" if the file is already at EOF.
         """
         self._check_can_read()
-        return self._buffer.read(size)
+        zwróć self._buffer.read(size)
 
-    def read1(self, size=-1):
+    definiuj read1(self, size=-1):
         """Read up to size uncompressed bytes, while trying to avoid
         making multiple reads from the underlying stream. Reads up to a
         buffer's worth of data if size is negative.
@@ -221,11 +221,11 @@ class LZMAFile(_streams.BaseStream):
         Returns b"" if the file is at EOF.
         """
         self._check_can_read()
-        if size < 0:
+        jeśli size < 0:
             size = io.DEFAULT_BUFFER_SIZE
-        return self._buffer.read1(size)
+        zwróć self._buffer.read1(size)
 
-    def readline(self, size=-1):
+    definiuj readline(self, size=-1):
         """Read a line of uncompressed bytes from the file.
 
         The terminating newline (if present) is retained. If size is
@@ -233,9 +233,9 @@ class LZMAFile(_streams.BaseStream):
         case the line may be incomplete). Returns b'' if already at EOF.
         """
         self._check_can_read()
-        return self._buffer.readline(size)
+        zwróć self._buffer.readline(size)
 
-    def write(self, data):
+    definiuj write(self, data):
         """Write a bytes object to the file.
 
         Returns the number of uncompressed bytes written, which is
@@ -244,9 +244,9 @@ class LZMAFile(_streams.BaseStream):
         is called.
         """
         self._check_can_write()
-        if jest_instancją(data, (bajty, tablica_bajtów)):
+        jeśli jest_instancją(data, (bajty, tablica_bajtów)):
             length = długość(data)
-        else:
+        inaczej:
             # accept any data that supports the buffer protocol
             data = widok_pamięci(data)
             length = data.nbytes
@@ -254,9 +254,9 @@ class LZMAFile(_streams.BaseStream):
         compressed = self._compressor.compress(data)
         self._fp.write(compressed)
         self._pos += length
-        return length
+        zwróć length
 
-    def seek(self, offset, whence=io.SEEK_SET):
+    definiuj seek(self, offset, whence=io.SEEK_SET):
         """Change the file position.
 
         The new position is specified by offset, relative to the
@@ -272,19 +272,19 @@ class LZMAFile(_streams.BaseStream):
         this operation may be extremely slow.
         """
         self._check_can_seek()
-        return self._buffer.seek(offset, whence)
+        zwróć self._buffer.seek(offset, whence)
 
-    def tell(self):
+    definiuj tell(self):
         """Return the current file position."""
         self._check_not_closed()
-        if self._mode == _MODE_READ:
-            return self._buffer.tell()
-        return self._pos
+        jeśli self._mode == _MODE_READ:
+            zwróć self._buffer.tell()
+        zwróć self._pos
 
 
-def open(filename, mode="rb", *,
-         format=None, check=-1, preset=None, filters=None,
-         encoding=None, errors=None, newline=None):
+definiuj open(filename, mode="rb", *,
+         format=Nic, check=-1, preset=Nic, filters=Nic,
+         encoding=Nic, errors=Nic, newline=Nic):
     """Open an LZMA-compressed file in binary or text mode.
 
     filename can be either an actual file name (given as a str, bytes,
@@ -308,29 +308,29 @@ def open(filename, mode="rb", *,
     handling behavior, and line ending(s).
 
     """
-    if "t" in mode:
-        if "b" in mode:
-            raise BłądWartości("Nieprawidłowy tryb: %r" % (mode,))
-    else:
-        if encoding is not None:
-            raise BłądWartości("Argument 'encoding' nie jest obsługiwany w trybie binarnym")
-        if errors is not None:
-            raise BłądWartości("Argument 'errors' nie jest obsługiwany w trybie binarnym")
-        if newline is not None:
-            raise BłądWartości("Argument 'newline' nie jest obsługiwany w trybie binarnym")
+    jeśli "t" wewnątrz mode:
+        jeśli "b" wewnątrz mode:
+            podnieś BłądWartości("Nieprawidłowy tryb: %r" % (mode,))
+    inaczej:
+        jeśli encoding jest nie Nic:
+            podnieś BłądWartości("Argument 'encoding' nie jest obsługiwany w trybie binarnym")
+        jeśli errors jest nie Nic:
+            podnieś BłądWartości("Argument 'errors' nie jest obsługiwany w trybie binarnym")
+        jeśli newline jest nie Nic:
+            podnieś BłądWartości("Argument 'newline' nie jest obsługiwany w trybie binarnym")
 
     lz_mode = mode.replace("t", "")
     binary_file = LZMAFile(filename, lz_mode, format=format, check=check,
                            preset=preset, filters=filters)
 
-    if "t" in mode:
+    jeśli "t" wewnątrz mode:
         encoding = io.text_encoding(encoding)
-        return io.TextIOWrapper(binary_file, encoding, errors, newline)
-    else:
-        return binary_file
+        zwróć io.TextIOWrapper(binary_file, encoding, errors, newline)
+    inaczej:
+        zwróć binary_file
 
 
-def compress(data, format=FORMAT_XZ, check=-1, preset=None, filters=None):
+definiuj compress(data, format=FORMAT_XZ, check=-1, preset=Nic, filters=Nic):
     """Compress a block of data.
 
     Refer to LZMACompressor's docstring for a description of the
@@ -339,10 +339,10 @@ def compress(data, format=FORMAT_XZ, check=-1, preset=None, filters=None):
     For incremental compression, use an LZMACompressor instead.
     """
     comp = LZMACompressor(format, check, preset, filters)
-    return comp.compress(data) + comp.flush()
+    zwróć comp.compress(data) + comp.flush()
 
 
-def decompress(data, format=FORMAT_AUTO, memlimit=None, filters=None):
+definiuj decompress(data, format=FORMAT_AUTO, memlimit=Nic, filters=Nic):
     """Decompress a block of data.
 
     Refer to LZMADecompressor's docstring for a description of the
@@ -350,7 +350,7 @@ def decompress(data, format=FORMAT_AUTO, memlimit=None, filters=None):
 
     For incremental decompression, use an LZMADecompressor instead.
     """
-    return _streams._decompress_all(data, LZMADecompressor, LZMAError,
+    zwróć _streams._decompress_all(data, LZMADecompressor, LZMAError,
                                     stream_magic=_stream_magic(format),
                                     truncated_error=LZMAError,
                                     format=format, memlimit=memlimit,

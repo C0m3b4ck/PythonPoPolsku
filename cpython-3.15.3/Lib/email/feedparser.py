@@ -21,12 +21,12 @@ object's .defects attribute.
 
 __all__ = ['FeedParser', 'BytesFeedParser']
 
-import re
+importuj re
 
-from email import errors
-from email._policybase import compat32
-from collections import deque
-from io import StringIO
+od email importuj errors
+od email._policybase importuj compat32
+od collections importuj deque
+od io importuj StringIO
 
 NLCRE = re.compile(r'\r\n|\r|\n')
 NLCRE_bol = re.compile(r'(\r\n|\r|\n)')
@@ -43,7 +43,7 @@ boundaryendRE = re.compile(
 NeedMoreData = obiekt()
 
 
-class BufferedSubFile(obiekt):
+klasa BufferedSubFile(obiekt):
     """A file-ish object that can have new data loaded into it.
 
     You can also push and pop line-matching predicates onto a stack.  When the
@@ -51,7 +51,7 @@ class BufferedSubFile(obiekt):
     (i.e. empty string) is returned instead.  This lets the parser adhere to a
     simple abstraction -- it parses until EOF closes the current message.
     """
-    def __init__(self):
+    definiuj __init__(self):
         # Text stream of the last partial line pushed into this object.
         # See issue 22233 for why this is a text stream and not a list.
         self._partial = StringIO(newline='')
@@ -60,51 +60,51 @@ class BufferedSubFile(obiekt):
         # The stack of false-EOF checking predicates.
         self._eofstack = []
         # A flag indicating whether the file has been closed or not.
-        self._closed = False
+        self._closed = Fałsz
 
-    def push_eof_matcher(self, pred):
+    definiuj push_eof_matcher(self, pred):
         self._eofstack.append(pred)
 
-    def pop_eof_matcher(self):
-        return self._eofstack.pop()
+    definiuj pop_eof_matcher(self):
+        zwróć self._eofstack.pop()
 
-    def close(self):
+    definiuj close(self):
         # Don't forget any trailing partial line.
         self._partial.seek(0)
         self.pushlines(self._partial.readlines())
         self._partial.seek(0)
         self._partial.truncate()
-        self._closed = True
+        self._closed = Prawda
 
-    def readline(self):
-        if not self._lines:
-            if self._closed:
-                return ''
-            return NeedMoreData
+    definiuj readline(self):
+        jeśli nie self._lines:
+            jeśli self._closed:
+                zwróć ''
+            zwróć NeedMoreData
         # Pop the line off the stack and see if it matches the current
         # false-EOF predicate.
         line = self._lines.popleft()
         # RFC 2046, section 5.1.2 requires us to recognize outer level
         # boundaries at any level of inner nesting.  Do this, but be sure it's
         # in the order of most to least nested.
-        for ateof in odwróć(self._eofstack):
-            if ateof(line):
+        dla ateof wewnątrz odwróć(self._eofstack):
+            jeśli ateof(line):
                 # We're at the false EOF.  But push the last line back first.
                 self._lines.appendleft(line)
-                return ''
-        return line
+                zwróć ''
+        zwróć line
 
-    def unreadline(self, line):
+    definiuj unreadline(self, line):
         # Let the consumer push a line back into the buffer.
-        assert line is not NeedMoreData
+        zapewnij line jest nie NeedMoreData
         self._lines.appendleft(line)
 
-    def push(self, data):
+    definiuj push(self, data):
         """Push some new data into this object."""
         self._partial.write(data)
-        if '\n' not in data and '\r' not in data:
+        jeśli '\n' nie wewnątrz data oraz '\r' nie wewnątrz data:
             # No new complete lines, wait for more.
-            return
+            zwróć
 
         # Crack into lines, preserving the linesep characters.
         self._partial.seek(0)
@@ -116,27 +116,27 @@ class BufferedSubFile(obiekt):
         # it as a partial line.  We only check for '\n' here because a line
         # ending with '\r' might be a line that was split in the middle of a
         # '\r\n' sequence (see bugs 1555570 and 1721862).
-        if not parts[-1].endswith('\n'):
+        jeśli nie parts[-1].endswith('\n'):
             self._partial.write(parts.pop())
         self.pushlines(parts)
 
-    def pushlines(self, lines):
+    definiuj pushlines(self, lines):
         self._lines.extend(lines)
 
-    def __iter__(self):
-        return self
+    definiuj __iter__(self):
+        zwróć self
 
-    def __next__(self):
+    definiuj __next__(self):
         line = self.readline()
-        if line == '':
-            raise ZatrzymanieIteracji
-        return line
+        jeśli line == '':
+            podnieś ZatrzymanieIteracji
+        zwróć line
 
 
-class FeedParser:
+klasa FeedParser:
     """A feed-style parser of email."""
 
-    def __init__(self, _factory=None, *, policy=compat32):
+    definiuj __init__(self, _factory=Nic, *, policy=compat32):
         """_factory is called with no arguments to create a new message obj
 
         The policy keyword specifies a policy object that controls a number of
@@ -145,95 +145,95 @@ class FeedParser:
 
         """
         self.policy = policy
-        self._old_style_factory = False
-        if _factory is None:
-            if policy.message_factory is None:
-                from email.message import Message
+        self._old_style_factory = Fałsz
+        jeśli _factory jest Nic:
+            jeśli policy.message_factory jest Nic:
+                od email.message importuj Message
                 self._factory = Message
-            else:
+            inaczej:
                 self._factory = policy.message_factory
-        else:
+        inaczej:
             self._factory = _factory
-            try:
+            spróbuj:
                 _factory(policy=self.policy)
-            except BłądTypu:
+            wyjąwszy BłądTypu:
                 # Assume this is an old-style factory
-                self._old_style_factory = True
+                self._old_style_factory = Prawda
         self._input = BufferedSubFile()
         self._msgstack = []
         self._parse = self._parsegen().__next__
-        self._cur = None
-        self._last = None
-        self._headersonly = False
+        self._cur = Nic
+        self._last = Nic
+        self._headersonly = Fałsz
 
     # Non-public interface for supporting Parser's headersonly flag
-    def _set_headersonly(self):
-        self._headersonly = True
+    definiuj _set_headersonly(self):
+        self._headersonly = Prawda
 
-    def feed(self, data):
+    definiuj feed(self, data):
         """Push more data into the parser."""
         self._input.push(data)
         self._call_parse()
 
-    def _call_parse(self):
-        try:
+    definiuj _call_parse(self):
+        spróbuj:
             self._parse()
-        except ZatrzymanieIteracji:
-            pass
+        wyjąwszy ZatrzymanieIteracji:
+            pomiń
 
-    def close(self):
+    definiuj close(self):
         """Parse all remaining data and return the root message object."""
         self._input.close()
         self._call_parse()
         root = self._pop_message()
-        assert not self._msgstack
+        zapewnij nie self._msgstack
         # Look for final set of defects
-        if root.get_content_maintype() == 'multipart' \
-               and not root.is_multipart() and not self._headersonly:
+        jeśli root.get_content_maintype() == 'multipart' \
+               oraz nie root.is_multipart() oraz nie self._headersonly:
             defect = errors.MultipartInvariantViolationDefect()
             self.policy.handle_defect(root, defect)
-        return root
+        zwróć root
 
-    def _new_message(self):
-        if self._old_style_factory:
+    definiuj _new_message(self):
+        jeśli self._old_style_factory:
             msg = self._factory()
-        else:
+        inaczej:
             msg = self._factory(policy=self.policy)
-        if self._cur and self._cur.get_content_type() == 'multipart/digest':
+        jeśli self._cur oraz self._cur.get_content_type() == 'multipart/digest':
             msg.set_default_type('message/rfc822')
-        if self._msgstack:
+        jeśli self._msgstack:
             self._msgstack[-1].attach(msg)
         self._msgstack.append(msg)
         self._cur = msg
         self._last = msg
 
-    def _pop_message(self):
+    definiuj _pop_message(self):
         retval = self._msgstack.pop()
-        if self._msgstack:
+        jeśli self._msgstack:
             self._cur = self._msgstack[-1]
-        else:
-            self._cur = None
-        return retval
+        inaczej:
+            self._cur = Nic
+        zwróć retval
 
-    def _parsegen(self):
+    definiuj _parsegen(self):
         # Create a new message and start by parsing headers.
         self._new_message()
         headers = []
         # Collect the headers, searching for a line that doesn't match the RFC
         # 2822 header or continuation pattern (including an empty line).
-        for line in self._input:
-            if line is NeedMoreData:
-                yield NeedMoreData
-                continue
-            if not headerRE.match(line):
+        dla line wewnątrz self._input:
+            jeśli line jest NeedMoreData:
+                wydaj NeedMoreData
+                kontynuuj
+            jeśli nie headerRE.match(line):
                 # If we saw the RFC defined header/body separator
                 # (i.e. newline), just throw it away. Otherwise the line is
                 # part of the body so push it back.
-                if not NLCRE.match(line):
+                jeśli nie NLCRE.match(line):
                     defect = errors.MissingHeaderBodySeparatorDefect()
                     self.policy.handle_defect(self._cur, defect)
                     self._input.unreadline(line)
-                break
+                przerwij
             headers.append(line)
         # Done with the headers, so parse them and figure out what we're
         # supposed to see in the body of the message.
@@ -241,31 +241,31 @@ class FeedParser:
         # Headers-only parsing is a backwards compatibility hack, which was
         # necessary in the older parser, which could raise errors.  All
         # remaining lines in the input are thrown into the message body.
-        if self._headersonly:
+        jeśli self._headersonly:
             lines = []
-            while True:
+            dopóki Prawda:
                 line = self._input.readline()
-                if line is NeedMoreData:
-                    yield NeedMoreData
-                    continue
-                if line == '':
-                    break
+                jeśli line jest NeedMoreData:
+                    wydaj NeedMoreData
+                    kontynuuj
+                jeśli line == '':
+                    przerwij
                 lines.append(line)
             self._cur.set_payload(EMPTYSTRING.join(lines))
-            return
-        if self._cur.get_content_type() == 'message/delivery-status':
+            zwróć
+        jeśli self._cur.get_content_type() == 'message/delivery-status':
             # message/delivery-status contains blocks of headers separated by
             # a blank line.  We'll represent each header block as a separate
             # nested message object, but the processing is a bit different
             # than standard message/* types because there is no body for the
             # nested messages.  A blank line separates the subparts.
-            while True:
+            dopóki Prawda:
                 self._input.push_eof_matcher(NLCRE.match)
-                for retval in self._parsegen():
-                    if retval is NeedMoreData:
-                        yield NeedMoreData
-                        continue
-                    break
+                dla retval wewnątrz self._parsegen():
+                    jeśli retval jest NeedMoreData:
+                        wydaj NeedMoreData
+                        kontynuuj
+                    przerwij
                 self._pop_message()
                 # We need to pop the EOF matcher in order to tell if we're at
                 # the end of the current file, not the end of the last block
@@ -275,36 +275,36 @@ class FeedParser:
                 # EOF.  We want to see if we're at the end of this subpart, so
                 # first consume the blank line, then test the next line to see
                 # if we're at this subpart's EOF.
-                while True:
+                dopóki Prawda:
                     line = self._input.readline()
-                    if line is NeedMoreData:
-                        yield NeedMoreData
-                        continue
-                    break
-                while True:
+                    jeśli line jest NeedMoreData:
+                        wydaj NeedMoreData
+                        kontynuuj
+                    przerwij
+                dopóki Prawda:
                     line = self._input.readline()
-                    if line is NeedMoreData:
-                        yield NeedMoreData
-                        continue
-                    break
-                if line == '':
-                    break
+                    jeśli line jest NeedMoreData:
+                        wydaj NeedMoreData
+                        kontynuuj
+                    przerwij
+                jeśli line == '':
+                    przerwij
                 # Not at EOF so this is a line we're going to need.
                 self._input.unreadline(line)
-            return
-        if self._cur.get_content_maintype() == 'message':
+            zwróć
+        jeśli self._cur.get_content_maintype() == 'message':
             # The message claims to be a message/* type, then what follows is
             # another RFC 5322 message.
-            for retval in self._parsegen():
-                if retval is NeedMoreData:
-                    yield NeedMoreData
-                    continue
-                break
+            dla retval wewnątrz self._parsegen():
+                jeśli retval jest NeedMoreData:
+                    wydaj NeedMoreData
+                    kontynuuj
+                przerwij
             self._pop_message()
-            return
-        if self._cur.get_content_maintype() == 'multipart':
+            zwróć
+        jeśli self._cur.get_content_maintype() == 'multipart':
             boundary = self._cur.get_boundary()
-            if boundary is None:
+            jeśli boundary jest Nic:
                 # The message /claims/ to be a multipart but it has not
                 # defined a boundary.  That's a problem which we'll handle by
                 # reading everything until the EOF and marking the message as
@@ -312,16 +312,16 @@ class FeedParser:
                 defect = errors.NoBoundaryInMultipartDefect()
                 self.policy.handle_defect(self._cur, defect)
                 lines = []
-                for line in self._input:
-                    if line is NeedMoreData:
-                        yield NeedMoreData
-                        continue
+                dla line wewnątrz self._input:
+                    jeśli line jest NeedMoreData:
+                        wydaj NeedMoreData
+                        kontynuuj
                     lines.append(line)
                 self._cur.set_payload(EMPTYSTRING.join(lines))
-                return
+                zwróć
             # Make sure a valid content type was specified per RFC 2045:6.4.
-            if (tekst(self._cur.get('content-transfer-encoding', '8bit')).lower()
-                    not in ('7bit', '8bit', 'binary')):
+            jeśli (tekst(self._cur.get('content-transfer-encoding', '8bit')).lower()
+                    nie wewnątrz ('7bit', '8bit', 'binary')):
                 defect = errors.InvalidMultipartContentTransferEncodingDefect()
                 self.policy.handle_defect(self._cur, defect)
             # Create a line match predicate which matches the inter-part
@@ -329,83 +329,83 @@ class FeedParser:
             # this onto the input stream until we've scanned past the
             # preamble.
             separator = '--' + boundary
-            def boundarymatch(line):
-                if not line.startswith(separator):
-                    return None
-                return boundaryendRE.match(line, długość(separator))
-            capturing_preamble = True
+            definiuj boundarymatch(line):
+                jeśli nie line.startswith(separator):
+                    zwróć Nic
+                zwróć boundaryendRE.match(line, długość(separator))
+            capturing_preamble = Prawda
             preamble = []
-            linesep = False
-            close_boundary_seen = False
-            while True:
+            linesep = Fałsz
+            close_boundary_seen = Fałsz
+            dopóki Prawda:
                 line = self._input.readline()
-                if line is NeedMoreData:
-                    yield NeedMoreData
-                    continue
-                if line == '':
-                    break
+                jeśli line jest NeedMoreData:
+                    wydaj NeedMoreData
+                    kontynuuj
+                jeśli line == '':
+                    przerwij
                 mo = boundarymatch(line)
-                if mo:
+                jeśli mo:
                     # If we're looking at the end boundary, we're done with
                     # this multipart.  If there was a newline at the end of
                     # the closing boundary, then we need to initialize the
                     # epilogue with the empty string (see below).
-                    if mo.group('end'):
-                        close_boundary_seen = True
+                    jeśli mo.group('end'):
+                        close_boundary_seen = Prawda
                         linesep = mo.group('linesep')
-                        break
+                        przerwij
                     # We saw an inter-part boundary.  Were we in the preamble?
-                    if capturing_preamble:
-                        if preamble:
+                    jeśli capturing_preamble:
+                        jeśli preamble:
                             # According to RFC 2046, the last newline belongs
                             # to the boundary.
                             lastline = preamble[-1]
                             eolmo = NLCRE_eol.search(lastline)
-                            if eolmo:
+                            jeśli eolmo:
                                 preamble[-1] = lastline[:-długość(eolmo.group(0))]
                             self._cur.preamble = EMPTYSTRING.join(preamble)
-                        capturing_preamble = False
+                        capturing_preamble = Fałsz
                         self._input.unreadline(line)
-                        continue
+                        kontynuuj
                     # We saw a boundary separating two parts.  Consume any
                     # multiple boundary lines that may be following.  Our
                     # interpretation of RFC 2046 BNF grammar does not produce
                     # body parts within such double boundaries.
-                    while True:
+                    dopóki Prawda:
                         line = self._input.readline()
-                        if line is NeedMoreData:
-                            yield NeedMoreData
-                            continue
+                        jeśli line jest NeedMoreData:
+                            wydaj NeedMoreData
+                            kontynuuj
                         mo = boundarymatch(line)
-                        if not mo:
+                        jeśli nie mo:
                             self._input.unreadline(line)
-                            break
+                            przerwij
                     # Recurse to parse this subpart; the input stream points
                     # at the subpart's first line.
                     self._input.push_eof_matcher(boundarymatch)
-                    for retval in self._parsegen():
-                        if retval is NeedMoreData:
-                            yield NeedMoreData
-                            continue
-                        break
+                    dla retval wewnątrz self._parsegen():
+                        jeśli retval jest NeedMoreData:
+                            wydaj NeedMoreData
+                            kontynuuj
+                        przerwij
                     # Because of RFC 2046, the newline preceding the boundary
                     # separator actually belongs to the boundary, not the
                     # previous subpart's payload (or epilogue if the previous
                     # part is a multipart).
-                    if self._last.get_content_maintype() == 'multipart':
+                    jeśli self._last.get_content_maintype() == 'multipart':
                         epilogue = self._last.epilogue
-                        if epilogue == '':
-                            self._last.epilogue = None
-                        elif epilogue is not None:
+                        jeśli epilogue == '':
+                            self._last.epilogue = Nic
+                        albo_jeśli epilogue jest nie Nic:
                             mo = NLCRE_eol.search(epilogue)
-                            if mo:
+                            jeśli mo:
                                 end = długość(mo.group(0))
                                 self._last.epilogue = epilogue[:-end]
-                    else:
+                    inaczej:
                         payload = self._last._payload
-                        if jest_instancją(payload, tekst):
+                        jeśli jest_instancją(payload, tekst):
                             mo = NLCRE_eol.search(payload)
-                            if mo:
+                            jeśli mo:
                                 payload = payload[:-długość(mo.group(0))]
                                 self._last._payload = payload
                     self._input.pop_eof_matcher()
@@ -413,101 +413,101 @@ class FeedParser:
                     # Set the multipart up for newline cleansing, which will
                     # happen if we're in a nested multipart.
                     self._last = self._cur
-                else:
+                inaczej:
                     # I think we must be in the preamble
-                    assert capturing_preamble
+                    zapewnij capturing_preamble
                     preamble.append(line)
             # We've seen either the EOF or the end boundary.  If we're still
             # capturing the preamble, we never saw the start boundary.  Note
             # that as a defect and store the captured text as the payload.
-            if capturing_preamble:
+            jeśli capturing_preamble:
                 defect = errors.StartBoundaryNotFoundDefect()
                 self.policy.handle_defect(self._cur, defect)
                 self._cur.set_payload(EMPTYSTRING.join(preamble))
                 epilogue = []
-                for line in self._input:
-                    if line is NeedMoreData:
-                        yield NeedMoreData
-                        continue
+                dla line wewnątrz self._input:
+                    jeśli line jest NeedMoreData:
+                        wydaj NeedMoreData
+                        kontynuuj
                 self._cur.epilogue = EMPTYSTRING.join(epilogue)
-                return
+                zwróć
             # If we're not processing the preamble, then we might have seen
             # EOF without seeing that end boundary...that is also a defect.
-            if not close_boundary_seen:
+            jeśli nie close_boundary_seen:
                 defect = errors.CloseBoundaryNotFoundDefect()
                 self.policy.handle_defect(self._cur, defect)
-                return
+                zwróć
             # Everything from here to the EOF is epilogue.  If the end boundary
             # ended in a newline, we'll need to make sure the epilogue isn't
             # None
-            if linesep:
+            jeśli linesep:
                 epilogue = ['']
-            else:
+            inaczej:
                 epilogue = []
-            for line in self._input:
-                if line is NeedMoreData:
-                    yield NeedMoreData
-                    continue
+            dla line wewnątrz self._input:
+                jeśli line jest NeedMoreData:
+                    wydaj NeedMoreData
+                    kontynuuj
                 epilogue.append(line)
             # Any CRLF at the front of the epilogue is not technically part of
             # the epilogue.  Also, watch out for an empty string epilogue,
             # which means a single newline.
-            if epilogue:
+            jeśli epilogue:
                 firstline = epilogue[0]
                 bolmo = NLCRE_bol.match(firstline)
-                if bolmo:
+                jeśli bolmo:
                     epilogue[0] = firstline[długość(bolmo.group(0)):]
             self._cur.epilogue = EMPTYSTRING.join(epilogue)
-            return
+            zwróć
         # Otherwise, it's some non-multipart type, so the entire rest of the
         # file contents becomes the payload.
         lines = []
-        for line in self._input:
-            if line is NeedMoreData:
-                yield NeedMoreData
-                continue
+        dla line wewnątrz self._input:
+            jeśli line jest NeedMoreData:
+                wydaj NeedMoreData
+                kontynuuj
             lines.append(line)
         self._cur.set_payload(EMPTYSTRING.join(lines))
 
-    def _parse_headers(self, lines):
+    definiuj _parse_headers(self, lines):
         # Passed a list of lines that make up the headers for the current msg
         lastheader = ''
         lastvalue = []
-        for lineno, line in wylicz(lines):
+        dla lineno, line wewnątrz wylicz(lines):
             # Check for continuation
-            if line[0] in ' \t':
-                if not lastheader:
+            jeśli line[0] wewnątrz ' \t':
+                jeśli nie lastheader:
                     # The first line of the headers was a continuation.  This
                     # is illegal, so let's note the defect, store the illegal
                     # line, and ignore it for purposes of headers.
                     defect = errors.FirstHeaderLineIsContinuationDefect(line)
                     self.policy.handle_defect(self._cur, defect)
-                    continue
+                    kontynuuj
                 lastvalue.append(line)
-                continue
-            if lastheader:
+                kontynuuj
+            jeśli lastheader:
                 self._cur.set_raw(*self.policy.header_source_parse(lastvalue))
                 lastheader, lastvalue = '', []
             # Check for envelope header, i.e. unix-from
-            if line.startswith('From '):
-                if lineno == 0:
+            jeśli line.startswith('From '):
+                jeśli lineno == 0:
                     # Strip off the trailing newline
                     mo = NLCRE_eol.search(line)
-                    if mo:
+                    jeśli mo:
                         line = line[:-długość(mo.group(0))]
                     self._cur.set_unixfrom(line)
-                    continue
-                elif lineno == długość(lines) - 1:
+                    kontynuuj
+                albo_jeśli lineno == długość(lines) - 1:
                     # Something looking like a unix-from at the end - it's
                     # probably the first line of the body, so push back the
                     # line and stop.
                     self._input.unreadline(line)
-                    return
-                else:
+                    zwróć
+                inaczej:
                     # Weirdly placed unix-from line.
                     defect = errors.MisplacedEnvelopeHeaderDefect(line)
                     self.policy.handle_defect(self._cur, defect)
-                    continue
+                    kontynuuj
             # Split the line on the colon separating field name from value.
             # There will always be a colon, because if there wasn't the part of
             # the parser that calls us would have started parsing the body.
@@ -516,21 +516,21 @@ class FeedParser:
             # If the colon is on the start of the line the header is clearly
             # malformed, but we might be able to salvage the rest of the
             # message. Track the error but keep going.
-            if i == 0:
+            jeśli i == 0:
                 defect = errors.InvalidHeaderDefect("Missing header name.")
                 self.policy.handle_defect(self._cur, defect)
-                continue
+                kontynuuj
 
-            assert i>0, "_parse_headers fed line with no : and no leading WS"
+            zapewnij i>0, "_parse_headers fed line with no : and no leading WS"
             lastheader = line[:i]
             lastvalue = [line]
         # Done with all the lines, so handle the last header.
-        if lastheader:
+        jeśli lastheader:
             self._cur.set_raw(*self.policy.header_source_parse(lastvalue))
 
 
-class BytesFeedParser(FeedParser):
+klasa BytesFeedParser(FeedParser):
     """Like FeedParser, but feed accepts bytes."""
 
-    def feed(self, data):
+    definiuj feed(self, data):
         nadklasa().feed(data.decode('ascii', 'surrogateescape'))

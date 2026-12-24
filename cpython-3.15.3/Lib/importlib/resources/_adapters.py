@@ -1,168 +1,168 @@
-from contextlib import suppress
-from io import TextIOWrapper
+od contextlib importuj suppress
+od io importuj TextIOWrapper
 
-from . import abc
+od . importuj abc
 
 
-class SpecLoaderAdapter:
+klasa SpecLoaderAdapter:
     """
     Adapt a package spec to adapt the underlying loader.
     """
 
-    def __init__(self, spec, adapter=lambda spec: spec.loader):
+    definiuj __init__(self, spec, adapter=lambda spec: spec.loader):
         self.spec = spec
         self.loader = adapter(spec)
 
-    def __getattr__(self, name):
-        return pobierz_atrybut(self.spec, name)
+    definiuj __getattr__(self, name):
+        zwróć pobierz_atrybut(self.spec, name)
 
 
-class TraversableResourcesLoader:
+klasa TraversableResourcesLoader:
     """
     Adapt a loader to provide TraversableResources.
     """
 
-    def __init__(self, spec):
+    definiuj __init__(self, spec):
         self.spec = spec
 
-    def get_resource_reader(self, name):
-        return CompatibilityFiles(self.spec)._native()
+    definiuj get_resource_reader(self, name):
+        zwróć CompatibilityFiles(self.spec)._native()
 
 
-def _io_wrapper(file, mode='r', *args, **kwargs):
-    if mode == 'r':
-        return TextIOWrapper(file, *args, **kwargs)
-    elif mode == 'rb':
-        return file
-    raise BłądWartości(f"Nieprawidłowa wartość trybu '{mode}', obsługiwane są tylko 'r' i 'rb'")
+definiuj _io_wrapper(file, mode='r', *args, **kwargs):
+    jeśli mode == 'r':
+        zwróć TextIOWrapper(file, *args, **kwargs)
+    albo_jeśli mode == 'rb':
+        zwróć file
+    podnieś BłądWartości(f"Nieprawidłowa wartość trybu '{mode}', obsługiwane są tylko 'r' i 'rb'")
 
 
-class CompatibilityFiles:
+klasa CompatibilityFiles:
     """
     Adapter for an existing or non-existent resource reader
     to provide a compatibility .files().
     """
 
-    class SpecPath(abc.Traversable):
+    klasa SpecPath(abc.Traversable):
         """
         Path tied to a module spec.
         Can be read and exposes the resource reader children.
         """
 
-        def __init__(self, spec, reader):
+        definiuj __init__(self, spec, reader):
             self._spec = spec
             self._reader = reader
 
-        def iterdir(self):
-            if not self._reader:
-                return iterator(())
-            return iterator(
+        definiuj iterdir(self):
+            jeśli nie self._reader:
+                zwróć iterator(())
+            zwróć iterator(
                 CompatibilityFiles.ChildPath(self._reader, path)
-                for path in self._reader.contents()
+                dla path wewnątrz self._reader.contents()
             )
 
-        def is_file(self):
-            return False
+        definiuj is_file(self):
+            zwróć Fałsz
 
         is_dir = is_file
 
-        def joinpath(self, other):
-            if not self._reader:
-                return CompatibilityFiles.OrphanPath(other)
-            return CompatibilityFiles.ChildPath(self._reader, other)
+        definiuj joinpath(self, other):
+            jeśli nie self._reader:
+                zwróć CompatibilityFiles.OrphanPath(other)
+            zwróć CompatibilityFiles.ChildPath(self._reader, other)
 
         @właściwość
-        def name(self):
-            return self._spec.name
+        definiuj name(self):
+            zwróć self._spec.name
 
-        def open(self, mode='r', *args, **kwargs):
-            return _io_wrapper(self._reader.open_resource(None), mode, *args, **kwargs)
+        definiuj open(self, mode='r', *args, **kwargs):
+            zwróć _io_wrapper(self._reader.open_resource(Nic), mode, *args, **kwargs)
 
-    class ChildPath(abc.Traversable):
+    klasa ChildPath(abc.Traversable):
         """
         Path tied to a resource reader child.
         Can be read but doesn't expose any meaningful children.
         """
 
-        def __init__(self, reader, name):
+        definiuj __init__(self, reader, name):
             self._reader = reader
             self._name = name
 
-        def iterdir(self):
-            return iterator(())
+        definiuj iterdir(self):
+            zwróć iterator(())
 
-        def is_file(self):
-            return self._reader.is_resource(self.name)
+        definiuj is_file(self):
+            zwróć self._reader.is_resource(self.name)
 
-        def is_dir(self):
-            return not self.is_file()
+        definiuj is_dir(self):
+            zwróć nie self.is_file()
 
-        def joinpath(self, other):
-            return CompatibilityFiles.OrphanPath(self.name, other)
+        definiuj joinpath(self, other):
+            zwróć CompatibilityFiles.OrphanPath(self.name, other)
 
         @właściwość
-        def name(self):
-            return self._name
+        definiuj name(self):
+            zwróć self._name
 
-        def open(self, mode='r', *args, **kwargs):
-            return _io_wrapper(
+        definiuj open(self, mode='r', *args, **kwargs):
+            zwróć _io_wrapper(
                 self._reader.open_resource(self.name), mode, *args, **kwargs
             )
 
-    class OrphanPath(abc.Traversable):
+    klasa OrphanPath(abc.Traversable):
         """
         Orphan path, not tied to a module spec or resource reader.
         Can't be read and doesn't expose any meaningful children.
         """
 
-        def __init__(self, *path_parts):
-            if długość(path_parts) < 1:
-                raise BłądWartości('Potrzeba co najmniej jednego elementu ścieżki, aby skonstruować ścieżkę')
+        definiuj __init__(self, *path_parts):
+            jeśli długość(path_parts) < 1:
+                podnieś BłądWartości('Potrzeba co najmniej jednego elementu ścieżki, aby skonstruować ścieżkę')
             self._path = path_parts
 
-        def iterdir(self):
-            return iterator(())
+        definiuj iterdir(self):
+            zwróć iterator(())
 
-        def is_file(self):
-            return False
+        definiuj is_file(self):
+            zwróć Fałsz
 
         is_dir = is_file
 
-        def joinpath(self, other):
-            return CompatibilityFiles.OrphanPath(*self._path, other)
+        definiuj joinpath(self, other):
+            zwróć CompatibilityFiles.OrphanPath(*self._path, other)
 
         @właściwość
-        def name(self):
-            return self._path[-1]
+        definiuj name(self):
+            zwróć self._path[-1]
 
-        def open(self, mode='r', *args, **kwargs):
-            raise NieZnalezionoPliku("Nie można otworzyć osieroconej ścieżki")
+        definiuj open(self, mode='r', *args, **kwargs):
+            podnieś NieZnalezionoPliku("Nie można otworzyć osieroconej ścieżki")
 
-    def __init__(self, spec):
+    definiuj __init__(self, spec):
         self.spec = spec
 
     @właściwość
-    def _reader(self):
-        with suppress(BłądAtrybutu):
-            return self.spec.loader.get_resource_reader(self.spec.name)
+    definiuj _reader(self):
+        przy suppress(BłądAtrybutu):
+            zwróć self.spec.loader.get_resource_reader(self.spec.name)
 
-    def _native(self):
+    definiuj _native(self):
         """
         Return the native reader if it supports files().
         """
         reader = self._reader
-        return reader if ma_atrybut(reader, 'files') else self
+        zwróć reader jeśli ma_atrybut(reader, 'files') inaczej self
 
-    def __getattr__(self, attr):
-        return pobierz_atrybut(self._reader, attr)
+    definiuj __getattr__(self, attr):
+        zwróć pobierz_atrybut(self._reader, attr)
 
-    def files(self):
-        return CompatibilityFiles.SpecPath(self.spec, self._reader)
+    definiuj files(self):
+        zwróć CompatibilityFiles.SpecPath(self.spec, self._reader)
 
 
-def wrap_spec(package):
+definiuj wrap_spec(package):
     """
     Construct a package spec with traversable compatibility
     on the spec/loader/reader.
     """
-    return SpecLoaderAdapter(package.__spec__, TraversableResourcesLoader)
+    zwróć SpecLoaderAdapter(package.__spec__, TraversableResourcesLoader)

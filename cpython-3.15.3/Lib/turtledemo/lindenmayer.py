@@ -22,40 +22,40 @@ Cultures
 # Mini Lindenmayer tool
 ###############################
 
-from turtle import *
+od turtle importuj *
 
-def replace( seq, replacementRules, n ):
-    for i in zakres(n):
+definiuj replace( seq, replacementRules, n ):
+    dla i wewnątrz zakres(n):
         newseq = ""
-        for element in seq:
+        dla element wewnątrz seq:
             newseq = newseq + replacementRules.get(element,element)
         seq = newseq
-    return seq
+    zwróć seq
 
-def draw( commands, rules ):
-    for b in commands:
-        try:
+definiuj draw( commands, rules ):
+    dla b wewnątrz commands:
+        spróbuj:
             rules[b]()
-        except BłądTypu:
-            try:
+        wyjąwszy BłądTypu:
+            spróbuj:
                 draw(rules[b], rules)
-            except:
-                pass
+            wyjąwszy:
+                pomiń
 
 
-def main():
+definiuj main():
     ################################
     # Example 1: Snake kolam
     ################################
 
 
-    def r():
+    definiuj r():
         right(45)
 
-    def l():
+    definiuj l():
         left(45)
 
-    def f():
+    definiuj f():
         forward(7.5)
 
     snake_rules = {"-":r, "+":l, "f":f, "b":"f+f+f--f--f+f+f"}
@@ -73,26 +73,26 @@ def main():
     down()
     draw(drawing, snake_rules)
 
-    from time import sleep
+    od time importuj sleep
     sleep(3)
 
     ################################
     # Example 2: Anklets of Krishna
     ################################
 
-    def A():
+    definiuj A():
         color("red")
         circle(10,90)
 
-    def B():
-        from math import sqrt
+    definiuj B():
+        od math importuj sqrt
         color("black")
         l = 5/sqrt(2)
         forward(l)
         circle(l, 270)
         forward(l)
 
-    def F():
+    definiuj F():
         color("green")
         forward(10)
 
@@ -108,9 +108,9 @@ def main():
     drawing = replace(krishna_start, krishna_replacementRules, 3)
     draw(drawing, krishna_rules)
     tracer(1)
-    return "Done!"
+    zwróć "Done!"
 
-if __name__=='__main__':
+jeśli __name__=='__main__':
     msg = main()
     wyświetl(msg)
     mainloop()

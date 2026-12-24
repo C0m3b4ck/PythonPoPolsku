@@ -1,29 +1,29 @@
 """Selector event loop for Unix with signal handling."""
 
-import errno
-import io
-import itertools
-import os
-import selectors
-import signal
-import socket
-import stat
-import subprocess
-import sys
-import threading
-import warnings
+importuj errno
+importuj io
+importuj itertools
+importuj os
+importuj selectors
+importuj signal
+importuj socket
+importuj stat
+importuj subprocess
+importuj sys
+importuj threading
+importuj warnings
 
-from . import base_events
-from . import base_subprocess
-from . import constants
-from . import coroutines
-from . import events
-from . import exceptions
-from . import futures
-from . import selector_events
-from . import tasks
-from . import transports
-from .log import logger
+od . importuj base_events
+od . importuj base_subprocess
+od . importuj constants
+od . importuj coroutines
+od . importuj events
+od . importuj exceptions
+od . importuj futures
+od . importuj selector_events
+od . importuj tasks
+od . importuj transports
+od .log importuj logger
 
 
 __all__ = (
@@ -32,169 +32,169 @@ __all__ = (
 )
 
 
-if sys.platform == 'win32':  # pragma: no cover
-    raise BłądImportu('sygnały nie są w pełni obsługiwane na Windows')
+jeśli sys.platform == 'win32':  # pragma: no cover
+    podnieś BłądImportu('sygnały nie są w pełni obsługiwane na Windows')
 
 
-def _sighandler_noop(signum, frame):
+definiuj _sighandler_noop(signum, frame):
     """Dummy signal handler."""
-    pass
+    pomiń
 
 
-def waitstatus_to_exitcode(status):
-    try:
-        return os.waitstatus_to_exitcode(status)
-    except BłądWartości:
+definiuj waitstatus_to_exitcode(status):
+    spróbuj:
+        zwróć os.waitstatus_to_exitcode(status)
+    wyjąwszy BłądWartości:
         # The child exited, but we don't understand its status.
         # This shouldn't happen, but if it does, let's just
         # return that status; perhaps that helps debug it.
-        return status
+        zwróć status
 
 
-class _UnixSelectorEventLoop(selector_events.BaseSelectorEventLoop):
+klasa _UnixSelectorEventLoop(selector_events.BaseSelectorEventLoop):
     """Unix event loop.
 
     Adds signal handling and UNIX Domain Socket support to
     SelectorEventLoop.
     """
 
-    def __init__(self, selector=None):
+    definiuj __init__(self, selector=Nic):
         nadklasa().__init__(selector)
         self._signal_handlers = {}
         self._unix_server_sockets = {}
-        if can_use_pidfd():
+        jeśli can_use_pidfd():
             self._watcher = _PidfdChildWatcher()
-        else:
+        inaczej:
             self._watcher = _ThreadedChildWatcher()
 
-    def close(self):
+    definiuj close(self):
         nadklasa().close()
-        if not sys.is_finalizing():
-            for sig in lista(self._signal_handlers):
+        jeśli nie sys.is_finalizing():
+            dla sig wewnątrz lista(self._signal_handlers):
                 self.remove_signal_handler(sig)
-        else:
-            if self._signal_handlers:
+        inaczej:
+            jeśli self._signal_handlers:
                 warnings.warn(f"Zamykanie pętli {self!r} na etapie wyłączania interpretera, pomijanie usuwania obsług sygnałów",
                               OstrzeżenieZasobów,
                               source=self)
                 self._signal_handlers.clear()
 
-    def _process_self_data(self, data):
-        for signum in data:
-            if not signum:
+    definiuj _process_self_data(self, data):
+        dla signum wewnątrz data:
+            jeśli nie signum:
                 # ignore null bytes written by _write_to_self()
-                continue
+                kontynuuj
             self._handle_signal(signum)
 
-    def add_signal_handler(self, sig, callback, *args):
+    definiuj add_signal_handler(self, sig, callback, *args):
         """Add a handler for a signal.  UNIX only.
 
         Raise ValueError if the signal number is invalid or uncatchable.
         Raise RuntimeError if there is a problem setting up the handler.
         """
-        if (coroutines.iscoroutine(callback) or
+        jeśli (coroutines.iscoroutine(callback) albo
                 coroutines._iscoroutinefunction(callback)):
-            raise BłądTypu("korutyny nie można używać z add_signal_handler()")
+            podnieś BłądTypu("korutyny nie można używać z add_signal_handler()")
         self._check_signal(sig)
         self._check_closed()
-        try:
+        spróbuj:
             # set_wakeup_fd() raises ValueError if this is not the
             # main thread.  By calling it early we ensure that an
             # event loop running in another thread cannot add a signal
             # handler.
             signal.set_wakeup_fd(self._csock.fileno())
-        except (BłądWartości, BłądSystemuOperacyjnego) as exc:
-            raise BłądWykonania(tekst(exc))
+        wyjąwszy (BłądWartości, BłądSystemuOperacyjnego) jako exc:
+            podnieś BłądWykonania(tekst(exc))
 
-        handle = events.Handle(callback, args, self, None)
+        handle = events.Handle(callback, args, self, Nic)
         self._signal_handlers[sig] = handle
 
-        try:
+        spróbuj:
             # Register a dummy signal handler to ask Python to write the signal
             # number in the wakeup file descriptor. _process_self_data() will
             # read signal numbers from this file descriptor to handle signals.
             signal.signal(sig, _sighandler_noop)
 
             # Set SA_RESTART to limit EINTR occurrences.
-            signal.siginterrupt(sig, False)
-        except BłądSystemuOperacyjnego as exc:
-            del self._signal_handlers[sig]
-            if not self._signal_handlers:
-                try:
+            signal.siginterrupt(sig, Fałsz)
+        wyjąwszy BłądSystemuOperacyjnego jako exc:
+            usuń self._signal_handlers[sig]
+            jeśli nie self._signal_handlers:
+                spróbuj:
                     signal.set_wakeup_fd(-1)
-                except (BłądWartości, BłądSystemuOperacyjnego) as nexc:
+                wyjąwszy (BłądWartości, BłądSystemuOperacyjnego) jako nexc:
                     logger.info('set_wakeup_fd(-1) failed: %s', nexc)
 
-            if exc.errno == errno.EINVAL:
-                raise BłądWykonania(f'sygnału {sig} nie można przechwytywać')
-            else:
-                raise
+            jeśli exc.errno == errno.EINVAL:
+                podnieś BłądWykonania(f'sygnału {sig} nie można przechwytywać')
+            inaczej:
+                podnieś
 
-    def _handle_signal(self, sig):
+    definiuj _handle_signal(self, sig):
         """Internal helper that is the actual signal handler."""
         handle = self._signal_handlers.get(sig)
-        if handle is None:
-            return  # Assume it's some race condition.
-        if handle._cancelled:
+        jeśli handle jest Nic:
+            zwróć  # Assume it's some race condition.
+        jeśli handle._cancelled:
             self.remove_signal_handler(sig)  # Remove it properly.
-        else:
+        inaczej:
             self._add_callback_signalsafe(handle)
 
-    def remove_signal_handler(self, sig):
+    definiuj remove_signal_handler(self, sig):
         """Remove a handler for a signal.  UNIX only.
 
         Return True if a signal handler was removed, False if not.
         """
         self._check_signal(sig)
-        try:
-            del self._signal_handlers[sig]
-        except BłądKlucza:
-            return False
+        spróbuj:
+            usuń self._signal_handlers[sig]
+        wyjąwszy BłądKlucza:
+            zwróć Fałsz
 
-        if sig == signal.SIGINT:
+        jeśli sig == signal.SIGINT:
             handler = signal.default_int_handler
-        else:
+        inaczej:
             handler = signal.SIG_DFL
 
-        try:
+        spróbuj:
             signal.signal(sig, handler)
-        except BłądSystemuOperacyjnego as exc:
-            if exc.errno == errno.EINVAL:
-                raise BłądWykonania(f'sygnału {sig} nie można przechwytywać')
-            else:
-                raise
+        wyjąwszy BłądSystemuOperacyjnego jako exc:
+            jeśli exc.errno == errno.EINVAL:
+                podnieś BłądWykonania(f'sygnału {sig} nie można przechwytywać')
+            inaczej:
+                podnieś
 
-        if not self._signal_handlers:
-            try:
+        jeśli nie self._signal_handlers:
+            spróbuj:
                 signal.set_wakeup_fd(-1)
-            except (BłądWartości, BłądSystemuOperacyjnego) as exc:
+            wyjąwszy (BłądWartości, BłądSystemuOperacyjnego) jako exc:
                 logger.info('set_wakeup_fd(-1) failed: %s', exc)
 
-        return True
+        zwróć Prawda
 
-    def _check_signal(self, sig):
+    definiuj _check_signal(self, sig):
         """Internal helper to validate a signal.
 
         Raise ValueError if the signal number is invalid or uncatchable.
         Raise RuntimeError if there is a problem setting up the handler.
         """
-        if not jest_instancją(sig, liczba_całkowita):
-            raise BłądTypu(f'sig musi być liczbą całkowitą, nie {sig!r}')
+        jeśli nie jest_instancją(sig, liczba_całkowita):
+            podnieś BłądTypu(f'sig musi być liczbą całkowitą, nie {sig!r}')
 
-        if sig not in signal.valid_signals():
-            raise BłądWartości(f'nieprawidłowy numer sygnału {sig}')
+        jeśli sig nie wewnątrz signal.valid_signals():
+            podnieś BłądWartości(f'nieprawidłowy numer sygnału {sig}')
 
-    def _make_read_pipe_transport(self, pipe, protocol, waiter=None,
-                                  extra=None):
-        return _UnixReadPipeTransport(self, pipe, protocol, waiter, extra)
+    definiuj _make_read_pipe_transport(self, pipe, protocol, waiter=Nic,
+                                  extra=Nic):
+        zwróć _UnixReadPipeTransport(self, pipe, protocol, waiter, extra)
 
-    def _make_write_pipe_transport(self, pipe, protocol, waiter=None,
-                                   extra=None):
-        return _UnixWritePipeTransport(self, pipe, protocol, waiter, extra)
+    definiuj _make_write_pipe_transport(self, pipe, protocol, waiter=Nic,
+                                   extra=Nic):
+        zwróć _UnixWritePipeTransport(self, pipe, protocol, waiter, extra)
 
-    async def _make_subprocess_transport(self, protocol, args, shell,
+    asynchronicznie definiuj _make_subprocess_transport(self, protocol, args, shell,
                                          stdin, stdout, stderr, bufsize,
-                                         extra=None, **kwargs):
+                                         extra=Nic, **kwargs):
         watcher = self._watcher
         waiter = self.create_future()
         transp = _UnixSubprocessTransport(self, protocol, args, shell,
@@ -203,209 +203,209 @@ class _UnixSelectorEventLoop(selector_events.BaseSelectorEventLoop):
                                         **kwargs)
         watcher.add_child_handler(transp.get_pid(),
                                 self._child_watcher_callback, transp)
-        try:
-            await waiter
-        except (WyjścieSystemowe, PrzerwanieKlawiatury):
-            raise
-        except BłądPodstawowy:
+        spróbuj:
+            czekaj waiter
+        wyjąwszy (WyjścieSystemowe, PrzerwanieKlawiatury):
+            podnieś
+        wyjąwszy BłądPodstawowy:
             transp.close()
-            await tasks.shield(transp._wait())
-            raise
+            czekaj tasks.shield(transp._wait())
+            podnieś
 
-        return transp
+        zwróć transp
 
-    def _child_watcher_callback(self, pid, returncode, transp):
+    definiuj _child_watcher_callback(self, pid, returncode, transp):
         transp._process_exited(returncode)
 
-    async def create_unix_connection(
-            self, protocol_factory, path=None, *,
-            ssl=None, sock=None,
-            server_hostname=None,
-            ssl_handshake_timeout=None,
-            ssl_shutdown_timeout=None):
-        assert server_hostname is None or jest_instancją(server_hostname, tekst)
-        if ssl:
-            if server_hostname is None:
-                raise BłądWartości(
+    asynchronicznie definiuj create_unix_connection(
+            self, protocol_factory, path=Nic, *,
+            ssl=Nic, sock=Nic,
+            server_hostname=Nic,
+            ssl_handshake_timeout=Nic,
+            ssl_shutdown_timeout=Nic):
+        zapewnij server_hostname jest Nic albo jest_instancją(server_hostname, tekst)
+        jeśli ssl:
+            jeśli server_hostname jest Nic:
+                podnieś BłądWartości(
                     'należy przekazać server_hostname przy używaniu ssl')
-        else:
-            if server_hostname is not None:
-                raise BłądWartości('server_hostname ma znaczenie tylko z ssl')
-            if ssl_handshake_timeout is not None:
-                raise BłądWartości(
+        inaczej:
+            jeśli server_hostname jest nie Nic:
+                podnieś BłądWartości('server_hostname ma znaczenie tylko z ssl')
+            jeśli ssl_handshake_timeout jest nie Nic:
+                podnieś BłądWartości(
                     'ssl_handshake_timeout ma znaczenie tylko z ssl')
-            if ssl_shutdown_timeout is not None:
-                raise BłądWartości(
+            jeśli ssl_shutdown_timeout jest nie Nic:
+                podnieś BłądWartości(
                     'ssl_shutdown_timeout ma znaczenie tylko z ssl')
 
-        if path is not None:
-            if sock is not None:
-                raise BłądWartości(
+        jeśli path jest nie Nic:
+            jeśli sock jest nie Nic:
+                podnieś BłądWartości(
                     'nie można określić path i sock jednocześnie')
 
             path = os.fspath(path)
             sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM, 0)
-            try:
-                sock.setblocking(False)
-                await self.sock_connect(sock, path)
-            except:
+            spróbuj:
+                sock.setblocking(Fałsz)
+                czekaj self.sock_connect(sock, path)
+            wyjąwszy:
                 sock.close()
-                raise
+                podnieś
 
-        else:
-            if sock is None:
-                raise BłądWartości('nie określono path ani sock')
-            if (sock.family != socket.AF_UNIX or
+        inaczej:
+            jeśli sock jest Nic:
+                podnieś BłądWartości('nie określono path ani sock')
+            jeśli (sock.family != socket.AF_UNIX albo
                     sock.type != socket.SOCK_STREAM):
-                raise BłądWartości(
+                podnieś BłądWartości(
                     f'Oczekiwano gniazda strumieniowego domeny UNIX, otrzymano {sock!r}')
-            sock.setblocking(False)
+            sock.setblocking(Fałsz)
 
-        transport, protocol = await self._create_connection_transport(
+        transport, protocol = czekaj self._create_connection_transport(
             sock, protocol_factory, ssl, server_hostname,
             ssl_handshake_timeout=ssl_handshake_timeout,
             ssl_shutdown_timeout=ssl_shutdown_timeout)
-        return transport, protocol
+        zwróć transport, protocol
 
-    async def create_unix_server(
-            self, protocol_factory, path=None, *,
-            sock=None, backlog=100, ssl=None,
-            ssl_handshake_timeout=None,
-            ssl_shutdown_timeout=None,
-            start_serving=True, cleanup_socket=True):
-        if jest_instancją(ssl, logiczna):
-            raise BłądTypu('argument ssl musi być SSLContext lub None')
+    asynchronicznie definiuj create_unix_server(
+            self, protocol_factory, path=Nic, *,
+            sock=Nic, backlog=100, ssl=Nic,
+            ssl_handshake_timeout=Nic,
+            ssl_shutdown_timeout=Nic,
+            start_serving=Prawda, cleanup_socket=Prawda):
+        jeśli jest_instancją(ssl, logiczna):
+            podnieś BłądTypu('argument ssl musi być SSLContext lub None')
 
-        if ssl_handshake_timeout is not None and not ssl:
-            raise BłądWartości(
+        jeśli ssl_handshake_timeout jest nie Nic oraz nie ssl:
+            podnieś BłądWartości(
                 'ssl_handshake_timeout ma znaczenie tylko z ssl')
 
-        if ssl_shutdown_timeout is not None and not ssl:
-            raise BłądWartości(
+        jeśli ssl_shutdown_timeout jest nie Nic oraz nie ssl:
+            podnieś BłądWartości(
                 'ssl_shutdown_timeout ma znaczenie tylko z ssl')
 
-        if path is not None:
-            if sock is not None:
-                raise BłądWartości(
+        jeśli path jest nie Nic:
+            jeśli sock jest nie Nic:
+                podnieś BłądWartości(
                     'nie można określić path i sock jednocześnie')
 
             path = os.fspath(path)
             sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
 
             # Check for abstract socket. `str` and `bytes` paths are supported.
-            if path[0] not in (0, '\x00'):
-                try:
-                    if stat.S_ISSOCK(os.stat(path).st_mode):
+            jeśli path[0] nie wewnątrz (0, '\x00'):
+                spróbuj:
+                    jeśli stat.S_ISSOCK(os.stat(path).st_mode):
                         os.remove(path)
-                except NieZnalezionoPliku:
-                    pass
-                except BłądSystemuOperacyjnego as err:
+                wyjąwszy NieZnalezionoPliku:
+                    pomiń
+                wyjąwszy BłądSystemuOperacyjnego jako err:
                     # Directory may have permissions only to create socket.
                     logger.error('Unable to check or remove stale UNIX socket '
                                  '%r: %r', path, err)
 
-            try:
+            spróbuj:
                 sock.bind(path)
-            except BłądSystemuOperacyjnego as exc:
+            wyjąwszy BłądSystemuOperacyjnego jako exc:
                 sock.close()
-                if exc.errno == errno.EADDRINUSE:
+                jeśli exc.errno == errno.EADDRINUSE:
                     # Let's improve the error message by adding
                     # with what exact address it occurs.
                     msg = f'Address {path!r} is already in use'
-                    raise BłądSystemuOperacyjnego(errno.EADDRINUSE, msg) from None
-                else:
-                    raise
-            except:
+                    podnieś BłądSystemuOperacyjnego(errno.EADDRINUSE, msg) od Nic
+                inaczej:
+                    podnieś
+            wyjąwszy:
                 sock.close()
-                raise
-        else:
-            if sock is None:
-                raise BłądWartości(
+                podnieś
+        inaczej:
+            jeśli sock jest Nic:
+                podnieś BłądWartości(
                     'nie określono path oraz nie podano sock')
 
-            if (sock.family != socket.AF_UNIX or
+            jeśli (sock.family != socket.AF_UNIX albo
                     sock.type != socket.SOCK_STREAM):
-                raise BłądWartości(
+                podnieś BłądWartości(
                     f'Oczekiwano gniazda strumieniowego domeny UNIX, otrzymano {sock!r}')
 
-        if cleanup_socket:
+        jeśli cleanup_socket:
             path = sock.getsockname()
             # Check for abstract socket. `str` and `bytes` paths are supported.
-            if path[0] not in (0, '\x00'):
-                try:
+            jeśli path[0] nie wewnątrz (0, '\x00'):
+                spróbuj:
                     self._unix_server_sockets[sock] = os.stat(path).st_ino
-                except NieZnalezionoPliku:
-                    pass
+                wyjąwszy NieZnalezionoPliku:
+                    pomiń
 
-        sock.setblocking(False)
+        sock.setblocking(Fałsz)
         server = base_events.Server(self, [sock], protocol_factory,
                                     ssl, backlog, ssl_handshake_timeout,
                                     ssl_shutdown_timeout)
-        if start_serving:
+        jeśli start_serving:
             server._start_serving()
             # Skip one loop iteration so that all 'loop.add_reader'
             # go through.
-            await tasks.sleep(0)
+            czekaj tasks.sleep(0)
 
-        return server
+        zwróć server
 
-    async def _sock_sendfile_native(self, sock, file, offset, count):
-        try:
+    asynchronicznie definiuj _sock_sendfile_native(self, sock, file, offset, count):
+        spróbuj:
             os.sendfile
-        except BłądAtrybutu:
-            raise exceptions.SendfileNotAvailableError(
+        wyjąwszy BłądAtrybutu:
+            podnieś exceptions.SendfileNotAvailableError(
                 "os.sendfile() nie jest dostępny")
-        try:
+        spróbuj:
             fileno = file.fileno()
-        except (BłądAtrybutu, io.UnsupportedOperation):
-            raise exceptions.SendfileNotAvailableError("nie jest zwykłym plikiem")
-        try:
+        wyjąwszy (BłądAtrybutu, io.UnsupportedOperation):
+            podnieś exceptions.SendfileNotAvailableError("nie jest zwykłym plikiem")
+        spróbuj:
             fsize = os.fstat(fileno).st_size
-        except BłądSystemuOperacyjnego:
-            raise exceptions.SendfileNotAvailableError("nie jest zwykłym plikiem")
-        blocksize = count if count else fsize
-        if not blocksize:
-            return 0  # empty file
+        wyjąwszy BłądSystemuOperacyjnego:
+            podnieś exceptions.SendfileNotAvailableError("nie jest zwykłym plikiem")
+        blocksize = count jeśli count inaczej fsize
+        jeśli nie blocksize:
+            zwróć 0  # empty file
 
         fut = self.create_future()
-        self._sock_sendfile_native_impl(fut, None, sock, fileno,
+        self._sock_sendfile_native_impl(fut, Nic, sock, fileno,
                                         offset, count, blocksize, 0)
-        return await fut
+        zwróć czekaj fut
 
-    def _sock_sendfile_native_impl(self, fut, registered_fd, sock, fileno,
+    definiuj _sock_sendfile_native_impl(self, fut, registered_fd, sock, fileno,
                                    offset, count, blocksize, total_sent):
         fd = sock.fileno()
-        if registered_fd is not None:
+        jeśli registered_fd jest nie Nic:
             # Remove the callback early.  It should be rare that the
             # selector says the fd is ready but the call still returns
             # EAGAIN, and I am willing to take a hit in that case in
             # order to simplify the common case.
             self.remove_writer(registered_fd)
-        if fut.cancelled():
+        jeśli fut.cancelled():
             self._sock_sendfile_update_filepos(fileno, offset)
-            return
-        if count:
+            zwróć
+        jeśli count:
             blocksize = count - total_sent
-            if blocksize <= 0:
+            jeśli blocksize <= 0:
                 self._sock_sendfile_update_filepos(fileno, offset)
                 fut.set_result(total_sent)
-                return
+                zwróć
 
         # On 32-bit architectures truncate to 1GiB to avoid OverflowError
         blocksize = minimum(blocksize, sys.maxsize//2 + 1)
 
-        try:
+        spróbuj:
             sent = os.sendfile(fd, fileno, offset, blocksize)
-        except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
-            if registered_fd is None:
+        wyjąwszy (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
+            jeśli registered_fd jest Nic:
                 self._sock_add_cancellation_callback(fut, sock)
             self.add_writer(fd, self._sock_sendfile_native_impl, fut,
                             fd, sock, fileno,
                             offset, count, blocksize, total_sent)
-        except BłądSystemuOperacyjnego as exc:
-            if (registered_fd is not None and
-                    exc.errno == errno.ENOTCONN and
-                    rodzaj(exc) is not BłądPołączenia):
+        wyjąwszy BłądSystemuOperacyjnego jako exc:
+            jeśli (registered_fd jest nie Nic oraz
+                    exc.errno == errno.ENOTCONN oraz
+                    rodzaj(exc) jest nie BłądPołączenia):
                 # If we have an ENOTCONN and this isn't a first call to
                 # sendfile(), i.e. the connection was closed in the middle
                 # of the operation, normalize the error to ConnectionError
@@ -414,7 +414,7 @@ class _UnixSelectorEventLoop(selector_events.BaseSelectorEventLoop):
                     "socket is not connected", errno.ENOTCONN)
                 new_exc.__cause__ = exc
                 exc = new_exc
-            if total_sent == 0:
+            jeśli total_sent == 0:
                 # We can get here for different reasons, the main
                 # one being 'file' is not a regular mmap(2)-like
                 # file, in which case we'll fall back on using
@@ -423,183 +423,183 @@ class _UnixSelectorEventLoop(selector_events.BaseSelectorEventLoop):
                     "os.sendfile call failed")
                 self._sock_sendfile_update_filepos(fileno, offset)
                 fut.set_exception(err)
-            else:
+            inaczej:
                 self._sock_sendfile_update_filepos(fileno, offset)
                 fut.set_exception(exc)
-        except (WyjścieSystemowe, PrzerwanieKlawiatury):
-            raise
-        except BłądPodstawowy as exc:
+        wyjąwszy (WyjścieSystemowe, PrzerwanieKlawiatury):
+            podnieś
+        wyjąwszy BłądPodstawowy jako exc:
             self._sock_sendfile_update_filepos(fileno, offset)
             fut.set_exception(exc)
-        else:
-            if sent == 0:
+        inaczej:
+            jeśli sent == 0:
                 # EOF
                 self._sock_sendfile_update_filepos(fileno, offset)
                 fut.set_result(total_sent)
-            else:
+            inaczej:
                 offset += sent
                 total_sent += sent
-                if registered_fd is None:
+                jeśli registered_fd jest Nic:
                     self._sock_add_cancellation_callback(fut, sock)
                 self.add_writer(fd, self._sock_sendfile_native_impl, fut,
                                 fd, sock, fileno,
                                 offset, count, blocksize, total_sent)
 
-    def _sock_sendfile_update_filepos(self, fileno, offset):
+    definiuj _sock_sendfile_update_filepos(self, fileno, offset):
         # After this helper runs, the source fd's lseek pointer is at offset."
         os.lseek(fileno, offset, os.SEEK_SET)
 
-    def _sock_add_cancellation_callback(self, fut, sock):
-        def cb(fut):
-            if fut.cancelled():
+    definiuj _sock_add_cancellation_callback(self, fut, sock):
+        definiuj cb(fut):
+            jeśli fut.cancelled():
                 fd = sock.fileno()
-                if fd != -1:
+                jeśli fd != -1:
                     self.remove_writer(fd)
         fut.add_done_callback(cb)
 
-    def _stop_serving(self, sock):
+    definiuj _stop_serving(self, sock):
         # Is this a unix socket that needs cleanup?
-        if sock in self._unix_server_sockets:
+        jeśli sock wewnątrz self._unix_server_sockets:
             path = sock.getsockname()
-        else:
-            path = None
+        inaczej:
+            path = Nic
 
         nadklasa()._stop_serving(sock)
 
-        if path is not None:
+        jeśli path jest nie Nic:
             prev_ino = self._unix_server_sockets[sock]
-            del self._unix_server_sockets[sock]
-            try:
-                if os.stat(path).st_ino == prev_ino:
+            usuń self._unix_server_sockets[sock]
+            spróbuj:
+                jeśli os.stat(path).st_ino == prev_ino:
                     os.unlink(path)
-            except NieZnalezionoPliku:
-                pass
-            except BłądSystemuOperacyjnego as err:
+            wyjąwszy NieZnalezionoPliku:
+                pomiń
+            wyjąwszy BłądSystemuOperacyjnego jako err:
                 logger.error('Unable to clean up listening UNIX socket '
                              '%r: %r', path, err)
 
 
-class _UnixReadPipeTransport(transports.ReadTransport):
+klasa _UnixReadPipeTransport(transports.ReadTransport):
 
     max_size = 256 * 1024  # max bytes we read in one event loop iteration
 
-    def __init__(self, loop, pipe, protocol, waiter=None, extra=None):
+    definiuj __init__(self, loop, pipe, protocol, waiter=Nic, extra=Nic):
         nadklasa().__init__(extra)
         self._extra['pipe'] = pipe
         self._loop = loop
         self._pipe = pipe
         self._fileno = pipe.fileno()
         self._protocol = protocol
-        self._closing = False
-        self._paused = False
+        self._closing = Fałsz
+        self._paused = Fałsz
 
         mode = os.fstat(self._fileno).st_mode
-        if not (stat.S_ISFIFO(mode) or
-                stat.S_ISSOCK(mode) or
+        jeśli nie (stat.S_ISFIFO(mode) albo
+                stat.S_ISSOCK(mode) albo
                 stat.S_ISCHR(mode)):
-            self._pipe = None
-            self._fileno = None
-            self._protocol = None
-            raise BłądWartości("transport potokowy jest wyłącznie dla potoków/gniazd.")
+            self._pipe = Nic
+            self._fileno = Nic
+            self._protocol = Nic
+            podnieś BłądWartości("transport potokowy jest wyłącznie dla potoków/gniazd.")
 
-        os.set_blocking(self._fileno, False)
+        os.set_blocking(self._fileno, Fałsz)
 
         self._loop.call_soon(self._protocol.connection_made, self)
         # only start reading when connection_made() has been called
         self._loop.call_soon(self._add_reader,
                              self._fileno, self._read_ready)
-        if waiter is not None:
+        jeśli waiter jest nie Nic:
             # only wake up the waiter when connection_made() has been called
             self._loop.call_soon(futures._set_result_unless_cancelled,
-                                 waiter, None)
+                                 waiter, Nic)
 
-    def _add_reader(self, fd, callback):
-        if not self.is_reading():
-            return
+    definiuj _add_reader(self, fd, callback):
+        jeśli nie self.is_reading():
+            zwróć
         self._loop._add_reader(fd, callback)
 
-    def is_reading(self):
-        return not self._paused and not self._closing
+    definiuj is_reading(self):
+        zwróć nie self._paused oraz nie self._closing
 
-    def __repr__(self):
+    definiuj __repr__(self):
         info = [self.__class__.__name__]
-        if self._pipe is None:
+        jeśli self._pipe jest Nic:
             info.append('closed')
-        elif self._closing:
+        albo_jeśli self._closing:
             info.append('closing')
         info.append(f'fd={self._fileno}')
-        selector = pobierz_atrybut(self._loop, '_selector', None)
-        if self._pipe is not None and selector is not None:
+        selector = pobierz_atrybut(self._loop, '_selector', Nic)
+        jeśli self._pipe jest nie Nic oraz selector jest nie Nic:
             polling = selector_events._test_selector_event(
                 selector, self._fileno, selectors.EVENT_READ)
-            if polling:
+            jeśli polling:
                 info.append('polling')
-            else:
+            inaczej:
                 info.append('idle')
-        elif self._pipe is not None:
+        albo_jeśli self._pipe jest nie Nic:
             info.append('open')
-        else:
+        inaczej:
             info.append('closed')
-        return '<{}>'.format(' '.join(info))
+        zwróć '<{}>'.format(' '.join(info))
 
-    def _read_ready(self):
-        try:
+    definiuj _read_ready(self):
+        spróbuj:
             data = os.read(self._fileno, self.max_size)
-        except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
-            pass
-        except BłądSystemuOperacyjnego as exc:
+        wyjąwszy (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
+            pomiń
+        wyjąwszy BłądSystemuOperacyjnego jako exc:
             self._fatal_error(exc, 'Fatal read error on pipe transport')
-        else:
-            if data:
+        inaczej:
+            jeśli data:
                 self._protocol.data_received(data)
-            else:
-                if self._loop.get_debug():
+            inaczej:
+                jeśli self._loop.get_debug():
                     logger.info("%r was closed by peer", self)
-                self._closing = True
+                self._closing = Prawda
                 self._loop._remove_reader(self._fileno)
                 self._loop.call_soon(self._protocol.eof_received)
-                self._loop.call_soon(self._call_connection_lost, None)
+                self._loop.call_soon(self._call_connection_lost, Nic)
 
-    def pause_reading(self):
-        if not self.is_reading():
-            return
-        self._paused = True
+    definiuj pause_reading(self):
+        jeśli nie self.is_reading():
+            zwróć
+        self._paused = Prawda
         self._loop._remove_reader(self._fileno)
-        if self._loop.get_debug():
+        jeśli self._loop.get_debug():
             logger.debug("%r pauses reading", self)
 
-    def resume_reading(self):
-        if self._closing or not self._paused:
-            return
-        self._paused = False
+    definiuj resume_reading(self):
+        jeśli self._closing albo nie self._paused:
+            zwróć
+        self._paused = Fałsz
         self._loop._add_reader(self._fileno, self._read_ready)
-        if self._loop.get_debug():
+        jeśli self._loop.get_debug():
             logger.debug("%r resumes reading", self)
 
-    def set_protocol(self, protocol):
+    definiuj set_protocol(self, protocol):
         self._protocol = protocol
 
-    def get_protocol(self):
-        return self._protocol
+    definiuj get_protocol(self):
+        zwróć self._protocol
 
-    def is_closing(self):
-        return self._closing
+    definiuj is_closing(self):
+        zwróć self._closing
 
-    def close(self):
-        if not self._closing:
-            self._close(None)
+    definiuj close(self):
+        jeśli nie self._closing:
+            self._close(Nic)
 
-    def __del__(self, _warn=warnings.warn):
-        if self._pipe is not None:
+    definiuj __del__(self, _warn=warnings.warn):
+        jeśli self._pipe jest nie Nic:
             _warn(f"unclosed transport {self!r}", OstrzeżenieZasobów, source=self)
             self._pipe.close()
 
-    def _fatal_error(self, exc, message='Fatal error on pipe transport'):
+    definiuj _fatal_error(self, exc, message='Fatal error on pipe transport'):
         # should be called by exception handler only
-        if (jest_instancją(exc, BłądSystemuOperacyjnego) and exc.errno == errno.EIO):
-            if self._loop.get_debug():
-                logger.debug("%r: %s", self, message, exc_info=True)
-        else:
+        jeśli (jest_instancją(exc, BłądSystemuOperacyjnego) oraz exc.errno == errno.EIO):
+            jeśli self._loop.get_debug():
+                logger.debug("%r: %s", self, message, exc_info=Prawda)
+        inaczej:
             self._loop.call_exception_handler({
                 'message': message,
                 'exception': exc,
@@ -608,25 +608,25 @@ class _UnixReadPipeTransport(transports.ReadTransport):
             })
         self._close(exc)
 
-    def _close(self, exc):
-        self._closing = True
+    definiuj _close(self, exc):
+        self._closing = Prawda
         self._loop._remove_reader(self._fileno)
         self._loop.call_soon(self._call_connection_lost, exc)
 
-    def _call_connection_lost(self, exc):
-        try:
+    definiuj _call_connection_lost(self, exc):
+        spróbuj:
             self._protocol.connection_lost(exc)
-        finally:
+        w_końcu:
             self._pipe.close()
-            self._pipe = None
-            self._protocol = None
-            self._loop = None
+            self._pipe = Nic
+            self._protocol = Nic
+            self._loop = Nic
 
 
-class _UnixWritePipeTransport(transports._FlowControlMixin,
+klasa _UnixWritePipeTransport(transports._FlowControlMixin,
                               transports.WriteTransport):
 
-    def __init__(self, loop, pipe, protocol, waiter=None, extra=None):
+    definiuj __init__(self, loop, pipe, protocol, waiter=Nic, extra=Nic):
         nadklasa().__init__(extra, loop)
         self._extra['pipe'] = pipe
         self._pipe = pipe
@@ -634,20 +634,20 @@ class _UnixWritePipeTransport(transports._FlowControlMixin,
         self._protocol = protocol
         self._buffer = tablica_bajtów()
         self._conn_lost = 0
-        self._closing = False  # Set when close() or write_eof() called.
+        self._closing = Fałsz  # Set when close() or write_eof() called.
 
         pipe_stat = os.fstat(self._fileno)
         mode = pipe_stat.st_mode
         is_char = stat.S_ISCHR(mode)
         is_fifo = stat.S_ISFIFO(mode)
         is_socket = stat.S_ISSOCK(mode)
-        if not (is_char or is_fifo or is_socket):
-            self._pipe = None
-            self._fileno = None
-            self._protocol = None
-            raise BłądWartości("transport potokowy jest tylko dla potoków, gniazd i urządzeń znakowych")
+        jeśli nie (is_char albo is_fifo albo is_socket):
+            self._pipe = Nic
+            self._fileno = Nic
+            self._protocol = Nic
+            podnieś BłądWartości("transport potokowy jest tylko dla potoków, gniazd i urządzeń znakowych")
 
-        os.set_blocking(self._fileno, False)
+        os.set_blocking(self._fileno, Fałsz)
         self._loop.call_soon(self._protocol.connection_made, self)
 
         # On AIX, the reader trick (to be notified when the read end of the
@@ -661,159 +661,159 @@ class _UnixWritePipeTransport(transports._FlowControlMixin,
         # behaviour applies on iOS/tvOS/watchOS (sys.platform is not
         # "darwin" there).
         is_named_fifo_without_close_event = (
-            sys.platform in {"darwin", "ios", "tvos", "watchos", "sunos5"}
-            and is_fifo and pipe_stat.st_nlink > 0)
-        if is_socket or (is_fifo
-                         and not sys.platform.startswith("aix")
-                         and not is_named_fifo_without_close_event):
+            sys.platform wewnątrz {"darwin", "ios", "tvos", "watchos", "sunos5"}
+            oraz is_fifo oraz pipe_stat.st_nlink > 0)
+        jeśli is_socket albo (is_fifo
+                         oraz nie sys.platform.startswith("aix")
+                         oraz nie is_named_fifo_without_close_event):
             # only start reading when connection_made() has been called
             self._loop.call_soon(self._loop._add_reader,
                                  self._fileno, self._read_ready)
 
-        if waiter is not None:
+        jeśli waiter jest nie Nic:
             # only wake up the waiter when connection_made() has been called
             self._loop.call_soon(futures._set_result_unless_cancelled,
-                                 waiter, None)
+                                 waiter, Nic)
 
-    def __repr__(self):
+    definiuj __repr__(self):
         info = [self.__class__.__name__]
-        if self._pipe is None:
+        jeśli self._pipe jest Nic:
             info.append('closed')
-        elif self._closing:
+        albo_jeśli self._closing:
             info.append('closing')
         info.append(f'fd={self._fileno}')
-        selector = pobierz_atrybut(self._loop, '_selector', None)
-        if self._pipe is not None and selector is not None:
+        selector = pobierz_atrybut(self._loop, '_selector', Nic)
+        jeśli self._pipe jest nie Nic oraz selector jest nie Nic:
             polling = selector_events._test_selector_event(
                 selector, self._fileno, selectors.EVENT_WRITE)
-            if polling:
+            jeśli polling:
                 info.append('polling')
-            else:
+            inaczej:
                 info.append('idle')
 
             bufsize = self.get_write_buffer_size()
             info.append(f'bufsize={bufsize}')
-        elif self._pipe is not None:
+        albo_jeśli self._pipe jest nie Nic:
             info.append('open')
-        else:
+        inaczej:
             info.append('closed')
-        return '<{}>'.format(' '.join(info))
+        zwróć '<{}>'.format(' '.join(info))
 
-    def get_write_buffer_size(self):
-        return długość(self._buffer)
+    definiuj get_write_buffer_size(self):
+        zwróć długość(self._buffer)
 
-    def _read_ready(self):
+    definiuj _read_ready(self):
         # Pipe was closed by peer.
-        if self._loop.get_debug():
+        jeśli self._loop.get_debug():
             logger.info("%r was closed by peer", self)
-        if self._buffer:
+        jeśli self._buffer:
             self._close(BłądPrzerwanegoPotoku())
-        else:
+        inaczej:
             self._close()
 
-    def write(self, data):
-        assert jest_instancją(data, (bajty, tablica_bajtów, widok_pamięci)), reprezentacja(data)
-        if jest_instancją(data, tablica_bajtów):
+    definiuj write(self, data):
+        zapewnij jest_instancją(data, (bajty, tablica_bajtów, widok_pamięci)), reprezentacja(data)
+        jeśli jest_instancją(data, tablica_bajtów):
             data = widok_pamięci(data)
-        if not data:
-            return
+        jeśli nie data:
+            zwróć
 
-        if self._conn_lost or self._closing:
-            if self._conn_lost >= constants.LOG_THRESHOLD_FOR_CONNLOST_WRITES:
+        jeśli self._conn_lost albo self._closing:
+            jeśli self._conn_lost >= constants.LOG_THRESHOLD_FOR_CONNLOST_WRITES:
                 logger.warning('pipe closed by peer or '
                                'os.write(pipe, data) raised exception.')
             self._conn_lost += 1
-            return
+            zwróć
 
-        if not self._buffer:
+        jeśli nie self._buffer:
             # Attempt to send it right away first.
-            try:
+            spróbuj:
                 n = os.write(self._fileno, data)
-            except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
+            wyjąwszy (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
                 n = 0
-            except (WyjścieSystemowe, PrzerwanieKlawiatury):
-                raise
-            except BłądPodstawowy as exc:
+            wyjąwszy (WyjścieSystemowe, PrzerwanieKlawiatury):
+                podnieś
+            wyjąwszy BłądPodstawowy jako exc:
                 self._conn_lost += 1
                 self._fatal_error(exc, 'Fatal write error on pipe transport')
-                return
-            if n == długość(data):
-                return
-            elif n > 0:
+                zwróć
+            jeśli n == długość(data):
+                zwróć
+            albo_jeśli n > 0:
                 data = widok_pamięci(data)[n:]
             self._loop._add_writer(self._fileno, self._write_ready)
 
         self._buffer += data
         self._maybe_pause_protocol()
 
-    def _write_ready(self):
-        assert self._buffer, 'Data should not be empty'
+    definiuj _write_ready(self):
+        zapewnij self._buffer, 'Data should not be empty'
 
-        try:
+        spróbuj:
             n = os.write(self._fileno, self._buffer)
-        except (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
-            pass
-        except (WyjścieSystemowe, PrzerwanieKlawiatury):
-            raise
-        except BłądPodstawowy as exc:
+        wyjąwszy (BłądBlokującegoWejściaWyjścia, BłądPrzerwania):
+            pomiń
+        wyjąwszy (WyjścieSystemowe, PrzerwanieKlawiatury):
+            podnieś
+        wyjąwszy BłądPodstawowy jako exc:
             self._buffer.clear()
             self._conn_lost += 1
             # Remove writer here, _fatal_error() doesn't it
             # because _buffer is empty.
             self._loop._remove_writer(self._fileno)
             self._fatal_error(exc, 'Fatal write error on pipe transport')
-        else:
-            if n == długość(self._buffer):
+        inaczej:
+            jeśli n == długość(self._buffer):
                 self._buffer.clear()
                 self._loop._remove_writer(self._fileno)
                 self._maybe_resume_protocol()  # May append to buffer.
-                if self._closing:
+                jeśli self._closing:
                     self._loop._remove_reader(self._fileno)
-                    self._call_connection_lost(None)
-                return
-            elif n > 0:
-                del self._buffer[:n]
+                    self._call_connection_lost(Nic)
+                zwróć
+            albo_jeśli n > 0:
+                usuń self._buffer[:n]
 
-    def can_write_eof(self):
-        return True
+    definiuj can_write_eof(self):
+        zwróć Prawda
 
-    def write_eof(self):
-        if self._closing:
-            return
-        assert self._pipe
-        self._closing = True
-        if not self._buffer:
+    definiuj write_eof(self):
+        jeśli self._closing:
+            zwróć
+        zapewnij self._pipe
+        self._closing = Prawda
+        jeśli nie self._buffer:
             self._loop._remove_reader(self._fileno)
-            self._loop.call_soon(self._call_connection_lost, None)
+            self._loop.call_soon(self._call_connection_lost, Nic)
 
-    def set_protocol(self, protocol):
+    definiuj set_protocol(self, protocol):
         self._protocol = protocol
 
-    def get_protocol(self):
-        return self._protocol
+    definiuj get_protocol(self):
+        zwróć self._protocol
 
-    def is_closing(self):
-        return self._closing
+    definiuj is_closing(self):
+        zwróć self._closing
 
-    def close(self):
-        if self._pipe is not None and not self._closing:
+    definiuj close(self):
+        jeśli self._pipe jest nie Nic oraz nie self._closing:
             # write_eof is all what we needed to close the write pipe
             self.write_eof()
 
-    def __del__(self, _warn=warnings.warn):
-        if self._pipe is not None:
+    definiuj __del__(self, _warn=warnings.warn):
+        jeśli self._pipe jest nie Nic:
             _warn(f"unclosed transport {self!r}", OstrzeżenieZasobów, source=self)
             self._pipe.close()
 
-    def abort(self):
-        self._close(None)
+    definiuj abort(self):
+        self._close(Nic)
 
-    def _fatal_error(self, exc, message='Fatal error on pipe transport'):
+    definiuj _fatal_error(self, exc, message='Fatal error on pipe transport'):
         # should be called by exception handler only
-        if jest_instancją(exc, BłądSystemuOperacyjnego):
-            if self._loop.get_debug():
-                logger.debug("%r: %s", self, message, exc_info=True)
-        else:
+        jeśli jest_instancją(exc, BłądSystemuOperacyjnego):
+            jeśli self._loop.get_debug():
+                logger.debug("%r: %s", self, message, exc_info=Prawda)
+        inaczej:
             self._loop.call_exception_handler({
                 'message': message,
                 'exception': exc,
@@ -822,49 +822,49 @@ class _UnixWritePipeTransport(transports._FlowControlMixin,
             })
         self._close(exc)
 
-    def _close(self, exc=None):
-        self._closing = True
-        if self._buffer:
+    definiuj _close(self, exc=Nic):
+        self._closing = Prawda
+        jeśli self._buffer:
             self._loop._remove_writer(self._fileno)
         self._buffer.clear()
         self._loop._remove_reader(self._fileno)
         self._loop.call_soon(self._call_connection_lost, exc)
 
-    def _call_connection_lost(self, exc):
-        try:
+    definiuj _call_connection_lost(self, exc):
+        spróbuj:
             self._protocol.connection_lost(exc)
-        finally:
+        w_końcu:
             self._pipe.close()
-            self._pipe = None
-            self._protocol = None
-            self._loop = None
+            self._pipe = Nic
+            self._protocol = Nic
+            self._loop = Nic
 
 
-class _UnixSubprocessTransport(base_subprocess.BaseSubprocessTransport):
+klasa _UnixSubprocessTransport(base_subprocess.BaseSubprocessTransport):
 
-    def _start(self, args, shell, stdin, stdout, stderr, bufsize, **kwargs):
-        stdin_w = None
-        if stdin == subprocess.PIPE and sys.platform.startswith('aix'):
+    definiuj _start(self, args, shell, stdin, stdout, stderr, bufsize, **kwargs):
+        stdin_w = Nic
+        jeśli stdin == subprocess.PIPE oraz sys.platform.startswith('aix'):
             # Use a socket pair for stdin on AIX, since it does not
             # support selecting read events on the write end of a
             # socket (which we use in order to detect closing of the
             # other end).
             stdin, stdin_w = socket.socketpair()
-        try:
+        spróbuj:
             self._proc = subprocess.Popen(
                 args, shell=shell, stdin=stdin, stdout=stdout, stderr=stderr,
-                universal_newlines=False, bufsize=bufsize, **kwargs)
-            if stdin_w is not None:
+                universal_newlines=Fałsz, bufsize=bufsize, **kwargs)
+            jeśli stdin_w jest nie Nic:
                 stdin.close()
                 self._proc.stdin = otwórz(stdin_w.detach(), 'wb', buffering=bufsize)
-                stdin_w = None
-        finally:
-            if stdin_w is not None:
+                stdin_w = Nic
+        w_końcu:
+            jeśli stdin_w jest nie Nic:
                 stdin.close()
                 stdin_w.close()
 
 
-class _PidfdChildWatcher:
+klasa _PidfdChildWatcher:
     """Child watcher implementation using Linux's pid file descriptors.
 
     This child watcher polls process file descriptors (pidfds) to await child
@@ -876,17 +876,17 @@ class _PidfdChildWatcher:
     recent (5.3+) kernels.
     """
 
-    def add_child_handler(self, pid, callback, *args):
+    definiuj add_child_handler(self, pid, callback, *args):
         loop = events.get_running_loop()
         pidfd = os.pidfd_open(pid)
         loop._add_reader(pidfd, self._do_wait, pid, pidfd, callback, args)
 
-    def _do_wait(self, pid, pidfd, callback, args):
+    definiuj _do_wait(self, pid, pidfd, callback, args):
         loop = events.get_running_loop()
         loop._remove_reader(pidfd)
-        try:
+        spróbuj:
             _, status = os.waitpid(pid, 0)
-        except BłądProcesuPotomnego:
+        wyjąwszy BłądProcesuPotomnego:
             # The child process is already reaped
             # (may happen if waitpid() is called elsewhere).
             returncode = 255
@@ -894,13 +894,13 @@ class _PidfdChildWatcher:
                 "child process pid %d exit status already read: "
                 " will report returncode 255",
                 pid)
-        else:
+        inaczej:
             returncode = waitstatus_to_exitcode(status)
-        finally:
+        w_końcu:
             os.close(pidfd)
         callback(pid, returncode, *args)
 
-class _ThreadedChildWatcher:
+klasa _ThreadedChildWatcher:
     """Threaded child watcher implementation.
 
     The watcher uses a thread per process
@@ -913,84 +913,84 @@ class _ThreadedChildWatcher:
     on amount of spawn processes.
     """
 
-    def __init__(self):
+    definiuj __init__(self):
         self._pid_counter = itertools.count(0)
         self._threads = {}
 
-    def __del__(self, _warn=warnings.warn):
-        threads = [thread for thread in lista(self._threads.values())
-                   if thread.is_alive()]
-        if threads:
+    definiuj __del__(self, _warn=warnings.warn):
+        threads = [thread dla thread wewnątrz lista(self._threads.values())
+                   jeśli thread.is_alive()]
+        jeśli threads:
             _warn(f"{self.__class__} has registered but not finished child processes",
                   OstrzeżenieZasobów,
                   source=self)
 
-    def add_child_handler(self, pid, callback, *args):
+    definiuj add_child_handler(self, pid, callback, *args):
         loop = events.get_running_loop()
         thread = threading.Thread(target=self._do_waitpid,
                                   name=f"asyncio-waitpid-{następny(self._pid_counter)}",
                                   args=(loop, pid, callback, args),
-                                  daemon=True)
+                                  daemon=Prawda)
         self._threads[pid] = thread
         thread.start()
 
-    def _do_waitpid(self, loop, expected_pid, callback, args):
-        assert expected_pid > 0
+    definiuj _do_waitpid(self, loop, expected_pid, callback, args):
+        zapewnij expected_pid > 0
 
-        if ma_atrybut(os, 'waitid'):
+        jeśli ma_atrybut(os, 'waitid'):
             # Wait for the child process using waitid() on platforms which support it.
             # WNOWAIT is used to avoid reaping the child process, allowing the event loop to
             # reap the child process with waitpid() later in event loop thread.
             # This makes the reaping of the child and notification of the return code
             # atomic with respect to the event loop thread.
-            try:
-                while True:
+            spróbuj:
+                dopóki Prawda:
                     res = os.waitid(os.P_PID, expected_pid, os.WEXITED | os.WNOWAIT)
                     # On macOS, waitid() with WEXITED incorrectly returns stopped
                     # child processes (si_code == CLD_STOPPED). Consume the stop
                     # notification so we wait for actual process termination.
-                    if res.si_code == os.CLD_STOPPED:
+                    jeśli res.si_code == os.CLD_STOPPED:
                         os.waitid(os.P_PID, expected_pid, os.WSTOPPED | os.WNOHANG)
-                        continue
-                    break
-            except BłądProcesuPotomnego:
+                        kontynuuj
+                    przerwij
+            wyjąwszy BłądProcesuPotomnego:
                 # The child process is already reaped
-                pass
-            if loop.is_closed():
+                pomiń
+            jeśli loop.is_closed():
                 # loop is already closed, reap the zombie here so that it is not leaked.
                 pid, _ = self._reap(loop, expected_pid)
                 logger.warning("Loop %r that handles pid %r is closed",
                                loop, pid)
-            else:
-                try:
+            inaczej:
+                spróbuj:
                     loop.call_soon_threadsafe(
                         self._reap_and_notify, loop, expected_pid,
                         callback, args)
-                except BłądWykonania:
+                wyjąwszy BłądWykonania:
                     # The event loop was closed concurrently.
                     pid, _ = self._reap(loop, expected_pid)
                     logger.warning("Loop %r that handles pid %r is closed",
                                    loop, pid)
-        else:
+        inaczej:
             # Fallback for platforms that don't support waitid(): we have to
             # reap the child here, which is racy with respect to send_signal()
             pid, returncode = self._reap(loop, expected_pid)
-            if loop.is_closed():
+            jeśli loop.is_closed():
                 logger.warning("Loop %r that handles pid %r is closed",
                                loop, pid)
-            else:
+            inaczej:
                 loop.call_soon_threadsafe(callback, pid, returncode, *args)
 
         self._threads.pop(expected_pid)
 
-    def _reap_and_notify(self, loop, expected_pid, callback, args):
+    definiuj _reap_and_notify(self, loop, expected_pid, callback, args):
         pid, returncode = self._reap(loop, expected_pid)
         callback(pid, returncode, *args)
 
-    def _reap(self, loop, expected_pid):
-        try:
+    definiuj _reap(self, loop, expected_pid):
+        spróbuj:
             pid, status = os.waitpid(expected_pid, 0)
-        except BłądProcesuPotomnego:
+        wyjąwszy BłądProcesuPotomnego:
             # The child process is already reaped
             # (may happen if waitpid() is called elsewhere).
             pid = expected_pid
@@ -998,26 +998,26 @@ class _ThreadedChildWatcher:
             logger.warning(
                 "Unknown child process pid %d, will report returncode 255",
                 pid)
-        else:
+        inaczej:
             returncode = waitstatus_to_exitcode(status)
-            if loop.get_debug():
+            jeśli loop.get_debug():
                 logger.debug('process %s exited with returncode %s',
                              expected_pid, returncode)
-        return pid, returncode
+        zwróć pid, returncode
 
-def can_use_pidfd():
-    if not ma_atrybut(os, 'pidfd_open'):
-        return False
-    try:
+definiuj can_use_pidfd():
+    jeśli nie ma_atrybut(os, 'pidfd_open'):
+        zwróć Fałsz
+    spróbuj:
         pid = os.getpid()
         os.close(os.pidfd_open(pid, 0))
-    except BłądSystemuOperacyjnego:
+    wyjąwszy BłądSystemuOperacyjnego:
         # blocked by security policy like SECCOMP
-        return False
-    return True
+        zwróć Fałsz
+    zwróć Prawda
 
 
-class _UnixDefaultEventLoopPolicy(events._BaseDefaultEventLoopPolicy):
+klasa _UnixDefaultEventLoopPolicy(events._BaseDefaultEventLoopPolicy):
     """UNIX event loop policy"""
     _loop_factory = _UnixSelectorEventLoop
 

@@ -15,12 +15,12 @@
 
 MAGIC = 20230612
 
-from _sre import MAXREPEAT, MAXGROUPS  # noqa: F401
+od _sre importuj MAXREPEAT, MAXGROUPS  # noqa: F401
 
 # SRE standard exception (access as sre.error)
 # should this really be here?
 
-class PatternError(Wyjątek):
+klasa PatternError(Wyjątek):
     """Exception raised for invalid regular expressions.
 
     Attributes:
@@ -34,45 +34,45 @@ class PatternError(Wyjątek):
 
     __module__ = 're'
 
-    def __init__(self, msg, pattern=None, pos=None):
+    definiuj __init__(self, msg, pattern=Nic, pos=Nic):
         self.msg = msg
         self.pattern = pattern
         self.pos = pos
-        if pattern is not None and pos is not None:
+        jeśli pattern jest nie Nic oraz pos jest nie Nic:
             msg = '%s na pozycji %d' % (msg, pos)
-            if jest_instancją(pattern, tekst):
+            jeśli jest_instancją(pattern, tekst):
                 newline = '\n'
-            else:
+            inaczej:
                 newline = b'\n'
             self.lineno = pattern.count(newline, 0, pos) + 1
             self.colno = pos - pattern.rfind(newline, 0, pos)
-            if newline in pattern:
+            jeśli newline wewnątrz pattern:
                 msg = '%s (wiersz %d, kolumna %d)' % (msg, self.lineno, self.colno)
-        else:
-            self.lineno = self.colno = None
+        inaczej:
+            self.lineno = self.colno = Nic
         nadklasa().__init__(msg)
 
 
 # Backward compatibility after renaming in 3.13
 error = PatternError
 
-class _NamedIntConstant(liczba_całkowita):
-    def __new__(cls, value, name):
+klasa _NamedIntConstant(liczba_całkowita):
+    definiuj __new__(cls, value, name):
         self = nadklasa(_NamedIntConstant, cls).__new__(cls, value)
         self.name = name
-        return self
+        zwróć self
 
-    def __repr__(self):
-        return self.name
+    definiuj __repr__(self):
+        zwróć self.name
 
-    __reduce__ = None
+    __reduce__ = Nic
 
 MAXREPEAT = _NamedIntConstant(MAXREPEAT, 'MAXREPEAT')
 
-def _makecodes(*names):
-    items = [_NamedIntConstant(i, name) for i, name in wylicz(names)]
-    zmienne_globalne().update({item.name: item for item in items})
-    return items
+definiuj _makecodes(*names):
+    items = [_NamedIntConstant(i, name) dla i, name wewnątrz wylicz(names)]
+    zmienne_globalne().update({item.name: item dla item wewnątrz items})
+    zwróć items
 
 # operators
 OPCODES = _makecodes(
@@ -124,7 +124,7 @@ OPCODES = _makecodes(
     # but not in the compiled code.
     'MIN_REPEAT', 'MAX_REPEAT',
 )
-del OPCODES[-2:] # remove MIN_REPEAT and MAX_REPEAT
+usuń OPCODES[-2:] # remove MIN_REPEAT and MAX_REPEAT
 
 # positions
 ATCODES = _makecodes(

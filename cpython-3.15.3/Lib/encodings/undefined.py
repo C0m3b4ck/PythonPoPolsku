@@ -9,36 +9,36 @@ Written by Marc-Andre Lemburg (mal@lemburg.com).
 (c) Copyright CNRI, All Rights Reserved. NO WARRANTY.
 
 """
-import codecs
+importuj codecs
 
 ### Codec APIs
 
-class Codec(codecs.Codec):
+klasa Codec(codecs.Codec):
 
-    def encode(self,input,errors='strict'):
-        raise BłądUnicode("undefined encoding")
+    definiuj encode(self,input,errors='strict'):
+        podnieś BłądUnicode("undefined encoding")
 
-    def decode(self,input,errors='strict'):
-        raise BłądUnicode("undefined encoding")
+    definiuj decode(self,input,errors='strict'):
+        podnieś BłądUnicode("undefined encoding")
 
-class IncrementalEncoder(codecs.IncrementalEncoder):
-    def encode(self, input, final=False):
-        raise BłądUnicode("undefined encoding")
+klasa IncrementalEncoder(codecs.IncrementalEncoder):
+    definiuj encode(self, input, final=Fałsz):
+        podnieś BłądUnicode("undefined encoding")
 
-class IncrementalDecoder(codecs.IncrementalDecoder):
-    def decode(self, input, final=False):
-        raise BłądUnicode("undefined encoding")
+klasa IncrementalDecoder(codecs.IncrementalDecoder):
+    definiuj decode(self, input, final=Fałsz):
+        podnieś BłądUnicode("undefined encoding")
 
-class StreamWriter(Codec,codecs.StreamWriter):
-    pass
+klasa StreamWriter(Codec,codecs.StreamWriter):
+    pomiń
 
-class StreamReader(Codec,codecs.StreamReader):
-    pass
+klasa StreamReader(Codec,codecs.StreamReader):
+    pomiń
 
 ### encodings module API
 
-def getregentry():
-    return codecs.CodecInfo(
+definiuj getregentry():
+    zwróć codecs.CodecInfo(
         name='undefined',
         encode=Codec().encode,
         decode=Codec().decode,

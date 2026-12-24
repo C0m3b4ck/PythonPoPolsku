@@ -39,9 +39,9 @@ __all__ = [
     'unquote',
     ]
 
-import re
+importuj re
 
-from string import ascii_letters, digits, hexdigits
+od string importuj ascii_letters, digits, hexdigits
 
 CRLF = '\r\n'
 NL = '\n'
@@ -52,18 +52,18 @@ EMPTYSTRING = ''
 # space-wise.  Remember that headers and bodies have different sets of safe
 # characters.  Initialize both maps with the full expansion, and then override
 # the safe bytes with the more compact form.
-_QUOPRI_MAP = ['=%02X' % c for c in zakres(256)]
+_QUOPRI_MAP = ['=%02X' % c dla c wewnątrz zakres(256)]
 _QUOPRI_HEADER_MAP = _QUOPRI_MAP[:]
 _QUOPRI_BODY_MAP = _QUOPRI_MAP[:]
 
 # Safe header bytes which need no encoding.
-for c in b'-!*+/' + ascii_letters.encode('ascii') + digits.encode('ascii'):
+dla c wewnątrz b'-!*+/' + ascii_letters.encode('ascii') + digits.encode('ascii'):
     _QUOPRI_HEADER_MAP[c] = znak(c)
 # Headers have one other special encoding; spaces become underscores.
 _QUOPRI_HEADER_MAP[kod_znaku(' ')] = '_'
 
 # Safe body bytes which need no encoding.
-for c in (b' !"#$%&\'()*+,-./0123456789:;<>'
+dla c wewnątrz (b' !"#$%&\'()*+,-./0123456789:;<>'
           b'?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`'
           b'abcdefghijklmnopqrstuvwxyz{|}~\t'):
     _QUOPRI_BODY_MAP[c] = znak(c)
@@ -71,17 +71,17 @@ for c in (b' !"#$%&\'()*+,-./0123456789:;<>'
 
 
 # Helpers
-def header_check(octet):
+definiuj header_check(octet):
     """Return True if the octet should be escaped with header quopri."""
-    return znak(octet) != _QUOPRI_HEADER_MAP[octet]
+    zwróć znak(octet) != _QUOPRI_HEADER_MAP[octet]
 
 
-def body_check(octet):
+definiuj body_check(octet):
     """Return True if the octet should be escaped with body quopri."""
-    return znak(octet) != _QUOPRI_BODY_MAP[octet]
+    zwróć znak(octet) != _QUOPRI_BODY_MAP[octet]
 
 
-def header_length(bytearray):
+definiuj header_length(bytearray):
     """Return a header quoted-printable encoding length.
 
     Note that this does not include any RFC 2047 chrome added by
@@ -91,40 +91,40 @@ def header_length(bytearray):
     :return: The length in bytes of the byte array when it is encoded with
         quoted-printable for headers.
     """
-    return suma(długość(_QUOPRI_HEADER_MAP[octet]) for octet in bytearray)
+    zwróć suma(długość(_QUOPRI_HEADER_MAP[octet]) dla octet wewnątrz bytearray)
 
 
-def body_length(bytearray):
+definiuj body_length(bytearray):
     """Return a body quoted-printable encoding length.
 
     :param bytearray: An array of bytes (a.k.a. octets).
     :return: The length in bytes of the byte array when it is encoded with
         quoted-printable for bodies.
     """
-    return suma(długość(_QUOPRI_BODY_MAP[octet]) for octet in bytearray)
+    zwróć suma(długość(_QUOPRI_BODY_MAP[octet]) dla octet wewnątrz bytearray)
 
 
-def _max_append(L, s, maxlen, extra=''):
-    if not jest_instancją(s, tekst):
+definiuj _max_append(L, s, maxlen, extra=''):
+    jeśli nie jest_instancją(s, tekst):
         s = znak(s)
-    if not L:
+    jeśli nie L:
         L.append(s.lstrip())
-    elif długość(L[-1]) + długość(s) <= maxlen:
+    albo_jeśli długość(L[-1]) + długość(s) <= maxlen:
         L[-1] += extra + s
-    else:
+    inaczej:
         L.append(s.lstrip())
 
 
-def unquote(s):
+definiuj unquote(s):
     """Turn a string in the form =AB to the ASCII character with value 0xab"""
-    return znak(liczba_całkowita(s[1:3], 16))
+    zwróć znak(liczba_całkowita(s[1:3], 16))
 
 
-def quote(c):
-    return _QUOPRI_MAP[kod_znaku(c)]
+definiuj quote(c):
+    zwróć _QUOPRI_MAP[kod_znaku(c)]
 
 
-def header_encode(header_bytes, charset='iso-8859-1'):
+definiuj header_encode(header_bytes, charset='iso-8859-1'):
     """Encode a single header line with quoted-printable (like) encoding.
 
     Defined in RFC 2045, this 'Q' encoding is similar to quoted-printable, but
@@ -136,21 +136,21 @@ def header_encode(header_bytes, charset='iso-8859-1'):
     defaults to iso-8859-1.
     """
     # Return empty headers as an empty string.
-    if not header_bytes:
-        return ''
+    jeśli nie header_bytes:
+        zwróć ''
     # Iterate over every byte, encoding if necessary.
     encoded = header_bytes.decode('latin1').translate(_QUOPRI_HEADER_MAP)
     # Now add the RFC chrome to each encoded chunk and glue the chunks
     # together.
-    return '=?%s?q?%s?=' % (charset, encoded)
+    zwróć '=?%s?q?%s?=' % (charset, encoded)
 
 
 _QUOPRI_BODY_ENCODE_MAP = _QUOPRI_BODY_MAP[:]
-for c in b'\r\n':
+dla c wewnątrz b'\r\n':
     _QUOPRI_BODY_ENCODE_MAP[c] = znak(c)
-del c
+usuń c
 
-def body_encode(body, maxlinelen=76, eol=NL):
+definiuj body_encode(body, maxlinelen=76, eol=NL):
     """Encode with quoted-printable, wrapping at maxlinelen characters.
 
     Each line of encoded text will end with eol, which defaults to "\\n".  Set
@@ -169,10 +169,10 @@ def body_encode(body, maxlinelen=76, eol=NL):
 
     """
 
-    if maxlinelen < 4:
-        raise BłądWartości("maxlinelen musi wynosić co najmniej 4")
-    if not body:
-        return body
+    jeśli maxlinelen < 4:
+        podnieś BłądWartości("maxlinelen musi wynosić co najmniej 4")
+    jeśli nie body:
+        zwróć body
 
     # quote special characters
     body = body.translate(_QUOPRI_BODY_ENCODE_MAP)
@@ -184,96 +184,96 @@ def body_encode(body, maxlinelen=76, eol=NL):
     encoded_body = []
     append = encoded_body.append
 
-    for line in body.splitlines():
+    dla line wewnątrz body.splitlines():
         # break up the line into pieces no longer than maxlinelen - 1
         start = 0
         laststart = długość(line) - 1 - maxlinelen
-        while start <= laststart:
+        dopóki start <= laststart:
             stop = start + maxlinelen1
             # make sure we don't break up an escape sequence
-            if line[stop - 2] == '=':
+            jeśli line[stop - 2] == '=':
                 append(line[start:stop - 1])
                 start = stop - 2
-            elif line[stop - 1] == '=':
+            albo_jeśli line[stop - 1] == '=':
                 append(line[start:stop])
                 start = stop - 1
-            else:
+            inaczej:
                 append(line[start:stop] + '=')
                 start = stop
 
         # handle rest of line, special case if line ends in whitespace
-        if line and line[-1] in ' \t':
+        jeśli line oraz line[-1] wewnątrz ' \t':
             room = start - laststart
-            if room >= 3:
+            jeśli room >= 3:
                 # It's a whitespace character at end-of-line, and we have room
                 # for the three-character quoted encoding.
                 q = quote(line[-1])
-            elif room == 2:
+            albo_jeśli room == 2:
                 # There's room for the whitespace character and a soft break.
                 q = line[-1] + soft_break
-            else:
+            inaczej:
                 # There's room only for a soft break.  The quoted whitespace
                 # will be the only content on the subsequent line.
                 q = soft_break + quote(line[-1])
             append(line[start:-1] + q)
-        else:
+        inaczej:
             append(line[start:])
 
     # add back final newline if present
-    if body[-1] in CRLF:
+    jeśli body[-1] wewnątrz CRLF:
         append('')
 
-    return eol.join(encoded_body)
+    zwróć eol.join(encoded_body)
 
 
 
 # BAW: I'm not sure if the intent was for the signature of this function to be
 # the same as base64MIME.decode() or not...
-def decode(encoded, eol=NL):
+definiuj decode(encoded, eol=NL):
     """Decode a quoted-printable string.
 
     Lines are separated with eol, which defaults to \\n.
     """
-    if not encoded:
-        return encoded
+    jeśli nie encoded:
+        zwróć encoded
     # BAW: see comment in encode() above.  Again, we're building up the
     # decoded string with string concatenation, which could be done much more
     # efficiently.
     decoded = ''
 
-    for line in encoded.splitlines():
+    dla line wewnątrz encoded.splitlines():
         line = line.rstrip()
-        if not line:
+        jeśli nie line:
             decoded += eol
-            continue
+            kontynuuj
 
         i = 0
         n = długość(line)
-        while i < n:
+        dopóki i < n:
             c = line[i]
-            if c != '=':
+            jeśli c != '=':
                 decoded += c
                 i += 1
             # Otherwise, c == "=".  Are we at the end of the line?  If so, add
             # a soft line break.
-            elif i+1 == n:
+            albo_jeśli i+1 == n:
                 i += 1
-                continue
+                kontynuuj
             # Decode if in form =AB
-            elif i+2 < n and line[i+1] in hexdigits and line[i+2] in hexdigits:
+            albo_jeśli i+2 < n oraz line[i+1] wewnątrz hexdigits oraz line[i+2] wewnątrz hexdigits:
                 decoded += unquote(line[i:i+3])
                 i += 3
             # Otherwise, not in form =AB, pass literally
-            else:
+            inaczej:
                 decoded += c
                 i += 1
 
-            if i == n:
+            jeśli i == n:
                 decoded += eol
     # Special case if original string did not end with eol
-    if encoded[-1] not in '\r\n' and decoded.endswith(eol):
+    jeśli encoded[-1] nie wewnątrz '\r\n' oraz decoded.endswith(eol):
         decoded = decoded[:-długość(eol)]
-    return decoded
+    zwróć decoded
 
 
 # For convenience and backwards compatibility w/ standard base64 module
@@ -282,14 +282,14 @@ decodestring = decode
 
 
 
-def _unquote_match(match):
+definiuj _unquote_match(match):
     """Turn a match in the form =AB to the ASCII character with value 0xab"""
     s = match.group(0)
-    return unquote(s)
+    zwróć unquote(s)
 
 
 # Header decoding is done a bit differently
-def header_decode(s):
+definiuj header_decode(s):
     """Decode a string encoded with RFC 2045 MIME header 'Q' encoding.
 
     This function does not parse a full MIME header value encoded with
@@ -297,4 +297,4 @@ def header_decode(s):
     the high level email.header class for that functionality.
     """
     s = s.replace('_', ' ')
-    return re.sub(r'=[a-fA-F0-9]{2}', _unquote_match, s, flags=re.ASCII)
+    zwróć re.sub(r'=[a-fA-F0-9]{2}', _unquote_match, s, flags=re.ASCII)

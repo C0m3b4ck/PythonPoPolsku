@@ -1,7 +1,7 @@
-from collections.abc import Callable, Iterator
+od collections.abc importuj Callable, Iterator
 
 type Callback = Callable[[], obiekt]
-type SimpleContextManager = Iterator[None]
+type SimpleContextManager = Iterator[Nic]
 type KeySpec = tekst  # like r"\C-c"
 type CommandName = tekst  # like "interrupt"
 type EventData = lista[tekst]
@@ -10,7 +10,7 @@ type CursorXY = krotka[liczba_całkowita, liczba_całkowita]
 type Dimensions = krotka[liczba_całkowita, liczba_całkowita]
 type ScreenInfoRow = krotka[liczba_całkowita, lista[liczba_całkowita]]
 type Keymap = krotka[krotka[KeySpec, CommandName], ...]
-type Completer = Callable[[tekst, liczba_całkowita], tekst | None]
+type Completer = Callable[[tekst, liczba_całkowita], tekst | Nic]
 type CharBuffer = lista[tekst]
 type CharWidths = lista[liczba_całkowita]
-type CompletionAction = krotka[tekst, Callable[[], tekst | None]]
+type CompletionAction = krotka[tekst, Callable[[], tekst | Nic]]

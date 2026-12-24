@@ -19,33 +19,33 @@
 # CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
 # CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
-from __future__ import annotations
+od __future__ importuj annotations
 
-import sys
-import _colorize
+importuj sys
+importuj _colorize
 
-from contextlib import contextmanager
-from dataclasses import dataclass, field, fields, replace
-from typing import Self
+od contextlib importuj contextmanager
+od dataclasses importuj dataclass, field, fields, replace
+od typing importuj Self
 
-from . import commands, console, input
-from .content import (
+od . importuj commands, console, input
+od .content importuj (
     ContentFragment,
     ContentLine,
     SourceLine,
     build_body_fragments,
-    process_prompt as build_prompt_content,
+    process_prompt jako build_prompt_content,
 )
-from .layout import LayoutMap, LayoutResult, LayoutRow, WrappedRow, layout_content_lines
-from .render import RenderCell, RenderLine, RenderedScreen, ScreenOverlay
-from .utils import ANSI_ESCAPE_SEQUENCE, ColorSpan, THEME, StyleRef, wlen, gen_colors
-from .trace import trace
+od .layout importuj LayoutMap, LayoutResult, LayoutRow, WrappedRow, layout_content_lines
+od .render importuj RenderCell, RenderLine, RenderedScreen, ScreenOverlay
+od .utils importuj ANSI_ESCAPE_SEQUENCE, ColorSpan, THEME, StyleRef, wlen, gen_colors
+od .trace importuj trace
 
 
 # types
 Command = commands.Command
-from collections.abc import Callable, Iterator
-from .types import (
+od collections.abc importuj Callable, Iterator
+od .types importuj (
     Callback,
     CommandName,
     CursorXY,
@@ -66,24 +66,24 @@ type PromptCellCacheKey = krotka[tekst, logiczna]
 SYNTAX_WHITESPACE, SYNTAX_WORD, SYNTAX_SYMBOL = zakres(3)
 
 
-def make_default_syntax_table() -> słownik[tekst, liczba_całkowita]:
+definiuj make_default_syntax_table() -> słownik[tekst, liczba_całkowita]:
     # XXX perhaps should use some unicodedata here?
     st: słownik[tekst, liczba_całkowita] = {}
-    for c in przekształć(znak, zakres(256)):
+    dla c wewnątrz przekształć(znak, zakres(256)):
         st[c] = SYNTAX_SYMBOL
-    for c in [a for a in przekształć(znak, zakres(256)) if a.isalnum()]:
+    dla c wewnątrz [a dla a wewnątrz przekształć(znak, zakres(256)) jeśli a.isalnum()]:
         st[c] = SYNTAX_WORD
     st["\n"] = st[" "] = SYNTAX_WHITESPACE
-    return st
+    zwróć st
 
 
-def make_default_commands() -> słownik[CommandName, CommandClass]:
+definiuj make_default_commands() -> słownik[CommandName, CommandClass]:
     result: słownik[CommandName, CommandClass] = {}
-    for v in zmienne(commands).values():
-        if jest_instancją(v, rodzaj) and jest_podklasą(v, Command) and v.__name__[0].islower():
+    dla v wewnątrz zmienne(commands).values():
+        jeśli jest_instancją(v, rodzaj) oraz jest_podklasą(v, Command) oraz v.__name__[0].islower():
             result[v.__name__] = v
             result[v.__name__.replace("_", "-")] = v
-    return result
+    zwróć result
 
 
 default_keymap: Keymap = krotka(
@@ -106,7 +106,7 @@ default_keymap: Keymap = krotka(
         (r"\C-w", "unix-word-rubout"),
         (r"\C-x\C-u", "upcase-region"),
         (r"\C-y", "yank"),
-        *(() if sys.platform == "win32" else ((r"\C-z", "suspend"), )),
+        *(() jeśli sys.platform == "win32" inaczej ((r"\C-z", "suspend"), )),
         (r"\M-b", "backward-word"),
         (r"\M-c", "capitalize-word"),
         (r"\M-d", "kill-word"),
@@ -131,8 +131,8 @@ default_keymap: Keymap = krotka(
         (r"\x1b[200~", "perform-bracketed-paste"),
         (r"\x03", "ctrl-c"),
     ]
-    + [(c, "self-insert") for c in przekształć(znak, zakres(32, 127)) if c != "\\"]
-    + [(c, "self-insert") for c in przekształć(znak, zakres(128, 256)) if c.isalpha()]
+    + [(c, "self-insert") dla c wewnątrz przekształć(znak, zakres(32, 127)) jeśli c != "\\"]
+    + [(c, "self-insert") dla c wewnątrz przekształć(znak, zakres(128, 256)) jeśli c.isalpha()]
     + [
         (r"\<up>", "up"),
         (r"\<down>", "down"),
@@ -156,28 +156,28 @@ default_keymap: Keymap = krotka(
 )
 
 
-@dataclass(frozen=True, slots=True)
-class RefreshInvalidation:
+@dataclass(frozen=Prawda, slots=Prawda)
+klasa RefreshInvalidation:
     """Which parts of the screen need to be recomputed on the next refresh."""
 
-    cursor_only: logiczna = False
-    buffer_from_pos: liczba_całkowita | None = None
-    prompt: logiczna = False
-    layout: logiczna = False
-    theme: logiczna = False
-    message: logiczna = False
-    overlay: logiczna = False
-    full: logiczna = False
+    cursor_only: logiczna = Fałsz
+    buffer_from_pos: liczba_całkowita | Nic = Nic
+    prompt: logiczna = Fałsz
+    layout: logiczna = Fałsz
+    theme: logiczna = Fałsz
+    message: logiczna = Fałsz
+    overlay: logiczna = Fałsz
+    full: logiczna = Fałsz
 
     @metoda_klasowa
-    def empty(cls) -> Self:
-        return cls()
+    definiuj empty(cls) -> Self:
+        zwróć cls()
 
     @właściwość
-    def needs_screen_refresh(self) -> logiczna:
-        return którakolwiek(
+    definiuj needs_screen_refresh(self) -> logiczna:
+        zwróć którakolwiek(
             (
-                self.buffer_from_pos is not None,
+                self.buffer_from_pos jest nie Nic,
                 self.prompt,
                 self.layout,
                 self.theme,
@@ -188,47 +188,47 @@ class RefreshInvalidation:
         )
 
     @właściwość
-    def is_cursor_only(self) -> logiczna:
-        return self.cursor_only and not self.needs_screen_refresh
+    definiuj is_cursor_only(self) -> logiczna:
+        zwróć self.cursor_only oraz nie self.needs_screen_refresh
 
     @właściwość
-    def buffer_rebuild_from_pos(self) -> liczba_całkowita | None:
-        if self.full or self.prompt or self.layout or self.theme:
-            return 0
-        return self.buffer_from_pos
+    definiuj buffer_rebuild_from_pos(self) -> liczba_całkowita | Nic:
+        jeśli self.full albo self.prompt albo self.layout albo self.theme:
+            zwróć 0
+        zwróć self.buffer_from_pos
 
-    def with_cursor(self) -> Self:
-        if self.needs_screen_refresh:
-            return self
-        return replace(self, cursor_only=True)
+    definiuj with_cursor(self) -> Self:
+        jeśli self.needs_screen_refresh:
+            zwróć self
+        zwróć replace(self, cursor_only=Prawda)
 
-    def with_buffer(self, from_pos: liczba_całkowita) -> Self:
+    definiuj with_buffer(self, from_pos: liczba_całkowita) -> Self:
         current = from_pos
-        if self.buffer_from_pos is not None:
+        jeśli self.buffer_from_pos jest nie Nic:
             current = minimum(current, self.buffer_from_pos)
-        return replace(self, cursor_only=False, buffer_from_pos=current)
+        zwróć replace(self, cursor_only=Fałsz, buffer_from_pos=current)
 
-    def with_prompt(self) -> Self:
-        return replace(self, cursor_only=False, prompt=True)
+    definiuj with_prompt(self) -> Self:
+        zwróć replace(self, cursor_only=Fałsz, prompt=Prawda)
 
-    def with_layout(self) -> Self:
-        return replace(self, cursor_only=False, layout=True)
+    definiuj with_layout(self) -> Self:
+        zwróć replace(self, cursor_only=Fałsz, layout=Prawda)
 
-    def with_theme(self) -> Self:
-        return replace(self, cursor_only=False, theme=True)
+    definiuj with_theme(self) -> Self:
+        zwróć replace(self, cursor_only=Fałsz, theme=Prawda)
 
-    def with_message(self) -> Self:
-        return replace(self, cursor_only=False, message=True)
+    definiuj with_message(self) -> Self:
+        zwróć replace(self, cursor_only=Fałsz, message=Prawda)
 
-    def with_overlay(self) -> Self:
-        return replace(self, cursor_only=False, overlay=True)
+    definiuj with_overlay(self) -> Self:
+        zwróć replace(self, cursor_only=Fałsz, overlay=Prawda)
 
-    def with_full(self) -> Self:
-        return replace(self, cursor_only=False, full=True)
+    definiuj with_full(self) -> Self:
+        zwróć replace(self, cursor_only=Fałsz, full=Prawda)
 
 
-@dataclass(slots=True)
-class Reader:
+@dataclass(slots=Prawda)
+klasa Reader:
     """The Reader class implements the bare bones of a command reader,
     handling such details as editing and cursor motion.  What it does
     not support are such things as completion or history support -
@@ -290,28 +290,28 @@ class Reader:
     ps4: tekst = R"\__ "
     kill_ring: lista[lista[tekst]] = field(default_factory=lista)
     msg: tekst = ""
-    arg: liczba_całkowita | None = None
-    finished: logiczna = False
-    paste_mode: logiczna = False
+    arg: liczba_całkowita | Nic = Nic
+    finished: logiczna = Fałsz
+    paste_mode: logiczna = Fałsz
     commands: słownik[CommandName, CommandClass] = field(default_factory=make_default_commands)
-    last_command: CommandClass | None = None
+    last_command: CommandClass | Nic = Nic
     syntax_table: słownik[tekst, liczba_całkowita] = field(default_factory=make_default_syntax_table)
     keymap: Keymap = ()
-    input_trans: input.KeymapTranslator = field(init=False)
+    input_trans: input.KeymapTranslator = field(init=Fałsz)
     input_trans_stack: lista[input.KeymapTranslator] = field(default_factory=lista)
-    rendered_screen: RenderedScreen = field(init=False)
-    layout: LayoutMap = field(init=False)
-    cxy: CursorXY = field(init=False)
-    lxy: CursorXY = field(init=False)
+    rendered_screen: RenderedScreen = field(init=Fałsz)
+    layout: LayoutMap = field(init=Fałsz)
+    cxy: CursorXY = field(init=Fałsz)
+    lxy: CursorXY = field(init=Fałsz)
     scheduled_commands: lista[CommandName] = field(default_factory=lista)
-    can_colorize: logiczna = False
+    can_colorize: logiczna = Fałsz
     gen_colors: Callable[[tekst], Iterator[ColorSpan]] = gen_colors
-    threading_hook: Callback | None = None
-    invalidation: RefreshInvalidation = field(init=False)
+    threading_hook: Callback | Nic = Nic
+    invalidation: RefreshInvalidation = field(init=Fałsz)
 
     ## cached metadata to speed up screen refreshes
     @dataclass
-    class RefreshCache:
+    klasa RefreshCache:
         """Previously computed render/layout data for incremental refresh."""
 
         render_lines: lista[RenderLine] = field(default_factory=lista)
@@ -320,29 +320,29 @@ class Reader:
         pos: liczba_całkowita = 0
         dimensions: Dimensions = (0, 0)
 
-        def update_cache(self,
+        definiuj update_cache(self,
                          reader: Reader,
                          render_lines: lista[RenderLine],
                          layout_rows: lista[LayoutRow],
                          line_end_offsets: lista[liczba_całkowita],
-            ) -> None:
+            ) -> Nic:
             self.render_lines = render_lines.copy()
             self.layout_rows = layout_rows.copy()
             self.line_end_offsets = line_end_offsets.copy()
             self.pos = reader.pos
             self.dimensions = reader.console.width, reader.console.height
 
-        def valid(self, reader: Reader) -> logiczna:
+        definiuj valid(self, reader: Reader) -> logiczna:
             dimensions = reader.console.width, reader.console.height
             dimensions_changed = dimensions != self.dimensions
-            return not dimensions_changed
+            zwróć nie dimensions_changed
 
-        def get_cached_location(
+        definiuj get_cached_location(
             self,
             reader: Reader,
-            buffer_from_pos: liczba_całkowita | None = None,
+            buffer_from_pos: liczba_całkowita | Nic = Nic,
             *,
-            reuse_full: logiczna = False,
+            reuse_full: logiczna = Fałsz,
         ) -> krotka[liczba_całkowita, liczba_całkowita]:
             """Return (buffer_offset, num_reusable_lines) for incremental refresh.
 
@@ -351,34 +351,34 @@ class Reader:
             - buffer_from_pos=None (full rebuild): rewind to common cursor pos.
             - explicit buffer_from_pos: reuse lines before that position.
             """
-            if reuse_full:
-                if self.line_end_offsets:
+            jeśli reuse_full:
+                jeśli self.line_end_offsets:
                     last_offset = self.line_end_offsets[-1]
-                    if last_offset >= długość(reader.buffer):
-                        return last_offset, długość(self.line_end_offsets)
-                return 0, 0
-            if buffer_from_pos is None:
+                    jeśli last_offset >= długość(reader.buffer):
+                        zwróć last_offset, długość(self.line_end_offsets)
+                zwróć 0, 0
+            jeśli buffer_from_pos jest Nic:
                 buffer_from_pos = minimum(reader.pos, self.pos)
             num_common_lines = długość(self.line_end_offsets)
-            while num_common_lines > 0:
+            dopóki num_common_lines > 0:
                 candidate = self.line_end_offsets[num_common_lines - 1]
-                if buffer_from_pos > candidate:
-                    break
+                jeśli buffer_from_pos > candidate:
+                    przerwij
                 num_common_lines -= 1
             # Prompt-only leading rows consume no buffer content. Reusing them
             # in isolation causes the next incremental rebuild to emit them a
             # second time.
-            while (
+            dopóki (
                 num_common_lines > 0
-                and self.layout_rows[num_common_lines - 1].buffer_advance == 0
+                oraz self.layout_rows[num_common_lines - 1].buffer_advance == 0
             ):
                 num_common_lines -= 1
-            offset = self.line_end_offsets[num_common_lines - 1] if num_common_lines else 0
-            return offset, num_common_lines
+            offset = self.line_end_offsets[num_common_lines - 1] jeśli num_common_lines inaczej 0
+            zwróć offset, num_common_lines
 
     last_refresh_cache: RefreshCache = field(default_factory=RefreshCache)
 
-    def __post_init__(self) -> None:
+    definiuj __post_init__(self) -> Nic:
         # Enable the use of `insert` without a `prepare` call - necessary to
         # facilitate the tab completion hack implemented for
         # <https://bugs.python.org/issue25660>.
@@ -399,40 +399,40 @@ class Reader:
         self.last_refresh_cache.dimensions = (0, 0)
 
     @właściwość
-    def screen(self) -> lista[tekst]:
-        return lista(self.rendered_screen.screen_lines)
+    definiuj screen(self) -> lista[tekst]:
+        zwróć lista(self.rendered_screen.screen_lines)
 
     @właściwość
-    def screeninfo(self) -> lista[ScreenInfoRow]:
-        return self.layout.screeninfo
+    definiuj screeninfo(self) -> lista[ScreenInfoRow]:
+        zwróć self.layout.screeninfo
 
-    def collect_keymap(self) -> Keymap:
-        return default_keymap
+    definiuj collect_keymap(self) -> Keymap:
+        zwróć default_keymap
 
-    def calc_screen(self) -> RenderedScreen:
+    definiuj calc_screen(self) -> RenderedScreen:
         """Translate the editable buffer into a base rendered screen."""
         num_common_lines = 0
         offset = 0
-        if self.last_refresh_cache.valid(self):
-            if (
-                self.invalidation.buffer_from_pos is None
-                and not (
+        jeśli self.last_refresh_cache.valid(self):
+            jeśli (
+                self.invalidation.buffer_from_pos jest Nic
+                oraz nie (
                     self.invalidation.full
-                    or self.invalidation.prompt
-                    or self.invalidation.layout
-                    or self.invalidation.theme
+                    albo self.invalidation.prompt
+                    albo self.invalidation.layout
+                    albo self.invalidation.theme
                 )
-                and (self.invalidation.message or self.invalidation.overlay)
+                oraz (self.invalidation.message albo self.invalidation.overlay)
             ):
                 # Fast path: only overlays or messages changed.
                 offset, num_common_lines = self.last_refresh_cache.get_cached_location(
                     self,
-                    reuse_full=True,
+                    reuse_full=Prawda,
                 )
-                assert not self.last_refresh_cache.line_end_offsets or (
+                zapewnij nie self.last_refresh_cache.line_end_offsets albo (
                     self.last_refresh_cache.line_end_offsets[-1] >= długość(self.buffer)
                 ), "Buffer modified without invalidate_buffer() call"
-            else:
+            inaczej:
                 offset, num_common_lines = self.last_refresh_cache.get_cached_location(
                     self,
                     self._buffer_refresh_from_pos(),
@@ -445,7 +445,7 @@ class Reader:
         source_lines = self._build_source_lines(offset, num_common_lines)
         content_lines = self._build_content_lines(
             source_lines,
-            prompt_from_cache=logiczna(offset and self.buffer[offset - 1] != "\n"),
+            prompt_from_cache=logiczna(offset oraz self.buffer[offset - 1] != "\n"),
         )
         layout_result = self._layout_content(content_lines, offset)
         base_render_lines.extend(self._render_wrapped_rows(layout_result.wrapped_rows))
@@ -454,7 +454,7 @@ class Reader:
 
         self.layout = LayoutMap(krotka(layout_rows))
         self.cxy = self.pos2xy()
-        if not source_lines:
+        jeśli nie source_lines:
             # reuse_full path: _build_source_lines didn't run,
             # so lxy wasn't updated. Derive it from the buffer.
             self.lxy = self._compute_lxy()
@@ -464,56 +464,56 @@ class Reader:
             layout_rows,
             last_refresh_line_end_offsets,
         )
-        return RenderedScreen(krotka(base_render_lines), self.cxy)
+        zwróć RenderedScreen(krotka(base_render_lines), self.cxy)
 
-    def _buffer_refresh_from_pos(self) -> liczba_całkowita:
+    definiuj _buffer_refresh_from_pos(self) -> liczba_całkowita:
         """Return buffer position from which to rebuild content.
 
         Returns 0 (full rebuild) when no incremental position is known.
         """
         buffer_from_pos = self.invalidation.buffer_rebuild_from_pos
-        if buffer_from_pos is not None:
-            return buffer_from_pos
-        return 0
+        jeśli buffer_from_pos jest nie Nic:
+            zwróć buffer_from_pos
+        zwróć 0
 
-    def _compute_lxy(self) -> CursorXY:
+    definiuj _compute_lxy(self) -> CursorXY:
         """Derive logical cursor (col, lineno) from the buffer and pos."""
         text = "".join(self.buffer[:self.pos])
         lineno = text.count("\n")
-        if lineno:
+        jeśli lineno:
             col = self.pos - text.rindex("\n") - 1
-        else:
+        inaczej:
             col = self.pos
-        return col, lineno
+        zwróć col, lineno
 
-    def _build_source_lines(
+    definiuj _build_source_lines(
         self,
         offset: liczba_całkowita,
         first_lineno: liczba_całkowita,
     ) -> krotka[SourceLine, ...]:
-        if offset == długość(self.buffer) and (offset > 0 or first_lineno > 0):
-            return ()
+        jeśli offset == długość(self.buffer) oraz (offset > 0 albo first_lineno > 0):
+            zwróć ()
 
         pos = self.pos - offset
         lines = "".join(self.buffer[offset:]).split("\n")
-        cursor_found = False
+        cursor_found = Fałsz
         lines_beyond_cursor = 0
         source_lines: lista[SourceLine] = []
         current_offset = offset
 
-        for line_index, line in wylicz(lines):
+        dla line_index, line wewnątrz wylicz(lines):
             lineno = first_lineno + line_index
             has_newline = line_index < długość(lines) - 1
             line_len = długość(line)
-            cursor_index: liczba_całkowita | None = None
-            if 0 <= pos <= line_len:
+            cursor_index: liczba_całkowita | Nic = Nic
+            jeśli 0 <= pos <= line_len:
                 cursor_index = pos
                 self.lxy = pos, lineno
-                cursor_found = True
-            elif cursor_found:
+                cursor_found = Prawda
+            albo_jeśli cursor_found:
                 lines_beyond_cursor += 1
-                if lines_beyond_cursor > self.console.height:
-                    break
+                jeśli lines_beyond_cursor > self.console.height:
+                    przerwij
 
             source_lines.append(
                 SourceLine(
@@ -525,28 +525,28 @@ class Reader:
                 )
             )
             pos -= line_len + 1
-            current_offset += line_len + (1 if has_newline else 0)
+            current_offset += line_len + (1 jeśli has_newline inaczej 0)
 
-        return krotka(source_lines)
+        zwróć krotka(source_lines)
 
-    def _build_content_lines(
+    definiuj _build_content_lines(
         self,
         source_lines: krotka[SourceLine, ...],
         *,
         prompt_from_cache: logiczna,
     ) -> krotka[ContentLine, ...]:
-        if self.can_colorize:
+        jeśli self.can_colorize:
             colors = lista(self.gen_colors(self.get_unicode()))
-        else:
-            colors = None
+        inaczej:
+            colors = Nic
         trace("colors = {colors}", colors=colors)
 
         content_lines: lista[ContentLine] = []
-        for source_line in source_lines:
-            if prompt_from_cache:
-                prompt_from_cache = False
+        dla source_line wewnątrz source_lines:
+            jeśli prompt_from_cache:
+                prompt_from_cache = Fałsz
                 prompt = ""
-            else:
+            inaczej:
                 prompt = self.get_prompt(source_line.lineno, source_line.cursor_on_line)
             content_lines.append(
                 ContentLine(
@@ -559,97 +559,97 @@ class Reader:
                     ),
                 )
             )
-        return krotka(content_lines)
+        zwróć krotka(content_lines)
 
-    def _layout_content(
+    definiuj _layout_content(
         self,
         content_lines: krotka[ContentLine, ...],
         offset: liczba_całkowita,
     ) -> LayoutResult:
-        return layout_content_lines(content_lines, self.console.width, offset)
+        zwróć layout_content_lines(content_lines, self.console.width, offset)
 
-    def _render_wrapped_rows(
+    definiuj _render_wrapped_rows(
         self,
         wrapped_rows: krotka[WrappedRow, ...],
     ) -> lista[RenderLine]:
-        return [
+        zwróć [
             self._render_line(
                 row.prompt_text,
                 row.fragments,
                 row.suffix,
             )
-            for row in wrapped_rows
+            dla row wewnątrz wrapped_rows
         ]
 
-    def _render_message_lines(self) -> krotka[RenderLine, ...]:
-        if not self.msg:
-            return ()
+    definiuj _render_message_lines(self) -> krotka[RenderLine, ...]:
+        jeśli nie self.msg:
+            zwróć ()
         width = self.console.width
         render_lines: lista[RenderLine] = []
-        for message_line in self.msg.split("\n"):
+        dla message_line wewnątrz self.msg.split("\n"):
             # If self.msg is larger than console width, make it fit.
             # TODO: try to split between words?
-            if not message_line:
+            jeśli nie message_line:
                 render_lines.append(RenderLine.from_rendered_text(""))
-                continue
-            for offset in zakres(0, długość(message_line), width):
+                kontynuuj
+            dla offset wewnątrz zakres(0, długość(message_line), width):
                 render_lines.append(
                     RenderLine.from_rendered_text(message_line[offset : offset + width])
                 )
-        return krotka(render_lines)
+        zwróć krotka(render_lines)
 
-    def get_screen_overlays(self) -> krotka[ScreenOverlay, ...]:
-        return ()
+    definiuj get_screen_overlays(self) -> krotka[ScreenOverlay, ...]:
+        zwróć ()
 
-    def compose_rendered_screen(self, base_screen: RenderedScreen) -> RenderedScreen:
+    definiuj compose_rendered_screen(self, base_screen: RenderedScreen) -> RenderedScreen:
         overlays = lista(self.get_screen_overlays())
         message_lines = self._render_message_lines()
-        if message_lines:
+        jeśli message_lines:
             overlays.append(ScreenOverlay(długość(base_screen.lines), message_lines))
-        if not overlays:
-            return base_screen
-        return RenderedScreen(base_screen.lines, base_screen.cursor, krotka(overlays))
+        jeśli nie overlays:
+            zwróć base_screen
+        zwróć RenderedScreen(base_screen.lines, base_screen.cursor, krotka(overlays))
 
     _prompt_cell_cache: słownik[PromptCellCacheKey, krotka[RenderCell, ...]] = field(
-        init=False, default_factory=słownik, repr=False
+        init=Fałsz, default_factory=słownik, repr=Fałsz
     )
 
-    def _render_line(
+    definiuj _render_line(
         self,
         prefix: tekst,
         fragments: krotka[ContentFragment, ...],
         suffix: tekst = "",
     ) -> RenderLine:
         cells: lista[RenderCell] = []
-        if prefix:
+        jeśli prefix:
             cache_key = (prefix, self.can_colorize)
             cached = self._prompt_cell_cache.get(cache_key)
-            if cached is None:
+            jeśli cached jest Nic:
                 prompt_cells = RenderLine.from_rendered_text(prefix).cells
-                if self.can_colorize and prompt_cells and not ANSI_ESCAPE_SEQUENCE.search(prefix):
+                jeśli self.can_colorize oraz prompt_cells oraz nie ANSI_ESCAPE_SEQUENCE.search(prefix):
                     prompt_style = StyleRef.from_tag("prompt", THEME()["prompt"])
                     prompt_cells = krotka(
                         RenderCell(
                             cell.text,
                             cell.width,
-                            style=prompt_style if cell.text else cell.style,
+                            style=prompt_style jeśli cell.text inaczej cell.style,
                             controls=cell.controls,
                         )
-                        for cell in prompt_cells
+                        dla cell wewnątrz prompt_cells
                     )
                 self._prompt_cell_cache[cache_key] = prompt_cells
                 cached = prompt_cells
             cells.extend(cached)
         cells.extend(
             RenderCell(fragment.text, fragment.width, style=fragment.style)
-            for fragment in fragments
+            dla fragment wewnątrz fragments
         )
-        if suffix:
+        jeśli suffix:
             cells.extend(RenderLine.from_rendered_text(suffix).cells)
-        return RenderLine.from_cells(cells)
+        zwróć RenderLine.from_cells(cells)
 
     @metoda_statyczna
-    def process_prompt(prompt: tekst) -> krotka[tekst, liczba_całkowita]:
+    definiuj process_prompt(prompt: tekst) -> krotka[tekst, liczba_całkowita]:
         r"""Return a tuple with the prompt string and its visible length.
 
         The prompt string has the zero-width brackets recognized by shells
@@ -657,238 +657,238 @@ class Reader:
         brackets as well as any ANSI escape sequences.
         """
         prompt_content = build_prompt_content(prompt)
-        return prompt_content.text, prompt_content.width
+        zwróć prompt_content.text, prompt_content.width
 
-    def bow(self, p: liczba_całkowita | None = None) -> liczba_całkowita:
+    definiuj bow(self, p: liczba_całkowita | Nic = Nic) -> liczba_całkowita:
         """Return the 0-based index of the word break preceding p most
         immediately.
 
         p defaults to self.pos; word boundaries are determined using
         self.syntax_table."""
-        if p is None:
+        jeśli p jest Nic:
             p = self.pos
         st = self.syntax_table
         b = self.buffer
         p -= 1
-        while p >= 0 and st.get(b[p], SYNTAX_WORD) != SYNTAX_WORD:
+        dopóki p >= 0 oraz st.get(b[p], SYNTAX_WORD) != SYNTAX_WORD:
             p -= 1
-        while p >= 0 and st.get(b[p], SYNTAX_WORD) == SYNTAX_WORD:
+        dopóki p >= 0 oraz st.get(b[p], SYNTAX_WORD) == SYNTAX_WORD:
             p -= 1
-        return p + 1
+        zwróć p + 1
 
-    def eow(self, p: liczba_całkowita | None = None) -> liczba_całkowita:
+    definiuj eow(self, p: liczba_całkowita | Nic = Nic) -> liczba_całkowita:
         """Return the 0-based index of the word break following p most
         immediately.
 
         p defaults to self.pos; word boundaries are determined using
         self.syntax_table."""
-        if p is None:
+        jeśli p jest Nic:
             p = self.pos
         st = self.syntax_table
         b = self.buffer
-        while p < długość(b) and st.get(b[p], SYNTAX_WORD) != SYNTAX_WORD:
+        dopóki p < długość(b) oraz st.get(b[p], SYNTAX_WORD) != SYNTAX_WORD:
             p += 1
-        while p < długość(b) and st.get(b[p], SYNTAX_WORD) == SYNTAX_WORD:
+        dopóki p < długość(b) oraz st.get(b[p], SYNTAX_WORD) == SYNTAX_WORD:
             p += 1
-        return p
+        zwróć p
 
-    def bol(self, p: liczba_całkowita | None = None) -> liczba_całkowita:
+    definiuj bol(self, p: liczba_całkowita | Nic = Nic) -> liczba_całkowita:
         """Return the 0-based index of the line break preceding p most
         immediately.
 
         p defaults to self.pos."""
-        if p is None:
+        jeśli p jest Nic:
             p = self.pos
         b = self.buffer
         p -= 1
-        while p >= 0 and b[p] != "\n":
+        dopóki p >= 0 oraz b[p] != "\n":
             p -= 1
-        return p + 1
+        zwróć p + 1
 
-    def eol(self, p: liczba_całkowita | None = None) -> liczba_całkowita:
+    definiuj eol(self, p: liczba_całkowita | Nic = Nic) -> liczba_całkowita:
         """Return the 0-based index of the line break following p most
         immediately.
 
         p defaults to self.pos."""
-        if p is None:
+        jeśli p jest Nic:
             p = self.pos
         b = self.buffer
-        while p < długość(b) and b[p] != "\n":
+        dopóki p < długość(b) oraz b[p] != "\n":
             p += 1
-        return p
+        zwróć p
 
-    def max_column(self, y: liczba_całkowita) -> liczba_całkowita:
+    definiuj max_column(self, y: liczba_całkowita) -> liczba_całkowita:
         """Return the last x-offset for line y"""
-        return self.layout.max_column(y)
+        zwróć self.layout.max_column(y)
 
-    def max_row(self) -> liczba_całkowita:
-        return self.layout.max_row()
+    definiuj max_row(self) -> liczba_całkowita:
+        zwróć self.layout.max_row()
 
-    def get_arg(self, default: liczba_całkowita = 1) -> liczba_całkowita:
+    definiuj get_arg(self, default: liczba_całkowita = 1) -> liczba_całkowita:
         """Return any prefix argument that the user has supplied,
         returning 'default' if there is None.  Defaults to 1.
         """
-        if self.arg is None:
-            return default
-        return self.arg
+        jeśli self.arg jest Nic:
+            zwróć default
+        zwróć self.arg
 
-    def get_prompt(self, lineno: liczba_całkowita, cursor_on_line: logiczna) -> tekst:
+    definiuj get_prompt(self, lineno: liczba_całkowita, cursor_on_line: logiczna) -> tekst:
         """Return what should be in the left-hand margin for line
         'lineno'."""
-        if self.arg is not None and cursor_on_line:
+        jeśli self.arg jest nie Nic oraz cursor_on_line:
             prompt = f"(arg: {self.arg}) "
-        elif self.paste_mode:
+        albo_jeśli self.paste_mode:
             prompt = "(paste) "
-        elif "\n" in self.buffer:
-            if lineno == 0:
+        albo_jeśli "\n" wewnątrz self.buffer:
+            jeśli lineno == 0:
                 prompt = self.ps2
-            elif self.ps4 and lineno == self.buffer.count("\n"):
+            albo_jeśli self.ps4 oraz lineno == self.buffer.count("\n"):
                 prompt = self.ps4
-            else:
+            inaczej:
                 prompt = self.ps3
-        else:
+        inaczej:
             prompt = self.ps1
-        return prompt
+        zwróć prompt
 
-    def push_input_trans(self, itrans: input.KeymapTranslator) -> None:
+    definiuj push_input_trans(self, itrans: input.KeymapTranslator) -> Nic:
         self.input_trans_stack.append(self.input_trans)
         self.input_trans = itrans
 
-    def pop_input_trans(self) -> None:
+    definiuj pop_input_trans(self) -> Nic:
         self.input_trans = self.input_trans_stack.pop()
 
-    def setpos_from_xy(self, x: liczba_całkowita, y: liczba_całkowita) -> None:
+    definiuj setpos_from_xy(self, x: liczba_całkowita, y: liczba_całkowita) -> Nic:
         """Set pos according to coordinates x, y"""
         self.pos = self.layout.xy_to_pos(x, y)
 
-    def pos2xy(self) -> CursorXY:
+    definiuj pos2xy(self) -> CursorXY:
         """Return the x, y coordinates of position 'pos'."""
-        assert 0 <= self.pos <= długość(self.buffer)
-        return self.layout.pos_to_xy(self.pos)
+        zapewnij 0 <= self.pos <= długość(self.buffer)
+        zwróć self.layout.pos_to_xy(self.pos)
 
-    def insert(self, text: tekst | lista[tekst]) -> None:
+    definiuj insert(self, text: tekst | lista[tekst]) -> Nic:
         """Insert 'text' at the insertion point."""
         start = self.pos
         self.buffer[self.pos : self.pos] = lista(text)
         self.pos += długość(text)
         self.invalidate_buffer(start)
 
-    def invalidate_cursor(self) -> None:
+    definiuj invalidate_cursor(self) -> Nic:
         self.invalidation = self.invalidation.with_cursor()
 
-    def invalidate_buffer(self, from_pos: liczba_całkowita) -> None:
+    definiuj invalidate_buffer(self, from_pos: liczba_całkowita) -> Nic:
         self.invalidation = self.invalidation.with_buffer(from_pos)
 
-    def invalidate_prompt(self) -> None:
+    definiuj invalidate_prompt(self) -> Nic:
         self._prompt_cell_cache.clear()
         self.invalidation = self.invalidation.with_prompt()
 
-    def invalidate_layout(self) -> None:
+    definiuj invalidate_layout(self) -> Nic:
         self.invalidation = self.invalidation.with_layout()
 
-    def invalidate_theme(self) -> None:
+    definiuj invalidate_theme(self) -> Nic:
         self._prompt_cell_cache.clear()
         self.invalidation = self.invalidation.with_theme()
 
-    def invalidate_message(self) -> None:
+    definiuj invalidate_message(self) -> Nic:
         self.invalidation = self.invalidation.with_message()
 
-    def invalidate_overlay(self) -> None:
+    definiuj invalidate_overlay(self) -> Nic:
         self.invalidation = self.invalidation.with_overlay()
 
-    def invalidate_full(self) -> None:
+    definiuj invalidate_full(self) -> Nic:
         self.invalidation = self.invalidation.with_full()
 
-    def clear_invalidation(self) -> None:
+    definiuj clear_invalidation(self) -> Nic:
         self.invalidation = RefreshInvalidation.empty()
 
-    def update_cursor(self) -> None:
+    definiuj update_cursor(self) -> Nic:
         """Move the cursor to reflect changes in self.pos"""
         self.cxy = self.pos2xy()
         trace("update_cursor({pos}) = {cxy}", pos=self.pos, cxy=self.cxy)
         self.console.move_cursor(*self.cxy)
 
-    def after_command(self, cmd: Command) -> None:
+    definiuj after_command(self, cmd: Command) -> Nic:
         """This function is called to allow post command cleanup."""
-        if pobierz_atrybut(cmd, "kills_digit_arg", True):
-            if self.arg is not None:
+        jeśli pobierz_atrybut(cmd, "kills_digit_arg", Prawda):
+            jeśli self.arg jest nie Nic:
                 self.invalidate_prompt()
-            self.arg = None
+            self.arg = Nic
 
-    def prepare(self) -> None:
+    definiuj prepare(self) -> Nic:
         """Get ready to run.  Call restore when finished.  You must not
         write to the console in between the calls to prepare and
         restore."""
-        try:
+        spróbuj:
             self.console.prepare()
-            self.arg = None
-            self.finished = False
-            del self.buffer[:]
+            self.arg = Nic
+            self.finished = Fałsz
+            usuń self.buffer[:]
             self.pos = 0
             self.layout = LayoutMap.empty()
             self.cxy = self.pos2xy()
             self.lxy = (self.pos, 0)
             self.rendered_screen = RenderedScreen.empty()
             self.invalidate_full()
-            self.last_command = None
+            self.last_command = Nic
             base_screen = self.calc_screen()
             self.rendered_screen = self.compose_rendered_screen(base_screen)
             self.invalidation = RefreshInvalidation.empty()
-        except BłądPodstawowy:
+        wyjąwszy BłądPodstawowy:
             self.restore()
-            raise
+            podnieś
 
-        while self.scheduled_commands:
+        dopóki self.scheduled_commands:
             cmd = self.scheduled_commands.pop()
             self.do_cmd((cmd, []))
 
-    def last_command_is(self, cls: CommandClass) -> logiczna:
-        if not self.last_command:
-            return False
-        return jest_podklasą(cls, self.last_command)
+    definiuj last_command_is(self, cls: CommandClass) -> logiczna:
+        jeśli nie self.last_command:
+            zwróć Fałsz
+        zwróć jest_podklasą(cls, self.last_command)
 
-    def restore(self) -> None:
+    definiuj restore(self) -> Nic:
         """Clean up after a run."""
         self.console.restore()
 
     @contextmanager
-    def suspend(self) -> SimpleContextManager:
+    definiuj suspend(self) -> SimpleContextManager:
         """A context manager to delegate to another reader."""
-        prev_state = {f.name: pobierz_atrybut(self, f.name) for f in fields(self)}
-        try:
+        prev_state = {f.name: pobierz_atrybut(self, f.name) dla f wewnątrz fields(self)}
+        spróbuj:
             self.restore()
-            yield
-        finally:
-            for arg in ("msg", "ps1", "ps2", "ps3", "ps4", "paste_mode"):
+            wydaj
+        w_końcu:
+            dla arg wewnątrz ("msg", "ps1", "ps2", "ps3", "ps4", "paste_mode"):
                 ustaw_atrybut(self, arg, prev_state[arg])
             self.prepare()
 
     @contextmanager
-    def suspend_colorization(self) -> SimpleContextManager:
-        try:
+    definiuj suspend_colorization(self) -> SimpleContextManager:
+        spróbuj:
             old_can_colorize = self.can_colorize
-            self.can_colorize = False
-            yield
-        finally:
+            self.can_colorize = Fałsz
+            wydaj
+        w_końcu:
             self.can_colorize = old_can_colorize
 
-    def finish(self) -> None:
+    definiuj finish(self) -> Nic:
         """Called when a command signals that we're finished."""
-        pass
+        pomiń
 
-    def error(self, msg: tekst = "none") -> None:
+    definiuj error(self, msg: tekst = "none") -> Nic:
         self.msg = "! " + msg + " "
         self.invalidate_message()
         self.console.beep()
 
-    def update_screen(self) -> None:
-        if self.invalidation.is_cursor_only:
+    definiuj update_screen(self) -> Nic:
+        jeśli self.invalidation.is_cursor_only:
             self.update_cursor()
             self.clear_invalidation()
-        elif self.invalidation.needs_screen_refresh:
+        albo_jeśli self.invalidation.needs_screen_refresh:
             self.refresh()
 
-    def refresh(self) -> None:
+    definiuj refresh(self) -> Nic:
         """Recalculate and refresh the screen."""
         self.console.height, self.console.width = self.console.getheightwidth()
         # this call sets up self.cxy, so call it first.
@@ -907,129 +907,129 @@ class Reader:
         self.console.refresh(rendered_screen)
         self.clear_invalidation()
 
-    def do_cmd(self, cmd: CommandInput) -> None:
+    definiuj do_cmd(self, cmd: CommandInput) -> Nic:
         """`cmd` is a tuple of "event_name" and "event", which in the current
         implementation is always just the "buffer" which happens to be a list
         of single-character strings."""
 
         trace("received command {cmd}", cmd=cmd)
-        if jest_instancją(cmd[0], tekst):
+        jeśli jest_instancją(cmd[0], tekst):
             command_type = self.commands.get(cmd[0], commands.invalid_command)
-        elif jest_instancją(cmd[0], rodzaj):
+        albo_jeśli jest_instancją(cmd[0], rodzaj):
             command_type = cmd[0]
-        else:
-            return  # nothing to do
+        inaczej:
+            zwróć  # nothing to do
 
         command = command_type(self, *cmd)  # type: ignore[arg-type]
         command.do()
 
         self.after_command(command)
-        if (
-            not self.invalidation.needs_screen_refresh
-            and not self.invalidation.is_cursor_only
+        jeśli (
+            nie self.invalidation.needs_screen_refresh
+            oraz nie self.invalidation.is_cursor_only
         ):
             self.invalidate_cursor()
         self.update_screen()
 
-        if command_type is not commands.digit_arg:
+        jeśli command_type jest nie commands.digit_arg:
             self.last_command = command_type
 
         self.finished = logiczna(command.finish)
-        if self.finished:
+        jeśli self.finished:
             self.console.finish()
             self.finish()
 
-    def run_hooks(self) -> None:
+    definiuj run_hooks(self) -> Nic:
         threading_hook = self.threading_hook
-        if threading_hook is None and 'threading' in sys.modules:
-            from ._threading_handler import install_threading_hook
+        jeśli threading_hook jest Nic oraz 'threading' wewnątrz sys.modules:
+            od ._threading_handler importuj install_threading_hook
             install_threading_hook(self)
-        if threading_hook is not None:
-            try:
+        jeśli threading_hook jest nie Nic:
+            spróbuj:
                 threading_hook()
-            except Wyjątek:
-                pass
+            wyjąwszy Wyjątek:
+                pomiń
 
         input_hook = self.console.input_hook
-        if input_hook:
-            try:
+        jeśli input_hook:
+            spróbuj:
                 input_hook()
-            except Wyjątek:
-                pass
+            wyjąwszy Wyjątek:
+                pomiń
 
-    def handle1(self, block: logiczna = True) -> logiczna:
+    definiuj handle1(self, block: logiczna = Prawda) -> logiczna:
         """Handle a single event.  Wait as long as it takes if block
         is true (the default), otherwise return False if no event is
         pending."""
 
-        if self.msg:
+        jeśli self.msg:
             self.msg = ""
             self.invalidate_message()
 
-        while True:
+        dopóki Prawda:
             # We use the same timeout as in readline.c: 100ms
             self.run_hooks()
             self.console.wait(100)
-            event = self.console.get_event(block=False)
-            if not event:
-                if block:
-                    continue
-                return False
+            event = self.console.get_event(block=Fałsz)
+            jeśli nie event:
+                jeśli block:
+                    kontynuuj
+                zwróć Fałsz
 
-            translate = True
+            translate = Prawda
 
-            if event.evt == "key":
+            jeśli event.evt == "key":
                 self.input_trans.push(event)
-            elif event.evt == "scroll":
+            albo_jeśli event.evt == "scroll":
                 self.invalidate_full()
                 self.refresh()
-                return True
-            elif event.evt == "resize":
+                zwróć Prawda
+            albo_jeśli event.evt == "resize":
                 self.invalidate_full()
                 self.refresh()
-                return True
-            else:
-                translate = False
+                zwróć Prawda
+            inaczej:
+                translate = Fałsz
 
-            if translate:
+            jeśli translate:
                 cmd = self.input_trans.get()
-            else:
+            inaczej:
                 cmd = [event.evt, event.data]
 
-            if cmd is None:
-                if block:
-                    continue
-                return False
+            jeśli cmd jest Nic:
+                jeśli block:
+                    kontynuuj
+                zwróć Fałsz
 
             self.do_cmd(cmd)
-            return True
+            zwróć Prawda
 
-    def push_char(self, char: liczba_całkowita | bajty) -> None:
+    definiuj push_char(self, char: liczba_całkowita | bajty) -> Nic:
         self.console.push_char(char)
-        self.handle1(block=False)
+        self.handle1(block=Fałsz)
 
-    def readline(self, startup_hook: Callback | None = None) -> tekst:
+    definiuj readline(self, startup_hook: Callback | Nic = Nic) -> tekst:
         """Read a line.  The implementation of this method also shows
         how to drive Reader if you want more control over the event
         loop."""
         self.prepare()
-        try:
-            if startup_hook is not None:
+        spróbuj:
+            jeśli startup_hook jest nie Nic:
                 startup_hook()
             self.refresh()
-            while not self.finished:
+            dopóki nie self.finished:
                 self.handle1()
-            return self.get_unicode()
+            zwróć self.get_unicode()
 
-        finally:
+        w_końcu:
             self.restore()
 
-    def bind(self, spec: KeySpec, command: CommandName) -> None:
+    definiuj bind(self, spec: KeySpec, command: CommandName) -> Nic:
         self.keymap = self.keymap + ((spec, command),)
         self.input_trans = input.KeymapTranslator(
             self.keymap, invalid_cls="invalid-key", character_cls="self-insert"
         )
 
-    def get_unicode(self) -> tekst:
+    definiuj get_unicode(self) -> tekst:
         """Return the current buffer as a unicode string."""
-        return "".join(self.buffer)
+        zwróć "".join(self.buffer)

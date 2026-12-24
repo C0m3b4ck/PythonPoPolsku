@@ -10,13 +10,13 @@ dis(pickle, out=None, memo=None, indentlevel=4)
    Print a symbolic disassembly of a pickle.
 '''
 
-import codecs
-import io
-import pickle
-import re
-import sys
+importuj codecs
+importuj io
+importuj pickle
+importuj re
+importuj sys
 
-lazy from _colorize import decolor, get_theme
+lazy od _colorize importuj decolor, get_theme
 
 __all__ = ['dis', 'genops', 'optimize']
 
@@ -173,7 +173,7 @@ TAKEN_FROM_ARGUMENT4  = -3   # num bytes is 4-byte signed little-endian int
 TAKEN_FROM_ARGUMENT4U = -4   # num bytes is 4-byte unsigned little-endian int
 TAKEN_FROM_ARGUMENT8U = -5   # num bytes is 8-byte unsigned little-endian int
 
-class ArgumentDescriptor(obiekt):
+klasa ArgumentDescriptor(obiekt):
     __slots__ = (
         # name of descriptor record, also a module global name; a string
         'name',
@@ -192,12 +192,12 @@ class ArgumentDescriptor(obiekt):
         'doc',
     )
 
-    def __init__(self, name, n, reader, doc):
-        assert jest_instancją(name, tekst)
+    definiuj __init__(self, name, n, reader, doc):
+        zapewnij jest_instancją(name, tekst)
         self.name = name
 
-        assert jest_instancją(n, liczba_całkowita) and (n >= 0 or
-                                       n in (UP_TO_NEWLINE,
+        zapewnij jest_instancją(n, liczba_całkowita) oraz (n >= 0 albo
+                                       n wewnątrz (UP_TO_NEWLINE,
                                              TAKEN_FROM_ARGUMENT1,
                                              TAKEN_FROM_ARGUMENT4,
                                              TAKEN_FROM_ARGUMENT4U,
@@ -206,12 +206,12 @@ class ArgumentDescriptor(obiekt):
 
         self.reader = reader
 
-        assert jest_instancją(doc, tekst)
+        zapewnij jest_instancją(doc, tekst)
         self.doc = doc
 
-from struct import unpack as _unpack
+od struct importuj unpack jako _unpack
 
-def read_uint1(f):
+definiuj read_uint1(f):
     r"""
     >>> import io
     >>> read_uint1(io.BytesIO(b'\xff'))
@@ -219,9 +219,9 @@ def read_uint1(f):
     """
 
     data = f.read(1)
-    if data:
-        return data[0]
-    raise BłądWartości("za mało danych w strumieniu, aby odczytać uint1")
+    jeśli data:
+        zwróć data[0]
+    podnieś BłądWartości("za mało danych w strumieniu, aby odczytać uint1")
 
 uint1 = ArgumentDescriptor(
             name='uint1',
@@ -230,7 +230,7 @@ uint1 = ArgumentDescriptor(
             doc="One-byte unsigned integer.")
 
 
-def read_uint2(f):
+definiuj read_uint2(f):
     r"""
     >>> import io
     >>> read_uint2(io.BytesIO(b'\xff\x00'))
@@ -240,9 +240,9 @@ def read_uint2(f):
     """
 
     data = f.read(2)
-    if długość(data) == 2:
-        return _unpack("<H", data)[0]
-    raise BłądWartości("za mało danych w strumieniu, aby odczytać uint2")
+    jeśli długość(data) == 2:
+        zwróć _unpack("<H", data)[0]
+    podnieś BłądWartości("za mało danych w strumieniu, aby odczytać uint2")
 
 uint2 = ArgumentDescriptor(
             name='uint2',
@@ -251,7 +251,7 @@ uint2 = ArgumentDescriptor(
             doc="Two-byte unsigned integer, little-endian.")
 
 
-def read_int4(f):
+definiuj read_int4(f):
     r"""
     >>> import io
     >>> read_int4(io.BytesIO(b'\xff\x00\x00\x00'))
@@ -261,9 +261,9 @@ def read_int4(f):
     """
 
     data = f.read(4)
-    if długość(data) == 4:
-        return _unpack("<i", data)[0]
-    raise BłądWartości("za mało danych w strumieniu, aby odczytać int4")
+    jeśli długość(data) == 4:
+        zwróć _unpack("<i", data)[0]
+    podnieś BłądWartości("za mało danych w strumieniu, aby odczytać int4")
 
 int4 = ArgumentDescriptor(
            name='int4',
@@ -272,7 +272,7 @@ int4 = ArgumentDescriptor(
            doc="Four-byte signed integer, little-endian, 2's complement.")
 
 
-def read_uint4(f):
+definiuj read_uint4(f):
     r"""
     >>> import io
     >>> read_uint4(io.BytesIO(b'\xff\x00\x00\x00'))
@@ -282,9 +282,9 @@ def read_uint4(f):
     """
 
     data = f.read(4)
-    if długość(data) == 4:
-        return _unpack("<I", data)[0]
-    raise BłądWartości("za mało danych w strumieniu, aby odczytać uint4")
+    jeśli długość(data) == 4:
+        zwróć _unpack("<I", data)[0]
+    podnieś BłądWartości("za mało danych w strumieniu, aby odczytać uint4")
 
 uint4 = ArgumentDescriptor(
             name='uint4',
@@ -293,7 +293,7 @@ uint4 = ArgumentDescriptor(
             doc="Four-byte unsigned integer, little-endian.")
 
 
-def read_uint8(f):
+definiuj read_uint8(f):
     r"""
     >>> import io
     >>> read_uint8(io.BytesIO(b'\xff\x00\x00\x00\x00\x00\x00\x00'))
@@ -303,9 +303,9 @@ def read_uint8(f):
     """
 
     data = f.read(8)
-    if długość(data) == 8:
-        return _unpack("<Q", data)[0]
-    raise BłądWartości("za mało danych w strumieniu, aby odczytać uint8")
+    jeśli długość(data) == 8:
+        zwróć _unpack("<Q", data)[0]
+    podnieś BłądWartości("za mało danych w strumieniu, aby odczytać uint8")
 
 uint8 = ArgumentDescriptor(
             name='uint8',
@@ -314,7 +314,7 @@ uint8 = ArgumentDescriptor(
             doc="Eight-byte unsigned integer, little-endian.")
 
 
-def read_stringnl(f, decode=True, stripquotes=True, *, encoding='latin-1'):
+definiuj read_stringnl(f, decode=Prawda, stripquotes=Prawda, *, encoding='latin-1'):
     r"""
     >>> import io
     >>> read_stringnl(io.BytesIO(b"'abcd'\nefg\n"))
@@ -342,23 +342,23 @@ def read_stringnl(f, decode=True, stripquotes=True, *, encoding='latin-1'):
     """
 
     data = f.readline()
-    if not data.endswith(b'\n'):
-        raise BłądWartości("nie znaleziono znaku nowej linii przy próbie odczytu stringnl")
+    jeśli nie data.endswith(b'\n'):
+        podnieś BłądWartości("nie znaleziono znaku nowej linii przy próbie odczytu stringnl")
     data = data[:-1]    # lose the newline
 
-    if stripquotes:
-        for q in (b'"', b"'"):
-            if data.startswith(q):
-                if not data.endswith(q):
-                    raise BłądWartości("cudzysłów %r nie znaleziony na obu końcach %r" % (q, data))
+    jeśli stripquotes:
+        dla q wewnątrz (b'"', b"'"):
+            jeśli data.startswith(q):
+                jeśli nie data.endswith(q):
+                    podnieś BłądWartości("cudzysłów %r nie znaleziony na obu końcach %r" % (q, data))
                 data = data[1:-1]
-                break
-        else:
-            raise BłądWartości("brak cudzysłowów wokół %r" % data)
+                przerwij
+        inaczej:
+            podnieś BłądWartości("brak cudzysłowów wokół %r" % data)
 
-    if decode:
+    jeśli decode:
         data = codecs.escape_decode(data)[0].decode(encoding)
-    return data
+    zwróć data
 
 stringnl = ArgumentDescriptor(
                name='stringnl',
@@ -370,8 +370,8 @@ stringnl = ArgumentDescriptor(
                    bracketing quotes.
                    """)
 
-def read_stringnl_noescape(f):
-    return read_stringnl(f, stripquotes=False, encoding='utf-8')
+definiuj read_stringnl_noescape(f):
+    zwróć read_stringnl(f, stripquotes=Fałsz, encoding='utf-8')
 
 stringnl_noescape = ArgumentDescriptor(
                         name='stringnl_noescape',
@@ -384,14 +384,14 @@ stringnl_noescape = ArgumentDescriptor(
                         printable ASCII characters.
                         """)
 
-def read_stringnl_noescape_pair(f):
+definiuj read_stringnl_noescape_pair(f):
     r"""
     >>> import io
     >>> read_stringnl_noescape_pair(io.BytesIO(b"Queue\nEmpty\njunk"))
     'Queue Empty'
     """
 
-    return "%s %s" % (read_stringnl_noescape(f), read_stringnl_noescape(f))
+    zwróć "%s %s" % (read_stringnl_noescape(f), read_stringnl_noescape(f))
 
 stringnl_noescape_pair = ArgumentDescriptor(
                              name='stringnl_noescape_pair',
@@ -407,7 +407,7 @@ stringnl_noescape_pair = ArgumentDescriptor(
                              """)
 
 
-def read_string1(f):
+definiuj read_string1(f):
     r"""
     >>> import io
     >>> read_string1(io.BytesIO(b"\x00"))
@@ -417,11 +417,11 @@ def read_string1(f):
     """
 
     n = read_uint1(f)
-    assert n >= 0
+    zapewnij n >= 0
     data = f.read(n)
-    if długość(data) == n:
-        return data.decode("latin-1")
-    raise BłądWartości("oczekiwano %d bajtów w string1, ale pozostały tylko %d" %
+    jeśli długość(data) == n:
+        zwróć data.decode("latin-1")
+    podnieś BłądWartości("oczekiwano %d bajtów w string1, ale pozostały tylko %d" %
                      (n, długość(data)))
 
 string1 = ArgumentDescriptor(
@@ -436,7 +436,7 @@ string1 = ArgumentDescriptor(
               """)
 
 
-def read_string4(f):
+definiuj read_string4(f):
     r"""
     >>> import io
     >>> read_string4(io.BytesIO(b"\x00\x00\x00\x00abc"))
@@ -450,12 +450,12 @@ def read_string4(f):
     """
 
     n = read_int4(f)
-    if n < 0:
-        raise BłądWartości("liczba bajtów string4 < 0: %d" % n)
+    jeśli n < 0:
+        podnieś BłądWartości("liczba bajtów string4 < 0: %d" % n)
     data = f.read(n)
-    if długość(data) == n:
-        return data.decode("latin-1")
-    raise BłądWartości("oczekiwano %d bajtów w string4, ale pozostały tylko %d" %
+    jeśli długość(data) == n:
+        zwróć data.decode("latin-1")
+    podnieś BłądWartości("oczekiwano %d bajtów w string4, ale pozostały tylko %d" %
                      (n, długość(data)))
 
 string4 = ArgumentDescriptor(
@@ -470,7 +470,7 @@ string4 = ArgumentDescriptor(
               """)
 
 
-def read_bytes1(f):
+definiuj read_bytes1(f):
     r"""
     >>> import io
     >>> read_bytes1(io.BytesIO(b"\x00"))
@@ -480,11 +480,11 @@ def read_bytes1(f):
     """
 
     n = read_uint1(f)
-    assert n >= 0
+    zapewnij n >= 0
     data = f.read(n)
-    if długość(data) == n:
-        return data
-    raise BłądWartości("oczekiwano %d bajtów w bytes1, ale pozostały tylko %d" %
+    jeśli długość(data) == n:
+        zwróć data
+    podnieś BłądWartości("oczekiwano %d bajtów w bytes1, ale pozostały tylko %d" %
                      (n, długość(data)))
 
 bytes1 = ArgumentDescriptor(
@@ -498,7 +498,7 @@ bytes1 = ArgumentDescriptor(
               """)
 
 
-def read_bytes4(f):
+definiuj read_bytes4(f):
     r"""
     >>> import io
     >>> read_bytes4(io.BytesIO(b"\x00\x00\x00\x00abc"))
@@ -512,13 +512,13 @@ def read_bytes4(f):
     """
 
     n = read_uint4(f)
-    assert n >= 0
-    if n > sys.maxsize:
-        raise BłądWartości("liczba bajtów bytes4 > sys.maxsize: %d" % n)
+    zapewnij n >= 0
+    jeśli n > sys.maxsize:
+        podnieś BłądWartości("liczba bajtów bytes4 > sys.maxsize: %d" % n)
     data = f.read(n)
-    if długość(data) == n:
-        return data
-    raise BłądWartości("oczekiwano %d bajtów w bytes4, ale pozostały tylko %d" %
+    jeśli długość(data) == n:
+        zwróć data
+    podnieś BłądWartości("oczekiwano %d bajtów w bytes4, ale pozostały tylko %d" %
                      (n, długość(data)))
 
 bytes4 = ArgumentDescriptor(
@@ -532,7 +532,7 @@ bytes4 = ArgumentDescriptor(
               """)
 
 
-def read_bytes8(f):
+definiuj read_bytes8(f):
     r"""
     >>> import io, struct, sys
     >>> read_bytes8(io.BytesIO(b"\x00\x00\x00\x00\x00\x00\x00\x00abc"))
@@ -547,13 +547,13 @@ def read_bytes8(f):
     """
 
     n = read_uint8(f)
-    assert n >= 0
-    if n > sys.maxsize:
-        raise BłądWartości("liczba bajtów bytes8 > sys.maxsize: %d" % n)
+    zapewnij n >= 0
+    jeśli n > sys.maxsize:
+        podnieś BłądWartości("liczba bajtów bytes8 > sys.maxsize: %d" % n)
     data = f.read(n)
-    if długość(data) == n:
-        return data
-    raise BłądWartości("oczekiwano %d bajtów w bytes8, ale pozostały tylko %d" %
+    jeśli długość(data) == n:
+        zwróć data
+    podnieś BłądWartości("oczekiwano %d bajtów w bytes8, ale pozostały tylko %d" %
                      (n, długość(data)))
 
 bytes8 = ArgumentDescriptor(
@@ -567,7 +567,7 @@ bytes8 = ArgumentDescriptor(
               """)
 
 
-def read_bytearray8(f):
+definiuj read_bytearray8(f):
     r"""
     >>> import io, struct, sys
     >>> read_bytearray8(io.BytesIO(b"\x00\x00\x00\x00\x00\x00\x00\x00abc"))
@@ -582,13 +582,13 @@ def read_bytearray8(f):
     """
 
     n = read_uint8(f)
-    assert n >= 0
-    if n > sys.maxsize:
-        raise BłądWartości("liczba bajtów bytearray8 > sys.maxsize: %d" % n)
+    zapewnij n >= 0
+    jeśli n > sys.maxsize:
+        podnieś BłądWartości("liczba bajtów bytearray8 > sys.maxsize: %d" % n)
     data = f.read(n)
-    if długość(data) == n:
-        return tablica_bajtów(data)
-    raise BłądWartości("oczekiwano %d bajtów w bytearray8, ale pozostały tylko %d" %
+    jeśli długość(data) == n:
+        zwróć tablica_bajtów(data)
+    podnieś BłądWartości("oczekiwano %d bajtów w bytearray8, ale pozostały tylko %d" %
                      (n, długość(data)))
 
 bytearray8 = ArgumentDescriptor(
@@ -601,7 +601,7 @@ bytearray8 = ArgumentDescriptor(
               the number of bytes, and the second argument is that many bytes.
               """)
 
-def read_unicodestringnl(f):
+definiuj read_unicodestringnl(f):
     r"""
     >>> import io
     >>> read_unicodestringnl(io.BytesIO(b"abc\\uabcd\njunk")) == 'abc\uabcd'
@@ -609,10 +609,10 @@ def read_unicodestringnl(f):
     """
 
     data = f.readline()
-    if not data.endswith(b'\n'):
-        raise BłądWartości("nie znaleziono znaku nowej linii przy próbie odczytu unicodestringnl")
+    jeśli nie data.endswith(b'\n'):
+        podnieś BłądWartości("nie znaleziono znaku nowej linii przy próbie odczytu unicodestringnl")
     data = data[:-1]    # lose the newline
-    return tekst(data, 'raw-unicode-escape')
+    zwróć tekst(data, 'raw-unicode-escape')
 
 unicodestringnl = ArgumentDescriptor(
                       name='unicodestringnl',
@@ -626,7 +626,7 @@ unicodestringnl = ArgumentDescriptor(
                       """)
 
 
-def read_unicodestring1(f):
+definiuj read_unicodestring1(f):
     r"""
     >>> import io
     >>> s = 'abcd\uabcd'
@@ -645,11 +645,11 @@ def read_unicodestring1(f):
     """
 
     n = read_uint1(f)
-    assert n >= 0
+    zapewnij n >= 0
     data = f.read(n)
-    if długość(data) == n:
-        return tekst(data, 'utf-8', 'surrogatepass')
-    raise BłądWartości("oczekiwano %d bajtów w unicodestring1, ale pozostały tylko %d" % (n, długość(data)))
+    jeśli długość(data) == n:
+        zwróć tekst(data, 'utf-8', 'surrogatepass')
+    podnieś BłądWartości("oczekiwano %d bajtów w unicodestring1, ale pozostały tylko %d" % (n, długość(data)))
 
 unicodestring1 = ArgumentDescriptor(
                     name="unicodestring1",
@@ -664,7 +664,7 @@ unicodestring1 = ArgumentDescriptor(
                     """)
 
 
-def read_unicodestring4(f):
+definiuj read_unicodestring4(f):
     r"""
     >>> import io
     >>> s = 'abcd\uabcd'
@@ -683,13 +683,13 @@ def read_unicodestring4(f):
     """
 
     n = read_uint4(f)
-    assert n >= 0
-    if n > sys.maxsize:
-        raise BłądWartości("liczba bajtów unicodestring4 > sys.maxsize: %d" % n)
+    zapewnij n >= 0
+    jeśli n > sys.maxsize:
+        podnieś BłądWartości("liczba bajtów unicodestring4 > sys.maxsize: %d" % n)
     data = f.read(n)
-    if długość(data) == n:
-        return tekst(data, 'utf-8', 'surrogatepass')
-    raise BłądWartości("oczekiwano %d bajtów w unicodestring4, ale pozostały tylko %d" % (n, długość(data)))
+    jeśli długość(data) == n:
+        zwróć tekst(data, 'utf-8', 'surrogatepass')
+    podnieś BłądWartości("oczekiwano %d bajtów w unicodestring4, ale pozostały tylko %d" % (n, długość(data)))
 
 unicodestring4 = ArgumentDescriptor(
                     name="unicodestring4",
@@ -704,7 +704,7 @@ unicodestring4 = ArgumentDescriptor(
                     """)
 
 
-def read_unicodestring8(f):
+definiuj read_unicodestring8(f):
     r"""
     >>> import io
     >>> s = 'abcd\uabcd'
@@ -723,13 +723,13 @@ def read_unicodestring8(f):
     """
 
     n = read_uint8(f)
-    assert n >= 0
-    if n > sys.maxsize:
-        raise BłądWartości("liczba bajtów unicodestring8 > sys.maxsize: %d" % n)
+    zapewnij n >= 0
+    jeśli n > sys.maxsize:
+        podnieś BłądWartości("liczba bajtów unicodestring8 > sys.maxsize: %d" % n)
     data = f.read(n)
-    if długość(data) == n:
-        return tekst(data, 'utf-8', 'surrogatepass')
-    raise BłądWartości("oczekiwano %d bajtów w unicodestring8, ale pozostały tylko %d" % (n, długość(data)))
+    jeśli długość(data) == n:
+        zwróć tekst(data, 'utf-8', 'surrogatepass')
+    podnieś BłądWartości("oczekiwano %d bajtów w unicodestring8, ale pozostały tylko %d" % (n, długość(data)))
 
 unicodestring8 = ArgumentDescriptor(
                     name="unicodestring8",
@@ -744,7 +744,7 @@ unicodestring8 = ArgumentDescriptor(
                     """)
 
 
-def read_decimalnl_short(f):
+definiuj read_decimalnl_short(f):
     r"""
     >>> import io
     >>> read_decimalnl_short(io.BytesIO(b"1234\n56"))
@@ -756,17 +756,17 @@ def read_decimalnl_short(f):
     ValueError: invalid literal for int() with base 10: b'1234L'
     """
 
-    s = read_stringnl(f, decode=False, stripquotes=False)
+    s = read_stringnl(f, decode=Fałsz, stripquotes=Fałsz)
 
     # There's a hack for True and False here.
-    if s == b"00":
-        return False
-    elif s == b"01":
-        return True
+    jeśli s == b"00":
+        zwróć Fałsz
+    albo_jeśli s == b"01":
+        zwróć Prawda
 
-    return liczba_całkowita(s)
+    zwróć liczba_całkowita(s)
 
-def read_decimalnl_long(f):
+definiuj read_decimalnl_long(f):
     r"""
     >>> import io
 
@@ -777,10 +777,10 @@ def read_decimalnl_long(f):
     123456789012345678901234
     """
 
-    s = read_stringnl(f, decode=False, stripquotes=False)
-    if s[-1:] == b'L':
+    s = read_stringnl(f, decode=Fałsz, stripquotes=Fałsz)
+    jeśli s[-1:] == b'L':
         s = s[:-1]
-    return liczba_całkowita(s)
+    zwróć liczba_całkowita(s)
 
 
 decimalnl_short = ArgumentDescriptor(
@@ -807,14 +807,14 @@ decimalnl_long = ArgumentDescriptor(
                          """)
 
 
-def read_floatnl(f):
+definiuj read_floatnl(f):
     r"""
     >>> import io
     >>> read_floatnl(io.BytesIO(b"-1.25\n6"))
     -1.25
     """
-    s = read_stringnl(f, decode=False, stripquotes=False)
-    return liczba_zmiennoprzecinkowa(s)
+    s = read_stringnl(f, decode=Fałsz, stripquotes=Fałsz)
+    zwróć liczba_zmiennoprzecinkowa(s)
 
 floatnl = ArgumentDescriptor(
               name='floatnl',
@@ -829,7 +829,7 @@ floatnl = ArgumentDescriptor(
               for infinities or NaNs).
               """)
 
-def read_float8(f):
+definiuj read_float8(f):
     r"""
     >>> import io, struct
     >>> raw = struct.pack(">d", -1.25)
@@ -840,9 +840,9 @@ def read_float8(f):
     """
 
     data = f.read(8)
-    if długość(data) == 8:
-        return _unpack(">d", data)[0]
-    raise BłądWartości("za mało danych w strumieniu, aby odczytać float8")
+    jeśli długość(data) == 8:
+        zwróć _unpack(">d", data)[0]
+    podnieś BłądWartości("za mało danych w strumieniu, aby odczytać float8")
 
 
 float8 = ArgumentDescriptor(
@@ -865,9 +865,9 @@ float8 = ArgumentDescriptor(
 
 # Protocol 2 formats
 
-from pickle import decode_long
+od pickle importuj decode_long
 
-def read_long1(f):
+definiuj read_long1(f):
     r"""
     >>> import io
     >>> read_long1(io.BytesIO(b"\x00"))
@@ -884,9 +884,9 @@ def read_long1(f):
 
     n = read_uint1(f)
     data = f.read(n)
-    if długość(data) != n:
-        raise BłądWartości("za mało danych w strumieniu, aby odczytać long1")
-    return decode_long(data)
+    jeśli długość(data) != n:
+        podnieś BłądWartości("za mało danych w strumieniu, aby odczytać long1")
+    zwróć decode_long(data)
 
 long1 = ArgumentDescriptor(
     name="long1",
@@ -899,7 +899,7 @@ long1 = ArgumentDescriptor(
     If the size is 0, that's taken as a shortcut for the long 0L.
     """)
 
-def read_long4(f):
+definiuj read_long4(f):
     r"""
     >>> import io
     >>> read_long4(io.BytesIO(b"\x02\x00\x00\x00\xff\x00"))
@@ -915,12 +915,12 @@ def read_long4(f):
     """
 
     n = read_int4(f)
-    if n < 0:
-        raise BłądWartości("liczba bajtów long4 < 0: %d" % n)
+    jeśli n < 0:
+        podnieś BłądWartości("liczba bajtów long4 < 0: %d" % n)
     data = f.read(n)
-    if długość(data) != n:
-        raise BłądWartości("za mało danych w strumieniu, aby odczytać long4")
-    return decode_long(data)
+    jeśli długość(data) != n:
+        podnieś BłądWartości("za mało danych w strumieniu, aby odczytać long4")
+    zwróć decode_long(data)
 
 long4 = ArgumentDescriptor(
     name="long4",
@@ -942,7 +942,7 @@ long4 = ArgumentDescriptor(
 # descriptors we need names to describe the various types of objects that can
 # appear on the stack.
 
-class StackObject(obiekt):
+klasa StackObject(obiekt):
     __slots__ = (
         # name of descriptor record, for info only
         'name',
@@ -955,21 +955,21 @@ class StackObject(obiekt):
         'doc',
     )
 
-    def __init__(self, name, obtype, doc):
-        assert jest_instancją(name, tekst)
+    definiuj __init__(self, name, obtype, doc):
+        zapewnij jest_instancją(name, tekst)
         self.name = name
 
-        assert jest_instancją(obtype, rodzaj) or jest_instancją(obtype, krotka)
-        if jest_instancją(obtype, krotka):
-            for contained in obtype:
-                assert jest_instancją(contained, rodzaj)
+        zapewnij jest_instancją(obtype, rodzaj) albo jest_instancją(obtype, krotka)
+        jeśli jest_instancją(obtype, krotka):
+            dla contained wewnątrz obtype:
+                zapewnij jest_instancją(contained, rodzaj)
         self.obtype = obtype
 
-        assert jest_instancją(doc, tekst)
+        zapewnij jest_instancją(doc, tekst)
         self.doc = doc
 
-    def __repr__(self):
-        return self.name
+    definiuj __repr__(self):
+        zwróć self.name
 
 
 pyint = pylong = StackObject(
@@ -1014,7 +1014,7 @@ pyunicode = StackObject(
 
 pynone = StackObject(
     name="None",
-    obtype=rodzaj(None),
+    obtype=rodzaj(Nic),
     doc="The Python None object.")
 
 pytuple = StackObject(
@@ -1087,7 +1087,7 @@ topmost markobject too).
 ##############################################################################
 # Descriptors for pickle opcodes.
 
-class OpcodeInfo(obiekt):
+klasa OpcodeInfo(obiekt):
 
     __slots__ = (
         # symbolic name of opcode; a string
@@ -1118,32 +1118,32 @@ class OpcodeInfo(obiekt):
         'doc',
     )
 
-    def __init__(self, name, code, arg,
+    definiuj __init__(self, name, code, arg,
                  stack_before, stack_after, proto, doc):
-        assert jest_instancją(name, tekst)
+        zapewnij jest_instancją(name, tekst)
         self.name = name
 
-        assert jest_instancją(code, tekst)
-        assert długość(code) == 1
+        zapewnij jest_instancją(code, tekst)
+        zapewnij długość(code) == 1
         self.code = code
 
-        assert arg is None or jest_instancją(arg, ArgumentDescriptor)
+        zapewnij arg jest Nic albo jest_instancją(arg, ArgumentDescriptor)
         self.arg = arg
 
-        assert jest_instancją(stack_before, lista)
-        for x in stack_before:
-            assert jest_instancją(x, StackObject)
+        zapewnij jest_instancją(stack_before, lista)
+        dla x wewnątrz stack_before:
+            zapewnij jest_instancją(x, StackObject)
         self.stack_before = stack_before
 
-        assert jest_instancją(stack_after, lista)
-        for x in stack_after:
-            assert jest_instancją(x, StackObject)
+        zapewnij jest_instancją(stack_after, lista)
+        dla x wewnątrz stack_after:
+            zapewnij jest_instancją(x, StackObject)
         self.stack_after = stack_after
 
-        assert jest_instancją(proto, liczba_całkowita) and 0 <= proto <= pickle.HIGHEST_PROTOCOL
+        zapewnij jest_instancją(proto, liczba_całkowita) oraz 0 <= proto <= pickle.HIGHEST_PROTOCOL
         self.proto = proto
 
-        assert jest_instancją(doc, tekst)
+        zapewnij jest_instancją(doc, tekst)
         self.doc = doc
 
 I = OpcodeInfo
@@ -1367,7 +1367,7 @@ opcodes = [
 
     I(name='NEXT_BUFFER',
       code='\x97',
-      arg=None,
+      arg=Nic,
       stack_before=[],
       stack_after=[pybuffer],
       proto=5,
@@ -1375,7 +1375,7 @@ opcodes = [
 
     I(name='READONLY_BUFFER',
       code='\x98',
-      arg=None,
+      arg=Nic,
       stack_before=[pybuffer],
       stack_after=[pybuffer],
       proto=5,
@@ -1385,7 +1385,7 @@ opcodes = [
 
     I(name='NONE',
       code='N',
-      arg=None,
+      arg=Nic,
       stack_before=[],
       stack_after=[pynone],
       proto=0,
@@ -1396,7 +1396,7 @@ opcodes = [
 
     I(name='NEWTRUE',
       code='\x88',
-      arg=None,
+      arg=Nic,
       stack_before=[],
       stack_after=[pybool],
       proto=2,
@@ -1404,7 +1404,7 @@ opcodes = [
 
     I(name='NEWFALSE',
       code='\x89',
-      arg=None,
+      arg=Nic,
       stack_before=[],
       stack_after=[pybool],
       proto=2,
@@ -1506,7 +1506,7 @@ opcodes = [
 
     I(name='EMPTY_LIST',
       code=']',
-      arg=None,
+      arg=Nic,
       stack_before=[],
       stack_after=[pylist],
       proto=1,
@@ -1514,7 +1514,7 @@ opcodes = [
 
     I(name='APPEND',
       code='a',
-      arg=None,
+      arg=Nic,
       stack_before=[pylist, anyobject],
       stack_after=[pylist],
       proto=0,
@@ -1528,7 +1528,7 @@ opcodes = [
 
     I(name='APPENDS',
       code='e',
-      arg=None,
+      arg=Nic,
       stack_before=[pylist, markobject, stackslice],
       stack_after=[pylist],
       proto=1,
@@ -1542,7 +1542,7 @@ opcodes = [
 
     I(name='LIST',
       code='l',
-      arg=None,
+      arg=Nic,
       stack_before=[markobject, stackslice],
       stack_after=[pylist],
       proto=0,
@@ -1560,7 +1560,7 @@ opcodes = [
 
     I(name='EMPTY_TUPLE',
       code=')',
-      arg=None,
+      arg=Nic,
       stack_before=[],
       stack_after=[pytuple],
       proto=1,
@@ -1568,7 +1568,7 @@ opcodes = [
 
     I(name='TUPLE',
       code='t',
-      arg=None,
+      arg=Nic,
       stack_before=[markobject, stackslice],
       stack_after=[pytuple],
       proto=0,
@@ -1584,7 +1584,7 @@ opcodes = [
 
     I(name='TUPLE1',
       code='\x85',
-      arg=None,
+      arg=Nic,
       stack_before=[anyobject],
       stack_after=[pytuple],
       proto=2,
@@ -1599,7 +1599,7 @@ opcodes = [
 
     I(name='TUPLE2',
       code='\x86',
-      arg=None,
+      arg=Nic,
       stack_before=[anyobject, anyobject],
       stack_after=[pytuple],
       proto=2,
@@ -1614,7 +1614,7 @@ opcodes = [
 
     I(name='TUPLE3',
       code='\x87',
-      arg=None,
+      arg=Nic,
       stack_before=[anyobject, anyobject, anyobject],
       stack_after=[pytuple],
       proto=2,
@@ -1631,7 +1631,7 @@ opcodes = [
 
     I(name='EMPTY_DICT',
       code='}',
-      arg=None,
+      arg=Nic,
       stack_before=[],
       stack_after=[pydict],
       proto=1,
@@ -1639,7 +1639,7 @@ opcodes = [
 
     I(name='DICT',
       code='d',
-      arg=None,
+      arg=Nic,
       stack_before=[markobject, stackslice],
       stack_after=[pydict],
       proto=0,
@@ -1656,7 +1656,7 @@ opcodes = [
 
     I(name='SETITEM',
       code='s',
-      arg=None,
+      arg=Nic,
       stack_before=[pydict, anyobject, anyobject],
       stack_after=[pydict],
       proto=0,
@@ -1670,7 +1670,7 @@ opcodes = [
 
     I(name='SETITEMS',
       code='u',
-      arg=None,
+      arg=Nic,
       stack_before=[pydict, markobject, stackslice],
       stack_after=[pydict],
       proto=1,
@@ -1693,7 +1693,7 @@ opcodes = [
 
     I(name='EMPTY_SET',
       code='\x8f',
-      arg=None,
+      arg=Nic,
       stack_before=[],
       stack_after=[pyset],
       proto=4,
@@ -1701,7 +1701,7 @@ opcodes = [
 
     I(name='ADDITEMS',
       code='\x90',
-      arg=None,
+      arg=Nic,
       stack_before=[pyset, markobject, stackslice],
       stack_after=[pyset],
       proto=4,
@@ -1723,7 +1723,7 @@ opcodes = [
 
     I(name='FROZENSET',
       code='\x91',
-      arg=None,
+      arg=Nic,
       stack_before=[markobject, stackslice],
       stack_after=[pyfrozenset],
       proto=4,
@@ -1741,7 +1741,7 @@ opcodes = [
 
     I(name='POP',
       code='0',
-      arg=None,
+      arg=Nic,
       stack_before=[anyobject],
       stack_after=[],
       proto=0,
@@ -1749,7 +1749,7 @@ opcodes = [
 
     I(name='DUP',
       code='2',
-      arg=None,
+      arg=Nic,
       stack_before=[anyobject],
       stack_after=[anyobject, anyobject],
       proto=0,
@@ -1757,7 +1757,7 @@ opcodes = [
 
     I(name='MARK',
       code='(',
-      arg=None,
+      arg=Nic,
       stack_before=[],
       stack_after=[markobject],
       proto=0,
@@ -1770,7 +1770,7 @@ opcodes = [
 
     I(name='POP_MARK',
       code='1',
-      arg=None,
+      arg=Nic,
       stack_before=[markobject, stackslice],
       stack_after=[],
       proto=1,
@@ -1860,7 +1860,7 @@ opcodes = [
 
     I(name='MEMOIZE',
       code='\x94',
-      arg=None,
+      arg=Nic,
       stack_before=[anyobject],
       stack_after=[anyobject],
       proto=4,
@@ -1937,7 +1937,7 @@ opcodes = [
 
     I(name='STACK_GLOBAL',
       code='\x93',
-      arg=None,
+      arg=Nic,
       stack_before=[pyunicode, pyunicode],
       stack_after=[anyobject],
       proto=4,
@@ -1951,7 +1951,7 @@ opcodes = [
 
     I(name='REDUCE',
       code='R',
-      arg=None,
+      arg=Nic,
       stack_before=[anyobject, anyobject],
       stack_after=[anyobject],
       proto=0,
@@ -1980,7 +1980,7 @@ opcodes = [
 
     I(name='BUILD',
       code='b',
-      arg=None,
+      arg=Nic,
       stack_before=[anyobject, anyobject],
       stack_after=[anyobject],
       proto=0,
@@ -2055,7 +2055,7 @@ opcodes = [
 
     I(name='OBJ',
       code='o',
-      arg=None,
+      arg=Nic,
       stack_before=[markobject, anyobject, stackslice],
       stack_after=[anyobject],
       proto=1,
@@ -2087,7 +2087,7 @@ opcodes = [
 
     I(name='NEWOBJ',
       code='\x81',
-      arg=None,
+      arg=Nic,
       stack_before=[anyobject, anyobject],
       stack_after=[anyobject],
       proto=2,
@@ -2102,7 +2102,7 @@ opcodes = [
 
     I(name='NEWOBJ_EX',
       code='\x92',
-      arg=None,
+      arg=Nic,
       stack_before=[anyobject, anyobject, anyobject],
       stack_after=[anyobject],
       proto=4,
@@ -2131,7 +2131,7 @@ opcodes = [
 
     I(name='STOP',
       code='.',
-      arg=None,
+      arg=Nic,
       stack_before=[anyobject],
       stack_after=[],
       proto=0,
@@ -2177,7 +2177,7 @@ opcodes = [
 
     I(name='BINPERSID',
       code='Q',
-      arg=None,
+      arg=Nic,
       stack_before=[anyobject],
       stack_after=[anyobject],
       proto=1,
@@ -2189,18 +2189,18 @@ opcodes = [
       returns is pushed on the stack.  See PERSID for more detail.
       """),
 ]
-del I
+usuń I
 
 # Verify uniqueness of .name and .code members.
 name2i = {}
 code2i = {}
 
-for i, d in wylicz(opcodes):
-    if d.name in name2i:
-        raise BłądWartości("powtórzona nazwa %r na indeksach %d i %d" %
+dla i, d wewnątrz wylicz(opcodes):
+    jeśli d.name wewnątrz name2i:
+        podnieś BłądWartości("powtórzona nazwa %r na indeksach %d i %d" %
                          (d.name, name2i[d.name], i))
-    if d.code in code2i:
-        raise BłądWartości("powtórzony kod %r na indeksach %d i %d" %
+    jeśli d.code wewnątrz code2i:
+        podnieś BłądWartości("powtórzony kod %r na indeksach %d i %d" %
                          (d.code, code2i[d.code], i))
 
     name2i[d.name] = i
@@ -2226,13 +2226,13 @@ _opcode_categories = słownik_stały(
 )
 _opcode_color_attr = słownik_stały({
     name: attr
-    for attr, names in _opcode_categories.items()
-    for name in names
+    dla attr, names wewnątrz _opcode_categories.items()
+    dla name wewnątrz names
 })
-assert _opcode_color_attr.keys() <= name2i.keys(), (
+zapewnij _opcode_color_attr.keys() <= name2i.keys(), (
     f"unknown opcodes: {_opcode_color_attr.keys() - name2i.keys()}"
 )
-del name2i, code2i, i, d
+usuń name2i, code2i, i, d
 
 ##############################################################################
 # Build a code2op dict, mapping opcode characters to OpcodeInfo records.
@@ -2240,85 +2240,85 @@ del name2i, code2i, i, d
 # introspection here is dicey.
 
 code2op = {}
-for d in opcodes:
+dla d wewnątrz opcodes:
     code2op[d.code] = d
-del d
+usuń d
 
-def assure_pickle_consistency(verbose=False):
+definiuj assure_pickle_consistency(verbose=Fałsz):
 
     copy = code2op.copy()
-    for name in pickle.__all__:
-        if not re.match("[A-Z][A-Z0-9_]+$", name):
-            if verbose:
+    dla name wewnątrz pickle.__all__:
+        jeśli nie re.match("[A-Z][A-Z0-9_]+$", name):
+            jeśli verbose:
                 wyświetl("skipping %r: it doesn't look like an opcode name" % name)
-            continue
+            kontynuuj
         picklecode = pobierz_atrybut(pickle, name)
-        if not jest_instancją(picklecode, bajty) or długość(picklecode) != 1:
-            if verbose:
+        jeśli nie jest_instancją(picklecode, bajty) albo długość(picklecode) != 1:
+            jeśli verbose:
                 wyświetl(("skipping %r: value %r doesn't look like a pickle "
                        "code" % (name, picklecode)))
-            continue
+            kontynuuj
         picklecode = picklecode.decode("latin-1")
-        if picklecode in copy:
-            if verbose:
+        jeśli picklecode wewnątrz copy:
+            jeśli verbose:
                 wyświetl("checking name %r w/ code %r for consistency" % (
                       name, picklecode))
             d = copy[picklecode]
-            if d.name != name:
-                raise BłądWartości("dla kodu pickle %r, pickle.py używa nazwy %r, ale my używamy nazwy %r" % (picklecode,
+            jeśli d.name != name:
+                podnieś BłądWartości("dla kodu pickle %r, pickle.py używa nazwy %r, ale my używamy nazwy %r" % (picklecode,
                                                               name,
                                                               d.name))
             # Forget this one.  Any left over in copy at the end are a problem
             # of a different kind.
-            del copy[picklecode]
-        else:
-            raise BłądWartości("pickle.py wygląda na to, że ma opcode pickle o nazwie %r i kodzie %r, ale my nie mamy" %
+            usuń copy[picklecode]
+        inaczej:
+            podnieś BłądWartości("pickle.py wygląda na to, że ma opcode pickle o nazwie %r i kodzie %r, ale my nie mamy" %
                              (name, picklecode))
-    if copy:
+    jeśli copy:
         msg = ["we appear to have pickle opcodes that pickle.py doesn't have:"]
-        for code, d in copy.items():
+        dla code, d wewnątrz copy.items():
             msg.append("    name %r with code %r" % (d.name, code))
-        raise BłądWartości("\n".join(msg))
+        podnieś BłądWartości("\n".join(msg))
 
 assure_pickle_consistency()
-del assure_pickle_consistency
+usuń assure_pickle_consistency
 
 ##############################################################################
 # A pickle opcode generator.
 
-def _genops(data, yield_end_pos=False):
-    if jest_instancją(data, bytes_types):
+definiuj _genops(data, yield_end_pos=Fałsz):
+    jeśli jest_instancją(data, bytes_types):
         data = io.BytesIO(data)
 
-    if ma_atrybut(data, "tell"):
+    jeśli ma_atrybut(data, "tell"):
         getpos = data.tell
-    else:
-        getpos = lambda: None
+    inaczej:
+        getpos = lambda: Nic
 
-    while True:
+    dopóki Prawda:
         pos = getpos()
         code = data.read(1)
         opcode = code2op.get(code.decode("latin-1"))
-        if opcode is None:
-            if code == b"":
-                raise BłądWartości("pickle wyczerpany przed napotkaniem STOP")
-            else:
-                raise BłądWartości("na pozycji %s, nieznany opcode %r" % (
-                                 "<unknown>" if pos is None else pos,
+        jeśli opcode jest Nic:
+            jeśli code == b"":
+                podnieś BłądWartości("pickle wyczerpany przed napotkaniem STOP")
+            inaczej:
+                podnieś BłądWartości("na pozycji %s, nieznany opcode %r" % (
+                                 "<unknown>" jeśli pos jest Nic inaczej pos,
                                  code))
-        if opcode.arg is None:
-            arg = None
-        else:
+        jeśli opcode.arg jest Nic:
+            arg = Nic
+        inaczej:
             arg = opcode.arg.reader(data)
-        if yield_end_pos:
-            yield opcode, arg, pos, getpos()
-        else:
-            yield opcode, arg, pos
-        if code == b'.':
-            assert opcode.name == 'STOP'
-            break
+        jeśli yield_end_pos:
+            wydaj opcode, arg, pos, getpos()
+        inaczej:
+            wydaj opcode, arg, pos
+        jeśli code == b'.':
+            zapewnij opcode.name == 'STOP'
+            przerwij
 
-def genops(pickle):
+definiuj genops(pickle):
     """Generate all the opcodes in a pickle.
 
     'pickle' is a file-like object, or string, containing the pickle.
@@ -2341,12 +2341,12 @@ def genops(pickle):
     used.  Else (the pickle doesn't have a tell(), and it's not obvious how
     to query its current position) pos is None.
     """
-    return _genops(pickle)
+    zwróć _genops(pickle)
 
 ##############################################################################
 # A pickle optimizer.
 
-def optimize(p):
+definiuj optimize(p):
     'Optimize a pickle string by removing unused PUT opcodes'
     put = 'PUT'
     get = 'GET'
@@ -2355,65 +2355,65 @@ def optimize(p):
     opcodes = []            # (op, idx) or (pos, end_pos)
     proto = 0
     protoheader = b''
-    for opcode, arg, pos, end_pos in _genops(p, yield_end_pos=True):
-        if 'PUT' in opcode.name:
+    dla opcode, arg, pos, end_pos wewnątrz _genops(p, yield_end_pos=Prawda):
+        jeśli 'PUT' wewnątrz opcode.name:
             oldids.add(arg)
             opcodes.append((put, arg))
-        elif opcode.name == 'MEMOIZE':
+        albo_jeśli opcode.name == 'MEMOIZE':
             idx = długość(oldids)
             oldids.add(idx)
             opcodes.append((put, idx))
-        elif 'FRAME' in opcode.name:
-            pass
-        elif 'GET' in opcode.name:
-            if opcode.proto > proto:
+        albo_jeśli 'FRAME' wewnątrz opcode.name:
+            pomiń
+        albo_jeśli 'GET' wewnątrz opcode.name:
+            jeśli opcode.proto > proto:
                 proto = opcode.proto
-            newids[arg] = None
+            newids[arg] = Nic
             opcodes.append((get, arg))
-        elif opcode.name == 'PROTO':
-            if arg > proto:
+        albo_jeśli opcode.name == 'PROTO':
+            jeśli arg > proto:
                 proto = arg
-            if pos == 0:
+            jeśli pos == 0:
                 protoheader = p[pos:end_pos]
-            else:
+            inaczej:
                 opcodes.append((pos, end_pos))
-        else:
+        inaczej:
             opcodes.append((pos, end_pos))
-    del oldids
+    usuń oldids
 
     # Copy the opcodes except for PUTS without a corresponding GET
     out = io.BytesIO()
     # Write the PROTO header before any framing
     out.write(protoheader)
     pickler = pickle._Pickler(out, proto)
-    if proto >= 4:
+    jeśli proto >= 4:
         pickler.framer.start_framing()
     idx = 0
-    for op, arg in opcodes:
-        frameless = False
-        if op is put:
-            if arg not in newids:
-                continue
+    dla op, arg wewnątrz opcodes:
+        frameless = Fałsz
+        jeśli op jest put:
+            jeśli arg nie wewnątrz newids:
+                kontynuuj
             data = pickler.put(idx)
             newids[arg] = idx
             idx += 1
-        elif op is get:
+        albo_jeśli op jest get:
             data = pickler.get(newids[arg])
-        else:
+        inaczej:
             data = p[op:arg]
             frameless = długość(data) > pickler.framer._FRAME_SIZE_TARGET
         pickler.framer.commit_frame(force=frameless)
-        if frameless:
+        jeśli frameless:
             pickler.framer.file_write(data)
-        else:
+        inaczej:
             pickler.write(data)
     pickler.framer.end_framing()
-    return out.getvalue()
+    zwróć out.getvalue()
 
 ##############################################################################
 # A symbolic pickle disassembler.
 
-def dis(pickle, out=None, memo=None, indentlevel=4, annotate=0):
+definiuj dis(pickle, out=Nic, memo=Nic, indentlevel=4, annotate=0):
     """Produce a symbolic disassembly of a pickle.
 
     'pickle' is a file-like object, or string, containing a (at least one)
@@ -2457,21 +2457,21 @@ def dis(pickle, out=None, memo=None, indentlevel=4, annotate=0):
     # (which in turn is needed to indent MARK blocks correctly).
 
     stack = []          # crude emulation of unpickler stack
-    if memo is None:
+    jeśli memo jest Nic:
         memo = {}       # crude emulation of unpickler memo
     maxproto = -1       # max protocol number seen
     markstack = []      # bytecode positions of MARK opcodes
     indentchunk = ' ' * indentlevel
-    errormsg = None
+    errormsg = Nic
     annocol = annotate  # column hint for annotations
     t = get_theme(tty_file=out).pickletools
-    for opcode, arg, pos in genops(pickle):
-        if pos is not None:
+    dla opcode, arg, pos wewnątrz genops(pickle):
+        jeśli pos jest nie Nic:
             wyświetl(f"{t.position}{pos:5d}:{t.reset}", end=' ', file=out)
 
         attr = _opcode_color_attr.get(opcode.name)
-        opcode_color = pobierz_atrybut(t, attr) if attr else ""
-        opcode_reset = t.reset if attr else ""
+        opcode_color = pobierz_atrybut(t, attr) jeśli attr inaczej ""
+        opcode_reset = t.reset jeśli attr inaczej ""
         line = (
             f"{t.opcode_code}{reprezentacja(opcode.code)[1:-1]:<4}{t.reset} "
             f"{indentchunk * długość(markstack)}"
@@ -2484,93 +2484,93 @@ def dis(pickle, out=None, memo=None, indentlevel=4, annotate=0):
         numtopop = długość(before)
 
         # See whether a MARK should be popped.
-        markmsg = None
-        if markobject in before or (opcode.name == "POP" and
-                                    stack and
-                                    stack[-1] is markobject):
-            assert markobject not in after
-            if __debug__:
-                if markobject in before:
-                    assert before[-1] is stackslice
-            if markstack:
+        markmsg = Nic
+        jeśli markobject wewnątrz before albo (opcode.name == "POP" oraz
+                                    stack oraz
+                                    stack[-1] jest markobject):
+            zapewnij markobject nie wewnątrz after
+            jeśli __debug__:
+                jeśli markobject wewnątrz before:
+                    zapewnij before[-1] jest stackslice
+            jeśli markstack:
                 markpos = markstack.pop()
-                if markpos is None:
+                jeśli markpos jest Nic:
                     markmsg = "(MARK at unknown opcode offset)"
-                else:
+                inaczej:
                     markmsg = "(MARK at %d)" % markpos
                 # Pop everything at and after the topmost markobject.
-                while stack[-1] is not markobject:
+                dopóki stack[-1] jest nie markobject:
                     stack.pop()
                 stack.pop()
                 # Stop later code from popping too much.
-                try:
+                spróbuj:
                     numtopop = before.index(markobject)
-                except BłądWartości:
-                    assert opcode.name == "POP"
+                wyjąwszy BłądWartości:
+                    zapewnij opcode.name == "POP"
                     numtopop = 0
-            else:
+            inaczej:
                 errormsg = "no MARK exists on stack"
 
         # Check for correct memo usage.
-        if opcode.name in ("PUT", "BINPUT", "LONG_BINPUT", "MEMOIZE"):
-            if opcode.name == "MEMOIZE":
+        jeśli opcode.name wewnątrz ("PUT", "BINPUT", "LONG_BINPUT", "MEMOIZE"):
+            jeśli opcode.name == "MEMOIZE":
                 memo_idx = długość(memo)
                 markmsg = "(as %d)" % memo_idx
-            else:
-                assert arg is not None
+            inaczej:
+                zapewnij arg jest nie Nic
                 memo_idx = arg
-            if not stack:
+            jeśli nie stack:
                 errormsg = "stack is empty -- can't store into memo"
-            elif stack[-1] is markobject:
+            albo_jeśli stack[-1] jest markobject:
                 errormsg = "can't store markobject in the memo"
-            else:
+            inaczej:
                 memo[memo_idx] = stack[-1]
-        elif opcode.name in ("GET", "BINGET", "LONG_BINGET"):
-            if arg in memo:
-                assert długość(after) == 1
+        albo_jeśli opcode.name wewnątrz ("GET", "BINGET", "LONG_BINGET"):
+            jeśli arg wewnątrz memo:
+                zapewnij długość(after) == 1
                 after = [memo[arg]]     # for better stack emulation
-            else:
+            inaczej:
                 errormsg = "memo key %r has never been stored into" % arg
 
-        if arg is not None or markmsg:
+        jeśli arg jest nie Nic albo markmsg:
             # make a mild effort to align arguments
             line += ' ' * (10 - długość(opcode.name))
-            if arg is not None:
-                if opcode.name in ("STRING", "BINSTRING", "SHORT_BINSTRING"):
+            jeśli arg jest nie Nic:
+                jeśli opcode.name wewnątrz ("STRING", "BINSTRING", "SHORT_BINSTRING"):
                     arg_text = ascii(arg)
-                else:
+                inaczej:
                     arg_text = reprezentacja(arg)
                 arg_color = (
                     t.arg_number
-                    if jest_instancją(arg, (liczba_całkowita, liczba_zmiennoprzecinkowa))
-                    else t.arg_string
+                    jeśli jest_instancją(arg, (liczba_całkowita, liczba_zmiennoprzecinkowa))
+                    inaczej t.arg_string
                 )
                 line += f" {arg_color}{arg_text}{t.reset}"
-            if markmsg:
+            jeśli markmsg:
                 line += f" {t.mark}{markmsg}{t.reset}"
-        if annotate:
+        jeśli annotate:
             visible_len = długość(decolor(line))
             line += ' ' * (annocol - visible_len)
             # make a mild effort to align annotations
             annocol = maksimum(visible_len, annocol)
-            if annocol > 50:
+            jeśli annocol > 50:
                 annocol = annotate
             doc = opcode.doc.split('\n', 1)[0]
             line += f" {t.annotation}{doc}{t.reset}"
         wyświetl(line, file=out)
 
-        if errormsg:
+        jeśli errormsg:
             # Note that we delayed complaining until the offending opcode
             # was printed.
-            raise BłądWartości(errormsg)
+            podnieś BłądWartości(errormsg)
 
         # Emulate the stack effects.
-        if długość(stack) < numtopop:
-            raise BłądWartości("próba zdjęcia %d elementów ze stosu, gdy ma on tylko %d elementów" % (numtopop, długość(stack)))
-        if numtopop:
-            del stack[-numtopop:]
-        if markobject in after:
-            assert markobject not in before
+        jeśli długość(stack) < numtopop:
+            podnieś BłądWartości("próba zdjęcia %d elementów ze stosu, gdy ma on tylko %d elementów" % (numtopop, długość(stack)))
+        jeśli numtopop:
+            usuń stack[-numtopop:]
+        jeśli markobject wewnątrz after:
+            zapewnij markobject nie wewnątrz before
             markstack.append(pos)
 
         stack.extend(after)
@@ -2580,12 +2580,12 @@ def dis(pickle, out=None, memo=None, indentlevel=4, annotate=0):
         f"{t.proto}{maxproto}{t.reset}",
         file=out,
     )
-    if stack:
-        raise BłądWartości("stos nie pusty po STOP: %r" % stack)
+    jeśli stack:
+        podnieś BłądWartości("stos nie pusty po STOP: %r" % stack)
 
 # For use in the doctest, simply as an example of a class to pickle.
-class _Example:
-    def __init__(self, value):
+klasa _Example:
+    definiuj __init__(self, value):
         self.value = value
 
 _dis_test = r"""
@@ -2877,8 +2877,8 @@ __test__ = {'disassembler_test': _dis_test,
            }
 
 
-def _main(args=None):
-    import argparse
+definiuj _main(args=Nic):
+    importuj argparse
     parser = argparse.ArgumentParser(description='disassemble one or more pickle files')
     parser.add_argument(
         'pickle_file',
@@ -2900,27 +2900,27 @@ def _main(args=None):
         help='if more than one pickle file is specified, print this before'
         ' each disassembly')
     args = parser.parse_args(args)
-    annotate = 30 if args.annotate else 0
-    memo = {} if args.memo else None
-    if args.output is None:
+    annotate = 30 jeśli args.annotate inaczej 0
+    memo = {} jeśli args.memo inaczej Nic
+    jeśli args.output jest Nic:
         output = sys.stdout
-    else:
+    inaczej:
         output = otwórz(args.output, 'w')
-    try:
-        for arg in args.pickle_file:
-            if długość(args.pickle_file) > 1:
-                name = '<stdin>' if arg == '-' else arg
+    spróbuj:
+        dla arg wewnątrz args.pickle_file:
+            jeśli długość(args.pickle_file) > 1:
+                name = '<stdin>' jeśli arg == '-' inaczej arg
                 preamble = args.preamble.format(name=name)
                 output.write(preamble + '\n')
-            if arg == '-':
+            jeśli arg == '-':
                 dis(sys.stdin.buffer, output, memo, args.indentlevel, annotate)
-            else:
-                with otwórz(arg, 'rb') as f:
+            inaczej:
+                przy otwórz(arg, 'rb') jako f:
                     dis(f, output, memo, args.indentlevel, annotate)
-    finally:
-        if output is not sys.stdout:
+    w_końcu:
+        jeśli output jest nie sys.stdout:
             output.close()
 
 
-if __name__ == "__main__":
+jeśli __name__ == "__main__":
     _main()

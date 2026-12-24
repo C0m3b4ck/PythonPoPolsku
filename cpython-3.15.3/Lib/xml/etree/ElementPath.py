@@ -56,7 +56,7 @@
 # you, if needed.
 ##
 
-import re
+importuj re
 
 xpath_tokenizer_re = re.compile(
     r"("
@@ -71,277 +71,277 @@ xpath_tokenizer_re = re.compile(
     r"\s+"
     )
 
-def xpath_tokenizer(pattern, namespaces=None):
-    default_namespace = namespaces.get('') if namespaces else None
-    parsing_attribute = False
-    for token in xpath_tokenizer_re.findall(pattern):
+definiuj xpath_tokenizer(pattern, namespaces=Nic):
+    default_namespace = namespaces.get('') jeśli namespaces inaczej Nic
+    parsing_attribute = Fałsz
+    dla token wewnątrz xpath_tokenizer_re.findall(pattern):
         ttype, tag = token
-        if tag and tag[0] != "{":
-            if ":" in tag:
+        jeśli tag oraz tag[0] != "{":
+            jeśli ":" wewnątrz tag:
                 prefix, uri = tag.split(":", 1)
-                try:
-                    if not namespaces:
-                        raise BłądKlucza
-                    yield ttype, "{%s}%s" % (namespaces[prefix], uri)
-                except BłądKlucza:
-                    raise BłądSkładni("nie znaleziono prefiksu %r w mapie prefiksów" % prefix) from None
-            elif default_namespace and not parsing_attribute:
-                yield ttype, "{%s}%s" % (default_namespace, tag)
-            else:
-                yield token
-            parsing_attribute = False
-        else:
-            yield token
+                spróbuj:
+                    jeśli nie namespaces:
+                        podnieś BłądKlucza
+                    wydaj ttype, "{%s}%s" % (namespaces[prefix], uri)
+                wyjąwszy BłądKlucza:
+                    podnieś BłądSkładni("nie znaleziono prefiksu %r w mapie prefiksów" % prefix) od Nic
+            albo_jeśli default_namespace oraz nie parsing_attribute:
+                wydaj ttype, "{%s}%s" % (default_namespace, tag)
+            inaczej:
+                wydaj token
+            parsing_attribute = Fałsz
+        inaczej:
+            wydaj token
             parsing_attribute = ttype == '@'
 
 
-def get_parent_map(context):
+definiuj get_parent_map(context):
     parent_map = context.parent_map
-    if parent_map is None:
+    jeśli parent_map jest Nic:
         context.parent_map = parent_map = {}
-        for p in context.root.iter():
-            for e in p:
+        dla p wewnątrz context.root.iter():
+            dla e wewnątrz p:
                 parent_map[e] = p
-    return parent_map
+    zwróć parent_map
 
 
-def _is_wildcard_tag(tag):
-    return tag[:3] == '{*}' or tag[-2:] == '}*'
+definiuj _is_wildcard_tag(tag):
+    zwróć tag[:3] == '{*}' albo tag[-2:] == '}*'
 
 
-def _prepare_tag(tag):
+definiuj _prepare_tag(tag):
     _isinstance, _str = jest_instancją, tekst
-    if tag == '{*}*':
+    jeśli tag == '{*}*':
         # Same as '*', but no comments or processing instructions.
         # It can be a surprise that '*' includes those, but there is no
         # justification for '{*}*' doing the same.
-        def select(context, result):
-            for elem in result:
-                if _isinstance(elem.tag, _str):
-                    yield elem
-    elif tag == '{}*':
+        definiuj select(context, result):
+            dla elem wewnątrz result:
+                jeśli _isinstance(elem.tag, _str):
+                    wydaj elem
+    albo_jeśli tag == '{}*':
         # Any tag that is not in a namespace.
-        def select(context, result):
-            for elem in result:
+        definiuj select(context, result):
+            dla elem wewnątrz result:
                 el_tag = elem.tag
-                if _isinstance(el_tag, _str) and el_tag[0] != '{':
-                    yield elem
-    elif tag[:3] == '{*}':
+                jeśli _isinstance(el_tag, _str) oraz el_tag[0] != '{':
+                    wydaj elem
+    albo_jeśli tag[:3] == '{*}':
         # The tag in any (or no) namespace.
         suffix = tag[2:]  # '}name'
-        no_ns = wycinek(-długość(suffix), None)
+        no_ns = wycinek(-długość(suffix), Nic)
         tag = tag[3:]
-        def select(context, result):
-            for elem in result:
+        definiuj select(context, result):
+            dla elem wewnątrz result:
                 el_tag = elem.tag
-                if el_tag == tag or _isinstance(el_tag, _str) and el_tag[no_ns] == suffix:
-                    yield elem
-    elif tag[-2:] == '}*':
+                jeśli el_tag == tag albo _isinstance(el_tag, _str) oraz el_tag[no_ns] == suffix:
+                    wydaj elem
+    albo_jeśli tag[-2:] == '}*':
         # Any tag in the given namespace.
         ns = tag[:-1]
-        ns_only = wycinek(None, długość(ns))
-        def select(context, result):
-            for elem in result:
+        ns_only = wycinek(Nic, długość(ns))
+        definiuj select(context, result):
+            dla elem wewnątrz result:
                 el_tag = elem.tag
-                if _isinstance(el_tag, _str) and el_tag[ns_only] == ns:
-                    yield elem
-    else:
-        raise BłądWykonania(f"wewnętrzny błąd parsera, otrzymano {tag}")
-    return select
+                jeśli _isinstance(el_tag, _str) oraz el_tag[ns_only] == ns:
+                    wydaj elem
+    inaczej:
+        podnieś BłądWykonania(f"wewnętrzny błąd parsera, otrzymano {tag}")
+    zwróć select
 
 
-def prepare_child(next, token):
+definiuj prepare_child(next, token):
     tag = token[1]
-    if _is_wildcard_tag(tag):
+    jeśli _is_wildcard_tag(tag):
         select_tag = _prepare_tag(tag)
-        def select(context, result):
-            def select_child(result):
-                for elem in result:
-                    yield from elem
-            return select_tag(context, select_child(result))
-    else:
-        if tag[:2] == '{}':
+        definiuj select(context, result):
+            definiuj select_child(result):
+                dla elem wewnątrz result:
+                    wydaj od elem
+            zwróć select_tag(context, select_child(result))
+    inaczej:
+        jeśli tag[:2] == '{}':
             tag = tag[2:]  # '{}tag' == 'tag'
-        def select(context, result):
-            for elem in result:
-                for e in elem:
-                    if e.tag == tag:
-                        yield e
-    return select
+        definiuj select(context, result):
+            dla elem wewnątrz result:
+                dla e wewnątrz elem:
+                    jeśli e.tag == tag:
+                        wydaj e
+    zwróć select
 
-def prepare_star(next, token):
-    def select(context, result):
-        for elem in result:
-            yield from elem
-    return select
+definiuj prepare_star(next, token):
+    definiuj select(context, result):
+        dla elem wewnątrz result:
+            wydaj od elem
+    zwróć select
 
-def prepare_self(next, token):
-    def select(context, result):
-        yield from result
-    return select
+definiuj prepare_self(next, token):
+    definiuj select(context, result):
+        wydaj od result
+    zwróć select
 
-def prepare_descendant(next, token):
-    try:
+definiuj prepare_descendant(next, token):
+    spróbuj:
         token = next()
-    except ZatrzymanieIteracji:
-        return
-    if token[0] == "*":
+    wyjąwszy ZatrzymanieIteracji:
+        zwróć
+    jeśli token[0] == "*":
         tag = "*"
-    elif not token[0]:
+    albo_jeśli nie token[0]:
         tag = token[1]
-    else:
-        raise BłądSkładni("nieprawidłowy descendant")
+    inaczej:
+        podnieś BłądSkładni("nieprawidłowy descendant")
 
-    if _is_wildcard_tag(tag):
+    jeśli _is_wildcard_tag(tag):
         select_tag = _prepare_tag(tag)
-        def select(context, result):
-            def select_child(result):
-                for elem in result:
-                    for e in elem.iter():
-                        if e is not elem:
-                            yield e
-            return select_tag(context, select_child(result))
-    else:
-        if tag[:2] == '{}':
+        definiuj select(context, result):
+            definiuj select_child(result):
+                dla elem wewnątrz result:
+                    dla e wewnątrz elem.iter():
+                        jeśli e jest nie elem:
+                            wydaj e
+            zwróć select_tag(context, select_child(result))
+    inaczej:
+        jeśli tag[:2] == '{}':
             tag = tag[2:]  # '{}tag' == 'tag'
-        def select(context, result):
-            for elem in result:
-                for e in elem.iter(tag):
-                    if e is not elem:
-                        yield e
-    return select
+        definiuj select(context, result):
+            dla elem wewnątrz result:
+                dla e wewnątrz elem.iter(tag):
+                    jeśli e jest nie elem:
+                        wydaj e
+    zwróć select
 
-def prepare_parent(next, token):
-    def select(context, result):
+definiuj prepare_parent(next, token):
+    definiuj select(context, result):
         # FIXME: raise error if .. is applied at toplevel?
         parent_map = get_parent_map(context)
         result_map = {}
-        for elem in result:
-            if elem in parent_map:
+        dla elem wewnątrz result:
+            jeśli elem wewnątrz parent_map:
                 parent = parent_map[elem]
-                if parent not in result_map:
-                    result_map[parent] = None
-                    yield parent
-    return select
+                jeśli parent nie wewnątrz result_map:
+                    result_map[parent] = Nic
+                    wydaj parent
+    zwróć select
 
-def prepare_predicate(next, token):
+definiuj prepare_predicate(next, token):
     # FIXME: replace with real parser!!! refs:
     # http://javascript.crockford.com/tdop/tdop.html
     signature = []
     predicate = []
-    while 1:
-        try:
+    dopóki 1:
+        spróbuj:
             token = next()
-        except ZatrzymanieIteracji:
-            return
-        if token[0] == "]":
-            break
-        if token == ('', ''):
+        wyjąwszy ZatrzymanieIteracji:
+            zwróć
+        jeśli token[0] == "]":
+            przerwij
+        jeśli token == ('', ''):
             # ignore whitespace
-            continue
-        if token[0] and token[0][:1] in "'\"":
+            kontynuuj
+        jeśli token[0] oraz token[0][:1] wewnątrz "'\"":
             token = "'", token[0][1:-1]
-        signature.append(token[0] or "-")
+        signature.append(token[0] albo "-")
         predicate.append(token[1])
     signature = "".join(signature)
     # use signature to determine predicate type
-    if signature == "@-":
+    jeśli signature == "@-":
         # [@attribute] predicate
         key = predicate[1]
-        def select(context, result):
-            for elem in result:
-                if elem.get(key) is not None:
-                    yield elem
-        return select
-    if signature == "@-='" or signature == "@-!='":
+        definiuj select(context, result):
+            dla elem wewnątrz result:
+                jeśli elem.get(key) jest nie Nic:
+                    wydaj elem
+        zwróć select
+    jeśli signature == "@-='" albo signature == "@-!='":
         # [@attribute='value'] or [@attribute!='value']
         key = predicate[1]
         value = predicate[-1]
-        def select(context, result):
-            for elem in result:
-                if elem.get(key) == value:
-                    yield elem
-        def select_negated(context, result):
-            for elem in result:
-                if (attr_value := elem.get(key)) is not None and attr_value != value:
-                    yield elem
-        return select_negated if '!=' in signature else select
-    if signature == "-" and not re.match(r"\-?\d+$", predicate[0]):
+        definiuj select(context, result):
+            dla elem wewnątrz result:
+                jeśli elem.get(key) == value:
+                    wydaj elem
+        definiuj select_negated(context, result):
+            dla elem wewnątrz result:
+                jeśli (attr_value := elem.get(key)) jest nie Nic oraz attr_value != value:
+                    wydaj elem
+        zwróć select_negated jeśli '!=' wewnątrz signature inaczej select
+    jeśli signature == "-" oraz nie re.match(r"\-?\d+$", predicate[0]):
         # [tag]
         tag = predicate[0]
-        def select(context, result):
-            for elem in result:
-                if elem.find(tag) is not None:
-                    yield elem
-        return select
-    if signature == ".='" or signature == ".!='" or (
-            (signature == "-='" or signature == "-!='")
-            and not re.match(r"\-?\d+$", predicate[0])):
+        definiuj select(context, result):
+            dla elem wewnątrz result:
+                jeśli elem.find(tag) jest nie Nic:
+                    wydaj elem
+        zwróć select
+    jeśli signature == ".='" albo signature == ".!='" albo (
+            (signature == "-='" albo signature == "-!='")
+            oraz nie re.match(r"\-?\d+$", predicate[0])):
         # [.='value'] or [tag='value'] or [.!='value'] or [tag!='value']
         tag = predicate[0]
         value = predicate[-1]
-        if tag:
-            def select(context, result):
-                for elem in result:
-                    for e in elem.findall(tag):
-                        if "".join(e.itertext()) == value:
-                            yield elem
-                            break
-            def select_negated(context, result):
-                for elem in result:
-                    for e in elem.iterfind(tag):
-                        if "".join(e.itertext()) != value:
-                            yield elem
-                            break
-        else:
-            def select(context, result):
-                for elem in result:
-                    if "".join(elem.itertext()) == value:
-                        yield elem
-            def select_negated(context, result):
-                for elem in result:
-                    if "".join(elem.itertext()) != value:
-                        yield elem
-        return select_negated if '!=' in signature else select
-    if signature == "-" or signature == "-()" or signature == "-()-":
+        jeśli tag:
+            definiuj select(context, result):
+                dla elem wewnątrz result:
+                    dla e wewnątrz elem.findall(tag):
+                        jeśli "".join(e.itertext()) == value:
+                            wydaj elem
+                            przerwij
+            definiuj select_negated(context, result):
+                dla elem wewnątrz result:
+                    dla e wewnątrz elem.iterfind(tag):
+                        jeśli "".join(e.itertext()) != value:
+                            wydaj elem
+                            przerwij
+        inaczej:
+            definiuj select(context, result):
+                dla elem wewnątrz result:
+                    jeśli "".join(elem.itertext()) == value:
+                        wydaj elem
+            definiuj select_negated(context, result):
+                dla elem wewnątrz result:
+                    jeśli "".join(elem.itertext()) != value:
+                        wydaj elem
+        zwróć select_negated jeśli '!=' wewnątrz signature inaczej select
+    jeśli signature == "-" albo signature == "-()" albo signature == "-()-":
         # [index] or [last()] or [last()-index]
-        if signature == "-":
+        jeśli signature == "-":
             # [index]
             index = liczba_całkowita(predicate[0]) - 1
-            if index < 0:
-                raise BłądSkładni("oczekiwano pozycji XPath >= 1")
-        else:
-            if predicate[0] != "last":
-                raise BłądSkładni("nieobsługiwana funkcja")
-            if signature == "-()-":
-                try:
+            jeśli index < 0:
+                podnieś BłądSkładni("oczekiwano pozycji XPath >= 1")
+        inaczej:
+            jeśli predicate[0] != "last":
+                podnieś BłądSkładni("nieobsługiwana funkcja")
+            jeśli signature == "-()-":
+                spróbuj:
                     index = liczba_całkowita(predicate[2]) - 1
-                except BłądWartości:
-                    raise BłądSkładni("nieobsługiwane wyrażenie")
-                if index > -2:
-                    raise BłądSkładni("przesunięcie XPath od last() musi być ujemne")
-            else:
+                wyjąwszy BłądWartości:
+                    podnieś BłądSkładni("nieobsługiwane wyrażenie")
+                jeśli index > -2:
+                    podnieś BłądSkładni("przesunięcie XPath od last() musi być ujemne")
+            inaczej:
                 index = -1
-        def select(context, result):
+        definiuj select(context, result):
             parent_map = get_parent_map(context)
             cache = {}
-            for elem in result:
-                try:
+            dla elem wewnątrz result:
+                spróbuj:
                     parent = parent_map[elem]
-                except BłądKlucza:
-                    continue
+                wyjąwszy BłądKlucza:
+                    kontynuuj
                 key = (parent, elem.tag)
-                if key not in cache:
+                jeśli key nie wewnątrz cache:
                     # FIXME: what if the selector is "*" ?
                     elems = parent.findall(elem.tag)
-                    try:
+                    spróbuj:
                         cache[key] = elems[index]
-                    except BłądIndeksu:
-                        cache[key] = None
-                if cache[key] is elem:
-                    yield elem
-        return select
-    raise BłądSkładni("nieprawidłowy predykat")
+                    wyjąwszy BłądIndeksu:
+                        cache[key] = Nic
+                jeśli cache[key] jest elem:
+                    wydaj elem
+        zwróć select
+    podnieś BłądSkładni("nieprawidłowy predykat")
 
 ops = {
     "": prepare_child,
@@ -354,9 +354,9 @@ ops = {
 
 _cache = {}
 
-class _SelectorContext:
-    parent_map = None
-    def __init__(self, root):
+klasa _SelectorContext:
+    parent_map = Nic
+    definiuj __init__(self, root):
         self.root = root
 
 # --------------------------------------------------------------------
@@ -364,67 +364,67 @@ class _SelectorContext:
 ##
 # Generate all matching objects.
 
-def iterfind(elem, path, namespaces=None):
+definiuj iterfind(elem, path, namespaces=Nic):
     # compile selector pattern
-    if path[-1:] == "/":
+    jeśli path[-1:] == "/":
         path = path + "*" # implicit all (FIXME: keep this?)
 
     cache_key = (path,)
-    if namespaces:
+    jeśli namespaces:
         cache_key += krotka(posortuj(namespaces.items()))
 
-    try:
+    spróbuj:
         selector = _cache[cache_key]
-    except BłądKlucza:
-        if długość(_cache) > 100:
+    wyjąwszy BłądKlucza:
+        jeśli długość(_cache) > 100:
             _cache.clear()
-        if path[:1] == "/":
-            raise BłądSkładni("nie można użyć ścieżki bezwzględnej na elemencie")
+        jeśli path[:1] == "/":
+            podnieś BłądSkładni("nie można użyć ścieżki bezwzględnej na elemencie")
         next = iterator(xpath_tokenizer(path, namespaces)).__next__
-        try:
+        spróbuj:
             token = next()
-        except ZatrzymanieIteracji:
-            return
+        wyjąwszy ZatrzymanieIteracji:
+            zwróć
         selector = []
-        while 1:
-            try:
+        dopóki 1:
+            spróbuj:
                 selector.append(ops[token[0]](next, token))
-            except ZatrzymanieIteracji:
-                raise BłądSkładni("nieprawidłowa ścieżka") from None
-            try:
+            wyjąwszy ZatrzymanieIteracji:
+                podnieś BłądSkładni("nieprawidłowa ścieżka") od Nic
+            spróbuj:
                 token = next()
-                if token[0] == "/":
+                jeśli token[0] == "/":
                     token = next()
-            except ZatrzymanieIteracji:
-                break
+            wyjąwszy ZatrzymanieIteracji:
+                przerwij
         _cache[cache_key] = selector
     # execute selector pattern
     result = [elem]
     context = _SelectorContext(elem)
-    for select in selector:
+    dla select wewnątrz selector:
         result = select(context, result)
-    return result
+    zwróć result
 
 ##
 # Find first matching object.
 
-def find(elem, path, namespaces=None):
-    return następny(iterfind(elem, path, namespaces), None)
+definiuj find(elem, path, namespaces=Nic):
+    zwróć następny(iterfind(elem, path, namespaces), Nic)
 
 ##
 # Find all matching objects.
 
-def findall(elem, path, namespaces=None):
-    return lista(iterfind(elem, path, namespaces))
+definiuj findall(elem, path, namespaces=Nic):
+    zwróć lista(iterfind(elem, path, namespaces))
 
 ##
 # Find text for first matching object.
 
-def findtext(elem, path, default=None, namespaces=None):
-    try:
+definiuj findtext(elem, path, default=Nic, namespaces=Nic):
+    spróbuj:
         elem = następny(iterfind(elem, path, namespaces))
-        if elem.text is None:
-            return ""
-        return elem.text
-    except ZatrzymanieIteracji:
-        return default
+        jeśli elem.text jest Nic:
+            zwróć ""
+        zwróć elem.text
+    wyjąwszy ZatrzymanieIteracji:
+        zwróć default

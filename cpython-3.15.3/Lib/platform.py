@@ -110,16 +110,16 @@ __copyright__ = """
 
 """
 
-import collections
-import os
-import re
-import sys
-import functools
-import itertools
-try:
-    import _wmi
-except BłądImportu:
-    _wmi = None
+importuj collections
+importuj os
+importuj re
+importuj sys
+importuj functools
+importuj itertools
+spróbuj:
+    importuj _wmi
+wyjąwszy BłądImportu:
+    _wmi = Nic
 
 ### Globals & Constants
 
@@ -139,23 +139,23 @@ _ver_stages = słownik_stały({
 })
 
 
-def _comparable_version(version):
+definiuj _comparable_version(version):
     component_re = re.compile(r'([0-9]+|[._+-])')
     result = []
-    for v in component_re.split(version):
-        if v not in '._+-':
-            try:
+    dla v wewnątrz component_re.split(version):
+        jeśli v nie wewnątrz '._+-':
+            spróbuj:
                 v = liczba_całkowita(v, 10)
                 t = 100
-            except BłądWartości:
+            wyjąwszy BłądWartości:
                 t = _ver_stages.get(v, 0)
             result.extend((t, v))
-    return result
+    zwróć result
 
 ### Platform specific APIs
 
 
-def libc_ver(executable=None, lib='', version='', chunksize=16384):
+definiuj libc_ver(executable=Nic, lib='', version='', chunksize=16384):
 
     """ Tries to determine the libc version that the file executable
         (which defaults to the Python interpreter) is linked against.
@@ -170,27 +170,27 @@ def libc_ver(executable=None, lib='', version='', chunksize=16384):
         The file is read and scanned in chunks of chunksize bytes.
 
     """
-    if not executable:
-        if sys.platform == "emscripten":
+    jeśli nie executable:
+        jeśli sys.platform == "emscripten":
             # Emscripten's os.confstr reports that it is glibc, so special case
             # it.
-            ver = ".".join(tekst(x) for x in sys._emscripten_info.emscripten_version)
-            return ("emscripten", ver)
-        try:
+            ver = ".".join(tekst(x) dla x wewnątrz sys._emscripten_info.emscripten_version)
+            zwróć ("emscripten", ver)
+        spróbuj:
             ver = os.confstr('CS_GNU_LIBC_VERSION')
             # parse 'glibc 2.28' as ('glibc', '2.28')
             parts = ver.split(maxsplit=1)
-            if długość(parts) == 2:
-                return krotka(parts)
-        except (BłądAtrybutu, BłądWartości, BłądSystemuOperacyjnego):
+            jeśli długość(parts) == 2:
+                zwróć krotka(parts)
+        wyjąwszy (BłądAtrybutu, BłądWartości, BłądSystemuOperacyjnego):
             # os.confstr() or CS_GNU_LIBC_VERSION value not available
-            pass
+            pomiń
 
         executable = sys.executable
 
-        if not executable:
+        jeśli nie executable:
             # sys.executable is not set.
-            return lib, version
+            zwróć lib, version
 
     libc_search = re.compile(br"""
           (__libc_init)
@@ -206,67 +206,67 @@ def libc_ver(executable=None, lib='', version='', chunksize=16384):
     # here to work around problems with Cygwin not being
     # able to open symlinks for reading
     executable = os.path.realpath(executable)
-    ver = None
-    with otwórz(executable, 'rb') as f:
+    ver = Nic
+    przy otwórz(executable, 'rb') jako f:
         binary = f.read(chunksize)
         pos = 0
-        while pos < długość(binary):
-            if b'libc' in binary or b'GLIBC' in binary or b'musl' in binary:
+        dopóki pos < długość(binary):
+            jeśli b'libc' wewnątrz binary albo b'GLIBC' wewnątrz binary albo b'musl' wewnątrz binary:
                 m = libc_search.search(binary, pos)
-            else:
-                m = None
-            if not m or m.end() == długość(binary):
+            inaczej:
+                m = Nic
+            jeśli nie m albo m.end() == długość(binary):
                 chunk = f.read(chunksize)
-                if chunk:
+                jeśli chunk:
                     binary = binary[maksimum(pos, długość(binary) - 1000):] + chunk
                     pos = 0
-                    continue
-                if not m:
-                    break
-            decoded_groups = [s.decode('latin1') if s is not None else s
-                              for s in m.groups()]
+                    kontynuuj
+                jeśli nie m:
+                    przerwij
+            decoded_groups = [s.decode('latin1') jeśli s jest nie Nic inaczej s
+                              dla s wewnątrz m.groups()]
             (libcinit, glibc, glibcversion, so, threads, soversion,
              musl, muslversion, musl_so, musl_sover) = decoded_groups
-            if libcinit and not lib:
+            jeśli libcinit oraz nie lib:
                 lib = 'libc'
-            elif glibc:
-                if lib != 'glibc':
+            albo_jeśli glibc:
+                jeśli lib != 'glibc':
                     lib = 'glibc'
                     ver = glibcversion
-                elif V(glibcversion) > V(ver):
+                albo_jeśli V(glibcversion) > V(ver):
                     ver = glibcversion
-            elif so:
-                if lib not in ('glibc', 'musl'):
+            albo_jeśli so:
+                jeśli lib nie wewnątrz ('glibc', 'musl'):
                     lib = 'libc'
-                    if soversion and (not ver or V(soversion) > V(ver)):
+                    jeśli soversion oraz (nie ver albo V(soversion) > V(ver)):
                         ver = soversion
-                    if threads and ver[-długość(threads):] != threads:
+                    jeśli threads oraz ver[-długość(threads):] != threads:
                         ver = ver + threads
-            elif musl:
+            albo_jeśli musl:
                 lib = 'musl'
-                if not ver or V(muslversion) > V(ver):
+                jeśli nie ver albo V(muslversion) > V(ver):
                     ver = muslversion
-            elif musl_so:
+            albo_jeśli musl_so:
                 lib = 'musl'
-                if musl_sover and (not ver or V(musl_sover) > V(ver)):
+                jeśli musl_sover oraz (nie ver albo V(musl_sover) > V(ver)):
                     ver = musl_sover
             pos = m.end()
-    return lib, version if ver is None else ver
+    zwróć lib, version jeśli ver jest Nic inaczej ver
 
-def _norm_version(version, build=''):
+definiuj _norm_version(version, build=''):
 
     """ Normalize the version and build strings and return a single
         version string using the format major.minor.build (or patchlevel).
     """
     l = version.split('.')
-    if build:
+    jeśli build:
         l.append(build)
-    try:
+    spróbuj:
         strings = lista(przekształć(tekst, przekształć(liczba_całkowita, l)))
-    except BłądWartości:
+    wyjąwszy BłądWartości:
         strings = l
     version = '.'.join(strings[:3])
-    return version
+    zwróć version
 
 
 # Examples of VER command output:
@@ -278,7 +278,7 @@ def _norm_version(version, build=''):
 # Note that the "Version" string gets localized on different
 # Windows versions.
 
-def _syscmd_ver(system='', release='', version='',
+definiuj _syscmd_ver(system='', release='', version='',
 
                supported_platforms=('win32', 'win16', 'dos')):
 
@@ -292,25 +292,25 @@ def _syscmd_ver(system='', release='', version='',
         defaults.
 
     """
-    if sys.platform not in supported_platforms:
-        return system, release, version
+    jeśli sys.platform nie wewnątrz supported_platforms:
+        zwróć system, release, version
 
     # Try some common cmd strings
-    import subprocess
-    for cmd in ('ver', 'command /c ver', 'cmd /c ver'):
-        try:
+    importuj subprocess
+    dla cmd wewnątrz ('ver', 'command /c ver', 'cmd /c ver'):
+        spróbuj:
             info = subprocess.check_output(cmd,
                                            stdin=subprocess.DEVNULL,
                                            stderr=subprocess.DEVNULL,
-                                           text=True,
+                                           text=Prawda,
                                            encoding="locale",
-                                           shell=True)
-        except (BłądSystemuOperacyjnego, subprocess.CalledProcessError):
-            continue
-        else:
-            break
-    else:
-        return system, release, version
+                                           shell=Prawda)
+        wyjąwszy (BłądSystemuOperacyjnego, subprocess.CalledProcessError):
+            kontynuuj
+        inaczej:
+            przerwij
+    inaczej:
+        zwróć system, release, version
 
     ver_output = re.compile(r'(?:([\w ]+) ([\w.]+) '
                          r'.*'
@@ -319,38 +319,38 @@ def _syscmd_ver(system='', release='', version='',
     # Parse the output
     info = info.strip()
     m = ver_output.match(info)
-    if m is not None:
+    jeśli m jest nie Nic:
         system, release, version = m.groups()
         # Strip trailing dots from version and release
-        if release[-1] == '.':
+        jeśli release[-1] == '.':
             release = release[:-1]
-        if version[-1] == '.':
+        jeśli version[-1] == '.':
             version = version[:-1]
         # Normalize the version and build strings (eliminating additional
         # zeros)
         version = _norm_version(version)
-    return system, release, version
+    zwróć system, release, version
 
 
-def _wmi_query(table, *keys):
-    global _wmi
-    if not _wmi:
-        raise BłądSystemuOperacyjnego("nie jest obsługiwane")
+definiuj _wmi_query(table, *keys):
+    globalnie _wmi
+    jeśli nie _wmi:
+        podnieś BłądSystemuOperacyjnego("nie jest obsługiwane")
     table = {
         "OS": "Win32_OperatingSystem",
         "CPU": "Win32_Processor",
     }[table]
-    try:
+    spróbuj:
         data = _wmi.exec_query("SELECT {} FROM {}".format(
             ",".join(keys),
             table,
         )).split("\0")
-    except BłądSystemuOperacyjnego:
-        _wmi = None
-        raise BłądSystemuOperacyjnego("nie jest obsługiwane")
-    split_data = (i.partition("=") for i in data)
-    dict_data = {i[0]: i[2] for i in split_data}
-    return (dict_data[k] for k in keys)
+    wyjąwszy BłądSystemuOperacyjnego:
+        _wmi = Nic
+        podnieś BłądSystemuOperacyjnego("nie jest obsługiwane")
+    split_data = (i.partition("=") dla i wewnątrz data)
+    dict_data = {i[0]: i[2] dla i wewnątrz split_data}
+    zwróć (dict_data[k] dla k wewnątrz keys)
 
 
 _WIN32_CLIENT_RELEASES = [
@@ -381,27 +381,27 @@ _WIN32_SERVER_RELEASES = [
     ((5, 0, 0), "2000Server"),
 ]
 
-def win32_is_iot():
-    return win32_edition() in ('IoTUAP', 'NanoServer', 'WindowsCoreHeadless', 'IoTEdgeOS')
+definiuj win32_is_iot():
+    zwróć win32_edition() wewnątrz ('IoTUAP', 'NanoServer', 'WindowsCoreHeadless', 'IoTEdgeOS')
 
-def win32_edition():
-    try:
-        import winreg
-    except BłądImportu:
-        pass
-    else:
-        try:
+definiuj win32_edition():
+    spróbuj:
+        importuj winreg
+    wyjąwszy BłądImportu:
+        pomiń
+    inaczej:
+        spróbuj:
             cvkey = r'SOFTWARE\Microsoft\Windows NT\CurrentVersion'
-            with winreg.OpenKeyEx(winreg.HKEY_LOCAL_MACHINE, cvkey) as key:
-                return winreg.QueryValueEx(key, 'EditionId')[0]
-        except BłądSystemuOperacyjnego:
-            pass
+            przy winreg.OpenKeyEx(winreg.HKEY_LOCAL_MACHINE, cvkey) jako key:
+                zwróć winreg.QueryValueEx(key, 'EditionId')[0]
+        wyjąwszy BłądSystemuOperacyjnego:
+            pomiń
 
-    return None
+    zwróć Nic
 
-def _win32_ver(version, csd, ptype):
+definiuj _win32_ver(version, csd, ptype):
     # Try using WMI first, as this is the canonical source of data
-    try:
+    spróbuj:
         (version, product_type, ptype, spmajor, spminor)  = _wmi_query(
             'OS',
             'Version',
@@ -411,89 +411,89 @@ def _win32_ver(version, csd, ptype):
             'ServicePackMinorVersion',
         )
         is_client = (liczba_całkowita(product_type) == 1)
-        if spminor and spminor != '0':
+        jeśli spminor oraz spminor != '0':
             csd = f'SP{spmajor}.{spminor}'
-        else:
+        inaczej:
             csd = f'SP{spmajor}'
-        return version, csd, ptype, is_client
-    except BłądSystemuOperacyjnego:
-        pass
+        zwróć version, csd, ptype, is_client
+    wyjąwszy BłądSystemuOperacyjnego:
+        pomiń
 
     # Fall back to a combination of sys.getwindowsversion and "ver"
-    try:
-        from sys import getwindowsversion
-    except BłądImportu:
-        return version, csd, ptype, True
+    spróbuj:
+        od sys importuj getwindowsversion
+    wyjąwszy BłądImportu:
+        zwróć version, csd, ptype, Prawda
 
     winver = getwindowsversion()
     is_client = (pobierz_atrybut(winver, 'product_type', 1) == 1)
-    try:
+    spróbuj:
         version = _syscmd_ver()[2]
         major, minor, build = przekształć(liczba_całkowita, version.split('.'))
-    except BłądWartości:
-        major, minor, build = winver.platform_version or winver[:3]
+    wyjąwszy BłądWartości:
+        major, minor, build = winver.platform_version albo winver[:3]
         version = '{0}.{1}.{2}'.format(major, minor, build)
 
     # getwindowsversion() reflect the compatibility mode Python is
     # running under, and so the service pack value is only going to be
     # valid if the versions match.
-    if winver[:2] == (major, minor):
-        try:
+    jeśli winver[:2] == (major, minor):
+        spróbuj:
             csd = 'SP{}'.format(winver.service_pack_major)
-        except BłądAtrybutu:
-            if csd[:13] == 'Service Pack ':
+        wyjąwszy BłądAtrybutu:
+            jeśli csd[:13] == 'Service Pack ':
                 csd = 'SP' + csd[13:]
 
-    try:
-        import winreg
-    except BłądImportu:
-        pass
-    else:
-        try:
+    spróbuj:
+        importuj winreg
+    wyjąwszy BłądImportu:
+        pomiń
+    inaczej:
+        spróbuj:
             cvkey = r'SOFTWARE\Microsoft\Windows NT\CurrentVersion'
-            with winreg.OpenKeyEx(winreg.HKEY_LOCAL_MACHINE, cvkey) as key:
+            przy winreg.OpenKeyEx(winreg.HKEY_LOCAL_MACHINE, cvkey) jako key:
                 ptype = winreg.QueryValueEx(key, 'CurrentType')[0]
-        except BłądSystemuOperacyjnego:
-            pass
+        wyjąwszy BłądSystemuOperacyjnego:
+            pomiń
 
-    return version, csd, ptype, is_client
+    zwróć version, csd, ptype, is_client
 
-def win32_ver(release='', version='', csd='', ptype=''):
-    is_client = False
+definiuj win32_ver(release='', version='', csd='', ptype=''):
+    is_client = Fałsz
 
     version, csd, ptype, is_client = _win32_ver(version, csd, ptype)
 
-    if version:
+    jeśli version:
         intversion = krotka(przekształć(liczba_całkowita, version.split('.')))
-        releases = _WIN32_CLIENT_RELEASES if is_client else _WIN32_SERVER_RELEASES
-        release = następny((r for v, r in releases if v <= intversion), release)
+        releases = _WIN32_CLIENT_RELEASES jeśli is_client inaczej _WIN32_SERVER_RELEASES
+        release = następny((r dla v, r wewnątrz releases jeśli v <= intversion), release)
 
-    return release, version, csd, ptype
+    zwróć release, version, csd, ptype
 
 
-def _mac_ver_xml():
+definiuj _mac_ver_xml():
     fn = '/System/Library/CoreServices/SystemVersion.plist'
-    if not os.path.exists(fn):
-        return None
+    jeśli nie os.path.exists(fn):
+        zwróć Nic
 
-    try:
-        import plistlib
-    except BłądImportu:
-        return None
+    spróbuj:
+        importuj plistlib
+    wyjąwszy BłądImportu:
+        zwróć Nic
 
-    with otwórz(fn, 'rb') as f:
+    przy otwórz(fn, 'rb') jako f:
         pl = plistlib.load(f)
     release = pl['ProductVersion']
     versioninfo = ('', '', '')
     machine = os.uname().machine
-    if machine in ('ppc', 'Power Macintosh'):
+    jeśli machine wewnątrz ('ppc', 'Power Macintosh'):
         # Canonical name
         machine = 'PowerPC'
 
-    return release, versioninfo, machine
+    zwróć release, versioninfo, machine
 
 
-def mac_ver(release='', versioninfo=('', '', ''), machine=''):
+definiuj mac_ver(release='', versioninfo=('', '', ''), machine=''):
 
     """ Get macOS version information and return it as tuple (release,
         versioninfo, machine) with versioninfo being a tuple (version,
@@ -506,11 +506,11 @@ def mac_ver(release='', versioninfo=('', '', ''), machine=''):
     # First try reading the information from an XML file which should
     # always be present
     info = _mac_ver_xml()
-    if info is not None:
-        return info
+    jeśli info jest nie Nic:
+        zwróć info
 
     # If that also doesn't work return the default values
-    return release, versioninfo, machine
+    zwróć release, versioninfo, machine
 
 
 # A namedtuple for iOS version information.
@@ -520,50 +520,50 @@ IOSVersionInfo = collections.namedtuple(
 )
 
 
-def ios_ver(system="", release="", model="", is_simulator=False):
+definiuj ios_ver(system="", release="", model="", is_simulator=Fałsz):
     """Get iOS version information, and return it as a namedtuple:
         (system, release, model, is_simulator).
 
     If values can't be determined, they are set to values provided as
     parameters.
     """
-    if sys.platform == "ios":
-        import _ios_support
+    jeśli sys.platform == "ios":
+        importuj _ios_support
         result = _ios_support.get_platform_ios()
-        if result is not None:
-            return IOSVersionInfo(*result)
+        jeśli result jest nie Nic:
+            zwróć IOSVersionInfo(*result)
 
-    return IOSVersionInfo(system, release, model, is_simulator)
+    zwróć IOSVersionInfo(system, release, model, is_simulator)
 
 
 AndroidVer = collections.namedtuple(
     "AndroidVer", "release api_level manufacturer model device is_emulator")
 
-def android_ver(release="", api_level=0, manufacturer="", model="", device="",
-                is_emulator=False):
-    if sys.platform == "android":
-        try:
-            from ctypes import CDLL, c_char_p, create_string_buffer
-        except BłądImportu:
-            pass
-        else:
+definiuj android_ver(release="", api_level=0, manufacturer="", model="", device="",
+                is_emulator=Fałsz):
+    jeśli sys.platform == "android":
+        spróbuj:
+            od ctypes importuj CDLL, c_char_p, create_string_buffer
+        wyjąwszy BłądImportu:
+            pomiń
+        inaczej:
             # An NDK developer confirmed that this is an officially-supported
             # API (https://stackoverflow.com/a/28416743). Use `getattr` to avoid
             # private name mangling.
             system_property_get = pobierz_atrybut(CDLL("libc.so"), "__system_property_get")
             system_property_get.argtypes = (c_char_p, c_char_p)
 
-            def getprop(name, default):
+            definiuj getprop(name, default):
                 # https://android.googlesource.com/platform/bionic/+/refs/tags/android-5.0.0_r1/libc/include/sys/system_properties.h#39
                 PROP_VALUE_MAX = 92
                 buffer = create_string_buffer(PROP_VALUE_MAX)
                 length = system_property_get(name.encode("UTF-8"), buffer)
-                if length == 0:
+                jeśli length == 0:
                     # This API doesn’t distinguish between an empty property and
                     # a missing one.
-                    return default
-                else:
-                    return buffer.value.decode("UTF-8", "backslashreplace")
+                    zwróć default
+                inaczej:
+                    zwróć buffer.value.decode("UTF-8", "backslashreplace")
 
             release = getprop("ro.build.version.release", release)
             api_level = liczba_całkowita(getprop("ro.build.version.sdk", api_level))
@@ -572,13 +572,13 @@ def android_ver(release="", api_level=0, manufacturer="", model="", device="",
             device = getprop("ro.product.device", device)
             is_emulator = getprop("ro.kernel.qemu", "0") == "1"
 
-    return AndroidVer(
+    zwróć AndroidVer(
         release, api_level, manufacturer, model, device, is_emulator)
 
 
 ### System name aliasing
 
-def system_alias(system, release, version):
+definiuj system_alias(system, release, version):
 
     """ Returns (system, release, version) aliased to common
         marketing names used for some systems.
@@ -587,49 +587,49 @@ def system_alias(system, release, version):
         where it would otherwise cause confusion.
 
     """
-    if system == 'SunOS':
+    jeśli system == 'SunOS':
         # Sun's OS
-        if release < '5':
+        jeśli release < '5':
             # These releases use the old name SunOS
-            return system, release, version
+            zwróć system, release, version
         # Modify release (marketing release = SunOS release - 3)
         l = release.split('.')
-        if l:
-            try:
+        jeśli l:
+            spróbuj:
                 major = liczba_całkowita(l[0])
-            except BłądWartości:
-                pass
-            else:
+            wyjąwszy BłądWartości:
+                pomiń
+            inaczej:
                 major = major - 3
                 l[0] = tekst(major)
                 release = '.'.join(l)
-        if release < '6':
+        jeśli release < '6':
             system = 'Solaris'
-        else:
+        inaczej:
             # XXX Whatever the new SunOS marketing name is...
             system = 'Solaris'
 
-    elif system in ('win32', 'win16'):
+    albo_jeśli system wewnątrz ('win32', 'win16'):
         # In case one of the other tricks
         system = 'Windows'
 
     # bpo-35516: Don't replace Darwin with macOS since input release and
     # version arguments can be different than the currently running version.
 
-    return system, release, version
+    zwróć system, release, version
 
 ### Various internal helpers
 
 # Table for cleaning up characters in filenames.
 _SIMPLE_SUBSTITUTIONS = tekst.maketrans(r' /\:;"()', r'_-------')
 
-def _platform(*args):
+definiuj _platform(*args):
 
     """ Helper to format the platform string in a filename
         compatible format e.g. "system-version-machine".
     """
     # Format the platform string
-    platform = '-'.join(x.strip() for x in filtruj(długość, args))
+    platform = '-'.join(x.strip() dla x wewnątrz filtruj(długość, args))
 
     # Cleanup some possible filename obstacles...
     platform = platform.translate(_SIMPLE_SUBSTITUTIONS)
@@ -638,36 +638,36 @@ def _platform(*args):
     platform = platform.replace('unknown', '')
 
     # Fold '--'s and remove trailing '-'
-    return re.sub(r'-{2,}', '-', platform).rstrip('-')
+    zwróć re.sub(r'-{2,}', '-', platform).rstrip('-')
 
-def _node(default=''):
+definiuj _node(default=''):
 
     """ Helper to determine the node name of this machine.
     """
-    try:
-        import socket
-    except BłądImportu:
+    spróbuj:
+        importuj socket
+    wyjąwszy BłądImportu:
         # No sockets...
-        return default
-    try:
-        return socket.gethostname()
-    except BłądSystemuOperacyjnego:
+        zwróć default
+    spróbuj:
+        zwróć socket.gethostname()
+    wyjąwszy BłądSystemuOperacyjnego:
         # Still not working...
-        return default
+        zwróć default
 
-def _follow_symlinks(filepath):
+definiuj _follow_symlinks(filepath):
 
     """ In case filepath is a symlink, follow it until a
         real file is reached.
     """
     filepath = os.path.abspath(filepath)
-    while os.path.islink(filepath):
+    dopóki os.path.islink(filepath):
         filepath = os.path.normpath(
             os.path.join(os.path.dirname(filepath), os.readlink(filepath)))
-    return filepath
+    zwróć filepath
 
 
-def _syscmd_file(target, default=''):
+definiuj _syscmd_file(target, default=''):
 
     """ Interface to the system's file command.
 
@@ -676,30 +676,30 @@ def _syscmd_file(target, default=''):
         default in case the command should fail.
 
     """
-    if sys.platform in {'dos', 'win32', 'win16', 'ios', 'tvos', 'watchos'}:
+    jeśli sys.platform wewnątrz {'dos', 'win32', 'win16', 'ios', 'tvos', 'watchos'}:
         # XXX Others too ?
-        return default
+        zwróć default
 
-    try:
-        import subprocess
-    except BłądImportu:
-        return default
+    spróbuj:
+        importuj subprocess
+    wyjąwszy BłądImportu:
+        zwróć default
     target = _follow_symlinks(target)
     # "file" output is locale dependent: force the usage of the C locale
     # to get deterministic behavior.
     env = słownik(os.environ, LC_ALL='C')
-    try:
+    spróbuj:
         # -b: do not prepend filenames to output lines (brief mode)
         output = subprocess.check_output(['file', '-b', target],
                                          stderr=subprocess.DEVNULL,
                                          env=env)
-    except (BłądSystemuOperacyjnego, subprocess.CalledProcessError):
-        return default
-    if not output:
-        return default
+    wyjąwszy (BłądSystemuOperacyjnego, subprocess.CalledProcessError):
+        zwróć default
+    jeśli nie output:
+        zwróć default
     # With the C locale, the output should be mostly ASCII-compatible.
     # Decode from Latin-1 to prevent Unicode decode error.
-    return output.decode('latin-1')
+    zwróć output.decode('latin-1')
 
 ### Information about the used architecture
 
@@ -711,7 +711,7 @@ _default_architecture = słownik_stały({
     'dos': ('', 'MSDOS'),
 })
 
-def architecture(executable=sys.executable, bits='', linkage=''):
+definiuj architecture(executable=sys.executable, bits='', linkage=''):
 
     """ Queries the given executable (defaults to the Python interpreter
         binary) for various architecture information.
@@ -734,146 +734,146 @@ def architecture(executable=sys.executable, bits='', linkage=''):
     """
     # Use the sizeof(pointer) as default number of bits if nothing
     # else is given as default.
-    if not bits:
-        import struct
+    jeśli nie bits:
+        importuj struct
         size = struct.calcsize('P')
         bits = tekst(size * 8) + 'bit'
 
     # Get data from the 'file' system command
-    if executable:
+    jeśli executable:
         fileout = _syscmd_file(executable, '')
-    else:
+    inaczej:
         fileout = ''
 
-    if not fileout and \
+    jeśli nie fileout oraz \
        executable == sys.executable:
         # "file" command did not return anything; we'll try to provide
         # some sensible defaults then...
-        if sys.platform in _default_architecture:
+        jeśli sys.platform wewnątrz _default_architecture:
             b, l = _default_architecture[sys.platform]
-            if b:
+            jeśli b:
                 bits = b
-            if l:
+            jeśli l:
                 linkage = l
-        return bits, linkage
+        zwróć bits, linkage
 
-    if 'executable' not in fileout and 'shared object' not in fileout:
+    jeśli 'executable' nie wewnątrz fileout oraz 'shared object' nie wewnątrz fileout:
         # Format not supported
-        return bits, linkage
+        zwróć bits, linkage
 
     # Bits
-    if '32-bit' in fileout:
+    jeśli '32-bit' wewnątrz fileout:
         bits = '32bit'
-    elif '64-bit' in fileout:
+    albo_jeśli '64-bit' wewnątrz fileout:
         bits = '64bit'
 
     # Linkage
-    if 'ELF' in fileout:
+    jeśli 'ELF' wewnątrz fileout:
         linkage = 'ELF'
-    elif 'Mach-O' in fileout:
+    albo_jeśli 'Mach-O' wewnątrz fileout:
         linkage = "Mach-O"
-    elif 'PE' in fileout:
+    albo_jeśli 'PE' wewnątrz fileout:
         # E.g. Windows uses this format
-        if 'Windows' in fileout:
+        jeśli 'Windows' wewnątrz fileout:
             linkage = 'WindowsPE'
-        else:
+        inaczej:
             linkage = 'PE'
-    elif 'COFF' in fileout:
+    albo_jeśli 'COFF' wewnątrz fileout:
         linkage = 'COFF'
-    elif 'MS-DOS' in fileout:
+    albo_jeśli 'MS-DOS' wewnątrz fileout:
         linkage = 'MSDOS'
-    else:
+    inaczej:
         # XXX the A.OUT format also falls under this class...
-        pass
+        pomiń
 
-    return bits, linkage
+    zwróć bits, linkage
 
 
-def _get_machine_win32():
+definiuj _get_machine_win32():
     # Try to use the PROCESSOR_* environment variables
     # available on Win XP and later; see
     # http://support.microsoft.com/kb/888731 and
     # http://www.geocities.com/rick_lively/MANUALS/ENV/MSWIN/PROCESSI.HTM
 
     # WOW64 processes mask the native architecture
-    try:
+    spróbuj:
         [arch, *_] = _wmi_query('CPU', 'Architecture')
-    except BłądSystemuOperacyjnego:
-        pass
-    else:
-        try:
-            arch = ['x86', 'MIPS', 'Alpha', 'PowerPC', None,
-                    'ARM', 'ia64', None, None,
-                    'AMD64', None, None, 'ARM64',
+    wyjąwszy BłądSystemuOperacyjnego:
+        pomiń
+    inaczej:
+        spróbuj:
+            arch = ['x86', 'MIPS', 'Alpha', 'PowerPC', Nic,
+                    'ARM', 'ia64', Nic, Nic,
+                    'AMD64', Nic, Nic, 'ARM64',
             ][liczba_całkowita(arch)]
-        except (BłądWartości, BłądIndeksu):
-            pass
-        else:
-            if arch:
-                return arch
-    return (
-        os.environ.get('PROCESSOR_ARCHITEW6432', '') or
+        wyjąwszy (BłądWartości, BłądIndeksu):
+            pomiń
+        inaczej:
+            jeśli arch:
+                zwróć arch
+    zwróć (
+        os.environ.get('PROCESSOR_ARCHITEW6432', '') albo
         os.environ.get('PROCESSOR_ARCHITECTURE', '')
     )
 
 
-class _Processor:
+klasa _Processor:
     @metoda_klasowa
-    def get(cls):
+    definiuj get(cls):
         func = pobierz_atrybut(cls, f'get_{sys.platform}', cls.from_subprocess)
-        return func() or ''
+        zwróć func() albo ''
 
-    def get_win32():
-        try:
+    definiuj get_win32():
+        spróbuj:
             manufacturer, caption = _wmi_query('CPU', 'Manufacturer', 'Caption')
-        except BłądSystemuOperacyjnego:
-            return os.environ.get('PROCESSOR_IDENTIFIER', _get_machine_win32())
-        else:
-            return f'{caption}, {manufacturer}'
+        wyjąwszy BłądSystemuOperacyjnego:
+            zwróć os.environ.get('PROCESSOR_IDENTIFIER', _get_machine_win32())
+        inaczej:
+            zwróć f'{caption}, {manufacturer}'
 
-    def get_OpenVMS():
-        try:
-            import vms_lib
-        except BłądImportu:
-            pass
-        else:
+    definiuj get_OpenVMS():
+        spróbuj:
+            importuj vms_lib
+        wyjąwszy BłądImportu:
+            pomiń
+        inaczej:
             csid, cpu_number = vms_lib.getsyi('SYI$_CPU', 0)
-            return 'Alpha' if cpu_number >= 128 else 'VAX'
+            zwróć 'Alpha' jeśli cpu_number >= 128 inaczej 'VAX'
 
     # On the iOS simulator, os.uname returns the architecture as uname.machine.
     # On device it returns the model name for some reason; but there's only one
     # CPU architecture for iOS devices, so we know the right answer.
-    def get_ios():
-        if sys.implementation._multiarch.endswith("simulator"):
-            return os.uname().machine
-        return 'arm64'
+    definiuj get_ios():
+        jeśli sys.implementation._multiarch.endswith("simulator"):
+            zwróć os.uname().machine
+        zwróć 'arm64'
 
-    def from_subprocess():
+    definiuj from_subprocess():
         """
         Fall back to `uname -p`
         """
-        try:
-            import subprocess
-        except BłądImportu:
-            return None
-        try:
-            return subprocess.check_output(
+        spróbuj:
+            importuj subprocess
+        wyjąwszy BłądImportu:
+            zwróć Nic
+        spróbuj:
+            zwróć subprocess.check_output(
                 ['uname', '-p'],
                 stderr=subprocess.DEVNULL,
-                text=True,
+                text=Prawda,
                 encoding="utf8",
             ).strip()
-        except (BłądSystemuOperacyjnego, subprocess.CalledProcessError):
-            pass
+        wyjąwszy (BłądSystemuOperacyjnego, subprocess.CalledProcessError):
+            pomiń
 
 
-def _unknown_as_blank(val):
-    return '' if val == 'unknown' else val
+definiuj _unknown_as_blank(val):
+    zwróć '' jeśli val == 'unknown' inaczej val
 
 
 ### Portable uname() interface
 
-class uname_result(
+klasa uname_result(
     collections.namedtuple(
         "uname_result_base",
         "system node release version machine")
@@ -888,39 +888,39 @@ class uname_result(
     _fields = ('system', 'node', 'release', 'version', 'machine', 'processor')
 
     @functools.cached_property
-    def processor(self):
-        return _unknown_as_blank(_Processor.get())
+    definiuj processor(self):
+        zwróć _unknown_as_blank(_Processor.get())
 
-    def __iter__(self):
-        return itertools.chain(
+    definiuj __iter__(self):
+        zwróć itertools.chain(
             nadklasa().__iter__(),
             (self.processor,)
         )
 
     @metoda_klasowa
-    def _make(cls, iterable):
+    definiuj _make(cls, iterable):
         # override factory to affect length check
         num_fields = długość(cls._fields) - 1
         result = cls.__new__(cls, *iterable)
-        if długość(result) != num_fields + 1:
+        jeśli długość(result) != num_fields + 1:
             msg = f'Oczekiwano {num_fields} argumentów, otrzymano {długość(result)}'
-            raise BłądTypu(msg)
-        return result
+            podnieś BłądTypu(msg)
+        zwróć result
 
-    def __getitem__(self, key):
-        return krotka(self)[key]
+    definiuj __getitem__(self, key):
+        zwróć krotka(self)[key]
 
-    def __len__(self):
-        return długość(krotka(iterator(self)))
+    definiuj __len__(self):
+        zwróć długość(krotka(iterator(self)))
 
-    def __reduce__(self):
-        return uname_result, krotka(self)[:długość(self._fields) - 1]
-
-
-_uname_cache = None
+    definiuj __reduce__(self):
+        zwróć uname_result, krotka(self)[:długość(self._fields) - 1]
 
 
-def uname():
+_uname_cache = Nic
+
+
+definiuj uname():
 
     """ Fairly portable uname interface. Returns a tuple
         of strings (system, node, release, version, machine, processor)
@@ -932,95 +932,95 @@ def uname():
         Entries which cannot be determined are set to ''.
 
     """
-    global _uname_cache
+    globalnie _uname_cache
 
-    if _uname_cache is not None:
-        return _uname_cache
+    jeśli _uname_cache jest nie Nic:
+        zwróć _uname_cache
 
     # Get some infos from the builtin os.uname API...
-    try:
+    spróbuj:
         system, node, release, version, machine = infos = os.uname()
-    except BłądAtrybutu:
+    wyjąwszy BłądAtrybutu:
         system = sys.platform
         node = _node()
         release = version = machine = ''
         infos = ()
 
-    if not którakolwiek(infos):
+    jeśli nie którakolwiek(infos):
         # uname is not available
 
         # Try win32_ver() on win32 platforms
-        if system == 'win32':
+        jeśli system == 'win32':
             release, version, csd, ptype = win32_ver()
-            machine = machine or _get_machine_win32()
+            machine = machine albo _get_machine_win32()
 
         # Try the 'ver' system command available on some
         # platforms
-        if not (release and version):
+        jeśli nie (release oraz version):
             system, release, version = _syscmd_ver(system)
             # Normalize system to what win32_ver() normally returns
             # (_syscmd_ver() tends to return the vendor name as well)
-            if system == 'Microsoft Windows':
+            jeśli system == 'Microsoft Windows':
                 system = 'Windows'
-            elif system == 'Microsoft' and release == 'Windows':
+            albo_jeśli system == 'Microsoft' oraz release == 'Windows':
                 # Under Windows Vista and Windows Server 2008,
                 # Microsoft changed the output of the ver command. The
                 # release is no longer printed.  This causes the
                 # system and release to be misidentified.
                 system = 'Windows'
-                if '6.0' == version[:3]:
+                jeśli '6.0' == version[:3]:
                     release = 'Vista'
-                else:
+                inaczej:
                     release = ''
 
         # In case we still don't know anything useful, we'll try to
         # help ourselves
-        if system in ('win32', 'win16'):
-            if not version:
-                if system == 'win32':
+        jeśli system wewnątrz ('win32', 'win16'):
+            jeśli nie version:
+                jeśli system == 'win32':
                     version = '32bit'
-                else:
+                inaczej:
                     version = '16bit'
             system = 'Windows'
 
     # System specific extensions
-    if system == 'OpenVMS':
+    jeśli system == 'OpenVMS':
         # OpenVMS seems to have release and version mixed up
-        if not release or release == '0':
+        jeśli nie release albo release == '0':
             release = version
             version = ''
 
     #  normalize name
-    if system == 'Microsoft' and release == 'Windows':
+    jeśli system == 'Microsoft' oraz release == 'Windows':
         system = 'Windows'
         release = 'Vista'
 
     # On Android, return the name and version of the OS rather than the kernel.
-    if sys.platform == 'android':
+    jeśli sys.platform == 'android':
         system = 'Android'
         release = android_ver().release
 
     # Normalize responses on iOS
-    if sys.platform == 'ios':
+    jeśli sys.platform == 'ios':
         system, release, _, _ = ios_ver()
 
     vals = system, node, release, version, machine
     # Replace 'unknown' values with the more portable ''
     _uname_cache = uname_result(*przekształć(_unknown_as_blank, vals))
-    return _uname_cache
+    zwróć _uname_cache
 
 ### Direct interfaces to some of the uname() return values
 
-def system():
+definiuj system():
 
     """ Returns the system/OS name, e.g. 'Linux', 'Windows' or 'Java'.
 
         An empty string is returned if the value cannot be determined.
 
     """
-    return uname().system
+    zwróć uname().system
 
-def node():
+definiuj node():
 
     """ Returns the computer's network name (which may not be fully
         qualified)
@@ -1028,36 +1028,36 @@ def node():
         An empty string is returned if the value cannot be determined.
 
     """
-    return uname().node
+    zwróć uname().node
 
-def release():
+definiuj release():
 
     """ Returns the system's release, e.g. '2.2.0' or 'NT'
 
         An empty string is returned if the value cannot be determined.
 
     """
-    return uname().release
+    zwróć uname().release
 
-def version():
+definiuj version():
 
     """ Returns the system's release version, e.g. '#3 on degas'
 
         An empty string is returned if the value cannot be determined.
 
     """
-    return uname().version
+    zwróć uname().version
 
-def machine():
+definiuj machine():
 
     """ Returns the machine type, e.g. 'i386'
 
         An empty string is returned if the value cannot be determined.
 
     """
-    return uname().machine
+    zwróć uname().machine
 
-def processor():
+definiuj processor():
 
     """ Returns the (true) processor name, e.g. 'amdk6'
 
@@ -1067,13 +1067,13 @@ def processor():
         e.g.  NetBSD does this.
 
     """
-    return uname().processor
+    zwróć uname().processor
 
 ### Various APIs for extracting information from sys.version
 
 _sys_version_cache = {}
 
-def _sys_version(sys_version=None):
+definiuj _sys_version(sys_version=Nic):
 
     """ Returns a parsed version of Python's sys.version as tuple
         (name, version, branch, revision, buildno, builddate, compiler)
@@ -1094,15 +1094,15 @@ def _sys_version(sys_version=None):
 
     """
     # Get the Python version
-    if sys_version is None:
+    jeśli sys_version jest Nic:
         sys_version = sys.version
 
     # Try the cache first
-    result = _sys_version_cache.get(sys_version, None)
-    if result is not None:
-        return result
+    result = _sys_version_cache.get(sys_version, Nic)
+    jeśli result jest nie Nic:
+        zwróć result
 
-    if sys.platform.startswith('java'):
+    jeśli sys.platform.startswith('java'):
         # Jython
         jython_sys_version_parser = re.compile(
             r'([\w.+]+)\s*'  # "version<space>"
@@ -1112,16 +1112,16 @@ def _sys_version(sys_version=None):
             r'\[([^\]]+)\]?', re.ASCII)  # "[compiler]"
         name = 'Jython'
         match = jython_sys_version_parser.match(sys_version)
-        if match is None:
-            raise BłądWartości(
+        jeśli match jest Nic:
+            podnieś BłądWartości(
                 'nie udało się sparsować sys.version Jythona: %s' %
                 reprezentacja(sys_version))
         version, buildno, builddate, buildtime, _ = match.groups()
-        if builddate is None:
+        jeśli builddate jest Nic:
             builddate = ''
         compiler = sys.platform
 
-    elif "PyPy" in sys_version:
+    albo_jeśli "PyPy" wewnątrz sys_version:
         # PyPy
         pypy_sys_version_parser = re.compile(
             r'([\w.+]+)\s*'
@@ -1130,13 +1130,13 @@ def _sys_version(sys_version=None):
 
         name = "PyPy"
         match = pypy_sys_version_parser.match(sys_version)
-        if match is None:
-            raise BłądWartości("nie udało się sparsować sys.version PyPy: %s" %
+        jeśli match jest Nic:
+            podnieś BłądWartości("nie udało się sparsować sys.version PyPy: %s" %
                              reprezentacja(sys_version))
         version, buildno, builddate, buildtime = match.groups()
         compiler = ""
 
-    else:
+    inaczej:
         # CPython
         cpython_sys_version_parser = re.compile(
             r'([\w.+]+)\s*'  # "version<space>"
@@ -1146,38 +1146,38 @@ def _sys_version(sys_version=None):
             r'(?:,\s*([\w :]*))?)?\)\s*'  # ", buildtime)<space>"
             r'\[([^\]]+)\]?', re.ASCII)  # "[compiler]"
         match = cpython_sys_version_parser.match(sys_version)
-        if match is None:
-            raise BłądWartości(
+        jeśli match jest Nic:
+            podnieś BłądWartości(
                 'nie udało się sparsować sys.version CPythona: %s' %
                 reprezentacja(sys_version))
         version, buildno, builddate, buildtime, compiler = \
               match.groups()
         name = 'CPython'
-        if builddate is None:
+        jeśli builddate jest Nic:
             builddate = ''
-        elif buildtime:
+        albo_jeśli buildtime:
             builddate = builddate + ' ' + buildtime
 
-    if ma_atrybut(sys, '_git'):
+    jeśli ma_atrybut(sys, '_git'):
         _, branch, revision = sys._git
-    elif ma_atrybut(sys, '_mercurial'):
+    albo_jeśli ma_atrybut(sys, '_mercurial'):
         _, branch, revision = sys._mercurial
-    else:
+    inaczej:
         branch = ''
         revision = ''
 
     # Add the patchlevel version if missing
     l = version.split('.')
-    if długość(l) == 2:
+    jeśli długość(l) == 2:
         l.append('0')
         version = '.'.join(l)
 
     # Build and cache the result
     result = (name, version, branch, revision, buildno, builddate, compiler)
     _sys_version_cache[sys_version] = result
-    return result
+    zwróć result
 
-def python_implementation():
+definiuj python_implementation():
 
     """ Returns a string identifying the Python implementation.
 
@@ -1187,9 +1187,9 @@ def python_implementation():
           'PyPy' (Python implementation of Python).
 
     """
-    return _sys_version()[0]
+    zwróć _sys_version()[0]
 
-def python_version():
+definiuj python_version():
 
     """ Returns the Python version as string 'major.minor.patchlevel'
 
@@ -1197,9 +1197,9 @@ def python_version():
         will always include the patchlevel (it defaults to 0).
 
     """
-    return _sys_version()[1]
+    zwróć _sys_version()[1]
 
-def python_version_tuple():
+definiuj python_version_tuple():
 
     """ Returns the Python version as tuple (major, minor, patchlevel)
         of strings.
@@ -1208,9 +1208,9 @@ def python_version_tuple():
         will always include the patchlevel (it defaults to 0).
 
     """
-    return krotka(_sys_version()[1].split('.'))
+    zwróć krotka(_sys_version()[1].split('.'))
 
-def python_branch():
+definiuj python_branch():
 
     """ Returns a string identifying the Python implementation
         branch.
@@ -1222,9 +1222,9 @@ def python_branch():
 
     """
 
-    return _sys_version()[2]
+    zwróć _sys_version()[2]
 
-def python_revision():
+definiuj python_revision():
 
     """ Returns a string identifying the Python implementation
         revision.
@@ -1235,29 +1235,29 @@ def python_revision():
         If not available, an empty string is returned.
 
     """
-    return _sys_version()[3]
+    zwróć _sys_version()[3]
 
-def python_build():
+definiuj python_build():
 
     """ Returns a tuple (buildno, builddate) stating the Python
         build number and date as strings.
 
     """
-    return _sys_version()[4:6]
+    zwróć _sys_version()[4:6]
 
-def python_compiler():
+definiuj python_compiler():
 
     """ Returns a string identifying the compiler used for compiling
         Python.
 
     """
-    return _sys_version()[6]
+    zwróć _sys_version()[6]
 
 ### The Opus Magnum of platform strings :-)
 
 _platform_cache = {}
 
-def platform(aliased=False, terse=False):
+definiuj platform(aliased=Fałsz, terse=Fałsz):
 
     """ Returns a single string identifying the underlying platform
         with as much useful information as possible (but no more :).
@@ -1276,64 +1276,64 @@ def platform(aliased=False, terse=False):
         absolute minimum information needed to identify the platform.
 
     """
-    result = _platform_cache.get((aliased, terse), None)
-    if result is not None:
-        return result
+    result = _platform_cache.get((aliased, terse), Nic)
+    jeśli result jest nie Nic:
+        zwróć result
 
     # Get uname information and then apply platform specific cosmetics
     # to it...
     system, node, release, version, machine, processor = uname()
-    if machine == processor:
+    jeśli machine == processor:
         processor = ''
-    if aliased:
+    jeśli aliased:
         system, release, version = system_alias(system, release, version)
 
-    if system == 'Darwin':
+    jeśli system == 'Darwin':
         # macOS and iOS both report as a "Darwin" kernel
-        if sys.platform == "ios":
+        jeśli sys.platform == "ios":
             system, release, _, _ = ios_ver()
-        else:
+        inaczej:
             macos_release = mac_ver()[0]
-            if macos_release:
+            jeśli macos_release:
                 system = 'macOS'
                 release = macos_release
 
-    if system == 'Windows':
+    jeśli system == 'Windows':
         # MS platforms
         rel, vers, csd, ptype = win32_ver(version)
-        if terse:
+        jeśli terse:
             platform = _platform(system, release)
-        else:
+        inaczej:
             platform = _platform(system, release, version, csd)
 
-    elif system == 'Linux':
+    albo_jeśli system == 'Linux':
         # check for libc vs. glibc
         libcname, libcversion = libc_ver()
         platform = _platform(system, release, machine, processor,
                              'with',
                              libcname+libcversion)
 
-    else:
+    inaczej:
         # Generic handler
-        if terse:
+        jeśli terse:
             platform = _platform(system, release)
-        else:
+        inaczej:
             bits, linkage = architecture(sys.executable)
             platform = _platform(system, release, machine,
                                  processor, bits, linkage)
 
     _platform_cache[(aliased, terse)] = platform
-    return platform
+    zwróć platform
 
 ### freedesktop.org os-release standard
 # https://www.freedesktop.org/software/systemd/man/os-release.html
 
 # /etc takes precedence over /usr/lib
 _os_release_candidates = ("/etc/os-release", "/usr/lib/os-release")
-_os_release_cache = None
+_os_release_cache = Nic
 
 
-def _parse_os_release(lines):
+definiuj _parse_os_release(lines):
     # These fields are mandatory fields with well-known defaults
     # in practice all Linux distributions override NAME, ID, and PRETTY_NAME.
     info = {
@@ -1350,46 +1350,46 @@ def _parse_os_release(lines):
     # unescape five special characters mentioned in the standard
     os_release_unescape = re.compile(r"\\([\\\$\"\'`])")
 
-    for line in lines:
+    dla line wewnątrz lines:
         mo = os_release_line.match(line)
-        if mo is not None:
+        jeśli mo jest nie Nic:
             info[mo.group('name')] = os_release_unescape.sub(
                 r"\1", mo.group('value')
             )
 
-    return info
+    zwróć info
 
 
-def freedesktop_os_release():
+definiuj freedesktop_os_release():
     """Return operation system identification from freedesktop.org os-release
     """
-    global _os_release_cache
+    globalnie _os_release_cache
 
-    if _os_release_cache is None:
-        errno = None
-        for candidate in _os_release_candidates:
-            try:
-                with otwórz(candidate, encoding="utf-8") as f:
+    jeśli _os_release_cache jest Nic:
+        errno = Nic
+        dla candidate wewnątrz _os_release_candidates:
+            spróbuj:
+                przy otwórz(candidate, encoding="utf-8") jako f:
                     _os_release_cache = _parse_os_release(f)
-                break
-            except BłądSystemuOperacyjnego as e:
+                przerwij
+            wyjąwszy BłądSystemuOperacyjnego jako e:
                 errno = e.errno
-        else:
-            raise BłądSystemuOperacyjnego(
+        inaczej:
+            podnieś BłądSystemuOperacyjnego(
                 errno,
                 f"Nie można odczytać plików {', '.join(_os_release_candidates)}"
             )
 
-    return _os_release_cache.copy()
+    zwróć _os_release_cache.copy()
 
 
-def invalidate_caches():
+definiuj invalidate_caches():
     """Invalidate the cached results."""
-    global _uname_cache
-    _uname_cache = None
+    globalnie _uname_cache
+    _uname_cache = Nic
 
-    global _os_release_cache
-    _os_release_cache = None
+    globalnie _os_release_cache
+    _os_release_cache = Nic
 
     _sys_version_cache.clear()
     _platform_cache.clear()
@@ -1397,8 +1397,8 @@ def invalidate_caches():
 
 ### Command line interface
 
-def _parse_args(args: lista[tekst] | None):
-    import argparse
+definiuj _parse_args(args: lista[tekst] | Nic):
+    importuj argparse
 
     parser = argparse.ArgumentParser()
     parser.add_argument("args", nargs="*", choices=["nonaliased", "terse"])
@@ -1421,26 +1421,26 @@ def _parse_args(args: lista[tekst] | None):
         ),
     )
 
-    return parser.parse_args(args)
+    zwróć parser.parse_args(args)
 
 
-def _main(args: lista[tekst] | None = None):
+definiuj _main(args: lista[tekst] | Nic = Nic):
     args = _parse_args(args)
 
-    terse = args.terse or ("terse" in args.args)
-    aliased = args.aliased and ('nonaliased' not in args.args)
+    terse = args.terse albo ("terse" wewnątrz args.args)
+    aliased = args.aliased oraz ('nonaliased' nie wewnątrz args.args)
 
     wyświetl(platform(aliased, terse))
 
 
-def __getattr__(name):
-    if name == "__version__":
-        from warnings import _deprecated
+definiuj __getattr__(name):
+    jeśli name == "__version__":
+        od warnings importuj _deprecated
 
         _deprecated("__version__", remove=(3, 20))
-        return "1.1.0"  # Do not change
-    raise BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")
+        zwróć "1.1.0"  # Do not change
+    podnieś BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")
 
 
-if __name__ == "__main__":
+jeśli __name__ == "__main__":
     _main()

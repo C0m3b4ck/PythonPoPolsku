@@ -23,12 +23,12 @@ The action function may be an instance method so it
 has another way to reference private data (besides global variables).
 """
 
-import time
-import heapq
-from collections import namedtuple
-from itertools import count
-import threading
-from time import monotonic as _time
+importuj time
+importuj heapq
+od collections importuj namedtuple
+od itertools importuj count
+importuj threading
+od time importuj monotonic jako _time
 
 __all__ = ["scheduler"]
 
@@ -48,9 +48,9 @@ arguments for the action.''')
 
 _sentinel = obiekt()
 
-class scheduler:
+klasa scheduler:
 
-    def __init__(self, timefunc=_time, delayfunc=time.sleep):
+    definiuj __init__(self, timefunc=_time, delayfunc=time.sleep):
         """Initialize a new instance, passing the time and delay
         functions"""
         self._queue = []
@@ -59,48 +59,48 @@ class scheduler:
         self.delayfunc = delayfunc
         self._sequence_generator = count()
 
-    def enterabs(self, time, priority, action, argument=(), kwargs=_sentinel):
+    definiuj enterabs(self, time, priority, action, argument=(), kwargs=_sentinel):
         """Enter a new event in the queue at an absolute time.
 
         Returns an ID for the event which can be used to remove it,
         if necessary.
 
         """
-        if kwargs is _sentinel:
+        jeśli kwargs jest _sentinel:
             kwargs = {}
 
-        with self._lock:
+        przy self._lock:
             event = Event(time, priority, następny(self._sequence_generator),
                           action, argument, kwargs)
             heapq.heappush(self._queue, event)
-        return event # The ID
+        zwróć event # The ID
 
-    def enter(self, delay, priority, action, argument=(), kwargs=_sentinel):
+    definiuj enter(self, delay, priority, action, argument=(), kwargs=_sentinel):
         """A variant that specifies the time as a relative time.
 
         This is actually the more commonly used interface.
 
         """
         time = self.timefunc() + delay
-        return self.enterabs(time, priority, action, argument, kwargs)
+        zwróć self.enterabs(time, priority, action, argument, kwargs)
 
-    def cancel(self, event):
+    definiuj cancel(self, event):
         """Remove an event from the queue.
 
         This must be presented the ID as returned by enter().
         If the event is not in the queue, this raises ValueError.
 
         """
-        with self._lock:
+        przy self._lock:
             self._queue.remove(event)
             heapq.heapify(self._queue)
 
-    def empty(self):
+    definiuj empty(self):
         """Check whether the queue is empty."""
-        with self._lock:
-            return not self._queue
+        przy self._lock:
+            zwróć nie self._queue
 
-    def run(self, blocking=True):
+    definiuj run(self, blocking=Prawda):
         """Execute events until the queue is empty.
         If blocking is False executes the scheduled events due to
         expire soonest (if any) and then return the deadline of the
@@ -131,28 +131,28 @@ class scheduler:
         delayfunc = self.delayfunc
         timefunc = self.timefunc
         pop = heapq.heappop
-        while True:
-            with lock:
-                if not q:
-                    break
+        dopóki Prawda:
+            przy lock:
+                jeśli nie q:
+                    przerwij
                 (time, priority, sequence, action,
                  argument, kwargs) = q[0]
                 now = timefunc()
-                if time > now:
-                    delay = True
-                else:
-                    delay = False
+                jeśli time > now:
+                    delay = Prawda
+                inaczej:
+                    delay = Fałsz
                     pop(q)
-            if delay:
-                if not blocking:
-                    return time - now
+            jeśli delay:
+                jeśli nie blocking:
+                    zwróć time - now
                 delayfunc(time - now)
-            else:
+            inaczej:
                 action(*argument, **kwargs)
                 delayfunc(0)   # Let other threads run
 
     @właściwość
-    def queue(self):
+    definiuj queue(self):
         """An ordered list of upcoming events.
 
         Events are named tuples with fields for:
@@ -162,6 +162,6 @@ class scheduler:
         # Use heapq to sort the queue rather than using 'sorted(self._queue)'.
         # With heapq, two events scheduled at the same time will show in
         # the actual order they would be retrieved.
-        with self._lock:
+        przy self._lock:
             events = self._queue[:]
-        return lista(przekształć(heapq.heappop, [events]*długość(events)))
+        zwróć lista(przekształć(heapq.heappop, [events]*długość(events)))

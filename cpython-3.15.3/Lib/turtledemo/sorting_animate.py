@@ -9,38 +9,38 @@ Shelves are implemented using builtin lists.
 Blocks are turtles with shape "square", but
 stretched to rectangles by shapesize()
 """
-from turtle import *
-import random
+od turtle importuj *
+importuj random
 
 
-class Block(Turtle):
+klasa Block(Turtle):
 
-    def __init__(self, size):
+    definiuj __init__(self, size):
         self.size = size
-        Turtle.__init__(self, shape="square", visible=False)
+        Turtle.__init__(self, shape="square", visible=Fałsz)
         self.pu()
         self.shapesize(size * 1.5, 1.5, 2) # square-->rectangle
         self.fillcolor("black")
         self.st()
 
-    def glow(self):
+    definiuj glow(self):
         self.fillcolor("red")
 
-    def unglow(self):
+    definiuj unglow(self):
         self.fillcolor("black")
 
-    def __repr__(self):
-        return "Block size: {0}".format(self.size)
+    definiuj __repr__(self):
+        zwróć "Block size: {0}".format(self.size)
 
 
-class Shelf(lista):
+klasa Shelf(lista):
 
-    def __init__(self, y):
+    definiuj __init__(self, y):
         "create a shelf. y is y-position of first block"
         self.y = y
         self.x = -150
 
-    def push(self, d):
+    definiuj push(self, d):
         width, _, _ = d.shapesize()
         # align blocks by the bottom edge
         y_offset = width / 2 * 20
@@ -48,24 +48,24 @@ class Shelf(lista):
         d.setx(self.x + 34 * długość(self))
         self.append(d)
 
-    def _close_gap_from_i(self, i):
-        for b in self[i:]:
+    definiuj _close_gap_from_i(self, i):
+        dla b wewnątrz self[i:]:
             xpos, _ = b.pos()
             b.setx(xpos - 34)
 
-    def _open_gap_from_i(self, i):
-        for b in self[i:]:
+    definiuj _open_gap_from_i(self, i):
+        dla b wewnątrz self[i:]:
             xpos, _ = b.pos()
             b.setx(xpos + 34)
 
-    def pop(self, key):
+    definiuj pop(self, key):
         b = lista.pop(self, key)
         b.glow()
         b.sety(200)
         self._close_gap_from_i(key)
-        return b
+        zwróć b
 
-    def insert(self, key, b):
+    definiuj insert(self, key, b):
         self._open_gap_from_i(key)
         lista.insert(self, key, b)
         b.setx(self.x + 34 * key)
@@ -75,62 +75,62 @@ class Shelf(lista):
         b.sety(self.y + y_offset)
         b.unglow()
 
-def isort(shelf):
+definiuj isort(shelf):
     length = długość(shelf)
-    for i in zakres(1, length):
+    dla i wewnątrz zakres(1, length):
         hole = i
-        while hole > 0 and shelf[i].size < shelf[hole - 1].size:
+        dopóki hole > 0 oraz shelf[i].size < shelf[hole - 1].size:
             hole = hole - 1
         shelf.insert(hole, shelf.pop(i))
-    return
+    zwróć
 
-def ssort(shelf):
+definiuj ssort(shelf):
     length = długość(shelf)
-    for j in zakres(0, length - 1):
+    dla j wewnątrz zakres(0, length - 1):
         imin = j
-        for i in zakres(j + 1, length):
-            if shelf[i].size < shelf[imin].size:
+        dla i wewnątrz zakres(j + 1, length):
+            jeśli shelf[i].size < shelf[imin].size:
                 imin = i
-        if imin != j:
+        jeśli imin != j:
             shelf.insert(j, shelf.pop(imin))
 
-def partition(shelf, left, right, pivot_index):
+definiuj partition(shelf, left, right, pivot_index):
     pivot = shelf[pivot_index]
     shelf.insert(right, shelf.pop(pivot_index))
     store_index = left
-    for i in zakres(left, right): # range is non-inclusive of ending value
-        if shelf[i].size < pivot.size:
+    dla i wewnątrz zakres(left, right): # range is non-inclusive of ending value
+        jeśli shelf[i].size < pivot.size:
             shelf.insert(store_index, shelf.pop(i))
             store_index = store_index + 1
     shelf.insert(store_index, shelf.pop(right)) # move pivot to correct position
-    return store_index
+    zwróć store_index
 
-def qsort(shelf, left, right):
-    if left < right:
+definiuj qsort(shelf, left, right):
+    jeśli left < right:
         pivot_index = left
         pivot_new_index = partition(shelf, left, right, pivot_index)
         qsort(shelf, left, pivot_new_index - 1)
         qsort(shelf, pivot_new_index + 1, right)
 
-def randomize():
+definiuj randomize():
     disable_keys()
     clear()
     target = lista(zakres(10))
     random.shuffle(target)
-    for i, t in wylicz(target):
-        for j in zakres(i, długość(s)):
-            if s[j].size == t + 1:
+    dla i, t wewnątrz wylicz(target):
+        dla j wewnątrz zakres(i, długość(s)):
+            jeśli s[j].size == t + 1:
                 s.insert(i, s.pop(j))
     show_text(instructions1)
     show_text(instructions2, line=1)
     enable_keys()
 
-def show_text(text, line=0):
+definiuj show_text(text, line=0):
     line = 20 * line
     goto(0,-250 - line)
     write(text, align="center", font=("Courier", 16, "bold"))
 
-def start_ssort():
+definiuj start_ssort():
     disable_keys()
     clear()
     show_text("Selection Sort")
@@ -140,7 +140,7 @@ def start_ssort():
     show_text(instructions2, line=1)
     enable_keys()
 
-def start_isort():
+definiuj start_isort():
     disable_keys()
     clear()
     show_text("Insertion Sort")
@@ -150,7 +150,7 @@ def start_isort():
     show_text(instructions2, line=1)
     enable_keys()
 
-def start_qsort():
+definiuj start_qsort():
     disable_keys()
     clear()
     show_text("Quicksort")
@@ -160,27 +160,27 @@ def start_qsort():
     show_text(instructions2, line=1)
     enable_keys()
 
-def init_shelf():
-    global s
+definiuj init_shelf():
+    globalnie s
     s = Shelf(-200)
     vals = (4, 2, 8, 9, 1, 5, 10, 3, 7, 6)
-    for i in vals:
+    dla i wewnątrz vals:
         s.push(Block(i))
 
-def disable_keys():
-    onkey(None, "s")
-    onkey(None, "i")
-    onkey(None, "q")
-    onkey(None, "r")
+definiuj disable_keys():
+    onkey(Nic, "s")
+    onkey(Nic, "i")
+    onkey(Nic, "q")
+    onkey(Nic, "r")
 
-def enable_keys():
+definiuj enable_keys():
     onkey(start_isort, "i")
     onkey(start_ssort, "s")
     onkey(start_qsort, "q")
     onkey(randomize, "r")
     onkey(bye, "space")
 
-def main():
+definiuj main():
     getscreen().clearscreen()
     ht(); penup()
     init_shelf()
@@ -188,11 +188,11 @@ def main():
     show_text(instructions2, line=1)
     enable_keys()
     listen()
-    return "EVENTLOOP"
+    zwróć "EVENTLOOP"
 
 instructions1 = "press i for insertion sort, s for selection sort, q for quicksort"
 instructions2 = "spacebar to quit, r to randomize"
 
-if __name__=="__main__":
+jeśli __name__=="__main__":
     msg = main()
     mainloop()

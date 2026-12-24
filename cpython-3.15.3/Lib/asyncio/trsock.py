@@ -1,7 +1,7 @@
-import socket
+importuj socket
 
 
-class TransportSocket:
+klasa TransportSocket:
 
     """A socket-like wrapper for exposing real transport sockets.
 
@@ -12,87 +12,87 @@ class TransportSocket:
 
     __slots__ = ('_sock',)
 
-    def __init__(self, sock: socket.socket):
+    definiuj __init__(self, sock: socket.socket):
         self._sock = sock
 
     @właściwość
-    def family(self):
-        return self._sock.family
+    definiuj family(self):
+        zwróć self._sock.family
 
     @właściwość
-    def type(self):
-        return self._sock.type
+    definiuj type(self):
+        zwróć self._sock.type
 
     @właściwość
-    def proto(self):
-        return self._sock.proto
+    definiuj proto(self):
+        zwróć self._sock.proto
 
-    def __repr__(self):
+    definiuj __repr__(self):
         s = (
             f"<asyncio.TransportSocket fd={self.fileno()}, "
             f"family={self.family!s}, type={self.type!s}, "
             f"proto={self.proto}"
         )
 
-        if self.fileno() != -1:
-            try:
+        jeśli self.fileno() != -1:
+            spróbuj:
                 laddr = self.getsockname()
-                if laddr:
+                jeśli laddr:
                     s = f"{s}, laddr={laddr}"
-            except socket.error:
-                pass
-            try:
+            wyjąwszy socket.error:
+                pomiń
+            spróbuj:
                 raddr = self.getpeername()
-                if raddr:
+                jeśli raddr:
                     s = f"{s}, raddr={raddr}"
-            except socket.error:
-                pass
+            wyjąwszy socket.error:
+                pomiń
 
-        return f"{s}>"
+        zwróć f"{s}>"
 
-    def __getstate__(self):
-        raise BłądTypu("nie można serializować obiektu asyncio.TransportSocket")
+    definiuj __getstate__(self):
+        podnieś BłądTypu("nie można serializować obiektu asyncio.TransportSocket")
 
-    def fileno(self):
-        return self._sock.fileno()
+    definiuj fileno(self):
+        zwróć self._sock.fileno()
 
-    def dup(self):
-        return self._sock.dup()
+    definiuj dup(self):
+        zwróć self._sock.dup()
 
-    def get_inheritable(self):
-        return self._sock.get_inheritable()
+    definiuj get_inheritable(self):
+        zwróć self._sock.get_inheritable()
 
-    def shutdown(self, how):
+    definiuj shutdown(self, how):
         # asyncio doesn't currently provide a high-level transport API
         # to shutdown the connection.
         self._sock.shutdown(how)
 
-    def getsockopt(self, *args, **kwargs):
-        return self._sock.getsockopt(*args, **kwargs)
+    definiuj getsockopt(self, *args, **kwargs):
+        zwróć self._sock.getsockopt(*args, **kwargs)
 
-    def setsockopt(self, *args, **kwargs):
+    definiuj setsockopt(self, *args, **kwargs):
         self._sock.setsockopt(*args, **kwargs)
 
-    def getpeername(self):
-        return self._sock.getpeername()
+    definiuj getpeername(self):
+        zwróć self._sock.getpeername()
 
-    def getsockname(self):
-        return self._sock.getsockname()
+    definiuj getsockname(self):
+        zwróć self._sock.getsockname()
 
-    def getsockbyname(self):
-        return self._sock.getsockbyname()
+    definiuj getsockbyname(self):
+        zwróć self._sock.getsockbyname()
 
-    def settimeout(self, value):
-        if value == 0:
-            return
-        raise BłądWartości(
+    definiuj settimeout(self, value):
+        jeśli value == 0:
+            zwróć
+        podnieś BłądWartości(
             'settimeout(): na gniazdach transportowych dozwolony jest tylko timeout 0')
 
-    def gettimeout(self):
-        return 0
+    definiuj gettimeout(self):
+        zwróć 0
 
-    def setblocking(self, flag):
-        if not flag:
-            return
-        raise BłądWartości(
+    definiuj setblocking(self, flag):
+        jeśli nie flag:
+            zwróć
+        podnieś BłądWartości(
             'setblocking(): gniazda transportowe nie mogą być blokujące')

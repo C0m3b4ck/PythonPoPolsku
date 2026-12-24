@@ -16,56 +16,56 @@ releases; such changes may not be backward compatible.
 # XXX The API needs to undergo changes however; the current code is too
 # XXX script-like.  This will be addressed later.
 
-import os
-import sys
-import tokenize
+importuj os
+importuj sys
+importuj tokenize
 
 __all__ = ["check", "NannyNag", "process_tokens"]
 
 verbose = 0
 filename_only = 0
 
-def errprint(*args):
+definiuj errprint(*args):
     sep = ""
-    for arg in args:
+    dla arg wewnątrz args:
         sys.stderr.write(sep + tekst(arg))
         sep = " "
     sys.stderr.write("\n")
     sys.exit(1)
 
-def main():
-    import getopt
+definiuj main():
+    importuj getopt
 
-    global verbose, filename_only
-    try:
+    globalnie verbose, filename_only
+    spróbuj:
         opts, args = getopt.getopt(sys.argv[1:], "qv")
-    except getopt.error as msg:
+    wyjąwszy getopt.error jako msg:
         errprint(msg)
-    for o, a in opts:
-        if o == '-q':
+    dla o, a wewnątrz opts:
+        jeśli o == '-q':
             filename_only = filename_only + 1
-        if o == '-v':
+        jeśli o == '-v':
             verbose = verbose + 1
-    if not args:
+    jeśli nie args:
         errprint(f"Usage: {sys.executable} -m tabnanny [-v] file_or_directory ...")
-    for arg in args:
+    dla arg wewnątrz args:
         check(arg)
 
-class NannyNag(Wyjątek):
+klasa NannyNag(Wyjątek):
     """
     Raised by process_tokens() if detecting an ambiguous indent.
     Captured and handled in check().
     """
-    def __init__(self, lineno, msg, line):
+    definiuj __init__(self, lineno, msg, line):
         self.lineno, self.msg, self.line = lineno, msg, line
-    def get_lineno(self):
-        return self.lineno
-    def get_msg(self):
-        return self.msg
-    def get_line(self):
-        return self.line
+    definiuj get_lineno(self):
+        zwróć self.lineno
+    definiuj get_msg(self):
+        zwróć self.msg
+    definiuj get_line(self):
+        zwróć self.line
 
-def check(file):
+definiuj check(file):
     """check(file_or_dir)
 
     If file_or_dir is a directory and not a symbolic link, then recursively
@@ -75,62 +75,62 @@ def check(file):
     written to standard output using the print statement.
     """
 
-    if os.path.isdir(file) and not os.path.islink(file):
-        if verbose:
+    jeśli os.path.isdir(file) oraz nie os.path.islink(file):
+        jeśli verbose:
             wyświetl("%r: listing directory" % (file,))
         names = os.listdir(file)
-        for name in names:
+        dla name wewnątrz names:
             fullname = os.path.join(file, name)
-            if (os.path.isdir(fullname) and
-                not os.path.islink(fullname) or
+            jeśli (os.path.isdir(fullname) oraz
+                nie os.path.islink(fullname) albo
                 os.path.normcase(name[-3:]) == ".py"):
                 check(fullname)
-        return
+        zwróć
 
-    try:
+    spróbuj:
         f = tokenize.open(file)
-    except BłądSystemuOperacyjnego as msg:
+    wyjąwszy BłądSystemuOperacyjnego jako msg:
         errprint("%r: I/O Error: %s" % (file, msg))
-        return
+        zwróć
 
-    if verbose > 1:
+    jeśli verbose > 1:
         wyświetl("checking %r ..." % file)
 
-    try:
+    spróbuj:
         process_tokens(tokenize.generate_tokens(f.readline))
 
-    except tokenize.TokenError as msg:
+    wyjąwszy tokenize.TokenError jako msg:
         errprint("%r: Token Error: %s" % (file, msg))
-        return
+        zwróć
 
-    except BłądWcięcia as msg:
+    wyjąwszy BłądWcięcia jako msg:
         errprint("%r: Indentation Error: %s" % (file, msg))
-        return
+        zwróć
 
-    except BłądSkładni as msg:
+    wyjąwszy BłądSkładni jako msg:
         errprint("%r: Syntax Error: %s" % (file, msg))
-        return
+        zwróć
 
-    except NannyNag as nag:
+    wyjąwszy NannyNag jako nag:
         badline = nag.get_lineno()
         line = nag.get_line()
-        if verbose:
+        jeśli verbose:
             wyświetl("%r: *** Line %d: trouble in tab city! ***" % (file, badline))
             wyświetl("offending line: %r" % (line,))
             wyświetl(nag.get_msg())
-        else:
-            if ' ' in file: file = '"' + file + '"'
-            if filename_only: wyświetl(file)
-            else: wyświetl(file, badline, reprezentacja(line))
-        return
+        inaczej:
+            jeśli ' ' wewnątrz file: file = '"' + file + '"'
+            jeśli filename_only: wyświetl(file)
+            inaczej: wyświetl(file, badline, reprezentacja(line))
+        zwróć
 
-    finally:
+    w_końcu:
         f.close()
 
-    if verbose:
+    jeśli verbose:
         wyświetl("%r: Clean bill of health." % (file,))
 
-class Whitespace:
+klasa Whitespace:
     # the characters used for space and tab
     S, T = ' \t'
 
@@ -153,24 +153,24 @@ class Whitespace:
     #   is_simple
     #       true iff raw[:n] is of the form (T*)(S*)
 
-    def __init__(self, ws):
+    definiuj __init__(self, ws):
         self.raw  = ws
         S, T = Whitespace.S, Whitespace.T
         count = []
         b = n = nt = 0
-        for ch in self.raw:
-            if ch == S:
+        dla ch wewnątrz self.raw:
+            jeśli ch == S:
                 n = n + 1
                 b = b + 1
-            elif ch == T:
+            albo_jeśli ch == T:
                 n = n + 1
                 nt = nt + 1
-                if b >= długość(count):
+                jeśli b >= długość(count):
                     count = count + [0] * (b - długość(count) + 1)
                 count[b] = count[b] + 1
                 b = 0
-            else:
-                break
+            inaczej:
+                przerwij
         self.n    = n
         self.nt   = nt
         self.norm = krotka(count), b
@@ -178,11 +178,11 @@ class Whitespace:
 
     # return length of longest contiguous run of spaces (whether or not
     # preceding a tab)
-    def longest_run_of_spaces(self):
+    definiuj longest_run_of_spaces(self):
         count, trailing = self.norm
-        return maksimum(długość(count)-1, trailing)
+        zwróć maksimum(długość(count)-1, trailing)
 
-    def indent_level(self, tabsize):
+    definiuj indent_level(self, tabsize):
         # count, il = self.norm
         # for i in range(len(count)):
         #    if count[i]:
@@ -199,29 +199,29 @@ class Whitespace:
 
         count, trailing = self.norm
         il = 0
-        for i in zakres(tabsize, długość(count)):
+        dla i wewnątrz zakres(tabsize, długość(count)):
             il = il + i//tabsize * count[i]
-        return trailing + tabsize * (il + self.nt)
+        zwróć trailing + tabsize * (il + self.nt)
 
     # return true iff self.indent_level(t) == other.indent_level(t)
     # for all t >= 1
-    def equal(self, other):
-        return self.norm == other.norm
+    definiuj equal(self, other):
+        zwróć self.norm == other.norm
 
     # return a list of tuples (ts, i1, i2) such that
     # i1 == self.indent_level(ts) != other.indent_level(ts) == i2.
     # Intended to be used after not self.equal(other) is known, in which
     # case it will return at least one witnessing tab size.
-    def not_equal_witness(self, other):
+    definiuj not_equal_witness(self, other):
         n = maksimum(self.longest_run_of_spaces(),
                 other.longest_run_of_spaces()) + 1
         a = []
-        for ts in zakres(1, n+1):
-            if self.indent_level(ts) != other.indent_level(ts):
+        dla ts wewnątrz zakres(1, n+1):
+            jeśli self.indent_level(ts) != other.indent_level(ts):
                 a.append( (ts,
                            self.indent_level(ts),
                            other.indent_level(ts)) )
-        return a
+        zwróć a
 
     # Return True iff self.indent_level(t) < other.indent_level(t)
     # for all t >= 1.
@@ -236,48 +236,48 @@ class Whitespace:
     # M.num_tabs() <= N.num_tabs(). Proof is easy but kinda long-winded.
     # XXXwrite that up.
     # Note that M is of the form (T*)(S*) iff len(M.norm[0]) <= 1.
-    def less(self, other):
-        if self.n >= other.n:
-            return False
-        if self.is_simple and other.is_simple:
-            return self.nt <= other.nt
+    definiuj less(self, other):
+        jeśli self.n >= other.n:
+            zwróć Fałsz
+        jeśli self.is_simple oraz other.is_simple:
+            zwróć self.nt <= other.nt
         n = maksimum(self.longest_run_of_spaces(),
                 other.longest_run_of_spaces()) + 1
         # the self.n >= other.n test already did it for ts=1
-        for ts in zakres(2, n+1):
-            if self.indent_level(ts) >= other.indent_level(ts):
-                return False
-        return True
+        dla ts wewnątrz zakres(2, n+1):
+            jeśli self.indent_level(ts) >= other.indent_level(ts):
+                zwróć Fałsz
+        zwróć Prawda
 
     # return a list of tuples (ts, i1, i2) such that
     # i1 == self.indent_level(ts) >= other.indent_level(ts) == i2.
     # Intended to be used after not self.less(other) is known, in which
     # case it will return at least one witnessing tab size.
-    def not_less_witness(self, other):
+    definiuj not_less_witness(self, other):
         n = maksimum(self.longest_run_of_spaces(),
                 other.longest_run_of_spaces()) + 1
         a = []
-        for ts in zakres(1, n+1):
-            if self.indent_level(ts) >= other.indent_level(ts):
+        dla ts wewnątrz zakres(1, n+1):
+            jeśli self.indent_level(ts) >= other.indent_level(ts):
                 a.append( (ts,
                            self.indent_level(ts),
                            other.indent_level(ts)) )
-        return a
+        zwróć a
 
-def format_witnesses(w):
-    firsts = (tekst(tup[0]) for tup in w)
+definiuj format_witnesses(w):
+    firsts = (tekst(tup[0]) dla tup wewnątrz w)
     prefix = "at tab size"
-    if długość(w) > 1:
+    jeśli długość(w) > 1:
         prefix = prefix + "s"
-    return prefix + " " + ', '.join(firsts)
+    zwróć prefix + " " + ', '.join(firsts)
 
-def process_tokens(tokens):
-    try:
+definiuj process_tokens(tokens):
+    spróbuj:
         _process_tokens(tokens)
-    except BłądTabulacji as e:
-        raise NannyNag(e.lineno, e.msg, e.text)
+    wyjąwszy BłądTabulacji jako e:
+        podnieś NannyNag(e.lineno, e.msg, e.text)
 
-def _process_tokens(tokens):
+definiuj _process_tokens(tokens):
     INDENT = tokenize.INDENT
     DEDENT = tokenize.DEDENT
     NEWLINE = tokenize.NEWLINE
@@ -285,8 +285,8 @@ def _process_tokens(tokens):
     indents = [Whitespace("")]
     check_equal = 0
 
-    for (type, token, start, end, line) in tokens:
-        if type == NEWLINE:
+    dla (type, token, start, end, line) wewnątrz tokens:
+        jeśli type == NEWLINE:
             # a program statement, or ENDMARKER, will eventually follow,
             # after some (possibly empty) run of tokens of the form
             #     (NL | COMMENT)* (INDENT | DEDENT+)?
@@ -294,16 +294,16 @@ def _process_tokens(tokens):
             # be undone when we see the INDENT.
             check_equal = 1
 
-        elif type == INDENT:
+        albo_jeśli type == INDENT:
             check_equal = 0
             thisguy = Whitespace(token)
-            if not indents[-1].less(thisguy):
+            jeśli nie indents[-1].less(thisguy):
                 witness = indents[-1].not_less_witness(thisguy)
                 msg = "indent not greater e.g. " + format_witnesses(witness)
-                raise NannyNag(start[0], msg, line)
+                podnieś NannyNag(start[0], msg, line)
             indents.append(thisguy)
 
-        elif type == DEDENT:
+        albo_jeśli type == DEDENT:
             # there's nothing we need to check here!  what's important is
             # that when the run of DEDENTs ends, the indentation of the
             # program statement (or ENDMARKER) that triggered the run is
@@ -315,9 +315,9 @@ def _process_tokens(tokens):
             # assert check_equal  # else no earlier NEWLINE, or an earlier INDENT
             check_equal = 1
 
-            del indents[-1]
+            usuń indents[-1]
 
-        elif check_equal and type not in JUNK:
+        albo_jeśli check_equal oraz type nie wewnątrz JUNK:
             # this is the first "real token" following a NEWLINE, so it
             # must be the first token of the next program statement, or an
             # ENDMARKER; the "line" argument exposes the leading whitespace
@@ -326,20 +326,20 @@ def _process_tokens(tokens):
             # "indents" stack was seeded
             check_equal = 0
             thisguy = Whitespace(line)
-            if not indents[-1].equal(thisguy):
+            jeśli nie indents[-1].equal(thisguy):
                 witness = indents[-1].not_equal_witness(thisguy)
                 msg = "indent not equal e.g. " + format_witnesses(witness)
-                raise NannyNag(start[0], msg, line)
+                podnieś NannyNag(start[0], msg, line)
 
 
-def __getattr__(name):
-    if name == "__version__":
-        from warnings import _deprecated
+definiuj __getattr__(name):
+    jeśli name == "__version__":
+        od warnings importuj _deprecated
 
         _deprecated("__version__", remove=(3, 20))
-        return "6"  # Do not change
-    raise BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")
+        zwróć "6"  # Do not change
+    podnieś BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")
 
 
-if __name__ == '__main__':
+jeśli __name__ == '__main__':
     main()

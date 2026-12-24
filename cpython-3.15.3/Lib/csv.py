@@ -63,15 +63,15 @@ SETTINGS:
         written as two quotes
 """
 
-import types
-from _csv import Error, writer, reader, register_dialect, \
+importuj types
+od _csv importuj Error, writer, reader, register_dialect, \
                  unregister_dialect, get_dialect, list_dialects, \
                  field_size_limit, \
                  QUOTE_MINIMAL, QUOTE_ALL, QUOTE_NONNUMERIC, QUOTE_NONE, \
                  QUOTE_STRINGS, QUOTE_NOTNULL
-from _csv import Dialect as _Dialect
+od _csv importuj Dialect jako _Dialect
 
-from io import StringIO
+od io importuj StringIO
 
 __all__ = ["QUOTE_MINIMAL", "QUOTE_ALL", "QUOTE_NONNUMERIC", "QUOTE_NONE",
            "QUOTE_STRINGS", "QUOTE_NOTNULL",
@@ -82,7 +82,7 @@ __all__ = ["QUOTE_MINIMAL", "QUOTE_ALL", "QUOTE_NONNUMERIC", "QUOTE_NONE",
            "unix_dialect"]
 
 
-class Dialect:
+klasa Dialect:
     """Describe a CSV dialect.
 
     This must be subclassed (see csv.excel).  Valid attributes are:
@@ -91,58 +91,58 @@ class Dialect:
 
     """
     _name = ""
-    _valid = False
+    _valid = Fałsz
     # placeholders
-    delimiter = None
-    quotechar = None
-    escapechar = None
-    doublequote = None
-    skipinitialspace = None
-    lineterminator = None
-    quoting = None
+    delimiter = Nic
+    quotechar = Nic
+    escapechar = Nic
+    doublequote = Nic
+    skipinitialspace = Nic
+    lineterminator = Nic
+    quoting = Nic
 
-    def __init__(self):
-        if self.__class__ != Dialect:
-            self._valid = True
+    definiuj __init__(self):
+        jeśli self.__class__ != Dialect:
+            self._valid = Prawda
         self._validate()
 
-    def _validate(self):
-        try:
+    definiuj _validate(self):
+        spróbuj:
             _Dialect(self)
-        except BłądTypu as e:
+        wyjąwszy BłądTypu jako e:
             # Re-raise to get a traceback showing more user code.
-            raise Error(tekst(e)) from None
+            podnieś Error(tekst(e)) od Nic
 
-class excel(Dialect):
+klasa excel(Dialect):
     """Describe the usual properties of Excel-generated CSV files."""
     delimiter = ','
     quotechar = '"'
-    doublequote = True
-    skipinitialspace = False
+    doublequote = Prawda
+    skipinitialspace = Fałsz
     lineterminator = '\r\n'
     quoting = QUOTE_MINIMAL
 register_dialect("excel", excel)
 
-class excel_tab(excel):
+klasa excel_tab(excel):
     """Describe the usual properties of Excel-generated TAB-delimited files."""
     delimiter = '\t'
 register_dialect("excel-tab", excel_tab)
 
-class unix_dialect(Dialect):
+klasa unix_dialect(Dialect):
     """Describe the usual properties of Unix-generated CSV files."""
     delimiter = ','
     quotechar = '"'
-    doublequote = True
-    skipinitialspace = False
+    doublequote = Prawda
+    skipinitialspace = Fałsz
     lineterminator = '\n'
     quoting = QUOTE_ALL
 register_dialect("unix", unix_dialect)
 
 
-class DictReader:
-    def __init__(self, f, fieldnames=None, restkey=None, restval=None,
+klasa DictReader:
+    definiuj __init__(self, f, fieldnames=Nic, restkey=Nic, restval=Nic,
                  dialect="excel", *args, **kwds):
-        if fieldnames is not None and iterator(fieldnames) is fieldnames:
+        jeśli fieldnames jest nie Nic oraz iterator(fieldnames) jest fieldnames:
             fieldnames = lista(fieldnames)
         self._fieldnames = fieldnames   # list of keys for the dict
         self.restkey = restkey          # key to catch long rows
@@ -151,25 +151,25 @@ class DictReader:
         self.dialect = dialect
         self.line_num = 0
 
-    def __iter__(self):
-        return self
+    definiuj __iter__(self):
+        zwróć self
 
     @właściwość
-    def fieldnames(self):
-        if self._fieldnames is None:
-            try:
+    definiuj fieldnames(self):
+        jeśli self._fieldnames jest Nic:
+            spróbuj:
                 self._fieldnames = następny(self.reader)
-            except ZatrzymanieIteracji:
-                pass
+            wyjąwszy ZatrzymanieIteracji:
+                pomiń
         self.line_num = self.reader.line_num
-        return self._fieldnames
+        zwróć self._fieldnames
 
     @fieldnames.setter
-    def fieldnames(self, value):
+    definiuj fieldnames(self, value):
         self._fieldnames = value
 
-    def __next__(self):
-        if self.line_num == 0:
+    definiuj __next__(self):
+        jeśli self.line_num == 0:
             # Used only for its side effect.
             self.fieldnames
         row = następny(self.reader)
@@ -178,67 +178,67 @@ class DictReader:
         # unlike the basic reader, we prefer not to return blanks,
         # because we will typically wind up with a dict full of None
         # values
-        while row == []:
+        dopóki row == []:
             row = następny(self.reader)
         d = słownik(spakuj(self.fieldnames, row))
         lf = długość(self.fieldnames)
         lr = długość(row)
-        if lf < lr:
+        jeśli lf < lr:
             d[self.restkey] = row[lf:]
-        elif lf > lr:
-            for key in self.fieldnames[lr:]:
+        albo_jeśli lf > lr:
+            dla key wewnątrz self.fieldnames[lr:]:
                 d[key] = self.restval
-        return d
+        zwróć d
 
     __class_getitem__ = metoda_klasowa(types.GenericAlias)
 
 
-class DictWriter:
-    def __init__(self, f, fieldnames, restval="", extrasaction="raise",
+klasa DictWriter:
+    definiuj __init__(self, f, fieldnames, restval="", extrasaction="raise",
                  dialect="excel", *args, **kwds):
-        if fieldnames is not None and iterator(fieldnames) is fieldnames:
+        jeśli fieldnames jest nie Nic oraz iterator(fieldnames) jest fieldnames:
             fieldnames = lista(fieldnames)
         self.fieldnames = fieldnames    # list of keys for the dict
         self.restval = restval          # for writing short dicts
         extrasaction = extrasaction.lower()
-        if extrasaction not in ("raise", "ignore"):
-            raise BłądWartości("extrasaction (%s) musi być 'raise' lub 'ignore'"
+        jeśli extrasaction nie wewnątrz ("raise", "ignore"):
+            podnieś BłądWartości("extrasaction (%s) musi być 'raise' lub 'ignore'"
                              % extrasaction)
         self.extrasaction = extrasaction
         self.writer = writer(f, dialect, *args, **kwds)
 
-    def writeheader(self):
+    definiuj writeheader(self):
         header = słownik(spakuj(self.fieldnames, self.fieldnames))
-        return self.writerow(header)
+        zwróć self.writerow(header)
 
-    def _dict_to_list(self, rowdict):
-        if self.extrasaction == "raise":
+    definiuj _dict_to_list(self, rowdict):
+        jeśli self.extrasaction == "raise":
             wrong_fields = rowdict.keys() - self.fieldnames
-            if wrong_fields:
-                raise BłądWartości("dict contains fields not in fieldnames: "
-                                 + ", ".join([reprezentacja(x) for x in wrong_fields]))
-        return (rowdict.get(key, self.restval) for key in self.fieldnames)
+            jeśli wrong_fields:
+                podnieś BłądWartości("dict contains fields not in fieldnames: "
+                                 + ", ".join([reprezentacja(x) dla x wewnątrz wrong_fields]))
+        zwróć (rowdict.get(key, self.restval) dla key wewnątrz self.fieldnames)
 
-    def writerow(self, rowdict):
-        return self.writer.writerow(self._dict_to_list(rowdict))
+    definiuj writerow(self, rowdict):
+        zwróć self.writer.writerow(self._dict_to_list(rowdict))
 
-    def writerows(self, rowdicts):
-        return self.writer.writerows(przekształć(self._dict_to_list, rowdicts))
+    definiuj writerows(self, rowdicts):
+        zwróć self.writer.writerows(przekształć(self._dict_to_list, rowdicts))
 
     __class_getitem__ = metoda_klasowa(types.GenericAlias)
 
 
-class Sniffer:
+klasa Sniffer:
     '''
     "Sniffs" the format of a CSV file (i.e. delimiter, quotechar)
     Returns a Dialect object.
     '''
-    def __init__(self):
+    definiuj __init__(self):
         # in case there is more than one possible delimiter
         self.preferred = [',', '\t', ';', ' ', ':']
 
 
-    def sniff(self, sample, delimiters=None):
+    definiuj sniff(self, sample, delimiters=Nic):
         """
         Returns a dialect (or None) corresponding to the sample
 
@@ -251,14 +251,14 @@ class Sniffer:
 
         quotechar, doublequote, delimiter, skipinitialspace = \
                    self._guess_quote_and_delimiter(sample, delimiters)
-        if not delimiter:
+        jeśli nie delimiter:
             delimiter, skipinitialspace = self._guess_delimiter(sample,
                                                                 delimiters)
 
-        if not delimiter:
-            raise Error("Nie udało się określić separatora")
+        jeśli nie delimiter:
+            podnieś Error("Nie udało się określić separatora")
 
-        class dialect(Dialect):
+        klasa dialect(Dialect):
             _name = "sniffed"
             lineterminator = '\r\n'
             quoting = QUOTE_MINIMAL
@@ -267,13 +267,13 @@ class Sniffer:
         dialect.doublequote = doublequote
         dialect.delimiter = delimiter
         # _csv.reader won't accept a quotechar of ''
-        dialect.quotechar = quotechar or '"'
+        dialect.quotechar = quotechar albo '"'
         dialect.skipinitialspace = skipinitialspace
 
-        return dialect
+        zwróć dialect
 
 
-    def _guess_quote_and_delimiter(self, data, delimiters):
+    definiuj _guess_quote_and_delimiter(self, data, delimiters):
         """
         Looks for text enclosed between two identical quotes
         (the probable quotechar) which are preceded and followed
@@ -284,56 +284,56 @@ class Sniffer:
         If there is no quotechar the delimiter can't be determined
         this way.
         """
-        import re
+        importuj re
 
         # The body of a quoted field ends at the first quote which is
         # not doubled, as it does for a reader.  A lazy ".*?" scans to
         # the end of the sample instead, from every start: quadratically.
         body = r'(?:(?P=quote){2}|(?!(?P=quote)).)*+'
         matches = []
-        for restr in (r'(?P<delim>[^\w\n"\'])(?P<space> ?)(?P<quote>["\'])%s(?P=quote)(?P=delim)',   # ,"...",
+        dla restr wewnątrz (r'(?P<delim>[^\w\n"\'])(?P<space> ?)(?P<quote>["\'])%s(?P=quote)(?P=delim)',   # ,"...",
                       r'(?:^|\n)(?P<quote>["\'])%s(?P=quote)(?P<delim>[^\w\n"\'])(?P<space> ?)',     #  "...",
                       r'(?P<delim>[^\w\n"\'])(?P<space> ?)(?P<quote>["\'])%s(?P=quote)(?:$|\n)',  # ,"..."
                       r'(?:^|\n)(?P<quote>["\'])%s(?P=quote)(?:$|\n)'):                           #  "..." (no delim, no space)
             regexp = re.compile(restr % body, re.DOTALL | re.MULTILINE)
             matches = regexp.findall(data)
-            if matches:
-                break
+            jeśli matches:
+                przerwij
 
-        if not matches:
+        jeśli nie matches:
             # (quotechar, doublequote, delimiter, skipinitialspace)
-            return ('', False, None, 0)
+            zwróć ('', Fałsz, Nic, 0)
         quotes = {}
         delims = {}
         spaces = 0
         groupindex = regexp.groupindex
-        for m in matches:
+        dla m wewnątrz matches:
             n = groupindex['quote'] - 1
             key = m[n]
-            if key:
+            jeśli key:
                 quotes[key] = quotes.get(key, 0) + 1
-            try:
+            spróbuj:
                 n = groupindex['delim'] - 1
                 key = m[n]
-            except BłądKlucza:
-                continue
-            if key and (delimiters is None or key in delimiters):
+            wyjąwszy BłądKlucza:
+                kontynuuj
+            jeśli key oraz (delimiters jest Nic albo key wewnątrz delimiters):
                 delims[key] = delims.get(key, 0) + 1
-            try:
+            spróbuj:
                 n = groupindex['space'] - 1
-            except BłądKlucza:
-                continue
-            if m[n]:
+            wyjąwszy BłądKlucza:
+                kontynuuj
+            jeśli m[n]:
                 spaces += 1
 
         quotechar = maksimum(quotes, key=quotes.get)
 
-        if delims:
+        jeśli delims:
             delim = maksimum(delims, key=delims.get)
             skipinitialspace = delims[delim] == spaces
-            if delim == '\n': # most likely a file with a single column
+            jeśli delim == '\n': # most likely a file with a single column
                 delim = ''
-        else:
+        inaczej:
             # there is *no* delimiter, it's a single column of quoted data
             delim = ''
             skipinitialspace = 0
@@ -341,24 +341,24 @@ class Sniffer:
         # A doubled quote character inside a quoted field means
         # a double quoted format.  Match whole fields, so that a match
         # cannot slide across field boundaries.
-        doublequote = False
-        if delim:
+        doublequote = Fałsz
+        jeśli delim:
             dq_regexp = re.compile(
                     r"(?:(?<=%(delim)s)|^)%(space)s%(quote)s"     # ,"
                     r"((?:%(quote)s%(quote)s|[^%(quote)s]++)*+)"  # the body
                     r"%(quote)s(?:%(delim)s|$)"                   # ",
                     % {'delim': re.escape(delim), 'quote': quotechar,
                        # Skipping spaces after a space rescans them.
-                       'space': ' *+' if delim != ' ' else ''},
+                       'space': ' *+' jeśli delim != ' ' inaczej ''},
                     re.MULTILINE)
             dquotechar = quotechar * 2
-            doublequote = którakolwiek(dquotechar in m[1]
-                              for m in dq_regexp.finditer(data))
+            doublequote = którakolwiek(dquotechar wewnątrz m[1]
+                              dla m wewnątrz dq_regexp.finditer(data))
 
-        return (quotechar, doublequote, delim, skipinitialspace)
+        zwróć (quotechar, doublequote, delim, skipinitialspace)
 
 
-    def _guess_delimiter(self, data, delimiters):
+    definiuj _guess_delimiter(self, data, delimiters):
         """
         The delimiter /should/ occur the same number of times on
         each row. However, due to malformed data, it may not. We don't want
@@ -376,9 +376,9 @@ class Sniffer:
         try and evaluate the smallest portion of the data possible, evaluating
         additional chunks as necessary.
         """
-        from collections import Counter, defaultdict
+        od collections importuj Counter, defaultdict
 
-        data = lista(filtruj(None, data.split('\n')))
+        data = lista(filtruj(Nic, data.split('\n')))
 
         # build frequency tables
         chunkLength = minimum(10, długość(data))
@@ -389,31 +389,31 @@ class Sniffer:
         modes = {}
         delims = {}
         start, end = 0, chunkLength
-        while start < długość(data):
+        dopóki start < długość(data):
             iteration += 1
-            for line in data[start:end]:
+            dla line wewnątrz data[start:end]:
                 num_lines += 1
-                for char, count in Counter(line).items():
-                    if char.isascii():
+                dla char, count wewnątrz Counter(line).items():
+                    jeśli char.isascii():
                         char_frequency[char][count] += 1
 
-            for char, counts in char_frequency.items():
+            dla char, counts wewnątrz char_frequency.items():
                 items = lista(counts.items())
                 missed_lines = num_lines - suma(counts.values())
-                if missed_lines:
+                jeśli missed_lines:
                     # Store the number of lines 'char' was missing from.
                     items.append((0, missed_lines))
-                if długość(items) == 1 and items[0][0] == 0:
-                    continue
+                jeśli długość(items) == 1 oraz items[0][0] == 0:
+                    kontynuuj
                 # get the mode of the frequencies
-                if długość(items) > 1:
+                jeśli długość(items) > 1:
                     modes[char] = maksimum(items, key=lambda x: x[1])
                     # adjust the mode - subtract the sum of all
                     # other frequencies
                     items.remove(modes[char])
                     modes[char] = (modes[char][0], modes[char][1]
-                                   - suma(item[1] for item in items))
-                else:
+                                   - suma(item[1] dla item wewnątrz items))
+                inaczej:
                     modes[char] = items[0]
 
             # build a list of possible delimiters
@@ -423,47 +423,47 @@ class Sniffer:
             consistency = 1.0
             # minimum consistency threshold
             threshold = 0.9
-            while długość(delims) == 0 and consistency >= threshold:
-                for k, v in modeList:
-                    if v[0] > 0 and v[1] > 0:
-                        if ((v[1]/total) >= consistency and
-                            (delimiters is None or k in delimiters)):
+            dopóki długość(delims) == 0 oraz consistency >= threshold:
+                dla k, v wewnątrz modeList:
+                    jeśli v[0] > 0 oraz v[1] > 0:
+                        jeśli ((v[1]/total) >= consistency oraz
+                            (delimiters jest Nic albo k wewnątrz delimiters)):
                             delims[k] = v
                 consistency -= 0.01
 
-            if długość(delims) == 1:
+            jeśli długość(delims) == 1:
                 delim = lista(delims.keys())[0]
                 skipinitialspace = (data[0].count(delim) ==
                                     data[0].count("%c " % delim))
-                return (delim, skipinitialspace)
+                zwróć (delim, skipinitialspace)
 
             # analyze another chunkLength lines
             start = end
             end += chunkLength
 
-        if not delims:
-            return ('', 0)
+        jeśli nie delims:
+            zwróć ('', 0)
 
         # if there's more than one, fall back to a 'preferred' list
-        if długość(delims) > 1:
-            for d in self.preferred:
-                if d in delims.keys():
+        jeśli długość(delims) > 1:
+            dla d wewnątrz self.preferred:
+                jeśli d wewnątrz delims.keys():
                     skipinitialspace = (data[0].count(d) ==
                                         data[0].count("%c " % d))
-                    return (d, skipinitialspace)
+                    zwróć (d, skipinitialspace)
 
         # nothing else indicates a preference, pick the character that
         # dominates(?)
-        items = [(v,k) for (k,v) in delims.items()]
+        items = [(v,k) dla (k,v) wewnątrz delims.items()]
         items.sort()
         delim = items[-1][1]
 
         skipinitialspace = (data[0].count(delim) ==
                             data[0].count("%c " % delim))
-        return (delim, skipinitialspace)
+        zwróć (delim, skipinitialspace)
 
 
-    def has_header(self, sample):
+    definiuj has_header(self, sample):
         # Creates a dictionary of types of data in each column. If any
         # column is of a single type (say, integers), *except* for the first
         # row, then the first row is presumed to be labels. If the type
@@ -479,58 +479,58 @@ class Sniffer:
 
         columns = długość(header)
         columnTypes = {}
-        for i in zakres(columns): columnTypes[i] = None
+        dla i wewnątrz zakres(columns): columnTypes[i] = Nic
 
         checked = 0
-        for row in rdr:
+        dla row wewnątrz rdr:
             # arbitrary number of rows to check, to keep it sane
-            if checked > 20:
-                break
+            jeśli checked > 20:
+                przerwij
             checked += 1
 
-            if długość(row) != columns:
-                continue # skip rows that have irregular number of columns
+            jeśli długość(row) != columns:
+                kontynuuj # skip rows that have irregular number of columns
 
-            for col in lista(columnTypes.keys()):
+            dla col wewnątrz lista(columnTypes.keys()):
                 thisType = liczba_zespolona
-                try:
+                spróbuj:
                     thisType(row[col])
-                except (BłądWartości, BłądPrzepełnienia):
+                wyjąwszy (BłądWartości, BłądPrzepełnienia):
                     # fallback to length of string
                     thisType = długość(row[col])
 
-                if thisType != columnTypes[col]:
-                    if columnTypes[col] is None: # add new column type
+                jeśli thisType != columnTypes[col]:
+                    jeśli columnTypes[col] jest Nic: # add new column type
                         columnTypes[col] = thisType
-                    else:
+                    inaczej:
                         # type is inconsistent, remove column from
                         # consideration
-                        del columnTypes[col]
+                        usuń columnTypes[col]
 
         # finally, compare results against first row and "vote"
         # on whether it's a header
         hasHeader = 0
-        for col, colType in columnTypes.items():
-            if jest_instancją(colType, liczba_całkowita): # it's a length
-                if długość(header[col]) != colType:
+        dla col, colType wewnątrz columnTypes.items():
+            jeśli jest_instancją(colType, liczba_całkowita): # it's a length
+                jeśli długość(header[col]) != colType:
                     hasHeader += 1
-                else:
+                inaczej:
                     hasHeader -= 1
-            else: # attempt typecast
-                try:
+            inaczej: # attempt typecast
+                spróbuj:
                     colType(header[col])
-                except (BłądWartości, BłądTypu):
+                wyjąwszy (BłądWartości, BłądTypu):
                     hasHeader += 1
-                else:
+                inaczej:
                     hasHeader -= 1
 
-        return hasHeader > 0
+        zwróć hasHeader > 0
 
 
-def __getattr__(name):
-    if name == "__version__":
-        from warnings import _deprecated
+definiuj __getattr__(name):
+    jeśli name == "__version__":
+        od warnings importuj _deprecated
 
         _deprecated("__version__", remove=(3, 20))
-        return "1.0"  # Do not change
-    raise BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")
+        zwróć "1.0"  # Do not change
+    podnieś BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")

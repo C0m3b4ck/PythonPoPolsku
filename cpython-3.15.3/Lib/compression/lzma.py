@@ -1,5 +1,5 @@
-import lzma
+importuj lzma
 __doc__ = lzma.__doc__
-del lzma
+usuń lzma
 
-from lzma import *
+od lzma importuj *

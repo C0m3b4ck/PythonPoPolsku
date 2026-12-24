@@ -1,18 +1,18 @@
-import builtins
-import os
-import sys
+importuj builtins
+importuj os
+importuj sys
 
-from collections.abc import Callable, Iterator, Mapping
-from dataclasses import dataclass, field, Field
-lazy from typing import IO, Literal, Self, ClassVar
+od collections.abc importuj Callable, Iterator, Mapping
+od dataclasses importuj dataclass, field, Field
+lazy od typing importuj IO, Literal, Self, ClassVar
 
-COLORIZE = True
+COLORIZE = Prawda
 
 _theme: Theme
 type BackgroundStyle = Literal["dark", "light"]
 
 
-class ANSIColors:
+klasa ANSIColors:
     RESET = "\x1b[0m"
     BLACK = "\x1b[30m"
     BLUE = "\x1b[34m"
@@ -66,13 +66,13 @@ class ANSIColors:
 ColorCodes = zbiór()
 NoColors = ANSIColors()
 
-for attr, code in ANSIColors.__dict__.items():
-    if not attr.startswith("__"):
+dla attr, code wewnątrz ANSIColors.__dict__.items():
+    jeśli nie attr.startswith("__"):
         ColorCodes.add(code)
         ustaw_atrybut(NoColors, attr, "")
 
 
-class CursesColors:
+klasa CursesColors:
     """Curses color constants for terminal UI theming."""
     BLACK = 0
     RED = 1
@@ -123,7 +123,7 @@ class CursesColors:
 # Python 3.13 and older. Deleting the variables ensures they don't remain in your
 # interactive shell's global scope.
 
-class ThemeSection(Mapping[tekst, tekst]):
+klasa ThemeSection(Mapping[tekst, tekst]):
     """A mixin/base class for theme sections.
 
     It enables dictionary access to a section, as well as implements convenience
@@ -135,38 +135,38 @@ class ThemeSection(Mapping[tekst, tekst]):
     __dataclass_fields__: ClassVar[słownik[tekst, Field[tekst]]]
     _name_to_value: Callable[[tekst], tekst]
 
-    def __post_init__(self) -> None:
+    definiuj __post_init__(self) -> Nic:
         name_to_value = {}
-        for color_name in self.__dataclass_fields__:
+        dla color_name wewnątrz self.__dataclass_fields__:
             name_to_value[color_name] = pobierz_atrybut(self, color_name)
         nadklasa().__setattr__('_name_to_value', name_to_value.__getitem__)
 
-    def copy_with(self, **kwargs: str) -> Self:
+    definiuj copy_with(self, **kwargs: str) -> Self:
         color_state: słownik[tekst, tekst] = {}
-        for color_name in self.__dataclass_fields__:
+        dla color_name wewnątrz self.__dataclass_fields__:
             color_state[color_name] = pobierz_atrybut(self, color_name)
         color_state.update(kwargs)
-        return rodzaj(self)(**color_state)
+        zwróć rodzaj(self)(**color_state)
 
     @metoda_klasowa
-    def no_colors(cls) -> Self:
+    definiuj no_colors(cls) -> Self:
         color_state: słownik[tekst, tekst] = {}
-        for color_name in cls.__dataclass_fields__:
+        dla color_name wewnątrz cls.__dataclass_fields__:
             color_state[color_name] = ""
-        return cls(**color_state)
+        zwróć cls(**color_state)
 
-    def __getitem__(self, key: tekst) -> tekst:
-        return self._name_to_value(key)
+    definiuj __getitem__(self, key: tekst) -> tekst:
+        zwróć self._name_to_value(key)
 
-    def __len__(self) -> liczba_całkowita:
-        return długość(self.__dataclass_fields__)
+    definiuj __len__(self) -> liczba_całkowita:
+        zwróć długość(self.__dataclass_fields__)
 
-    def __iter__(self) -> Iterator[tekst]:
-        return iterator(self.__dataclass_fields__)
+    definiuj __iter__(self) -> Iterator[tekst]:
+        zwróć iterator(self.__dataclass_fields__)
 
 
-@dataclass(frozen=True, kw_only=True)
-class Argparse(ThemeSection):
+@dataclass(frozen=Prawda, kw_only=Prawda)
+klasa Argparse(ThemeSection):
     usage: tekst = ANSIColors.BOLD_BLUE
     prog: tekst = ANSIColors.BOLD_MAGENTA
     prog_extra: tekst = ANSIColors.MAGENTA
@@ -187,8 +187,8 @@ class Argparse(ThemeSection):
     message: tekst = ANSIColors.MAGENTA
 
 
-@dataclass(frozen=True, kw_only=True)
-class Ast(ThemeSection):
+@dataclass(frozen=Prawda, kw_only=Prawda)
+klasa Ast(ThemeSection):
     node: tekst = ANSIColors.CYAN
     field: tekst = ANSIColors.BLUE
     attribute: tekst = ANSIColors.GREY
@@ -198,16 +198,16 @@ class Ast(ThemeSection):
     reset: tekst = ANSIColors.RESET
 
 
-@dataclass(frozen=True, kw_only=True)
-class Calendar(ThemeSection):
+@dataclass(frozen=Prawda, kw_only=Prawda)
+klasa Calendar(ThemeSection):
     header: tekst = ANSIColors.BOLD
     highlight: tekst = ANSIColors.BLACK + ANSIColors.BACKGROUND_YELLOW
     weekday: tekst = ANSIColors.CYAN
     reset: tekst = ANSIColors.RESET
 
 
-@dataclass(frozen=True, kw_only=True)
-class Difflib(ThemeSection):
+@dataclass(frozen=Prawda, kw_only=Prawda)
+klasa Difflib(ThemeSection):
     """A 'git diff'-like theme for `difflib.unified_diff`."""
     added: tekst = ANSIColors.GREEN
     context: tekst = ANSIColors.RESET  # context lines
@@ -217,8 +217,8 @@ class Difflib(ThemeSection):
     reset: tekst = ANSIColors.RESET
 
 
-@dataclass(frozen=True, kw_only=True)
-class FancyCompleter(ThemeSection):
+@dataclass(frozen=Prawda, kw_only=Prawda)
+klasa FancyCompleter(ThemeSection):
     # functions and methods
     function: builtins.tekst = ANSIColors.BOLD_BLUE
     builtin_function_or_method: builtins.tekst = ANSIColors.BOLD_BLUE
@@ -241,8 +241,8 @@ class FancyCompleter(ThemeSection):
     str: builtins.tekst = ANSIColors.BOLD_GREEN
 
 
-@dataclass(frozen=True, kw_only=True)
-class HttpServer(ThemeSection):
+@dataclass(frozen=Prawda, kw_only=Prawda)
+klasa HttpServer(ThemeSection):
     error: tekst = ANSIColors.YELLOW
     path: tekst = ANSIColors.CYAN
     serving: tekst = ANSIColors.GREEN
@@ -257,8 +257,8 @@ class HttpServer(ThemeSection):
     reset: tekst = ANSIColors.RESET
 
 
-@dataclass(frozen=True, kw_only=True)
-class LiveProfiler(ThemeSection):
+@dataclass(frozen=Prawda, kw_only=Prawda)
+klasa LiveProfiler(ThemeSection):
     """Theme section for the live profiling TUI (Tachyon profiler).
 
     Colors use CursesColors constants (BLACK, RED, GREEN, YELLOW,
@@ -365,8 +365,8 @@ LiveProfilerLight = LiveProfiler(
 )
 
 
-@dataclass(frozen=True, kw_only=True)
-class ProfilerDump(ThemeSection):
+@dataclass(frozen=Prawda, kw_only=Prawda)
+klasa ProfilerDump(ThemeSection):
     header: tekst = ANSIColors.BOLD_BLUE
     interpreter: tekst = ANSIColors.GREY
     thread: tekst = ANSIColors.BOLD_CYAN
@@ -382,8 +382,8 @@ class ProfilerDump(ThemeSection):
     reset: tekst = ANSIColors.RESET
 
 
-@dataclass(frozen=True, kw_only=True)
-class Pickletools(ThemeSection):
+@dataclass(frozen=Prawda, kw_only=Prawda)
+klasa Pickletools(ThemeSection):
     annotation: tekst = ANSIColors.GREY
     arg_number: tekst = ANSIColors.YELLOW
     arg_string: tekst = ANSIColors.GREEN
@@ -399,8 +399,8 @@ class Pickletools(ThemeSection):
     reset: tekst = ANSIColors.RESET
 
 
-@dataclass(frozen=True, kw_only=True)
-class Syntax(ThemeSection):
+@dataclass(frozen=Prawda, kw_only=Prawda)
+klasa Syntax(ThemeSection):
     prompt: tekst = ANSIColors.BOLD_MAGENTA
     keyword: tekst = ANSIColors.BOLD_BLUE
     keyword_constant: tekst = ANSIColors.BOLD_BLUE
@@ -414,8 +414,8 @@ class Syntax(ThemeSection):
     reset: tekst = ANSIColors.RESET
 
 
-@dataclass(frozen=True, kw_only=True)
-class Timeit(ThemeSection):
+@dataclass(frozen=Prawda, kw_only=Prawda)
+klasa Timeit(ThemeSection):
     timing: tekst = ANSIColors.CYAN
     best: tekst = ANSIColors.BOLD_GREEN
     per_loop: tekst = ANSIColors.GREEN
@@ -426,16 +426,16 @@ class Timeit(ThemeSection):
     reset: tekst = ANSIColors.RESET
 
 
-@dataclass(frozen=True, kw_only=True)
-class Tokenize(ThemeSection):
+@dataclass(frozen=Prawda, kw_only=Prawda)
+klasa Tokenize(ThemeSection):
     whitespace: tekst = ANSIColors.GREY
     error: tekst = ANSIColors.BOLD_RED
     position: tekst = ANSIColors.GREY
     delimiter: tekst = ANSIColors.RESET
 
 
-@dataclass(frozen=True, kw_only=True)
-class Traceback(ThemeSection):
+@dataclass(frozen=Prawda, kw_only=Prawda)
+klasa Traceback(ThemeSection):
     type: tekst = ANSIColors.BOLD_MAGENTA
     message: tekst = ANSIColors.MAGENTA
     note: tekst = ANSIColors.CYAN
@@ -447,8 +447,8 @@ class Traceback(ThemeSection):
     reset: tekst = ANSIColors.RESET
 
 
-@dataclass(frozen=True, kw_only=True)
-class Unittest(ThemeSection):
+@dataclass(frozen=Prawda, kw_only=Prawda)
+klasa Unittest(ThemeSection):
     passed: tekst = ANSIColors.GREEN
     warn: tekst = ANSIColors.YELLOW
     fail: tekst = ANSIColors.RED
@@ -456,8 +456,8 @@ class Unittest(ThemeSection):
     reset: tekst = ANSIColors.RESET
 
 
-@dataclass(frozen=True, kw_only=True)
-class Theme:
+@dataclass(frozen=Prawda, kw_only=Prawda)
+klasa Theme:
     """A suite of themes for all sections of Python.
 
     When adding a new one, remember to also modify `copy_with` and `no_colors`
@@ -478,55 +478,55 @@ class Theme:
     traceback: Traceback = field(default_factory=Traceback)
     unittest: Unittest = field(default_factory=Unittest)
 
-    def copy_with(
+    definiuj copy_with(
         self,
         *,
-        argparse: Argparse | None = None,
-        ast: Ast | None = None,
-        calendar: Calendar | None = None,
-        difflib: Difflib | None = None,
-        fancycompleter: FancyCompleter | None = None,
-        http_server: HttpServer | None = None,
-        live_profiler: LiveProfiler | None = None,
-        pickletools: Pickletools | None = None,
-        profiler_dump: ProfilerDump | None = None,
-        syntax: Syntax | None = None,
-        timeit: Timeit | None = None,
-        tokenize: Tokenize | None = None,
-        traceback: Traceback | None = None,
-        unittest: Unittest | None = None,
+        argparse: Argparse | Nic = Nic,
+        ast: Ast | Nic = Nic,
+        calendar: Calendar | Nic = Nic,
+        difflib: Difflib | Nic = Nic,
+        fancycompleter: FancyCompleter | Nic = Nic,
+        http_server: HttpServer | Nic = Nic,
+        live_profiler: LiveProfiler | Nic = Nic,
+        pickletools: Pickletools | Nic = Nic,
+        profiler_dump: ProfilerDump | Nic = Nic,
+        syntax: Syntax | Nic = Nic,
+        timeit: Timeit | Nic = Nic,
+        tokenize: Tokenize | Nic = Nic,
+        traceback: Traceback | Nic = Nic,
+        unittest: Unittest | Nic = Nic,
     ) -> Self:
         """Return a new Theme based on this instance with some sections replaced.
 
         Themes are immutable to protect against accidental modifications that
         could lead to invalid terminal states.
         """
-        return rodzaj(self)(
-            argparse=argparse or self.argparse,
-            ast=ast or self.ast,
-            calendar=calendar or self.calendar,
-            difflib=difflib or self.difflib,
-            fancycompleter=fancycompleter or self.fancycompleter,
-            http_server=http_server or self.http_server,
-            live_profiler=live_profiler or self.live_profiler,
-            pickletools=pickletools or self.pickletools,
-            profiler_dump=profiler_dump or self.profiler_dump,
-            syntax=syntax or self.syntax,
-            timeit=timeit or self.timeit,
-            tokenize=tokenize or self.tokenize,
-            traceback=traceback or self.traceback,
-            unittest=unittest or self.unittest,
+        zwróć rodzaj(self)(
+            argparse=argparse albo self.argparse,
+            ast=ast albo self.ast,
+            calendar=calendar albo self.calendar,
+            difflib=difflib albo self.difflib,
+            fancycompleter=fancycompleter albo self.fancycompleter,
+            http_server=http_server albo self.http_server,
+            live_profiler=live_profiler albo self.live_profiler,
+            pickletools=pickletools albo self.pickletools,
+            profiler_dump=profiler_dump albo self.profiler_dump,
+            syntax=syntax albo self.syntax,
+            timeit=timeit albo self.timeit,
+            tokenize=tokenize albo self.tokenize,
+            traceback=traceback albo self.traceback,
+            unittest=unittest albo self.unittest,
         )
 
     @metoda_klasowa
-    def no_colors(cls) -> Self:
+    definiuj no_colors(cls) -> Self:
         """Return a new Theme where colors in all sections are empty strings.
 
         This allows writing user code as if colors are always used. The color
         fields will be ANSI color code strings when colorization is desired
         and possible, and empty strings otherwise.
         """
-        return cls(
+        zwróć cls(
             argparse=Argparse.no_colors(),
             ast=Ast.no_colors(),
             calendar=Calendar.no_colors(),
@@ -544,64 +544,64 @@ class Theme:
         )
 
 
-def get_colors(
-    colorize: logiczna = False, *, file: IO[tekst] | IO[bajty] | None = None
+definiuj get_colors(
+    colorize: logiczna = Fałsz, *, file: IO[tekst] | IO[bajty] | Nic = Nic
 ) -> ANSIColors:
-    if colorize or can_colorize(file=file):
-        return ANSIColors()
-    else:
-        return NoColors
+    jeśli colorize albo can_colorize(file=file):
+        zwróć ANSIColors()
+    inaczej:
+        zwróć NoColors
 
 
-def decolor(text: tekst) -> tekst:
+definiuj decolor(text: tekst) -> tekst:
     """Remove ANSI color codes from a string."""
-    for code in ColorCodes:
+    dla code wewnątrz ColorCodes:
         text = text.replace(code, "")
-    return text
+    zwróć text
 
 
-def can_colorize(*, file: IO[tekst] | IO[bajty] | None = None) -> logiczna:
+definiuj can_colorize(*, file: IO[tekst] | IO[bajty] | Nic = Nic) -> logiczna:
 
-    def _safe_getenv(k: tekst, fallback: tekst | None = None) -> tekst | None:
+    definiuj _safe_getenv(k: tekst, fallback: tekst | Nic = Nic) -> tekst | Nic:
         """Exception-safe environment retrieval. See gh-128636."""
-        try:
-            return os.environ.get(k, fallback)
-        except Wyjątek:
-            return fallback
+        spróbuj:
+            zwróć os.environ.get(k, fallback)
+        wyjąwszy Wyjątek:
+            zwróć fallback
 
-    if file is None:
+    jeśli file jest Nic:
         file = sys.stdout
 
-    if not sys.flags.ignore_environment:
-        if _safe_getenv("PYTHON_COLORS") == "0":
-            return False
-        if _safe_getenv("PYTHON_COLORS") == "1":
-            return True
-    if _safe_getenv("NO_COLOR"):
-        return False
-    if not COLORIZE:
-        return False
-    if _safe_getenv("FORCE_COLOR"):
-        return True
-    if _safe_getenv("TERM") == "dumb":
-        return False
+    jeśli nie sys.flags.ignore_environment:
+        jeśli _safe_getenv("PYTHON_COLORS") == "0":
+            zwróć Fałsz
+        jeśli _safe_getenv("PYTHON_COLORS") == "1":
+            zwróć Prawda
+    jeśli _safe_getenv("NO_COLOR"):
+        zwróć Fałsz
+    jeśli nie COLORIZE:
+        zwróć Fałsz
+    jeśli _safe_getenv("FORCE_COLOR"):
+        zwróć Prawda
+    jeśli _safe_getenv("TERM") == "dumb":
+        zwróć Fałsz
 
-    if not ma_atrybut(file, "fileno"):
-        return False
+    jeśli nie ma_atrybut(file, "fileno"):
+        zwróć Fałsz
 
-    if sys.platform == "win32":
-        try:
-            import nt
+    jeśli sys.platform == "win32":
+        spróbuj:
+            importuj nt
 
-            if not nt._supports_virtual_terminal():
-                return False
-        except (BłądImportu, BłądAtrybutu):
-            return False
+            jeśli nie nt._supports_virtual_terminal():
+                zwróć Fałsz
+        wyjąwszy (BłądImportu, BłądAtrybutu):
+            zwróć Fałsz
 
-    try:
-        return os.isatty(file.fileno())
-    except BłądSystemuOperacyjnego:
-        return ma_atrybut(file, "isatty") and file.isatty()
+    spróbuj:
+        zwróć os.isatty(file.fileno())
+    wyjąwszy BłądSystemuOperacyjnego:
+        zwróć ma_atrybut(file, "isatty") oraz file.isatty()
 
 
 default_theme = Theme()
@@ -611,11 +611,11 @@ theme_no_color = default_theme.no_colors()
 light_profiler_theme = default_theme.copy_with(live_profiler=LiveProfilerLight)
 
 
-def get_theme(
+definiuj get_theme(
     *,
-    tty_file: IO[tekst] | IO[bajty] | None = None,
-    force_color: logiczna = False,
-    force_no_color: logiczna = False,
+    tty_file: IO[tekst] | IO[bajty] | Nic = Nic,
+    force_color: logiczna = Fałsz,
+    force_no_color: logiczna = Fałsz,
 ) -> Theme:
     """Returns the currently set theme, potentially in a zero-color variant.
 
@@ -629,17 +629,17 @@ def get_theme(
     environment (including environment variable state and console configuration
     on Windows) can also change in the course of the application life cycle.
     """
-    if force_color or (not force_no_color and
+    jeśli force_color albo (nie force_no_color oraz
                        can_colorize(file=tty_file)):
-        return _theme
-    return theme_no_color
+        zwróć _theme
+    zwróć theme_no_color
 
 
-def set_theme(t: Theme) -> None:
-    global _theme
+definiuj set_theme(t: Theme) -> Nic:
+    globalnie _theme
 
-    if not jest_instancją(t, Theme):
-        raise BłądWartości(f"Oczekiwano obiektu Theme, znaleziono {t}")
+    jeśli nie jest_instancją(t, Theme):
+        podnieś BłądWartości(f"Oczekiwano obiektu Theme, znaleziono {t}")
 
     _theme = t
 

@@ -2,32 +2,32 @@
 
 Written by Brian Quinlan (brian@sweetapp.com).
 """
-import codecs
+importuj codecs
 
 ### Codec APIs
 
 encode = codecs.utf_7_encode
 
-def decode(input, errors='strict'):
-    return codecs.utf_7_decode(input, errors, True)
+definiuj decode(input, errors='strict'):
+    zwróć codecs.utf_7_decode(input, errors, Prawda)
 
-class IncrementalEncoder(codecs.IncrementalEncoder):
-    def encode(self, input, final=False):
-        return codecs.utf_7_encode(input, self.errors)[0]
+klasa IncrementalEncoder(codecs.IncrementalEncoder):
+    definiuj encode(self, input, final=Fałsz):
+        zwróć codecs.utf_7_encode(input, self.errors)[0]
 
-class IncrementalDecoder(codecs.BufferedIncrementalDecoder):
+klasa IncrementalDecoder(codecs.BufferedIncrementalDecoder):
     _buffer_decode = codecs.utf_7_decode
 
-class StreamWriter(codecs.StreamWriter):
+klasa StreamWriter(codecs.StreamWriter):
     encode = codecs.utf_7_encode
 
-class StreamReader(codecs.StreamReader):
+klasa StreamReader(codecs.StreamReader):
     decode = codecs.utf_7_decode
 
 ### encodings module API
 
-def getregentry():
-    return codecs.CodecInfo(
+definiuj getregentry():
+    zwróć codecs.CodecInfo(
         name='utf-7',
         encode=encode,
         decode=decode,

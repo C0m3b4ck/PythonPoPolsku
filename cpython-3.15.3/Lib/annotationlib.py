@@ -1,11 +1,11 @@
 """Helpers for introspecting and wrapping annotations."""
 
-import ast
-import builtins
-import enum
-import keyword
-import sys
-import types
+importuj ast
+importuj builtins
+importuj enum
+importuj keyword
+importuj sys
+importuj types
 
 __all__ = [
     "Format",
@@ -19,7 +19,7 @@ __all__ = [
 ]
 
 
-class Format(enum.IntEnum):
+klasa Format(enum.IntEnum):
     VALUE = 1
     VALUE_WITH_FAKE_GLOBALS = 2
     FORWARDREF = 3
@@ -51,7 +51,7 @@ _SLOTS = (
 )
 
 
-class ForwardRef:
+klasa ForwardRef:
     """Wrapper that holds a forward reference.
 
     Constructor arguments:
@@ -66,17 +66,17 @@ class ForwardRef:
 
     __slots__ = _SLOTS
 
-    def __init__(
+    definiuj __init__(
         self,
         arg,
         *,
-        module=None,
-        owner=None,
-        is_argument=True,
-        is_class=False,
+        module=Nic,
+        owner=Nic,
+        is_argument=Prawda,
+        is_class=Fałsz,
     ):
-        if not jest_instancją(arg, tekst):
-            raise BłądTypu(f"Odniesienie w przód musi być tekstem -- otrzymano {arg!r}")
+        jeśli nie jest_instancją(arg, tekst):
+            podnieś BłądTypu(f"Odniesienie w przód musi być tekstem -- otrzymano {arg!r}")
 
         self.__arg__ = arg
         self.__forward_is_argument__ = is_argument
@@ -85,28 +85,28 @@ class ForwardRef:
         self.__owner__ = owner
         # These are always set to None here but may be non-None if a ForwardRef
         # is created through __class__ assignment on a _Stringifier object.
-        self.__globals__ = None
+        self.__globals__ = Nic
         # This may be either a cell object (for a ForwardRef referring to a single name)
         # or a dict mapping cell names to cell objects (for a ForwardRef containing references
         # to multiple names).
-        self.__cell__ = None
-        self.__extra_names__ = None
+        self.__cell__ = Nic
+        self.__extra_names__ = Nic
         # These are initially None but serve as a cache and may be set to a non-None
         # value later.
-        self.__code__ = None
-        self.__ast_node__ = None
-        self.__resolved_str_cache__ = None
+        self.__code__ = Nic
+        self.__ast_node__ = Nic
+        self.__resolved_str_cache__ = Nic
 
-    def __init_subclass__(cls, /, *args, **kwds):
-        raise BłądTypu("Nie można dziedziczyć po ForwardRef")
+    definiuj __init_subclass__(cls, /, *args, **kwds):
+        podnieś BłądTypu("Nie można dziedziczyć po ForwardRef")
 
-    def evaluate(
+    definiuj evaluate(
         self,
         *,
-        globals=None,
-        locals=None,
-        type_params=None,
-        owner=None,
+        globals=Nic,
+        locals=Nic,
+        type_params=Nic,
+        owner=Nic,
         format=Format.VALUE,
     ):
         """Evaluate the forward reference and return the value.
@@ -115,54 +115,54 @@ class ForwardRef:
         """
         match format:
             case Format.STRING:
-                return self.__resolved_str__
+                zwróć self.__resolved_str__
             case Format.VALUE:
-                is_forwardref_format = False
+                is_forwardref_format = Fałsz
             case Format.FORWARDREF:
-                is_forwardref_format = True
+                is_forwardref_format = Prawda
             case _:
-                raise BłądNiezaimplementowania(format)
-        if jest_instancją(self.__cell__, types.CellType):
-            try:
-                return self.__cell__.cell_contents
-            except BłądWartości:
-                pass
-        if owner is None:
+                podnieś BłądNiezaimplementowania(format)
+        jeśli jest_instancją(self.__cell__, types.CellType):
+            spróbuj:
+                zwróć self.__cell__.cell_contents
+            wyjąwszy BłądWartości:
+                pomiń
+        jeśli owner jest Nic:
             owner = self.__owner__
 
-        if globals is None and self.__forward_module__ is not None:
+        jeśli globals jest Nic oraz self.__forward_module__ jest nie Nic:
             globals = pobierz_atrybut(
-                sys.modules.get(self.__forward_module__, None), "__dict__", None
+                sys.modules.get(self.__forward_module__, Nic), "__dict__", Nic
             )
-        if globals is None:
+        jeśli globals jest Nic:
             globals = self.__globals__
-        if globals is None:
-            if jest_instancją(owner, rodzaj):
-                module_name = pobierz_atrybut(owner, "__module__", None)
-                if module_name:
-                    module = sys.modules.get(module_name, None)
-                    if module:
-                        globals = pobierz_atrybut(module, "__dict__", None)
-            elif jest_instancją(owner, types.ModuleType):
-                globals = pobierz_atrybut(owner, "__dict__", None)
-            elif wywoływalny(owner):
-                globals = pobierz_atrybut(owner, "__globals__", None)
+        jeśli globals jest Nic:
+            jeśli jest_instancją(owner, rodzaj):
+                module_name = pobierz_atrybut(owner, "__module__", Nic)
+                jeśli module_name:
+                    module = sys.modules.get(module_name, Nic)
+                    jeśli module:
+                        globals = pobierz_atrybut(module, "__dict__", Nic)
+            albo_jeśli jest_instancją(owner, types.ModuleType):
+                globals = pobierz_atrybut(owner, "__dict__", Nic)
+            albo_jeśli wywoływalny(owner):
+                globals = pobierz_atrybut(owner, "__globals__", Nic)
 
         # If we pass None to eval() below, the globals of this module are used.
-        if globals is None:
+        jeśli globals jest Nic:
             globals = {}
 
-        if type_params is None and owner is not None:
-            type_params = pobierz_atrybut(owner, "__type_params__", None)
+        jeśli type_params jest Nic oraz owner jest nie Nic:
+            type_params = pobierz_atrybut(owner, "__type_params__", Nic)
 
-        if locals is None:
+        jeśli locals jest Nic:
             locals = {}
-            if jest_instancją(owner, rodzaj):
+            jeśli jest_instancją(owner, rodzaj):
                 locals.update(zmienne(owner))
-        elif (
-            type_params is not None
-            or jest_instancją(self.__cell__, słownik)
-            or self.__extra_names__
+        albo_jeśli (
+            type_params jest nie Nic
+            albo jest_instancją(self.__cell__, słownik)
+            albo self.__extra_names__
         ):
             # Create a new locals dict if necessary,
             # to avoid mutating the argument.
@@ -171,58 +171,58 @@ class ForwardRef:
         # "Inject" type parameters into the local namespace
         # (unless they are shadowed by assignments *in* the local namespace),
         # as a way of emulating annotation scopes when calling `eval()`
-        if type_params is not None:
-            for param in type_params:
+        jeśli type_params jest nie Nic:
+            dla param wewnątrz type_params:
                 locals.setdefault(param.__name__, param)
 
         # Similar logic can be used for nonlocals, which should not
         # override locals.
-        if jest_instancją(self.__cell__, słownik):
-            for cell_name, cell in self.__cell__.items():
-                try:
+        jeśli jest_instancją(self.__cell__, słownik):
+            dla cell_name, cell wewnątrz self.__cell__.items():
+                spróbuj:
                     cell_value = cell.cell_contents
-                except BłądWartości:
-                    pass
-                else:
+                wyjąwszy BłądWartości:
+                    pomiń
+                inaczej:
                     locals.setdefault(cell_name, cell_value)
 
-        if self.__extra_names__:
+        jeśli self.__extra_names__:
             locals.update(self.__extra_names__)
 
         arg = self.__forward_arg__
-        if arg.isidentifier() and not keyword.iskeyword(arg):
+        jeśli arg.isidentifier() oraz nie keyword.iskeyword(arg):
             resolved = _sentinel
-            if arg in locals:
+            jeśli arg wewnątrz locals:
                 resolved = locals[arg]
-            elif arg in globals:
+            albo_jeśli arg wewnątrz globals:
                 resolved = globals[arg]
-            elif ma_atrybut(builtins, arg):
+            albo_jeśli ma_atrybut(builtins, arg):
                 resolved = pobierz_atrybut(builtins, arg)
 
-            if resolved is not _sentinel:
-                if jest_instancją(resolved, types.LazyImportType):
+            jeśli resolved jest nie _sentinel:
+                jeśli jest_instancją(resolved, types.LazyImportType):
                     # We try reifying the lazy object. If this fails, we propagate
                     # the error in the VALUE format and leave the
                     # ForwardRef unresolved in the FORWARDREF format.
-                    try:
-                        return resolved.resolve()
-                    except Wyjątek:
-                        if not is_forwardref_format:
-                            raise
-                        return self
-                else:
-                    return resolved
-            elif is_forwardref_format:
-                return self
-            else:
-                raise BłądNazwy(_NAME_ERROR_MSG.format(name=arg), name=arg)
-        else:
+                    spróbuj:
+                        zwróć resolved.resolve()
+                    wyjąwszy Wyjątek:
+                        jeśli nie is_forwardref_format:
+                            podnieś
+                        zwróć self
+                inaczej:
+                    zwróć resolved
+            albo_jeśli is_forwardref_format:
+                zwróć self
+            inaczej:
+                podnieś BłądNazwy(_NAME_ERROR_MSG.format(name=arg), name=arg)
+        inaczej:
             code = self.__forward_code__
-            try:
-                return oblicz(code, globals=globals, locals=locals)
-            except Wyjątek:
-                if not is_forwardref_format:
-                    raise
+            spróbuj:
+                zwróć oblicz(code, globals=globals, locals=locals)
+            wyjąwszy Wyjątek:
+                jeśli nie is_forwardref_format:
+                    podnieś
 
             # All variables, in scoping order, should be checked before
             # triggering __missing__ to create a _Stringifier.
@@ -233,19 +233,19 @@ class ForwardRef:
                 is_class=self.__forward_is_class__,
                 format=format,
             )
-            try:
+            spróbuj:
                 result = oblicz(code, globals=globals, locals=new_locals)
-            except Wyjątek:
-                return self
-            else:
+            wyjąwszy Wyjątek:
+                zwróć self
+            inaczej:
                 new_locals.transmogrify(self.__cell__)
-                return result
+                zwróć result
 
-    def _evaluate(self, globalns, localns, type_params=_sentinel, *, recursive_guard):
-        import typing
-        import warnings
+    definiuj _evaluate(self, globalns, localns, type_params=_sentinel, *, recursive_guard):
+        importuj typing
+        importuj warnings
 
-        if type_params is _sentinel:
+        jeśli type_params jest _sentinel:
             typing._deprecation_warning_for_no_type_params_passed(
                 "typing.ForwardRef._evaluate"
             )
@@ -256,7 +256,7 @@ class ForwardRef:
             " in Python 3.16. Use ForwardRef.evaluate() or typing.evaluate_forward_ref() instead.",
             remove=(3, 16),
         )
-        return typing.evaluate_forward_ref(
+        zwróć typing.evaluate_forward_ref(
             self,
             globals=globalns,
             locals=localns,
@@ -265,25 +265,25 @@ class ForwardRef:
         )
 
     @właściwość
-    def __forward_arg__(self):
-        if self.__arg__ is not None:
-            return self.__arg__
-        if self.__ast_node__ is not None:
+    definiuj __forward_arg__(self):
+        jeśli self.__arg__ jest nie Nic:
+            zwróć self.__arg__
+        jeśli self.__ast_node__ jest nie Nic:
             self.__arg__ = ast.unparse(self.__ast_node__)
-            return self.__arg__
-        raise BłądWarunku(
+            zwróć self.__arg__
+        podnieś BłądWarunku(
             "Próba dostępu do '__forward_arg__' na niezainicjalizowanym ForwardRef"
         )
 
     @właściwość
-    def __resolved_str__(self):
+    definiuj __resolved_str__(self):
         # __forward_arg__ with any names from __extra_names__ replaced
         # with the type_repr of the value they represent
-        if self.__resolved_str_cache__ is None:
+        jeśli self.__resolved_str_cache__ jest Nic:
             resolved_str = self.__forward_arg__
             names = self.__extra_names__
 
-            if names:
+            jeśli names:
                 visitor = _ExtraNameFixer(names)
                 ast_expr = ast.parse(resolved_str, mode="eval").body
                 node = visitor.visit(ast_expr)
@@ -291,183 +291,183 @@ class ForwardRef:
 
             self.__resolved_str_cache__ = resolved_str
 
-        return self.__resolved_str_cache__
+        zwróć self.__resolved_str_cache__
 
     @właściwość
-    def __forward_code__(self):
-        if self.__code__ is not None:
-            return self.__code__
+    definiuj __forward_code__(self):
+        jeśli self.__code__ jest nie Nic:
+            zwróć self.__code__
         arg = self.__forward_arg__
-        try:
+        spróbuj:
             self.__code__ = skompiluj(_rewrite_star_unpack(arg), "<string>", "eval")
-        except BłądSkładni:
-            raise BłądSkładni(f"Odniesienie w przód musi być wyrażeniem -- otrzymano {arg!r}")
-        return self.__code__
+        wyjąwszy BłądSkładni:
+            podnieś BłądSkładni(f"Odniesienie w przód musi być wyrażeniem -- otrzymano {arg!r}")
+        zwróć self.__code__
 
-    def __eq__(self, other):
-        if not jest_instancją(other, ForwardRef):
-            return Niezaimplementowane
-        return (
+    definiuj __eq__(self, other):
+        jeśli nie jest_instancją(other, ForwardRef):
+            zwróć Niezaimplementowane
+        zwróć (
             self.__forward_arg__ == other.__forward_arg__
-            and self.__forward_module__ == other.__forward_module__
+            oraz self.__forward_module__ == other.__forward_module__
             # Use "is" here because we use id() for this in __hash__
             # because dictionaries are not hashable.
-            and self.__globals__ is other.__globals__
-            and self.__forward_is_class__ == other.__forward_is_class__
+            oraz self.__globals__ jest other.__globals__
+            oraz self.__forward_is_class__ == other.__forward_is_class__
             # Two separate cells are always considered unequal in forward refs.
-            and (
-                {name: identyfikator(cell) for name, cell in self.__cell__.items()}
-                == {name: identyfikator(cell) for name, cell in other.__cell__.items()}
-                if jest_instancją(self.__cell__, słownik) and jest_instancją(other.__cell__, słownik)
-                else self.__cell__ is other.__cell__
+            oraz (
+                {name: identyfikator(cell) dla name, cell wewnątrz self.__cell__.items()}
+                == {name: identyfikator(cell) dla name, cell wewnątrz other.__cell__.items()}
+                jeśli jest_instancją(self.__cell__, słownik) oraz jest_instancją(other.__cell__, słownik)
+                inaczej self.__cell__ jest other.__cell__
             )
-            and self.__owner__ == other.__owner__
-            and (
-                (krotka(posortuj(self.__extra_names__.items())) if self.__extra_names__ else None) ==
-                (krotka(posortuj(other.__extra_names__.items())) if other.__extra_names__ else None)
+            oraz self.__owner__ == other.__owner__
+            oraz (
+                (krotka(posortuj(self.__extra_names__.items())) jeśli self.__extra_names__ inaczej Nic) ==
+                (krotka(posortuj(other.__extra_names__.items())) jeśli other.__extra_names__ inaczej Nic)
             )
         )
 
-    def __hash__(self):
-        return skrót((
+    definiuj __hash__(self):
+        zwróć skrót((
             self.__forward_arg__,
             self.__forward_module__,
             identyfikator(self.__globals__),  # dictionaries are not hashable, so hash by identity
             self.__forward_is_class__,
             (  # cells are not hashable as well
-                krotka(posortuj([(name, identyfikator(cell)) for name, cell in self.__cell__.items()]))
-                if jest_instancją(self.__cell__, słownik) else identyfikator(self.__cell__),
+                krotka(posortuj([(name, identyfikator(cell)) dla name, cell wewnątrz self.__cell__.items()]))
+                jeśli jest_instancją(self.__cell__, słownik) inaczej identyfikator(self.__cell__),
             ),
             self.__owner__,
-            krotka(posortuj(self.__extra_names__.items())) if self.__extra_names__ else None,
+            krotka(posortuj(self.__extra_names__.items())) jeśli self.__extra_names__ inaczej Nic,
         ))
 
-    def __or__(self, other):
-        return types.UnionType[self, other]
+    definiuj __or__(self, other):
+        zwróć types.UnionType[self, other]
 
-    def __ror__(self, other):
-        return types.UnionType[other, self]
+    definiuj __ror__(self, other):
+        zwróć types.UnionType[other, self]
 
-    def __repr__(self):
+    definiuj __repr__(self):
         extra = []
-        if self.__forward_module__ is not None:
+        jeśli self.__forward_module__ jest nie Nic:
             extra.append(f", module={self.__forward_module__!r}")
-        if self.__forward_is_class__:
+        jeśli self.__forward_is_class__:
             extra.append(", is_class=True")
-        if self.__owner__ is not None:
+        jeśli self.__owner__ jest nie Nic:
             extra.append(f", owner={self.__owner__!r}")
-        return f"ForwardRef({self.__resolved_str__!r}{''.join(extra)})"
+        zwróć f"ForwardRef({self.__resolved_str__!r}{''.join(extra)})"
 
 
 _Template = rodzaj(t"")
 
 
-class _Stringifier:
+klasa _Stringifier:
     # Must match the slots on ForwardRef, so we can turn an instance of one into an
     # instance of the other in place.
     __slots__ = _SLOTS
 
-    def __init__(
+    definiuj __init__(
         self,
         node,
-        globals=None,
-        owner=None,
-        is_class=False,
-        cell=None,
+        globals=Nic,
+        owner=Nic,
+        is_class=Fałsz,
+        cell=Nic,
         *,
         stringifier_dict,
-        extra_names=None,
+        extra_names=Nic,
     ):
         # Either an AST node or a simple str (for the common case where a ForwardRef
         # represent a single name).
-        assert jest_instancją(node, (ast.AST, tekst))
-        self.__arg__ = None
-        self.__forward_is_argument__ = False
+        zapewnij jest_instancją(node, (ast.AST, tekst))
+        self.__arg__ = Nic
+        self.__forward_is_argument__ = Fałsz
         self.__forward_is_class__ = is_class
-        self.__forward_module__ = None
-        self.__code__ = None
+        self.__forward_module__ = Nic
+        self.__code__ = Nic
         self.__ast_node__ = node
         self.__globals__ = globals
         self.__extra_names__ = extra_names
         self.__cell__ = cell
         self.__owner__ = owner
         self.__stringifier_dict__ = stringifier_dict
-        self.__resolved_str_cache__ = None  # Needed for ForwardRef
+        self.__resolved_str_cache__ = Nic  # Needed for ForwardRef
 
-    def __convert_to_ast(self, other):
-        if jest_instancją(other, _Stringifier):
-            if jest_instancją(other.__ast_node__, tekst):
-                return ast.Name(id=other.__ast_node__), other.__extra_names__
-            return other.__ast_node__, other.__extra_names__
-        elif rodzaj(other) is _Template:
-            return _template_to_ast(other), None
-        elif (
+    definiuj __convert_to_ast(self, other):
+        jeśli jest_instancją(other, _Stringifier):
+            jeśli jest_instancją(other.__ast_node__, tekst):
+                zwróć ast.Name(id=other.__ast_node__), other.__extra_names__
+            zwróć other.__ast_node__, other.__extra_names__
+        albo_jeśli rodzaj(other) jest _Template:
+            zwróć _template_to_ast(other), Nic
+        albo_jeśli (
             # In STRING format we don't bother with the create_unique_name() dance;
             # it's better to emit the repr() of the object instead of an opaque name.
             self.__stringifier_dict__.format == Format.STRING
-            or other is None
-            or rodzaj(other) in (tekst, liczba_całkowita, liczba_zmiennoprzecinkowa, logiczna, liczba_zespolona)
+            albo other jest Nic
+            albo rodzaj(other) wewnątrz (tekst, liczba_całkowita, liczba_zmiennoprzecinkowa, logiczna, liczba_zespolona)
         ):
-            return ast.Constant(value=other), None
-        elif rodzaj(other) is słownik:
+            zwróć ast.Constant(value=other), Nic
+        albo_jeśli rodzaj(other) jest słownik:
             extra_names = {}
             keys = []
             values = []
-            for key, value in other.items():
+            dla key, value wewnątrz other.items():
                 new_key, new_extra_names = self.__convert_to_ast(key)
-                if new_extra_names is not None:
+                jeśli new_extra_names jest nie Nic:
                     extra_names.update(new_extra_names)
                 keys.append(new_key)
                 new_value, new_extra_names = self.__convert_to_ast(value)
-                if new_extra_names is not None:
+                jeśli new_extra_names jest nie Nic:
                     extra_names.update(new_extra_names)
                 values.append(new_value)
-            return ast.Dict(keys, values), extra_names
-        elif rodzaj(other) in (lista, krotka, zbiór):
+            zwróć ast.Dict(keys, values), extra_names
+        albo_jeśli rodzaj(other) wewnątrz (lista, krotka, zbiór):
             extra_names = {}
             elts = []
-            for elt in other:
+            dla elt wewnątrz other:
                 new_elt, new_extra_names = self.__convert_to_ast(elt)
-                if new_extra_names is not None:
+                jeśli new_extra_names jest nie Nic:
                     extra_names.update(new_extra_names)
                 elts.append(new_elt)
             ast_class = {lista: ast.List, krotka: ast.Tuple, zbiór: ast.Set}[rodzaj(other)]
-            return ast_class(elts), extra_names
-        else:
+            zwróć ast_class(elts), extra_names
+        inaczej:
             name = self.__stringifier_dict__.create_unique_name()
-            return ast.Name(id=name), {name: other}
+            zwróć ast.Name(id=name), {name: other}
 
-    def __convert_to_ast_getitem(self, other):
-        if jest_instancją(other, wycinek):
+    definiuj __convert_to_ast_getitem(self, other):
+        jeśli jest_instancją(other, wycinek):
             extra_names = {}
 
-            def conv(obj):
-                if obj is None:
-                    return None
+            definiuj conv(obj):
+                jeśli obj jest Nic:
+                    zwróć Nic
                 new_obj, new_extra_names = self.__convert_to_ast(obj)
-                if new_extra_names is not None:
+                jeśli new_extra_names jest nie Nic:
                     extra_names.update(new_extra_names)
-                return new_obj
+                zwróć new_obj
 
-            return ast.Slice(
+            zwróć ast.Slice(
                 lower=conv(other.start),
                 upper=conv(other.stop),
                 step=conv(other.step),
             ), extra_names
-        else:
-            return self.__convert_to_ast(other)
+        inaczej:
+            zwróć self.__convert_to_ast(other)
 
-    def __get_ast(self):
+    definiuj __get_ast(self):
         node = self.__ast_node__
-        if jest_instancją(node, tekst):
-            return ast.Name(id=node)
-        return node
+        jeśli jest_instancją(node, tekst):
+            zwróć ast.Name(id=node)
+        zwróć node
 
-    def __make_new(self, node, extra_names=None):
+    definiuj __make_new(self, node, extra_names=Nic):
         new_extra_names = {}
-        if self.__extra_names__ is not None:
+        jeśli self.__extra_names__ jest nie Nic:
             new_extra_names.update(self.__extra_names__)
-        if extra_names is not None:
+        jeśli extra_names jest nie Nic:
             new_extra_names.update(extra_names)
         stringifier = _Stringifier(
             node,
@@ -475,73 +475,73 @@ class _Stringifier:
             self.__owner__,
             self.__forward_is_class__,
             stringifier_dict=self.__stringifier_dict__,
-            extra_names=new_extra_names or None,
+            extra_names=new_extra_names albo Nic,
         )
         self.__stringifier_dict__.stringifiers.append(stringifier)
-        return stringifier
+        zwróć stringifier
 
     # Must implement this since we set __eq__. We hash by identity so that
     # stringifiers in dict keys are kept separate.
-    def __hash__(self):
-        return identyfikator(self)
+    definiuj __hash__(self):
+        zwróć identyfikator(self)
 
-    def __getitem__(self, other):
+    definiuj __getitem__(self, other):
         # Special case, to avoid stringifying references to class-scoped variables
         # as '__classdict__["x"]'.
-        if self.__ast_node__ == "__classdict__":
-            raise BłądKlucza
-        if jest_instancją(other, krotka):
+        jeśli self.__ast_node__ == "__classdict__":
+            podnieś BłądKlucza
+        jeśli jest_instancją(other, krotka):
             extra_names = {}
             elts = []
-            for elt in other:
+            dla elt wewnątrz other:
                 new_elt, new_extra_names = self.__convert_to_ast_getitem(elt)
-                if new_extra_names is not None:
+                jeśli new_extra_names jest nie Nic:
                     extra_names.update(new_extra_names)
                 elts.append(new_elt)
             other = ast.Tuple(elts)
-        else:
+        inaczej:
             other, extra_names = self.__convert_to_ast_getitem(other)
-        assert jest_instancją(other, ast.AST), reprezentacja(other)
-        return self.__make_new(ast.Subscript(self.__get_ast(), other), extra_names)
+        zapewnij jest_instancją(other, ast.AST), reprezentacja(other)
+        zwróć self.__make_new(ast.Subscript(self.__get_ast(), other), extra_names)
 
-    def __getattr__(self, attr):
-        return self.__make_new(ast.Attribute(self.__get_ast(), attr))
+    definiuj __getattr__(self, attr):
+        zwróć self.__make_new(ast.Attribute(self.__get_ast(), attr))
 
-    def __call__(self, *args, **kwargs):
+    definiuj __call__(self, *args, **kwargs):
         extra_names = {}
         ast_args = []
-        for arg in args:
+        dla arg wewnątrz args:
             new_arg, new_extra_names = self.__convert_to_ast(arg)
-            if new_extra_names is not None:
+            jeśli new_extra_names jest nie Nic:
                 extra_names.update(new_extra_names)
             ast_args.append(new_arg)
         ast_kwargs = []
-        for key, value in kwargs.items():
+        dla key, value wewnątrz kwargs.items():
             new_value, new_extra_names = self.__convert_to_ast(value)
-            if new_extra_names is not None:
+            jeśli new_extra_names jest nie Nic:
                 extra_names.update(new_extra_names)
             ast_kwargs.append(ast.keyword(key, new_value))
-        return self.__make_new(ast.Call(self.__get_ast(), ast_args, ast_kwargs), extra_names)
+        zwróć self.__make_new(ast.Call(self.__get_ast(), ast_args, ast_kwargs), extra_names)
 
-    def __iter__(self):
-        yield self.__make_new(ast.Starred(self.__get_ast()))
+    definiuj __iter__(self):
+        wydaj self.__make_new(ast.Starred(self.__get_ast()))
 
-    def __repr__(self):
-        if jest_instancją(self.__ast_node__, tekst):
-            return self.__ast_node__
-        return ast.unparse(self.__ast_node__)
+    definiuj __repr__(self):
+        jeśli jest_instancją(self.__ast_node__, tekst):
+            zwróć self.__ast_node__
+        zwróć ast.unparse(self.__ast_node__)
 
-    def __format__(self, format_spec):
-        raise BłądTypu("Nie można utworzyć tekstu z adnotacji zawierającej formatowanie tekstu")
+    definiuj __format__(self, format_spec):
+        podnieś BłądTypu("Nie można utworzyć tekstu z adnotacji zawierającej formatowanie tekstu")
 
-    def _make_binop(op: ast.AST):
-        def binop(self, other):
+    definiuj _make_binop(op: ast.AST):
+        definiuj binop(self, other):
             rhs, extra_names = self.__convert_to_ast(other)
-            return self.__make_new(
+            zwróć self.__make_new(
                 ast.BinOp(self.__get_ast(), op, rhs), extra_names
             )
 
-        return binop
+        zwróć binop
 
     __add__ = _make_binop(ast.Add())
     __sub__ = _make_binop(ast.Sub())
@@ -557,16 +557,16 @@ class _Stringifier:
     __floordiv__ = _make_binop(ast.FloorDiv())
     __pow__ = _make_binop(ast.Pow())
 
-    del _make_binop
+    usuń _make_binop
 
-    def _make_rbinop(op: ast.AST):
-        def rbinop(self, other):
+    definiuj _make_rbinop(op: ast.AST):
+        definiuj rbinop(self, other):
             new_other, extra_names = self.__convert_to_ast(other)
-            return self.__make_new(
+            zwróć self.__make_new(
                 ast.BinOp(new_other, op, self.__get_ast()), extra_names
             )
 
-        return rbinop
+        zwróć rbinop
 
     __radd__ = _make_rbinop(ast.Add())
     __rsub__ = _make_rbinop(ast.Sub())
@@ -582,12 +582,12 @@ class _Stringifier:
     __rfloordiv__ = _make_rbinop(ast.FloorDiv())
     __rpow__ = _make_rbinop(ast.Pow())
 
-    del _make_rbinop
+    usuń _make_rbinop
 
-    def _make_compare(op):
-        def compare(self, other):
+    definiuj _make_compare(op):
+        definiuj compare(self, other):
             rhs, extra_names = self.__convert_to_ast(other)
-            return self.__make_new(
+            zwróć self.__make_new(
                 ast.Compare(
                     left=self.__get_ast(),
                     ops=[op],
@@ -596,7 +596,7 @@ class _Stringifier:
                 extra_names,
             )
 
-        return compare
+        zwróć compare
 
     __lt__ = _make_compare(ast.Lt())
     __le__ = _make_compare(ast.LtE())
@@ -605,25 +605,25 @@ class _Stringifier:
     __gt__ = _make_compare(ast.Gt())
     __ge__ = _make_compare(ast.GtE())
 
-    del _make_compare
+    usuń _make_compare
 
-    def _make_unary_op(op):
-        def unary_op(self):
-            return self.__make_new(ast.UnaryOp(op, self.__get_ast()))
+    definiuj _make_unary_op(op):
+        definiuj unary_op(self):
+            zwróć self.__make_new(ast.UnaryOp(op, self.__get_ast()))
 
-        return unary_op
+        zwróć unary_op
 
     __invert__ = _make_unary_op(ast.Invert())
     __pos__ = _make_unary_op(ast.UAdd())
     __neg__ = _make_unary_op(ast.USub())
 
-    del _make_unary_op
+    usuń _make_unary_op
 
 
-def _template_to_ast_constructor(template):
+definiuj _template_to_ast_constructor(template):
     """Convert a `template` instance to a non-literal AST."""
     args = []
-    for part in template:
+    dla part wewnątrz template:
         match part:
             case tekst():
                 args.append(ast.Constant(value=part))
@@ -638,14 +638,14 @@ def _template_to_ast_constructor(template):
                     ]
                 )
                 args.append(interp)
-    return ast.Call(func=ast.Name(id="Template"), args=args, keywords=[])
+    zwróć ast.Call(func=ast.Name(id="Template"), args=args, keywords=[])
 
 
-def _template_to_ast_literal(template, parsed):
+definiuj _template_to_ast_literal(template, parsed):
     """Convert a `template` instance to a t-string literal AST."""
     values = []
     interp_count = 0
-    for part in template:
+    dla part wewnątrz template:
         match part:
             case tekst():
                 values.append(ast.Constant(value=part))
@@ -653,39 +653,39 @@ def _template_to_ast_literal(template, parsed):
                 interp = ast.Interpolation(
                     str=part.expression,
                     value=parsed[interp_count],
-                    conversion=kod_znaku(part.conversion) if part.conversion else -1,
+                    conversion=kod_znaku(part.conversion) jeśli part.conversion inaczej -1,
                     format_spec=ast.Constant(value=part.format_spec)
-                    if part.format_spec
-                    else None,
+                    jeśli part.format_spec
+                    inaczej Nic,
                 )
                 values.append(interp)
                 interp_count += 1
-    return ast.TemplateStr(values=values)
+    zwróć ast.TemplateStr(values=values)
 
 
-def _template_to_ast(template):
+definiuj _template_to_ast(template):
     """Make a best-effort conversion of a `template` instance to an AST."""
     # gh-138558: Not all Template instances can be represented as t-string
     # literals. Return the most accurate AST we can. See issue for details.
 
     # If any expr is empty or whitespace only, we cannot convert to a literal.
-    if którakolwiek(part.expression.strip() == "" for part in template.interpolations):
-        return _template_to_ast_constructor(template)
+    jeśli którakolwiek(part.expression.strip() == "" dla part wewnątrz template.interpolations):
+        zwróć _template_to_ast_constructor(template)
 
-    try:
+    spróbuj:
         # Wrap in parens to allow whitespace inside interpolation curly braces
         parsed = krotka(
             ast.parse(f"({part.expression})", mode="eval").body
-            for part in template.interpolations
+            dla part wewnątrz template.interpolations
         )
-    except BłądSkładni:
-        return _template_to_ast_constructor(template)
+    wyjąwszy BłądSkładni:
+        zwróć _template_to_ast_constructor(template)
 
-    return _template_to_ast_literal(template, parsed)
+    zwróć _template_to_ast_literal(template, parsed)
 
 
-class _StringifierDict(słownik):
-    def __init__(self, namespace, *, globals=None, owner=None, is_class=False, format):
+klasa _StringifierDict(słownik):
+    definiuj __init__(self, namespace, *, globals=Nic, owner=Nic, is_class=Fałsz, format):
         nadklasa().__init__(namespace)
         self.namespace = namespace
         self.globals = globals
@@ -695,7 +695,7 @@ class _StringifierDict(słownik):
         self.next_id = 1
         self.format = format
 
-    def __missing__(self, key):
+    definiuj __missing__(self, key):
         fwdref = _Stringifier(
             key,
             globals=self.globals,
@@ -704,33 +704,33 @@ class _StringifierDict(słownik):
             stringifier_dict=self,
         )
         self.stringifiers.append(fwdref)
-        return fwdref
+        zwróć fwdref
 
-    def transmogrify(self, cell_dict):
-        for obj in self.stringifiers:
+    definiuj transmogrify(self, cell_dict):
+        dla obj wewnątrz self.stringifiers:
             obj.__class__ = ForwardRef
-            obj.__stringifier_dict__ = None  # not needed for ForwardRef
-            if jest_instancją(obj.__ast_node__, tekst):
+            obj.__stringifier_dict__ = Nic  # not needed for ForwardRef
+            jeśli jest_instancją(obj.__ast_node__, tekst):
                 obj.__arg__ = obj.__ast_node__
-                obj.__ast_node__ = None
-            if cell_dict is not None and obj.__cell__ is None:
+                obj.__ast_node__ = Nic
+            jeśli cell_dict jest nie Nic oraz obj.__cell__ jest Nic:
                 obj.__cell__ = cell_dict
 
-    def create_unique_name(self):
+    definiuj create_unique_name(self):
         name = f"__annotationlib_name_{self.next_id}__"
         self.next_id += 1
-        return name
+        zwróć name
 
 
-def call_evaluate_function(evaluate, format, *, owner=None):
+definiuj call_evaluate_function(evaluate, format, *, owner=Nic):
     """Call an evaluate function. Evaluate functions are normally generated for
     the value of type aliases and the bounds, constraints, and defaults of
     type parameter objects.
     """
-    return call_annotate_function(evaluate, format, owner=owner, _is_evaluate=True)
+    zwróć call_annotate_function(evaluate, format, owner=owner, _is_evaluate=Prawda)
 
 
-def call_annotate_function(annotate, format, *, owner=None, _is_evaluate=False):
+definiuj call_annotate_function(annotate, format, *, owner=Nic, _is_evaluate=Fałsz):
     """Call an __annotate__ function. __annotate__ functions are normally
     generated by the compiler to defer the evaluation of annotations. They
     can be called with any of the format arguments in the Format enum, but
@@ -750,13 +750,13 @@ def call_annotate_function(annotate, format, *, owner=None, _is_evaluate=False):
     on the generated ForwardRef objects.
 
     """
-    if format == Format.VALUE_WITH_FAKE_GLOBALS:
-        raise BłądWartości("Format VALUE_WITH_FAKE_GLOBALS jest tylko do użytku wewnętrznego")
-    try:
-        return annotate(format)
-    except BłądNiezaimplementowania:
-        pass
-    if format == Format.STRING:
+    jeśli format == Format.VALUE_WITH_FAKE_GLOBALS:
+        podnieś BłądWartości("Format VALUE_WITH_FAKE_GLOBALS jest tylko do użytku wewnętrznego")
+    spróbuj:
+        zwróć annotate(format)
+    wyjąwszy BłądNiezaimplementowania:
+        pomiń
+    jeśli format == Format.STRING:
         # STRING is implemented by calling the annotate function in a special
         # environment where every name lookup results in an instance of _Stringifier.
         # _Stringifier supports every dunder operation and returns a new _Stringifier.
@@ -768,18 +768,18 @@ def call_annotate_function(annotate, format, *, owner=None, _is_evaluate=False):
         # Attempt to call with VALUE_WITH_FAKE_GLOBALS to check if it is implemented
         # See: https://github.com/python/cpython/issues/138764
         # Only fail on NotImplementedError
-        try:
+        spróbuj:
             annotate(Format.VALUE_WITH_FAKE_GLOBALS)
-        except BłądNiezaimplementowania:
+        wyjąwszy BłądNiezaimplementowania:
             # Both STRING and VALUE_WITH_FAKE_GLOBALS are not implemented: fallback to VALUE
-            return annotations_to_string(annotate(Format.VALUE))
-        except Wyjątek:
-            pass
+            zwróć annotations_to_string(annotate(Format.VALUE))
+        wyjąwszy Wyjątek:
+            pomiń
 
         globals = _StringifierDict({}, format=format)
         is_class = jest_instancją(owner, rodzaj)
         closure, _ = _build_closure(
-            annotate, owner, is_class, globals, allow_evaluation=False
+            annotate, owner, is_class, globals, allow_evaluation=Fałsz
         )
         func = types.FunctionType(
             annotate.__code__,
@@ -789,13 +789,13 @@ def call_annotate_function(annotate, format, *, owner=None, _is_evaluate=False):
             kwdefaults=annotate.__kwdefaults__,
         )
         annos = func(Format.VALUE_WITH_FAKE_GLOBALS)
-        if _is_evaluate:
-            return _stringify_single(annos)
-        return {
+        jeśli _is_evaluate:
+            zwróć _stringify_single(annos)
+        zwróć {
             key: _stringify_single(val)
-            for key, val in annos.items()
+            dla key, val wewnątrz annos.items()
         }
-    elif format == Format.FORWARDREF:
+    albo_jeśli format == Format.FORWARDREF:
         # FORWARDREF is implemented similarly to STRING, but there are two changes,
         # at the beginning and the end of the process.
         # First, while STRING uses an empty dictionary as the namespace, so that all
@@ -823,7 +823,7 @@ def call_annotate_function(annotate, format, *, owner=None, _is_evaluate=False):
             format=format,
         )
         closure, cell_dict = _build_closure(
-            annotate, owner, is_class, globals, allow_evaluation=True
+            annotate, owner, is_class, globals, allow_evaluation=Prawda
         )
         func = types.FunctionType(
             annotate.__code__,
@@ -832,16 +832,16 @@ def call_annotate_function(annotate, format, *, owner=None, _is_evaluate=False):
             argdefs=annotate.__defaults__,
             kwdefaults=annotate.__kwdefaults__,
         )
-        try:
+        spróbuj:
             result = func(Format.VALUE_WITH_FAKE_GLOBALS)
-        except BłądNiezaimplementowania:
+        wyjąwszy BłądNiezaimplementowania:
             # FORWARDREF and VALUE_WITH_FAKE_GLOBALS not supported, fall back to VALUE
-            return annotate(Format.VALUE)
-        except Wyjątek:
-            pass
-        else:
+            zwróć annotate(Format.VALUE)
+        wyjąwszy Wyjątek:
+            pomiń
+        inaczej:
             globals.transmogrify(cell_dict)
-            return result
+            zwróć result
 
         # Try again, but do not provide any globals. This allows us to return
         # a value in certain cases where an exception gets raised during evaluation.
@@ -853,7 +853,7 @@ def call_annotate_function(annotate, format, *, owner=None, _is_evaluate=False):
             format=format,
         )
         closure, cell_dict = _build_closure(
-            annotate, owner, is_class, globals, allow_evaluation=False
+            annotate, owner, is_class, globals, allow_evaluation=Fałsz
         )
         func = types.FunctionType(
             annotate.__code__,
@@ -864,44 +864,44 @@ def call_annotate_function(annotate, format, *, owner=None, _is_evaluate=False):
         )
         result = func(Format.VALUE_WITH_FAKE_GLOBALS)
         globals.transmogrify(cell_dict)
-        if _is_evaluate:
-            if jest_instancją(result, ForwardRef):
-                return result.evaluate(format=Format.FORWARDREF)
-            else:
-                return result
-        else:
-            return {
+        jeśli _is_evaluate:
+            jeśli jest_instancją(result, ForwardRef):
+                zwróć result.evaluate(format=Format.FORWARDREF)
+            inaczej:
+                zwróć result
+        inaczej:
+            zwróć {
                 key: (
                     val.evaluate(format=Format.FORWARDREF)
-                    if jest_instancją(val, ForwardRef)
-                    else val
+                    jeśli jest_instancją(val, ForwardRef)
+                    inaczej val
                 )
-                for key, val in result.items()
+                dla key, val wewnątrz result.items()
             }
-    elif format == Format.VALUE:
+    albo_jeśli format == Format.VALUE:
         # Should be impossible because __annotate__ functions must not raise
         # NotImplementedError for this format.
-        raise BłądWykonania("Funkcja annotate nie obsługuje formatu VALUE")
-    else:
-        raise BłądWartości(f"Nieprawidłowy format: {format!r}")
+        podnieś BłądWykonania("Funkcja annotate nie obsługuje formatu VALUE")
+    inaczej:
+        podnieś BłądWartości(f"Nieprawidłowy format: {format!r}")
 
 
-def _build_closure(annotate, owner, is_class, stringifier_dict, *, allow_evaluation):
-    if not annotate.__closure__:
-        return None, None
+definiuj _build_closure(annotate, owner, is_class, stringifier_dict, *, allow_evaluation):
+    jeśli nie annotate.__closure__:
+        zwróć Nic, Nic
     new_closure = []
     cell_dict = {}
-    for name, cell in spakuj(annotate.__code__.co_freevars, annotate.__closure__, strict=True):
+    dla name, cell wewnątrz spakuj(annotate.__code__.co_freevars, annotate.__closure__, strict=Prawda):
         cell_dict[name] = cell
-        new_cell = None
-        if allow_evaluation:
-            try:
+        new_cell = Nic
+        jeśli allow_evaluation:
+            spróbuj:
                 cell.cell_contents
-            except BłądWartości:
-                pass
-            else:
+            wyjąwszy BłądWartości:
+                pomiń
+            inaczej:
                 new_cell = cell
-        if new_cell is None:
+        jeśli new_cell jest Nic:
             fwdref = _Stringifier(
                 name,
                 cell=cell,
@@ -913,35 +913,35 @@ def _build_closure(annotate, owner, is_class, stringifier_dict, *, allow_evaluat
             stringifier_dict.stringifiers.append(fwdref)
             new_cell = types.CellType(fwdref)
         new_closure.append(new_cell)
-    return krotka(new_closure), cell_dict
+    zwróć krotka(new_closure), cell_dict
 
 
-def _stringify_single(anno):
-    if anno is ...:
-        return "..."
+definiuj _stringify_single(anno):
+    jeśli anno jest ...:
+        zwróć "..."
     # We have to handle str specially to support PEP 563 stringified annotations.
-    elif jest_instancją(anno, tekst):
-        return anno
-    elif jest_instancją(anno, _Template):
-        return ast.unparse(_template_to_ast(anno))
-    else:
-        return reprezentacja(anno)
+    albo_jeśli jest_instancją(anno, tekst):
+        zwróć anno
+    albo_jeśli jest_instancją(anno, _Template):
+        zwróć ast.unparse(_template_to_ast(anno))
+    inaczej:
+        zwróć reprezentacja(anno)
 
 
-def get_annotate_from_class_namespace(obj):
+definiuj get_annotate_from_class_namespace(obj):
     """Retrieve the annotate function from a class namespace dictionary.
 
     Return None if the namespace does not contain an annotate function.
     This is useful in metaclass ``__new__`` methods to retrieve the annotate function.
     """
-    try:
-        return obj["__annotate__"]
-    except BłądKlucza:
-        return obj.get("__annotate_func__", None)
+    spróbuj:
+        zwróć obj["__annotate__"]
+    wyjąwszy BłądKlucza:
+        zwróć obj.get("__annotate_func__", Nic)
 
 
-def get_annotations(
-    obj, *, globals=None, locals=None, eval_str=False, format=Format.VALUE
+definiuj get_annotations(
+    obj, *, globals=Nic, locals=Nic, eval_str=Fałsz, format=Format.VALUE
 ):
     """Compute the annotations dict for an object.
 
@@ -993,8 +993,8 @@ def get_annotations(
         although if obj is a wrapped function (using
         functools.update_wrapper()) it is first unwrapped.
     """
-    if eval_str and format != Format.VALUE:
-        raise BłądWartości("eval_str=True jest obsługiwane tylko z format=Format.VALUE")
+    jeśli eval_str oraz format != Format.VALUE:
+        podnieś BłądWartości("eval_str=True jest obsługiwane tylko z format=Format.VALUE")
 
     match format:
         case Format.VALUE:
@@ -1002,21 +1002,21 @@ def get_annotations(
             ann = _get_dunder_annotations(obj)
 
             # If it's not there, try __annotate__ instead
-            if ann is None:
+            jeśli ann jest Nic:
                 ann = _get_and_call_annotate(obj, format)
         case Format.FORWARDREF:
             # For FORWARDREF, we use __annotations__ if it exists
-            try:
+            spróbuj:
                 ann = _get_dunder_annotations(obj)
-            except Wyjątek:
-                pass
-            else:
-                if ann is not None:
-                    return słownik(ann)
+            wyjąwszy Wyjątek:
+                pomiń
+            inaczej:
+                jeśli ann jest nie Nic:
+                    zwróć słownik(ann)
 
             # But if __annotations__ threw a NameError, we try calling __annotate__
             ann = _get_and_call_annotate(obj, format)
-            if ann is None:
+            jeśli ann jest Nic:
                 # If that didn't work either, we have a very weird object: evaluating
                 # __annotations__ threw NameError and there is no __annotate__. In that case,
                 # we fall back to trying __annotations__ again.
@@ -1024,102 +1024,102 @@ def get_annotations(
         case Format.STRING:
             # For STRING, we try to call __annotate__
             ann = _get_and_call_annotate(obj, format)
-            if ann is not None:
-                return słownik(ann)
+            jeśli ann jest nie Nic:
+                zwróć słownik(ann)
             # But if we didn't get it, we use __annotations__ instead.
             ann = _get_dunder_annotations(obj)
-            if ann is not None:
-                return annotations_to_string(ann)
+            jeśli ann jest nie Nic:
+                zwróć annotations_to_string(ann)
         case Format.VALUE_WITH_FAKE_GLOBALS:
-            raise BłądWartości("Format VALUE_WITH_FAKE_GLOBALS jest tylko do użytku wewnętrznego")
+            podnieś BłądWartości("Format VALUE_WITH_FAKE_GLOBALS jest tylko do użytku wewnętrznego")
         case _:
-            raise BłądWartości(f"Nieobsługiwany format {format!r}")
+            podnieś BłądWartości(f"Nieobsługiwany format {format!r}")
 
-    if ann is None:
-        if jest_instancją(obj, rodzaj) or wywoływalny(obj):
-            return {}
-        raise BłądTypu(f"{obj!r} nie ma adnotacji")
+    jeśli ann jest Nic:
+        jeśli jest_instancją(obj, rodzaj) albo wywoływalny(obj):
+            zwróć {}
+        podnieś BłądTypu(f"{obj!r} nie ma adnotacji")
 
-    if not ann:
-        return {}
+    jeśli nie ann:
+        zwróć {}
 
-    if not eval_str:
-        return słownik(ann)
+    jeśli nie eval_str:
+        zwróć słownik(ann)
 
-    if globals is None or locals is None:
-        if jest_instancją(obj, rodzaj):
+    jeśli globals jest Nic albo locals jest Nic:
+        jeśli jest_instancją(obj, rodzaj):
             # class
-            obj_globals = None
-            module_name = pobierz_atrybut(obj, "__module__", None)
-            if module_name:
-                module = sys.modules.get(module_name, None)
-                if module:
-                    obj_globals = pobierz_atrybut(module, "__dict__", None)
+            obj_globals = Nic
+            module_name = pobierz_atrybut(obj, "__module__", Nic)
+            jeśli module_name:
+                module = sys.modules.get(module_name, Nic)
+                jeśli module:
+                    obj_globals = pobierz_atrybut(module, "__dict__", Nic)
             obj_locals = słownik(zmienne(obj))
             unwrap = obj
-        elif jest_instancją(obj, types.ModuleType):
+        albo_jeśli jest_instancją(obj, types.ModuleType):
             # module
             obj_globals = pobierz_atrybut(obj, "__dict__")
-            obj_locals = None
-            unwrap = None
-        elif wywoływalny(obj):
+            obj_locals = Nic
+            unwrap = Nic
+        albo_jeśli wywoływalny(obj):
             # this includes types.Function, types.BuiltinFunctionType,
             # types.BuiltinMethodType, functools.partial, functools.singledispatch,
             # "class funclike" from Lib/test/test_inspect... on and on it goes.
-            obj_globals = pobierz_atrybut(obj, "__globals__", None)
-            obj_locals = None
+            obj_globals = pobierz_atrybut(obj, "__globals__", Nic)
+            obj_locals = Nic
             unwrap = obj
-        else:
-            obj_globals = obj_locals = unwrap = None
+        inaczej:
+            obj_globals = obj_locals = unwrap = Nic
 
-        if unwrap is not None:
+        jeśli unwrap jest nie Nic:
             # Use an id-based visited set to detect cycles in the __wrapped__
             # and functools.partial.func chain (e.g. f.__wrapped__ = f).
             # On cycle detection we stop and use whatever __globals__ we have
             # found so far, mirroring the approach of inspect.unwrap().
             _seen_ids = {identyfikator(unwrap)}
-            while True:
-                if ma_atrybut(unwrap, "__wrapped__"):
+            dopóki Prawda:
+                jeśli ma_atrybut(unwrap, "__wrapped__"):
                     candidate = unwrap.__wrapped__
-                    if identyfikator(candidate) in _seen_ids:
-                        break
+                    jeśli identyfikator(candidate) wewnątrz _seen_ids:
+                        przerwij
                     _seen_ids.add(identyfikator(candidate))
                     unwrap = candidate
-                    continue
-                if functools := sys.modules.get("functools"):
-                    if jest_instancją(unwrap, functools.partial):
+                    kontynuuj
+                jeśli functools := sys.modules.get("functools"):
+                    jeśli jest_instancją(unwrap, functools.partial):
                         candidate = unwrap.func
-                        if identyfikator(candidate) in _seen_ids:
-                            break
+                        jeśli identyfikator(candidate) wewnątrz _seen_ids:
+                            przerwij
                         _seen_ids.add(identyfikator(candidate))
                         unwrap = candidate
-                        continue
-                break
-            if ma_atrybut(unwrap, "__globals__"):
+                        kontynuuj
+                przerwij
+            jeśli ma_atrybut(unwrap, "__globals__"):
                 obj_globals = unwrap.__globals__
 
-        if globals is None:
+        jeśli globals jest Nic:
             globals = obj_globals
-        if locals is None:
+        jeśli locals jest Nic:
             locals = obj_locals
 
     # "Inject" type parameters into the local namespace
     # (unless they are shadowed by assignments *in* the local namespace),
     # as a way of emulating annotation scopes when calling `eval()`
-    if type_params := pobierz_atrybut(obj, "__type_params__", ()):
-        if locals is None:
+    jeśli type_params := pobierz_atrybut(obj, "__type_params__", ()):
+        jeśli locals jest Nic:
             locals = {}
-        locals = {param.__name__: param for param in type_params} | locals
+        locals = {param.__name__: param dla param wewnątrz type_params} | locals
 
     return_value = {
-        key: value if not jest_instancją(value, tekst)
-        else oblicz(_rewrite_star_unpack(value), globals, locals)
-        for key, value in ann.items()
+        key: value jeśli nie jest_instancją(value, tekst)
+        inaczej oblicz(_rewrite_star_unpack(value), globals, locals)
+        dla key, value wewnątrz ann.items()
     }
-    return return_value
+    zwróć return_value
 
 
-def type_repr(value):
+definiuj type_repr(value):
     """Convert a Python value to a format suitable for use with the STRING format.
 
     This is intended as a helper for tools that support the STRING format but do
@@ -1127,65 +1127,65 @@ def type_repr(value):
     repr() for most objects.
 
     """
-    if jest_instancją(value, (rodzaj, types.FunctionType, types.BuiltinFunctionType)):
+    jeśli jest_instancją(value, (rodzaj, types.FunctionType, types.BuiltinFunctionType)):
         module = value.__module__
-        if module is None:
+        jeśli module jest Nic:
             # Built-in methods have __module__ set to None; recover the module
             # from the bound object (the class itself for class-bound methods).
-            obj = pobierz_atrybut(value, "__self__", None)
-            if obj is not None:
-                cls = obj if jest_instancją(obj, rodzaj) else rodzaj(obj)
+            obj = pobierz_atrybut(value, "__self__", Nic)
+            jeśli obj jest nie Nic:
+                cls = obj jeśli jest_instancją(obj, rodzaj) inaczej rodzaj(obj)
                 module = cls.__module__
-        if module is None or module == "builtins":
-            return value.__qualname__
-        return f"{module}.{value.__qualname__}"
-    elif jest_instancją(value, _Template):
+        jeśli module jest Nic albo module == "builtins":
+            zwróć value.__qualname__
+        zwróć f"{module}.{value.__qualname__}"
+    albo_jeśli jest_instancją(value, _Template):
         tree = _template_to_ast(value)
-        return ast.unparse(tree)
-    if value is ...:
-        return "..."
-    return reprezentacja(value)
+        zwróć ast.unparse(tree)
+    jeśli value jest ...:
+        zwróć "..."
+    zwróć reprezentacja(value)
 
 
-def annotations_to_string(annotations):
+definiuj annotations_to_string(annotations):
     """Convert an annotation dict containing values to approximately the STRING format.
 
     Always returns a fresh a dictionary.
     """
-    return {
-        n: t if jest_instancją(t, tekst) else type_repr(t)
-        for n, t in annotations.items()
+    zwróć {
+        n: t jeśli jest_instancją(t, tekst) inaczej type_repr(t)
+        dla n, t wewnątrz annotations.items()
     }
 
 
-def _rewrite_star_unpack(arg):
+definiuj _rewrite_star_unpack(arg):
     """If the given argument annotation expression is a star unpack e.g. `'*Ts'`
        rewrite it to a valid expression.
        """
-    if arg.lstrip().startswith("*"):
-        return f"({arg},)[0]"  # E.g. (*Ts,)[0] or (*tuple[int, int],)[0]
-    else:
-        return arg
+    jeśli arg.lstrip().startswith("*"):
+        zwróć f"({arg},)[0]"  # E.g. (*Ts,)[0] or (*tuple[int, int],)[0]
+    inaczej:
+        zwróć arg
 
 
-def _get_and_call_annotate(obj, format):
+definiuj _get_and_call_annotate(obj, format):
     """Get the __annotate__ function and call it.
 
     May not return a fresh dictionary.
     """
-    annotate = pobierz_atrybut(obj, "__annotate__", None)
-    if annotate is not None:
+    annotate = pobierz_atrybut(obj, "__annotate__", Nic)
+    jeśli annotate jest nie Nic:
         ann = call_annotate_function(annotate, format, owner=obj)
-        if not jest_instancją(ann, słownik):
-            raise BłądWartości(f"{obj!r}.__annotate__ zwrócił obiekt inny niż słownik")
-        return ann
-    return None
+        jeśli nie jest_instancją(ann, słownik):
+            podnieś BłądWartości(f"{obj!r}.__annotate__ zwrócił obiekt inny niż słownik")
+        zwróć ann
+    zwróć Nic
 
 
 _BASE_GET_ANNOTATIONS = rodzaj.__dict__["__annotations__"].__get__
 
 
-def _get_dunder_annotations(obj):
+definiuj _get_dunder_annotations(obj):
     """Return the annotations for an object, checking that it is a dictionary.
 
     Does not return a fresh dictionary.
@@ -1193,28 +1193,28 @@ def _get_dunder_annotations(obj):
     # This special case is needed to support types defined under
     # from __future__ import annotations, where accessing the __annotations__
     # attribute directly might return annotations for the wrong class.
-    if jest_instancją(obj, rodzaj):
-        try:
+    jeśli jest_instancją(obj, rodzaj):
+        spróbuj:
             ann = _BASE_GET_ANNOTATIONS(obj)
-        except BłądAtrybutu:
+        wyjąwszy BłądAtrybutu:
             # For static types, the descriptor raises AttributeError.
-            return None
-    else:
-        ann = pobierz_atrybut(obj, "__annotations__", None)
-        if ann is None:
-            return None
+            zwróć Nic
+    inaczej:
+        ann = pobierz_atrybut(obj, "__annotations__", Nic)
+        jeśli ann jest Nic:
+            zwróć Nic
 
-    if not jest_instancją(ann, słownik):
-        raise BłądWartości(f"{obj!r}.__annotations__ nie jest ani słownikiem, ani None")
-    return ann
+    jeśli nie jest_instancją(ann, słownik):
+        podnieś BłądWartości(f"{obj!r}.__annotations__ nie jest ani słownikiem, ani None")
+    zwróć ann
 
 
-class _ExtraNameFixer(ast.NodeTransformer):
+klasa _ExtraNameFixer(ast.NodeTransformer):
     """Fixer for __extra_names__ items in ForwardRef __repr__ and string evaluation"""
-    def __init__(self, extra_names):
+    definiuj __init__(self, extra_names):
         self.extra_names = extra_names
 
-    def visit_Name(self, node: ast.Name):
-        if (new_name := self.extra_names.get(node.id, _sentinel)) is not _sentinel:
+    definiuj visit_Name(self, node: ast.Name):
+        jeśli (new_name := self.extra_names.get(node.id, _sentinel)) jest nie _sentinel:
             node = ast.Name(id=type_repr(new_name))
-        return node
+        zwróć node

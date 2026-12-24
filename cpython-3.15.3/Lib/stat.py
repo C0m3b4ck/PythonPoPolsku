@@ -18,17 +18,17 @@ ST_CTIME = 9
 
 # Extract bits from the mode
 
-def S_IMODE(mode):
+definiuj S_IMODE(mode):
     """Return the portion of the file's mode that can be set by
     os.chmod().
     """
-    return mode & 0o7777
+    zwróć mode & 0o7777
 
-def S_IFMT(mode):
+definiuj S_IFMT(mode):
     """Return the portion of the file's mode that describes the
     file type.
     """
-    return mode & 0o170000
+    zwróć mode & 0o170000
 
 # Constants used as S_IFMT() for various file types
 # (not all are implemented on all systems)
@@ -47,45 +47,45 @@ S_IFWHT = 0
 
 # Functions to test for each file type
 
-def S_ISDIR(mode):
+definiuj S_ISDIR(mode):
     """Return True if mode is from a directory."""
-    return S_IFMT(mode) == S_IFDIR
+    zwróć S_IFMT(mode) == S_IFDIR
 
-def S_ISCHR(mode):
+definiuj S_ISCHR(mode):
     """Return True if mode is from a character special device file."""
-    return S_IFMT(mode) == S_IFCHR
+    zwróć S_IFMT(mode) == S_IFCHR
 
-def S_ISBLK(mode):
+definiuj S_ISBLK(mode):
     """Return True if mode is from a block special device file."""
-    return S_IFMT(mode) == S_IFBLK
+    zwróć S_IFMT(mode) == S_IFBLK
 
-def S_ISREG(mode):
+definiuj S_ISREG(mode):
     """Return True if mode is from a regular file."""
-    return S_IFMT(mode) == S_IFREG
+    zwróć S_IFMT(mode) == S_IFREG
 
-def S_ISFIFO(mode):
+definiuj S_ISFIFO(mode):
     """Return True if mode is from a FIFO (named pipe)."""
-    return S_IFMT(mode) == S_IFIFO
+    zwróć S_IFMT(mode) == S_IFIFO
 
-def S_ISLNK(mode):
+definiuj S_ISLNK(mode):
     """Return True if mode is from a symbolic link."""
-    return S_IFMT(mode) == S_IFLNK
+    zwróć S_IFMT(mode) == S_IFLNK
 
-def S_ISSOCK(mode):
+definiuj S_ISSOCK(mode):
     """Return True if mode is from a socket."""
-    return S_IFMT(mode) == S_IFSOCK
+    zwróć S_IFMT(mode) == S_IFSOCK
 
-def S_ISDOOR(mode):
+definiuj S_ISDOOR(mode):
     """Return True if mode is from a door."""
-    return False
+    zwróć Fałsz
 
-def S_ISPORT(mode):
+definiuj S_ISPORT(mode):
     """Return True if mode is from an event port."""
-    return False
+    zwróć Fałsz
 
-def S_ISWHT(mode):
+definiuj S_ISWHT(mode):
     """Return True if mode is from a whiteout."""
-    return False
+    zwróć Fałsz
 
 # Names for permission bits
 
@@ -161,26 +161,26 @@ _filemode_table = (
      (S_IXOTH,         "x"))
 )
 
-def filemode(mode):
+definiuj filemode(mode):
     """Convert a file's mode to a string of the form '-rwxrwxrwx'."""
     perm = []
-    for index, table in wylicz(_filemode_table):
-        for bit, char in table:
-            if index == 0:
-                if S_IFMT(mode) == bit:
+    dla index, table wewnątrz wylicz(_filemode_table):
+        dla bit, char wewnątrz table:
+            jeśli index == 0:
+                jeśli S_IFMT(mode) == bit:
                     perm.append(char)
-                    break
-            else:
-                if mode & bit == bit:
+                    przerwij
+            inaczej:
+                jeśli mode & bit == bit:
                     perm.append(char)
-                    break
-        else:
-            if index == 0:
+                    przerwij
+        inaczej:
+            jeśli index == 0:
                 # Unknown filetype
                 perm.append("?")
-            else:
+            inaczej:
                 perm.append("-")
-    return "".join(perm)
+    zwróć "".join(perm)
 
 
 # Windows FILE_ATTRIBUTE constants for interpreting os.stat()'s
@@ -221,7 +221,7 @@ STATX_ATTR_WRITE_ATOMIC = 0x00400000
 
 
 # If available, use C implementation
-try:
-    from _stat import *
-except BłądImportu:
-    pass
+spróbuj:
+    od _stat importuj *
+wyjąwszy BłądImportu:
+    pomiń

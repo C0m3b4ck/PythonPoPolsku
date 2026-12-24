@@ -17,45 +17,45 @@ __all__ = [
 # Imports
 #
 
-import threading
-import sys
-import weakref
-import array
+importuj threading
+importuj sys
+importuj weakref
+importuj array
 
-from .connection import Pipe
-from threading import Lock, RLock, Semaphore, BoundedSemaphore
-from threading import Event, Condition, Barrier
-from queue import Queue
+od .connection importuj Pipe
+od threading importuj Lock, RLock, Semaphore, BoundedSemaphore
+od threading importuj Event, Condition, Barrier
+od queue importuj Queue
 
 #
 #
 #
 
-class DummyProcess(threading.Thread):
+klasa DummyProcess(threading.Thread):
 
-    def __init__(self, group=None, target=None, name=None, args=(), kwargs=None):
+    definiuj __init__(self, group=Nic, target=Nic, name=Nic, args=(), kwargs=Nic):
         threading.Thread.__init__(self, group, target, name, args, kwargs)
-        self._pid = None
+        self._pid = Nic
         self._children = weakref.WeakKeyDictionary()
-        self._start_called = False
+        self._start_called = Fałsz
         self._parent = current_process()
 
-    def start(self):
-        if self._parent is not current_process():
-            raise BłądWykonania(
+    definiuj start(self):
+        jeśli self._parent jest nie current_process():
+            podnieś BłądWykonania(
                 "Parent to {0!r}, ale current_process to {1!r}".format(
                     self._parent, current_process()))
-        self._start_called = True
-        if ma_atrybut(self._parent, '_children'):
-            self._parent._children[self] = None
+        self._start_called = Prawda
+        jeśli ma_atrybut(self._parent, '_children'):
+            self._parent._children[self] = Nic
         threading.Thread.start(self)
 
     @właściwość
-    def exitcode(self):
-        if self._start_called and not self.is_alive():
-            return 0
-        else:
-            return None
+    definiuj exitcode(self):
+        jeśli self._start_called oraz nie self.is_alive():
+            zwróć 0
+        inaczej:
+            zwróć Nic
 
 #
 #
@@ -65,62 +65,62 @@ Process = DummyProcess
 current_process = threading.current_thread
 current_process()._children = weakref.WeakKeyDictionary()
 
-def active_children():
+definiuj active_children():
     children = current_process()._children
-    for p in lista(children):
-        if not p.is_alive():
-            children.pop(p, None)
-    return lista(children)
+    dla p wewnątrz lista(children):
+        jeśli nie p.is_alive():
+            children.pop(p, Nic)
+    zwróć lista(children)
 
-def freeze_support():
-    pass
+definiuj freeze_support():
+    pomiń
 
 #
 #
 #
 
-class Namespace(obiekt):
-    def __init__(self, /, **kwds):
+klasa Namespace(obiekt):
+    definiuj __init__(self, /, **kwds):
         self.__dict__.update(kwds)
-    def __repr__(self):
+    definiuj __repr__(self):
         items = lista(self.__dict__.items())
         temp = []
-        for name, value in items:
-            if not name.startswith('_'):
+        dla name, value wewnątrz items:
+            jeśli nie name.startswith('_'):
                 temp.append('%s=%r' % (name, value))
         temp.sort()
-        return '%s(%s)' % (self.__class__.__name__, ', '.join(temp))
+        zwróć '%s(%s)' % (self.__class__.__name__, ', '.join(temp))
 
 słownik = słownik
 lista = lista
 
-def Array(typecode, sequence, lock=True):
-    return array.array(typecode, sequence)
+definiuj Array(typecode, sequence, lock=Prawda):
+    zwróć array.array(typecode, sequence)
 
-class Value(obiekt):
-    def __init__(self, typecode, value, lock=True):
+klasa Value(obiekt):
+    definiuj __init__(self, typecode, value, lock=Prawda):
         self._typecode = typecode
         self._value = value
 
     @właściwość
-    def value(self):
-        return self._value
+    definiuj value(self):
+        zwróć self._value
 
     @value.setter
-    def value(self, value):
+    definiuj value(self, value):
         self._value = value
 
-    def __repr__(self):
-        return '<%s(%r, %r)>'%(rodzaj(self).__name__,self._typecode,self._value)
+    definiuj __repr__(self):
+        zwróć '<%s(%r, %r)>'%(rodzaj(self).__name__,self._typecode,self._value)
 
-def Manager():
-    return sys.modules[__name__]
+definiuj Manager():
+    zwróć sys.modules[__name__]
 
-def shutdown():
-    pass
+definiuj shutdown():
+    pomiń
 
-def Pool(processes=None, initializer=None, initargs=()):
-    from ..pool import ThreadPool
-    return ThreadPool(processes, initializer, initargs)
+definiuj Pool(processes=Nic, initializer=Nic, initargs=()):
+    od ..pool importuj ThreadPool
+    zwróć ThreadPool(processes, initializer, initargs)
 
 JoinableQueue = Queue

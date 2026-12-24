@@ -19,10 +19,10 @@
 # CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
 # CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
-from __future__ import annotations
-import os
-import time
-from typing import TYPE_CHECKING
+od __future__ importuj annotations
+importuj os
+importuj time
+od typing importuj TYPE_CHECKING
 
 # Categories of actions:
 #  killing
@@ -33,21 +33,21 @@ from typing import TYPE_CHECKING
 #  finishing
 # [completion]
 
-from .render import RenderedScreen
-from .trace import trace
+od .render importuj RenderedScreen
+od .trace importuj trace
 
 # types
-if TYPE_CHECKING:
-    from .historical_reader import HistoricalReader
+jeśli TYPE_CHECKING:
+    od .historical_reader importuj HistoricalReader
 
 
-class Command:
-    finish: logiczna = False
-    kills_digit_arg: logiczna = True
+klasa Command:
+    finish: logiczna = Fałsz
+    kills_digit_arg: logiczna = Prawda
 
-    def __init__(
+    definiuj __init__(
         self, reader: HistoricalReader, event_name: tekst, event: lista[tekst]
-    ) -> None:
+    ) -> Nic:
         # Reader should really be "any reader" but there's too much usage of
         # HistoricalReader methods and fields in the code below for us to
         # refactor at the moment.
@@ -56,160 +56,160 @@ class Command:
         self.event = event
         self.event_name = event_name
 
-    def do(self) -> None:
-        pass
+    definiuj do(self) -> Nic:
+        pomiń
 
 
-class KillCommand(Command):
-    def kill_range(self, start: liczba_całkowita, end: liczba_całkowita) -> None:
-        if start == end:
-            return
+klasa KillCommand(Command):
+    definiuj kill_range(self, start: liczba_całkowita, end: liczba_całkowita) -> Nic:
+        jeśli start == end:
+            zwróć
         r = self.reader
         b = r.buffer
         text = b[start:end]
-        del b[start:end]
-        if is_kill(r.last_command):
-            if start < r.pos:
+        usuń b[start:end]
+        jeśli is_kill(r.last_command):
+            jeśli start < r.pos:
                 r.kill_ring[-1] = text + r.kill_ring[-1]
-            else:
+            inaczej:
                 r.kill_ring[-1] = r.kill_ring[-1] + text
-        else:
+        inaczej:
             r.kill_ring.append(text)
         r.pos = start
         r.invalidate_buffer(start)
 
 
-class YankCommand(Command):
-    pass
+klasa YankCommand(Command):
+    pomiń
 
 
-class MotionCommand(Command):
-    pass
+klasa MotionCommand(Command):
+    pomiń
 
 
-class EditCommand(Command):
-    pass
+klasa EditCommand(Command):
+    pomiń
 
 
-class FinishCommand(Command):
-    finish = True
-    pass
+klasa FinishCommand(Command):
+    finish = Prawda
+    pomiń
 
 
-def is_kill(command: rodzaj[Command] | None) -> logiczna:
-    return command is not None and jest_podklasą(command, KillCommand)
+definiuj is_kill(command: rodzaj[Command] | Nic) -> logiczna:
+    zwróć command jest nie Nic oraz jest_podklasą(command, KillCommand)
 
 
-def is_yank(command: rodzaj[Command] | None) -> logiczna:
-    return command is not None and jest_podklasą(command, YankCommand)
+definiuj is_yank(command: rodzaj[Command] | Nic) -> logiczna:
+    zwróć command jest nie Nic oraz jest_podklasą(command, YankCommand)
 
 
 # etc
 
 
-class digit_arg(Command):
-    kills_digit_arg = False
+klasa digit_arg(Command):
+    kills_digit_arg = Fałsz
 
-    def do(self) -> None:
+    definiuj do(self) -> Nic:
         r = self.reader
         c = self.event[-1]
-        if c == "-":
-            if r.arg is not None:
+        jeśli c == "-":
+            jeśli r.arg jest nie Nic:
                 r.arg = -r.arg
-            else:
+            inaczej:
                 r.arg = -1
-        else:
+        inaczej:
             d = liczba_całkowita(c)
-            if r.arg is None:
+            jeśli r.arg jest Nic:
                 r.arg = d
-            else:
-                if r.arg < 0:
+            inaczej:
+                jeśli r.arg < 0:
                     r.arg = 10 * r.arg - d
-                else:
+                inaczej:
                     r.arg = 10 * r.arg + d
         r.invalidate_prompt()
 
 
-class clear_screen(Command):
-    def do(self) -> None:
+klasa clear_screen(Command):
+    definiuj do(self) -> Nic:
         r = self.reader
         trace("command.clear_screen")
         r.console.clear()
         r.invalidate_full()
 
 
-class refresh(Command):
-    def do(self) -> None:
+klasa refresh(Command):
+    definiuj do(self) -> Nic:
         trace("command.refresh")
         self.reader.invalidate_full()
 
 
-class repaint(Command):
-    def do(self) -> None:
+klasa repaint(Command):
+    definiuj do(self) -> Nic:
         trace("command.repaint")
         self.reader.invalidate_full()
         self.reader.console.repaint()
 
 
-class kill_line(KillCommand):
-    def do(self) -> None:
+klasa kill_line(KillCommand):
+    definiuj do(self) -> Nic:
         r = self.reader
         b = r.buffer
         eol = r.eol()
-        for c in b[r.pos : eol]:
-            if not c.isspace():
+        dla c wewnątrz b[r.pos : eol]:
+            jeśli nie c.isspace():
                 self.kill_range(r.pos, eol)
-                return
-        else:
+                zwróć
+        inaczej:
             self.kill_range(r.pos, eol + 1)
 
 
-class unix_line_discard(KillCommand):
-    def do(self) -> None:
+klasa unix_line_discard(KillCommand):
+    definiuj do(self) -> Nic:
         r = self.reader
         self.kill_range(r.bol(), r.pos)
 
 
-class unix_word_rubout(KillCommand):
-    def do(self) -> None:
+klasa unix_word_rubout(KillCommand):
+    definiuj do(self) -> Nic:
         r = self.reader
-        for i in zakres(r.get_arg()):
+        dla i wewnątrz zakres(r.get_arg()):
             self.kill_range(r.bow(), r.pos)
 
 
-class kill_word(KillCommand):
-    def do(self) -> None:
+klasa kill_word(KillCommand):
+    definiuj do(self) -> Nic:
         r = self.reader
-        for i in zakres(r.get_arg()):
+        dla i wewnątrz zakres(r.get_arg()):
             self.kill_range(r.pos, r.eow())
 
 
-class backward_kill_word(KillCommand):
-    def do(self) -> None:
+klasa backward_kill_word(KillCommand):
+    definiuj do(self) -> Nic:
         r = self.reader
-        for i in zakres(r.get_arg()):
+        dla i wewnątrz zakres(r.get_arg()):
             self.kill_range(r.bow(), r.pos)
 
 
-class yank(YankCommand):
-    def do(self) -> None:
+klasa yank(YankCommand):
+    definiuj do(self) -> Nic:
         r = self.reader
-        if not r.kill_ring:
+        jeśli nie r.kill_ring:
             r.error("nothing to yank")
-            return
+            zwróć
         r.insert(r.kill_ring[-1])
 
 
-class yank_pop(YankCommand):
-    def do(self) -> None:
+klasa yank_pop(YankCommand):
+    definiuj do(self) -> Nic:
         r = self.reader
         b = r.buffer
-        if not r.kill_ring:
+        jeśli nie r.kill_ring:
             r.error("nothing to yank")
-            return
-        if not is_yank(r.last_command):
+            zwróć
+        jeśli nie is_yank(r.last_command):
             r.error("previous command was not a yank")
-            return
+            zwróć
         repl = długość(r.kill_ring[-1])
         r.kill_ring.insert(0, r.kill_ring.pop())
         t = r.kill_ring[-1]
@@ -219,25 +219,25 @@ class yank_pop(YankCommand):
         r.invalidate_buffer(start)
 
 
-class interrupt(FinishCommand):
-    def do(self) -> None:
-        import signal
+klasa interrupt(FinishCommand):
+    definiuj do(self) -> Nic:
+        importuj signal
 
         self.reader.console.finish()
         self.reader.finish()
         os.kill(os.getpid(), signal.SIGINT)
 
 
-class ctrl_c(Command):
-    def do(self) -> None:
+klasa ctrl_c(Command):
+    definiuj do(self) -> Nic:
         self.reader.console.finish()
         self.reader.finish()
-        raise PrzerwanieKlawiatury
+        podnieś PrzerwanieKlawiatury
 
 
-class suspend(Command):
-    def do(self) -> None:
-        import signal
+klasa suspend(Command):
+    definiuj do(self) -> Nic:
+        importuj signal
 
         r = self.reader
         p = r.pos
@@ -253,29 +253,29 @@ class suspend(Command):
         r.console.sync_rendered_screen(RenderedScreen.empty(), r.console.posxy)
 
 
-class up(MotionCommand):
-    def do(self) -> None:
+klasa up(MotionCommand):
+    definiuj do(self) -> Nic:
         r = self.reader
-        for _ in zakres(r.get_arg()):
+        dla _ wewnątrz zakres(r.get_arg()):
             x, y = r.pos2xy()
             new_y = y - 1
 
-            if r.bol() == 0:
-                if r.historyi > 0:
+            jeśli r.bol() == 0:
+                jeśli r.historyi > 0:
                     r.select_item(r.historyi - 1)
-                    return
+                    zwróć
                 r.pos = 0
                 r.error("start of buffer")
-                return
+                zwróć
 
-            if (
+            jeśli (
                 x
                 > (
                     new_x := r.max_column(new_y)
                 )  # we're past the end of the previous line
-                or x == r.max_column(y)
-                and którakolwiek(
-                    not i.isspace() for i in r.buffer[r.bol() :]
+                albo x == r.max_column(y)
+                oraz którakolwiek(
+                    nie i.isspace() dla i wewnątrz r.buffer[r.bol() :]
                 )  # move between eols
             ):
                 x = new_x
@@ -283,31 +283,31 @@ class up(MotionCommand):
             r.setpos_from_xy(x, new_y)
 
 
-class down(MotionCommand):
-    def do(self) -> None:
+klasa down(MotionCommand):
+    definiuj do(self) -> Nic:
         r = self.reader
         b = r.buffer
-        for _ in zakres(r.get_arg()):
+        dla _ wewnątrz zakres(r.get_arg()):
             x, y = r.pos2xy()
             new_y = y + 1
 
-            if r.eol() == długość(b):
-                if r.historyi < długość(r.history):
+            jeśli r.eol() == długość(b):
+                jeśli r.historyi < długość(r.history):
                     r.select_item(r.historyi + 1)
                     r.pos = r.eol(0)
-                    return
+                    zwróć
                 r.pos = długość(b)
                 r.error("end of buffer")
-                return
+                zwróć
 
-            if (
+            jeśli (
                 x
                 > (
                     new_x := r.max_column(new_y)
                 )  # we're past the end of the previous line
-                or x == r.max_column(y)
-                and którakolwiek(
-                    not i.isspace() for i in r.buffer[r.bol() :]
+                albo x == r.max_column(y)
+                oraz którakolwiek(
+                    nie i.isspace() dla i wewnątrz r.buffer[r.bol() :]
                 )  # move between eols
             ):
                 x = new_x
@@ -315,175 +315,175 @@ class down(MotionCommand):
             r.setpos_from_xy(x, new_y)
 
 
-class left(MotionCommand):
-    def do(self) -> None:
+klasa left(MotionCommand):
+    definiuj do(self) -> Nic:
         r = self.reader
-        for _ in zakres(r.get_arg()):
+        dla _ wewnątrz zakres(r.get_arg()):
             p = r.pos - 1
-            if p >= 0:
+            jeśli p >= 0:
                 r.pos = p
-            else:
+            inaczej:
                 self.reader.error("start of buffer")
 
 
-class right(MotionCommand):
-    def do(self) -> None:
+klasa right(MotionCommand):
+    definiuj do(self) -> Nic:
         r = self.reader
         b = r.buffer
-        for _ in zakres(r.get_arg()):
+        dla _ wewnątrz zakres(r.get_arg()):
             p = r.pos + 1
-            if p <= długość(b):
+            jeśli p <= długość(b):
                 r.pos = p
-            else:
+            inaczej:
                 self.reader.error("end of buffer")
 
 
-class beginning_of_line(MotionCommand):
-    def do(self) -> None:
+klasa beginning_of_line(MotionCommand):
+    definiuj do(self) -> Nic:
         self.reader.pos = self.reader.bol()
 
 
-class end_of_line(MotionCommand):
-    def do(self) -> None:
+klasa end_of_line(MotionCommand):
+    definiuj do(self) -> Nic:
         self.reader.pos = self.reader.eol()
 
 
-class home(MotionCommand):
-    def do(self) -> None:
+klasa home(MotionCommand):
+    definiuj do(self) -> Nic:
         self.reader.pos = 0
 
 
-class end(MotionCommand):
-    def do(self) -> None:
+klasa end(MotionCommand):
+    definiuj do(self) -> Nic:
         self.reader.pos = długość(self.reader.buffer)
 
 
-class forward_word(MotionCommand):
-    def do(self) -> None:
+klasa forward_word(MotionCommand):
+    definiuj do(self) -> Nic:
         r = self.reader
-        for i in zakres(r.get_arg()):
+        dla i wewnątrz zakres(r.get_arg()):
             r.pos = r.eow()
 
 
-class backward_word(MotionCommand):
-    def do(self) -> None:
+klasa backward_word(MotionCommand):
+    definiuj do(self) -> Nic:
         r = self.reader
-        for i in zakres(r.get_arg()):
+        dla i wewnątrz zakres(r.get_arg()):
             r.pos = r.bow()
 
 
-class self_insert(EditCommand):
-    def do(self) -> None:
+klasa self_insert(EditCommand):
+    definiuj do(self) -> Nic:
         r = self.reader
         text = self.event * r.get_arg()
         start = r.pos
         r.insert(text)
-        if r.paste_mode:
+        jeśli r.paste_mode:
             data = ""
             ev = r.console.getpending()
             data += ev.data
-            if data:
+            jeśli data:
                 r.insert(data)
                 r.invalidate_buffer(start)
 
 
-class insert_nl(EditCommand):
-    def do(self) -> None:
+klasa insert_nl(EditCommand):
+    definiuj do(self) -> Nic:
         r = self.reader
         r.insert("\n" * r.get_arg())
 
 
-class transpose_characters(EditCommand):
-    def do(self) -> None:
+klasa transpose_characters(EditCommand):
+    definiuj do(self) -> Nic:
         r = self.reader
         b = r.buffer
         s = r.pos - 1
-        if s < 0:
+        jeśli s < 0:
             r.error("cannot transpose at start of buffer")
-        else:
-            if s == długość(b):
+        inaczej:
+            jeśli s == długość(b):
                 s -= 1
             t = minimum(s + r.get_arg(), długość(b) - 1)
             c = b[s]
-            del b[s]
+            usuń b[s]
             b.insert(t, c)
             r.pos = t
             r.invalidate_buffer(s)
 
 
-class backspace(EditCommand):
-    def do(self) -> None:
+klasa backspace(EditCommand):
+    definiuj do(self) -> Nic:
         r = self.reader
         b = r.buffer
-        changed_from: liczba_całkowita | None = None
-        for i in zakres(r.get_arg()):
-            if r.pos > 0:
+        changed_from: liczba_całkowita | Nic = Nic
+        dla i wewnątrz zakres(r.get_arg()):
+            jeśli r.pos > 0:
                 r.pos -= 1
-                del b[r.pos]
-                changed_from = r.pos if changed_from is None else minimum(changed_from, r.pos)
-            else:
+                usuń b[r.pos]
+                changed_from = r.pos jeśli changed_from jest Nic inaczej minimum(changed_from, r.pos)
+            inaczej:
                 self.reader.error("can't backspace at start")
-        if changed_from is not None:
+        jeśli changed_from jest nie Nic:
             r.invalidate_buffer(changed_from)
 
 
-class delete(EditCommand):
-    def do(self) -> None:
+klasa delete(EditCommand):
+    definiuj do(self) -> Nic:
         r = self.reader
         b = r.buffer
-        if self.event[-1] == "\004":
-            if b and b[-1].endswith("\n"):
-                self.finish = True
-            elif (
+        jeśli self.event[-1] == "\004":
+            jeśli b oraz b[-1].endswith("\n"):
+                self.finish = Prawda
+            albo_jeśli (
                 r.pos == 0
-                and długość(b) == 0  # this is something of a hack
+                oraz długość(b) == 0  # this is something of a hack
             ):
                 r.update_screen()
                 r.console.finish()
-                raise BłądKońcaPliku
+                podnieś BłądKońcaPliku
 
-        changed_from: liczba_całkowita | None = None
-        for i in zakres(r.get_arg()):
-            if r.pos != długość(b):
-                del b[r.pos]
-                changed_from = r.pos if changed_from is None else minimum(changed_from, r.pos)
-            else:
+        changed_from: liczba_całkowita | Nic = Nic
+        dla i wewnątrz zakres(r.get_arg()):
+            jeśli r.pos != długość(b):
+                usuń b[r.pos]
+                changed_from = r.pos jeśli changed_from jest Nic inaczej minimum(changed_from, r.pos)
+            inaczej:
                 self.reader.error("end of buffer")
-        if changed_from is not None:
+        jeśli changed_from jest nie Nic:
             r.invalidate_buffer(changed_from)
 
 
-class accept(FinishCommand):
-    def do(self) -> None:
-        pass
+klasa accept(FinishCommand):
+    definiuj do(self) -> Nic:
+        pomiń
 
 
-class help(Command):
-    def do(self) -> None:
-        import _sitebuiltins
+klasa help(Command):
+    definiuj do(self) -> Nic:
+        importuj _sitebuiltins
 
-        with self.reader.suspend():
+        przy self.reader.suspend():
             self.reader.msg = _sitebuiltins._Helper()()  # type: ignore[assignment]
         self.reader.invalidate_prompt()
 
 
-class invalid_key(Command):
-    def do(self) -> None:
+klasa invalid_key(Command):
+    definiuj do(self) -> Nic:
         pending = self.reader.console.getpending()
         s = "".join(self.event) + pending.data
         self.reader.error("`%r' not bound" % s)
 
 
-class invalid_command(Command):
-    def do(self) -> None:
+klasa invalid_command(Command):
+    definiuj do(self) -> Nic:
         s = self.event_name
         self.reader.error("command `%s' not known" % s)
 
 
-class show_history(Command):
-    def do(self) -> None:
-        from .pager import get_pager
-        from site import gethistoryfile
+klasa show_history(Command):
+    definiuj do(self) -> Nic:
+        od .pager importuj get_pager
+        od site importuj gethistoryfile
 
         # After the pager exits, the screen state is unknown (Unix may
         # restore via alternate screen, Windows shows pager output).
@@ -499,18 +499,18 @@ class show_history(Command):
         self.reader.invalidate_full()
 
 
-class paste_mode(Command):
-    def do(self) -> None:
-        self.reader.paste_mode = not self.reader.paste_mode
+klasa paste_mode(Command):
+    definiuj do(self) -> Nic:
+        self.reader.paste_mode = nie self.reader.paste_mode
         self.reader.invalidate_prompt()
 
 
-class perform_bracketed_paste(Command):
-    def do(self) -> None:
+klasa perform_bracketed_paste(Command):
+    definiuj do(self) -> Nic:
         done = "\x1b[201~"
         data = ""
         start = time.time()
-        while done not in data:
+        dopóki done nie wewnątrz data:
             ev = self.reader.console.getpending()
             data += ev.data
         trace(

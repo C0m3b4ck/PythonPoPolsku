@@ -5,15 +5,15 @@
 # Inspired by similar code by Jeff Epler and Fredrik Lundh.
 
 
-import builtins
-import sys
-import traceback
-from codeop import CommandCompiler, compile_command
+importuj builtins
+importuj sys
+importuj traceback
+od codeop importuj CommandCompiler, compile_command
 
 __all__ = ["InteractiveInterpreter", "InteractiveConsole", "interact",
            "compile_command"]
 
-class InteractiveInterpreter:
+klasa InteractiveInterpreter:
     """Base class for InteractiveConsole.
 
     This class deals with parsing and interpreter state (the user's
@@ -22,7 +22,7 @@ class InteractiveInterpreter:
 
     """
 
-    def __init__(self, locals=None):
+    definiuj __init__(self, locals=Nic):
         """Constructor.
 
         The optional 'locals' argument specifies a mapping to use as the
@@ -31,12 +31,12 @@ class InteractiveInterpreter:
         key "__doc__" set to None.
 
         """
-        if locals is None:
-            locals = {"__name__": "__console__", "__doc__": None}
+        jeśli locals jest Nic:
+            locals = {"__name__": "__console__", "__doc__": Nic}
         self.locals = locals
         self.compile = CommandCompiler()
 
-    def runsource(self, source, filename="<input>", symbol="single"):
+    definiuj runsource(self, source, filename="<input>", symbol="single"):
         """Compile and run some source in the interpreter.
 
         Arguments are as for compile_command().
@@ -60,22 +60,22 @@ class InteractiveInterpreter:
         line.
 
         """
-        try:
+        spróbuj:
             code = self.compile(source, filename, symbol)
-        except Wyjątek:
+        wyjąwszy Wyjątek:
             # Case 1
             self.showsyntaxerror(filename, source=source)
-            return False
+            zwróć Fałsz
 
-        if code is None:
+        jeśli code jest Nic:
             # Case 2
-            return True
+            zwróć Prawda
 
         # Case 3
         self.runcode(code)
-        return False
+        zwróć Fałsz
 
-    def runcode(self, code):
+    definiuj runcode(self, code):
         """Execute a code object.
 
         When an exception occurs, self.showtraceback() is called to
@@ -87,14 +87,14 @@ class InteractiveInterpreter:
         caller should be prepared to deal with it.
 
         """
-        try:
+        spróbuj:
             wykonaj(code, self.locals)
-        except WyjścieSystemowe:
-            raise
-        except:
+        wyjąwszy WyjścieSystemowe:
+            podnieś
+        wyjąwszy:
             self.showtraceback()
 
-    def showsyntaxerror(self, filename=None, **kwargs):
+    definiuj showsyntaxerror(self, filename=Nic, **kwargs):
         """Display the syntax error that just occurred.
 
         This doesn't display a stack trace because there isn't one.
@@ -106,16 +106,16 @@ class InteractiveInterpreter:
         The output is written by self.write(), below.
 
         """
-        try:
+        spróbuj:
             typ, value, tb = sys.exc_info()
-            if filename and jest_podklasą(typ, BłądSkładni):
+            jeśli filename oraz jest_podklasą(typ, BłądSkładni):
                 value.filename = filename
             source = kwargs.pop('source', "")
-            self._showtraceback(typ, value, None, source)
-        finally:
-            typ = value = tb = None
+            self._showtraceback(typ, value, Nic, source)
+        w_końcu:
+            typ = value = tb = Nic
 
-    def showtraceback(self):
+    definiuj showtraceback(self):
         """Display the exception that just occurred.
 
         We remove the first stack item because it is our own code.
@@ -123,34 +123,34 @@ class InteractiveInterpreter:
         The output is written by self.write(), below.
 
         """
-        try:
+        spróbuj:
             typ, value, tb = sys.exc_info()
             self._showtraceback(typ, value, tb.tb_next, "")
-        finally:
-            typ = value = tb = None
+        w_końcu:
+            typ = value = tb = Nic
 
-    def _showtraceback(self, typ, value, tb, source):
+    definiuj _showtraceback(self, typ, value, tb, source):
         sys.last_type = typ
         sys.last_traceback = tb
         value = value.with_traceback(tb)
         # Set the line of text that the exception refers to
         lines = source.splitlines()
-        if (source and typ is BłądSkładni
-                and not value.text and value.lineno is not None
-                and długość(lines) >= value.lineno):
+        jeśli (source oraz typ jest BłądSkładni
+                oraz nie value.text oraz value.lineno jest nie Nic
+                oraz długość(lines) >= value.lineno):
             value.text = lines[value.lineno - 1]
         sys.last_exc = sys.last_value = value
-        if sys.excepthook is sys.__excepthook__:
+        jeśli sys.excepthook jest sys.__excepthook__:
             self._excepthook(typ, value, tb)
-        else:
+        inaczej:
             # If someone has set sys.excepthook, we let that take precedence
             # over self.write
-            try:
+            spróbuj:
                 sys.excepthook(typ, value, tb)
-            except WyjścieSystemowe:
-                raise
-            except BłądPodstawowy as e:
-                e.__context__ = None
+            wyjąwszy WyjścieSystemowe:
+                podnieś
+            wyjąwszy BłądPodstawowy jako e:
+                e.__context__ = Nic
                 e = e.with_traceback(e.__traceback__.tb_next)
                 wyświetl('Error in sys.excepthook:', file=sys.stderr)
                 sys.__excepthook__(rodzaj(e), e, e.__traceback__)
@@ -158,13 +158,13 @@ class InteractiveInterpreter:
                 wyświetl('Original exception was:', file=sys.stderr)
                 sys.__excepthook__(typ, value, tb)
 
-    def _excepthook(self, typ, value, tb):
+    definiuj _excepthook(self, typ, value, tb):
         # This method is being overwritten in
         # _pyrepl.console.InteractiveColoredConsole
         lines = traceback.format_exception(typ, value, tb)
         self.write(''.join(lines))
 
-    def write(self, data):
+    definiuj write(self, data):
         """Write a string.
 
         The base implementation writes to sys.stderr; a subclass may
@@ -174,7 +174,7 @@ class InteractiveInterpreter:
         sys.stderr.write(data)
 
 
-class InteractiveConsole(InteractiveInterpreter):
+klasa InteractiveConsole(InteractiveInterpreter):
     """Closely emulate the behavior of the interactive Python interpreter.
 
     This class builds on InteractiveInterpreter and adds prompting
@@ -182,7 +182,7 @@ class InteractiveConsole(InteractiveInterpreter):
 
     """
 
-    def __init__(self, locals=None, filename="<console>", *, local_exit=False):
+    definiuj __init__(self, locals=Nic, filename="<console>", *, local_exit=Fałsz):
         """Constructor.
 
         The optional locals argument will be passed to the
@@ -197,11 +197,11 @@ class InteractiveConsole(InteractiveInterpreter):
         self.local_exit = local_exit
         self.resetbuffer()
 
-    def resetbuffer(self):
+    definiuj resetbuffer(self):
         """Reset the input buffer."""
         self.buffer = []
 
-    def interact(self, banner=None, exitmsg=None):
+    definiuj interact(self, banner=Nic, exitmsg=Nic):
         """Closely emulate the interactive Python console.
 
         The optional banner argument specifies the banner to print
@@ -217,25 +217,25 @@ class InteractiveConsole(InteractiveInterpreter):
         a default message is printed.
 
         """
-        try:
+        spróbuj:
             sys.ps1
-            delete_ps1_after = False
-        except BłądAtrybutu:
+            delete_ps1_after = Fałsz
+        wyjąwszy BłądAtrybutu:
             sys.ps1 = ">>> "
-            delete_ps1_after = True
-        try:
+            delete_ps1_after = Prawda
+        spróbuj:
             sys.ps2
-            delete_ps2_after = False
-        except BłądAtrybutu:
+            delete_ps2_after = Fałsz
+        wyjąwszy BłądAtrybutu:
             sys.ps2 = "... "
-            delete_ps2_after = True
+            delete_ps2_after = Prawda
 
         cprt = 'Type "help", "copyright", "credits" or "license" for more information.'
-        if banner is None:
+        jeśli banner jest Nic:
             self.write("Python %s on %s\n%s\n(%s)\n" %
                        (sys.version, sys.platform, cprt,
                         self.__class__.__name__))
-        elif banner:
+        albo_jeśli banner:
             self.write("%s\n" % tekst(banner))
         more = 0
 
@@ -248,62 +248,62 @@ class InteractiveConsole(InteractiveInterpreter):
         # exit() and quit() only raises SystemExit and we can catch that
         # to only exit the interactive shell
 
-        _exit = None
-        _quit = None
+        _exit = Nic
+        _quit = Nic
 
-        if self.local_exit:
-            if ma_atrybut(builtins, "wyjdź"):
+        jeśli self.local_exit:
+            jeśli ma_atrybut(builtins, "wyjdź"):
                 _exit = builtins.wyjdź
                 builtins.wyjdź = Quitter("wyjdź")
 
-            if ma_atrybut(builtins, "zakończ"):
+            jeśli ma_atrybut(builtins, "zakończ"):
                 _quit = builtins.zakończ
                 builtins.zakończ = Quitter("zakończ")
 
-        try:
-            while True:
-                try:
-                    if more:
+        spróbuj:
+            dopóki Prawda:
+                spróbuj:
+                    jeśli more:
                         prompt = sys.ps2
-                    else:
+                    inaczej:
                         prompt = sys.ps1
-                    try:
+                    spróbuj:
                         line = self.raw_input(prompt)
-                    except BłądKońcaPliku:
+                    wyjąwszy BłądKońcaPliku:
                         self.write("\n")
-                        break
-                    else:
+                        przerwij
+                    inaczej:
                         more = self.push(line)
-                except PrzerwanieKlawiatury:
+                wyjąwszy PrzerwanieKlawiatury:
                     self.write("\nKeyboardInterrupt\n")
                     self.resetbuffer()
                     more = 0
-                except WyjścieSystemowe as e:
-                    if self.local_exit:
+                wyjąwszy WyjścieSystemowe jako e:
+                    jeśli self.local_exit:
                         self.write("\n")
-                        break
-                    else:
-                        raise e
-        finally:
+                        przerwij
+                    inaczej:
+                        podnieś e
+        w_końcu:
             # restore exit and quit in builtins if they were modified
-            if _exit is not None:
+            jeśli _exit jest nie Nic:
                 builtins.wyjdź = _exit
 
-            if _quit is not None:
+            jeśli _quit jest nie Nic:
                 builtins.zakończ = _quit
 
-            if delete_ps1_after:
-                del sys.ps1
+            jeśli delete_ps1_after:
+                usuń sys.ps1
 
-            if delete_ps2_after:
-                del sys.ps2
+            jeśli delete_ps2_after:
+                usuń sys.ps2
 
-            if exitmsg is None:
+            jeśli exitmsg jest Nic:
                 self.write('now exiting %s...\n' % self.__class__.__name__)
-            elif exitmsg != '':
+            albo_jeśli exitmsg != '':
                 self.write('%s\n' % exitmsg)
 
-    def push(self, line, filename=None, _symbol="single"):
+    definiuj push(self, line, filename=Nic, _symbol="single"):
         """Push a line to the interpreter.
 
         The line should not have a trailing newline; it may have
@@ -319,14 +319,14 @@ class InteractiveConsole(InteractiveInterpreter):
         """
         self.buffer.append(line)
         source = "\n".join(self.buffer)
-        if filename is None:
+        jeśli filename jest Nic:
             filename = self.filename
         more = self.runsource(source, filename, symbol=_symbol)
-        if not more:
+        jeśli nie more:
             self.resetbuffer()
-        return more
+        zwróć more
 
-    def raw_input(self, prompt=""):
+    definiuj raw_input(self, prompt=""):
         """Write a prompt and read a line.
 
         The returned line does not include the trailing newline.
@@ -337,25 +337,25 @@ class InteractiveConsole(InteractiveInterpreter):
         implementation.
 
         """
-        return wprowadź(prompt)
+        zwróć wprowadź(prompt)
 
 
-class Quitter:
-    def __init__(self, name):
+klasa Quitter:
+    definiuj __init__(self, name):
         self.name = name
-        if sys.platform == "win32":
+        jeśli sys.platform == "win32":
             self.eof = 'Ctrl-Z plus Return'
-        else:
+        inaczej:
             self.eof = 'Ctrl-D (i.e. EOF)'
 
-    def __repr__(self):
-        return f'Use {self.name} or {self.eof} to exit'
+    definiuj __repr__(self):
+        zwróć f'Use {self.name} or {self.eof} to exit'
 
-    def __call__(self, code=None):
-        raise WyjścieSystemowe(code)
+    definiuj __call__(self, code=Nic):
+        podnieś WyjścieSystemowe(code)
 
 
-def interact(banner=None, readfunc=None, local=None, exitmsg=None, local_exit=False):
+definiuj interact(banner=Nic, readfunc=Nic, local=Nic, exitmsg=Nic, local_exit=Fałsz):
     """Closely emulate the interactive Python interpreter.
 
     This is a backwards compatible interface to the InteractiveConsole
@@ -372,25 +372,25 @@ def interact(banner=None, readfunc=None, local=None, exitmsg=None, local_exit=Fa
 
     """
     console = InteractiveConsole(local, local_exit=local_exit)
-    if readfunc is not None:
+    jeśli readfunc jest nie Nic:
         console.raw_input = readfunc
-    else:
-        try:
-            import readline  # noqa: F401
-        except BłądImportu:
-            pass
+    inaczej:
+        spróbuj:
+            importuj readline  # noqa: F401
+        wyjąwszy BłądImportu:
+            pomiń
     console.interact(banner, exitmsg)
 
 
-if __name__ == "__main__":
-    import argparse
+jeśli __name__ == "__main__":
+    importuj argparse
 
     parser = argparse.ArgumentParser()
     parser.add_argument('-q', action='store_true',
                        help="don't print version and copyright messages")
     args = parser.parse_args()
-    if args.q or sys.flags.quiet:
+    jeśli args.q albo sys.flags.quiet:
         banner = ''
-    else:
-        banner = None
+    inaczej:
+        banner = Nic
     interact(banner)

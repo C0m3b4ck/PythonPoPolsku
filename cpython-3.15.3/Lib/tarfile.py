@@ -34,25 +34,25 @@ __credits__ = "Gustavo Niemeyer, Niels Gust\u00e4bel, Richard Townsend."
 #---------
 # Imports
 #---------
-from builtins import otwórz as bltn_open
-import sys
-import os
-import io
-import shutil
-import stat
-import time
-import struct
-import copy
-import re
+od builtins importuj otwórz jako bltn_open
+importuj sys
+importuj os
+importuj io
+importuj shutil
+importuj stat
+importuj time
+importuj struct
+importuj copy
+importuj re
 
-try:
-    import pwd
-except BłądImportu:
-    pwd = None
-try:
-    import grp
-except BłądImportu:
-    grp = None
+spróbuj:
+    importuj pwd
+wyjąwszy BłądImportu:
+    pwd = Nic
+spróbuj:
+    importuj grp
+wyjąwszy BłądImportu:
+    grp = Nic
 
 # os.symlink on Windows prior to 6.0 raises NotImplementedError
 # OSError (winerror=1314) will be raised if the caller does not hold the
@@ -144,52 +144,52 @@ PAX_NUMBER_FIELDS = {
 #---------------------------------------------------------
 # initialization
 #---------------------------------------------------------
-if os.name == "nt":
+jeśli os.name == "nt":
     ENCODING = "utf-8"
-else:
+inaczej:
     ENCODING = sys.getfilesystemencoding()
 
 #---------------------------------------------------------
 # Some useful functions
 #---------------------------------------------------------
 
-def stn(s, length, encoding, errors):
+definiuj stn(s, length, encoding, errors):
     """Convert a string to a null-terminated bytes object.
     """
-    if s is None:
-        raise BłądWartości("metadata nie może zawierać None")
+    jeśli s jest Nic:
+        podnieś BłądWartości("metadata nie może zawierać None")
     s = s.encode(encoding, errors)
-    return s[:length] + (length - długość(s)) * NUL
+    zwróć s[:length] + (length - długość(s)) * NUL
 
-def nts(s, encoding, errors):
+definiuj nts(s, encoding, errors):
     """Convert a null-terminated bytes object to a string.
     """
     p = s.find(b"\0")
-    if p != -1:
+    jeśli p != -1:
         s = s[:p]
-    return s.decode(encoding, errors)
+    zwróć s.decode(encoding, errors)
 
-def nti(s):
+definiuj nti(s):
     """Convert a number field to a python number.
     """
     # There are two possible encodings for a number field, see
     # itn() below.
-    if s[0] in (0o200, 0o377):
+    jeśli s[0] wewnątrz (0o200, 0o377):
         n = 0
-        for i in zakres(długość(s) - 1):
+        dla i wewnątrz zakres(długość(s) - 1):
             n <<= 8
             n += s[i + 1]
-        if s[0] == 0o377:
+        jeśli s[0] == 0o377:
             n = -(256 ** (długość(s) - 1) - n)
-    else:
-        try:
+    inaczej:
+        spróbuj:
             s = nts(s, "ascii", "strict")
-            n = liczba_całkowita(s.strip() or "0", 8)
-        except BłądWartości:
-            raise InvalidHeaderError("nieprawidłowy nagłówek")
-    return n
+            n = liczba_całkowita(s.strip() albo "0", 8)
+        wyjąwszy BłądWartości:
+            podnieś InvalidHeaderError("nieprawidłowy nagłówek")
+    zwróć n
 
-def itn(n, digits=8, format=DEFAULT_FORMAT):
+definiuj itn(n, digits=8, format=DEFAULT_FORMAT):
     """Convert a python number to a number field.
     """
     # POSIX 1003.1-1988 requires numbers to be encoded as a string of
@@ -201,24 +201,24 @@ def itn(n, digits=8, format=DEFAULT_FORMAT):
     # A 0o200 byte indicates a positive number, a 0o377 byte a negative
     # number.
     n = liczba_całkowita(n)
-    if 0 <= n < 8 ** (digits - 1):
+    jeśli 0 <= n < 8 ** (digits - 1):
         s = bajty("%0*o" % (digits - 1, n), "ascii") + NUL
-    elif format == GNU_FORMAT and -256 ** (digits - 1) <= n < 256 ** (digits - 1):
-        if n >= 0:
+    albo_jeśli format == GNU_FORMAT oraz -256 ** (digits - 1) <= n < 256 ** (digits - 1):
+        jeśli n >= 0:
             s = tablica_bajtów([0o200])
-        else:
+        inaczej:
             s = tablica_bajtów([0o377])
             n = 256 ** digits + n
 
-        for i in zakres(digits - 1):
+        dla i wewnątrz zakres(digits - 1):
             s.insert(1, n & 0o377)
             n >>= 8
-    else:
-        raise BłądWartości("przepełnienie w polu liczbowym")
+    inaczej:
+        podnieś BłądWartości("przepełnienie w polu liczbowym")
 
-    return s
+    zwróć s
 
-def calc_chksums(buf):
+definiuj calc_chksums(buf):
     """Calculate the checksum for a member's header by summing up all
        characters except for the chksum field which is treated as if
        it was filled with spaces. According to the GNU tar sources,
@@ -229,32 +229,32 @@ def calc_chksums(buf):
     """
     unsigned_chksum = 256 + suma(struct.unpack_from("148B8x356B", buf))
     signed_chksum = 256 + suma(struct.unpack_from("148b8x356b", buf))
-    return unsigned_chksum, signed_chksum
+    zwróć unsigned_chksum, signed_chksum
 
-def copyfileobj(src, dst, length=None, exception=BłądSystemuOperacyjnego, bufsize=None):
+definiuj copyfileobj(src, dst, length=Nic, exception=BłądSystemuOperacyjnego, bufsize=Nic):
     """Copy length bytes from fileobj src to fileobj dst.
        If length is None, copy the entire content.
     """
-    bufsize = bufsize or 16 * 1024
-    if length == 0:
-        return
-    if length is None:
+    bufsize = bufsize albo 16 * 1024
+    jeśli length == 0:
+        zwróć
+    jeśli length jest Nic:
         shutil.copyfileobj(src, dst, bufsize)
-        return
+        zwróć
 
     blocks, remainder = dziel_i_reszta(length, bufsize)
-    for b in zakres(blocks):
+    dla b wewnątrz zakres(blocks):
         buf = src.read(bufsize)
-        if długość(buf) < bufsize:
-            raise exception("nieoczekiwany koniec danych")
+        jeśli długość(buf) < bufsize:
+            podnieś exception("nieoczekiwany koniec danych")
         dst.write(buf)
 
-    if remainder != 0:
+    jeśli remainder != 0:
         buf = src.read(remainder)
-        if długość(buf) < remainder:
-            raise exception("nieoczekiwany koniec danych")
+        jeśli długość(buf) < remainder:
+            podnieś exception("nieoczekiwany koniec danych")
         dst.write(buf)
-    return
+    zwróć
 
 # Maximum number of bytes read in a single call when reading a member's
 # extended header (a GNU long name/link or a pax header).  The size of such
@@ -264,93 +264,93 @@ def copyfileobj(src, dst, length=None, exception=BłądSystemuOperacyjnego, bufs
 # (gh-151497).
 _EXTHEADER_READ_CHUNK = 1024 * 1024  # 1 MiB
 
-def _safe_read(fileobj, size):
+definiuj _safe_read(fileobj, size):
     """Read up to *size* bytes from *fileobj* in bounded chunks.
 
     Returns the same bytes as ``fileobj.read(size)`` would (including a short
     result at end of file), but limits pre-allocation, so an
     oversized size field in a crafted header cannot force a huge allocation.
     """
-    if size <= _EXTHEADER_READ_CHUNK:
-        return fileobj.read(size)
+    jeśli size <= _EXTHEADER_READ_CHUNK:
+        zwróć fileobj.read(size)
     chunks = []
-    while size > 0:
+    dopóki size > 0:
         chunk = fileobj.read(minimum(size, _EXTHEADER_READ_CHUNK))
-        if not chunk:
-            break
+        jeśli nie chunk:
+            przerwij
         chunks.append(chunk)
         size -= długość(chunk)
-    return b"".join(chunks)
+    zwróć b"".join(chunks)
 
-def _safe_print(s):
-    encoding = pobierz_atrybut(sys.stdout, 'encoding', None)
-    if encoding is not None:
+definiuj _safe_print(s):
+    encoding = pobierz_atrybut(sys.stdout, 'encoding', Nic)
+    jeśli encoding jest nie Nic:
         s = s.encode(encoding, 'backslashreplace').decode(encoding)
     wyświetl(s, end=' ')
 
 
-class TarError(Wyjątek):
+klasa TarError(Wyjątek):
     """Base exception."""
-    pass
-class ExtractError(TarError):
+    pomiń
+klasa ExtractError(TarError):
     """General exception for extract errors."""
-    pass
-class ReadError(TarError):
+    pomiń
+klasa ReadError(TarError):
     """Exception for unreadable tar archives."""
-    pass
-class CompressionError(TarError):
+    pomiń
+klasa CompressionError(TarError):
     """Exception for unavailable compression methods."""
-    pass
-class StreamError(TarError):
+    pomiń
+klasa StreamError(TarError):
     """Exception for unsupported operations on stream-like TarFiles."""
-    pass
-class HeaderError(TarError):
+    pomiń
+klasa HeaderError(TarError):
     """Base exception for header errors."""
-    pass
-class EmptyHeaderError(HeaderError):
+    pomiń
+klasa EmptyHeaderError(HeaderError):
     """Exception for empty headers."""
-    pass
-class TruncatedHeaderError(HeaderError):
+    pomiń
+klasa TruncatedHeaderError(HeaderError):
     """Exception for truncated headers."""
-    pass
-class EOFHeaderError(HeaderError):
+    pomiń
+klasa EOFHeaderError(HeaderError):
     """Exception for end of file headers."""
-    pass
-class InvalidHeaderError(HeaderError):
+    pomiń
+klasa InvalidHeaderError(HeaderError):
     """Exception for invalid headers."""
-    pass
-class SubsequentHeaderError(HeaderError):
+    pomiń
+klasa SubsequentHeaderError(HeaderError):
     """Exception for missing and invalid extended headers."""
-    pass
+    pomiń
 
 #---------------------------
 # internal stream interface
 #---------------------------
-class _LowLevelFile:
+klasa _LowLevelFile:
     """Low-level file object. Supports reading and writing.
        It is used instead of a regular file object for streaming
        access.
     """
 
-    def __init__(self, name, mode):
+    definiuj __init__(self, name, mode):
         mode = {
             "r": os.O_RDONLY,
             "w": os.O_WRONLY | os.O_CREAT | os.O_TRUNC,
         }[mode]
-        if ma_atrybut(os, "O_BINARY"):
+        jeśli ma_atrybut(os, "O_BINARY"):
             mode |= os.O_BINARY
         self.fd = os.open(name, mode, 0o666)
 
-    def close(self):
+    definiuj close(self):
         os.close(self.fd)
 
-    def read(self, size):
-        return os.read(self.fd, size)
+    definiuj read(self, size):
+        zwróć os.read(self.fd, size)
 
-    def write(self, s):
+    definiuj write(self, s):
         os.write(self.fd, s)
 
-class _Stream:
+klasa _Stream:
     """Class that serves as an adapter between TarFile and
        a stream-like object.  The stream-like object only
        needs to have a read() or write() method that works with bytes,
@@ -362,89 +362,89 @@ class _Stream:
        _Stream is intended to be used only internally.
     """
 
-    def __init__(self, name, mode, comptype, fileobj, bufsize,
+    definiuj __init__(self, name, mode, comptype, fileobj, bufsize,
                  compresslevel, preset, mtime):
         """Construct a _Stream object.
         """
-        self._extfileobj = True
-        if fileobj is None:
+        self._extfileobj = Prawda
+        jeśli fileobj jest Nic:
             fileobj = _LowLevelFile(name, mode)
-            self._extfileobj = False
+            self._extfileobj = Fałsz
 
-        if comptype == '*':
+        jeśli comptype == '*':
             # Enable transparent compression detection for the
             # stream interface
             fileobj = _StreamProxy(fileobj)
             comptype = fileobj.getcomptype()
 
-        self.name     = os.fspath(name) if name is not None else ""
+        self.name     = os.fspath(name) jeśli name jest nie Nic inaczej ""
         self.mode     = mode
         self.comptype = comptype
         self.fileobj  = fileobj
         self.bufsize  = bufsize
         self.buf      = b""
         self.pos      = 0
-        self.closed   = False
+        self.closed   = Fałsz
 
-        try:
-            if comptype == "gz":
-                try:
-                    import zlib
-                except BłądImportu:
-                    raise CompressionError("moduł zlib nie jest dostępny") from None
+        spróbuj:
+            jeśli comptype == "gz":
+                spróbuj:
+                    importuj zlib
+                wyjąwszy BłądImportu:
+                    podnieś CompressionError("moduł zlib nie jest dostępny") od Nic
                 self.zlib = zlib
                 self.crc = zlib.crc32(b"")
-                if mode == "r":
+                jeśli mode == "r":
                     self.exception = zlib.error
                     self._init_read_gz()
-                else:
+                inaczej:
                     self._init_write_gz(compresslevel, mtime)
 
-            elif comptype == "bz2":
-                try:
-                    import bz2
-                except BłądImportu:
-                    raise CompressionError("moduł bz2 nie jest dostępny") from None
-                if mode == "r":
+            albo_jeśli comptype == "bz2":
+                spróbuj:
+                    importuj bz2
+                wyjąwszy BłądImportu:
+                    podnieś CompressionError("moduł bz2 nie jest dostępny") od Nic
+                jeśli mode == "r":
                     self.cmp = bz2.BZ2Decompressor()
                     self.exception = BłądSystemuOperacyjnego
-                else:
+                inaczej:
                     self.cmp = bz2.BZ2Compressor(compresslevel)
 
-            elif comptype == "xz":
-                try:
-                    import lzma
-                except BłądImportu:
-                    raise CompressionError("moduł lzma nie jest dostępny") from None
-                if mode == "r":
+            albo_jeśli comptype == "xz":
+                spróbuj:
+                    importuj lzma
+                wyjąwszy BłądImportu:
+                    podnieś CompressionError("moduł lzma nie jest dostępny") od Nic
+                jeśli mode == "r":
                     self.cmp = lzma.LZMADecompressor()
                     self.exception = lzma.LZMAError
-                else:
+                inaczej:
                     self.cmp = lzma.LZMACompressor(preset=preset)
-            elif comptype == "zst":
-                try:
-                    from compression import zstd
-                except BłądImportu:
-                    raise CompressionError("moduł compression.zstd nie jest dostępny") from None
-                if mode == "r":
+            albo_jeśli comptype == "zst":
+                spróbuj:
+                    od compression importuj zstd
+                wyjąwszy BłądImportu:
+                    podnieś CompressionError("moduł compression.zstd nie jest dostępny") od Nic
+                jeśli mode == "r":
                     self.cmp = zstd.ZstdDecompressor()
                     self.exception = zstd.ZstdError
-                else:
+                inaczej:
                     self.cmp = zstd.ZstdCompressor()
-            elif comptype != "tar":
-                raise CompressionError("nieznany typ kompresji %r" % comptype)
+            albo_jeśli comptype != "tar":
+                podnieś CompressionError("nieznany typ kompresji %r" % comptype)
 
-        except:
-            if not self._extfileobj:
+        wyjąwszy:
+            jeśli nie self._extfileobj:
                 self.fileobj.close()
-            self.closed = True
-            raise
+            self.closed = Prawda
+            podnieś
 
-    def __del__(self):
-        if ma_atrybut(self, "closed") and not self.closed:
+    definiuj __del__(self):
+        jeśli ma_atrybut(self, "closed") oraz nie self.closed:
             self.close()
 
-    def _init_write_gz(self, compresslevel, mtime):
+    definiuj _init_write_gz(self, compresslevel, mtime):
         """Initialize for writing with gzip compression.
         """
         self.cmp = self.zlib.compressobj(compresslevel,
@@ -452,230 +452,230 @@ class _Stream:
                                          -self.zlib.MAX_WBITS,
                                          self.zlib.DEF_MEM_LEVEL,
                                          0)
-        if mtime is None:
+        jeśli mtime jest Nic:
             mtime = time.time()
         # gh-133998: substitute 0 for an out-of-range mtime and coerce to int,
         # mirroring gzip (RFC 1952), so struct.pack cannot raise struct.error.
-        if not 0 <= mtime < 2**32:
+        jeśli nie 0 <= mtime < 2**32:
             mtime = 0
         timestamp = struct.pack("<L", liczba_całkowita(mtime))
         self.__write(b"\037\213\010\010" + timestamp + b"\002\377")
-        if self.name.endswith(".gz"):
+        jeśli self.name.endswith(".gz"):
             self.name = self.name[:-3]
         # Honor "directory components removed" from RFC1952
         self.name = os.path.basename(self.name)
         # RFC1952 says we must use ISO-8859-1 for the FNAME field.
         self.__write(self.name.encode("iso-8859-1", "replace") + NUL)
 
-    def write(self, s):
+    definiuj write(self, s):
         """Write string s to the stream.
         """
-        if self.comptype == "gz":
+        jeśli self.comptype == "gz":
             self.crc = self.zlib.crc32(s, self.crc)
         self.pos += długość(s)
-        if self.comptype != "tar":
+        jeśli self.comptype != "tar":
             s = self.cmp.compress(s)
         self.__write(s)
 
-    def __write(self, s):
+    definiuj __write(self, s):
         """Write string s to the stream if a whole new block
            is ready to be written.
         """
         self.buf += s
-        while długość(self.buf) > self.bufsize:
+        dopóki długość(self.buf) > self.bufsize:
             self.fileobj.write(self.buf[:self.bufsize])
             self.buf = self.buf[self.bufsize:]
 
-    def close(self):
+    definiuj close(self):
         """Close the _Stream object. No operation should be
            done on it afterwards.
         """
-        if self.closed:
-            return
+        jeśli self.closed:
+            zwróć
 
-        self.closed = True
-        try:
-            if self.mode == "w" and self.comptype != "tar":
+        self.closed = Prawda
+        spróbuj:
+            jeśli self.mode == "w" oraz self.comptype != "tar":
                 self.buf += self.cmp.flush()
 
-            if self.mode == "w" and self.buf:
+            jeśli self.mode == "w" oraz self.buf:
                 self.fileobj.write(self.buf)
                 self.buf = b""
-                if self.comptype == "gz":
+                jeśli self.comptype == "gz":
                     self.fileobj.write(struct.pack("<L", self.crc))
                     self.fileobj.write(struct.pack("<L", self.pos & 0xffffFFFF))
-        finally:
-            if not self._extfileobj:
+        w_końcu:
+            jeśli nie self._extfileobj:
                 self.fileobj.close()
 
-    def _init_read_gz(self):
+    definiuj _init_read_gz(self):
         """Initialize for reading a gzip compressed fileobj.
         """
         self.cmp = self.zlib.decompressobj(-self.zlib.MAX_WBITS)
 
         # taken from gzip.GzipFile with some alterations
-        if self.__read(2) != b"\037\213":
-            raise ReadError("to nie jest plik gzip")
-        if self.__read(1) != b"\010":
-            raise CompressionError("nieobsługiwana metoda kompresji")
+        jeśli self.__read(2) != b"\037\213":
+            podnieś ReadError("to nie jest plik gzip")
+        jeśli self.__read(1) != b"\010":
+            podnieś CompressionError("nieobsługiwana metoda kompresji")
 
         flag = kod_znaku(self.__read(1))
         self.__read(6)
 
-        if flag & 4:
+        jeśli flag & 4:
             xlen = kod_znaku(self.__read(1)) + 256 * kod_znaku(self.__read(1))
             self.__read(xlen)
-        if flag & 8:
-            while True:
+        jeśli flag & 8:
+            dopóki Prawda:
                 s = self.__read(1)
-                if not s or s == NUL:
-                    break
-        if flag & 16:
-            while True:
+                jeśli nie s albo s == NUL:
+                    przerwij
+        jeśli flag & 16:
+            dopóki Prawda:
                 s = self.__read(1)
-                if not s or s == NUL:
-                    break
-        if flag & 2:
+                jeśli nie s albo s == NUL:
+                    przerwij
+        jeśli flag & 2:
             self.__read(2)
 
-    def tell(self):
+    definiuj tell(self):
         """Return the stream's file pointer position.
         """
-        return self.pos
+        zwróć self.pos
 
-    def seek(self, pos=0):
+    definiuj seek(self, pos=0):
         """Set the stream's file pointer to pos. Negative seeking
            is forbidden.
         """
-        if pos - self.pos >= 0:
+        jeśli pos - self.pos >= 0:
             blocks, remainder = dziel_i_reszta(pos - self.pos, self.bufsize)
-            for i in zakres(blocks):
+            dla i wewnątrz zakres(blocks):
                 data = self.read(self.bufsize)
-                if not data:
-                    break
+                jeśli nie data:
+                    przerwij
             self.read(remainder)
-        else:
-            raise StreamError("pozycjonowanie w tył nie jest dozwolone")
-        return self.pos
+        inaczej:
+            podnieś StreamError("pozycjonowanie w tył nie jest dozwolone")
+        zwróć self.pos
 
-    def read(self, size):
+    definiuj read(self, size):
         """Return the next size number of bytes from the stream."""
-        assert size is not None
+        zapewnij size jest nie Nic
         buf = self._read(size)
         self.pos += długość(buf)
-        return buf
+        zwróć buf
 
-    def _read(self, size):
+    definiuj _read(self, size):
         """Return size bytes from the stream.
         """
-        if self.comptype == "tar":
-            return self.__read(size)
+        jeśli self.comptype == "tar":
+            zwróć self.__read(size)
 
         c = 0
         t = []
-        while c < size:
-            if self.comptype == "gz":
+        dopóki c < size:
+            jeśli self.comptype == "gz":
                 # zlib interface is different than others.
                 # It returns data in unconsumed_tail.
-                if self.buf:
+                jeśli self.buf:
                     cbuf = self.buf
                     self.buf = b""
-                else:
+                inaczej:
                     cbuf = self.fileobj.read(self.bufsize)
-                    if not cbuf:
-                        break
+                    jeśli nie cbuf:
+                        przerwij
 
-                try:
+                spróbuj:
                     dbuf = self.cmp.decompress(cbuf, size - c)
                     self.buf = self.cmp.unconsumed_tail
-                except self.exception as e:
-                    raise ReadError("nieprawidłowe skompresowane dane") from e
-            else:
+                wyjąwszy self.exception jako e:
+                    podnieś ReadError("nieprawidłowe skompresowane dane") od e
+            inaczej:
                 # Other decompressors have needs_input.
                 # decompress() can buffer data internally.
-                if self.cmp.eof:
-                    break
-                if self.cmp.needs_input:
+                jeśli self.cmp.eof:
+                    przerwij
+                jeśli self.cmp.needs_input:
                     cbuf = self.fileobj.read(self.bufsize)
-                    if not cbuf:
-                        break
-                else:
+                    jeśli nie cbuf:
+                        przerwij
+                inaczej:
                     cbuf = b""
 
-                try:
+                spróbuj:
                     dbuf = self.cmp.decompress(cbuf, size - c)
-                except self.exception as e:
-                    raise ReadError("nieprawidłowe skompresowane dane") from e
+                wyjąwszy self.exception jako e:
+                    podnieś ReadError("nieprawidłowe skompresowane dane") od e
 
             t.append(dbuf)
             c += długość(dbuf)
 
-        return b"".join(t)
+        zwróć b"".join(t)
 
-    def __read(self, size):
+    definiuj __read(self, size):
         """Return size bytes from stream. If internal buffer is empty,
            read another block from the stream.
         """
         c = długość(self.buf)
         t = [self.buf]
-        while c < size:
+        dopóki c < size:
             buf = self.fileobj.read(self.bufsize)
-            if not buf:
-                break
+            jeśli nie buf:
+                przerwij
             t.append(buf)
             c += długość(buf)
         t = b"".join(t)
         self.buf = t[size:]
-        return t[:size]
+        zwróć t[:size]
 # class _Stream
 
-class _StreamProxy(obiekt):
+klasa _StreamProxy(obiekt):
     """Small proxy class that enables transparent compression
        detection for the Stream interface (mode 'r|*').
     """
 
-    def __init__(self, fileobj):
+    definiuj __init__(self, fileobj):
         self.fileobj = fileobj
         self.buf = self.fileobj.read(BLOCKSIZE)
 
-    def read(self, size):
+    definiuj read(self, size):
         self.read = self.fileobj.read
-        return self.buf
+        zwróć self.buf
 
-    def getcomptype(self):
-        if self.buf.startswith(b"\x1f\x8b\x08"):
-            return "gz"
-        elif self.buf[0:3] == b"BZh" and self.buf[4:10] == b"1AY&SY":
-            return "bz2"
-        elif self.buf.startswith((b"\x5d\x00\x00\x80", b"\xfd7zXZ")):
-            return "xz"
-        elif self.buf.startswith(b"\x28\xb5\x2f\xfd"):
-            return "zst"
-        else:
-            return "tar"
+    definiuj getcomptype(self):
+        jeśli self.buf.startswith(b"\x1f\x8b\x08"):
+            zwróć "gz"
+        albo_jeśli self.buf[0:3] == b"BZh" oraz self.buf[4:10] == b"1AY&SY":
+            zwróć "bz2"
+        albo_jeśli self.buf.startswith((b"\x5d\x00\x00\x80", b"\xfd7zXZ")):
+            zwróć "xz"
+        albo_jeśli self.buf.startswith(b"\x28\xb5\x2f\xfd"):
+            zwróć "zst"
+        inaczej:
+            zwróć "tar"
 
-    def close(self):
+    definiuj close(self):
         self.fileobj.close()
 # class StreamProxy
 
 #------------------------
 # Extraction file object
 #------------------------
-class _FileInFile(obiekt):
+klasa _FileInFile(obiekt):
     """A thin wrapper around an existing file object that
        provides a part of its data as an individual file
        object.
     """
 
-    def __init__(self, fileobj, offset, size, name, blockinfo=None):
+    definiuj __init__(self, fileobj, offset, size, name, blockinfo=Nic):
         self.fileobj = fileobj
         self.offset = offset
         self.size = size
         self.position = 0
         self.name = name
-        self.closed = False
+        self.closed = Fałsz
 
-        if blockinfo is None:
+        jeśli blockinfo jest Nic:
             blockinfo = [(0, size)]
 
         # Construct a map with data and zero blocks.
@@ -683,95 +683,95 @@ class _FileInFile(obiekt):
         self.map = []
         lastpos = 0
         realpos = self.offset
-        for offset, size in blockinfo:
-            if offset > lastpos:
-                self.map.append((False, lastpos, offset, None))
-            self.map.append((True, offset, offset + size, realpos))
+        dla offset, size wewnątrz blockinfo:
+            jeśli offset > lastpos:
+                self.map.append((Fałsz, lastpos, offset, Nic))
+            self.map.append((Prawda, offset, offset + size, realpos))
             realpos += size
             lastpos = offset + size
-        if lastpos < self.size:
-            self.map.append((False, lastpos, self.size, None))
+        jeśli lastpos < self.size:
+            self.map.append((Fałsz, lastpos, self.size, Nic))
 
-    def flush(self):
-        pass
+    definiuj flush(self):
+        pomiń
 
     @właściwość
-    def mode(self):
-        return 'rb'
+    definiuj mode(self):
+        zwróć 'rb'
 
-    def readable(self):
-        return True
+    definiuj readable(self):
+        zwróć Prawda
 
-    def writable(self):
-        return False
+    definiuj writable(self):
+        zwróć Fałsz
 
-    def seekable(self):
-        return self.fileobj.seekable()
+    definiuj seekable(self):
+        zwróć self.fileobj.seekable()
 
-    def tell(self):
+    definiuj tell(self):
         """Return the current file position.
         """
-        return self.position
+        zwróć self.position
 
-    def seek(self, position, whence=io.SEEK_SET):
+    definiuj seek(self, position, whence=io.SEEK_SET):
         """Seek to a position in the file.
         """
-        if whence == io.SEEK_SET:
+        jeśli whence == io.SEEK_SET:
             self.position = minimum(maksimum(position, 0), self.size)
-        elif whence == io.SEEK_CUR:
-            if position < 0:
+        albo_jeśli whence == io.SEEK_CUR:
+            jeśli position < 0:
                 self.position = maksimum(self.position + position, 0)
-            else:
+            inaczej:
                 self.position = minimum(self.position + position, self.size)
-        elif whence == io.SEEK_END:
+        albo_jeśli whence == io.SEEK_END:
             self.position = maksimum(minimum(self.size + position, self.size), 0)
-        else:
-            raise BłądWartości("nieprawidłowy argument")
-        return self.position
+        inaczej:
+            podnieś BłądWartości("nieprawidłowy argument")
+        zwróć self.position
 
-    def read(self, size=None):
+    definiuj read(self, size=Nic):
         """Read data from the file.
         """
-        if size is None:
+        jeśli size jest Nic:
             size = self.size - self.position
-        else:
+        inaczej:
             size = minimum(size, self.size - self.position)
 
         buf = b""
-        while size > 0:
-            while True:
+        dopóki size > 0:
+            dopóki Prawda:
                 data, start, stop, offset = self.map[self.map_index]
-                if start <= self.position < stop:
-                    break
-                else:
+                jeśli start <= self.position < stop:
+                    przerwij
+                inaczej:
                     self.map_index += 1
-                    if self.map_index == długość(self.map):
+                    jeśli self.map_index == długość(self.map):
                         self.map_index = 0
             length = minimum(size, stop - self.position)
-            if data:
+            jeśli data:
                 self.fileobj.seek(offset + (self.position - start))
                 b = self.fileobj.read(length)
-                if długość(b) != length:
-                    raise ReadError("nieoczekiwany koniec danych")
+                jeśli długość(b) != length:
+                    podnieś ReadError("nieoczekiwany koniec danych")
                 buf += b
-            else:
+            inaczej:
                 buf += NUL * length
             size -= length
             self.position += length
-        return buf
+        zwróć buf
 
-    def readinto(self, b):
+    definiuj readinto(self, b):
         buf = self.read(długość(b))
         b[:długość(buf)] = buf
-        return długość(buf)
+        zwróć długość(buf)
 
-    def close(self):
-        self.closed = True
+    definiuj close(self):
+        self.closed = Prawda
 #class _FileInFile
 
-class ExFileObject(io.BufferedReader):
+klasa ExFileObject(io.BufferedReader):
 
-    def __init__(self, tarfile, tarinfo):
+    definiuj __init__(self, tarfile, tarinfo):
         fileobj = _FileInFile(tarfile.fileobj, tarinfo.offset_data,
                 tarinfo.size, tarinfo.name, tarinfo.sparse)
         nadklasa().__init__(fileobj)
@@ -782,40 +782,40 @@ class ExFileObject(io.BufferedReader):
 # extraction filters (PEP 706)
 #-----------------------------
 
-class FilterError(TarError):
-    pass
+klasa FilterError(TarError):
+    pomiń
 
-class AbsolutePathError(FilterError):
-    def __init__(self, tarinfo):
+klasa AbsolutePathError(FilterError):
+    definiuj __init__(self, tarinfo):
         self.tarinfo = tarinfo
         nadklasa().__init__(f'member {tarinfo.name!r} has an absolute path')
 
-class OutsideDestinationError(FilterError):
-    def __init__(self, tarinfo, path):
+klasa OutsideDestinationError(FilterError):
+    definiuj __init__(self, tarinfo, path):
         self.tarinfo = tarinfo
         self._path = path
         nadklasa().__init__(f'{tarinfo.name!r} would be extracted to {path!r}, '
                          + 'which is outside the destination')
 
-class SpecialFileError(FilterError):
-    def __init__(self, tarinfo):
+klasa SpecialFileError(FilterError):
+    definiuj __init__(self, tarinfo):
         self.tarinfo = tarinfo
         nadklasa().__init__(f'{tarinfo.name!r} is a special file')
 
-class AbsoluteLinkError(FilterError):
-    def __init__(self, tarinfo):
+klasa AbsoluteLinkError(FilterError):
+    definiuj __init__(self, tarinfo):
         self.tarinfo = tarinfo
         nadklasa().__init__(f'{tarinfo.name!r} is a link to an absolute path')
 
-class LinkOutsideDestinationError(FilterError):
-    def __init__(self, tarinfo, path):
+klasa LinkOutsideDestinationError(FilterError):
+    definiuj __init__(self, tarinfo, path):
         self.tarinfo = tarinfo
         self._path = path
         nadklasa().__init__(f'{tarinfo.name!r} would link to {path!r}, '
                          + 'which is outside the destination')
 
-class LinkFallbackError(FilterError):
-    def __init__(self, tarinfo, path):
+klasa LinkFallbackError(FilterError):
+    definiuj __init__(self, tarinfo, path):
         self.tarinfo = tarinfo
         self._path = path
         nadklasa().__init__(f'link {tarinfo.name!r} would be extracted as a '
@@ -826,103 +826,103 @@ class LinkFallbackError(FilterError):
 # filter function
 _FILTER_ERRORS = (FilterError, BłądSystemuOperacyjnego, ExtractError)
 
-def _get_filtered_attrs(member, dest_path, for_data=True):
+definiuj _get_filtered_attrs(member, dest_path, for_data=Prawda):
     new_attrs = {}
     name = member.name
     dest_path = os.path.realpath(dest_path, strict=os.path.ALLOW_MISSING)
     # Strip leading / (tar's directory separator) from filenames.
     # Include os.sep (target OS directory separator) as well.
-    if name.startswith(('/', os.sep)):
+    jeśli name.startswith(('/', os.sep)):
         name = new_attrs['name'] = member.path.lstrip('/' + os.sep)
     # Ensure we stay in the destination
-    if '..' in name.replace(os.sep, '/').split('/'):
+    jeśli '..' wewnątrz name.replace(os.sep, '/').split('/'):
         # Directories are created from the name as given, so a name that
         # leaves the destination part-way through would create them
         # outside it even if the resolved path stays inside.
         normalized = os.path.normpath(name)
-        if normalized != name:
+        jeśli normalized != name:
             name = new_attrs['name'] = normalized
-    if os.path.isabs(name) or os.path.splitdrive(name)[0]:
+    jeśli os.path.isabs(name) albo os.path.splitdrive(name)[0]:
         # Path is absolute even after stripping, or has a drive.
         # For example, 'C:/foo' or 'C:foo' on Windows.
         # os.path.join() ignores a destination without a drive for 'C:foo'.
-        raise AbsolutePathError(member)
+        podnieś AbsolutePathError(member)
     target_path = os.path.realpath(os.path.join(dest_path, name),
                                    strict=os.path.ALLOW_MISSING)
-    if os.path.commonpath([target_path, dest_path]) != dest_path:
-        raise OutsideDestinationError(member, target_path)
+    jeśli os.path.commonpath([target_path, dest_path]) != dest_path:
+        podnieś OutsideDestinationError(member, target_path)
     # A link member named after the destination directory itself
     # would replace it with a (sym)link, redirecting the destination
     # for all subsequent members.
-    if ((member.islnk() or member.issym())
-            and os.path.normpath(name) == os.curdir):
-        raise OutsideDestinationError(member, target_path)
+    jeśli ((member.islnk() albo member.issym())
+            oraz os.path.normpath(name) == os.curdir):
+        podnieś OutsideDestinationError(member, target_path)
     # Limit permissions (no high bits, and go-w)
     mode = member.mode
-    if mode is not None:
+    jeśli mode jest nie Nic:
         # Strip high bits & group/other write bits
         mode = mode & 0o755
-        if for_data:
+        jeśli for_data:
             # For data, handle permissions & file types
-            if member.isreg() or member.islnk():
-                if not mode & 0o100:
+            jeśli member.isreg() albo member.islnk():
+                jeśli nie mode & 0o100:
                     # Clear executable bits if not executable by user
                     mode &= ~0o111
                 # Ensure owner can read & write
                 mode |= 0o600
-            elif member.isdir() or member.issym():
+            albo_jeśli member.isdir() albo member.issym():
                 # Ignore mode for directories & symlinks
-                mode = None
-            else:
+                mode = Nic
+            inaczej:
                 # Reject special files
-                raise SpecialFileError(member)
-        if mode != member.mode:
+                podnieś SpecialFileError(member)
+        jeśli mode != member.mode:
             new_attrs['mode'] = mode
-    if for_data:
+    jeśli for_data:
         # Ignore ownership for 'data'
-        if member.uid is not None:
-            new_attrs['uid'] = None
-        if member.gid is not None:
-            new_attrs['gid'] = None
-        if member.uname is not None:
-            new_attrs['uname'] = None
-        if member.gname is not None:
-            new_attrs['gname'] = None
+        jeśli member.uid jest nie Nic:
+            new_attrs['uid'] = Nic
+        jeśli member.gid jest nie Nic:
+            new_attrs['gid'] = Nic
+        jeśli member.uname jest nie Nic:
+            new_attrs['uname'] = Nic
+        jeśli member.gname jest nie Nic:
+            new_attrs['gname'] = Nic
         # Check link destination for 'data'
-        if member.islnk() or member.issym():
+        jeśli member.islnk() albo member.issym():
             normalized = os.path.normpath(member.linkname)
-            if normalized != member.linkname:
+            jeśli normalized != member.linkname:
                 new_attrs['linkname'] = normalized
-            if os.path.isabs(normalized) or os.path.splitdrive(normalized)[0]:
-                raise AbsoluteLinkError(member)
-            if member.issym():
+            jeśli os.path.isabs(normalized) albo os.path.splitdrive(normalized)[0]:
+                podnieś AbsoluteLinkError(member)
+            jeśli member.issym():
                 # The symlink is created at `name` with trailing separators
                 # stripped, so its target is relative to the directory
                 # containing that path.
                 link_dir = os.path.dirname(name.rstrip('/' + os.sep))
                 target_path = os.path.join(dest_path, link_dir, normalized)
-            else:
+            inaczej:
                 target_path = os.path.join(dest_path, normalized)
             target_path = os.path.realpath(target_path,
                                            strict=os.path.ALLOW_MISSING)
-            if os.path.commonpath([target_path, dest_path]) != dest_path:
-                raise LinkOutsideDestinationError(member, target_path)
-    return new_attrs
+            jeśli os.path.commonpath([target_path, dest_path]) != dest_path:
+                podnieś LinkOutsideDestinationError(member, target_path)
+    zwróć new_attrs
 
-def fully_trusted_filter(member, dest_path):
-    return member
+definiuj fully_trusted_filter(member, dest_path):
+    zwróć member
 
-def tar_filter(member, dest_path):
-    new_attrs = _get_filtered_attrs(member, dest_path, False)
-    if new_attrs:
-        return member.replace(**new_attrs, deep=False)
-    return member
+definiuj tar_filter(member, dest_path):
+    new_attrs = _get_filtered_attrs(member, dest_path, Fałsz)
+    jeśli new_attrs:
+        zwróć member.replace(**new_attrs, deep=Fałsz)
+    zwróć member
 
-def data_filter(member, dest_path):
-    new_attrs = _get_filtered_attrs(member, dest_path, True)
-    if new_attrs:
-        return member.replace(**new_attrs, deep=False)
-    return member
+definiuj data_filter(member, dest_path):
+    new_attrs = _get_filtered_attrs(member, dest_path, Prawda)
+    jeśli new_attrs:
+        zwróć member.replace(**new_attrs, deep=Fałsz)
+    zwróć member
 
 _NAMED_FILTERS = słownik_stały({
     "fully_trusted": fully_trusted_filter,
@@ -940,7 +940,7 @@ _KEEP = obiekt()
 # Header length is digits followed by a space.
 _header_length_prefix_re = re.compile(br"([0-9]{1,20}) ")
 
-class TarInfo(obiekt):
+klasa TarInfo(obiekt):
     """Informational class which holds the details about an
        archive member given by a tar header block.
        TarInfo objects are returned by TarFile.getmember(),
@@ -974,12 +974,12 @@ class TarInfo(obiekt):
                        'associated pax\n'
                        'extended header.'),
         sparse = 'Sparse member information.',
-        _tarfile = None,
-        _sparse_structs = None,
-        _link_target = None,
+        _tarfile = Nic,
+        _sparse_structs = Nic,
+        _link_target = Nic,
         )
 
-    def __init__(self, name=""):
+    definiuj __init__(self, name=""):
         """Construct a TarInfo object. name is the optional name
            of the member.
         """
@@ -1000,21 +1000,21 @@ class TarInfo(obiekt):
         self.offset = 0         # the tar header starts here
         self.offset_data = 0    # the file's data starts here
 
-        self.sparse = None      # sparse member information
+        self.sparse = Nic      # sparse member information
         self.pax_headers = {}   # pax header information
 
     @właściwość
-    def tarfile(self):
-        import warnings
+    definiuj tarfile(self):
+        importuj warnings
         warnings.warn(
             'The undocumented "tarfile" attribute of TarInfo objects '
             + 'is deprecated and will be removed in Python 3.16',
             OstrzeżeniePrzestarzenia, stacklevel=2)
-        return self._tarfile
+        zwróć self._tarfile
 
     @tarfile.setter
-    def tarfile(self, tarfile):
-        import warnings
+    definiuj tarfile(self, tarfile):
+        importuj warnings
         warnings.warn(
             'The undocumented "tarfile" attribute of TarInfo objects '
             + 'is deprecated and will be removed in Python 3.16',
@@ -1022,60 +1022,60 @@ class TarInfo(obiekt):
         self._tarfile = tarfile
 
     @właściwość
-    def path(self):
+    definiuj path(self):
         'In pax headers, "name" is called "path".'
-        return self.name
+        zwróć self.name
 
     @path.setter
-    def path(self, name):
+    definiuj path(self, name):
         self.name = name
 
     @właściwość
-    def linkpath(self):
+    definiuj linkpath(self):
         'In pax headers, "linkname" is called "linkpath".'
-        return self.linkname
+        zwróć self.linkname
 
     @linkpath.setter
-    def linkpath(self, linkname):
+    definiuj linkpath(self, linkname):
         self.linkname = linkname
 
-    def __repr__(self):
-        return "<%s %r at %#x>" % (self.__class__.__name__,self.name,identyfikator(self))
+    definiuj __repr__(self):
+        zwróć "<%s %r at %#x>" % (self.__class__.__name__,self.name,identyfikator(self))
 
-    def replace(self, *,
+    definiuj replace(self, *,
                 name=_KEEP, mtime=_KEEP, mode=_KEEP, linkname=_KEEP,
                 uid=_KEEP, gid=_KEEP, uname=_KEEP, gname=_KEEP,
-                deep=True, _KEEP=_KEEP):
+                deep=Prawda, _KEEP=_KEEP):
         """Return a deep copy of self with the given attributes replaced.
         """
-        if deep:
+        jeśli deep:
             result = copy.deepcopy(self)
-        else:
+        inaczej:
             result = copy.copy(self)
-        if name is not _KEEP:
+        jeśli name jest nie _KEEP:
             result.name = name
-        if mtime is not _KEEP:
+        jeśli mtime jest nie _KEEP:
             result.mtime = mtime
-        if mode is not _KEEP:
+        jeśli mode jest nie _KEEP:
             result.mode = mode
-        if linkname is not _KEEP:
+        jeśli linkname jest nie _KEEP:
             result.linkname = linkname
-        if uid is not _KEEP:
+        jeśli uid jest nie _KEEP:
             result.uid = uid
-        if gid is not _KEEP:
+        jeśli gid jest nie _KEEP:
             result.gid = gid
-        if uname is not _KEEP:
+        jeśli uname jest nie _KEEP:
             result.uname = uname
-        if gname is not _KEEP:
+        jeśli gname jest nie _KEEP:
             result.gname = gname
-        return result
+        zwróć result
 
-    def get_info(self):
+    definiuj get_info(self):
         """Return the TarInfo's attributes as a dictionary.
         """
-        if self.mode is None:
-            mode = None
-        else:
+        jeśli self.mode jest Nic:
+            mode = Nic
+        inaczej:
             mode = self.mode & 0o7777
         info = {
             "name":     self.name,
@@ -1093,56 +1093,56 @@ class TarInfo(obiekt):
             "devminor": self.devminor
         }
 
-        if info["type"] == DIRTYPE and not info["name"].endswith("/"):
+        jeśli info["type"] == DIRTYPE oraz nie info["name"].endswith("/"):
             info["name"] += "/"
 
-        return info
+        zwróć info
 
-    def tobuf(self, format=DEFAULT_FORMAT, encoding=ENCODING, errors="surrogateescape"):
+    definiuj tobuf(self, format=DEFAULT_FORMAT, encoding=ENCODING, errors="surrogateescape"):
         """Return a tar header as a string of 512 byte blocks.
         """
         info = self.get_info()
-        for name, value in info.items():
-            if value is None:
-                raise BłądWartości("%s nie może być wartością None" % name)
+        dla name, value wewnątrz info.items():
+            jeśli value jest Nic:
+                podnieś BłądWartości("%s nie może być wartością None" % name)
 
-        if format == USTAR_FORMAT:
-            return self.create_ustar_header(info, encoding, errors)
-        elif format == GNU_FORMAT:
-            return self.create_gnu_header(info, encoding, errors)
-        elif format == PAX_FORMAT:
-            return self.create_pax_header(info, encoding)
-        else:
-            raise BłądWartości("nieprawidłowy format")
+        jeśli format == USTAR_FORMAT:
+            zwróć self.create_ustar_header(info, encoding, errors)
+        albo_jeśli format == GNU_FORMAT:
+            zwróć self.create_gnu_header(info, encoding, errors)
+        albo_jeśli format == PAX_FORMAT:
+            zwróć self.create_pax_header(info, encoding)
+        inaczej:
+            podnieś BłądWartości("nieprawidłowy format")
 
-    def create_ustar_header(self, info, encoding, errors):
+    definiuj create_ustar_header(self, info, encoding, errors):
         """Return the object as a ustar header block.
         """
         info["magic"] = POSIX_MAGIC
 
-        if długość(info["linkname"].encode(encoding, errors)) > LENGTH_LINK:
-            raise BłądWartości("nazwa linku zbyt długa")
+        jeśli długość(info["linkname"].encode(encoding, errors)) > LENGTH_LINK:
+            podnieś BłądWartości("nazwa linku zbyt długa")
 
-        if długość(info["name"].encode(encoding, errors)) > LENGTH_NAME:
+        jeśli długość(info["name"].encode(encoding, errors)) > LENGTH_NAME:
             info["prefix"], info["name"] = self._posix_split_name(info["name"], encoding, errors)
 
-        return self._create_header(info, USTAR_FORMAT, encoding, errors)
+        zwróć self._create_header(info, USTAR_FORMAT, encoding, errors)
 
-    def create_gnu_header(self, info, encoding, errors):
+    definiuj create_gnu_header(self, info, encoding, errors):
         """Return the object as a GNU header block sequence.
         """
         info["magic"] = GNU_MAGIC
 
         buf = b""
-        if długość(info["linkname"].encode(encoding, errors)) > LENGTH_LINK:
+        jeśli długość(info["linkname"].encode(encoding, errors)) > LENGTH_LINK:
             buf += self._create_gnu_long_header(info["linkname"], GNUTYPE_LONGLINK, encoding, errors)
 
-        if długość(info["name"].encode(encoding, errors)) > LENGTH_NAME:
+        jeśli długość(info["name"].encode(encoding, errors)) > LENGTH_NAME:
             buf += self._create_gnu_long_header(info["name"], GNUTYPE_LONGNAME, encoding, errors)
 
-        return buf + self._create_header(info, GNU_FORMAT, encoding, errors)
+        zwróć buf + self._create_header(info, GNU_FORMAT, encoding, errors)
 
-    def create_pax_header(self, info, encoding):
+    definiuj create_pax_header(self, info, encoding):
         """Return the object as a ustar header block. If it cannot be
            represented this way, prepend a pax extended header sequence
            with supplement information.
@@ -1152,94 +1152,94 @@ class TarInfo(obiekt):
 
         # Test string fields for values that exceed the field length or cannot
         # be represented in ASCII encoding.
-        for name, hname, length in (
+        dla name, hname, length wewnątrz (
                 ("name", "path", LENGTH_NAME), ("linkname", "linkpath", LENGTH_LINK),
                 ("uname", "uname", 32), ("gname", "gname", 32)):
 
-            if hname in pax_headers:
+            jeśli hname wewnątrz pax_headers:
                 # The pax header has priority.
-                continue
+                kontynuuj
 
             # Try to encode the string as ASCII.
-            try:
+            spróbuj:
                 info[name].encode("ascii", "strict")
-            except BłądKodowaniaUnicode:
+            wyjąwszy BłądKodowaniaUnicode:
                 pax_headers[hname] = info[name]
-                continue
+                kontynuuj
 
-            if długość(info[name]) > length:
+            jeśli długość(info[name]) > length:
                 pax_headers[hname] = info[name]
 
         # Test number fields for values that exceed the field limit or values
         # that like to be stored as float.
-        for name, digits in (("uid", 8), ("gid", 8), ("size", 12), ("mtime", 12)):
-            needs_pax = False
+        dla name, digits wewnątrz (("uid", 8), ("gid", 8), ("size", 12), ("mtime", 12)):
+            needs_pax = Fałsz
 
             val = info[name]
             val_is_float = jest_instancją(val, liczba_zmiennoprzecinkowa)
-            val_int = zaokrąglij(val) if val_is_float else val
-            if not 0 <= val_int < 8 ** (digits - 1):
+            val_int = zaokrąglij(val) jeśli val_is_float inaczej val
+            jeśli nie 0 <= val_int < 8 ** (digits - 1):
                 # Avoid overflow.
                 info[name] = 0
-                needs_pax = True
-            elif val_is_float:
+                needs_pax = Prawda
+            albo_jeśli val_is_float:
                 # Put rounded value in ustar header, and full
                 # precision value in pax header.
                 info[name] = val_int
-                needs_pax = True
+                needs_pax = Prawda
 
             # The existing pax header has priority.
-            if needs_pax and name not in pax_headers:
+            jeśli needs_pax oraz name nie wewnątrz pax_headers:
                 pax_headers[name] = tekst(val)
 
         # Create a pax extended header if necessary.
-        if pax_headers:
+        jeśli pax_headers:
             buf = self._create_pax_generic_header(pax_headers, XHDTYPE, encoding)
-        else:
+        inaczej:
             buf = b""
 
-        return buf + self._create_header(info, USTAR_FORMAT, "ascii", "replace")
+        zwróć buf + self._create_header(info, USTAR_FORMAT, "ascii", "replace")
 
     @metoda_klasowa
-    def create_pax_global_header(cls, pax_headers):
+    definiuj create_pax_global_header(cls, pax_headers):
         """Return the object as a pax global header block sequence.
         """
-        return cls._create_pax_generic_header(pax_headers, XGLTYPE, "utf-8")
+        zwróć cls._create_pax_generic_header(pax_headers, XGLTYPE, "utf-8")
 
-    def _posix_split_name(self, name, encoding, errors):
+    definiuj _posix_split_name(self, name, encoding, errors):
         """Split a name longer than 100 chars into a prefix
            and a name part.
         """
         components = name.split("/")
-        for i in zakres(1, długość(components)):
+        dla i wewnątrz zakres(1, długość(components)):
             prefix = "/".join(components[:i])
             name = "/".join(components[i:])
-            if długość(prefix.encode(encoding, errors)) <= LENGTH_PREFIX and \
+            jeśli długość(prefix.encode(encoding, errors)) <= LENGTH_PREFIX oraz \
                     długość(name.encode(encoding, errors)) <= LENGTH_NAME:
-                break
-        else:
-            raise BłądWartości("nazwa zbyt długa")
+                przerwij
+        inaczej:
+            podnieś BłądWartości("nazwa zbyt długa")
 
-        return prefix, name
+        zwróć prefix, name
 
     @metoda_statyczna
-    def _create_header(info, format, encoding, errors):
+    definiuj _create_header(info, format, encoding, errors):
         """Return a header block. info is a dictionary with file
            information, format must be one of the *_FORMAT constants.
         """
-        has_device_fields = info.get("type") in (CHRTYPE, BLKTYPE)
-        if has_device_fields:
+        has_device_fields = info.get("type") wewnątrz (CHRTYPE, BLKTYPE)
+        jeśli has_device_fields:
             devmajor = itn(info.get("devmajor", 0), 8, format)
             devminor = itn(info.get("devminor", 0), 8, format)
-        else:
+        inaczej:
             devmajor = stn("", 8, encoding, errors)
             devminor = stn("", 8, encoding, errors)
 
         # None values in metadata should cause ValueError.
         # itn()/stn() do this for all fields except type.
         filetype = info.get("type", REGTYPE)
-        if filetype is None:
-            raise BłądWartości("TarInfo.type nie może wynosić None")
+        jeśli filetype jest Nic:
+            podnieś BłądWartości("TarInfo.type nie może wynosić None")
 
         parts = [
             stn(info.get("name", ""), 100, encoding, errors),
@@ -1262,20 +1262,20 @@ class TarInfo(obiekt):
         buf = struct.pack("%ds" % BLOCKSIZE, b"".join(parts))
         chksum = calc_chksums(buf[-BLOCKSIZE:])[0]
         buf = buf[:-364] + bajty("%06o\0" % chksum, "ascii") + buf[-357:]
-        return buf
+        zwróć buf
 
     @metoda_statyczna
-    def _create_payload(payload):
+    definiuj _create_payload(payload):
         """Return the string payload filled with zero bytes
            up to the next 512 byte border.
         """
         blocks, remainder = dziel_i_reszta(długość(payload), BLOCKSIZE)
-        if remainder > 0:
+        jeśli remainder > 0:
             payload += (BLOCKSIZE - remainder) * NUL
-        return payload
+        zwróć payload
 
     @metoda_klasowa
-    def _create_gnu_long_header(cls, name, type, encoding, errors):
+    definiuj _create_gnu_long_header(cls, name, type, encoding, errors):
         """Return a GNUTYPE_LONGNAME or GNUTYPE_LONGLINK sequence
            for name.
         """
@@ -1288,45 +1288,45 @@ class TarInfo(obiekt):
         info["magic"] = GNU_MAGIC
 
         # create extended header + name blocks.
-        return cls._create_header(info, USTAR_FORMAT, encoding, errors) + \
+        zwróć cls._create_header(info, USTAR_FORMAT, encoding, errors) + \
                 cls._create_payload(name)
 
     @metoda_klasowa
-    def _create_pax_generic_header(cls, pax_headers, type, encoding):
+    definiuj _create_pax_generic_header(cls, pax_headers, type, encoding):
         """Return a POSIX.1-2008 extended or global header sequence
            that contains a list of keyword, value pairs. The values
            must be strings.
         """
         # Check if one of the fields contains surrogate characters and thereby
         # forces hdrcharset=BINARY, see _proc_pax() for more information.
-        binary = False
-        for keyword, value in pax_headers.items():
-            try:
+        binary = Fałsz
+        dla keyword, value wewnątrz pax_headers.items():
+            spróbuj:
                 value.encode("utf-8", "strict")
-            except BłądKodowaniaUnicode:
-                binary = True
-                break
+            wyjąwszy BłądKodowaniaUnicode:
+                binary = Prawda
+                przerwij
 
         records = b""
-        if binary:
+        jeśli binary:
             # Put the hdrcharset field at the beginning of the header.
             records += b"21 hdrcharset=BINARY\n"
 
-        for keyword, value in pax_headers.items():
+        dla keyword, value wewnątrz pax_headers.items():
             keyword = keyword.encode("utf-8")
-            if binary:
+            jeśli binary:
                 # Try to restore the original byte representation of 'value'.
                 # Needless to say, that the encoding must match the string.
                 value = value.encode(encoding, "surrogateescape")
-            else:
+            inaczej:
                 value = value.encode("utf-8")
 
             l = długość(keyword) + długość(value) + 3   # ' ' + '=' + '\n'
             n = p = 0
-            while True:
+            dopóki Prawda:
                 n = l + długość(tekst(p))
-                if n == p:
-                    break
+                jeśli n == p:
+                    przerwij
                 p = n
             records += bajty(tekst(p), "ascii") + b" " + keyword + b"=" + value + b"\n"
 
@@ -1339,20 +1339,20 @@ class TarInfo(obiekt):
         info["magic"] = POSIX_MAGIC
 
         # Create pax header + record blocks.
-        return cls._create_header(info, USTAR_FORMAT, "ascii", "replace") + \
+        zwróć cls._create_header(info, USTAR_FORMAT, "ascii", "replace") + \
                 cls._create_payload(records)
 
     @metoda_klasowa
-    def frombuf(cls, buf, encoding, errors):
+    definiuj frombuf(cls, buf, encoding, errors):
         """Construct a TarInfo object from a 512 byte bytes object.
 
         To support the old v7 tar format AREGTYPE headers are
         transformed to DIRTYPE headers if their name ends in '/'.
         """
-        return cls._frombuf(buf, encoding, errors)
+        zwróć cls._frombuf(buf, encoding, errors)
 
     @metoda_klasowa
-    def _frombuf(cls, buf, encoding, errors, *, dircheck=True):
+    definiuj _frombuf(cls, buf, encoding, errors, *, dircheck=Prawda):
         """Construct a TarInfo object from a 512 byte bytes object.
 
         If ``dircheck`` is set to ``True`` then ``AREGTYPE`` headers will
@@ -1360,16 +1360,16 @@ class TarInfo(obiekt):
         ``dircheck`` must be set to ``False`` if this function is called
         on a follow-up header such as ``GNUTYPE_LONGNAME``.
         """
-        if długość(buf) == 0:
-            raise EmptyHeaderError("pusty nagłówek")
-        if długość(buf) != BLOCKSIZE:
-            raise TruncatedHeaderError("obcięty nagłówek")
-        if buf.count(NUL) == BLOCKSIZE:
-            raise EOFHeaderError("nagłówek końca pliku")
+        jeśli długość(buf) == 0:
+            podnieś EmptyHeaderError("pusty nagłówek")
+        jeśli długość(buf) != BLOCKSIZE:
+            podnieś TruncatedHeaderError("obcięty nagłówek")
+        jeśli buf.count(NUL) == BLOCKSIZE:
+            podnieś EOFHeaderError("nagłówek końca pliku")
 
         chksum = nti(buf[148:156])
-        if chksum not in calc_chksums(buf):
-            raise InvalidHeaderError("nieprawidłowa suma kontrolna")
+        jeśli chksum nie wewnątrz calc_chksums(buf):
+            podnieś InvalidHeaderError("nieprawidłowa suma kontrolna")
 
         obj = cls()
         obj.name = nts(buf[0:100], encoding, errors)
@@ -1389,21 +1389,21 @@ class TarInfo(obiekt):
 
         # Old V7 tar format represents a directory as a regular
         # file with a trailing slash.
-        if dircheck and obj.type == AREGTYPE and obj.name.endswith("/"):
+        jeśli dircheck oraz obj.type == AREGTYPE oraz obj.name.endswith("/"):
             obj.type = DIRTYPE
 
         # The old GNU sparse format occupies some of the unused
         # space in the buffer for up to 4 sparse structures.
         # Save them for later processing in _proc_sparse().
-        if obj.type == GNUTYPE_SPARSE:
+        jeśli obj.type == GNUTYPE_SPARSE:
             pos = 386
             structs = []
-            for i in zakres(4):
-                try:
+            dla i wewnątrz zakres(4):
+                spróbuj:
                     offset = nti(buf[pos:pos + 12])
                     numbytes = nti(buf[pos + 12:pos + 24])
-                except BłądWartości:
-                    break
+                wyjąwszy BłądWartości:
+                    przerwij
                 structs.append((offset, numbytes))
                 pos += 24
             isextended = logiczna(buf[482])
@@ -1411,30 +1411,30 @@ class TarInfo(obiekt):
             obj._sparse_structs = (structs, isextended, origsize)
 
         # Remove redundant slashes from directories.
-        if obj.isdir():
+        jeśli obj.isdir():
             obj.name = obj.name.rstrip("/")
 
         # Reconstruct a ustar longname.
-        if prefix and obj.type not in GNU_TYPES:
+        jeśli prefix oraz obj.type nie wewnątrz GNU_TYPES:
             obj.name = prefix + "/" + obj.name
-        return obj
+        zwróć obj
 
     @metoda_klasowa
-    def fromtarfile(cls, tarfile):
+    definiuj fromtarfile(cls, tarfile):
         """Return the next TarInfo object from TarFile object
            tarfile.
         """
-        return cls._fromtarfile(tarfile)
+        zwróć cls._fromtarfile(tarfile)
 
     @metoda_klasowa
-    def _fromtarfile(cls, tarfile, *, dircheck=True):
+    definiuj _fromtarfile(cls, tarfile, *, dircheck=Prawda):
         """
         See dircheck documentation in _frombuf().
         """
         buf = tarfile.fileobj.read(BLOCKSIZE)
         obj = cls._frombuf(buf, tarfile.encoding, tarfile.errors, dircheck=dircheck)
         obj.offset = tarfile.fileobj.tell() - BLOCKSIZE
-        return obj._proc_member(tarfile)
+        zwróć obj._proc_member(tarfile)
 
     #--------------------------------------------------------------------------
     # The following are methods that are called depending on the type of a
@@ -1447,26 +1447,26 @@ class TarInfo(obiekt):
     # 2. Set tarfile.offset to the position where the next member's header will
     #    begin.
     # 3. Return self or another valid TarInfo object.
-    def _proc_member(self, tarfile):
+    definiuj _proc_member(self, tarfile):
         """Choose the right processing method depending on
            the type and call it.
         """
-        if self.type in (GNUTYPE_LONGNAME, GNUTYPE_LONGLINK):
-            return self._proc_gnulong(tarfile)
-        elif self.type == GNUTYPE_SPARSE:
-            return self._proc_sparse(tarfile)
-        elif self.type in (XHDTYPE, XGLTYPE, SOLARIS_XHDTYPE):
-            return self._proc_pax(tarfile)
-        else:
-            return self._proc_builtin(tarfile)
+        jeśli self.type wewnątrz (GNUTYPE_LONGNAME, GNUTYPE_LONGLINK):
+            zwróć self._proc_gnulong(tarfile)
+        albo_jeśli self.type == GNUTYPE_SPARSE:
+            zwróć self._proc_sparse(tarfile)
+        albo_jeśli self.type wewnątrz (XHDTYPE, XGLTYPE, SOLARIS_XHDTYPE):
+            zwróć self._proc_pax(tarfile)
+        inaczej:
+            zwróć self._proc_builtin(tarfile)
 
-    def _proc_builtin(self, tarfile):
+    definiuj _proc_builtin(self, tarfile):
         """Process a builtin type or an unknown type which
            will be treated as a regular file.
         """
         self.offset_data = tarfile.fileobj.tell()
         offset = self.offset_data
-        if self.isreg() or self.type not in SUPPORTED_TYPES:
+        jeśli self.isreg() albo self.type nie wewnątrz SUPPORTED_TYPES:
             # Skip the following data blocks.
             offset += self._block(self.size)
         tarfile.offset = offset
@@ -1477,56 +1477,56 @@ class TarInfo(obiekt):
 
         # Remove redundant slashes from directories. This is to be consistent
         # with frombuf().
-        if self.isdir():
+        jeśli self.isdir():
             self.name = self.name.rstrip("/")
 
-        return self
+        zwróć self
 
-    def _proc_gnulong(self, tarfile):
+    definiuj _proc_gnulong(self, tarfile):
         """Process the blocks that hold a GNU longname
            or longlink member.
         """
         buf = _safe_read(tarfile.fileobj, self._block(self.size))
 
         # Fetch the next header and process it.
-        try:
-            next = self._fromtarfile(tarfile, dircheck=False)
-        except HeaderError as e:
-            raise SubsequentHeaderError(tekst(e)) from None
+        spróbuj:
+            next = self._fromtarfile(tarfile, dircheck=Fałsz)
+        wyjąwszy HeaderError jako e:
+            podnieś SubsequentHeaderError(tekst(e)) od Nic
 
         # Patch the TarInfo object from the next header with
         # the longname information.
         next.offset = self.offset
-        if self.type == GNUTYPE_LONGNAME:
+        jeśli self.type == GNUTYPE_LONGNAME:
             next.name = nts(buf, tarfile.encoding, tarfile.errors)
-        elif self.type == GNUTYPE_LONGLINK:
+        albo_jeśli self.type == GNUTYPE_LONGLINK:
             next.linkname = nts(buf, tarfile.encoding, tarfile.errors)
 
         # Remove redundant slashes from directories. This is to be consistent
         # with frombuf().
-        if next.isdir():
+        jeśli next.isdir():
             next.name = next.name.removesuffix("/")
 
-        return next
+        zwróć next
 
-    def _proc_sparse(self, tarfile):
+    definiuj _proc_sparse(self, tarfile):
         """Process a GNU sparse header plus extra headers.
         """
         # We already collected some sparse structures in frombuf().
         structs, isextended, origsize = self._sparse_structs
-        del self._sparse_structs
+        usuń self._sparse_structs
 
         # Collect sparse structures from extended header blocks.
-        while isextended:
+        dopóki isextended:
             buf = tarfile.fileobj.read(BLOCKSIZE)
             pos = 0
-            for i in zakres(21):
-                try:
+            dla i wewnątrz zakres(21):
+                spróbuj:
                     offset = nti(buf[pos:pos + 12])
                     numbytes = nti(buf[pos + 12:pos + 24])
-                except BłądWartości:
-                    break
-                if offset and numbytes:
+                wyjąwszy BłądWartości:
+                    przerwij
+                jeśli offset oraz numbytes:
                     structs.append((offset, numbytes))
                 pos += 24
             isextended = logiczna(buf[504])
@@ -1535,9 +1535,9 @@ class TarInfo(obiekt):
         self.offset_data = tarfile.fileobj.tell()
         tarfile.offset = self.offset_data + self._block(self.size)
         self.size = origsize
-        return self
+        zwróć self
 
-    def _proc_pax(self, tarfile):
+    definiuj _proc_pax(self, tarfile):
         """Process an extended or global header as described in
            POSIX.1-2008.
         """
@@ -1547,9 +1547,9 @@ class TarInfo(obiekt):
         # A pax header stores supplemental information for either
         # the following file (extended) or all following files
         # (global).
-        if self.type == XGLTYPE:
+        jeśli self.type == XGLTYPE:
             pax_headers = tarfile.pax_headers
-        else:
+        inaczej:
             pax_headers = tarfile.pax_headers.copy()
 
         # Parse pax header information. A record looks like that:
@@ -1557,29 +1557,29 @@ class TarInfo(obiekt):
         # of the complete record including the length field itself and
         # the newline.
         pos = 0
-        encoding = None
+        encoding = Nic
         raw_headers = []
-        while długość(buf) > pos and buf[pos] != 0x00:
-            if not (match := _header_length_prefix_re.match(buf, pos)):
-                raise InvalidHeaderError("nieprawidłowy nagłówek")
-            try:
+        dopóki długość(buf) > pos oraz buf[pos] != 0x00:
+            jeśli nie (match := _header_length_prefix_re.match(buf, pos)):
+                podnieś InvalidHeaderError("nieprawidłowy nagłówek")
+            spróbuj:
                 length = liczba_całkowita(match.group(1))
-            except BłądWartości:
-                raise InvalidHeaderError("nieprawidłowy nagłówek")
+            wyjąwszy BłądWartości:
+                podnieś InvalidHeaderError("nieprawidłowy nagłówek")
             # Headers must be at least 5 bytes, shortest being '5 x=\n'.
             # Value is allowed to be empty.
-            if length < 5:
-                raise InvalidHeaderError("nieprawidłowy nagłówek")
-            if pos + length > długość(buf):
-                raise InvalidHeaderError("nieprawidłowy nagłówek")
+            jeśli length < 5:
+                podnieś InvalidHeaderError("nieprawidłowy nagłówek")
+            jeśli pos + length > długość(buf):
+                podnieś InvalidHeaderError("nieprawidłowy nagłówek")
 
             header_value_end_offset = match.start(1) + length - 1  # Last byte of the header
             keyword_and_value = buf[match.end(1) + 1:header_value_end_offset]
             raw_keyword, equals, raw_value = keyword_and_value.partition(b"=")
 
             # Check the framing of the header. The last character must be '\n' (0x0A)
-            if not raw_keyword or equals != b"=" or buf[header_value_end_offset] != 0x0A:
-                raise InvalidHeaderError("nieprawidłowy nagłówek")
+            jeśli nie raw_keyword albo equals != b"=" albo buf[header_value_end_offset] != 0x0A:
+                podnieś InvalidHeaderError("nieprawidłowy nagłówek")
             raw_headers.append((length, raw_keyword, raw_value))
 
             # Check if the pax header contains a hdrcharset field. This tells us
@@ -1591,20 +1591,20 @@ class TarInfo(obiekt):
             # allowed by the standard is "ISO-IR 10646 2000 UTF-8" in other words UTF-8.
             # Note that we only follow the initial 'hdrcharset' setting to preserve
             # the initial behavior of the 'tarfile' module.
-            if raw_keyword == b"hdrcharset" and encoding is None:
-                if raw_value == b"BINARY":
+            jeśli raw_keyword == b"hdrcharset" oraz encoding jest Nic:
+                jeśli raw_value == b"BINARY":
                     encoding = tarfile.encoding
-                else:  # This branch ensures only the first 'hdrcharset' header is used.
+                inaczej:  # This branch ensures only the first 'hdrcharset' header is used.
                     encoding = "utf-8"
 
             pos += length
 
         # If no explicit hdrcharset is set, we use UTF-8 as a default.
-        if encoding is None:
+        jeśli encoding jest Nic:
             encoding = "utf-8"
 
         # After parsing the raw headers we can decode them to text.
-        for length, raw_keyword, raw_value in raw_headers:
+        dla length, raw_keyword, raw_value wewnątrz raw_headers:
             # Normally, we could just use "utf-8" as the encoding and "strict"
             # as the error handler, but we better not take the risk. For
             # example, GNU tar <= 1.23 is known to store filenames it cannot
@@ -1614,190 +1614,190 @@ class TarInfo(obiekt):
             # fall back on the user's encoding and error handler.
             keyword = self._decode_pax_field(raw_keyword, "utf-8", "utf-8",
                     tarfile.errors)
-            if keyword in PAX_NAME_FIELDS:
+            jeśli keyword wewnątrz PAX_NAME_FIELDS:
                 value = self._decode_pax_field(raw_value, encoding, tarfile.encoding,
                         tarfile.errors)
-            else:
+            inaczej:
                 value = self._decode_pax_field(raw_value, "utf-8", "utf-8",
                         tarfile.errors)
 
             pax_headers[keyword] = value
 
         # Fetch the next header.
-        try:
-            next = self._fromtarfile(tarfile, dircheck=False)
-        except HeaderError as e:
-            raise SubsequentHeaderError(tekst(e)) from None
+        spróbuj:
+            next = self._fromtarfile(tarfile, dircheck=Fałsz)
+        wyjąwszy HeaderError jako e:
+            podnieś SubsequentHeaderError(tekst(e)) od Nic
 
         # Process GNU sparse information.
-        if "GNU.sparse.map" in pax_headers:
+        jeśli "GNU.sparse.map" wewnątrz pax_headers:
             # GNU extended sparse format version 0.1.
             self._proc_gnusparse_01(next, pax_headers)
 
-        elif "GNU.sparse.size" in pax_headers:
+        albo_jeśli "GNU.sparse.size" wewnątrz pax_headers:
             # GNU extended sparse format version 0.0.
             self._proc_gnusparse_00(next, raw_headers)
 
-        elif pax_headers.get("GNU.sparse.major") == "1" and pax_headers.get("GNU.sparse.minor") == "0":
+        albo_jeśli pax_headers.get("GNU.sparse.major") == "1" oraz pax_headers.get("GNU.sparse.minor") == "0":
             # GNU extended sparse format version 1.0.
             self._proc_gnusparse_10(next, pax_headers, tarfile)
 
-        if self.type in (XHDTYPE, SOLARIS_XHDTYPE):
+        jeśli self.type wewnątrz (XHDTYPE, SOLARIS_XHDTYPE):
             # Patch the TarInfo object with the extended header info.
             next._apply_pax_info(pax_headers, tarfile.encoding, tarfile.errors)
 
-            if "size" in pax_headers:
+            jeśli "size" wewnątrz pax_headers:
                 # If the extended header replaces the size field,
                 # we need to recalculate the offset where the next
                 # header starts.
                 offset = next.offset + BLOCKSIZE
-                if next.isreg() or next.type not in SUPPORTED_TYPES:
-                    try:
+                jeśli next.isreg() albo next.type nie wewnątrz SUPPORTED_TYPES:
+                    spróbuj:
                         size = PAX_NUMBER_FIELDS["size"](pax_headers["size"])
-                    except BłądWartości:
+                    wyjąwszy BłądWartości:
                         size = 0
                     offset += next._block(size)
                 tarfile.offset = offset
 
             next.offset = self.offset
 
-        return next
+        zwróć next
 
-    def _proc_gnusparse_00(self, next, raw_headers):
+    definiuj _proc_gnusparse_00(self, next, raw_headers):
         """Process a GNU tar extended sparse header, version 0.0.
         """
         offsets = []
         numbytes = []
-        for _, keyword, value in raw_headers:
-            if keyword == b"GNU.sparse.offset":
-                try:
+        dla _, keyword, value wewnątrz raw_headers:
+            jeśli keyword == b"GNU.sparse.offset":
+                spróbuj:
                     offsets.append(liczba_całkowita(value.decode()))
-                except BłądWartości:
-                    raise InvalidHeaderError("nieprawidłowy nagłówek")
+                wyjąwszy BłądWartości:
+                    podnieś InvalidHeaderError("nieprawidłowy nagłówek")
 
-            elif keyword == b"GNU.sparse.numbytes":
-                try:
+            albo_jeśli keyword == b"GNU.sparse.numbytes":
+                spróbuj:
                     numbytes.append(liczba_całkowita(value.decode()))
-                except BłądWartości:
-                    raise InvalidHeaderError("nieprawidłowy nagłówek")
+                wyjąwszy BłądWartości:
+                    podnieś InvalidHeaderError("nieprawidłowy nagłówek")
 
         next.sparse = lista(spakuj(offsets, numbytes))
 
-    def _proc_gnusparse_01(self, next, pax_headers):
+    definiuj _proc_gnusparse_01(self, next, pax_headers):
         """Process a GNU tar extended sparse header, version 0.1.
         """
-        sparse = [liczba_całkowita(x) for x in pax_headers["GNU.sparse.map"].split(",")]
+        sparse = [liczba_całkowita(x) dla x wewnątrz pax_headers["GNU.sparse.map"].split(",")]
         next.sparse = lista(spakuj(sparse[::2], sparse[1::2]))
 
-    def _proc_gnusparse_10(self, next, pax_headers, tarfile):
+    definiuj _proc_gnusparse_10(self, next, pax_headers, tarfile):
         """Process a GNU tar extended sparse header, version 1.0.
         """
-        fields = None
+        fields = Nic
         sparse = []
         buf = tarfile.fileobj.read(BLOCKSIZE)
         fields, buf = buf.split(b"\n", 1)
         fields = liczba_całkowita(fields)
-        while długość(sparse) < fields * 2:
-            if b"\n" not in buf:
+        dopóki długość(sparse) < fields * 2:
+            jeśli b"\n" nie wewnątrz buf:
                 buf += tarfile.fileobj.read(BLOCKSIZE)
             number, buf = buf.split(b"\n", 1)
             sparse.append(liczba_całkowita(number))
         next.offset_data = tarfile.fileobj.tell()
         next.sparse = lista(spakuj(sparse[::2], sparse[1::2]))
 
-    def _apply_pax_info(self, pax_headers, encoding, errors):
+    definiuj _apply_pax_info(self, pax_headers, encoding, errors):
         """Replace fields with supplemental information from a previous
            pax extended or global header.
         """
-        for keyword, value in pax_headers.items():
-            if keyword == "GNU.sparse.name":
+        dla keyword, value wewnątrz pax_headers.items():
+            jeśli keyword == "GNU.sparse.name":
                 ustaw_atrybut(self, "path", value)
-            elif keyword == "GNU.sparse.size":
+            albo_jeśli keyword == "GNU.sparse.size":
                 ustaw_atrybut(self, "size", liczba_całkowita(value))
-            elif keyword == "GNU.sparse.realsize":
+            albo_jeśli keyword == "GNU.sparse.realsize":
                 ustaw_atrybut(self, "size", liczba_całkowita(value))
-            elif keyword in PAX_FIELDS:
-                if keyword in PAX_NUMBER_FIELDS:
-                    try:
+            albo_jeśli keyword wewnątrz PAX_FIELDS:
+                jeśli keyword wewnątrz PAX_NUMBER_FIELDS:
+                    spróbuj:
                         value = PAX_NUMBER_FIELDS[keyword](value)
-                    except BłądWartości:
+                    wyjąwszy BłądWartości:
                         value = 0
-                if keyword == "path":
+                jeśli keyword == "path":
                     value = value.rstrip("/")
                 ustaw_atrybut(self, keyword, value)
 
         self.pax_headers = pax_headers.copy()
 
-    def _decode_pax_field(self, value, encoding, fallback_encoding, fallback_errors):
+    definiuj _decode_pax_field(self, value, encoding, fallback_encoding, fallback_errors):
         """Decode a single field from a pax record.
         """
-        try:
-            return value.decode(encoding, "strict")
-        except BłądDekodowaniaUnicode:
-            return value.decode(fallback_encoding, fallback_errors)
+        spróbuj:
+            zwróć value.decode(encoding, "strict")
+        wyjąwszy BłądDekodowaniaUnicode:
+            zwróć value.decode(fallback_encoding, fallback_errors)
 
-    def _block(self, count):
+    definiuj _block(self, count):
         """Round up a byte count by BLOCKSIZE and return it,
            e.g. _block(834) => 1024.
         """
         # Only non-negative offsets are allowed
-        if count < 0:
-            raise InvalidHeaderError("nieprawidłowe przesunięcie")
+        jeśli count < 0:
+            podnieś InvalidHeaderError("nieprawidłowe przesunięcie")
         blocks, remainder = dziel_i_reszta(count, BLOCKSIZE)
-        if remainder:
+        jeśli remainder:
             blocks += 1
-        return blocks * BLOCKSIZE
+        zwróć blocks * BLOCKSIZE
 
-    def isreg(self):
+    definiuj isreg(self):
         'Return True if the Tarinfo object is a regular file.'
-        return self.type in REGULAR_TYPES
+        zwróć self.type wewnątrz REGULAR_TYPES
 
-    def isfile(self):
+    definiuj isfile(self):
         'Return True if the Tarinfo object is a regular file.'
-        return self.isreg()
+        zwróć self.isreg()
 
-    def isdir(self):
+    definiuj isdir(self):
         'Return True if it is a directory.'
-        return self.type == DIRTYPE
+        zwróć self.type == DIRTYPE
 
-    def issym(self):
+    definiuj issym(self):
         'Return True if it is a symbolic link.'
-        return self.type == SYMTYPE
+        zwróć self.type == SYMTYPE
 
-    def islnk(self):
+    definiuj islnk(self):
         'Return True if it is a hard link.'
-        return self.type == LNKTYPE
+        zwróć self.type == LNKTYPE
 
-    def ischr(self):
+    definiuj ischr(self):
         'Return True if it is a character device.'
-        return self.type == CHRTYPE
+        zwróć self.type == CHRTYPE
 
-    def isblk(self):
+    definiuj isblk(self):
         'Return True if it is a block device.'
-        return self.type == BLKTYPE
+        zwróć self.type == BLKTYPE
 
-    def isfifo(self):
+    definiuj isfifo(self):
         'Return True if it is a FIFO.'
-        return self.type == FIFOTYPE
+        zwróć self.type == FIFOTYPE
 
-    def issparse(self):
-        return self.sparse is not None
+    definiuj issparse(self):
+        zwróć self.sparse jest nie Nic
 
-    def isdev(self):
+    definiuj isdev(self):
         'Return True if it is one of character device, block device or FIFO.'
-        return self.type in (CHRTYPE, BLKTYPE, FIFOTYPE)
+        zwróć self.type wewnątrz (CHRTYPE, BLKTYPE, FIFOTYPE)
 # class TarInfo
 
-class TarFile(obiekt):
+klasa TarFile(obiekt):
     """The TarFile Class provides an interface to tar archives.
     """
 
     debug = 0                   # May be set from 0 (no msgs) to 3 (all msgs)
 
-    dereference = False         # If true, add content of linked file to the
+    dereference = Fałsz         # If true, add content of linked file to the
                                 # tar file, else the link.
 
-    ignore_zeros = False        # If true, skips empty or invalid blocks and
+    ignore_zeros = Fałsz        # If true, skips empty or invalid blocks and
                                 # continues processing.
 
     errorlevel = 1              # If 0, fatal errors only appear in debug
@@ -1808,18 +1808,18 @@ class TarFile(obiekt):
 
     encoding = ENCODING         # Encoding for 8-bit character strings.
 
-    errors = None               # Error handler for unicode conversion.
+    errors = Nic               # Error handler for unicode conversion.
 
     tarinfo = TarInfo           # The default TarInfo class to use.
 
     fileobject = ExFileObject   # The file-object for extractfile().
 
-    extraction_filter = None    # The default filter for extraction.
+    extraction_filter = Nic    # The default filter for extraction.
 
-    def __init__(self, name=None, mode="r", fileobj=None, format=None,
-            tarinfo=None, dereference=None, ignore_zeros=None, encoding=None,
-            errors="surrogateescape", pax_headers=None, debug=None,
-            errorlevel=None, copybufsize=None, stream=False, mtime=None):
+    definiuj __init__(self, name=Nic, mode="r", fileobj=Nic, format=Nic,
+            tarinfo=Nic, dereference=Nic, ignore_zeros=Nic, encoding=Nic,
+            errors="surrogateescape", pax_headers=Nic, debug=Nic,
+            errorlevel=Nic, copybufsize=Nic, stream=Fałsz, mtime=Nic):
         """Open an (uncompressed) tar archive 'name'. 'mode' is either 'r' to
            read from an existing archive, 'a' to append data to an existing
            file or 'w' to create a new file overwriting an existing one. 'mode'
@@ -1829,58 +1829,58 @@ class TarFile(obiekt):
            'fileobj' is not closed, when TarFile is closed.
         """
         modes = {"r": "rb", "a": "r+b", "w": "wb", "x": "xb"}
-        if mode not in modes:
-            raise BłądWartości("tryb musi wynosić 'r', 'a', 'w' lub 'x'")
+        jeśli mode nie wewnątrz modes:
+            podnieś BłądWartości("tryb musi wynosić 'r', 'a', 'w' lub 'x'")
         self.mode = mode
         self._mode = modes[mode]
 
-        if not fileobj:
-            if self.mode == "a" and not os.path.exists(name):
+        jeśli nie fileobj:
+            jeśli self.mode == "a" oraz nie os.path.exists(name):
                 # Create nonexistent files in append mode.
                 self.mode = "w"
                 self._mode = "wb"
             fileobj = bltn_open(name, self._mode)
-            self._extfileobj = False
-        else:
-            if (name is None and ma_atrybut(fileobj, "name") and
+            self._extfileobj = Fałsz
+        inaczej:
+            jeśli (name jest Nic oraz ma_atrybut(fileobj, "name") oraz
                 jest_instancją(fileobj.name, (tekst, bajty))):
                 name = fileobj.name
-            if ma_atrybut(fileobj, "mode"):
+            jeśli ma_atrybut(fileobj, "mode"):
                 self._mode = fileobj.mode
-            self._extfileobj = True
-        self.name = os.path.abspath(name) if name else None
+            self._extfileobj = Prawda
+        self.name = os.path.abspath(name) jeśli name inaczej Nic
         self.fileobj = fileobj
 
         self.stream = stream
 
         # Init attributes.
-        if format is not None:
+        jeśli format jest nie Nic:
             self.format = format
-        if tarinfo is not None:
+        jeśli tarinfo jest nie Nic:
             self.tarinfo = tarinfo
-        if dereference is not None:
+        jeśli dereference jest nie Nic:
             self.dereference = dereference
-        if ignore_zeros is not None:
+        jeśli ignore_zeros jest nie Nic:
             self.ignore_zeros = ignore_zeros
-        if encoding is not None:
+        jeśli encoding jest nie Nic:
             self.encoding = encoding
         self.errors = errors
 
-        if pax_headers is not None and self.format == PAX_FORMAT:
+        jeśli pax_headers jest nie Nic oraz self.format == PAX_FORMAT:
             self.pax_headers = pax_headers
-        else:
+        inaczej:
             self.pax_headers = {}
 
-        if debug is not None:
+        jeśli debug jest nie Nic:
             self.debug = debug
-        if errorlevel is not None:
+        jeśli errorlevel jest nie Nic:
             self.errorlevel = errorlevel
 
         # Init datastructures.
         self.copybufsize = copybufsize
-        self.closed = False
+        self.closed = Fałsz
         self.members = []       # list of members as TarInfo objects
-        self._loaded = False    # flag if all members have been read
+        self._loaded = Fałsz    # flag if all members have been read
         self.offset = self.fileobj.tell()
                                 # current position in the archive file
         self.inodes = {}        # dictionary caching the inodes of
@@ -1888,37 +1888,37 @@ class TarFile(obiekt):
         self._unames = {}       # Cached mappings of uid -> uname
         self._gnames = {}       # Cached mappings of gid -> gname
 
-        try:
-            if self.mode == "r":
-                self.firstmember = None
+        spróbuj:
+            jeśli self.mode == "r":
+                self.firstmember = Nic
                 self.firstmember = self.next()
 
-            if self.mode == "a":
+            jeśli self.mode == "a":
                 # Move to the end of the archive,
                 # before the first empty block.
-                while True:
+                dopóki Prawda:
                     self.fileobj.seek(self.offset)
-                    try:
+                    spróbuj:
                         tarinfo = self.tarinfo.fromtarfile(self)
                         self.members.append(tarinfo)
-                    except EOFHeaderError:
+                    wyjąwszy EOFHeaderError:
                         self.fileobj.seek(self.offset)
-                        break
-                    except HeaderError as e:
-                        raise ReadError(tekst(e)) from None
+                        przerwij
+                    wyjąwszy HeaderError jako e:
+                        podnieś ReadError(tekst(e)) od Nic
 
-            if self.mode in ("a", "w", "x"):
-                self._loaded = True
+            jeśli self.mode wewnątrz ("a", "w", "x"):
+                self._loaded = Prawda
 
-                if self.pax_headers:
+                jeśli self.pax_headers:
                     buf = self.tarinfo.create_pax_global_header(self.pax_headers.copy())
                     self.fileobj.write(buf)
                     self.offset += długość(buf)
-        except:
-            if not self._extfileobj:
+        wyjąwszy:
+            jeśli nie self._extfileobj:
                 self.fileobj.close()
-            self.closed = True
-            raise
+            self.closed = Prawda
+            podnieś
 
     #--------------------------------------------------------------------------
     # Below are the classmethods which act as alternate constructors to the
@@ -1932,7 +1932,7 @@ class TarFile(obiekt):
     # by adding it to the mapping in OPEN_METH.
 
     @metoda_klasowa
-    def open(cls, name=None, mode="r", fileobj=None, bufsize=RECORDSIZE, **kwargs):
+    definiuj open(cls, name=Nic, mode="r", fileobj=Nic, bufsize=RECORDSIZE, **kwargs):
         """Open a tar archive for reading, writing or appending. Return
            an appropriate TarFile class.
 
@@ -1974,205 +1974,205 @@ class TarFile(obiekt):
            'w|zst'      open a zstd compressed stream for writing
         """
 
-        if not name and not fileobj:
-            raise BłądWartości("nie ma nic do otwarcia")
+        jeśli nie name oraz nie fileobj:
+            podnieś BłądWartości("nie ma nic do otwarcia")
 
-        if mode in ("r", "r:*"):
+        jeśli mode wewnątrz ("r", "r:*"):
             # Find out which *open() is appropriate for opening the file.
-            def not_compressed(comptype):
-                return cls.OPEN_METH[comptype] == 'taropen'
+            definiuj not_compressed(comptype):
+                zwróć cls.OPEN_METH[comptype] == 'taropen'
             error_msgs = []
-            for comptype in posortuj(cls.OPEN_METH, key=not_compressed):
+            dla comptype wewnątrz posortuj(cls.OPEN_METH, key=not_compressed):
                 func = pobierz_atrybut(cls, cls.OPEN_METH[comptype])
-                if fileobj is not None:
+                jeśli fileobj jest nie Nic:
                     saved_pos = fileobj.tell()
-                try:
-                    return func(name, "r", fileobj, **kwargs)
-                except (ReadError, CompressionError) as e:
+                spróbuj:
+                    zwróć func(name, "r", fileobj, **kwargs)
+                wyjąwszy (ReadError, CompressionError) jako e:
                     error_msgs.append(f'- method {comptype}: {e!r}')
-                    if fileobj is not None:
+                    jeśli fileobj jest nie Nic:
                         fileobj.seek(saved_pos)
-                    continue
+                    kontynuuj
             error_msgs_summary = '\n'.join(error_msgs)
-            raise ReadError(f"nie udało się poprawnie otworzyć pliku:\n{error_msgs_summary}")
+            podnieś ReadError(f"nie udało się poprawnie otworzyć pliku:\n{error_msgs_summary}")
 
-        elif ":" in mode:
+        albo_jeśli ":" wewnątrz mode:
             filemode, comptype = mode.split(":", 1)
-            filemode = filemode or "r"
-            comptype = comptype or "tar"
+            filemode = filemode albo "r"
+            comptype = comptype albo "tar"
 
             # Select the *open() function according to
             # given compression.
-            if comptype in cls.OPEN_METH:
+            jeśli comptype wewnątrz cls.OPEN_METH:
                 func = pobierz_atrybut(cls, cls.OPEN_METH[comptype])
-            else:
-                raise CompressionError("nieznany typ kompresji %r" % comptype)
-            return func(name, filemode, fileobj, **kwargs)
+            inaczej:
+                podnieś CompressionError("nieznany typ kompresji %r" % comptype)
+            zwróć func(name, filemode, fileobj, **kwargs)
 
-        elif "|" in mode:
+        albo_jeśli "|" wewnątrz mode:
             filemode, comptype = mode.split("|", 1)
-            filemode = filemode or "r"
-            comptype = comptype or "tar"
+            filemode = filemode albo "r"
+            comptype = comptype albo "tar"
 
-            if filemode not in ("r", "w"):
-                raise BłądWartości("tryb musi wynosić 'r' lub 'w'")
-            if "compresslevel" in kwargs and comptype not in ("gz", "bz2"):
-                raise BłądWartości(
+            jeśli filemode nie wewnątrz ("r", "w"):
+                podnieś BłądWartości("tryb musi wynosić 'r' lub 'w'")
+            jeśli "compresslevel" wewnątrz kwargs oraz comptype nie wewnątrz ("gz", "bz2"):
+                podnieś BłądWartości(
                     "compresslevel jest prawidłowe tylko w trybach w|gz i w|bz2"
                 )
-            if "preset" in kwargs and comptype not in ("xz",):
-                raise BłądWartości("preset jest prawidłowe tylko w trybie w|xz")
+            jeśli "preset" wewnątrz kwargs oraz comptype nie wewnątrz ("xz",):
+                podnieś BłądWartości("preset jest prawidłowe tylko w trybie w|xz")
 
             compresslevel = kwargs.pop("compresslevel", 6)
-            preset = kwargs.pop("preset", None)
-            mtime = kwargs.pop("mtime", None)
+            preset = kwargs.pop("preset", Nic)
+            mtime = kwargs.pop("mtime", Nic)
             stream = _Stream(name, filemode, comptype, fileobj, bufsize,
                              compresslevel, preset, mtime)
-            try:
+            spróbuj:
                 t = cls(name, filemode, stream, **kwargs)
-            except:
+            wyjąwszy:
                 stream.close()
-                raise
-            t._extfileobj = False
-            return t
+                podnieś
+            t._extfileobj = Fałsz
+            zwróć t
 
-        elif mode in ("a", "w", "x"):
-            return cls.taropen(name, mode, fileobj, **kwargs)
+        albo_jeśli mode wewnątrz ("a", "w", "x"):
+            zwróć cls.taropen(name, mode, fileobj, **kwargs)
 
-        raise BłądWartości("nieczytelny tryb")
+        podnieś BłądWartości("nieczytelny tryb")
 
     @metoda_klasowa
-    def taropen(cls, name, mode="r", fileobj=None, **kwargs):
+    definiuj taropen(cls, name, mode="r", fileobj=Nic, **kwargs):
         """Open uncompressed tar archive name for reading or writing.
         """
-        if mode not in ("r", "a", "w", "x"):
-            raise BłądWartości("tryb musi wynosić 'r', 'a', 'w' lub 'x'")
-        return cls(name, mode, fileobj, **kwargs)
+        jeśli mode nie wewnątrz ("r", "a", "w", "x"):
+            podnieś BłądWartości("tryb musi wynosić 'r', 'a', 'w' lub 'x'")
+        zwróć cls(name, mode, fileobj, **kwargs)
 
     @metoda_klasowa
-    def gzopen(cls, name, mode="r", fileobj=None, compresslevel=6, **kwargs):
+    definiuj gzopen(cls, name, mode="r", fileobj=Nic, compresslevel=6, **kwargs):
         """Open gzip compressed tar archive name for reading or writing.
            Appending is not allowed.
         """
-        if mode not in ("r", "w", "x"):
-            raise BłądWartości("tryb musi wynosić 'r', 'w' lub 'x'")
+        jeśli mode nie wewnątrz ("r", "w", "x"):
+            podnieś BłądWartości("tryb musi wynosić 'r', 'w' lub 'x'")
 
-        try:
-            from gzip import GzipFile
-        except BłądImportu:
-            raise CompressionError("moduł gzip nie jest dostępny") from None
+        spróbuj:
+            od gzip importuj GzipFile
+        wyjąwszy BłądImportu:
+            podnieś CompressionError("moduł gzip nie jest dostępny") od Nic
 
-        try:
-            mtime = kwargs.pop("mtime", None)
+        spróbuj:
+            mtime = kwargs.pop("mtime", Nic)
             fileobj = GzipFile(name, mode + "b", compresslevel, fileobj, mtime=mtime)
-        except BłądSystemuOperacyjnego as e:
-            if fileobj is not None and mode == 'r':
-                raise ReadError("to nie jest plik gzip") from e
-            raise
+        wyjąwszy BłądSystemuOperacyjnego jako e:
+            jeśli fileobj jest nie Nic oraz mode == 'r':
+                podnieś ReadError("to nie jest plik gzip") od e
+            podnieś
 
-        try:
+        spróbuj:
             t = cls.taropen(name, mode, fileobj, **kwargs)
-        except BłądSystemuOperacyjnego as e:
+        wyjąwszy BłądSystemuOperacyjnego jako e:
             fileobj.close()
-            if mode == 'r':
-                raise ReadError("to nie jest plik gzip") from e
-            raise
-        except:
+            jeśli mode == 'r':
+                podnieś ReadError("to nie jest plik gzip") od e
+            podnieś
+        wyjąwszy:
             fileobj.close()
-            raise
-        t._extfileobj = False
-        return t
+            podnieś
+        t._extfileobj = Fałsz
+        zwróć t
 
     @metoda_klasowa
-    def bz2open(cls, name, mode="r", fileobj=None, compresslevel=9, **kwargs):
+    definiuj bz2open(cls, name, mode="r", fileobj=Nic, compresslevel=9, **kwargs):
         """Open bzip2 compressed tar archive name for reading or writing.
            Appending is not allowed.
         """
-        if mode not in ("r", "w", "x"):
-            raise BłądWartości("tryb musi wynosić 'r', 'w' lub 'x'")
+        jeśli mode nie wewnątrz ("r", "w", "x"):
+            podnieś BłądWartości("tryb musi wynosić 'r', 'w' lub 'x'")
 
-        try:
-            from bz2 import BZ2File
-        except BłądImportu:
-            raise CompressionError("moduł bz2 nie jest dostępny") from None
+        spróbuj:
+            od bz2 importuj BZ2File
+        wyjąwszy BłądImportu:
+            podnieś CompressionError("moduł bz2 nie jest dostępny") od Nic
 
-        fileobj = BZ2File(fileobj or name, mode, compresslevel=compresslevel)
+        fileobj = BZ2File(fileobj albo name, mode, compresslevel=compresslevel)
 
-        try:
+        spróbuj:
             t = cls.taropen(name, mode, fileobj, **kwargs)
-        except (BłądSystemuOperacyjnego, BłądKońcaPliku) as e:
+        wyjąwszy (BłądSystemuOperacyjnego, BłądKońcaPliku) jako e:
             fileobj.close()
-            if mode == 'r':
-                raise ReadError("to nie jest plik bzip2") from e
-            raise
-        except:
+            jeśli mode == 'r':
+                podnieś ReadError("to nie jest plik bzip2") od e
+            podnieś
+        wyjąwszy:
             fileobj.close()
-            raise
-        t._extfileobj = False
-        return t
+            podnieś
+        t._extfileobj = Fałsz
+        zwróć t
 
     @metoda_klasowa
-    def xzopen(cls, name, mode="r", fileobj=None, preset=None, **kwargs):
+    definiuj xzopen(cls, name, mode="r", fileobj=Nic, preset=Nic, **kwargs):
         """Open lzma compressed tar archive name for reading or writing.
            Appending is not allowed.
         """
-        if mode not in ("r", "w", "x"):
-            raise BłądWartości("tryb musi wynosić 'r', 'w' lub 'x'")
+        jeśli mode nie wewnątrz ("r", "w", "x"):
+            podnieś BłądWartości("tryb musi wynosić 'r', 'w' lub 'x'")
 
-        try:
-            from lzma import LZMAFile, LZMAError
-        except BłądImportu:
-            raise CompressionError("moduł lzma nie jest dostępny") from None
+        spróbuj:
+            od lzma importuj LZMAFile, LZMAError
+        wyjąwszy BłądImportu:
+            podnieś CompressionError("moduł lzma nie jest dostępny") od Nic
 
-        fileobj = LZMAFile(fileobj or name, mode, preset=preset)
+        fileobj = LZMAFile(fileobj albo name, mode, preset=preset)
 
-        try:
+        spróbuj:
             t = cls.taropen(name, mode, fileobj, **kwargs)
-        except (LZMAError, BłądKońcaPliku) as e:
+        wyjąwszy (LZMAError, BłądKońcaPliku) jako e:
             fileobj.close()
-            if mode == 'r':
-                raise ReadError("to nie jest plik lzma") from e
-            raise
-        except:
+            jeśli mode == 'r':
+                podnieś ReadError("to nie jest plik lzma") od e
+            podnieś
+        wyjąwszy:
             fileobj.close()
-            raise
-        t._extfileobj = False
-        return t
+            podnieś
+        t._extfileobj = Fałsz
+        zwróć t
 
     @metoda_klasowa
-    def zstopen(cls, name, mode="r", fileobj=None, level=None, options=None,
-                zstd_dict=None, **kwargs):
+    definiuj zstopen(cls, name, mode="r", fileobj=Nic, level=Nic, options=Nic,
+                zstd_dict=Nic, **kwargs):
         """Open zstd compressed tar archive name for reading or writing.
            Appending is not allowed.
         """
-        if mode not in ("r", "w", "x"):
-            raise BłądWartości("tryb musi wynosić 'r', 'w' lub 'x'")
+        jeśli mode nie wewnątrz ("r", "w", "x"):
+            podnieś BłądWartości("tryb musi wynosić 'r', 'w' lub 'x'")
 
-        try:
-            from compression.zstd import ZstdFile, ZstdError
-        except BłądImportu:
-            raise CompressionError("moduł compression.zstd nie jest dostępny") from None
+        spróbuj:
+            od compression.zstd importuj ZstdFile, ZstdError
+        wyjąwszy BłądImportu:
+            podnieś CompressionError("moduł compression.zstd nie jest dostępny") od Nic
 
         fileobj = ZstdFile(
-            fileobj or name,
+            fileobj albo name,
             mode,
             level=level,
             options=options,
             zstd_dict=zstd_dict
         )
 
-        try:
+        spróbuj:
             t = cls.taropen(name, mode, fileobj, **kwargs)
-        except (ZstdError, BłądKońcaPliku) as e:
+        wyjąwszy (ZstdError, BłądKońcaPliku) jako e:
             fileobj.close()
-            if mode == 'r':
-                raise ReadError("to nie jest plik zstd") from e
-            raise
-        except Wyjątek:
+            jeśli mode == 'r':
+                podnieś ReadError("to nie jest plik zstd") od e
+            podnieś
+        wyjąwszy Wyjątek:
             fileobj.close()
-            raise
-        t._extfileobj = False
-        return t
+            podnieś
+        t._extfileobj = Fałsz
+        zwróć t
 
     # All *open() methods are registered here.
     OPEN_METH = {
@@ -2186,57 +2186,57 @@ class TarFile(obiekt):
     #--------------------------------------------------------------------------
     # The public methods which TarFile provides:
 
-    def close(self):
+    definiuj close(self):
         """Close the TarFile. In write-mode, two finishing zero blocks are
            appended to the archive.
         """
-        if self.closed:
-            return
+        jeśli self.closed:
+            zwróć
 
-        self.closed = True
-        try:
-            if self.mode in ("a", "w", "x"):
+        self.closed = Prawda
+        spróbuj:
+            jeśli self.mode wewnątrz ("a", "w", "x"):
                 self.fileobj.write(NUL * (BLOCKSIZE * 2))
                 self.offset += (BLOCKSIZE * 2)
                 # fill up the end with zero-blocks
                 # (like option -b20 for tar does)
                 blocks, remainder = dziel_i_reszta(self.offset, RECORDSIZE)
-                if remainder > 0:
+                jeśli remainder > 0:
                     self.fileobj.write(NUL * (RECORDSIZE - remainder))
-        finally:
-            if not self._extfileobj:
+        w_końcu:
+            jeśli nie self._extfileobj:
                 self.fileobj.close()
 
-    def getmember(self, name):
+    definiuj getmember(self, name):
         """Return a TarInfo object for member 'name'. If 'name' can not be
            found in the archive, KeyError is raised. If a member occurs more
            than once in the archive, its last occurrence is assumed to be the
            most up-to-date version.
         """
         tarinfo = self._getmember(name)
-        if tarinfo is None and name.endswith('/'):
+        jeśli tarinfo jest Nic oraz name.endswith('/'):
             tarinfo = self._getmember(name.rstrip('/'))
-        if tarinfo is None:
-            raise BłądKlucza("nie znaleziono nazwy pliku %r" % name)
-        return tarinfo
+        jeśli tarinfo jest Nic:
+            podnieś BłądKlucza("nie znaleziono nazwy pliku %r" % name)
+        zwróć tarinfo
 
-    def getmembers(self):
+    definiuj getmembers(self):
         """Return the members of the archive as a list of TarInfo objects. The
            list has the same order as the members in the archive.
         """
         self._check()
-        if not self._loaded:    # if we want to obtain a list of
+        jeśli nie self._loaded:    # if we want to obtain a list of
             self._load()        # all members, we first have to
                                 # scan the whole archive.
-        return self.members
+        zwróć self.members
 
-    def getnames(self):
+    definiuj getnames(self):
         """Return the members of the archive as a list of their names. It has
            the same order as the list returned by getmembers().
         """
-        return [tarinfo.name for tarinfo in self.getmembers()]
+        zwróć [tarinfo.name dla tarinfo wewnątrz self.getmembers()]
 
-    def gettarinfo(self, name=None, arcname=None, fileobj=None):
+    definiuj gettarinfo(self, name=Nic, arcname=Nic, fileobj=Nic):
         """Create a TarInfo object from the result of os.stat or equivalent
            on an existing file. The file is either named by 'name', or
            specified as a file object 'fileobj' with a file descriptor. If
@@ -2249,13 +2249,13 @@ class TarFile(obiekt):
 
         # When fileobj is given, replace name by
         # fileobj's real name.
-        if fileobj is not None:
+        jeśli fileobj jest nie Nic:
             name = fileobj.name
 
         # Building the name of the member in the archive.
         # Backward slashes are converted to forward slashes,
         # Absolute paths are turned to relative paths.
-        if arcname is None:
+        jeśli arcname jest Nic:
             arcname = name
         drv, arcname = os.path.splitdrive(arcname)
         arcname = arcname.replace(os.sep, "/")
@@ -2267,43 +2267,43 @@ class TarFile(obiekt):
         tarinfo._tarfile = self  # To be removed in 3.16.
 
         # Use os.stat or os.lstat, depending on if symlinks shall be resolved.
-        if fileobj is None:
-            if not self.dereference:
+        jeśli fileobj jest Nic:
+            jeśli nie self.dereference:
                 statres = os.lstat(name)
-            else:
+            inaczej:
                 statres = os.stat(name)
-        else:
+        inaczej:
             statres = os.fstat(fileobj.fileno())
         linkname = ""
 
         stmd = statres.st_mode
-        if stat.S_ISREG(stmd):
+        jeśli stat.S_ISREG(stmd):
             inode = (statres.st_ino, statres.st_dev)
-            if not self.dereference and statres.st_nlink > 1 and \
-                    inode in self.inodes and arcname != self.inodes[inode]:
+            jeśli nie self.dereference oraz statres.st_nlink > 1 oraz \
+                    inode wewnątrz self.inodes oraz arcname != self.inodes[inode]:
                 # Is it a hardlink to an already
                 # archived file?
                 type = LNKTYPE
                 linkname = self.inodes[inode]
-            else:
+            inaczej:
                 # The inode is added only if its valid.
                 # For win32 it is always 0.
                 type = REGTYPE
-                if inode[0]:
+                jeśli inode[0]:
                     self.inodes[inode] = arcname
-        elif stat.S_ISDIR(stmd):
+        albo_jeśli stat.S_ISDIR(stmd):
             type = DIRTYPE
-        elif stat.S_ISFIFO(stmd):
+        albo_jeśli stat.S_ISFIFO(stmd):
             type = FIFOTYPE
-        elif stat.S_ISLNK(stmd):
+        albo_jeśli stat.S_ISLNK(stmd):
             type = SYMTYPE
             linkname = os.readlink(name).replace(os.sep, "/")
-        elif stat.S_ISCHR(stmd):
+        albo_jeśli stat.S_ISCHR(stmd):
             type = CHRTYPE
-        elif stat.S_ISBLK(stmd):
+        albo_jeśli stat.S_ISBLK(stmd):
             type = BLKTYPE
-        else:
-            return None
+        inaczej:
+            zwróć Nic
 
         # Fill the TarInfo object with all
         # information we can get.
@@ -2311,9 +2311,9 @@ class TarFile(obiekt):
         tarinfo.mode = stmd
         tarinfo.uid = statres.st_uid
         tarinfo.gid = statres.st_gid
-        if type == REGTYPE:
+        jeśli type == REGTYPE:
             tarinfo.size = statres.st_size
-        else:
+        inaczej:
             tarinfo.size = 0
         tarinfo.mtime = statres.st_mtime
         tarinfo.type = type
@@ -2321,28 +2321,28 @@ class TarFile(obiekt):
 
         # Calls to pwd.getpwuid() and grp.getgrgid() tend to be expensive. To
         # speed things up, cache the resolved usernames and group names.
-        if pwd:
-            if tarinfo.uid not in self._unames:
-                try:
+        jeśli pwd:
+            jeśli tarinfo.uid nie wewnątrz self._unames:
+                spróbuj:
                     self._unames[tarinfo.uid] = pwd.getpwuid(tarinfo.uid)[0]
-                except BłądKlucza:
+                wyjąwszy BłądKlucza:
                     self._unames[tarinfo.uid] = ''
             tarinfo.uname = self._unames[tarinfo.uid]
-        if grp:
-            if tarinfo.gid not in self._gnames:
-                try:
+        jeśli grp:
+            jeśli tarinfo.gid nie wewnątrz self._gnames:
+                spróbuj:
                     self._gnames[tarinfo.gid] = grp.getgrgid(tarinfo.gid)[0]
-                except BłądKlucza:
+                wyjąwszy BłądKlucza:
                     self._gnames[tarinfo.gid] = ''
             tarinfo.gname = self._gnames[tarinfo.gid]
 
-        if type in (CHRTYPE, BLKTYPE):
-            if ma_atrybut(os, "major") and ma_atrybut(os, "minor"):
+        jeśli type wewnątrz (CHRTYPE, BLKTYPE):
+            jeśli ma_atrybut(os, "major") oraz ma_atrybut(os, "minor"):
                 tarinfo.devmajor = os.major(statres.st_rdev)
                 tarinfo.devminor = os.minor(statres.st_rdev)
-        return tarinfo
+        zwróć tarinfo
 
-    def list(self, verbose=True, *, members=None):
+    definiuj list(self, verbose=Prawda, *, members=Nic):
         """Print a table of contents to sys.stdout.
 
         If 'verbose' is False, only the names of the members are printed.
@@ -2355,38 +2355,38 @@ class TarFile(obiekt):
                      DIRTYPE: stat.S_IFDIR, BLKTYPE: stat.S_IFBLK}
         self._check()
 
-        if members is None:
+        jeśli members jest Nic:
             members = self
-        for tarinfo in members:
-            if verbose:
-                if tarinfo.mode is None:
+        dla tarinfo wewnątrz members:
+            jeśli verbose:
+                jeśli tarinfo.mode jest Nic:
                     _safe_print("??????????")
-                else:
+                inaczej:
                     modetype = type2mode.get(tarinfo.type, 0)
                     _safe_print(stat.filemode(modetype | tarinfo.mode))
-                _safe_print("%s/%s" % (tarinfo.uname or tarinfo.uid,
-                                       tarinfo.gname or tarinfo.gid))
-                if tarinfo.ischr() or tarinfo.isblk():
+                _safe_print("%s/%s" % (tarinfo.uname albo tarinfo.uid,
+                                       tarinfo.gname albo tarinfo.gid))
+                jeśli tarinfo.ischr() albo tarinfo.isblk():
                     _safe_print("%10s" %
                             ("%d,%d" % (tarinfo.devmajor, tarinfo.devminor)))
-                else:
+                inaczej:
                     _safe_print("%10d" % tarinfo.size)
-                if tarinfo.mtime is None:
+                jeśli tarinfo.mtime jest Nic:
                     _safe_print("????-??-?? ??:??:??")
-                else:
+                inaczej:
                     _safe_print("%d-%02d-%02d %02d:%02d:%02d" \
                                 % time.localtime(tarinfo.mtime)[:6])
 
-            _safe_print(tarinfo.name + ("/" if tarinfo.isdir() else ""))
+            _safe_print(tarinfo.name + ("/" jeśli tarinfo.isdir() inaczej ""))
 
-            if verbose:
-                if tarinfo.issym():
+            jeśli verbose:
+                jeśli tarinfo.issym():
                     _safe_print("-> " + tarinfo.linkname)
-                if tarinfo.islnk():
+                jeśli tarinfo.islnk():
                     _safe_print("link to " + tarinfo.linkname)
             wyświetl()
 
-    def add(self, name, arcname=None, recursive=True, *, filter=None):
+    definiuj add(self, name, arcname=Nic, recursive=Prawda, *, filter=Nic):
         """Add the file 'name' to the archive. 'name' may be any type of file
            (directory, fifo, symbolic link, etc.). If given, 'arcname'
            specifies an alternative name for the file in the archive.
@@ -2398,46 +2398,46 @@ class TarFile(obiekt):
         """
         self._check("awx")
 
-        if arcname is None:
+        jeśli arcname jest Nic:
             arcname = name
 
         # Skip if somebody tries to archive the archive...
-        if self.name is not None and os.path.abspath(name) == self.name:
+        jeśli self.name jest nie Nic oraz os.path.abspath(name) == self.name:
             self._dbg(2, "tarfile: Skipped %r" % name)
-            return
+            zwróć
 
         self._dbg(1, name)
 
         # Create a TarInfo object from the file.
         tarinfo = self.gettarinfo(name, arcname)
 
-        if tarinfo is None:
+        jeśli tarinfo jest Nic:
             self._dbg(1, "tarfile: Unsupported type %r" % name)
-            return
+            zwróć
 
         # Change or exclude the TarInfo object.
-        if filter is not None:
+        jeśli filter jest nie Nic:
             tarinfo = filter(tarinfo)
-            if tarinfo is None:
+            jeśli tarinfo jest Nic:
                 self._dbg(2, "tarfile: Excluded %r" % name)
-                return
+                zwróć
 
         # Append the tar header and data to the archive.
-        if tarinfo.isreg():
-            with bltn_open(name, "rb") as f:
+        jeśli tarinfo.isreg():
+            przy bltn_open(name, "rb") jako f:
                 self.addfile(tarinfo, f)
 
-        elif tarinfo.isdir():
+        albo_jeśli tarinfo.isdir():
             self.addfile(tarinfo)
-            if recursive:
-                for f in posortuj(os.listdir(name)):
+            jeśli recursive:
+                dla f wewnątrz posortuj(os.listdir(name)):
                     self.add(os.path.join(name, f), os.path.join(arcname, f),
                             recursive, filter=filter)
 
-        else:
+        inaczej:
             self.addfile(tarinfo)
 
-    def addfile(self, tarinfo, fileobj=None):
+    definiuj addfile(self, tarinfo, fileobj=Nic):
         """Add the TarInfo object 'tarinfo' to the archive.
 
         If 'tarinfo' represents a non zero-size regular file, the 'fileobj'
@@ -2447,8 +2447,8 @@ class TarFile(obiekt):
         """
         self._check("awx")
 
-        if fileobj is None and tarinfo.isreg() and tarinfo.size != 0:
-            raise BłądWartości("nie podano fileobj dla zwykłego pliku o niezerowym rozmiarze")
+        jeśli fileobj jest Nic oraz tarinfo.isreg() oraz tarinfo.size != 0:
+            podnieś BłądWartości("nie podano fileobj dla zwykłego pliku o niezerowym rozmiarze")
 
         tarinfo = copy.copy(tarinfo)
 
@@ -2457,36 +2457,36 @@ class TarFile(obiekt):
         self.offset += długość(buf)
         bufsize=self.copybufsize
         # If there's data to follow, append it.
-        if fileobj is not None:
+        jeśli fileobj jest nie Nic:
             copyfileobj(fileobj, self.fileobj, tarinfo.size, bufsize=bufsize)
             blocks, remainder = dziel_i_reszta(tarinfo.size, BLOCKSIZE)
-            if remainder > 0:
+            jeśli remainder > 0:
                 self.fileobj.write(NUL * (BLOCKSIZE - remainder))
                 blocks += 1
             self.offset += blocks * BLOCKSIZE
 
         self.members.append(tarinfo)
 
-    def _get_filter_function(self, filter):
-        if filter is None:
+    definiuj _get_filter_function(self, filter):
+        jeśli filter jest Nic:
             filter = self.extraction_filter
-            if filter is None:
-                return data_filter
-            if jest_instancją(filter, tekst):
-                raise BłądTypu(
+            jeśli filter jest Nic:
+                zwróć data_filter
+            jeśli jest_instancją(filter, tekst):
+                podnieś BłądTypu(
                     'String names are not supported for '
                     + 'TarFile.extraction_filter. Use a function such as '
                     + 'tarfile.data_filter directly.')
-            return filter
-        if wywoływalny(filter):
-            return filter
-        try:
-            return _NAMED_FILTERS[filter]
-        except BłądKlucza:
-            raise BłądWartości(f"nie znaleziono filtra {filter!r}") from None
+            zwróć filter
+        jeśli wywoływalny(filter):
+            zwróć filter
+        spróbuj:
+            zwróć _NAMED_FILTERS[filter]
+        wyjąwszy BłądKlucza:
+            podnieś BłądWartości(f"nie znaleziono filtra {filter!r}") od Nic
 
-    def extractall(self, path=".", members=None, *, numeric_owner=False,
-                   filter=None):
+    definiuj extractall(self, path=".", members=Nic, *, numeric_owner=Fałsz,
+                   filter=Nic):
         """Extract all members from the archive to the current working
            directory and set owner, modification time and permissions on
            directories afterwards. 'path' specifies a different directory
@@ -2502,64 +2502,64 @@ class TarFile(obiekt):
         directories = []
 
         filter_function = self._get_filter_function(filter)
-        if members is None:
+        jeśli members jest Nic:
             members = self
 
-        for member in members:
+        dla member wewnątrz members:
             tarinfo, unfiltered = self._get_extract_tarinfo(
                 member, filter_function, path)
-            if tarinfo is None:
-                continue
-            if tarinfo.isdir():
+            jeśli tarinfo jest Nic:
+                kontynuuj
+            jeśli tarinfo.isdir():
                 # For directories, delay setting attributes until later,
                 # since permissions can interfere with extraction and
                 # extracting contents can reset mtime.
                 directories.append(unfiltered)
-            self._extract_one(tarinfo, path, set_attrs=not tarinfo.isdir(),
+            self._extract_one(tarinfo, path, set_attrs=nie tarinfo.isdir(),
                               numeric_owner=numeric_owner,
                               filter_function=filter_function)
 
         # Reverse sort directories.
-        directories.sort(key=lambda a: a.name, reverse=True)
+        directories.sort(key=lambda a: a.name, reverse=Prawda)
 
 
         # Set correct owner, mtime and filemode on directories.
-        for unfiltered in directories:
-            try:
+        dla unfiltered wewnątrz directories:
+            spróbuj:
                 # Need to re-apply any filter, to take the *current* filesystem
                 # state into account.
-                try:
+                spróbuj:
                     tarinfo = filter_function(unfiltered, path)
-                except _FILTER_ERRORS as exc:
+                wyjąwszy _FILTER_ERRORS jako exc:
                     self._log_no_directory_fixup(unfiltered, reprezentacja(exc))
-                    continue
-                if tarinfo is None:
+                    kontynuuj
+                jeśli tarinfo jest Nic:
                     self._log_no_directory_fixup(unfiltered,
                                                  'excluded by filter')
-                    continue
+                    kontynuuj
                 dirpath = os.path.join(path, tarinfo.name)
-                try:
+                spróbuj:
                     lstat = os.lstat(dirpath)
-                except NieZnalezionoPliku:
+                wyjąwszy NieZnalezionoPliku:
                     self._log_no_directory_fixup(tarinfo, 'missing')
-                    continue
-                if not stat.S_ISDIR(lstat.st_mode):
+                    kontynuuj
+                jeśli nie stat.S_ISDIR(lstat.st_mode):
                     # This is no longer a directory; presumably a later
                     # member overwrote the entry.
                     self._log_no_directory_fixup(tarinfo, 'not a directory')
-                    continue
+                    kontynuuj
                 self.chown(tarinfo, dirpath, numeric_owner=numeric_owner)
                 self.utime(tarinfo, dirpath)
                 self.chmod(tarinfo, dirpath)
-            except ExtractError as e:
+            wyjąwszy ExtractError jako e:
                 self._handle_nonfatal_error(e)
 
-    def _log_no_directory_fixup(self, member, reason):
+    definiuj _log_no_directory_fixup(self, member, reason):
         self._dbg(2, "tarfile: Not fixing up directory %r (%s)" %
                   (member.name, reason))
 
-    def extract(self, member, path="", set_attrs=True, *, numeric_owner=False,
-                filter=None):
+    definiuj extract(self, member, path="", set_attrs=Prawda, *, numeric_owner=Fałsz,
+                filter=Nic):
         """Extract a member from the archive to the current working directory,
            using its full name. Its file information is extracted as accurately
            as possible. 'member' may be a filename or a TarInfo object. You can
@@ -2575,11 +2575,11 @@ class TarFile(obiekt):
         filter_function = self._get_filter_function(filter)
         tarinfo, unfiltered = self._get_extract_tarinfo(
             member, filter_function, path)
-        if tarinfo is not None:
+        jeśli tarinfo jest nie Nic:
             self._extract_one(tarinfo, path, set_attrs, numeric_owner,
                               filter_function=filter_function)
 
-    def _get_extract_tarinfo(self, member, filter_function, path):
+    definiuj _get_extract_tarinfo(self, member, filter_function, path):
         """Get (filtered, unfiltered) TarInfos from *member*
 
         *member* might be a string.
@@ -2587,30 +2587,30 @@ class TarFile(obiekt):
         Return (None, None) if not found.
         """
 
-        if jest_instancją(member, tekst):
+        jeśli jest_instancją(member, tekst):
             unfiltered = self.getmember(member)
-        else:
+        inaczej:
             unfiltered = member
 
-        filtered = None
-        try:
+        filtered = Nic
+        spróbuj:
             filtered = filter_function(unfiltered, path)
-        except (BłądSystemuOperacyjnego, BłądKodowaniaUnicode, FilterError) as e:
+        wyjąwszy (BłądSystemuOperacyjnego, BłądKodowaniaUnicode, FilterError) jako e:
             self._handle_fatal_error(e)
-        except ExtractError as e:
+        wyjąwszy ExtractError jako e:
             self._handle_nonfatal_error(e)
-        if filtered is None:
+        jeśli filtered jest Nic:
             self._dbg(2, "tarfile: Excluded %r" % unfiltered.name)
-            return None, None
+            zwróć Nic, Nic
 
         # Prepare the link target for makelink().
-        if filtered.islnk():
+        jeśli filtered.islnk():
             filtered = copy.copy(filtered)
             filtered._link_target = os.path.join(path, filtered.linkname)
-        return filtered, unfiltered
+        zwróć filtered, unfiltered
 
-    def _extract_one(self, tarinfo, path, set_attrs, numeric_owner,
-                     filter_function=None):
+    definiuj _extract_one(self, tarinfo, path, set_attrs, numeric_owner,
+                     filter_function=Nic):
         """Extract from filtered tarinfo to disk.
 
            filter_function is only used when extracting a *different*
@@ -2618,37 +2618,37 @@ class TarFile(obiekt):
         """
         self._check("r")
 
-        try:
+        spróbuj:
             self._extract_member(tarinfo, os.path.join(path, tarinfo.name),
                                  set_attrs=set_attrs,
                                  numeric_owner=numeric_owner,
                                  filter_function=filter_function,
                                  extraction_root=path)
-        except (BłądSystemuOperacyjnego, BłądKodowaniaUnicode) as e:
+        wyjąwszy (BłądSystemuOperacyjnego, BłądKodowaniaUnicode) jako e:
             self._handle_fatal_error(e)
-        except ExtractError as e:
+        wyjąwszy ExtractError jako e:
             self._handle_nonfatal_error(e)
 
-    def _handle_nonfatal_error(self, e):
+    definiuj _handle_nonfatal_error(self, e):
         """Handle non-fatal error (ExtractError) according to errorlevel"""
-        if self.errorlevel > 1:
-            raise
-        else:
+        jeśli self.errorlevel > 1:
+            podnieś
+        inaczej:
             self._dbg(1, "tarfile: %s" % e)
 
-    def _handle_fatal_error(self, e):
+    definiuj _handle_fatal_error(self, e):
         """Handle "fatal" error according to self.errorlevel"""
-        if self.errorlevel > 0:
-            raise
-        elif jest_instancją(e, BłądSystemuOperacyjnego):
-            if e.filename is None:
+        jeśli self.errorlevel > 0:
+            podnieś
+        albo_jeśli jest_instancją(e, BłądSystemuOperacyjnego):
+            jeśli e.filename jest Nic:
                 self._dbg(1, "tarfile: %s" % e.strerror)
-            else:
+            inaczej:
                 self._dbg(1, "tarfile: %s %r" % (e.strerror, e.filename))
-        else:
+        inaczej:
             self._dbg(1, "tarfile: %s %s" % (rodzaj(e).__name__, e))
 
-    def extractfile(self, member):
+    definiuj extractfile(self, member):
         """Extract a member from the archive as a file object. 'member' may be
            a filename or a TarInfo object. If 'member' is a regular file or
            a link, an io.BufferedReader object is returned. For all other
@@ -2657,32 +2657,32 @@ class TarFile(obiekt):
         """
         self._check("r")
 
-        if jest_instancją(member, tekst):
+        jeśli jest_instancją(member, tekst):
             tarinfo = self.getmember(member)
-        else:
+        inaczej:
             tarinfo = member
 
-        if tarinfo.isreg() or tarinfo.type not in SUPPORTED_TYPES:
+        jeśli tarinfo.isreg() albo tarinfo.type nie wewnątrz SUPPORTED_TYPES:
             # Members with unknown types are treated as regular files.
-            return self.fileobject(self, tarinfo)
+            zwróć self.fileobject(self, tarinfo)
 
-        elif tarinfo.islnk() or tarinfo.issym():
-            if jest_instancją(self.fileobj, _Stream):
+        albo_jeśli tarinfo.islnk() albo tarinfo.issym():
+            jeśli jest_instancją(self.fileobj, _Stream):
                 # A small but ugly workaround for the case that someone tries
                 # to extract a (sym)link as a file-object from a non-seekable
                 # stream of tar blocks.
-                raise StreamError("nie można wypakować (sym)linku jako obiektu pliku")
-            else:
+                podnieś StreamError("nie można wypakować (sym)linku jako obiektu pliku")
+            inaczej:
                 # A (sym)link's file object is its target's file object.
-                return self.extractfile(self._find_link_target(tarinfo))
-        else:
+                zwróć self.extractfile(self._find_link_target(tarinfo))
+        inaczej:
             # If there's no data associated with the member (directory, chrdev,
             # blkdev, etc.), return None instead of a file object.
-            return None
+            zwróć Nic
 
-    def _extract_member(self, tarinfo, targetpath, set_attrs=True,
-                        numeric_owner=False, *, filter_function=None,
-                        extraction_root=None):
+    definiuj _extract_member(self, tarinfo, targetpath, set_attrs=Prawda,
+                        numeric_owner=Fałsz, *, filter_function=Nic,
+                        extraction_root=Nic):
         """Extract the filtered TarInfo object tarinfo to a physical
            file called targetpath.
 
@@ -2697,44 +2697,44 @@ class TarFile(obiekt):
 
         # Create all upper directories.
         upperdirs = os.path.dirname(targetpath)
-        if upperdirs and not os.path.exists(upperdirs):
+        jeśli upperdirs oraz nie os.path.exists(upperdirs):
             # Create directories that are not part of the archive with
             # default permissions.
-            os.makedirs(upperdirs, exist_ok=True)
+            os.makedirs(upperdirs, exist_ok=Prawda)
 
-        if tarinfo.islnk() or tarinfo.issym():
+        jeśli tarinfo.islnk() albo tarinfo.issym():
             self._dbg(1, "%s -> %s" % (tarinfo.name, tarinfo.linkname))
-        else:
+        inaczej:
             self._dbg(1, tarinfo.name)
 
-        if tarinfo.isreg():
+        jeśli tarinfo.isreg():
             self.makefile(tarinfo, targetpath)
-        elif tarinfo.isdir():
+        albo_jeśli tarinfo.isdir():
             self.makedir(tarinfo, targetpath)
-        elif tarinfo.isfifo():
+        albo_jeśli tarinfo.isfifo():
             self.makefifo(tarinfo, targetpath)
-        elif tarinfo.ischr() or tarinfo.isblk():
+        albo_jeśli tarinfo.ischr() albo tarinfo.isblk():
             self.makedev(tarinfo, targetpath)
-        elif tarinfo.islnk() or tarinfo.issym():
+        albo_jeśli tarinfo.islnk() albo tarinfo.issym():
             self.makelink_with_filter(
                 tarinfo, targetpath,
                 filter_function=filter_function,
                 extraction_root=extraction_root)
-        elif tarinfo.type not in SUPPORTED_TYPES:
+        albo_jeśli tarinfo.type nie wewnątrz SUPPORTED_TYPES:
             self.makeunknown(tarinfo, targetpath)
-        else:
+        inaczej:
             self.makefile(tarinfo, targetpath)
 
-        if tarinfo.islnk() and os.path.islink(targetpath):
+        jeśli tarinfo.islnk() oraz os.path.islink(targetpath):
             # makelink_with_filter() fell back to extracting a copy of a
             # symlink member, which already has its own attributes set.
             # Setting the hard link's attributes here would follow the
             # symlink, possibly to a file outside the destination directory.
-            set_attrs = False
+            set_attrs = Fałsz
 
-        if set_attrs:
+        jeśli set_attrs:
             self.chown(tarinfo, targetpath, numeric_owner)
-            if not tarinfo.issym():
+            jeśli nie tarinfo.issym():
                 self.chmod(tarinfo, targetpath)
                 self.utime(tarinfo, targetpath)
 
@@ -2743,38 +2743,38 @@ class TarFile(obiekt):
     # _extract_member() when extract() is called. They can be replaced in a
     # subclass to implement other functionality.
 
-    def makedir(self, tarinfo, targetpath):
+    definiuj makedir(self, tarinfo, targetpath):
         """Make a directory called targetpath.
         """
-        try:
-            if tarinfo.mode is None:
+        spróbuj:
+            jeśli tarinfo.mode jest Nic:
                 # Use the system's default mode
                 os.mkdir(targetpath)
-            else:
+            inaczej:
                 # Use a safe mode for the directory, the real mode is set
                 # later in _extract_member().
                 os.mkdir(targetpath, 0o700)
-        except PlikIstnieje:
-            if not os.path.isdir(targetpath):
-                raise
+        wyjąwszy PlikIstnieje:
+            jeśli nie os.path.isdir(targetpath):
+                podnieś
 
-    def makefile(self, tarinfo, targetpath):
+    definiuj makefile(self, tarinfo, targetpath):
         """Make a file called targetpath.
         """
         source = self.fileobj
         source.seek(tarinfo.offset_data)
         bufsize = self.copybufsize
-        with bltn_open(targetpath, "wb") as target:
-            if tarinfo.sparse is not None:
-                for offset, size in tarinfo.sparse:
+        przy bltn_open(targetpath, "wb") jako target:
+            jeśli tarinfo.sparse jest nie Nic:
+                dla offset, size wewnątrz tarinfo.sparse:
                     target.seek(offset)
                     copyfileobj(source, target, size, ReadError, bufsize)
                 target.seek(tarinfo.size)
                 target.truncate()
-            else:
+            inaczej:
                 copyfileobj(source, target, tarinfo.size, ReadError, bufsize)
 
-    def makeunknown(self, tarinfo, targetpath):
+    definiuj makeunknown(self, tarinfo, targetpath):
         """Make a file from a TarInfo object with an unknown type
            at targetpath.
         """
@@ -2782,36 +2782,36 @@ class TarFile(obiekt):
         self._dbg(1, "tarfile: Unknown file type %r, " \
                      "extracted as regular file." % tarinfo.type)
 
-    def makefifo(self, tarinfo, targetpath):
+    definiuj makefifo(self, tarinfo, targetpath):
         """Make a fifo called targetpath.
         """
-        if ma_atrybut(os, "mkfifo"):
+        jeśli ma_atrybut(os, "mkfifo"):
             os.mkfifo(targetpath)
-        else:
-            raise ExtractError("fifo nie jest obsługiwany przez system")
+        inaczej:
+            podnieś ExtractError("fifo nie jest obsługiwany przez system")
 
-    def makedev(self, tarinfo, targetpath):
+    definiuj makedev(self, tarinfo, targetpath):
         """Make a character or block device called targetpath.
         """
-        if not ma_atrybut(os, "mknod") or not ma_atrybut(os, "makedev"):
-            raise ExtractError("urządzenia specjalne nie są obsługiwane przez system")
+        jeśli nie ma_atrybut(os, "mknod") albo nie ma_atrybut(os, "makedev"):
+            podnieś ExtractError("urządzenia specjalne nie są obsługiwane przez system")
 
         mode = tarinfo.mode
-        if mode is None:
+        jeśli mode jest Nic:
             # Use mknod's default
             mode = 0o600
-        if tarinfo.isblk():
+        jeśli tarinfo.isblk():
             mode |= stat.S_IFBLK
-        else:
+        inaczej:
             mode |= stat.S_IFCHR
 
         os.mknod(targetpath, mode,
                  os.makedev(tarinfo.devmajor, tarinfo.devminor))
 
-    def makelink(self, tarinfo, targetpath):
-        return self.makelink_with_filter(tarinfo, targetpath, None, None)
+    definiuj makelink(self, tarinfo, targetpath):
+        zwróć self.makelink_with_filter(tarinfo, targetpath, Nic, Nic)
 
-    def makelink_with_filter(self, tarinfo, targetpath,
+    definiuj makelink_with_filter(self, tarinfo, targetpath,
                              filter_function, extraction_root):
         """Make a (symbolic) link called targetpath. If it cannot be created
           (platform limitation), we try to make a copy of the referenced file
@@ -2820,24 +2820,24 @@ class TarFile(obiekt):
           filter_function is only used when extracting a *different*
           member (e.g. as fallback to creating a link).
         """
-        keyerror_to_extracterror = False
-        try:
+        keyerror_to_extracterror = Fałsz
+        spróbuj:
             # For systems that support symbolic and hard links.
-            if tarinfo.issym():
-                if os.path.lexists(targetpath):
+            jeśli tarinfo.issym():
+                jeśli os.path.lexists(targetpath):
                     # Avoid FileExistsError on following os.symlink.
                     os.unlink(targetpath)
                 link_target = tarinfo.linkname
-                if os.name == "nt":
+                jeśli os.name == "nt":
                     # gh-57911: Posix-flavoured forward-slash path separators in
                     # symlink targets aren't acknowledged by Windows, resulting
                     # in corrupted links.
                     link_target = link_target.replace("/", os.path.sep)
                 os.symlink(link_target, targetpath)
-                return
-            else:
-                if os.path.exists(tarinfo._link_target):
-                    if os.path.lexists(targetpath):
+                zwróć
+            inaczej:
+                jeśli os.path.exists(tarinfo._link_target):
+                    jeśli os.path.lexists(targetpath):
                         # Avoid FileExistsError on following os.link.
                         os.unlink(targetpath)
                     # Resolve the target so the hard link points to the file
@@ -2845,166 +2845,166 @@ class TarFile(obiekt):
                     # shallower location, where its relative target escapes the
                     # destination directory. (CVE-2026-82049)
                     os.link(os.path.realpath(tarinfo._link_target), targetpath)
-                    return
-        except symlink_exception:
-            keyerror_to_extracterror = True
+                    zwróć
+        wyjąwszy symlink_exception:
+            keyerror_to_extracterror = Prawda
 
-        try:
+        spróbuj:
             unfiltered = self._find_link_target(tarinfo)
-        except BłądKlucza:
-            if keyerror_to_extracterror:
-                raise ExtractError(
-                    "nie można rozwiązać linku wewnątrz archiwum") from None
-            else:
-                raise
+        wyjąwszy BłądKlucza:
+            jeśli keyerror_to_extracterror:
+                podnieś ExtractError(
+                    "nie można rozwiązać linku wewnątrz archiwum") od Nic
+            inaczej:
+                podnieś
 
-        if filter_function is None:
+        jeśli filter_function jest Nic:
             filtered = unfiltered
-        else:
-            if extraction_root is None:
-                raise ExtractError(
+        inaczej:
+            jeśli extraction_root jest Nic:
+                podnieś ExtractError(
                     "makelink_with_filter: if filter_function is not None, "
                     + "extraction_root must also not be None")
-            try:
+            spróbuj:
                 filtered = filter_function(
-                    unfiltered.replace(name=tarinfo.name, deep=False),
+                    unfiltered.replace(name=tarinfo.name, deep=Fałsz),
                     extraction_root)
-                if filtered is None:
-                    return
+                jeśli filtered jest Nic:
+                    zwróć
                 filtered = filter_function(unfiltered, extraction_root)
-            except _FILTER_ERRORS as cause:
-                raise LinkFallbackError(tarinfo, unfiltered.name) from cause
-        if filtered is not None:
+            wyjąwszy _FILTER_ERRORS jako cause:
+                podnieś LinkFallbackError(tarinfo, unfiltered.name) od cause
+        jeśli filtered jest nie Nic:
             self._extract_member(filtered, targetpath,
                                  filter_function=filter_function,
                                  extraction_root=extraction_root)
 
-    def chown(self, tarinfo, targetpath, numeric_owner):
+    definiuj chown(self, tarinfo, targetpath, numeric_owner):
         """Set owner of targetpath according to tarinfo. If numeric_owner
            is True, use .gid/.uid instead of .gname/.uname. If numeric_owner
            is False, fall back to .gid/.uid when the search based on name
            fails.
         """
-        if ma_atrybut(os, "geteuid") and os.geteuid() == 0:
+        jeśli ma_atrybut(os, "geteuid") oraz os.geteuid() == 0:
             # We have to be root to do so.
             g = tarinfo.gid
             u = tarinfo.uid
-            if not numeric_owner:
-                try:
-                    if grp and tarinfo.gname:
+            jeśli nie numeric_owner:
+                spróbuj:
+                    jeśli grp oraz tarinfo.gname:
                         g = grp.getgrnam(tarinfo.gname)[2]
-                except BłądKlucza:
-                    pass
-                try:
-                    if pwd and tarinfo.uname:
+                wyjąwszy BłądKlucza:
+                    pomiń
+                spróbuj:
+                    jeśli pwd oraz tarinfo.uname:
                         u = pwd.getpwnam(tarinfo.uname)[2]
-                except BłądKlucza:
-                    pass
-            if g is None:
+                wyjąwszy BłądKlucza:
+                    pomiń
+            jeśli g jest Nic:
                 g = -1
-            if u is None:
+            jeśli u jest Nic:
                 u = -1
-            try:
-                if tarinfo.issym() and ma_atrybut(os, "lchown"):
+            spróbuj:
+                jeśli tarinfo.issym() oraz ma_atrybut(os, "lchown"):
                     os.lchown(targetpath, u, g)
-                else:
+                inaczej:
                     os.chown(targetpath, u, g)
-            except (BłądSystemuOperacyjnego, BłądPrzepełnienia) as e:
+            wyjąwszy (BłądSystemuOperacyjnego, BłądPrzepełnienia) jako e:
                 # OverflowError can be raised if an ID doesn't fit in 'id_t'
-                raise ExtractError("nie udało się zmienić właściciela") from e
+                podnieś ExtractError("nie udało się zmienić właściciela") od e
 
-    def chmod(self, tarinfo, targetpath):
+    definiuj chmod(self, tarinfo, targetpath):
         """Set file permissions of targetpath according to tarinfo.
         """
-        if tarinfo.mode is None:
-            return
-        try:
+        jeśli tarinfo.mode jest Nic:
+            zwróć
+        spróbuj:
             os.chmod(targetpath, tarinfo.mode)
-        except BłądSystemuOperacyjnego as e:
-            raise ExtractError("nie udało się zmienić trybu") from e
+        wyjąwszy BłądSystemuOperacyjnego jako e:
+            podnieś ExtractError("nie udało się zmienić trybu") od e
 
-    def utime(self, tarinfo, targetpath):
+    definiuj utime(self, tarinfo, targetpath):
         """Set modification time of targetpath according to tarinfo.
         """
         mtime = tarinfo.mtime
-        if mtime is None:
-            return
-        if not ma_atrybut(os, 'utime'):
-            return
-        try:
+        jeśli mtime jest Nic:
+            zwróć
+        jeśli nie ma_atrybut(os, 'utime'):
+            zwróć
+        spróbuj:
             os.utime(targetpath, (mtime, mtime))
-        except BłądSystemuOperacyjnego as e:
-            raise ExtractError("nie udało się zmienić czasu modyfikacji") from e
+        wyjąwszy BłądSystemuOperacyjnego jako e:
+            podnieś ExtractError("nie udało się zmienić czasu modyfikacji") od e
 
     #--------------------------------------------------------------------------
-    def next(self):
+    definiuj next(self):
         """Return the next member of the archive as a TarInfo object, when
            TarFile is opened for reading. Return None if there is no more
            available.
         """
         self._check("ra")
-        if self.firstmember is not None:
+        jeśli self.firstmember jest nie Nic:
             m = self.firstmember
-            self.firstmember = None
-            return m
+            self.firstmember = Nic
+            zwróć m
 
         # Advance the file pointer.
-        if self.offset != self.fileobj.tell():
-            if self.offset == 0:
-                return None
+        jeśli self.offset != self.fileobj.tell():
+            jeśli self.offset == 0:
+                zwróć Nic
             self.fileobj.seek(self.offset - 1)
-            if not self.fileobj.read(1):
-                raise ReadError("nieoczekiwany koniec danych")
+            jeśli nie self.fileobj.read(1):
+                podnieś ReadError("nieoczekiwany koniec danych")
 
         # Read the next block.
-        tarinfo = None
-        while True:
-            try:
+        tarinfo = Nic
+        dopóki Prawda:
+            spróbuj:
                 tarinfo = self.tarinfo.fromtarfile(self)
-            except EOFHeaderError as e:
-                if self.ignore_zeros:
+            wyjąwszy EOFHeaderError jako e:
+                jeśli self.ignore_zeros:
                     self._dbg(2, "0x%X: %s" % (self.offset, e))
                     self.offset += BLOCKSIZE
-                    continue
-            except InvalidHeaderError as e:
-                if self.ignore_zeros:
+                    kontynuuj
+            wyjąwszy InvalidHeaderError jako e:
+                jeśli self.ignore_zeros:
                     self._dbg(2, "0x%X: %s" % (self.offset, e))
                     self.offset += BLOCKSIZE
-                    continue
-                elif self.offset == 0:
-                    raise ReadError(tekst(e)) from None
-            except EmptyHeaderError:
-                if self.offset == 0:
-                    raise ReadError("pusty plik") from None
-            except TruncatedHeaderError as e:
-                if self.offset == 0:
-                    raise ReadError(tekst(e)) from None
-            except SubsequentHeaderError as e:
-                raise ReadError(tekst(e)) from None
-            except Wyjątek as e:
-                try:
-                    import zlib
-                    if jest_instancją(e, zlib.error):
-                        raise ReadError(f'błąd zlib: {e}') from None
-                    else:
-                        raise e
-                except BłądImportu:
-                    raise e
-            break
+                    kontynuuj
+                albo_jeśli self.offset == 0:
+                    podnieś ReadError(tekst(e)) od Nic
+            wyjąwszy EmptyHeaderError:
+                jeśli self.offset == 0:
+                    podnieś ReadError("pusty plik") od Nic
+            wyjąwszy TruncatedHeaderError jako e:
+                jeśli self.offset == 0:
+                    podnieś ReadError(tekst(e)) od Nic
+            wyjąwszy SubsequentHeaderError jako e:
+                podnieś ReadError(tekst(e)) od Nic
+            wyjąwszy Wyjątek jako e:
+                spróbuj:
+                    importuj zlib
+                    jeśli jest_instancją(e, zlib.error):
+                        podnieś ReadError(f'błąd zlib: {e}') od Nic
+                    inaczej:
+                        podnieś e
+                wyjąwszy BłądImportu:
+                    podnieś e
+            przerwij
 
-        if tarinfo is not None:
+        jeśli tarinfo jest nie Nic:
             # if streaming the file we do not want to cache the tarinfo
-            if not self.stream:
+            jeśli nie self.stream:
                 self.members.append(tarinfo)
-        else:
-            self._loaded = True
+        inaczej:
+            self._loaded = Prawda
 
-        return tarinfo
+        zwróć tarinfo
 
     #--------------------------------------------------------------------------
     # Little helper methods:
 
-    def _getmember(self, name, tarinfo=None, normalize=False):
+    definiuj _getmember(self, name, tarinfo=Nic, normalize=Fałsz):
         """Find an archive member by name from bottom to top.
            If tarinfo is given, it is used as the starting point.
         """
@@ -3012,81 +3012,81 @@ class TarFile(obiekt):
         members = self.getmembers()
 
         # Limit the member search list up to tarinfo.
-        skipping = False
-        if tarinfo is not None:
-            try:
+        skipping = Fałsz
+        jeśli tarinfo jest nie Nic:
+            spróbuj:
                 index = members.index(tarinfo)
-            except BłądWartości:
+            wyjąwszy BłądWartości:
                 # The given starting point might be a (modified) copy.
                 # We'll later skip members until we find an equivalent.
-                skipping = True
-            else:
+                skipping = Prawda
+            inaczej:
                 # Happy fast path
                 members = members[:index]
 
-        if normalize:
+        jeśli normalize:
             name = os.path.normpath(name)
 
-        for member in odwróć(members):
-            if skipping:
-                if tarinfo.offset == member.offset:
-                    skipping = False
-                continue
-            if normalize:
+        dla member wewnątrz odwróć(members):
+            jeśli skipping:
+                jeśli tarinfo.offset == member.offset:
+                    skipping = Fałsz
+                kontynuuj
+            jeśli normalize:
                 member_name = os.path.normpath(member.name)
-            else:
+            inaczej:
                 member_name = member.name
 
-            if name == member_name:
-                return member
+            jeśli name == member_name:
+                zwróć member
 
-        if skipping:
+        jeśli skipping:
             # Starting point was not found
-            raise BłądWartości(tarinfo)
+            podnieś BłądWartości(tarinfo)
 
-    def _load(self):
+    definiuj _load(self):
         """Read through the entire archive file and look for readable
            members. This should not run if the file is set to stream.
         """
-        if not self.stream:
-            while self.next() is not None:
-                pass
-            self._loaded = True
+        jeśli nie self.stream:
+            dopóki self.next() jest nie Nic:
+                pomiń
+            self._loaded = Prawda
 
-    def _check(self, mode=None):
+    definiuj _check(self, mode=Nic):
         """Check if TarFile is still open, and if the operation's mode
            corresponds to TarFile's mode.
         """
-        if self.closed:
-            raise BłądSystemuOperacyjnego("%s jest zamknięty" % self.__class__.__name__)
-        if mode is not None and self.mode not in mode:
-            raise BłądSystemuOperacyjnego("niedozwolona operacja dla trybu %r" % self.mode)
+        jeśli self.closed:
+            podnieś BłądSystemuOperacyjnego("%s jest zamknięty" % self.__class__.__name__)
+        jeśli mode jest nie Nic oraz self.mode nie wewnątrz mode:
+            podnieś BłądSystemuOperacyjnego("niedozwolona operacja dla trybu %r" % self.mode)
 
-    def _find_link_target(self, tarinfo):
+    definiuj _find_link_target(self, tarinfo):
         """Find the target member of a symlink or hardlink member in the
            archive.
         """
-        if tarinfo.issym():
+        jeśli tarinfo.issym():
             # Always search the entire archive.
-            linkname = "/".join(filtruj(None, (os.path.dirname(tarinfo.name), tarinfo.linkname)))
-            limit = None
-        else:
+            linkname = "/".join(filtruj(Nic, (os.path.dirname(tarinfo.name), tarinfo.linkname)))
+            limit = Nic
+        inaczej:
             # Search the archive before the link, because a hard link is
             # just a reference to an already archived file.
             linkname = tarinfo.linkname
             limit = tarinfo
 
-        member = self._getmember(linkname, tarinfo=limit, normalize=True)
-        if member is None:
-            raise BłądKlucza("nie znaleziono nazwy dowiązania %r" % linkname)
-        return member
+        member = self._getmember(linkname, tarinfo=limit, normalize=Prawda)
+        jeśli member jest Nic:
+            podnieś BłądKlucza("nie znaleziono nazwy dowiązania %r" % linkname)
+        zwróć member
 
-    def __iter__(self):
+    definiuj __iter__(self):
         """Provide an iterator object.
         """
-        if self._loaded:
-            yield from self.members
-            return
+        jeśli self._loaded:
+            wydaj od self.members
+            zwróć
 
         # Yield items using TarFile's next() method.
         # When all members have been read, set TarFile as _loaded.
@@ -3094,85 +3094,85 @@ class TarFile(obiekt):
         # Fix for SF #1100429: Under rare circumstances it can
         # happen that getmembers() is called during iteration,
         # which will have already exhausted the next() method.
-        if self.firstmember is not None:
+        jeśli self.firstmember jest nie Nic:
             tarinfo = self.next()
             index += 1
-            yield tarinfo
+            wydaj tarinfo
 
-        while True:
-            if index < długość(self.members):
+        dopóki Prawda:
+            jeśli index < długość(self.members):
                 tarinfo = self.members[index]
-            elif not self._loaded:
+            albo_jeśli nie self._loaded:
                 tarinfo = self.next()
-                if not tarinfo:
-                    self._loaded = True
-                    return
-            else:
-                return
+                jeśli nie tarinfo:
+                    self._loaded = Prawda
+                    zwróć
+            inaczej:
+                zwróć
             index += 1
-            yield tarinfo
+            wydaj tarinfo
 
-    def _dbg(self, level, msg):
+    definiuj _dbg(self, level, msg):
         """Write debugging output to sys.stderr.
         """
-        if level <= self.debug:
+        jeśli level <= self.debug:
             wyświetl(msg, file=sys.stderr)
 
-    def __enter__(self):
+    definiuj __enter__(self):
         self._check()
-        return self
+        zwróć self
 
-    def __exit__(self, type, value, traceback):
-        if type is None:
+    definiuj __exit__(self, type, value, traceback):
+        jeśli type jest Nic:
             self.close()
-        else:
+        inaczej:
             # An exception occurred. We must not call close() because
             # it would try to write end-of-archive blocks and padding.
-            if not self._extfileobj:
+            jeśli nie self._extfileobj:
                 self.fileobj.close()
-            self.closed = True
+            self.closed = Prawda
 
 #--------------------
 # exported functions
 #--------------------
 
-def is_tarfile(name):
+definiuj is_tarfile(name):
     """Return True if name points to a tar archive that we
        are able to handle, else return False.
 
        'name' should be a string, file, or file-like object.
     """
-    try:
-        if ma_atrybut(name, "read"):
+    spróbuj:
+        jeśli ma_atrybut(name, "read"):
             pos = name.tell()
             t = open(fileobj=name)
             name.seek(pos)
-        else:
+        inaczej:
             t = open(name)
         t.close()
-        return True
-    except TarError:
-        return False
+        zwróć Prawda
+    wyjąwszy TarError:
+        zwróć Fałsz
 
 open = TarFile.open
 
 
-def main():
-    import argparse
-    import runpy
+definiuj main():
+    importuj argparse
+    importuj runpy
 
     # Prevent shadowing stdlib modules from extracted files
     runpy._remove_sys_path0()
 
     description = 'A simple command-line interface for tarfile module.'
     parser = argparse.ArgumentParser(description=description)
-    parser.add_argument('-v', '--verbose', action='store_true', default=False,
+    parser.add_argument('-v', '--verbose', action='store_true', default=Fałsz,
                         help='Verbose output')
     parser.add_argument('--filter', metavar='<filtername>',
                         choices=_NAMED_FILTERS,
                         help='Filter for extraction')
 
-    group = parser.add_mutually_exclusive_group(required=True)
+    group = parser.add_mutually_exclusive_group(required=Prawda)
     group.add_argument('-l', '--list', metavar='<tarfile>',
                        help='Show listing of a tarfile')
     group.add_argument('-e', '--extract', nargs='+',
@@ -3186,51 +3186,51 @@ def main():
 
     args = parser.parse_args()
 
-    if args.filter and args.extract is None:
+    jeśli args.filter oraz args.extract jest Nic:
         parser.exit(1, '--filter is only valid for extraction\n')
 
-    if args.test is not None:
+    jeśli args.test jest nie Nic:
         src = args.test
-        if is_tarfile(src):
-            with open(src, 'r') as tar:
+        jeśli is_tarfile(src):
+            przy open(src, 'r') jako tar:
                 tar.getmembers()
                 wyświetl(tar.getmembers(), file=sys.stderr)
-            if args.verbose:
+            jeśli args.verbose:
                 wyświetl('{!r} is a tar archive.'.format(src))
-        else:
+        inaczej:
             parser.exit(1, '{!r} is not a tar archive.\n'.format(src))
 
-    elif args.list is not None:
+    albo_jeśli args.list jest nie Nic:
         src = args.list
-        if is_tarfile(src):
-            with TarFile.open(src, 'r:*') as tf:
+        jeśli is_tarfile(src):
+            przy TarFile.open(src, 'r:*') jako tf:
                 tf.list(verbose=args.verbose)
-        else:
+        inaczej:
             parser.exit(1, '{!r} is not a tar archive.\n'.format(src))
 
-    elif args.extract is not None:
-        if długość(args.extract) == 1:
+    albo_jeśli args.extract jest nie Nic:
+        jeśli długość(args.extract) == 1:
             src = args.extract[0]
             curdir = os.curdir
-        elif długość(args.extract) == 2:
+        albo_jeśli długość(args.extract) == 2:
             src, curdir = args.extract
-        else:
+        inaczej:
             parser.exit(1, parser.format_help())
 
-        if is_tarfile(src):
-            with TarFile.open(src, 'r:*') as tf:
+        jeśli is_tarfile(src):
+            przy TarFile.open(src, 'r:*') jako tf:
                 tf.extractall(path=curdir, filter=args.filter)
-            if args.verbose:
-                if curdir == '.':
+            jeśli args.verbose:
+                jeśli curdir == '.':
                     msg = '{!r} file is extracted.'.format(src)
-                else:
+                inaczej:
                     msg = ('{!r} file is extracted '
                            'into {!r} directory.').format(src, curdir)
                 wyświetl(msg)
-        else:
+        inaczej:
             parser.exit(1, '{!r} is not a tar archive.\n'.format(src))
 
-    elif args.create is not None:
+    albo_jeśli args.create jest nie Nic:
         tar_name = args.create.pop(0)
         _, ext = os.path.splitext(tar_name)
         compressions = {
@@ -3249,25 +3249,25 @@ def main():
             '.zst': 'zst',
             '.tzst': 'zst',
         }
-        tar_mode = 'w:' + compressions[ext] if ext in compressions else 'w'
+        tar_mode = 'w:' + compressions[ext] jeśli ext wewnątrz compressions inaczej 'w'
         tar_files = args.create
 
-        with TarFile.open(tar_name, tar_mode) as tf:
-            for file_name in tar_files:
+        przy TarFile.open(tar_name, tar_mode) jako tf:
+            dla file_name wewnątrz tar_files:
                 tf.add(file_name)
 
-        if args.verbose:
+        jeśli args.verbose:
             wyświetl('{!r} file created.'.format(tar_name))
 
 
-def __getattr__(name):
-    if name == "version":
-        from warnings import _deprecated
+definiuj __getattr__(name):
+    jeśli name == "version":
+        od warnings importuj _deprecated
 
         _deprecated("version", remove=(3, 20))
-        return "0.9.0"  # Do not change
-    raise BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")
+        zwróć "0.9.0"  # Do not change
+    podnieś BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")
 
 
-if __name__ == '__main__':
+jeśli __name__ == '__main__':
     main()

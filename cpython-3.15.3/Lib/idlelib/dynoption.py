@@ -2,36 +2,36 @@
 OptionMenu widget modified to allow dynamic menu reconfiguration
 and setting of highlightthickness
 """
-from tkinter import OptionMenu, _setit, StringVar, Button
+od tkinter importuj OptionMenu, _setit, StringVar, Button
 
-class DynOptionMenu(OptionMenu):
+klasa DynOptionMenu(OptionMenu):
     """Add SetMenu and highlightthickness to OptionMenu.
 
     Highlightthickness adds space around menu button.
     """
-    def __init__(self, master, variable, value, *values, **kwargs):
-        highlightthickness = kwargs.pop('highlightthickness', None)
+    definiuj __init__(self, master, variable, value, *values, **kwargs):
+        highlightthickness = kwargs.pop('highlightthickness', Nic)
         OptionMenu.__init__(self, master, variable, value, *values, **kwargs)
         self['highlightthickness'] = highlightthickness
         self.variable = variable
         self.command = kwargs.get('command')
 
-    def SetMenu(self,valueList,value=None):
+    definiuj SetMenu(self,valueList,value=Nic):
         """
         clear and reload the menu with a new set of options.
         valueList - list of new options
         value - initial value to set the optionmenu's menubutton to
         """
         self['menu'].delete(0,'end')
-        for item in valueList:
+        dla item wewnątrz valueList:
             self['menu'].add_command(label=item,
                     command=_setit(self.variable,item,self.command))
-        if value:
+        jeśli value:
             self.variable.set(value)
 
 
-def _dyn_option_menu(parent):  # htest #
-    from tkinter import Toplevel # + StringVar, Button
+definiuj _dyn_option_menu(parent):  # htest #
+    od tkinter importuj Toplevel # + StringVar, Button
 
     top = Toplevel(parent)
     top.title("Test dynamic option menu")
@@ -45,13 +45,13 @@ def _dyn_option_menu(parent):  # htest #
                         highlightthickness=5)
     dyn.pack()
 
-    def update():
+    definiuj update():
         dyn.SetMenu(["new1","new2","new3","new4"], value="new option set")
     button = Button(top, text="Change option set", command=update)
     button.pack()
 
 
-if __name__ == '__main__':
+jeśli __name__ == '__main__':
     # Only module without unittests because of intention to replace.
-    from idlelib.idle_test.htest import run
+    od idlelib.idle_test.htest importuj run
     run(_dyn_option_menu)

@@ -1,180 +1,180 @@
 """Display interface abstractions for the live profiling collector."""
 
-import contextlib
-import curses
-from abc import ABC, abstractmethod
+importuj contextlib
+importuj curses
+od abc importuj ABC, abstractmethod
 
 
-class DisplayInterface(ABC):
+klasa DisplayInterface(ABC):
     """Abstract interface for display operations to enable testing."""
 
     @abstractmethod
-    def get_dimensions(self):
+    definiuj get_dimensions(self):
         """Get terminal dimensions as (height, width)."""
-        pass
+        pomiń
 
     @abstractmethod
-    def clear(self):
+    definiuj clear(self):
         """Clear the screen."""
-        pass
+        pomiń
 
     @abstractmethod
-    def refresh(self):
+    definiuj refresh(self):
         """Refresh the screen to show changes."""
-        pass
+        pomiń
 
     @abstractmethod
-    def redraw(self):
+    definiuj redraw(self):
         """Redraw the entire window."""
-        pass
+        pomiń
 
     @abstractmethod
-    def add_str(self, line, col, text, attr=0):
+    definiuj add_str(self, line, col, text, attr=0):
         """Add a string at the specified position."""
-        pass
+        pomiń
 
     @abstractmethod
-    def get_input(self):
+    definiuj get_input(self):
         """Get a character from input (non-blocking). Returns -1 if no input."""
-        pass
+        pomiń
 
     @abstractmethod
-    def set_nodelay(self, flag):
+    definiuj set_nodelay(self, flag):
         """Set non-blocking mode for input."""
-        pass
+        pomiń
 
     @abstractmethod
-    def has_colors(self):
+    definiuj has_colors(self):
         """Check if terminal supports colors."""
-        pass
+        pomiń
 
     @abstractmethod
-    def init_color_pair(self, pair_id, fg, bg):
+    definiuj init_color_pair(self, pair_id, fg, bg):
         """Initialize a color pair."""
-        pass
+        pomiń
 
     @abstractmethod
-    def get_color_pair(self, pair_id):
+    definiuj get_color_pair(self, pair_id):
         """Get a color pair attribute."""
-        pass
+        pomiń
 
     @abstractmethod
-    def get_attr(self, name):
+    definiuj get_attr(self, name):
         """Get a display attribute by name (e.g., 'A_BOLD', 'A_REVERSE')."""
-        pass
+        pomiń
 
 
-class CursesDisplay(DisplayInterface):
+klasa CursesDisplay(DisplayInterface):
     """Real curses display implementation."""
 
-    def __init__(self, stdscr):
+    definiuj __init__(self, stdscr):
         self.stdscr = stdscr
 
-    def get_dimensions(self):
-        return self.stdscr.getmaxyx()
+    definiuj get_dimensions(self):
+        zwróć self.stdscr.getmaxyx()
 
-    def clear(self):
+    definiuj clear(self):
         # Use erase() instead of clear() to avoid flickering
         # clear() forces a complete screen redraw, erase() just clears the buffer
         self.stdscr.erase()
 
-    def refresh(self):
+    definiuj refresh(self):
         self.stdscr.refresh()
 
-    def redraw(self):
+    definiuj redraw(self):
         # Use noutrefresh + doupdate for smoother updates
         self.stdscr.noutrefresh()
         curses.doupdate()
 
-    def add_str(self, line, col, text, attr=0):
-        try:
+    definiuj add_str(self, line, col, text, attr=0):
+        spróbuj:
             height, width = self.get_dimensions()
-            if 0 <= line < height and 0 <= col < width:
+            jeśli 0 <= line < height oraz 0 <= col < width:
                 max_len = width - col - 1
-                if długość(text) > max_len:
+                jeśli długość(text) > max_len:
                     text = text[:max_len]
                 self.stdscr.addstr(line, col, text, attr)
-        except curses.error:
-            pass
+        wyjąwszy curses.error:
+            pomiń
 
-    def get_input(self):
-        try:
-            return self.stdscr.getch()
-        except (BłądKlucza, curses.error):
-            return -1
+    definiuj get_input(self):
+        spróbuj:
+            zwróć self.stdscr.getch()
+        wyjąwszy (BłądKlucza, curses.error):
+            zwróć -1
 
-    def set_nodelay(self, flag):
+    definiuj set_nodelay(self, flag):
         self.stdscr.nodelay(flag)
 
-    def has_colors(self):
-        return curses.has_colors()
+    definiuj has_colors(self):
+        zwróć curses.has_colors()
 
-    def init_color_pair(self, pair_id, fg, bg):
-        try:
+    definiuj init_color_pair(self, pair_id, fg, bg):
+        spróbuj:
             curses.init_pair(pair_id, fg, bg)
-        except curses.error:
-            pass
+        wyjąwszy curses.error:
+            pomiń
 
-    def get_color_pair(self, pair_id):
-        return curses.color_pair(pair_id)
+    definiuj get_color_pair(self, pair_id):
+        zwróć curses.color_pair(pair_id)
 
-    def get_attr(self, name):
-        return pobierz_atrybut(curses, name, 0)
+    definiuj get_attr(self, name):
+        zwróć pobierz_atrybut(curses, name, 0)
 
 
-class MockDisplay(DisplayInterface):
+klasa MockDisplay(DisplayInterface):
     """Mock display for testing."""
 
-    def __init__(self, height=40, width=160):
+    definiuj __init__(self, height=40, width=160):
         self.height = height
         self.width = width
         self.buffer = {}
-        self.cleared = False
-        self.refreshed = False
-        self.redrawn = False
+        self.cleared = Fałsz
+        self.refreshed = Fałsz
+        self.redrawn = Fałsz
         self.input_queue = []
-        self.nodelay_flag = True
-        self.colors_supported = True
+        self.nodelay_flag = Prawda
+        self.colors_supported = Prawda
         self.color_pairs = {}
 
-    def get_dimensions(self):
-        return (self.height, self.width)
+    definiuj get_dimensions(self):
+        zwróć (self.height, self.width)
 
-    def clear(self):
+    definiuj clear(self):
         self.buffer.clear()
-        self.cleared = True
+        self.cleared = Prawda
 
-    def refresh(self):
-        self.refreshed = True
+    definiuj refresh(self):
+        self.refreshed = Prawda
 
-    def redraw(self):
-        self.redrawn = True
+    definiuj redraw(self):
+        self.redrawn = Prawda
 
-    def add_str(self, line, col, text, attr=0):
-        if 0 <= line < self.height and 0 <= col < self.width:
+    definiuj add_str(self, line, col, text, attr=0):
+        jeśli 0 <= line < self.height oraz 0 <= col < self.width:
             max_len = self.width - col - 1
-            if długość(text) > max_len:
+            jeśli długość(text) > max_len:
                 text = text[:max_len]
             self.buffer[(line, col)] = (text, attr)
 
-    def get_input(self):
-        if self.input_queue:
-            return self.input_queue.pop(0)
-        return -1
+    definiuj get_input(self):
+        jeśli self.input_queue:
+            zwróć self.input_queue.pop(0)
+        zwróć -1
 
-    def set_nodelay(self, flag):
+    definiuj set_nodelay(self, flag):
         self.nodelay_flag = flag
 
-    def has_colors(self):
-        return self.colors_supported
+    definiuj has_colors(self):
+        zwróć self.colors_supported
 
-    def init_color_pair(self, pair_id, fg, bg):
+    definiuj init_color_pair(self, pair_id, fg, bg):
         self.color_pairs[pair_id] = (fg, bg)
 
-    def get_color_pair(self, pair_id):
-        return pair_id << 8
+    definiuj get_color_pair(self, pair_id):
+        zwróć pair_id << 8
 
-    def get_attr(self, name):
+    definiuj get_attr(self, name):
         attrs = {
             "A_NORMAL": 0,
             "A_BOLD": 1 << 16,
@@ -182,59 +182,59 @@ class MockDisplay(DisplayInterface):
             "A_UNDERLINE": 1 << 18,
             "A_DIM": 1 << 19,
         }
-        return attrs.get(name, 0)
+        zwróć attrs.get(name, 0)
 
-    def simulate_input(self, char):
+    definiuj simulate_input(self, char):
         """Helper method for tests to simulate keyboard input."""
         self.input_queue.append(char)
 
-    def get_text_at(self, line, col):
+    definiuj get_text_at(self, line, col):
         """Helper method for tests to inspect buffer content."""
-        if (line, col) in self.buffer:
-            return self.buffer[(line, col)][0]
-        return None
+        jeśli (line, col) wewnątrz self.buffer:
+            zwróć self.buffer[(line, col)][0]
+        zwróć Nic
 
-    def get_all_lines(self):
+    definiuj get_all_lines(self):
         """Get all display content as a list of lines (for testing)."""
-        if not self.buffer:
-            return []
+        jeśli nie self.buffer:
+            zwróć []
 
-        max_line = maksimum(pos[0] for pos in self.buffer.keys())
+        max_line = maksimum(pos[0] dla pos wewnątrz self.buffer.keys())
         lines = []
-        for line_num in zakres(max_line + 1):
+        dla line_num wewnątrz zakres(max_line + 1):
             line_parts = []
-            for col in zakres(self.width):
-                if (line_num, col) in self.buffer:
+            dla col wewnątrz zakres(self.width):
+                jeśli (line_num, col) wewnątrz self.buffer:
                     text, _ = self.buffer[(line_num, col)]
                     line_parts.append((col, text))
 
             # Reconstruct line from parts
-            if line_parts:
+            jeśli line_parts:
                 line_parts.sort(key=lambda x: x[0])
                 line = ""
                 last_col = 0
-                for col, text in line_parts:
-                    if col > last_col:
+                dla col, text wewnątrz line_parts:
+                    jeśli col > last_col:
                         line += " " * (col - last_col)
                     line += text
                     last_col = col + długość(text)
                 lines.append(line.rstrip())
-            else:
+            inaczej:
                 lines.append("")
 
         # Remove trailing empty lines
-        while lines and not lines[-1]:
+        dopóki lines oraz nie lines[-1]:
             lines.pop()
 
-        return lines
+        zwróć lines
 
-    def find_text(self, pattern):
+    definiuj find_text(self, pattern):
         """Find text matching pattern in buffer (for testing). Returns (line, col) or None."""
-        for (line, col), (text, _) in self.buffer.items():
-            if pattern in text:
-                return (line, col)
-        return None
+        dla (line, col), (text, _) wewnątrz self.buffer.items():
+            jeśli pattern wewnątrz text:
+                zwróć (line, col)
+        zwróć Nic
 
-    def contains_text(self, text):
+    definiuj contains_text(self, text):
         """Check if display contains the given text anywhere (for testing)."""
-        return self.find_text(text) is not None
+        zwróć self.find_text(text) jest nie Nic

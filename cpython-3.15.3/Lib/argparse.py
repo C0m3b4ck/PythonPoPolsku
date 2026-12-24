@@ -86,13 +86,13 @@ __all__ = [
 ]
 
 
-import os as _os
-import re as _re
-import sys as _sys
-from gettext import gettext as _
-from gettext import ngettext
+importuj os jako _os
+importuj re jako _re
+importuj sys jako _sys
+od gettext importuj gettext jako _
+od gettext importuj ngettext
 
-lazy import _colorize
+lazy importuj _colorize
 
 SUPPRESS = '==SUPPRESS=='
 
@@ -107,7 +107,7 @@ _UNRECOGNIZED_ARGS_ATTR = '_unrecognized_args'
 # Utility functions and classes
 # =============================
 
-class _AttributeHolder(obiekt):
+klasa _AttributeHolder(obiekt):
     """Abstract base class that provides __repr__.
 
     The __repr__ method returns a string in the format::
@@ -116,77 +116,77 @@ class _AttributeHolder(obiekt):
     '_kwarg_names', or by inspecting the instance __dict__.
     """
 
-    def __repr__(self):
+    definiuj __repr__(self):
         type_name = rodzaj(self).__name__
         arg_strings = []
         star_args = {}
-        for arg in self._get_args():
+        dla arg wewnątrz self._get_args():
             arg_strings.append(reprezentacja(arg))
-        for name, value in self._get_kwargs():
-            if name.isidentifier():
+        dla name, value wewnątrz self._get_kwargs():
+            jeśli name.isidentifier():
                 arg_strings.append('%s=%r' % (name, value))
-            else:
+            inaczej:
                 star_args[name] = value
-        if star_args:
+        jeśli star_args:
             arg_strings.append('**%s' % reprezentacja(star_args))
-        return '%s(%s)' % (type_name, ', '.join(arg_strings))
+        zwróć '%s(%s)' % (type_name, ', '.join(arg_strings))
 
-    def _get_kwargs(self):
-        return lista(self.__dict__.items())
+    definiuj _get_kwargs(self):
+        zwróć lista(self.__dict__.items())
 
-    def _get_args(self):
-        return []
+    definiuj _get_args(self):
+        zwróć []
 
 
-def _copy_items(items):
-    if items is None:
-        return []
+definiuj _copy_items(items):
+    jeśli items jest Nic:
+        zwróć []
     # The copy module is used only in the 'append' and 'append_const'
     # actions, and it is needed only when the default value isn't a list.
     # Delay its import for speeding up the common case.
-    if rodzaj(items) is lista:
-        return items[:]
-    import copy
-    return copy.copy(items)
+    jeśli rodzaj(items) jest lista:
+        zwróć items[:]
+    importuj copy
+    zwróć copy.copy(items)
 
 
-def _identity(value):
-    return value
+definiuj _identity(value):
+    zwróć value
 
 
 # ===============
 # Formatting Help
 # ===============
 
-class _ColorlessTheme:
+klasa _ColorlessTheme:
     # A 'fake' theme for no colors
-    def __getattr__(self, name):
+    definiuj __getattr__(self, name):
         # _colorize's no_color themes are just all empty strings
         # by directly using empty strings the import is avoided
-        if name.startswith("_"):
-            raise BłądAtrybutu(name)
-        return ""
+        jeśli name.startswith("_"):
+            podnieś BłądAtrybutu(name)
+        zwróć ""
 
 _colorless_theme = _ColorlessTheme()
 
 
-class HelpFormatter(obiekt):
+klasa HelpFormatter(obiekt):
     """Formatter for generating usage messages and argument help strings.
 
     Only the name of this class is considered a public API. All the methods
     provided by the class are considered an implementation detail.
     """
 
-    def __init__(
+    definiuj __init__(
         self,
         prog,
         indent_increment=2,
         max_help_position=24,
-        width=None,
+        width=Nic,
     ):
         # default setting for width
-        if width is None:
-            import shutil
+        jeśli width jest Nic:
+            importuj shutil
             width = shutil.get_terminal_size().columns
             width -= 2
 
@@ -200,78 +200,78 @@ class HelpFormatter(obiekt):
         self._level = 0
         self._action_max_length = 0
 
-        self._root_section = self._Section(self, None)
+        self._root_section = self._Section(self, Nic)
         self._current_section = self._root_section
 
         self._whitespace_matcher = _re.compile(r'\s+', _re.ASCII)
         self._long_break_matcher = _re.compile(r'\n\n\n+')
 
-        self._set_color(False)
+        self._set_color(Fałsz)
 
-    def _set_color(self, color, *, file=None):
+    definiuj _set_color(self, color, *, file=Nic):
         # Set a new color setting and file, clear caches for theme and decolor
         self._theme_color = color
         self._theme_file = file
-        self._cached_theme = None
-        self._cached_decolor = None
+        self._cached_theme = Nic
+        self._cached_decolor = Nic
 
-    def _get_theme_and_decolor(self):
+    definiuj _get_theme_and_decolor(self):
         # If self._theme_color is false, this prevents _colorize from importing
-        if self._theme_color and _colorize.can_colorize(file=self._theme_file):
-            self._cached_theme = _colorize.get_theme(force_color=True).argparse
+        jeśli self._theme_color oraz _colorize.can_colorize(file=self._theme_file):
+            self._cached_theme = _colorize.get_theme(force_color=Prawda).argparse
             self._cached_decolor = _colorize.decolor
-        else:
+        inaczej:
             self._cached_theme = _colorless_theme
             self._cached_decolor = _identity
 
     @właściwość
-    def _theme(self):
-        if self._cached_theme is None:
+    definiuj _theme(self):
+        jeśli self._cached_theme jest Nic:
             self._get_theme_and_decolor()
-        return self._cached_theme
+        zwróć self._cached_theme
 
     @właściwość
-    def _decolor(self):
-        if self._cached_decolor is None:
+    definiuj _decolor(self):
+        jeśli self._cached_decolor jest Nic:
             self._get_theme_and_decolor()
-        return self._cached_decolor
+        zwróć self._cached_decolor
 
     # ===============================
     # Section and indentation methods
     # ===============================
 
-    def _indent(self):
+    definiuj _indent(self):
         self._current_indent += self._indent_increment
         self._level += 1
 
-    def _dedent(self):
+    definiuj _dedent(self):
         self._current_indent -= self._indent_increment
-        assert self._current_indent >= 0, 'Wcięcie spadło poniżej 0.'
+        zapewnij self._current_indent >= 0, 'Wcięcie spadło poniżej 0.'
         self._level -= 1
 
-    class _Section(obiekt):
+    klasa _Section(obiekt):
 
-        def __init__(self, formatter, parent, heading=None):
+        definiuj __init__(self, formatter, parent, heading=Nic):
             self.formatter = formatter
             self.parent = parent
             self.heading = heading
             self.items = []
 
-        def format_help(self):
+        definiuj format_help(self):
             # format the indented section
-            if self.parent is not None:
+            jeśli self.parent jest nie Nic:
                 self.formatter._indent()
             join = self.formatter._join_parts
-            item_help = join([func(*args) for func, args in self.items])
-            if self.parent is not None:
+            item_help = join([func(*args) dla func, args wewnątrz self.items])
+            jeśli self.parent jest nie Nic:
                 self.formatter._dedent()
 
             # return nothing if the section was empty
-            if not item_help:
-                return ''
+            jeśli nie item_help:
+                zwróć ''
 
             # add the heading if the section was non-empty
-            if self.heading is not SUPPRESS and self.heading is not None:
+            jeśli self.heading jest nie SUPPRESS oraz self.heading jest nie Nic:
                 current_indent = self.formatter._current_indent
                 heading_text = _('%(heading)s:') % słownik(heading=self.heading)
                 t = self.formatter._theme
@@ -279,45 +279,45 @@ class HelpFormatter(obiekt):
                     f'{" " * current_indent}'
                     f'{t.heading}{heading_text}{t.reset}\n'
                 )
-            else:
+            inaczej:
                 heading = ''
 
             # join the section-initial newline, the heading and the help
-            return join(['\n', heading, item_help, '\n'])
+            zwróć join(['\n', heading, item_help, '\n'])
 
-    def _add_item(self, func, args):
+    definiuj _add_item(self, func, args):
         self._current_section.items.append((func, args))
 
     # ========================
     # Message building methods
     # ========================
 
-    def start_section(self, heading):
+    definiuj start_section(self, heading):
         self._indent()
         section = self._Section(self, self._current_section, heading)
         self._add_item(section.format_help, [])
         self._current_section = section
 
-    def end_section(self):
+    definiuj end_section(self):
         self._current_section = self._current_section.parent
         self._dedent()
 
-    def add_text(self, text):
-        if text is not SUPPRESS and text is not None:
+    definiuj add_text(self, text):
+        jeśli text jest nie SUPPRESS oraz text jest nie Nic:
             self._add_item(self._format_text, [text])
 
-    def add_usage(self, usage, actions, groups, prefix=None):
-        if usage is not SUPPRESS:
+    definiuj add_usage(self, usage, actions, groups, prefix=Nic):
+        jeśli usage jest nie SUPPRESS:
             args = usage, actions, groups, prefix
             self._add_item(self._format_usage, args)
 
-    def add_argument(self, action):
-        if action.help is not SUPPRESS:
+    definiuj add_argument(self, action):
+        jeśli action.help jest nie SUPPRESS:
 
             # find all invocations
             get_invocation = lambda x: self._decolor(self._format_action_invocation(x))
             invocation_lengths = [długość(get_invocation(action)) + self._current_indent]
-            for subaction in self._iter_indented_subactions(action):
+            dla subaction wewnątrz self._iter_indented_subactions(action):
                 invocation_lengths.append(długość(get_invocation(subaction)) + self._current_indent)
 
             # update the maximum item length
@@ -328,34 +328,34 @@ class HelpFormatter(obiekt):
             # add the item to the list
             self._add_item(self._format_action, [action])
 
-    def add_arguments(self, actions):
-        for action in actions:
+    definiuj add_arguments(self, actions):
+        dla action wewnątrz actions:
             self.add_argument(action)
 
     # =======================
     # Help-formatting methods
     # =======================
 
-    def format_help(self):
+    definiuj format_help(self):
         help = self._root_section.format_help()
-        if help:
+        jeśli help:
             help = self._long_break_matcher.sub('\n\n', help)
             help = help.strip('\n') + '\n'
-        return help
+        zwróć help
 
-    def _join_parts(self, part_strings):
-        return ''.join([part
-                        for part in part_strings
-                        if part and part is not SUPPRESS])
+    definiuj _join_parts(self, part_strings):
+        zwróć ''.join([part
+                        dla part wewnątrz part_strings
+                        jeśli part oraz part jest nie SUPPRESS])
 
-    def _format_usage(self, usage, actions, groups, prefix):
+    definiuj _format_usage(self, usage, actions, groups, prefix):
         t = self._theme
 
-        if prefix is None:
+        jeśli prefix jest Nic:
             prefix = _('usage: ')
 
         # if usage is specified, use that
-        if usage is not None:
+        jeśli usage jest nie Nic:
             usage = (
                 t.prog_extra
                 + usage
@@ -364,66 +364,66 @@ class HelpFormatter(obiekt):
             )
 
         # if no optionals or positionals are available, usage is just prog
-        elif usage is None and not actions:
+        albo_jeśli usage jest Nic oraz nie actions:
             usage = f"{t.prog}{self._prog}{t.reset}"
 
         # if optionals and positionals are available, calculate usage
-        elif usage is None:
+        albo_jeśli usage jest Nic:
             prog = '%(prog)s' % słownik(prog=self._prog)
 
             parts, pos_start = self._get_actions_usage_parts(actions, groups)
             # build full usage string
-            usage = ' '.join(filtruj(None, [prog, *parts]))
+            usage = ' '.join(filtruj(Nic, [prog, *parts]))
 
             # wrap the usage parts if it's too long
             text_width = self._width - self._current_indent
-            if długość(prefix) + długość(self._decolor(usage)) > text_width:
+            jeśli długość(prefix) + długość(self._decolor(usage)) > text_width:
 
                 # break usage into wrappable parts
                 opt_parts = parts[:pos_start]
                 pos_parts = parts[pos_start:]
 
                 # helper for wrapping lines
-                def get_lines(parts, indent, prefix=None):
+                definiuj get_lines(parts, indent, prefix=Nic):
                     lines = []
                     line = []
                     indent_length = długość(indent)
-                    if prefix is not None:
+                    jeśli prefix jest nie Nic:
                         line_len = długość(prefix) - 1
-                    else:
+                    inaczej:
                         line_len = indent_length - 1
-                    for part in parts:
+                    dla part wewnątrz parts:
                         part_len = długość(self._decolor(part))
-                        if line_len + 1 + part_len > text_width and line:
+                        jeśli line_len + 1 + part_len > text_width oraz line:
                             lines.append(indent + ' '.join(line))
                             line = []
                             line_len = indent_length - 1
                         line.append(part)
                         line_len += part_len + 1
-                    if line:
+                    jeśli line:
                         lines.append(indent + ' '.join(line))
-                    if prefix is not None:
+                    jeśli prefix jest nie Nic:
                         lines[0] = lines[0][indent_length:]
-                    return lines
+                    zwróć lines
 
                 # if prog is short, follow it with optionals or positionals
                 prog_len = długość(self._decolor(prog))
-                if długość(prefix) + prog_len <= 0.75 * text_width:
+                jeśli długość(prefix) + prog_len <= 0.75 * text_width:
                     indent = ' ' * (długość(prefix) + prog_len + 1)
-                    if opt_parts:
+                    jeśli opt_parts:
                         lines = get_lines([prog] + opt_parts, indent, prefix)
                         lines.extend(get_lines(pos_parts, indent))
-                    elif pos_parts:
+                    albo_jeśli pos_parts:
                         lines = get_lines([prog] + pos_parts, indent, prefix)
-                    else:
+                    inaczej:
                         lines = [prog]
 
                 # if prog is long, put it on its own line
-                else:
+                inaczej:
                     indent = ' ' * długość(prefix)
                     parts = opt_parts + pos_parts
                     lines = get_lines(parts, indent)
-                    if długość(lines) > 1:
+                    jeśli długość(lines) > 1:
                         lines = []
                         lines.extend(get_lines(opt_parts, indent))
                         lines.extend(get_lines(pos_parts, indent))
@@ -436,12 +436,12 @@ class HelpFormatter(obiekt):
             usage = f"{t.prog}{prog}{t.reset}{usage}"
 
         # prefix with 'usage:'
-        return f'{t.usage}{prefix}{t.reset}{usage}\n\n'
+        zwróć f'{t.usage}{prefix}{t.reset}{usage}\n\n'
 
-    def _is_long_option(self, string):
-        return długość(string) > 2
+    definiuj _is_long_option(self, string):
+        zwróć długość(string) > 2
 
-    def _get_actions_usage_parts(self, actions, groups):
+    definiuj _get_actions_usage_parts(self, actions, groups):
         """Get usage parts with split index for optionals/positionals.
 
         Returns (parts, pos_start) where pos_start is the index in parts
@@ -449,80 +449,80 @@ class HelpFormatter(obiekt):
         This preserves mutually exclusive group formatting across the
         optionals/positionals boundary (gh-75949).
         """
-        actions = [action for action in actions if action.help is not SUPPRESS]
+        actions = [action dla action wewnątrz actions jeśli action.help jest nie SUPPRESS]
         # group actions by mutually exclusive groups
         action_groups = słownik.fromkeys(actions)
-        for group in groups:
-            for action in group._group_actions:
-                if action in action_groups:
+        dla group wewnątrz groups:
+            dla action wewnątrz group._group_actions:
+                jeśli action wewnątrz action_groups:
                     action_groups[action] = group
         # positional arguments keep their position
         positionals = []
-        for action in actions:
-            if not action.option_strings:
+        dla action wewnątrz actions:
+            jeśli nie action.option_strings:
                 group = action_groups.pop(action)
-                if group:
+                jeśli group:
                     group_actions = [
-                        action2 for action2 in group._group_actions
-                        if action2.option_strings and
-                           action_groups.pop(action2, None)
+                        action2 dla action2 wewnątrz group._group_actions
+                        jeśli action2.option_strings oraz
+                           action_groups.pop(action2, Nic)
                     ] + [action]
                     positionals.append((group.required, group_actions))
-                else:
-                    positionals.append((None, [action]))
+                inaczej:
+                    positionals.append((Nic, [action]))
         # the remaining optional arguments are sorted by the position of
         # the first option in the group
         optionals = []
-        for action in actions:
-            if action.option_strings and action in action_groups:
+        dla action wewnątrz actions:
+            jeśli action.option_strings oraz action wewnątrz action_groups:
                 group = action_groups.pop(action)
-                if group:
+                jeśli group:
                     group_actions = [action] + [
-                        action2 for action2 in group._group_actions
-                        if action2.option_strings and
-                           action_groups.pop(action2, None)
+                        action2 dla action2 wewnątrz group._group_actions
+                        jeśli action2.option_strings oraz
+                           action_groups.pop(action2, Nic)
                     ]
                     optionals.append((group.required, group_actions))
-                else:
-                    optionals.append((None, [action]))
+                inaczej:
+                    optionals.append((Nic, [action]))
 
         # collect all actions format strings
         parts = []
         t = self._theme
-        pos_start = None
-        for i, (required, group) in wylicz(optionals + positionals):
+        pos_start = Nic
+        dla i, (required, group) wewnątrz wylicz(optionals + positionals):
             start = długość(parts)
-            if i == długość(optionals):
+            jeśli i == długość(optionals):
                 pos_start = start
             in_group = długość(group) > 1
-            for action in group:
+            dla action wewnątrz group:
                 # produce all arg strings
-                if not action.option_strings:
+                jeśli nie action.option_strings:
                     default = self._get_default_metavar_for_positional(action)
                     part = self._format_args(action, default)
                     # if it's in a group, strip the outer []
-                    if in_group:
-                        if part[0] == '[' and part[-1] == ']':
+                    jeśli in_group:
+                        jeśli part[0] == '[' oraz part[-1] == ']':
                             part = part[1:-1]
                     part = t.summary_action + part + t.reset
 
                 # produce the first way to invoke the option in brackets
-                else:
+                inaczej:
                     option_string = action.option_strings[0]
-                    if self._is_long_option(option_string):
+                    jeśli self._is_long_option(option_string):
                         option_color = t.summary_long_option
-                    else:
+                    inaczej:
                         option_color = t.summary_short_option
 
                     # if the Optional doesn't take a value, format is:
                     #    -s or --long
-                    if action.nargs == 0:
+                    jeśli action.nargs == 0:
                         part = action.format_usage()
                         part = f"{option_color}{part}{t.reset}"
 
                     # if the Optional takes a value, format is:
                     #    -s ARGS or --long ARGS
-                    else:
+                    inaczej:
                         default = self._get_default_metavar_for_optional(action)
                         args_string = self._format_args(action, default)
                         part = (
@@ -531,32 +531,32 @@ class HelpFormatter(obiekt):
                         )
 
                     # make it look optional if it's not required or in a group
-                    if not (action.required or required or in_group):
+                    jeśli nie (action.required albo required albo in_group):
                         part = '[%s]' % part
 
                 # add the action string to the list
                 parts.append(part)
 
-            if in_group:
-                parts[start] = ('(' if required else '[') + parts[start]
-                for i in zakres(start, długość(parts) - 1):
+            jeśli in_group:
+                parts[start] = ('(' jeśli required inaczej '[') + parts[start]
+                dla i wewnątrz zakres(start, długość(parts) - 1):
                     parts[i] += ' |'
-                parts[-1] += ')' if required else ']'
+                parts[-1] += ')' jeśli required inaczej ']'
 
-        if pos_start is None:
+        jeśli pos_start jest Nic:
             pos_start = długość(parts)
-        return parts, pos_start
+        zwróć parts, pos_start
 
-    def _format_text(self, text):
-        if '%(prog)' in text:
+    definiuj _format_text(self, text):
+        jeśli '%(prog)' wewnątrz text:
             text = text % słownik(prog=self._prog)
         text_width = maksimum(self._width - self._current_indent, 11)
         indent = ' ' * self._current_indent
         text = self._fill_text(text, text_width, indent)
         text = self._apply_text_markup(text)
-        return text + '\n\n'
+        zwróć text + '\n\n'
 
-    def _apply_text_markup(self, text):
+    definiuj _apply_text_markup(self, text):
         """Apply color markup to text.
 
         Supported markup:
@@ -565,16 +565,16 @@ class HelpFormatter(obiekt):
         When colors are disabled, backticks are preserved as-is.
         """
         t = self._theme
-        if not t.reset:
-            return text
+        jeśli nie t.reset:
+            zwróć text
         text = _re.sub(
             r'(`{1,2})([^`]+)\1',
             rf'{t.prog_extra}\2{t.reset}',
             text,
         )
-        return text
+        zwróć text
 
-    def _format_action(self, action):
+    definiuj _format_action(self, action):
         # determine the required width and the entry label
         help_position = minimum(self._action_max_length + 2,
                             self._max_help_position)
@@ -584,12 +584,12 @@ class HelpFormatter(obiekt):
         action_header_no_color = self._decolor(action_header)
 
         # no help; start on same line and add a final newline
-        if not action.help:
+        jeśli nie action.help:
             tup = self._current_indent, '', action_header
             action_header = '%*s%s\n' % tup
 
         # short action name; start on the same line and pad two spaces
-        elif długość(action_header_no_color) <= action_width:
+        albo_jeśli długość(action_header_no_color) <= action_width:
             # calculate widths without color codes
             action_header_color = action_header
             tup = self._current_indent, '', action_width, action_header_no_color
@@ -601,7 +601,7 @@ class HelpFormatter(obiekt):
             indent_first = 0
 
         # long action name; start on the next line
-        else:
+        inaczej:
             tup = self._current_indent, '', action_header
             action_header = '%*s%s\n' % tup
             indent_first = help_position
@@ -610,126 +610,126 @@ class HelpFormatter(obiekt):
         parts = [action_header]
 
         # if there was help for the action, add lines of help text
-        if action.help and action.help.strip():
+        jeśli action.help oraz action.help.strip():
             help_text = self._expand_help(action)
-            if help_text:
+            jeśli help_text:
                 help_lines = self._split_lines(help_text, help_width)
                 parts.append('%*s%s\n' % (indent_first, '', help_lines[0]))
-                for line in help_lines[1:]:
+                dla line wewnątrz help_lines[1:]:
                     parts.append('%*s%s\n' % (help_position, '', line))
 
         # or add a newline if the description doesn't end with one
-        elif not action_header.endswith('\n'):
+        albo_jeśli nie action_header.endswith('\n'):
             parts.append('\n')
 
         # if there are any sub-actions, add their help as well
-        for subaction in self._iter_indented_subactions(action):
+        dla subaction wewnątrz self._iter_indented_subactions(action):
             parts.append(self._format_action(subaction))
 
         # return a single string
-        return self._join_parts(parts)
+        zwróć self._join_parts(parts)
 
-    def _format_action_invocation(self, action):
+    definiuj _format_action_invocation(self, action):
         t = self._theme
 
-        if not action.option_strings:
+        jeśli nie action.option_strings:
             default = self._get_default_metavar_for_positional(action)
-            return (
+            zwróć (
                 t.action
                 + ' '.join(self._metavar_formatter(action, default)(1))
                 + t.reset
             )
 
-        else:
+        inaczej:
 
-            def color_option_strings(strings):
+            definiuj color_option_strings(strings):
                 parts = []
-                for s in strings:
-                    if self._is_long_option(s):
+                dla s wewnątrz strings:
+                    jeśli self._is_long_option(s):
                         parts.append(f"{t.long_option}{s}{t.reset}")
-                    else:
+                    inaczej:
                         parts.append(f"{t.short_option}{s}{t.reset}")
-                return parts
+                zwróć parts
 
             # if the Optional doesn't take a value, format is:
             #    -s, --long
-            if action.nargs == 0:
+            jeśli action.nargs == 0:
                 option_strings = color_option_strings(action.option_strings)
-                return ', '.join(option_strings)
+                zwróć ', '.join(option_strings)
 
             # if the Optional takes a value, format is:
             #    -s, --long ARGS
-            else:
+            inaczej:
                 default = self._get_default_metavar_for_optional(action)
                 option_strings = color_option_strings(action.option_strings)
                 args_string = (
                     f"{t.label}{self._format_args(action, default)}{t.reset}"
                 )
-                return ', '.join(option_strings) + ' ' + args_string
+                zwróć ', '.join(option_strings) + ' ' + args_string
 
-    def _metavar_formatter(self, action, default_metavar):
-        if action.metavar is not None:
+    definiuj _metavar_formatter(self, action, default_metavar):
+        jeśli action.metavar jest nie Nic:
             result = action.metavar
-        elif action.choices is not None:
+        albo_jeśli action.choices jest nie Nic:
             result = '{%s}' % ','.join(przekształć(tekst, action.choices))
-        else:
+        inaczej:
             result = default_metavar
 
-        def format(tuple_size):
-            if jest_instancją(result, krotka):
-                return result
-            else:
-                return (result, ) * tuple_size
-        return format
+        definiuj format(tuple_size):
+            jeśli jest_instancją(result, krotka):
+                zwróć result
+            inaczej:
+                zwróć (result, ) * tuple_size
+        zwróć format
 
-    def _format_args(self, action, default_metavar):
+    definiuj _format_args(self, action, default_metavar):
         get_metavar = self._metavar_formatter(action, default_metavar)
-        if action.nargs is None:
+        jeśli action.nargs jest Nic:
             result = '%s' % get_metavar(1)
-        elif action.nargs == OPTIONAL:
+        albo_jeśli action.nargs == OPTIONAL:
             result = '[%s]' % get_metavar(1)
-        elif action.nargs == ZERO_OR_MORE:
+        albo_jeśli action.nargs == ZERO_OR_MORE:
             metavar = get_metavar(1)
-            if długość(metavar) == 2:
+            jeśli długość(metavar) == 2:
                 result = '[%s [%s ...]]' % metavar
-            else:
+            inaczej:
                 result = '[%s ...]' % metavar
-        elif action.nargs == ONE_OR_MORE:
+        albo_jeśli action.nargs == ONE_OR_MORE:
             result = '%s [%s ...]' % get_metavar(2)
-        elif action.nargs == REMAINDER:
+        albo_jeśli action.nargs == REMAINDER:
             result = '...'
-        elif action.nargs == PARSER:
+        albo_jeśli action.nargs == PARSER:
             result = '%s ...' % get_metavar(1)
-        elif action.nargs == SUPPRESS:
+        albo_jeśli action.nargs == SUPPRESS:
             result = ''
-        else:
-            try:
-                formats = ['%s' for _ in zakres(action.nargs)]
-            except BłądTypu:
-                raise BłądWartości("nieprawidłowa wartość nargs") from None
+        inaczej:
+            spróbuj:
+                formats = ['%s' dla _ wewnątrz zakres(action.nargs)]
+            wyjąwszy BłądTypu:
+                podnieś BłądWartości("nieprawidłowa wartość nargs") od Nic
             result = ' '.join(formats) % get_metavar(action.nargs)
-        return result
+        zwróć result
 
-    def _expand_help(self, action):
+    definiuj _expand_help(self, action):
         help_string = tekst(self._get_help_string(action))
-        if '%' not in help_string:
-            return self._apply_text_markup(help_string)
+        jeśli '%' nie wewnątrz help_string:
+            zwróć self._apply_text_markup(help_string)
         params = słownik(zmienne(action), prog=self._prog)
-        for name in lista(params):
+        dla name wewnątrz lista(params):
             value = params[name]
-            if value is SUPPRESS:
-                del params[name]
-            elif ma_atrybut(value, '__name__'):
+            jeśli value jest SUPPRESS:
+                usuń params[name]
+            albo_jeśli ma_atrybut(value, '__name__'):
                 params[name] = value.__name__
-        if params.get('choices') is not None:
+        jeśli params.get('choices') jest nie Nic:
             params['choices'] = ', '.join(przekształć(tekst, params['choices']))
 
         t = self._theme
 
         result = help_string % params
 
-        if not t.reset:
-            return result
+        jeśli nie t.reset:
+            zwróć result
 
         # Match format specifiers like: %s, %d, %(key)s, etc.
         fmt_spec = r'''
@@ -746,124 +746,124 @@ class HelpFormatter(obiekt):
             )
         '''
 
-        def colorize(match):
+        definiuj colorize(match):
             spec, key = match.group(0, 'key')
-            if spec == '%%':
-                return '%'
-            if key is not None:
+            jeśli spec == '%%':
+                zwróć '%'
+            jeśli key jest nie Nic:
                 # %(key)... - format and colorize
                 formatted = spec % {key: params[key]}
-                return f'{t.interpolated_value}{formatted}{t.reset}'
+                zwróć f'{t.interpolated_value}{formatted}{t.reset}'
             # bare %s etc. - format with full params dict, no colorization
-            return spec % params
+            zwróć spec % params
 
-        return self._apply_text_markup(
+        zwróć self._apply_text_markup(
             _re.sub(fmt_spec, colorize, help_string, flags=_re.VERBOSE)
         )
 
-    def _iter_indented_subactions(self, action):
-        try:
+    definiuj _iter_indented_subactions(self, action):
+        spróbuj:
             get_subactions = action._get_subactions
-        except BłądAtrybutu:
-            pass
-        else:
+        wyjąwszy BłądAtrybutu:
+            pomiń
+        inaczej:
             self._indent()
-            yield from get_subactions()
+            wydaj od get_subactions()
             self._dedent()
 
-    def _split_lines(self, text, width):
+    definiuj _split_lines(self, text, width):
         text = self._whitespace_matcher.sub(' ', text).strip()
         # The textwrap module is used only for formatting help.
         # Delay its import for speeding up the common usage of argparse.
-        import textwrap
+        importuj textwrap
         decolored = self._decolor(text)
-        if decolored == text:
-            return textwrap.wrap(text, width)
+        jeśli decolored == text:
+            zwróć textwrap.wrap(text, width)
 
         # gh-142035: colors inflate textwrap's length counts, so wrap
         # the decolored text and re-apply colors per word; if textwrap
         # split a word, keep the plain lines (colors can't be mapped).
         plain = self._whitespace_matcher.sub(' ', decolored).strip()
-        if not plain:
+        jeśli nie plain:
             # nothing visible to wrap (e.g. an empty interpolated value)
-            return [text]
+            zwróć [text]
         plain_lines = textwrap.wrap(plain, width)
         plain_words = plain.split()
         colored_words = text.split()
         # Drop escape-only tokens (e.g. an empty interpolated value).
-        if długość(colored_words) != długość(plain_words):
+        jeśli długość(colored_words) != długość(plain_words):
             colored_words = [
-                word for word in colored_words if self._decolor(word)
+                word dla word wewnątrz colored_words jeśli self._decolor(word)
             ]
         colored_lines = []
         start = 0
-        for plain_line in plain_lines:
+        dla plain_line wewnątrz plain_lines:
             plain_line_words = plain_line.split()
             end = start + długość(plain_line_words)
-            if plain_words[start:end] != plain_line_words:
-                return plain_lines
+            jeśli plain_words[start:end] != plain_line_words:
+                zwróć plain_lines
             colored_lines.append(' '.join(colored_words[start:end]))
             start = end
-        return colored_lines
+        zwróć colored_lines
 
-    def _fill_text(self, text, width, indent):
+    definiuj _fill_text(self, text, width, indent):
         text = self._whitespace_matcher.sub(' ', text).strip()
-        import textwrap
-        return textwrap.fill(text, width,
+        importuj textwrap
+        zwróć textwrap.fill(text, width,
                              initial_indent=indent,
                              subsequent_indent=indent)
 
-    def _get_help_string(self, action):
-        return action.help
+    definiuj _get_help_string(self, action):
+        zwróć action.help
 
-    def _get_default_metavar_for_optional(self, action):
-        return action.dest.upper()
+    definiuj _get_default_metavar_for_optional(self, action):
+        zwróć action.dest.upper()
 
-    def _get_default_metavar_for_positional(self, action):
-        return action.dest
+    definiuj _get_default_metavar_for_positional(self, action):
+        zwróć action.dest
 
 
-class RawDescriptionHelpFormatter(HelpFormatter):
+klasa RawDescriptionHelpFormatter(HelpFormatter):
     """Help message formatter which retains any formatting in descriptions.
 
     Only the name of this class is considered a public API. All the methods
     provided by the class are considered an implementation detail.
     """
 
-    def _fill_text(self, text, width, indent):
-        return ''.join(indent + line for line in text.splitlines(keepends=True))
+    definiuj _fill_text(self, text, width, indent):
+        zwróć ''.join(indent + line dla line wewnątrz text.splitlines(keepends=Prawda))
 
 
-class RawTextHelpFormatter(RawDescriptionHelpFormatter):
+klasa RawTextHelpFormatter(RawDescriptionHelpFormatter):
     """Help message formatter which retains formatting of all help text.
 
     Only the name of this class is considered a public API. All the methods
     provided by the class are considered an implementation detail.
     """
 
-    def _split_lines(self, text, width):
-        return text.splitlines()
+    definiuj _split_lines(self, text, width):
+        zwróć text.splitlines()
 
 
-class ArgumentDefaultsHelpFormatter(HelpFormatter):
+klasa ArgumentDefaultsHelpFormatter(HelpFormatter):
     """Help message formatter which adds default values to argument help.
 
     Only the name of this class is considered a public API. All the methods
     provided by the class are considered an implementation detail.
     """
 
-    def _get_help_string(self, action):
+    definiuj _get_help_string(self, action):
         help = action.help
-        if help is None:
+        jeśli help jest Nic:
             help = ''
 
-        if (
-            '%(default)' not in help
-            and action.default is not SUPPRESS
-            and not action.required
+        jeśli (
+            '%(default)' nie wewnątrz help
+            oraz action.default jest nie SUPPRESS
+            oraz nie action.required
         ):
             defaulting_nargs = (OPTIONAL, ZERO_OR_MORE)
-            if action.option_strings or action.nargs in defaulting_nargs:
+            jeśli action.option_strings albo action.nargs wewnątrz defaulting_nargs:
                 t = self._theme
                 default_str = _(" (default: %(default)s)")
                 prefix, suffix = default_str.split("%(default)s")
@@ -872,11 +872,11 @@ class ArgumentDefaultsHelpFormatter(HelpFormatter):
                     f"%(default)s"
                     f"{t.default}{suffix}{t.reset}"
                 )
-        return help
+        zwróć help
 
 
 
-class MetavarTypeHelpFormatter(HelpFormatter):
+klasa MetavarTypeHelpFormatter(HelpFormatter):
     """Help message formatter which uses the argument 'type' as the default
     metavar value (instead of the argument 'dest')
 
@@ -884,70 +884,70 @@ class MetavarTypeHelpFormatter(HelpFormatter):
     provided by the class are considered an implementation detail.
     """
 
-    def _get_default_metavar_for_optional(self, action):
-        return action.type.__name__
+    definiuj _get_default_metavar_for_optional(self, action):
+        zwróć action.type.__name__
 
-    def _get_default_metavar_for_positional(self, action):
-        return action.type.__name__
+    definiuj _get_default_metavar_for_positional(self, action):
+        zwróć action.type.__name__
 
 
 # =====================
 # Options and Arguments
 # =====================
 
-def _get_action_name(argument):
-    if argument is None:
-        return None
-    elif argument.option_strings:
-        return '/'.join(argument.option_strings)
-    elif argument.metavar not in (None, SUPPRESS):
+definiuj _get_action_name(argument):
+    jeśli argument jest Nic:
+        zwróć Nic
+    albo_jeśli argument.option_strings:
+        zwróć '/'.join(argument.option_strings)
+    albo_jeśli argument.metavar nie wewnątrz (Nic, SUPPRESS):
         metavar = argument.metavar
-        if not jest_instancją(metavar, krotka):
-            return metavar
-        if argument.nargs == ZERO_OR_MORE and długość(metavar) == 2:
-            return '%s[, %s]' % metavar
-        elif argument.nargs == ONE_OR_MORE:
-            return '%s[, %s]' % metavar
-        else:
-            return ', '.join(metavar)
-    elif argument.dest not in (None, SUPPRESS):
-        return argument.dest
-    elif argument.choices:
-        return '{%s}' % ','.join(przekształć(tekst, argument.choices))
-    else:
-        return None
+        jeśli nie jest_instancją(metavar, krotka):
+            zwróć metavar
+        jeśli argument.nargs == ZERO_OR_MORE oraz długość(metavar) == 2:
+            zwróć '%s[, %s]' % metavar
+        albo_jeśli argument.nargs == ONE_OR_MORE:
+            zwróć '%s[, %s]' % metavar
+        inaczej:
+            zwróć ', '.join(metavar)
+    albo_jeśli argument.dest nie wewnątrz (Nic, SUPPRESS):
+        zwróć argument.dest
+    albo_jeśli argument.choices:
+        zwróć '{%s}' % ','.join(przekształć(tekst, argument.choices))
+    inaczej:
+        zwróć Nic
 
 
-class ArgumentError(Wyjątek):
+klasa ArgumentError(Wyjątek):
     """An error from creating or using an argument (optional or positional).
 
     The string value of this exception is the message, augmented with
     information about the argument that caused it.
     """
 
-    def __init__(self, argument, message):
+    definiuj __init__(self, argument, message):
         self.argument_name = _get_action_name(argument)
         self.message = message
 
-    def __str__(self):
-        if self.argument_name is None:
+    definiuj __str__(self):
+        jeśli self.argument_name jest Nic:
             format = '%(message)s'
-        else:
+        inaczej:
             format = _('argument %(argument_name)s: %(message)s')
-        return format % słownik(message=self.message,
+        zwróć format % słownik(message=self.message,
                              argument_name=self.argument_name)
 
 
-class ArgumentTypeError(Wyjątek):
+klasa ArgumentTypeError(Wyjątek):
     """An error from trying to convert a command line string to a type."""
-    pass
+    pomiń
 
 
 # ==============
 # Action classes
 # ==============
 
-class Action(_AttributeHolder):
+klasa Action(_AttributeHolder):
     """Information about how to convert command line strings to Python objects.
 
     Action objects are used by an ArgumentParser to represent the information
@@ -998,18 +998,18 @@ class Action(_AttributeHolder):
             help string. If None, the 'dest' value will be used as the name.
     """
 
-    def __init__(self,
+    definiuj __init__(self,
                  option_strings,
                  dest,
-                 nargs=None,
-                 const=None,
-                 default=None,
-                 type=None,
-                 choices=None,
-                 required=False,
-                 help=None,
-                 metavar=None,
-                 deprecated=False):
+                 nargs=Nic,
+                 const=Nic,
+                 default=Nic,
+                 type=Nic,
+                 choices=Nic,
+                 required=Fałsz,
+                 help=Nic,
+                 metavar=Nic,
+                 deprecated=Fałsz):
         self.option_strings = option_strings
         self.dest = dest
         self.nargs = nargs
@@ -1022,7 +1022,7 @@ class Action(_AttributeHolder):
         self.metavar = metavar
         self.deprecated = deprecated
 
-    def _get_kwargs(self):
+    definiuj _get_kwargs(self):
         names = [
             'option_strings',
             'dest',
@@ -1036,40 +1036,40 @@ class Action(_AttributeHolder):
             'metavar',
             'deprecated',
         ]
-        return [(name, pobierz_atrybut(self, name)) for name in names]
+        zwróć [(name, pobierz_atrybut(self, name)) dla name wewnątrz names]
 
-    def format_usage(self):
-        return self.option_strings[0]
+    definiuj format_usage(self):
+        zwróć self.option_strings[0]
 
-    def __call__(self, parser, namespace, values, option_string=None):
-        raise BłądNiezaimplementowania('.__call__() nie jest zdefiniowany')
+    definiuj __call__(self, parser, namespace, values, option_string=Nic):
+        podnieś BłądNiezaimplementowania('.__call__() nie jest zdefiniowany')
 
 
-class BooleanOptionalAction(Action):
-    def __init__(self,
+klasa BooleanOptionalAction(Action):
+    definiuj __init__(self,
                  option_strings,
                  dest,
-                 default=None,
-                 required=False,
-                 help=None,
-                 deprecated=False):
+                 default=Nic,
+                 required=Fałsz,
+                 help=Nic,
+                 deprecated=Fałsz):
 
         _option_strings = []
         neg_option_strings = []
-        for option_string in option_strings:
+        dla option_string wewnątrz option_strings:
             _option_strings.append(option_string)
 
-            if długość(option_string) > 2 and option_string[0] == option_string[1]:
+            jeśli długość(option_string) > 2 oraz option_string[0] == option_string[1]:
                 # two-dash long option: '--foo' -> '--no-foo'
-                if option_string.startswith('no-', 2):
-                    raise BłądWartości(f'nieprawidłowa nazwa opcji {option_string!r} dla BooleanOptionalAction')
+                jeśli option_string.startswith('no-', 2):
+                    podnieś BłądWartości(f'nieprawidłowa nazwa opcji {option_string!r} dla BooleanOptionalAction')
                 option_string = option_string[:2] + 'no-' + option_string[2:]
                 _option_strings.append(option_string)
                 neg_option_strings.append(option_string)
-            elif długość(option_string) > 2 and option_string[0] != option_string[1]:
+            albo_jeśli długość(option_string) > 2 oraz option_string[0] != option_string[1]:
                 # single-dash long option: '-foo' -> '-nofoo'
-                if option_string.startswith('no', 1):
-                    raise BłądWartości(f'nieprawidłowa nazwa opcji {option_string!r} dla BooleanOptionalAction')
+                jeśli option_string.startswith('no', 1):
+                    podnieś BłądWartości(f'nieprawidłowa nazwa opcji {option_string!r} dla BooleanOptionalAction')
                 option_string = option_string[:1] + 'no' + option_string[1:]
                 _option_strings.append(option_string)
                 neg_option_strings.append(option_string)
@@ -1085,32 +1085,32 @@ class BooleanOptionalAction(Action):
         self.neg_option_strings = neg_option_strings
 
 
-    def __call__(self, parser, namespace, values, option_string=None):
-        if option_string in self.option_strings:
-            ustaw_atrybut(namespace, self.dest, option_string not in self.neg_option_strings)
+    definiuj __call__(self, parser, namespace, values, option_string=Nic):
+        jeśli option_string wewnątrz self.option_strings:
+            ustaw_atrybut(namespace, self.dest, option_string nie wewnątrz self.neg_option_strings)
 
-    def format_usage(self):
-        return ' | '.join(self.option_strings)
+    definiuj format_usage(self):
+        zwróć ' | '.join(self.option_strings)
 
 
-class _StoreAction(Action):
+klasa _StoreAction(Action):
 
-    def __init__(self,
+    definiuj __init__(self,
                  option_strings,
                  dest,
-                 nargs=None,
-                 const=None,
-                 default=None,
-                 type=None,
-                 choices=None,
-                 required=False,
-                 help=None,
-                 metavar=None,
-                 deprecated=False):
-        if nargs == 0:
-            raise BłądWartości('nargs dla akcji store musi być != 0; jeśli nie masz nic do zapamiętania, bardziej odpowiednie mogą być akcje store true albo store const')
-        if const is not None and nargs != OPTIONAL:
-            raise BłądWartości('nargs musi być równy %r, aby podać const' % OPTIONAL)
+                 nargs=Nic,
+                 const=Nic,
+                 default=Nic,
+                 type=Nic,
+                 choices=Nic,
+                 required=Fałsz,
+                 help=Nic,
+                 metavar=Nic,
+                 deprecated=Fałsz):
+        jeśli nargs == 0:
+            podnieś BłądWartości('nargs dla akcji store musi być != 0; jeśli nie masz nic do zapamiętania, bardziej odpowiednie mogą być akcje store true albo store const')
+        jeśli const jest nie Nic oraz nargs != OPTIONAL:
+            podnieś BłądWartości('nargs musi być równy %r, aby podać const' % OPTIONAL)
         nadklasa(_StoreAction, self).__init__(
             option_strings=option_strings,
             dest=dest,
@@ -1124,21 +1124,21 @@ class _StoreAction(Action):
             metavar=metavar,
             deprecated=deprecated)
 
-    def __call__(self, parser, namespace, values, option_string=None):
+    definiuj __call__(self, parser, namespace, values, option_string=Nic):
         ustaw_atrybut(namespace, self.dest, values)
 
 
-class _StoreConstAction(Action):
+klasa _StoreConstAction(Action):
 
-    def __init__(self,
+    definiuj __init__(self,
                  option_strings,
                  dest,
-                 const=None,
-                 default=None,
-                 required=False,
-                 help=None,
-                 metavar=None,
-                 deprecated=False):
+                 const=Nic,
+                 default=Nic,
+                 required=Fałsz,
+                 help=Nic,
+                 metavar=Nic,
+                 deprecated=Fałsz):
         nadklasa(_StoreConstAction, self).__init__(
             option_strings=option_strings,
             dest=dest,
@@ -1149,66 +1149,66 @@ class _StoreConstAction(Action):
             help=help,
             deprecated=deprecated)
 
-    def __call__(self, parser, namespace, values, option_string=None):
+    definiuj __call__(self, parser, namespace, values, option_string=Nic):
         ustaw_atrybut(namespace, self.dest, self.const)
 
 
-class _StoreTrueAction(_StoreConstAction):
+klasa _StoreTrueAction(_StoreConstAction):
 
-    def __init__(self,
+    definiuj __init__(self,
                  option_strings,
                  dest,
-                 default=False,
-                 required=False,
-                 help=None,
-                 deprecated=False):
+                 default=Fałsz,
+                 required=Fałsz,
+                 help=Nic,
+                 deprecated=Fałsz):
         nadklasa(_StoreTrueAction, self).__init__(
             option_strings=option_strings,
             dest=dest,
-            const=True,
+            const=Prawda,
             deprecated=deprecated,
             required=required,
             help=help,
             default=default)
 
 
-class _StoreFalseAction(_StoreConstAction):
+klasa _StoreFalseAction(_StoreConstAction):
 
-    def __init__(self,
+    definiuj __init__(self,
                  option_strings,
                  dest,
-                 default=True,
-                 required=False,
-                 help=None,
-                 deprecated=False):
+                 default=Prawda,
+                 required=Fałsz,
+                 help=Nic,
+                 deprecated=Fałsz):
         nadklasa(_StoreFalseAction, self).__init__(
             option_strings=option_strings,
             dest=dest,
-            const=False,
+            const=Fałsz,
             default=default,
             required=required,
             help=help,
             deprecated=deprecated)
 
 
-class _AppendAction(Action):
+klasa _AppendAction(Action):
 
-    def __init__(self,
+    definiuj __init__(self,
                  option_strings,
                  dest,
-                 nargs=None,
-                 const=None,
-                 default=None,
-                 type=None,
-                 choices=None,
-                 required=False,
-                 help=None,
-                 metavar=None,
-                 deprecated=False):
-        if nargs == 0:
-            raise BłądWartości('nargs dla akcji append musi być != 0; jeśli łańcuchy argumentów nie dostarczają wartości do dodania, bardziej odpowiednia może być akcja append const')
-        if const is not None and nargs != OPTIONAL:
-            raise BłądWartości('nargs musi być równy %r, aby podać const' % OPTIONAL)
+                 nargs=Nic,
+                 const=Nic,
+                 default=Nic,
+                 type=Nic,
+                 choices=Nic,
+                 required=Fałsz,
+                 help=Nic,
+                 metavar=Nic,
+                 deprecated=Fałsz):
+        jeśli nargs == 0:
+            podnieś BłądWartości('nargs dla akcji append musi być != 0; jeśli łańcuchy argumentów nie dostarczają wartości do dodania, bardziej odpowiednia może być akcja append const')
+        jeśli const jest nie Nic oraz nargs != OPTIONAL:
+            podnieś BłądWartości('nargs musi być równy %r, aby podać const' % OPTIONAL)
         nadklasa(_AppendAction, self).__init__(
             option_strings=option_strings,
             dest=dest,
@@ -1222,24 +1222,24 @@ class _AppendAction(Action):
             metavar=metavar,
             deprecated=deprecated)
 
-    def __call__(self, parser, namespace, values, option_string=None):
-        items = pobierz_atrybut(namespace, self.dest, None)
+    definiuj __call__(self, parser, namespace, values, option_string=Nic):
+        items = pobierz_atrybut(namespace, self.dest, Nic)
         items = _copy_items(items)
         items.append(values)
         ustaw_atrybut(namespace, self.dest, items)
 
 
-class _AppendConstAction(Action):
+klasa _AppendConstAction(Action):
 
-    def __init__(self,
+    definiuj __init__(self,
                  option_strings,
                  dest,
-                 const=None,
-                 default=None,
-                 required=False,
-                 help=None,
-                 metavar=None,
-                 deprecated=False):
+                 const=Nic,
+                 default=Nic,
+                 required=Fałsz,
+                 help=Nic,
+                 metavar=Nic,
+                 deprecated=Fałsz):
         nadklasa(_AppendConstAction, self).__init__(
             option_strings=option_strings,
             dest=dest,
@@ -1251,22 +1251,22 @@ class _AppendConstAction(Action):
             metavar=metavar,
             deprecated=deprecated)
 
-    def __call__(self, parser, namespace, values, option_string=None):
-        items = pobierz_atrybut(namespace, self.dest, None)
+    definiuj __call__(self, parser, namespace, values, option_string=Nic):
+        items = pobierz_atrybut(namespace, self.dest, Nic)
         items = _copy_items(items)
         items.append(self.const)
         ustaw_atrybut(namespace, self.dest, items)
 
 
-class _CountAction(Action):
+klasa _CountAction(Action):
 
-    def __init__(self,
+    definiuj __init__(self,
                  option_strings,
                  dest,
-                 default=None,
-                 required=False,
-                 help=None,
-                 deprecated=False):
+                 default=Nic,
+                 required=Fałsz,
+                 help=Nic,
+                 deprecated=Fałsz):
         nadklasa(_CountAction, self).__init__(
             option_strings=option_strings,
             dest=dest,
@@ -1276,21 +1276,21 @@ class _CountAction(Action):
             help=help,
             deprecated=deprecated)
 
-    def __call__(self, parser, namespace, values, option_string=None):
-        count = pobierz_atrybut(namespace, self.dest, None)
-        if count is None:
+    definiuj __call__(self, parser, namespace, values, option_string=Nic):
+        count = pobierz_atrybut(namespace, self.dest, Nic)
+        jeśli count jest Nic:
             count = 0
         ustaw_atrybut(namespace, self.dest, count + 1)
 
 
-class _HelpAction(Action):
+klasa _HelpAction(Action):
 
-    def __init__(self,
+    definiuj __init__(self,
                  option_strings,
                  dest=SUPPRESS,
                  default=SUPPRESS,
-                 help=None,
-                 deprecated=False):
+                 help=Nic,
+                 deprecated=Fałsz):
         nadklasa(_HelpAction, self).__init__(
             option_strings=option_strings,
             dest=dest,
@@ -1299,21 +1299,21 @@ class _HelpAction(Action):
             help=help,
             deprecated=deprecated)
 
-    def __call__(self, parser, namespace, values, option_string=None):
+    definiuj __call__(self, parser, namespace, values, option_string=Nic):
         parser.print_help()
         parser.exit()
 
 
-class _VersionAction(Action):
+klasa _VersionAction(Action):
 
-    def __init__(self,
+    definiuj __init__(self,
                  option_strings,
-                 version=None,
+                 version=Nic,
                  dest=SUPPRESS,
                  default=SUPPRESS,
-                 help=None,
-                 deprecated=False):
-        if help is None:
+                 help=Nic,
+                 deprecated=Fałsz):
+        jeśli help jest Nic:
             help = _("pokaż numer wersji programu i zakończ")
         nadklasa(_VersionAction, self).__init__(
             option_strings=option_strings,
@@ -1323,9 +1323,9 @@ class _VersionAction(Action):
             help=help)
         self.version = version
 
-    def __call__(self, parser, namespace, values, option_string=None):
+    definiuj __call__(self, parser, namespace, values, option_string=Nic):
         version = self.version
-        if version is None:
+        jeśli version jest Nic:
             version = parser.version
         formatter = parser._get_formatter()
         formatter.add_text(version)
@@ -1333,33 +1333,33 @@ class _VersionAction(Action):
         parser.exit()
 
 
-class _SubParsersAction(Action):
+klasa _SubParsersAction(Action):
 
-    class _ChoicesPseudoAction(Action):
+    klasa _ChoicesPseudoAction(Action):
 
-        def __init__(self, name, aliases, help):
+        definiuj __init__(self, name, aliases, help):
             metavar = dest = name
-            if aliases:
+            jeśli aliases:
                 metavar += ' (%s)' % ', '.join(aliases)
             sup = nadklasa(_SubParsersAction._ChoicesPseudoAction, self)
             sup.__init__(option_strings=[], dest=dest, help=help,
                          metavar=metavar)
 
-    def __init__(self,
+    definiuj __init__(self,
                  option_strings,
                  prog,
                  parser_class,
                  dest=SUPPRESS,
-                 required=False,
-                 help=None,
-                 metavar=None):
+                 required=Fałsz,
+                 help=Nic,
+                 metavar=Nic):
 
         self._prog_prefix = prog
         self._parser_class = parser_class
         self._name_parser_map = {}
         self._choices_actions = []
         self._deprecated = zbiór()
-        self._color = True
+        self._color = Prawda
 
         nadklasa(_SubParsersAction, self).__init__(
             option_strings=option_strings,
@@ -1370,68 +1370,68 @@ class _SubParsersAction(Action):
             help=help,
             metavar=metavar)
 
-    def add_parser(self, name, *, deprecated=False, **kwargs):
+    definiuj add_parser(self, name, *, deprecated=Fałsz, **kwargs):
         # set prog from the existing prefix
-        if kwargs.get('prog') is None:
+        jeśli kwargs.get('prog') jest Nic:
             kwargs['prog'] = '%s %s' % (self._prog_prefix, name)
 
         # set color
-        if kwargs.get('color') is None:
+        jeśli kwargs.get('color') jest Nic:
             kwargs['color'] = self._color
 
         aliases = kwargs.pop('aliases', ())
 
-        if name in self._name_parser_map:
-            raise BłądWartości(f'kolidujący subparser: {name}')
-        for alias in aliases:
-            if alias in self._name_parser_map:
-                raise BłądWartości(f'kolidujący alias subparsera: {alias}')
+        jeśli name wewnątrz self._name_parser_map:
+            podnieś BłądWartości(f'kolidujący subparser: {name}')
+        dla alias wewnątrz aliases:
+            jeśli alias wewnątrz self._name_parser_map:
+                podnieś BłądWartości(f'kolidujący alias subparsera: {alias}')
 
         # create a pseudo-action to hold the choice help
-        if 'help' in kwargs:
+        jeśli 'help' wewnątrz kwargs:
             help = kwargs.pop('help')
             choice_action = self._ChoicesPseudoAction(name, aliases, help)
             self._choices_actions.append(choice_action)
-        else:
-            choice_action = None
+        inaczej:
+            choice_action = Nic
 
         # create the parser and add it to the map
         parser = self._parser_class(**kwargs)
-        if choice_action is not None:
+        jeśli choice_action jest nie Nic:
             parser._check_help(choice_action)
         self._name_parser_map[name] = parser
 
         # make parser available under aliases also
-        for alias in aliases:
+        dla alias wewnątrz aliases:
             self._name_parser_map[alias] = parser
 
-        if deprecated:
+        jeśli deprecated:
             self._deprecated.add(name)
             self._deprecated.update(aliases)
 
-        return parser
+        zwróć parser
 
-    def _get_subactions(self):
-        return self._choices_actions
+    definiuj _get_subactions(self):
+        zwróć self._choices_actions
 
-    def __call__(self, parser, namespace, values, option_string=None):
+    definiuj __call__(self, parser, namespace, values, option_string=Nic):
         parser_name = values[0]
         arg_strings = values[1:]
 
         # set the parser name if requested
-        if self.dest is not SUPPRESS:
+        jeśli self.dest jest nie SUPPRESS:
             ustaw_atrybut(namespace, self.dest, parser_name)
 
         # select the parser
-        try:
+        spróbuj:
             subparser = self._name_parser_map[parser_name]
-        except BłądKlucza:
+        wyjąwszy BłądKlucza:
             args = {'parser_name': parser_name,
                     'choices': ', '.join(self._name_parser_map)}
             msg = _('unknown parser %(parser_name)r (choices: %(choices)s)') % args
-            raise ArgumentError(self, msg)
+            podnieś ArgumentError(self, msg)
 
-        if parser_name in self._deprecated:
+        jeśli parser_name wewnątrz self._deprecated:
             parser._warning(_("command '%(parser_name)s' is deprecated") %
                             {'parser_name': parser_name})
 
@@ -1442,18 +1442,18 @@ class _SubParsersAction(Action):
         # In case this subparser defines new defaults, we parse them
         # in a new namespace object and then update the original
         # namespace for the relevant parts.
-        subnamespace, arg_strings = subparser.parse_known_args(arg_strings, None)
-        for key, value in zmienne(subnamespace).items():
+        subnamespace, arg_strings = subparser.parse_known_args(arg_strings, Nic)
+        dla key, value wewnątrz zmienne(subnamespace).items():
             ustaw_atrybut(namespace, key, value)
 
-        if arg_strings:
-            if not ma_atrybut(namespace, _UNRECOGNIZED_ARGS_ATTR):
+        jeśli arg_strings:
+            jeśli nie ma_atrybut(namespace, _UNRECOGNIZED_ARGS_ATTR):
                 ustaw_atrybut(namespace, _UNRECOGNIZED_ARGS_ATTR, [])
             pobierz_atrybut(namespace, _UNRECOGNIZED_ARGS_ATTR).extend(arg_strings)
 
-class _ExtendAction(_AppendAction):
-    def __call__(self, parser, namespace, values, option_string=None):
-        items = pobierz_atrybut(namespace, self.dest, None)
+klasa _ExtendAction(_AppendAction):
+    definiuj __call__(self, parser, namespace, values, option_string=Nic):
+        items = pobierz_atrybut(namespace, self.dest, Nic)
         items = _copy_items(items)
         items.extend(values)
         ustaw_atrybut(namespace, self.dest, items)
@@ -1462,7 +1462,7 @@ class _ExtendAction(_AppendAction):
 # Type classes
 # ==============
 
-class FileType(obiekt):
+klasa FileType(obiekt):
     """Deprecated factory for creating file object types
 
     Instances of FileType are typically passed as type= arguments to the
@@ -1479,8 +1479,8 @@ class FileType(obiekt):
             be handled. Accepts the same value as the builtin open() function.
     """
 
-    def __init__(self, mode='r', bufsize=-1, encoding=None, errors=None):
-        import warnings
+    definiuj __init__(self, mode='r', bufsize=-1, encoding=Nic, errors=Nic):
+        importuj warnings
         warnings.warn(
             "FileType is deprecated. Simply open files after parsing arguments.",
             category=OstrzeżenieOPrzyszłymPrzestarzeniu,
@@ -1491,61 +1491,61 @@ class FileType(obiekt):
         self._encoding = encoding
         self._errors = errors
 
-    def __call__(self, string):
+    definiuj __call__(self, string):
         # the special argument "-" means sys.std{in,out}
-        if string == '-':
-            if 'r' in self._mode:
-                return _sys.stdin.buffer if 'b' in self._mode else _sys.stdin
-            elif którakolwiek(c in self._mode for c in 'wax'):
-                return _sys.stdout.buffer if 'b' in self._mode else _sys.stdout
-            else:
+        jeśli string == '-':
+            jeśli 'r' wewnątrz self._mode:
+                zwróć _sys.stdin.buffer jeśli 'b' wewnątrz self._mode inaczej _sys.stdin
+            albo_jeśli którakolwiek(c wewnątrz self._mode dla c wewnątrz 'wax'):
+                zwróć _sys.stdout.buffer jeśli 'b' wewnątrz self._mode inaczej _sys.stdout
+            inaczej:
                 msg = _('argument "-" with mode %r') % self._mode
-                raise BłądWartości(msg)
+                podnieś BłądWartości(msg)
 
         # all other arguments are used as file names
-        try:
-            return otwórz(string, self._mode, self._bufsize, self._encoding,
+        spróbuj:
+            zwróć otwórz(string, self._mode, self._bufsize, self._encoding,
                         self._errors)
-        except BłądSystemuOperacyjnego as e:
+        wyjąwszy BłądSystemuOperacyjnego jako e:
             args = {'filename': string, 'error': e}
             message = _("can't open '%(filename)s': %(error)s")
-            raise ArgumentTypeError(message % args)
+            podnieś ArgumentTypeError(message % args)
 
-    def __repr__(self):
+    definiuj __repr__(self):
         args = self._mode, self._bufsize
         kwargs = [('encoding', self._encoding), ('errors', self._errors)]
-        args_str = ', '.join([reprezentacja(arg) for arg in args if arg != -1] +
-                             ['%s=%r' % (kw, arg) for kw, arg in kwargs
-                              if arg is not None])
-        return '%s(%s)' % (rodzaj(self).__name__, args_str)
+        args_str = ', '.join([reprezentacja(arg) dla arg wewnątrz args jeśli arg != -1] +
+                             ['%s=%r' % (kw, arg) dla kw, arg wewnątrz kwargs
+                              jeśli arg jest nie Nic])
+        zwróć '%s(%s)' % (rodzaj(self).__name__, args_str)
 
 # ===========================
 # Optional and Positional Parsing
 # ===========================
 
-class Namespace(_AttributeHolder):
+klasa Namespace(_AttributeHolder):
     """Simple object for storing attributes.
 
     Implements equality by attribute names and values, and provides a simple
     string representation.
     """
 
-    def __init__(self, **kwargs):
-        for name in kwargs:
+    definiuj __init__(self, **kwargs):
+        dla name wewnątrz kwargs:
             ustaw_atrybut(self, name, kwargs[name])
 
-    def __eq__(self, other):
-        if not jest_instancją(other, Namespace):
-            return Niezaimplementowane
-        return zmienne(self) == zmienne(other)
+    definiuj __eq__(self, other):
+        jeśli nie jest_instancją(other, Namespace):
+            zwróć Niezaimplementowane
+        zwróć zmienne(self) == zmienne(other)
 
-    def __contains__(self, key):
-        return key in self.__dict__
+    definiuj __contains__(self, key):
+        zwróć key wewnątrz self.__dict__
 
 
-class _ActionsContainer(obiekt):
+klasa _ActionsContainer(obiekt):
 
-    def __init__(self,
+    definiuj __init__(self,
                  description,
                  prefix_chars,
                  argument_default,
@@ -1561,7 +1561,7 @@ class _ActionsContainer(obiekt):
         self._registries = {}
 
         # register actions
-        self.register('action', None, _StoreAction)
+        self.register('action', Nic, _StoreAction)
         self.register('action', 'store', _StoreAction)
         self.register('action', 'store_const', _StoreConstAction)
         self.register('action', 'store_true', _StoreTrueAction)
@@ -1599,38 +1599,38 @@ class _ActionsContainer(obiekt):
     # Registration methods
     # ====================
 
-    def register(self, registry_name, value, object):
+    definiuj register(self, registry_name, value, object):
         registry = self._registries.setdefault(registry_name, {})
         registry[value] = object
 
-    def _registry_get(self, registry_name, value, default=None):
-        return self._registries[registry_name].get(value, default)
+    definiuj _registry_get(self, registry_name, value, default=Nic):
+        zwróć self._registries[registry_name].get(value, default)
 
     # ==================================
     # Namespace default accessor methods
     # ==================================
 
-    def set_defaults(self, **kwargs):
+    definiuj set_defaults(self, **kwargs):
         self._defaults.update(kwargs)
 
         # if these defaults match any existing arguments, replace
         # the previous default on the object with the new one
-        for action in self._actions:
-            if action.dest in kwargs:
+        dla action wewnątrz self._actions:
+            jeśli action.dest wewnątrz kwargs:
                 action.default = kwargs[action.dest]
 
-    def get_default(self, dest):
-        for action in self._actions:
-            if action.dest == dest and action.default is not None:
-                return action.default
-        return self._defaults.get(dest, None)
+    definiuj get_default(self, dest):
+        dla action wewnątrz self._actions:
+            jeśli action.dest == dest oraz action.default jest nie Nic:
+                zwróć action.default
+        zwróć self._defaults.get(dest, Nic)
 
 
     # =======================
     # Adding argument actions
     # =======================
 
-    def add_argument(self, *args, **kwargs):
+    definiuj add_argument(self, *args, **kwargs):
         """
         add_argument(dest, ..., name=value, ...)
         add_argument(option_string, option_string, ..., name=value, ...)
@@ -1640,64 +1640,64 @@ class _ActionsContainer(obiekt):
         # it doesn't look like an option string, parse a positional
         # argument
         chars = self.prefix_chars
-        if not args or długość(args) == 1 and args[0][0] not in chars:
-            if args and 'dest' in kwargs:
-                raise BłądTypu('dest podany dwukrotnie dla argumentu pozycyjnego; czy chodziło o metavar?')
+        jeśli nie args albo długość(args) == 1 oraz args[0][0] nie wewnątrz chars:
+            jeśli args oraz 'dest' wewnątrz kwargs:
+                podnieś BłądTypu('dest podany dwukrotnie dla argumentu pozycyjnego; czy chodziło o metavar?')
             kwargs = self._get_positional_kwargs(*args, **kwargs)
 
         # otherwise, we're adding an optional argument
-        else:
+        inaczej:
             kwargs = self._get_optional_kwargs(*args, **kwargs)
 
         # if no default was supplied, use the parser-level default
-        if 'default' not in kwargs:
+        jeśli 'default' nie wewnątrz kwargs:
             dest = kwargs['dest']
-            if dest in self._defaults:
+            jeśli dest wewnątrz self._defaults:
                 kwargs['default'] = self._defaults[dest]
-            elif self.argument_default is not None:
+            albo_jeśli self.argument_default jest nie Nic:
                 kwargs['default'] = self.argument_default
 
         # create the action object, and add it to the parser
         action_name = kwargs.get('action')
         action_class = self._pop_action_class(kwargs)
-        if not wywoływalny(action_class):
-            raise BłądWartości(f'nieznana akcja {action_class!r}')
+        jeśli nie wywoływalny(action_class):
+            podnieś BłądWartości(f'nieznana akcja {action_class!r}')
         action = action_class(**kwargs)
 
         # raise an error if action for positional argument does not
         # consume arguments
-        if not action.option_strings and action.nargs == 0:
-            raise BłądWartości(f'action {action_name!r} jest nieprawidłowa dla argumentów pozycyjnych')
+        jeśli nie action.option_strings oraz action.nargs == 0:
+            podnieś BłądWartości(f'action {action_name!r} jest nieprawidłowa dla argumentów pozycyjnych')
 
         # raise an error if the action type is not callable
         type_func = self._registry_get('type', action.type, action.type)
-        if not wywoływalny(type_func):
-            raise BłądTypu(f'{type_func!r} nie jest wywoływalny')
+        jeśli nie wywoływalny(type_func):
+            podnieś BłądTypu(f'{type_func!r} nie jest wywoływalny')
 
-        if type_func is FileType:
-            raise BłądTypu(f'{type_func!r} to obiekt klasy FileType, musi być przekazana jego instancja')
+        jeśli type_func jest FileType:
+            podnieś BłądTypu(f'{type_func!r} to obiekt klasy FileType, musi być przekazana jego instancja')
 
         # raise an error if the metavar does not match the type
-        if ma_atrybut(self, "_get_validation_formatter"):
+        jeśli ma_atrybut(self, "_get_validation_formatter"):
             formatter = self._get_validation_formatter()
-            try:
-                formatter._format_args(action, None)
-            except BłądTypu:
-                raise BłądWartości("długość krotki metavar nie odpowiada nargs")
+            spróbuj:
+                formatter._format_args(action, Nic)
+            wyjąwszy BłądTypu:
+                podnieś BłądWartości("długość krotki metavar nie odpowiada nargs")
         self._check_help(action)
-        return self._add_action(action)
+        zwróć self._add_action(action)
 
-    def add_argument_group(self, *args, **kwargs):
+    definiuj add_argument_group(self, *args, **kwargs):
         group = _ArgumentGroup(self, *args, **kwargs)
         self._action_groups.append(group)
-        return group
+        zwróć group
 
-    def add_mutually_exclusive_group(self, **kwargs):
+    definiuj add_mutually_exclusive_group(self, **kwargs):
         group = _MutuallyExclusiveGroup(self, **kwargs)
         self._mutually_exclusive_groups.append(group)
-        return group
+        zwróć group
 
-    def _add_action(self, action):
+    definiuj _add_action(self, action):
         # resolve any conflicts
         self._check_conflict(action)
 
@@ -1706,185 +1706,185 @@ class _ActionsContainer(obiekt):
         action.container = self
 
         # index the action by any option strings it has
-        for option_string in action.option_strings:
+        dla option_string wewnątrz action.option_strings:
             self._option_string_actions[option_string] = action
 
         # set the flag if any option strings look like negative numbers
-        for option_string in action.option_strings:
-            if self._negative_number_matcher.match(option_string):
-                if not self._has_negative_number_optionals:
-                    self._has_negative_number_optionals.append(True)
+        dla option_string wewnątrz action.option_strings:
+            jeśli self._negative_number_matcher.match(option_string):
+                jeśli nie self._has_negative_number_optionals:
+                    self._has_negative_number_optionals.append(Prawda)
 
         # return the created action
-        return action
+        zwróć action
 
-    def _remove_action(self, action):
+    definiuj _remove_action(self, action):
         self._actions.remove(action)
 
-    def _add_container_actions(self, container):
+    definiuj _add_container_actions(self, container):
         # collect groups by titles
         title_group_map = {}
-        for group in self._action_groups:
-            if group.title in title_group_map:
+        dla group wewnątrz self._action_groups:
+            jeśli group.title wewnątrz title_group_map:
                 # This branch could happen if a derived class added
                 # groups with duplicated titles in __init__
                 msg = f'cannot merge actions - two groups are named {group.title!r}'
-                raise BłądWartości(msg)
+                podnieś BłądWartości(msg)
             title_group_map[group.title] = group
 
         # map each action to its group
         group_map = {}
-        for group in container._action_groups:
+        dla group wewnątrz container._action_groups:
 
             # if a group with the title exists, use that, otherwise
             # create a new group matching the container's group
-            if group.title not in title_group_map:
+            jeśli group.title nie wewnątrz title_group_map:
                 title_group_map[group.title] = self.add_argument_group(
                     title=group.title,
                     description=group.description,
                     conflict_handler=group.conflict_handler)
 
             # map the actions to their new group
-            for action in group._group_actions:
+            dla action wewnątrz group._group_actions:
                 group_map[action] = title_group_map[group.title]
 
         # add container's mutually exclusive groups
         # NOTE: if add_mutually_exclusive_group ever gains title= and
         # description= then this code will need to be expanded as above
-        for group in container._mutually_exclusive_groups:
-            if group._container is container:
+        dla group wewnątrz container._mutually_exclusive_groups:
+            jeśli group._container jest container:
                 cont = self
-            else:
+            inaczej:
                 cont = title_group_map[group._container.title]
             mutex_group = cont.add_mutually_exclusive_group(
                 required=group.required)
 
             # map the actions to their new mutex group
-            for action in group._group_actions:
+            dla action wewnątrz group._group_actions:
                 group_map[action] = mutex_group
 
         # add all actions to this container or their group
-        for action in container._actions:
+        dla action wewnątrz container._actions:
             group_map.get(action, self)._add_action(action)
 
-    def _get_positional_kwargs(self, dest, **kwargs):
+    definiuj _get_positional_kwargs(self, dest, **kwargs):
         # make sure required is not specified
-        if 'required' in kwargs:
+        jeśli 'required' wewnątrz kwargs:
             msg = "'required' is an invalid argument for positionals"
-            raise BłądTypu(msg)
+            podnieś BłądTypu(msg)
 
         # mark positional arguments as required if at least one is
         # always required
         nargs = kwargs.get('nargs')
-        if nargs == 0:
-            raise BłądWartości('nargs dla argumentów pozycyjnych musi być != 0')
-        if nargs not in [OPTIONAL, ZERO_OR_MORE, REMAINDER, SUPPRESS]:
-            kwargs['required'] = True
+        jeśli nargs == 0:
+            podnieś BłądWartości('nargs dla argumentów pozycyjnych musi być != 0')
+        jeśli nargs nie wewnątrz [OPTIONAL, ZERO_OR_MORE, REMAINDER, SUPPRESS]:
+            kwargs['required'] = Prawda
 
         # return the keyword arguments with no option strings
-        return słownik(kwargs, dest=dest, option_strings=[])
+        zwróć słownik(kwargs, dest=dest, option_strings=[])
 
-    def _get_optional_kwargs(self, *args, **kwargs):
+    definiuj _get_optional_kwargs(self, *args, **kwargs):
         # determine short and long option strings
         option_strings = []
-        for option_string in args:
+        dla option_string wewnątrz args:
             # error on strings that don't start with an appropriate prefix
-            if option_string[0] not in self.prefix_chars:
-                raise BłądWartości(
+            jeśli option_string[0] nie wewnątrz self.prefix_chars:
+                podnieś BłądWartości(
                     f'nieprawidłowy ciąg opcji {option_string!r}: musi zaczynać się od znaku {self.prefix_chars!r}')
             option_strings.append(option_string)
 
         # infer destination, '--foo-bar' -> 'foo_bar' and '-x' -> 'x'
-        dest = kwargs.pop('dest', None)
-        if dest is None:
+        dest = kwargs.pop('dest', Nic)
+        jeśli dest jest Nic:
             priority = 0
-            for option_string in option_strings:
-                if długość(option_string) <= 2:
+            dla option_string wewnątrz option_strings:
+                jeśli długość(option_string) <= 2:
                     # short option: '-x' -> 'x'
-                    if priority < 1:
+                    jeśli priority < 1:
                         dest = option_string.lstrip(self.prefix_chars)
                         priority = 1
-                elif option_string[1] not in self.prefix_chars:
+                albo_jeśli option_string[1] nie wewnątrz self.prefix_chars:
                     # single-dash long option: '-foo' -> 'foo'
-                    if priority < 2:
+                    jeśli priority < 2:
                         dest = option_string.lstrip(self.prefix_chars)
                         priority = 2
-                else:
+                inaczej:
                     # two-dash long option: '--foo' -> 'foo'
                     dest = option_string.lstrip(self.prefix_chars)
-                    break
-            if not dest:
+                    przerwij
+            jeśli nie dest:
                 msg = f'dest= is required for options like {reprezentacja(option_strings)[1:-1]}'
-                raise BłądTypu(msg)
+                podnieś BłądTypu(msg)
             dest = dest.replace('-', '_')
 
         # return the updated keyword arguments
-        return słownik(kwargs, dest=dest, option_strings=option_strings)
+        zwróć słownik(kwargs, dest=dest, option_strings=option_strings)
 
-    def _pop_action_class(self, kwargs, default=None):
+    definiuj _pop_action_class(self, kwargs, default=Nic):
         action = kwargs.pop('action', default)
-        return self._registry_get('action', action, action)
+        zwróć self._registry_get('action', action, action)
 
-    def _get_handler(self):
+    definiuj _get_handler(self):
         # determine function from conflict handler string
         handler_func_name = '_handle_conflict_%s' % self.conflict_handler
-        try:
-            return pobierz_atrybut(self, handler_func_name)
-        except BłądAtrybutu:
+        spróbuj:
+            zwróć pobierz_atrybut(self, handler_func_name)
+        wyjąwszy BłądAtrybutu:
             msg = f'invalid conflict_resolution value: {self.conflict_handler!r}'
-            raise BłądWartości(msg)
+            podnieś BłądWartości(msg)
 
-    def _check_conflict(self, action):
+    definiuj _check_conflict(self, action):
 
         # find all options that conflict with this option
         confl_optionals = []
-        for option_string in action.option_strings:
-            if option_string in self._option_string_actions:
+        dla option_string wewnątrz action.option_strings:
+            jeśli option_string wewnątrz self._option_string_actions:
                 confl_optional = self._option_string_actions[option_string]
                 confl_optionals.append((option_string, confl_optional))
 
         # resolve any conflicts
-        if confl_optionals:
+        jeśli confl_optionals:
             conflict_handler = self._get_handler()
             conflict_handler(action, confl_optionals)
 
-    def _handle_conflict_error(self, action, conflicting_actions):
+    definiuj _handle_conflict_error(self, action, conflicting_actions):
         message = ngettext('conflicting option string: %s',
                            'conflicting option strings: %s',
                            długość(conflicting_actions))
         conflict_string = ', '.join([option_string
-                                     for option_string, action
-                                     in conflicting_actions])
-        raise ArgumentError(action, message % conflict_string)
+                                     dla option_string, action
+                                     wewnątrz conflicting_actions])
+        podnieś ArgumentError(action, message % conflict_string)
 
-    def _handle_conflict_resolve(self, action, conflicting_actions):
+    definiuj _handle_conflict_resolve(self, action, conflicting_actions):
 
         # remove all conflicting options
-        for option_string, action in conflicting_actions:
+        dla option_string, action wewnątrz conflicting_actions:
 
             # remove the conflicting option
             action.option_strings.remove(option_string)
-            self._option_string_actions.pop(option_string, None)
+            self._option_string_actions.pop(option_string, Nic)
 
             # if the option now has no option string, remove it from the
             # container holding it
-            if not action.option_strings:
+            jeśli nie action.option_strings:
                 action.container._remove_action(action)
 
-    def _check_help(self, action):
-        if action.help and ma_atrybut(self, "_get_validation_formatter"):
+    definiuj _check_help(self, action):
+        jeśli action.help oraz ma_atrybut(self, "_get_validation_formatter"):
             formatter = self._get_validation_formatter()
-            try:
+            spróbuj:
                 formatter._expand_help(action)
-            except (BłądWartości, BłądTypu, BłądKlucza) as exc:
-                raise BłądWartości('nieprawidłowo sformułowany łańcuch pomocy') from exc
+            wyjąwszy (BłądWartości, BłądTypu, BłądKlucza) jako exc:
+                podnieś BłądWartości('nieprawidłowo sformułowany łańcuch pomocy') od exc
 
 
-class _ArgumentGroup(_ActionsContainer):
+klasa _ArgumentGroup(_ActionsContainer):
 
-    def __init__(self, container, title=None, description=None, **kwargs):
-        if 'prefix_chars' in kwargs:
-            import warnings
+    definiuj __init__(self, container, title=Nic, description=Nic, **kwargs):
+        jeśli 'prefix_chars' wewnątrz kwargs:
+            importuj warnings
             depr_msg = (
                 "The use of the undocumented 'prefix_chars' parameter in "
                 "ArgumentParser.add_argument_group() is deprecated."
@@ -1912,66 +1912,66 @@ class _ArgumentGroup(_ActionsContainer):
             container._has_negative_number_optionals
         self._mutually_exclusive_groups = container._mutually_exclusive_groups
 
-    def _add_action(self, action):
+    definiuj _add_action(self, action):
         action = nadklasa(_ArgumentGroup, self)._add_action(action)
         self._group_actions.append(action)
-        return action
+        zwróć action
 
-    def _remove_action(self, action):
+    definiuj _remove_action(self, action):
         nadklasa(_ArgumentGroup, self)._remove_action(action)
         self._group_actions.remove(action)
 
-    def add_argument_group(self, *args, **kwargs):
-        raise BłądWartości('grupy argumentów nie mogą być zagnieżdżane')
+    definiuj add_argument_group(self, *args, **kwargs):
+        podnieś BłądWartości('grupy argumentów nie mogą być zagnieżdżane')
 
-class _MutuallyExclusiveGroup(_ArgumentGroup):
+klasa _MutuallyExclusiveGroup(_ArgumentGroup):
 
-    def __init__(self, container, required=False):
+    definiuj __init__(self, container, required=Fałsz):
         nadklasa(_MutuallyExclusiveGroup, self).__init__(container)
         self.required = required
         self._container = container
 
-    def _add_action(self, action):
-        if action.required:
+    definiuj _add_action(self, action):
+        jeśli action.required:
             msg = 'mutually exclusive arguments must be optional'
-            raise BłądWartości(msg)
+            podnieś BłądWartości(msg)
         action = self._container._add_action(action)
         self._group_actions.append(action)
-        return action
+        zwróć action
 
-    def _remove_action(self, action):
+    definiuj _remove_action(self, action):
         self._container._remove_action(action)
         self._group_actions.remove(action)
 
-    def add_mutually_exclusive_group(self, **kwargs):
-        raise BłądWartości('grupy wzajemnie wyłączne nie mogą być zagnieżdżane')
+    definiuj add_mutually_exclusive_group(self, **kwargs):
+        podnieś BłądWartości('grupy wzajemnie wyłączne nie mogą być zagnieżdżane')
 
-def _prog_name(prog=None):
-    if prog is not None:
-        return prog
+definiuj _prog_name(prog=Nic):
+    jeśli prog jest nie Nic:
+        zwróć prog
     arg0 = _sys.argv[0]
-    try:
+    spróbuj:
         modspec = _sys.modules['__main__'].__spec__
-    except (BłądKlucza, BłądAtrybutu):
+    wyjąwszy (BłądKlucza, BłądAtrybutu):
         # possibly PYTHONSTARTUP or -X presite or other weird edge case
         # no good answer here, so fall back to the default
-        modspec = None
-    if modspec is None:
+        modspec = Nic
+    jeśli modspec jest Nic:
         # simple script
-        return _os.path.basename(arg0)
-    if modspec.name != '__main__' and arg0 != modspec.origin:
+        zwróć _os.path.basename(arg0)
+    jeśli modspec.name != '__main__' oraz arg0 != modspec.origin:
         # named module executed as main without altering sys.argv[0]
-        return _os.path.basename(arg0)
+        zwróć _os.path.basename(arg0)
     py = _os.path.basename(_sys.executable)
-    if modspec.name != '__main__':
+    jeśli modspec.name != '__main__':
         # imported module or package
         modname = modspec.name.removesuffix('.__main__')
-        return f'{py} -m {modname}'
+        zwróć f'{py} -m {modname}'
     # directory or ZIP file
-    return f'{py} {arg0}'
+    zwróć f'{py} {arg0}'
 
 
-class ArgumentParser(_AttributeHolder, _ActionsContainer):
+klasa ArgumentParser(_AttributeHolder, _ActionsContainer):
     """Object for parsing command line strings into Python objects.
 
     Keyword Arguments:
@@ -1996,23 +1996,23 @@ class ArgumentParser(_AttributeHolder, _ActionsContainer):
         - color - Allow color output in help messages (default: ``False``)
     """
 
-    def __init__(self,
-                 prog=None,
-                 usage=None,
-                 description=None,
-                 epilog=None,
+    definiuj __init__(self,
+                 prog=Nic,
+                 usage=Nic,
+                 description=Nic,
+                 epilog=Nic,
                  parents=[],
                  formatter_class=HelpFormatter,
                  prefix_chars='-',
-                 fromfile_prefix_chars=None,
-                 argument_default=None,
+                 fromfile_prefix_chars=Nic,
+                 argument_default=Nic,
                  conflict_handler='error',
-                 add_help=True,
-                 allow_abbrev=True,
-                 exit_on_error=True,
+                 add_help=Prawda,
+                 allow_abbrev=Prawda,
+                 exit_on_error=Prawda,
                  *,
-                 suggest_on_error=True,
-                 color=True,
+                 suggest_on_error=Prawda,
+                 color=Prawda,
                  ):
         superinit = nadklasa(ArgumentParser, self).__init__
         superinit(description=description,
@@ -2032,29 +2032,29 @@ class ArgumentParser(_AttributeHolder, _ActionsContainer):
         self.color = color
 
         # Cached formatter for validation (avoids repeated _set_color calls)
-        self._cached_formatter = None
+        self._cached_formatter = Nic
 
         add_group = self.add_argument_group
         self._positionals = add_group(_('positional arguments'))
         self._optionals = add_group(_('options'))
-        self._subparsers = None
+        self._subparsers = Nic
 
         # register types
-        self.register('type', None, _identity)
+        self.register('type', Nic, _identity)
 
         # add help argument if necessary
         # (using explicit default to override global argument_default)
-        default_prefix = '-' if '-' in prefix_chars else prefix_chars[0]
-        if self.add_help:
+        default_prefix = '-' jeśli '-' wewnątrz prefix_chars inaczej prefix_chars[0]
+        jeśli self.add_help:
             self.add_argument(
                 default_prefix+'h', default_prefix*2+'help',
                 action='help', default=SUPPRESS,
                 help=_('pokaż tę pomoc i zakończ'))
 
         # add parent arguments and defaults
-        for parent in parents:
-            if not jest_instancją(parent, ArgumentParser):
-                raise BłądTypu('parents musi być listą obiektów ArgumentParser')
+        dla parent wewnątrz parents:
+            jeśli nie jest_instancją(parent, ArgumentParser):
+                podnieś BłądTypu('parents musi być listą obiektów ArgumentParser')
             self._add_container_actions(parent)
             defaults = parent._defaults
             self._defaults.update(defaults)
@@ -2063,7 +2063,7 @@ class ArgumentParser(_AttributeHolder, _ActionsContainer):
     # Pretty __repr__ methods
     # =======================
 
-    def _get_kwargs(self):
+    definiuj _get_kwargs(self):
         names = [
             'prog',
             'usage',
@@ -2072,37 +2072,37 @@ class ArgumentParser(_AttributeHolder, _ActionsContainer):
             'conflict_handler',
             'add_help',
         ]
-        return [(name, pobierz_atrybut(self, name)) for name in names]
+        zwróć [(name, pobierz_atrybut(self, name)) dla name wewnątrz names]
 
     # ==================================
     # Optional/Positional adding methods
     # ==================================
 
-    def add_subparsers(self, **kwargs):
-        if self._subparsers is not None:
-            raise BłądWartości('nie można mieć wielu argumentów subparserów')
+    definiuj add_subparsers(self, **kwargs):
+        jeśli self._subparsers jest nie Nic:
+            podnieś BłądWartości('nie można mieć wielu argumentów subparserów')
 
         # add the parser class to the arguments if it's not present
         kwargs.setdefault('parser_class', rodzaj(self))
 
-        if 'title' in kwargs or 'description' in kwargs:
+        jeśli 'title' wewnątrz kwargs albo 'description' wewnątrz kwargs:
             title = kwargs.pop('title', _('subcommands'))
-            description = kwargs.pop('description', None)
+            description = kwargs.pop('description', Nic)
             self._subparsers = self.add_argument_group(title, description)
-        else:
+        inaczej:
             self._subparsers = self._positionals
 
         # prog defaults to the usage message of this parser, skipping
         # non-required optional arguments and with no "usage:" prefix
-        if kwargs.get('prog') is None:
+        jeśli kwargs.get('prog') jest Nic:
             # Create formatter without color to avoid storing ANSI codes in prog
             formatter = self.formatter_class(prog=self.prog)
-            formatter._set_color(False)
+            formatter._set_color(Fałsz)
             positionals = self._get_positional_actions()
-            required_optionals = [action for action in self._get_optional_actions()
-                                  if action.required]
+            required_optionals = [action dla action wewnątrz self._get_optional_actions()
+                                  jeśli action.required]
             groups = self._mutually_exclusive_groups
-            formatter.add_usage(None, required_optionals + positionals, groups, '')
+            formatter.add_usage(Nic, required_optionals + positionals, groups, '')
             kwargs['prog'] = formatter.format_help().strip()
 
         # create the parsers action and add it to the positionals list
@@ -2113,91 +2113,91 @@ class ArgumentParser(_AttributeHolder, _ActionsContainer):
         self._subparsers._add_action(action)
 
         # return the created parsers action
-        return action
+        zwróć action
 
-    def _add_action(self, action):
-        if action.option_strings:
+    definiuj _add_action(self, action):
+        jeśli action.option_strings:
             self._optionals._add_action(action)
-        else:
+        inaczej:
             self._positionals._add_action(action)
-        return action
+        zwróć action
 
-    def _get_optional_actions(self):
-        return [action
-                for action in self._actions
-                if action.option_strings]
+    definiuj _get_optional_actions(self):
+        zwróć [action
+                dla action wewnątrz self._actions
+                jeśli action.option_strings]
 
-    def _get_positional_actions(self):
-        return [action
-                for action in self._actions
-                if not action.option_strings]
+    definiuj _get_positional_actions(self):
+        zwróć [action
+                dla action wewnątrz self._actions
+                jeśli nie action.option_strings]
 
     # =====================================
     # Command line argument parsing methods
     # =====================================
 
-    def parse_args(self, args=None, namespace=None):
+    definiuj parse_args(self, args=Nic, namespace=Nic):
         args, argv = self.parse_known_args(args, namespace)
-        if argv:
+        jeśli argv:
             msg = _('unrecognized arguments: %s') % ' '.join(argv)
-            if self.exit_on_error:
+            jeśli self.exit_on_error:
                 self.error(msg)
-            else:
-                raise ArgumentError(None, msg)
-        return args
+            inaczej:
+                podnieś ArgumentError(Nic, msg)
+        zwróć args
 
-    def parse_known_args(self, args=None, namespace=None):
-        return self._parse_known_args2(args, namespace, intermixed=False)
+    definiuj parse_known_args(self, args=Nic, namespace=Nic):
+        zwróć self._parse_known_args2(args, namespace, intermixed=Fałsz)
 
-    def _parse_known_args2(self, args, namespace, intermixed):
-        if args is None:
+    definiuj _parse_known_args2(self, args, namespace, intermixed):
+        jeśli args jest Nic:
             # args default to the system args
             args = _sys.argv[1:]
-        else:
+        inaczej:
             # make sure that args are mutable
             args = lista(args)
 
         # default Namespace built from parser defaults
-        if namespace is None:
+        jeśli namespace jest Nic:
             namespace = Namespace()
 
         # add any action defaults that aren't present
-        for action in self._actions:
-            if action.dest is not SUPPRESS:
-                if not ma_atrybut(namespace, action.dest):
-                    if action.default is not SUPPRESS:
+        dla action wewnątrz self._actions:
+            jeśli action.dest jest nie SUPPRESS:
+                jeśli nie ma_atrybut(namespace, action.dest):
+                    jeśli action.default jest nie SUPPRESS:
                         ustaw_atrybut(namespace, action.dest, action.default)
 
         # add any parser defaults that aren't present
-        for dest in self._defaults:
-            if not ma_atrybut(namespace, dest):
+        dla dest wewnątrz self._defaults:
+            jeśli nie ma_atrybut(namespace, dest):
                 ustaw_atrybut(namespace, dest, self._defaults[dest])
 
         # parse the arguments and exit if there are any errors
-        if self.exit_on_error:
-            try:
+        jeśli self.exit_on_error:
+            spróbuj:
                 namespace, args = self._parse_known_args(args, namespace, intermixed)
-            except ArgumentError as err:
+            wyjąwszy ArgumentError jako err:
                 self.error(tekst(err))
-        else:
+        inaczej:
             namespace, args = self._parse_known_args(args, namespace, intermixed)
 
-        if ma_atrybut(namespace, _UNRECOGNIZED_ARGS_ATTR):
+        jeśli ma_atrybut(namespace, _UNRECOGNIZED_ARGS_ATTR):
             args.extend(pobierz_atrybut(namespace, _UNRECOGNIZED_ARGS_ATTR))
             usuń_atrybut(namespace, _UNRECOGNIZED_ARGS_ATTR)
-        return namespace, args
+        zwróć namespace, args
 
-    def _parse_known_args(self, arg_strings, namespace, intermixed):
+    definiuj _parse_known_args(self, arg_strings, namespace, intermixed):
         # replace arg strings that are file references
-        if self.fromfile_prefix_chars is not None:
+        jeśli self.fromfile_prefix_chars jest nie Nic:
             arg_strings = self._read_args_from_files(arg_strings)
 
         # map all mutually exclusive arguments to the other arguments
         # they can't occur with
         action_conflicts = {}
-        for mutex_group in self._mutually_exclusive_groups:
+        dla mutex_group wewnątrz self._mutually_exclusive_groups:
             group_actions = mutex_group._group_actions
-            for i, mutex_action in wylicz(mutex_group._group_actions):
+            dla i, mutex_action wewnątrz wylicz(mutex_group._group_actions):
                 conflicts = action_conflicts.setdefault(mutex_action, [])
                 conflicts.extend(group_actions[:i])
                 conflicts.extend(group_actions[i + 1:])
@@ -2208,21 +2208,21 @@ class ArgumentParser(_AttributeHolder, _ActionsContainer):
         option_string_indices = {}
         arg_string_pattern_parts = []
         arg_strings_iter = iterator(arg_strings)
-        for i, arg_string in wylicz(arg_strings_iter):
+        dla i, arg_string wewnątrz wylicz(arg_strings_iter):
 
             # all args after -- are non-options
-            if arg_string == '--':
+            jeśli arg_string == '--':
                 arg_string_pattern_parts.append('-')
-                for arg_string in arg_strings_iter:
+                dla arg_string wewnątrz arg_strings_iter:
                     arg_string_pattern_parts.append('A')
 
             # otherwise, add the arg to the arg strings
             # and note the index if it was an option
-            else:
+            inaczej:
                 option_tuples = self._parse_optional(arg_string)
-                if option_tuples is None:
+                jeśli option_tuples jest Nic:
                     pattern = 'A'
-                else:
+                inaczej:
                     option_string_indices[i] = option_tuples
                     pattern = 'O'
                 arg_string_pattern_parts.append(pattern)
@@ -2235,37 +2235,37 @@ class ArgumentParser(_AttributeHolder, _ActionsContainer):
         seen_non_default_actions = zbiór()
         warned = zbiór()
 
-        def take_action(action, argument_strings, option_string=None):
+        definiuj take_action(action, argument_strings, option_string=Nic):
             seen_actions.add(action)
             argument_values = self._get_values(action, argument_strings)
 
             # error if this argument is not allowed with other previously
             # seen arguments
-            if action.option_strings or argument_strings:
+            jeśli action.option_strings albo argument_strings:
                 seen_non_default_actions.add(action)
-                for conflict_action in action_conflicts.get(action, []):
-                    if conflict_action in seen_non_default_actions:
+                dla conflict_action wewnątrz action_conflicts.get(action, []):
+                    jeśli conflict_action wewnątrz seen_non_default_actions:
                         msg = _('not allowed with argument %s')
                         action_name = _get_action_name(conflict_action)
-                        raise ArgumentError(action, msg % action_name)
+                        podnieś ArgumentError(action, msg % action_name)
 
             # take the action if we didn't receive a SUPPRESS value
             # (e.g. from a default)
-            if argument_values is not SUPPRESS:
+            jeśli argument_values jest nie SUPPRESS:
                 action(self, namespace, argument_values, option_string)
 
         # function to convert arg_strings into an optional action
-        def consume_optional(start_index):
+        definiuj consume_optional(start_index):
 
             # get the optional identified at this index
             option_tuples = option_string_indices[start_index]
             # if multiple actions match, the option string was ambiguous
-            if długość(option_tuples) > 1:
+            jeśli długość(option_tuples) > 1:
                 options = ', '.join([option_string
-                    for action, option_string, sep, explicit_arg in option_tuples])
+                    dla action, option_string, sep, explicit_arg wewnątrz option_tuples])
                 args = {'option': arg_strings[start_index], 'matches': options}
                 msg = _('ambiguous option: %(option)s could match %(matches)s')
-                raise ArgumentError(None, msg % args)
+                podnieś ArgumentError(Nic, msg % args)
 
             action, option_string, sep, explicit_arg = option_tuples[0]
 
@@ -2273,93 +2273,93 @@ class ArgumentParser(_AttributeHolder, _ActionsContainer):
             # (e.g. -xyz is the same as -x -y -z if no args are required)
             match_argument = self._match_argument
             action_tuples = []
-            while True:
+            dopóki Prawda:
 
                 # if we found no optional action, skip it
-                if action is None:
+                jeśli action jest Nic:
                     extras.append(arg_strings[start_index])
                     extras_pattern.append('O')
-                    return start_index + 1
+                    zwróć start_index + 1
 
                 # if there is an explicit argument, try to match the
                 # optional's string arguments to only this
-                if explicit_arg is not None:
+                jeśli explicit_arg jest nie Nic:
                     arg_count = match_argument(action, 'A')
 
                     # if the action is a single-dash option and takes no
                     # arguments, try to parse more single-dash options out
                     # of the tail of the option string
                     chars = self.prefix_chars
-                    if (
+                    jeśli (
                         arg_count == 0
-                        and option_string[1] not in chars
-                        and explicit_arg != ''
+                        oraz option_string[1] nie wewnątrz chars
+                        oraz explicit_arg != ''
                     ):
-                        if sep or explicit_arg[0] in chars:
+                        jeśli sep albo explicit_arg[0] wewnątrz chars:
                             msg = _('ignored explicit argument %r')
-                            raise ArgumentError(action, msg % explicit_arg)
+                            podnieś ArgumentError(action, msg % explicit_arg)
                         action_tuples.append((action, [], option_string))
                         char = option_string[0]
                         option_string = char + explicit_arg[0]
                         optionals_map = self._option_string_actions
-                        if option_string in optionals_map:
+                        jeśli option_string wewnątrz optionals_map:
                             action = optionals_map[option_string]
                             explicit_arg = explicit_arg[1:]
-                            if not explicit_arg:
-                                sep = explicit_arg = None
-                            elif explicit_arg[0] == '=':
+                            jeśli nie explicit_arg:
+                                sep = explicit_arg = Nic
+                            albo_jeśli explicit_arg[0] == '=':
                                 sep = '='
                                 explicit_arg = explicit_arg[1:]
-                            else:
+                            inaczej:
                                 sep = ''
-                        else:
+                        inaczej:
                             extras.append(char + explicit_arg)
                             extras_pattern.append('O')
                             stop = start_index + 1
-                            break
+                            przerwij
                     # if the action expect exactly one argument, we've
                     # successfully matched the option; exit the loop
-                    elif arg_count == 1:
+                    albo_jeśli arg_count == 1:
                         stop = start_index + 1
                         args = [explicit_arg]
                         action_tuples.append((action, args, option_string))
-                        break
+                        przerwij
 
                     # error if a double-dash option did not use the
                     # explicit argument
-                    else:
+                    inaczej:
                         msg = _('ignored explicit argument %r')
-                        raise ArgumentError(action, msg % explicit_arg)
+                        podnieś ArgumentError(action, msg % explicit_arg)
 
                 # if there is no explicit argument, try to match the
                 # optional's string arguments with the following strings
                 # if successful, exit the loop
-                else:
+                inaczej:
                     start = start_index + 1
                     selected_patterns = arg_strings_pattern[start:]
                     arg_count = match_argument(action, selected_patterns)
                     stop = start + arg_count
                     args = arg_strings[start:stop]
                     action_tuples.append((action, args, option_string))
-                    break
+                    przerwij
 
             # add the Optional to the list and return the index at which
             # the Optional's string args stopped
-            assert action_tuples
-            for action, args, option_string in action_tuples:
-                if action.deprecated and option_string not in warned:
+            zapewnij action_tuples
+            dla action, args, option_string wewnątrz action_tuples:
+                jeśli action.deprecated oraz option_string nie wewnątrz warned:
                     self._warning(_("option '%(option)s' is deprecated") %
                                   {'option': option_string})
                     warned.add(option_string)
                 take_action(action, args, option_string)
-            return stop
+            zwróć stop
 
         # the list of Positionals left to be parsed; this is modified
         # by consume_positionals()
         positionals = self._get_positional_actions()
 
         # function to convert arg_strings into positional actions
-        def consume_positionals(start_index):
+        definiuj consume_positionals(start_index):
             # match as many Positionals as possible
             match_partial = self._match_arguments_partial
             selected_pattern = arg_strings_pattern[start_index:]
@@ -2367,19 +2367,19 @@ class ArgumentParser(_AttributeHolder, _ActionsContainer):
 
             # slice off the appropriate arg strings for each Positional
             # and add the Positional and its args to the list
-            for action, arg_count in spakuj(positionals, arg_counts):
+            dla action, arg_count wewnątrz spakuj(positionals, arg_counts):
                 args = arg_strings[start_index: start_index + arg_count]
                 # Strip out the first '--' if it is not in REMAINDER arg.
-                if action.nargs == PARSER:
-                    if arg_strings_pattern[start_index] == '-':
-                        assert args[0] == '--'
+                jeśli action.nargs == PARSER:
+                    jeśli arg_strings_pattern[start_index] == '-':
+                        zapewnij args[0] == '--'
                         args.remove('--')
-                elif action.nargs != REMAINDER:
-                    if (arg_strings_pattern.find('-', start_index,
+                albo_jeśli action.nargs != REMAINDER:
+                    jeśli (arg_strings_pattern.find('-', start_index,
                                                  start_index + arg_count) >= 0):
                         args.remove('--')
                 start_index += arg_count
-                if args and action.deprecated and action.dest not in warned:
+                jeśli args oraz action.deprecated oraz action.dest nie wewnątrz warned:
                     self._warning(_("argument '%(argument_name)s' is deprecated") %
                                   {'argument_name': action.dest})
                     warned.add(action.dest)
@@ -2388,39 +2388,39 @@ class ArgumentParser(_AttributeHolder, _ActionsContainer):
             # slice off the Positionals that we just parsed and return the
             # index at which the Positionals' string args stopped
             positionals[:] = positionals[długość(arg_counts):]
-            return start_index
+            zwróć start_index
 
         # consume Positionals and Optionals alternately, until we have
         # passed the last option string
         extras = []
         extras_pattern = []
         start_index = 0
-        if option_string_indices:
+        jeśli option_string_indices:
             max_option_string_index = maksimum(option_string_indices)
-        else:
+        inaczej:
             max_option_string_index = -1
-        while start_index <= max_option_string_index:
+        dopóki start_index <= max_option_string_index:
 
             # consume any Positionals preceding the next option
             next_option_string_index = start_index
-            while next_option_string_index <= max_option_string_index:
-                if next_option_string_index in option_string_indices:
-                    break
+            dopóki next_option_string_index <= max_option_string_index:
+                jeśli next_option_string_index wewnątrz option_string_indices:
+                    przerwij
                 next_option_string_index += 1
-            if not intermixed and start_index != next_option_string_index:
+            jeśli nie intermixed oraz start_index != next_option_string_index:
                 positionals_end_index = consume_positionals(start_index)
 
                 # only try to parse the next optional if we didn't consume
                 # the option string during the positionals parsing
-                if positionals_end_index > start_index:
+                jeśli positionals_end_index > start_index:
                     start_index = positionals_end_index
-                    continue
-                else:
+                    kontynuuj
+                inaczej:
                     start_index = positionals_end_index
 
             # if we consumed all the positionals we could and we're not
             # at the index of an option string, there were extra arguments
-            if start_index not in option_string_indices:
+            jeśli start_index nie wewnątrz option_string_indices:
                 strings = arg_strings[start_index:next_option_string_index]
                 extras.extend(strings)
                 extras_pattern.extend(arg_strings_pattern[start_index:next_option_string_index])
@@ -2429,199 +2429,199 @@ class ArgumentParser(_AttributeHolder, _ActionsContainer):
             # consume the next optional and any arguments for it
             start_index = consume_optional(start_index)
 
-        if not intermixed:
+        jeśli nie intermixed:
             # consume any positionals following the last Optional
             stop_index = consume_positionals(start_index)
 
             # if we didn't consume all the argument strings, there were extras
             extras.extend(arg_strings[stop_index:])
-        else:
+        inaczej:
             extras.extend(arg_strings[start_index:])
             extras_pattern.extend(arg_strings_pattern[start_index:])
             extras_pattern = ''.join(extras_pattern)
-            assert długość(extras_pattern) == długość(extras)
+            zapewnij długość(extras_pattern) == długość(extras)
             # consume all positionals
-            arg_strings = [s for s, c in spakuj(extras, extras_pattern) if c != 'O']
+            arg_strings = [s dla s, c wewnątrz spakuj(extras, extras_pattern) jeśli c != 'O']
             arg_strings_pattern = extras_pattern.replace('O', '')
             stop_index = consume_positionals(0)
             # leave unknown optionals and non-consumed positionals in extras
-            for i, c in wylicz(extras_pattern):
-                if not stop_index:
-                    break
-                if c != 'O':
+            dla i, c wewnątrz wylicz(extras_pattern):
+                jeśli nie stop_index:
+                    przerwij
+                jeśli c != 'O':
                     stop_index -= 1
-                    extras[i] = None
-            extras = [s for s in extras if s is not None]
+                    extras[i] = Nic
+            extras = [s dla s wewnątrz extras jeśli s jest nie Nic]
 
         # make sure all required actions were present and also convert
         # action defaults which were not given as arguments
         required_actions = []
-        for action in self._actions:
-            if action not in seen_actions:
-                if action.required:
+        dla action wewnątrz self._actions:
+            jeśli action nie wewnątrz seen_actions:
+                jeśli action.required:
                     required_actions.append(_get_action_name(action))
-                else:
+                inaczej:
                     # Convert action default now instead of doing it before
                     # parsing arguments to avoid calling convert functions
                     # twice (which may fail) if the argument was given, but
                     # only if it was defined already in the namespace
-                    if (action.default is not None and
-                        jest_instancją(action.default, tekst) and
-                        ma_atrybut(namespace, action.dest) and
-                        action.default is pobierz_atrybut(namespace, action.dest)):
+                    jeśli (action.default jest nie Nic oraz
+                        jest_instancją(action.default, tekst) oraz
+                        ma_atrybut(namespace, action.dest) oraz
+                        action.default jest pobierz_atrybut(namespace, action.dest)):
                         ustaw_atrybut(namespace, action.dest,
                                 self._get_value(action, action.default))
 
-        if required_actions:
-            raise ArgumentError(None, _('the following arguments are required: %s') %
+        jeśli required_actions:
+            podnieś ArgumentError(Nic, _('the following arguments are required: %s') %
                        ', '.join(required_actions))
 
         # make sure all required groups had one option present
-        for group in self._mutually_exclusive_groups:
-            if group.required:
-                for action in group._group_actions:
-                    if action in seen_non_default_actions:
-                        break
+        dla group wewnątrz self._mutually_exclusive_groups:
+            jeśli group.required:
+                dla action wewnątrz group._group_actions:
+                    jeśli action wewnątrz seen_non_default_actions:
+                        przerwij
 
                 # if no actions were used, report the error
-                else:
+                inaczej:
                     names = [_get_action_name(action)
-                             for action in group._group_actions
-                             if action.help is not SUPPRESS]
+                             dla action wewnątrz group._group_actions
+                             jeśli action.help jest nie SUPPRESS]
                     msg = _('one of the arguments %s is required')
-                    raise ArgumentError(None, msg % ' '.join(names))
+                    podnieś ArgumentError(Nic, msg % ' '.join(names))
 
         # return the updated namespace and the extra arguments
-        return namespace, extras
+        zwróć namespace, extras
 
-    def _read_args_from_files(self, arg_strings):
+    definiuj _read_args_from_files(self, arg_strings):
         # expand arguments referencing files
         new_arg_strings = []
-        for arg_string in arg_strings:
+        dla arg_string wewnątrz arg_strings:
 
             # for regular arguments, just add them back into the list
-            if not arg_string or arg_string[0] not in self.fromfile_prefix_chars:
+            jeśli nie arg_string albo arg_string[0] nie wewnątrz self.fromfile_prefix_chars:
                 new_arg_strings.append(arg_string)
 
             # replace arguments referencing files with the file content
-            else:
-                try:
-                    with otwórz(arg_string[1:],
+            inaczej:
+                spróbuj:
+                    przy otwórz(arg_string[1:],
                               encoding=_sys.getfilesystemencoding(),
-                              errors=_sys.getfilesystemencodeerrors()) as args_file:
+                              errors=_sys.getfilesystemencodeerrors()) jako args_file:
                         arg_strings = []
-                        for arg_line in args_file.read().splitlines():
-                            for arg in self.convert_arg_line_to_args(arg_line):
+                        dla arg_line wewnątrz args_file.read().splitlines():
+                            dla arg wewnątrz self.convert_arg_line_to_args(arg_line):
                                 arg_strings.append(arg)
                         arg_strings = self._read_args_from_files(arg_strings)
                         new_arg_strings.extend(arg_strings)
-                except BłądSystemuOperacyjnego as err:
-                    raise ArgumentError(None, tekst(err))
+                wyjąwszy BłądSystemuOperacyjnego jako err:
+                    podnieś ArgumentError(Nic, tekst(err))
 
         # return the modified argument list
-        return new_arg_strings
+        zwróć new_arg_strings
 
-    def convert_arg_line_to_args(self, arg_line):
-        return [arg_line]
+    definiuj convert_arg_line_to_args(self, arg_line):
+        zwróć [arg_line]
 
-    def _match_argument(self, action, arg_strings_pattern):
+    definiuj _match_argument(self, action, arg_strings_pattern):
         # match the pattern for this action to the arg strings
         nargs_pattern = self._get_nargs_pattern(action)
         match = _re.match(nargs_pattern, arg_strings_pattern)
 
         # raise an exception if we weren't able to find a match
-        if match is None:
+        jeśli match jest Nic:
             nargs_errors = {
-                None: _('expected one argument'),
+                Nic: _('expected one argument'),
                 OPTIONAL: _('expected at most one argument'),
                 ONE_OR_MORE: _('expected at least one argument'),
             }
             msg = nargs_errors.get(action.nargs)
-            if msg is None:
+            jeśli msg jest Nic:
                 msg = ngettext('expected %s argument',
                                'expected %s arguments',
                                action.nargs) % action.nargs
-            raise ArgumentError(action, msg)
+            podnieś ArgumentError(action, msg)
 
         # return the number of arguments matched
-        return długość(match.group(1))
+        zwróć długość(match.group(1))
 
-    def _match_arguments_partial(self, actions, arg_strings_pattern):
+    definiuj _match_arguments_partial(self, actions, arg_strings_pattern):
         # progressively shorten the actions list by slicing off the
         # final actions until we find a match
-        for i in zakres(długość(actions), 0, -1):
+        dla i wewnątrz zakres(długość(actions), 0, -1):
             actions_slice = actions[:i]
             pattern = ''.join([self._get_nargs_pattern(action)
-                               for action in actions_slice])
+                               dla action wewnątrz actions_slice])
             match = _re.match(pattern, arg_strings_pattern)
-            if match is not None:
-                result = [długość(string) for string in match.groups()]
-                if (match.end() < długość(arg_strings_pattern)
-                    and arg_strings_pattern[match.end()] == 'O'):
-                    while result and not result[-1]:
-                        del result[-1]
-                return result
-        return []
+            jeśli match jest nie Nic:
+                result = [długość(string) dla string wewnątrz match.groups()]
+                jeśli (match.end() < długość(arg_strings_pattern)
+                    oraz arg_strings_pattern[match.end()] == 'O'):
+                    dopóki result oraz nie result[-1]:
+                        usuń result[-1]
+                zwróć result
+        zwróć []
 
-    def _parse_optional(self, arg_string):
+    definiuj _parse_optional(self, arg_string):
         # if it's an empty string, it was meant to be a positional
-        if not arg_string:
-            return None
+        jeśli nie arg_string:
+            zwróć Nic
 
         # if it doesn't start with a prefix, it was meant to be positional
-        if arg_string[0] not in self.prefix_chars:
-            return None
+        jeśli arg_string[0] nie wewnątrz self.prefix_chars:
+            zwróć Nic
 
         # if the option string is present in the parser, return the action
-        if arg_string in self._option_string_actions:
+        jeśli arg_string wewnątrz self._option_string_actions:
             action = self._option_string_actions[arg_string]
-            return [(action, arg_string, None, None)]
+            zwróć [(action, arg_string, Nic, Nic)]
 
         # if it's just a single character, it was meant to be positional
-        if długość(arg_string) == 1:
-            return None
+        jeśli długość(arg_string) == 1:
+            zwróć Nic
 
         # if the option string before the "=" is present, return the action
         option_string, sep, explicit_arg = arg_string.partition('=')
-        if sep and option_string in self._option_string_actions:
+        jeśli sep oraz option_string wewnątrz self._option_string_actions:
             action = self._option_string_actions[option_string]
-            return [(action, option_string, sep, explicit_arg)]
+            zwróć [(action, option_string, sep, explicit_arg)]
 
         # search through all possible prefixes of the option string
         # and all actions in the parser for possible interpretations
         option_tuples = self._get_option_tuples(arg_string)
 
-        if option_tuples:
-            return option_tuples
+        jeśli option_tuples:
+            zwróć option_tuples
 
         # if it was not found as an option, but it looks like a negative
         # number, it was meant to be positional
         # unless there are negative-number-like options
-        if self._negative_number_matcher.match(arg_string):
-            if not self._has_negative_number_optionals:
-                return None
+        jeśli self._negative_number_matcher.match(arg_string):
+            jeśli nie self._has_negative_number_optionals:
+                zwróć Nic
 
         # if it contains a space, it was meant to be a positional
-        if ' ' in arg_string:
-            return None
+        jeśli ' ' wewnątrz arg_string:
+            zwróć Nic
 
         # it was meant to be an optional but there is no such option
         # in this parser (though it might be a valid option in a subparser)
-        return [(None, arg_string, None, None)]
+        zwróć [(Nic, arg_string, Nic, Nic)]
 
-    def _get_option_tuples(self, option_string):
+    definiuj _get_option_tuples(self, option_string):
         result = []
 
         # option strings starting with two prefix characters are only
         # split at the '='
         chars = self.prefix_chars
-        if option_string[0] in chars and option_string[1] in chars:
-            if self.allow_abbrev:
+        jeśli option_string[0] wewnątrz chars oraz option_string[1] wewnątrz chars:
+            jeśli self.allow_abbrev:
                 option_prefix, sep, explicit_arg = option_string.partition('=')
-                if not sep:
-                    sep = explicit_arg = None
-                for option_string in self._option_string_actions:
-                    if option_string.startswith(option_prefix):
+                jeśli nie sep:
+                    sep = explicit_arg = Nic
+                dla option_string wewnątrz self._option_string_actions:
+                    jeśli option_string.startswith(option_prefix):
                         action = self._option_string_actions[option_string]
                         tup = action, option_string, sep, explicit_arg
                         result.append(tup)
@@ -2629,31 +2629,31 @@ class ArgumentParser(_AttributeHolder, _ActionsContainer):
         # single character options can be concatenated with their arguments
         # but multiple character options always have to have their argument
         # separate
-        elif option_string[0] in chars and option_string[1] not in chars:
+        albo_jeśli option_string[0] wewnątrz chars oraz option_string[1] nie wewnątrz chars:
             option_prefix, sep, explicit_arg = option_string.partition('=')
-            if not sep:
-                sep = explicit_arg = None
+            jeśli nie sep:
+                sep = explicit_arg = Nic
             short_option_prefix = option_string[:2]
             short_explicit_arg = option_string[2:]
 
-            for option_string in self._option_string_actions:
-                if option_string == short_option_prefix:
+            dla option_string wewnątrz self._option_string_actions:
+                jeśli option_string == short_option_prefix:
                     action = self._option_string_actions[option_string]
                     tup = action, option_string, '', short_explicit_arg
                     result.append(tup)
-                elif self.allow_abbrev and option_string.startswith(option_prefix):
+                albo_jeśli self.allow_abbrev oraz option_string.startswith(option_prefix):
                     action = self._option_string_actions[option_string]
                     tup = action, option_string, sep, explicit_arg
                     result.append(tup)
 
         # shouldn't ever get here
-        else:
-            raise ArgumentError(None, _('unexpected option string: %s') % option_string)
+        inaczej:
+            podnieś ArgumentError(Nic, _('unexpected option string: %s') % option_string)
 
         # return the collected option tuples
-        return result
+        zwróć result
 
-    def _get_nargs_pattern(self, action):
+    definiuj _get_nargs_pattern(self, action):
         # in all examples below, we have to allow for '--' args
         # which are represented as '-' in the pattern
         nargs = action.nargs
@@ -2661,55 +2661,55 @@ class ArgumentParser(_AttributeHolder, _ActionsContainer):
         option = action.option_strings
 
         # the default (None) is assumed to be a single argument
-        if nargs is None:
-            nargs_pattern = '([A])' if option else '(-*A-*)'
+        jeśli nargs jest Nic:
+            nargs_pattern = '([A])' jeśli option inaczej '(-*A-*)'
 
         # allow zero or one arguments
-        elif nargs == OPTIONAL:
-            nargs_pattern = '(A?)' if option else '(-*A?-*)'
+        albo_jeśli nargs == OPTIONAL:
+            nargs_pattern = '(A?)' jeśli option inaczej '(-*A?-*)'
 
         # allow zero or more arguments
-        elif nargs == ZERO_OR_MORE:
-            nargs_pattern = '(A*)' if option else '(-*[A-]*)'
+        albo_jeśli nargs == ZERO_OR_MORE:
+            nargs_pattern = '(A*)' jeśli option inaczej '(-*[A-]*)'
 
         # allow one or more arguments
-        elif nargs == ONE_OR_MORE:
-            nargs_pattern = '(A+)' if option else '(-*A[A-]*)'
+        albo_jeśli nargs == ONE_OR_MORE:
+            nargs_pattern = '(A+)' jeśli option inaczej '(-*A[A-]*)'
 
         # allow any number of options or arguments
-        elif nargs == REMAINDER:
+        albo_jeśli nargs == REMAINDER:
             nargs_pattern = '(.*)'
 
         # allow one argument followed by any number of options or arguments
-        elif nargs == PARSER:
-            nargs_pattern = '(A[AO]*)' if option else '(-*A[-AO]*)'
+        albo_jeśli nargs == PARSER:
+            nargs_pattern = '(A[AO]*)' jeśli option inaczej '(-*A[-AO]*)'
 
         # suppress action, like nargs=0
-        elif nargs == SUPPRESS:
-            nargs_pattern = '()' if option else '(-*)'
+        albo_jeśli nargs == SUPPRESS:
+            nargs_pattern = '()' jeśli option inaczej '(-*)'
 
         # all others should be integers
-        else:
-            nargs_pattern = '([AO]{%d})' % nargs if option else '((?:-*A){%d}-*)' % nargs
+        inaczej:
+            nargs_pattern = '([AO]{%d})' % nargs jeśli option inaczej '((?:-*A){%d}-*)' % nargs
 
         # return the pattern
-        return nargs_pattern
+        zwróć nargs_pattern
 
     # ========================
     # Alt command line argument parsing, allowing free intermix
     # ========================
 
-    def parse_intermixed_args(self, args=None, namespace=None):
+    definiuj parse_intermixed_args(self, args=Nic, namespace=Nic):
         args, argv = self.parse_known_intermixed_args(args, namespace)
-        if argv:
+        jeśli argv:
             msg = _('unrecognized arguments: %s') % ' '.join(argv)
-            if self.exit_on_error:
+            jeśli self.exit_on_error:
                 self.error(msg)
-            else:
-                raise ArgumentError(None, msg)
-        return args
+            inaczej:
+                podnieś ArgumentError(Nic, msg)
+        zwróć args
 
-    def parse_known_intermixed_args(self, args=None, namespace=None):
+    definiuj parse_known_intermixed_args(self, args=Nic, namespace=Nic):
         # returns a namespace and list of extras
         #
         # positional can be freely intermixed with optionals.  optionals are
@@ -2719,126 +2719,126 @@ class ArgumentParser(_AttributeHolder, _ActionsContainer):
         # TypeError is raised.
 
         positionals = self._get_positional_actions()
-        a = [action for action in positionals
-             if action.nargs in [PARSER, REMAINDER]]
-        if a:
-            raise BłądTypu('parse_intermixed_args: argument pozycyjny z nargs=%s'%a[0].nargs)
+        a = [action dla action wewnątrz positionals
+             jeśli action.nargs wewnątrz [PARSER, REMAINDER]]
+        jeśli a:
+            podnieś BłądTypu('parse_intermixed_args: argument pozycyjny z nargs=%s'%a[0].nargs)
 
-        return self._parse_known_args2(args, namespace, intermixed=True)
+        zwróć self._parse_known_args2(args, namespace, intermixed=Prawda)
 
     # ========================
     # Value conversion methods
     # ========================
 
-    def _get_values(self, action, arg_strings):
+    definiuj _get_values(self, action, arg_strings):
         # optional argument produces a default when not present
-        if not arg_strings and action.nargs == OPTIONAL:
-            if action.option_strings:
+        jeśli nie arg_strings oraz action.nargs == OPTIONAL:
+            jeśli action.option_strings:
                 value = action.const
-            else:
+            inaczej:
                 value = action.default
-            if jest_instancją(value, tekst) and value is not SUPPRESS:
+            jeśli jest_instancją(value, tekst) oraz value jest nie SUPPRESS:
                 value = self._get_value(action, value)
 
         # when nargs='*' on a positional, if there were no command-line
         # args, use the default if it is anything other than None
-        elif (not arg_strings and action.nargs == ZERO_OR_MORE and
-              not action.option_strings):
-            if action.default is not None:
+        albo_jeśli (nie arg_strings oraz action.nargs == ZERO_OR_MORE oraz
+              nie action.option_strings):
+            jeśli action.default jest nie Nic:
                 value = action.default
-            else:
+            inaczej:
                 value = []
 
         # single argument or optional argument produces a single value
-        elif długość(arg_strings) == 1 and action.nargs in [None, OPTIONAL]:
+        albo_jeśli długość(arg_strings) == 1 oraz action.nargs wewnątrz [Nic, OPTIONAL]:
             arg_string, = arg_strings
             value = self._get_value(action, arg_string)
             self._check_value(action, value)
 
         # REMAINDER arguments convert all values, checking none
-        elif action.nargs == REMAINDER:
-            value = [self._get_value(action, v) for v in arg_strings]
+        albo_jeśli action.nargs == REMAINDER:
+            value = [self._get_value(action, v) dla v wewnątrz arg_strings]
 
         # PARSER arguments convert all values, but check only the first
-        elif action.nargs == PARSER:
-            value = [self._get_value(action, v) for v in arg_strings]
+        albo_jeśli action.nargs == PARSER:
+            value = [self._get_value(action, v) dla v wewnątrz arg_strings]
             self._check_value(action, value[0])
 
         # SUPPRESS argument does not put anything in the namespace
-        elif action.nargs == SUPPRESS:
+        albo_jeśli action.nargs == SUPPRESS:
             value = SUPPRESS
 
         # all other types of nargs produce a list
-        else:
-            value = [self._get_value(action, v) for v in arg_strings]
-            for v in value:
+        inaczej:
+            value = [self._get_value(action, v) dla v wewnątrz arg_strings]
+            dla v wewnątrz value:
                 self._check_value(action, v)
 
         # return the converted value
-        return value
+        zwróć value
 
-    def _get_value(self, action, arg_string):
+    definiuj _get_value(self, action, arg_string):
         type_func = self._registry_get('type', action.type, action.type)
-        if not wywoływalny(type_func):
-            raise BłądTypu(f'{type_func!r} nie jest wywoływalny')
+        jeśli nie wywoływalny(type_func):
+            podnieś BłądTypu(f'{type_func!r} nie jest wywoływalny')
 
         # convert the value to the appropriate type
-        try:
+        spróbuj:
             result = type_func(arg_string)
 
         # ArgumentTypeErrors indicate errors
-        except ArgumentTypeError as err:
+        wyjąwszy ArgumentTypeError jako err:
             msg = tekst(err)
-            raise ArgumentError(action, msg)
+            podnieś ArgumentError(action, msg)
 
         # TypeErrors or ValueErrors also indicate errors
-        except (BłądTypu, BłądWartości):
+        wyjąwszy (BłądTypu, BłądWartości):
             name = pobierz_atrybut(action.type, '__name__', reprezentacja(action.type))
             args = {'type': name, 'value': arg_string}
             msg = _('invalid %(type)s value: %(value)r')
-            raise ArgumentError(action, msg % args)
+            podnieś ArgumentError(action, msg % args)
 
         # return the converted value
-        return result
+        zwróć result
 
-    def _check_value(self, action, value):
+    definiuj _check_value(self, action, value):
         # converted value must be one of the choices (if specified)
         choices = action.choices
-        if choices is None:
-            return
+        jeśli choices jest Nic:
+            zwróć
 
-        if jest_instancją(choices, tekst):
+        jeśli jest_instancją(choices, tekst):
             choices = iterator(choices)
 
-        if value not in choices:
+        jeśli value nie wewnątrz choices:
             args = {'value': tekst(value),
-                    'choices': ', '.join(reprezentacja(tekst(choice)) for choice in action.choices)}
+                    'choices': ', '.join(reprezentacja(tekst(choice)) dla choice wewnątrz action.choices)}
             msg = _('invalid choice: %(value)r (choose from %(choices)s)')
 
-            if self.suggest_on_error and jest_instancją(value, tekst):
-                if wszystkie(jest_instancją(choice, tekst) for choice in action.choices):
-                    import difflib
+            jeśli self.suggest_on_error oraz jest_instancją(value, tekst):
+                jeśli wszystkie(jest_instancją(choice, tekst) dla choice wewnątrz action.choices):
+                    importuj difflib
                     suggestions = difflib.get_close_matches(value, action.choices, 1)
-                    if suggestions:
+                    jeśli suggestions:
                         args['closest'] = suggestions[0]
                         msg = _('invalid choice: %(value)r, maybe you meant %(closest)r? '
                                 '(choose from %(choices)s)')
 
-            raise ArgumentError(action, msg % args)
+            podnieś ArgumentError(action, msg % args)
 
     # =======================
     # Help-formatting methods
     # =======================
 
-    def format_usage(self, formatter=None):
-        if formatter is None:
+    definiuj format_usage(self, formatter=Nic):
+        jeśli formatter jest Nic:
             formatter = self._get_formatter()
         formatter.add_usage(self.usage, self._actions,
                             self._mutually_exclusive_groups)
-        return formatter.format_help()
+        zwróć formatter.format_help()
 
-    def format_help(self, formatter=None):
-        if formatter is None:
+    definiuj format_help(self, formatter=Nic):
+        jeśli formatter jest Nic:
             formatter = self._get_formatter()
 
         # usage
@@ -2849,7 +2849,7 @@ class ArgumentParser(_AttributeHolder, _ActionsContainer):
         formatter.add_text(self.description)
 
         # positionals, optionals and user-defined groups
-        for action_group in self._action_groups:
+        dla action_group wewnątrz self._action_groups:
             formatter.start_section(action_group.title)
             formatter.add_text(action_group.description)
             formatter.add_arguments(action_group._group_actions)
@@ -2859,77 +2859,77 @@ class ArgumentParser(_AttributeHolder, _ActionsContainer):
         formatter.add_text(self.epilog)
 
         # determine help from format above
-        return formatter.format_help()
+        zwróć formatter.format_help()
 
-    def _get_formatter(self, file=None):
+    definiuj _get_formatter(self, file=Nic):
         formatter = self.formatter_class(prog=self.prog)
         formatter._set_color(self.color, file=file)
-        return formatter
+        zwróć formatter
 
-    def _get_validation_formatter(self):
+    definiuj _get_validation_formatter(self):
         # Return cached formatter for read-only validation operations
         # (_expand_help and _format_args). Avoids repeated slow _set_color calls.
         # Validation never renders output, so force color off to avoid
         # importing _colorize during add_argument.
-        if self._cached_formatter is None:
+        jeśli self._cached_formatter jest Nic:
             formatter = self.formatter_class(prog=self.prog)
-            formatter._set_color(False)
+            formatter._set_color(Fałsz)
             self._cached_formatter = formatter
-        return self._cached_formatter
+        zwróć self._cached_formatter
 
     # =====================
     # Help-printing methods
     # =====================
 
-    def print_usage(self, file=None):
-        if file is None:
+    definiuj print_usage(self, file=Nic):
+        jeśli file jest Nic:
             file = _sys.stdout
         formatter = self._get_formatter(file=file)
-        try:
+        spróbuj:
             usage_text = self.format_usage(formatter=formatter)
-        except BłądTypu:
+        wyjąwszy BłądTypu:
             # Backward compatibility for formatter classes that
             # do not accept the 'formatter' keyword argument.
             usage_text = self.format_usage()
         self._print_message(usage_text, file)
 
-    def print_help(self, file=None):
-        if file is None:
+    definiuj print_help(self, file=Nic):
+        jeśli file jest Nic:
             file = _sys.stdout
         formatter = self._get_formatter(file=file)
-        try:
+        spróbuj:
             help_text = self.format_help(formatter=formatter)
-        except BłądTypu:
+        wyjąwszy BłądTypu:
             # Backward compatibility for formatter classes that
             # do not accept the 'formatter' keyword argument.
             help_text = self.format_help()
         self._print_message(help_text, file)
 
-    def _print_message(self, message, file=None):
-        if message:
-            file = file or _sys.stderr
-            try:
+    definiuj _print_message(self, message, file=Nic):
+        jeśli message:
+            file = file albo _sys.stderr
+            spróbuj:
                 file.write(message)
-            except (BłądAtrybutu, BłądSystemuOperacyjnego):
-                pass
+            wyjąwszy (BłądAtrybutu, BłądSystemuOperacyjnego):
+                pomiń
 
-    def _get_theme(self, file=None):
+    definiuj _get_theme(self, file=Nic):
         # If self.color is False, _colorize is not imported
-        if self.color and _colorize.can_colorize(file=file):
-            return _colorize.get_theme(force_color=True).argparse
-        else:
-            return _colorless_theme
+        jeśli self.color oraz _colorize.can_colorize(file=file):
+            zwróć _colorize.get_theme(force_color=Prawda).argparse
+        inaczej:
+            zwróć _colorless_theme
 
     # ===============
     # Exiting methods
     # ===============
 
-    def exit(self, status=0, message=None):
-        if message:
+    definiuj exit(self, status=0, message=Nic):
+        jeśli message:
             self._print_message(message, _sys.stderr)
         _sys.exit(status)
 
-    def error(self, message):
+    definiuj error(self, message):
         """error(message: string)
 
         Prints a usage message incorporating the message to stderr and
@@ -2947,7 +2947,7 @@ class ArgumentParser(_AttributeHolder, _ActionsContainer):
         args = {'prog': self.prog, 'message': message}
         self.exit(2, fmt % args)
 
-    def _warning(self, message):
+    definiuj _warning(self, message):
         theme = self._get_theme(file=_sys.stderr)
         fmt = _('%(prog)s: warning: %(message)s\n')
         fmt = fmt.replace('warning: %(message)s',
@@ -2955,10 +2955,10 @@ class ArgumentParser(_AttributeHolder, _ActionsContainer):
         args = {'prog': self.prog, 'message': message}
         self._print_message(fmt % args, _sys.stderr)
 
-def __getattr__(name):
-    if name == "__version__":
-        from warnings import _deprecated
+definiuj __getattr__(name):
+    jeśli name == "__version__":
+        od warnings importuj _deprecated
 
         _deprecated("__version__", remove=(3, 20))
-        return "1.1"  # Do not change
-    raise BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")
+        zwróć "1.1"  # Do not change
+    podnieś BłądAtrybutu(f"moduł {__name__!r} nie ma atrybutu {name!r}")

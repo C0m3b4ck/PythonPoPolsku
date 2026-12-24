@@ -27,12 +27,12 @@ This avoids all the overhead of SAX and pulldom to gain performance.
 #      calling any methods on the node object if it exists.  (A rather
 #      nice speedup is achieved this way as well!)
 
-from xml.dom import xmlbuilder, minidom, Node
-from xml.dom import EMPTY_NAMESPACE, EMPTY_PREFIX, XMLNS_NAMESPACE
-from xml.parsers import expat
-from xml.dom.minidom import (_append_child, _set_attribute_node,
+od xml.dom importuj xmlbuilder, minidom, Node
+od xml.dom importuj EMPTY_NAMESPACE, EMPTY_PREFIX, XMLNS_NAMESPACE
+od xml.parsers importuj expat
+od xml.dom.minidom importuj (_append_child, _set_attribute_node,
                             _XML_WHITESPACE)
-from xml.dom.NodeFilter import NodeFilter
+od xml.dom.NodeFilter importuj NodeFilter
 
 TEXT_NODE = Node.TEXT_NODE
 CDATA_SECTION_NODE = Node.CDATA_SECTION_NODE
@@ -47,339 +47,339 @@ theDOMImplementation = minidom.getDOMImplementation()
 
 # Expat typename -> TypeInfo
 _typeinfo_map = {
-    "CDATA":    minidom.TypeInfo(None, "cdata"),
-    "ENUM":     minidom.TypeInfo(None, "enumeration"),
-    "ENTITY":   minidom.TypeInfo(None, "entity"),
-    "ENTITIES": minidom.TypeInfo(None, "entities"),
-    "ID":       minidom.TypeInfo(None, "id"),
-    "IDREF":    minidom.TypeInfo(None, "idref"),
-    "IDREFS":   minidom.TypeInfo(None, "idrefs"),
-    "NMTOKEN":  minidom.TypeInfo(None, "nmtoken"),
-    "NMTOKENS": minidom.TypeInfo(None, "nmtokens"),
+    "CDATA":    minidom.TypeInfo(Nic, "cdata"),
+    "ENUM":     minidom.TypeInfo(Nic, "enumeration"),
+    "ENTITY":   minidom.TypeInfo(Nic, "entity"),
+    "ENTITIES": minidom.TypeInfo(Nic, "entities"),
+    "ID":       minidom.TypeInfo(Nic, "id"),
+    "IDREF":    minidom.TypeInfo(Nic, "idref"),
+    "IDREFS":   minidom.TypeInfo(Nic, "idrefs"),
+    "NMTOKEN":  minidom.TypeInfo(Nic, "nmtoken"),
+    "NMTOKENS": minidom.TypeInfo(Nic, "nmtokens"),
     }
 
-class ElementInfo(obiekt):
+klasa ElementInfo(obiekt):
     __slots__ = '_attr_info', '_model', 'tagName'
 
-    def __init__(self, tagName, model=None):
+    definiuj __init__(self, tagName, model=Nic):
         self.tagName = tagName
         self._attr_info = []
         self._model = model
 
-    def __getstate__(self):
-        return self._attr_info, self._model, self.tagName
+    definiuj __getstate__(self):
+        zwróć self._attr_info, self._model, self.tagName
 
-    def __setstate__(self, state):
+    definiuj __setstate__(self, state):
         self._attr_info, self._model, self.tagName = state
 
-    def getAttributeType(self, aname):
-        for info in self._attr_info:
-            if info[1] == aname:
+    definiuj getAttributeType(self, aname):
+        dla info wewnątrz self._attr_info:
+            jeśli info[1] == aname:
                 t = info[-2]
-                if t[0] == "(":
-                    return _typeinfo_map["ENUM"]
-                else:
-                    return _typeinfo_map[info[-2]]
-        return minidom._no_type
+                jeśli t[0] == "(":
+                    zwróć _typeinfo_map["ENUM"]
+                inaczej:
+                    zwróć _typeinfo_map[info[-2]]
+        zwróć minidom._no_type
 
-    def getAttributeTypeNS(self, namespaceURI, localName):
-        return minidom._no_type
+    definiuj getAttributeTypeNS(self, namespaceURI, localName):
+        zwróć minidom._no_type
 
-    def isElementContent(self):
-        if self._model:
+    definiuj isElementContent(self):
+        jeśli self._model:
             type = self._model[0]
-            return type not in (expat.model.XML_CTYPE_ANY,
+            zwróć type nie wewnątrz (expat.model.XML_CTYPE_ANY,
                                 expat.model.XML_CTYPE_MIXED)
-        else:
-            return False
+        inaczej:
+            zwróć Fałsz
 
-    def isEmpty(self):
-        if self._model:
-            return self._model[0] == expat.model.XML_CTYPE_EMPTY
-        else:
-            return False
+    definiuj isEmpty(self):
+        jeśli self._model:
+            zwróć self._model[0] == expat.model.XML_CTYPE_EMPTY
+        inaczej:
+            zwróć Fałsz
 
-    def isId(self, aname):
-        for info in self._attr_info:
-            if info[1] == aname:
-                return info[-2] == "ID"
-        return False
+    definiuj isId(self, aname):
+        dla info wewnątrz self._attr_info:
+            jeśli info[1] == aname:
+                zwróć info[-2] == "ID"
+        zwróć Fałsz
 
-    def isIdNS(self, euri, ename, auri, aname):
+    definiuj isIdNS(self, euri, ename, auri, aname):
         # not sure this is meaningful
-        return self.isId((auri, aname))
+        zwróć self.isId((auri, aname))
 
-def _intern(builder, s):
-    return builder._intern_setdefault(s, s)
+definiuj _intern(builder, s):
+    zwróć builder._intern_setdefault(s, s)
 
-def _parse_ns_name(builder, name):
-    assert ' ' in name
+definiuj _parse_ns_name(builder, name):
+    zapewnij ' ' wewnątrz name
     parts = name.split(' ')
     intern = builder._intern_setdefault
-    if długość(parts) == 3:
+    jeśli długość(parts) == 3:
         uri, localname, prefix = parts
         prefix = intern(prefix, prefix)
         qname = "%s:%s" % (prefix, localname)
         qname = intern(qname, qname)
         localname = intern(localname, localname)
-    elif długość(parts) == 2:
+    albo_jeśli długość(parts) == 2:
         uri, localname = parts
         prefix = EMPTY_PREFIX
         qname = localname = intern(localname, localname)
-    else:
-        raise BłądWartości("Nieobsługiwana składnia: spacje w URI nie są obsługiwane: %r" % name)
-    return intern(uri, uri), localname, prefix, qname
+    inaczej:
+        podnieś BłądWartości("Nieobsługiwana składnia: spacje w URI nie są obsługiwane: %r" % name)
+    zwróć intern(uri, uri), localname, prefix, qname
 
 
-class ExpatBuilder:
+klasa ExpatBuilder:
     """Document builder that uses Expat to build a ParsedXML.DOM document
     instance."""
 
-    def __init__(self, options=None):
-        if options is None:
+    definiuj __init__(self, options=Nic):
+        jeśli options jest Nic:
             options = xmlbuilder.Options()
         self._options = options
-        if self._options.filter is not None:
+        jeśli self._options.filter jest nie Nic:
             self._filter = FilterVisibilityController(self._options.filter)
-        else:
-            self._filter = None
+        inaczej:
+            self._filter = Nic
             # This *really* doesn't do anything in this case, so
             # override it with something fast & minimal.
             self._finish_start_element = identyfikator
-        self._parser = None
+        self._parser = Nic
         self.reset()
 
-    def createParser(self):
+    definiuj createParser(self):
         """Create a new parser object."""
-        return expat.ParserCreate()
+        zwróć expat.ParserCreate()
 
-    def getParser(self):
+    definiuj getParser(self):
         """Return the parser object, creating a new one if needed."""
-        if not self._parser:
+        jeśli nie self._parser:
             self._parser = self.createParser()
             self._intern_setdefault = self._parser.intern.setdefault
-            self._parser.buffer_text = True
-            self._parser.ordered_attributes = True
-            self._parser.specified_attributes = True
+            self._parser.buffer_text = Prawda
+            self._parser.ordered_attributes = Prawda
+            self._parser.specified_attributes = Prawda
             self.install(self._parser)
-        return self._parser
+        zwróć self._parser
 
-    def reset(self):
+    definiuj reset(self):
         """Free all data structures used during DOM construction."""
         self.document = theDOMImplementation.createDocument(
-            EMPTY_NAMESPACE, None, None)
+            EMPTY_NAMESPACE, Nic, Nic)
         self.curNode = self.document
         self._elem_info = self.document._elem_info
-        self._cdata = False
+        self._cdata = Fałsz
 
-    def install(self, parser):
+    definiuj install(self, parser):
         """Install the callbacks needed to build the DOM into the parser."""
         # This creates circular references!
         parser.StartDoctypeDeclHandler = self.start_doctype_decl_handler
         parser.StartElementHandler = self.first_element_handler
         parser.EndElementHandler = self.end_element_handler
         parser.ProcessingInstructionHandler = self.pi_handler
-        if self._options.entities:
+        jeśli self._options.entities:
             parser.EntityDeclHandler = self.entity_decl_handler
         parser.NotationDeclHandler = self.notation_decl_handler
-        if self._options.comments:
+        jeśli self._options.comments:
             parser.CommentHandler = self.comment_handler
-        if self._options.cdata_sections:
+        jeśli self._options.cdata_sections:
             parser.StartCdataSectionHandler = self.start_cdata_section_handler
             parser.EndCdataSectionHandler = self.end_cdata_section_handler
             parser.CharacterDataHandler = self.character_data_handler_cdata
-        else:
+        inaczej:
             parser.CharacterDataHandler = self.character_data_handler
         parser.ExternalEntityRefHandler = self.external_entity_ref_handler
         parser.XmlDeclHandler = self.xml_decl_handler
         parser.ElementDeclHandler = self.element_decl_handler
         parser.AttlistDeclHandler = self.attlist_decl_handler
 
-    def parseFile(self, file):
+    definiuj parseFile(self, file):
         """Parse a document from a file object, returning the document
         node."""
         parser = self.getParser()
-        first_buffer = True
-        try:
-            while buffer := file.read(16*1024):
-                parser.Parse(buffer, False)
-                if first_buffer and self.document.documentElement:
+        first_buffer = Prawda
+        spróbuj:
+            dopóki buffer := file.read(16*1024):
+                parser.Parse(buffer, Fałsz)
+                jeśli first_buffer oraz self.document.documentElement:
                     self._setup_subset(buffer)
-                first_buffer = False
-            parser.Parse(b"", True)
-        except ParseEscape:
-            pass
+                first_buffer = Fałsz
+            parser.Parse(b"", Prawda)
+        wyjąwszy ParseEscape:
+            pomiń
         doc = self.document
         self.reset()
-        self._parser = None
-        return doc
+        self._parser = Nic
+        zwróć doc
 
-    def parseString(self, string):
+    definiuj parseString(self, string):
         """Parse a document from a string, returning the document node."""
         parser = self.getParser()
-        try:
-            parser.Parse(string, True)
+        spróbuj:
+            parser.Parse(string, Prawda)
             self._setup_subset(string)
-        except ParseEscape:
-            pass
+        wyjąwszy ParseEscape:
+            pomiń
         doc = self.document
         self.reset()
-        self._parser = None
-        return doc
+        self._parser = Nic
+        zwróć doc
 
-    def _setup_subset(self, buffer):
+    definiuj _setup_subset(self, buffer):
         """Load the internal subset if there might be one."""
-        if self.document.doctype:
+        jeśli self.document.doctype:
             extractor = InternalSubsetExtractor()
             extractor.parseString(buffer)
             subset = extractor.getSubset()
             self.document.doctype.internalSubset = subset
 
-    def start_doctype_decl_handler(self, doctypeName, systemId, publicId,
+    definiuj start_doctype_decl_handler(self, doctypeName, systemId, publicId,
                                    has_internal_subset):
         doctype = self.document.implementation.createDocumentType(
             doctypeName, publicId, systemId)
         doctype.ownerDocument = self.document
         _append_child(self.document, doctype)
         self.document.doctype = doctype
-        if self._filter and self._filter.acceptNode(doctype) == FILTER_REJECT:
-            self.document.doctype = None
-            del self.document.childNodes[-1]
-            doctype = None
-            self._parser.EntityDeclHandler = None
-            self._parser.NotationDeclHandler = None
-        if has_internal_subset:
-            if doctype is not None:
+        jeśli self._filter oraz self._filter.acceptNode(doctype) == FILTER_REJECT:
+            self.document.doctype = Nic
+            usuń self.document.childNodes[-1]
+            doctype = Nic
+            self._parser.EntityDeclHandler = Nic
+            self._parser.NotationDeclHandler = Nic
+        jeśli has_internal_subset:
+            jeśli doctype jest nie Nic:
                 doctype.entities._seq = []
                 doctype.notations._seq = []
-            self._parser.CommentHandler = None
-            self._parser.ProcessingInstructionHandler = None
+            self._parser.CommentHandler = Nic
+            self._parser.ProcessingInstructionHandler = Nic
             self._parser.EndDoctypeDeclHandler = self.end_doctype_decl_handler
 
-    def end_doctype_decl_handler(self):
-        if self._options.comments:
+    definiuj end_doctype_decl_handler(self):
+        jeśli self._options.comments:
             self._parser.CommentHandler = self.comment_handler
         self._parser.ProcessingInstructionHandler = self.pi_handler
-        if not (self._elem_info or self._filter):
+        jeśli nie (self._elem_info albo self._filter):
             self._finish_end_element = identyfikator
 
-    def pi_handler(self, target, data):
+    definiuj pi_handler(self, target, data):
         node = self.document.createProcessingInstruction(target, data)
         _append_child(self.curNode, node)
-        if self._filter and self._filter.acceptNode(node) == FILTER_REJECT:
+        jeśli self._filter oraz self._filter.acceptNode(node) == FILTER_REJECT:
             self.curNode.removeChild(node)
 
-    def character_data_handler_cdata(self, data):
+    definiuj character_data_handler_cdata(self, data):
         childNodes = self.curNode.childNodes
-        if self._cdata:
-            if (  self._cdata_continue
-                  and childNodes[-1].nodeType == CDATA_SECTION_NODE):
+        jeśli self._cdata:
+            jeśli (  self._cdata_continue
+                  oraz childNodes[-1].nodeType == CDATA_SECTION_NODE):
                 childNodes[-1].appendData(data)
-                return
+                zwróć
             node = self.document.createCDATASection(data)
-            self._cdata_continue = True
-        elif childNodes and childNodes[-1].nodeType == TEXT_NODE:
+            self._cdata_continue = Prawda
+        albo_jeśli childNodes oraz childNodes[-1].nodeType == TEXT_NODE:
             node = childNodes[-1]
             value = node.data + data
             node.data = value
-            return
-        else:
+            zwróć
+        inaczej:
             node = minidom.Text()
             node.data = data
             node.ownerDocument = self.document
         _append_child(self.curNode, node)
 
-    def character_data_handler(self, data):
+    definiuj character_data_handler(self, data):
         childNodes = self.curNode.childNodes
-        if childNodes and childNodes[-1].nodeType == TEXT_NODE:
+        jeśli childNodes oraz childNodes[-1].nodeType == TEXT_NODE:
             node = childNodes[-1]
             node.data = node.data + data
-            return
+            zwróć
         node = minidom.Text()
         node.data = node.data + data
         node.ownerDocument = self.document
         _append_child(self.curNode, node)
 
-    def entity_decl_handler(self, entityName, is_parameter_entity, value,
+    definiuj entity_decl_handler(self, entityName, is_parameter_entity, value,
                             base, systemId, publicId, notationName):
-        if is_parameter_entity:
+        jeśli is_parameter_entity:
             # we don't care about parameter entities for the DOM
-            return
-        if not self._options.entities:
-            return
+            zwróć
+        jeśli nie self._options.entities:
+            zwróć
         node = self.document._create_entity(entityName, publicId,
                                             systemId, notationName)
-        if value is not None:
+        jeśli value jest nie Nic:
             # internal entity
             # node *should* be readonly, but we'll cheat
             child = self.document.createTextNode(value)
             node.childNodes.append(child)
         self.document.doctype.entities._seq.append(node)
-        if self._filter and self._filter.acceptNode(node) == FILTER_REJECT:
-            del self.document.doctype.entities._seq[-1]
+        jeśli self._filter oraz self._filter.acceptNode(node) == FILTER_REJECT:
+            usuń self.document.doctype.entities._seq[-1]
 
-    def notation_decl_handler(self, notationName, base, systemId, publicId):
+    definiuj notation_decl_handler(self, notationName, base, systemId, publicId):
         node = self.document._create_notation(notationName, publicId, systemId)
         self.document.doctype.notations._seq.append(node)
-        if self._filter and self._filter.acceptNode(node) == FILTER_ACCEPT:
-            del self.document.doctype.notations._seq[-1]
+        jeśli self._filter oraz self._filter.acceptNode(node) == FILTER_ACCEPT:
+            usuń self.document.doctype.notations._seq[-1]
 
-    def comment_handler(self, data):
+    definiuj comment_handler(self, data):
         node = self.document.createComment(data)
         _append_child(self.curNode, node)
-        if self._filter and self._filter.acceptNode(node) == FILTER_REJECT:
+        jeśli self._filter oraz self._filter.acceptNode(node) == FILTER_REJECT:
             self.curNode.removeChild(node)
 
-    def start_cdata_section_handler(self):
-        self._cdata = True
-        self._cdata_continue = False
+    definiuj start_cdata_section_handler(self):
+        self._cdata = Prawda
+        self._cdata_continue = Fałsz
 
-    def end_cdata_section_handler(self):
-        self._cdata = False
-        self._cdata_continue = False
+    definiuj end_cdata_section_handler(self):
+        self._cdata = Fałsz
+        self._cdata_continue = Fałsz
 
-    def external_entity_ref_handler(self, context, base, systemId, publicId):
-        return 1
+    definiuj external_entity_ref_handler(self, context, base, systemId, publicId):
+        zwróć 1
 
-    def first_element_handler(self, name, attributes):
-        if self._filter is None and not self._elem_info:
+    definiuj first_element_handler(self, name, attributes):
+        jeśli self._filter jest Nic oraz nie self._elem_info:
             self._finish_end_element = identyfikator
         self.getParser().StartElementHandler = self.start_element_handler
         self.start_element_handler(name, attributes)
 
-    def start_element_handler(self, name, attributes):
+    definiuj start_element_handler(self, name, attributes):
         node = self.document.createElement(name)
         _append_child(self.curNode, node)
         self.curNode = node
 
-        if attributes:
-            for i in zakres(0, długość(attributes), 2):
+        jeśli attributes:
+            dla i wewnątrz zakres(0, długość(attributes), 2):
                 a = minidom.Attr(attributes[i], EMPTY_NAMESPACE,
-                                 None, EMPTY_PREFIX)
+                                 Nic, EMPTY_PREFIX)
                 value = attributes[i+1]
                 a.value = value
                 a.ownerDocument = self.document
                 _set_attribute_node(node, a)
 
-        if node is not self.document.documentElement:
+        jeśli node jest nie self.document.documentElement:
             self._finish_start_element(node)
 
-    def _finish_start_element(self, node):
-        if self._filter:
+    definiuj _finish_start_element(self, node):
+        jeśli self._filter:
             # To be general, we'd have to call isSameNode(), but this
             # is sufficient for minidom:
-            if node is self.document.documentElement:
-                return
+            jeśli node jest self.document.documentElement:
+                zwróć
             filt = self._filter.startContainer(node)
-            if filt == FILTER_REJECT:
+            jeśli filt == FILTER_REJECT:
                 # ignore this node & all descendents
                 Rejecter(self)
-            elif filt == FILTER_SKIP:
+            albo_jeśli filt == FILTER_SKIP:
                 # ignore this node, but make it's children become
                 # children of the parent node
                 Skipper(self)
-            else:
-                return
+            inaczej:
+                zwróć
             self.curNode = node.parentNode
             node.parentNode.removeChild(node)
             node.unlink()
@@ -387,112 +387,112 @@ class ExpatBuilder:
     # If this ever changes, Namespaces.end_element_handler() needs to
     # be changed to match.
     #
-    def end_element_handler(self, name):
+    definiuj end_element_handler(self, name):
         curNode = self.curNode
         self.curNode = curNode.parentNode
         self._finish_end_element(curNode)
 
-    def _finish_end_element(self, curNode):
+    definiuj _finish_end_element(self, curNode):
         info = self._elem_info.get(curNode.tagName)
-        if info:
+        jeśli info:
             self._handle_white_text_nodes(curNode, info)
-        if self._filter:
-            if curNode is self.document.documentElement:
-                return
-            if self._filter.acceptNode(curNode) == FILTER_REJECT:
+        jeśli self._filter:
+            jeśli curNode jest self.document.documentElement:
+                zwróć
+            jeśli self._filter.acceptNode(curNode) == FILTER_REJECT:
                 self.curNode.removeChild(curNode)
                 curNode.unlink()
 
-    def _handle_white_text_nodes(self, node, info):
-        if (self._options.whitespace_in_element_content
-            or not info.isElementContent()):
-            return
+    definiuj _handle_white_text_nodes(self, node, info):
+        jeśli (self._options.whitespace_in_element_content
+            albo nie info.isElementContent()):
+            zwróć
 
         # We have element type information and should remove ignorable
         # whitespace; identify for text nodes which contain only
         # whitespace.
         L = []
-        for child in node.childNodes:
-            if (child.nodeType == TEXT_NODE
-                    and not child.data.strip(_XML_WHITESPACE)):
+        dla child wewnątrz node.childNodes:
+            jeśli (child.nodeType == TEXT_NODE
+                    oraz nie child.data.strip(_XML_WHITESPACE)):
                 L.append(child)
 
         # Remove ignorable whitespace from the tree.
-        for child in L:
+        dla child wewnątrz L:
             node.removeChild(child)
 
-    def element_decl_handler(self, name, model):
+    definiuj element_decl_handler(self, name, model):
         info = self._elem_info.get(name)
-        if info is None:
+        jeśli info jest Nic:
             self._elem_info[name] = ElementInfo(name, model)
-        else:
-            assert info._model is None
+        inaczej:
+            zapewnij info._model jest Nic
             info._model = model
 
-    def attlist_decl_handler(self, elem, name, type, default, required):
+    definiuj attlist_decl_handler(self, elem, name, type, default, required):
         info = self._elem_info.get(elem)
-        if info is None:
+        jeśli info jest Nic:
             info = ElementInfo(elem)
             self._elem_info[elem] = info
         info._attr_info.append(
-            [None, name, None, None, default, 0, type, required])
+            [Nic, name, Nic, Nic, default, 0, type, required])
 
-    def xml_decl_handler(self, version, encoding, standalone):
+    definiuj xml_decl_handler(self, version, encoding, standalone):
         self.document.version = version
         self.document.encoding = encoding
         # This is still a little ugly, thanks to the pyexpat API. ;-(
-        if standalone >= 0:
-            if standalone:
-                self.document.standalone = True
-            else:
-                self.document.standalone = False
+        jeśli standalone >= 0:
+            jeśli standalone:
+                self.document.standalone = Prawda
+            inaczej:
+                self.document.standalone = Fałsz
 
 
 # Don't include FILTER_INTERRUPT, since that's checked separately
 # where allowed.
 _ALLOWED_FILTER_RETURNS = (FILTER_ACCEPT, FILTER_REJECT, FILTER_SKIP)
 
-class FilterVisibilityController(obiekt):
+klasa FilterVisibilityController(obiekt):
     """Wrapper around a DOMBuilderFilter which implements the checks
     to make the whatToShow filter attribute work."""
 
     __slots__ = 'filter',
 
-    def __init__(self, filter):
+    definiuj __init__(self, filter):
         self.filter = filter
 
-    def startContainer(self, node):
+    definiuj startContainer(self, node):
         mask = self._nodetype_mask[node.nodeType]
-        if self.filter.whatToShow & mask:
+        jeśli self.filter.whatToShow & mask:
             val = self.filter.startContainer(node)
-            if val == FILTER_INTERRUPT:
-                raise ParseEscape
-            if val not in _ALLOWED_FILTER_RETURNS:
-                raise BłądWartości(
+            jeśli val == FILTER_INTERRUPT:
+                podnieś ParseEscape
+            jeśli val nie wewnątrz _ALLOWED_FILTER_RETURNS:
+                podnieś BłądWartości(
                       "startContainer() returned illegal value: " + reprezentacja(val))
-            return val
-        else:
-            return FILTER_ACCEPT
+            zwróć val
+        inaczej:
+            zwróć FILTER_ACCEPT
 
-    def acceptNode(self, node):
+    definiuj acceptNode(self, node):
         mask = self._nodetype_mask[node.nodeType]
-        if self.filter.whatToShow & mask:
+        jeśli self.filter.whatToShow & mask:
             val = self.filter.acceptNode(node)
-            if val == FILTER_INTERRUPT:
-                raise ParseEscape
-            if val == FILTER_SKIP:
+            jeśli val == FILTER_INTERRUPT:
+                podnieś ParseEscape
+            jeśli val == FILTER_SKIP:
                 # move all child nodes to the parent, and remove this node
                 parent = node.parentNode
-                for child in node.childNodes[:]:
+                dla child wewnątrz node.childNodes[:]:
                     parent.appendChild(child)
                 # node is handled by the caller
-                return FILTER_REJECT
-            if val not in _ALLOWED_FILTER_RETURNS:
-                raise BłądWartości(
+                zwróć FILTER_REJECT
+            jeśli val nie wewnątrz _ALLOWED_FILTER_RETURNS:
+                podnieś BłądWartości(
                       "acceptNode() returned illegal value: " + reprezentacja(val))
-            return val
-        else:
-            return FILTER_ACCEPT
+            zwróć val
+        inaczej:
+            zwróć FILTER_ACCEPT
 
     _nodetype_mask = {
         Node.ELEMENT_NODE:                NodeFilter.SHOW_ELEMENT,
@@ -510,10 +510,10 @@ class FilterVisibilityController(obiekt):
         }
 
 
-class FilterCrutch(obiekt):
+klasa FilterCrutch(obiekt):
     __slots__ = '_builder', '_level', '_old_start', '_old_end'
 
-    def __init__(self, builder):
+    definiuj __init__(self, builder):
         self._level = 0
         self._builder = builder
         parser = builder._parser
@@ -522,51 +522,51 @@ class FilterCrutch(obiekt):
         parser.StartElementHandler = self.start_element_handler
         parser.EndElementHandler = self.end_element_handler
 
-class Rejecter(FilterCrutch):
+klasa Rejecter(FilterCrutch):
     __slots__ = ()
 
-    def __init__(self, builder):
+    definiuj __init__(self, builder):
         FilterCrutch.__init__(self, builder)
         parser = builder._parser
-        for name in ("ProcessingInstructionHandler",
+        dla name wewnątrz ("ProcessingInstructionHandler",
                      "CommentHandler",
                      "CharacterDataHandler",
                      "StartCdataSectionHandler",
                      "EndCdataSectionHandler",
                      "ExternalEntityRefHandler",
                      ):
-            ustaw_atrybut(parser, name, None)
+            ustaw_atrybut(parser, name, Nic)
 
-    def start_element_handler(self, *args):
+    definiuj start_element_handler(self, *args):
         self._level = self._level + 1
 
-    def end_element_handler(self, *args):
-        if self._level == 0:
+    definiuj end_element_handler(self, *args):
+        jeśli self._level == 0:
             # restore the old handlers
             parser = self._builder._parser
             self._builder.install(parser)
             parser.StartElementHandler = self._old_start
             parser.EndElementHandler = self._old_end
-        else:
+        inaczej:
             self._level = self._level - 1
 
-class Skipper(FilterCrutch):
+klasa Skipper(FilterCrutch):
     __slots__ = ()
 
-    def start_element_handler(self, *args):
+    definiuj start_element_handler(self, *args):
         node = self._builder.curNode
         self._old_start(*args)
-        if self._builder.curNode is not node:
+        jeśli self._builder.curNode jest nie node:
             self._level = self._level + 1
 
-    def end_element_handler(self, *args):
-        if self._level == 0:
+    definiuj end_element_handler(self, *args):
+        jeśli self._level == 0:
             # We're popping back out of the node we're skipping, so we
             # shouldn't need to do anything but reset the handlers.
             self._builder._parser.StartElementHandler = self._old_start
             self._builder._parser.EndElementHandler = self._old_end
-            self._builder = None
-        else:
+            self._builder = Nic
+        inaczej:
             self._level = self._level - 1
             self._old_end(*args)
 
@@ -590,7 +590,7 @@ _FRAGMENT_BUILDER_TEMPLATE = (
     % _FRAGMENT_BUILDER_INTERNAL_SYSTEM_ID)
 
 
-class FragmentBuilder(ExpatBuilder):
+klasa FragmentBuilder(ExpatBuilder):
     """Builder which constructs document fragments given XML source
     text and a context node.
 
@@ -599,53 +599,53 @@ class FragmentBuilder(ExpatBuilder):
     fragment.
     """
 
-    def __init__(self, context, options=None):
-        if context.nodeType == DOCUMENT_NODE:
+    definiuj __init__(self, context, options=Nic):
+        jeśli context.nodeType == DOCUMENT_NODE:
             self.originalDocument = context
             self.context = context
-        else:
+        inaczej:
             self.originalDocument = context.ownerDocument
             self.context = context
         ExpatBuilder.__init__(self, options)
 
-    def reset(self):
+    definiuj reset(self):
         ExpatBuilder.reset(self)
-        self.fragment = None
+        self.fragment = Nic
 
-    def parseFile(self, file):
+    definiuj parseFile(self, file):
         """Parse a document fragment from a file object, returning the
         fragment node."""
-        return self.parseString(file.read())
+        zwróć self.parseString(file.read())
 
-    def parseString(self, string):
+    definiuj parseString(self, string):
         """Parse a document fragment from a string, returning the
         fragment node."""
         self._source = string
         parser = self.getParser()
         doctype = self.originalDocument.doctype
         ident = ""
-        if doctype:
-            subset = doctype.internalSubset or self._getDeclarations()
-            if doctype.publicId:
+        jeśli doctype:
+            subset = doctype.internalSubset albo self._getDeclarations()
+            jeśli doctype.publicId:
                 ident = ('PUBLIC "%s" "%s"'
                          % (doctype.publicId, doctype.systemId))
-            elif doctype.systemId:
+            albo_jeśli doctype.systemId:
                 ident = 'SYSTEM "%s"' % doctype.systemId
-        else:
+        inaczej:
             subset = ""
         nsattrs = self._getNSattrs() # get ns decls from node's ancestors
         document = _FRAGMENT_BUILDER_TEMPLATE % (ident, subset, nsattrs)
-        try:
-            parser.Parse(document, True)
-        except:
+        spróbuj:
+            parser.Parse(document, Prawda)
+        wyjąwszy:
             self.reset()
-            raise
+            podnieś
         fragment = self.fragment
         self.reset()
 ##         self._parser = None
-        return fragment
+        zwróć fragment
 
-    def _getDeclarations(self):
+    definiuj _getDeclarations(self):
         """Re-create the internal subset from the DocumentType node.
 
         This is only needed if we don't already have the
@@ -653,39 +653,39 @@ class FragmentBuilder(ExpatBuilder):
         """
         doctype = self.context.ownerDocument.doctype
         s = ""
-        if doctype:
-            for i in zakres(doctype.notations.length):
+        jeśli doctype:
+            dla i wewnątrz zakres(doctype.notations.length):
                 notation = doctype.notations.item(i)
-                if s:
+                jeśli s:
                     s = s + "\n  "
                 s = "%s<!NOTATION %s" % (s, notation.nodeName)
-                if notation.publicId:
+                jeśli notation.publicId:
                     s = '%s PUBLIC "%s"\n             "%s">' \
                         % (s, notation.publicId, notation.systemId)
-                else:
+                inaczej:
                     s = '%s SYSTEM "%s">' % (s, notation.systemId)
-            for i in zakres(doctype.entities.length):
+            dla i wewnątrz zakres(doctype.entities.length):
                 entity = doctype.entities.item(i)
-                if s:
+                jeśli s:
                     s = s + "\n  "
                 s = "%s<!ENTITY %s" % (s, entity.nodeName)
-                if entity.publicId:
+                jeśli entity.publicId:
                     s = '%s PUBLIC "%s"\n             "%s"' \
                         % (s, entity.publicId, entity.systemId)
-                elif entity.systemId:
+                albo_jeśli entity.systemId:
                     s = '%s SYSTEM "%s"' % (s, entity.systemId)
-                else:
+                inaczej:
                     s = '%s "%s"' % (s, entity.firstChild.data)
-                if entity.notationName:
+                jeśli entity.notationName:
                     s = "%s NOTATION %s" % (s, entity.notationName)
                 s = s + ">"
-        return s
+        zwróć s
 
-    def _getNSattrs(self):
-        return ""
+    definiuj _getNSattrs(self):
+        zwróć ""
 
-    def external_entity_ref_handler(self, context, base, systemId, publicId):
-        if systemId == _FRAGMENT_BUILDER_INTERNAL_SYSTEM_ID:
+    definiuj external_entity_ref_handler(self, context, base, systemId, publicId):
+        jeśli systemId == _FRAGMENT_BUILDER_INTERNAL_SYSTEM_ID:
             # this entref is the one that we made to put the subtree
             # in; all of our given input is parsed in here.
             old_document = self.document
@@ -695,82 +695,82 @@ class FragmentBuilder(ExpatBuilder):
             self.document = self.originalDocument
             self.fragment = self.document.createDocumentFragment()
             self.curNode = self.fragment
-            try:
-                parser.Parse(self._source, True)
-            finally:
+            spróbuj:
+                parser.Parse(self._source, Prawda)
+            w_końcu:
                 self.curNode = old_cur_node
                 self.document = old_document
-                self._source = None
-            return -1
-        else:
-            return ExpatBuilder.external_entity_ref_handler(
+                self._source = Nic
+            zwróć -1
+        inaczej:
+            zwróć ExpatBuilder.external_entity_ref_handler(
                 self, context, base, systemId, publicId)
 
 
-class Namespaces:
+klasa Namespaces:
     """Mix-in class for builders; adds support for namespaces."""
 
-    def _initNamespaces(self):
+    definiuj _initNamespaces(self):
         # list of (prefix, uri) ns declarations.  Namespace attrs are
         # constructed from this and added to the element's attrs.
         self._ns_ordered_prefixes = []
 
-    def createParser(self):
+    definiuj createParser(self):
         """Create a new namespace-handling parser."""
         parser = expat.ParserCreate(namespace_separator=" ")
-        parser.namespace_prefixes = True
-        return parser
+        parser.namespace_prefixes = Prawda
+        zwróć parser
 
-    def install(self, parser):
+    definiuj install(self, parser):
         """Insert the namespace-handlers onto the parser."""
         ExpatBuilder.install(self, parser)
-        if self._options.namespace_declarations:
+        jeśli self._options.namespace_declarations:
             parser.StartNamespaceDeclHandler = (
                 self.start_namespace_decl_handler)
 
-    def start_namespace_decl_handler(self, prefix, uri):
+    definiuj start_namespace_decl_handler(self, prefix, uri):
         """Push this namespace declaration on our storage."""
         self._ns_ordered_prefixes.append((prefix, uri))
 
-    def start_element_handler(self, name, attributes):
-        if ' ' in name:
+    definiuj start_element_handler(self, name, attributes):
+        jeśli ' ' wewnątrz name:
             uri, localname, prefix, qname = _parse_ns_name(self, name)
-        else:
+        inaczej:
             uri = EMPTY_NAMESPACE
             qname = name
-            localname = None
+            localname = Nic
             prefix = EMPTY_PREFIX
         node = minidom.Element(qname, uri, prefix, localname)
         node.ownerDocument = self.document
         _append_child(self.curNode, node)
         self.curNode = node
 
-        if self._ns_ordered_prefixes:
-            for prefix, uri in self._ns_ordered_prefixes:
-                if prefix:
+        jeśli self._ns_ordered_prefixes:
+            dla prefix, uri wewnątrz self._ns_ordered_prefixes:
+                jeśli prefix:
                     a = minidom.Attr(_intern(self, 'xmlns:' + prefix),
                                      XMLNS_NAMESPACE, prefix, "xmlns")
-                else:
+                inaczej:
                     a = minidom.Attr("xmlns", XMLNS_NAMESPACE,
                                      "xmlns", EMPTY_PREFIX)
                 a.value = uri
                 a.ownerDocument = self.document
                 _set_attribute_node(node, a)
-            del self._ns_ordered_prefixes[:]
+            usuń self._ns_ordered_prefixes[:]
 
-        if attributes:
+        jeśli attributes:
             node._ensure_attributes()
             _attrs = node._attrs
             _attrsNS = node._attrsNS
-            for i in zakres(0, długość(attributes), 2):
+            dla i wewnątrz zakres(0, długość(attributes), 2):
                 aname = attributes[i]
                 value = attributes[i+1]
-                if ' ' in aname:
+                jeśli ' ' wewnątrz aname:
                     uri, localname, prefix, qname = _parse_ns_name(self, aname)
                     a = minidom.Attr(qname, uri, localname, prefix)
                     _attrs[qname] = a
                     _attrsNS[(uri, localname)] = a
-                else:
+                inaczej:
                     a = minidom.Attr(aname, EMPTY_NAMESPACE,
                                      aname, EMPTY_PREFIX)
                     _attrs[aname] = a
@@ -779,45 +779,45 @@ class Namespaces:
                 a.value = value
                 a.ownerElement = node
 
-    if __debug__:
+    jeśli __debug__:
         # This only adds some asserts to the original
         # end_element_handler(), so we only define this when -O is not
         # used.  If changing one, be sure to check the other to see if
         # it needs to be changed as well.
         #
-        def end_element_handler(self, name):
+        definiuj end_element_handler(self, name):
             curNode = self.curNode
-            if ' ' in name:
+            jeśli ' ' wewnątrz name:
                 uri, localname, prefix, qname = _parse_ns_name(self, name)
-                assert (curNode.namespaceURI == uri
-                        and curNode.localName == localname
-                        and curNode.prefix == prefix), \
+                zapewnij (curNode.namespaceURI == uri
+                        oraz curNode.localName == localname
+                        oraz curNode.prefix == prefix), \
                         "element stack messed up! (namespace)"
-            else:
-                assert curNode.nodeName == name, \
+            inaczej:
+                zapewnij curNode.nodeName == name, \
                        "element stack messed up - bad nodeName"
-                assert curNode.namespaceURI == EMPTY_NAMESPACE, \
+                zapewnij curNode.namespaceURI == EMPTY_NAMESPACE, \
                        "element stack messed up - bad namespaceURI"
             self.curNode = curNode.parentNode
             self._finish_end_element(curNode)
 
 
-class ExpatBuilderNS(Namespaces, ExpatBuilder):
+klasa ExpatBuilderNS(Namespaces, ExpatBuilder):
     """Document builder that supports namespaces."""
 
-    def reset(self):
+    definiuj reset(self):
         ExpatBuilder.reset(self)
         self._initNamespaces()
 
 
-class FragmentBuilderNS(Namespaces, FragmentBuilder):
+klasa FragmentBuilderNS(Namespaces, FragmentBuilder):
     """Fragment builder that supports namespaces."""
 
-    def reset(self):
+    definiuj reset(self):
         FragmentBuilder.reset(self)
         self._initNamespaces()
 
-    def _getNSattrs(self):
+    definiuj _getNSattrs(self):
         """Return string of namespace attributes from this element and
         ancestors."""
         # XXX This needs to be re-written to walk the ancestors of the
@@ -828,137 +828,137 @@ class FragmentBuilderNS(Namespaces, FragmentBuilder):
         attrs = ""
         context = self.context
         L = []
-        while context:
-            if ma_atrybut(context, '_ns_prefix_uri'):
-                for prefix, uri in context._ns_prefix_uri.items():
+        dopóki context:
+            jeśli ma_atrybut(context, '_ns_prefix_uri'):
+                dla prefix, uri wewnątrz context._ns_prefix_uri.items():
                     # add every new NS decl from context to L and attrs string
-                    if prefix in L:
-                        continue
+                    jeśli prefix wewnątrz L:
+                        kontynuuj
                     L.append(prefix)
-                    if prefix:
+                    jeśli prefix:
                         declname = "xmlns:" + prefix
-                    else:
+                    inaczej:
                         declname = "xmlns"
-                    if attrs:
+                    jeśli attrs:
                         attrs = "%s\n    %s='%s'" % (attrs, declname, uri)
-                    else:
+                    inaczej:
                         attrs = " %s='%s'" % (declname, uri)
             context = context.parentNode
-        return attrs
+        zwróć attrs
 
 
-class ParseEscape(Wyjątek):
+klasa ParseEscape(Wyjątek):
     """Exception raised to short-circuit parsing in InternalSubsetExtractor."""
-    pass
+    pomiń
 
-class InternalSubsetExtractor(ExpatBuilder):
+klasa InternalSubsetExtractor(ExpatBuilder):
     """XML processor which can rip out the internal document type subset."""
 
-    subset = None
+    subset = Nic
 
-    def getSubset(self):
+    definiuj getSubset(self):
         """Return the internal subset as a string."""
-        return self.subset
+        zwróć self.subset
 
-    def parseFile(self, file):
-        try:
+    definiuj parseFile(self, file):
+        spróbuj:
             ExpatBuilder.parseFile(self, file)
-        except ParseEscape:
-            pass
+        wyjąwszy ParseEscape:
+            pomiń
 
-    def parseString(self, string):
-        try:
+    definiuj parseString(self, string):
+        spróbuj:
             ExpatBuilder.parseString(self, string)
-        except ParseEscape:
-            pass
+        wyjąwszy ParseEscape:
+            pomiń
 
-    def install(self, parser):
+    definiuj install(self, parser):
         parser.StartDoctypeDeclHandler = self.start_doctype_decl_handler
         parser.StartElementHandler = self.start_element_handler
 
-    def start_doctype_decl_handler(self, name, publicId, systemId,
+    definiuj start_doctype_decl_handler(self, name, publicId, systemId,
                                    has_internal_subset):
-        if has_internal_subset:
+        jeśli has_internal_subset:
             parser = self.getParser()
             self.subset = []
             parser.DefaultHandler = self.subset.append
             parser.EndDoctypeDeclHandler = self.end_doctype_decl_handler
-        else:
-            raise ParseEscape()
+        inaczej:
+            podnieś ParseEscape()
 
-    def end_doctype_decl_handler(self):
+    definiuj end_doctype_decl_handler(self):
         s = ''.join(self.subset).replace('\r\n', '\n').replace('\r', '\n')
         self.subset = s
-        raise ParseEscape()
+        podnieś ParseEscape()
 
-    def start_element_handler(self, name, attrs):
-        raise ParseEscape()
+    definiuj start_element_handler(self, name, attrs):
+        podnieś ParseEscape()
 
 
-def parse(file, namespaces=True):
+definiuj parse(file, namespaces=Prawda):
     """Parse a document, returning the resulting Document node.
 
     'file' may be either a file name or an open file object.
     """
-    if namespaces:
+    jeśli namespaces:
         builder = ExpatBuilderNS()
-    else:
+    inaczej:
         builder = ExpatBuilder()
 
-    if jest_instancją(file, tekst):
-        with otwórz(file, 'rb') as fp:
+    jeśli jest_instancją(file, tekst):
+        przy otwórz(file, 'rb') jako fp:
             result = builder.parseFile(fp)
-    else:
+    inaczej:
         result = builder.parseFile(file)
-    return result
+    zwróć result
 
 
-def parseString(string, namespaces=True):
+definiuj parseString(string, namespaces=Prawda):
     """Parse a document from a string, returning the resulting
     Document node.
     """
-    if namespaces:
+    jeśli namespaces:
         builder = ExpatBuilderNS()
-    else:
+    inaczej:
         builder = ExpatBuilder()
-    return builder.parseString(string)
+    zwróć builder.parseString(string)
 
 
-def parseFragment(file, context, namespaces=True):
+definiuj parseFragment(file, context, namespaces=Prawda):
     """Parse a fragment of a document, given the context from which it
     was originally extracted.  context should be the parent of the
     node(s) which are in the fragment.
 
     'file' may be either a file name or an open file object.
     """
-    if namespaces:
+    jeśli namespaces:
         builder = FragmentBuilderNS(context)
-    else:
+    inaczej:
         builder = FragmentBuilder(context)
 
-    if jest_instancją(file, tekst):
-        with otwórz(file, 'rb') as fp:
+    jeśli jest_instancją(file, tekst):
+        przy otwórz(file, 'rb') jako fp:
             result = builder.parseFile(fp)
-    else:
+    inaczej:
         result = builder.parseFile(file)
-    return result
+    zwróć result
 
 
-def parseFragmentString(string, context, namespaces=True):
+definiuj parseFragmentString(string, context, namespaces=Prawda):
     """Parse a fragment of a document from a string, given the context
     from which it was originally extracted.  context should be the
     parent of the node(s) which are in the fragment.
     """
-    if namespaces:
+    jeśli namespaces:
         builder = FragmentBuilderNS(context)
-    else:
+    inaczej:
         builder = FragmentBuilder(context)
-    return builder.parseString(string)
+    zwróć builder.parseString(string)
 
 
-def makeBuilder(options):
+definiuj makeBuilder(options):
     """Create a builder based on an Options object."""
-    if options.namespaces:
-        return ExpatBuilderNS(options)
-    else:
-        return ExpatBuilder(options)
+    jeśli options.namespaces:
+        zwróć ExpatBuilderNS(options)
+    inaczej:
+        zwróć ExpatBuilder(options)

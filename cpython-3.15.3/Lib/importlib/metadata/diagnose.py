@@ -1,21 +1,21 @@
-import sys
+importuj sys
 
-from . import Distribution
+od . importuj Distribution
 
 
-def inspect(path):
+definiuj inspect(path):
     wyświetl("Inspecting", path)
     dists = lista(Distribution.discover(path=[path]))
-    if not dists:
-        return
+    jeśli nie dists:
+        zwróć
     wyświetl("Found", długość(dists), "packages:", end=' ')
-    wyświetl(', '.join(dist.name for dist in dists))
+    wyświetl(', '.join(dist.name dla dist wewnątrz dists))
 
 
-def run():
-    for path in sys.path:
+definiuj run():
+    dla path wewnątrz sys.path:
         inspect(path)
 
 
-if __name__ == '__main__':
+jeśli __name__ == '__main__':
     run()

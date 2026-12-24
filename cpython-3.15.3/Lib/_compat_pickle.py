@@ -140,14 +140,14 @@ PYTHON2_EXCEPTIONS = (
     "ZeroDivisionError",
 )
 
-try:
+spróbuj:
     BłądSystemuOperacyjnego
-except BłądNazwy:
-    pass
-else:
+wyjąwszy BłądNazwy:
+    pomiń
+inaczej:
     PYTHON2_EXCEPTIONS += ("WindowsError",)
 
-for excname in PYTHON2_EXCEPTIONS:
+dla excname wewnątrz PYTHON2_EXCEPTIONS:
     NAME_MAPPING[("exceptions", excname)] = ("builtins", excname)
 
 MULTIPROCESSING_EXCEPTIONS = (
@@ -157,14 +157,14 @@ MULTIPROCESSING_EXCEPTIONS = (
     'TimeoutError',
 )
 
-for excname in MULTIPROCESSING_EXCEPTIONS:
+dla excname wewnątrz MULTIPROCESSING_EXCEPTIONS:
     NAME_MAPPING[("multiprocessing", excname)] = ("multiprocessing.context", excname)
 
 # Same, but for 3.x to 2.x
-REVERSE_IMPORT_MAPPING = słownik((v, k) for (k, v) in IMPORT_MAPPING.items())
-assert długość(REVERSE_IMPORT_MAPPING) == długość(IMPORT_MAPPING)
-REVERSE_NAME_MAPPING = słownik((v, k) for (k, v) in NAME_MAPPING.items())
-assert długość(REVERSE_NAME_MAPPING) == długość(NAME_MAPPING)
+REVERSE_IMPORT_MAPPING = słownik((v, k) dla (k, v) wewnątrz IMPORT_MAPPING.items())
+zapewnij długość(REVERSE_IMPORT_MAPPING) == długość(IMPORT_MAPPING)
+REVERSE_NAME_MAPPING = słownik((v, k) dla (k, v) wewnątrz NAME_MAPPING.items())
+zapewnij długość(REVERSE_NAME_MAPPING) == długość(NAME_MAPPING)
 
 # Non-mutual mappings.
 
@@ -236,7 +236,7 @@ PYTHON3_OSERROR_EXCEPTIONS = (
     'TimeoutError',
 )
 
-for excname in PYTHON3_OSERROR_EXCEPTIONS:
+dla excname wewnątrz PYTHON3_OSERROR_EXCEPTIONS:
     REVERSE_NAME_MAPPING[('builtins', excname)] = ('exceptions', 'OSError')
 
 PYTHON3_IMPORTERROR_EXCEPTIONS = (
@@ -244,6 +244,6 @@ PYTHON3_IMPORTERROR_EXCEPTIONS = (
     'ModuleNotFoundError',
 )
 
-for excname in PYTHON3_IMPORTERROR_EXCEPTIONS:
+dla excname wewnątrz PYTHON3_IMPORTERROR_EXCEPTIONS:
     REVERSE_NAME_MAPPING[('builtins', excname)] = ('exceptions', 'ImportError')
-del excname
+usuń excname

@@ -1,15 +1,15 @@
 """Utilities to support packages."""
 
-from collections import namedtuple
-from functools import singledispatch as simplegeneric
-import importlib
-import importlib.util
-import importlib.machinery
-import os
-import os.path
-import sys
+od collections importuj namedtuple
+od functools importuj singledispatch jako simplegeneric
+importuj importlib
+importuj importlib.util
+importuj importlib.machinery
+importuj os
+importuj os.path
+importuj sys
 
-lazy import re
+lazy importuj re
 
 
 __all__ = [
@@ -24,20 +24,20 @@ ModuleInfo = namedtuple('ModuleInfo', 'module_finder name ispkg')
 ModuleInfo.__doc__ = 'A namedtuple with minimal info about a module.'
 
 
-def read_code(stream):
+definiuj read_code(stream):
     # This helper is needed in order for the PEP 302 emulation to
     # correctly handle compiled files
-    import marshal
+    importuj marshal
 
     magic = stream.read(4)
-    if magic != importlib.util.MAGIC_NUMBER:
-        return None
+    jeśli magic != importlib.util.MAGIC_NUMBER:
+        zwróć Nic
 
     stream.read(12) # Skip rest of the header
-    return marshal.load(stream)
+    zwróć marshal.load(stream)
 
 
-def walk_packages(path=None, prefix='', onerror=None):
+definiuj walk_packages(path=Nic, prefix='', onerror=Nic):
     """Yields ModuleInfo for all modules recursively
     on path, or, if path is None, all accessible modules.
 
@@ -66,35 +66,35 @@ def walk_packages(path=None, prefix='', onerror=None):
     walk_packages(ctypes.__path__, ctypes.__name__+'.')
     """
 
-    def seen(p, m={}):
-        if p in m:
-            return True
-        m[p] = True
+    definiuj seen(p, m={}):
+        jeśli p wewnątrz m:
+            zwróć Prawda
+        m[p] = Prawda
 
-    for info in iter_modules(path, prefix):
-        yield info
+    dla info wewnątrz iter_modules(path, prefix):
+        wydaj info
 
-        if info.ispkg:
-            try:
+        jeśli info.ispkg:
+            spróbuj:
                 __import__(info.name)
-            except BłądImportu:
-                if onerror is not None:
+            wyjąwszy BłądImportu:
+                jeśli onerror jest nie Nic:
                     onerror(info.name)
-            except Wyjątek:
-                if onerror is not None:
+            wyjąwszy Wyjątek:
+                jeśli onerror jest nie Nic:
                     onerror(info.name)
-                else:
-                    raise
-            else:
-                path = pobierz_atrybut(sys.modules[info.name], '__path__', None) or []
+                inaczej:
+                    podnieś
+            inaczej:
+                path = pobierz_atrybut(sys.modules[info.name], '__path__', Nic) albo []
 
                 # don't traverse path items we've seen before
-                path = [p for p in path if not seen(p)]
+                path = [p dla p wewnątrz path jeśli nie seen(p)]
 
-                yield from walk_packages(path, info.name+'.', onerror)
+                wydaj od walk_packages(path, info.name+'.', onerror)
 
 
-def iter_modules(path=None, prefix=''):
+definiuj iter_modules(path=Nic, prefix=''):
     """Yields ModuleInfo for all submodules on path,
     or, if path is None, all top-level modules on sys.path.
 
@@ -104,112 +104,112 @@ def iter_modules(path=None, prefix=''):
     'prefix' is a string to output on the front of every module name
     on output.
     """
-    if path is None:
+    jeśli path jest Nic:
         importers = iter_importers()
-    elif jest_instancją(path, tekst):
-        raise BłądWartości("path musi być None albo listą ścieżek, w których szukać modułów")
-    else:
+    albo_jeśli jest_instancją(path, tekst):
+        podnieś BłądWartości("path musi być None albo listą ścieżek, w których szukać modułów")
+    inaczej:
         importers = przekształć(get_importer, path)
 
     yielded = {}
-    for i in importers:
-        for name, ispkg in iter_importer_modules(i, prefix):
-            if name not in yielded:
+    dla i wewnątrz importers:
+        dla name, ispkg wewnątrz iter_importer_modules(i, prefix):
+            jeśli name nie wewnątrz yielded:
                 yielded[name] = 1
-                yield ModuleInfo(i, name, ispkg)
+                wydaj ModuleInfo(i, name, ispkg)
 
 
 @simplegeneric
-def iter_importer_modules(importer, prefix=''):
-    if not ma_atrybut(importer, 'iter_modules'):
-        return []
-    return importer.iter_modules(prefix)
+definiuj iter_importer_modules(importer, prefix=''):
+    jeśli nie ma_atrybut(importer, 'iter_modules'):
+        zwróć []
+    zwróć importer.iter_modules(prefix)
 
 
 # Implement a file walker for the normal importlib path hook
-def _iter_file_finder_modules(importer, prefix=''):
-    if importer.path is None or not os.path.isdir(importer.path):
-        return
+definiuj _iter_file_finder_modules(importer, prefix=''):
+    jeśli importer.path jest Nic albo nie os.path.isdir(importer.path):
+        zwróć
 
     yielded = {}
-    import inspect
-    try:
+    importuj inspect
+    spróbuj:
         filenames = os.listdir(importer.path)
-    except BłądSystemuOperacyjnego:
+    wyjąwszy BłądSystemuOperacyjnego:
         # ignore unreadable directories like import does
         filenames = []
     filenames.sort()  # handle packages before same-named modules
 
-    for fn in filenames:
+    dla fn wewnątrz filenames:
         modname = inspect.getmodulename(fn)
-        if modname=='__init__' or modname in yielded:
-            continue
+        jeśli modname=='__init__' albo modname wewnątrz yielded:
+            kontynuuj
 
         path = os.path.join(importer.path, fn)
-        ispkg = False
+        ispkg = Fałsz
 
-        if not modname and os.path.isdir(path) and '.' not in fn:
+        jeśli nie modname oraz os.path.isdir(path) oraz '.' nie wewnątrz fn:
             modname = fn
-            try:
+            spróbuj:
                 dircontents = os.listdir(path)
-            except BłądSystemuOperacyjnego:
+            wyjąwszy BłądSystemuOperacyjnego:
                 # ignore unreadable directories like import does
                 dircontents = []
-            for fn in dircontents:
+            dla fn wewnątrz dircontents:
                 subname = inspect.getmodulename(fn)
-                if subname=='__init__':
-                    ispkg = True
-                    break
-            else:
-                continue    # not a package
+                jeśli subname=='__init__':
+                    ispkg = Prawda
+                    przerwij
+            inaczej:
+                kontynuuj    # not a package
 
-        if modname and '.' not in modname:
+        jeśli modname oraz '.' nie wewnątrz modname:
             yielded[modname] = 1
-            yield prefix + modname, ispkg
+            wydaj prefix + modname, ispkg
 
 iter_importer_modules.register(
     importlib.machinery.FileFinder, _iter_file_finder_modules)
 
 
-try:
-    import zipimport
-    from zipimport import zipimporter
+spróbuj:
+    importuj zipimport
+    od zipimport importuj zipimporter
 
-    def iter_zipimport_modules(importer, prefix=''):
+    definiuj iter_zipimport_modules(importer, prefix=''):
         dirlist = posortuj(zipimport._zip_directory_cache[importer.archive])
         _prefix = importer.prefix
         plen = długość(_prefix)
         yielded = {}
-        import inspect
-        for fn in dirlist:
-            if not fn.startswith(_prefix):
-                continue
+        importuj inspect
+        dla fn wewnątrz dirlist:
+            jeśli nie fn.startswith(_prefix):
+                kontynuuj
 
             fn = fn[plen:].split(os.sep)
 
-            if długość(fn)==2 and fn[1].startswith('__init__.py'):
-                if fn[0] not in yielded:
+            jeśli długość(fn)==2 oraz fn[1].startswith('__init__.py'):
+                jeśli fn[0] nie wewnątrz yielded:
                     yielded[fn[0]] = 1
-                    yield prefix + fn[0], True
+                    wydaj prefix + fn[0], Prawda
 
-            if długość(fn)!=1:
-                continue
+            jeśli długość(fn)!=1:
+                kontynuuj
 
             modname = inspect.getmodulename(fn[0])
-            if modname=='__init__':
-                continue
+            jeśli modname=='__init__':
+                kontynuuj
 
-            if modname and '.' not in modname and modname not in yielded:
+            jeśli modname oraz '.' nie wewnątrz modname oraz modname nie wewnątrz yielded:
                 yielded[modname] = 1
-                yield prefix + modname, False
+                wydaj prefix + modname, Fałsz
 
     iter_importer_modules.register(zipimporter, iter_zipimport_modules)
 
-except BłądImportu:
-    pass
+wyjąwszy BłądImportu:
+    pomiń
 
 
-def get_importer(path_item):
+definiuj get_importer(path_item):
     """Retrieve a finder for the given path item
 
     The returned finder is cached in sys.path_importer_cache
@@ -219,22 +219,22 @@ def get_importer(path_item):
     rescan of sys.path_hooks is necessary.
     """
     path_item = os.fsdecode(path_item)
-    try:
+    spróbuj:
         importer = sys.path_importer_cache[path_item]
-    except BłądKlucza:
-        for path_hook in sys.path_hooks:
-            try:
+    wyjąwszy BłądKlucza:
+        dla path_hook wewnątrz sys.path_hooks:
+            spróbuj:
                 importer = path_hook(path_item)
                 sys.path_importer_cache.setdefault(path_item, importer)
-                break
-            except BłądImportu:
-                pass
-        else:
-            importer = None
-    return importer
+                przerwij
+            wyjąwszy BłądImportu:
+                pomiń
+        inaczej:
+            importer = Nic
+    zwróć importer
 
 
-def iter_importers(fullname=""):
+definiuj iter_importers(fullname=""):
     """Yield finders for the given module name
 
     If fullname contains a '.', the finders will be for the package
@@ -246,24 +246,24 @@ def iter_importers(fullname=""):
 
     If no module name is specified, all top level finders are produced.
     """
-    if fullname.startswith('.'):
+    jeśli fullname.startswith('.'):
         msg = "Relative module name {!r} not supported".format(fullname)
-        raise BłądImportu(msg)
-    if '.' in fullname:
+        podnieś BłądImportu(msg)
+    jeśli '.' wewnątrz fullname:
         # Get the containing package's __path__
         pkg_name = fullname.rpartition(".")[0]
         pkg = importlib.import_module(pkg_name)
-        path = pobierz_atrybut(pkg, '__path__', None)
-        if path is None:
-            return
-    else:
-        yield from sys.meta_path
+        path = pobierz_atrybut(pkg, '__path__', Nic)
+        jeśli path jest Nic:
+            zwróć
+    inaczej:
+        wydaj od sys.meta_path
         path = sys.path
-    for item in path:
-        yield get_importer(item)
+    dla item wewnątrz path:
+        wydaj get_importer(item)
 
 
-def extend_path(path, name):
+definiuj extend_path(path, name):
     """Extend a package's path.
 
     Intended use is to place the following code in a package's __init__.py:
@@ -296,68 +296,68 @@ def extend_path(path, name):
     exception (in line with os.path.isdir() behavior).
     """
 
-    if not jest_instancją(path, lista):
+    jeśli nie jest_instancją(path, lista):
         # This could happen e.g. when this is called from inside a
         # frozen package.  Return the path unchanged in that case.
-        return path
+        zwróć path
 
     sname_pkg = name + ".pkg"
 
     path = path[:] # Start with a copy of the existing path
 
     parent_package, _, final_name = name.rpartition('.')
-    if parent_package:
-        try:
+    jeśli parent_package:
+        spróbuj:
             search_path = sys.modules[parent_package].__path__
-        except (BłądKlucza, BłądAtrybutu):
+        wyjąwszy (BłądKlucza, BłądAtrybutu):
             # We can't do anything: find_loader() returns None when
             # passed a dotted name.
-            return path
-    else:
+            zwróć path
+    inaczej:
         search_path = sys.path
 
-    for dir in search_path:
-        if not jest_instancją(dir, tekst):
-            continue
+    dla dir wewnątrz search_path:
+        jeśli nie jest_instancją(dir, tekst):
+            kontynuuj
 
         finder = get_importer(dir)
-        if finder is not None:
+        jeśli finder jest nie Nic:
             portions = []
-            if ma_atrybut(finder, 'find_spec'):
+            jeśli ma_atrybut(finder, 'find_spec'):
                 spec = finder.find_spec(final_name)
-                if spec is not None:
-                    portions = spec.submodule_search_locations or []
+                jeśli spec jest nie Nic:
+                    portions = spec.submodule_search_locations albo []
             # Is this finder PEP 420 compliant?
-            elif ma_atrybut(finder, 'find_loader'):
+            albo_jeśli ma_atrybut(finder, 'find_loader'):
                 _, portions = finder.find_loader(final_name)
 
-            for portion in portions:
+            dla portion wewnątrz portions:
                 # XXX This may still add duplicate entries to path on
                 # case-insensitive filesystems
-                if portion not in path:
+                jeśli portion nie wewnątrz path:
                     path.append(portion)
 
         # XXX Is this the right thing for subpackages like zope.app?
         # It looks for a file named "zope.app.pkg"
         pkgfile = os.path.join(dir, sname_pkg)
-        if os.path.isfile(pkgfile):
-            try:
+        jeśli os.path.isfile(pkgfile):
+            spróbuj:
                 f = otwórz(pkgfile)
-            except BłądSystemuOperacyjnego as msg:
+            wyjąwszy BłądSystemuOperacyjnego jako msg:
                 sys.stderr.write("Can't open %s: %s\n" %
                                  (pkgfile, msg))
-            else:
-                with f:
-                    for line in f:
+            inaczej:
+                przy f:
+                    dla line wewnątrz f:
                         line = line.rstrip('\n')
-                        if not line or line.startswith('#'):
-                            continue
+                        jeśli nie line albo line.startswith('#'):
+                            kontynuuj
                         path.append(line) # Don't check for existence!
 
-    return path
+    zwróć path
 
 
-def get_data(package, resource):
+definiuj get_data(package, resource):
     """Get a resource from a package.
 
     This is a wrapper round the PEP 302 loader get_data API. The package
@@ -380,16 +380,16 @@ def get_data(package, resource):
     """
 
     spec = importlib.util.find_spec(package)
-    if spec is None:
-        return None
+    jeśli spec jest Nic:
+        zwróć Nic
     loader = spec.loader
-    if loader is None or not ma_atrybut(loader, 'get_data'):
-        return None
+    jeśli loader jest Nic albo nie ma_atrybut(loader, 'get_data'):
+        zwróć Nic
     # XXX needs test
-    mod = (sys.modules.get(package) or
+    mod = (sys.modules.get(package) albo
            importlib._bootstrap._load(spec))
-    if mod is None or not ma_atrybut(mod, '__file__'):
-        return None
+    jeśli mod jest Nic albo nie ma_atrybut(mod, '__file__'):
+        zwróć Nic
 
     # Modify the resource name to be compatible with the loader.get_data
     # signature - an os.path format "filename" starting with the dirname of
@@ -397,13 +397,13 @@ def get_data(package, resource):
     parts = resource.split('/')
     parts.insert(0, os.path.dirname(mod.__file__))
     resource_name = os.path.join(*parts)
-    return loader.get_data(resource_name)
+    zwróć loader.get_data(resource_name)
 
 
-_LENIENT_PATTERN = None
-_STRICT_PATTERN = None
+_LENIENT_PATTERN = Nic
+_STRICT_PATTERN = Nic
 
-def resolve_name(name, *, strict=False):
+definiuj resolve_name(name, *, strict=Fałsz):
     """
     Resolve a name to an object.
 
@@ -441,51 +441,51 @@ def resolve_name(name, *, strict=False):
     AttributeError - if a failure occurred when traversing the object hierarchy
                      within the imported package to get to the desired object.
     """
-    global _LENIENT_PATTERN, _STRICT_PATTERN
+    globalnie _LENIENT_PATTERN, _STRICT_PATTERN
     dotted_words = r'(?!\d)(\w+)(\.(?!\d)(\w+))*'
-    if strict:
-        if _STRICT_PATTERN is None:
+    jeśli strict:
+        jeśli _STRICT_PATTERN jest Nic:
             _STRICT_PATTERN = re.compile(
                 f'^(?P<pkg>{dotted_words})'
                 f'(?P<cln>:(?P<obj>{dotted_words}))$',
                 re.UNICODE)
         pattern = _STRICT_PATTERN
-    else:
-        if _LENIENT_PATTERN is None:
+    inaczej:
+        jeśli _LENIENT_PATTERN jest Nic:
             _LENIENT_PATTERN = re.compile(
                 f'^(?P<pkg>{dotted_words})'
                 f'(?P<cln>:(?P<obj>{dotted_words})?)?$',
                 re.UNICODE)
         pattern = _LENIENT_PATTERN
 
-    if (m := pattern.match(name)) is None:
-        raise BłądWartości(f'nieprawidłowy format: {name!r}')
+    jeśli (m := pattern.match(name)) jest Nic:
+        podnieś BłądWartości(f'nieprawidłowy format: {name!r}')
 
     gd = m.groupdict()
-    if gd.get('cln'):
+    jeśli gd.get('cln'):
         # there is a colon - a one-step import is all that's needed
         mod = importlib.import_module(gd['pkg'])
         parts = gd.get('obj')
-        parts = parts.split('.') if parts else []
-    else:
+        parts = parts.split('.') jeśli parts inaczej []
+    inaczej:
         # no colon - have to iterate to find the package boundary
         parts = name.split('.')
         modname = parts.pop(0)
         # first part *must* be a module/package.
         mod = importlib.import_module(modname)
-        while parts:
+        dopóki parts:
             p = parts[0]
             s = f'{modname}.{p}'
-            try:
+            spróbuj:
                 mod = importlib.import_module(s)
                 parts.pop(0)
                 modname = s
-            except BłądImportu:
-                break
+            wyjąwszy BłądImportu:
+                przerwij
     # if we reach this point, mod is the module, already imported, and
     # parts is the list of parts in the object hierarchy to be traversed, or
     # an empty list if just the module is wanted.
     result = mod
-    for p in parts:
+    dla p wewnątrz parts:
         result = pobierz_atrybut(result, p)
-    return result
+    zwróć result

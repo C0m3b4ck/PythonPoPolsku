@@ -17,10 +17,10 @@ Functions:
     default_timer() -> float
 """
 
-import gc
-import itertools
-import sys
-import time
+importuj gc
+importuj itertools
+importuj sys
+importuj time
 
 __all__ = ["Timer", "timeit", "repeat", "default_timer"]
 
@@ -47,12 +47,12 @@ def inner(_it, _timer{init}):
 """
 
 
-def reindent(src, indent):
+definiuj reindent(src, indent):
     """Helper to reindent a multi-line statement."""
-    return src.replace("\n", "\n" + " " * indent)
+    zwróć src.replace("\n", "\n" + " " * indent)
 
 
-class Timer:
+klasa Timer:
     """Class for timing execution speed of small code snippets.
 
     The constructor takes a statement to be timed, an additional
@@ -70,42 +70,42 @@ class Timer:
     multi-line string literals.
     """
 
-    def __init__(self, stmt="pass", setup="pass", timer=default_timer,
-                 globals=None):
+    definiuj __init__(self, stmt="pass", setup="pass", timer=default_timer,
+                 globals=Nic):
         """Constructor.  See class doc string."""
         self.timer = timer
         local_ns = {}
-        global_ns = _globals() if globals is None else globals
+        global_ns = _globals() jeśli globals jest Nic inaczej globals
         init = ''
-        if jest_instancją(setup, tekst):
+        jeśli jest_instancją(setup, tekst):
             # Check that the code can be compiled outside a function
             skompiluj(setup, dummy_src_name, "exec")
             stmtprefix = setup + '\n'
             setup = reindent(setup, 4)
-        elif wywoływalny(setup):
+        albo_jeśli wywoływalny(setup):
             local_ns['_setup'] = setup
             init += ', _setup=_setup'
             stmtprefix = ''
             setup = '_setup()'
-        else:
-            raise BłądWartości("setup nie jest tekstem ani wywoływalnym")
-        if jest_instancją(stmt, tekst):
+        inaczej:
+            podnieś BłądWartości("setup nie jest tekstem ani wywoływalnym")
+        jeśli jest_instancją(stmt, tekst):
             # Check that the code can be compiled outside a function
             skompiluj(stmtprefix + stmt, dummy_src_name, "exec")
             stmt = reindent(stmt, 8)
-        elif wywoływalny(stmt):
+        albo_jeśli wywoływalny(stmt):
             local_ns['_stmt'] = stmt
             init += ', _stmt=_stmt'
             stmt = '_stmt()'
-        else:
-            raise BłądWartości("stmt nie jest tekstem ani wywoływalnym")
+        inaczej:
+            podnieś BłądWartości("stmt nie jest tekstem ani wywoływalnym")
         src = template.format(stmt=stmt, setup=setup, init=init)
         self.src = src  # Save for traceback display
         code = skompiluj(src, dummy_src_name, "exec")
         wykonaj(code, global_ns, local_ns)
         self.inner = local_ns["inner"]
 
-    def print_exc(self, file=None, **kwargs):
+    definiuj print_exc(self, file=Nic, **kwargs):
         """Helper to print a traceback from the timed code.
 
         Typical use:
@@ -127,18 +127,18 @@ class Timer:
         usage. When used from the command line, this is automatically
         set based on terminal capabilities.
         """
-        import linecache, traceback
-        if self.src is not None:
+        importuj linecache, traceback
+        jeśli self.src jest nie Nic:
             linecache.cache[dummy_src_name] = (długość(self.src),
-                                               None,
+                                               Nic,
                                                self.src.split("\n"),
                                                dummy_src_name)
         # else the source is already stored somewhere else
 
-        kwargs['colorize'] = kwargs.get('colorize', False)
+        kwargs['colorize'] = kwargs.get('colorize', Fałsz)
         traceback.print_exc(file=file, **kwargs)
 
-    def timeit(self, number=default_number):
+    definiuj timeit(self, number=default_number):
         """Time 'number' executions of the main statement.
 
         To be precise, this executes the setup statement once, and
@@ -148,17 +148,17 @@ class Timer:
         to one million.  The main statement, the setup statement and
         the timer function to be used are passed to the constructor.
         """
-        it = itertools.repeat(None, number)
+        it = itertools.repeat(Nic, number)
         gcold = gc.isenabled()
         gc.disable()
-        try:
+        spróbuj:
             timing = self.inner(it, self.timer)
-        finally:
-            if gcold:
+        w_końcu:
+            jeśli gcold:
                 gc.enable()
-        return timing
+        zwróć timing
 
-    def repeat(self, repeat=default_repeat, number=default_number):
+    definiuj repeat(self, repeat=default_repeat, number=default_number):
         """Call timeit() a few times.
 
         This is a convenience function that calls the timeit()
@@ -179,12 +179,12 @@ class Timer:
         vector and apply common sense rather than statistics.
         """
         r = []
-        for i in zakres(repeat):
+        dla i wewnątrz zakres(repeat):
             t = self.timeit(number)
             r.append(t)
-        return r
+        zwróć r
 
-    def autorange(self, callback=None, target_time=default_target_time):
+    definiuj autorange(self, callback=Nic, target_time=default_target_time):
         """Return the number of loops and time taken so that
         total time >= target_time (default is 0.2 seconds).
 
@@ -196,30 +196,30 @@ class Timer:
         each trial with two arguments: ``callback(number, time_taken)``.
         """
         i = 1
-        while True:
-            for j in 1, 2, 5:
+        dopóki Prawda:
+            dla j wewnątrz 1, 2, 5:
                 number = i * j
                 time_taken = self.timeit(number)
-                if callback:
+                jeśli callback:
                     callback(number, time_taken)
-                if time_taken >= target_time:
-                    return (number, time_taken)
+                jeśli time_taken >= target_time:
+                    zwróć (number, time_taken)
             i *= 10
 
 
-def timeit(stmt="pass", setup="pass", timer=default_timer,
-           number=default_number, globals=None):
+definiuj timeit(stmt="pass", setup="pass", timer=default_timer,
+           number=default_number, globals=Nic):
     """Convenience function to create Timer object and call timeit method."""
-    return Timer(stmt, setup, timer, globals).timeit(number)
+    zwróć Timer(stmt, setup, timer, globals).timeit(number)
 
 
-def repeat(stmt="pass", setup="pass", timer=default_timer,
-           repeat=default_repeat, number=default_number, globals=None):
+definiuj repeat(stmt="pass", setup="pass", timer=default_timer,
+           repeat=default_repeat, number=default_number, globals=Nic):
     """Convenience function to create Timer object and call repeat method."""
-    return Timer(stmt, setup, timer, globals).repeat(repeat, number)
+    zwróć Timer(stmt, setup, timer, globals).repeat(repeat, number)
 
 
-def main(args=None, *, _wrap_timer=None):
+definiuj main(args=Nic, *, _wrap_timer=Nic):
     """Main program, used when run as a script.
 
     The optional 'args' argument specifies the command line to be parsed,
@@ -236,10 +236,10 @@ def main(args=None, *, _wrap_timer=None):
     is not None, it must be a callable that accepts a timer function
     and returns another timer function (used for unit testing).
     """
-    import argparse
-    if args is None:
+    importuj argparse
+    jeśli args jest Nic:
         args = sys.argv[1:]
-    import _colorize
+    importuj _colorize
     colorize = _colorize.can_colorize()
     theme = _colorize.get_theme(force_color=colorize).timeit
     reset = theme.reset
@@ -319,7 +319,7 @@ Library usage: see the `Timer` class.""",
     parser.add_argument(
         "-u",
         "--unit",
-        default=None,
+        default=Nic,
         choices=["nsec", "usec", "msec", "sec"],
         help="set the output time unit",
     )
@@ -329,16 +329,16 @@ Library usage: see the `Timer` class.""",
         default=["pass"],
         help="statement to be timed (default 'pass')",
     )
-    try:
+    spróbuj:
         ns = parser.parse_args(args)
-    except WyjścieSystemowe as e:
-        return e.code
+    wyjąwszy WyjścieSystemowe jako e:
+        zwróć e.code
 
-    timer = time.process_time if ns.process else default_timer
-    stmt = "\n".join(ns.statement) or "pass"
+    timer = time.process_time jeśli ns.process inaczej default_timer
+    stmt = "\n".join(ns.statement) albo "pass"
     number = ns.number
     target_time = ns.target_time
-    setup = "\n".join(ns.setup) or "pass"
+    setup = "\n".join(ns.setup) albo "pass"
     repeat = maksimum(ns.repeat, 1)
     verbose = ns.verbose
     time_unit = ns.unit
@@ -348,72 +348,72 @@ Library usage: see the `Timer` class.""",
     # Include the current directory, so that local imports work (sys.path
     # contains the directory of this script, rather than the current
     # directory)
-    import os
+    importuj os
     sys.path.insert(0, os.curdir)
-    if _wrap_timer is not None:
+    jeśli _wrap_timer jest nie Nic:
         timer = _wrap_timer(timer)
 
     t = Timer(stmt, setup, timer)
-    if number == 0:
+    jeśli number == 0:
         # determine number so that total time >= target_time
-        callback = None
-        if verbose:
-            def callback(number, time_taken):
-                s = "" if number == 1 else "s"
+        callback = Nic
+        jeśli verbose:
+            definiuj callback(number, time_taken):
+                s = "" jeśli number == 1 inaczej "s"
                 wyświetl(
                     f"{number} loop{s} "
                     f"{theme.punctuation}-> "
                     f"{theme.timing}{time_taken:.{precision}g} sec{reset}"
                 )
 
-        try:
+        spróbuj:
             number, _ = t.autorange(callback, target_time)
-        except:
+        wyjąwszy:
             t.print_exc(colorize=colorize)
-            return 1
+            zwróć 1
 
-        if verbose:
+        jeśli verbose:
             wyświetl()
 
-    try:
+    spróbuj:
         raw_timings = t.repeat(repeat, number)
-    except:
+    wyjąwszy:
         t.print_exc(colorize=colorize)
-        return 1
+        zwróć 1
 
-    def format_time(dt):
+    definiuj format_time(dt):
         unit = time_unit
 
-        if unit is not None:
+        jeśli unit jest nie Nic:
             scale = units[unit]
-        else:
-            scales = [(scale, unit) for unit, scale in units.items()]
-            scales.sort(reverse=True)
-            for scale, unit in scales:
-                if dt >= scale:
-                    break
+        inaczej:
+            scales = [(scale, unit) dla unit, scale wewnątrz units.items()]
+            scales.sort(reverse=Prawda)
+            dla scale, unit wewnątrz scales:
+                jeśli dt >= scale:
+                    przerwij
 
-        return "%.*g %s" % (precision, dt / scale, unit)
+        zwróć "%.*g %s" % (precision, dt / scale, unit)
 
-    if verbose:
+    jeśli verbose:
         raw = f"{theme.punctuation}, ".join(
-            f"{theme.timing}{t}" for t in przekształć(format_time, raw_timings)
+            f"{theme.timing}{t}" dla t wewnątrz przekształć(format_time, raw_timings)
         )
         wyświetl(f"raw times: {raw}{reset}")
         wyświetl()
-    timings = [dt / number for dt in raw_timings]
+    timings = [dt / number dla dt wewnątrz raw_timings]
 
     best = minimum(timings)
     worst = maksimum(timings)
-    s = "" if number == 1 else "s"
+    s = "" jeśli number == 1 inaczej "s"
     wyświetl(
         f"{number} loop{s}, best of {repeat}: "
         f"{theme.best}{format_time(best)}{reset} "
         f"{theme.per_loop}per loop{reset}"
     )
 
-    if worst >= best * 4:
-        import warnings
+    jeśli worst >= best * 4:
+        importuj warnings
 
         wyświetl(file=sys.stderr)
         warnings.warn_explicit(
@@ -424,8 +424,8 @@ Library usage: see the `Timer` class.""",
             f"{theme.warning}.{reset}",
             OstrzeżenieUżytkownika, "", 0,
         )
-    return None
+    zwróć Nic
 
 
-if __name__ == "__main__":
+jeśli __name__ == "__main__":
     sys.exit(main())

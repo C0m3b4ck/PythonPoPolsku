@@ -4,25 +4,25 @@ Apart from using 'argparse' for the command-line interface,
 this module implements the REPL as a thin wrapper around
 the InteractiveConsole class from the 'code' stdlib module.
 """
-import sqlite3
-import sys
+importuj sqlite3
+importuj sys
 
-from argparse import ArgumentParser
-from code import InteractiveConsole
-from textwrap import dedent
-from _colorize import get_theme, theme_no_color
+od argparse importuj ArgumentParser
+od code importuj InteractiveConsole
+od textwrap importuj dedent
+od _colorize importuj get_theme, theme_no_color
 
-from ._completer import completer
+od ._completer importuj completer
 
 
 # IDLE uses CTRL-D for EOF on all platforms (gh-102628).
-if sys.platform == "win32" and "idlelib.run" not in sys.modules:
+jeśli sys.platform == "win32" oraz "idlelib.run" nie wewnątrz sys.modules:
     EOF_KEY = "CTRL-Z"
-else:
+inaczej:
     EOF_KEY = "CTRL-D"
 
 
-def execute(c, sql, suppress_errors=True, theme=theme_no_color):
+definiuj execute(c, sql, suppress_errors=Prawda, theme=theme_no_color):
     """Helper that wraps execution of SQL code.
 
     This is used both by the REPL and by direct execution from the CLI.
@@ -31,44 +31,44 @@ def execute(c, sql, suppress_errors=True, theme=theme_no_color):
     'sql' is the SQL string to execute.
     """
 
-    try:
-        for row in c.execute(sql):
+    spróbuj:
+        dla row wewnątrz c.execute(sql):
             wyświetl(row)
-    except sqlite3.Error as e:
+    wyjąwszy sqlite3.Error jako e:
         t = theme.traceback
         tp = rodzaj(e).__name__
-        try:
+        spróbuj:
             tp += f" ({e.sqlite_errorname})"
-        except BłądAtrybutu:
-            pass
+        wyjąwszy BłądAtrybutu:
+            pomiń
         wyświetl(
             f"{t.type}{tp}{t.reset}: {t.message}{e}{t.reset}", file=sys.stderr
         )
-        if not suppress_errors:
+        jeśli nie suppress_errors:
             sys.exit(1)
 
 
-class SqliteInteractiveConsole(InteractiveConsole):
+klasa SqliteInteractiveConsole(InteractiveConsole):
     """A simple SQLite REPL."""
 
-    def __init__(self, connection, use_color=False):
+    definiuj __init__(self, connection, use_color=Fałsz):
         nadklasa().__init__()
         self._con = connection
         self._cur = connection.cursor()
         self._use_color = use_color
 
-    def runsource(self, source, filename="<input>", symbol="single"):
+    definiuj runsource(self, source, filename="<input>", symbol="single"):
         """Override runsource, the core of the InteractiveConsole REPL.
 
         Return True if more input is needed; buffering is done automatically.
         Return False if input is a complete statement ready for execution.
         """
-        theme = get_theme(force_no_color=not self._use_color)
+        theme = get_theme(force_no_color=nie self._use_color)
 
-        if not source or source.isspace():
-            return False
+        jeśli nie source albo source.isspace():
+            zwróć Fałsz
         # Remember to update CLI_COMMANDS in _completer.py
-        if source[0] == ".":
+        jeśli source[0] == ".":
             match source[1:].strip():
                 case "version":
                     wyświetl(sqlite3.sqlite_version)
@@ -81,19 +81,19 @@ class SqliteInteractiveConsole(InteractiveConsole):
                 case "quit":
                     sys.exit(0)
                 case "":
-                    pass
-                case _ as unknown:
+                    pomiń
+                case _ jako unknown:
                     t = theme.traceback
                     self.write(f'{t.type}Error{t.reset}: {t.message}unknown '
                                f'command: "{unknown}"{t.reset}\n')
-        else:
-            if not sqlite3.complete_statement(source):
-                return True
+        inaczej:
+            jeśli nie sqlite3.complete_statement(source):
+                zwróć Prawda
             execute(self._cur, source, theme=theme)
-        return False
+        zwróć Fałsz
 
 
-def main(*args):
+definiuj main(*args):
     parser = ArgumentParser(description="Python sqlite3 CLI")
     parser.add_argument(
         "filename", type=tekst, default=":memory:", nargs="?",
@@ -116,9 +116,9 @@ def main(*args):
     )
     args = parser.parse_args(*args)
 
-    if args.filename == ":memory:":
+    jeśli args.filename == ":memory:":
         db_name = "a transient in-memory database"
-    else:
+    inaczej:
         db_name = reprezentacja(args.filename)
 
     # Prepare REPL banner and prompts.
@@ -139,21 +139,21 @@ def main(*args):
     sys.ps1 = f"\001{s.prompt}\002sqlite> \001{s.reset}\002"
     sys.ps2 = f"\001{s.prompt}\002    ... \001{s.reset}\002"
 
-    con = sqlite3.connect(args.filename, isolation_level=None)
-    try:
-        if args.sql:
+    con = sqlite3.connect(args.filename, isolation_level=Nic)
+    spróbuj:
+        jeśli args.sql:
             # SQL statement provided on the command-line; execute it directly.
-            execute(con, args.sql, suppress_errors=False, theme=theme)
-        else:
+            execute(con, args.sql, suppress_errors=Fałsz, theme=theme)
+        inaczej:
             # No SQL provided; start the REPL.
-            with completer(con):
-                console = SqliteInteractiveConsole(con, use_color=True)
+            przy completer(con):
+                console = SqliteInteractiveConsole(con, use_color=Prawda)
                 console.interact(banner, exitmsg="")
-    finally:
+    w_końcu:
         con.close()
 
     sys.exit(0)
 
 
-if __name__ == "__main__":
+jeśli __name__ == "__main__":
     main(sys.argv[1:])

@@ -2,36 +2,36 @@
 
 """#"
 
-import codecs
+importuj codecs
 
 ### Codec APIs
 
-class Codec(codecs.Codec):
+klasa Codec(codecs.Codec):
 
-    def encode(self,input,errors='strict'):
-        return codecs.charmap_encode(input,errors,encoding_map)
+    definiuj encode(self,input,errors='strict'):
+        zwróć codecs.charmap_encode(input,errors,encoding_map)
 
-    def decode(self,input,errors='strict'):
-        return codecs.charmap_decode(input,errors,decoding_table)
+    definiuj decode(self,input,errors='strict'):
+        zwróć codecs.charmap_decode(input,errors,decoding_table)
 
-class IncrementalEncoder(codecs.IncrementalEncoder):
-    def encode(self, input, final=False):
-        return codecs.charmap_encode(input,self.errors,encoding_map)[0]
+klasa IncrementalEncoder(codecs.IncrementalEncoder):
+    definiuj encode(self, input, final=Fałsz):
+        zwróć codecs.charmap_encode(input,self.errors,encoding_map)[0]
 
-class IncrementalDecoder(codecs.IncrementalDecoder):
-    def decode(self, input, final=False):
-        return codecs.charmap_decode(input,self.errors,decoding_table)[0]
+klasa IncrementalDecoder(codecs.IncrementalDecoder):
+    definiuj decode(self, input, final=Fałsz):
+        zwróć codecs.charmap_decode(input,self.errors,decoding_table)[0]
 
-class StreamWriter(Codec,codecs.StreamWriter):
-    pass
+klasa StreamWriter(Codec,codecs.StreamWriter):
+    pomiń
 
-class StreamReader(Codec,codecs.StreamReader):
-    pass
+klasa StreamReader(Codec,codecs.StreamReader):
+    pomiń
 
 ### encodings module API
 
-def getregentry():
-    return codecs.CodecInfo(
+definiuj getregentry():
+    zwróć codecs.CodecInfo(
         name='cp857',
         encode=Codec().encode,
         decode=Codec().decode,
@@ -130,7 +130,7 @@ decoding_map.update({
     0x00d2: 0x00ca,     #  LATIN CAPITAL LETTER E WITH CIRCUMFLEX
     0x00d3: 0x00cb,     #  LATIN CAPITAL LETTER E WITH DIAERESIS
     0x00d4: 0x00c8,     #  LATIN CAPITAL LETTER E WITH GRAVE
-    0x00d5: None,       #  UNDEFINED
+    0x00d5: Nic,       #  UNDEFINED
     0x00d6: 0x00cd,     #  LATIN CAPITAL LETTER I WITH ACUTE
     0x00d7: 0x00ce,     #  LATIN CAPITAL LETTER I WITH CIRCUMFLEX
     0x00d8: 0x00cf,     #  LATIN CAPITAL LETTER I WITH DIAERESIS
@@ -148,7 +148,7 @@ decoding_map.update({
     0x00e4: 0x00f5,     #  LATIN SMALL LETTER O WITH TILDE
     0x00e5: 0x00d5,     #  LATIN CAPITAL LETTER O WITH TILDE
     0x00e6: 0x00b5,     #  MICRO SIGN
-    0x00e7: None,       #  UNDEFINED
+    0x00e7: Nic,       #  UNDEFINED
     0x00e8: 0x00d7,     #  MULTIPLICATION SIGN
     0x00e9: 0x00da,     #  LATIN CAPITAL LETTER U WITH ACUTE
     0x00ea: 0x00db,     #  LATIN CAPITAL LETTER U WITH CIRCUMFLEX
@@ -158,7 +158,7 @@ decoding_map.update({
     0x00ef: 0x00b4,     #  ACUTE ACCENT
     0x00f0: 0x00ad,     #  SOFT HYPHEN
     0x00f1: 0x00b1,     #  PLUS-MINUS SIGN
-    0x00f2: None,       #  UNDEFINED
+    0x00f2: Nic,       #  UNDEFINED
     0x00f3: 0x00be,     #  VULGAR FRACTION THREE QUARTERS
     0x00f4: 0x00b6,     #  PILCROW SIGN
     0x00f5: 0x00a7,     #  SECTION SIGN

@@ -1,112 +1,112 @@
 """Implements InterpreterPoolExecutor."""
 
-from concurrent import interpreters
-import sys
-from . import thread as _thread
-import traceback
+od concurrent importuj interpreters
+importuj sys
+od . importuj thread jako _thread
+importuj traceback
 
 
-def do_call(results, func, args, kwargs):
-    try:
-        return func(*args, **kwargs)
-    except BłądPodstawowy as exc:
+definiuj do_call(results, func, args, kwargs):
+    spróbuj:
+        zwróć func(*args, **kwargs)
+    wyjąwszy BłądPodstawowy jako exc:
         # Send the captured exception out on the results queue,
         # but still leave it unhandled for the interpreter to handle.
-        try:
+        spróbuj:
             results.put(exc)
-        except interpreters.NotShareableError:
+        wyjąwszy interpreters.NotShareableError:
             # The exception is not shareable.
             wyświetl('exception is not shareable:', file=sys.stderr)
             traceback.print_exception(exc)
-            results.put(None)
-        raise  # re-raise
+            results.put(Nic)
+        podnieś  # re-raise
 
 
-class WorkerContext(_thread.WorkerContext):
+klasa WorkerContext(_thread.WorkerContext):
 
     @metoda_klasowa
-    def prepare(cls, initializer, initargs):
-        def resolve_task(fn, args, kwargs):
-            if jest_instancją(fn, tekst):
+    definiuj prepare(cls, initializer, initargs):
+        definiuj resolve_task(fn, args, kwargs):
+            jeśli jest_instancją(fn, tekst):
                 # XXX Circle back to this later.
-                raise BłądTypu('skrypty nie są obsługiwane')
-            else:
+                podnieś BłądTypu('skrypty nie są obsługiwane')
+            inaczej:
                 task = (fn, args, kwargs)
-            return task
+            zwróć task
 
-        if initializer is not None:
-            try:
+        jeśli initializer jest nie Nic:
+            spróbuj:
                 initdata = resolve_task(initializer, initargs, {})
-            except BłądWartości:
-                if jest_instancją(initializer, tekst) and initargs:
-                    raise BłądWartości(f'skrypt inicjalizacyjny nie przyjmuje argumentów, otrzymano {initargs!r}')
-                raise  # re-raise
-        else:
-            initdata = None
-        def create_context():
-            return cls(initdata)
-        return create_context, resolve_task
+            wyjąwszy BłądWartości:
+                jeśli jest_instancją(initializer, tekst) oraz initargs:
+                    podnieś BłądWartości(f'skrypt inicjalizacyjny nie przyjmuje argumentów, otrzymano {initargs!r}')
+                podnieś  # re-raise
+        inaczej:
+            initdata = Nic
+        definiuj create_context():
+            zwróć cls(initdata)
+        zwróć create_context, resolve_task
 
-    def __init__(self, initdata):
+    definiuj __init__(self, initdata):
         self.initdata = initdata
-        self.interp = None
-        self.results = None
+        self.interp = Nic
+        self.results = Nic
 
-    def __del__(self):
-        if self.interp is not None:
+    definiuj __del__(self):
+        jeśli self.interp jest nie Nic:
             self.finalize()
 
-    def initialize(self):
-        assert self.interp is None, self.interp
+    definiuj initialize(self):
+        zapewnij self.interp jest Nic, self.interp
         self.interp = interpreters.create()
-        try:
+        spróbuj:
             maxsize = 0
             self.results = interpreters.create_queue(maxsize)
 
-            if self.initdata:
+            jeśli self.initdata:
                 self.run(self.initdata)
-        except BłądPodstawowy:
+        wyjąwszy BłądPodstawowy:
             self.finalize()
-            raise  # re-raise
+            podnieś  # re-raise
 
-    def finalize(self):
+    definiuj finalize(self):
         interp = self.interp
         results = self.results
-        self.results = None
-        self.interp = None
-        if results is not None:
-            del results
-        if interp is not None:
+        self.results = Nic
+        self.interp = Nic
+        jeśli results jest nie Nic:
+            usuń results
+        jeśli interp jest nie Nic:
             interp.close()
 
-    def run(self, task):
-        try:
-            return self.interp.call(do_call, self.results, *task)
-        except interpreters.ExecutionFailed as wrapper:
+    definiuj run(self, task):
+        spróbuj:
+            zwróć self.interp.call(do_call, self.results, *task)
+        wyjąwszy interpreters.ExecutionFailed jako wrapper:
             # Wait for the exception data to show up.
             exc = self.results.get()
-            if exc is None:
+            jeśli exc jest Nic:
                 # The exception must have been not shareable.
-                raise  # re-raise
-            raise exc from wrapper
+                podnieś  # re-raise
+            podnieś exc od wrapper
 
 
-class BrokenInterpreterPool(_thread.BrokenThreadPool):
+klasa BrokenInterpreterPool(_thread.BrokenThreadPool):
     """
     Raised when a worker thread in an InterpreterPoolExecutor failed initializing.
     """
 
 
-class InterpreterPoolExecutor(_thread.ThreadPoolExecutor):
+klasa InterpreterPoolExecutor(_thread.ThreadPoolExecutor):
 
     BROKEN = BrokenInterpreterPool
 
     @metoda_klasowa
-    def prepare_context(cls, initializer, initargs):
-        return WorkerContext.prepare(initializer, initargs)
+    definiuj prepare_context(cls, initializer, initargs):
+        zwróć WorkerContext.prepare(initializer, initargs)
 
-    def __init__(self, max_workers=None, thread_name_prefix='',
-                 initializer=None, initargs=()):
+    definiuj __init__(self, max_workers=Nic, thread_name_prefix='',
+                 initializer=Nic, initargs=()):
         """Initializes a new InterpreterPoolExecutor instance.
 
         Args:
@@ -117,7 +117,7 @@ class InterpreterPoolExecutor(_thread.ThreadPoolExecutor):
                 each worker interpreter.
             initargs: A tuple of arguments to pass to the initializer.
         """
-        thread_name_prefix = (thread_name_prefix or
+        thread_name_prefix = (thread_name_prefix albo
                               (f"InterpreterPoolExecutor-{self._counter()}"))
         nadklasa().__init__(max_workers, thread_name_prefix,
                          initializer, initargs)

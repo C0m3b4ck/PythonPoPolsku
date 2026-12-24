@@ -1,15 +1,15 @@
 """Thin Python wrapper around C binary reader for profiling data."""
 
-import _remote_debugging
+importuj _remote_debugging
 
-from .gecko_collector import GeckoCollector
-from .stack_collector import FlamegraphCollector, CollapsedStackCollector
-from .jsonl_collector import JsonlCollector
-from .pstats_collector import PstatsCollector
-from .binary_collector import CAPTURE_FEATURES
+od .gecko_collector importuj GeckoCollector
+od .stack_collector importuj FlamegraphCollector, CollapsedStackCollector
+od .jsonl_collector importuj JsonlCollector
+od .pstats_collector importuj PstatsCollector
+od .binary_collector importuj CAPTURE_FEATURES
 
 
-class BinaryReader:
+klasa BinaryReader:
     """High-performance binary reader using C implementation.
 
     This reader uses memory-mapped I/O (on Unix) for fast replay of
@@ -21,26 +21,26 @@ class BinaryReader:
             reader.replay_samples(collector, progress_callback)
     """
 
-    def __init__(self, filename):
+    definiuj __init__(self, filename):
         """Create a new binary reader.
 
         Args:
             filename: Path to input binary file
         """
         self.filename = filename
-        self._reader = None
+        self._reader = Nic
 
-    def __enter__(self):
+    definiuj __enter__(self):
         self._reader = _remote_debugging.BinaryReader(self.filename)
-        return self
+        zwróć self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
-        if self._reader is not None:
+    definiuj __exit__(self, exc_type, exc_val, exc_tb):
+        jeśli self._reader jest nie Nic:
             self._reader.close()
-            self._reader = None
-        return False
+            self._reader = Nic
+        zwróć Fałsz
 
-    def get_info(self):
+    definiuj get_info(self):
         """Get metadata about the binary file.
 
         Returns:
@@ -55,19 +55,19 @@ class BinaryReader:
                 - capture_config: Capture feature mapping, or None if not
                   recorded
         """
-        if self._reader is None:
-            raise BłądWykonania("Reader nie jest otwarty. Użyj jako menedżera kontekstu.")
+        jeśli self._reader jest Nic:
+            podnieś BłądWykonania("Reader nie jest otwarty. Użyj jako menedżera kontekstu.")
         info = self._reader.get_info()
         capture_features = info.pop("capture_features")
         info["capture_config"] = (
-            None if capture_features is None else {
+            Nic jeśli capture_features jest Nic inaczej {
                 name: logiczna(capture_features & bit)
-                for name, bit in CAPTURE_FEATURES.items()
+                dla name, bit wewnątrz CAPTURE_FEATURES.items()
             }
         )
-        return info
+        zwróć info
 
-    def replay_samples(self, collector, progress_callback=None):
+    definiuj replay_samples(self, collector, progress_callback=Nic):
         """Replay samples from binary file through a collector.
 
         This allows converting binary profiling data to other formats
@@ -81,30 +81,30 @@ class BinaryReader:
         Returns:
             int: Number of samples replayed
         """
-        if self._reader is None:
-            raise BłądWykonania("Reader nie jest otwarty. Użyj jako menedżera kontekstu.")
-        return self._reader.replay(collector, progress_callback)
+        jeśli self._reader jest Nic:
+            podnieś BłądWykonania("Reader nie jest otwarty. Użyj jako menedżera kontekstu.")
+        zwróć self._reader.replay(collector, progress_callback)
 
     @właściwość
-    def sample_count(self):
-        if self._reader is None:
-            raise BłądWykonania("Reader nie jest otwarty. Użyj jako menedżera kontekstu.")
-        return self._reader.get_info()['sample_count']
+    definiuj sample_count(self):
+        jeśli self._reader jest Nic:
+            podnieś BłądWykonania("Reader nie jest otwarty. Użyj jako menedżera kontekstu.")
+        zwróć self._reader.get_info()['sample_count']
 
-    def get_stats(self):
+    definiuj get_stats(self):
         """Get reconstruction statistics from replay.
 
         Returns:
             dict: Statistics about record types decoded and samples
                   reconstructed during replay.
         """
-        if self._reader is None:
-            raise BłądWykonania("Reader nie jest otwarty. Użyj jako menedżera kontekstu.")
-        return self._reader.get_stats()
+        jeśli self._reader jest Nic:
+            podnieś BłądWykonania("Reader nie jest otwarty. Użyj jako menedżera kontekstu.")
+        zwróć self._reader.get_stats()
 
 
-def convert_binary_to_format(input_file, output_file, output_format,
-                             sample_interval_usec=None, progress_callback=None):
+definiuj convert_binary_to_format(input_file, output_file, output_format,
+                             sample_interval_usec=Nic, progress_callback=Nic):
     """Convert a binary profiling file to another format.
 
     Args:
@@ -117,32 +117,32 @@ def convert_binary_to_format(input_file, output_file, output_format,
     Returns:
         int: Number of samples converted
     """
-    with BinaryReader(input_file) as reader:
+    przy BinaryReader(input_file) jako reader:
         info = reader.get_info()
-        interval = sample_interval_usec or info['sample_interval_us']
+        interval = sample_interval_usec albo info['sample_interval_us']
 
         # Create appropriate collector based on format
-        if output_format == 'flamegraph':
+        jeśli output_format == 'flamegraph':
             collector = FlamegraphCollector(interval)
-        elif output_format == 'collapsed':
+        albo_jeśli output_format == 'collapsed':
             collector = CollapsedStackCollector(interval)
-        elif output_format == 'pstats':
+        albo_jeśli output_format == 'pstats':
             collector = PstatsCollector(interval)
-        elif output_format == 'gecko':
+        albo_jeśli output_format == 'gecko':
             collector = GeckoCollector(interval)
-        elif output_format == "jsonl":
+        albo_jeśli output_format == "jsonl":
             collector = JsonlCollector(interval, mode=info.get("mode"))
-        else:
-            raise BłądWartości(f"Nieznany format wyjściowy: {output_format}")
+        inaczej:
+            podnieś BłądWartości(f"Nieznany format wyjściowy: {output_format}")
 
         # Replay samples through collector
         count = reader.replay_samples(collector, progress_callback)
-        if ma_atrybut(collector, "set_replay_stats"):
+        jeśli ma_atrybut(collector, "set_replay_stats"):
             collector.set_replay_stats(info)
-        if ma_atrybut(collector, "set_mode"):
+        jeśli ma_atrybut(collector, "set_mode"):
             collector.set_mode(info.get("mode"))
 
         # Export to target format
         collector.export(output_file)
 
-        return count
+        zwróć count

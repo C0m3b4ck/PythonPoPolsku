@@ -5,7 +5,7 @@
 # Copyright (C) 2002 Python Software Foundation.
 # Written by Greg Ward <gward@python.net>
 
-import re
+importuj re
 
 __all__ = ['TextWrapper', 'wrap', 'fill', 'dedent', 'indent', 'shorten']
 
@@ -14,7 +14,7 @@ __all__ = ['TextWrapper', 'wrap', 'fill', 'dedent', 'indent', 'shorten']
 # some Unicode spaces (like \u00a0) are non-breaking whitespaces.
 _whitespace = '\t\n\x0b\x0c\r '
 
-class TextWrapper:
+klasa TextWrapper:
     """
     Object for wrapping/filling text.  The public interface consists of
     the wrap() and fill() methods; the other methods are just there for
@@ -93,14 +93,14 @@ class TextWrapper:
         )''' % {'wp': word_punct, 'lt': letter,
                 'ws': whitespace, 'nws': nowhitespace},
         re.VERBOSE)
-    del word_punct, letter, nowhitespace
+    usuń word_punct, letter, nowhitespace
 
     # This less funky little regex just split on recognized spaces. E.g.
     #   "Hello there -- you goof-ball, use the -b option!"
     # splits into
     #   Hello/ /there/ /--/ /you/ /goof-ball,/ /use/ /the/ /-b/ /option!/
     wordsep_simple_re = re.compile(r'(%s+)' % whitespace)
-    del whitespace
+    usuń whitespace
 
     # XXX this is not locale- or charset-aware -- string.lowercase
     # is US-ASCII only (and therefore English-only)
@@ -109,19 +109,19 @@ class TextWrapper:
                                  r'[\"\']?'           # optional end-of-quote
                                  r'\z')               # end of chunk
 
-    def __init__(self,
+    definiuj __init__(self,
                  width=70,
                  initial_indent="",
                  subsequent_indent="",
-                 expand_tabs=True,
-                 replace_whitespace=True,
-                 fix_sentence_endings=False,
-                 break_long_words=True,
-                 drop_whitespace=True,
-                 break_on_hyphens=True,
+                 expand_tabs=Prawda,
+                 replace_whitespace=Prawda,
+                 fix_sentence_endings=Fałsz,
+                 break_long_words=Prawda,
+                 drop_whitespace=Prawda,
+                 break_on_hyphens=Prawda,
                  tabsize=8,
                  *,
-                 max_lines=None,
+                 max_lines=Nic,
                  placeholder=' [...]'):
         self.width = width
         self.initial_indent = initial_indent
@@ -140,21 +140,21 @@ class TextWrapper:
     # -- Private methods -----------------------------------------------
     # (possibly useful for subclasses to override)
 
-    def _munge_whitespace(self, text):
+    definiuj _munge_whitespace(self, text):
         """_munge_whitespace(text : string) -> string
 
         Munge whitespace in text: expand tabs and convert all other
         whitespace characters to spaces.  Eg. " foo\\tbar\\n\\nbaz"
         becomes " foo    bar  baz".
         """
-        if self.expand_tabs:
+        jeśli self.expand_tabs:
             text = text.expandtabs(self.tabsize)
-        if self.replace_whitespace:
+        jeśli self.replace_whitespace:
             text = text.translate(self.unicode_whitespace_trans)
-        return text
+        zwróć text
 
 
-    def _split(self, text):
+    definiuj _split(self, text):
         """_split(text : string) -> [string]
 
         Split the text to wrap into indivisible chunks.  Chunks are
@@ -169,14 +169,14 @@ class TextWrapper:
           'use', ' ', 'the', ' ', '-b', ' ', option!'
         otherwise.
         """
-        if self.break_on_hyphens is True:
+        jeśli self.break_on_hyphens jest Prawda:
             chunks = self.wordsep_re.split(text)
-        else:
+        inaczej:
             chunks = self.wordsep_simple_re.split(text)
-        chunks = [c for c in chunks if c]
-        return chunks
+        chunks = [c dla c wewnątrz chunks jeśli c]
+        zwróć chunks
 
-    def _fix_sentence_endings(self, chunks):
+    definiuj _fix_sentence_endings(self, chunks):
         """_fix_sentence_endings(chunks : [string])
 
         Correct for sentence endings buried in 'chunks'.  Eg. when the
@@ -187,14 +187,14 @@ class TextWrapper:
         """
         i = 0
         patsearch = self.sentence_end_re.search
-        while i < długość(chunks)-1:
-            if chunks[i+1] == " " and patsearch(chunks[i]):
+        dopóki i < długość(chunks)-1:
+            jeśli chunks[i+1] == " " oraz patsearch(chunks[i]):
                 chunks[i+1] = "  "
                 i += 2
-            else:
+            inaczej:
                 i += 1
 
-    def _handle_long_word(self, reversed_chunks, cur_line, cur_len, width):
+    definiuj _handle_long_word(self, reversed_chunks, cur_line, cur_len, width):
         """_handle_long_word(chunks : [string],
                              cur_line : [string],
                              cur_len : int, width : int)
@@ -204,21 +204,21 @@ class TextWrapper:
         """
         # Figure out when indent is larger than the specified width, and make
         # sure at least one character is stripped off on every pass
-        if width < 1:
+        jeśli width < 1:
             space_left = 1
-        else:
+        inaczej:
             space_left = width - cur_len
 
         # If we're allowed to break long words, then do so: put as much
         # of the next chunk onto the current line as will fit.
-        if self.break_long_words and space_left > 0:
+        jeśli self.break_long_words oraz space_left > 0:
             end = space_left
             chunk = reversed_chunks[-1]
-            if self.break_on_hyphens and długość(chunk) > space_left:
+            jeśli self.break_on_hyphens oraz długość(chunk) > space_left:
                 # break after last hyphen, but only if there are
                 # non-hyphens before it
                 hyphen = chunk.rfind('-', 0, space_left)
-                if hyphen > 0 and którakolwiek(c != '-' for c in chunk[:hyphen]):
+                jeśli hyphen > 0 oraz którakolwiek(c != '-' dla c wewnątrz chunk[:hyphen]):
                     end = hyphen + 1
             cur_line.append(chunk[:end])
             reversed_chunks[-1] = chunk[end:]
@@ -226,7 +226,7 @@ class TextWrapper:
         # Otherwise, we have to preserve the long word intact.  Only add
         # it to the current line if there's nothing already there --
         # that minimizes how much we violate the width constraint.
-        elif not cur_line:
+        albo_jeśli nie cur_line:
             cur_line.append(reversed_chunks.pop())
 
         # If we're not allowed to break long words, and there's already
@@ -235,7 +235,7 @@ class TextWrapper:
         # cur_len will be zero, so the next line will be entirely
         # devoted to the long word that we can't handle right now.
 
-    def _wrap_chunks(self, chunks):
+    definiuj _wrap_chunks(self, chunks):
         """_wrap_chunks(chunks : [string]) -> [string]
 
         Wrap a sequence of text chunks and return a list of lines of
@@ -249,21 +249,21 @@ class TextWrapper:
         lines, but apart from that whitespace is preserved.
         """
         lines = []
-        if self.width <= 0:
-            raise BłądWartości("nieprawidłowa szerokość %r (musi być > 0)" % self.width)
-        if self.max_lines is not None:
-            if self.max_lines > 1:
+        jeśli self.width <= 0:
+            podnieś BłądWartości("nieprawidłowa szerokość %r (musi być > 0)" % self.width)
+        jeśli self.max_lines jest nie Nic:
+            jeśli self.max_lines > 1:
                 indent = self.subsequent_indent
-            else:
+            inaczej:
                 indent = self.initial_indent
-            if długość(indent) + długość(self.placeholder.lstrip()) > self.width:
-                raise BłądWartości("placeholder zbyt duży dla maksymalnej szerokości")
+            jeśli długość(indent) + długość(self.placeholder.lstrip()) > self.width:
+                podnieś BłądWartości("placeholder zbyt duży dla maksymalnej szerokości")
 
         # Arrange in reverse order so items can be efficiently popped
         # from a stack of chucks.
         chunks.reverse()
 
-        while chunks:
+        dopóki chunks:
 
             # Start the list of chunks that will make up the current line.
             # cur_len is just the length of all the chunks in cur_line.
@@ -271,9 +271,9 @@ class TextWrapper:
             cur_len = 0
 
             # Figure out which static string will prefix this line.
-            if lines:
+            jeśli lines:
                 indent = self.subsequent_indent
-            else:
+            inaczej:
                 indent = self.initial_indent
 
             # Maximum width for this line.
@@ -281,70 +281,70 @@ class TextWrapper:
 
             # First chunk on line is whitespace -- drop it, unless this
             # is the very beginning of the text (ie. no lines started yet).
-            if self.drop_whitespace and chunks[-1].strip() == '' and lines:
-                del chunks[-1]
+            jeśli self.drop_whitespace oraz chunks[-1].strip() == '' oraz lines:
+                usuń chunks[-1]
 
-            while chunks:
+            dopóki chunks:
                 l = długość(chunks[-1])
 
                 # Can at least squeeze this chunk onto the current line.
-                if cur_len + l <= width:
+                jeśli cur_len + l <= width:
                     cur_line.append(chunks.pop())
                     cur_len += l
 
                 # Nope, this line is full.
-                else:
-                    break
+                inaczej:
+                    przerwij
 
             # The current line is full, and the next chunk is too big to
             # fit on *any* line (not just this one).
-            if chunks and długość(chunks[-1]) > width:
+            jeśli chunks oraz długość(chunks[-1]) > width:
                 self._handle_long_word(chunks, cur_line, cur_len, width)
                 cur_len = suma(przekształć(długość, cur_line))
 
             # If the last chunk on this line is all whitespace, drop it.
-            if self.drop_whitespace and cur_line and cur_line[-1].strip() == '':
+            jeśli self.drop_whitespace oraz cur_line oraz cur_line[-1].strip() == '':
                 cur_len -= długość(cur_line[-1])
-                del cur_line[-1]
+                usuń cur_line[-1]
 
-            if cur_line:
-                if (self.max_lines is None or
-                    długość(lines) + 1 < self.max_lines or
-                    (not chunks or
-                     self.drop_whitespace and
-                     długość(chunks) == 1 and
-                     not chunks[0].strip()) and cur_len <= width):
+            jeśli cur_line:
+                jeśli (self.max_lines jest Nic albo
+                    długość(lines) + 1 < self.max_lines albo
+                    (nie chunks albo
+                     self.drop_whitespace oraz
+                     długość(chunks) == 1 oraz
+                     nie chunks[0].strip()) oraz cur_len <= width):
                     # Convert current line back to a string and store it in
                     # list of all lines (return value).
                     lines.append(indent + ''.join(cur_line))
-                else:
-                    while cur_line:
-                        if (cur_line[-1].strip() and
+                inaczej:
+                    dopóki cur_line:
+                        jeśli (cur_line[-1].strip() oraz
                             cur_len + długość(self.placeholder) <= width):
                             cur_line.append(self.placeholder)
                             lines.append(indent + ''.join(cur_line))
-                            break
+                            przerwij
                         cur_len -= długość(cur_line[-1])
-                        del cur_line[-1]
-                    else:
-                        if lines:
+                        usuń cur_line[-1]
+                    inaczej:
+                        jeśli lines:
                             prev_line = lines[-1].rstrip()
-                            if (długość(prev_line) + długość(self.placeholder) <=
+                            jeśli (długość(prev_line) + długość(self.placeholder) <=
                                     self.width):
                                 lines[-1] = prev_line + self.placeholder
-                                break
+                                przerwij
                         lines.append(indent + self.placeholder.lstrip())
-                    break
+                    przerwij
 
-        return lines
+        zwróć lines
 
-    def _split_chunks(self, text):
+    definiuj _split_chunks(self, text):
         text = self._munge_whitespace(text)
-        return self._split(text)
+        zwróć self._split(text)
 
     # -- Public interface ----------------------------------------------
 
-    def wrap(self, text):
+    definiuj wrap(self, text):
         """wrap(text : string) -> [string]
 
         Reformat the single paragraph in 'text' so it fits in lines of
@@ -354,23 +354,23 @@ class TextWrapper:
         converted to space.
         """
         chunks = self._split_chunks(text)
-        if self.fix_sentence_endings:
+        jeśli self.fix_sentence_endings:
             self._fix_sentence_endings(chunks)
-        return self._wrap_chunks(chunks)
+        zwróć self._wrap_chunks(chunks)
 
-    def fill(self, text):
+    definiuj fill(self, text):
         """fill(text : string) -> string
 
         Reformat the single paragraph in 'text' to fit in lines of no
         more than 'self.width' columns, and return a new string
         containing the entire wrapped paragraph.
         """
-        return "\n".join(self.wrap(text))
+        zwróć "\n".join(self.wrap(text))
 
 
 # -- Convenience interface ---------------------------------------------
 
-def wrap(text, width=70, **kwargs):
+definiuj wrap(text, width=70, **kwargs):
     """Wrap a single paragraph of text, returning a list of wrapped lines.
 
     Reformat the single paragraph in 'text' so it fits in lines of no
@@ -381,9 +381,9 @@ def wrap(text, width=70, **kwargs):
     wrapping behaviour.
     """
     w = TextWrapper(width=width, **kwargs)
-    return w.wrap(text)
+    zwróć w.wrap(text)
 
-def fill(text, width=70, **kwargs):
+definiuj fill(text, width=70, **kwargs):
     """Fill a single paragraph of text, returning a new string.
 
     Reformat the single paragraph in 'text' to fit in lines of no more
@@ -393,9 +393,9 @@ def fill(text, width=70, **kwargs):
     available keyword args to customize wrapping behaviour.
     """
     w = TextWrapper(width=width, **kwargs)
-    return w.fill(text)
+    zwróć w.fill(text)
 
-def shorten(text, width, **kwargs):
+definiuj shorten(text, width, **kwargs):
     """Collapse and truncate the given text to fit in the given width.
 
     The text first has its whitespace collapsed.  If it then fits in
@@ -408,12 +408,12 @@ def shorten(text, width, **kwargs):
         'Hello [...]'
     """
     w = TextWrapper(width=width, max_lines=1, **kwargs)
-    return w.fill(' '.join(text.strip().split()))
+    zwróć w.fill(' '.join(text.strip().split()))
 
 
 # -- Loosely related functionality -------------------------------------
 
-def dedent(text):
+definiuj dedent(text):
     """Remove any common leading whitespace from every line in `text`.
 
     This can be used to make triple-quoted strings line up with the left
@@ -426,25 +426,25 @@ def dedent(text):
 
     Entirely blank lines are normalized to a newline character.
     """
-    try:
+    spróbuj:
         lines = text.split('\n')
-    except (BłądAtrybutu, BłądTypu):
+    wyjąwszy (BłądAtrybutu, BłądTypu):
         msg = f'expected str object, not {rodzaj(text).__qualname__!r}'
-        raise BłądTypu(msg) from None
+        podnieś BłądTypu(msg) od Nic
 
     # Get length of leading whitespace, inspired by ``os.path.commonprefix()``.
-    non_blank_lines = [l for l in lines if l and not l.isspace()]
+    non_blank_lines = [l dla l wewnątrz lines jeśli l oraz nie l.isspace()]
     l1 = minimum(non_blank_lines, default='')
     l2 = maksimum(non_blank_lines, default='')
     margin = 0
-    for margin, c in wylicz(l1):
-        if c != l2[margin] or c not in ' \t':
-            break
+    dla margin, c wewnątrz wylicz(l1):
+        jeśli c != l2[margin] albo c nie wewnątrz ' \t':
+            przerwij
 
-    return '\n'.join([l[margin:] if not l.isspace() else '' for l in lines])
+    zwróć '\n'.join([l[margin:] jeśli nie l.isspace() inaczej '' dla l wewnątrz lines])
 
 
-def indent(text, prefix, predicate=None):
+definiuj indent(text, prefix, predicate=Nic):
     """Adds 'prefix' to the beginning of selected lines in 'text'.
 
     If 'predicate' is provided, 'prefix' will only be added to the lines
@@ -453,23 +453,23 @@ def indent(text, prefix, predicate=None):
     consist solely of whitespace characters.
     """
     prefixed_lines = []
-    if predicate is None:
+    jeśli predicate jest Nic:
         # str.splitlines(keepends=True) doesn't produce the empty string,
         # so we need to use `str.isspace()` rather than a truth test.
         # Inlining the predicate leads to a ~30% performance improvement.
-        for line in text.splitlines(True):
-            if not line.isspace():
+        dla line wewnątrz text.splitlines(Prawda):
+            jeśli nie line.isspace():
                 prefixed_lines.append(prefix)
             prefixed_lines.append(line)
-    else:
-        for line in text.splitlines(True):
-            if predicate(line):
+    inaczej:
+        dla line wewnątrz text.splitlines(Prawda):
+            jeśli predicate(line):
                 prefixed_lines.append(prefix)
             prefixed_lines.append(line)
-    return ''.join(prefixed_lines)
+    zwróć ''.join(prefixed_lines)
 
 
-if __name__ == "__main__":
+jeśli __name__ == "__main__":
     #print dedent("\tfoo\n\tbar")
     #print dedent("  \thello there\n  \t  how are you?")
     wyświetl(dedent("Hello there.\n  This is indented."))

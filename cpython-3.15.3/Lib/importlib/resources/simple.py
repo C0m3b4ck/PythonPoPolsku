@@ -2,15 +2,15 @@
 Interface adapters for low-level readers.
 """
 
-import abc
-import io
-import itertools
-from typing import BinaryIO
+importuj abc
+importuj io
+importuj itertools
+od typing importuj BinaryIO
 
-from .abc import Traversable, TraversableResources
+od .abc importuj Traversable, TraversableResources
 
 
-class SimpleReader(abc.ABC):
+klasa SimpleReader(abc.ABC):
     """
     The minimum, low-level interface required from a resource
     provider.
@@ -18,89 +18,89 @@ class SimpleReader(abc.ABC):
 
     @właściwość
     @abc.abstractmethod
-    def package(self) -> tekst:
+    definiuj package(self) -> tekst:
         """
         The name of the package for which this reader loads resources.
         """
 
     @abc.abstractmethod
-    def children(self) -> lista['SimpleReader']:
+    definiuj children(self) -> lista['SimpleReader']:
         """
         Obtain an iterable of SimpleReader for available
         child containers (e.g. directories).
         """
 
     @abc.abstractmethod
-    def resources(self) -> lista[tekst]:
+    definiuj resources(self) -> lista[tekst]:
         """
         Obtain available named resources for this virtual package.
         """
 
     @abc.abstractmethod
-    def open_binary(self, resource: tekst) -> BinaryIO:
+    definiuj open_binary(self, resource: tekst) -> BinaryIO:
         """
         Obtain a File-like for a named resource.
         """
 
     @właściwość
-    def name(self):
-        return self.package.split('.')[-1]
+    definiuj name(self):
+        zwróć self.package.split('.')[-1]
 
 
-class ResourceContainer(Traversable):
+klasa ResourceContainer(Traversable):
     """
     Traversable container for a package's resources via its reader.
     """
 
-    def __init__(self, reader: SimpleReader):
+    definiuj __init__(self, reader: SimpleReader):
         self.reader = reader
 
-    def is_dir(self):
-        return True
+    definiuj is_dir(self):
+        zwróć Prawda
 
-    def is_file(self):
-        return False
+    definiuj is_file(self):
+        zwróć Fałsz
 
-    def iterdir(self):
-        files = (ResourceHandle(self, name) for name in self.reader.resources)
+    definiuj iterdir(self):
+        files = (ResourceHandle(self, name) dla name wewnątrz self.reader.resources)
         dirs = przekształć(ResourceContainer, self.reader.children())
-        return itertools.chain(files, dirs)
+        zwróć itertools.chain(files, dirs)
 
-    def open(self, *args, **kwargs):
-        raise ToJestKatalog()
+    definiuj open(self, *args, **kwargs):
+        podnieś ToJestKatalog()
 
 
-class ResourceHandle(Traversable):
+klasa ResourceHandle(Traversable):
     """
     Handle to a named resource in a ResourceReader.
     """
 
-    def __init__(self, parent: ResourceContainer, name: tekst):
+    definiuj __init__(self, parent: ResourceContainer, name: tekst):
         self.parent = parent
         self.name = name  # type: ignore[misc]
 
-    def is_file(self):
-        return True
+    definiuj is_file(self):
+        zwróć Prawda
 
-    def is_dir(self):
-        return False
+    definiuj is_dir(self):
+        zwróć Fałsz
 
-    def open(self, mode='r', *args, **kwargs):
+    definiuj open(self, mode='r', *args, **kwargs):
         stream = self.parent.reader.open_binary(self.name)
-        if 'b' not in mode:
+        jeśli 'b' nie wewnątrz mode:
             stream = io.TextIOWrapper(stream, *args, **kwargs)
-        return stream
+        zwróć stream
 
-    def joinpath(self, name):
-        raise BłądWykonania("Nie można przeszukiwać w głąb zasobu")
+    definiuj joinpath(self, name):
+        podnieś BłądWykonania("Nie można przeszukiwać w głąb zasobu")
 
 
-class TraversableReader(TraversableResources, SimpleReader):
+klasa TraversableReader(TraversableResources, SimpleReader):
     """
     A TraversableResources based on SimpleReader. Resource providers
     may derive from this class to provide the TraversableResources
     interface by supplying the SimpleReader interface.
     """
 
-    def files(self):
-        return ResourceContainer(self)
+    definiuj files(self):
+        zwróć ResourceContainer(self)
