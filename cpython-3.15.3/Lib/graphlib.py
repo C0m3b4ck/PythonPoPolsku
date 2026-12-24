@@ -173,17 +173,17 @@ class TopologicalSorter:
 
             # Check if we know about this node (it was added previously using add()
             if (nodeinfo := n2i.get(node)) is None:
-                raise BłądWartości(f"node {node!r} was not added using add()")
+                raise BłądWartości(f"wierzchołek {node!r} nie został dodany za pomocą add()")
 
             # If the node has not being returned (marked as ready) previously, inform the user.
             stat = nodeinfo.npredecessors
             if stat != _NODE_OUT:
                 if stat >= 0:
                     raise BłądWartości(
-                        f"node {node!r} was not passed out (still not ready)"
+                        f"wierzchołek {node!r} nie został zwrócony (nadal nie gotowy)"
                     )
                 elif stat == _NODE_DONE:
-                    raise BłądWartości(f"node {node!r} was already marked done")
+                    raise BłądWartości(f"wierzchołek {node!r} został już oznaczony jako ukończony")
                 else:
                     assert False, f"node {node!r}: unknown status {stat}"
 

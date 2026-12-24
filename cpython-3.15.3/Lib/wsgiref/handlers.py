@@ -264,7 +264,7 @@ class BaseHandler:
         if rodzaj(value) is tekst:
             return value
         raise BłądWarunku(
-            "{0} must be of type str (got {1})".format(title, reprezentacja(value))
+            "{0} musi być tekstem (otrzymano {1})".format(title, reprezentacja(value))
         )
 
     def send_preamble(self):

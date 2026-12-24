@@ -48,7 +48,7 @@ class WeakMethod(ref):
             obj = meth.__self__
             func = meth.__func__
         except BłądAtrybutu:
-            raise BłądTypu("argument should be a bound method, not {}"
+            raise BłądTypu("argument powinien być powiązaną metodą, nie {}"
                             .format(rodzaj(meth))) from None
         def _cb(arg):
             # The self-weakref trick is needed to avoid creating a reference

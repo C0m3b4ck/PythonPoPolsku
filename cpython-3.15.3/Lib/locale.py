@@ -504,7 +504,7 @@ def _parse_localename(localename):
         # On macOS "LC_CTYPE=UTF-8" is a valid locale setting
         # for getting UTF-8 handling for text.
         return None, 'UTF-8'
-    raise BłądWartości('unknown locale: %s' % localename)
+    raise BłądWartości('nieznana lokalizacja: %s' % localename)
 
 def _build_localename(localetuple):
 

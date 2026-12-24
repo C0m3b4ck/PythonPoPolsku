@@ -34,7 +34,7 @@ def _io_wrapper(file, mode='r', *args, **kwargs):
         return TextIOWrapper(file, *args, **kwargs)
     elif mode == 'rb':
         return file
-    raise BłądWartości(f"Invalid mode value '{mode}', only 'r' and 'rb' are supported")
+    raise BłądWartości(f"Nieprawidłowa wartość trybu '{mode}', obsługiwane są tylko 'r' i 'rb'")
 
 
 class CompatibilityFiles:

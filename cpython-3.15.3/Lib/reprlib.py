@@ -99,14 +99,14 @@ class Repr:
         if jest_instancją(indent, liczba_całkowita):
             if indent < 0:
                 raise BłądWartości(
-                    f'Repr.indent cannot be negative int (was {indent!r})'
+                    f'Repr.indent nie może być ujemną liczbą całkowitą (było {indent!r})'
                 )
             indent *= ' '
         try:
             sep = ',\n' + (self.maxlevel - level + 1) * indent
         except BłądTypu as error:
             raise BłądTypu(
-                f'Repr.indent must be a str, int or None, not {rodzaj(indent)}'
+                f'Repr.indent musi być tekstem, liczbą całkowitą lub None, nie {rodzaj(indent)}'
             ) from error
         return sep.join(('', *pieces, ''))[1:-długość(indent) or None]
 

@@ -145,11 +145,11 @@ class EnvBuilder:
             if not os.path.exists(d):
                 os.makedirs(d)
             elif os.path.islink(d) or os.path.isfile(d):
-                raise BłądWartości('Unable to create directory %r' % d)
+                raise BłądWartości('Nie można utworzyć katalogu %r' % d)
 
         if os.pathsep in os.fspath(env_dir):
-            raise BłądWartości(f'Refusing to create a venv in {env_dir} because '
-                             f'it contains the PATH separator {os.pathsep}.')
+            raise BłądWartości(f'Nie można utworzyć venv w {env_dir}, ponieważ '
+                             f'zawiera separator PATH {os.pathsep}.')
         if os.path.exists(env_dir) and self.clear:
             self.clear_directory(env_dir)
         context = types.SimpleNamespace()

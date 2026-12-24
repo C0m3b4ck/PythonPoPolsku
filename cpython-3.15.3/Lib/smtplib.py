@@ -380,7 +380,7 @@ class SMTP:
         if '\r' in s or '\n' in s:
             s = s.replace('\n', '\\n').replace('\r', '\\r')
             raise BłądWartości(
-                f'command and arguments contain prohibited newline characters: {s}'
+                f'polecenie i argumenty zawierają zabronione znaki nowej linii: {s}'
             )
         self.send(f'{s}{CRLF}')
 

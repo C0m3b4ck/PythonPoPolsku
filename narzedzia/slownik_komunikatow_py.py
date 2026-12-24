@@ -4137,6 +4137,233 @@ SZABLONY = {
     # --- Lib/getpass.py ---
     '"\'echo_char\' must be a str or None, not "\n                        f"{rodzaj(echo_char).__name__}"': '"\'echo_char\' musi być tekstem lub None, nie "\n                        f"{rodzaj(echo_char).__name__}"',
     '"\'echo_char\' must be a single printable ASCII "\n                         f"character, got: {echo_char!r}"': '"\'echo_char\' musi być pojedynczym drukowalnym znakiem ASCII, "\n                         f"otrzymano: {echo_char!r}"',
+    # --- Fala 25: domknięcie pozostałych szablonów ---
+    # (gettext, importlib, json, netrc, ntpath, os, pdb, platform, profile,
+    #  pstats, pydoc, runpy, socket, string, symtable, sysconfig, textwrap,
+    #  tkinter, tracemalloc, turtle, types, venv, wave, weakref, wsgiref,
+    #  zipapp, zipimport, genericpath, graphlib, linecache, reprlib, shlex,
+    #  smtplib, statistics, modulefinder, pyclbr, templatelib)
+    # --- gettext.py ---
+    'Plural value must be an integer, got %s': 'Wartość mnoga musi być liczbą całkowitą, otrzymano %s',
+    'invalid token in plural form: %s': 'nieprawidłowy token w formie mnogiej: %s',
+    # --- importlib/_bootstrap_external.py ---
+    'loader for %s cannot handle %s': 'loader dla %s nie może obsłużyć %s',
+    # --- locale.py ---
+    'unknown locale: %s': 'nieznana lokalizacja: %s',
+    # --- netrc.py ---
+    'bad follower token %r': 'nieprawidłowy token podrzędny %r',
+    'bad toplevel token %r': 'nieprawidłowy token najwyższego poziomu %r',
+    'missing %r name': 'brak nazwy %r',
+    # --- ntpath.py ---
+    'path is on mount %r, start on mount %r': 'ścieżka znajduje się na dysku %r, a zaczyna się na dysku %r',
+    # --- os.py ---
+    'bytes expected, not %s': 'oczekiwano bajtów, nie %s',
+    'invalid cmd type (%s, expected string)': 'nieprawidłowy typ cmd (%s, oczekiwano tekstu)',
+    'invalid fd type (%s, expected integer)': 'nieprawidłowy typ fd (%s, oczekiwano liczby całkowitej)',
+    'invalid mode %r': 'nieprawidłowy tryb %r',
+    'str expected, not %s': 'oczekiwano tekstu, nie %s',
+    # --- pdb.py ---
+    'Invalid backend: %s': 'Nieprawidłowy backend: %s',
+    # --- platform.py ---
+    'failed to parse CPython sys.version: %s': 'nie udało się sparsować sys.version CPythona: %s',
+    'failed to parse Jython sys.version: %s': 'nie udało się sparsować sys.version Jythona: %s',
+    'failed to parse PyPy sys.version: %s': 'nie udało się sparsować sys.version PyPy: %s',
+    # --- profile.py ---
+    'internal error: total calls = %d': 'błąd wewnętrzny: suma wywołań = %d',
+    # --- pstats.py ---
+    'Cannot create or construct a %r object from %r': 'Nie można utworzyć ani skonstruować obiektu %r z %r',
+    # --- pydoc.py ---
+    'No Python documentation found for %r.\nUse help() to get the interactive help utility.\nUse help(str) for help on the str class.': 'Nie znaleziono dokumentacji Pythona dla %r.\nUżyj help(), aby skorzystać z interaktywnego narzędzia pomocy.\nUżyj help(str), aby uzyskać pomoc o klasie str.',
+    'unknown content type %r for url %s': 'nieznany typ zawartości %r dla adresu %s',
+    # --- runpy.py ---
+    '%r is a namespace package and cannot be executed': '%r jest pakietem przestrzeni nazw i nie można go wykonać',
+    'No code object available for %s': 'Brak obiektu kodu dla %s',
+    'No module named %s': 'Brak modułu o nazwie %s',
+    "can't find %r module in %r": 'nie można znaleźć modułu %r w %r',
+    # --- socket.py ---
+    'invalid mode %r (only r, w, b allowed)': 'nieprawidłowy tryb %r (dozwolone tylko r, w, b)',
+    # --- string/__init__.py ---
+    'Invalid placeholder in string: line %d, col %d': 'Nieprawidłowy placeholder w napisie: wiersz %d, kolumna %d',
+    # --- textwrap.py ---
+    'invalid width %r (must be > 0)': 'nieprawidłowa szerokość %r (musi być > 0)',
+    # --- tkinter/__init__.py ---
+    "tcl.h version (%s) doesn't match libtcl.a version (%s)": 'wersja tcl.h (%s) nie pasuje do wersji libtcl.a (%s)',
+    "tk.h version (%s) doesn't match libtk.a version (%s)": 'wersja tk.h (%s) nie pasuje do wersji libtk.a (%s)',
+    # --- tkinter/font.py ---
+    'named font %s does not already exist': 'czcionka o nazwie %s nie istnieje',
+    # --- tkinter/ttk.py ---
+    'unknown option -%s': 'nieznana opcja -%s',
+    # --- tracemalloc.py ---
+    'cumulative mode cannot by used with key type %r': 'tryb skumulowany nie może być użyty z typem klucza %r',
+    'filters must be a list of filters, not %s': 'filtry muszą być listą filtrów, nie %s',
+    'unknown key_type: %r': 'nieznany key_type: %r',
+    # --- turtle.py ---
+    'No turtle-graphics-mode %s': 'Brak trybu grafiki żółwia %s',
+    'There is no shape named %s': 'Nie ma kształtu o nazwie %s',
+    'bad color arguments: %s': 'nieprawidłowe argumenty koloru: %s',
+    'bad color sequence: %s': 'nieprawidłowa sekwencja koloru: %s',
+    'bad color string: %s': 'nieprawidłowy napis koloru: %s',
+    'bad colorstring: %s': 'nieprawidłowy napis koloru: %s',
+    # --- venv/__init__.py ---
+    'Unable to create directory %r': 'Nie można utworzyć katalogu %r',
+    # --- wave.py ---
+    'unknown format: %r': 'nieznany format: %r',
+    # --- wsgiref/validate.py ---
+    'The status string (%r) should be a three-digit integer followed by a single space and a status explanation': 'Napis statusu (%r) powinien być trzycyfrową liczbą całkowitą, po której następuje pojedyncza spacja i wyjaśnienie statusu',
+    'Unknown REQUEST_METHOD: %r': 'Nieznany REQUEST_METHOD: %r',
+    # --- modulefinder.py ---
+    'No module named {name!r}': 'Brak modułu o nazwie {name!r}',
+    # --- os.py ---
+    'expected {}.__fspath__() to return str or bytes, not {}': 'oczekiwano, że {}.__fspath__() zwróci tekst lub bajty, nie {}',
+    # --- pyclbr.py ---
+    'No package named {}': 'Brak pakietu o nazwie {}',
+    # --- string/__init__.py ---
+    'Unknown conversion specifier {0!s}': 'Nieznany specyfikator konwersji {0!s}',
+    # --- weakref.py ---
+    'argument should be a bound method, not {}': 'argument powinien być powiązaną metodą, nie {}',
+    # --- wsgiref/handlers.py ---
+    '{0} must be of type str (got {1})': '{0} musi być tekstem (otrzymano {1})',
+    # --- wsgiref/headers.py ---
+    'Header names/values must be of type str (got {0})': 'Nazwy/wartości nagłówków muszą być tekstem (otrzymano {0})',
+    # --- wsgiref/handlers.py ---
+    '{0} must be of type str (got {1})': '{0} musi być tekstem (otrzymano {1})',
+    # --- genericpath.py ---
+    "f'{funcname}() argument must be str, bytes, or '\n                            f'os.PathLike object, not {s.__class__.__name__!r}'": "f'argument {funcname}() musi być tekstem, bajtami lub '\n                            f'obiektem os.PathLike, nie {s.__class__.__name__!r}'",
+    # --- graphlib.py ---
+    'f"node {node!r} was already marked done"': 'f"wierzchołek {node!r} został już oznaczony jako ukończony"',
+    'f"node {node!r} was not added using add()"': 'f"wierzchołek {node!r} nie został dodany za pomocą add()"',
+    'f"node {node!r} was not passed out (still not ready)"': 'f"wierzchołek {node!r} nie został zwrócony (nadal nie gotowy)"',
+    # --- importlib/__init__.py ---
+    '"the \'package\' argument is required to perform a "\n                            f"relative import for {name!r}"': '"argument \'package\' jest wymagany, aby wykonać "\n                            f"względny import dla {name!r}"',
+    'f"module {name} not in sys.modules"': 'f"moduł {name} nie jest w sys.modules"',
+    'f"parent {parent_name!r} not in sys.modules"': 'f"rodzic {parent_name!r} nie jest w sys.modules"',
+    'f"spec not found for the module {name!r}"': 'f"nie znaleziono spec dla modułu {name!r}"',
+    # --- importlib/_bootstrap.py ---
+    'f"Item in {where} must be str, "\n                            f"not {rodzaj(x).__name__}"': 'f"Element w {where} musi być tekstem, "\n                            f"nie {rodzaj(x).__name__}"',
+    "f'deadlock detected by {self!r}'": "f'wykryto zakleszczenie zgłoszone przez {self!r}'",
+    "f'module name must be str, not {rodzaj(name)}'": "f'nazwa modułu musi być tekstem, nie {rodzaj(name)}'",
+    "f'{fullname!r} is not a built-in module'": "f'{fullname!r} nie jest wbudowanym modułem'",
+    "f'{fullname!r} is not a frozen module'": "f'{fullname!r} nie jest zamrożonym modułem'",
+    "f'{spec.name!r} is not a built-in module'": "f'{spec.name!r} nie jest wbudowanym modułem'",
+    # --- importlib/_bootstrap_external.py ---
+    '"optimization portion of filename does not start "\n                             f"with {_OPT!r}"': '"część optymalizacji nazwy pliku nie zaczyna się "\n                             f"od {_OPT!r}"',
+    'f"optimization level {optimization!r} is not an "\n                             "alphanumeric value"': 'f"poziom optymalizacji {optimization!r} nie jest "\n                             "wertacją alfanumeryczną"',
+    'f"{parent_module_name!r} must be imported before finding {self._name!r}."': 'f"{parent_module_name!r} musi zostać zaimportowany przed znalezieniem {self._name!r}."',
+    "f'Non-code object in {bytecode_path!r}'": "f'Obiekt inny niż kod w {bytecode_path!r}'",
+    "f'bytecode is stale for {name!r}'": "f'kod bajtowy jest przestarzały dla {name!r}'",
+    "f'cannot load module {module.__name__!r} when '\n                              'get_code() returns None'": "f'nie można załadować modułu {module.__name__!r}, gdy '\n                              'get_code() zwraca None'",
+    "f'expected only 2 or 3 dots in {pycache_filename!r}'": "f'oczekiwano tylko 2 lub 3 kropek w {pycache_filename!r}'",
+    "f'hash in bytecode doesn\\'t match hash of source {name!r}'": "f'skrót w kodzie bajtowym nie pasuje do skrótu źródła {name!r}'",
+    "f'{_PYCACHE} not bottom-level directory in '\n                             f'{path!r}'": "f'{_PYCACHE} nie jest katalogiem końcowym w '\n                             f'{path!r}'",
+    "f'{optimization!r} is not alphanumeric'": "f'{optimization!r} nie jest wartością alfanumeryczną'",
+    "f'{parent} is not a package module'": "f'{parent} nie jest modułem pakietu'",
+    # --- importlib/machinery.py ---
+    "f'module {__name__!r} has no attribute {name!r}'": "f'moduł {__name__!r} nie ma atrybutu {name!r}'",
+    # --- importlib/resources/_adapters.py ---
+    'f"Invalid mode value \'{mode}\', only \'r\' and \'rb\' are supported"': 'f"Nieprawidłowa wartość trybu \'{mode}\', obsługiwane są tylko \'r\' i \'rb\'"',
+    # --- importlib/resources/_common.py ---
+    'f"Cannot access resources for \'{package.__name__}\' "\n            "as it does not appear to correspond to an importable module (its __spec__ is None)."': 'f"Nie można uzyskać dostępu do zasobów dla \'{package.__name__}\' "\n            "ponieważ nie wygląda to na moduł, który można zaimportować (jego __spec__ to None)."',
+    # --- importlib/resources/readers.py ---
+    "f'{self} is not a file'": "f'{self} nie jest plikiem'",
+    # --- importlib/util.py ---
+    'f"__path__ attribute not found on {parent_name!r} "\n                    f"while trying to find {fullname!r}"': 'f"nie znaleziono atrybutu __path__ w {parent_name!r} "\n                    f"podczas próby znalezienia {fullname!r}"',
+    'f"module object for {original_name!r} "\n                                          "substituted in sys.modules during a lazy "\n                                          "load"': 'f"obiekt modułu dla {original_name!r} "\n                                          "podstawiony w sys.modules podczas leniwego "\n                                          "ładowania"',
+    "f'no package specified for {reprezentacja(name)} '\n                          '(required for relative module names)'": "f'nie podano pakietu dla {reprezentacja(name)} '\n                          '(wymagane dla względnych nazw modułów)'",
+    "f'{name}.__spec__ is None'": "f'{name}.__spec__ to None'",
+    "f'{name}.__spec__ is not set'": "f'{name}.__spec__ nie jest ustawiony'",
+    # --- json/__init__.py ---
+    "f'the JSON object must be str, bytes or bytearray, '\n                            f'not {s.__class__.__name__}'": "f'obiektem JSON musi być tekst, bajty lub bytearray, '\n                            f'nie {s.__class__.__name__}'",
+    # --- json/encoder.py ---
+    "f'Object of type {o.__class__.__name__} '\n                        f'is not JSON serializable'": "f'Obiekt typu {o.__class__.__name__} '\n                        f'nie jest serializowalny w JSON'",
+    "f'keys must be str, int, float, bool or None, '\n                                f'not {key.__class__.__name__}'": "f'klucze muszą być tekstem, liczbą całkowitą, liczbą zmiennoprzecinkową, wartością logiczną lub None, '\n                                f'nie {key.__class__.__name__}'",
+    # --- linecache.py ---
+    "f'module_globals must be a dict, not {rodzaj(module_globals).__qualname__}'": "f'module_globals musi być słownikiem, nie {rodzaj(module_globals).__qualname__}'",
+    # --- netrc.py ---
+    'f"~/.netrc file owner ({fowner}) does not match"\n                f" current user ({user})"': 'f"właściciel pliku ~/.netrc ({fowner}) nie pasuje do "\n                f"bieżącego użytkownika ({user})"',
+    # --- pdb.py ---
+    'f"Failed to get valid completions. Got: {payload}"': 'f"Nie udało się uzyskać prawidłowych uzupełnień. Otrzymano: {payload}"',
+    'f"PDB message doesn\'t follow the schema! {msg}"': 'f"Wiadomość PDB nie jest zgodna ze schematem! {msg}"',
+    'f"Unrecognized payload {payload}"': 'f"Nierozpoznany payload {payload}"',
+    # --- platform.py ---
+    'f"Unable to read files {\', \'.join(_os_release_candidates)}"': 'f"Nie można odczytać plików {\', \'.join(_os_release_candidates)}"',
+    # --- pyclbr.py ---
+    'f"no module named {fullmodule!r}"': 'f"brak modułu o nazwie {fullmodule!r}"',
+    # --- reprlib.py ---
+    "f'Repr.indent cannot be negative int (was {indent!r})'": "f'Repr.indent nie może być ujemną liczbą całkowitą (było {indent!r})'",
+    "f'Repr.indent must be a str, int or None, not {rodzaj(indent)}'": "f'Repr.indent musi być tekstem, liczbą całkowitą lub None, nie {rodzaj(indent)}'",
+    # --- shlex.py ---
+    'f"expected string object, got {rodzaj(s).__name__!r}"': 'f"oczekiwano obiektu tekstu, otrzymano {rodzaj(s).__name__!r}"',
+    # --- smtplib.py ---
+    "f'command and arguments contain prohibited newline characters: {s}'": "f'polecenie i argumenty zawierają zabronione znaki nowej linii: {s}'",
+    # --- statistics.py ---
+    "f'Bandwidth h must be positive, not {h=!r}'": "f'Przepustowość h musi być dodatnia, nie {h=!r}'",
+    "f'No negative inputs allowed: {x!r}'": "f'Wejścia nie mogą być ujemne: {x!r}'",
+    "f'Unknown kernel name: {kernel!r}'": "f'nieznana nazwa jądra: {kernel!r}'",
+    "f'Unknown method: {method!r}'": "f'nieznana metoda: {method!r}'",
+    "f'Unknown tie resolution method: {ties!r}'": "f'nieznana metoda rozwiązywania remisów: {ties!r}'",
+    # --- string/templatelib.py ---
+    "f'invalid conversion specifier: {conversion}'": "f'nieprawidłowy specyfikator konwersji: {conversion}'",
+    # --- symtable.py ---
+    "f'{typename}.get_methods() is deprecated '\n                      f'and will be removed in Python 3.16.'": "f'{typename}.get_methods() jest przestarzała '\n                      f'i zostanie usunięta w Pythonie 3.16.'",
+    # --- sysconfig/__init__.py ---
+    'f"{key!r} returned {scheme!r}, which is not a valid scheme "\n            f"on this platform"': 'f"{key!r} zwrócił {scheme!r}, co nie jest prawidłowym schematem "\n            f"na tej platformie"',
+    # --- tkinter/__init__.py ---
+    'f"Too early to {what}: no default root window"': 'f"Za wcześnie na {what}: brak domyślnego okna głównego"',
+    # --- turtle.py ---
+    'f"Bad canvas argument {canvas!r}"': 'f"Nieprawidłowy argument płótna {canvas!r}"',
+    'f"Cannot add component to {self._type!r} Shape"': 'f"Nie można dodać komponentu do kształtu {self._type!r}"',
+    'f"The directory \'{filename.parent}\' does not exist."\n                " Cannot save to it."': 'f"Katalog \'{filename.parent}\' nie istnieje."\n                " Nie można do niego zapisywać."',
+    'f"The file \'{filename}\' already exists. To overwrite it use"\n                " the \'overwrite=True\' argument of the save function."': 'f"Plik \'{filename}\' już istnieje. Aby go nadpisać, użyj"\n                " argumentu \'overwrite=True\' funkcji save."',
+    'f"There is no shape type {type_!r}"': 'f"Nie ma typu kształtu {type_!r}"',
+    'f"Unknown file extension: \'{ext}\',"\n                 " must be one of {\'.ps\', \'.eps\'}"': 'f"Nieznane rozszerzenie pliku: \'{ext}\',"\n                 " musi być jednym z {\'.ps\', \'.eps\'}"',
+    # --- types.py ---
+    'f"Expected an instance of type, not {rodzaj(cls).__name__!r}"': 'f"Oczekiwano instancji typu, nie {rodzaj(cls).__name__!r}"',
+    # --- venv/__init__.py ---
+    "f'Refusing to create a venv in {env_dir} because '\n                             f'it contains the PATH separator {os.pathsep}.'": "f'Nie można utworzyć venv w {env_dir}, ponieważ '\n                             f'zawiera separator PATH {os.pathsep}.'",
+    # --- zipapp.py ---
+    'f"The target archive {target} overwrites one of the source files."': 'f"Docelowe archiwum {target} nadpisuje jeden z plików źródłowych."',
+    # --- zipimport.py ---
+    'f"can\'t decode file name in Zip file: {archive!r}"': 'f"nie można zdekodować nazwy pliku w pliku ZIP: {archive!r}"',
+    'f"can\'t find module {fullname!r}"': 'f"nie można znaleźć modułu {fullname!r}"',
+    'f"can\'t open Zip file: {archive!r}"': 'f"nie można otworzyć pliku ZIP: {archive!r}"',
+    'f"can\'t read Zip file: {archive!r}"': 'f"nie można odczytać pliku ZIP: {archive!r}"',
+    'f"can\'t read header extra: {archive!r}"': 'f"nie można odczytać pola extra nagłówka: {archive!r}"',
+    'f"corrupt Zip file: {archive!r}"': 'f"uszkodzony plik ZIP: {archive!r}"',
+    'f"corrupt Zip64 file: Expected {END_CENTRAL_DIR_SIZE_64} byte "\n                        f"zip64 central directory, but read {długość(buffer)} bytes."': 'f"uszkodzony plik Zip64: oczekiwano {END_CENTRAL_DIR_SIZE_64} bajtów "\n                        f"katalogu centralnego zip64, ale odczytano {długość(buffer)} bajtów."',
+    'f"expected str, not {rodzaj(path)!r}"': 'f"oczekiwano tekstu, nie {rodzaj(path)!r}"',
+    'f"mismatched num_entries: {count} should be {num_entries} in {archive!r}"': 'f"niezgodna liczba num_entries: {count} powinna wynosić {num_entries} w {archive!r}"',
+    'f"zipimport: unsupported compression {compress}"': 'f"zipimport: nieobsługiwana kompresja {compress}"',
+    "f'bad central directory offset: {archive!r}'": "f'nieprawidłowe przesunięcie katalogu centralnego: {archive!r}'",
+    "f'bad central directory size or offset: {archive!r}'": "f'nieprawidłowy rozmiar lub przesunięcie katalogu centralnego: {archive!r}'",
+    "f'bad central directory size: {archive!r}'": "f'nieprawidłowy rozmiar katalogu centralnego: {archive!r}'",
+    "f'bad local file header: {archive!r}'": "f'nieprawidłowy nagłówek lokalnego pliku: {archive!r}'",
+    "f'bad local header offset: {archive!r}'": "f'nieprawidłowe przesunięcie lokalnego nagłówka: {archive!r}'",
+    "f'compiled module {pathname!r} is not a code object'": "f'skompilowany moduł {pathname!r} nie jest obiektem kodu'",
+    "f'not a Zip file: {archive!r}'": "f'to nie jest plik ZIP: {archive!r}'",
+    # Fala 25 — celowo POMINIĘTE (brak przekładalnych słów):
+    #   'resource_tracker: %r: %s' (multiprocessing/resource_tracker.py) —
+    #     resource_tracker to nazwa modułu/processu, reszta to czyste wstawki;
+    #   f'{var}' (sysconfig/__init__.py) — czysta wstawka zmiennej;
+    #   f'{self._state}: {self!r}' (asyncio/futures.py) — czyste wstawki
+    #     (stała stanu + repr), wzorzec jak pominięte '{}: {!r}';
+    #   f'{_ERR_MSG_PREFIX}{name!r}' (importlib/_bootstrap.py) — prefiks jest
+    #     już polski ("Brak modułu o nazwie "), czysta wstawka;
+    #   "__package__ != __spec__.parent ..." (importlib/_bootstrap.py) —
+    #     czysta asercja na dunderach (techniczne).
+    # ('Fraction(%s, 0)', '{}: {!r}' i f': {node!r}' pominięte już w falach 3/6.)
+
+    # --- Fala 25b: szablony z plików ze składnią wyłącznie 3.15 (`lazy import`),
+    #     których systemowy python3 nie parsował (ciche POMIŃ ekstraktora);
+    #     wykryte ekstraktorem uruchomionym interpreterem łatanym ---
+    # --- tokenize.py ---
+    'start ({},{}) precedes previous end ({},{})': 'początek ({},{}) wypada przed poprzednim końcem ({},{})',
+    # --- pkgutil.py ---
+    "f'invalid format: {name!r}'": "f'nieprawidłowy format: {name!r}'",
+    # --- traceback.py ---
+    "f'Exception expected for value, '\n                            f'{rodzaj(exc).__name__} found'": "f'Oczekiwano wyjątku dla wartości, '\n                            f'znaleziono {rodzaj(exc).__name__}'",
+    # --- webbrowser.py ---
+    '"Bad \'new\' parameter to open(); "\n                        f"expected 0, 1, or 2, got {new}"': '"Nieprawidłowy parametr \'new\' dla open(); "\n                        f"oczekiwano 0, 1 lub 2, otrzymano {new}"',
+    'f"Invalid URL (leading dash disallowed): {url!r}"': 'f"Nieprawidłowy adres URL (nie może zaczynać się od myślnika): {url!r}"',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

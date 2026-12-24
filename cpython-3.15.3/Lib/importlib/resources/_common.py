@@ -79,8 +79,8 @@ def _assert_spec(package: types.ModuleType) -> None:
     """
     if package.__spec__ is None:
         raise BłądTypu(
-            f"Cannot access resources for '{package.__name__}' "
-            "as it does not appear to correspond to an importable module (its __spec__ is None)."
+            f"Nie można uzyskać dostępu do zasobów dla '{package.__name__}' "
+            "ponieważ nie wygląda to na moduł, który można zaimportować (jego __spec__ to None)."
         )
 
 

@@ -265,7 +265,7 @@ def cache_from_source(path, *, optimization=None):
     optimization = tekst(optimization)
     if optimization != '':
         if not optimization.isalnum():
-            raise BłądWartości(f'{optimization!r} is not alphanumeric')
+            raise BłądWartości(f'{optimization!r} nie jest wartością alfanumeryczną')
         almost_filename = f'{almost_filename}.{_OPT}{optimization}'
     filename = almost_filename + BYTECODE_SUFFIXES[0]
     if sys.pycache_prefix is not None:
@@ -318,20 +318,20 @@ def source_from_cache(path):
     if not found_in_pycache_prefix:
         head, pycache = _path_split(head)
         if pycache != _PYCACHE:
-            raise BłądWartości(f'{_PYCACHE} not bottom-level directory in '
+            raise BłądWartości(f'{_PYCACHE} nie jest katalogiem końcowym w '
                              f'{path!r}')
     dot_count = pycache_filename.count('.')
     if dot_count not in {2, 3}:
-        raise BłądWartości(f'expected only 2 or 3 dots in {pycache_filename!r}')
+        raise BłądWartości(f'oczekiwano tylko 2 lub 3 kropek w {pycache_filename!r}')
     elif dot_count == 3:
         optimization = pycache_filename.rsplit('.', 2)[-2]
         if not optimization.startswith(_OPT):
-            raise BłądWartości("optimization portion of filename does not start "
-                             f"with {_OPT!r}")
+            raise BłądWartości("część optymalizacji nazwy pliku nie zaczyna się "
+                             f"od {_OPT!r}")
         opt_level = optimization[długość(_OPT):]
         if not opt_level.isalnum():
-            raise BłądWartości(f"optimization level {optimization!r} is not an "
-                             "alphanumeric value")
+            raise BłądWartości(f"poziom optymalizacji {optimization!r} nie jest "
+                             "wertacją alfanumeryczną")
     base_filename = pycache_filename.partition('.')[0]
     return _path_join(head, base_filename + SOURCE_SUFFIXES[0])
 
@@ -391,7 +391,7 @@ def _check_name(method):
         if name is None:
             name = self.name
         elif self.name != name:
-            raise BłądImportu('loader for %s cannot handle %s' %
+            raise BłądImportu('loader dla %s nie może obsłużyć %s' %
                                 (self.name, name), name=name)
         return method(self, name, *args, **kwargs)
 
@@ -463,12 +463,12 @@ def _validate_timestamp_pyc(data, source_mtime, source_size, name,
 
     """
     if _unpack_uint32(data[8:12]) != (source_mtime & 0xFFFFFFFF):
-        message = f'bytecode is stale for {name!r}'
+        message = f'kod bajtowy jest przestarzały dla {name!r}'
         _bootstrap._verbose_message('{}', message)
         raise BłądImportu(message, **exc_details)
     if (source_size is not None and
         _unpack_uint32(data[12:16]) != (source_size & 0xFFFFFFFF)):
-        raise BłądImportu(f'bytecode is stale for {name!r}', **exc_details)
+        raise BłądImportu(f'kod bajtowy jest przestarzały dla {name!r}', **exc_details)
 
 
 def _validate_hash_pyc(data, source_hash, name, exc_details):
@@ -490,7 +490,7 @@ def _validate_hash_pyc(data, source_hash, name, exc_details):
     """
     if data[8:16] != source_hash:
         raise BłądImportu(
-            f'hash in bytecode doesn\'t match hash of source {name!r}',
+            f'skrót w kodzie bajtowym nie pasuje do skrótu źródła {name!r}',
             **exc_details,
         )
 
@@ -504,7 +504,7 @@ def _compile_bytecode(data, name=None, bytecode_path=None, source_path=None):
             _imp._fix_co_filename(code, source_path)
         return code
     else:
-        raise BłądImportu(f'Non-code object in {bytecode_path!r}',
+        raise BłądImportu(f'Obiekt inny niż kod w {bytecode_path!r}',
                           name=name, path=bytecode_path)
 
 
@@ -746,8 +746,8 @@ class _LoaderBasics:
         """Execute the module."""
         code = self.get_code(module.__name__)
         if code is None:
-            raise BłądImportu(f'cannot load module {module.__name__!r} when '
-                              'get_code() returns None')
+            raise BłądImportu(f'nie można załadować modułu {module.__name__!r}, gdy '
+                              'get_code() zwraca None')
         _bootstrap._call_with_frames_removed(wykonaj, code, module.__dict__)
 
 
@@ -1098,7 +1098,7 @@ class NamespacePath:
             module = sys.modules[parent_module_name]
         except BłądKlucza as e:
             raise NieZnalezionoModułu(
-                f"{parent_module_name!r} must be imported before finding {self._name!r}.",
+                f"{parent_module_name!r} musi zostać zaimportowany przed znalezieniem {self._name!r}.",
                 name=parent_module_name,
             ) from e
         else:
@@ -1292,7 +1292,7 @@ class PathFinder:
         if parent is None:
             path = sys.path
         elif parent.submodule_search_locations is None:
-            raise BłądWartości(f'{parent} is not a package module')
+            raise BłądWartości(f'{parent} nie jest modułem pakietu')
         else:
             path = parent.submodule_search_locations
 
@@ -1482,7 +1482,7 @@ class FileFinder:
 
     def discover(self, parent=None):
         if parent and parent.submodule_search_locations is None:
-            raise BłądWartości(f'{parent} is not a package module')
+            raise BłądWartości(f'{parent} nie jest modułem pakietu')
 
         module_prefix = f'{parent.name}.' if parent else ''
         for child_name in self._find_children():

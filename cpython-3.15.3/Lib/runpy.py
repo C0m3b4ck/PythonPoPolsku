@@ -141,7 +141,7 @@ def _get_module_details(mod_name, error=BłądImportu):
         raise error(msg.format(mod_name, rodzaj(ex).__name__, ex),
                     **kwargs) from ex
     if spec is None:
-        raise error("No module named %s" % mod_name, **kwargs)
+        raise error("Brak modułu o nazwie %s" % mod_name, **kwargs)
     if spec.submodule_search_locations is not None:
         if mod_name == "__main__" or mod_name.endswith(".__main__"):
             raise error("Nie można użyć pakietu jako modułu __main__", **kwargs)
@@ -156,7 +156,7 @@ def _get_module_details(mod_name, error=BłądImportu):
                         **kwargs)
     loader = spec.loader
     if loader is None:
-        raise error("%r is a namespace package and cannot be executed"
+        raise error("%r jest pakietem przestrzeni nazw i nie można go wykonać"
                                                                  % mod_name,
                     **kwargs)
     try:
@@ -164,7 +164,7 @@ def _get_module_details(mod_name, error=BłądImportu):
     except BłądImportu as e:
         raise error(formatuj(e), **kwargs) from e
     if code is None:
-        raise error("No code object available for %s" % mod_name, **kwargs)
+        raise error("Brak obiektu kodu dla %s" % mod_name, **kwargs)
     return mod_name, spec, code
 
 class _Error(Wyjątek):
@@ -244,7 +244,7 @@ def _get_main_module_details(error=BłądImportu):
         return _get_module_details(main_name)
     except BłądImportu as exc:
         if main_name in tekst(exc):
-            raise error("can't find %r module in %r" %
+            raise error("nie można znaleźć modułu %r w %r" %
                               (main_name, sys.path[0]),
                         **kwargs) from exc
         raise

@@ -272,7 +272,7 @@ def _make_lazycache_entry(filename, module_globals):
         return None
 
     if module_globals is not None and not jest_instancją(module_globals, słownik):
-        raise BłądTypu(f'module_globals must be a dict, not {rodzaj(module_globals).__qualname__}')
+        raise BłądTypu(f'module_globals musi być słownikiem, nie {rodzaj(module_globals).__qualname__}')
     if not module_globals or '__name__' not in module_globals:
         return None
 

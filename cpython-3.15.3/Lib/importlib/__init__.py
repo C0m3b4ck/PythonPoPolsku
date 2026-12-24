@@ -79,8 +79,8 @@ def import_module(name, package=None):
     level = 0
     if name.startswith('.'):
         if not package:
-            raise BłądTypu("the 'package' argument is required to perform a "
-                            f"relative import for {name!r}")
+            raise BłądTypu("argument 'package' jest wymagany, aby wykonać "
+                            f"względny import dla {name!r}")
         for character in name:
             if character != '.':
                 break
@@ -106,7 +106,7 @@ def reload(module):
             raise BłądTypu("argument reload() musi być modułem") from None
 
     if sys.modules.get(name) is not module:
-        raise BłądImportu(f"module {name} not in sys.modules", name=name)
+        raise BłądImportu(f"moduł {name} nie jest w sys.modules", name=name)
     if name in _RELOADING:
         return _RELOADING[name]
     _RELOADING[name] = module
@@ -116,7 +116,7 @@ def reload(module):
             try:
                 parent = sys.modules[parent_name]
             except BłądKlucza:
-                raise BłądImportu(f"parent {parent_name!r} not in sys.modules",
+                raise BłądImportu(f"rodzic {parent_name!r} nie jest w sys.modules",
                                   name=parent_name) from None
             else:
                 pkgpath = parent.__path__
@@ -125,7 +125,7 @@ def reload(module):
         target = module
         spec = module.__spec__ = _bootstrap._find_spec(name, pkgpath, target)
         if spec is None:
-            raise NieZnalezionoModułu(f"spec not found for the module {name!r}", name=name)
+            raise NieZnalezionoModułu(f"nie znaleziono spec dla modułu {name!r}", name=name)
         _bootstrap._exec(spec, module)
         # The module may have replaced itself in sys.modules!
         return sys.modules[name]

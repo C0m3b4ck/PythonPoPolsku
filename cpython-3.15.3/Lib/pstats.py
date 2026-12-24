@@ -156,7 +156,7 @@ class Stats:
             arg.stats = {}
             return
         if not self.stats:
-            raise BłądTypu("Cannot create or construct a %r object from %r"
+            raise BłądTypu("Nie można utworzyć ani skonstruować obiektu %r z %r"
                             % (self.__class__, arg))
         return
 

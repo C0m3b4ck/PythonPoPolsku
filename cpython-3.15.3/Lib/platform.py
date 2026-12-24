@@ -1114,7 +1114,7 @@ def _sys_version(sys_version=None):
         match = jython_sys_version_parser.match(sys_version)
         if match is None:
             raise BłądWartości(
-                'failed to parse Jython sys.version: %s' %
+                'nie udało się sparsować sys.version Jythona: %s' %
                 reprezentacja(sys_version))
         version, buildno, builddate, buildtime, _ = match.groups()
         if builddate is None:
@@ -1131,7 +1131,7 @@ def _sys_version(sys_version=None):
         name = "PyPy"
         match = pypy_sys_version_parser.match(sys_version)
         if match is None:
-            raise BłądWartości("failed to parse PyPy sys.version: %s" %
+            raise BłądWartości("nie udało się sparsować sys.version PyPy: %s" %
                              reprezentacja(sys_version))
         version, buildno, builddate, buildtime = match.groups()
         compiler = ""
@@ -1148,7 +1148,7 @@ def _sys_version(sys_version=None):
         match = cpython_sys_version_parser.match(sys_version)
         if match is None:
             raise BłądWartości(
-                'failed to parse CPython sys.version: %s' %
+                'nie udało się sparsować sys.version CPythona: %s' %
                 reprezentacja(sys_version))
         version, buildno, builddate, buildtime, compiler = \
               match.groups()
@@ -1377,7 +1377,7 @@ def freedesktop_os_release():
         else:
             raise BłądSystemuOperacyjnego(
                 errno,
-                f"Unable to read files {', '.join(_os_release_candidates)}"
+                f"Nie można odczytać plików {', '.join(_os_release_candidates)}"
             )
 
     return _os_release_cache.copy()

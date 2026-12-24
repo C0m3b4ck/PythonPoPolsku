@@ -248,8 +248,8 @@ class Class(SymbolTable):
         """
         import warnings
         typename = f'{self.__class__.__module__}.{self.__class__.__name__}'
-        warnings.warn(f'{typename}.get_methods() is deprecated '
-                      f'and will be removed in Python 3.16.',
+        warnings.warn(f'{typename}.get_methods() jest przestarzała '
+                      f'i zostanie usunięta w Pythonie 3.16.',
                       OstrzeżeniePrzestarzenia, stacklevel=2)
 
         if self.__methods is None:

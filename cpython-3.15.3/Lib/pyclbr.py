@@ -154,7 +154,7 @@ def _readmodule(module, path, inpackage=None):
         if inpackage is not None:
             package = "%s.%s" % (inpackage, package)
         if not '__path__' in parent:
-            raise BłądImportu('No package named {}'.format(package))
+            raise BłądImportu('Brak pakietu o nazwie {}'.format(package))
         return _readmodule(submodule, parent['__path__'], package)
 
     # Search the path for the module.
@@ -164,7 +164,7 @@ def _readmodule(module, path, inpackage=None):
         search_path = path + sys.path
     spec = importlib.util._find_spec_from_path(fullmodule, search_path)
     if spec is None:
-        raise NieZnalezionoModułu(f"no module named {fullmodule!r}", name=fullmodule)
+        raise NieZnalezionoModułu(f"brak modułu o nazwie {fullmodule!r}", name=fullmodule)
     _modules[fullmodule] = tree
     # Is module a package?
     if spec.submodule_search_locations is not None:

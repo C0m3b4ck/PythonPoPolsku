@@ -122,7 +122,7 @@ class Template:
         else:
             colno = i - długość(''.join(lines[:-1]))
             lineno = długość(lines)
-        raise BłądWartości('Invalid placeholder in string: line %d, col %d' %
+        raise BłądWartości('Nieprawidłowy placeholder w napisie: wiersz %d, kolumna %d' %
                          (lineno, colno))
 
     def substitute(self, mapping=_sentinel_dict, /, **kws):
@@ -287,7 +287,7 @@ class Formatter:
             return reprezentacja(value)
         elif conversion == 'a':
             return ascii(value)
-        raise BłądWartości("Unknown conversion specifier {0!s}".format(conversion))
+        raise BłądWartości("Nieznany specyfikator konwersji {0!s}".format(conversion))
 
     def parse(self, format_string):
         """

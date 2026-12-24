@@ -456,7 +456,7 @@ class Snapshot:
         list, return a new Snapshot instance with a copy of the traces.
         """
         if not jest_instancją(filters, Iterable):
-            raise BłądTypu("filters must be a list of filters, not %s"
+            raise BłądTypu("filtry muszą być listą filtrów, nie %s"
                             % rodzaj(filters).__name__)
         if filters:
             include_filters = []
@@ -476,10 +476,9 @@ class Snapshot:
 
     def _group_by(self, key_type, cumulative):
         if key_type not in ('traceback', 'filename', 'lineno'):
-            raise BłądWartości("unknown key_type: %r" % (key_type,))
+            raise BłądWartości("nieznany key_type: %r" % (key_type,))
         if cumulative and key_type not in ('lineno', 'filename'):
-            raise BłądWartości("cumulative mode cannot by used "
-                             "with key type %r" % key_type)
+            raise BłądWartości("tryb skumulowany nie może być użyty z typem klucza %r" % key_type)
 
         stats = {}
         tracebacks = {}

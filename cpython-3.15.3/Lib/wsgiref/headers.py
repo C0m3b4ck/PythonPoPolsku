@@ -50,8 +50,7 @@ class Headers:
             if regex.search(value):
                 raise BłądWartości("znaki sterujące niedozwolone w nagłówkach")
             return value
-        raise BłądWarunku("Header names/values must be"
-            " of type str (got {0})".format(reprezentacja(value)))
+        raise BłądWarunku("Nazwy/wartości nagłówków muszą być tekstem (otrzymano {0})".format(reprezentacja(value)))
 
     def __len__(self):
         """Return the total number of headers, including duplicates."""

@@ -315,7 +315,7 @@ class socket(_socket.socket):
         """
         # XXX refactor to share code?
         if not zbiór(mode) <= {"r", "w", "b"}:
-            raise BłądWartości("invalid mode %r (only r, w, b allowed)" % (mode,))
+            raise BłądWartości("nieprawidłowy tryb %r (dozwolone tylko r, w, b)" % (mode,))
         writing = "w" in mode
         reading = "r" in mode or not writing
         assert reading or writing

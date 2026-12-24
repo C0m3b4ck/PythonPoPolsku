@@ -343,7 +343,7 @@ class _ModuleLock:
                     # https://stackoverflow.com/questions/59509154
                     # https://github.com/encode/django-rest-framework/issues/7078
                     if self.has_deadlock():
-                        raise _DeadlockError(f'deadlock detected by {self!r}')
+                        raise _DeadlockError(f'wykryto zakleszczenie zgłoszone przez {self!r}')
 
                     # Check to see if we're going to be able to acquire the
                     # lock.  If we are going to have to wait then increment
@@ -508,7 +508,7 @@ def _requires_builtin(fxn):
     """Decorator to verify the named module is built-in."""
     def _requires_builtin_wrapper(self, fullname):
         if fullname not in sys.builtin_module_names:
-            raise BłądImportu(f'{fullname!r} is not a built-in module',
+            raise BłądImportu(f'{fullname!r} nie jest wbudowanym modułem',
                               name=fullname)
         return fxn(self, fullname)
     _wrap(_requires_builtin_wrapper, fxn)
@@ -519,7 +519,7 @@ def _requires_frozen(fxn):
     """Decorator to verify the named module is frozen."""
     def _requires_frozen_wrapper(self, fullname):
         if not _imp.is_frozen(fullname):
-            raise BłądImportu(f'{fullname!r} is not a frozen module',
+            raise BłądImportu(f'{fullname!r} nie jest zamrożonym modułem',
                               name=fullname)
         return fxn(self, fullname)
     _wrap(_requires_frozen_wrapper, fxn)
@@ -915,7 +915,7 @@ class BuiltinImporter:
     def create_module(spec):
         """Create a built-in module"""
         if spec.name not in sys.builtin_module_names:
-            raise BłądImportu(f'{spec.name!r} is not a built-in module',
+            raise BłądImportu(f'{spec.name!r} nie jest wbudowanym modułem',
                               name=spec.name)
         return _call_with_frames_removed(_imp.create_builtin, spec)
 
@@ -1190,7 +1190,7 @@ def _find_spec(name, path, target=None):
 def _sanity_check(name, package, level):
     """Verify arguments are "sane"."""
     if not jest_instancją(name, tekst):
-        raise BłądTypu(f'module name must be str, not {rodzaj(name)}')
+        raise BłądTypu(f'nazwa modułu musi być tekstem, nie {rodzaj(name)}')
     if level < 0:
         raise BłądWartości('poziom musi być >= 0')
     if level > 0:
@@ -1407,8 +1407,8 @@ def _handle_fromlist(module, fromlist, import_, *, recursive=False):
                 where = module.__name__ + '.__all__'
             else:
                 where = "``from list''"
-            raise BłądTypu(f"Item in {where} must be str, "
-                            f"not {rodzaj(x).__name__}")
+            raise BłądTypu(f"Element w {where} musi być tekstem, "
+                            f"nie {rodzaj(x).__name__}")
         elif x == '*':
             if not recursive and ma_atrybut(module, '__all__'):
                 _handle_fromlist(module, module.__all__, import_,

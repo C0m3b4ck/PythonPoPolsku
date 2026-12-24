@@ -1622,7 +1622,7 @@ class OptionMenu(Menubutton):
         self._variable = variable
         self._callback = kwargs.pop('command', None)
         if kwargs:
-            raise tkinter.TclError('unknown option -%s' % (
+            raise tkinter.TclError('nieznana opcja -%s' % (
                 następny(iterator(kwargs.keys()))))
 
         self.set_menu(default, *values)

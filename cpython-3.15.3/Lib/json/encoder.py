@@ -179,8 +179,8 @@ class JSONEncoder(obiekt):
                 return super().default(o)
 
         """
-        raise BłądTypu(f'Object of type {o.__class__.__name__} '
-                        f'is not JSON serializable')
+        raise BłądTypu(f'Obiekt typu {o.__class__.__name__} '
+                        f'nie jest serializowalny w JSON')
 
     def encode(self, o):
         """Return a JSON string representation of a Python data structure.
@@ -367,8 +367,8 @@ def _make_iterencode(markers, _default, _encoder, _indent, _floatstr,
             elif _skipkeys:
                 continue
             else:
-                raise BłądTypu(f'keys must be str, int, float, bool or None, '
-                                f'not {key.__class__.__name__}')
+                raise BłądTypu(f'klucze muszą być tekstem, liczbą całkowitą, liczbą zmiennoprzecinkową, wartością logiczną lub None, '
+                                f'nie {key.__class__.__name__}')
             if first:
                 first = False
                 if newline_indent is not None:

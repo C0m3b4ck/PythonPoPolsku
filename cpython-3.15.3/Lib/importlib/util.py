@@ -25,8 +25,8 @@ def resolve_name(name, package):
     if not name.startswith('.'):
         return name
     elif not package:
-        raise BłądImportu(f'no package specified for {reprezentacja(name)} '
-                          '(required for relative module names)')
+        raise BłądImportu(f'nie podano pakietu dla {reprezentacja(name)} '
+                          '(wymagane dla względnych nazw modułów)')
     level = 0
     for character in name:
         if character != '.':
@@ -59,10 +59,10 @@ def _find_spec_from_path(name, path=None):
         try:
             spec = module.__spec__
         except BłądAtrybutu:
-            raise BłądWartości(f'{name}.__spec__ is not set') from None
+            raise BłądWartości(f'{name}.__spec__ nie jest ustawiony') from None
         else:
             if spec is None:
-                raise BłądWartości(f'{name}.__spec__ is None')
+                raise BłądWartości(f'{name}.__spec__ to None')
             return spec
 
 
@@ -92,8 +92,8 @@ def find_spec(name, package=None):
                 parent_path = parent.__path__
             except BłądAtrybutu as e:
                 raise NieZnalezionoModułu(
-                    f"__path__ attribute not found on {parent_name!r} "
-                    f"while trying to find {fullname!r}", name=fullname) from e
+                    f"nie znaleziono atrybutu __path__ w {parent_name!r} "
+                    f"podczas próby znalezienia {fullname!r}", name=fullname) from e
         else:
             parent_path = None
         return _find_spec(fullname, parent_path)
@@ -104,10 +104,10 @@ def find_spec(name, package=None):
         try:
             spec = module.__spec__
         except BłądAtrybutu:
-            raise BłądWartości(f'{name}.__spec__ is not set') from None
+            raise BłądWartości(f'{name}.__spec__ nie jest ustawiony') from None
         else:
             if spec is None:
-                raise BłądWartości(f'{name}.__spec__ is None')
+                raise BłądWartości(f'{name}.__spec__ to None')
             return spec
 
 
@@ -210,9 +210,9 @@ class _LazyModule(types.ModuleType):
                 # object was put into sys.modules.
                 if original_name in sys.modules:
                     if identyfikator(self) != identyfikator(sys.modules[original_name]):
-                        raise BłądWartości(f"module object for {original_name!r} "
-                                          "substituted in sys.modules during a lazy "
-                                          "load")
+                        raise BłądWartości(f"obiekt modułu dla {original_name!r} "
+                                          "podstawiony w sys.modules podczas leniwego "
+                                          "ładowania")
                 # Update after loading since that's what would happen in an eager
                 # loading situation.
                 __dict__.update(attrs_updated)

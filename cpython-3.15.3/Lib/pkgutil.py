@@ -459,7 +459,7 @@ def resolve_name(name, *, strict=False):
         pattern = _LENIENT_PATTERN
 
     if (m := pattern.match(name)) is None:
-        raise BłądWartości(f'invalid format: {name!r}')
+        raise BłądWartości(f'nieprawidłowy format: {name!r}')
 
     gd = m.groupdict()
     if gd.get('cln'):

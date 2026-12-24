@@ -125,10 +125,10 @@ class netrc:
                 continue
             else:
                 raise NetrcParseError(
-                    "bad toplevel token %r" % tt, file, lexer.lineno)
+                    "nieprawidłowy token najwyższego poziomu %r" % tt, file, lexer.lineno)
 
             if not entryname:
-                raise NetrcParseError("missing %r name" % tt, file, lexer.lineno)
+                raise NetrcParseError("brak nazwy %r" % tt, file, lexer.lineno)
 
             # We're looking at start of an entry for a named machine or default.
             login = account = password = ''
@@ -151,7 +151,7 @@ class netrc:
                 elif tt == 'password':
                     password = lexer.get_token() or ''
                 else:
-                    raise NetrcParseError("bad follower token %r" % tt,
+                    raise NetrcParseError("nieprawidłowy token podrzędny %r" % tt,
                                           file, lexer.lineno)
 
         if _can_security_check() and default_netrc:
@@ -168,8 +168,8 @@ class netrc:
             fowner = _getpwuid(prop.st_uid)
             user = _getpwuid(current_user_id)
             raise NetrcParseError(
-                f"~/.netrc file owner ({fowner}) does not match"
-                f" current user ({user})")
+                f"właściciel pliku ~/.netrc ({fowner}) nie pasuje do "
+                f"bieżącego użytkownika ({user})")
         if (prop.st_mode & (stat.S_IRWXG | stat.S_IRWXO)):
             raise NetrcParseError(
                 "Dostęp do ~/.netrc jest zbyt otwarty: uprawnienia dostępu muszą ograniczać dostęp tylko do właściciela")

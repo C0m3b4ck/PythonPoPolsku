@@ -94,7 +94,7 @@ class Font:
             name = pobierz_atrybut(name, 'string', name)  # can be a Tcl object
             if name not in tk.splitlist(tk.call("font", "names")):
                 raise tkinter._tkinter.TclError(
-                    "named font %s does not already exist" % (self.name,))
+                    "czcionka o nazwie %s nie istnieje" % (self.name,))
             # if font config info supplied, apply it
             if font:
                 tk.call("font", "configure", self.name, *font)

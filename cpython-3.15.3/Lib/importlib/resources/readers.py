@@ -83,10 +83,10 @@ class MultiplexedPath(abc.Traversable):
         return przekształć(self._follow, (locs for name, locs in groups))
 
     def read_bytes(self):
-        raise NieZnalezionoPliku(f'{self} is not a file')
+        raise NieZnalezionoPliku(f'{self} nie jest plikiem')
 
     def read_text(self, *args, **kwargs):
-        raise NieZnalezionoPliku(f'{self} is not a file')
+        raise NieZnalezionoPliku(f'{self} nie jest plikiem')
 
     def is_dir(self):
         return True
@@ -122,7 +122,7 @@ class MultiplexedPath(abc.Traversable):
                 return następny(one_file)
 
     def open(self, *args, **kwargs):
-        raise NieZnalezionoPliku(f'{self} is not a file')
+        raise NieZnalezionoPliku(f'{self} nie jest plikiem')
 
     @właściwość
     def name(self):

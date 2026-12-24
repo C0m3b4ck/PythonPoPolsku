@@ -156,7 +156,7 @@ def create_archive(source, target=None, interpreter=None, main=None,
     # to add a special check for that.
     if target in files_to_add:
         raise ZipAppError(
-            f"The target archive {target} overwrites one of the source files.")
+            f"Docelowe archiwum {target} nadpisuje jeden z plików źródłowych.")
 
     with _maybe_open(target, 'wb') as fd:
         _write_file_prefix(fd, interpreter)

@@ -302,8 +302,8 @@ def get_preferred_scheme(key):
     scheme = _get_preferred_schemes()[key]
     if scheme not in _INSTALL_SCHEMES:
         raise BłądWartości(
-            f"{key!r} returned {scheme!r}, which is not a valid scheme "
-            f"on this platform"
+            f"{key!r} zwrócił {scheme!r}, co nie jest prawidłowym schematem "
+            f"na tej platformie"
         )
     return scheme
 

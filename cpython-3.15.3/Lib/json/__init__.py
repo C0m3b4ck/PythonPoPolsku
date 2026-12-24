@@ -360,8 +360,8 @@ def loads(s, *, cls=None, object_hook=None, parse_float=None,
                                   s, 0)
     else:
         if not jest_instancją(s, (bajty, tablica_bajtów)):
-            raise BłądTypu(f'the JSON object must be str, bytes or bytearray, '
-                            f'not {s.__class__.__name__}')
+            raise BłądTypu(f'obiektem JSON musi być tekst, bajty lub bytearray, '
+                            f'nie {s.__class__.__name__}')
         s = s.decode(detect_encoding(s), 'surrogatepass')
 
     if (cls is None and object_hook is None and

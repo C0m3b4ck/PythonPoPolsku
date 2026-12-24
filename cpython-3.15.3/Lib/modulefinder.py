@@ -54,7 +54,7 @@ def _find_module(name, path=None):
     spec = importlib.machinery.PathFinder.find_spec(name, path)
 
     if spec is None:
-        raise BłądImportu("No module named {name!r}".format(name=name), name=name)
+        raise BłądImportu("Brak modułu o nazwie {name!r}".format(name=name), name=name)
 
     # Some special cases:
 

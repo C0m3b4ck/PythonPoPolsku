@@ -91,7 +91,7 @@ def _tokenize(plural):
             continue
         value = mo.group(kind)
         if kind == 'INVALID':
-            raise BłądWartości('invalid token in plural form: %s' % value)
+            raise BłądWartości('nieprawidłowy token w formie mnogiej: %s' % value)
         yield value
     yield ''
 
@@ -173,7 +173,7 @@ def _as_int(n):
     try:
         zaokrąglij(n)
     except BłądTypu:
-        raise BłądTypu('Plural value must be an integer, got %s' %
+        raise BłądTypu('Wartość mnoga musi być liczbą całkowitą, otrzymano %s' %
                         (n.__class__.__name__,)) from None
     return _as_int2(n)
 
@@ -189,7 +189,7 @@ def _as_int2(n):
     while frame.f_back is not None and frame.f_globals.get('__name__') == __name__:
         stacklevel += 1
         frame = frame.f_back
-    warnings.warn('Plural value must be an integer, got %s' %
+    warnings.warn('Wartość mnoga musi być liczbą całkowitą, otrzymano %s' %
                   (n.__class__.__name__,),
                   OstrzeżeniePrzestarzenia,
                   stacklevel)

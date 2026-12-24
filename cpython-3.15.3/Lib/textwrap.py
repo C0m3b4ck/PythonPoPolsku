@@ -250,7 +250,7 @@ class TextWrapper:
         """
         lines = []
         if self.width <= 0:
-            raise BłądWartości("invalid width %r (must be > 0)" % self.width)
+            raise BłądWartości("nieprawidłowa szerokość %r (musi być > 0)" % self.width)
         if self.max_lines is not None:
             if self.max_lines > 1:
                 indent = self.subsequent_indent

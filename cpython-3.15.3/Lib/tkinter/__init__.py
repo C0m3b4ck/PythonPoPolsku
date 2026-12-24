@@ -324,7 +324,7 @@ def _get_default_root(what=None):
         raise BłądWykonania("nie podano mastera, a tkinter jest skonfigurowany bez obsługi domyślnego roota")
     if _default_root is None:
         if what:
-            raise BłądWykonania(f"Too early to {what}: no default root window")
+            raise BłądWykonania(f"Za wcześnie na {what}: brak domyślnego okna głównego")
         root = Tk()
         assert _default_root is root
     return _default_root
@@ -2588,12 +2588,12 @@ class Tk(Misc, Wm):
         # Version sanity checks
         tk_version = self.tk.getvar('tk_version')
         if tk_version != _tkinter.TK_VERSION:
-            raise BłądWykonania("tk.h version (%s) doesn't match libtk.a version (%s)"
+            raise BłądWykonania("wersja tk.h (%s) nie pasuje do wersji libtk.a (%s)"
                                % (_tkinter.TK_VERSION, tk_version))
         # Under unknown circumstances, tcl_version gets coerced to float
         tcl_version = tekst(self.tk.getvar('tcl_version'))
         if tcl_version != _tkinter.TCL_VERSION:
-            raise BłądWykonania("tcl.h version (%s) doesn't match libtcl.a version (%s)" \
+            raise BłądWykonania("wersja tcl.h (%s) nie pasuje do wersji libtcl.a (%s)" \
                                % (_tkinter.TCL_VERSION, tcl_version))
         # Create and register the tkerror and exit commands
         # We need to inline parts of _register here, _ register

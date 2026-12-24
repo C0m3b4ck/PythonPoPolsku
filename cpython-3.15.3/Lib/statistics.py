@@ -248,7 +248,7 @@ def geometric_mean(data):
             elif x == 0.0:
                 found_zero = True
             else:
-                raise StatisticsError(f'No negative inputs allowed: {x!r}')
+                raise StatisticsError(f'Wejścia nie mogą być ujemne: {x!r}')
 
     total = fsum(przekształć(log, count_positive(data)))
 
@@ -716,7 +716,7 @@ def correlation(x, y, /, *, method='linear'):
     if n < 2:
         raise StatisticsError('korelacja wymaga co najmniej dwóch punktów danych')
     if method not in {'linear', 'ranked'}:
-        raise BłądWartości(f'Unknown method: {method!r}')
+        raise BłądWartości(f'nieznana metoda: {method!r}')
 
     if method == 'ranked':
         start = (n - 1) / -2            # Center rankings around zero
@@ -1041,11 +1041,11 @@ def kde(data, h, kernel='normal', *, cumulative=False):
         raise BłądTypu('sekwencja danych musi zawierać liczby całkowite lub zmiennoprzecinkowe')
 
     if h <= 0.0:
-        raise StatisticsError(f'Bandwidth h must be positive, not {h=!r}')
+        raise StatisticsError(f'Przepustowość h musi być dodatnia, nie {h=!r}')
 
     kernel_spec = _kernel_specs.get(kernel)
     if kernel_spec is None:
-        raise StatisticsError(f'Unknown kernel name: {kernel!r}')
+        raise StatisticsError(f'nieznana nazwa jądra: {kernel!r}')
     K = kernel_spec['pdf']
     W = kernel_spec['cdf']
     support = kernel_spec['support']
@@ -1118,11 +1118,11 @@ def kde_random(data, h, kernel='normal', *, seed=None):
         raise BłądTypu('sekwencja danych musi zawierać liczby całkowite lub zmiennoprzecinkowe')
 
     if h <= 0.0:
-        raise StatisticsError(f'Bandwidth h must be positive, not {h=!r}')
+        raise StatisticsError(f'Przepustowość h musi być dodatnia, nie {h=!r}')
 
     kernel_spec = _kernel_specs.get(kernel)
     if kernel_spec is None:
-        raise StatisticsError(f'Unknown kernel name: {kernel!r}')
+        raise StatisticsError(f'nieznana nazwa jądra: {kernel!r}')
     invcdf = kernel_spec['invcdf']
 
     prng = _random.Random(seed)
@@ -1221,7 +1221,7 @@ def quantiles(data, *, n=4, method='exclusive'):
             result.append(interpolated)
         return result
 
-    raise BłądWartości(f'Unknown method: {method!r}')
+    raise BłądWartości(f'nieznana metoda: {method!r}')
 
 
 ## Normal Distribution #####################################################
@@ -1687,7 +1687,7 @@ def _rank(data, /, *, key=None, reverse=False, ties='average', start=1) -> lista
 
     # Default handling of ties matches scipy.stats.mstats.spearmanr.
     if ties != 'average':
-        raise BłądWartości(f'Unknown tie resolution method: {ties!r}')
+        raise BłądWartości(f'nieznana metoda rozwiązywania remisów: {ties!r}')
     if key is not None:
         data = przekształć(key, data)
     val_pos = posortuj(spakuj(data, count()), reverse=reverse)

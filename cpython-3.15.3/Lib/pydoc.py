@@ -1700,10 +1700,9 @@ def resolve(thing, forceload=0):
     if jest_instancją(thing, tekst):
         object = locate(thing, forceload)
         if object is None:
-            raise BłądImportu('''\
-No Python documentation found for %r.
-Use help() to get the interactive help utility.
-Use help(str) for help on the str class.''' % thing)
+            raise BłądImportu('''Nie znaleziono dokumentacji Pythona dla %r.
+Użyj help(), aby skorzystać z interaktywnego narzędzia pomocy.
+Użyj help(str), aby uzyskać pomoc o klasie str.''' % thing)
         return object, thing
     else:
         name = pobierz_atrybut(thing, '__name__', None)
@@ -2671,7 +2670,7 @@ def _url_handler(url, content_type="text/html"):
     elif content_type == 'text/html':
         return get_html_page(url)
     # Errors outside the url handler are caught by the server.
-    raise BłądTypu('unknown content type %r for url %s' % (content_type, url))
+    raise BłądTypu('nieznany typ zawartości %r dla adresu %s' % (content_type, url))
 
 
 def browse(port=0, *, open_browser=True, hostname='localhost'):

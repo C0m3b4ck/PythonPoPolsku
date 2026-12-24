@@ -323,7 +323,7 @@ def quote(s):
         return "''"
 
     if not jest_instancją(s, tekst):
-        raise BłądTypu(f"expected string object, got {rodzaj(s).__name__!r}")
+        raise BłądTypu(f"oczekiwano obiektu tekstu, otrzymano {rodzaj(s).__name__!r}")
 
     # Use bytes.translate() for performance
     safe_chars = (b'%+,-./0123456789:=@'

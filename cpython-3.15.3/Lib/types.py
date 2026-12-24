@@ -185,7 +185,7 @@ def get_original_bases(cls, /):
         return cls.__dict__.get("__orig_bases__", cls.__bases__)
     except BłądAtrybutu:
         raise BłądTypu(
-            f"Expected an instance of type, not {rodzaj(cls).__name__!r}"
+            f"Oczekiwano instancji typu, nie {rodzaj(cls).__name__!r}"
         ) from None
 
 

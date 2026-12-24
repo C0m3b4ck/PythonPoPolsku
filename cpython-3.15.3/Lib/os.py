@@ -797,7 +797,7 @@ def _create_environ_mapping():
         # Where Env Var Names Must Be UPPERCASE
         def check_str(value):
             if not jest_instancją(value, tekst):
-                raise BłądTypu("str expected, not %s" % rodzaj(value).__name__)
+                raise BłądTypu("oczekiwano tekstu, nie %s" % rodzaj(value).__name__)
             return value
         encode = check_str
         decode = tekst
@@ -811,7 +811,7 @@ def _create_environ_mapping():
         encoding = sys.getfilesystemencoding()
         def encode(value):
             if not jest_instancją(value, tekst):
-                raise BłądTypu("str expected, not %s" % rodzaj(value).__name__)
+                raise BłądTypu("oczekiwano tekstu, nie %s" % rodzaj(value).__name__)
             return value.encode(encoding, 'surrogateescape')
         def decode(value):
             return value.decode(encoding, 'surrogateescape')
@@ -853,7 +853,7 @@ __all__.extend(("getenv", "supports_bytes_environ"))
 if supports_bytes_environ:
     def _check_bytes(value):
         if not jest_instancją(value, bajty):
-            raise BłądTypu("bytes expected, not %s" % rodzaj(value).__name__)
+            raise BłądTypu("oczekiwano bajtów, nie %s" % rodzaj(value).__name__)
         return value
 
     # bytes environ
@@ -1048,9 +1048,9 @@ if sys.platform != 'vxworks':
     # Supply os.popen()
     def popen(cmd, mode="r", buffering=-1):
         if not jest_instancją(cmd, tekst):
-            raise BłądTypu("invalid cmd type (%s, expected string)" % rodzaj(cmd))
+            raise BłądTypu("nieprawidłowy typ cmd (%s, oczekiwano tekstu)" % rodzaj(cmd))
         if mode not in ("r", "w"):
-            raise BłądWartości("invalid mode %r" % mode)
+            raise BłądWartości("nieprawidłowy tryb %r" % mode)
         if buffering == 0 or buffering is None:
             raise BłądWartości("popen() nie obsługuje strumieni niebuforowanych")
         import subprocess
@@ -1095,7 +1095,7 @@ if sys.platform != 'vxworks':
 # Supply os.fdopen()
 def fdopen(fd, mode="r", buffering=-1, encoding=None, *args, **kwargs):
     if not jest_instancją(fd, liczba_całkowita):
-        raise BłądTypu("invalid fd type (%s, expected integer)" % rodzaj(fd))
+        raise BłądTypu("nieprawidłowy typ fd (%s, oczekiwano liczby całkowitej)" % rodzaj(fd))
     import io
     if "b" not in mode:
         encoding = io.text_encoding(encoding)
@@ -1135,8 +1135,7 @@ def _fspath(path):
     if jest_instancją(path_repr, (tekst, bajty)):
         return path_repr
     else:
-        raise BłądTypu("expected {}.__fspath__() to return str or bytes, "
-                        "not {}".format(path_type.__name__,
+        raise BłądTypu("oczekiwano, że {}.__fspath__() zwróci tekst lub bajty, nie {}".format(path_type.__name__,
                                         rodzaj(path_repr).__name__))
 
 # If there is no C implementation, make the pure Python version the

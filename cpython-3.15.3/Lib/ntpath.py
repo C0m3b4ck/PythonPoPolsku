@@ -795,7 +795,7 @@ def relpath(path, start=None):
         start_drive, _, start_rest = splitroot(start_abs)
         path_drive, _, path_rest = splitroot(path_abs)
         if normcase(start_drive) != normcase(path_drive):
-            raise BłądWartości("path is on mount %r, start on mount %r" % (
+            raise BłądWartości("ścieżka znajduje się na dysku %r, a zaczyna się na dysku %r" % (
                 path_drive, start_drive))
 
         start_list = start_rest.split(sep) if start_rest else []

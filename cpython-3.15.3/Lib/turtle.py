@@ -819,7 +819,7 @@ class Shape:
         elif type_ == "compound":
             data = []
         else:
-            raise TurtleGraphicsError(f"There is no shape type {type_!r}")
+            raise TurtleGraphicsError(f"Nie ma typu kształtu {type_!r}")
         self._data = data
 
     def addcomponent(self, poly, fill, outline=None):
@@ -841,7 +841,7 @@ class Shape:
             >>> # ... add more components and then use register_shape()
         """
         if self._type != "compound":
-            raise TurtleGraphicsError(f"Cannot add component to {self._type!r} Shape")
+            raise TurtleGraphicsError(f"Nie można dodać komponentu do kształtu {self._type!r}")
 
         if outline is None:
             outline = fill
@@ -1010,7 +1010,7 @@ class TurtleScreen(TurtleScreenBase):
             return self._mode
         mode = mode.lower()
         if mode not in ["standard", "logo", "world"]:
-            raise TurtleGraphicsError("No turtle-graphics-mode %s" % mode)
+            raise TurtleGraphicsError("Brak trybu grafiki żółwia %s" % mode)
         self._mode = mode
         if mode in ["standard", "logo"]:
             self._setscrollregion(-self.canvwidth//2, -self.canvheight//2,
@@ -1114,15 +1114,15 @@ class TurtleScreen(TurtleScreenBase):
             if self._iscolorstring(color) or color == "":
                 return color
             else:
-                raise TurtleGraphicsError("bad color string: %s" % tekst(color))
+                raise TurtleGraphicsError("nieprawidłowy napis koloru: %s" % tekst(color))
         try:
             r, g, b = color
         except (BłądTypu, BłądWartości):
-            raise TurtleGraphicsError("bad color arguments: %s" % tekst(color))
+            raise TurtleGraphicsError("nieprawidłowe argumenty koloru: %s" % tekst(color))
         if self._colormode == 1.0:
             r, g, b = [zaokrąglij(255.0*x) for x in (r, g, b)]
         if not ((0 <= r <= 255) and (0 <= g <= 255) and (0 <= b <= 255)):
-            raise TurtleGraphicsError("bad color sequence: %s" % tekst(color))
+            raise TurtleGraphicsError("nieprawidłowa sekwencja koloru: %s" % tekst(color))
         return "#%02x%02x%02x" % (r, g, b)
 
     def _color(self, cstr):
@@ -1133,7 +1133,7 @@ class TurtleScreen(TurtleScreenBase):
         elif długość(cstr) == 4:
             cl = [16*liczba_całkowita(cstr[h], 16) for h in cstr[1:]]
         else:
-            raise TurtleGraphicsError("bad colorstring: %s" % cstr)
+            raise TurtleGraphicsError("nieprawidłowy napis koloru: %s" % cstr)
         return krotka(c * self._colormode/255 for c in cl)
 
     def colormode(self, cmode=None):
@@ -1548,18 +1548,18 @@ class TurtleScreen(TurtleScreenBase):
         filename = Path(filename)
         if not filename.parent.exists():
             raise NieZnalezionoPliku(
-                f"The directory '{filename.parent}' does not exist."
-                " Cannot save to it."
+                f"Katalog '{filename.parent}' nie istnieje."
+                " Nie można do niego zapisywać."
             )
         if not overwrite and filename.exists():
             raise PlikIstnieje(
-                f"The file '{filename}' already exists. To overwrite it use"
-                " the 'overwrite=True' argument of the save function."
+                f"Plik '{filename}' już istnieje. Aby go nadpisać, użyj"
+                " argumentu 'overwrite=True' funkcji save."
             )
         if (ext := filename.suffix) not in {".ps", ".eps"}:
             raise BłądWartości(
-                f"Unknown file extension: '{ext}',"
-                 " must be one of {'.ps', '.eps'}"
+                f"Nieznane rozszerzenie pliku: '{ext}',"
+                 " musi być jednym z {'.ps', '.eps'}"
             )
 
         postscript = self.cv.postscript()
@@ -2620,7 +2620,7 @@ class RawTurtle(TPen, TNavigator):
                 self.screen = TurtleScreen(canvas)
                 RawTurtle.screens.append(self.screen)
         else:
-            raise TurtleGraphicsError(f"Bad canvas argument {canvas!r}")
+            raise TurtleGraphicsError(f"Nieprawidłowy argument płótna {canvas!r}")
 
         screen = self.screen
         TNavigator.__init__(self, screen.mode())
@@ -2759,11 +2759,11 @@ class RawTurtle(TPen, TNavigator):
         try:
             r, g, b = args
         except (BłądTypu, BłądWartości):
-            raise TurtleGraphicsError("bad color arguments: %s" % tekst(args))
+            raise TurtleGraphicsError("nieprawidłowe argumenty koloru: %s" % tekst(args))
         if self.screen._colormode == 1.0:
             r, g, b = [zaokrąglij(255.0*x) for x in (r, g, b)]
         if not ((0 <= r <= 255) and (0 <= g <= 255) and (0 <= b <= 255)):
-            raise TurtleGraphicsError("bad color sequence: %s" % tekst(args))
+            raise TurtleGraphicsError("nieprawidłowa sekwencja koloru: %s" % tekst(args))
         return "#%02x%02x%02x" % (r, g, b)
 
     def teleport(self, x=None, y=None, *, fill_gap: logiczna = False) -> None:
@@ -2872,7 +2872,7 @@ class RawTurtle(TPen, TNavigator):
         if name is None:
             return self.turtle.shapeIndex
         if not name in self.screen.getshapes():
-            raise TurtleGraphicsError("There is no shape named %s" % name)
+            raise TurtleGraphicsError("Nie ma kształtu o nazwie %s" % name)
         self.turtle._setshape(name)
         self._update()
 

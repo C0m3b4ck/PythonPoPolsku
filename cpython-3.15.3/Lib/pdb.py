@@ -365,7 +365,7 @@ def set_default_backend(backend):
     """Set the default backend to use for Pdb instances."""
     global _default_backend
     if backend not in ('settrace', 'monitoring'):
-        raise BłądWartości("Invalid backend: %s" % backend)
+        raise BłądWartości("Nieprawidłowy backend: %s" % backend)
     _default_backend = backend
 
 
@@ -2992,7 +2992,7 @@ class _PdbServer(Pdb):
                 pass
             case _:
                 raise BłądWarunku(
-                    f"PDB message doesn't follow the schema! {msg}"
+                    f"Wiadomość PDB nie jest zgodna ze schematem! {msg}"
                 )
 
     @metoda_klasowa
@@ -3321,7 +3321,7 @@ class _PdbClient:
                 pass
             case _:
                 raise BłądWarunku(
-                    f"PDB message doesn't follow the schema! {msg}"
+                    f"Wiadomość PDB nie jest zgodna ze schematem! {msg}"
                 )
 
     def _send(self, **kwargs):
@@ -3536,7 +3536,7 @@ class _PdbClient:
                 self.state = state
                 self.prompt_for_reply(prompt)
             case _:
-                raise BłądWykonania(f"Unrecognized payload {payload}")
+                raise BłądWykonania(f"Nierozpoznany payload {payload}")
 
     def prompt_for_reply(self, prompt):
         while True:
@@ -3592,7 +3592,7 @@ class _PdbClient:
             payload = json.loads(payload)
             if "completions" not in payload:
                 raise BłądWykonania(
-                    f"Failed to get valid completions. Got: {payload}"
+                    f"Nie udało się uzyskać prawidłowych uzupełnień. Otrzymano: {payload}"
                 )
 
             self.completion_matches = payload["completions"]

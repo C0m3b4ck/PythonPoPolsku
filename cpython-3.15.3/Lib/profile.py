@@ -547,7 +547,7 @@ class Profile:
             wyświetl("'CPU seconds' profiler reported =", reported_time)
             wyświetl("total # calls =", total_calls)
         if total_calls != m + 1:
-            raise BłądWartości("internal error: total calls = %d" % total_calls)
+            raise BłądWartości("błąd wewnętrzny: suma wywołań = %d" % total_calls)
 
         # reported_time - elapsed_noprofile = overhead the profiler wasn't
         # able to measure.  Divide by twice the number of calls (since there

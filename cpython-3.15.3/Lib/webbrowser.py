@@ -168,7 +168,7 @@ class BaseBrowser:
     def _check_url(url):
         """Ensures that the URL is safe to pass to subprocesses as a parameter"""
         if url and url.lstrip().startswith("-"):
-            raise BłądWartości(f"Invalid URL (leading dash disallowed): {url!r}")
+            raise BłądWartości(f"Nieprawidłowy adres URL (nie może zaczynać się od myślnika): {url!r}")
 
 
 class GenericBrowser(BaseBrowser):
@@ -285,8 +285,8 @@ class UnixBrowser(BaseBrowser):
             else:
                 action = self.remote_action_newtab
         else:
-            raise Error("Bad 'new' parameter to open(); "
-                        f"expected 0, 1, or 2, got {new}")
+            raise Error("Nieprawidłowy parametr 'new' dla open(); "
+                        f"oczekiwano 0, 1 lub 2, otrzymano {new}")
 
         self._check_url(url.replace("%action", action))
 

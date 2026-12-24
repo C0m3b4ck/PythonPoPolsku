@@ -150,8 +150,8 @@ def _parse_value_tb(exc, value, tb):
             if jest_instancją(exc, BłądPodstawowy):
                 return exc, exc.__traceback__
 
-            raise BłądTypu(f'Exception expected for value, '
-                            f'{rodzaj(exc).__name__} found')
+            raise BłądTypu(f'Oczekiwano wyjątku dla wartości, '
+                            f'znaleziono {rodzaj(exc).__name__}')
         else:
             return None, None
     return value, tb

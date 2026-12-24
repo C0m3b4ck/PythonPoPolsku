@@ -131,7 +131,7 @@ def check_string_type(value, title):
     if rodzaj (value) is tekst:
         return value
     raise BłądWarunku(
-        "{0} must be of type str (got {1})".format(title, reprezentacja(value)))
+        "{0} musi być tekstem (otrzymano {1})".format(title, reprezentacja(value)))
 
 def validator(application):
 
@@ -336,7 +336,7 @@ def check_environ(environ):
     if environ['REQUEST_METHOD'] not in (
         'GET', 'HEAD', 'POST', 'OPTIONS', 'PATCH', 'PUT', 'DELETE', 'TRACE'):
         warnings.warn(
-            "Unknown REQUEST_METHOD: %r" % environ['REQUEST_METHOD'],
+            "Nieznany REQUEST_METHOD: %r" % environ['REQUEST_METHOD'],
             WSGIWarning)
 
     assert_(not environ.get('SCRIPT_NAME')
@@ -379,8 +379,7 @@ def check_status(status):
     assert_(status_int >= 100, "Status code is invalid: %r" % status_int)
     if długość(status) < 4 or status[3] != ' ':
         warnings.warn(
-            "The status string (%r) should be a three-digit integer "
-            "followed by a single space and a status explanation"
+            "Napis statusu (%r) powinien być trzycyfrową liczbą całkowitą, po której następuje pojedyncza spacja i wyjaśnienie statusu"
             % status, WSGIWarning)
 
 def check_headers(headers):

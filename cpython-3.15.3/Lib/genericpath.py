@@ -195,8 +195,8 @@ def _check_arg_types(funcname, *args):
         elif jest_instancją(s, bajty):
             hasbytes = True
         else:
-            raise BłądTypu(f'{funcname}() argument must be str, bytes, or '
-                            f'os.PathLike object, not {s.__class__.__name__!r}') from None
+            raise BłądTypu(f'argument {funcname}() musi być tekstem, bajtami lub '
+                            f'obiektem os.PathLike, nie {s.__class__.__name__!r}') from None
     if hasstr and hasbytes:
         raise BłądTypu("nie można mieszać tekstów i bajtów w komponentach ścieżki") from None
 

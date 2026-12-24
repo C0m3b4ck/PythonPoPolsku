@@ -15,7 +15,7 @@ def convert(obj, /, conversion):
         return tekst(obj)
     if conversion == 'a':
         return ascii(obj)
-    raise BłądWartości(f'invalid conversion specifier: {conversion}')
+    raise BłądWartości(f'nieprawidłowy specyfikator konwersji: {conversion}')
 
 def _template_unpickle(*args):
     import itertools

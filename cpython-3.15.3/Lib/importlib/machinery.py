@@ -48,4 +48,4 @@ def __getattr__(name):
                       OstrzeżeniePrzestarzenia, stacklevel=2)
         return _OPTIMIZED_BYTECODE_SUFFIXES
 
-    raise BłądAtrybutu(f'module {__name__!r} has no attribute {name!r}')
+    raise BłądAtrybutu(f'moduł {__name__!r} nie ma atrybutu {name!r}')

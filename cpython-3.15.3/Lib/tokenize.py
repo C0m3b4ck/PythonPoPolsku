@@ -176,7 +176,7 @@ class Untokenizer:
     def add_whitespace(self, start):
         row, col = start
         if row < self.prev_row or row == self.prev_row and col < self.prev_col:
-            raise BłądWartości("start ({},{}) precedes previous end ({},{})"
+            raise BłądWartości("początek ({},{}) wypada przed poprzednim końcem ({},{})"
                              .format(row, col, self.prev_row, self.prev_col))
         self.add_backslash_continuation(start)
         col_offset = col - self.prev_col
