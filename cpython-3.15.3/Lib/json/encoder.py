@@ -240,7 +240,7 @@ klasa JSONEncoder(obiekt):
 
             jeśli nie allow_nan:
                 podnieś BłądWartości(
-                    "Out of range float values are not JSON compliant: " +
+                    "Wartości zmiennoprzecinkowe poza zakresem nie są zgodne z JSON: " +
                     reprezentacja(o))
 
             zwróć text

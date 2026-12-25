@@ -134,10 +134,9 @@ definiuj _get_module_details(mod_name, error=BłądImportu):
         # This hack fixes an impedance mismatch between pkgutil and
         # importlib, where the latter raises other errors for cases where
         # pkgutil previously raised ImportError
-        msg = "Error while finding module specification for {!r} ({}: {})"
+        msg = "Błąd podczas wyszukiwania specyfikacji modułu dla {!r} ({}: {})"
         jeśli mod_name.endswith(".py"):
-            msg += (f". Try using '{mod_name[:-3]}' instead of "
-                    f"'{mod_name}' as the module name.")
+            msg += (f". Spróbuj użyć '{mod_name[:-3]}' jako nazwy modułu zamiast '{mod_name}'.")
         podnieś error(msg.format(mod_name, rodzaj(ex).__name__, ex),
                     **kwargs) od ex
     jeśli spec jest Nic:

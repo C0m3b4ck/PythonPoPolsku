@@ -86,9 +86,9 @@ klasa _PolicyBase:
 
     definiuj __setattr__(self, name, value):
         jeśli ma_atrybut(self, name):
-            msg = "{!r} object attribute {!r} is read-only"
+            msg = "{!r} — atrybut {!r} jest tylko do odczytu"
         inaczej:
-            msg = "{!r} object has no attribute {!r}"
+            msg = "Obiekt {!r} nie ma atrybutu {!r}"
         podnieś BłądAtrybutu(msg.format(self.__class__.__name__, name))
 
     definiuj __add__(self, other):

@@ -2776,6 +2776,168 @@ KOMUNIKATY = {
 # --- Lib/zoneinfo/_tzpath.py (fala 20; pierwszy człon konkatenacji f-string —
 #     f-string bez wstawień, więc trafił do KOMUNIKATY, nie do SZABLONY) ---
     'tzpaths must be a list or tuple, ': 'tzpaths muszą być listą lub krotką, ',
+    # --- Fala 26 ---
+    # _pyio.py
+    'write could not complete without blocking': 'zapis nie mógł zostać ukończony bez blokowania',
+    # _pydecimal.py (fragmenty BINOP)
+    'Invalid format specifier: ': 'Nieprawidłowy specyfikator formatu: ',
+    "Fill character conflicts with '0' in format specifier: ": "Znak wypełnienia koliduje z '0' w specyfikatorze formatu: ",
+    "Alignment conflicts with '0' in format specifier: ": "Wyrównanie koliduje z '0' w specyfikatorze formatu: ",
+    "Explicit thousands separator conflicts with 'n' type in format specifier: ": "Jawny separator tysięcy koliduje z typem 'n' w specyfikatorze formatu: ",
+    # _pyrepl/main.py
+    'tty required': 'wymagany tty',
+    # ast.py
+    'malformed node or string': 'nieprawidłowy węzeł lub ciąg',
+    # fragment f-stringu ast.py:113 (msg += f' on line {lno}'), zakres x1
+    ' on line ': ' na linii ',
+    # asyncio
+    'Unhandled exception in event loop': 'Nieobsłużony wyjątek w pętli zdarzeń',
+    'SSL handshake failed on verifying the certificate': 'Nawiązanie połączenia SSL nie powiodło się podczas weryfikacji certyfikatu',
+    'SSL handshake failed': 'Nawiązanie połączenia SSL nie powiodło się',
+    # concurrent/futures/process.py
+    'The ProcessPoolExecutor was garbage collected with work pending after its last worker process exited upon reaching max_tasks_per_child; the pending work can never be run.': 'ProcesPoolExecutor został usunięty przez zbieracz śmieci z zaległą pracą po tym, jak jego ostatni proces roboczy zakończył działanie po osiągnięciu max_tasks_per_child; zaległej pracy nie można już wykonać.',
+    'A worker process exited while the pool was being forcefully shut down; work that was still enqueued will not be run.': 'Proces roboczy zakończył działanie podczas wymuszonego zamykania puli; praca, która nadal czekała w kolejce, nie zostanie wykonana.',
+    'A replacement worker process could not be started, leaving the pool without workers to run the remaining work.': 'Nie udało się uruchomić procesu roboczego zastępczego, przez co pula pozostała bez robotników do wykonania pozostałej pracy.',
+    # csv.py
+    'dict contains fields not in fieldnames: ': 'słownik zawiera pola nienależące do fieldnames: ',
+    # ctypes/_layout.py
+    '_fields_ must be a sequence of (name, C type) pairs ': '_fields_ musi być sekwencją par (nazwa, typ C) ',
+    'or (name, C type, bit size) triples': 'lub trójek (nazwa, typ C, rozmiar bitowy)',
+    # email/header.py
+    'Unexpected encoding: ': 'Nieoczekiwane kodowanie: ',
+    # encodings/idna.py
+    'Violation of BIDI requirement 2': 'Naruszenie wymogu BIDI 2',
+    'Violation of BIDI requirement 3': 'Naruszenie wymogu BIDI 3',
+    'label empty': 'pusta etykieta',
+    'label too long': 'zbyt długa etykieta',
+    'Label starts with ACE prefix': 'Etykieta zaczyna się od prefiksu ACE',
+    'label way too long': 'etykieta bardzo za długa',
+    'Invalid character in IDN label': 'nieprawidłowy znak w etykiecie IDN',
+    # encodings/punycode.py
+    'incomplete punycode string': 'niekompletny ciąg punycode',
+    # encodings/utf_16.py, utf_32.py (x4)
+    'Stream does not start with BOM': 'Strumień nie zaczyna się od BOM',
+    # gettext.py
+    'Bad magic number': 'Nieprawidłowa liczba magiczna',
+    'Bad version number ': 'Nieprawidłowy numer wersji ',
+    'File is corrupt': 'Plik jest uszkodzony',
+    'No translation file found for domain': 'Nie znaleziono pliku tłumaczenia dla domeny',
+    # gzip.py
+    'write() on read-only GzipFile object': 'write() na obiekcie GzipFile tylko do odczytu',
+    # imaplib.py
+    'invalid greeting: ': 'nieprawidłowe powitanie: ',
+    # importlib/_bootstrap.py (FROZEN — wymaga make regen-frozen)
+    'no built-in module named ': 'brak modułu wbudowanego o nazwie ',
+    # importlib/resources/readers.py
+    'MultiplexedPath must contain at least one path': 'MultiplexedPath musi zawierać co najmniej jedną ścieżkę',
+    # inspect.py
+    'non-default argument follows default argument': 'argument bez wartości domyślnej następuje po argumencie z wartością domyślną',
+    'No source code available for builtin module': 'Brak kodu źródłowego dla modułu wbudowanego',
+    'No source code available for defining module': 'Brak kodu źródłowego dla modułu definiującego',
+    'Failed to retrieve source code for given target': 'Nie udało się pobrać kodu źródłowego dla danego celu',
+    # json (.decoder.py: pojedynczy backslash w \uXXXX)
+    'Invalid \\uXXXX escape': 'Nieprawidłowa sekwencja ucieczki \\uXXXX',
+    'Out of range float values are not JSON compliant: ': 'Wartości zmiennoprzecinkowe poza zakresem nie są zgodne z JSON: ',
+    'A simple command line interface for json module to validate and pretty-print JSON objects.': 'Prosty interfejs wiersza poleceń dla modułu json do walidacji i czytelnego drukowania obiektów JSON',
+    # logging/__init__.py (x2)
+    'logger not derived from logging.Logger: ': 'logger nie pochodzi z logging.Logger: ',
+    # multiprocessing/synchronize.py (przeformułowane fragmenty BINOP)
+    'This platform lacks a functioning sem_open': 'Ta platforma nie posiada',
+    ' implementation. https://github.com/python/cpython/issues/48020.': ' działającej implementacji sem_open. https://github.com/python/cpython/issues/48020.',
+    # operator.py
+    '__length_hint__() should return >= 0': '__length_hint__() powinno zwracać wartość >= 0',
+    # os.py (x2)
+    'expected str, bytes or os.PathLike object, not ': 'oczekiwano str, bytes lub obiektu os.PathLike, nie ',
+    # pathlib/__init__.py
+    'pathlib.PurePath.as_uri() is deprecated and scheduled for removal in Python 3.19. Use pathlib.Path.as_uri().': 'pathlib.PurePath.as_uri() jest przestarzały i zostanie usunięty w Pythonie 3.19. Użyj pathlib.Path.as_uri().',
+    # pickletools.py
+    'no MARK exists on stack': 'na stosie nie ma znacznika MARK',
+    "stack is empty -- can't store into memo": 'stos jest pusty -- nie można zapisać do memo',
+    "can't store markobject in the memo": 'nie można zapisać markobject do memo',
+    # profiling
+    'Building Gecko profile...': 'Budowanie profilu Gecko...',
+    "  ✓ PROFILING COMPLETE - Final Results Below - Press 'q' to Quit  ": "  ✓ PROFILUWANIE UKOŃCZONE - Wyniki końcowe poniżej - Naciśnij 'q', aby zakończyć  ",
+    # pstats.py
+    '   Ordered by: ': '   Sortowane według: ',
+    '   Random listing order was used\n': '   Zastosowano losową kolejność listowania\n',
+    # py_compile.py
+    'A simple command-line interface for py_compile module.': 'Prosty interfejs wiersza poleceń dla modułu py_compile',
+    # re/_parser.py
+    'missing ': 'brakuje ',
+    'unknown extension ?P': 'nieznane rozszerzenie ?P',
+    'unknown extension ?<': 'nieznane rozszerzenie ?<',
+    'unknown extension ?': 'nieznane rozszerzenie ?',
+    "bad inline flags: cannot use 'L' flag with a str pattern": "złe flagi inline: nie można użyć flagi 'L' ze wzorcem str",
+    "bad inline flags: cannot use 'u' flag with a bytes pattern": "złe flagi inline: nie można użyć flagi 'u' ze wzorcem bytes",
+    "bad inline flags: flags 'a', 'u' and 'L' are incompatible": "złe flagi inline: flagi 'a', 'u' i 'L' są niekompatybilne",
+    "bad inline flags: cannot turn off flags 'a', 'u' and 'L'": "złe flagi inline: nie można wyłączyć flag 'a', 'u' i 'L'",
+    # smtplib.py
+    'Connection unexpectedly closed: ': 'Połączenie zamknięte w nieoczekiwany sposób: ',
+    'Server AUTH mechanism infinite loop. Last response: ': 'Nieskończona pętla mechanizmu AUTH serwera. Ostatnia odpowiedź: ',
+    'Line too long.': 'Za długa linia.',
+    # ssl.py (x2)
+    'No SSL wrapper around ': 'Brak osłonki SSL dla ',
+    # statistics.py
+    'harmonic mean does not support negative values': 'średnia harmoniczna nie obsługuje wartości ujemnych',
+    # tabnanny.py
+    'indent not greater e.g. ': 'wcięcie nie większe, np. ',
+    'indent not equal e.g. ': 'wcięcie nie równe, np. ',
+    # tarfile.py
+    'The undocumented "tarfile" attribute of TarInfo objects ': 'Niedokumentowany atrybut "tarfile" obiektów TarInfo ',
+    'is deprecated and will be removed in Python 3.16': 'jest przestarzały i zostanie usunięty w Pythonie 3.16',
+    'String names are not supported for ': 'Nazwy tekstowe nie są obsługiwane dla ',
+    'TarFile.extraction_filter. Use a function such as ': 'TarFile.extraction_filter. Użyj funkcji takiej jak ',
+    'tarfile.data_filter directly.': 'tarfile.data_filter bezpośrednio.',
+    'makelink_with_filter: if filter_function is not None, ': 'makelink_with_filter: jeśli filter_function nie jest None, ',
+    'extraction_root must also not be None': 'extraction_root również nie może być None',
+    'A simple command-line interface for tarfile module.': 'Prosty interfejs wiersza poleceń dla modułu tarfile',
+    # tempfile.py
+    'No usable temporary file name found': 'Nie znaleziono nadającej się nazwy tymczasowego pliku',
+    'No usable temporary directory name found': 'Nie znaleziono nadającej się nazwy tymczasowego katalogu',
+    'No usable temporary filename found': 'Nie znaleziono nadającej się nazwy tymczasowego pliku',
+    # tkinter/__init__.py
+    'unknown option -': 'nieznana opcja -',
+    # tokenize.py
+    'invalid or missing encoding declaration': 'nieprawidłowa lub brakująca deklaracja kodowania',
+    'encoding problem: utf-8': 'problem z kodowaniem: utf-8',
+    'unknown encoding: ': 'nieznane kodowanie: ',
+    # traceback.py
+    '<no detail available>': '<brak dostępnych szczegółów>',
+    # typing.py
+    'Cannot overwrite NamedTuple attribute ': 'Nie można nadpisać atrybutu NamedTuple ',
+    'Concatenate[arg, ...]: each arg must be a type.': 'Concatenate[arg, ...]: każdy arg musi być typem.',
+    'Parameters to generic types must be types.': 'Parametry typów generycznych muszą być typami.',
+    'Callable[args, result]: result must be a type.': 'Callable[args, result]: result musi być typem.',
+    'Tuple[t, ...]: t must be a type.': 'Tuple[t, ...]: t musi być typem.',
+    'Tuple[t0, t1, ...]: each t must be a type.': 'Tuple[t0, t1, ...]: każdy t musi być typem.',
+    'Annotated[t, ...]: t must be a type.': 'Annotated[t, ...]: t musi być typem.',
+    "TypedDict('Name', {f0: t0, f1: t1, ...}); each t must be a type": "TypedDict('Name', {f0: t0, f1: t1, ...}); każdy t musi być typem",
+    # urllib/parse.py
+    "' contains invalid ": "' zawiera nieprawidłowe ",
+    'characters under NFKC normalization': 'znaki przy normalizacji NFKC',
+    ' contains non-ASCII characters': ' zawiera znaki inne niż ASCII',
+    # urllib/request.py
+    'digest auth failed': 'nieudane uwierzytelnianie digest',
+    'POST data should be bytes, an iterable of bytes, or a file object. It cannot be of type str.': 'Dane POST muszą być bajtami, iterowalnym obiektem bajtów lub obiektem pliku. Nie mogą być typu str.',
+    # weakref.py
+    "Keyword arguments are not supported: cannot create weak reference to 'str' object": "Argumenty kluczowe nie są obsługiwane: nie można utworzyć słabego odwołania do obiektu 'str'",
+    # xml/dom
+    'startContainer() returned illegal value: ': 'startContainer() zwróciła nieprawidłową wartość: ',
+    'acceptNode() returned illegal value: ': 'acceptNode() zwróciła nieprawidłową wartość: ',
+    'attempt to modify read-only attribute ': 'próba modyfikacji atrybutu tylko do odczytu ',
+    'unknown feature: ': 'nieznana funkcja: ',
+    # zipapp.py
+    'Invalid entry point: ': 'Nieprawidłowy punkt wejścia: ',
+    # zipfile/__init__.py
+    ' would require ZIP64 extensions': ' wymaga rozszerzeń ZIP64',
+    'Files count': 'Liczba plików',
+    'Filesize': 'Rozmiar pliku',
+    'Zipfile size': 'Rozmiar pliku ZIP',
+    'Central directory offset': 'Offset katalogu centralnego',
+    'Central directory size': 'Rozmiar katalogu centralnego',
+    'A simple command-line interface for zipfile module.': 'Prosty interfejs wiersza poleceń dla modułu zipfile',
+    # zoneinfo/_tzpath.py
+    'Invalid paths specified in PYTHONTZPATH environment variable. ': 'Nieprawidłowe ścieżki podane w zmiennej środowiskowej PYTHONTZPATH. ',
 }
 
 # ---------------------------------------------------------------------------
@@ -4364,6 +4526,33 @@ SZABLONY = {
     # --- webbrowser.py ---
     '"Bad \'new\' parameter to open(); "\n                        f"expected 0, 1, or 2, got {new}"': '"Nieprawidłowy parametr \'new\' dla open(); "\n                        f"oczekiwano 0, 1 lub 2, otrzymano {new}"',
     'f"Invalid URL (leading dash disallowed): {url!r}"': 'f"Nieprawidłowy adres URL (nie może zaczynać się od myślnika): {url!r}"',
+    # --- Fala 26 ---
+    # _pyio.py
+    '%r is not a text encoding': '%r nie jest kodowaniem tekstu',
+    # _strptime.py
+    'strptime() argument {} must be str, not {}': 'argument {} funkcji strptime() musi być typu str, nie {}',
+    # email/_policybase.py
+    '{!r} object attribute {!r} is read-only': '{!r} — atrybut {!r} jest tylko do odczytu',
+    '{!r} object has no attribute {!r}': 'Obiekt {!r} nie ma atrybutu {!r}',
+    # py_compile.py
+    '{} is a symlink and will be changed into a regular file if import writes a byte-compiled file to it': '{} jest linkiem symbolicznym i zostanie zamieniony na zwykły plik, jeśli import zapisze do niego plik skompilowanych bajtów',
+    '{} is a non-regular file and will be changed into a regular one if import writes a byte-compiled file to it': '{} jest plikiem nietypowym i zostanie zamieniony na zwykły, jeśli import zapisze do niego plik skompilowanych bajtów',
+    # runpy.py (bazowy komunikat .format)
+    'Error while finding module specification for {!r} ({}: {})': 'Błąd podczas wyszukiwania specyfikacji modułu dla {!r} ({}: {})',
+    # runpy.py (suffix f-string — pełny segment, wstawiany dosłownie; 20 spacji po \n)
+    'f". Try using \'{mod_name[:-3]}\' instead of "\n                    f"\'{mod_name}\' as the module name."':
+        'f". Spróbuj użyć \'{mod_name[:-3]}\' jako nazwy modułu zamiast \'{mod_name}\'."',
+    # sqlite3/dbapi2.py
+    'The default {what} is deprecated as of Python 3.12; see the sqlite3 documentation for suggested replacement recipes': 'Domyślny {what} jest przestarzały od Pythona 3.12; sprawdź dokumentację sqlite3, aby poznać sugerowane rozwiązania zastępcze',
+    # statistics.py
+    "don't know how to coerce %s and %s": 'nie wiem, jak zrzutować %s i %s',
+    # tokenize.py
+    '{} for {!r}': '{} dla {!r}',
+    'unknown encoding for {!r}: {}': 'nieznane kodowanie dla {!r}: {}',
+    'encoding problem for {!r}: utf-8': 'problem z kodowaniem dla {!r}: utf-8',
+    # unittest
+    '%r module incorrectly imported from %r. Expected %r. Is this module globally installed?': '%r moduł nieprawidłowo zaimportowany z %r. Oczekiwano %r. Czy ten moduł jest zainstalowany globalnie?',
+    'expected %s not found.\nExpected: %s\n  Actual: %s': 'nie znaleziono oczekiwanej operacji %s.\nOczekiwano: %s\n  Rzeczywiste: %s',
 }
 
 # Katalogi Lib do przejścia (względem katalogu głównego CPythona).

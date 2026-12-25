@@ -393,9 +393,9 @@ definiuj detect_encoding(readline):
         spróbuj:
             line.decode(encoding)
         wyjąwszy BłądDekodowaniaUnicode:
-            msg = "invalid or missing encoding declaration"
+            msg = "nieprawidłowa lub brakująca deklaracja kodowania"
             jeśli filename jest nie Nic:
-                msg = '{} for {!r}'.format(msg, filename)
+                msg = '{} dla {!r}'.format(msg, filename)
             podnieś BłądSkładni(msg)
 
     definiuj find_cookie(line):
@@ -408,9 +408,9 @@ definiuj detect_encoding(readline):
         wyjąwszy BłądWyszukiwania:
             # This behaviour mimics the Python interpreter
             jeśli filename jest Nic:
-                msg = "unknown encoding: " + encoding
+                msg = "nieznane kodowanie: " + encoding
             inaczej:
-                msg = "unknown encoding for {!r}: {}".format(filename,
+                msg = "nieznane kodowanie dla {!r}: {}".format(filename,
                         encoding)
             podnieś BłądSkładni(msg)
 
@@ -418,9 +418,9 @@ definiuj detect_encoding(readline):
             jeśli encoding != 'utf-8':
                 # This behaviour mimics the Python interpreter
                 jeśli filename jest Nic:
-                    msg = 'encoding problem: utf-8'
+                    msg = 'problem z kodowaniem: utf-8'
                 inaczej:
-                    msg = 'encoding problem for {!r}: utf-8'.format(filename)
+                    msg = 'problem z kodowaniem dla {!r}: utf-8'.format(filename)
                 podnieś BłądSkładni(msg)
             encoding += '-sig'
         zwróć encoding

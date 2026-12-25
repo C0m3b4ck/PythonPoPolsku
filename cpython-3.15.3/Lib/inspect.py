@@ -3029,8 +3029,7 @@ klasa Signature:
                             jeśli seen_default:
                                 # No default for this parameter, but the
                                 # previous parameter of had a default
-                                msg = 'non-default argument follows default ' \
-                                      'argument'
+                                msg = 'argument bez wartości domyślnej następuje po argumencie z wartością domyślną'
                                 podnieś BłądWartości(msg)
                         inaczej:
                             # There is a default for this parameter.
@@ -3403,9 +3402,9 @@ definiuj _get_details_for_cli(module, nominal_target, resolved_target):
     error = Nic
     jeśli nie source_file:
         jeśli module.__name__ wewnątrz sys.builtin_module_names:
-            error = "No source code available for builtin module"
+            error = "Brak kodu źródłowego dla modułu wbudowanego"
         inaczej:
-            error = "No source code available for defining module"
+            error = "Brak kodu źródłowego dla modułu definiującego"
     jeśli resolved_target jest module:
         details["loader"] = reprezentacja(module.__spec__.loader)
         jeśli ma_atrybut(module, '__path__'):
@@ -3414,7 +3413,7 @@ definiuj _get_details_for_cli(module, nominal_target, resolved_target):
             spróbuj:
                 __, lineno = findsource(resolved_target)
             wyjąwszy Wyjątek:
-                error = "Failed to retrieve source code for given target"
+                error = "Nie udało się pobrać kodu źródłowego dla danego celu"
             inaczej:
                 details["lineno"] = lineno
     jeśli error:

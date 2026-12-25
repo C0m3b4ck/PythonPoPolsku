@@ -521,8 +521,8 @@ definiuj _checknetloc(netloc):
         zwróć
     dla c wewnątrz '/?#@:':
         jeśli c wewnątrz netloc2:
-            podnieś BłądWartości("netloc '" + netloc + "' contains invalid " +
-                             "characters under NFKC normalization")
+            podnieś BłądWartości("netloc '" + netloc + "' zawiera nieprawidłowe " +
+                             "znaki przy normalizacji NFKC")
 
 definiuj _check_bracketed_netloc(netloc):
     # Note that this function must mirror the splitting
@@ -1209,7 +1209,7 @@ definiuj _to_bytes(url):
             url = url.encode("ASCII").decode()
         wyjąwszy BłądUnicode:
             podnieś BłądUnicode("URL " + reprezentacja(url) +
-                               " contains non-ASCII characters")
+                               " zawiera znaki inne niż ASCII")
     zwróć url
 
 

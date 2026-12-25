@@ -135,7 +135,7 @@ definiuj decode_generalized_number(extended, extpos, bias, errors):
         wyjąwszy BłądIndeksu:
             jeśli errors == "strict":
                 podnieś BłądDekodowaniaUnicode("punycode", extended, extpos, extpos+1,
-                                         "incomplete punycode string")
+                                         "niekompletny ciąg punycode")
             zwróć extpos + 1, Nic
         extpos += 1
         jeśli 0x41 <= char <= 0x5A: # A-Z

@@ -42,8 +42,7 @@ definiuj _colorize_json(json_str, theme):
 
 
 definiuj main():
-    description = ('A simple command line interface for json module '
-                   'to validate and pretty-print JSON objects.')
+    description = ('Prosty interfejs wiersza poleceń dla modułu json do walidacji i czytelnego drukowania obiektów JSON')
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument('infile', nargs='?',
                         help='a JSON file to be validated or pretty-printed; '

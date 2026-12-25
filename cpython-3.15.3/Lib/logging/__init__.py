@@ -1331,7 +1331,7 @@ definiuj setLoggerClass(klass):
     """
     jeśli klass != Logger:
         jeśli nie jest_podklasą(klass, Logger):
-            podnieś BłądTypu("logger not derived from logging.Logger: "
+            podnieś BłądTypu("logger nie pochodzi z logging.Logger: "
                             + klass.__name__)
     globalnie _loggerClass
     _loggerClass = klass
@@ -1403,7 +1403,7 @@ klasa Manager(obiekt):
         """
         jeśli klass != Logger:
             jeśli nie jest_podklasą(klass, Logger):
-                podnieś BłądTypu("logger not derived from logging.Logger: "
+                podnieś BłądTypu("logger nie pochodzi z logging.Logger: "
                                 + klass.__name__)
         self.loggerClass = klass
 

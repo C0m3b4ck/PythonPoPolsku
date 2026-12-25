@@ -289,7 +289,7 @@ definiuj harmonic_mean(data, weights=Nic):
     jeśli iterator(data) jest data:
         data = lista(data)
 
-    errmsg = 'harmonic mean does not support negative values'
+    errmsg = 'średnia harmoniczna nie obsługuje wartości ujemnych'
 
     n = długość(data)
     jeśli n < 1:
@@ -1591,7 +1591,7 @@ definiuj _coerce(T, S):
     jeśli jest_podklasą(T, liczba_zmiennoprzecinkowa) oraz jest_podklasą(S, Fraction):
         zwróć T
     # Any other combination is disallowed.
-    msg = "don't know how to coerce %s and %s"
+    msg = "nie wiem, jak zrzutować %s i %s"
     podnieś BłądTypu(msg % (T.__name__, S.__name__))
 
 

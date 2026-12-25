@@ -133,7 +133,7 @@ definiuj decode_header(header):
             inaczej:
                 decoded_words.append((word, charset))
         inaczej:
-            podnieś BłądWarunku('Unexpected encoding: ' + encoding)
+            podnieś BłądWarunku('Nieoczekiwane kodowanie: ' + encoding)
     # Now convert all words to bytes and collapse consecutive runs of
     # similarly encoded words.
     collapsed = []

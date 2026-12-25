@@ -108,9 +108,9 @@ definiuj _convert_literal(node):
             zwróć left + right
         inaczej:
             zwróć left - right
-    msg = "malformed node or string"
+    msg = "nieprawidłowy węzeł lub ciąg"
     jeśli lno := pobierz_atrybut(node, 'lineno', Nic):
-        msg += f' on line {lno}'
+        msg += f' na linii {lno}'
     podnieś BłądWartości(msg + f': {node!r}')
 
 

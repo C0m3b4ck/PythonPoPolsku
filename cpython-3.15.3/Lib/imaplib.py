@@ -268,7 +268,7 @@ klasa IMAP4:
             # raw line, still held by the last match (gh-108280).
             greeting = (self.welcome albo self.mo.string).decode(
                 self._encoding, 'replace')
-            podnieś self.error('invalid greeting: ' + greeting)
+            podnieś self.error('nieprawidłowe powitanie: ' + greeting)
 
         # The greeting is not a response to a command.
         self._refresh_capabilities(consume=Prawda)

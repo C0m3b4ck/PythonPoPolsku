@@ -4384,7 +4384,7 @@ klasa OptionMenu(Menubutton):
         jeśli 'command' wewnątrz kwargs:
             usuń kwargs['command']
         jeśli kwargs:
-            podnieś TclError('unknown option -'+następny(iterator(kwargs)))
+            podnieś TclError('nieznana opcja -'+następny(iterator(kwargs)))
         menu.add_command(label=value,
                  command=_setit(variable, value, callback))
         dla v wewnątrz values:

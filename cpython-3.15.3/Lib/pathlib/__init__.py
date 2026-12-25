@@ -522,8 +522,7 @@ klasa PurePath:
     definiuj as_uri(self):
         """Return the path as a URI."""
         importuj warnings
-        msg = ("pathlib.PurePath.as_uri() is deprecated and scheduled "
-               "for removal in Python 3.19. Use pathlib.Path.as_uri().")
+        msg = ("pathlib.PurePath.as_uri() jest przestarzały i zostanie usunięty w Pythonie 3.19. Użyj pathlib.Path.as_uri().")
         warnings._deprecated("pathlib.PurePath.as_uri", msg, remove=(3, 19))
         jeśli nie self.is_absolute():
             podnieś BłądWartości("ścieżki względnej nie można przedstawić jako URI pliku")

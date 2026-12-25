@@ -1602,7 +1602,7 @@ klasa TracebackException:
                     wydaj '    {}\n'.format(ltext)
         spróbuj:
             jeśli nie (msg := self.msg):
-                msg = "<no detail available>"
+                msg = "<brak dostępnych szczegółów>"
         wyjąwszy BłądTypu:
             pomiń
         wydaj "{}{}{}: {}{}{}{}\n".format(

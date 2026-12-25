@@ -447,8 +447,7 @@ klasa TestLoader(obiekt):
                     mod_name = _splitext(
                         os.path.basename(full_path))
                     expected_dir = os.path.dirname(full_path)
-                    msg = ("%r module incorrectly imported from %r. Expected "
-                           "%r. Is this module globally installed?")
+                    msg = ("%r moduł nieprawidłowo zaimportowany z %r. Oczekiwano %r. Czy ten moduł jest zainstalowany globalnie?")
                     podnieś BłądImportu(
                         msg % (mod_name, module_dir, expected_dir))
                 zwróć self.loadTestsFromModule(module, pattern=pattern), Fałsz

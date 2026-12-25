@@ -131,12 +131,10 @@ definiuj compile(file, cfile=Nic, dfile=Nic, doraise=Fałsz, optimize=-1,
         inaczej:
             cfile = importlib.util.cache_from_source(file)
     jeśli os.path.islink(cfile):
-        msg = ('{} is a symlink and will be changed into a regular file if '
-               'import writes a byte-compiled file to it')
+        msg = ('{} jest linkiem symbolicznym i zostanie zamieniony na zwykły plik, jeśli import zapisze do niego plik skompilowanych bajtów')
         podnieś PlikIstnieje(msg.format(cfile))
     albo_jeśli os.path.exists(cfile) oraz nie os.path.isfile(cfile):
-        msg = ('{} is a non-regular file and will be changed into a regular '
-               'one if import writes a byte-compiled file to it')
+        msg = ('{} jest plikiem nietypowym i zostanie zamieniony na zwykły, jeśli import zapisze do niego plik skompilowanych bajtów')
         podnieś PlikIstnieje(msg.format(cfile))
     loader = importlib.machinery.SourceFileLoader('<py_compile>', file)
     source_bytes = loader.get_data(file)
@@ -176,7 +174,7 @@ definiuj compile(file, cfile=Nic, dfile=Nic, doraise=Fałsz, optimize=-1,
 definiuj main():
     importuj argparse
 
-    description = 'A simple command-line interface for py_compile module.'
+    description = 'Prosty interfejs wiersza poleceń dla modułu py_compile'
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument(
         '-q', '--quiet',

@@ -420,17 +420,12 @@ klasa _ExecutorManagerThread(threading.Thread):
         jeśli executor jest Nic:
             # gh-152967: The executor was garbage collected; nothing can
             # spawn a replacement worker for it anymore.
-            message = ("The ProcessPoolExecutor was garbage collected with "
-                       "work pending after its last worker process exited "
-                       "upon reaching max_tasks_per_child; the pending work "
-                       "can never be run.")
+            message = ("ProcesPoolExecutor został usunięty przez zbieracz śmieci z zaległą pracą po tym, jak jego ostatni proces roboczy zakończył działanie po osiągnięciu max_tasks_per_child; zaległej pracy nie można już wykonać.")
         albo_jeśli executor._force_shutting_down:
             # terminate_workers()/kill_workers() is tearing the pool down;
             # a replacement worker would escape the kill and run work
             # items that were enqueued before it.
-            message = ("A worker process exited while the pool was being "
-                       "forcefully shut down; work that was still enqueued "
-                       "will not be run.")
+            message = ("Proces roboczy zakończył działanie podczas wymuszonego zamykania puli; praca, która nadal czekała w kolejce, nie zostanie wykonana.")
         albo_jeśli self.pending_work_items albo nie self.is_shutting_down():
             # gh-115634: Do not consult the executor's
             # _idle_worker_semaphore here: it counts task completions, not
@@ -455,9 +450,7 @@ klasa _ExecutorManagerThread(threading.Thread):
                     # capacity and they keep draining the queue; with none
                     # left the failure is reported below.
                     cause = format_exception(exc)
-                    message = ("A replacement worker process could not be "
-                               "started, leaving the pool without workers "
-                               "to run the remaining work.")
+                    message = ("Nie udało się uruchomić procesu roboczego zastępczego, przez co pula pozostała bez robotników do wykonania pozostałej pracy.")
         usuń executor
 
         jeśli nie self.processes oraz (self.pending_work_items

@@ -123,7 +123,7 @@ definiuj create_archive(source, target=Nic, interpreter=Nic, main=Nic,
         mod_ok = wszystkie(part.isidentifier() dla part wewnątrz mod.split('.'))
         fn_ok = wszystkie(part.isidentifier() dla part wewnątrz fn.split('.'))
         jeśli nie (sep == ':' oraz mod_ok oraz fn_ok):
-            podnieś ZipAppError("Invalid entry point: " + main)
+            podnieś ZipAppError("Nieprawidłowy punkt wejścia: " + main)
         main_py = MAIN_TEMPLATE.format(module=mod, fn=fn)
 
     jeśli target jest Nic:

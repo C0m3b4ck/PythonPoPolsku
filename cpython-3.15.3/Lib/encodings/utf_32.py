@@ -59,7 +59,7 @@ klasa IncrementalDecoder(codecs.BufferedIncrementalDecoder):
             albo_jeśli byteorder == 1:
                 self.decoder = codecs.utf_32_be_decode
             albo_jeśli consumed >= 4:
-                podnieś BłądDekodowaniaUnicode("utf-32", input, 0, 4, "Stream does not start with BOM")
+                podnieś BłądDekodowaniaUnicode("utf-32", input, 0, 4, "Strumień nie zaczyna się od BOM")
             zwróć (output, consumed)
         zwróć self.decoder(input, self.errors, final)
 
@@ -133,7 +133,7 @@ klasa StreamReader(codecs.StreamReader):
         albo_jeśli byteorder == 1:
             self.decode = codecs.utf_32_be_decode
         albo_jeśli consumed >= 4:
-            podnieś BłądDekodowaniaUnicode("utf-32", input, 0, 4, "Stream does not start with BOM")
+            podnieś BłądDekodowaniaUnicode("utf-32", input, 0, 4, "Strumień nie zaczyna się od BOM")
         zwróć (object, consumed)
 
 ### encodings module API

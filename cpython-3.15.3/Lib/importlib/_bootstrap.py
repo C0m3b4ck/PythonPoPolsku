@@ -1495,7 +1495,7 @@ definiuj __import__(name, globals=Nic, locals=Nic, fromlist=(), level=0):
 definiuj _builtin_from_name(name):
     spec = BuiltinImporter.find_spec(name)
     jeśli spec jest Nic:
-        podnieś BłądImportu('no built-in module named ' + name)
+        podnieś BłądImportu('brak modułu wbudowanego o nazwie ' + name)
     zwróć _load_unlocked(spec)
 
 

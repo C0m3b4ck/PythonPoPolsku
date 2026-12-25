@@ -1149,7 +1149,7 @@ klasa AbstractDigestAuthHandler:
                 code = 407
             inaczej:
                 code = 401
-            podnieś HTTPError(req.full_url, code, "digest auth failed",
+            podnieś HTTPError(req.full_url, code, "nieudane uwierzytelnianie digest",
                             headers, Nic)
         inaczej:
             self.retried += 1
@@ -1337,8 +1337,7 @@ klasa AbstractHTTPHandler(BaseHandler):
         jeśli request.data jest nie Nic:  # POST
             data = request.data
             jeśli jest_instancją(data, tekst):
-                msg = "POST data should be bytes, an iterable of bytes, " \
-                      "or a file object. It cannot be of type str."
+                msg = "Dane POST muszą być bajtami, iterowalnym obiektem bajtów lub obiektem pliku. Nie mogą być typu str."
                 podnieś BłądTypu(msg)
             jeśli nie request.has_header('Content-type'):
                 request.add_unredirected_header(

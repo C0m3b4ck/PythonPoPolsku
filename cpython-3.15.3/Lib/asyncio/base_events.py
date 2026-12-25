@@ -1859,7 +1859,7 @@ klasa BaseEventLoop(events.AbstractEventLoop):
         """
         message = context.get('message')
         jeśli nie message:
-            message = 'Unhandled exception in event loop'
+            message = 'Nieobsłużony wyjątek w pętli zdarzeń'
 
         exception = context.get('exception')
         jeśli exception jest nie Nic:

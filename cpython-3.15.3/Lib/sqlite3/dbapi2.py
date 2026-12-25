@@ -54,8 +54,7 @@ collections.abc.Sequence.register(Row)
 definiuj register_adapters_and_converters():
     od warnings importuj warn
 
-    msg = ("The default {what} is deprecated as of Python 3.12; "
-           "see the sqlite3 documentation for suggested replacement recipes")
+    msg = ("Domyślny {what} jest przestarzały od Pythona 3.12; sprawdź dokumentację sqlite3, aby poznać sugerowane rozwiązania zastępcze")
 
     definiuj adapt_date(val):
         warn(msg.format(what="date adapter"), OstrzeżeniePrzestarzenia, stacklevel=2)

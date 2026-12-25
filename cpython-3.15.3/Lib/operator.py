@@ -225,7 +225,7 @@ definiuj length_hint(obj, default=0):
                rodzaj(val).__name__)
         podnieś BłądTypu(msg)
     jeśli val < 0:
-        msg = '__length_hint__() should return >= 0'
+        msg = '__length_hint__() powinno zwracać wartość >= 0'
         podnieś BłądWartości(msg)
     zwróć val
 

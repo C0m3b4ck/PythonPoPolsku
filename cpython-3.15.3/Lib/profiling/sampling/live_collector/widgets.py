@@ -569,7 +569,7 @@ klasa HeaderWidget(Widget):
         line += 1
 
         # Create the banner message
-        message = "  ✓ PROFILING COMPLETE - Final Results Below - Press 'q' to Quit  "
+        message = "  ✓ PROFILUWANIE UKOŃCZONE - Wyniki końcowe poniżej - Naciśnij 'q', aby zakończyć  "
 
         # Center the message and fill the width with reverse video
         jeśli długość(message) < width - 1:

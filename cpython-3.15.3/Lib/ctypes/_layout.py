@@ -169,8 +169,8 @@ definiuj get_layout(cls, input_fields, is_struct, base):
                 name, ctype, bit_size = field
             wyjąwszy (BłądWartości, BłądTypu) jako exc:
                 podnieś BłądWartości(
-                    '_fields_ must be a sequence of (name, C type) pairs '
-                    + 'or (name, C type, bit size) triples') od exc
+                    '_fields_ musi być sekwencją par (nazwa, typ C) '
+                    + 'lub trójek (nazwa, typ C, rozmiar bitowy)') od exc
             is_bitfield = Prawda
             jeśli bit_size <= 0:
                 podnieś BłądWartości(

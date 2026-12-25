@@ -64,7 +64,7 @@ definiuj _decode_uXXXX(s, pos, _m=HEXDIGITS.match):
             zwróć liczba_całkowita(esc.group(), 16)
         wyjąwszy BłądWartości:
             pomiń
-    msg = "Invalid \\uXXXX escape"
+    msg = "Nieprawidłowa sekwencja ucieczki \\uXXXX"
     podnieś JSONDecodeError(msg, s, pos)
 
 definiuj py_scanstring(s, end, strict=Prawda,

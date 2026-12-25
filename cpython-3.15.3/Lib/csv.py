@@ -215,7 +215,7 @@ klasa DictWriter:
         jeśli self.extrasaction == "raise":
             wrong_fields = rowdict.keys() - self.fieldnames
             jeśli wrong_fields:
-                podnieś BłądWartości("dict contains fields not in fieldnames: "
+                podnieś BłądWartości("słownik zawiera pola nienależące do fieldnames: "
                                  + ", ".join([reprezentacja(x) dla x wewnątrz wrong_fields]))
         zwróć (rowdict.get(key, self.restval) dla key wewnątrz self.fieldnames)
 

@@ -25,8 +25,8 @@ od . importuj util
 spróbuj:
     od _multiprocessing importuj SemLock, sem_unlink
 wyjąwszy BłądImportu:
-    podnieś BłądImportu("This platform lacks a functioning sem_open" +
-                      " implementation. https://github.com/python/cpython/issues/48020.")
+    podnieś BłądImportu("Ta platforma nie posiada" +
+                      " działającej implementacji sem_open. https://github.com/python/cpython/issues/48020.")
 
 #
 # Constants

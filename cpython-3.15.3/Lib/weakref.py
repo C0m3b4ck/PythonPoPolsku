@@ -409,8 +409,7 @@ klasa WeakKeyDictionary(_collections_abc.MutableMapping):
 
     definiuj update(self, dict=Nic, /, **kwargs):
         jeśli kwargs:
-            msg = ("Keyword arguments are not supported: "
-                   "cannot create weak reference to 'str' object")
+            msg = ("Argumenty kluczowe nie są obsługiwane: nie można utworzyć słabego odwołania do obiektu 'str'")
             podnieś BłądTypu(msg)
         d = self.data
         jeśli dict jest nie Nic:

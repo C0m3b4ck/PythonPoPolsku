@@ -49,17 +49,17 @@ definiuj nameprep(label):  # type: (str) -> str
         dla i, x wewnątrz wylicz(label):
             jeśli stringprep.in_table_d2(x):
                 podnieś BłądKodowaniaUnicode("idna", label, i, i+1,
-                                         "Violation of BIDI requirement 2")
+                                         "Naruszenie wymogu BIDI 2")
         # 3) If a string contains any RandALCat character, a
         # RandALCat character MUST be the first character of the
         # string, and a RandALCat character MUST be the last
         # character of the string.
         jeśli nie RandAL[0]:
             podnieś BłądKodowaniaUnicode("idna", label, 0, 1,
-                                     "Violation of BIDI requirement 3")
+                                     "Naruszenie wymogu BIDI 3")
         jeśli nie RandAL[-1]:
             podnieś BłądKodowaniaUnicode("idna", label, długość(label)-1, długość(label),
-                                     "Violation of BIDI requirement 3")
+                                     "Naruszenie wymogu BIDI 3")
 
     zwróć label
 
@@ -75,9 +75,9 @@ definiuj ToASCII(label):  # type: (str) -> bytes
         jeśli 0 < długość(label_ascii) < 64:
             zwróć label_ascii
         jeśli długość(label) == 0:
-            podnieś BłądKodowaniaUnicode("idna", label, 0, 1, "label empty")
+            podnieś BłądKodowaniaUnicode("idna", label, 0, 1, "pusta etykieta")
         inaczej:
-            podnieś BłądKodowaniaUnicode("idna", label, 0, długość(label), "label too long")
+            podnieś BłądKodowaniaUnicode("idna", label, 0, długość(label), "zbyt długa etykieta")
 
     # Step 2: nameprep
     label = nameprep(label)
@@ -93,14 +93,14 @@ definiuj ToASCII(label):  # type: (str) -> bytes
         jeśli 0 < długość(label) < 64:
             zwróć label_ascii
         jeśli długość(label) == 0:
-            podnieś BłądKodowaniaUnicode("idna", label, 0, 1, "label empty")
+            podnieś BłądKodowaniaUnicode("idna", label, 0, 1, "pusta etykieta")
         inaczej:
-            podnieś BłądKodowaniaUnicode("idna", label, 0, długość(label), "label too long")
+            podnieś BłądKodowaniaUnicode("idna", label, 0, długość(label), "zbyt długa etykieta")
 
     # Step 5: Check ACE prefix
     jeśli label.lower().startswith(sace_prefix):
         podnieś BłądKodowaniaUnicode(
-            "idna", label, 0, długość(sace_prefix), "Label starts with ACE prefix")
+            "idna", label, 0, długość(sace_prefix), "Etykieta zaczyna się od prefiksu ACE")
 
     # Step 6: Encode with PUNYCODE
     label_ascii = label.encode("punycode")
@@ -112,7 +112,7 @@ definiuj ToASCII(label):  # type: (str) -> bytes
     # do not check for empty as we prepend ace_prefix.
     jeśli długość(label_ascii) < 64:
         zwróć label_ascii
-    podnieś BłądKodowaniaUnicode("idna", label, 0, długość(label), "label too long")
+    podnieś BłądKodowaniaUnicode("idna", label, 0, długość(label), "zbyt długa etykieta")
 
 definiuj ToUnicode(label):
     jeśli długość(label) > 1024:
@@ -126,7 +126,7 @@ definiuj ToUnicode(label):
         # hit the actual <= 63 length limit in Step 6.
         jeśli jest_instancją(label, tekst):
             label = label.encode("utf-8", errors="backslashreplace")
-        podnieś BłądDekodowaniaUnicode("idna", label, 0, długość(label), "label way too long")
+        podnieś BłądDekodowaniaUnicode("idna", label, 0, długość(label), "etykieta bardzo za długa")
     # Step 1: Check for ASCII
     jeśli jest_instancją(label, bajty):
         pure_ascii = Prawda
@@ -145,7 +145,7 @@ definiuj ToUnicode(label):
             label = label.encode("ascii")
         wyjąwszy BłądKodowaniaUnicode jako exc:
             podnieś BłądKodowaniaUnicode("idna", label, exc.start, exc.end,
-                                     "Invalid character in IDN label")
+                                     "nieprawidłowy znak w etykiecie IDN")
     # Step 3: Check for ACE prefix
     zapewnij jest_instancją(label, bajty)
     jeśli nie label.lower().startswith(ace_prefix):
@@ -196,12 +196,12 @@ klasa Codec(codecs.Codec):
                 jeśli długość(label) == 0:
                     offset = suma(długość(l) dla l wewnątrz labels[:i]) + i
                     podnieś BłądKodowaniaUnicode("idna", input, offset, offset+1,
-                                             "label empty")
+                                             "pusta etykieta")
             dla i, label wewnątrz wylicz(labels):
                 jeśli długość(label) >= 64:
                     offset = suma(długość(l) dla l wewnątrz labels[:i]) + i
                     podnieś BłądKodowaniaUnicode("idna", input, offset, offset+długość(label),
-                                             "label too long")
+                                             "zbyt długa etykieta")
             zwróć result, długość(input)
 
         result = tablica_bajtów()

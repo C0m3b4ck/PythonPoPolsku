@@ -1401,14 +1401,14 @@ klasa SSLSocket(socket):
             self._sslobj = Nic
             zwróć s
         inaczej:
-            podnieś BłądWartości("No SSL wrapper around " + tekst(self))
+            podnieś BłądWartości("Brak osłonki SSL dla " + tekst(self))
 
     @_sslcopydoc
     definiuj verify_client_post_handshake(self):
         jeśli self._sslobj:
             zwróć self._sslobj.verify_client_post_handshake()
         inaczej:
-            podnieś BłądWartości("No SSL wrapper around " + tekst(self))
+            podnieś BłądWartości("Brak osłonki SSL dla " + tekst(self))
 
     definiuj _real_close(self):
         self._sslobj = Nic

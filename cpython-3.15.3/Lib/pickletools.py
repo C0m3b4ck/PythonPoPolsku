@@ -2509,7 +2509,7 @@ definiuj dis(pickle, out=Nic, memo=Nic, indentlevel=4, annotate=0):
                     zapewnij opcode.name == "POP"
                     numtopop = 0
             inaczej:
-                errormsg = "no MARK exists on stack"
+                errormsg = "na stosie nie ma znacznika MARK"
 
         # Check for correct memo usage.
         jeśli opcode.name wewnątrz ("PUT", "BINPUT", "LONG_BINPUT", "MEMOIZE"):
@@ -2520,9 +2520,9 @@ definiuj dis(pickle, out=Nic, memo=Nic, indentlevel=4, annotate=0):
                 zapewnij arg jest nie Nic
                 memo_idx = arg
             jeśli nie stack:
-                errormsg = "stack is empty -- can't store into memo"
+                errormsg = "stos jest pusty -- nie można zapisać do memo"
             albo_jeśli stack[-1] jest markobject:
-                errormsg = "can't store markobject in the memo"
+                errormsg = "nie można zapisać markobject do memo"
             inaczej:
                 memo[memo_idx] = stack[-1]
         albo_jeśli opcode.name wewnątrz ("GET", "BINGET", "LONG_BINGET"):

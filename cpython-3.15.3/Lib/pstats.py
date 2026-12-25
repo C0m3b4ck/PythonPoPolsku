@@ -393,10 +393,10 @@ klasa Stats:
         width = self.max_name_len
         jeśli self.fcn_list:
             stat_list = self.fcn_list[:]
-            msg = "   Ordered by: " + self.sort_type + '\n'
+            msg = "   Sortowane według: " + self.sort_type + '\n'
         inaczej:
             stat_list = lista(self.stats.keys())
-            msg = "   Random listing order was used\n"
+            msg = "   Zastosowano losową kolejność listowania\n"
 
         dla selection wewnątrz sel_list:
             stat_list, msg = self.eval_print_amount(selection, stat_list, msg)

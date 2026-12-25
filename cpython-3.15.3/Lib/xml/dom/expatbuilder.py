@@ -469,7 +469,7 @@ klasa FilterVisibilityController(obiekt):
                 podnieś ParseEscape
             jeśli val nie wewnątrz _ALLOWED_FILTER_RETURNS:
                 podnieś BłądWartości(
-                      "startContainer() returned illegal value: " + reprezentacja(val))
+                      "startContainer() zwróciła nieprawidłową wartość: " + reprezentacja(val))
             zwróć val
         inaczej:
             zwróć FILTER_ACCEPT
@@ -489,7 +489,7 @@ klasa FilterVisibilityController(obiekt):
                 zwróć FILTER_REJECT
             jeśli val nie wewnątrz _ALLOWED_FILTER_RETURNS:
                 podnieś BłądWartości(
-                      "acceptNode() returned illegal value: " + reprezentacja(val))
+                      "acceptNode() zwróciła nieprawidłową wartość: " + reprezentacja(val))
             zwróć val
         inaczej:
             zwróć FILTER_ACCEPT

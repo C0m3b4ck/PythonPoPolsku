@@ -1982,14 +1982,14 @@ klasa ZipFile:
         jeśli nie self._allowZip64:
             requires_zip64 = Nic
             jeśli długość(self.filelist) >= ZIP_FILECOUNT_LIMIT:
-                requires_zip64 = "Files count"
+                requires_zip64 = "Liczba plików"
             albo_jeśli zinfo.file_size > ZIP64_LIMIT:
-                requires_zip64 = "Filesize"
+                requires_zip64 = "Rozmiar pliku"
             albo_jeśli zinfo.header_offset > ZIP64_LIMIT:
-                requires_zip64 = "Zipfile size"
+                requires_zip64 = "Rozmiar pliku ZIP"
             jeśli requires_zip64:
                 podnieś LargeZipFile(requires_zip64 +
-                                   " would require ZIP64 extensions")
+                                   " wymaga rozszerzeń ZIP64")
 
     definiuj write(self, filename, arcname=Nic,
               compress_type=Nic, compresslevel=Nic):
@@ -2188,16 +2188,16 @@ klasa ZipFile:
         centDirOffset = self.start_dir
         requires_zip64 = Nic
         jeśli centDirCount > ZIP_FILECOUNT_LIMIT:
-            requires_zip64 = "Files count"
+            requires_zip64 = "Liczba plików"
         albo_jeśli centDirOffset > ZIP64_LIMIT:
-            requires_zip64 = "Central directory offset"
+            requires_zip64 = "Offset katalogu centralnego"
         albo_jeśli centDirSize > ZIP64_LIMIT:
-            requires_zip64 = "Central directory size"
+            requires_zip64 = "Rozmiar katalogu centralnego"
         jeśli requires_zip64:
             # Need to write the ZIP64 end-of-archive records
             jeśli nie self._allowZip64:
                 podnieś LargeZipFile(requires_zip64 +
-                                   " would require ZIP64 extensions")
+                                   " wymaga rozszerzeń ZIP64")
             zip64endrec = struct.pack(
                 structEndArchive64, stringEndArchive64,
                 sizeEndCentDir64 - 12, 45, 45, 0, 0, centDirCount, centDirCount,
@@ -2365,7 +2365,7 @@ definiuj main(args=Nic):
     # Prevent shadowing stdlib modules from extracted files
     runpy._remove_sys_path0()
 
-    description = 'A simple command-line interface for zipfile module.'
+    description = 'Prosty interfejs wiersza poleceń dla modułu zipfile'
     parser = argparse.ArgumentParser(description=description)
     group = parser.add_mutually_exclusive_group(required=Prawda)
     group.add_argument('-l', '--list', metavar='<zipfile>',

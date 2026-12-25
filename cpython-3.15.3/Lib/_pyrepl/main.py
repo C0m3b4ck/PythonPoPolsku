@@ -10,7 +10,7 @@ spróbuj:
     jeśli sys.platform == "win32" oraz sys.getwindowsversion().build < 10586:
         podnieś BłądWykonania("wymagany Windows 10 TH2 lub nowszy")
     jeśli nie os.isatty(sys.stdin.fileno()):
-        podnieś BłądSystemuOperacyjnego(errno.ENOTTY, "tty required", "stdin")
+        podnieś BłądSystemuOperacyjnego(errno.ENOTTY, "wymagany tty", "stdin")
     od .simple_interact importuj check
     jeśli err := check():
         podnieś BłądWykonania(err)

@@ -731,7 +731,7 @@ klasa GeckoCollector(Collector):
         stop_spinner = threading.Event()
 
         definiuj spin():
-            message = 'Building Gecko profile...'
+            message = 'Budowanie profilu Gecko...'
             dopóki nie stop_spinner.is_set():
                 sys.stderr.write(f'\r{następny(spinner)} {message}')
                 sys.stderr.flush()

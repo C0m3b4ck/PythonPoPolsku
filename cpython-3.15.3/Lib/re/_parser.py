@@ -276,12 +276,12 @@ klasa Tokenizer:
             self.__next()
             jeśli c jest Nic:
                 jeśli nie result:
-                    podnieś self.error("missing " + name)
+                    podnieś self.error("brakuje " + name)
                 podnieś self.error("brakuje %s, nazwa niezakończona" % terminator,
                                  długość(result))
             jeśli c == terminator:
                 jeśli nie result:
-                    podnieś self.error("missing " + name, 1)
+                    podnieś self.error("brakuje " + name, 1)
                 przerwij
             result += c
         zwróć result
@@ -738,7 +738,7 @@ definiuj _parse(source, state, verbose, nested, first=Fałsz):
                         char = sourceget()
                         jeśli char jest Nic:
                             podnieś source.error("nieoczekiwany koniec wzorca")
-                        podnieś source.error("unknown extension ?P" + char,
+                        podnieś source.error("nieznane rozszerzenie ?P" + char,
                                            długość(char) + 2)
                 albo_jeśli char == ":":
                     # non-capturing group
@@ -761,7 +761,7 @@ definiuj _parse(source, state, verbose, nested, first=Fałsz):
                         jeśli char jest Nic:
                             podnieś source.error("nieoczekiwany koniec wzorca")
                         jeśli char nie wewnątrz "=!":
-                            podnieś source.error("unknown extension ?<" + char,
+                            podnieś source.error("nieznane rozszerzenie ?<" + char,
                                                długość(char) + 2)
                         dir = -1 # lookbehind
                         lookbehindgroups = state.lookbehindgroups
@@ -834,7 +834,7 @@ definiuj _parse(source, state, verbose, nested, first=Fałsz):
                     add_flags, del_flags = flags
                     capture = Fałsz
                 inaczej:
-                    podnieś source.error("unknown extension ?" + char,
+                    podnieś source.error("nieznane rozszerzenie ?" + char,
                                        długość(char) + 1)
 
             # parse group contents
@@ -887,15 +887,15 @@ definiuj _parse_flags(source, state, char):
             flag = FLAGS[char]
             jeśli source.istext:
                 jeśli char == 'L':
-                    msg = "bad inline flags: cannot use 'L' flag with a str pattern"
+                    msg = "złe flagi inline: nie można użyć flagi 'L' ze wzorcem str"
                     podnieś source.error(msg)
             inaczej:
                 jeśli char == 'u':
-                    msg = "bad inline flags: cannot use 'u' flag with a bytes pattern"
+                    msg = "złe flagi inline: nie można użyć flagi 'u' ze wzorcem bytes"
                     podnieś source.error(msg)
             add_flags |= flag
             jeśli (flag & TYPE_FLAGS) oraz (add_flags & TYPE_FLAGS) != flag:
-                msg = "bad inline flags: flags 'a', 'u' and 'L' are incompatible"
+                msg = "złe flagi inline: flagi 'a', 'u' i 'L' są niekompatybilne"
                 podnieś source.error(msg)
             char = sourceget()
             jeśli char jest Nic:
@@ -920,7 +920,7 @@ definiuj _parse_flags(source, state, char):
         dopóki Prawda:
             flag = FLAGS[char]
             jeśli flag & TYPE_FLAGS:
-                msg = "bad inline flags: cannot turn off flags 'a', 'u' and 'L'"
+                msg = "złe flagi inline: nie można wyłączyć flag 'a', 'u' i 'L'"
                 podnieś source.error(msg)
             del_flags |= flag
             char = sourceget()

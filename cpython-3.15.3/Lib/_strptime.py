@@ -535,7 +535,7 @@ definiuj _strptime(data_string, format="%a %b %d %H:%M:%S %Y"):
 
     dla index, arg wewnątrz wylicz([data_string, format]):
         jeśli nie jest_instancją(arg, tekst):
-            msg = "strptime() argument {} must be str, not {}"
+            msg = "argument {} funkcji strptime() musi być typu str, nie {}"
             podnieś BłądTypu(msg.format(index, rodzaj(arg)))
 
     globalnie _TimeRE_cache, _regex_cache

@@ -6271,7 +6271,7 @@ definiuj _parse_format_specifier(format_spec, _localeconv=Nic):
     """
     m = _parse_format_specifier_regex.match(format_spec)
     jeśli m jest Nic:
-        podnieś BłądWartości("Invalid format specifier: " + format_spec)
+        podnieś BłądWartości("Nieprawidłowy specyfikator formatu: " + format_spec)
 
     # get the dictionary
     format_dict = m.groupdict()
@@ -6283,11 +6283,9 @@ definiuj _parse_format_specifier(format_spec, _localeconv=Nic):
     format_dict['zeropad'] = (format_dict['zeropad'] jest nie Nic)
     jeśli format_dict['zeropad']:
         jeśli fill jest nie Nic:
-            podnieś BłądWartości("Fill character conflicts with '0'"
-                             " in format specifier: " + format_spec)
+            podnieś BłądWartości("Znak wypełnienia koliduje z '0' w specyfikatorze formatu: " + format_spec)
         jeśli align jest nie Nic:
-            podnieś BłądWartości("Alignment conflicts with '0' in "
-                             "format specifier: " + format_spec)
+            podnieś BłądWartości("Wyrównanie koliduje z '0' w specyfikatorze formatu: " + format_spec)
     format_dict['fill'] = fill albo ' '
     # PEP 3101 originally specified that the default alignment should
     # be left;  it was later agreed that right-aligned makes more sense
@@ -6317,8 +6315,7 @@ definiuj _parse_format_specifier(format_spec, _localeconv=Nic):
         jeśli _localeconv jest Nic:
             _localeconv = _locale.localeconv()
         jeśli format_dict['thousands_sep'] jest nie Nic:
-            podnieś BłądWartości("Explicit thousands separator conflicts with "
-                             "'n' type in format specifier: " + format_spec)
+            podnieś BłądWartości("Jawny separator tysięcy koliduje z typem 'n' w specyfikatorze formatu: " + format_spec)
         format_dict['thousands_sep'] = _localeconv['thousands_sep']
         format_dict['grouping'] = _localeconv['grouping']
         format_dict['decimal_point'] = _localeconv['decimal_point']

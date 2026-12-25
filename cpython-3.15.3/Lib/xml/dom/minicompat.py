@@ -102,7 +102,7 @@ definiuj defproperty(klass, name, doc):
     get = pobierz_atrybut(klass, ("_get_" + name))
     definiuj set(self, value, name=name):
         podnieś xml.dom.NoModificationAllowedErr(
-            "attempt to modify read-only attribute " + reprezentacja(name))
+            "próba modyfikacji atrybutu tylko do odczytu " + reprezentacja(name))
     zapewnij nie ma_atrybut(klass, "_set_" + name), \
            "expected not to find _set_" + name
     prop = właściwość(get, set, doc=doc)

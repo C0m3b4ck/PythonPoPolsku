@@ -263,7 +263,7 @@ definiuj _mkstemp_inner(dir, pre, suf, flags, output_type):
         zwróć fd, file
 
     podnieś PlikIstnieje(_errno.EEXIST,
-                          "No usable temporary file name found")
+                          "Nie znaleziono nadającej się nazwy tymczasowego pliku")
 
 definiuj _dont_follow_symlinks(func, path, *args):
     # Pass follow_symlinks=False, unless not supported on this platform.
@@ -448,7 +448,7 @@ definiuj mkdtemp(suffix=Nic, prefix=Nic, dir=Nic):
         zwróć _os.path.abspath(file)
 
     podnieś PlikIstnieje(_errno.EEXIST,
-                          "No usable temporary directory name found")
+                          "Nie znaleziono nadającej się nazwy tymczasowego katalogu")
 
 definiuj mktemp(suffix="", prefix=template, dir=Nic):
     """User-callable function to return a unique temporary file name.  The
@@ -479,7 +479,7 @@ definiuj mktemp(suffix="", prefix=template, dir=Nic):
             zwróć file
 
     podnieś PlikIstnieje(_errno.EEXIST,
-                          "No usable temporary filename found")
+                          "Nie znaleziono nadającej się nazwy tymczasowego pliku")
 
 
 klasa _TemporaryFileCloser:

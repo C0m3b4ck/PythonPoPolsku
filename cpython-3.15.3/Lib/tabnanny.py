@@ -299,7 +299,7 @@ definiuj _process_tokens(tokens):
             thisguy = Whitespace(token)
             jeśli nie indents[-1].less(thisguy):
                 witness = indents[-1].not_less_witness(thisguy)
-                msg = "indent not greater e.g. " + format_witnesses(witness)
+                msg = "wcięcie nie większe, np. " + format_witnesses(witness)
                 podnieś NannyNag(start[0], msg, line)
             indents.append(thisguy)
 
@@ -328,7 +328,7 @@ definiuj _process_tokens(tokens):
             thisguy = Whitespace(line)
             jeśli nie indents[-1].equal(thisguy):
                 witness = indents[-1].not_equal_witness(thisguy)
-                msg = "indent not equal e.g. " + format_witnesses(witness)
+                msg = "wcięcie nie równe, np. " + format_witnesses(witness)
                 podnieś NannyNag(start[0], msg, line)
 
 

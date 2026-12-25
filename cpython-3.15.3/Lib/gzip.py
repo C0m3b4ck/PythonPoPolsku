@@ -316,7 +316,7 @@ klasa GzipFile(_streams.BaseStream):
         self._check_not_closed()
         jeśli self.mode != WRITE:
             importuj errno
-            podnieś BłądSystemuOperacyjnego(errno.EBADF, "write() on read-only GzipFile object")
+            podnieś BłądSystemuOperacyjnego(errno.EBADF, "write() na obiekcie GzipFile tylko do odczytu")
 
         jeśli self.fileobj jest Nic:
             podnieś BłądWartości("write() na zamkniętym obiekcie GzipFile")

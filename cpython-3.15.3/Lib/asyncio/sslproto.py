@@ -602,9 +602,9 @@ klasa SSLProtocol(protocols.BufferedProtocol):
             handshake_exc = Nic
             self._set_state(SSLProtocolState.UNWRAPPED)
             jeśli jest_instancją(exc, ssl.CertificateError):
-                msg = 'SSL handshake failed on verifying the certificate'
+                msg = 'Nawiązanie połączenia SSL nie powiodło się podczas weryfikacji certyfikatu'
             inaczej:
-                msg = 'SSL handshake failed'
+                msg = 'Nawiązanie połączenia SSL nie powiodło się'
             self._fatal_error(exc, msg)
             self._wakeup_waiter(exc)
             zwróć

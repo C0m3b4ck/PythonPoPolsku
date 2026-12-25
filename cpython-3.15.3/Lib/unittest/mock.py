@@ -866,7 +866,7 @@ klasa NonCallableMock(Base):
 
 
     definiuj _format_mock_failure_message(self, args, kwargs, action='call'):
-        message = 'expected %s not found.\nExpected: %s\n  Actual: %s'
+        message = 'nie znaleziono oczekiwanej operacji %s.\nOczekiwano: %s\n  Rzeczywiste: %s'
         expected_string = self._format_mock_call_signature(args, kwargs)
         call_args = self.call_args
         actual_string = self._format_mock_call_signature(*call_args)

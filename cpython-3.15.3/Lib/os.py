@@ -1124,12 +1124,10 @@ definiuj _fspath(path):
         jeśli ma_atrybut(path_type, '__fspath__'):
             podnieś
         inaczej:
-            podnieś BłądTypu("expected str, bytes or os.PathLike object, "
-                            "not " + path_type.__name__)
+            podnieś BłądTypu("oczekiwano str, bytes lub obiektu os.PathLike, nie " + path_type.__name__)
     wyjąwszy BłądTypu:
         jeśli path_type.__fspath__ jest Nic:
-            podnieś BłądTypu("expected str, bytes or os.PathLike object, "
-                            "not " + path_type.__name__) od Nic
+            podnieś BłądTypu("oczekiwano str, bytes lub obiektu os.PathLike, nie " + path_type.__name__) od Nic
         inaczej:
             podnieś
     jeśli jest_instancją(path_repr, (tekst, bajty)):

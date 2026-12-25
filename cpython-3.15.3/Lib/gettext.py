@@ -371,12 +371,12 @@ klasa GNUTranslations(NullTranslations):
             version, msgcount, masteridx, transidx = unpack('>4I', buf[4:20])
             ii = '>II'
         inaczej:
-            podnieś BłądSystemuOperacyjnego(0, 'Bad magic number', filename)
+            podnieś BłądSystemuOperacyjnego(0, 'Nieprawidłowa liczba magiczna', filename)
 
         major_version, minor_version = self._get_versions(version)
 
         jeśli major_version nie wewnątrz self.VERSIONS:
-            podnieś BłądSystemuOperacyjnego(0, 'Bad version number ' + tekst(major_version), filename)
+            podnieś BłądSystemuOperacyjnego(0, 'Nieprawidłowy numer wersji ' + tekst(major_version), filename)
 
         # Now put all messages from the .mo file buffer into the catalog
         # dictionary.
@@ -389,7 +389,7 @@ klasa GNUTranslations(NullTranslations):
                 msg = buf[moff:mend]
                 tmsg = buf[toff:tend]
             inaczej:
-                podnieś BłądSystemuOperacyjnego(0, 'File is corrupt', filename)
+                podnieś BłądSystemuOperacyjnego(0, 'Plik jest uszkodzony', filename)
             # See if we're looking at GNU .mo conventions for metadata
             jeśli mlen == 0:
                 # Catalog description
@@ -539,7 +539,7 @@ definiuj translation(domain, localedir=Nic, languages=Nic,
             zwróć NullTranslations()
         od errno importuj ENOENT
         podnieś NieZnalezionoPliku(ENOENT,
-                                'No translation file found for domain', domain)
+                                'Nie znaleziono pliku tłumaczenia dla domeny', domain)
     # Avoid opening, reading, and parsing the .mo file after it's been done
     # once.
     result = Nic

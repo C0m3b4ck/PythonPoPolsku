@@ -84,7 +84,7 @@ klasa DOMBuilder:
                 dla name, value wewnątrz settings:
                     ustaw_atrybut(self._options, name, value)
         inaczej:
-            podnieś xml.dom.NotFoundErr("unknown feature: " + reprezentacja(name))
+            podnieś xml.dom.NotFoundErr("nieznana funkcja: " + reprezentacja(name))
 
     definiuj supportsFeature(self, name):
         zwróć ma_atrybut(self._options, _name_xform(name))

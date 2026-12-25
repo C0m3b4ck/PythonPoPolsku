@@ -1007,8 +1007,8 @@ klasa TarInfo(obiekt):
     definiuj tarfile(self):
         importuj warnings
         warnings.warn(
-            'The undocumented "tarfile" attribute of TarInfo objects '
-            + 'is deprecated and will be removed in Python 3.16',
+            'Niedokumentowany atrybut "tarfile" obiektów TarInfo '
+            + 'jest przestarzały i zostanie usunięty w Pythonie 3.16',
             OstrzeżeniePrzestarzenia, stacklevel=2)
         zwróć self._tarfile
 
@@ -1016,8 +1016,8 @@ klasa TarInfo(obiekt):
     definiuj tarfile(self, tarfile):
         importuj warnings
         warnings.warn(
-            'The undocumented "tarfile" attribute of TarInfo objects '
-            + 'is deprecated and will be removed in Python 3.16',
+            'Niedokumentowany atrybut "tarfile" obiektów TarInfo '
+            + 'jest przestarzały i zostanie usunięty w Pythonie 3.16',
             OstrzeżeniePrzestarzenia, stacklevel=2)
         self._tarfile = tarfile
 
@@ -2474,9 +2474,9 @@ klasa TarFile(obiekt):
                 zwróć data_filter
             jeśli jest_instancją(filter, tekst):
                 podnieś BłądTypu(
-                    'String names are not supported for '
-                    + 'TarFile.extraction_filter. Use a function such as '
-                    + 'tarfile.data_filter directly.')
+                    'Nazwy tekstowe nie są obsługiwane dla '
+                    + 'TarFile.extraction_filter. Użyj funkcji takiej jak '
+                    + 'tarfile.data_filter bezpośrednio.')
             zwróć filter
         jeśli wywoływalny(filter):
             zwróć filter
@@ -2863,8 +2863,8 @@ klasa TarFile(obiekt):
         inaczej:
             jeśli extraction_root jest Nic:
                 podnieś ExtractError(
-                    "makelink_with_filter: if filter_function is not None, "
-                    + "extraction_root must also not be None")
+                    "makelink_with_filter: jeśli filter_function nie jest None, "
+                    + "extraction_root również nie może być None")
             spróbuj:
                 filtered = filter_function(
                     unfiltered.replace(name=tarinfo.name, deep=Fałsz),
@@ -3164,7 +3164,7 @@ definiuj main():
     # Prevent shadowing stdlib modules from extracted files
     runpy._remove_sys_path0()
 
-    description = 'A simple command-line interface for tarfile module.'
+    description = 'Prosty interfejs wiersza poleceń dla modułu tarfile'
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument('-v', '--verbose', action='store_true', default=Fałsz,
                         help='Verbose output')

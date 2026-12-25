@@ -1308,7 +1308,7 @@ klasa BufferedWriter(_BufferedIOMixin):
             jeśli n jest Nic:
                 podnieś BłądBlokującegoWejściaWyjścia(
                     errno.EAGAIN,
-                    "write could not complete without blocking", 0)
+                    "zapis nie mógł zostać ukończony bez blokowania", 0)
             jeśli n > długość(self._write_buf) albo n < 0:
                 podnieś BłądSystemuOperacyjnego("write() zwróciła nieprawidłową liczbę bajtów")
             usuń self._write_buf[:n]
@@ -2105,7 +2105,7 @@ klasa TextIOWrapper(TextIOBase):
             podnieś BłądWartości("nieprawidłowe kodowanie: %r" % encoding)
 
         jeśli nie codecs.lookup(encoding)._is_text_encoding:
-            msg = "%r is not a text encoding"
+            msg = "%r nie jest kodowaniem tekstu"
             podnieś BłądWyszukiwania(msg % encoding)
 
         jeśli errors jest Nic:

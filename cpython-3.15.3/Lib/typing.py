@@ -836,7 +836,7 @@ definiuj Concatenate(self, parameters):
         parameters = (parameters,)
     jeśli nie (parameters[-1] jest ... albo jest_instancją(parameters[-1], ParamSpec)):
         podnieś BłądTypu("Ostatnim parametrem Concatenate powinno być zmienne ParamSpec albo wielokropek.")
-    msg = "Concatenate[arg, ...]: each arg must be a type."
+    msg = "Concatenate[arg, ...]: każdy arg musi być typem."
     parameters = (*(_type_check(p, msg) dla p wewnątrz parameters[:-1]), parameters[-1])
     zwróć _ConcatenateGenericAlias(self, parameters)
 
@@ -1077,7 +1077,7 @@ definiuj _is_typevar_like(x: Any) -> logiczna:
 
 
 definiuj _typevar_subst(self, arg):
-    msg = "Parameters to generic types must be types."
+    msg = "Parametry typów generycznych muszą być typami."
     arg = _type_check(arg, msg, is_argument=Prawda)
     jeśli ((jest_instancją(arg, _GenericAlias) oraz arg.__origin__ jest Unpack) albo
         (jest_instancją(arg, GenericAlias) oraz pobierz_atrybut(arg, '__unpacked__', Fałsz))):
@@ -1601,7 +1601,7 @@ klasa _SpecialGenericAlias(_NotIterable, _BaseGenericAlias, _root=Prawda):
     definiuj __getitem__(self, params):
         jeśli nie jest_instancją(params, krotka):
             params = (params,)
-        msg = "Parameters to generic types must be types."
+        msg = "Parametry typów generycznych muszą być typami."
         params = krotka(_type_check(p, msg) dla p wewnątrz params)
         jeśli (self._defaults
             oraz długość(params) < self._nparams
@@ -1683,7 +1683,7 @@ klasa _CallableType(_SpecialGenericAlias, _root=Prawda):
     @_tp_cache
     definiuj __getitem_inner__(self, params):
         args, result = params
-        msg = "Callable[args, result]: result must be a type."
+        msg = "Callable[args, result]: result musi być typem."
         result = _type_check(result, msg)
         jeśli args jest Wielokropek:
             zwróć self.copy_with((_TypingEllipsis, result))
@@ -1700,10 +1700,10 @@ klasa _TupleType(_SpecialGenericAlias, _root=Prawda):
         jeśli nie jest_instancją(params, krotka):
             params = (params,)
         jeśli długość(params) >= 2 oraz params[-1] jest ...:
-            msg = "Tuple[t, ...]: t must be a type."
+            msg = "Tuple[t, ...]: t musi być typem."
             params = krotka(_type_check(p, msg) dla p wewnątrz params[:-1])
             zwróć self.copy_with((*params, _TypingEllipsis))
-        msg = "Tuple[t0, t1, ...]: each t must be a type."
+        msg = "Tuple[t0, t1, ...]: każdy t musi być typem."
         params = krotka(_type_check(p, msg) dla p wewnątrz params)
         zwróć self.copy_with(params)
 
@@ -2306,7 +2306,7 @@ definiuj Annotated(self, *params):
         podnieś BłądTypu("Annotated[...] należy używać z co najmniej dwoma argumentami (typem i adnotacją).")
     jeśli _is_unpacked_typevartuple(params[0]):
         podnieś BłądTypu("Annotated[...] nie powinno się używać z rozwiniętym TypeVarTuple")
-    msg = "Annotated[t, ...]: t must be a type."
+    msg = "Annotated[t, ...]: t musi być typem."
     origin = _type_check(params[0], msg, allow_special_forms=Prawda)
     metadata = krotka(params[1:])
     zwróć _AnnotatedAlias(origin, metadata)
@@ -3077,7 +3077,7 @@ klasa NamedTupleMeta(rodzaj):
         # update from user namespace without overriding special namedtuple attributes
         dla key, val wewnątrz ns.items():
             jeśli key wewnątrz _prohibited:
-                podnieś BłądAtrybutu("Cannot overwrite NamedTuple attribute " + key)
+                podnieś BłądAtrybutu("Nie można nadpisać atrybutu NamedTuple " + key)
             albo_jeśli key nie wewnątrz _special:
                 jeśli key nie wewnątrz nm_tpl._fields:
                     ustaw_atrybut(nm_tpl, key, val)
@@ -3198,7 +3198,7 @@ klasa _TypedDictMeta(rodzaj):
         inaczej:
             own_annotate = Nic
             own_annotations = {}
-        msg = "TypedDict('Name', {f0: t0, f1: t1, ...}); each t must be a type"
+        msg = "TypedDict('Name', {f0: t0, f1: t1, ...}); każdy t musi być typem"
         own_checked_annotations = {
             n: _type_check(tp, msg, owner=tp_dict, module=tp_dict.__module__)
             dla n, tp wewnątrz own_annotations.items()

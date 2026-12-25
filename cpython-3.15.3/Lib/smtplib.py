@@ -405,7 +405,7 @@ klasa SMTP:
                 line = self.file.readline(_MAXLINE + 1)
             wyjąwszy BłądSystemuOperacyjnego jako e:
                 self.close()
-                podnieś SMTPServerDisconnected("Connection unexpectedly closed: "
+                podnieś SMTPServerDisconnected("Połączenie zamknięte w nieoczekiwany sposób: "
                                              + tekst(e))
             jeśli nie line:
                 self.close()
@@ -414,7 +414,7 @@ klasa SMTP:
                 self._print_debug('reply:', reprezentacja(line))
             jeśli długość(line) > _MAXLINE:
                 self.close()
-                podnieś SMTPResponseException(500, "Line too long.")
+                podnieś SMTPResponseException(500, "Za długa linia.")
             resp.append(line[4:].strip(b' \t\r\n'))
             code = line[:3]
             # Check that the error code is syntactically correct.
@@ -661,7 +661,7 @@ klasa SMTP:
             # If server keeps sending challenges, something is wrong.
             jeśli self._auth_challenge_count > _MAXCHALLENGE:
                 podnieś SMTPException(
-                    "Server AUTH mechanism infinite loop. Last response: "
+                    "Nieskończona pętla mechanizmu AUTH serwera. Ostatnia odpowiedź: "
                     + reprezentacja((code, resp))
                 )
         jeśli code wewnątrz (235, 503):

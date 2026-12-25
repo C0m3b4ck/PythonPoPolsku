@@ -53,7 +53,7 @@ definiuj _parse_python_tzpath(env_var, stacklevel):
         msg = _get_invalid_paths_message(raw_tzpath)
 
         warnings.warn(
-            "Invalid paths specified in PYTHONTZPATH environment variable. "
+            "Nieprawidłowe ścieżki podane w zmiennej środowiskowej PYTHONTZPATH. "
             + msg,
             InvalidTZPathWarning,
             stacklevel=stacklevel,

@@ -71,7 +71,7 @@ klasa MultiplexedPath(abc.Traversable):
     definiuj __init__(self, *paths):
         self._paths = lista(przekształć(_ensure_traversable, remove_duplicates(paths)))
         jeśli nie self._paths:
-            message = 'MultiplexedPath must contain at least one path'
+            message = 'MultiplexedPath musi zawierać co najmniej jedną ścieżkę'
             podnieś NieZnalezionoPliku(message)
         jeśli nie wszystkie(path.is_dir() dla path wewnątrz self._paths):
             podnieś ToNieJestKatalog('MultiplexedPath obsługuje tylko katalogi')
