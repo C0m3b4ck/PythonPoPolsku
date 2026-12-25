@@ -625,7 +625,8 @@ zbyt wcześnie.
       faza C + fala 26 do zrobienia)*
 - [ ] `./python --help`, `pydoc`, IDLE, `argparse` po polsku.
 - [ ] `Doc/` po polsku, `Lib/pydoc_data` przegenerowane.
-- [ ] `README.md` ostrzega o braku zgodności z ekosystemem.
+- [x] `README.md` ostrzega o braku zgodności z ekosystemem. *(sekcja „⚠️ Ważne” w
+      `README.md` i `README_EN.md`)*
 - [ ] Brak niezacommitowanych plików generowanych.
 
 ---

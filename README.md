@@ -2,6 +2,20 @@
 <br>![GitHub All Releases](https://img.shields.io/github/downloads/C0m3b4ck/PythonPoPolsku/total)
 # PythonPoPolsku
 CPython z pełnym wsparciem pisania po polsku - nie wymaga importowania żadnych zewnętrznych bibliotek, gdyż obsługa języka polskiego jest wbudowana w samego Pythona.
+
+# ⚠️ Ważne: niezgodność z ekosystemem Pythona
+
+To eksperymentalny fork języka, nie zamiennik CPythona. Wbudowane funkcje, typy,
+wyjątki i komunikaty mają polskie nazwy (`wyświetl`, `długość`, `tekst`,
+`BłądWartości`, …), więc angielskich nazw (`print`, `len`, `list`, `ValueError`,
+…) już nie ma. Dlatego:
+
+* **pakiety z PyPI nie zadziałają** — kod w nich użyty jest w angielskich
+  wbudowanych, które ten interpreter odrzuca;
+* **większość istniejącego kodu po angielsku się nie uruchomi**;
+* projekt służy do nauki i eksperymentów z językiem, nie do produkcji zależnej
+  od pakietów z PyPI.
+
 # Wspierane systemy operacyjne
 Wspierane te same systemy co zwykły Python:
 * Android

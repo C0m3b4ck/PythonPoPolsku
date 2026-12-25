@@ -2,6 +2,20 @@
 <br>![GitHub All Releases](https://img.shields.io/github/downloads/C0m3b4ck/PythonPoPolsku/total)
 # PythonPoPolsku
 CPython with full support of Polish-language syntax - does not require importing any external libraries, since Polish support is built into Python itself.
+
+# ⚠️ Important: incompatible with the Python ecosystem
+
+This is an experimental language fork, not a drop-in CPython replacement.
+Built-in functions, types, exceptions and messages have Polish names
+(`wyświetl`, `długość`, `tekst`, `BłądWartości`, …), so the English names
+(`print`, `len`, `list`, `ValueError`, …) no longer exist. Therefore:
+
+* **PyPI packages will not work** — the code inside them uses English builtins,
+  which this interpreter rejects;
+* **most existing English code will not run**;
+* the project is for learning and experimenting with the language, not for
+  production work that depends on PyPI packages.
+
 # Supported operating systems
 Supports the same operating systems as normal Python:
 * Android
